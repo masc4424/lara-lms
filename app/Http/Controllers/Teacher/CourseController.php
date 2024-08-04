@@ -106,7 +106,7 @@ class CourseController extends Controller
                   $btn = '<div class="d-inline-block">
                           <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                           <div class="dropdown-menu dropdown-menu-end m-0">
-                              <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->id.'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Published" : "Unpublished").'</a>';
+                              <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->id.'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Publish" : "Unpublish").'</a>';
 
                               $btn.= '<div class="dropdown-divider"></div><a href="'.route('teacher_student_view.course.content',$row->id).'" class="dropdown-item change-status" data-id="'.$row->id.'">Student View</a>';
                               
@@ -1039,7 +1039,7 @@ class CourseController extends Controller
                 $btn = '<div class="d-inline-block">
                         <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                         <div class="dropdown-menu dropdown-menu-end m-0">
-                            <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->announcements_id.'" data-action="'.route('course.page_change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>
+                            <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->announcements_id.'" data-action="'.route('course.page_change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Activate" : "Inactivate").'</a>
                             <div class="dropdown-divider"></div>
                             <form class="form-delete" id="form_delete_'.$row->announcements_id.'" data-title="'.$row->title.'" action="'.route("teacher.course.destroy",$row->announcements_id).'" method="post">
                             '.csrf_field().'
@@ -1100,7 +1100,7 @@ class CourseController extends Controller
                 $btn = '<div class="d-inline-block">
                         <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                         <div class="dropdown-menu dropdown-menu-end m-0">
-                            <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->course_page_id.'" data-action="'.route('course.page_change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>
+                            <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->course_page_id.'" data-action="'.route('course.page_change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Activate" : "Inactivate").'</a>
                             <div class="dropdown-divider"></div>
                             <form class="form-delete" id="form_delete_'.$row->course_page_id.'" data-title="'.$row->title.'" action="'.route("teacher.course.delete_page", [$row->course_id,$row->course_page_id]).'" method="post">
                             '.csrf_field().'

@@ -298,17 +298,34 @@ class ExaminationModel extends Model
 
     }
 
-		public Static function getStudentsByExamination($client_id,$examination_id,$attendence_status_in_centre = 'p')
+		public Static function getStudentsByExamination($client_id,$examination_id,$attendence_status_in_centre = 'p',$section_id,$section_id_two,$section_id_three)
 		{
-			return DB::table('adm_tran_assign_exam_student as aes')
+			$student = DB::table('adm_tran_assign_exam_student as aes')
 									->join('users as u','u.id','aes.student_id')
+									->join('adm_tran_program_student as tps','tps.user_id','u.id')
+
+
 									->where('aes.client_id',$client_id)
 									->where('aes.examination_id',$examination_id)
 									->where('u.user_type','s')
 									->whereRaw("IF('".$attendence_status_in_centre."' = 'p', aes.attendence_status_in_centre = 'p', aes.attendence_status_in_centre != 'p')")
 									->groupBy('aes.assign_exam_student_id')
-									->select('aes.assign_exam_student_id','aes.attendence_status_in_centre','u.full_name','u.email')
-									->get();
+									->select('aes.assign_exam_student_id','aes.attendence_status_in_centre','u.full_name','u.email');
+
+			if($section_id)
+	        {
+	            $student =  $student->where('tps.section_id',$section_id);
+	        }
+	        if($section_id_two)
+	        {
+	            $student =  $student->where('tps.section_id_2',$section_id_two);
+	        }
+	        if($section_id_three)
+	        {
+	            $student =  $student->where('tps.section_id_3',$section_id_three);
+	        }
+
+			return $student = $student->get();
 									
 		}
 

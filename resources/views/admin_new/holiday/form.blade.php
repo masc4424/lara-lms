@@ -34,7 +34,7 @@
     </div>
   </div>
   <div class="col mb-0">
-    <label for="end_date" class="form-label">{{ __('adminstaticword.EndsOn') }} </label>
+    <label for="end_date" class="form-label">{{ __('adminstaticword.EndsOn') }} <span class="text-danger">*</span></label>
     <div class="form-group">
       <div class="input-group datepicker end-datepicker" id="datepickerEnd">
         <input type="text" id="end_date" name="end_date" class="form-control datepicker" placeholder="DD-MM-YYYY" value="{{isset($row) ? date('d-m-Y', strtotime($row->end_day)) : ''}}" autocomplete="off" data-input>

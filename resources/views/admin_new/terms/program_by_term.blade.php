@@ -4,7 +4,7 @@
   <a href="javascript:void(0);">Curriculum</a>
 </li>
 @endsection
-@section('title','Course Enrolment')
+@section('title','Course Enrollment')
 @section('body')
 
 @if(Session::has('success'))

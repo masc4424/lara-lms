@@ -9,7 +9,7 @@ $(function () {
     var config = {
       url: ajaxUrl,
       language: {
-        searchPlaceholder: "Search "+page.toLowerCase()+" here",
+        searchPlaceholder: "Search  O.M.P Details here",
         emptyTable: "<div class='mt-4 mb-3'>No "+page.toLowerCase()+" added yet. Click on the button below to add new one</div><div class='mb-4'>"+$('.create-button').html()+"</div>",
       },
       columns: [

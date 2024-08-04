@@ -41,6 +41,7 @@
       <div data-i18n="{{ __('adminstaticword.Setup') }}">{{ __('adminstaticword.Setup') }}</div>
     </a>
     <ul class="menu-sub">
+
       <!-- Configuration Checklist -->
       @if(permissionCheck(['step_of_lms_list','All Permission']))
       <li class="menu-item {{ Nav::hasSegment('configuration-checklist', 2, 'active open') }}">
@@ -50,6 +51,7 @@
         </a>
       </li>
       @endif
+
       <!-- Master Setup -->
       @if(permissionCheck(['master_setup_examination','master_setup_question_difficulty','master_setup_question_categories','master_setup_gender','master_setup_section','master_setup_question_type','master_setup_holiday_type','master_setup_degree_type','master_setup_result_formate_header','All Permission']))
       <li class="menu-item {{ Nav::hasSegment(['master-setup','faq_create','faq_edit','faq_details'], 2, 'active open') }}">
@@ -59,25 +61,25 @@
         </a>
       </li>
       @endif
-      <!-- Configuration Checklist -->
-   {{--   @if(permissionCheck(['settings','All Permission']))
- !--}}     <li class="menu-item {{ Nav::hasSegment('client_settings', 2, 'active open') }}">
+      
+      <!-- Venue -->
+      @if(permissionCheck(['venue_list','All Permission']))
+      <li class="menu-item {{ Nav::hasSegment('venue', 2, 'active open') }}">
+        <a href="{{route('venue.index')}}" class="menu-link">
+          <div data-i18n="{{ __('adminstaticword.Venue') }}">{{ __('adminstaticword.Venue') }} </div>
+        </a>
+      </li>
+      @endif
+
+      <!-- Settings Variable -->
+      @if(permissionCheck(['client.settings','All Permission']))
+      <li class="menu-item {{ Nav::hasSegment('client_settings', 2, 'active open') }}">
         <a href="{{route('client_settings.index')}}" class="menu-link">
           <i class="menu-icon tf-icons ti ti-list-check"></i>
           <div data-i18n="{{ __('adminstaticword.Settings') }}">{{ __('adminstaticword.Settings') }} {{ __('adminstaticword.Variable') }}</div>
         </a>
       </li>
-    {{--  @endif
- !--}}
-
-    @if(permissionCheck(['venue_list','All Permission']))
-    <li class="menu-item {{ Nav::hasSegment('venue', 2, 'active open') }}">
-      <a href="{{route('venue.index')}}" class="menu-link">
-        <div data-i18n="{{ __('adminstaticword.Venue') }}">{{ __('adminstaticword.Venue') }} </div>
-      </a>
-    </li>
-    @endif
-
+      @endif
     </ul>
   </li>
   @endif
@@ -284,7 +286,7 @@
       <li class="menu-item {{ Nav::isRoute('omp.index') }}">
         <a href="{{route('omp.index')}}" class="menu-link">
           <i class="menu-icon tf-icons ti ti-calendar"></i>
-          <div data-i18n="{{ __('adminstaticword.O.M.P')}} {{ __('adminstaticword.Details')}}">{{ __('adminstaticword.O.M.P')}} {{ __('adminstaticword.Details')}}</div>
+          <div data-i18n="{{ __('adminstaticword.O.M.P')}} {{ __('adminstaticword.Details')}}">{{ __('adminstaticword.O.M.P')}} {{ __('adminstaticword.Detail')}}</div>
         </a>
       </li>
       @endif

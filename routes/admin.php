@@ -294,6 +294,8 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
         Route::any('user-pending-request/{user_type}','UserController@pending_request')->name('user.user-pending-request');
         Route::post('send-onboarding-mail','UserController@send_onboarding_mail')->name('user.send_onboarding_mail');
 
+        Route::any('student_program_details','UserController@student_program_details')->name('user.student_program_details');
+
         Route::prefix('user-staff')->group(function (){
           Route::get('/','UserController@index')->name('user.index');
           Route::any('/create','UserController@create')->name('user.create');
@@ -324,6 +326,12 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
           Route::get('assigned-program/{id}','StudentController@assignedProgram')->name('student.assigned_program');
           Route::any('assign-course/{id}','StudentController@assignCourse')->name('student.assign_course');
           Route::any('course_details/{id}','StudentController@courseDetails')->name('student.course_details');
+
+
+          Route::any('program_details/{id}','StudentController@program_details')->name('student.program_details');
+
+          Route::any('/program_details_update/{id}','StudentController@program_details_update')->name('student.program_details_update');
+
         });
 
 
@@ -475,6 +483,13 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
 
             Route::any('/attendance-in-center/{id}','ExamSetupController@attendance_in_centre')->name('exam_setup.AttendanceInCenter');
             Route::any('/remove-attendance-in-center/{id}','ExamSetupController@remove_attendance_in_centre')->name('exam_setup.RemoveAttendanceInCenter');
+
+
+            Route::any('/remove_attendance_in_center_new/{id}','ExamSetupController@remove_attendance_in_centre_new')->name('exam_setup.RemoveAttendanceInCenterNew');
+
+            Route::any('/attendance_in_center_new/{id}','ExamSetupController@attendance_in_centre_new')->name('exam_setup.AttendanceInCenterNew');
+
+
 
             Route::get('/getAjaxQuestion/{id}','ExamSetupController@getAjaxQuestion')->name('exam_setup.getAjaxQuestion');
 

@@ -93,7 +93,7 @@
           
 
             <div class="col-md-4 mb-4">
-              <input type="text" name="name" id="name" value="" placeholder="name" class="form-control" maxlength="15">
+              <input type="text" name="name" id="name" value="" placeholder="Name" class="form-control" maxlength="15">
             </div>
 
            

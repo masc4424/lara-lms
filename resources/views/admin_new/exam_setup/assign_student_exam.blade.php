@@ -53,6 +53,62 @@
           </ul>
           <div class="tab-content px-0">
             <div class="tab-pane fade {{$is_new == 'assing' ? 'show active' : ''}}" id="nav-assigned-student" role="tabpanel">
+
+              <div class="row">
+                <div class="col-12">
+                  <div class="d-flex  gap-2 mb-3">
+                
+                    <div class="col-md-2">
+                      <select id="assign_student_course_id" name="assign_student_course_id" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.All')}} {{__('adminstaticword.Course')}}" data-next-id="assign_student_section_id" data-next-url="{{route('ajax.section_by_course_for_search_student')}}" data-next-value="assign_student_section_id">
+                        <option value="">{{__('adminstaticword.All')}} {{__('adminstaticword.Course')}}</option>
+                        @foreach($course_list as $key=>$value)
+
+
+                        <option value="{{$value->id}}">{{$value->course_name}}</option>
+
+
+                        @endforeach
+                      
+                      </select>
+                    </div>
+                    <div class="col-md-2">
+                      <select id="assign_student_section_id" name="assign_student_section_id" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.All')}} School {{__('adminstaticword.Type')}}">
+                       <option value="">Select Section</option>
+                          @foreach($sections as $section)
+                          <option value="{{$section->section_id}}" >{{$section->name}}</option>
+                          @endforeach
+                      </select>
+                    </div>
+
+
+                    <div class="col-md-3">
+                      <select id="assign_student_section_id2" name="assign_student_section_id2" class="form-select select2 " data-allow-clear="true" data-placeholder="All Section" style="width:100%">
+                        <option value="">Select Section</option>
+                          @foreach($sections as $section)
+                          <option value="{{$section->section_id}}" >{{$section->name}}</option>
+                          @endforeach
+                      </select>
+                    </div>
+
+                    <div class="col-md-3">
+                      <select id="assign_student_section_id3" name="assign_student_section_id3" class="form-select select2 " data-allow-clear="true" data-placeholder="All Stream" style="width:100%">
+                        <option value="">Select Stream</option>
+                          @foreach($sections as $section)
+                          <option value="{{$section->section_id}}" >{{$section->name}}</option>
+                          @endforeach
+                      </select>
+                    </div>
+
+
+                    <div class="col-md-2">
+                      <label  name="assign_student_search" id="assign_student_search" class="btn btn-primary waves-effect waves-light m-1">Search</label>
+                    </div>
+                   
+                  </div>
+                </div>
+              </div>
+
+
               <form id="exam_configuration_form" method="post" action="{{route('exam_setup.assignStudentExam',$per_info->examination_id)}}">
 
                 {{csrf_field()}}
@@ -97,14 +153,37 @@
                       </select>
                     </div>
                     <div class="col-md-2">
-                      <select id="section_id" name="section_id" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.All')}} {{__('adminstaticword.Section')}}">
-                       
+                      <select id="section_id" name="section_id" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.All')}} School {{__('adminstaticword.Type')}}">
+                        <option value="">Select Section</option>
+                          @foreach($sections as $section)
+                          <option value="{{$section->section_id}}" >{{$section->name}}</option>
+                          @endforeach
                       </select>
                     </div>
+
+
+                    <div class="col-md-3">
+                      <select id="section_id2" name="section_id2" class="form-select select2 " data-allow-clear="true" data-placeholder="All Section" style="width:100%">
+                        <option value="">Select Section</option>
+                          @foreach($sections as $section)
+                          <option value="{{$section->section_id}}" >{{$section->name}}</option>
+                          @endforeach
+                      </select>
+                    </div>
+
+                    <div class="col-md-3">
+                      <select id="section_id3" name="section_id3" class="form-select select2 " data-allow-clear="true" data-placeholder="All Stream" style="width:100%">
+                        <option value="">Select Stream</option>
+                          @foreach($sections as $section)
+                          <option value="{{$section->section_id}}" >{{$section->name}}</option>
+                          @endforeach
+                      </select>
+                    </div>
+
+
                     <div class="col-md-2">
                       <label  name="search" id="search" class="btn btn-primary waves-effect waves-light m-1">Search</label>
                     </div>
-
                    
                   </div>
                 </div>

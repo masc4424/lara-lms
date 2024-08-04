@@ -129,7 +129,7 @@ class AdminTeacherController extends Controller
                             <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                             <div class="dropdown-menu dropdown-menu-end m-0">';
                             if(permissionCheck(['teacher_update','All Permission'])) {
-                              $btn.= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->id.'" data-inverse-status="'.($row->status=='1' ? "0" : "1").'">'.($row->status=='1' ? "Inactive" : "Active").'</a>';
+                              $btn.= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->id.'" data-inverse-status="'.($row->status=='1' ? "0" : "1").'">'.($row->status=='1' ? "Inactivate" : "Activate").'</a>';
                             }
                             if(permissionCheck(['teacher_update','All Permission']) && permissionCheck(['teacher_delete','All Permission'])) {
                               $btn.= '<div class="dropdown-divider"></div>';
@@ -303,7 +303,7 @@ class AdminTeacherController extends Controller
          $mail_data = [
           'fname'     => $insertData['fname'],
           'email'     => $insertData['email'],
-          'user_type' => $insertData['user_type'],
+          'user_type' => 'teacher',
         ];
         User::sendSingleOnboardEmail($mail_data);
         Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.Teacher')]));

@@ -59,7 +59,7 @@ class ExamScheduleController extends Controller
                             <div class="dropdown-menu dropdown-menu-end m-0">';
                               
                               if(permissionCheck(['exam_schedule','All Permission'])){
-                              $btn .= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->examination_schedule_id.'" data-action="'.route('exam_schedule.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>
+                              $btn .= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->examination_schedule_id.'" data-action="'.route('exam_schedule.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Activate" : "Inactivate").'</a>
                               <div class="dropdown-divider"></div>';
                               }
                               
@@ -202,7 +202,7 @@ class ExamScheduleController extends Controller
    {
      if($request->isMethod('post')) {
      } else {
-      $this->data['title'] = __('adminstaticword.Schedule').' '.__('adminstaticword.Details');
+      $this->data['title'] = __('adminstaticword.Schedule').' '.__('adminstaticword.Detail');
       $this->data['exam_schedule'] = ExamScheduleModel::join('adm_mst_examination_name as exam_name', 'exam_name.examination_name_id', 'adm_tran_examination_schedule.examination_name_id')
                                         ->join('adm_trn_term as term', 'term.term_id', 'adm_tran_examination_schedule.term_id')
                                         ->leftJoin('adm_mst_degree_type as dt', 'dt.degree_type_id','adm_tran_examination_schedule.degree_type_id')

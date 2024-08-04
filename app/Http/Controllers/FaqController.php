@@ -108,7 +108,7 @@ class FaqController extends Controller
                          'platforms_website' => $platforms_website,
                          'platforms_mobile' => $platforms_mobile,
 
-                         'client_id' => Auth::User()->client_id,
+                        // 'client_id' => Auth::User()->client_id,
                          'created_by' => Auth::User()->id
                     );
                     

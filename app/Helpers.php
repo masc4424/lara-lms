@@ -246,3 +246,14 @@
       }
       return ($concatParts) ? implode(', ', $concatParts) : "' '";
     }
+
+    function checkMailConfiguration($key)
+    {
+      $response = "n";
+      $settingsVariable = DB::table('adm_client_settings_value')->where('client_id',Auth::user()->client_id);
+      if($settingsVariable->exists()) {
+        $response = (string)$settingsVariable->first()->{$key};
+      }
+      return $response;
+    }
+

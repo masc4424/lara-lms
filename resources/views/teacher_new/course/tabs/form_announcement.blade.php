@@ -9,7 +9,7 @@
     <div class="form-group">
       <label for="course_code" class="form-label">{{ __('adminstaticword.Section') }} </label>
       <div class="form-group">
-        <select id="section_id" name="section_id" class="form-select select2" data-allow-clear="true" data-placeholder="All">
+        <select id="section_id" name="section_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select Section">
           <option value="">Select a section</option>
           @foreach($course_sections as $section)
           <option value="{{$section->section_id}}" {{(isset($row) && $row->section_id == $section->section_id) ? 'selected' : ''}}>{{$section->name}}</option>

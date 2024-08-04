@@ -40,7 +40,7 @@ class MasterSetupController extends Controller
    */
 
   public function index(Request $request)
-  {
+  {//dd(Auth::user());
     if(!permissionCheck($this->permissions)){
       return redirect()->back()->withErrors(trans('flash.NoPermission'));
     }
@@ -62,6 +62,7 @@ class MasterSetupController extends Controller
 
            'amfc.name AS category_name'
           ,'atf.faq_id AS faq_id'
+          ,'atf.client_id AS client_id'
           ,'atf.question AS name'
           ,'atf.answer AS answer'
           ,'atf.platforms_website AS platforms_website'
@@ -71,7 +72,18 @@ class MasterSetupController extends Controller
           ,'atf.users_support_students AS users_support_students'
           ,'atf.is_active AS is_active'
 
-        )->where('atf.client_id', Auth::user()->client_id)->orderBy('atf.faq_id', 'desc')->get();
+        )->orderBy('atf.faq_id', 'desc');
+
+
+        if(Auth::user()->client_id != "1")
+        {
+          $results = $results->where('atf.client_id', Auth::user()->client_id);
+          $results = $results->orwhere('atf.client_id', '1');
+        }
+        
+
+
+        $results = $results->get();
       }
       /////////////////////////////// End For FAQ Section ////////////////////////////////
        else {
@@ -98,15 +110,19 @@ class MasterSetupController extends Controller
             <div class="dropdown-menu dropdown-menu-end m-0">';
 
             if($header_code=='master_setup_faq') {
-              $btn .='<a href="'.route("faq.editfaq",[$row->faq_id]).'" class="dropdown-item">Edit</a>';
 
-              $btn .='<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->faq_id.'" data-action="'.route('faq.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>';
-              $btn .='<form class="form-delete" id="form_delete_'.$row->faq_id.'" data-title="'.$row->name.'" action="'.route("faq.delete",$row->faq_id).'" method="post">
-                  '.csrf_field().'
-                  <input type="hidden" name="header_code" value="'.$master_setup->code.'">
-                  <button type="submit" class="dropdown-item text-danger">Delete</button>
-                  </form>
-                </div>';
+              if(($row->client_id == Auth::user()->client_id) ||  (Auth::user()->client_id == '1'))
+              {
+                $btn .='<a href="'.route("faq.editfaq",[$row->faq_id]).'" class="dropdown-item">Edit</a>';
+
+                $btn .='<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->faq_id.'" data-action="'.route('faq.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>';
+                $btn .='<form class="form-delete" id="form_delete_'.$row->faq_id.'" data-title="'.$row->name.'" action="'.route("faq.delete",$row->faq_id).'" method="post">
+                    '.csrf_field().'
+                    <input type="hidden" name="header_code" value="'.$master_setup->code.'">
+                    <button type="submit" class="dropdown-item text-danger">Delete</button>
+                    </form>
+                  </div>';
+              }
 
             }
             else
@@ -115,7 +131,7 @@ class MasterSetupController extends Controller
                 $btn .='<a href="'.route("master_setup.details",[$master_setup->id,$row->$primary_key]).'" class="dropdown-item">View Details</a>';
               }
 
-              $btn .='<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->$primary_key.'" data-action="'.route('master_setup.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>';
+              $btn .='<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->$primary_key.'" data-action="'.route('master_setup.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Activate" : "Inactivate").'</a>';
               if($header_code!='omp')
               {
                 $btn .='<div class="dropdown-divider"></div>

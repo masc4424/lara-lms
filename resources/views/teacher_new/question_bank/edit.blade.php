@@ -129,7 +129,7 @@ $paragraph_contain_id = isset($contain_info) ? $contain_info->paragraph_contain_
                           
                           
                           <label  class="btn btn-primary  next" data-id="1">
-                              
+                          <i class="ti ti-corner-right-down ms-1"></i>
                               <span class="align-middle">Next</span>
                           </label>
                         </div>
@@ -153,7 +153,7 @@ $paragraph_contain_id = isset($contain_info) ? $contain_info->paragraph_contain_
                       aria-expanded="false"
                       aria-controls="chapterTwo">
                       <span class="d-flex flex-column">
-                        <span class="h5 mb-1">{{  __('adminstaticword.Question')}} {{  __('adminstaticword.Details')}}</span>
+                        <span class="h5 mb-1">{{  __('adminstaticword.Question')}} {{  __('adminstaticword.Detail')}}</span>
                         
                       </span>
                     </button>
@@ -171,13 +171,13 @@ $paragraph_contain_id = isset($contain_info) ? $contain_info->paragraph_contain_
                     
 
                           <label  class="btn btn-info  previous" data-id="2" >
-                              <i class="ti ti-x ti-xs"></i>
+                            <i class="ti ti-corner-left-up ms-1"></i>
                               <span class="align-middle">Previous</span>
                           </label>
 
                           
                           <label  class="btn btn-primary  next" data-id="2">
-                              
+                          <i class="ti ti-corner-right-down ms-1"></i>
                               <span class="align-middle">Next</span>
                           </label>
                         </div>
@@ -217,7 +217,7 @@ $paragraph_contain_id = isset($contain_info) ? $contain_info->paragraph_contain_
                         <div class="demo-inline-spacing"> 
                           
                           <label  class="btn btn-info  previous" data-id="3" >
-                              <i class="ti ti-x ti-xs"></i>
+                            <i class="ti ti-corner-left-up ms-1"></i>
                               <span class="align-middle">Previous</span>
                           </label>
 
