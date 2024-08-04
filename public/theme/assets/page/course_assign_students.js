@@ -60,7 +60,8 @@ $(function () {
       //term_id : $('#term_id').val(),
       university_program_id : $('#university_program_id').val(),
       section_id : $('#section_id').val(),
-      //course_type : $('#course_type').val(),
+      section_id2 : $('#section_id2').val(),
+      section_id3 : $('#section_id3').val(),
       datatable:true
     };
     loadDT(dt_ajax_table, config);
