@@ -67,6 +67,18 @@
         <div class="row">
           <div class="col-4">
             <div>
+              <label class="form-label" for="basic-default-fullname">{{__('adminstaticword.select')}} {{__('adminstaticword.Schedule')}}</label>
+                <select id="schedule_id" class="form-select select2 filter_data" name="schedule_id" data-next-id="examination_schedule_details" data-next-value="" data-placeholder="{{__('adminstaticword.Select')}} {{__('adminstaticword.Schedule')}}">
+                <option value="">{{__('adminstaticword.Select')}} {{__('adminstaticword.Schedule')}}</option>
+                  @foreach($schedule_list as $schedule)
+                  <option value="{{$schedule->examination_schedule_id}}">{{$schedule->schedule_title}}</option>
+                  @endforeach
+              </select>
+            </div>
+          </div>
+
+          <div class="col-4">
+            <div>
               <label class="form-label" for="basic-default-fullname">{{__('adminstaticword.select')}} {{__('adminstaticword.HOD')}}</label>
                 <select id="hod_user_id" class="form-select select2 filter_data" name="hod_user_id" data-next-id="examination_schedule_details" data-next-value="" data-placeholder="{{__('adminstaticword.Select')}} {{__('adminstaticword.HOD')}}">
                 <option value="">{{__('adminstaticword.Select')}} {{__('adminstaticword.HOD')}}</option>
