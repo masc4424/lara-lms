@@ -38,7 +38,9 @@ $(function () {
       order: [],
       select:{
         style:"multi",
-      }
+        selector: 'td:first-child .dt-checkboxes'
+      },
+      paging: false  // Move paging setting here
     };
     //loadDT(dt_ajax_table, config);
   }
@@ -49,7 +51,7 @@ $(function () {
         searchPlaceholder: "Search "+page2.toLowerCase()+" here",
       },
       searching: false,
-      lengthChange: false,
+      lengthChange: true,
       columns: [
         {data: 'examination_schedule_details_id', width: '2%'},
         {data: 'schedule_title', name: 'schedule_title', width: '20%'},
