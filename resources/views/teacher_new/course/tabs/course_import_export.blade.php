@@ -127,7 +127,6 @@
           </div>
         </div>
 
-
         <div class="col-12 fv-plugins-icon-container">
           <div class="form-check">
             <input type="checkbox" class="form-check-input" id="formValidationCheckbox" name="formValidationCheckbox">

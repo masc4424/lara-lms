@@ -306,8 +306,7 @@ class UserController extends Controller
       $title = 'User Pending Requests';
       return view(view_admin . '.user.user_pending_request', compact('userTypes', 'title'));
   }
-  
-  
+    
 
   /**
    * Show the form for creating a new resource.
