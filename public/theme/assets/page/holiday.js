@@ -35,6 +35,15 @@ $(function () {
           }
         },
         {
+          targets: 3,
+          render: function (data, type, full, meta) {
+            if (data.length > 50) {
+              return data.substring(0, 50) + '...';
+            }
+            return data;
+          }
+        },
+        {
           targets: 5,
           render: function (data, type, full, meta) {
             var $status_number = full['is_active'];

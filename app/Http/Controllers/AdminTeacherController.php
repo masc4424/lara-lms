@@ -134,6 +134,14 @@ class AdminTeacherController extends Controller
                             if(permissionCheck(['teacher_update','All Permission']) && permissionCheck(['teacher_delete','All Permission'])) {
                               $btn.= '<div class="dropdown-divider"></div>';
                             }
+                            $btn.= '<form class="form-send-onboarding-mail" id="form_send_onboarding_mail_'.$row->id.'" data-title="'.$row->name.'" action="'.route("user.send_onboarding_mail").'" method="post">
+                              '.csrf_field().'
+                              <input type="hidden" name="email[]" value="'.$row->email.'"/>
+                              <input type="hidden" name="user_type" value="teacher"/>
+                              <input type="hidden" name="action" value="single"/>
+                              <button type="submit" class="dropdown-item">Send Activation Mail</button>
+                            </form>
+                            <div class="dropdown-divider"></div>';
                             if(permissionCheck(['teacher_delete','All Permission'])) {
                             $btn.= '<form class="form-delete" id="form_delete_'.$row->id.'" data-title="'.$row->name.'" action="'.route("adminteacher.delete",$row->id).'" method="post">
                                 '.csrf_field().'

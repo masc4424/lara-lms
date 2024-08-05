@@ -936,6 +936,8 @@ class TermsController extends Controller
         }
 
       $this->data['programs'] = $program_result;
+      $this->data['route_list'] = route('terms.index');
+
       return view(view_admin.'.terms.create_active_course', $this->data);
     }
   }

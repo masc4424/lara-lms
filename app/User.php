@@ -276,6 +276,7 @@ class User extends Authenticatable implements MustVerifyEmail
           return 2;
         }
       }
+      return 1;
     }
 
     public static function sendBulkOnboardEmail($mail_users, $user_type='staff')
@@ -299,6 +300,7 @@ class User extends Authenticatable implements MustVerifyEmail
           return 2;
         }
       }
+      return 3;
     }
 
     public function country()
