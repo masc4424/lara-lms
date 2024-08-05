@@ -1,4 +1,6 @@
 @extends(view_student.'/layouts.master_exam_result')
+@section('parent_title', __('adminstaticword.Examination'))
+@section('parent_url', route('myexams.show'))
 @section('title', __('adminstaticword.ExaminationResult'))
 @section('body')
 
@@ -49,14 +51,14 @@
                 </div>
 
               
-                <a href="javascript:void(0);" id="exam_result_show" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('academic_structure.group.create')}}" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.AcademicStructure') }}">
+                <a href="javascript:void(0);" id="exam_result_show" class="btn btn-primary waves-effect waves-light form-open" data-action="" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.AcademicStructure') }}">
                 <i class="ti ti-download me-1"></i>{{ __('frontstaticword.Download') }} {{ __('frontstaticword.Report') }}
                 </a> 
 
 
                 @if($exam_per_info->exam_review_by_student== 'y')
 
-                <a id="view-exam-paper" href="{{route('myexams.view_exam_paper',$id)}}" class="btn btn-primary waves-effect waves-light form-open">
+                <a id="view-exam-paper" href="{{route('myexams.view_exam_paper',$id)}}" class="btn btn-primary waves-effect waves-light form-open" target="_blank">
                 {{ __('adminstaticword.View') }} {{ __('adminstaticword.Exam') }} {{ __('adminstaticword.Paper') }}
                 </a>
                 @endif
@@ -152,7 +154,7 @@
                     <h5 class="mb-0"> {{ __('adminstaticword.HighestScore') }} <span class="badge bg-label-primary ms-1">{{$Rank_list[0]->get_marks}}<sub>/{{$my_rank->total_marks}}</sub></span> </h5>
                   </div>
                 </div>
-                <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('academic_structure.group.create')}}" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.AcademicStructure') }}">
+                <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.AcademicStructure') }}">
                   <i class="ti ti-download me-1"></i>{{ __('frontstaticword.Download') }} {{ __('frontstaticword.Report') }}
                 </a>
               </div>
@@ -212,7 +214,7 @@
           <th>{{ __('adminstaticword.YourScore') }}</th>
           <th>{{ __('adminstaticword.Correct') }}</th>
           <th class="border-bottom">{{ __('adminstaticword.Partially') }} {{ __('adminstaticword.Correct') }}</th>
-          <th>{{ __('adminstaticword.In') }} {{ __('adminstaticword.Correct') }}</th>
+          <th>{{ __('adminstaticword.InCorrect') }}</th>
           <th>{{ __('adminstaticword.Not') }} {{ __('adminstaticword.Attempted') }}</th>
           {{-- <th>{{ __('adminstaticword.Time') }} {{ __('adminstaticword.Taken') }}</th> !--}}
           {{-- <th class="text-center">{{ __('adminstaticword.Result') }}</th> !--}}

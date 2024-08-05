@@ -21,6 +21,8 @@ use App\AcademicStructModel;
 use App\AnnouncementModel;
 use App\Course;
 use App\Terms;
+use App\CommonModel;
+use App\UniversityProgramModel;
 
 
 class AnnouncementsContoller extends Controller
@@ -67,17 +69,23 @@ class AnnouncementsContoller extends Controller
           ->addColumn('title', function($row){
             return '<a href="'.route('announcement.view',$row->announcements_id).'">'.$row->title.'</a>';
           })
+          ->addColumn('program', function ($row) {
+            return !empty($row->program) ? $row->program : '-';
+          })
+          ->addColumn('course', function ($row) {
+              return !empty($row->course) ? $row->course : '-';
+          })
           ->addColumn('action', function($row){
               $btn = '';
               if(permissionCheck(['announcement_update','announcement_delete','All Permission'])) {
                 $btn = '<div class="d-inline-block">
                       <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
-                      <div class="dropdown-menu dropdown-menu-end m-0">';
+                      <div class="dropdown-menu dropdown-menu-end m-0 position-fixed">';
                   $btn.= '<a href="'.route('announcement.view', $row->announcements_id).'" class="dropdown-item">'.__('adminstaticword.View').' '.__('adminstaticword.Announcements').'</a>';
 
                   if(permissionCheck(['announcement_update'])){ 
                     $btn.= '<div class="dropdown-divider"></div>
-                        <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->announcements_id.'" data-action="'.route('announcement.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>';
+                        <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->announcements_id.'" data-action="'.route('announcement.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Activate" : "Inactivate").'</a>';
                   }
 
                   if(permissionCheck(['announcement_delete'])){ 
@@ -138,6 +146,7 @@ class AnnouncementsContoller extends Controller
           $input['publish_on'] = Carbon::createFromFormat('d-m-Y',$request->publish_on)->format('Y-m-d');
           $input['expires_on'] = Carbon::createFromFormat('d-m-Y',$request->expires_on)->format('Y-m-d');
           $input['client_id'] = Auth::User()->client_id;
+          $input['university_program_id'] = $request->university_program_id;
           $input['term_id'] = !empty($active_term) ? $active_term->term_id : NULL;
           $input['created_by'] = Auth::User()->id;
           $data = AnnouncementModel::create($input);
@@ -179,6 +188,9 @@ class AnnouncementsContoller extends Controller
         }
       }
     } else {
+      $this->data['academic_structure'] = AcademicStructModel::get_acccount_structure();
+
+      
       $this->data['programs'] = ProgramModel::where('client_id', '=' , Auth::User()->client_id)->orderBy("name")->get();
       $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
 
@@ -220,6 +232,7 @@ class AnnouncementsContoller extends Controller
           $input = $request->all();
           $input['publish_on'] = Carbon::createFromFormat('d-m-Y',$request->publish_on)->format('Y-m-d');
           $input['expires_on'] = Carbon::createFromFormat('d-m-Y',$request->expires_on)->format('Y-m-d');
+          $input['university_program_id'] = $request->university_program_id;
           $input['client_id'] = Auth::User()->client_id;
           $input['updated_by'] = Auth::User()->id;
           $data->update($input);
@@ -258,10 +271,60 @@ class AnnouncementsContoller extends Controller
       }
     } else {
       $this->data['id'] = $id;
+
+      $this->data['academic_structure'] = AcademicStructModel::get_acccount_structure();
+
+
       $this->data['row'] = AnnouncementModel::findOrFail($id);
+
+
+      $ChildAccount = CommonModel::childAccountStructure($this->data['row']->academic_group_id);
+      
+      $university_program = UniversityProgramModel::leftJoin('adm_tran_academic_struct as as','as.academic_struct_id','adm_mst_university_program.academic_struct_id')
+      ->leftJoin('adm_mst_award as a', 'a.award_id', 'adm_mst_university_program.award_id')
+      ->leftJoin('adm_mst_program as amp', 'amp.program_id', 'adm_mst_university_program.duration')
+                              ->where('adm_mst_university_program.client_id', '=' , Auth::User()->client_id);
+        if(!empty($ChildAccount))
+        {
+          $university_program = $university_program->whereIn('adm_mst_university_program.academic_struct_id',$ChildAccount);
+        }
+        $this->data['university_program'] = $university_program->select('adm_mst_university_program.name','adm_mst_university_program.university_program_id')->get();
+
+
+      $university_program_course = DB::table('adm_mst_university_program_course as upc');
+      $university_program_course = $university_program_course->Join('adm_mst_courses as mc', 'mc.mst_courses_id', 'upc.mst_courses_id');
+      $university_program_course = $university_program_course->Join('courses as c', 'c.mst_courses_id', 'upc.mst_courses_id');
+      $university_program_course = $university_program_course->where('upc.university_program_id', $this->data['row']->university_program_id);
+      $university_program_course = $university_program_course->where('upc.client_id', Auth::User()->client_id);
+      $university_program_course = $university_program_course->select('mc.course_name','c.id as course_id');
+      $this->data['university_program_course'] = $university_program_course->get();
+
+
+      $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+
+        $course_id = $this->data['row']->course_id;
+        $section = DB::table('adm_trn_course_user as cu');
+        $section = $section->join('adm_mst_section',function($join) use($parentChildAccount){
+            $join->on('cu.section_id','adm_mst_section.section_id');
+            if(!empty($parentChildAccount))
+            {
+                $join->where(function($con) use($parentChildAccount){
+                    $con->whereIn('adm_mst_section.academic_struct_id',$parentChildAccount)
+                    ->orWhereNull('adm_mst_section.academic_struct_id');
+                });
+            }  
+        });
+
+        $section = $section->where('cu.course_id', $course_id);
+        $section = $section->groupBy('adm_mst_section.section_id');
+        $this->data['section_bycourse'] = $section->select('adm_mst_section.name','adm_mst_section.section_id')->get();
+
+
+
+
       $this->data['programs'] = ProgramModel::where('client_id', '=' , Auth::User()->client_id)->orderBy("name")->get();
       $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
-      $this->data['academic_structure'] = AcademicStructModel::get_structures(Auth::user()->client_id,$this->data['row']->academic_group_id);
+    //  $this->data['academic_structure'] = AcademicStructModel::get_structures(Auth::user()->client_id,$this->data['row']->academic_group_id);
 
        $course_sections = DB::table('adm_trn_course_user as cu')
                         ->join('adm_mst_section as sec','sec.section_id','cu.section_id')
@@ -373,5 +436,52 @@ class AnnouncementsContoller extends Controller
           }
       }
     }
-  } 
+  }
+
+  public function getProgramByAcademicGroup(Request $request)
+  {
+      $ChildAccount = CommonModel::childAccountStructure($request->academic_group_id_new);
+      // dd($parentChildAccount);
+      $programs = UniversityProgramModel::leftJoin('adm_tran_academic_struct as as','as.academic_struct_id','adm_mst_university_program.academic_struct_id')
+      ->leftJoin('adm_mst_award as a', 'a.award_id', 'adm_mst_university_program.award_id')
+      ->leftJoin('adm_mst_program as amp', 'amp.program_id', 'adm_mst_university_program.duration')
+                              ->where('adm_mst_university_program.client_id', '=' , Auth::User()->client_id);
+        if(!empty($ChildAccount))
+        {
+          $programs = $programs->whereIn('adm_mst_university_program.academic_struct_id',$ChildAccount);
+        }
+        $programs = $programs->pluck('adm_mst_university_program.name','adm_mst_university_program.university_program_id');//dd($programs);
+      //$academic_group_id = $request['academic_group_id'];
+      //$course = Course::where('academic_group_id', $academic_group_id);
+      //$course = $course->pluck('courses.title','courses.id')->all();
+      return response()->json($programs);
+  }
+
+  public function getCourseByProgramNew(Request $request)
+  {
+      $university_program_id = $request['university_program_id'];
+
+
+      $sql = DB::table('adm_mst_university_program_course as upc');
+      $sql = $sql->Join('adm_mst_courses as mc', 'mc.mst_courses_id', 'upc.mst_courses_id');
+      $sql = $sql->Join('courses as c', 'c.mst_courses_id', 'upc.mst_courses_id');
+      $sql = $sql->where('upc.university_program_id', $university_program_id);
+      $sql = $sql->where('upc.client_id', Auth::User()->client_id);
+      $sql = $sql->pluck('mc.course_name','c.id as course_id');
+      $result = $sql->all();
+
+     return response()->json($result);
+
+
+
+      // $course = UniversityProgramModel::getCourseByProgram($university_program_id);
+      // $html = '<option value="">Select Course</option>';
+      // if($course){
+      //     foreach($course as $key => $value){
+      //         $html .= '<option value="'.$value->course_id.'">'.$value->course_name.'</option>';  
+      //     }
+      // }
+      
+      // return response()->json($html);
+  }
 }

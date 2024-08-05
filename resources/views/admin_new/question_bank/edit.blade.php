@@ -1,6 +1,14 @@
 @extends(view_admin.'/layouts.master')
-@section('parent_title', __('adminstaticword.Examinations'))
-@section('parent_url',route('question.index'))
+{{-- @section('parent_title', __('adminstaticword.Examinations'))
+@section('parent_url',route('question.index')) --}}
+@section('breadcrumbs')
+<li class="breadcrumb-item">
+  <a href="javascript:void(0);">{{__('adminstaticword.Examinations')}}</a>
+</li>
+<li class="breadcrumb-item">
+  <a href={{route('question.index')}}>{{ __('adminstaticword.Question') . ' ' . __('adminstaticword.Bank') }}</a>
+</li>
+@endsection
 @section('title',  __('adminstaticword.Edit').' '. __('adminstaticword.Question'))
 @section('body')
 @if ($errors->any())

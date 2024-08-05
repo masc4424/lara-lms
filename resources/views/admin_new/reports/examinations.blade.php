@@ -56,27 +56,28 @@
         data-bs-parent="#accordionExample">
         <div class="accordion-body">
           <div class="row justify-content-center1">
-            <div class="col-md-3 mb-3">
-              <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-next-id="course_id" data-next-url="{{route('ajax.course_by_programterm_user')}}" data-next-value="{{$course_id}}" data-allow-clear="true" data-placeholder="Select Term">
-                <option value="">Term</option>
-                @foreach($terms as $term)
-                <option value="{{$term->term_id}}" {{($term->term_id==$term_id) ? 'selected' : ''}}>{{$term->term_name}}</option>
+            
+            
+            <div class="col-md-3 mb-2">
+              <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-next-id="program_id" data-next-url="{{route('ajax.getProgramListByTerm')}}" data-next-value="{{$program_id}}" data-success-next-id="course_id" data-success-next-url="{{route('ajax.course_by_programterm_user')}}" data-success-next-value="{{$course_id}}"  data-allow-clear="true" data-placeholder="Select Term" style="width:100%">
+                <option value="">Select Term</option>
+                @foreach($terms as $key=>$value)
+                <option value="{{$value->term_id}}" {{request()->term_id == $value->term_id ? 'selected' : ''}}>{{$value->term_name}}</option>
                 @endforeach
               </select>
             </div>
-            <div class="col-md-3 mb-3">
-              <select id="program_id" name="program_id" class="form-select select2 filter_multi" data-next-id="course_id" data-next-url="{{route('ajax.course_by_programterm_user')}}" data-next-value="{{$course_id}}" data-allow-clear="true" data-placeholder="Select Semester">
-                <option value="">Semester</option>
-                @foreach($programs as $program)
-                <option value="{{$program->program_id}}" {{($program->program_id==$program_id) ? 'selected' : ''}}>{{$program->name}}</option>
-                @endforeach
+            <div class="col-md-3 mb-2">
+              <select id="program_id" name="program_id" class="form-select select2 filter_multi" data-next-id="course_id" data-next-url="{{route('ajax.course_by_programterm_user')}}" data-next-value="{{$course_id}}" data-allow-clear="true" data-placeholder="Select Semester" style="width:100%">
+                <option value="">Select Semester</option>
               </select>
             </div>
-            <div class="col-md-3 mb-3">
-              <select id="course_id" name="course_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select Course" style="width:100%">
-                <option value="">Course</option>
+            <div class="col-md-3 mb-2">
+              <select id="course_id" name="course_id" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="Select Course" style="width:100%">
+                <option value="">Select Course</option>
               </select>
             </div>
+
+
             <div class="col-md-3 mb-3">
               <select id="exam_type" name="exam_type_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select Exam Type">
                 <option value="">Exam Type</option>
@@ -187,6 +188,7 @@
 <script>
   var columns = [0,1,2,3,4,5,6,7];
   var title = '';
+   $('#term_id').change()
 </script>
 <script src='{{asset(theme."assets/page/reports.js?v=".time())}}'></script>
 @endsection

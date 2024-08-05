@@ -9,8 +9,8 @@
              <label class="form-label" for="formValidationName">{{ __('adminstaticword.Program') }} <span class="text-danger">*</span></label>
             <div class="form-group">
               
-                <select id="program_id" name="program_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }}">
-                  <option value="">{{ __('adminstaticword.Select') }}</option>
+                <select id="program_id" name="program_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Program') }}">
+                  <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Program') }}</option>
                   @foreach ($programs as $program)
                   <option value="{{ $program->university_program_id }}" {{ (!empty($program_students->program_id) && $program->university_program_id==$program_students->program_id) ? 'selected' : ''}}>{{ $program->name }}</option>
                   @endforeach

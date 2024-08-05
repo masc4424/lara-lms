@@ -1,7 +1,7 @@
 <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column mt-3">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-right justify-content-md-between justify-content-start flex-md-row flex-column float-end">
-            <a href="{{route('teacher_student_view.course.announcement',$row->id)}}" class="btn btn-primary waves-effect waves-light">
-        <i class="ti ti-eye me-1"></i>Student View
+            <a href="{{route('teacher_student_view.course.announcement',$row->id)}}" class="btn btn-label-primary waves-effect waves-light">
+        <i class="ti ti-eyeglass me-1"></i>Student View
       </a>
     </div>
 </div>
@@ -28,11 +28,11 @@
 
 
             <div class="col-md-3">
-              <select id="section_id" name="section_id" class="form-select select2 announcement_search" data-allow-clear="true" data-placeholder="Section" style="width:100%">
-                <option value="">Section</option>
+              <select id="section_id" name="section_id" class="form-select select2 announcement_search" data-allow-clear="true" data-placeholder="Select Section" style="width:100%">
+                <option value="">Select Section</option>
                 <option value="All">Section</option>
             
-                <option value="wos">With Out Section</option>
+                <option value="wos">Without Section</option>
                 @foreach($course_sections as $section)
                 <option value="{{$section->section_id}}">{{$section->name}}</option>
                 @endforeach

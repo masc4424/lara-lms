@@ -39,7 +39,7 @@
 <div class="row g-2">
   <div class="col-md-2 mb-3">
     <div class="form-group">
-      <select id="course" name="course" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="{{__('adminstaticword.Course')}}">
+      <select id="course" name="course" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="{{__('adminstaticword.Course')}}" data-next-id="teacher" data-next-url="{{route('ajax.getTeacherByCourse')}}" data-next-value="teacher">
         <option value="">{{__('adminstaticword.Course')}}</option>
         @foreach($courses as $key=>$value)
         <option value="{{$value->id}}">{{$value->title}}</option>
@@ -50,10 +50,6 @@
   <div class="col-md-2 mb-3">
     <div class="form-group">
       <select id="teacher" name="teacher" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="{{__('adminstaticword.Teacher')}}">
-        <option value="">{{__('adminstaticword.Teacher')}}</option>
-        @foreach($teachers as $teacher)
-        <option value="{{$teacher->id}}">{{$teacher->full_name}}</option>
-        @endforeach
       </select>
     </div>
   </div>
@@ -112,6 +108,15 @@
               data-value="on_exam"
               checked />
             <label class="form-check-label" for="select-classes">{{__('adminstaticword.Examination')}}</label>
+          </div>
+          <div class="form-check form-check-danger mb-2">
+            <input
+              class="form-check-input input-filter"
+              type="checkbox"
+              id="select-holiday"
+              data-value="holiday"
+              checked />
+            <label class="form-check-label" for="select-classes">Holiday</label>
           </div>
         </div>
       </div>
@@ -174,289 +179,10 @@
  */
 'use strict';
 
-let date = new Date();
-let nextDay = new Date(new Date().getTime() + 24 * 60 * 60 * 1000);
-// prettier-ignore
-let nextMonth = date.getMonth() === 11 ? new Date(date.getFullYear() + 1, 0, 1) : new Date(date.getFullYear(), date.getMonth() + 1, 1);
-// prettier-ignore
-let prevMonth = date.getMonth() === 11 ? new Date(date.getFullYear() - 1, 0, 1) : new Date(date.getFullYear(), date.getMonth() - 1, 1);
-
 let events = [];
+let holidays = JSON.parse('<?php echo $holidays ?>');
 
-// let events = [
-//   {
-//     id: 1,
-//     url: '',
-//     title: 'Design Review',
-//     start: date,
-//     end: nextDay,
-//     allDay: false,
-//     extendedProps: {
-//       calendar: 'Classes'
-//     }
-//   },
-//   {
-//     id: 2,
-//     url: '',
-//     title: 'Meeting With Client',
-//     start: new Date(date.getFullYear(), date.getMonth() + 1, -11),
-//     end: new Date(date.getFullYear(), date.getMonth() + 1, -10),
-//     allDay: true,
-//     extendedProps: {
-//       calendar: 'Classes'
-//     }
-//   },
-//   {
-//     id: 3,
-//     url: '',
-//     title: 'Holiday Trip',
-//     allDay: true,
-//     start: new Date(date.getFullYear(), date.getMonth() + 1, -9),
-//     end: new Date(date.getFullYear(), date.getMonth() + 1, -9),
-//     extendedProps: {
-//       calendar: 'Holiday'
-//     }
-//   },
-//   {
-//     id: 4,
-//     url: '',
-//     title: "Doctor's Appointment",
-//     start: new Date(date.getFullYear(), date.getMonth() + 1, -11),
-//     end: new Date(date.getFullYear(), date.getMonth() + 1, -10),
-//     extendedProps: {
-//       calendar: 'Exams'
-//     }
-//   },
-//   {
-//     id: 5,
-//     url: '',
-//     title: 'Dart Game?',
-//     start: new Date(date.getFullYear(), date.getMonth() + 1, -13),
-//     end: new Date(date.getFullYear(), date.getMonth() + 1, -12),
-//     allDay: true,
-//     extendedProps: {
-//       calendar: 'Exams'
-//     }
-//   },
-//   {
-//     id: 6,
-//     url: '',
-//     title: 'Meditation',
-//     start: new Date(date.getFullYear(), date.getMonth() + 1, -13),
-//     end: new Date(date.getFullYear(), date.getMonth() + 1, -12),
-//     allDay: true,
-//     extendedProps: {
-//       calendar: 'Exams'
-//     }
-//   },
-//   {
-//     id: 7,
-//     url: '',
-//     title: 'Dinner',
-//     start: new Date(date.getFullYear(), date.getMonth() + 1, -13),
-//     end: new Date(date.getFullYear(), date.getMonth() + 1, -12),
-//     extendedProps: {
-//       calendar: 'Holiday'
-//     }
-//   },
-//   {
-//     id: 8,
-//     url: '',
-//     title: 'Product Review',
-//     start: new Date(date.getFullYear(), date.getMonth() + 1, -13),
-//     end: new Date(date.getFullYear(), date.getMonth() + 1, -12),
-//     allDay: true,
-//     extendedProps: {
-//       calendar: 'Classes'
-//     }
-//   },
-//   {
-//     id: 9,
-//     url: '',
-//     title: 'Monthly Meeting',
-//     start: nextMonth,
-//     end: nextMonth,
-//     allDay: true,
-//     extendedProps: {
-//       calendar: 'Classes'
-//     }
-//   },
-//   {
-//     id: 10,
-//     url: '',
-//     title: 'Monthly Checkup',
-//     start: prevMonth,
-//     end: prevMonth,
-//     allDay: true,
-//     extendedProps: {
-//       calendar: 'Exams'
-//     }
-//   },
-//   {
-//     id: 11,
-//     url: '',
-//     title: 'Math Class',
-//     allDay: false,
-//     start: new Date(date.getFullYear(), date.getMonth() + 1, -9),
-//     end: new Date(date.getFullYear(), date.getMonth() + 1, -9),
-//     extendedProps: {
-//       calendar: 'Classes'
-//     }
-//   }
-// ];
 
-// let events = [
-//   {
-//     id: "1",
-//     title: "MATH",
-//     start: "2023-08-12T14:00:00",
-//     end: "2023-08-12T25:15:00",
-//     routine_categories: "Classes",
-//     extendedProps: {
-//       calendar: "Classes"
-//     }
-//   },
-//   {
-//     id: "2",
-//     title: "MATH",
-//     start: "2023-08-14T14:00:00",
-//     end: "2023-08-14T25:15:00",
-//     routine_categories: "Classes",
-//     extendedProps: {
-//       calendar: "Classes"
-//     }
-//   },
-//   {
-//     id: "3",
-//     title: "MATH",
-//     start: "2023-08-15T14:00:00",
-//     end: "2023-08-15T25:15:00",
-//     routine_categories: "Classes",
-//     extendedProps: {
-//       calendar: "Classes"
-//     }
-//   },
-//   {
-//     id: "4",
-//     title: "MATH",
-//     start: "2023-08-16T14:00:00",
-//     end: "2023-08-16T25:15:00",
-//     routine_categories: "Classes",
-//     extendedProps: {
-//       calendar: "Classes"
-//     }
-//   },
-//   {
-//     id: "5",
-//     title: "MATH",
-//     start: "2023-08-17T14:00:00",
-//     end: "2023-08-17T25:15:00",
-//     routine_categories: "Classes",
-//     extendedProps: {
-//       calendar: "Classes"
-//     }
-//   },
-//   {
-//     id: "6",
-//     title: "MATH",
-//     start: "2023-08-18T14:00:00",
-//     end: "2023-08-18T25:15:00",
-//     routine_categories: "Classes",
-//     extendedProps: {
-//       calendar: "Classes"
-//     }
-//   },
-//   {
-//     id: "7",
-//     title: "MATH",
-//     start: "2023-08-21T14:00:00",
-//     end: "2023-08-21T25:15:00",
-//     routine_categories: "Classes",
-//     extendedProps: {
-//       calendar: "Classes"
-//     }
-//   },
-//   {
-//     id: "8",
-//     title: "MATH",
-//     start: "2023-08-22T14:00:00",
-//     end: "2023-08-22T25:15:00",
-//     routine_categories: "Classes",
-//     extendedProps: {
-//       calendar: "Classes"
-//     }
-//   },
-//   {
-//     id: "9",
-//     title: "MATH",
-//     start: "2023-08-23T14:00:00",
-//     end: "2023-08-23T25:15:00",
-//     routine_categories: "Classes",
-//     extendedProps: {
-//       calendar: "Classes"
-//     }
-//   },
-//   {
-//     id: "10",
-//     title: "MATH",
-//     start: "2023-08-24T14:00:00",
-//     end: "2023-08-24T25:15:00",
-//     routine_categories: "Classes",
-//     extendedProps: {
-//       calendar: "Classes"
-//     }
-//   },
-//   {
-//     id: "11",
-//     title: "MATH",
-//     start: "2023-08-27T14:00:00",
-//     end: "2023-08-27T25:15:00",
-//     routine_categories: "Classes",
-//     extendedProps: {
-//       calendar: "Classes"
-//     }
-//   },
-//   {
-//     id: "12",
-//     title: "MATH",
-//     start: "2023-08-28T14:00:00",
-//     end: "2023-08-28T25:15:00",
-//     routine_categories: "Classes",
-//     extendedProps: {
-//       calendar: "Classes"
-//     }
-//   },
-//   {
-//     id: "13",
-//     title: "MATH",
-//     start: "2023-08-29T14:00:00",
-//     end: "2023-08-29T25:15:00",
-//     routine_categories: "Classes",
-//     extendedProps: {
-//       calendar: "Classes"
-//     }
-//   },
-//   {
-//     id: "14",
-//     title: "MATH",
-//     start: "2023-08-30T14:00:00",
-//     end: "2023-08-30T25:15:00",
-//     routine_categories: "Classes",
-//     extendedProps: {
-//       calendar: "Classes"
-//     }
-//   },
-//   {
-//     id: "15",
-//     title: "MATH",
-//     start: "2023-08-31T14:00:00",
-//     end: "2023-08-31T25:15:00",
-//     routine_categories: "Classes",
-//     extendedProps: {
-//       calendar: "Classes"
-//     }
-//   }
-// ]
 </script>
 <script src='{{asset(theme."assets/page/student/calendar.js?v=".time())}}'></script>
 @endsection

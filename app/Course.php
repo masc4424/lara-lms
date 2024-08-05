@@ -2,6 +2,8 @@
 
 namespace App;
 
+use App\CommonModel;
+
 use Illuminate\Database\Eloquent\Model;
 use Spatie\Translatable\HasTranslations;
 
@@ -45,11 +47,57 @@ class Course extends Model
     {
         $client_id = Auth::User()->client_id;
 
-        $result = Course::where('client_id',$client_id)->where('is_active','y')->get();
+        $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+
+
+        $result = Course::join('adm_trn_term','adm_trn_term.term_id','courses.term_id')
+                          ->join('adm_mst_university_program_course as upc','upc.mst_courses_id','courses.mst_courses_id')
+                          ->join('adm_mst_university_program as up','up.university_program_id','upc.university_program_id')
+                          ->leftJoin('adm_trn_course_user as cu','cu.course_id','courses.id')
+                          ->leftJoin('adm_mst_program as p','p.program_id','courses.program_id')
+                          ->leftJoin('users as u','cu.user_id','u.id')
+                          ->where('courses.client_id', '=' , Auth::User()->client_id)
+                          ->where('adm_trn_term.is_active','y');
+
+        if(!empty($parentChildAccount))
+        {
+          $result = $result->whereIn('up.academic_struct_id',$parentChildAccount);
+        }
+        $result = $result->groupBy('courses.id')->select('courses.*')->get();
 
         return $result;
 
     }
+
+
+    
+    public static function getClientCourseByProgramTermUser()
+    {
+        $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+       
+        $course = Course::join('adm_trn_course_user as cs','cs.course_id','courses.id')
+                ->join('adm_mst_university_program_course as upc','upc.mst_courses_id','courses.mst_courses_id')
+                ->join('adm_mst_university_program as up','up.university_program_id','upc.university_program_id')
+                ->leftjoin('users as u','cs.user_id','u.id');
+
+        if(!empty($parentChildAccount))
+        {
+        $course = $course->whereIn('up.academic_struct_id',$parentChildAccount);
+        }         
+        $course = $course->where('courses.client_id', Auth::User()->client_id)
+        ->where('courses.is_active', 'y');
+        
+        if(Auth::User()->user_type == 't')
+        {
+        $course = $course->where('cs.user_id', Auth::User()->id);
+        }
+
+
+        $course = $course->select('courses.title','courses.id')->get();
+        return $course;
+    }
+
+
 
     public Static function getTeacherAssignCourse($user_id)
     {
@@ -103,22 +151,31 @@ class Course extends Model
 
     public static function programTearmCourse($program_id = null,$term_id=null)
     {
-
+        $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
         $sql = new Course();
+        $sql = $sql->join('adm_mst_university_program_course as upc','upc.mst_courses_id','courses.mst_courses_id');
+        $sql = $sql->join('adm_mst_university_program as up','up.university_program_id','upc.university_program_id');
+
+        if(!empty($parentChildAccount))
+        {
+        $sql = $sql->whereIn('up.academic_struct_id',$parentChildAccount);
+        }  
         if($program_id)
         {
-            $sql = $sql->where('program_id',$program_id);
+            $sql = $sql->where('courses.program_id',$program_id);
 
         }
         if($term_id)
         {
-            $sql = $sql->where('term_id',$term_id);
+            $sql = $sql->where('courses.term_id',$term_id);
         }
-        $sql = $sql->where('client_id',Auth::User()->client_id);
+        $sql = $sql->where('courses.client_id',Auth::User()->client_id);
         $sql = $sql->where('courses.is_active','y');
 
-        $sql= $sql->pluck('title','id');
+        $sql= $sql->pluck('courses.title','courses.id');
         $result = $sql->all();
+
+        
         return $result;
 
 
@@ -144,6 +201,19 @@ class Course extends Model
         return $sql_result[0]->user_id;
     }
 
+    public static function getAssignedTeacherCourse(){
+        $courses = Course::where('courses.client_id', '=' , Auth::User()->client_id)
+                    ->Join('adm_trn_course_user as cu','cu.course_id','courses.id')
+                    ->join('users as u','cu.user_id','u.id')
+                    ->where('cu.user_id',Auth::User()->id);
+                    
+        $courses =  $courses->select(['courses.id', 'course_code', 'title', 'courses.is_active'])
+                    ->selectRaw("'' as instructors")
+                    ->groupBy('courses.id')
+                    ->get();
+        return $courses;
+        
+    }
  
      
 

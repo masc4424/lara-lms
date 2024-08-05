@@ -8,9 +8,12 @@ use Maatwebsite\Excel\Events\AfterSheet;
 use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
 use PhpOffice\PhpSpreadsheet\Cell\DataValidation;
 
+use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
+
 use App\RoleModel;
 use App\CourseTypeModel;
 use App\AwardModel;
+use App\AcademicStructModel;
 use DB;
 use Auth;
 
@@ -20,6 +23,7 @@ class courseMasterExport implements FromCollection,WithHeadings,WithEvents
     protected  $selects;
     protected  $row_count;
     protected  $column_count;
+    protected $academic_structure_arr;
 
     public function __construct($program_id)
     {
@@ -47,6 +51,7 @@ class courseMasterExport implements FromCollection,WithHeadings,WithEvents
         $award_arr = array();
         $course_type_arr = array();
         $course_template_arr = array();
+        $this->academic_structure_arr = array();
 
         /*Template*/
 
@@ -57,7 +62,6 @@ class courseMasterExport implements FromCollection,WithHeadings,WithEvents
         ->where('t1.client_id',$client_id)
         ->where('t1.is_active','y')
         ->get();
-             
         if(!empty($course_template_rs))
         {
             foreach($course_template_rs as $course_template)
@@ -67,8 +71,6 @@ class courseMasterExport implements FromCollection,WithHeadings,WithEvents
         }
 
         $award = AwardModel::getAwardList($client_id);
-
-
         if(!empty($award))
         {
             foreach($award as $value)
@@ -77,10 +79,7 @@ class courseMasterExport implements FromCollection,WithHeadings,WithEvents
             }
         }
 
-
-
         $course_type_list = CourseTypeModel::where('client_id',$client_id)->where('is_active','y')->get();
-
         if(!empty($course_type_list))
         {
             foreach($course_type_list as $value)
@@ -88,13 +87,19 @@ class courseMasterExport implements FromCollection,WithHeadings,WithEvents
                $course_type_arr[]=$value->name;
             }
         }
-
-
-
-
-
-
         
+        $academic_structure = AcademicStructModel::get_acccount_structure();
+        $academic_structure_arr__ = array();
+        
+        if(!empty($academic_structure))
+        {
+            foreach($academic_structure as $value)
+            { 
+               $academic_structure_arr__[]=$value->name;
+            }
+        }
+
+        $this->academic_structure_arr = $academic_structure_arr__;
 
         $selects=[  //selects should have column_name and options
          //   ['columns_name'=>'D','options'=>$academic_struct_arr],
@@ -102,13 +107,14 @@ class courseMasterExport implements FromCollection,WithHeadings,WithEvents
             ['columns_name'=>'D','options'=>$course_template_arr],
             ['columns_name'=>'E','options'=>$award_arr],
             ['columns_name'=>'F','options'=>$course_type_arr],
-            ['columns_name'=>'G','options'=>array('Yes')]
+            ['columns_name'=>'G','options'=>array('Yes')],
+            ['columns_name'=>'O','options'=>'DepartmentList'],
           
         ];
 
 
         $this->selects=$selects;
-        $this->row_count=100;//number of rows that will have the dropdown
+        $this->row_count=400;//number of rows that will have the dropdown
         $this->column_count=90;//number of columns to be auto sized
     }
 
@@ -134,7 +140,8 @@ class courseMasterExport implements FromCollection,WithHeadings,WithEvents
             'Internal Marks',
             'L',
             'T',
-            'P'
+            'P',
+            'Account'
            
         ];
     }
@@ -145,11 +152,17 @@ class courseMasterExport implements FromCollection,WithHeadings,WithEvents
      */
     public function registerEvents(): array
     {
+
+        
         return [
             // handle by a closure.
             AfterSheet::class => function(AfterSheet $event) {
                 $row_count = $this->row_count;
                 $column_count = $this->column_count;
+
+                // Add department list to a new sheet and create named range
+                $this->addNamedRange($event->sheet->getDelegate(), 'DepartmentList', $this->academic_structure_arr);
+
                 foreach ($this->selects as $select){
                     $drop_column = $select['columns_name'];
                     $options = $select['options'];
@@ -166,7 +179,11 @@ class courseMasterExport implements FromCollection,WithHeadings,WithEvents
                     $validation->setError('Value is not in list.');
                     $validation->setPromptTitle('Pick from list');
                     $validation->setPrompt('Please pick a value from the drop-down list.');
-                    $validation->setFormula1(sprintf('"%s"',implode(',',$options)));
+                    if (is_array($options)) {
+                        $validation->setFormula1(sprintf('"%s"', implode(',', $options)));
+                    } else {
+                        $validation->setFormula1(sprintf('=%s', $options)); // Using named range
+                    }
 
 
                     // clone validation to remaining rows
@@ -185,4 +202,29 @@ class courseMasterExport implements FromCollection,WithHeadings,WithEvents
             },
         ];
     }
+
+
+    private function addNamedRange(Worksheet $worksheet, $name, $data)
+    {
+
+        
+        $spreadsheet = $worksheet->getParent();
+        $newSheet = $spreadsheet->createSheet();
+        $newSheet->setTitle('DataLists');
+
+        // Add data to the new sheet
+        foreach ($data as $index => $item) {
+            $newSheet->setCellValue('A' . ($index + 1), $item);
+        }
+
+        // Define the named range
+        $spreadsheet->addNamedRange(
+            new \PhpOffice\PhpSpreadsheet\NamedRange(
+                $name,
+                $newSheet,
+                '$A$1:$A$' . count($data)
+            )
+        );
+    }
+
 }

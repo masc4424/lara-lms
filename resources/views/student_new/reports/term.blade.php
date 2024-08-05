@@ -33,7 +33,7 @@
 <form class="row g-2" id="validation-form" method="get" action="{{route('student.reports.term')}}" enctype="multipart/form-data">
   <div class="col-md-2 mb-3">
     <div class="form-group">
-      <select id="program_id" name="program_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{__('adminstaticword.Programme')}}">
+      <select id="program_id" name="program_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{__('adminstaticword.Semester')}}">
         <option value="">{{__('adminstaticword.Programme')}}</option>
         @foreach($programs as $program)
         <option value="{{$program->program_id}}" {{($program->program_id==$program_id) ? 'selected' : ''}}>{{$program->name}}</option>
@@ -43,7 +43,7 @@
   </div>
   <div class="col-md-2 mb-3">
     <div class="form-group">
-      <select id="term_id" name="term_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{__('adminstaticword.Term')}}">
+      <select id="term_id" name="term_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{__('adminstaticword.Term')}}">
         <option value="">{{__('adminstaticword.Term')}}</option>
         @foreach($terms as $term)
         <option value="{{$term->term_id}}" {{($term->term_id==$term_id) ? 'selected' : ''}}>{{$term->term_name}}</option>

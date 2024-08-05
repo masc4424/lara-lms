@@ -62,7 +62,7 @@ class ExaminationContoller extends Controller
           $btn = '<div class="d-inline-block">
                     <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                     <div class="dropdown-menu dropdown-menu-end m-0">
-                      <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->program_id.'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>
+                      <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->program_id.'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Activate" : "Inactivate").'</a>
                       <div class="dropdown-divider"></div>
                       <form class="form-delete" id="form_delete_'.$row->program_id.'" data-title="'.$row->name.'" action="'.route("courseprogram.delete",$row->program_id).'" method="post">
                       '.csrf_field().'
@@ -148,6 +148,7 @@ class ExaminationContoller extends Controller
           ) AS t_s_status
       ON
           t_s_status.examination_id = adm_tran_examination.examination_id
+      WHERE adm_tran_examination.exam_type = 'e'
       GROUP BY
           adm_tran_examination.examination_id;
 
@@ -442,7 +443,7 @@ class ExaminationContoller extends Controller
           }
           else
           {
-            $btn = '<span class="badge  bg-label-danger">No submit</span>';
+            $btn = '<span class="badge  bg-label-danger">Not submitted</span>';
 
           }
 

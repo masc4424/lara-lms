@@ -298,25 +298,74 @@ class ExaminationModel extends Model
 
     }
 
-		public Static function getStudentsByExamination($client_id,$examination_id,$attendence_status_in_centre = 'p')
+		public Static function getStudentsByExamination($client_id,$examination_id,$attendence_status_in_centre = 'p',$section_id,$section_id_two,$section_id_three)
 		{
-			return DB::table('adm_tran_assign_exam_student as aes')
+			$student = DB::table('adm_tran_assign_exam_student as aes')
 									->join('users as u','u.id','aes.student_id')
+									->join('adm_tran_program_student as tps','tps.user_id','u.id')
+
+
 									->where('aes.client_id',$client_id)
 									->where('aes.examination_id',$examination_id)
 									->where('u.user_type','s')
 									->whereRaw("IF('".$attendence_status_in_centre."' = 'p', aes.attendence_status_in_centre = 'p', aes.attendence_status_in_centre != 'p')")
 									->groupBy('aes.assign_exam_student_id')
-									->select('aes.assign_exam_student_id','aes.attendence_status_in_centre','u.full_name','u.email')
-									->get();
+									->select('aes.assign_exam_student_id','aes.attendence_status_in_centre','u.full_name','u.email');
+
+			if($section_id)
+	        {
+	            $student =  $student->where('tps.section_id',$section_id);
+	        }
+	        if($section_id_two)
+	        {
+	            $student =  $student->where('tps.section_id_2',$section_id_two);
+	        }
+	        if($section_id_three)
+	        {
+	            $student =  $student->where('tps.section_id_3',$section_id_three);
+	        }
+
+			return $student = $student->get();
 									
 		}
 
 		public Static function getClientExaminationCount($client_id)
 		{
+
+			$parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+
+
+
+			$subQuery = DB::table('adm_mst_examination_configuration_details as ecd')
+				->join('courses as c', function ($join) {
+				$join->on('c.id', '=', 'ecd.course_id')
+				->orWhereNull('ecd.course_id');
+				})
+				->join('adm_mst_courses as mc', 'mc.mst_courses_id', '=', 'c.mst_courses_id')
+				->join('adm_trn_term as t', 't.term_id', '=', 'c.term_id')
+				->join('adm_mst_university_program_course as upc', 'upc.mst_courses_id', '=', 'mc.mst_courses_id')
+				->join('adm_mst_university_program as up', 'up.university_program_id', '=', 'upc.university_program_id')
+				->where('t.is_active', 'y');
+
+				if(!empty($parentChildAccount))
+		        {
+		          $subQuery = $subQuery->whereIn('up.academic_struct_id',$parentChildAccount);
+		        }
+
+
+				$subQuery = $subQuery->groupBy('ecd.examination_configuration_id')
+				->select('ecd.examination_configuration_id');
+
+
+
+
 			$current_datetime = date('Y-m-d H:i:s');
 			return  DB::table('adm_tran_examination as e')
 								->join('adm_mst_examination_configuration as ec', 'ec.examination_configuration_id', '=', 'e.exam_configuration_id')
+								->joinSub($subQuery, 't1', function ($join) {
+								$join->on('t1.examination_configuration_id', '=', 'ec.examination_configuration_id');
+								})
+
 								->where('e.client_id', $client_id)
 								->where('e.exam_type', 'e')
 								->whereNotNull('e.start_time')

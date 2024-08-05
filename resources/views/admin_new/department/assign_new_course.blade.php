@@ -2,7 +2,13 @@
 @section('title', __('adminstaticword.Courses'))
 @section('breadcrumbs')
 <li class="breadcrumb-item">
-  <a href="{{route('universityprogram.index')}}">{{__('adminstaticword.university_program')}}</a> 
+  <a href="javascript:void(0);">Account Management</a>
+</li>
+<li class="breadcrumb-item">
+  <a href={{route('department.index')}}>Department</a>
+</li>
+<li class="breadcrumb-item">
+  <a href={{route('universityprogram.index')}}>{{__('adminstaticword.university_program')}}</a>
 </li>
 @endsection
 @section('body')

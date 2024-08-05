@@ -1,6 +1,16 @@
 @extends(view_admin.'/layouts.master')
-
-@section('title', __('adminstaticword.Student').' '.__('adminstaticword.Marksheet').' '.__('adminstaticword.Print'))
+@section('breadcrumbs')
+<li class="breadcrumb-item">
+  <a href="javascript:void(0);">{{__('adminstaticword.Examinations')}}</a>
+</li>
+<li class="breadcrumb-item">
+  <a href="javascript:void(0);">Post-Examination</a>
+</li>
+<li class="breadcrumb-item">
+  <a href="javascript:void(0);">Print</a>
+</li>
+@endsection
+@section('title', 'Marks')
 @section('body')
 
 @if(Session::has('success'))
@@ -68,8 +78,8 @@
 						
 							<div class="col-md-3">
 								 <label class="form-label" for="basic-default-fullname">{{__('adminstaticword.Schedule')}}</label>
-                <select id="examination_schedule" class="form-select select2 filter_data" name="examination_schedule_id" data-next-id="examination_schedule_details" data-next-url="{{route('ajax.examScheduleDetailsByexamSchedule')}}" data-next-value="" data-placeholder="{{__('adminstaticword.All')}} {{__('adminstaticword.Schedule')}}">
-                <option value="">{{__('adminstaticword.Select')}} {{__('adminstaticword.Schedule')}}</option>
+                <select id="examination_schedule" class="form-select select2 filter_data" name="examination_schedule_id" data-next-id="examination_schedule_details" data-next-url="{{route('ajax.examScheduleDetailsByexamSchedule')}}" data-next-value="" data-placeholder="{{__('adminstaticword.All')}} {{__('adminstaticword.Schedules')}}">
+                <option value="">{{__('adminstaticword.Select')}} {{__('adminstaticword.Schedules')}}</option>
                   @foreach($schedule_list as $schedule)
                   <option value="{{$schedule->examination_schedule_id }}">{{$schedule->schedule_title}}</option>
                   @endforeach
@@ -87,8 +97,8 @@
 
 								<div class="col-md-3 mb-3">
 									<label class="form-label" for="basic-default-country">{{__('adminstaticword.Venue')}}</label>
-		              <select class="form-select select2" id="examination_schedule_venue" name="examination_schedule_venue"  data-placeholder="{{__('adminstaticword.All')}} {{__('adminstaticword.Venue')}}">
-		                <option value="">{{__('adminstaticword.Select')}} {{__('adminstaticword.Venue')}}</option>
+		              <select class="form-select select2" id="examination_schedule_venue" name="examination_schedule_venue"  data-placeholder="{{__('adminstaticword.All')}} {{__('adminstaticword.Venues')}}">
+		                <option value="">{{__('adminstaticword.Select')}} {{__('adminstaticword.Venues')}}</option>
 		              </select>
 								</div>
 

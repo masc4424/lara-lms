@@ -36,7 +36,7 @@ class CourseTemplateController extends Controller
                       <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                       <div class="dropdown-menu dropdown-menu-end m-0">';
                         if(permissionCheck(['course_template_update','All Permission'])) {
-                        $btn.= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->course_template_header_id.'" data-action="'.route('coursetemplate.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>
+                        $btn.= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->course_template_header_id.'" data-action="'.route('coursetemplate.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Activate" : "Inactivate").'</a>
                                 <div class="dropdown-divider"></div>';
                         }
                         if(permissionCheck(['course_template_delete','All Permission'])) {

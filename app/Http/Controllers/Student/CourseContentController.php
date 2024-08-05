@@ -22,11 +22,80 @@ use App\Models\PollContentModel;
 
 class CourseContentController extends Controller
 {
-
   public function content(Request $request, $id)
   {
     $userId = Auth::User()->is_student_view == 'y' ? Auth::User()->student_view_id : Auth::User()->id;
+    $course = Course::find($id);
+    $section_id = NULL;
+    if($course->contain_seperation == 'n' && DB::table('adm_tran_course_student')->where('course_id', $id)->where('user_id', $userId)->exists())
+    {
+      $section_id = DB::table('adm_tran_course_student')->where('course_id', $id)->where('user_id', $userId)->first()->section_id;
+    }
+    $this->data['row'] = Course::find($id);
+    $this->data['title'] = __('adminstaticword.Contents');
+    $structures = CourseStructureModel::join('courses as c', 'c.id', '=', 'adm_tran_course_structure.course_id')
+                                      ->join('adm_tran_course_template as ct1', 'adm_tran_course_structure.course_template_id', 'ct1.course_template_id')
+                                      ->leftJoin('adm_tran_course_template as ct2','ct2.parent_course_template_id','ct1.course_template_id')
+                                      ->where('course_id', $course->id)
+                                      ->where('adm_tran_course_structure.is_active', '=' , 'y');
+                                      if($section_id) {
+                                        $structures = $structures->where('adm_tran_course_structure.section_id',$section_id);
+                                      }
+    $structures = $structures->get([
+      'adm_tran_course_structure.course_structure_id',
+      'adm_tran_course_structure.course_template_id',
+      'ct1.parent_course_template_id',
+      'ct1.name as template_name',
+      'adm_tran_course_structure.course_id',
+      'adm_tran_course_structure.parent_course_structure_id',
+      'adm_tran_course_structure.title',
+      'adm_tran_course_structure.is_active',
+      'ct1.is_leaf_node',
+      'ct2.course_template_id as child_template_id',
+      'ct2.name as child_template_name',
+    ]);
+    $contents = CourseStructureContentSessionModel::join('adm_tran_course_structure','adm_tran_course_structure.course_structure_id','adm_tran_course_structure_content_session.course_structure_id')
+                                                  ->join('adm_tran_course_content', 'adm_tran_course_structure_content_session.course_content_id', '=', 'adm_tran_course_content.course_content_id')
+                                                  ->join('adm_mst_media_type', 'adm_tran_course_content.media_type_id', '=', 'adm_mst_media_type.media_type_id')
+                                                  ->leftJoin('adm_tran_course_student_performance',function($join) use($userId) {
+                                                    $join->on('adm_tran_course_student_performance.course_structure_content_session_id','adm_tran_course_structure_content_session.course_structure_content_session_id')
+                                                    ->where('student_id', $userId);
+                                                  })
+                                                  ->where('adm_tran_course_structure.course_id',$course->id)
+                                                  ->where('adm_tran_course_structure_content_session.is_active', '=', 'y');
+                                                  if($section_id) {
+                                                    $contents = $contents->where('adm_tran_course_structure.section_id',$section_id);
+                                                  }
+    $contents = $contents->get([
+      'adm_tran_course_structure_content_session.*',
+      'adm_tran_course_content.media_type_id',
+      'adm_tran_course_content.media_title',
+      'adm_tran_course_content.media_content',
+      'adm_tran_course_content.media_path',
+      'adm_mst_media_type.name',
+      'adm_mst_media_type.code',
+      'adm_mst_media_type.icon',
+      'adm_tran_course_student_performance.course_student_performance_id'
+    ]);
+    $this->data['structure_hierarchy'] = CourseStructureHelper::get_structure_hierarchy($id, $course->course_template_header_id, $structures->toArray(), array(), $contents->toArray(), 's', 0);
+    $templates = CourseTemplateModel::where('course_template_header_id',$this->data['row']->course_template_header_id)->orderBy("parent_course_template_id");
+    $this->data['template_names'] = '';
+    if($templates->count()>0)
+    {
+      $template_names = $templates->pluck('name')->toArray();
+      $this->data['template_names'] = implode(', ',$template_names);
+    }
+    $this->data['templates'] = $templates->get();
+    $this->data['custom_js'] = 'course_contents.js';
+    $this->data['tab_content'] = view(view_student.'.course.tabs.contents', $this->data)->render();
+    return view(view_student.'.course.form', $this->data);
+  }
+
+  public function content_bkp(Request $request, $id)
+  {
+    $userId = Auth::User()->is_student_view == 'y' ? Auth::User()->student_view_id : Auth::User()->id;
     if ($request->ajax()) {
+
       $course = Course::find($id);
       $section_id = NULL;
       if($course->contain_seperation == 'n')
@@ -116,6 +185,18 @@ class CourseContentController extends Controller
                 else if($exam_status->exam_scheduled_status == 'completed'){
                   $html .= '<div class="d-flex">';
                     if($exam_status->result_publish_type == 'i' || $exam_status->result_process_status == 'c'){
+
+
+                        if($exam_status->exam_review_by_student=='y')
+                        {
+
+                        $html .= '
+                          <div class="text-md-end w-100 pb-1"><a href="'.route("myexams.view_exam_paper",$exam_status->assign_exam_student_id).'" class="btn btn-sm me-1 btn-label-success" title="View Solution"><i class="fa fa-id-card-o"></i>View Exam Paper</a></div>';
+
+                        }
+
+
+
                         $html .= '
                         <div class="text-md-end w-100 pb-1"><a href="'.route("myexams.result",$exam_status->assign_exam_student_id).'" class="btn btn-sm me-1 btn-label-success" title="Show Result"><i class="fa fa-id-card-o"></i> Show Result</a></div>
                         <div class="text-md-end w-px-250 pb-1"><form class="pre-process-examination" name="pre_process_examination" method="post" action="'.Route("myexams.reattempt_exam",["slug" => str_slug($exam_status->name),"id" => $exam_status->examination_id]).'")">'.csrf_field().'<button type="submit" name="processed_examination" class="btn-sm me-1 btn btn-label-primary">Reattempt Exam</button></form></div>';
@@ -175,6 +256,14 @@ class CourseContentController extends Controller
             } else {
               $total_red_performance_percentage = 0;
             }
+            // Determine the data-color attribute based on the percentage
+            if ($total_red_performance_percentage <= 30) {
+              $data_color = 'danger'; // Red
+            } elseif ($total_red_performance_percentage <= 75) {
+                $data_color = 'warning'; // Yellow
+            } else {
+                $data_color = 'success'; // Green
+            }
             if($total_red_performance_percentage) {
               $html .= '<div class="card accordion-item border">
               <h2 class="accordion-header d-flex align-items-center">
@@ -196,7 +285,7 @@ class CourseContentController extends Controller
               <div class="align-items-center gap-2 user-progress w-px-100">
                 <h6 class="mb-0">'.round($total_red_performance_percentage).'% done</h6>
               </div>
-              <div class="chart-progress" data-color="secondary" data-series="'.round($total_red_performance_percentage).'"></div>
+              <div class="chart-progress" data-color="'.$data_color.'" data-series="'.round($total_red_performance_percentage).'"></div>
               </div>';      
 
             } else {
@@ -257,8 +346,10 @@ class CourseContentController extends Controller
                         ->join('adm_mst_media_type', 'adm_tran_course_content.media_type_id', '=', 'adm_mst_media_type.media_type_id')
                         ->where('course_structure_content_session_id', '=' ,$course_structure_content_session_id)
                         ->first(['course_structure_content_session_id','course_structure_id','media_title','media_content','media_path','code']);
+   
     //Add Performance Data to CourseStudentPerformance Table
     CourseStudentPerformanceModel::addCourseContentPerformanceData($id, $cid);
+
     if($get_media_title->code == 'link')
     {
       $this->data['row'] = Course::find($id);
@@ -267,9 +358,7 @@ class CourseContentController extends Controller
       $this->data['title'] = __('adminstaticword.Contents');
       return view(view_student.'.course.form_viewlink', $this->data);
     }
-    else if($get_media_title->code == 'quiz' || $get_media_title->code == 'assignment'){
-      return redirect()->route('myexams.preprocessing',['exam',$get_media_title->media_path]);
-    }
+
     else
     {
       //View Content
@@ -326,6 +415,7 @@ class CourseContentController extends Controller
       $this->data['pollQuestions'] = PollContentModel::getPollVoting($course_structure_content_session->media_content,$userId);
       //dd($this->data['pollQuestions']);
       $this->data['pollTotalQuestions'] = count($this->data['pollQuestions']);
+      $this->data['peer_response'] = $pollSettings->peer_response;
       $this->data['custom_js'] = 'poll_response.js';
       $this->data['tab_content'] = view(view_student.'.course.tabs.view_poll', $this->data)->render();
     }

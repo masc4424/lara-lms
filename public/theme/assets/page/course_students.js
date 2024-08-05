@@ -51,11 +51,25 @@ $(function () {
       dom: '<"row"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6 d-flex justify-content-center justify-content-md-end"f>><"table-responsive"t><"row"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
       order: [],
       select: {
-        style: 'multi'
+        style: 'multi',
+        selector: 'td:first-child .dt-checkboxes'
       }
     };
     loadDT(dt_ajax_table, config);
   }
+
+  $(document).on('click', '#search', function() {
+    config.data = {
+      //term_id : $('#term_id').val(),
+      university_program_id : $('#university_program_id').val(),
+      section_id : $('#section_id').val(),
+      section_id2 : $('#section_id2').val(),
+      section_id3 : $('#section_id3').val(),
+      datatable:true,
+      assigned:true
+    };
+    loadDT(dt_ajax_table, config);
+  });
 
   // Filter form control to default size
   // ? setTimeout used for multilingual table initialization
@@ -253,6 +267,101 @@ $(function () {
 
 // End of bulk upload
 
+
+});
+
+$(document).ready(function() {
+  var dt_ajax_table = '.datatables-ajax';
+
+  if (dt_ajax_table.length > 0) {
+    var config = {
+      url: $(".card-datatable").data('action'),
+      data: {
+        datatable: true,
+        assigned: true
+      },
+      language: {
+        searchPlaceholder: "Search student here",
+      },
+      columns: [
+        { data: 'course_student_id', width: '5%' },
+        { data: 'student_name', name: 'student_name', width: '25%' },
+        { data: 'email', name: 'email', width: '30%' },
+        { data: 'roll_no', name: 'roll_no', width: '20%' },
+        { data: 'action', name: 'action', width: '20%', orderable: false, searchable: false, className: "text-center" }
+      ],
+      columnDefs: [
+        {
+          targets: 0,
+          searchable: false,
+          orderable: false,
+          render: function (data, type, full, meta) {
+            return '<input type="checkbox" class="dt-checkboxes form-check-input" name="course_student_id[]" value="' + data + '">';
+          },
+          checkboxes: {
+            selectRow: false,
+            selectAllRender: '<input type="checkbox" class="form-check-input">'
+          }
+        },
+        {
+          targets: 2,
+          render: function (data, type, full, meta) {
+            var email = full['email'];
+            return '<a href="mailto:' + email + '">' + email + '</a>';
+          }
+        },
+        { targets: 3, orderable: false }
+      ],
+      dom: '<"row"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6 d-flex justify-content-center justify-content-md-end"f>><"table-responsive"t><"row"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
+      order: [],
+      select: {
+        style: 'multi',
+        selector: 'td:first-child .dt-checkboxes'
+      }
+    };
+
+    loadDT(dt_ajax_table, config);
+  }
+
+  // Handle delete button click
+  $(document).on('click', '.delete-btn', function(e) {
+    e.preventDefault();
+    var form = $(this).closest('form');
+    var studentName = form.data('title');
+
+    // Show confirmation modal
+    Swal.fire({
+      title: 'Are you sure you want to delete ' + studentName + '?',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Yes',
+      cancelButtonText: 'No',
+      customClass: {
+        confirmButton: 'btn btn-primary me-3',
+        cancelButton: 'btn btn-label-secondary'
+      },
+      buttonsStyling: false
+    }).then(function (result) {
+      if (result.value) {
+        $.ajax({
+          url: form.attr('action'),
+          type: 'POST',
+          data: form.serialize(),
+          success: function(response) {
+            if (response.status === 'true') {
+              toastr.success(response.success);
+              loadDT(dt_ajax_table, config); // Reload DataTable on success
+            } else {
+              toastr.error('Failed to delete student.');
+            }
+          },
+          error: function() {
+            toastr.error('Something went wrong! Please try again.');
+          }
+        });
+      }
+    });
+  });
 
 });
 

@@ -66,8 +66,8 @@
               </select>
             </div>
             <div class="col-md-3 mb-3">
-              <select id="section_id" name="section_id" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.All')}} {{__('adminstaticword.Section')}}">
-                <option value="">{{__('adminstaticword.All')}} {{__('adminstaticword.Section')}}</option>
+              <select id="section_id" name="section_id" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.All')}} {{__('adminstaticword.SchoolType')}}">
+                <option value="">{{__('adminstaticword.All')}} {{__('adminstaticword.SchoolType')}}</option>
 
                 @foreach($section_list as $key=>$value)
 
@@ -77,6 +77,31 @@
                 @endforeach
                
               </select>
+            </div>
+
+
+            <div class="col-md-3">
+                      <select id="section_id2" name="section_id2" class="form-select select2 " data-allow-clear="true" data-placeholder="All Section" style="width:100%">
+                        <option value="">Select Section</option>
+                          @foreach($section_list as $key=>$value)
+
+                          <option value="{{$value->section_id}}">{{$value->name}}</option>
+
+
+                          @endforeach
+                      </select>
+            </div>
+
+            <div class="col-md-3">
+                      <select id="section_id3" name="section_id3" class="form-select select2 " data-allow-clear="true" data-placeholder="All Stream" style="width:100%">
+                        <option value="">Select Stream</option>
+                           @foreach($section_list as $key=>$value)
+
+                          <option value="{{$value->section_id}}">{{$value->name}}</option>
+
+
+                          @endforeach
+                      </select>
             </div>
            
           </div>
@@ -114,7 +139,7 @@
       <button class="btn btn-primary mt-3 waves-effect waves-light float-end" type="submit" data-bs-toggle="modal" data-bs-target="#pricingModal">
         Assign
       </button>
-      <a href="{{route('course.section_student',[$row->id, $active_section->section_id])}}" class="btn btn-label-secondary cancel-subscription me-2 mt-3 waves-effect float-end">Cancel</a>
+      <a href="{{route('course.section_student',[$row->id, $active_section->section_id])}}" class="btn btn-label-primary waves-effect me-2 mt-3 float-end">Cancel</a>
     </div>
   </form>
   @endif

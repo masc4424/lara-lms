@@ -19,6 +19,7 @@ return [
     'UpdatedSuccessfullyAccessCred' => 'You have successfully updated Access Credentials for :title',
     'UpdatedSuccessfullyPackage' => 'You have successfully updated Client Package for :title',
     'UpdatedSuccessfullyAccessPermission' => 'You have successfully updated Access Permissions for :title',
+    'MarkedSuccessfully' => 'You have successfully marked :title',
 
     'DeletedSuccessfully' => 'You have successfully deleted :title',
     'DeletedOneOrMoreSuccessfully' => 'You have successfully deleted one or more :title',
@@ -90,6 +91,6 @@ return [
     'NoPermission' => 'You Have No Permission to Access',
     'AttendanceRequired' => 'Attendance Required into the centre',
 
-
+    'AddError' => 'Please add data before saving',
 
 ];

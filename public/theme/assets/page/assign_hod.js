@@ -38,7 +38,9 @@ $(function () {
       order: [],
       select:{
         style:"multi",
-      }
+        selector: 'td:first-child .dt-checkboxes'
+      },
+      paging: false  // Move paging setting here
     };
     //loadDT(dt_ajax_table, config);
   }
@@ -49,7 +51,7 @@ $(function () {
         searchPlaceholder: "Search "+page2.toLowerCase()+" here",
       },
       searching: false,
-      lengthChange: false,
+      lengthChange: true,
       columns: [
         {data: 'examination_schedule_details_id', width: '2%'},
         {data: 'schedule_title', name: 'schedule_title', width: '20%'},
@@ -182,7 +184,10 @@ $(function () {
   });
 
   $(document).on('click', '#search', function() {
-    loadTabDT('unallocated') 
+    var activeTab = $('button[data-bs-toggle="tab"].active');
+    loadTabDT(activeTab.data('type'));
+    
+      
   });
 
   $('button[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
@@ -196,6 +201,7 @@ $(function () {
     //     esv = $('#examination_schedule_venue').val();
 
     var hod_user_id = $('#hod_user_id').val();
+    var schedule_id = $('#schedule_id').val();
 
         $('#hod_user_add').val(hod_user_id);
 
@@ -223,12 +229,14 @@ $(function () {
     {
       config1.data = {
         hod_user_id:hod_user_id,
+        schedule_id:schedule_id,
         datatable:true
       };
       loadDT(dt_ajax_table1, config1);
     } else {
       config2.data = {
         hod_user_id:hod_user_id,
+        schedule_id:schedule_id,
         datatable:true
       };
       loadDT(dt_ajax_table2, config2);

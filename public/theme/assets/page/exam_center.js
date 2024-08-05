@@ -100,7 +100,8 @@ $(function () {
       ],
       order: [],
       select: {
-        style: 'multi'
+        style: 'multi',
+        selector: 'td:first-child .dt-checkboxes'
       }
     };
     loadDT(dt_ajax_table, config);
@@ -114,7 +115,7 @@ $(function () {
         searchPlaceholder: "Search Student here",
       },
       scrollY: '260px',
-      info: false,
+      info: true,
       lengthChange:false,
       paging: false,
       columnDefs: [

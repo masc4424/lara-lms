@@ -1,6 +1,14 @@
 @extends(view_admin.'/layouts.master')
-@section('parent_url', route('exam_setup'))
-@section('parent_title', __('adminstaticword.Examination').' '. __('adminstaticword.Center'))
+@section('breadcrumbs')
+<li class="breadcrumb-item">
+	<a href="javascript:void(0);">{{__('adminstaticword.Examinations')}}</a>
+</li>
+<li class="breadcrumb-item">
+	<a href={{route('exam_setup')}}>{{'Online ' . __('adminstaticword.Examination') . ' ' . __('adminstaticword.Centre')}}</a>
+</li>
+@endsection
+{{-- @section('parent_url', route('exam_setup'))
+@section('parent_title', __('adminstaticword.Examination').' '. __('adminstaticword.Center')) --}}
 @section('title', __('adminstaticword.New').' '. __('adminstaticword.Examination'))
 @section('stylesheets')
 <style>
@@ -140,6 +148,14 @@
 									</div>
 								</div>
 							</div>
+              <div class="col-md-12 mt-2">
+                <div class="form-group mb-3 online_off_line">
+                  <div class="form-check-inline">
+                    <input class="form-check-input me-1" type="checkbox" name="has_manual_submit" id="has_manual_submit" value="y" checked/>
+                    <label class="form-check-label" for="has_manual_submit"> {{ __('adminstaticword.has_manual_submit') }} ?</label>
+                  </div>
+                </div>
+              </div>
 							<div class="row d-none" >
 								<div class="col-md-6">
 									<div class="form-group mb-2">

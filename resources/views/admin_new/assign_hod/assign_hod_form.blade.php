@@ -1,5 +1,15 @@
 @extends(view_admin.'/layouts.master')
-
+@section('breadcrumbs')
+<li class="breadcrumb-item">
+  <a href="javascript:void(0);">{{__('adminstaticword.Examinations')}}</a>
+</li>
+<li class="breadcrumb-item">
+  <a href="javascript:void(0);">Pre-Examination</a>
+</li>
+<li class="breadcrumb-item">
+  <a href={{route('schedule_exam_setup')}}>Schedule Examination Centre</a>
+</li>
+@endsection
 
 @section('title', $title)
 @section('stylesheets')
@@ -55,6 +65,18 @@
     <div class="card">
       <div class="card-header">
         <div class="row">
+          <div class="col-4">
+            <div>
+              <label class="form-label" for="basic-default-fullname">{{__('adminstaticword.select')}} {{__('adminstaticword.Schedule')}}</label>
+                <select id="schedule_id" class="form-select select2 filter_data" name="schedule_id" data-next-id="examination_schedule_details" data-next-value="" data-placeholder="{{__('adminstaticword.Select')}} {{__('adminstaticword.Schedule')}}">
+                <option value="">{{__('adminstaticword.Select')}} {{__('adminstaticword.Schedule')}}</option>
+                  @foreach($schedule_list as $schedule)
+                  <option value="{{$schedule->examination_schedule_id}}">{{$schedule->schedule_title}}</option>
+                  @endforeach
+              </select>
+            </div>
+          </div>
+
           <div class="col-4">
             <div>
               <label class="form-label" for="basic-default-fullname">{{__('adminstaticword.select')}} {{__('adminstaticword.HOD')}}</label>
@@ -144,7 +166,7 @@
               <button class="btn btn-primary mt-3 waves-effect waves-light float-end" data-bs-toggle="modal" data-bs-target="#pricingModal">
                   Remove
               </button>
-              <button class="btn btn-label-secondary cancel-subscription me-2 mt-3 waves-effect float-end">Cancel</button>
+              <button class="btn btn-label-primary waves-effect me-2 mt-3 float-end">Cancel</button>
               </div>
 
             </form>
@@ -186,7 +208,7 @@
                 <button id="unallocate_remove_button" class="btn btn-primary mt-3 waves-effect waves-light float-end" data-bs-toggle="modal" data-bs-target="#pricingModal">
                   Assigned
                 </button>
-                <button class="btn btn-label-secondary cancel-subscription me-2 mt-3 waves-effect float-end">Cancel</button>
+                <button class="btn btn-label-primary waves-effect me-2 mt-3 float-end">Cancel</button>
               </div>
 
             </form>

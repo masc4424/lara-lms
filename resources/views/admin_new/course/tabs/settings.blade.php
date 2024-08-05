@@ -30,11 +30,11 @@
               Basic
             </a>
           </li>      
-          <li class="nav-item">
+      {{--    <li class="nav-item">
             <a href="{{route('course.settings_course_import_export',$id)}}" class="nav-link" role="tab">
               Import/Export Course
             </a>
-          </li>
+          </li>  !--}}
         </ul>
 
 
@@ -241,30 +241,18 @@
 
         <div class="row">
           <div class="col mb-3">
-            <label for="account" class="form-label">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Account') }}</label>
             <ul class="list-group">
-              <li class="list-group-item d-flex justify-content-between flex-column">
+              <li class="d-flex justify-content-between flex-column">
                 <div class="row">
                   <div class="col-md-6 mb-2">
-                    <label for="emailBackdrop" class="form-label">{{ __('adminstaticword.Group') }} <span class="text-danger">*</span></label>
+                  <label for="dobBackdrop" class="form-label">{{ __('adminstaticword.Account') }} <span class="text-danger">*</span></label>
                     <div class="form-group">
-                      <select id="academic_group_id" name="academic_group_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select a group">
-                        <option value="">Select a group</option>
-                        @foreach($academic_structure_group as $group)
-                        <option value="{{$group->academic_group_id}}" {{(isset($row) && ($group->academic_group_id==$row->academic_group_id)) ? 'selected="selected"' : ''}}>{{$group->name}}</option>
-                        @endforeach
-                      </select>
-                    </div>
-                  </div>
-                  <div class="col-md-6 mb-2">
-                    <label for="dobBackdrop" class="form-label">{{ __('adminstaticword.Level') }} <span class="text-danger">*</span></label>
-                    <div class="form-group">
-                      <select id="academic_struct_id" name="academic_struct_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select a level">
-                        <option value="">Select a level</option>
-                        @if(isset($row) && $row->academic_struct_id)
-                        @foreach($academic_structure as $struct)
-                          <option value="{{$struct->academic_struct_id}}" {{($row->academic_struct_id == $struct->academic_struct_id) ? 'selected="selected"' : ''}}>{{$struct->struct_name}}</option>
-                        @endforeach
+                      <select id="academic_struct_id" name="academic_struct_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Account') }}">
+                        <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Account') }}</option>
+                        @if(isset($academic_structure) && !empty($academic_structure))
+                          @foreach($academic_structure as $strc)
+                          <option value="{{$strc->academic_struct_id}}" {{(isset($row) && ($strc->academic_struct_id==$row->academic_struct_id)) ? 'selected="selected"' : ''}}>{{$strc->name}}</option>
+                          @endforeach
                         @endif
                       </select>
                     </div>
@@ -314,7 +302,7 @@
       <button class="btn btn-primary mt-3 waves-effect waves-light float-end" data-bs-toggle="modal" data-bs-target="#pricingModal">
         Save
       </button>
-      <button class="btn btn-label-secondary cancel-subscription me-2 mt-3 waves-effect float-end">Cancel</button>
+      <button class="btn btn-label-primary waves-effect me-2 mt-3 float-end">Cancel</button>
     </div>
   </div>
 

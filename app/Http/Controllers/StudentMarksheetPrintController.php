@@ -80,9 +80,9 @@ class StudentMarksheetPrintController extends Controller
                             <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
 
                             <div class="dropdown-menu dropdown-menu-end m-0">
-                              <a href="'.route('student_marksheet_print.program_list_by_schedule',[$row->examination_schedule_id]).'" class="dropdown-item change-status" data-action=>'."Program wise Print".'</a>
+                              <a href="'.route('student_marksheet_print.program_list_by_schedule',[$row->examination_schedule_id]).'" class="dropdown-item change-status" data-action=>'."Program wise print".'</a>
                               <div class="dropdown-divider"></div>
-                             <a href="'.route('student_marksheet_print.marksheet_print',[$row->examination_schedule_id]).'" class="dropdown-item change-status">'."Schedule wise Print".'</a>
+                             <a href="'.route('student_marksheet_print.marksheet_print',[$row->examination_schedule_id]).'" class="dropdown-item change-status">'."Schedule wise print".'</a>
                             </div>
                           </div>';
 

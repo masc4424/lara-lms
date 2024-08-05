@@ -24,6 +24,10 @@ use App\Terms;
 use App\RoutineModel;
 use App\OMPRoutineModel;
 use App\ExaminationModel;
+use App\City;
+use App\Models\VenueModel;
+use App\CommonModel;
+use App\HolyDayCalendar;
 
 
 class RoutineController extends Controller
@@ -38,32 +42,44 @@ class RoutineController extends Controller
     if(!permissionCheck(['routine','All Permission'])){
       return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
     }
-
-
-    $this->data['holidays'] = array();
+    $this->data['holidays'] = json_encode(HolyDayCalendar::getHolidaysForRoutine(Auth::User()->client_id));
+    //$this->data['holidays'] = json_encode(['2025-01-01','2025-01-15']);
     $this->data['create_btn'] = '<div class="create-btn mt-8">Weekend - Sat, Sun <a href="javascript:void(0);">'. __('adminstaticword.Change').'</a></div>';
     $this->data['programs'] = ProgramModel::where('client_id',Auth::User()->client_id)->where('is_active','y')->get(['program_id','name']);
     $this->data['teachers'] = User::getTeacher(Auth::User()->client_id);
-
     $this->data['courses'] = Course::getClientCourse();
     $this->data['sections'] = SectionModel::getClientSection();
-
-
     return view(view_admin.'.routine.index',$this->data);
 
   }
 
   public function fetch_events(Request $request)
   {
-
-
+    $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
 
     $class_event = DB::table('adm_tran_routine as routine')
                           ->join('adm_tran_routine_header as routine_head','routine.routine_header_id','routine_head.routine_header_id')
+
+
+
+
+                          ->join('adm_mst_section as section',function($join) use($parentChildAccount){
+                              $join->on('section.section_id','routine.section_id');
+                              if(!empty($parentChildAccount))
+                              {
+                              $join->where(function($con) use($parentChildAccount){
+                              $con->whereIn('section.academic_struct_id',$parentChildAccount)
+                              ->orWhereNull('section.academic_struct_id');
+                              });
+                              }  
+                          })
+
+                          ->join('users as u', 'u.id', 'routine_head.user_id')
+
                           ->leftJoin('adm_mst_program as program','routine.program_id','program.program_id')
                           ->leftJoin('courses','routine.course_id','courses.id')
-                          ->leftJoin('adm_mst_section as section','routine.section_id','section.section_id')
-                          ->join('users as u', 'u.id', 'routine_head.user_id');
+                         
+                          ->leftJoin('adm_tran_venue as v', 'v.venue_id', 'routine.location');
 
 
 
@@ -108,64 +124,59 @@ class RoutineController extends Controller
                           concat(u.fname,' ',u.lname) as instructor_full_name,
                           routine_head.routine_type,
                           routine_head.routine_categories,
-                          routine.location,
+                          IFNULL(v.name,'N/A') as location,
+                          routine.is_conducted,
                           program.name as program_name,
                           courses.title as course_name,
                           section.name as section_name
                       ")
-                      //->limit(5)
                       ->get();
 
 
 
-     $exam_event = DB::table('adm_tran_examination')->join('adm_mst_examination_configuration_details', 'adm_mst_examination_configuration_details.examination_configuration_id', '=', 'adm_tran_examination.exam_configuration_id')
-    ->leftJoin('courses', 'courses.id', '=', 'adm_mst_examination_configuration_details.course_id')
-    ->leftJoin('adm_mst_program', 'adm_mst_program.program_id', '=', 'courses.program_id')
-    ->leftJoin('adm_tran_assign_exam_teacher', 'adm_tran_assign_exam_teacher.examination_id', '=', 'adm_tran_examination.examination_id')
-    ->leftJoin('users', 'users.id', '=', 'adm_tran_assign_exam_teacher.teacher_id')
-    ->selectRaw("
-  
+         $exam_event = DB::table('adm_tran_examination')->join('adm_mst_examination_configuration_details', 'adm_mst_examination_configuration_details.examination_configuration_id', '=', 'adm_tran_examination.exam_configuration_id')
+
+        ->leftJoin('courses', 'courses.id', '=', 'adm_mst_examination_configuration_details.course_id')
+        
+        ->leftJoin('adm_mst_program', 'adm_mst_program.program_id', '=', 'courses.program_id')
+        ->leftJoin('adm_tran_assign_exam_teacher', 'adm_tran_assign_exam_teacher.examination_id', '=', 'adm_tran_examination.examination_id')
+        ->leftJoin('users', 'users.id', '=', 'adm_tran_assign_exam_teacher.teacher_id')
+        ->selectRaw("
+          adm_tran_examination.examination_id AS id,
+          adm_tran_examination.name AS title,
+          CONCAT(DATE_FORMAT(adm_tran_examination.start_time, '%Y-%m-%d'), 'T', TIME_FORMAT(adm_tran_examination.start_time, '%H:%i:%s')) AS start,
+          CONCAT(DATE_FORMAT(adm_tran_examination.end_at, '%Y-%m-%d'), 'T', TIME_FORMAT(adm_tran_examination.end_at, '%H:%i:%s')) AS end,
+          GROUP_CONCAT(DISTINCT users.fname) AS instructor_name,
+          GROUP_CONCAT(DISTINCT users.full_name) AS instructor_full_name,
+          adm_tran_examination.exam_method AS routine_type,
+          'exam' AS routine_categories,
+          'N/A' AS location,
+          '' AS is_conducted,
+          GROUP_CONCAT(DISTINCT adm_mst_program.name) AS program_name,
+          GROUP_CONCAT(DISTINCT courses.title) AS course_name,
+          NULL AS section_name
+        ");
+        $exam_event = $exam_event->where('adm_tran_examination.client_id',Auth::User()->client_id)
+                                 ->where('adm_tran_examination.exam_type', 'e')
+                                 ->groupBy('adm_tran_examination.examination_id')
+                                 ->get();                      
+        $calendar_events = $class_event->merge($exam_event);                       
 
 
-      adm_tran_examination.examination_id AS id,
-      adm_tran_examination.name AS title,
-      adm_tran_examination.start_time AS start,
-      adm_tran_examination.end_at AS end,
-      GROUP_CONCAT(DISTINCT users.fname) AS instructor_name,
-
-      GROUP_CONCAT(DISTINCT users.full_name) AS instructor_full_name,
-
-      adm_tran_examination.exam_method AS routine_type,
-      'exam' AS routine_categories,
-      'define Venu' AS location,
-      GROUP_CONCAT(DISTINCT adm_mst_program.name) AS program_name,
-      GROUP_CONCAT(DISTINCT courses.title) AS course_name,
-      NULL AS section_name
-
-
-    ");
-    
-
-    $exam_event =  $exam_event->where('adm_tran_examination.client_id',Auth::User()->client_id);
-
-    $exam_event = $exam_event->where('adm_tran_examination.exam_type', 'e')
-    ->groupBy('adm_tran_examination.examination_id')
-    //->limit(5)
-    ->get();                      
-
-
-   $calendar_events = $class_event->merge($exam_event);                       
-
-
-   //dd($calendar_events);                       
-  $calendar_events = $calendar_events->map(function($calendar_event){
-    if(!isset($calendar_event->extendedProps)) {   // checking if a key exist
-      $array = array('calendar' => $calendar_event->routine_type.'_'.strtolower($calendar_event->routine_categories));
-      $calendar_event->extendedProps = $array;
-    }
-    return $calendar_event;
-  });
-    return \Response::json(['events' => $calendar_events]);
+       //dd($calendar_events);                       
+      $calendar_events = $calendar_events->map(function($calendar_event){
+        if(!isset($calendar_event->extendedProps)) {   // checking if a key exist
+          $array = array('calendar' => $calendar_event->routine_type.'_'.strtolower($calendar_event->routine_categories));
+          $calendar_event->extendedProps = $array;
+        }
+        if($calendar_event->routine_categories=='exam') {
+          $calendar_event->joinLink = route('myexams.preprocessing',['join-online-exam',$calendar_event->id]);
+        } else {
+          $calendar_event->joinLink = route('routine.join_online_class',$calendar_event->id); 
+        }
+        return $calendar_event;
+      });
+        return \Response::json(['events' => $calendar_events]);
   }
 
 
@@ -290,9 +301,6 @@ class RoutineController extends Controller
 
             $validator = Validator::make($request->all(),[], []);
 
-            
-
-              //dd(43645646);
 
               $validator->after(function ($validator){
               $validator->errors()->add('OMP', 'Your Routine shedule is confict');
@@ -333,10 +341,14 @@ class RoutineController extends Controller
           return back();
       } 
     }
+
+    $this->data['lest_term_id']=$lest_term_id = Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->orderBy('ordering_key','DESC')->count() ? Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->orderBy('ordering_key','DESC')->first()->term_id : -1;
+    
     $this->data['title'] = __('adminstaticword.New').' '.__('adminstaticword.Routine');
     $this->data['parent_title'] = __('adminstaticword.Routine');
     $this->data['route_list'] = route('routine.index');
     $this->data['weekdays'] = ['mon','tue','wed','thu','fri','sat','sun'];
+    $this->data['venues'] = VenueModel::all();
     //return view('admin.routine.create',$this->data);
     return view(view_admin.'.routine.form',$this->data);
   }
@@ -562,18 +574,36 @@ class RoutineController extends Controller
       return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
     }
 
+
+    
+
+
     if ($request->ajax()) {
 
       try
       {
         sleep(1);
 
+      $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+
 
 
       $shedule_list = RoutineHeaderModel::join('adm_trn_term as t','t.term_id','adm_tran_routine_header.term_id')
                           ->join('adm_mst_program as p','p.program_id','adm_tran_routine_header.program_id') 
                           ->join('courses as c','c.id','adm_tran_routine_header.course_id')
-                          ->join('adm_mst_section as s','s.section_id','adm_tran_routine_header.section_id')
+                       
+
+                          ->join('adm_mst_section as s',function($join) use($parentChildAccount){
+                              $join->on('s.section_id','adm_tran_routine_header.section_id');
+                              if(!empty($parentChildAccount))
+                              {
+                              $join->where(function($con) use($parentChildAccount){
+                              $con->whereIn('s.academic_struct_id',$parentChildAccount)
+                              ->orWhereNull('s.academic_struct_id');
+                              });
+                              }  
+                          })
+
                           ->join('users','users.id','adm_tran_routine_header.user_id');
 
           if($request->term_id)
@@ -613,7 +643,7 @@ class RoutineController extends Controller
                 $btn = '<div class="d-inline-block">
                         <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                         <div class="dropdown-menu dropdown-menu-end m-0">
-                            <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->routine_header_id.'" data-action="'.route('routine.schduleChangeStatus').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>
+                            <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->routine_header_id.'" data-action="'.route('routine.schduleChangeStatus').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Activate" : "Inactivate").'</a>
                             <div class="dropdown-divider"></div>
                             <form class="form-delete" id="form_delete_'.$row->routine_header_id.'" data-title="'.$row->routine_header_id.'" action="'.route("routine.routeScheduleDelete",$row->routine_header_id).'" method="post">
                             '.csrf_field().'

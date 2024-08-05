@@ -7,7 +7,7 @@ use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Contracts\Queue\ShouldQueue;
 
-class ForgetPassword extends Mailable
+class ResetPasswordNotification extends Mailable
 {
     use Queueable, SerializesModels;
 
@@ -30,7 +30,8 @@ class ForgetPassword extends Mailable
      */
     public function build()
     {
-        return $this->markdown('email.forgotemail')
+        return $this->markdown('email.ResetPasswordNotification')
+        ->subject('Reset your password')
         ->with('user',$this->user);
     }
 }

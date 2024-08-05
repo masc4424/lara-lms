@@ -61,6 +61,7 @@ use App\AcademicStructModel;
 use App\StudentExaminationModel;
 use App\ProctoringActionValueModel;
 use App\ProctoringResponseValueModel;
+use App\CommonModel;
 
 
 
@@ -156,9 +157,10 @@ class ExamSetupController extends Controller
 
         return DataTables::of($examinations)
               ->addIndexColumn()
-              ->addColumn('name', function($row){
+              ->addColumn('name', function($row) {
                 $duration = !empty($row->duration) ? (int)$row->duration.' Mins' : '--';
-                $btn = '<div>'.$row->name.'</div><small class="text-muted">'.__('adminstaticword.Duration').': '.$duration.'</div>';
+                $shortName = strlen($row->name) > 50 ? substr($row->name, 0, 50) . '...' : $row->name;
+                $btn = '<div>' . $shortName . '</div><small class="text-muted">' . __('adminstaticword.Duration') . ': ' . $duration . '</small>';
                 return $btn;
               })
               // ->addColumn('is_proctoring_exam', function($row){
@@ -331,8 +333,17 @@ class ExamSetupController extends Controller
 
                   if($row->require_attendance_in_centre=='y')
                   {
-                    $btn.= '<div class="dropdown-divider"></div><a href="javascript:void(0);" class="dropdown-item text-primary form-open" data-action="'.route('exam_setup.AttendanceInCenter',$row->examination_id).'" data-title="'. __("adminstaticword.Student").' '.__("adminstaticword.attendance_in_centre").'">'.__("adminstaticword.attendance_in_centre").'</a>';
-                    $btn.= '<div class="dropdown-divider"></div><a href="javascript:void(0);" class="dropdown-item text-primary form-open" data-action="'.route('exam_setup.RemoveAttendanceInCenter',$row->examination_id).'" data-title="'. __("adminstaticword.Student").' '.__("adminstaticword.Already").' '.__("adminstaticword.attended_in_centre").'">'.__("adminstaticword.Already").' '.__("adminstaticword.attended_in_centre").'</a>';
+                  //  $btn.= '<div class="dropdown-divider"></div><a href="javascript:void(0);" class="dropdown-item text-primary form-open" data-action="'.route('exam_setup.AttendanceInCenter',$row->examination_id).'" data-title="'. __("adminstaticword.Student").' '.__("adminstaticword.attendance_in_centre").'">'.__("adminstaticword.attendance_in_centre").'</a>';
+                  //  $btn.= '<div class="dropdown-divider"></div><a href="javascript:void(0);" class="dropdown-item text-primary form-open" data-action="'.route('exam_setup.RemoveAttendanceInCenter',$row->examination_id).'" data-title="'. __("adminstaticword.Student").' '.__("adminstaticword.Already").' '.__("adminstaticword.attended_in_centre").'">'.__("adminstaticword.Already").' '.__("adminstaticword.attended_in_centre").'</a>';
+
+
+
+                    $btn.= '<div class="dropdown-divider"></div><a class="dropdown-item text-primary" href="'.route('exam_setup.AttendanceInCenterNew',$row->examination_id).'" data-title="'. __("adminstaticword.Student").' '.__("adminstaticword.attendance_in_centre").'">'.__("adminstaticword.attendance_in_centre").'</a>';
+
+
+                    $btn.= '<div class="dropdown-divider"></div><a class="dropdown-item text-primary" href="'.route('exam_setup.RemoveAttendanceInCenterNew',$row->examination_id).'" data-title="'. __("adminstaticword.Student").' '.__("adminstaticword.Already").' '.__("adminstaticword.attended_in_centre").'">'.__("adminstaticword.Already").' '.__("adminstaticword.attended_in_centre").'</a>';
+
+
                   }
 
                   if($row->exam_method == 'on')
@@ -399,7 +410,7 @@ class ExamSetupController extends Controller
                   if($row->result_publish_type=='ba' && $row->result_process_status!='c')
                   {
                     $btn .=   '<div class="dropdown-divider"></div>
-                              <a href="'.route("exam_setup.resultProcess",$row->examination_id).'" class="btn btn-sm btn-icon item-edit"><button type="submit" class="dropdown-item text-warning">Result Process</button></a>';
+                              <a href="'.route("exam_setup.resultProcess",$row->examination_id).'" class="text-warning dropdown-item">Result Process</button></a>';
                   }
 
                   $btn .= '<div class="dropdown-divider"></div>
@@ -678,6 +689,7 @@ class ExamSetupController extends Controller
     			'exam_configuration_id'=>$examConfigurationId,
           'exam_method'=>$request->input('exam_method'),
           'require_attendance_in_centre'=>($request->input('exam_method')=='on' && $request->input('require_attendance_in_centre')) ? 'y' : 'n',
+          'has_manual_submit' => !empty($request->input('has_manual_submit')) ? 'y' : 'n',
     			'exam_type'=>$request->input('exam_type'),
     			'name'=>$request->input('name'),
     			'have_grace_time'=>!empty($request->input('have_grace_time'))?$request->input('have_grace_time'):'off',
@@ -787,7 +799,7 @@ class ExamSetupController extends Controller
     $this->data['course_list'] = Course::getInfo();
     $this->data['exam_type'] = $request->type;
   	$this->data['exam_type_arr'] = ['exam'=>'e','quiz'=>'q','assignment'=>'a'];
-  	$this->data['exam_type_text'] = __('adminstaticword.Exam');
+  	$this->data['exam_type_text'] = __('adminstaticword.exam');
   	if($request->type == 'quiz') {
   		$this->data['exam_type_text'] = __('adminstaticword.Quiz');
   	} else if($request->type == 'assignment') {
@@ -825,7 +837,7 @@ class ExamSetupController extends Controller
     $this->data['exam_type'] = $this->data['per_info']->exam_type ? $this->data['per_info']->exam_type :  'e';
     $this->data['exam_type_arr'] = ['e'=>'e','q'=>'q','a'=>'a'];
 
-    $this->data['exam_type_text'] = __('adminstaticword.Exam');
+    $this->data['exam_type_text'] = __('adminstaticword.exam');
 
     if($this->data['per_info']->exam_type == 'q') {
       $this->data['exam_type_text'] = __('adminstaticword.Quiz');
@@ -933,6 +945,7 @@ class ExamSetupController extends Controller
           'exam_configuration_id'=>$this->data['per_info']->examination_configuration_id,
           'exam_method'=>$request->input('exam_method'),
           'require_attendance_in_centre'=>($request->input('exam_method')=='on' && $request->input('require_attendance_in_centre')) ? 'y' : 'n',
+          'has_manual_submit' => !empty($request->input('has_manual_submit')) ? 'y' : 'n',
           //'exam_type'=>$request->input('exam_type'),
           'name'=>$request->input('name'),
           'have_grace_time'=>!empty($request->input('have_grace_time'))?$request->input('have_grace_time'):'off',
@@ -1067,7 +1080,7 @@ class ExamSetupController extends Controller
     $this->data['exam_type'] = $this->data['per_info']->exam_type;
     $this->data['exam_type_arr'] = ['e'=>'e','q'=>'q','a'=>'a'];
 
-    $this->data['exam_type_text'] = __('adminstaticword.Exam');
+    $this->data['exam_type_text'] = __('adminstaticword.exam');
 
     $this->data['exam_name'] = ExaminationNameModel::getClientExaminationName();
 
@@ -1163,7 +1176,7 @@ class ExamSetupController extends Controller
 
    
   	$this->data['exam_type'] = $request->exam_type;
-  	$this->data['exam_type_text'] = __('adminstaticword.Exam');
+  	$this->data['exam_type_text'] = __('adminstaticword.exam');
   	if($request->exam_type == 'quiz') {
   		$this->data['exam_type_text'] = __('adminstaticword.Quiz');
   	} else if($request->exam_type == 'assignment') {
@@ -1465,7 +1478,18 @@ class ExamSetupController extends Controller
     $this->data['is_new'] = AssignExamStudentModel::where('examination_id',$examination_id)->count() ? 'assing' : 'new';
 
 
+      $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
 
+      $section_list = SectionModel::where('client_id',Auth::user()->client_id)->where('is_active','y');
+      if(!empty($parentChildAccount))
+      {
+        $section_list = $section_list->where(function($con) use($parentChildAccount){
+        $con->whereIn('academic_struct_id',$parentChildAccount)
+        ->orWhereNull('academic_struct_id');
+        });
+      }
+      $section_list = $section_list->get();
+      $this->data['sections'] = $section_list;
 
 
 
@@ -1489,6 +1513,31 @@ class ExamSetupController extends Controller
 
       $questions = $questions->Join('adm_tran_assign_exam_student as aes','aes.examination_id','adm_tran_examination.examination_id');
       $questions = $questions->Join('users as u','u.id','aes.student_id');
+
+      if(Auth::user()->client_id=='29')
+      {
+        $questions = $questions->Join('adm_tran_program_student as ps',function($join)
+
+          {
+            $join->on('aes.student_id','ps.user_id')
+            ->where('ps.is_active','y');
+          });
+
+
+          if($request->input('section_id'))
+          {
+            $questions = $questions->where('ps.section_id',$request->input('section_id'));
+          }
+          if($request->input('section_id2'))
+          {
+              $questions =  $questions->where('ps.section_id_2',$request->input('section_id2'));
+          }
+          if($request->input('section_id3'))
+          {
+              $questions =  $questions->where('ps.section_id_3',$request->input('section_id3'));
+          } 
+      }
+      
 
       $questions = $questions->where('adm_tran_examination.examination_id',$examination_id);
       $questions = $questions->where('u.user_type','s');
@@ -1563,6 +1612,11 @@ class ExamSetupController extends Controller
         $join->on('aes.student_id','u.id')
         ->where('aes.examination_id',$examination_id);
       });
+
+
+      $questions = $questions->join('adm_tran_program_student as tps','tps.user_id','u.id');
+
+
       $questions = $questions->where('adm_tran_examination.examination_id',$examination_id);
 
       $questions = $questions->where('u.client_id',Auth::User()->client_id);
@@ -1575,6 +1629,20 @@ class ExamSetupController extends Controller
       {
         $questions = $questions->where('cst.section_id',$request->input('section_id'));
       }
+
+
+
+          if($request->input('section_id2'))
+          {
+              $questions =  $questions->where('tps.section_id_2',$request->input('section_id2'));
+          }
+          if($request->input('section_id3'))
+          {
+              $questions =  $questions->where('tps.section_id_3',$request->input('section_id3'));
+          }
+
+
+
 
       $questions = $questions->whereNull('aes.student_id');
       $questions = $questions->groupBy('u.id');
@@ -1633,6 +1701,8 @@ class ExamSetupController extends Controller
     $this->data['teacher_info'] = AssignExamTeacherModel::getExamTeacherStudentCount($examination_id);
     if($request->isMethod('post')) {
 
+      //dd($request->input());
+
         if($request->input('submit') == 'delete')
         {
           $validator = Validator::make($request->all(), [
@@ -1652,6 +1722,8 @@ class ExamSetupController extends Controller
 
         if ($validator->fails()) {
 
+         // dd(113123);
+
           if($request->ajax())
           {
             return response()->json([
@@ -1670,7 +1742,7 @@ class ExamSetupController extends Controller
           }
         }
 
-      
+        //dd(9999999);
      
         try {
 
@@ -1708,18 +1780,18 @@ class ExamSetupController extends Controller
 
           foreach ($teacher_array as $key => $value) {
 
-            $getAuthStructureByCourse = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id', 'adm_tran_examination.exam_configuration_id')
-            ->join('adm_tran_examination_schedule_details as esd', 'esd.examination_schedule_details_id', 'ec.examination_schedule_details_id')
-            ->join('courses','courses.id','esd.courses_id')
+            /*$getAuthStructureByCourse = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id', 'adm_tran_examination.exam_configuration_id')
+            ->join('adm_mst_examination_configuration_details as esd', 'esd.examination_configuration_id', 'ec.examination_configuration_id')
+            ->leftjoin('courses','courses.id','esd.course_id')
             ->where('adm_tran_examination.examination_id',$examination_id)
-            ->first('courses.academic_struct_id','courses.academic_group_id');
+            ->first('courses.academic_struct_id','courses.academic_group_id');*/
 
             //dd($getAuthStructureByCourse);
-            $param['academic_struct_id'] = $getAuthStructureByCourse->academic_struct_id;
-            $param['academic_group_id'] = $getAuthStructureByCourse->academic_group_id;
+            //$param['academic_struct_id'] = $getAuthStructureByCourse->academic_struct_id;
+            //$param['academic_group_id'] = $getAuthStructureByCourse->academic_group_id;
             $param['role_id'] = $role_id;
             $param['user_id'] = $value;
-            $checkUserRoleOrAssign = RoleModel::checkUserRoleOrAssign($param);
+            //$checkUserRoleOrAssign = RoleModel::checkUserRoleOrAssign($param);
 
             $saveData[] = [
             'examination_id'=>$examination_id,
@@ -1768,6 +1840,7 @@ class ExamSetupController extends Controller
 
       }
       catch(\Throwable  $e){ 
+        //dd($e);
         DB::rollback(); 
 
         Session::flash('error',trans('flash.AddErorr'));
@@ -1779,6 +1852,7 @@ class ExamSetupController extends Controller
     $this->data['dt_ajax_url_new'] = route('exam_setup.newSssignTeacherExamAjax',$examination_id);
     $this->data['accounts'] = AcademicStructModel::get_structures(Auth::user()->client_id);
     $this->data['role_list'] = ClientRoleModel::getCLientRole();
+    
     return view(view_admin.'.exam_setup.assign_teacher_exam',$this->data);
   }
 
@@ -1935,7 +2009,6 @@ class ExamSetupController extends Controller
 
 
    	if($request->ajax()) {
-
       $questions = new User;
 
       $questions = $questions->leftJoin('adm_tran_assign_exam_teacher as aet',function($join) use($examination_id){
@@ -1956,7 +2029,7 @@ class ExamSetupController extends Controller
 
       $programs = $questions->selectRaw("users.id as user_id,concat(users.fname,' ',if(users.mname,users.mname,' '),' ',users.lname) as name,users.email")->get();
 
-
+      //dd($programs);
       
 
 			return DataTables::of($programs)
@@ -2419,7 +2492,7 @@ class ExamSetupController extends Controller
     $this->data['exam_type'] = $this->data['per_info']->exam_type;
     $this->data['exam_type_arr'] = ['e'=>'e','q'=>'q','a'=>'a'];
 
-    $this->data['exam_type_text'] = __('adminstaticword.Exam');
+    $this->data['exam_type_text'] = __('adminstaticword.exam');
 
     if($this->data['per_info']->exam_type == 'q') {
       $this->data['exam_type_text'] = __('adminstaticword.Quiz');
@@ -2871,7 +2944,7 @@ class ExamSetupController extends Controller
     $this->data['exam_type'] = $this->data['per_info']->exam_type;
     $this->data['exam_type_arr'] = ['e'=>'e','q'=>'q','a'=>'a'];
 
-    $this->data['exam_type_text'] = __('adminstaticword.Exam');
+    $this->data['exam_type_text'] = __('adminstaticword.exam');
 
     if($this->data['per_info']->exam_type == 'q') {
       $this->data['exam_type_text'] = __('adminstaticword.Quiz');
@@ -3415,7 +3488,6 @@ class ExamSetupController extends Controller
   {
     if($request->isMethod('post')) 
     {
-    
       $validator = Validator::make($request->all(), [
         'assigned_teacher_student' => 'required',
       ]);
@@ -4160,7 +4232,7 @@ class ExamSetupController extends Controller
       $this->data['exam_type'] = $this->data['per_info']->exam_type;
       $this->data['exam_type_arr'] = ['e'=>'e','q'=>'q','a'=>'a'];
 
-      $this->data['exam_type_text'] = __('adminstaticword.Exam');
+      $this->data['exam_type_text'] = __('adminstaticword.exam');
 
       if($this->data['per_info']->exam_type == 'q') {
         $this->data['exam_type_text'] = __('adminstaticword.Quiz');
@@ -4335,7 +4407,7 @@ class ExamSetupController extends Controller
         return back();
       }
     } else {
-      $this->data['assigned_students'] = ExaminationModel::getStudentsByExamination(Auth::user()->client_id,$examination_id,'i');
+      $this->data['assigned_students'] = ExaminationModel::getStudentsByExamination(Auth::user()->client_id,$examination_id,'i',$section_id='',$section_id_two='',$section_id_three='');
       $formHtml = view(view_admin.'.exam_setup.student_attendance_in_center', $this->data)->render();;
       return \Response::json(['html'=>$formHtml, 'action'=>route('exam_setup.AttendanceInCenter',$examination_id)]);
     }
@@ -4344,7 +4416,7 @@ class ExamSetupController extends Controller
 
   public function remove_attendance_in_centre(Request $request,$examination_id)
   {
-    $assigned_students = ExaminationModel::getStudentsByExamination(Auth::user()->client_id,$examination_id,'p');
+    $assigned_students = ExaminationModel::getStudentsByExamination(Auth::user()->client_id,$examination_id,'p',$section_id='',$section_id_two='',$section_id_three='');
     if($request->isMethod('post')) {
       try {
         DB::beginTransaction();
@@ -4369,12 +4441,14 @@ class ExamSetupController extends Controller
         return back();
       }
     } else {
-      $this->data['assigned_students'] = ExaminationModel::getStudentsByExamination(Auth::user()->client_id,$examination_id,'p');
+      $this->data['assigned_students'] = ExaminationModel::getStudentsByExamination(Auth::user()->client_id,$examination_id,'p',$section_id='',$section_id_two='',$section_id_three='');
       $formHtml = view(view_admin.'.exam_setup.student_attendance_in_center', $this->data)->render();;
       return \Response::json(['html'=>$formHtml, 'action'=>route('exam_setup.RemoveAttendanceInCenter',$examination_id)]);
     }
     
   }
+
+  
 
 
   public function proctoring_list(Request $request)
@@ -4757,7 +4831,7 @@ class ExamSetupController extends Controller
                        //   if(permissionCheck(['terms_update','All Permission'])){
                          //   $btn .= '<a href="javascript:;" class="dropdown-item change-admission" data-id="'.$row->term_id.'" data-action="'.route('terms.change_admission').'" data-inverse-status="'.($row->is_admission=='n' ? "y" : "n").'">'.($row->is_admission=='n' ? "Set for Admission" : "Set for Admission").'</a>';
                          //   $btn .= '<div class="dropdown-divider"></div>';
-                            $btn .= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->action_id.'" data-action="'.route('proctoring.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>';
+                            $btn .= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->action_id.'" data-action="'.route('proctoring.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Activate" : "Inactivate").'</a>';
 
                            $btn .= '<div class="dropdown-divider"></div>';
                             $btn .= '<a href="javascript:;" class="dropdown-item change-status-need-to-process" data-id="'.$row->action_id.'" data-action="'.route('proctoring.change_status_need_to_process').'" data-inverse-status="'.($row->is_need_to_process=='n' ? "y" : "n").'">'.($row->is_need_to_process=='n' ? "Set as need to process" : "Cancel need to process").'</a>';
@@ -4976,7 +5050,7 @@ class ExamSetupController extends Controller
                        //   if(permissionCheck(['terms_update','All Permission'])){
                          //   $btn .= '<a href="javascript:;" class="dropdown-item change-admission" data-id="'.$row->term_id.'" data-action="'.route('terms.change_admission').'" data-inverse-status="'.($row->is_admission=='n' ? "y" : "n").'">'.($row->is_admission=='n' ? "Set for Admission" : "Set for Admission").'</a>';
                          //   $btn .= '<div class="dropdown-divider"></div>';
-                            $btn .= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->respone_value_id.'" data-action="'.route('proctoring.response_change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>';
+                            $btn .= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->respone_value_id.'" data-action="'.route('proctoring.response_change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Activate" : "Inactivate").'</a>';
 
 
                             $btn .= '<div class="dropdown-divider"></div>';
@@ -5262,6 +5336,242 @@ class ExamSetupController extends Controller
         'end_at' => null
     ]);
     return redirect()->back();
+  }
+
+  public function remove_attendance_in_centre_new(Request $request,$examination_id)
+  {
+    
+    if($request->isMethod('post')) {
+      $assigned_students = ExaminationModel::getStudentsByExamination(Auth::user()->client_id,$examination_id,'p',$section_id='',$section_id_two='',$section_id_three='');
+      
+      
+      try {
+        DB::beginTransaction();
+        $counter = 0;
+        foreach($assigned_students as $assigned_student)
+        {
+          if(empty($request->assign_exam_student_id) || !in_array($assigned_student->assign_exam_student_id,$request->assign_exam_student_id))
+          {
+            $counter++;
+            DB::table('adm_tran_assign_exam_student')->where('assign_exam_student_id',$assigned_student->assign_exam_student_id)->update(['attendence_status_in_centre'=>'i']);
+          }
+        }
+        DB::commit();
+        if($counter>0) {
+         // return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>__('adminstaticword.attendance_in_centre')]), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>'Students'])]);
+
+            Session::flash('success',trans('flash.Deleted',['module'=>__('adminstaticword.attendance_in_centre')]));
+            Session::flash('success_details',trans('flash.DeletedSuccessfully',['title'=>'Students']));
+            return redirect()->route('exam_setup.RemoveAttendanceInCenterNew',$examination_id);
+
+
+        } else {
+          //return \Response::json(['errors'=>'Please uncheck atleast one student']);
+
+            Session::flash('error',trans('Please uncheck atleast one student'));
+            return redirect()->route('exam_setup.RemoveAttendanceInCenterNew',$examination_id);
+
+
+        }
+      }
+      catch(Exception $e) {
+        DB::rollback(); 
+        return back();
+      }
+    }
+
+
+    if($request->ajax())
+    {
+      try
+      {
+       //dd($request->all());
+
+        if(isset($request->section_id))
+        {
+          $section_id = $request->section_id;
+        }
+        else
+        {
+          $section_id = '';
+        }
+        if(isset($request->section_id2))
+        {
+          $section_id_two = $request->section_id2;
+        }
+        else
+        {
+          $section_id_two = '';
+        }
+        if(isset($request->section_id3))
+        {
+          $section_id_three = $request->section_id3;
+        }
+        else
+        {
+          $section_id_three = '';
+        }
+        
+      
+
+      $assigned_students = ExaminationModel::getStudentsByExamination(Auth::user()->client_id,$examination_id,'p',$section_id,$section_id_two,$section_id_three);
+      return DataTables::of($assigned_students)
+            ->addIndexColumn()
+            ->addColumn('action', function($row){
+                $btn = '<div class="d-inline-block">
+                        <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+                        <div class="dropdown-menu dropdown-menu-end m-0">';
+                      $btn.= '</div>
+                        </div>';
+
+                return $btn;
+            })
+            ->rawColumns(['publish_date','action'])
+            ->make(true);
+
+      }
+      catch(Exception $e)
+      {
+        return null;
+      }
+
+    } else {
+      $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+
+      $section_list = SectionModel::where('client_id',Auth::user()->client_id)->where('is_active','y');
+      if(!empty($parentChildAccount))
+      {
+        $section_list = $section_list->where(function($con) use($parentChildAccount){
+        $con->whereIn('academic_struct_id',$parentChildAccount)
+        ->orWhereNull('academic_struct_id');
+        });
+      }
+      $section_list = $section_list->get();
+      $this->data['sections'] = $section_list;
+
+
+        $this->data['examination_id'] = $examination_id;
+        $this->data['title'] = __("adminstaticword.Student").' '.__("adminstaticword.Already").' '.__("adminstaticword.attended_in_centre");
+
+        $this->data['parent_url'] = route('exam_setup');
+
+        return view(view_admin.'.exam_setup.student_already_attendance_in_center_new',$this->data);
+    }    
+  }
+
+  public function attendance_in_centre_new(Request $request,$examination_id)
+  {
+
+    if($request->isMethod('post')) {
+      try {
+        if(!empty($request->assign_exam_student_id) && count($request->assign_exam_student_id)>0)
+        {
+          DB::beginTransaction();
+          foreach($request->assign_exam_student_id as $assign_exam_student_id)
+          {
+            $assignExamStudent = DB::table('adm_tran_assign_exam_student')->where('assign_exam_student_id',$assign_exam_student_id)->first();
+            DB::table('adm_tran_assign_exam_student')->where('assign_exam_student_id',$assign_exam_student_id)->update(['attendence_status_in_centre'=>'p']);
+            StudentExaminationModel::init_student_exam($assignExamStudent->student_id,$examination_id);
+          }
+          DB::commit();
+
+            Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.attendance_in_centre')]));
+            Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>'Students']));
+            return redirect()->route('exam_setup.AttendanceInCenterNew',$examination_id);
+
+
+        }
+        else
+        {
+          //return \Response::json(['errors'=>'Please check atleast one student']);
+
+          Session::flash('error',trans('Please check atleast one student'));
+          return redirect()->route('exam_setup.AttendanceInCenterNew',$examination_id);
+        }
+      }
+      catch(Exception $e) {
+        DB::rollback(); 
+        return back();
+      }
+    }
+    
+    if($request->ajax())
+    {
+      try
+      {
+      // dd('123');
+
+        if(isset($request->section_id))
+        {
+          $section_id = $request->section_id;
+        }
+        else
+        {
+          $section_id = '';
+        }
+        if(isset($request->section_id2))
+        {
+          $section_id_two = $request->section_id2;
+        }
+        else
+        {
+          $section_id_two = '';
+        }
+        if(isset($request->section_id3))
+        {
+          $section_id_three = $request->section_id3;
+        }
+        else
+        {
+          $section_id_three = '';
+        }
+        //$section_id = !empty($request->section_id) ? $request->section_id : '';
+        //$section_id_two = !empty($request->section_id2) ? $request->section_id2 : '';
+        //$section_id_three = !empty($request->section_id3) ? $request->section_id3 : '';
+
+        $assigned_students = ExaminationModel::getStudentsByExamination(Auth::user()->client_id,$examination_id,'i',$section_id,$section_id_two,$section_id_three);
+        return DataTables::of($assigned_students)
+            ->addIndexColumn()
+            ->addColumn('action', function($row){
+                $btn = '<div class="d-inline-block">
+                        <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+                        <div class="dropdown-menu dropdown-menu-end m-0">';
+                      $btn.= '</div>
+                        </div>';
+
+                return $btn;
+            })
+            ->rawColumns(['publish_date','action'])
+            ->make(true);
+
+      }
+      catch(Exception $e)
+      {
+        return null;
+      }
+
+    } else {
+        $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+
+        $section_list = SectionModel::where('client_id',Auth::user()->client_id)->where('is_active','y');
+        if(!empty($parentChildAccount))
+        {
+          $section_list = $section_list->where(function($con) use($parentChildAccount){
+          $con->whereIn('academic_struct_id',$parentChildAccount)
+          ->orWhereNull('academic_struct_id');
+          });
+        }
+        $section_list = $section_list->get();
+        $this->data['sections'] = $section_list;
+
+        $this->data['examination_id'] = $examination_id;
+        $this->data['title'] = __("adminstaticword.Student").' '.__("adminstaticword.attendance_in_centre");
+
+        $this->data['parent_url'] = route('exam_setup');
+
+        return view(view_admin.'.exam_setup.student_attendance_in_centernew',$this->data);
+    }
+    
   }
 
 

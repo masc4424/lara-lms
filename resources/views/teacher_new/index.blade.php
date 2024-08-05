@@ -2,7 +2,7 @@
 @php
 use Carbon\Carbon;
 @endphp
-
+@section('d_title', __('adminstaticword.Dashboard'))
 @section('body')
 @if(Session::has('success'))
 <div class="alert alert-success alert-dismissible d-flex align-items-baseline" role="alert">
@@ -28,6 +28,10 @@ use Carbon\Carbon;
 }
 .your-class-table-height {
   height: 330px;
+}
+.course-img-height
+{
+  height: 140px !important;
 }
 </style>
 @if ($errors->any())
@@ -128,13 +132,13 @@ use Carbon\Carbon;
 
                       @elseif(($current_time < $start_time))
 
-                      <td><span class="badge bg-label-warning me-1">No Started</span></td>
+                      <td><span class="badge bg-label-warning me-1">Not Yet Started</span></td>
                       @else
                       <td><span class="badge bg-label-info me-1">--</span></td>
 
 
                       @endif
-                      <td>{{date("H:i A", strtotime($value->start_time))}} </td>
+                      <td>{{date("h:i A", strtotime($value->start_time))}} </td>
                       
                       <td>
                         <div>{{$value->se_name}}</div>
@@ -177,9 +181,9 @@ use Carbon\Carbon;
 
                       <td>
                         @if($value->routine_type == 'off')
-                         <a class="btn btn-secondary waves-effect waves-light " href="javascript::void(0)" style="float: right">Mark Attendance</a>
+                         <a class="btn btn-secondary btn-sm waves-effect waves-light " href="javascript::void(0)" style="float: right">Mark Attendance</a>
                          @else
-                         <a class="btn btn-primary waves-effect waves-light disabled" href="javascript::void(0)" style="float: right">Join here</a>
+                         <a class="btn btn-primary btn-sm waves-effect waves-light disabled" href="javascript::void(0)" style="float: right">Join here</a>
 
                          @endif
                       </td>
@@ -237,7 +241,7 @@ use Carbon\Carbon;
     
 
     @if(isset($upcoming_task) && count($upcoming_task) > 0)
-    <a href="" class="float-end link-info">View all</a> 
+    <a href="{{route('teacher.mytask.index')}}" class="float-end link-info">View all</a> 
     @endif
 
     </h5>
@@ -250,13 +254,51 @@ use Carbon\Carbon;
     <div class="card mt-2">   <!--text-center -->
       <div class="card-body">
         <h5 class="card-title">{{$value->name}}</h5>
-        <h6 class="card-subtitle text-muted mb-2">{{$value->title}}</h6>
+        <h6 class="card-subtitle text-muted mb-3">{{$value->title}}</h6>
         @if($value->start_time)
-          <p>Due Date : {{Carbon::createFromFormat('Y-m-d H:m:d',$value->start_time)->format('M-d-Y')}}</p>
+
+        @php
+        $startAt6PM = new DateTime($value->start_time);
+
+        // Current time
+        $currentTime = new DateTime();
+
+        // Check if the target time is in the past
+        if ($startAt6PM < $currentTime) {
+            $message = "Task already started.";
+        } 
+        else
+        {
+          // Calculate the remaining time
+          $diff = $currentTime->diff($startAt6PM);
+
+          // Calculate total remaining minutes
+          $totalRemainingMinutes = $diff->h * 60 + $diff->i;
+
+          // Convert total remaining minutes to hours and minutes
+          $hours = floor($totalRemainingMinutes / 60);
+          $minutes = $totalRemainingMinutes % 60;
+
+          // Format the remaining time message
+          $message = "Task starts in: ";
+          if ($hours > 0) {
+              $message .= "$hours hours and ";
+          }
+          $message .= "$minutes minutes";
+        }
+        @endphp
+
+        
+
+          <p>Due Date : {{date('d-m-Y',strtotime($value->start_time))}} / 
+
+            {{$message}}
+
+          </p>
         @else
           <p>Due Date : </p>
         @endif
-        <a class="pull-right mt-2" href="javascript:void(0);" style="float: right;">{{ __('adminstaticword.Check') }} </a>
+     {{--   <a class="pull-right mt-2" href="javascript:void(0);" style="float: right;">{{ __('adminstaticword.Check') }} </a>  !--}}
       </div>
     </div>
     @endforeach
@@ -287,14 +329,14 @@ use Carbon\Carbon;
       @foreach($upcoming_course as $key=>$value)
       <div class="col-sm-6 col-lg-3">
         <div class="card h-100 shadow">
-          <div class="rounded-2 text-center mb-3 h-px-180">
+          <div class="rounded-2 text-center mb-3 h-px-180 course-img-height">
             <a href="{{route('teacher.course.content',$value->id)}}">
               @if(!empty($value->preview_image)  && file_exists(AWS_PATH.'/course/'.$value->preview_image))
-              <img class="img-fluid h-100 w-100  rounded-top" src="{{AWS_PATH_SHOW}}/course/{{$value->preview_image}}" alt="{{$value->title}}"/>
+              <img class="img-fluid h-100  rounded-top" src="{{AWS_PATH_SHOW}}/course/{{$value->preview_image}}" alt="{{$value->title}}"/>
               @else
 
 
-              {!! default_course_image('img-fluid h-100 w-100 rounded-top rounded-0') !!}
+              {!! default_course_image('img-fluid h-100 rounded-top rounded-0') !!}
 
               @endif
             </a>

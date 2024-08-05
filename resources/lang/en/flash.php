@@ -21,6 +21,7 @@ return [
     'UpdatedSuccessfullyAccessCred' => 'You have successfully updated Access Credentials for :title',
     'UpdatedSuccessfullyPackage' => 'You have successfully updated Client Package for :title',
     'UpdatedSuccessfullyAccessPermission' => 'You have successfully updated Access Permissions for :title',
+    'MarkedSuccessfully' => 'You have successfully marked :title',
 
     'DeletedSuccessfully' => 'You have successfully deleted :title',
     'DeletedOneOrMoreSuccessfully' => 'You have successfully deleted one or more :title',
@@ -94,7 +95,7 @@ return [
     'NoSection' => "No Section Found, Please Add Section",
 
     'ActiveCourseCannotDelete' => ':title is a Active Course',
+    'NoPermissionToDelete' => 'You have no permission to delete this :module',
 
-
-
+    'AddError' => 'Please add data before saving',
 ];

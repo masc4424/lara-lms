@@ -161,7 +161,7 @@
           @if(!empty($row)) Save Changes @else Save @endif
         </button>
         @endif
-        <a href="{{ $route_list }}" class="btn btn-label-secondary cancel-subscription me-2 mt-3 waves-effect float-end">Cancel</a>
+        <a href="{{ $route_list }}" class="btn btn-label-primary waves-effect me-2 mt-3 float-end">Cancel</a>
       </div> !-->
     </form>
   </div>

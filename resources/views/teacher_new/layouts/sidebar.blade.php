@@ -117,6 +117,7 @@
         </a>
       </li>
       @endif
+      {{--
       @if(permissionCheck(['reports_exam_upcoming','exam_running','exam_todays','reports_exam_upcoming','reports_exam_completed','reports_exam_list','reports_exam_list_attence','reports_exam_list_marks','All Permission']))
       <li class="menu-item {{ Nav::isResource('report/exam', NULL, 'active open') }}">
         <a href="javascript:void(0);" class="menu-link menu-toggle">
@@ -183,6 +184,8 @@
         </ul>
       </li>
       @endif
+
+    !--}}
     </ul>
     <ul class="menu-sub">
       <li class="menu-item {{ Nav::isResource('report/course', NULL, 'active open') }}">
@@ -223,4 +226,26 @@
   </li>
   @endif
   
+  <!-- Notification -->
+  {{--<li class="menu-item">
+    <a href="javascript:void(0);" class="menu-link menu-toggle gap-2">
+      <i class="ti ti-mail-opened fs-4"></i>
+      <div data-i18n="{{ __('adminstaticword.Notification') }}">{{ __('adminstaticword.Notification') }}</div>
+    </a>
+    <ul class="menu-sub">
+      <li class="menu-item">
+        <a href="" class="menu-link">
+          <div data-i18n="{{ __('adminstaticword.Inbox') }}">{{ __('adminstaticword.Inbox') }}</div>
+        </a>
+      </li>
+      <li class="menu-item">
+        <a href="" class="menu-link">
+          <div data-i18n="{{ __('adminstaticword.Sent') }}">{{ __('adminstaticword.Sent') }}</div>
+        </a>
+      </li>
+    
+    </ul>
+  </li>--}}
+
+
 </ul>

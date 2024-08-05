@@ -94,6 +94,71 @@ $(function () {
         }
       ]
     }
+    else if(header_code=='master_setup_faq'){
+      config.columns = [
+        {data: 'name', name: 'name', className: 'text-wrap'},
+        {data: 'category_name', name: 'category_name'},
+        {data: 'users_support', name: 'users_support'},
+        {data: 'platforms', name: 'platforms'},        
+        {data: 'is_active', name: 'is_active'},
+        {data: 'action', name: 'action', orderable: false, searchable: false, className: "text-center"}
+      ];
+      config.columnDefs= [
+        {
+          targets: 4,
+          render: function (data, type, full, meta) {
+            var $status_number = full['is_active'];
+            var $status = {
+              'y': { title: 'Active', class: ' bg-label-success' },
+              'n': { title: 'Inactive', class: ' bg-label-danger' },
+            };
+            if (typeof $status[$status_number] === 'undefined') {
+              return data;
+            }
+            return (
+              '<span class="badge ' + $status[$status_number].class + '">' + $status[$status_number].title + '</span>'
+            );
+          }
+        },
+        {
+          targets: 2,
+          render: function (data, type, full, meta) {
+            var roles = [];
+
+              if (full['users_support_staff'] == 'y') {
+                roles.push("Staff");
+              }
+              if (full['users_support_teacher'] == 'y') {
+                roles.push("Teacher");
+              }
+              if (full['users_support_students'] == 'y') {
+                roles.push("Student");
+              }
+
+              return roles.join(', ');
+          }
+        },
+        {
+          targets: 3,
+          render: function (data, type, full, meta) {
+            var platforms = [];
+
+              if (full['platforms_website'] == 'y') {
+                platforms.push("Website");
+              }
+              if (full['platforms_mobile'] == 'y') {
+                platforms.push("Mobile");
+              }
+
+              return platforms.join(', ');
+          }
+        },
+        { 
+          targets: 5, 
+          orderable:  false
+        }
+      ]
+    }    
     else{
       config.columns = [
         {data: 'name', name: 'name', width: '20%'},

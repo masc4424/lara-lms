@@ -10,8 +10,8 @@
           <div class="col-md-6 mb-2">
             <label class="form-label" for="formValidationName"> Program <span class="text-danger">*</span> </label>
             <div class="form-group">
-              <select id="university_program_id" data-url="{{route('ajax.getCourseByProgram')}}" name="university_program_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Program') }}"  data-row="1"  required>
-                <option value="">{{ __('adminstaticword.Program') }}</option>
+              <select id="university_program_id" data-url="{{route('ajax.getCourseByProgram')}}" name="university_program_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Program') }}"  data-row="1"  required>
+                <option value="">Select {{ __('adminstaticword.Program') }}</option>
                 @foreach($programs as $row)
                   <option value="{{$row->university_program_id}}" >{{$row->name}}</option>
                 @endforeach
@@ -22,7 +22,7 @@
           <div class="col-md-6 mb-2">
             <label class="form-label" for="formValidationName"> Course <span class="text-danger">*</span> </label>
             <div class="form-group">
-              <select id="program_course_id" name="program_course_id" data-url="{{route('ajax.getSectionsListByCourse')}}" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Course') }}"  data-row="1"   required>
+              <select id="program_course_id" name="program_course_id" data-url="{{route('ajax.getSectionsListByCourse')}}" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Course') }}"  data-row="1"   required>
               </select>
             </div>
           </div>
@@ -30,7 +30,7 @@
           <div class="col-md-12 mb-2">
             <label class="form-label" for="formValidationName"> Section <span class="text-danger">*</span> </label>
             <div class="form-group">
-              <select id="course_section_id" name="course_section_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Section') }}"  data-row="1">
+              <select id="course_section_id" name="course_section_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Section') }}"  data-row="1">
               </select>
             </div>
           </div>

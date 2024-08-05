@@ -312,7 +312,7 @@
           <div class="col-md-12">
             <div class="form-group text-center">
 
-      <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('academic_structure.group.create')}}" data-title="">
+      <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="" data-title="">
         Save Assessment
       </a>
 
@@ -329,7 +329,7 @@
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
       <h5 class="card-header">{{__('adminstaticword.AcademicStructure')}}</h5>
-      <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('academic_structure.group.create')}}" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.AcademicStructure') }}">
+      <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.AcademicStructure') }}">
         <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.AcademicStructure") }}
       </a>
     </div>
@@ -402,7 +402,7 @@
       </div>
       <div class="modal-footer justify-content-center">
         <button type="submit" class="btn btn-primary waves-effect waves-light">{{ __('adminstaticword.Submit') }}</button>
-        <button type="button" class="btn btn-label-secondary waves-effect" data-bs-dismiss="modal">
+        <button type="button" class="btn btn-label-primary waves-effect" data-bs-dismiss="modal">
           {{ __('adminstaticword.cancel') }}
         </button>
       </div>

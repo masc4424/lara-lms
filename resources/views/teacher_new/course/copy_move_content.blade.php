@@ -1,7 +1,7 @@
 @extends(view_teacher.'/layouts.master')
 @section('breadcrumbs')
 <li class="breadcrumb-item">
-  <a href="javascript:void(0);">{{__('adminstaticword.Course')}}</a> 
+  <a href="{{route('teacher.course.index')}}">{{__('adminstaticword.Course')}}</a> 
 </li>
 @endsection
 @section('title',$title)
@@ -67,18 +67,26 @@
       <div class="card mb-3">
         <div class="card-body">
           <div class="row">
-            <div class="col-md-6">
+            <div class="col-md-4">
               <div class="form-group mb-3">
-                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Course') }}  <span class="text-danger">*</span></label>
-                <select id="active_course" name="active_course" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Course') }}">
-                  <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Course') }}</option>
-                  @foreach($courses as $course)
-                  <option value="{{$course->id}}">{{$course->title}} ({{$course->course_code}})</option>
+                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Term') }}  <span class="text-danger">*</span></label>
+                <select id="active_term" name="active_term" class="form-select filter_data select2" data-next-id="active_course" data-next-url="{{route('teacher.course_by_term')}}" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Term') }}">
+                  <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Term') }}</option>
+                  @foreach($terms as $term)
+                  <option value="{{$term->term_id}}">{{$term->term_name}}</option>
                   @endforeach
                 </select>
               </div>
             </div>
-            <div class="col-md-6">
+            <div class="col-md-4">
+              <div class="form-group mb-3">
+                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Course') }}  <span class="text-danger">*</span></label>
+                <select id="active_course" name="active_course" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Course') }}">
+                  <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Course') }}</option>
+                </select>
+              </div>
+            </div>
+            <div class="col-md-4">
               <div class="form-group mb-3 section_id_container d-none">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.Section') }}  <span class="text-danger">*</span></label>
                 <select id="section_id" name="section_id" class="form-select select2" data-allow-clear="false" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Section') }}">
@@ -219,13 +227,16 @@
               $('.is_recent').html('<span class="badge bg-label-success me-3">Moved</span>')
             }
             else if(action=='undo') {
-              $('.paste-content').addClass('d-none');
               $('.paste-content[data-course-structure-id="'+courseStructureId+'"]').removeClass('d-none');
               $('.undo-content').addClass('d-none');
             }
           } else {
             if(data.structure_hierarchy) {
-              $('#structure_hierarchy').html(data.html);
+              if(data.html) {
+                $('#structure_hierarchy').html(data.html);
+              } else {
+                $('#structure_hierarchy').html('<div class="text-center"><p class="card-text">Sorry! No data found.</p></div>')
+              }
             } else {
               $('.section_id_container').removeClass('d-none');
               $('#section_id').html(data.html);

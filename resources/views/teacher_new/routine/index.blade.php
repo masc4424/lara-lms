@@ -39,7 +39,7 @@
 <div class="row g-2">
   <div class="col-md-2 mb-3">
     <div class="form-group">
-      <select id="course" name="course_id" class="form-select select2 filter_data" data-next-id="section" data-next-url="{{route('teacher.section_by_course')}}" data-next-value="" data-allow-clear="true" data-placeholder="Course">
+      <select id="course_id" name="course_id" class="form-select select2 filter_data" data-next-id="section" data-next-url="{{route('teacher.section_by_course')}}" data-next-value="" data-allow-clear="true" data-placeholder="Course">
         <option value="">Course</option>
         @foreach($courses as $course)
         <option value="{{$course->id}}">{{$course->title}}</option>
@@ -110,6 +110,15 @@
               checked />
             <label class="form-check-label" for="select-classes">Examination</label>
           </div>
+          <div class="form-check form-check-danger mb-2">
+            <input
+              class="form-check-input input-filter"
+              type="checkbox"
+              id="select-holiday"
+              data-value="holiday"
+              checked />
+            <label class="form-check-label" for="select-classes">Holiday</label>
+          </div>
         </div>
       </div>
     </div>
@@ -171,15 +180,8 @@
  */
 'use strict';
 
-let date = new Date();
-let nextDay = new Date(new Date().getTime() + 24 * 60 * 60 * 1000);
-// prettier-ignore
-let nextMonth = date.getMonth() === 11 ? new Date(date.getFullYear() + 1, 0, 1) : new Date(date.getFullYear(), date.getMonth() + 1, 1);
-// prettier-ignore
-let prevMonth = date.getMonth() === 11 ? new Date(date.getFullYear() - 1, 0, 1) : new Date(date.getFullYear(), date.getMonth() - 1, 1);
-
 let events = [];
-
+let holidays = JSON.parse('<?php echo $holidays ?>');
 
 </script>
 <script src='{{asset(theme."assets/page/teacher/calendar.js?v=".time())}}'></script>

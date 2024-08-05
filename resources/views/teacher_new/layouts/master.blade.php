@@ -15,7 +15,7 @@ $client_info = App\ClientModel::getPerInfo();
     <meta
       name="viewport"
       content="width=device-width, initial-scale=1.0, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0" />
-    <title>@yield('title') | {{ $project_title }}</title>
+    <title>@if(View::hasSection('title')) @yield('title') @elseif(View::hasSection('d_title')) @yield('d_title') @endif | {{ $project_title }}</title>
     <meta name="description" content="{{ $met->meta_data_desc }}">
     <meta name="keywords" content="{{ $met->meta_data_keyword }}">
 
@@ -59,6 +59,8 @@ $client_info = App\ClientModel::getPerInfo();
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/spinkit/spinkit.css")}}' />
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/plyr/plyr.css")}}' />
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/jstree/jstree.css")}}' />
+    <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/dropzone/dropzone.css")}}' />
+    <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/tagify/tagify.css")}}' />
 
     <!-- CSS FOR EXPORT TAB -->
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-buttons-bs5/buttons.bootstrap5.css")}}' />
@@ -188,7 +190,8 @@ $client_info = App\ClientModel::getPerInfo();
                 <!-- Master Setup -->
 
                 <!-- Notification -->
-                <!-- <li class="nav-item dropdown-notifications navbar-dropdown dropdown me-3 me-xl-1">
+                {{--
+                <li class="nav-item dropdown-notifications navbar-dropdown dropdown me-3 me-xl-1">
                   <a
                     class="nav-link dropdown-toggle hide-arrow"
                     href="javascript:void(0);"
@@ -201,6 +204,7 @@ $client_info = App\ClientModel::getPerInfo();
                   <ul class="dropdown-menu dropdown-menu-end py-0">
                     <li class="dropdown-menu-header border-bottom">
                       <div class="dropdown-header d-flex align-items-center py-3">
+                      <i class="ti ti-notification fs-3"></i>&nbsp;
                         <h5 class="text-body mb-0 me-auto">Notification</h5>
                         <a
                           href="javascript:void(0)"
@@ -208,8 +212,10 @@ $client_info = App\ClientModel::getPerInfo();
                           data-bs-toggle="tooltip"
                           data-bs-placement="top"
                           title="Mark all as read"
-                          ><i class="ti ti-mail-opened fs-4"></i
-                        ></a>
+                          >
+                          <!-- <i class="ti ti-mail-opened fs-4"></i> -->
+                           <span class="badge bg-label-primary fs-6">8 New</span>
+                        </a>
                       </div>
                     </li>
                     <li class="dropdown-notifications-list scrollable-container">
@@ -421,27 +427,32 @@ $client_info = App\ClientModel::getPerInfo();
                       </ul>
                     </li>
                     <li class="dropdown-menu-footer border-top">
-                      <a
+                    <button
+                        class="btn btn-primary dropdown-item d-flex justify-content-center text-white p-2 h-px-40 mb-1 align-items-center"
+                        onclick="javascript:void(0);">
+                        View all notifications
+                    </button>
+
+                      <!-- <a
                         href="javascript:void(0);"
                         class="dropdown-item d-flex justify-content-center text-primary p-2 h-px-40 mb-1 align-items-center">
                         View all notifications
-                      </a>
+                      </a> -->
                     </li>
                   </ul>
-                </li> -->
+                </li>
+                --}}
+
                 <!--/ Notification -->
 
                 <!-- User -->
                 <li class="nav-item navbar-dropdown dropdown-user dropdown">
                   <a class="nav-link dropdown-toggle hide-arrow" href="javascript:void(0);" data-bs-toggle="dropdown">
                     <div class="avatar avatar-online">
-                      @if(Auth::User()['user_img'] != null && Auth::User()['user_img'] !='' && @file_get_contents(AWS_PATH_SHOW.'/profile_img/'.Auth::user()['user_img']))
+                      @if(Auth::User()['user_img'] != null && Auth::User()['user_img'] !='' && @file_exists(AWS_PATH.'/profile_img/'.Auth::user()['user_img']))
                       <img src='{{AWS_PATH_SHOW}}/profile_img/{{Auth::User()["user_img"]}}' alt class="h-auto rounded-circle" />
                       @else
-                   {{--   <img src='{{ Avatar::create(Auth::User()["short_name"])->toBase64() }}' alt class="rounded-circle" /> !--}}
-
                       {!! default_user_profile_image(Auth::User()["short_name"],'rounded-circle') !!}
-
                       @endif
                     </div>
                   </a>
@@ -454,7 +465,6 @@ $client_info = App\ClientModel::getPerInfo();
                               @if(Auth::User()['user_img'] != null && Auth::User()['user_img'] !='' && @file_get_contents(AWS_PATH_SHOW.'/profile_img/'.Auth::user()['user_img']))
                               <img src='{{AWS_PATH_SHOW}}/profile_img/{{Auth::User()["user_img"]}}' alt class="h-auto rounded-circle" />
                               @else
-                          {{--    <img src='{{ Avatar::create(Auth::User()["short_name"])->toBase64() }}' alt class="rounded-circle" />  !--}}
                               {!! default_user_profile_image(Auth::User()["short_name"],'rounded-circle') !!}
 
                               @endif
@@ -482,6 +492,12 @@ $client_info = App\ClientModel::getPerInfo();
                         <span class="align-middle">Security</span>
                       </a>
                     </li>
+                    <li>
+                        <a class="dropdown-item" href="{{route('teacher.faq.list')}}">
+                          <i class="ti ti-help me-2"></i>
+                          <span class="align-middle">Support & FAQs</span>
+                        </a>
+                      </li>
                     <li>
                       <div class="dropdown-divider"></div>
                     </li>
@@ -540,6 +556,11 @@ $client_info = App\ClientModel::getPerInfo();
                   @elseif(View::hasSection('breadcrumbs'))
                     @yield('breadcrumbs')
                   @endif
+                  @if(View::hasSection('child_title'))
+                  <li class="breadcrumb-item">
+                    <a href="@yield('child_url')">@yield('child_title')</a>
+                  </li>
+                  @endif
                   <li class="breadcrumb-item active">@yield('title')</li>
                 </ol>
               </nav>
@@ -561,7 +582,7 @@ $client_info = App\ClientModel::getPerInfo();
                     </div>
                     <div class="modal-footer justify-content-center">
                       <button type="submit" class="btn btn-primary waves-effect waves-light">{{ __('adminstaticword.Submit') }}</button>
-                      <button type="button" class="btn btn-label-secondary waves-effect" data-bs-dismiss="modal">
+                      <button type="button" class="btn btn-label-primary waves-effect" data-bs-dismiss="modal">
                         {{ __('adminstaticword.cancel') }}
                       </button>
                     </div>
@@ -645,7 +666,8 @@ $client_info = App\ClientModel::getPerInfo();
     <script src='{{asset(theme."assets/vendor/libs/plyr/plyr.js")}}'></script>
     <script src='{{asset(theme."assets/vendor/libs/jstree/jstree.js")}}'></script>
     <script src='{{asset(theme."assets/vendor/libs/ckeditor/ckeditor.js")}}'></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.4/MathJax.js?config=TeX-AMS_HTML"></script> 
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.4/MathJax.js?config=TeX-AMS_HTML"></script>
+    <script src='{{asset(theme."assets/vendor/libs/dropzone/dropzone.js")}}'></script> 
     <script> var matheditor_enable = '{{$met->matheditor_enable}}'; </script>
     <!-- Main JS -->
     <script>
@@ -655,6 +677,7 @@ $client_info = App\ClientModel::getPerInfo();
       };
     </script>
     <script src='{{asset(theme."assets/js/main.js?v=".time())}}'></script>
+    <script src='{{asset(theme."assets/vendor/libs/tagify/tagify.js")}}'></script>
     @yield('scripts')
   </body>
 </html>

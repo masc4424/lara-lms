@@ -71,6 +71,7 @@ use App\Terms;
 
 use App\CourseTypeModel;
 use App\AwardModel;
+use App\CommonModel;
 use App\Models\UniversityProgramCourseModel;
 
 
@@ -89,6 +90,9 @@ class CourseController extends Controller
 
     $this->data['lest_term_id']=$lest_term_id = Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->orderBy('ordering_key','DESC')->count() ? Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->orderBy('ordering_key','DESC')->first()->term_id : -1;
 
+    $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+
+
     if ($request->ajax()) {
       try
       {
@@ -99,8 +103,14 @@ class CourseController extends Controller
                           ->leftJoin('adm_trn_course_user as cu','cu.course_id','courses.id')
                           ->leftJoin('adm_mst_program as p','p.program_id','courses.program_id')
                           ->leftJoin('users as u','cu.user_id','u.id')
+                          
                           ->where('courses.client_id', '=' , Auth::User()->client_id)
                           ->where('adm_trn_term.is_active','y');
+
+        if(!empty($parentChildAccount))
+        {
+          $courses = $courses->whereIn('up.academic_struct_id',$parentChildAccount);
+        }                  
         if($request->name)
         {
           $courses =$courses->where('courses.title','like','%'.$request->name.'%');
@@ -184,7 +194,7 @@ class CourseController extends Controller
                         <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                         <div class="dropdown-menu dropdown-menu-end m-0">';
                           if(permissionCheck(['active_course_update','All Permission'])) {
-                            $btn.= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->id.'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Published" : "Unpublished").'</a>';
+                            $btn.= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->id.'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Publish" : "Unpublish").'</a>';
                           }
 
                           $btn.= '<div class="dropdown-divider"></div><a href="'.route('teacher_student_view.course.content',$row->id).'" class="dropdown-item change-status" data-id="'.$row->id.'">Student View</a>';
@@ -228,7 +238,7 @@ class CourseController extends Controller
       {
         return redirect()->back()->withErrors(trans('flash.NoPermission'));
       }
-      $this->data['university_programs'] = UniversityProgramModel::getClientProgram();
+      $this->data['university_programs'] = UniversityProgramModel::getClientProgram($parentChildAccount);
       $this->data['programs'] = ProgramModel::getClientProgram();
       $this->data['terms'] = Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->get(['term_id','term_name','is_admission']);  
       return view(view_admin.'.course.index',$this->data);
@@ -826,11 +836,14 @@ class CourseController extends Controller
     public function edit(Request $request, $id)
     {
 
+      // Add the line to fetch academic structure data
+      $this->data['academic_structure'] = AcademicStructModel::get_acccount_structure();
+
       if($request->isMethod('post')) {
         $rule  =  array(
           'title' => 'required',
           //'slug' => 'required|unique:courses,slug',
-          'academic_group_id' => 'required',
+          //'academic_group_id' => 'required',
           'academic_struct_id' => 'required',
         );
         $validator = Validator::make($request->all(),$rule);
@@ -919,7 +932,7 @@ class CourseController extends Controller
 
 
         $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
-        $this->data['academic_structure'] = AcademicStructModel::get_structures(Auth::user()->client_id,$cor->academic_group_id);
+        // $this->data['academic_structure'] = AcademicStructModel::get_structures(Auth::user()->client_id,$cor->academic_group_id);
         $this->data['templates'] = CourseTemplateHeaderModel::where('client_id', '=' ,Auth::User()->client_id)->get();
         $this->data['title'] = __('adminstaticword.Settings');
         $this->data['custom_js'] = 'course_settings.js';
@@ -1007,6 +1020,34 @@ class CourseController extends Controller
    * @param  \App\course  $course
    * @return \Illuminate\Http\Response
    */
+
+   public function delete_student(Request $request, $id, $sid)
+   {
+       if ($request->isMethod('post')) {
+           $rule = array(
+               'course_student_id' => 'required|array',
+           );
+           $validator = Validator::make($request->all(), $rule);
+           if ($validator->fails()) {
+               return response()->json(['errors' => $validator->errors()]);
+           } else {
+               DB::beginTransaction();
+               try {
+                   $data = CourseStudentModel::where('course_id', $id)
+                       ->where('section_id', $sid)
+                       ->where('client_id', Auth::User()->client_id)
+                       ->whereIn('course_student_id', $request->course_student_id);
+                   $data->delete();
+                   DB::commit();
+                   return response()->json(['status' => 'true', 'success' => count($request->course_student_id) . ' students have been removed.']);
+               } catch (Exception $e) {
+                   DB::rollback();
+                   return response()->json(['status' => 'false', 'error' => 'Failed to delete students.']);
+               }
+           }
+       }
+   }
+   
   public function destroy(Request $request, $id)
   {
 
@@ -1039,11 +1080,23 @@ class CourseController extends Controller
 
   public function student(Request $request, $id)
   {
-
+    $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
 
     $this->data['row'] = Course::find($id);
     $course_sections = DB::table('adm_trn_course_user as cu')
-                                    ->join('adm_mst_section as sec','sec.section_id','cu.section_id')
+                                   
+
+                                  ->join('adm_mst_section as sec',function($join) use($parentChildAccount){
+                                  $join->on('cu.section_id','sec.section_id');
+                                  if(!empty($parentChildAccount))
+                                  {
+                                  $join->where(function($con) use($parentChildAccount){
+                                  $con->whereIn('sec.academic_struct_id',$parentChildAccount)
+                                  ->orWhereNull('sec.academic_struct_id');
+                                  });
+                                  }  
+                                  })
+
                                     ->leftJoin('users','users.id','cu.user_id')
                                     ->where('cu.client_id',Auth::user()->client_id)
                                     ->where('cu.course_id',$id)
@@ -1056,6 +1109,10 @@ class CourseController extends Controller
     if($section_count) {
       $this->data['active_section'] = $course_sections->first();
     }
+
+    $this->data['program_list'] = UniversityProgramModel::getClientProgram();
+    $this->data['section_list'] = SectionModel::getClientSection();
+
     $this->data['title'] = __('adminstaticword.Students');
     $this->data['custom_js'] = 'course_students.js';
     $this->data['tab_content'] = view(view_admin.'.course.tabs.students', $this->data)->render();
@@ -1163,40 +1220,61 @@ class CourseController extends Controller
     if ($request->ajax()) {
       if($request->assigned=='true')
       {
-
-
         $students = DB::table('adm_tran_course_student as cs')
-                      ->join('courses as c','c.id','cs.course_id')
-                      ->join('users as u','u.id','cs.user_id')
-                      ->Join('adm_mst_section as s','s.section_id','cs.section_id')
-                      ->leftJoin('adm_tran_program_student as ps',function($join){
-                        $join->on('ps.user_id','cs.user_id')
-                        ->on('c.term_id','ps.term_id');
-                        })
+              ->join('courses as c', 'c.id', 'cs.course_id')
+              ->join('users as u', 'u.id', 'cs.user_id')
+              ->join('adm_mst_section as s', 's.section_id', 'cs.section_id')
+              ->leftJoin('adm_tran_program_student as ps', function($join) {
+                  $join->on('ps.user_id', 'cs.user_id')
+                       ->on('c.term_id', 'ps.term_id');
+              })
+              ->where('cs.client_id', Auth::User()->client_id)
+              ->where('cs.course_id', $id)
+              ->where('cs.section_id', $sid)
+              ->groupBy('cs.user_id')
+              ->select(['cs.course_student_id', 'cs.course_id', 'cs.section_id', 'u.email', 'roll_no'])
+              ->selectRaw("CONCAT(u.fname, ' ', u.lname) AS student_name")
+              ->get();
 
-                      ->where('cs.client_id', Auth::User()->client_id)
-                      ->where('cs.course_id', $id)
-                      ->where('cs.section_id', $sid)
-                      ->select(['course_student_id','email','roll_no'])
-                      ->selectRaw("CONCAT(u.fname, ' ', u.lname) AS student_name")->get();
+
+        // $students = DB::table('adm_tran_course_student as cs')
+        //               ->join('courses as c','c.id','cs.course_id')
+        //               ->join('users as u','u.id','cs.user_id')
+        //               ->Join('adm_mst_section as s','s.section_id','cs.section_id')
+        //               ->leftJoin('adm_tran_program_student as ps',function($join){
+        //                 $join->on('ps.user_id','cs.user_id')
+        //                 ->on('c.term_id','ps.term_id');
+        //                 })
+
+        //               ->where('cs.client_id', Auth::User()->client_id)
+        //               ->where('cs.course_id', $id)
+        //               ->where('cs.section_id', $sid)
+        //               ->select(['course_student_id','email','roll_no'])
+        //               ->selectRaw("CONCAT(u.fname, ' ', u.lname) AS student_name")->get();
 
 
-          return DataTables::of($students)
-          ->addIndexColumn()
-          ->addColumn('action', function($row){
+        return DataTables::of($students)
+        ->addIndexColumn()
+        ->addColumn('action', function($row) {
             $btn = '<div class="d-inline-block">
-                    <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
-                    <div class="dropdown-menu dropdown-menu-end m-0">
-                        <form class="form-delete" id="form_delete_'.$row->course_student_id.'" data-title="'.$row->student_name.'" action="'.route("course.destroy",$row->course_student_id).'" method="post">
-                        '.csrf_field().'
-                        <button type="submit" class="dropdown-item text-danger">Delete</button>
-                        </form>
-                    </div>
+                        <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="text-primary ti ti-dots-vertical"></i>
+                        </a>
+                        <div class="dropdown-menu dropdown-menu-end m-0">
+                            <form class="form-delete delete-form" id="form_delete_' . $row->course_student_id . '" data-title="' . $row->student_name . '" action="' . route("course.delete_student", ['id' => $row->course_id, 'sid' => $row->section_id]) . '" method="post">
+                                ' . csrf_field() . '
+                                <input type="hidden" name="course_student_id[]" value="' . $row->course_student_id . '">
+                                <button type="button" class="dropdown-item text-danger delete-btn">Delete</button>
+                            </form>
+                        </div>
                     </div>';
             return $btn;
-          })
-          ->rawColumns(['action'])
-          ->make(true);
+        })
+        ->rawColumns(['action'])
+        ->make(true);
+    
+        
+          
       } else {
         
         $course_details= Course::find($id);
@@ -1229,6 +1307,14 @@ class CourseController extends Controller
                         $students = $students->where('ps.university_program_id',$request->input('university_program_id'));
                       }
 
+                      if($request->input('section_id2'))
+                      {
+                          $students =  $students->where('ps.section_id_2',$request->input('section_id2'));
+                      }
+                      if($request->input('section_id3'))
+                      {
+                          $students =  $students->where('ps.section_id_3',$request->input('section_id3'));
+                      } 
 
 
                       
@@ -1582,13 +1668,25 @@ class CourseController extends Controller
 
     if($request->isMethod('post')) 
     {
+      if($request->input('import_type')=='Import a course')
+      { 
+          $rule  =  array(
+            'import_type' => 'required',
+            'university_program_id' => 'required',
+            'course_id' => 'required',
+          );           
+      }
+      else
+      {
+         $rule  =  array(
+            'import_type' => 'required',
+           // 'university_program_id' => 'required',
+            'course_id' => 'required',
+          );
+      }
 
       //dd($request->input());
-      $rule  =  array(
-        'import_type' => 'required',
-        'university_program_id' => 'required',
-        'course_id' => 'required',
-      );
+     
 
       $is_copy_quize_assessment = $request->input('formValidationCheckbox')=='no' ? 'y':'n';
       $validator = Validator::make($request->all(),$rule);
@@ -1748,6 +1846,12 @@ class CourseController extends Controller
           ]
         );
     }
+  }
+
+  public function get_all_course(Request $request)
+  {
+    $result = '';
+    return $row=Course::getClientCourse();
   }
 
   

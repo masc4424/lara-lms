@@ -1,6 +1,12 @@
 @extends(view_admin.'/layouts.master')
+@section('breadcrumbs')
+<li class="breadcrumb-item">
+  <a href="javascript:void(0);">Setup</a>
+</li>
+@endsection
 @section('title', __('adminstaticword.master_setup'))
 @section('body')
+
 
 @if(Session::has('success'))
 <div class="alert alert-success alert-dismissible d-flex align-items-baseline" role="alert">
@@ -25,7 +31,7 @@
   <ul class="nav nav-pills me-2" role="tablist" style="width:20%">
     @foreach($headers as $key => $header)
       <li class="nav-item" role="presentation">     
-        <button type="button" class="nav-link text-wrap @if($key==0) active @endif" role="tab" data-bs-toggle="tab" data-header="{{$header->code}}" data-bs-target="#{{$header->code}}" aria-controls="{{$header->code}}" aria-selected="{{($key==0)?'true':'false'}}" @if($key>0) tabindex="-1" @endif>
+        <button type="button" class="nav-link text-wrap @if($key==0) active @endif {{$header->code}}" role="tab" data-bs-toggle="tab" data-header="{{$header->code}}" data-bs-target="#{{$header->code}}" aria-controls="{{$header->code}}" aria-selected="{{($key==0)?'true':'false'}}" @if($key>0) tabindex="-1" @endif>
         {{$header->name}}
         </button>   
       </li>
@@ -38,11 +44,15 @@
       <div class="row">
         <div class="col-12">
           <div class="d-flex align-items-md-start align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
-            <h5 class="card-header">{{$header->name}}</h5>
+            <h5 class="card-header mt-2">{{$header->name}}</h5>
             @if($header->code == 'client_setting' || $header->code =='omp')
               {{--<a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open-setting" data-action="{{route('client_setting.create')}}" data-title="{{ __('adminstaticword.New') }} {{$header->name}}">
                 <i class="ti ti-plus me-1"></i>{{$header->name}}
               </a>--}}
+            @elseif($header->code == 'master_setup_faq')
+              <a href="{{route('faq.faq_create')}}" class="btn btn-primary waves-effect waves-light" data-title="{{ __('adminstaticword.New') }} {{$header->name}}">
+                <i class="ti ti-plus me-1"></i>Question
+              </a>
             @else
               <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('master_setup.create')}}" data-title="{{ __('adminstaticword.New') }} {{$header->name}}">
                 <i class="ti ti-plus me-1"></i>{{$header->name}}
@@ -59,6 +69,21 @@
                 <tr>
                   <th>{{ __('adminstaticword.prop_key') }}</th>
                   <th>{{ __('adminstaticword.prop_val') }}</th>
+                  <th>{{ __('adminstaticword.Status') }}</th>
+                  <th class="text-center">{{ __('adminstaticword.Action') }}</th>
+                </tr>
+              </thead>
+            </table>
+          </div>
+        @elseif($header->code == 'master_setup_faq')
+          <div class="card-datatable table-responsive @if($key==0) active @endif" data-ajax-url="{{route('master_setup.index')}}" data-header="{{$header->code}}" data-page="{{$header->name}}" style="width:100%">
+            <table class="datatables-{{$header->code}} table">
+              <thead>
+                <tr>
+                  <th>{{ __('adminstaticword.Question') }}</th>
+                  <th>{{ __('adminstaticword.Category') }}</th>
+                  <th>{{ __('adminstaticword.Persona') }}</th>
+                  <th>{{ __('adminstaticword.Platform') }}</th>
                   <th>{{ __('adminstaticword.Status') }}</th>
                   <th class="text-center">{{ __('adminstaticword.Action') }}</th>
                 </tr>
@@ -91,4 +116,13 @@
 
 @section('scripts')
 <script src='{{asset(theme."assets/page/master_setup.js?v=".time())}}'></script>
+{{--<script src='{{asset(theme."assets/page/master_setup_faq_list.js?v=".time())}}'></script>!--}}
+
+@if(isset($code))
+<script type="text/javascript">
+  window.onload = function() {
+  $('.{{$code}}').trigger('click');
+};
+</script>
+@endif
 @endsection

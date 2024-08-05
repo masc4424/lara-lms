@@ -11,7 +11,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\Rule;
-use App\Mail\WelcomeUser;
 use App\Setting;
 use Hash;
 use Session;
@@ -43,6 +42,7 @@ use App\AcademicStructureUserRoleModel;
 use App\AcademicStructModel;
 use App\GenderModel;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Log;
 use DataTables;
 
 class UserController extends Controller
@@ -62,11 +62,16 @@ class UserController extends Controller
     if ($request->ajax()) {
       try {
         sleep(1);
-        $users = User::join('adm_trn_academic_structure_user_role as asur','asur.user_id','users.id')
-                      //->join('adm_trn_employee_details as ed','ed.user_id','users.id')
-                      // ->join('roles as r','r.id','mhr.role_id')
-                      // ->join('adm_trn_academic_structure_user_role as asur','asur.user_id','users.id')
-                      ->join('roles as r','r.id','asur.role_id')
+        $users = User::join('model_has_roles as mhr','mhr.model_id','users.id')
+                ->join('roles as r',function($join){
+                $join->on('r.id','mhr.role_id')
+                ->where('is_teacher_spacific','!=','y')
+                ->where('student_specific','!=','y');
+                })
+                ->join('adm_trn_academic_structure_user_role as asur',function($join){
+                $join->on('asur.user_id','users.id')
+                ->on('r.id','asur.role_id');
+                })
                       ->leftJoin('adm_trn_client_role as cr','cr.client_role_id','r.client_role_id')
                       ->where('users.is_deleted','n')
                       ->where('users.client_id',Auth::User()->client_id)
@@ -74,12 +79,11 @@ class UserController extends Controller
                       ->where(function($con){
                         $con->where('users.suppot_user_type','<>','c')
                         ->orWhereNull('users.suppot_user_type');
-                      })
-                      ->where('users.user_type','!=','s');
-        if(Auth::User()->access_to_academic_struct_id)
-        {
-          $users = $users->whereIn('asur.academic_struct_id',explode(',',Auth::User()->access_to_academic_struct_id));
-        }              
+                      });
+                    
+        
+          $users = $users->where('asur.academic_struct_id',Auth::User()->last_login_auth_struct);
+                 
         if($request->mobile_no)
         {
           $users =$users->where('users.mobile','like','%'.$request->mobile_no.'%');
@@ -125,11 +129,19 @@ class UserController extends Controller
                         <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                         <div class="dropdown-menu dropdown-menu-end m-0">';
                         if(permissionCheck(['staff_update','All Permission'])) {
-                          $btn.= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->id.'" data-inverse-status="'.($row->status=='1' ? "0" : "1").'">'.($row->status=='1' ? "Inactive" : "Active").'</a>';
+                          $btn.= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->id.'" data-inverse-status="'.($row->status=='1' ? "0" : "1").'">'.($row->status=='1' ? "Inactivate" : "Activate").'</a>';
                         }
                         if(permissionCheck(['staff_update','All Permission']) && permissionCheck(['staff_delete','All Permission'])) {
                           $btn.= '<div class="dropdown-divider"></div>';
                         }
+                        $btn.= '<form class="form-send-onboarding-mail" id="form_send_onboarding_mail_'.$row->id.'" data-title="'.$row->name.'" action="'.route("user.send_onboarding_mail").'" method="post">
+                            '.csrf_field().'
+                            <input type="hidden" name="email[]" value="'.$row->email.'"/>
+                            <input type="hidden" name="user_type" value="staff"/>
+                            <input type="hidden" name="action" value="single"/>
+                            <button type="submit" class="dropdown-item">Send Activation Mail</button>
+                          </form>
+                          <div class="dropdown-divider"></div>';
                         if(permissionCheck(['staff_delete','All Permission'])) {
                         $btn.= '<form class="form-delete" id="form_delete_'.$row->id.'" data-title="'.$row->name.'" action="'.route("user.delete",$row->id).'" method="post">
                             '.csrf_field().'
@@ -158,6 +170,7 @@ class UserController extends Controller
         return redirect()->back()->withErrors(trans('flash.NoPermission'));
       }
       $this->data['title'] = __('adminstaticword.Staff');
+      $this->data['user_type'] = 'staff';
       $this->data['route_list'] = route('user.index');
     
       if(permissionCheck(['staff_create','All Permission'])){
@@ -178,6 +191,12 @@ class UserController extends Controller
         $this->data['bulk_import'] = false;
       }
       
+      if(permissionCheck(['staff_update','staff_delete','All Permission'])){
+        $this->data['action_column'] = true;
+      } else{
+        $this->data['action_column'] = false;
+      }
+
       $this->data['route_change_status'] = route('user.change_status');
       $this->data['is_student'] = false;
       $this->data['required_role'] = true;
@@ -186,6 +205,84 @@ class UserController extends Controller
       return view(view_admin.'.user.index',$this->data);
     }
   }
+
+  public function send_onboarding_mail(Request $request)
+  {
+    if($request->isMethod('post')) {
+      $data = [
+        'email'=>'required|array',
+      ];
+      $validator = Validator::make($request->all(),$data, []);
+      if($validator->fails()) {
+        return back()->withErrors('Please choose atleast one user')->withInput();
+      }
+      $bcc_recipients = $request->email;
+      $user_type = $request->user_type;
+      try{
+        if($request->action == 'single') {
+          $user = User::whereEmail($bcc_recipients[0])->first();
+          $mail_data = [
+            'fname'     => $user->fname,
+            'email'     => $bcc_recipients[0],
+            'user_type' => $user_type,
+          ];
+          $mail_status = User::sendSingleOnboardEmail($mail_data);
+        } else {
+          $mail_status = User::sendBulkOnboardEmail($bcc_recipients,$user_type);
+        }
+        if($mail_status==1) {
+          Session::flash('success','Mail Sent Successfully');
+          if($request->action == 'single') {
+            Session::flash('success_details','Mail sent successfully to '.$user->full_name);
+          } else {
+            Session::flash('success_details','Mail sent successfully to '.count($bcc_recipients).' user(s)');
+          }
+          return redirect()->back();
+        } else {
+          return redirect()->back()->withErrors('Mail has not sent due to wrong configuration. Please contact to the Administrator');
+        }
+      }
+      catch(\Swift_TransportException $e){
+        return redirect()->back()->withErrors('Mail has not sent due to wrong configuration. Please contact to the Administrator');
+      }
+    }
+  }
+
+  public function pending_request(Request $request, $user_type)
+  {
+    if ($request->ajax()) {
+          $query = User::select('users.id', 'users.fname', 'users.lname', 'users.email', 'users.dob', 'users.mobile', 'users.user_type', 'users.suppot_user_type', 'users.verified', 'users.status', 'users.has_onboarding_mail_sent')
+              ->selectRaw("CONCAT(users.fname, ' ', users.lname) as full_name")
+              ->where('users.has_onboarding_mail_sent', 'n');
+          switch ($user_type) {
+              case 'staff':
+                  // Apply the custom query for staff
+                  $query->where('users.user_type', 'op')
+                        ->where(function ($subQuery) {
+                            $subQuery->where('users.suppot_user_type', '<>', 'c')
+                                      ->orWhereNull('users.suppot_user_type');
+                        });
+                  break;
+              case 'teacher':
+                  $query->where('users.user_type', 't');
+                  break;
+              case 'student':
+                  $query->where('users.user_type', 's');
+                  break;
+              default:
+                  $query->where('users.user_type', $requestedUserType);
+                  break;
+          }
+          // Log the SQL query and bindings
+          Log::info("SQL Query: " . $query->toSql());
+          Log::info("Bindings: " . implode(", ", $query->getBindings()));
+          $users = $query->get();
+          return datatables()->of($users)->make(true);
+    }
+    $title = Ucfirst($user_type).' Pending Requests';
+    return view(view_admin . '.user.user_pending_request', compact('title','user_type'));
+  }
+    
 
   /**
    * Show the form for creating a new resource.
@@ -208,6 +305,7 @@ class UserController extends Controller
         'mobile' => 'required|regex:/[0-9]{9}/',
         'role'=>'required',
         'dob'=>'required',
+        'employee_id' => 'required',
         'academic_struct_id' => 'required',
       ];
       $validator = Validator::make($request->all(),$data, []);
@@ -226,6 +324,7 @@ class UserController extends Controller
         $insertData['email'] = $request->email;
         $insertData['mobile'] = $request->mobile;
         $insertData['dob'] = Carbon::createFromFormat('d-m-Y',$request->dob)->format('Y-m-d');
+        $insertData['employee_id'] = $request->employee_id;
         $insertData['gender_id'] = $request->gender;
         $insertData['address'] = $request->address;
         $insertData['country_id'] = $request->country_id;
@@ -244,18 +343,19 @@ class UserController extends Controller
         $insertData['role']=null;
         $insertData['last_login_auth_struct'] = $request->academic_struct_id;
         $insertData['academic_struct_id'] = $request->academic_struct_id;
-        $insertData['status'] = isset($request->status) ? 1 : 0; 
-        $insertData['verified'] = isset($request->verified) ? 1 : 0;
+        $insertData['status'] = 1; 
+        $insertData['verified'] = 0;
         $insertData['detail'] = $request->detail;
         $insertData['availability'] = $request->availability;
+        // dd($insertData);
         $data = User::create($insertData);
         $data->save();
         $insertId = $data->id;
         //$role_array = $request->input('role');
         $mail_data = [
-          'fname' => $insertData['fname'],
-          'email' => $insertData['email'],
-          'password' => $password
+          'fname'     => $insertData['fname'],
+          'email'     => $insertData['email'],
+          'user_type' => 'staff',
         ];
         if($request->input('role'))
         {
@@ -278,15 +378,7 @@ class UserController extends Controller
           $academic_stc_user_role = AcademicStructureUserRoleModel::create($academic_stc_user_role_data);
           $academic_stc_user_role->save();
           DB::select('call parent_to_child_account_structure('.$insertId.')');
-          $setting = Setting::first();
-          if($setting->w_email_enable == 1){
-            try{
-                Mail::to($insertData['email'])->send(new WelcomeUser($mail_data));
-            }
-            catch(\Swift_TransportException $e){
-
-            }
-          }
+          User::sendSingleOnboardEmail($mail_data);
           Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.Staff')]));
           Session::flash('success_details',trans('flash.AddedSuccessfully',['title'=>$data->full_name]));
           return redirect()->route('user.index');
@@ -351,6 +443,7 @@ class UserController extends Controller
         'gender' => 'required',
         'mobile' => 'required|regex:/[0-9]{9}/',
         'dob'=>'required',
+        'employee_id' => 'required',
       ];
       $validator = Validator::make($request->all(),$data, []);
       if($validator->fails()) { 
@@ -366,6 +459,7 @@ class UserController extends Controller
         //$insertData['email'] = $request->email;
         $insertData['mobile'] = $request->mobile;
         $insertData['dob'] = Carbon::createFromFormat('d-m-Y',$request->dob)->format('Y-m-d');
+        $insertData['employee_id'] = $request->employee_id;
         $insertData['gender_id'] = $request->gender;
         $insertData['address'] = $request->address;
         $insertData['country_id'] = $request->country_id;
@@ -385,8 +479,8 @@ class UserController extends Controller
         $insertData['academic_struct_id'] = $request->academic_struct_id;
         $insertData['academic_group_id'] = $request->academic_group_id;*/
 
-        $insertData['status'] = isset($request->status) ? 1 : 0;
-        $insertData['verified'] = isset($request->verified) ? 1 : 0;
+        $insertData['status'] = $user->status;
+        $insertData['verified'] = $user->verified;
         $insertData['detail'] = $request->detail;
         $insertData['updated_at'] = date('Y-m-d H:i:s');
         $insertData['availability'] = $request->availability;
@@ -1542,6 +1636,82 @@ class UserController extends Controller
     /* =========================== */
     return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
     
+  }
+
+  public function student_program_details(Request $request)
+  {
+    if($request->ajax())
+      {
+        try
+        {
+          $program_details = ProgramStudentModel::Join('users as u','u.id','adm_tran_program_student.user_id')
+          ->leftJoin('adm_mst_university_program as program','program.university_program_id','=','adm_tran_program_student.university_program_id')
+
+          ->leftJoin('adm_mst_section as school','school.section_id','=','adm_tran_program_student.section_id')
+
+          ->leftJoin('adm_mst_section as section','section.section_id','=','adm_tran_program_student.section_id_2')
+
+          ->leftJoin('adm_mst_section as stream','stream.section_id','=','adm_tran_program_student.section_id_3')
+
+          ->select('adm_tran_program_student.program_student_id','adm_tran_program_student.roll_no','program.name as program_name','school.name as school_type','section.name as section_name','stream.name as stream_name')
+          ->where('adm_tran_program_student.user_id', '=' , Auth::user()->id)
+          ->where('adm_tran_program_student.client_id', '=' , Auth::User()->client_id)
+          ->get();
+
+          return DataTables::of($program_details)
+          ->addIndexColumn()
+          ->addColumn('action', function($row){
+            $btn = '';
+                  $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route('student.program_details_update',$row->program_student_id).'" data-title="'. __("adminstaticword.Update") .' '. __('adminstaticword.Details').'"><i class="text-primary ti ti-pencil"></i></a>';
+            return $btn;
+          })
+          ->rawColumns(['action'])
+          ->make(true);
+          
+        }
+        catch(Exception $e)
+        {
+          return null;
+        }
+      }
+      else
+      {
+      $id = Auth::user()->id;
+      $this->data['user_type'] = Auth::User()->user_type;
+      $user = User::leftJoin('countries as conloc','conloc.id','users.country_id')
+                  ->leftJoin('adm_tran_academic_struct as as','as.academic_struct_id','users.academic_struct_id')
+                  ->leftJoin('adm_tran_program_student as ps','ps.user_id','users.id')
+                  ->leftJoin('adm_mst_university_program as up','up.university_program_id','ps.university_program_id')
+                  ->leftJoin('adm_mst_program as p','p.program_id','ps.program_id')
+                  ->leftJoin('adm_trn_term as t','t.term_id','ps.term_id')
+                  ->where('users.id',$id);
+      if(Auth::User()->user_type=='s' && Auth::User()->suppot_user_type!='c')
+      {
+        $user = $user->where('ps.is_active','y');
+      }  
+      $user = $user->select('users.*','up.name as program_name','p.name as semester_name','as.name as account_name','conloc.nicename as country_name')
+                    ->first();
+
+      $account_role = AcademicStructureUserRoleModel::join('roles','roles.id','adm_trn_academic_structure_user_role.role_id')
+                                                  ->leftJoin('adm_trn_client_role as cr', 'cr.client_role_id', '=', 'roles.client_role_id')
+                                                  ->where('adm_trn_academic_structure_user_role.user_id', $id)
+                                                  ->pluck('cr.role_name');
+      $this->data['roles'] = 'N/A';
+      if($account_role) {
+        $this->data['roles'] = implode(', ', $account_role->toArray());
+      }
+      
+      $this->data['row'] = $user;
+      $this->data['title'] = $user->full_name;
+      $this->data['is_student'] = ($this->data['row']->user_type == 's') ? true : false;
+      $this->data['required_role'] = ($this->data['row']->user_type == 'op') ? true : false;
+      if($this->data['row']->user_type=='s') {
+        $this->data['route_list'] = route('user.my_profile');
+        $this->data['parent_title'] = __('adminstaticword.Student');
+        $this->data['profile_leftbar'] = view(view_student.'.user.profile_leftbar', $this->data)->render();
+        return view(view_student.'.user.student_program_details',$this->data);
+      }
+    }
   }
 
 }

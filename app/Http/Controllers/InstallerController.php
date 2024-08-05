@@ -42,9 +42,10 @@ class InstallerController extends Controller
     }
 
     public function eula(){
-
+        //dd(env('IS_INSTALLED'));
         if(env('IS_INSTALLED') == 0){
-            return view('install.eula');
+            //return view('install.eula');
+            return redirect('/');
         }else{
             return redirect('/');
         }

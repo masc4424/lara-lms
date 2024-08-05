@@ -13,14 +13,13 @@ $(function () {
       },
       columns: [
         {data: 'id', width: '5%'},
-       // {data: 'term_name', name: 'term_name', width: '15%'},
-        {data: 'program_name', name: 'program_name', width: '10%'},
+        {data: 'program_name', name: 'program_name', width: '15%'},
         {data: 'semester_name', name: 'semester_name', width: '10%'},
-        {data: 'course_code', name: 'course_code', width: '10%'},
+        {data: 'course_code', name: 'course_code', width: '15%'},
         {data: 'title', name: 'title', width: '20%'},
-        {data: 'instructors', name: 'instructors', width: '20%'},
-        {data: 'progress', name: 'progress', width: '25%'},
-        {data: 'action', name: 'action', width: '10%', orderable: false, searchable: false, className: "text-center"}
+        {data: 'instructors', name: 'instructors', width: '15%'},
+        {data: 'progress', name: 'progress', width: '20%'},
+        {data: 'action', name: 'action', width: '5%', orderable: false, searchable: false, className: "text-center"}
       ],
       columnDefs: [
         {
@@ -72,7 +71,8 @@ $(function () {
       ],
       order: [],
       select: {
-        style: 'multi'
+        style: 'multi',
+        selector: 'td:first-child .dt-checkboxes'
       }
     };
     loadDT(dt_ajax_table, config);

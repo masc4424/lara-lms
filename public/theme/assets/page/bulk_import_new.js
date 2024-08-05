@@ -187,7 +187,7 @@ $(function () {
         contentType: false,
         type: 'POST',
         success: function(response) {
-          //alert(response.error);
+          console.log(response);
           $('.modal[data-id="commonModal"]').modal('hide');
 
 

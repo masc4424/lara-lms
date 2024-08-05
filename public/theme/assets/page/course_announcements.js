@@ -8,7 +8,7 @@ $(function () {
     var config = {
       url: ajaxAnnouncementUrl,
       language: {
-        searchPlaceholder: "Search announcement ",
+        searchPlaceholder: "Search announcement here",
       },
       columns: [
         {data: 'announcements_id', width: '5%'},
@@ -55,7 +55,8 @@ $(function () {
       ],
       order: [],
       select: {
-        style: 'multi'
+        style: 'multi',
+        selector: 'td:first-child .dt-checkboxes'
       }
     };
     loadDT(dt_ajax_table, config);

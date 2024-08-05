@@ -2,8 +2,12 @@
 
 namespace App;
 
+use Auth;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Spatie\Permission\Traits\HasRoles;
 use Laravel\Passport\HasApiTokens;
@@ -11,6 +15,10 @@ use Illuminate\Support\Str;
 use Modules\Wallet\Models\Wallet;
 use Modules\Wallet\Models\Affiliate;
 use Spatie\Translatable\HasTranslations;
+use App\Mail\WelcomeOnboard;
+use App\Setting;
+use Carbon\Carbon;
+
 
 
 
@@ -36,7 +44,7 @@ class User extends Authenticatable implements MustVerifyEmail
         'detail', 'braintree_id', 'fb_url', 'twitter_url', 'youtube_url', 'linkedin_url', 'email_verified_at', 'code', 
         'google_id', 'facebook_id', 'amazon_id', 'gitlab_id', 'linkedin_id', 'twitter_id', 'jwt_token', 'zoom_email', 
         'referred_by', 'affiliate_id', 'google2fa_secret', 'google2fa_enable','client_id','user_type','raddress',
-        'rcountry_id','rstate_id','rcity_id','rpin_code','username','last_login_auth_struct','last_login_role','academic_group_id','academic_struct_id','availability','id','suppot_user_type'
+        'rcountry_id','rstate_id','rcity_id','rpin_code','username','last_login_auth_struct','last_login_role','academic_group_id','academic_struct_id','availability','id','suppot_user_type', 'employee_id'
     ];
 
     
@@ -114,14 +122,32 @@ class User extends Authenticatable implements MustVerifyEmail
 
     }
 
-    public static function getStudent($client_id)
+    public static function getStudent($client_id,$parentChildAccount=[])
     {
+
+
         $result = User::join('model_has_roles as mhr','mhr.model_id','users.id')
-                        ->join('roles as r','r.id','mhr.role_id')
+                        ->join('roles as r',function($join){
+                            $join->on('r.id','mhr.role_id');
+                            //->where('student_specific','y')
+                        })
+
+                        ->join('adm_tran_program_student as ps',function($join){
+                        $join->on('ps.user_id','users.id')
+                        ->where('ps.is_active','y');
+                        })
+                        ->join('adm_mst_university_program as up','up.university_program_id','ps.university_program_id')
+
                         ->leftJoin('adm_trn_client_role as cr','cr.client_role_id','r.client_role_id')
-                        ->where('users.user_type','s')->where('users.client_id',$client_id)
-                        ->where('users.is_deleted','n')
-                        ->select('users.*')
+                       
+                        ->where('users.client_id',$client_id)
+                        ->where('users.is_deleted','n');
+                        if(!empty($parentChildAccount))
+                        {
+                          $result = $result->whereIn('up.academic_struct_id',$parentChildAccount);
+                        }
+
+                        $result = $result->select('users.*')
                         ->selectRaw("GROUP_CONCAT(if(r.system_create='y',r.name,cr.role_name) SEPARATOR ',') as role_name")
                         ->groupBy('users.id')
                         ->get();
@@ -132,14 +158,30 @@ class User extends Authenticatable implements MustVerifyEmail
 
     }
 
-    public static function getTeacher($client_id)
+    public static function getTeacher($client_id,$parentChildAccount=[])
     {
+        $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
         $result = User::join('model_has_roles as mhr','mhr.model_id','users.id')
-                      ->join('roles as r','r.id','mhr.role_id')
+                      ->join('roles as r',function($join){
+                        $join->on('r.id','mhr.role_id')
+                        ->where('is_teacher_spacific','y');
+                    })
+                      ->join('adm_trn_academic_structure_user_role as asur',function($join){
+                        $join->on('asur.user_id','users.id')
+                        ->on('r.id','asur.role_id');
+                    })
+
                       ->leftJoin('adm_trn_client_role as cr','cr.client_role_id','r.client_role_id')
-                      ->where('users.user_type','t')->where('users.client_id',$client_id)
+                      
                       ->where('users.is_deleted','n')
-                      ->select('users.*')
+                      ->where('users.client_id', Auth::User()->client_id);
+
+                        if(!empty($parentChildAccount))
+                        {
+                          $result = $result->whereIn('asur.academic_struct_id',$parentChildAccount);
+                        } 
+
+                      $result= $result->select('users.*')
                       //->selectRaw("r.name as role_name")
                       ->groupBy('users.id')
                         ->selectRaw("GROUP_CONCAT(if(r.system_create='y',r.name,cr.role_name) SEPARATOR ',') as role_name")
@@ -152,12 +194,19 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         $result = User::join('model_has_roles as mhr','mhr.model_id','users.id')
         //->join('adm_trn_employee_details as ed','ed.user_id','users.id')
-            ->join('roles as r','r.id','mhr.role_id')
+            ->join('roles as r',function($join){
+                    $join->on('r.id','mhr.role_id')
+                    ->where('is_teacher_spacific','!=','y')
+                    ->where('student_specific','!=','y');
+                })
+            ->join('adm_trn_academic_structure_user_role as asur',function($join){
+                    $join->on('asur.user_id','users.id')
+                    ->on('r.id','asur.role_id');
+                })
             ->leftJoin('adm_trn_client_role as cr','cr.client_role_id','r.client_role_id')
             ->where('users.is_deleted','n')
             ->where('users.client_id',$client_id)
             ->where('users.user_type','!=','c')
-            ->where('users.user_type','!=','s')
             ->where('users.suppot_user_type','!=','c')
             ->groupBy('users.id')
             ->select('users.*')
@@ -169,12 +218,90 @@ class User extends Authenticatable implements MustVerifyEmail
 
     }
 
+    public static function getStaff($client_id)
+    {
+                $users = User::join('model_has_roles as mhr','mhr.model_id','users.id')
+                ->join('roles as r',function($join){
+                $join->on('r.id','mhr.role_id')
+                ->where('is_teacher_spacific','!=','y')
+                ->where('student_specific','!=','y');
+                })
+                ->join('adm_trn_academic_structure_user_role as asur',function($join){
+                $join->on('asur.user_id','users.id')
+                ->on('r.id','asur.role_id');
+                })
+
+                    ->leftJoin('adm_trn_client_role as cr','cr.client_role_id','r.client_role_id')
+                    ->where('users.is_deleted','n')
+                    ->where('users.client_id',$client_id)
+                    ->where('users.user_type','!=','c')
+                    ->where(function($con){
+                    $con->where('users.suppot_user_type','<>','c')
+                        ->orWhereNull('users.suppot_user_type');
+                    });
+                  
+        
+            $users = $users->where('asur.academic_struct_id',Auth::User()->last_login_auth_struct);
+        
+        $users =$users->groupBy('users.id')->get();
+        return $users;
+    }
+
     public static function getClientUser($client_id)
     {
         $result = User::join('roles','roles.name','users.client_id')->where('roles.name',$client_id)->select('users.*')->first();
         return $result;
     }
 
+    public static function sendSingleOnboardEmail($mail_data)
+    {
+      if(checkMailConfiguration('single_user_onboarding_mail') == 'y') {
+        try{
+          $user = User::where('email', $mail_data['email'])->where('is_deleted', 'n')->first();
+          // Create a password reset token for the user
+          $token = Password::broker()->createToken($user); 
+          $resetUrl = URL::temporarySignedRoute(
+            'account.activation',
+            Carbon::now()->addMinutes(config('auth.passwords.users.activation_expire')),
+            ['token' => $token, 'email' => $user->email]
+          );
+          $mail_data['client_name'] = "Adamas University's";
+          $mail_data['resetUrl'] = $resetUrl;
+          $mail_data['action'] = 'single';
+          $mail_status = Mail::to($mail_data['email'])->send(new WelcomeOnboard($mail_data));
+          User::where('email',$mail_data['email'])->update(['has_onboarding_mail_sent' => 'y']);
+          return 1;
+        }
+        catch(\Swift_TransportException $e){
+          return 2;
+        }
+      }
+      return 1;
+    }
+
+    public static function sendBulkOnboardEmail($mail_users, $user_type='staff')
+    {
+      if(checkMailConfiguration('bulk_user_onboarding_mail') == 'y') {
+        try{
+          if($user_type=='teacher') $fname = 'Professor';
+          elseif($user_type=='student') $fname = 'Student';
+          else $fname = 'Admin';
+          $mail_data = [
+            'fname' => $fname,
+            'user_type' => $user_type,
+            'client_name'=> "Adamas University's",
+            'action' => 'bulk'
+          ];
+          $mail_status = Mail::bcc($mail_users)->send(new WelcomeOnboard($mail_data));
+          //User::where('email',$mail_users)->update(['has_onboarding_mail_sent' => 'y']);
+          return 1;
+        }
+        catch(\Swift_TransportException $e){
+          return 2;
+        }
+      }
+      return 3;
+    }
 
     public function country()
     {

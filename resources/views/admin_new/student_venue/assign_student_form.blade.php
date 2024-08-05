@@ -1,5 +1,12 @@
 @extends(view_admin.'/layouts.master')
-
+@section('breadcrumbs')
+<li class="breadcrumb-item">
+  <a href="javascript:void(0);">{{__('adminstaticword.Examinations')}}</a>
+</li>
+<li class="breadcrumb-item">
+  <a href="javascript:void(0);">Pre-Examination</a>
+</li>
+@endsection
 
 @section('title', $title)
 @section('stylesheets')
@@ -77,7 +84,7 @@
           <div class="col-4">
             <div class="mb-3">
               <label class="form-label" for="basic-default-country">{{__('adminstaticword.Venue')}}</label>
-              <select class="form-select select2" id="examination_schedule_venue" name="examination_schedule_venue"  data-placeholder="{{__('adminstaticword.All')}} {{__('adminstaticword.Venue')}}">
+              <select class="form-select select2" id="examination_schedule_venue" name="examination_schedule_venue"  data-placeholder="{{__('adminstaticword.All')}} {{__('adminstaticword.Venues')}}">
                 <option value="">{{__('adminstaticword.Select')}} {{__('adminstaticword.Venue')}}</option>
               </select>
             </div>
@@ -175,7 +182,7 @@
               <button class="btn btn-primary mt-3 waves-effect waves-light float-end" data-bs-toggle="modal" data-bs-target="#pricingModal">
                   Save
               </button>
-              <button class="btn btn-label-secondary cancel-subscription me-2 mt-3 waves-effect float-end">Cancel</button>
+              <button class="btn btn-label-primary waves-effect me-2 mt-3 float-end">Cancel</button>
               </div>
 
             </form>
@@ -232,7 +239,7 @@
                 <button class="btn btn-primary mt-3 waves-effect waves-light float-end" data-bs-toggle="modal" data-bs-target="#pricingModal">
                   Remove
                 </button>
-                <button class="btn btn-label-secondary cancel-subscription me-2 mt-3 waves-effect float-end">Cancel</button>
+                <button class="btn btn-label-primary waves-effect me-2 mt-3 float-end">Cancel</button>
               </div>
 
             </form>

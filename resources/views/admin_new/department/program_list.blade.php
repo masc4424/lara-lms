@@ -1,4 +1,17 @@
 @extends(view_admin.'/layouts.master')
+@section('breadcrumbs')
+<li class="breadcrumb-item">
+  <a href="javascript:void(0);">Account Management</a>
+</li>
+<li class="breadcrumb-item">
+  <a href="{{route('department.index')}}">Department</a>
+</li>
+<li class="breadcrumb-item">
+  <a href="javascript:void(0);">{{$department_name}}</a>
+</li>
+@endsection
+{{-- @section('parent_title', 'Department')
+@section('parent_url', route('department.index')) --}}
 @section('title', __('adminstaticword.university_program'))
 @section('body')
 
@@ -25,8 +38,7 @@
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
       <h5 class="card-header">{{__('adminstaticword.university_program')}}</h5>
-      <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-2">
-              
+      <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-2">     
       </div>
     </div>
   </div>
@@ -77,12 +89,12 @@
 </div>
 
 
-<div class="card pr-g-list">
+<div class="card">
   <div class="card-datatable table-responsive" data-ajax-url="{{route('department.programList', $department_id)}}" data-page="{{__('adminstaticword.university_program')}}">
     <table class="datatables-ajax table">
       <thead>
         <tr>
-          <th></th>
+          <th>{{ __('adminstaticword.SlNo') }}</th>
           <th>{{ __('adminstaticword.university_program') }} {{ __('adminstaticword.Title') }}</th>
           <th>{{ __('adminstaticword.Award') }}</th>
           <th>{{ __('adminstaticword.Duration') }}</th>        

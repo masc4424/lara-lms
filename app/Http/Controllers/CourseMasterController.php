@@ -68,6 +68,7 @@ use App\MstCourse;
 use App\CourseTypeModel;
 use App\AwardModel;
 use Exception;
+use App\CommonModel;
 
 
 class CourseMasterController extends Controller
@@ -79,12 +80,23 @@ class CourseMasterController extends Controller
    */
   public function index(Request $request)
   {
+
+    $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+
+
     if ($request->ajax()) {
       try {
         sleep(1);
         // $courses = MstCourse::where('adm_mst_courses.client_id', '=' , Auth::User()->client_id);
         $courses = MstCourse::where('adm_mst_courses.client_id', '=' , Auth::User()->client_id)
-                            ->where('adm_mst_courses.is_deleted', '!=', 'y');;
+
+          ->where('adm_mst_courses.is_deleted', '!=', 'y');
+
+          if(!empty($parentChildAccount))
+          {
+            $courses = $courses->whereIn('adm_mst_courses.academic_struct_id',$parentChildAccount);
+          }
+
         if($request->name)
         {
           $courses =$courses->where('title','like','%'.$request->name.'%');
@@ -98,7 +110,7 @@ class CourseMasterController extends Controller
           $courses =$courses->where('is_elective_course','like','%'.$request->course_type.'%');
         }
         $courses = $courses->select(['adm_mst_courses.mst_courses_id', 'adm_mst_courses.course_code', 'adm_mst_courses.title', 'adm_mst_courses.is_active'])
-                            ->selectRaw('ROW_NUMBER() OVER(ORDER BY adm_mst_courses.mst_courses_id) as Serial');
+                          ->selectRaw('ROW_NUMBER() OVER(ORDER BY adm_mst_courses.created_at DESC) as Serial');
                            
         $sl = 1;            
         return DataTables::of($courses)
@@ -117,7 +129,7 @@ class CourseMasterController extends Controller
                   <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                   <div class="dropdown-menu dropdown-menu-end m-0">';
                       if(permissionCheck(['course_master_update','All Permission'])) {
-                      $btn.= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->mst_courses_id.'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Published" : "Unpublished").'</a>
+                      $btn.= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->mst_courses_id.'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Publish" : "Unpublish").'</a>
                       <div class="dropdown-divider"></div>';
                       }
                       if(permissionCheck(['course_master_delete','All Permission'])) {
@@ -337,10 +349,6 @@ class CourseMasterController extends Controller
 
       }
       
-      if($this->data['academic_structure_group'])
-      {
-        $this->data['academic_structure'] = AcademicStructModel::get_structures(Auth::user()->client_id,$this->data['per_info']->academic_group_id);
-      }
       $this->data['course_type_list'] = CourseTypeModel::where('client_id', '=' ,Auth::User()->client_id)->get();
       $this->data['award_list'] = AwardModel::where('client_id', '=' ,Auth::User()->client_id)->get();
       $this->data['templates'] = CourseTemplateHeaderModel::where('client_id', '=' ,Auth::User()->client_id)->get();
@@ -539,7 +547,7 @@ class CourseMasterController extends Controller
     } 
     else if($module == "term"){
       if($result){
-        Session::flash('success',"Course Assigned Successfully");
+        Session::flash('success',"Auto Assign Student to Active Course");
         return redirect()->route('terms.index');
       } else {
         Session::flash('error',"Course has not been Assigned Successfully");
@@ -548,7 +556,7 @@ class CourseMasterController extends Controller
     }
     else if($module == "program"){
       if($result){
-        Session::flash('success',"Course Assigned Successfully");
+        Session::flash('success',"Auto Assign Student to Active Course");
         return redirect()->route('universityprogram.index');
       } else {
         Session::flash('error',"Course has not been Assigned Successfully");

@@ -19,13 +19,23 @@ $(function () {
       ],
       columnDefs  : [
         {
+          targets: 0, // Target the 'name' column
+          render: function (data, type, full, meta) {
+            if (data.length > 50) {
+              return data.substr(0, 50) + '...';
+            } else {
+              return data;
+            }
+          }
+        },
+        {
           targets: 2,
           render: function (data, type, full, meta) {
             var $status_number = full['is_active'];
             var $status = {
               'c': { title: 'Marked for All', class: ' bg-label-success' },
               'n': { title: 'Incomplete', class: ' bg-label-danger' },
-              'p': { title: 'Unmarkeds', class: ' bg-label-warning' },
+              'p': { title: 'Unmarked', class: ' bg-label-warning' },
             };
             if (typeof $status[$status_number] === 'undefined') {
               return data;

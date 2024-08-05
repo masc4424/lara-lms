@@ -2,122 +2,356 @@
 
 namespace App\Http\Controllers;
 
-use App\FaqStudent;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Facades\Response;
 use DB;
+use App\FaqCategoryModel;
+use App\FaqModel;
+use Auth;
+use Session;
+use App\CourseStructureContentSessionModel;
 
 class FaqController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function index()
+     public function faq_details(Request $request, $faq_id)
+     {
+        $this->data['faq_details'] =  DB::table('adm_tran_faq as f')
+                            ->join('adm_mst_faq_categories as fc','fc.faq_categories_id','=','f.faq_categories_id')
+                            ->where('f.faq_id',$faq_id)
+                            ->first();
+        $this->data['title'] = 'Details';
+        $this->data['parent_title'] = __('adminstaticword.Faq');
+        $this->data['route_list'] = route('faq.list');
+        return view(view_admin.'.faq.faq_details',$this->data);
+     }
+     public function create(Request $request)
+     {
+          if($request->ajax()) {
+               
+               DB::beginTransaction();
+               try {
+                    
+                   $users_support_staff = $request->has('users_support_staff') ? 'y' : 'n';
+                   $users_support_teacher = $request->has('users_support_teacher') ? 'y' : 'n';
+                   $users_support_students = $request->has('users_support_students') ? 'y' : 'n';
+
+                   $platforms_website = $request->has('platforms_website') ? 'y' : 'n';
+                   $platforms_mobile = $request->has('platforms_mobile') ? 'y' : 'n';
+
+                    $input = array(
+                         'faq_categories_id' => $request->question_category,
+                         'question' => $request->question,
+                         'answer' => $request->answer,
+
+                         'users_support_staff' => $users_support_staff,
+                         'users_support_teacher' => $users_support_teacher,
+                         'users_support_students' => $users_support_students,
+
+                         'platforms_website' => $platforms_website,
+                         'platforms_mobile' => $platforms_mobile,
+
+                         'client_id' => Auth::User()->client_id,
+                         'created_by' => Auth::User()->id
+                    );
+
+                    $data = FaqModel::create($input);
+                    $data->save();
+                    DB::commit();
+
+                    $returnurl = route('master_setup.index').'?code=master_setup_faq';
+
+                    return \Response::json(['status' => 'true', 'returnurl' => $returnurl, 'success'=> trans('flash.Added',['module'=>__('adminstaticword.Faq')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$request->question])]);
+                    
+               }
+               catch(Exception $e)
+               {
+                 DB::rollback(); 
+                 return back();
+               }
+              
+          }
+          else
+          {
+             $this->data['faq_category'] = FaqCategoryModel::all();
+             $this->data['title'] = 'New FAQ';
+             //$this->data['parent_title'] = __('adminstaticword.Staff');
+             $this->data['route_list'] = route('master_setup.index').'?code=master_setup_faq';
+             return view(view_admin.'.faq.create_form',$this->data);
+          }        
+     }
+     public function edit(Request $request, $faq_id)
+     {
+          if($request->ajax()) {
+               
+               DB::beginTransaction();
+               try {
+
+                    $data = FaqModel::where('faq_id',$faq_id)->first();
+                    
+                   $users_support_staff = $request->has('users_support_staff') ? 'y' : 'n';
+                   $users_support_teacher = $request->has('users_support_teacher') ? 'y' : 'n';
+                   $users_support_students = $request->has('users_support_students') ? 'y' : 'n';
+
+                   $platforms_website = $request->has('platforms_website') ? 'y' : 'n';
+                   $platforms_mobile = $request->has('platforms_mobile') ? 'y' : 'n';
+
+                    $input = array(
+                         'faq_categories_id' => $request->question_category,
+                         'question' => $request->question,
+                         'answer' => $request->answer,
+
+                         'users_support_staff' => $users_support_staff,
+                         'users_support_teacher' => $users_support_teacher,
+                         'users_support_students' => $users_support_students,
+
+                         'platforms_website' => $platforms_website,
+                         'platforms_mobile' => $platforms_mobile,
+
+                        // 'client_id' => Auth::User()->client_id,
+                         'created_by' => Auth::User()->id
+                    );
+                    
+                    $data->update($input);
+                   // $data->save();
+                    DB::commit();
+
+                    $returnurl = route('master_setup.index').'?code=master_setup_faq';
+
+                    return \Response::json(['status' => 'true', 'returnurl' => $returnurl, 'success'=> trans('flash.UpdatedSuccessfully',['module'=>__('adminstaticword.Faq')]), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>$request->question])]);
+                    
+               }
+               catch(Exception $e)
+               {
+                 DB::rollback(); 
+                 return back();
+               }
+              
+          }
+          else
+          {
+             $this->data['faq_details'] = FaqModel::find($faq_id);
+             $this->data['faq_category'] = FaqCategoryModel::all();
+             $this->data['title'] = 'Edit FAQ';
+             $this->data['faq_id'] = $faq_id;
+             $this->data['route_list'] = route('master_setup.index').'?code=master_setup_faq';
+             return view(view_admin.'.faq.edit_form',$this->data);
+          }        
+     }
+     public function faq_list()
+     {
+        //dd(Auth::User());
+          $faqCategories = FaqCategoryModel::select([
+             'adm_mst_faq_categories.faq_categories_id',
+             'adm_mst_faq_categories.name AS category_name',
+             DB::raw("GROUP_CONCAT(CONCAT(faqs.faq_id, '::', faqs.question) ORDER BY faqs.faq_id DESC SEPARATOR '||') AS questions")
+          ])
+          ->Join('adm_tran_faq AS faqs', 'adm_mst_faq_categories.faq_categories_id', '=', 'faqs.faq_categories_id')
+          ->groupBy('adm_mst_faq_categories.name')
+          ->orderBy('adm_mst_faq_categories.faq_categories_id')
+          //->orderBy('faqs.faq_id')
+          ->where('faqs.platforms_website','y')
+
+          ->when(Auth::user()->user_type === 'op', function ($query) {
+                // Only include faq entries where users_support_staff is 'y'
+                return $query->where('faqs.users_support_staff', 'y');
+            })
+
+          ->where('faqs.client_id', Auth::User()->client_id)
+          ->where('faqs.is_active','y')
+
+          ->get();
+
+          $this->data['category_html'] = $this->makeHtml($faqCategories);
+
+          $this->data['title'] = 'New List';
+          //$this->data['parent_title'] = __('adminstaticword.Staff');
+          $this->data['route_list'] = route('user.index');
+          return view(view_admin.'.faq.faq_list',$this->data);
+     }
+
+    public function change_status(Request $request)
     {
-        $faq = FaqStudent::all();
-        return view('admin.faq.index',compact('faq'));
+            // if(!(Gate::check('All Permission') || Gate::check('term.update')))
+            // {
+            //  return response()->json(['error' => trans('flash.NoPermission')]);
+            // }
+        if($request->ajax()) {
+          $validator = Validator::make($request->all(), [
+              'id' => 'required',
+              'status' => 'required',
+              'header_code' => 'required'
+          ]);
+          if($validator->fails()) {
+              return response()->json(['error' => trans('flash.UpdateError')]);
+          } else {
+              DB::beginTransaction();
+              try {
+
+                  $data = FaqModel::findOrFail($request->id);
+                  $data->is_active = $request->status;
+                  $data->save();
+                  DB::commit();
+                                $status_change = ['module'=>'FAQs','title'=>$data->question];
+                  return response()->json(['success' => ($data->is_active == 'y') ? trans('flash.StatusActive', $status_change) : trans('flash.StatusInactive', $status_change)]);
+              }   
+              catch(Exception $e) {   
+                  DB::rollback(); 
+                  return back();
+              }
+          }
+        }
     }
 
-    /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function create()
+    public function delete(Request $request, $id)
     {
-        return view('admin.faq.faq_form');
+        if($request->ajax()) {
+          DB::beginTransaction();
+                try {
+            $header_code = $request->header_code;
+            
+            $data = FaqModel::findOrFail($request->id);
+            $old_data = $data;
+            $data->delete();
+            DB::commit();
+            return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>'FAQs']), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>$old_data->question])]);
+                }   
+                catch(Exception $e) {   
+                        DB::rollback(); 
+                        return back();
+                }
+        }
     }
 
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
-    public function store(Request $request)
+     public function update_history(Request $request,$faq_id)
+     {
+        return redirect()->route('faq.details',$faq_id);
+     }
+
+    public function faq_search()
     {
-        $data = $this->validate($request,[
-            'title'=>'required',
-            'details'=>'required',
-            'status'=>'required',
-        ]);
+
+        $contents = FaqModel::where('client_id',Auth::User()->client_id)->where('adm_tran_faq.platforms_website','y')
+
+        ->when(Auth::user()->user_type === 'op', function ($query) {
+                // Only include faq entries where users_support_staff is 'y'
+                return $query->where('adm_tran_faq.users_support_staff', 'y');
+            })
+
+        ->where('adm_tran_faq.client_id', Auth::User()->client_id)
+        ->where('adm_tran_faq.is_active','y')
+
+        ->orderBy('adm_tran_faq.faq_id')->get();
         
-        $input = $request->all();
-        $data = FaqStudent::create($input);
-
-        if(isset($request->status))
-        {
-            $data->status = '1';
+        $content_array = [];
+        foreach($contents as $content) {
+            $content_array[] = array(
+                'name' => $content->question,
+                'url'  => route('faq.details',[$content->faq_id])
+            ); 
         }
-        else
-        {
-            $data->status = '0';
-        }
-
-        $data->save();
-
-        return redirect('faq');
+        $search_data = [
+        "content" => $content_array 
+        ];
+        return response()->json($search_data);
     }
 
-    /**
-     * Display the specified resource.
-     *
-     * @param  \App\faq  $faq
-     * @return \Illuminate\Http\Response
-     */
-    public function show(faq $faq)
-    {
-        //
-    }
 
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  \App\faq  $faq
-     * @return \Illuminate\Http\Response
-     */
-    public function edit($id)
-    {
-        $find= FaqStudent::find($id);
-        return view('admin.faq.faq_edit', compact('find'));
-    }
+     public function master_setupfaq_details(Request $request, $faq_id)
+     {
+        $this->data['faq_details'] =  DB::table('adm_tran_faq as f')
+                            ->join('adm_mst_faq_categories as fc','fc.faq_categories_id','=','f.faq_categories_id')
+                            ->where('f.faq_id',$faq_id)
+                            ->first();
+        $this->data['title'] = 'Details';
+        $this->data['parent_title'] = __('adminstaticword.Faq');
+        $this->data['route_list'] = route('master_setup.index').'?code=master_setup_faq';
+        return view(view_admin.'.faq.master_setupfaq_details',$this->data);
+     }
+     
+     public function makeHtml($faqCategories)
+     {
 
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  \App\faq  $faq
-     * @return \Illuminate\Http\Response
-     */
-    public function update(Request $request,$id)
-    {
-        $data = FaqStudent::findorfail($id);
-        $input = $request->all();
+     $html = '';
+     $html .= '<div class="question-tab">
+            <ul class="nav nav-tabs mx-0" role="tablist">';
+          if(isset($faqCategories))
+          {
+               foreach($faqCategories as $key => $cat_val)
+               {
+                    if($key == 0)
+                    {
+                         $active = 'active';
+                    }
+                    else
+                    {
+                         $active = '';
+                    }
+          $html .= '<li class="nav-item">
+                <button
+                  type="button"
+                  class="nav-link '.$active.'"
+                  role="tab"
+                  data-bs-toggle="tab"
+                  data-bs-target="#navs-top-'.$cat_val->faq_categories_id.'"
+                  aria-controls="navs-top-'.$cat_val->faq_categories_id.'"
+                  aria-selected="true">
+                  '.$cat_val->category_name.'
+                </button>
+              </li>';
+               }
+          }
+     $html .= '</ul>
+            <div class="tab-content px-0">';
+               if(isset($faqCategories))
+               {
+                    foreach($faqCategories as $key => $cat_val)
+                    {
+                         if($key == 0)
+                         {
+                              $active = 'active';
+                         }
+                         else
+                         {
+                              $active = '';
+                         }
+                         $faqPairs = explode('||', $cat_val->questions);
+                         
+                              $html .= '<div class="tab-pane fade show '.$active.'" id="navs-top-'.$cat_val->faq_categories_id.'" role="tabpanel">
+                               <table class="table">                          
+                                 <tbody class="table-border-bottom-0">';
 
-        if(isset($request->status))
-        {
-            $input['status'] = '1';
-        }
-        else
-        {
-            $input['status'] = '0';
-        }
-        
-        $data->update($input);
-        
-        return redirect('faq'); 
-    }
+                                   foreach ($faqPairs as $pair)
+                                   {
+                                        list($faq_id, $question) = explode('::', $pair);
 
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  \App\faq  $faq
-     * @return \Illuminate\Http\Response
-     */
-    public function destroy($id)
-    {
-        DB::table('faq_students')->where('id',$id)->delete();
-        return redirect('faq');
-    }
+                              $html .= '<tr>
+                                     <td class="p-0 border-bottom-0">
+                                        <a href="'.route('faq.update_history', $faq_id).'">
+                                            <div  class="card mb-2">                                       
+                                             <div class="accordion-header align-items-center d-flex justify-content-between m-2">
+                                               <div class="d-flex">'.$question.'</div>
+                                               <div class="d-flex"> 
+                                                 <i class="ti ti-chevron-right me-1"></i>
+                                               </div>
+                                             </div>                                        
+                                            </div>
+                                        </a> 
+                                     </td>
+                                   </tr>';
+                                  
+                                   }
+
+                              $html .= '</tbody>
+                               </table>
+                             </div>';
+                         
+                    }
+               }
+      $html .= '</div>
+          </div>';
+
+     return $html;
+     }
+
 }

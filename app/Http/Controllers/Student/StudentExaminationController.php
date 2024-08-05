@@ -28,6 +28,7 @@ Use App\StudentExaminationOptionModel;
 Use App\StudentExaminationMatchingOptionModel;
 use DataTables;
 use App\ProgramModel;
+use App\UniversityProgramModel;
 
 
 use App\Terms;
@@ -74,8 +75,17 @@ class StudentExaminationController extends Controller
             } 
             if(isset($request->exam_status) && !empty($request->exam_status)) {
                 $search_param['exam_status'] = $request->exam_status;
-            }        
-            $student_exams = StudentExaminationModel::get_student_examination($student_id,$search_param);
+            }
+            if(isset($request->university_program_id) && !empty($request->university_program_id)) {
+                $search_param['university_program_id'] = $request->university_program_id;
+            }
+            if(isset($request->program_id) && !empty($request->program_id)) {
+                $search_param['program_id'] = $request->program_id;
+            }
+            if(isset($request->course_id) && !empty($request->course_id)) {
+                $search_param['course_id'] = $request->course_id;
+            }      
+            $student_exams = StudentExaminationModel::get_student_examination($student_id,$search_param,'e');
             
             //dd($student_exams);
 
@@ -125,9 +135,24 @@ class StudentExaminationController extends Controller
                     }
                     else if($row->exam_scheduled_status == 'completed'){
                         if($row->result_publish_type == 'i' || $row->result_process_status == 'c'){
-                            $action = '<div class="text-right mt-0 ">
-                            <a href="'.route("myexams.result",$row->assign_exam_student_id).'" class="btn btn-primary waves-effect waves-light btn-sm" title="Show Result"><i class="fa fa-id-card-o"></i> Show Result</a>
+                            if($row->exam_review_by_student=='y')
+                            {
+
+                                $action = '<div class="text-right mt-0 d-flex gap-2">
+                                <a href="'.route("myexams.result", $row->assign_exam_student_id).'" class="btn btn-primary waves-effect waves-light btn-sm me-auto" title="Show Result"><i class="fa fa-id-card-o"></i> Show Result</a>
+                                <a id="view-exam-paper" href="'.route('myexams.view_exam_paper', $row->assign_exam_student_id).'" class="btn btn-primary waves-effect waves-light btn-sm" title="View Exam Paper">View Exam Paper</a>
                             </div>';
+
+                            }
+                            else
+                            {
+
+                                $action = '<div class="text-right mt-0 ">
+                                <a href="'.route("myexams.result",$row->assign_exam_student_id).'" class="btn btn-primary waves-effect waves-light btn-sm" title="Show Result"><i class="fa fa-id-card-o"></i> Show Result</a>
+                            </div>';
+
+                            }
+                            
                         } else {
                             $action = '<div class="text-right mt-0 ">
                                 <button type="button" class="btn btn-warning waves-effect waves-light btn-sm">Not yet published</button>
@@ -143,8 +168,11 @@ class StudentExaminationController extends Controller
                 
                 ->rawColumns(['action','exam_type','schedule'])
                 ->make(true);
-        } else {            
-            return view(view_student.'.examination.index',$data);
+        } else {
+            $program_id = isset($request->program_id) ? $request->program_id : NULL;
+            $programs = ProgramModel::getStudentPrograms();
+            $university_program = UniversityProgramModel::getClientProgram();
+            return view(view_student.'.examination.index',compact('programs','program_id','university_program'));
         }
     }
 
@@ -721,7 +749,11 @@ class StudentExaminationController extends Controller
 
                 );
 
-                //dd($total_marks);
+
+                if(empty($total_marks))
+                {
+                    return back();
+                }
 
                 $this->data['total_marks'] =$total_marks= $total_marks[0]->total_marks;
 
@@ -952,8 +984,14 @@ class StudentExaminationController extends Controller
         $exam_settings = ExaminationModel::where('examination_id',$student_assign_exam->examination_id)
         ->join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')->first();
 
+        // Fetch the exam name from the adm_tran_examination table
+        $exam_name = ExaminationModel::where('examination_id', $student_assign_exam->examination_id)->value('name');
+
+
         $exam_session = [        
-        'exam_name' => $current_exam->name
+        // 'exam_name' => $current_exam->name
+        'exam_name' => $exam_name,
+        'route_exam' => route('myexams.show')
         ];
 
      

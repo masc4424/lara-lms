@@ -1,6 +1,12 @@
 @extends(view_admin.'/layouts.master')
 @section('breadcrumbs')
 <li class="breadcrumb-item">
+  <a href="javascript:void(0);">{{__('adminstaticword.Examinations')}}</a>
+</li>
+<li class="breadcrumb-item">
+  <a href="javascript:void(0);">Pre-Examination</a>
+</li>
+<li class="breadcrumb-item">
   <a href="{{route('exam_schedule')}}">{{__('adminstaticword.Exam')}} {{__('adminstaticword.Schedule')}}</a>
 </li>
 @endsection
@@ -153,7 +159,7 @@
               </div>
             </div>
             <div class="col-md-12">
-              <label class="form-label" for="detail">{{ __('adminstaticword.Schedule') }} {{ __('adminstaticword.Details') }}</label>
+              <label class="form-label" for="detail">{{ __('adminstaticword.Schedule') }} {{ __('adminstaticword.Detail') }}</label>
               <div class="form-group mb-3">
                 <textarea rows="3" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Description') }}" id="detail" name="schedule_dec"></textarea>
               </div>
@@ -215,7 +221,7 @@
         <button class="btn btn-primary mt-3 waves-effect waves-light float-end" type="submit">
           Next <i class="ti ti-arrow-right"></i>
         </button>
-        <a href="{{route('exam_schedule')}}" class="btn btn-label-secondary me-2 mt-3 waves-effect float-end">Cancel</a>
+        <a href="{{route('exam_schedule')}}" class="btn btn-label-primary waves-effect me-2 mt-3 float-end">Cancel</a>
       </div>
     </form>
   </div>

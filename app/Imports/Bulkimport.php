@@ -3,16 +3,17 @@ namespace App\Imports;
 
 use DB;
 use App\Bulkimportdetail;
-use Carbon\Carbon;
 use Maatwebsite\Excel\Concerns\ToModel;
 use Maatwebsite\Excel\Concerns\WithHeadingRow;
-
+use Maatwebsite\Excel\Concerns\WithMultipleSheets;
 use Maatwebsite\Excel\Concerns\WithEvents;
+use Maatwebsite\Excel\Events\BeforeSheet;
 use Maatwebsite\Excel\Events\AfterSheet;
-use PhpOffice\PhpSpreadsheet\Cell\DataValidation;
+use Carbon\Carbon;
 
-class Bulkimport implements ToModel,WithHeadingRow
+class Bulkimport implements ToModel, WithHeadingRow, WithMultipleSheets, WithEvents
 {
+
     public function model(array $row)
     { 
         $per_info=DB::table('adm_tran_bulk_import_header')->orderBy('bulk_import_header_id','DESC')->first();
@@ -30,7 +31,8 @@ class Bulkimport implements ToModel,WithHeadingRow
                 'c4' => trim($row['gender']),
                 'c5' => trim($row['email']),
                 'c6' => trim($row['mobile']),
-                'c7' => date_format(\PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($row['date_of_birth']),'Y-m-d'),
+                'c7' => is_numeric($row['date_of_birth_dd_mm_yyyy']) ? date_format(\PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($row['date_of_birth_dd_mm_yyyy']),'Y-m-d') : ($row['date_of_birth_dd_mm_yyyy'] ? Carbon::createFromFormat('d-m-Y',trim($row['date_of_birth_dd_mm_yyyy']))->format('Y-m-d') : ''),
+                
                 'c8' => trim($row['role']),
                 'c9' => trim($row['employee_id']),
                 //'rand_upload_lock'=> rand()
@@ -49,7 +51,7 @@ class Bulkimport implements ToModel,WithHeadingRow
             'c4' => trim($row['gender']),
             'c5' => trim($row['email']),
             'c6' => trim($row['mobile']),
-            'c7' =>  date_format(\PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($row['date_of_birth']),'Y-m-d'),
+            'c7' => is_numeric($row['date_of_birth_dd_mm_yyyy']) ? date_format(\PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($row['date_of_birth_dd_mm_yyyy']),'Y-m-d') : ($row['date_of_birth_dd_mm_yyyy'] ? Carbon::createFromFormat('d-m-Y',trim($row['date_of_birth_dd_mm_yyyy']))->format('Y-m-d') : ''),
             'c8' => trim($row['employee_id']),
             'c9' => trim($row['role']),
             //'rand_upload_lock'=> rand()
@@ -61,7 +63,6 @@ class Bulkimport implements ToModel,WithHeadingRow
 
         else if($per_info->module_name == 'student')
         {
-
             return new Bulkimportdetail([
             'bulk_import_header_id'=>$bulk_import_header_id,
             'c1' => trim($row['first_name']),
@@ -70,12 +71,13 @@ class Bulkimport implements ToModel,WithHeadingRow
             'c4' => trim($row['gender']),
             'c5' => trim($row['email']),
             'c6' => trim($row['mobile']),
-            'c7' => date_format(\PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($row['date_of_birth']),'Y-m-d'),
+            'c7' => is_numeric($row['date_of_birth_dd_mm_yyyy']) ? date_format(\PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($row['date_of_birth_dd_mm_yyyy']),'Y-m-d') : ($row['date_of_birth_dd_mm_yyyy'] ? Carbon::createFromFormat('d-m-Y',trim($row['date_of_birth_dd_mm_yyyy']))->format('Y-m-d') : ''),
             
             'c8' => trim($row['program']),
             'c9' => trim($row['admission_term']),
             'c10' => trim($row['semester']),
-            'c11' => trim($row['section'])
+            'c11' => trim($row['section']),
+            'c12'=> trim($row['identification_number']),
             //'rand_upload_lock'=> rand()
             // Add more columns as needed
             ]);
@@ -98,6 +100,7 @@ class Bulkimport implements ToModel,WithHeadingRow
 
 
             'c6' => trim($row['description']),
+            'c7' => trim($row['department']),
             
             //'rand_upload_lock'=> rand()
             // Add more columns as needed
@@ -127,6 +130,7 @@ class Bulkimport implements ToModel,WithHeadingRow
             'c12' => trim($row['l']),
             'c13' => trim($row['p']),
             'c14' => trim($row['t']),
+            'c15' => trim($row['account'])
             
             //'rand_upload_lock'=> rand()
             // Add more columns as needed
@@ -155,8 +159,8 @@ class Bulkimport implements ToModel,WithHeadingRow
             'bulk_import_header_id'=>$bulk_import_header_id,
             'c1' => trim($row['title']),
             'c2' => trim($row['holiday_type']),
-            'c3' => date_format(\PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($row['starts_on']),'Y-m-d'),
-            'c4' => date_format(\PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($row['ends_on']),'Y-m-d'),
+            'c3' => date_format(\PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($row['starts_on_dd_mm_yyyy']),'Y-m-d'),
+            'c4' => date_format(\PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($row['ends_on_dd_mm_yyyy']),'Y-m-d'),
             'c5' => trim($row['term_id']),
             'c6' => trim($row['is_multiple_days']),
             
@@ -286,19 +290,7 @@ class Bulkimport implements ToModel,WithHeadingRow
 
 
         }
-        // else if($per_info->module_name == 'exam_attendance_upload')
-        // {
-
-        //     return new Bulkimportdetail([
-        //     'bulk_import_header_id'=>$bulk_import_header_id,
-        //     'c1' => trim($row['student_roll_number']),
-        //     'c2' => trim($row['student_mail_id']),
-        //     'c3' => trim($row['student_name']),
-        //     'c4' => trim($row['absent_status']),
-            
-        //     ]);
-
-        // }
+    
         else if($per_info->module_name == 'question_wise_marks_entry')
         {
 
@@ -439,13 +431,36 @@ class Bulkimport implements ToModel,WithHeadingRow
             ]);
         }
 
-
-        
-
-        
-        
     }
 
+   // To handle the multiple sheets
+    public function sheets(): array
+    {
+        return [
+            0 => new class implements ToModel, WithHeadingRow {
+                public function model(array $row)
+                {
+                    return (new Bulkimport)->model($row);
+                }
+            }
+        ];
+    }
 
-
+    // Register events for before sheet import
+    public function registerEvents(): array
+    {
+        return [
+            BeforeSheet::class => function (BeforeSheet $event) {
+                // Check if it's not the first sheet
+                if ($event->sheet->getIndex() > 0) {
+                    // Skip processing this sheet
+                    $event->sheet->getDelegate()->setActiveSheetIndex(0);
+                }
+            },
+            // Optionally handle after sheet events if needed
+            AfterSheet::class => function (AfterSheet $event) {
+                // Any post-import logic can be placed here
+            }
+        ];
+    }
 }

@@ -1,12 +1,41 @@
 @extends(view_teacher.'/layouts.master')
-
 @section('parent_title', __('adminstaticword.Assessment'))
 @section('parent_url', __('#'))
-
 @section('title', $per_info->fname .' '. $per_info->lname)
+@section('stylesheets')
+<link rel="stylesheet" href='{{asset(theme."assets/page/common/annotation/css/main.css")}}' />
+<style>
+  .accordion:not(.accordion-bordered) > .card:not(:last-of-type) {
+    border-radius: 0rem !important;
+    margin-bottom: 0rem !important;
+  }
+  .accordion:not(.accordion-bordered) > .card:first-of-type {
+    border-top-left-radius: 0.375rem !important;
+    border-top-right-radius: 0.375rem !important;
+  }
+  .accordion:not(.accordion-bordered) > .card:last-of-type {
+    border-top-left-radius: 0rem !important;
+    border-top-right-radius: 0rem !important;
+  }
+  #pdf-canvas, #drawing-canvas {
+    position: absolute;
+    left: 0;
+    top: 50px;
+  }
+  #pdf-canvas, #drawing-canvas {
+    left: 0;
+    top: 50px;
+  }
+  #tools {
+      top: 0;
+      right: 0;
+      background: white;
+      padding: 10px;
+  }
+</style>
+@endsection
 
 @section('body')
-
 @if(Session::has('success'))
 <div class="alert alert-success alert-dismissible d-flex align-items-baseline" role="alert">
   <span class="alert-icon alert-icon-lg text-success me-2">
@@ -188,7 +217,7 @@
           Student Response
         </button>
       </li>
-      
+      @if($pdf_file)
       <li class="nav-item">
         <button
           type="button"
@@ -201,6 +230,7 @@
           View Files
         </button>
       </li>
+      @endif
     </ul>
     <div class="tab-content px-0">
       <div class="tab-pane fade show active" id="navs-justified-home" role="tabpanel">
@@ -231,7 +261,7 @@
                   
                   <div class="col-xl-12 col-md-12 col-12 mt-3 mb-4">   
                     <div class="float-end">
-                      <button type="button" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('teacher.add_feedback',[$per_info->assign_exam_teacher_student_id,$value->question_id])}}" data-title="{!! $value->question_txt !!}">ADD A FEEDBACK</button>
+                      <button type="button" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('teacher.add_feedback',[$per_info->assign_exam_teacher_student_id,$value->question_id])}}" data-title="{{ $value->question_txt }}">ADD A FEEDBACK</button>
                       <button type="button" class="btn btn-warning waves-effect waves-light">VIEW RUBRIC</button>
                     </div>
                     <div class="clearfix"></div>
@@ -312,14 +342,72 @@
                         </div>
                       </div>
                       @endforeach
-                      <div class="border p-2">
-                      <iframe
-                      src="{{AWS_PATH_SHOW}}/{{$per_info->all_question_one_file_upload}}#toolbar=0&navpanes=0&scrollbar=0"
-                      frameBorder="0"
-                      scrolling="auto"
-                      height="320px"
-                      width="100%"> 
-                      </iframe>
+                      
+                      <div id="annotationContainer">
+                        <input type="hidden" id="assignExamStudentId" name="assignExamStudentId" value="{{$per_info->assign_exam_student_id}}"/>
+                        <div class="annotation-header bg-label-success px-2 py-2 d-flex">
+                          <button type="button" class="btn btn-icon btn-label-dark waves-effect me-1" id="undo" onclick="annotation_undo()" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Undo"><i class="fa-solid fa-rotate-left"></i></button>
+                          <button type="button" class="btn btn-icon btn-label-dark waves-effect me-1" id="clearall" onclick="annotation_clearall()" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Clear all"><i class="fa-solid fa-broom"></i></button>
+                          <select class="tool me-1" name="brushsize" id="brushsize"  onchange="changeFontSize(this.value)">
+                            <option value="1">Font Size</option>
+                            <option value="11">11</option>
+                            <option value="14">14</option>
+                            <option value="16">16</option>
+                            <option value="18">18</option>
+                            <option value="20">20</option>
+                            <option value="22">22</option>
+                            <option value="24">24</option>
+                            <option value="26">26</option>
+                            <option value="28">28</option>
+                            <option value="32">32</option>
+                            <option value="40">40</option>
+                            <option value="42">42</option>
+                            <option value="44">44</option>
+                            <option value="46">46</option>
+                            <option value="48">48</option>
+                          </select>
+                          <select class="tool me-1" name="brushsize" id="brushsize"  onchange="changebrushsize(this.value)">
+                            <option value="1">Brush Size</option>
+                            <option value="1">1</option>
+                            <option value="2">2</option>
+                            <option value="3">3</option>
+                            <option value="4">4</option>
+                            <option value="5">5</option>
+                            <option value="6">6</option>
+                            <option value="7">9</option>
+                            <option value="8">8</option>
+                            <option value="9">9</option>
+                            <option value="10">10</option>
+                          </select>
+                          <input type="color" class="tool me-1" id="colorPicker" onchange="changeColor(this.value)" value="#000000" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Set Color">
+                          <div class="palette-control me-1">
+                            <button type="button" class="tool toggle-btn" id="toggle-btn" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Set Highlight Color"><i class="fa-solid fa-palette"></i></button>
+                            <div class="palette">
+                              <div class="colors">
+                                  <div class="color-choice" style="background-color:rgba(171,255,50,0.6);" onclick="selectColor('rgba(171,255,50,0.6)')"></div>
+                                  <div class="color-choice" style="background-color:rgba(240,255,0,0.6);" onclick="selectColor('rgba(240,255,0,0.6)')"></div>
+                                  <div class="color-choice" style="background-color:rgba(4,223,255,0.6);" onclick="selectColor('rgba(4,223,255,0.6)')"></div>
+                                  <div class="color-choice" style="background-color:rgba(255,0,219,0.6);" onclick="selectColor('rgba(255,0,219,0.6)')"></div>
+                                  <div class="color-choice" style="background-color:rgba(255,24,55,0.6)" onclick="selectColor('rgba(255,24,55,0.6)')"></div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                        <div class="annotation-body">
+                          <div class="annotation-left bg-label-success px-2">
+                            <button type="button" class="btn btn-icon btn-label-dark waves-effect option mb-1" id="line" onclick="draw_line()" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Line"><i class="tf-icons ti ti-line"></i></button>
+                            <button type="button" class="btn btn-icon btn-label-dark waves-effect option mb-1" id="rectangle" onclick="add_rec_to_window()" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Rectangle"><i class="far fa-square"></i></button> 
+                            <button type="button" class="btn btn-icon btn-label-dark waves-effect option mb-1" id="ellipse" onclick="draw_circle()" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Circle"><i class="far fa-circle"></i></button>
+                            <button type="button" class="btn btn-icon btn-label-dark waves-effect option mb-1" id="pencil" onclick="setDrawMode()" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Pencil"><i class="fa fa-pencil-alt"></i></button>
+                            <button type="button" class="btn btn-icon btn-label-dark waves-effect option mb-1" id="txtbox" onclick="add_text_box_control()" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Text"><i class="fa-solid fa-font"></i></button>
+                            <button type="button" class="btn btn-icon btn-label-dark waves-effect option mb-1" id="marker" onclick="setmarker()" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Brush"><i class="fa-solid fa-highlighter"></i></button>
+                            <button type="button" class="btn btn-icon btn-label-dark waves-effect option mb-1" id="eraser" onclick="anotation_eraser()" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Eraser"><i class="fas fa-eraser"></i></button>
+                            <button type="button" class="btn btn-icon btn-label-dark waves-effect option mb-1" id="delete" onclick="delte_obj()" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Remove Shape"><i class="fa-regular fa-trash-can"></i></button>
+                          </div>
+                          <div class="mainContener">
+                            <div id="pdf-container"></div>
+                          </div>
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -337,23 +425,11 @@
               </div>
             </div>
           </div>
-        </form>
-
-
-
-
-
-
-              
-        
+        </form>       
       </div>
-
     </div>
   </div>
 </div>
-
-
-
 <div class="modal fade" id="backDropModal" data-id="academicStructureModal" data-bs-backdrop="static" tabindex="-1" style="display: none;" aria-hidden="true">
   <div class="modal-dialog">
     <form class="modal-content" id="validation-form" method="post" action="">
@@ -368,74 +444,58 @@
       <div class="modal-footer justify-content-center">
 
         <button type="submit" class="btn btn-primary waves-effect waves-light">{{ __('adminstaticword.Submit') }}</button>
-        <button type="button" class="btn btn-label-secondary waves-effect" data-bs-dismiss="modal">
+        <button type="button" class="btn btn-label-primary waves-effect" data-bs-dismiss="modal">
           {{ __('adminstaticword.cancel') }}
         </button>
       </div>
     </form>
   </div>
 </div>
-
-
-
-
-
-         
-
-
-
-
 @endsection
-
 @section('scripts')
-
-
 <script>
-
-
+  var pdfurl = '{{$pdf_file}}';
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.6.347/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.2.0/jspdf.umd.min.js"></script>
+<script src='{{asset(theme."assets/page/common/annotation/js/fabric.min.js?v=".time())}}'></script>
+<script src='{{asset(theme."assets/page/common/annotation/js/app_online.js?v=".time())}}'></script>
+<script src='{{asset(theme."assets/page/common/annotation/js/main.js?v=".time())}}'></script>
+<script src='{{asset(theme."assets/page/common/evaluation_online.js?v=".time())}}'></script>
+<script>
   /*final submit*/
   $('#final').on('click',function(){
     $('#action_type').val('');
-
     Swal.fire({
       title: 'Warning!',text: 'Do you want to final submit?',icon: 'warning',showCancelButton: true,confirmButtonText: 'Yes',cancelButtonText: 'No'
-    }).then((result) => {        /* Read more about isConfirmed, isDenied below */        if (result.isConfirmed) { 
-        $('#action_type').val('final');         
-        $('form#myForm').submit();       
-      }      
+    }).then((result) => {/* Read more about isConfirmed, isDenied below */
+       if (result.isConfirmed) {
+        $('#action_type').val('final');
+        $('form#myForm').submit()
+      }
     })
   });
-
   $('#save').on('click',function(){
-
     $('#action_type').val('save');
-
     $('form#myForm').submit();
-
-   
   });
-
 
   /*final submit PDF*/
   $('#finalpdf').on('click',function(){
     $('#action_typepdf').val('');
-
     Swal.fire({
       title: 'Warning!',text: 'Do you want to final submit?',icon: 'warning',showCancelButton: true,confirmButtonText: 'Yes',cancelButtonText: 'No'
-    }).then((result) => {        /* Read more about isConfirmed, isDenied below */        if (result.isConfirmed) { 
-        $('#action_typepdf').val('final');         
-        $('form#myFormpdf').submit();       
-      }      
+    }).then((result) => {/* Read more about isConfirmed, isDenied below */
+      if (result.isConfirmed) { 
+        $('#action_typepdf').val('final');
+        saveme();
+      }
     })
   });
 
   $('#savepdf').on('click',function(){
-
     $('#action_typepdf').val('save');
-
-    $('form#myFormpdf').submit();
-
-   
+    saveme();
   });
 
 
@@ -474,14 +534,11 @@
       }
     });   
   })
-
   var verticalExample = document.getElementById('vertical-example');
   if (verticalExample) {
     new PerfectScrollbar(verticalExample, {
       wheelPropagation: false
     });
   }
-
 </script>
-
 @endsection

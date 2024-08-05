@@ -20,11 +20,7 @@
               @php
               $setting = App\Setting::first();
               @endphp
-              @if(Auth::user()->role=='admin')
-              <a href="{{ route('exam_setup') }}">
-              @else
-              <a href="{{ route('myexams.show') }}">
-              @endif
+              <a href="{{ route('admin.index') }}">
               <img src="{{ asset('images/logo/'.$setting->logo) }}" class="img-fluid" alt="logo">
               </a>
             </div>
@@ -55,13 +51,25 @@
           <div class="col-md-12">
             <div class="vertical-tabs paper-group">
               <ul class="nav nav-tabs mx-auto" role="tablist">
-                <li class="nav-item">
-                  <a class="nav-link section-indicator" href="javascript:void(0)"><i class="fa fa-tag" aria-hidden="true"></i> {{ __('adminstaticword.Sections') }}</a>
-                </li>
+                @php
+                    $hasGroupName = $examination_question_groups->contains(function ($group) {
+                        return !is_null($group->group_name);
+                    });
+                    $firstActiveSet = false;
+                @endphp
+                @if($hasGroupName)
+                  <li class="nav-item">
+                    <a class="nav-link section-indicator" href="javascript:void(0)"><i class="fa fa-tag" aria-hidden="true"></i> {{ __('adminstaticword.Sections') }}</a>
+                  </li>
+                @endif
                 @foreach($examination_question_groups as $group_key => $examination_question_group)
-                <li class="nav-item">
-                  <a class="nav-link  @if($group_key==0) active @else @endif " data-toggle="tab" href="#subject-group-{{$examination_question_group->examination_configuration_details_id}}" data-subject-group="{{$examination_question_group->examination_configuration_details_id}}" role="tab" aria-controls="{{$examination_question_group->group_name}}">{{$examination_question_group->group_name}}</a>
-                </li>
+                    @if(!is_null($examination_question_group->group_name))
+                    <li class="nav-item">
+                        <a class="nav-link @if(!$firstActiveSet) active @php $firstActiveSet = true; @endphp @endif" data-toggle="tab" href="#subject-group-{{$examination_question_group->examination_configuration_details_id}}" data-subject-group="{{$examination_question_group->examination_configuration_details_id}}" role="tab" aria-controls="{{$examination_question_group->group_name}}">
+                            {{$examination_question_group->group_name}}
+                        </a>
+                    </li>
+                    @endif
                 @endforeach
              {{--   <li class="nav-item">
                   <a class="nav-link" data-toggle="tab" href="#subject-group-9" data-subject-group="9" role="tab" aria-controls="Section 02">{{ __('adminstaticword.Section') }} 02</a>
@@ -113,16 +121,18 @@
                         </div>
                       </div>
                       <div class="exam-question-section">
-                        <div class="card-header bg-white section-name">
-                          <div class="pull-left">
-                            <h5 class="text-uppercase">{{$examination_question_group->group_name}}</h5>
+                        @if(!is_null($examination_question_group->group_name))
+                          <div class="card-header bg-white section-name">
+                            <div class="pull-left">
+                              <h5 class="text-uppercase">{{$examination_question_group->group_name}}</h5>
+                            </div>
+                            <div class="pull-right">
+                            </div>
+                            <div class="pull-right">
+                            </div>
+                            <div class="clearfix"></div>
                           </div>
-                          <div class="pull-right">
-                          </div>
-                          <div class="pull-right">
-                          </div>
-                          <div class="clearfix"></div>
-                        </div>
+                        @endif
                         @foreach($examination_question_group->examination_questions as $key => $question)
                         <div class="exam_question_container @if($question->is_student_answered=='y') qtn-answered @else qtn-not-answered @endif @if($key==0) active  first-div @endif @if(!empty($question->student_remark)) qtn-marked @endif" data-question-id="{{$question->sequence_number}}" data-question-type="{{$question->question_type_id}}" data-question-group="{{$examination_question_group->examination_configuration_details_id}}">
 
@@ -148,25 +158,32 @@
         </div>
         <div class="exam-action-btn fixed-footer-button-group mt-3 bg-default">
           <div class="row">
-         {{--   <div class="col-md-2 col-sm-6 col-xs-6 text-md-left">
+            <div class="col-md-2 col-sm-12 text-md-left">
               <button type="button" class="btn btn-primary btn-question-action btn-prev-next mb-2 mr-1" id="prev"><i class="fa fa-chevron-left mr-2"></i> {{ __('frontstaticword.Previous') }}</button>
-            </div> !--}}
-          <div class="col-md-5 col-sm-12 text-md-center">
-
-            {{-- <a target="_blank" href="{{ route('myexams.print_view_exam_paper') }}" type="button" class="btn btn-custom-primary btn-question-action mb-2 mr-1">{{ __('frontstaticword.Print') }} {{ __('frontstaticword.View') }}</a> !--}}
-
-
-           {{--       <button type="button" class="btn btn-custom-primary btn-question-action mb-2 mr-1" id="mark_for_review"><i class="fa fa-pencil-square-o mr-1"></i> {{ __('frontstaticword.MarkForReview') }}</button>
-              <button type="button" class="btn btn-custom-primary btn-question-action mb-2 mr-1" id="clear_answer"><i class="fa fa-eraser mr-1"></i> {{ __('frontstaticword.ClearResponse') }}</button>!--}}
-            </div>  
-         {{--   <div class="col-md-5 col-sm-6 col-xs-6 text-md-right">
+            </div>
+            <div class="col-md-5 col-sm-12 text-md-center">
+              <!-- <button type="button" class="btn btn-custom-primary btn-question-action mb-2 mr-1" id="mark_for_review"><i class="fa fa-pencil-square-o mr-1"></i> {{ __('frontstaticword.MarkForReview') }}</button>
+              <button type="button" class="btn btn-custom-primary btn-question-action mb-2 mr-1" id="clear_answer"><i class="fa fa-eraser mr-1"></i> {{ __('frontstaticword.ClearResponse') }}</button> -->
+            </div>
+            <div class="col-md-2 col-sm-12 text-md-right">
               <button type="button" class="btn btn-primary btn-question-action btn-prev-next mb-2 mr-1" id="next">{{ __('frontstaticword.Next') }} <i class="fa fa-chevron-right ml-2"></i></button>
-            </div> !--}}
-          {{--  <div class="col-md-3 text-md-right ">
-              <button type="button" class="btn btn-custom-primary btn-question-action btn-instruction mb-2 mr-1" id="instruction"><i class="fa fa-info-circle"></i></button>
-             
-              <button type="button" class="btn btn-primary btn-save-finish btn-question-action mb-2" id="save_finish"><i class="fa fa-check-circle-o mr-1"></i> {{ __('frontstaticword.SubmitExam') }}</button>
-            </div> !--}}
+            </div>
+            <div class="col-md-3 col-sm-12">
+              <div class="row">
+                <div class="col-md-2">
+                  <!-- <button type="button" class="btn btn-custom-primary btn-question-action btn-instruction mb-2" id="instruction"><i class="fa fa-info-circle"></i></button> -->
+                </div>
+                <div class="col-md-5 px-2">
+                    <a href="{{ $exam_session['route_exam'] }}" class="btn btn-custom-primary btn-block btn-question-action-2 mb-2" id="leave_exam" style="display: none;">
+                        <i class="fa fa-sign-out fa-rotate-180 mr-1"></i> {{ __('frontstaticword.LeaveExam') }}
+                    </a>
+                </div>
+
+                <div class="col-md-5 px-2">
+                  <!-- <button type="button" class="btn btn-primary btn-block btn-save-finish btn-question-action-2 mb-2" id="save_finish"><i class="fa fa-check-circle-o mr-1"></i> {{ __('frontstaticword.SubmitExam') }}</button> -->
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>

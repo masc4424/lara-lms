@@ -44,7 +44,7 @@
 <form class="row g-2" id="validation-form" method="get" action="{{route('student.reports.exam')}}" enctype="multipart/form-data">
   <div class="col-md-2 mb-3">
     <div class="form-group">
-      <select id="program_id" name="program_id" class="form-select select2 filter_multi" data-next-id="course_id" data-next-url="{{route('ajax.course_by_programterm')}}" data-next-value="{{$course_id}}" data-success-next-id="exam_id" data-success-next-url="{{route('ajax.get_exam_program_term_course_user')}}" data-success-next-value="{{$exam_id}}" data-allow-clear="true" data-placeholder="{{__('adminstaticword.Programme')}}">
+      <select id="program_id" name="program_id" class="form-select select2 filter_multi" data-next-id="course_id" data-next-url="{{route('ajax.course_by_programterm')}}" data-next-value="{{$course_id}}" data-success-next-id="exam_id" data-success-next-url="{{route('ajax.get_exam_program_term_course_user')}}" data-success-next-value="{{$exam_id}}" data-allow-clear="true" data-placeholder="Select {{__('adminstaticword.Semester')}}">
         <option value="">{{__('adminstaticword.Programme')}}</option>
         @foreach($programs as $program)
         <option value="{{$program->program_id}}" {{($program->program_id==$program_id) ? 'selected' : ''}}>{{$program->name}}</option>
@@ -54,7 +54,7 @@
   </div>
   <div class="col-md-2 mb-3">
     <div class="form-group">
-      <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-next-id="course_id" data-next-url="{{route('ajax.course_by_programterm')}}" data-next-value="{{$course_id}}" data-success-next-id="exam_id" data-success-next-url="{{route('ajax.get_exam_program_term_course_user')}}" data-success-next-value="{{$exam_id}}" data-allow-clear="true" data-placeholder="{{__('adminstaticword.Term')}}">
+      <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-next-id="course_id" data-next-url="{{route('ajax.course_by_programterm')}}" data-next-value="{{$course_id}}" data-success-next-id="exam_id" data-success-next-url="{{route('ajax.get_exam_program_term_course_user')}}" data-success-next-value="{{$exam_id}}" data-allow-clear="true" data-placeholder="Select {{__('adminstaticword.Term')}}">
         <option value="">{{__('adminstaticword.Term')}}</option>
         @foreach($terms as $term)
         <option value="{{$term->term_id}}" {{($term->term_id==$term_id) ? 'selected' : ''}}>{{$term->term_name}}</option>
@@ -64,14 +64,14 @@
   </div>
   <div class="col-md-2 mb-3">
     <div class="form-group">
-      <select id="course_id" name="course_id" class="form-select select2 filter_multi" data-next-id="exam_id" data-next-url="{{route('ajax.get_exam_program_term_course_user')}}" data-next-value="{{$exam_id}}"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.Course')}}">
+      <select id="course_id" name="course_id" class="form-select select2 filter_multi" data-next-id="exam_id" data-next-url="{{route('ajax.get_exam_program_term_course_user')}}" data-next-value="{{$exam_id}}"  data-allow-clear="true" data-placeholder="Select {{__('adminstaticword.Course')}}">
         <option value="">{{__('adminstaticword.Course')}}</option>
       </select>
     </div>
   </div>
   <div class="col-md-2 mb-3">
     <div class="form-group">
-      <select id="exam_id" name="exam_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{__('adminstaticword.Exam')}}">
+      <select id="exam_id" name="exam_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{__('adminstaticword.Exam')}}">
         <option value="">{{__('adminstaticword.Select')}} {{__('adminstaticword.Exam')}}</option>
         @foreach($list_exam as $key=>$exam)
         <option value="{{$key}}" {{($key==$exam_id) ? 'selected' : ''}}>{{$exam}}</option>
@@ -121,7 +121,7 @@
                     <h5 class="mb-0"> {{__('adminstaticword.HighestScore')}} <span class="badge bg-label-primary ms-1">{{$Rank_list[0]->get_marks}}<sub>/{{$my_rank->total_marks}}</sub></span> </h5>
                   </div>
                 </div>
-                <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('academic_structure.group.create')}}" id="exam_summary" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.AcademicStructure') }}">
+                <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="" id="exam_summary" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.AcademicStructure') }}">
                   <i class="ti ti-download me-1"></i>{{__('adminstaticword.DownloadReport')}}
                 </a>
               </div>

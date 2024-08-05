@@ -1,4 +1,12 @@
 @extends(view_admin.'/layouts.master')
+@section('breadcrumbs')
+<li class="breadcrumb-item">
+  <a href="javascript:void(0);">{{__('adminstaticword.Examinations')}}</a>
+</li>
+<li class="breadcrumb-item">
+  <a href="javascript:void(0);">Pre-Examination</a>
+</li>
+@endsection
 @section('title', __('adminstaticword.Generate').' '.__('adminstaticword.Admit').' '.__('adminstaticword.Card'))
 @section('body')
 
@@ -68,8 +76,8 @@
               <input type="text" name="name" id="name" value="" placeholder="Name" class="form-control" maxlength="30">
             </div> !--}}
             <div class="col-md-6 mb-4">
-              <select id="schedule_id" name="schedule_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.All') }} {{ __('adminstaticword.Schedule') }}" required>
-                <option value="">{{ __('adminstaticword.All') }} {{ __('adminstaticword.Schedule') }}</option>
+              <select id="schedule_id" name="schedule_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.All') }} {{ __('adminstaticword.Schedules') }}" required>
+                <option value="">{{ __('adminstaticword.All') }} {{ __('adminstaticword.Schedules') }}</option>
                 @foreach($schedule as $val)
                 <option value="{{$val->examination_schedule_id}}">{{$val->schedule_title}}</option>
                 @endforeach

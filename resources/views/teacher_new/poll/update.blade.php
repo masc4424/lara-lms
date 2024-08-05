@@ -61,7 +61,7 @@
           </a>
         </li>
         <li class="nav-item" role="presentation">
-          <a href="{{route('teacher.poll.settings',[$pid, $cid,$sid])}}" class="nav-link" role="tab">
+          <a href="{{route('teacher.poll.settings',[$pid,$cid,$sid,$ccid])}}" class="nav-link" role="tab">
           Settings
           </a>
         </li>
@@ -153,7 +153,9 @@
       <button class="btn btn-primary mt-3 waves-effect waves-light float-end" data-bs-toggle="modal" data-bs-target="#pricingModal">
         Update
       </button>
-      <button class="btn btn-label-secondary cancel-subscription me-2 mt-3 waves-effect float-end">Cancel</button>
+      {{-- <button class="btn btn-label-primary waves-effect me-2 mt-3 float-end">Cancel</button> --}}
+      <a href="{{ route('teacher.course.content', ['id' => $cid]) }}" class="btn btn-label-primary waves-effect me-2 mt-3 float-end">Cancel</a>
+
     </div>
 </form>
 </div>

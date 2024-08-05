@@ -1,6 +1,7 @@
 /**
- * Examination
+ * Online Examination
  * Author : Avik Basak (Senior Software Engineer)
+ * Version : 1.0
  */
 
 onlineExam = new function() {
@@ -10,6 +11,7 @@ onlineExam = new function() {
   this.examProctoring = $('#exam_panel').data('proctoring'),
   this.examRoute = $('#exam_panel').data('exam-route'),
   this.isNavigation = $('#exam_panel').data('qnavigation'),
+  this.hasManualSubmit = $('#exam_panel').data('manual-submit'),
   this.qtnCurrent = '';
   this.qtnCurrentGroup = '';
   this.qtnCurrentGroupName = '';
@@ -522,25 +524,27 @@ onlineExam = new function() {
   }
 
   this.finishExam = function () {
-    this.countUnansweredQuestions().then(
-      function(unansweredQuestions) {
-        if(Number(unansweredQuestions)>0) {
-          var warningText = "You didn't answered "+unansweredQuestions+" questions. Do you want to finish this exam?";
-        } else {
-          var warningText = "Do you want to finish this exam?";
-        }
-        Swal.fire({
-          title: 'Warning!',text: warningText,icon: 'warning',showCancelButton: true,confirmButtonText: 'Yes',cancelButtonText: 'No'
-        }).then((result) => {
-          /* Read more about isConfirmed, isDenied below */
-          if (result.isConfirmed) {
-            sessionStorage.setItem("isExamStart", "n");
-            //window.location.href = APP_URL+'/end-exam';
-            onlineExam.examProcess();
+    if(onlineExam.hasManualSubmit=='y') {
+      this.countUnansweredQuestions().then(
+        function(unansweredQuestions) {
+          if(Number(unansweredQuestions)>0) {
+            var warningText = "You didn't answered "+unansweredQuestions+" questions. Do you want to finish this exam?";
+          } else {
+            var warningText = "Do you want to finish this exam?";
           }
-        })
-      }
-    );
+          Swal.fire({
+            title: 'Warning!',text: warningText,icon: 'warning',showCancelButton: true,confirmButtonText: 'Yes',cancelButtonText: 'No'
+          }).then((result) => {
+            /* Read more about isConfirmed, isDenied below */
+            if (result.isConfirmed) {
+              sessionStorage.setItem("isExamStart", "n");
+              //window.location.href = APP_URL+'/end-exam';
+              onlineExam.examProcess();
+            }
+          })
+        }
+      );
+    }
   }
 
   this.examProcess = function (){
@@ -725,22 +729,19 @@ onlineExam.htmlElement.qtnFileuploadInput.on("change", function() {
       onlineExam.htmlElement.btnFileUpload.html(fileUploadLoaderHtml);
     },
     success: function (data) {
-      if(data.success == 1) {
-        this.htmlElement.htmlBtnFileUpload = '<i class="fa fa-exchange"></i> Change file';
+      if(data.success == '1') {
+        onlineExam.htmlElement.htmlBtnFileUpload = '<i class="fa fa-exchange"></i> Change file';
         $("#uploaded_file").html(data.filename);
         Swal.fire({title: 'Success!', text: data.message, icon: 'success', confirmButtonText: 'Ok'})
       } else {
         Swal.fire({title: 'Warning!', text: data.message, icon: 'warning', confirmButtonText: 'Ok'})
       }
-      onlineExam.htmlElement.btnFileUpload.html(this.htmlElement.htmlBtnFileUpload);
+      onlineExam.htmlElement.btnFileUpload.html(onlineExam.htmlElement.htmlBtnFileUpload);
     },
     error: function(xhr) { // if error occured
       onlineExam.htmlElement.btnFileUpload.html(this.htmlElement.htmlBtnFileUpload);
       Swal.fire({title: 'Warning!',text: "Error occured.please try again",icon: 'warning',confirmButtonText: 'Ok'})
       $(placeholder).button('reset');
-    },
-    complete: function() {
-      onlineExam.htmlElement.btnFileUpload.html(this.htmlElement.htmlBtnFileUpload);
     },
   })
 })

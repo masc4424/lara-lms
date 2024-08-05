@@ -28,6 +28,7 @@ $( document ).ready(function() {
         on_classes: 'warning',
         off_classes: 'primary',
         on_exam: 'success',
+        holiday: 'danger',
       },
       offcanvasTitle = document.querySelector('.offcanvas-title'),
       btnToggleSidebar = document.querySelector('.btn-toggle-sidebar'),
@@ -173,19 +174,31 @@ $( document ).ready(function() {
       // btnDeleteEvent.classList.remove('d-none');
       eventTitleHtml.innerHTML = eventToUpdate.title;
       var routineCategory = eventToUpdate.extendedProps.routine_categories=='exam' ? 'Exam' : 'Class';
-      eventType.innerHTML = eventToUpdate.extendedProps.routine_type=='on' ? '<small class="badge bg-label-success">Online '+routineCategory+'</small>' : '<small class="badge bg-label-secondary">Offline '+routineCategory+'</small>';
+      eventType.innerHTML = eventToUpdate.extendedProps.routine_type=='on' ? '<small class="badge bg-label-warning">Online '+routineCategory+'</small>' : '<small class="badge bg-label-primary">Offline '+routineCategory+'</small>';
       btnJoin.innerHTML = '';
       let startDiff = moment().diff(eventToUpdate.start, 'minutes');
       let endDiff = moment().diff(eventToUpdate.end, 'minutes');
-      if(eventToUpdate.extendedProps.routine_type=='on' && startDiff>=0 && endDiff<=0) {
-        if(eventToUpdate.extendedProps.routine_categories=='exam') {
-          var joinLink = APP_URL+"/pre-processing-exam/join-online-exam/"+eventToUpdate.id;
-        } else {
-          var joinLink = APP_URL+"/student/routine/join-online-class/"+eventToUpdate.id;
+      if(eventToUpdate.extendedProps.routine_type=='on') {
+        if(startDiff>=0 && endDiff<=0) {
+          if(eventToUpdate.extendedProps.joinLink){
+            btnJoin.innerHTML = '<a href="'+eventToUpdate.extendedProps.joinLink+'" class="btn btn-primary btn-sm btn-toggle-sidebar waves-effect waves-light me-2" target="_blank">Join</a>';
+          }
+          else{
+            btnJoin.innerHTML = '';
+          }
+        } else if(endDiff>0 && routineCategory=='Class') {
+          if(eventToUpdate.extendedProps.is_conducted=='n') {
+            btnJoin.innerHTML = '<button class="btn btn-primary btn-sm waves-effect waves-light me-2">Not Conducted</button>';
+          } else {
+            btnJoin.innerHTML = '<button class="btn btn-primary btn-sm btn-view-recording-event waves-effect waves-light me-2" data-id="'+eventToUpdate.id+'">View Recording</button>';
+          }
         }
-        btnJoin.innerHTML = '<a href="'+joinLink+'" class="btn btn-primary btn-sm btn-toggle-sidebar waves-effect waves-light me-2" target="_blank">Join</a>';
       }
-      eventTime.innerHTML = moment(eventToUpdate.start).format('DD MMMM YYYY')+' '+moment(eventToUpdate.start).format('h:mm a')+' - '+moment(eventToUpdate.end).format('h:mm a')
+      if(moment(eventToUpdate.start).format('DD MMMM YYYY') == moment(eventToUpdate.end).format('DD MMMM YYYY')) {
+        eventTime.innerHTML = moment(eventToUpdate.start).format('DD MMMM YYYY')+' ('+moment(eventToUpdate.start).format('h:mm a')+' - '+moment(eventToUpdate.end).format('h:mm a')+')'
+      } else {
+        eventTime.innerHTML = moment(eventToUpdate.start).format('DD MMMM YYYY')+' - '+moment(eventToUpdate.end).format('DD MMMM YYYY')+' ('+moment(eventToUpdate.start).format('h:mm a')+' - '+moment(eventToUpdate.end).format('h:mm a')+')'
+      }
       eventCenter.innerHTML = '';
       if(eventToUpdate.extendedProps.location) {
         eventCenter.innerHTML = '<hr style="opacity:0.5"><h6><i class="ti ti-map-pin me-1"></i> '+eventToUpdate.extendedProps.location+'</h6>';
@@ -275,6 +288,7 @@ $( document ).ready(function() {
         dataType : "json",
         success: function (result) {
           var calendars = selectedCalendars();
+          calendars.includes("holiday")?$(".fc-day-holiday").addClass("fc-holiday"):$(".fc-day-holiday").removeClass("fc-holiday");
           // We are reading event object from app-calendar-events.js file directly by including that file above app-calendar file.
           // You should make an API call, look into above commented API call for reference
           var selectedEvents = result.events.filter(function (event) {
@@ -326,6 +340,11 @@ $( document ).ready(function() {
         start: 'sidebarToggle, prev,next, title',
         end: 'dayGridMonth,timeGridWeek,timeGridDay,listMonth'
       },
+      eventTimeFormat: { // For event rendering
+        hour: 'numeric',
+        minute: '2-digit',
+        meridiem: 'short'
+      },
       direction: direction,
       initialDate: new Date(),
       navLinks: true, // can click day/week names to navigate views
@@ -359,10 +378,24 @@ $( document ).ready(function() {
       viewDidMount: function () {
         modifyToggler();
       },
+      dayCellDidMount: function(info) {
+        if(holidays.find(item => item.hdate === info.el.getAttribute('data-date')))
+        {
+          var item = holidays.find(item => item.hdate === info.el.getAttribute('data-date'));
+          var dayFrame = info.el.querySelector('.fc-daygrid-day-frame');
+          if(dayFrame) {
+            dayFrame.classList.add('fc-day-holiday','fc-holiday');
+            var hname = document.createElement('div');
+            hname.classList.add('fc-day-holiday-name', 'text-center');
+            hname.textContent = item.hname;
+            dayFrame.append(hname);
+          }
+        }
+      },
       eventDidMount: function (info) {
         var eventElement = info.el;
         var joinBtn = document.createElement('a');
-            joinBtn.setAttribute('href', APP_URL+"/routine/mark-attendance/"+info.event.id); //info.event.id
+            joinBtn.setAttribute('href', info.event.extendedProps.joinLink); //info.event.id
             joinBtn.classList.add('btn', 'btn-xs', 'btn-primary','waves-effect', 'waves-light');
             joinBtn.append('join');
         while(eventElement.childNodes.length>0)
@@ -372,12 +405,19 @@ $( document ).ready(function() {
             var instructorInfo = document.createElement('div');
                 instructorInfo.classList.add('fc-event-instructor', 'fc-sticky');
                 instructorInfo.append(info.event.extendedProps.instructor_name);
-            eventElement.childNodes[1].append(instructorInfo);
-
-            var joinBtnInfo = document.createElement('div');
-                joinBtnInfo.classList.add('fc-event-join');
-                joinBtnInfo.append(joinBtn);
-            eventElement.append(joinBtnInfo);
+              if(info.event.extendedProps.instructor_name){
+                eventElement.childNodes[1].append(instructorInfo);
+              }
+                let startDiff = moment().diff(info.event.start, 'minutes');
+                let endDiff = moment().diff(info.event.end, 'minutes');
+              if(info.event.extendedProps.routine_type=='on' && info.event.extendedProps.joinLink) {
+                if(startDiff>=0 && endDiff<=0) {
+                  var joinBtnInfo = document.createElement('div');
+                      joinBtnInfo.classList.add('fc-event-join');
+                      joinBtnInfo.append(joinBtn);
+                  eventElement.append(joinBtnInfo);
+                }
+              }      
           }
           eventElement = eventElement.childNodes[0];
         }
@@ -606,6 +646,13 @@ $( document ).ready(function() {
 
 
   })();
+
+  // View Recording
+  // ------------------------------------------------
+  $(document).on('click','.btn-view-recording-event', function() {
+    console.log($(this).data('id'));
+    toastr.error("Sorry! Recorded video does not exists");
+  })
 
   $(function () {
     loadSelect2()

@@ -3,7 +3,7 @@
 @section('parent_title', __('adminstaticword.Examination'))
 @section('parent_url', __('#'))
 
-@section('title', __('adminstaticword.Examination') . __('adminstaticword.Center'))
+@section('title', 'Examination Center')
 
 @section('body')
 

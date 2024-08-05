@@ -7,7 +7,7 @@
           <div class="col-md-6 mb-2">
             <label class="form-label" for="formValidationName"> {{ __('adminstaticword.question_type') }} <span class="text-danger">*</span> </label>
             <div class="form-group">
-              <select id="question_type_id" name="question_type_id" class="form-select" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Type') }}" required>
+              <select id="question_type_id" name="question_type_id" class="form-select" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Type') }}" required>
                 <option value="">{{ __('adminstaticword.select_question_type') }}</option>
                 
                 @foreach($question_type_option as $raw)
@@ -20,8 +20,8 @@
           <div class="col-md-6 mb-2">
              <label class="form-label" for="formValidationName"> {{ __('adminstaticword.Examination') }} <span class="text-danger">*</span> </label>
             <div class="form-group">
-              <select id="examination_name_id" name="examination_name_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Examination') }}" required>
-                <option value="">{{ __('adminstaticword.Examination') }}</option>
+              <select id="examination_name_id" name="examination_name_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Examination') }}" required>
+                <option value="">Select {{ __('adminstaticword.Examination') }}</option>
                 @foreach($examination_name_list as $role)
                   <option value="{{$role->examination_name_id}}" >{{$role->name}}</option>
                 @endforeach
@@ -30,10 +30,10 @@
           </div>
 
           <div class="col-md-6 mb-2">
-             <label class="form-label" for="formValidationName"> {{ __('adminstaticword.Program') }} <span class="text-danger">*</span> </label>
+             <label class="form-label" for="formValidationName"> {{ __('adminstaticword.Examination') }} <span class="text-danger">*</span> </label>
             <div class="form-group">
-              <select id="Program_id" name="program_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Semester') }}" required>
-                <option value="">{{ __('adminstaticword.Examination') }}</option>
+              <select id="Program_id" name="program_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Semester') }}" required>
+                <option value="">Select {{ __('adminstaticword.Examination') }}</option>
                 @foreach($program_list as $row)
                   <option value="{{$row->program_id}}" >{{$row->name}}</option>
                 @endforeach
@@ -44,8 +44,8 @@
           <div class="col-md-6 mb-2">
             <label class="form-label" for="formValidationName"> {{ __('adminstaticword.QuestionCategories') }} <span class="text-danger">*</span> </label>
             <div class="form-group">
-              <select id="question_categories_id" name="question_categories_id" class="form-select" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.QuestionCategories') }}" required>
-                <option value="">{{ __('adminstaticword.QuestionCategories') }}</option>
+              <select id="question_categories_id" name="question_categories_id" class="form-select" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.QuestionCategories') }}" required>
+                <option value="">Select {{ __('adminstaticword.QuestionCategories') }}</option>
                 @foreach($question_categories_list as $row)
                   <option value="{{$row->question_categories_id}}" >{{$row->name}}</option>
                 @endforeach
@@ -56,8 +56,8 @@
           <div class="col-md-6 mb-2">
             <label class="form-label" for="formValidationName"> {{ __('adminstaticword.difficulty') }} <span class="text-danger">*</span> </label>
             <div class="form-group">
-              <select id="question_difficulty_id" name="question_difficulty_id" class="form-select" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.difficulty') }}" required>
-               
+              <select id="question_difficulty_id" name="question_difficulty_id" class="form-select" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.difficulty') }}" required>
+              <option value="">Select Question Type</option>
                 @foreach($question_difficulty_option as $row)
                   <option value="{{$row->question_difficulty_id}}" >{{$row->name}}</option>
                 @endforeach
@@ -68,8 +68,8 @@
           <div class="col-md-6 mb-2">
             <label class="form-label" for="formValidationName"> {{ __('adminstaticword.Course') }} <span class="text-danger">*</span> </label>
             <div class="form-group">
-              <select id="course_id" name="course_id" class="form-select hierarch_tagging select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Course') }}"  data-row="1"  next-url="{{route('ajax.getHierarchTagging')}}"  required>
-                <option value="">{{ __('adminstaticword.Course') }}</option>
+              <select id="course_id" name="course_id" class="form-select hierarch_tagging select2" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Course') }}"  data-row="1"  next-url="{{route('ajax.getHierarchTagging')}}"  required>
+                <option value="">Select {{ __('adminstaticword.Course') }}</option>
                 @foreach($course_list as $row)
                   <option value="{{$row->id}}" >{{$row->title}}</option>
                 @endforeach

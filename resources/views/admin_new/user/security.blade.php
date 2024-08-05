@@ -1,6 +1,14 @@
 @extends(view_admin.'/layouts.master')
-@section('parent_url', $route_list)
-@section('parent_title', $parent_title)
+@section('breadcrumbs')
+<li class="breadcrumb-item">
+  <a href="javascript:void(0);">{{ __("adminstaticword.Users") }}</a>
+</li>
+<li class="breadcrumb-item">
+  <a href={{$route_list}}>{{$parent_title}}</a>
+</li>
+@endsection
+{{-- @section('parent_url', $route_list)
+@section('parent_title', $parent_title) --}}
 @section('title', $title)
 @section('body')
 
@@ -54,6 +62,17 @@
               {{ __('adminstaticword.Account') }}
             </a>
           </li>
+          @if ($is_student)
+          <li class="nav-item me-2" role="presentation">
+            <a class="nav-link" 
+              href="{{$program_details}}" 
+              aria-selected="true" 
+              tabindex="-1">
+              <i class="tf-icons ti ti-circle ti-xs me-1"></i>
+              {{ __('adminstaticword.Program') }} {{ __('adminstaticword.Details') }}
+            </a>
+          </li>
+          @endif
           @if(isset($course_details))
           <li class="nav-item me-2" role="presentation">
             <a class="nav-link" 

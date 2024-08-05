@@ -128,7 +128,7 @@ $paragraph_contain_id = isset($contain_info) ? $contain_info->paragraph_contain_
                 data-bs-target="#chapterTwo"
                 aria-expanded="false"
                 aria-controls="chapterTwo">
-                {{  __('adminstaticword.Question')}} {{  __('adminstaticword.Details')}}
+                {{  __('adminstaticword.Question')}} {{  __('adminstaticword.Detail')}}
               </button>
             </div>
             <div id="chapterTwo" class="accordion-collapse collapse" data-bs-parent="#courseContent">
@@ -193,7 +193,11 @@ $paragraph_contain_id = isset($contain_info) ? $contain_info->paragraph_contain_
         </div>
       </div>
       <div class="col-12">
-        <button name="submit" value="submit" type="submit" class="btn btn-primary mt-3 waves-effect waves-light float-end" id="submit" disabled="disabled"><i class="ti ti-device-floppy me-1"></i> {{ __('adminstaticword.Save') }}</button>
+        
+        <button name="submit" value="submit" type="submit" class="btn btn-primary mt-3 waves-effect waves-light float-end btn-submit" id="submit" disabled="disabled" data-id="2"><i class="ti ti-device-floppy me-1"></i> {{ __('adminstaticword.Save') }}</button>
+
+        <button name="submit" value="submit" type="submit" class="btn btn-primary btn-submit float-end m-2 mt-3 waves-effect waves-light" id="submit" disabled="disabled" data-id="1"><i class="ti ti-device-floppy me-1"></i> {{ __('adminstaticword.Save_addmore') }}</button>
+
         <a href="{{ route('teacher.question.create') }}" class="btn btn-label-secondary cancel-subscription me-2 mt-3 waves-effect float-end"><i class="ti ti-refresh me-1"></i> {{ __('adminstaticword.Reset') }}</a>
       </div>
     </div>
@@ -204,9 +208,22 @@ $paragraph_contain_id = isset($contain_info) ? $contain_info->paragraph_contain_
 @section('scripts')
 
 <script>
+
+  var question_list_url = "{{route('teacher.question.index')}}";
 (function($) {
   "use strict";
-  loadSelect2()
+  loadSelect2();
+
+  var save_more = false;
+
+  $('.btn-submit').on('click',function(){
+    if($(this).data('id') == 1) {
+      save_more = false;
+    } else {
+      save_more = true;
+    }
+    
+  });
 
   $('.categories').on('click',function(){
     var categories = $(this).val();
@@ -228,7 +245,7 @@ $paragraph_contain_id = isset($contain_info) ? $contain_info->paragraph_contain_
   /* Change Question id*/
   $('#question_type_id').on('change',function(){
     $('#question_body').html('');
-    $('#submit').attr('disabled',true);
+    $('.btn-submit').attr('disabled',true);
     $('#download_template').attr('disabled',true);
     var urlLike = "{{route('ajax.getQuestionTemplate')}}";
     var question_type_id = $('#question_type_id').val();
@@ -242,7 +259,7 @@ $paragraph_contain_id = isset($contain_info) ? $contain_info->paragraph_contain_
       data: {question_type_id: question_type_id},
       success:function(data){   
         $('#question_body').append(data);
-        $('#submit').attr('disabled',false);
+        $('.btn-submit').attr('disabled',false);
         $('#download_template').attr('disabled',false);
         var table_lenth = $('#i').val();
         table_lenth = parseInt(table_lenth)+2;
@@ -421,10 +438,20 @@ $paragraph_contain_id = isset($contain_info) ? $contain_info->paragraph_contain_
               confirmButton: 'btn btn-primary'
             },
             buttonsStyling: false
-          }).then(function() {
-              window.location = data.redirect;
-            });
-          $('#submit').prop('disabled', false);
+          }).then(function (result) {
+            if (result.value) {
+              console.log(save_more);
+              if(save_more) {
+                window.location.href = question_list_url;
+              }
+            }
+          });
+          
+          // .then(function() {
+          //     window.location = data.redirect;
+
+          //   });
+          $('.btn-submit').prop('disabled', false);
         }
         else
         {
@@ -440,7 +467,7 @@ $paragraph_contain_id = isset($contain_info) ? $contain_info->paragraph_contain_
                 buttonsStyling: false
               });
 
-              $('#submit').prop('disabled', false);
+              $('.btn-submit').prop('disabled', false);
         }
       },
       error: function(XMLHttpRequest, textStatus, errorThrown) {

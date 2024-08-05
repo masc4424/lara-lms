@@ -48,7 +48,8 @@ $(function () {
       dom: '<"row"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6 d-flex justify-content-center justify-content-md-end"f>><"table-responsive"t><"row"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
       order: [],
       select: {
-        style: 'multi'
+        style: 'multi',
+        selector: 'td:first-child .dt-checkboxes'
       }
     };
     loadDT(dt_ajax_table, config);
@@ -59,7 +60,8 @@ $(function () {
       //term_id : $('#term_id').val(),
       university_program_id : $('#university_program_id').val(),
       section_id : $('#section_id').val(),
-      //course_type : $('#course_type').val(),
+      section_id2 : $('#section_id2').val(),
+      section_id3 : $('#section_id3').val(),
       datatable:true
     };
     loadDT(dt_ajax_table, config);

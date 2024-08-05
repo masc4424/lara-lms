@@ -48,6 +48,8 @@ use App\GenderModel;
 use App\ProgramModel;
 use App\Terms;
 use DataTables;
+use App\CommonModel;
+use App\SectionModel;
 
 
 class StudentController extends Controller
@@ -66,23 +68,30 @@ class StudentController extends Controller
   public function index(Request $request)
   { 
 
+    $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+
     if ($request->ajax()) {
       try
       {
         sleep(1);
         $users = User::join('model_has_roles as mhr','mhr.model_id','users.id')
-        ->join('adm_tran_program_student as ps','ps.user_id','users.id')
-
+        
 
         ->join('roles as r','r.id','mhr.role_id')
+        ->join('adm_tran_program_student as ps',function($join){
+          $join->on('ps.user_id','users.id')
+          ->where('ps.is_active','y');
+        })
+        ->join('adm_mst_university_program as up','up.university_program_id','ps.university_program_id')
         ->leftJoin('adm_trn_client_role as cr','cr.client_role_id','r.client_role_id')
 
-        ->where('users.user_type','s')->where('users.client_id',Auth::User()->client_id)
         ->where('users.is_deleted','n');
-        if(Auth::User()->access_to_academic_struct_id)
+        if(!empty($parentChildAccount))
         {
-          $users = $users->whereIn('ps.academic_struct_id',explode(',',Auth::User()->access_to_academic_struct_id));
+          $users = $users->whereIn('up.academic_struct_id',$parentChildAccount);
         }
+        
+
 
         if($request->mobile_no)
         {
@@ -123,21 +132,23 @@ class StudentController extends Controller
                         <div class="dropdown-menu dropdown-menu-end m-0">';
 
                         if(permissionCheck(['student_update','All Permission'])) {
-                          $btn.= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->id.'" data-inverse-status="'.($row->status=='1' ? "0" : "1").'">'.($row->status=='1' ? "Inactive" : "Active").'</a>';
+                          $btn.= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->id.'" data-inverse-status="'.($row->status=='1' ? "0" : "1").'">'.($row->status=='1' ? "Inactivate" : "Activate").'</a>';
                         }
                         if(permissionCheck(['student_update','All Permission']) && permissionCheck(['student_delete','All Permission'])) {
                           $btn.= '<div class="dropdown-divider"></div>';
                         }
-
-
+                        $btn.= '<form class="form-send-onboarding-mail" id="form_send_onboarding_mail_'.$row->id.'" data-title="'.$row->name.'" action="'.route("user.send_onboarding_mail").'" method="post">
+                              '.csrf_field().'
+                              <input type="hidden" name="email[]" value="'.$row->email.'"/>
+                              <input type="hidden" name="user_type" value="student"/>
+                              <input type="hidden" name="action" value="single"/>
+                              <button type="submit" class="dropdown-item">Send Activation Mail</button>
+                            </form>
+                            <div class="dropdown-divider"></div>';
                         if(permissionCheck(['student_enroll','All Permission'])) {
                           $btn.= '<a href="'.route('course.autoStudentCourseAssign', ['student',$row->id]).'" class="dropdown-item change-status">Auto Assign Student to Course </a>';
-                        }
-                        if(permissionCheck(['student_enroll','All Permission'])) {
                           $btn.= '<div class="dropdown-divider"></div>';
                         }
-
-
                         if(permissionCheck(['student_delete','All Permission'])) {
                         $btn.= '<form class="form-delete" id="form_delete_'.$row->id.'" data-title="'.$row->name.'" action="'.route("student.delete",$row->id).'" method="post">
                             '.csrf_field().'
@@ -169,6 +180,7 @@ class StudentController extends Controller
       }
       
       $this->data['title'] = __('adminstaticword.Student');
+      $this->data['user_type'] = 'student';
       $this->data['route_list'] = route('student.index');
 
       if(permissionCheck(['student_create','All Permission'])){
@@ -187,6 +199,12 @@ class StudentController extends Controller
         $this->data['bulk_import'] = true;
       } else {
         $this->data['bulk_import'] = false;
+      }
+
+      if(permissionCheck(['student_update','student_delete','All Permission'])){
+        $this->data['action_column'] = true;
+      } else{
+        $this->data['action_column'] = false;
       }
 
       $this->data['route_change_status'] = route('student.change_status');      
@@ -266,8 +284,8 @@ class StudentController extends Controller
           $insertData['client_id'] = Auth::user()->client_id;
           $insertData['user_type'] = 's'; 
           $insertData['role']=$request->role ? $request->role : DB::table('roles')->where('client_id',Auth::User()->client_id)->where('student_specific','y')->orderBy('id','asc')->first()->id;
-          $insertData['status'] = isset($request->status) ? 1 : 0; 
-          $insertData['verified'] = isset($request->verified) ? 1 : 0;
+          $insertData['status'] = 1; 
+          $insertData['verified'] = 0;
           $insertData['detail'] = $request->detail;
           $data = User::create($insertData);
           $data->save();
@@ -320,7 +338,12 @@ class StudentController extends Controller
             $academic_stc_user_role->save();
 
             DB::select('call parent_to_child_account_structure('.$insertId.')');
-        
+            $mail_data = [
+              'fname'     => $insertData['fname'],
+              'email'     => $insertData['email'],
+              'user_type' => 'student',
+            ];
+            User::sendSingleOnboardEmail($mail_data);
             Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.Student')]));
             Session::flash('success_details',trans('flash.AddedSuccessfully',['title'=>$data->full_name]));
             return redirect()->route('student.index');
@@ -592,8 +615,8 @@ class StudentController extends Controller
           $insertData['rpin_code'] = $request->rpin_code;
           $insertData['email_verified_at'] = \Carbon\Carbon::now()->toDateTimeString();
           $insertData['client_id'] = Auth::user()->client_id;
-          $insertData['status'] = isset($request->status) ? 1 : 0;
-          $insertData['verified'] = isset($request->verified) ? 1 : 0;
+          $insertData['status'] = $user->status;
+          $insertData['verified'] = $user->verified;
           $insertData['detail'] = $request->detail;
           //$insertData['role']= $request->role ? $request->role : DB::table('roles')->where('client_id',Auth::User()->client_id)->where('student_specific','y')->orderBy('id','asc')->first()->id;
           $isUpdate = $user->where('id',$id)->update($insertData);
@@ -686,6 +709,7 @@ class StudentController extends Controller
       if($account_role) {
         $this->data['roles'] = implode(', ', $account_role->toArray());
       }    
+      $this->data['is_student'] = true;
       $this->data['title'] = $this->data['row']->full_name;
       $this->data['parent_title'] = __('adminstaticword.Student');
       $this->data['route_list'] = route('student.index');
@@ -699,6 +723,10 @@ class StudentController extends Controller
       $this->data['ajaxUrlAccountRole'] = route('user.assignedRoleAjax', $id);
       $this->data['account_role_url'] = route('user.assignNewRole', $id);
       $this->data['profile_leftbar'] = view(view_admin.'.user.user_profile_leftbar', $this->data)->render();
+
+
+      $this->data['program_details'] = route('student.program_details', $id);
+
       return view(view_admin.'.user.profile',$this->data);
     }
 
@@ -775,6 +803,7 @@ class StudentController extends Controller
         $this->data['is_student'] = true;
         $this->data['required_role'] = ($this->data['row']->user_type == 'op') ? true : false;
         $this->data['profile_leftbar'] = view(view_admin.'.user.user_profile_leftbar', $this->data)->render();
+        $this->data['program_details'] = route('student.program_details', $id);
         return view(view_admin.'.user.security',$this->data);
       }
     }
@@ -1059,6 +1088,8 @@ class StudentController extends Controller
         $this->data['is_student'] = true;
         $this->data['required_role'] = ($this->data['row']->user_type == 'op') ? true : false;
         $this->data['profile_leftbar'] = view(view_admin.'.user.user_profile_leftbar', $this->data)->render();
+
+        $this->data['program_details'] = route('student.program_details', $id);
         return view(view_admin.'.user.course_details',$this->data);
       
     }
@@ -1104,5 +1135,194 @@ class StudentController extends Controller
 
     
     }
+
+    /**
+     * Program Details Page.
+     *
+     * @param  \App\User  $user
+     * @return \Illuminate\Http\Response
+     */
+    public function program_details(Request $request, $id)
+    {
+      if($request->ajax())
+      {
+        try
+        {
+          $program_details = ProgramStudentModel::Join('users as u','u.id','adm_tran_program_student.user_id')
+          ->leftJoin('adm_mst_university_program as program','program.university_program_id','=','adm_tran_program_student.university_program_id')
+
+          ->leftJoin('adm_mst_section as school','school.section_id','=','adm_tran_program_student.section_id')
+
+          ->leftJoin('adm_mst_section as section','section.section_id','=','adm_tran_program_student.section_id_2')
+
+          ->leftJoin('adm_mst_section as stream','stream.section_id','=','adm_tran_program_student.section_id_3')
+
+          ->select('adm_tran_program_student.program_student_id','adm_tran_program_student.roll_no','program.name as program_name','school.name as school_type','section.name as section_name','stream.name as stream_name')
+          ->where('adm_tran_program_student.user_id', '=' , $id)
+          ->where('adm_tran_program_student.client_id', '=' , Auth::User()->client_id)
+          ->get();
+
+          return DataTables::of($program_details)
+          ->addIndexColumn()
+          ->addColumn('action', function($row){
+            $btn = '';
+                  $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route('student.program_details_update',$row->program_student_id).'" data-title="'. __("adminstaticword.Update") .' '. __('adminstaticword.Details').'"><i class="text-primary ti ti-pencil"></i></a>';
+            return $btn;
+          })
+          ->rawColumns(['action'])
+          ->make(true);
+          
+        }
+        catch(Exception $e)
+        {
+          return null;
+        }
+      }
+      else
+      {
+
+        $program_courses = Course::join('adm_tran_course_student as atcs','courses.id','=','atcs.course_id')
+                        
+                          ->Join('adm_trn_term as term','term.term_id','=','courses.term_id')
+                          
+                          ->join('adm_mst_courses as mc','mc.mst_courses_id','courses.mst_courses_id')
+                          ->join('adm_mst_university_program_course as upc','upc.mst_courses_id','mc.mst_courses_id')
+
+
+                          ->Join('adm_mst_university_program as program','program.university_program_id','=','upc.university_program_id')
+
+                         ->select('courses.id as courses_id','courses.title as course','term.term_id','term.term_name as term','program.university_program_id','program.name as program')
+                         ->where('atcs.user_id', '=' , $id)
+                         ->where('atcs.client_id', '=' , Auth::User()->client_id)
+                         //->groupBy('courses.id')
+                         ->get();
+                         //->toSql();
+        $data = $program_courses;
+
+
+        $this->data['data'] = array();
+
+
+        foreach($data as $key=>$value)
+        {
+
+          $this->data['data'][$value->term][$value->program][]=$value->course;
+
+
+        }
+
+        $user = User::leftJoin('countries as conloc','conloc.id','users.country_id')
+            ->leftJoin('adm_tran_academic_struct as as','as.academic_struct_id','users.academic_struct_id')
+            ->leftJoin('adm_tran_program_student as ps','ps.user_id','users.id')
+            ->leftJoin('adm_mst_university_program as up','up.university_program_id','ps.university_program_id')
+            ->leftJoin('adm_mst_program as p','p.program_id','ps.program_id')
+            ->leftJoin('adm_trn_term as t','t.term_id','ps.term_id')
+            ->where('users.id',$id)
+            ->where('ps.is_active','y');  
+            $user = $user->select('users.*','up.name as program_name','p.name as semester_name','as.name as account_name','conloc.nicename as country_name')
+                          ->first();
+        $this->data['row'] = $user; 
+        $account_role = AcademicStructureUserRoleModel::join('roles','roles.id','adm_trn_academic_structure_user_role.role_id')
+                                                  ->leftJoin('adm_trn_client_role as cr', 'cr.client_role_id', '=', 'roles.client_role_id')
+                                                  ->where('adm_trn_academic_structure_user_role.user_id', $id)
+                                                  ->pluck('cr.role_name');
+        $this->data['roles'] = 'N/A';
+        if($account_role) {
+          $this->data['roles'] = implode(', ', $account_role->toArray());
+        }
+        $this->data['title'] = __('adminstaticword.Program').' '.__('adminstaticword.Details');
+        $this->data['parent_title'] = __('adminstaticword.Student');
+        $this->data['parent_url'] = route('student.index');
+        $this->data['route_list'] = route('student.program_details', $id);
+        $this->data['route_edit'] = route('student.edit', $id);
+        $this->data['route_profile'] = route('student.profile', $id);
+        $this->data['course_details'] = route('student.course_details', $id);
+        $this->data['route_security'] = route('student.security', $id);
+        $this->data['is_student'] = true;
+        $this->data['required_role'] = ($this->data['row']->user_type == 'op') ? true : false;
+        $this->data['profile_leftbar'] = view(view_admin.'.user.user_profile_leftbar', $this->data)->render();
+
+        $this->data['program_details'] = route('student.program_details', $id);
+
+
+        return view(view_admin.'.user.program_details',$this->data);
+      }
+    }
+
+    /**
+   * Program Update
+   *
+   * @param  \Illuminate\Http\Request  $request
+   * @return json response
+  */
+
+  public function program_details_update(Request $request, $id) 
+  {
+    // if(!permissionCheck(['semester_update','All Permission'])) {
+    //   return response()->json(['error' => trans('flash.NoPermission')]);
+    // }
+    if($request->isMethod('post')) {
+      $rule  =  array(
+        //'name' => 'required',
+        //'semester_type_id' => 'required',
+        'program_name' => 'required',
+      );
+      $validator = Validator::make($request->all(),$rule);
+      if($validator->fails()) {
+        return \Response::json(['errors'=>$validator->errors()]);
+      } else { 
+        DB::beginTransaction();
+        try {
+
+
+          
+          $data = ProgramStudentModel::where('program_student_id',$id)->first();
+          $input = array(
+            'roll_no'  => ($request->roll_no ? $request->roll_no : NULL),
+            'section_id'=> ($request->section_id ? $request->section_id : NULL),
+            'section_id_2' => ($request->section_id_2 ? $request->section_id_2 : NULL),
+            'section_id_3' => ($request->section_id_3 ? $request->section_id_3 : NULL),
+            'updated_by'  => Auth::User()->id
+          );
+          $data->update($input);
+          
+          DB::commit();
+          return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated',['module'=>__('adminstaticword.Program'). ' ' .__('adminstaticword.Details')]), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>$request->program_name])]);
+        }
+        catch(Exception $e) {
+          DB::rollback(); 
+          return back();
+        }
+      } 
+    } else {
+      $this->data['title'] = __('adminstaticword.Update').' '.__('adminstaticword.Program').' '.__('adminstaticword.Details');
+      $this->data['row'] = ProgramStudentModel::Join('users as u','u.id','adm_tran_program_student.user_id')
+          ->leftJoin('adm_mst_university_program as program','program.university_program_id','=','adm_tran_program_student.university_program_id')
+
+          ->select('adm_tran_program_student.program_student_id','adm_tran_program_student.roll_no','program.name as program_name','adm_tran_program_student.section_id','adm_tran_program_student.section_id_2','adm_tran_program_student.section_id_3')
+          ->where('adm_tran_program_student.program_student_id', '=' , $id)
+          ->where('adm_tran_program_student.client_id', '=' , Auth::User()->client_id)
+          ->first();
+
+
+      $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+
+      $section_list = SectionModel::where('client_id',Auth::user()->client_id)->where('is_active','y');
+      if(!empty($parentChildAccount))
+      {
+        $section_list = $section_list->where(function($con) use($parentChildAccount){
+        $con->whereIn('academic_struct_id',$parentChildAccount)
+        ->orWhereNull('academic_struct_id');
+        });
+      }
+      $section_list = $section_list->get();
+      $this->data['sections'] = $section_list;
+
+
+      
+      $formHtml = view(view_admin.'.user.program_details_form', $this->data)->render();
+      return \Response::json(['html'=>$formHtml, 'action'=>route('student.program_details_update',$id)]);
+    }
+  }
 
 }

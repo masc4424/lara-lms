@@ -61,6 +61,9 @@ class RoleController extends Controller
                           ->get();
       return DataTables::of($programs)
               ->addIndexColumn()
+              ->addColumn('dependency', function ($row) {
+                return !empty($row->dependency) ? $row->dependency : '-';
+              })
               ->addColumn('action', function($row){
                 $btn = '';
                 if($row->system_create=='n' && permissionCheck(['role_update','role_delete','All Permission']))
@@ -70,7 +73,7 @@ class RoleController extends Controller
                             <div class="dropdown-menu dropdown-menu-end m-0">';
 
                         if(permissionCheck(['role_update','All Permission'])){         
-                        $btn.= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->id.'" data-action="'.route('role.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>';
+                        $btn.= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->id.'" data-action="'.route('role.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Activate" : "Inactivate").'</a>';
                               $btn.= '<div class="dropdown-divider"></div>';
                         }
                         if(permissionCheck(['role_delete','All Permission'])){          

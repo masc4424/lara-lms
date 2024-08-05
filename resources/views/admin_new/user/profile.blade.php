@@ -1,6 +1,14 @@
 @extends(view_admin.'/layouts.master')
-@section('parent_url', $route_list)
-@section('parent_title', $parent_title)
+@section('breadcrumbs')
+<li class="breadcrumb-item">
+  <a href="javascript:void(0);">{{ __("adminstaticword.Users") }}</a>
+</li>
+<li class="breadcrumb-item">
+  <a href={{$route_list}}>{{$parent_title}}</a>
+</li>
+@endsection
+{{-- @section('parent_url', $route_list)
+@section('parent_title', $parent_title) --}}
 @section('title', $title)
 @section('body')
 
@@ -54,6 +62,19 @@
               {{ __('adminstaticword.Account') }}
             </a>
           </li>
+
+          @if ($is_student)
+          <li class="nav-item me-2" role="presentation">
+            <a class="nav-link" 
+              href="{{$program_details}}" 
+              aria-selected="true" 
+              tabindex="-1">
+              <i class="tf-icons ti ti-circle ti-xs me-1"></i>
+              {{ __('adminstaticword.Program') }} {{ __('adminstaticword.Details') }}
+            </a>
+          </li>
+          @endif
+
           @if($course_details)
           <li class="nav-item me-2" role="presentation">
             <a class="nav-link" 
@@ -91,22 +112,25 @@
               </div>
             </div>
           </div>
-        <div class="card-datatable table-responsive">
-          <table class="datatables-ajax-a table">
-            <thead>
-              <tr>
-                <th>{{ __('adminstaticword.Account') }}</th>
-                <th>{{ __('adminstaticword.Role') }}</th>
-                <th class="text-center">{{ __('adminstaticword.Action') }}</th>
-              </tr>
-            </thead>
-          </table>
-        </div>
+          <div class="card-datatable table-responsive">
+            <table class="datatables-ajax-a table">
+              <thead>
+                <tr>
+                  <th>{{ __('adminstaticword.Account') }}</th>
+                  <th>{{ __('adminstaticword.Role') }}</th>
+                  @if (!$is_student)
+                    <th class="text-center">{{ __('adminstaticword.Action') }}</th>
+                  @endif
+                </tr>
+              </thead>
+            </table>
+          </div>
+
       </div>
     </div>
     @endif
     <div class="card mt-3">
-      <h5 class="card-header">{{ __("adminstaticword.delete") }} {{ __("adminstaticword.Account") }}</h5>
+      <h5 class="card-header">Deactivate {{ __("adminstaticword.Account") }}</h5>
       <div class="card-body">
         <form id="validation-form-2" class="g-3" action="{{$route_delete}}" method="post">
           {{ csrf_field() }}

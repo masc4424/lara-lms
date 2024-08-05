@@ -5,6 +5,7 @@ use DB;
 use Auth;
 
 use Illuminate\Database\Eloquent\Model;
+use App\CommonModel;
 
 class AcademicStructModel extends Model
 {
@@ -14,11 +15,24 @@ class AcademicStructModel extends Model
     
     public Static function get_structures($client_id,$group_id=NULL,$depth=1)
     {
-        $maximum_depth = AcademicStructModel::where('client_id',$client_id)->max('depth');
+        $maximum_depth = AcademicStructModel::where('client_id',$client_id)->where('academic_struct_id',Auth::User()->last_login_auth_struct)->max('depth');
+
+        $childAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+
+        $maximum_depth = AcademicStructModel::where('client_id',$client_id);
+        if(!empty($childAccount))
+        {
+
+            $maximum_depth =$maximum_depth->whereIn('academic_struct_id',$childAccount);
+        }
+
+        $maximum_depth =$maximum_depth->max('depth');
+
+
 
         $sql_obj = "SELECT as1.*, ag.name as group_name, concat( ";
 
-        for($i=$maximum_depth; $i>1; $i--)
+        for($i=$maximum_depth; $i>$maximum_depth; $i--)
         {
             $sql_obj .= "if(as".$i.".name is not null,concat(as".$i.".name,' / '),''), ";
         }
@@ -27,7 +41,7 @@ class AcademicStructModel extends Model
 
         $sql_obj .= "FROM `adm_tran_academic_struct` AS as1 ";
 
-        for($i=2; $i<=$maximum_depth; $i++)
+        for($i=$maximum_depth+1; $i<=$maximum_depth; $i++)
         {
             $sql_obj .= "LEFT JOIN adm_tran_academic_struct AS as".$i." ON (as".$i.".`academic_struct_id` = as".($i-1).".`parent_academic_struct_id`) ";
         }
@@ -37,6 +51,12 @@ class AcademicStructModel extends Model
         $sql_obj .= "LEFT JOIN adm_mst_academic_type AS at ON (as1.`academic_type_id` = at.`academic_type_id`) ";
 
         $sql_obj .= "WHERE as1.`client_id` = '".$client_id."' AND ag.`client_id` = '".$client_id."' ";
+
+        if(!empty($childAccount))
+        {
+            $sql_obj .= " AND as1.academic_struct_id in (".implode(',', $childAccount).")"; 
+
+        }
 
         if($group_id)
         {
@@ -58,6 +78,26 @@ class AcademicStructModel extends Model
 
         return  DB::select($sql_obj);
         
+    }
+
+    public Static function get_structure_hierarchy($client_id)
+    {
+      // Get the maximum depth for the client
+      $maximumDepth = AcademicStructModel::where('client_id', $client_id)->max('depth');
+      // Start building the query
+      $query = AcademicStructModel::from('adm_tran_academic_struct as as1')
+          ->selectRaw('as1.*, CONCAT(' . buildConcatPart($maximumDepth) . ') as struct_name')
+          ->leftJoin('adm_tran_academic_struct as acs', 'acs.parent_academic_struct_id', '=', 'as1.academic_struct_id')
+          ->groupBy('as1.academic_struct_id')
+          ->orderBy('as1.academic_struct_id')
+          ->where('as1.client_id', $client_id)
+          ->addSelect(DB::raw('COUNT(acs.academic_struct_id) as total_sub_account'));
+      // Add dynamic joins based on the depth
+      for($i=2; $i<=$maximumDepth; $i++) {
+        $query->leftJoin("adm_tran_academic_struct as as{$i}", "as{$i}.academic_struct_id", "=", "as" . ($i - 1) . ".parent_academic_struct_id");
+      }
+      // Fetch the results
+      return $query->get();
     }
 
     public static function generate_unique_code()

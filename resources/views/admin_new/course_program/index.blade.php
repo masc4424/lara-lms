@@ -1,4 +1,10 @@
 @extends(view_admin.'/layouts.master')
+@section('breadcrumbs')
+<li class="breadcrumb-item">
+  <a href="javascript:void(0);">Batch</a>
+</li>
+
+@endsection
 @section('title', __('adminstaticword.Semester'))
 @section('body')
 
@@ -115,7 +121,7 @@
         <tr>
           <th></th>
           <th>{{ __('adminstaticword.Semester') }} {{ __('adminstaticword.Title') }}</th>
-          <th>{{ __('adminstaticword.Account') }}</th>
+          {{-- <th>{{ __('adminstaticword.Account') }}</th> --}}
           <th>{{ __('adminstaticword.Semester') }} {{__('Type')}}</th>
           <th>{{ __('adminstaticword.Promote') }} {{ __('adminstaticword.From') }}</th>
           <th>{{ __('adminstaticword.Status') }}</th>

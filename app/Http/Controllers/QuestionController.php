@@ -86,19 +86,13 @@ class QuestionController extends Controller
           $questions = $questions->leftJoin('adm_tran_question_tagging as tqt','tqt.question_id','adm_tran_question.question_id');
           $questions = $questions->leftJoin('courses as c','c.id','tqt.courses_id');
           $questions = $questions->leftJoin('adm_mst_question_type_label as qutype','qutype.question_type_label_id','adm_tran_question.question_type_label_id');
-
-
           $questions = $questions->leftJoin('adm_tran_paragraph_contain as pc','pc.paragraph_contain_id','adm_tran_question.paragraph_contain_id');
-
           $questions = $questions->joinSub('select paragraph_contain_id,min(question_id) as min_question_id
           from adm_tran_question where paragraph_contain_id is not null group by paragraph_contain_id','minpgqt','minpgqt.paragraph_contain_id','=','adm_tran_question.paragraph_contain_id','left');
-
           if($request->examination_name_id)
           {
             $questions =$questions->where('tqt.examination_name_id',$request->examination_name_id);
           }
-
-
           if($request->term_id)
           {
             $questions =$questions->where('c.term_id',$request->term_id);
@@ -111,7 +105,6 @@ class QuestionController extends Controller
           {
             $questions =$questions->where('tqt.courses_id',$request->course_id);
           }
-
           /*question label checking*/
           if($request->input('label0'))
           {
@@ -145,9 +138,8 @@ class QuestionController extends Controller
           {
             $questions =$questions->where('tqt.label-7',$request->input('label7'));
           }
-
           $questions = $questions->where('adm_tran_question.client_id',Auth::User()->client_id);
-
+          $questions = $questions->where('adm_tran_question.question_type_id','!=',11);
 
           $programs = $questions->orderBy('pg_question_type_id','DESC')->select('adm_tran_question.question_id','adm_tran_question.question_txt as question_db','adm_tran_question.is_active','qutype.name as question_type','pc.contain',DB::raw("if(`pc`.`paragraph_contain_id` is not null,minpgqt.min_question_id,`tqt`.`question_id`) as pg_question_type_id"),'tqt.question_id as actual_question_id');
           if($request->search['value'])
@@ -169,7 +161,7 @@ class QuestionController extends Controller
                  
 
 
-                  $btn .= '<a href="javascript:;" class="dropdown-item change-status" data-action="'.route('question.change_status').'" data-id="'.$row->question_id.'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>
+                  $btn .= '<a href="javascript:;" class="dropdown-item change-status" data-action="'.route('question.change_status').'" data-id="'.$row->question_id.'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Activate" : "Inactivate").'</a>
                   <div class="dropdown-divider"></div>';
 
                   // }
@@ -244,7 +236,7 @@ class QuestionController extends Controller
 
        
 
-      $this->data['course_list'] = Course::getInfo();
+      $this->data['course_list'] = Course::getClientCourse();
   
 
       $this->data['program_list'] = ProgramModel::getActiveTermProgram();
@@ -336,7 +328,7 @@ class QuestionController extends Controller
                     $btn = '<div class="d-inline-block">
                               <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                               <div class="dropdown-menu dropdown-menu-end m-0">
-                                <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->paragraph_contain_id.'" data-action="'.route('question.contain_change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>
+                                <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->paragraph_contain_id.'" data-action="'.route('question.contain_change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Activate" : "Inactivate").'</a>
                                 <div class="dropdown-divider"></div>';
 
                             

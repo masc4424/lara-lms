@@ -19,6 +19,7 @@ use Carbon\Carbon;
 use App\RoutineHeaderModel;
 use App\RoutineModel;
 use App\OMPRoutineModel;
+use App\HolyDayCalendar;
 
 
 
@@ -34,6 +35,7 @@ class RoutineContoller extends Controller
     public function index()
     {
       $userId = Auth::User()->is_student_view == 'y' ? Auth::User()->student_view_id : Auth::User()->id;
+      $this->data['holidays'] = json_encode(HolyDayCalendar::getHolidaysForRoutine(Auth::User()->client_id));
       $this->data['teachers'] = User::getTeacher(Auth::User()->client_id);
       $this->data['courses'] = DB::table('adm_tran_course_student as course_students')
                         ->join('courses', 'course_students.course_id', '=', 'courses.id')
@@ -54,7 +56,8 @@ class RoutineContoller extends Controller
                             ->leftJoin('adm_mst_program as program','routine.program_id','program.program_id')
                             ->leftJoin('courses','routine.course_id','courses.id')
                             ->leftJoin('adm_mst_section as section','routine.section_id','section.section_id')
-                            ->join('users as u', 'u.id', 'routine_head.user_id');
+                            ->join('users as u', 'u.id', 'routine_head.user_id')
+                            ->leftJoin('adm_tran_venue as v', 'v.venue_id', 'routine.location');
 
                             if($request->teacher)
                             {
@@ -76,79 +79,69 @@ class RoutineContoller extends Controller
                     ->orWhere('routine.section_id', '=', null);
             })
             ->orWhereNull('cs.course_id');
-    });
-
-
-    $class_event =  $class_event->where('routine.client_id',Auth::User()->client_id);
-
-    $class_event =  $class_event->where('cs.user_id',$userId);
-
-
+      });
+      $class_event =  $class_event->where('routine.client_id',Auth::User()->client_id);
+      $class_event =  $class_event->where('cs.user_id',$userId);
       $class_event =  $class_event->selectRaw("
                               routine.routine_id as id,
                               routine_head.description as title,
-                              CONCAT(routine.date, 'T', routine_head.start_time)  as start,
-                              CONCAT(routine.date, 'T', routine_head.end_time)  as end,
+                              CONCAT(routine.date, 'T', routine_head.start_time) as start,
+                              CONCAT(routine.date, 'T', routine_head.end_time) as end,
                               concat(SUBSTRING(u.fname,1,1),'.',u.lname) as instructor_name,
                               concat(u.fname,' ',u.lname) as instructor_full_name,
                               routine_head.routine_type,
                               routine_head.routine_categories,
-                              routine.location,
+                              IFNULL(v.name,'N/A') as location,
+                              routine.is_conducted,
                               program.name as program_name,
                               courses.title as course_name,
-                              section.name as section_name
+                              section.name as section_name 
                           ")->groupBy('routine.routine_id')->get();
-
-
-
-
-
-    $exam_event = DB::table('adm_tran_examination')->join('adm_mst_examination_configuration_details', 'adm_mst_examination_configuration_details.examination_configuration_id', '=', 'adm_tran_examination.exam_configuration_id')
-    ->leftJoin('courses', 'courses.id', '=', 'adm_mst_examination_configuration_details.course_id')
-    ->leftJoin('adm_mst_program', 'adm_mst_program.program_id', '=', 'courses.program_id')
-    ->leftJoin('adm_tran_assign_exam_teacher', 'adm_tran_assign_exam_teacher.examination_id', '=', 'adm_tran_examination.examination_id')
-    ->leftJoin('adm_tran_assign_exam_student','adm_tran_assign_exam_student.examination_id','adm_tran_examination.examination_id')
-    ->leftJoin('users', 'users.id', '=', 'adm_tran_assign_exam_teacher.teacher_id')
-    ->selectRaw("
-  
-
-
-      adm_tran_examination.examination_id AS id,
-      adm_tran_examination.name AS title,
-      adm_tran_examination.start_time AS start,
-      adm_tran_examination.end_at AS end,
-      GROUP_CONCAT(DISTINCT users.fname) AS instructor_name,
-
-      GROUP_CONCAT(DISTINCT users.full_name) AS instructor_full_name,
-
-      adm_tran_examination.exam_method AS routine_type,
-      'exam' AS routine_categories,
-      'define Venu' AS location,
-      GROUP_CONCAT(DISTINCT adm_mst_program.name) AS program_name,
-      GROUP_CONCAT(DISTINCT courses.title) AS course_name,
-      NULL AS section_name
-
-
-    ");
-    
-
-    $exam_event =  $exam_event->where('adm_tran_examination.client_id',Auth::User()->client_id);
-
-    $exam_event =  $exam_event->where('adm_tran_assign_exam_student.student_id',$userId);
-
-    $exam_event = $exam_event->where('adm_tran_examination.exam_type', 'e')
-    ->groupBy('adm_tran_examination.examination_id')
-    //->limit(5)
-    ->get();
-
-
-    $calendar_events = $class_event->merge($exam_event);   
-
-
+      $exam_event = DB::table('adm_tran_examination')->join('adm_mst_examination_configuration_details', 'adm_mst_examination_configuration_details.examination_configuration_id', '=', 'adm_tran_examination.exam_configuration_id')
+      ->leftJoin('courses', 'courses.id', '=', 'adm_mst_examination_configuration_details.course_id')
+      ->leftJoin('adm_mst_program', 'adm_mst_program.program_id', '=', 'courses.program_id')
+      ->leftJoin('adm_tran_assign_exam_teacher', 'adm_tran_assign_exam_teacher.examination_id', '=', 'adm_tran_examination.examination_id')
+      ->leftJoin('adm_tran_assign_exam_student','adm_tran_assign_exam_student.examination_id','adm_tran_examination.examination_id')
+      ->leftJoin('users', 'users.id', '=', 'adm_tran_assign_exam_teacher.teacher_id')
+      ->selectRaw("
+        adm_tran_examination.examination_id AS id,
+        adm_tran_examination.name AS title,
+        CONCAT(DATE_FORMAT(adm_tran_examination.start_time, '%Y-%m-%d'), 'T', TIME_FORMAT(adm_tran_examination.start_time, '%H:%i:%s')) AS start,
+        CONCAT(DATE_FORMAT(adm_tran_examination.end_at, '%Y-%m-%d'), 'T', TIME_FORMAT(adm_tran_examination.end_at, '%H:%i:%s')) AS end,
+        GROUP_CONCAT(DISTINCT users.fname) AS instructor_name,
+        GROUP_CONCAT(DISTINCT users.full_name) AS instructor_full_name,
+        adm_tran_examination.exam_method AS routine_type,
+        'exam' AS routine_categories,
+        'N/A' AS location,
+        '' AS is_conducted,
+        GROUP_CONCAT(DISTINCT adm_mst_program.name) AS program_name,
+        GROUP_CONCAT(DISTINCT courses.title) AS course_name,
+        NULL AS section_name
+      ");
+      $exam_event =  $exam_event->where('adm_tran_examination.client_id',Auth::User()->client_id);
+      $exam_event =  $exam_event->where('adm_tran_assign_exam_student.student_id',$userId);
+      $exam_event = $exam_event->where('adm_tran_examination.exam_type', 'e')
+      ->groupBy('adm_tran_examination.examination_id')
+      ->get();
+      $calendar_events = $class_event->merge($exam_event);   
       $calendar_events = $calendar_events->map(function($calendar_event){
         if(!isset($calendar_event->extendedProps)) {   // checking if a key exist
           $array = array('calendar' => $calendar_event->routine_type.'_'.strtolower($calendar_event->routine_categories));
           $calendar_event->extendedProps = $array;
+        }
+        if($calendar_event->routine_categories=='exam') {
+          $exam_status = getexaminationStateForStudent($calendar_event->id);
+          if($exam_status->exam_scheduled_status == 'yet_to_start'){
+            $calendar_event->joinLink = route('myexams.preprocessing',['join-online-exam',$calendar_event->id]);
+          }
+          else if($exam_status->exam_scheduled_status == 'resume_exam'){
+            $calendar_event->joinLink = route('myexams.resume_exam',['join-online-exam',$calendar_event->id]);
+          }
+          else{
+            $calendar_event->joinLink = NULL;
+          }
+        } else {
+          $calendar_event->joinLink = route('student.routine.join_online_class',$calendar_event->id); 
         }
         return $calendar_event;
       });
