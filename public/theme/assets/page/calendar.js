@@ -390,7 +390,12 @@ $( document ).ready(function() {
             dayFrame.classList.add('fc-day-holiday','fc-holiday');
             var hname = document.createElement('div');
             hname.classList.add('fc-day-holiday-name', 'text-center');
-            hname.textContent = item.hname;
+            // Set a maximum length for truncation
+            var maxLength = 16;
+            var truncatedHname = item.hname.length > maxLength
+                ? item.hname.substring(0, maxLength) + '...'
+                : item.hname;
+            hname.textContent = truncatedHname;
             dayFrame.append(hname);
           }
         }
