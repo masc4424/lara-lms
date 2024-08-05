@@ -4362,7 +4362,7 @@ class ScheduleExamSetupController extends Controller
 
         $this->data['client_result'] = $results;
 
-  
+        $this->data['schedule_list'] = ExamScheduleModel::where('client_id',Auth::User()->client_id)->get();
 
 
         $this->data['title'] = __('adminstaticword.Assign').' '.__('adminstaticword.HOD');
@@ -4406,8 +4406,12 @@ class ScheduleExamSetupController extends Controller
         ->leftJoin('shedule_paper_allot_hod as spah', function ($join) use ($request) {
             $join->on('spah.examination_schedule_details_id', '=', 'esd.examination_schedule_details_id')
                  ->where('spah.user_id', '=', $request->hod_user_id);
-        })
-        ->whereNull('spah.shedule_paper_allot_hod_id')
+        });
+        if($request->schedule_id)
+        {
+          $result =$result->where('es.examination_schedule_id',$request->schedule_id);
+        }
+        $result = $result->whereNull('spah.shedule_paper_allot_hod_id')
         ->get();
 
         return DataTables::of($result)
@@ -4527,8 +4531,13 @@ class ScheduleExamSetupController extends Controller
         ->leftJoin('shedule_paper_allot_hod as spah', function ($join) use ($request) {
             $join->on('spah.examination_schedule_details_id', '=', 'esd.examination_schedule_details_id')
             ->where('spah.user_id', '=', $request->hod_user_id);
-        })
-        ->whereNotNull('spah.shedule_paper_allot_hod_id')
+        });
+        if($request->schedule_id)
+        {
+          $result =$result->where('es.examination_schedule_id',$request->schedule_id);
+        }
+        $result =$result->whereNotNull('spah.shedule_paper_allot_hod_id')
+    
         ->get();
 
         return DataTables::of($result)
