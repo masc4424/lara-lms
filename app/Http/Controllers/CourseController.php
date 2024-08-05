@@ -1109,6 +1109,10 @@ class CourseController extends Controller
     if($section_count) {
       $this->data['active_section'] = $course_sections->first();
     }
+
+    $this->data['program_list'] = UniversityProgramModel::getClientProgram();
+    $this->data['section_list'] = SectionModel::getClientSection();
+
     $this->data['title'] = __('adminstaticword.Students');
     $this->data['custom_js'] = 'course_students.js';
     $this->data['tab_content'] = view(view_admin.'.course.tabs.students', $this->data)->render();
@@ -1303,6 +1307,14 @@ class CourseController extends Controller
                         $students = $students->where('ps.university_program_id',$request->input('university_program_id'));
                       }
 
+                      if($request->input('section_id2'))
+                      {
+                          $students =  $students->where('ps.section_id_2',$request->input('section_id2'));
+                      }
+                      if($request->input('section_id3'))
+                      {
+                          $students =  $students->where('ps.section_id_3',$request->input('section_id3'));
+                      } 
 
 
                       

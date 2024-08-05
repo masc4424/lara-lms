@@ -1409,9 +1409,15 @@ return [
     'course_activation_mail' => 'Course Activation Mail',
     'notification_mail' => 'Notification Mail',
     'has_manual_submit' => 'Manual Submit Required in Exam Center',
+
     'Staffs' => 'Staffs',
     'Subjects' => 'Subjects',
     'exam' => 'exam',
     'Venues' => 'Venues',
     'Schedules' => 'Schedules',
+
+    'SchoolType' => 'School Type',
+    'Stream' => 'Stream'
+
+
 ];

@@ -10,7 +10,7 @@ class ProgramStudentModel extends Model
 
     protected $table = 'adm_tran_program_student';
     protected $primaryKey = 'program_student_id';
-    protected $fillable = ['program_id','user_id', 'client_id', 'is_active', 'created_by', 'updated_by']; 
+    protected $fillable = ['program_id','user_id', 'client_id', 'is_active', 'created_by', 'updated_by','roll_no','section_id','section_id_2','section_id_3']; 
 
 
     
