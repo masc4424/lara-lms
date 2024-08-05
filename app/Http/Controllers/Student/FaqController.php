@@ -22,7 +22,7 @@ class FaqController extends Controller
                             ->where('f.faq_id',$faq_id)
                             ->first();
         $this->data['title'] = 'Details';
-        $this->data['parent_title'] = __('adminstaticword.Faq');
+        $this->data['parent_title'] = __('adminstaticword.SupportFAQ');
         $this->data['route_list'] = route('student.faq.list');
         return view(view_student.'.faq.faq_details',$this->data);
      }
@@ -31,7 +31,7 @@ class FaqController extends Controller
           $faqCategories = FaqCategoryModel::select([
              'adm_mst_faq_categories.faq_categories_id',
              'adm_mst_faq_categories.name AS category_name',
-             DB::raw("GROUP_CONCAT(CONCAT(faqs.faq_id, '::', faqs.question) ORDER BY faqs.faq_id SEPARATOR '||') AS questions")
+             DB::raw("GROUP_CONCAT(CONCAT(faqs.faq_id, '::', faqs.question) ORDER BY faqs.faq_id DESC SEPARATOR '||') AS questions")
           ])
           ->Join('adm_tran_faq AS faqs', 'adm_mst_faq_categories.faq_categories_id', '=', 'faqs.faq_categories_id')
           ->groupBy('adm_mst_faq_categories.name')
@@ -49,7 +49,7 @@ class FaqController extends Controller
 
           $this->data['category_html'] = $this->makeHtml($faqCategories);
 
-          $this->data['title'] = 'New List';
+          $this->data['title'] = 'Faq List';
           $this->data['route_list'] = route('user.index');
           return view(view_student.'.faq.faq_list',$this->data);
      }

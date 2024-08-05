@@ -88,10 +88,10 @@
 
           <div class="row mb-0">
             <div class="col mb-0">
-              <label for="emailBackdrop" class="form-label terms-title">Import from terms</label>
+              <label for="emailBackdrop" class="form-label terms-title">Import from term</label>
               <div class="form-group mb-2">
-                <select id="terms_id" name="terms_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select a Terms" data-url="{{route('teacher.settings_get_course_by_terms_id')}}" data-cur_course_id="{{$id}}">
-                  <option value="">Select a Terms</option>
+                <select id="terms_id" name="terms_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select a term" data-url="{{route('teacher.settings_get_course_by_terms_id')}}" data-cur_course_id="{{$id}}">
+                  <option value="">Select a term</option>
                   
                 </select>
               </div>
@@ -130,7 +130,7 @@
         <div class="col-12 fv-plugins-icon-container">
           <div class="form-check">
             <input type="checkbox" class="form-check-input" id="formValidationCheckbox" name="formValidationCheckbox">
-            <label class="form-check-label" for="formValidationCheckbox"><span class="checkbox-content">Import</span> existing quizzes & assignments as as new content</label>
+            <label class="form-check-label" for="formValidationCheckbox"><span class="checkbox-content">Import</span> existing quizzes & assignments as new content</label>
           <div class="fv-plugins-message-container fv-plugins-message-container--enabled invalid-feedback"></div></div>
         </div>
         <div class="col-12">

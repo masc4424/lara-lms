@@ -68,7 +68,7 @@
                     <h5 class="mb-0"> Highest Score <span class="badge bg-label-primary ms-1">{{$Rank_list[0]->get_marks}}<sub>/{{$my_rank->total_marks}}</sub></span> </h5>
                   </div>
                 </div>
-                <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('academic_structure.group.create')}}" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.AcademicStructure') }}">
+                <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.AcademicStructure') }}">
                   <i class="ti ti-download me-1"></i>Download Report
                 </a>
               </div>
@@ -156,7 +156,7 @@
                     <h5 class="mb-0"> Highest Score <span class="badge bg-label-primary ms-1">{{$Rank_list[0]->get_marks}}<sub>/{{$my_rank->total_marks}}</sub></span> </h5>
                   </div>
                 </div>
-                <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('academic_structure.group.create')}}" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.AcademicStructure') }}">
+                <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.AcademicStructure') }}">
                   <i class="ti ti-download me-1"></i>Download Report
                 </a>
               </div>
@@ -203,7 +203,7 @@
 <div class="card mt-2 text-center">
   <div class="card-body py-5">
     <h5 class="card-title">No exam report lined up!</h5>
-    <p class="card-text">Please select a Programme, Term, Course & Exam to view your exam reports !</p>
+    <p class="card-text">Please select a Semester, Subject, Course & Exam to view your exam reports !</p>
   </div>
 </div>
 @endif

@@ -15,6 +15,7 @@
     <!--[if !mso]>
 		<!-->
     <link href="https://fonts.googleapis.com/css?family=Roboto" rel="stylesheet" type="text/css" />
+    <link rel="stylesheet" href='{{asset("theme/assets/css/mail.css?v=".time())}}'>
     <!--
 		<![endif]-->
     <style>

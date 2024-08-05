@@ -128,7 +128,7 @@ $paragraph_contain_id = isset($contain_info) ? $contain_info->paragraph_contain_
                 data-bs-target="#chapterTwo"
                 aria-expanded="false"
                 aria-controls="chapterTwo">
-                {{  __('adminstaticword.Question')}} {{  __('adminstaticword.Details')}}
+                {{  __('adminstaticword.Question')}} {{  __('adminstaticword.Detail')}}
               </button>
             </div>
             <div id="chapterTwo" class="accordion-collapse collapse" data-bs-parent="#courseContent">

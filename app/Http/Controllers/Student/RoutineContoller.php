@@ -19,6 +19,7 @@ use Carbon\Carbon;
 use App\RoutineHeaderModel;
 use App\RoutineModel;
 use App\OMPRoutineModel;
+use App\HolyDayCalendar;
 
 
 
@@ -34,6 +35,7 @@ class RoutineContoller extends Controller
     public function index()
     {
       $userId = Auth::User()->is_student_view == 'y' ? Auth::User()->student_view_id : Auth::User()->id;
+      $this->data['holidays'] = json_encode(HolyDayCalendar::getHolidaysForRoutine(Auth::User()->client_id));
       $this->data['teachers'] = User::getTeacher(Auth::User()->client_id);
       $this->data['courses'] = DB::table('adm_tran_course_student as course_students')
                         ->join('courses', 'course_students.course_id', '=', 'courses.id')
@@ -128,7 +130,16 @@ class RoutineContoller extends Controller
           $calendar_event->extendedProps = $array;
         }
         if($calendar_event->routine_categories=='exam') {
-          $calendar_event->joinLink = route('myexams.preprocessing',['join-online-exam',$calendar_event->id]);
+          $exam_status = getexaminationStateForStudent($calendar_event->id);
+          if($exam_status->exam_scheduled_status == 'yet_to_start'){
+            $calendar_event->joinLink = route('myexams.preprocessing',['join-online-exam',$calendar_event->id]);
+          }
+          else if($exam_status->exam_scheduled_status == 'resume_exam'){
+            $calendar_event->joinLink = route('myexams.resume_exam',['join-online-exam',$calendar_event->id]);
+          }
+          else{
+            $calendar_event->joinLink = NULL;
+          }
         } else {
           $calendar_event->joinLink = route('student.routine.join_online_class',$calendar_event->id); 
         }

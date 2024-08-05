@@ -7,7 +7,7 @@ use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Contracts\Queue\ShouldQueue;
 
-class WelcomeUser extends Mailable
+class AccountActivation extends Mailable
 {
     use Queueable, SerializesModels;
 
@@ -30,7 +30,7 @@ class WelcomeUser extends Mailable
      */
     public function build()
     {
-        return $this->markdown('email.useronboardingsingle')
+        return $this->markdown('email.AccountActivation')
         ->with('user',$this->user);
     }
 }

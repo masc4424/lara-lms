@@ -28,11 +28,11 @@
 
 
             <div class="col-md-3">
-              <select id="section_id" name="section_id" class="form-select select2 announcement_search" data-allow-clear="true" data-placeholder="Section" style="width:100%">
-                <option value="">Section</option>
+              <select id="section_id" name="section_id" class="form-select select2 announcement_search" data-allow-clear="true" data-placeholder="Select Section" style="width:100%">
+                <option value="">Select Section</option>
                 <option value="All">Section</option>
             
-                <option value="wos">With Out Section</option>
+                <option value="wos">Without Section</option>
                 @foreach($course_sections as $section)
                 <option value="{{$section->section_id}}">{{$section->name}}</option>
                 @endforeach

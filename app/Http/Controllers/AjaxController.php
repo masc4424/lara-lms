@@ -1709,6 +1709,34 @@ class AjaxController extends Controller
     
         return response()->json($teachers);
     }
+    // public function getCourseByAcademicGroupId(Request $request)
+    // {
+    //     $academic_group_id = $request['academic_group_id'];
+    //     $course = Course::where('academic_group_id', $academic_group_id);
+    //     $course = $course->pluck('courses.title','courses.id')->all();
+    //     return response()->json($course);
+    // }
+
+    public function getSectionByCourse_for_search_student(Request $request)
+    {
+        $course_id = !empty($request['id']) ? $request['id'] : $request['assign_student_course_id'];
+        $course = SectionModel::join('adm_trn_course_user as cs','cs.section_id','adm_mst_section.section_id')
+                ->where('cs.course_id', $course_id)
+                ->where('cs.client_id', Auth::User()->client_id)
+                ->where('adm_mst_section.client_id', Auth::User()->client_id)
+                ->where('adm_mst_section.is_active', 'y');
+                if( Auth::User()->user_type == 't')
+                {
+                $course =  $course->where('cs.user_id', Auth::User()->id);  
+                }
+
+                                            
+        $course =  $course->pluck('adm_mst_section.name','adm_mst_section.section_id')->all();
+        return response()->json($course);
+    }
+
+
+    
 } 
 
  

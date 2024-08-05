@@ -96,6 +96,7 @@ return [
             'provider' => 'users',
             'table' => 'password_resets',
             'expire' => 60,
+            'activation_expire' => 10080
         ],
     ],
 

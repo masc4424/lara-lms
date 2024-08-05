@@ -39,7 +39,7 @@ $(function () {
           orderable:  false
         }
       ],
-      order: []
+      order: [[0, 'desc']]
     };
     loadDT(dt_ajax_table, config);
   }

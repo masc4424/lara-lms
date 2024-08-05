@@ -18,13 +18,15 @@
 				<div class="col-md-5 px-2">
 					@if($exam_settings->schedule_type=='pt')
 					<button type="button" class="btn btn-custom-primary btn-block btn-question-action-2 mb-2" id="pause_time"><i class="fa fa-pause mr-1"></i>{{ __('frontstaticword.PauseExam') }}</button>
-					@else
+					@elseif($exam_session['has_manual_submit']=='y' || Auth::User()->user_type != 's')
 					<button type="button" class="btn btn-custom-primary btn-block btn-question-action-2 mb-2" id="leave_exam" data-href="{{$exam_session['route_exam']}}"><i class="fa fa-sign-out fa-rotate-180 mr-1"></i> {{ __('frontstaticword.LeaveExam') }}</button>
 					@endif
 				</div>
+        @if($exam_session['has_manual_submit']=='y')
 				<div class="col-md-5 px-2">
 					<button type="button" class="btn btn-primary btn-block btn-save-finish btn-question-action-2 mb-2" id="save_finish"><i class="fa fa-check-circle-o mr-1"></i> {{ __('frontstaticword.SubmitExam') }}</button>
 				</div>
+        @endif
 			</div>
 		</div>
 	</div>

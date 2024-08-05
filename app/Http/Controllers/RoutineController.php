@@ -27,6 +27,7 @@ use App\ExaminationModel;
 use App\City;
 use App\Models\VenueModel;
 use App\CommonModel;
+use App\HolyDayCalendar;
 
 
 class RoutineController extends Controller
@@ -41,18 +42,7 @@ class RoutineController extends Controller
     if(!permissionCheck(['routine','All Permission'])){
       return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
     }
-    $this->data['holidays'] = json_encode(
-                                [
-                                  [
-                                    'hdate' => '2025-01-01', 
-                                    'hname' => 'Independence Day'
-                                  ],
-                                  [
-                                    'hdate' => '2025-01-15', 
-                                    'hname' => 'State Day'
-                                  ]
-                                ] 
-                              );
+    $this->data['holidays'] = json_encode(HolyDayCalendar::getHolidaysForRoutine(Auth::User()->client_id));
     //$this->data['holidays'] = json_encode(['2025-01-01','2025-01-15']);
     $this->data['create_btn'] = '<div class="create-btn mt-8">Weekend - Sat, Sun <a href="javascript:void(0);">'. __('adminstaticword.Change').'</a></div>';
     $this->data['programs'] = ProgramModel::where('client_id',Auth::User()->client_id)->where('is_active','y')->get(['program_id','name']);
@@ -311,9 +301,6 @@ class RoutineController extends Controller
 
             $validator = Validator::make($request->all(),[], []);
 
-            
-
-              //dd(43645646);
 
               $validator->after(function ($validator){
               $validator->errors()->add('OMP', 'Your Routine shedule is confict');
@@ -656,7 +643,7 @@ class RoutineController extends Controller
                 $btn = '<div class="d-inline-block">
                         <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                         <div class="dropdown-menu dropdown-menu-end m-0">
-                            <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->routine_header_id.'" data-action="'.route('routine.schduleChangeStatus').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>
+                            <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->routine_header_id.'" data-action="'.route('routine.schduleChangeStatus').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Activate" : "Inactivate").'</a>
                             <div class="dropdown-divider"></div>
                             <form class="form-delete" id="form_delete_'.$row->routine_header_id.'" data-title="'.$row->routine_header_id.'" action="'.route("routine.routeScheduleDelete",$row->routine_header_id).'" method="post">
                             '.csrf_field().'

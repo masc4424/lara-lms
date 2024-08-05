@@ -115,7 +115,7 @@ $(function () {
         searchPlaceholder: "Search Student here",
       },
       scrollY: '260px',
-      info: false,
+      info: true,
       lengthChange:false,
       paging: false,
       columnDefs: [

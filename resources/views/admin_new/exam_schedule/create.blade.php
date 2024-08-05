@@ -159,7 +159,7 @@
               </div>
             </div>
             <div class="col-md-12">
-              <label class="form-label" for="detail">{{ __('adminstaticword.Schedule') }} {{ __('adminstaticword.Details') }}</label>
+              <label class="form-label" for="detail">{{ __('adminstaticword.Schedule') }} {{ __('adminstaticword.Detail') }}</label>
               <div class="form-group mb-3">
                 <textarea rows="3" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Description') }}" id="detail" name="schedule_dec"></textarea>
               </div>

@@ -110,6 +110,15 @@
               checked />
             <label class="form-check-label" for="select-classes">Examination</label>
           </div>
+          <div class="form-check form-check-danger mb-2">
+            <input
+              class="form-check-input input-filter"
+              type="checkbox"
+              id="select-holiday"
+              data-value="holiday"
+              checked />
+            <label class="form-check-label" for="select-classes">Holiday</label>
+          </div>
         </div>
       </div>
     </div>
@@ -171,15 +180,8 @@
  */
 'use strict';
 
-let date = new Date();
-let nextDay = new Date(new Date().getTime() + 24 * 60 * 60 * 1000);
-// prettier-ignore
-let nextMonth = date.getMonth() === 11 ? new Date(date.getFullYear() + 1, 0, 1) : new Date(date.getFullYear(), date.getMonth() + 1, 1);
-// prettier-ignore
-let prevMonth = date.getMonth() === 11 ? new Date(date.getFullYear() - 1, 0, 1) : new Date(date.getFullYear(), date.getMonth() - 1, 1);
-
 let events = [];
-
+let holidays = JSON.parse('<?php echo $holidays ?>');
 
 </script>
 <script src='{{asset(theme."assets/page/teacher/calendar.js?v=".time())}}'></script>
