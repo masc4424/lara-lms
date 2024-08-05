@@ -134,6 +134,14 @@ class UserController extends Controller
                         if(permissionCheck(['staff_update','All Permission']) && permissionCheck(['staff_delete','All Permission'])) {
                           $btn.= '<div class="dropdown-divider"></div>';
                         }
+                        $btn.= '<form class="form-send-onboarding-mail" id="form_send_onboarding_mail_'.$row->id.'" data-title="'.$row->name.'" action="'.route("user.send_onboarding_mail").'" method="post">
+                            '.csrf_field().'
+                            <input type="hidden" name="email[]" value="'.$row->email.'"/>
+                            <input type="hidden" name="user_type" value="staff"/>
+                            <input type="hidden" name="action" value="single"/>
+                            <button type="submit" class="dropdown-item">Send Activation Mail</button>
+                          </form>
+                          <div class="dropdown-divider"></div>';
                         if(permissionCheck(['staff_delete','All Permission'])) {
                         $btn.= '<form class="form-delete" id="form_delete_'.$row->id.'" data-title="'.$row->name.'" action="'.route("user.delete",$row->id).'" method="post">
                             '.csrf_field().'
@@ -211,11 +219,25 @@ class UserController extends Controller
       $bcc_recipients = $request->email;
       $user_type = $request->user_type;
       try{
-        $mail_status = User::sendBulkOnboardEmail($bcc_recipients,$user_type);
+        if($request->action == 'single') {
+          $user = User::whereEmail($bcc_recipients[0])->first();
+          $mail_data = [
+            'fname'     => $user->fname,
+            'email'     => $bcc_recipients[0],
+            'user_type' => $user_type,
+          ];
+          $mail_status = User::sendSingleOnboardEmail($mail_data);
+        } else {
+          $mail_status = User::sendBulkOnboardEmail($bcc_recipients,$user_type);
+        }
         if($mail_status==1) {
           Session::flash('success','Mail Sent Successfully');
-          Session::flash('success_details','Mail sent successfully to '.count($bcc_recipients).' user(s)');
-          return redirect()->route('user.user-pending-request',$user_type);
+          if($request->action == 'single') {
+            Session::flash('success_details','Mail sent successfully to '.$user->full_name);
+          } else {
+            Session::flash('success_details','Mail sent successfully to '.count($bcc_recipients).' user(s)');
+          }
+          return redirect()->back();
         } else {
           return redirect()->back()->withErrors('Mail has not sent due to wrong configuration. Please contact to the Administrator');
         }

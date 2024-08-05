@@ -136,16 +136,18 @@ class StudentController extends Controller
                         if(permissionCheck(['student_update','All Permission']) && permissionCheck(['student_delete','All Permission'])) {
                           $btn.= '<div class="dropdown-divider"></div>';
                         }
-
-
+                        $btn.= '<form class="form-send-onboarding-mail" id="form_send_onboarding_mail_'.$row->id.'" data-title="'.$row->name.'" action="'.route("user.send_onboarding_mail").'" method="post">
+                              '.csrf_field().'
+                              <input type="hidden" name="email[]" value="'.$row->email.'"/>
+                              <input type="hidden" name="user_type" value="student"/>
+                              <input type="hidden" name="action" value="single"/>
+                              <button type="submit" class="dropdown-item">Send Activation Mail</button>
+                            </form>
+                            <div class="dropdown-divider"></div>';
                         if(permissionCheck(['student_enroll','All Permission'])) {
                           $btn.= '<a href="'.route('course.autoStudentCourseAssign', ['student',$row->id]).'" class="dropdown-item change-status">Auto Assign Student to Course </a>';
-                        }
-                        if(permissionCheck(['student_enroll','All Permission'])) {
                           $btn.= '<div class="dropdown-divider"></div>';
                         }
-
-
                         if(permissionCheck(['student_delete','All Permission'])) {
                         $btn.= '<form class="form-delete" id="form_delete_'.$row->id.'" data-title="'.$row->name.'" action="'.route("student.delete",$row->id).'" method="post">
                             '.csrf_field().'
