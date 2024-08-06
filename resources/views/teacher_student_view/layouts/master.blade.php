@@ -98,6 +98,25 @@ $client_info = App\ClientModel::getPerInfo();
     </noscript>
 
     <style type="text/css">
+
+      .app-brand-logo.demo img {
+        width: 55px;
+        height: auto;
+      }
+
+      .logo-img-container {
+      width: 180px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .logo-img-container img {
+      max-width: 100%;
+      max-height: 100%;
+    }
+
       .roll-nav
       {
         margin: 10px 24px 0px 0;
@@ -111,12 +130,12 @@ $client_info = App\ClientModel::getPerInfo();
     position: relative;
 }
     </style>
-    <style type="text/css">
+    {{-- <style type="text/css">
       .app-brand-logo.demo img {
   width: 40px;
   height: auto;
 }
-    </style>
+    </style> --}}
     @yield('stylesheets')
   </head>
   <body>
@@ -139,7 +158,7 @@ $client_info = App\ClientModel::getPerInfo();
 
                 @endif
               </span>
-              <span class="app-brand-img demo menu-text fw-bold"><img title="{{ $project_title }}" src="@if($client_info->logo_2) {{ url('lms_media/client_logo/'.$client_info->logo_2) }} @else {{ url('images/logo/'.$gsetting->logo) }} @endif" alt="{{ $project_title }}" /></span>
+              <span class="app-brand-img demo menu-text fw-bold logo-img-container"><img title="{{ $project_title }}" src="@if($client_info->logo_2) {{ url('lms_media/client_logo/'.$client_info->logo_2) }} @else {{ url('images/logo/'.$gsetting->logo) }} @endif" alt="{{ $project_title }}" /></span>
             </a>
 
             <a href="javascript:void(0);" class="layout-menu-toggle menu-link text-large ms-auto">
