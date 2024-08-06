@@ -121,6 +121,10 @@ class ScheduleExamSetupController extends Controller
         $exam_schedule = $exam_schedule->where('u.id', Auth::user()->id);
         }
       }
+      if($request->input('schedule_id'))
+      {
+        $exam_schedule = $exam_schedule->where('es.examination_schedule_id', $request->input('schedule_id'));
+      }
       $exam_schedule = $exam_schedule->groupBy('adm_tran_examination_schedule_details.examination_schedule_details_id');
 
       // if($request->input('search.value')){
@@ -175,6 +179,8 @@ class ScheduleExamSetupController extends Controller
         $this->data['exam_schedule_ajax_url'] = route('exam_setup.schedule_exam');
         $this->data['exam_publish_ajax_url'] = route('exam_setup.publishExam');
         $this->data['courses'] = Course::getClientCourse();
+
+        $this->data['schedule_list'] = ExamScheduleModel::where('client_id',Auth::User()->client_id)->get();
         return view(view_admin.'.schedule_exam.index',$this->data);
       }
 		
