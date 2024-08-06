@@ -118,6 +118,11 @@
                         <label class="form-label" for="specific_role_user_email">Email(s)</label>
                         <select name="specific_role_user_email[]" id="specific_role_user_email" class="form-select color-dropdown select2" multiple>
                             
+                            @if ($user_mails)
+                                @foreach ($user_mails as $mail)
+                                    <option value="{{$mail}}">{{$mail}}</option>
+                                @endforeach
+                            @endif                            
                         </select>
                     </div>
                 </div>

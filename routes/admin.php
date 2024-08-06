@@ -1456,7 +1456,7 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
     // =========Notification Panel=================
     Route::prefix('notification')->group(function () {
         Route::any('/inbox', 'NotificationPanelController@inbox')->name('notification.inbox');
-        Route::get('/inbox_view', 'NotificationPanelController@inbox_view')->name('notification.inbox_view');
+        Route::get('/inbox_view/{id}', 'NotificationPanelController@inbox_view')->name('notification.inbox_view');
         Route::any('/create_notification', 'NotificationPanelController@create_notification')->name('notification.create_notification');
         Route::any('/sent', 'NotificationPanelController@sent')->name('notification.sent');
         Route::get('/default', 'NotificationPanelController@default')->name('notification.default');

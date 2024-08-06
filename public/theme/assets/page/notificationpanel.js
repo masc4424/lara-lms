@@ -21,6 +21,7 @@ $(function () {
             $('#specific_role_user').removeClass('d-none');
         } else {
             $('#specific_role_user').addClass('d-none');
+            $('#specific_role_user_email').html('');
         }
     });
 

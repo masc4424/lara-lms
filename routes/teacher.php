@@ -375,17 +375,29 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 
 
 	// Notification
-	Route::prefix('notification')->group(function (){
-
+	/*Route::prefix('notification')->group(function (){
 		Route::get('/inbox','NotificationPanelController@inbox')->name('teacher.NotificationPanelController.inbox');
 		Route::get('/inbox_view','NotificationPanelController@inbox_view')->name('teacher.NotificationPanelController.inbox_view');
-
 		Route::get('/sent','NotificationPanelController@sent')->name('teacher.NotificationPanelController.sent');
 		Route::get('/create_notification','NotificationPanelController@create_notification')->name('teacher.NotificationPanelController.create_notification');
 		Route::get('/addCourse', 'NotificationPanelController@addCourse')->name('notification.addCourse');
+	});   */
+
+	// =========Notification Panel=================
+    Route::prefix('notification')->group(function () {
+        Route::any('/inbox', 'NotificationPanelController@inbox')->name('teacher.notification.inbox');
+        Route::get('/inbox_view/{id}', 'NotificationPanelController@inbox_view')->name('teacher.notification.inbox_view');
+        Route::any('/create_notification', 'NotificationPanelController@create_notification')->name('teacher.notification.create_notification');
+        Route::any('/sent', 'NotificationPanelController@sent')->name('teacher.notification.sent');
+        Route::get('/default', 'NotificationPanelController@default')->name('teacher.notification.default');
+        Route::get('/getCourseForm', 'NotificationPanelController@getCourseForm')->name('teacher.notification.getCourseForm');
+        Route::get('/getProgramForm', 'NotificationPanelController@getProgramForm')->name('teacher.notification.getProgramForm');
+        Route::get('/getAccountForm', 'NotificationPanelController@getAccountForm')->name('teacher.notification.getAccountForm');
+
+        Route::post('/change-status','NotificationPanelController@change_status')->name('teacher.notification.change_status');
 
 
-	});    
+    }); 
 
 });
 Route::get('teacher/dashboard', 'TeacherController@index')->name('teacher.dashboard');

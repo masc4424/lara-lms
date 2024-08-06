@@ -1734,8 +1734,13 @@ class AjaxController extends Controller
     public function getUserByRole(Request $request){
         $role = $request->input('role_id');
         $user = User::join('adm_trn_academic_structure_user_role as sur', 'sur.user_id', '=', 'users.id')
-        ->where('users.client_id', Auth::user()->client_id)
-        ->where('sur.role_id', $role)->pluck('users.email', 'users.email as email1')->all();
+        ->where('users.client_id', Auth::user()->client_id);
+        if($role){
+            $user = $user->where('sur.role_id', $role);
+        }
+        
+        
+        $user = $user->pluck('users.email', 'users.email as email1')->all();
         //dd($user);
         return response()->json($user);
     }

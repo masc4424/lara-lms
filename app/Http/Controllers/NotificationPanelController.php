@@ -17,6 +17,7 @@ use App\Models\NotificationSelectiveMail;
 use App\AcademicStructModel;
 use App\RoleModel;
 use App\Models\NotificationUser;
+use App\common\Utils;
 use DateTime;
 use DataTables;
 use Mail;
@@ -34,6 +35,7 @@ class NotificationPanelController extends Controller
                 ->join('adm_trn_notification_messages as nm', 'nm.notification_header_id', '=', 'nh.notification_header_id')
                 ->leftJoin('adm_trn_notification_attachments as na', 'na.notification_message_id', '=', 'nm.notification_message_id')
                 ->where('adm_trn_notification_users.client_id', Auth::user()->client_id)
+                ->where('nh.platform', 's')
                 ->where('adm_trn_notification_users.user_id', Auth::user()->id);
 
                 if($request->is_sent){
@@ -47,7 +49,7 @@ class NotificationPanelController extends Controller
                 }                
 
 
-                $notification = $notification->select('adm_trn_notification_users.is_seen', 'nm.msg_title', 'nm.msg_body', 'adm_trn_notification_users.notification_user_id', 'na.attachment')
+                $notification = $notification->select('adm_trn_notification_users.is_seen', 'nm.msg_title', 'nm.msg_body', 'adm_trn_notification_users.notification_user_id', 'na.attachment','nm.notification_message_id')
                 ->orderBy('nh.created_at', 'desc');//->get();
 
                 
@@ -59,6 +61,11 @@ class NotificationPanelController extends Controller
                            
                 return DataTables::of($notification)
                 ->addIndexColumn()
+
+                ->addColumn('msg_title', function($row){
+                    $msg_title = '<a href="'.route('notification.inbox_view', $row->notification_message_id).'">'.$row->msg_title.'</a>';
+                    return $msg_title;
+                })  
 
                 ->addColumn('msg_body', function($row){
                     $msg_body = strip_tags($row->msg_body);
@@ -93,7 +100,7 @@ class NotificationPanelController extends Controller
                     <i class="text-primary fa-solid fa-paperclip"></i></a>';
                     return $btn;
                 })
-                ->rawColumns(['action','msg_body'])
+                ->rawColumns(['action','msg_body','msg_title'])
                 ->make(true);
             }
             catch(Exception $e)
@@ -108,9 +115,24 @@ class NotificationPanelController extends Controller
         }   
     }
 
-    public function inbox_view()
+    public function inbox_view(Request $request, $id)
     {
-        return view(view_admin.'.notification.inbox_view');
+        $this->data['message_detail'] = NotificationMessages::join('adm_trn_notification_headers as nh', 'nh.notification_header_id', '=', 'adm_trn_notification_messages.notification_header_id')
+        ->join('adm_trn_notification_users as nu', function($join) {
+            $join->on('nu.notification_header_id', '=', 'nh.notification_header_id')
+            ->where('nu.user_id', Auth::user()->id);
+        })
+
+        ->leftJoin('adm_trn_notification_attachments as na', 'na.notification_message_id', '=', 'adm_trn_notification_messages.notification_message_id')
+        
+        ->where(['adm_trn_notification_messages.client_id' => Auth::user()->client_id, 'adm_trn_notification_messages.notification_message_id' => $id])
+        ->select('adm_trn_notification_messages.*', 'na.attachment','nu.user_id','nh.notification_header_id')
+        ->first();
+        if(isset($this->data['message_detail']) && !empty($this->data['message_detail'])){
+            $update = NotificationUser::where(['user_id' => $this->data['message_detail']->user_id, 'notification_header_id' => $this->data['message_detail']->notification_header_id])->update(['is_seen' => 'y']);
+        }
+        
+        return view(view_admin.'.notification.inbox_view', $this->data);
     }
 
     public function create_notification(Request $request)
@@ -193,31 +215,20 @@ class NotificationPanelController extends Controller
                         $entity_data['is_student'] = $request->is_student ? 'y' : 'n';
 
                         $entity_id = NotificationEntities::insertGetId($entity_data);  
-                        DB::commit();  
-
+                        DB::commit();
+                        
                         // Email notification code here //
+                        $email_list = ['amit1.shee@adamastech.in'];
                         if($header_data['platform'] == "e"){ // e = email notification                    
 
                         // Send email notification here //
 
-                        /*if(checkMailConfiguration('notification_mail') == 'y') {
-                            
-                        }*/
+                        $email_data['msg_title'] = $request->msg_title;
+                        $email_data['msg_body'] = $request->msg_body;
+                        $email_data['filename'] = $filename != '' ? AWS_PATH.'/notification_file/'.$filename : '';
+                        $email_data['email_list'] = $email_list;
 
-                        //$this->sendNotificationEmail($request->msg_title, $request->msg_body, $request->attachment); //AWS_PATH_SHOW
-
-                        $email = ['amit1.shee@adamastech.in']; //,'avik1.basak@adamastech.in','satyajit1.jana@adamastech.in'
-                        $template_subject = $request->msg_title;
-                        $values['message_body'] = $request->msg_body;
-                        Mail::send('email.notification-template', $values, function ($message) use ($email, $template_subject,$filename){
-                            $message->from("info@adamastech.in", "Adamastech");
-                            $message->bcc($email);
-                            $message->subject("$template_subject");
-                            if($filename != ''){
-                                $message->attach(AWS_PATH.'/notification_file/'.$filename);
-                            }
-                            
-                        });
+                        $notify_email = Utils::sendNotificationEmail($email_data);
                 
                         // redirect after mail sent // 
                         return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.Notification')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$request->msg_title])]);
@@ -250,28 +261,33 @@ class NotificationPanelController extends Controller
                             );
 
                             $entityInsert = NotificationEntities::insertGetId($entity_data);
-
-                            if(isset($request->is_specific_role) && !empty($request->is_specific_role)){
-                                $email_data = [];
-                                if(isset($request->specific_role_user_email) && !empty($request->specific_role_user_email)){
-                                    
-                                    foreach($request->specific_role_user_email as $key => $value){
-                                        $email_data[] = array(
-                                            'notification_ind_entity_id' => $entityInsert,
-                                            'client_id' => Auth::User()->client_id,
-                                            'created_by' => Auth::User()->id,
-                                            'email' => $value
-                                        );
-                                    }
-                                    $emailInsert = NotificationSelectiveMail::insert($email_data);                                    
+                            
+                            $email_data = [];
+                            if(isset($request->specific_role_user_email) && !empty($request->specific_role_user_email)){
+                                
+                                foreach($request->specific_role_user_email as $key => $value){
+                                    $email_data[] = array(
+                                        'notification_header_id' => $header_id,
+                                        'client_id' => Auth::User()->client_id,
+                                        'created_by' => Auth::User()->id,
+                                        'email' => $value
+                                    );
                                 }
+                                $emailInsert = NotificationSelectiveMail::insert($email_data);                                    
                             }
-                            DB::commit();
+                            DB::commit();                            
 
                             // Email notification code here //
+                            $email_list = ['amit1.shee@adamastech.in'];
                             if($header_data['platform'] == "e"){ // e = email notification                    
 
                             // Send email notification here //
+                            $email_data['msg_title'] = $request->msg_title;
+                            $email_data['msg_body'] = $request->msg_body;
+                            $email_data['filename'] = $filename != '' ? AWS_PATH.'/notification_file/'.$filename : '';
+                            $email_data['email_list'] = $email_list;
+
+                            $notify_email = Utils::sendNotificationEmail($email_data);
 
                     
                             // redirect after mail sent // 
@@ -316,10 +332,16 @@ class NotificationPanelController extends Controller
                                 DB::commit();
 
                                 // Email notification code here //
+                                $email_list = ['amit1.shee@adamastech.in'];
                                 if($header_data['platform'] == "e"){ // e = email notification                    
 
                                 // Send email notification here //
+                                $email_data['msg_title'] = $request->msg_title;
+                                $email_data['msg_body'] = $request->msg_body;
+                                $email_data['filename'] = $filename != '' ? AWS_PATH.'/notification_file/'.$filename : '';
+                                $email_data['email_list'] = $email_list;
 
+                                $notify_email = Utils::sendNotificationEmail($email_data);
                         
                                 // redirect after mail sent // 
                                 return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.Notification')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$request->msg_title])]);
@@ -349,7 +371,10 @@ class NotificationPanelController extends Controller
             }
 
         } else {
-            $this->data['role'] = RoleModel::getClientRole(Auth::User()->client_id);
+            $this->data['role'] = RoleModel::getClientRole(Auth::User()->client_id);           
+            $this->data['user_mails'] = User::join('adm_trn_academic_structure_user_role as sur', 'sur.user_id', '=', 'users.id')
+            ->where('users.client_id', Auth::user()->client_id)
+            ->pluck('users.email', 'users.email as email1')->all();
             return view(view_admin.'.notification.create_notification', $this->data);
         }
         
