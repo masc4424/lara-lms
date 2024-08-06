@@ -12,7 +12,7 @@ $(function () {
         searchPlaceholder: "Search "+page.toLowerCase()+" here",
       },
       columns: [
-        {data: 'holy_day_calendar_id', width: '5%'},
+        // {data: 'holy_day_calendar_id', width: '5%'},
         {data: 'start_day', name: 'start_day', width: '15%'},
         {data: 'end_day', name: 'end_day', width: '15%'},
         {data: 'name', name: 'name', width: '30%'},
@@ -22,20 +22,20 @@ $(function () {
       
        ],
       columnDefs: [
+        // {
+        //   targets: 0,
+        //   searchable: false,
+        //   orderable: false,
+        //   render: function (data, type, full, meta) {
+        //     return '<input type="checkbox" class="dt-checkboxes form-check-input" name="user_id[]" value="'+full.id+'">';
+        //   },
+        //   checkboxes: {
+        //     selectRow: true,
+        //     selectAllRender: '<input type="checkbox" class="form-check-input">'
+        //   }
+        // },
         {
-          targets: 0,
-          searchable: false,
-          orderable: false,
-          render: function (data, type, full, meta) {
-            return '<input type="checkbox" class="dt-checkboxes form-check-input" name="user_id[]" value="'+full.id+'">';
-          },
-          checkboxes: {
-            selectRow: true,
-            selectAllRender: '<input type="checkbox" class="form-check-input">'
-          }
-        },
-        {
-          targets: 3,
+          targets: 2,
           render: function (data, type, full, meta) {
             if (data.length > 50) {
               return data.substring(0, 50) + '...';
@@ -44,7 +44,7 @@ $(function () {
           }
         },
         {
-          targets: 5,
+          targets: 4,
           render: function (data, type, full, meta) {
             var $status_number = full['is_active'];
             var $status = {
@@ -61,7 +61,7 @@ $(function () {
         },
         { 
 
-          targets: 6, 
+          targets: 5, 
           orderable:  false
          
         }

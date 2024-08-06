@@ -13,7 +13,7 @@ $(function () {
         emptyTable: "<div class='mt-4 mb-3'>No "+page.toLowerCase()+" added yet. Click on the button below to add new one</div><div class='mb-4'>"+$('.create-button').html()+"</div>",
       },
       columns: [
-        {data: 'omp_details_id', width: '5%'},
+        // {data: 'omp_details_id', width: '5%'},
         {data: 'name', name: 'name', width: '20%'},
         {data: 'zoom_account_id', name: 'zoom_account_id', width: '20%'},
         {data: 'zoom_client_id', name: 'zoom_client_id', width: '20%'},
@@ -22,20 +22,20 @@ $(function () {
         {data: 'action', name: 'action', width: '20%', orderable: false, searchable: false, className: "text-center"}
       ],
       columnDefs: [
+        // {
+        //   targets: 0,
+        //   searchable: false,
+        //   orderable: false,
+        //   render: function (data, type, full, meta) {
+        //     return '<input type="checkbox" class="dt-checkboxes form-check-input" name="user_id[]" value="'+full.id+'">';
+        //   },
+        //   checkboxes: {
+        //     selectRow: true,
+        //     selectAllRender: '<input type="checkbox" class="form-check-input">'
+        //   }
+        // },
         {
-          targets: 0,
-          searchable: false,
-          orderable: false,
-          render: function (data, type, full, meta) {
-            return '<input type="checkbox" class="dt-checkboxes form-check-input" name="user_id[]" value="'+full.id+'">';
-          },
-          checkboxes: {
-            selectRow: true,
-            selectAllRender: '<input type="checkbox" class="form-check-input">'
-          }
-        },
-        {
-          targets: 5,
+          targets: 4,
           render: function (data, type, full, meta) {
             var $status_number = full['is_active'];
             var $status = {
@@ -51,7 +51,7 @@ $(function () {
           }
         },
         { 
-          targets: 6, 
+          targets: 5, 
           orderable:  false
         }
       ],
