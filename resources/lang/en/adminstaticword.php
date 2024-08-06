@@ -1417,7 +1417,7 @@ return [
     'Schedules' => 'Schedules',
 
     'SchoolType' => 'School Type',
-    'Stream' => 'Stream'
-
+    'Stream' => 'Stream',
+    'Profiles' => 'Profile is successfully',
 
 ];
