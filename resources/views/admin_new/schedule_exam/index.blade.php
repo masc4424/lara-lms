@@ -106,6 +106,17 @@
 								</select>
 								</div>
 
+								<div class="col-3">
+			            <div>
+			                <select id="schedule_id" class="form-select select2 filter_data" name="schedule_id" data-next-id="examination_schedule_details" data-next-value="" data-placeholder="{{__('adminstaticword.Select')}} {{__('adminstaticword.Schedule')}}">
+			                <option value="">{{__('adminstaticword.Select')}} {{__('adminstaticword.Schedule')}}</option>
+			                  @foreach($schedule_list as $schedule)
+			                  <option value="{{$schedule->examination_schedule_id}}">{{$schedule->schedule_title}}</option>
+			                  @endforeach
+			              </select>
+			            </div>
+			          </div>
+
 					
 
 						<div class="col-md-3 mb-3">
