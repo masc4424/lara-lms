@@ -90,6 +90,7 @@ class DepartmentController extends Controller
         $sql = 'SELECT
                 up.university_program_id
                 ,up.name as up_name
+                ,up.academic_struct_id as department_id
                 ,upc.university_program_course_id
                 ,upc.mst_courses_id
                 ,c.course_name as course_name
@@ -115,8 +116,11 @@ class DepartmentController extends Controller
           }
         } 
 
+        $department_id = !empty($result) ? $result[0]->department_id : null;
+
         $this->data['course_list'] = $result_set;
         $this->data['program_id'] = $program_id;
+        $this->data['department_id'] = $department_id; 
 
         if(isset($result[0]->up_name) && $result[0]->up_name!="")
         {
