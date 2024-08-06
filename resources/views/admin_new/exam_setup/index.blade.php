@@ -180,7 +180,7 @@
 					<table class="datatables-ajax-e table display nowrap">
 						<thead>
 							<tr>
-								<th></th>
+								<!-- <th></th> -->
 								<th>{{ __('adminstaticword.Exam') }}</th>
 								<th>{{ __('adminstaticword.Students') }}</th>
 								<th>{{ __('adminstaticword.Schedule') }}</th>

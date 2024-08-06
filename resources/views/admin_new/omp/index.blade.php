@@ -63,7 +63,7 @@
     <table class="datatables-ajax table">
       <thead>
         <tr>
-          <th></th>
+          <!-- <th></th> -->
           <th>{{ __('adminstaticword.Meetings') }} {{ __('adminstaticword.Type') }}</th>
           <th>{{ __('adminstaticword.AccountId') }}</th>
           <th>{{ __('adminstaticword.ClientID') }}</th>

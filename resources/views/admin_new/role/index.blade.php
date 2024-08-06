@@ -58,7 +58,7 @@
     <table class="datatables-ajax table">
       <thead>
         <tr>
-          <th></th>
+          <!-- <th></th> -->
           <th>{{ __('adminstaticword.Role') }} {{ __('adminstaticword.Name') }}</th>
 
           <th>{{ __('adminstaticword.Auth') }}</th>
