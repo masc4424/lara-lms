@@ -200,6 +200,12 @@ class ScheduleExamSetupController extends Controller
    
       $examType = $request->exam_type;
       $examinations = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')
+
+          ->leftJoin('adm_tran_examination_schedule_details as esd','esd.examination_schedule_details_id','ec.examination_schedule_id')
+
+          ->join('shedule_paper_allot_hod as spah','spah.examination_schedule_details_id','esd.examination_schedule_details_id')
+
+
           ->leftJoin('adm_tran_assign_exam_teacher as aet','aet.examination_id','adm_tran_examination.examination_id')
           ->leftJoin('users','users.id','aet.teacher_id')
           ->leftJoin('adm_tran_assign_exam_student as aes','aes.examination_id','adm_tran_examination.examination_id')
@@ -221,10 +227,13 @@ class ScheduleExamSetupController extends Controller
       $loginrole = RoleModel::where('name',Auth::user()->last_login_role)->first();
       if($loginrole->show_partial_data == 'y')
       {
+        $examinations = $examinations->where(function ($query) {
+              $query->where('aet.teacher_id', Auth::user()->id);
+              $query->orWhere('spah.user_id', Auth::user()->id);
+        });
 
-
-        $examinations = $examinations->where('aet.teacher_id',Auth::user()->id);
-        $examinations = $examinations->where('aet.role_id',$loginrole->id);
+        //$examinations = $examinations->where('aet.teacher_id',Auth::user()->id);
+       // $examinations = $examinations->where('aet.role_id',$loginrole->id);
         $dependent_role_id = $loginrole->dependent_role_id;
 
 
