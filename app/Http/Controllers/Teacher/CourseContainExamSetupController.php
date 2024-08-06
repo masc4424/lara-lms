@@ -345,6 +345,18 @@ class CourseContainExamSetupController extends Controller
           $validator->errors()->add('name', 'Name already exist');
         });
       }
+      // Add validation for pass_marks
+      if ($request->has('pass_marks') && $request->has('total_marks')) {
+          foreach ($request->input('pass_marks') as $index => $pass_mark) {
+              $total_marks = $request->input('total_marks')[$index] ?? 0;
+              if ($pass_mark > $total_marks) {
+                  $validator->after(function ($validator) {
+                      $validator->errors()->add('pass_marks', 'Pass marks cannot exceed total marks');
+                  });
+                  break;
+              }
+          }
+      }
 
       if ($validator->fails()) {
         if($request->ajax())

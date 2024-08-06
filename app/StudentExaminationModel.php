@@ -75,7 +75,7 @@ class StudentExaminationModel extends Model
 
 			// 	$sql_obj = $sql_obj->where(function($join)  use ($current_datetime) { $join->where(function($join1) use ($current_datetime){
 
-			// 	$join1->whereRaw("asgn_exm.start_time123 IS NULL AND adm_tran_examination.grace_time IS NOT NULL AND DATE_ADD(adm_tran_examination.start_time,INTERVAL adm_tran_examination.grace_time MINUTE) < '".$current_datetime."'");
+			// 	$join1->whereRaw("asgn_exm.start_time IS NULL AND adm_tran_examination.grace_time IS NOT NULL AND DATE_ADD(adm_tran_examination.start_time,INTERVAL adm_tran_examination.grace_time MINUTE) < '".$current_datetime."'");
 
 			// 	})
 			// 	->orWhere(function($join2) use ($current_datetime) { $join2
