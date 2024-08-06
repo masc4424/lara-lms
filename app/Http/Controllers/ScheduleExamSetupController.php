@@ -103,11 +103,13 @@ class ScheduleExamSetupController extends Controller
       $user_id = Auth::user()->id;
       if($loginrole->show_partial_data == 'y')
       {
-        $exam_schedule = $exam_schedule->join('adm_tran_examination as e','e.exam_configuration_id','ec.examination_configuration_id');
-        $exam_schedule = $exam_schedule->join('adm_tran_assign_exam_teacher as aet','aet.examination_id','e.examination_id');
+        $exam_schedule = $exam_schedule->leftjoin('adm_tran_examination as e','e.exam_configuration_id','ec.examination_configuration_id');
+        $exam_schedule = $exam_schedule->leftjoin('adm_tran_assign_exam_teacher as aet','aet.examination_id','e.examination_id');
       
         $exam_schedule = $exam_schedule->where(function($con) use($user_id){
-          $con->where('aet.teacher_id',$user_id);});
+          $con->where('spah.user_id',$user_id);
+          $con->orWhere('aet.teacher_id',$user_id);
+        });
 
         
      
