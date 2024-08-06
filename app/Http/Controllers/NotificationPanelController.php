@@ -1,8 +1,14 @@
 <?php
 
 namespace App\Http\Controllers;
-
 use Illuminate\Http\Request;
+use Validator;
+use Auth;
+use DB;
+use Carbon\Carbon;
+use App\User;
+use App\Terms;
+use App\NotificationHeader;
 
 class NotificationPanelController extends Controller
 {
@@ -17,9 +23,72 @@ class NotificationPanelController extends Controller
         return view(view_admin.'.notification.inbox_view');
     }
 
-    public function create_notification()
+    public function create_notification(Request $request)
     {
-        return view(view_admin.'.notification.create_notification');
+        if($request->isMethod('post')) 
+        {
+            $rule  =  array(
+                'name' => 'required',
+                //'section_id' => 'required',
+                'publish_on' => 'required',
+                'expires_on' => 'required',
+            );
+
+            $validator = Validator::make($request->all(),$rule);
+            if($validator->fails()) {
+                return \Response::json(['errors'=>$validator->errors()]);
+            } else {
+                DB::beginTransaction();
+                try {
+                $active_term = Terms::where('is_active','y')
+                                    ->where('client_id',Auth::User()->client_id)
+                                    ->where('term_type','a')->first();
+                $input = $request->all();
+                $input['publish_on'] = Carbon::createFromFormat('d-m-Y',$request->publish_on)->format('Y-m-d');
+                $input['expires_on'] = Carbon::createFromFormat('d-m-Y',$request->expires_on)->format('Y-m-d');
+                $input['client_id'] = Auth::User()->client_id;
+                $input['term_id'] = $coursr_info->term_id;
+                $input['program_id'] = $coursr_info->program_id;
+                $input['created_by'] = Auth::User()->id;
+                $input['course_id'] = $id;
+                $data = AnnouncementModel::create($input);
+                $data->save();
+                if($request->file('announcement_file')) {
+                    $file = $request->file('announcement_file');
+                    // File extension
+                    $extension = $file->getClientOriginalExtension();
+                    // File Name
+                    $filename = time().'.'.$extension;
+                    // File upload location
+                    $location = AWS_PATH.'/announcements/';
+                    // Upload file
+                    $file->move($location,$filename);
+                    // Remove if file exist
+                    if(!empty($data->announcement_file)){
+                    if(file_exists(AWS_PATH.'/announcements/'.$data->announcement_file)){
+                        unlink(AWS_PATH.'/announcements/'.$data->announcement_file);
+                    }
+                    }
+                    //Update DB Data
+                    $update_data = array(
+                    'announcement_file' => $filename,
+                    'updated_by' => Auth::user()->id
+                    );
+                    //Update Query
+                    $data->update($update_data);
+                }
+                DB::commit();
+                return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.Announcements')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$data->name])]);
+                }
+                catch(Exception $e) {
+                DB::rollback(); 
+                return back();
+                }
+            }
+        } else{
+            return view(view_admin.'.notification.create_notification');
+        }
+        
     }
 
     public function getCourseForm(Request $request)
