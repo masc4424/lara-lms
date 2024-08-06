@@ -183,7 +183,7 @@ class UniversityProgramController extends Controller
                 return $name;
               })
               ->addColumn('duration', function ($row) { // Added line
-                return $row->duration . ' ( ' . $row->total_credits . ' credits)'; // Added line
+                return $row->duration . ' ( ' . intval($row->total_credits) . ' credits)'; // Added line
               })
               ->addColumn('action', function($row){  
                 // if(permissionCheck(['program_update','All Permission'])){
