@@ -151,7 +151,7 @@ class ManualResultEntryController extends Controller
                       <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                       <div class="dropdown-menu dropdown-menu-end m-0">';
                         
-                        $btn .= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->examination_schedule_details_id.'" data-action="'.route('exam_schedule.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>';
+                        $btn .= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->examination_schedule_details_id.'" data-action="'.route('exam_schedule.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Activate" : "Inactivate").'</a>';
                  
                       $btn.= '</div>
                     </div>';

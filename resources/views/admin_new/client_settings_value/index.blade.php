@@ -26,20 +26,15 @@
 @php Session::forget('success'); @endphp
 @endif
 
-@if(Session::has('error'))
-<div class="alert alert-danger alert-dismissible d-flex align-items-baseline" role="alert">
-  <span class="alert-icon alert-icon-lg text-danger me-2">
-    <i class="ti ti-check ti-sm"></i>
-  </span>
-  <div class="d-flex flex-column ps-1">
-    <h5 class="alert-heading mb-2">Error</h5>    
-    <p class="mb-0 text-black-50">
-      {{Session::get('error')}}
-    </p>
-    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-  </div>
+@if ($errors->any())
+<div class="alert alert-danger">
+    <strong>Whoops!</strong> There were some problems with your input.<br><br>
+    <ul>
+        @foreach ($errors->all() as $error)
+            <li>{{ $error }}</li>
+        @endforeach
+    </ul>
 </div>
-@php Session::forget('error'); @endphp
 @endif
 
 <div class="row">
@@ -52,73 +47,81 @@
 
 <div class="row">
   <div class="nav-align-left mb-4">
-    
+    <div class="bg-transparent shadow-none py-0 col-md-12"> 
+      <form id="validation-form" method="POST" enctype="multipart/form-data">
+      {{ csrf_field() }}  
+      <div class="card mb-2">            
+        <div class="card-body">
+          <div class="col-12">
+            <h6>Default Image</h6>
+            <hr class="mt-0">
+          </div>  
+          <div class="row g-4 mb-3">                 
+            <fieldset>
+              <div class="row mb-3 g-3">
+                <div class="col-6 col-md-6">
+                  <label class="form-label mb-1" for="logomark">Course default image:</label><br>
+                    @if(isset($settings->course_default_image) && ($settings->course_default_image !='') && file_exists(AWS_PATH.'/course_default_image/'.$settings->course_default_image))
+                    <img src="{{AWS_PATH_SHOW}}/course_default_image/{{$settings->course_default_image}}" style="max-height:100px;" alt="logo" class="mb-2"><br>
+                    @endif
+                  <input value="{{ old('course_default_image')}}"  name="course_default_image" type="file" class="form-control" placeholder="" />
+                </div>
+                <div class="col-6 col-md-6">
+                  <label class="form-label mb-1" for="user_profile_default_image">User profile default image:</label><br>
 
-    
-    <div class="bg-transparent shadow-none py-0 col-md-12">   
-      <div class="card mb-4"> 
-      @if ($errors->any())
-      <div class="alert alert-danger">
-        <ul>
-          @foreach ($errors->all() as $error)
-          <li>{{ $error }}</li>
-          @endforeach
-        </ul>
-      </div>
-      @endif               
-        <div class="card-body">  
-          <div class="row g-4">
-                    
-            <!-- Store Details Tab -->
-            <form id="validation-form" method="POST" enctype="multipart/form-data">
-              {{ csrf_field() }}
-
-             
-              <fieldset>
-                <div class="row mb-3 g-3">
-                  <div class="col-6 col-md-6">
-                    <label class="form-label mb-1" for="logomark">Course default image:</label><br>
-                     @if(isset($settings->course_default_image) && ($settings->course_default_image !=''))
-                      <img src="{{AWS_PATH_SHOW}}/course_default_image/{{$settings->course_default_image}}" style="max-height:100px;" alt="logo" class="mb-2"><br>
-                      @endif
-                    <input value="{{ old('course_default_image')}}"  name="course_default_image" type="file" class="form-control" placeholder="" />
-                  </div>
-                  <div class="col-6 col-md-6">
-                    <label class="form-label mb-1" for="user_profile_default_image">User profile default image:</label><br>
-
-                    @if(isset($settings->user_profile_default_image) && ($settings->user_profile_default_image !=''))
-                      <img src="{{AWS_PATH_SHOW}}/user_profile_default_image/{{$settings->user_profile_default_image}}" style="max-height:100px;" alt="logo" class="mb-2"><br>
-                      @endif
-                    <input value=""  name="user_profile_default_image" type="file" class="form-control" placeholder="" />
-                  </div>
-
-
+                  @if(isset($settings->user_profile_default_image) && ($settings->user_profile_default_image !='') && file_exists(AWS_PATH.'/user_profile_default_image/'.$settings->user_profile_default_image))
+                    <img src="{{AWS_PATH_SHOW}}/user_profile_default_image/{{$settings->user_profile_default_image}}" style="max-height:100px;" alt="logo" class="mb-2"><br>
+                    @endif
+                  <input value=""  name="user_profile_default_image" type="file" class="form-control" placeholder="" />
                 </div>
 
 
-                   
-
-               
-     
-
-              </fieldset>
-
-              <div class="col-12">
-                <button class="btn btn-primary mt-3 waves-effect waves-light float-end" type="submit">
-                  @if(!empty($row)) {{ __('adminstaticword.Save') }} {{ __('adminstaticword.Changes') }} @else {{ __('adminstaticword.Save') }} @endif
-                </button>
-                <a href="{{ $route_list }}" class="btn btn-label-primary waves-effect me-2 mt-3 float-end">Cancel</a>
               </div>
 
-            </form>   
-          </div>
-        </div>                 
-      </div>        
-      
-      
-    </div>
 
-   
+                  
+
+              
+    
+
+            </fieldset>  
+          </div>
+          <div class="col-12">
+            <h6>Mail Sent Configuration</h6>
+            <hr class="mt-0">
+          </div>
+          <div class="col-md-6 col-xs-12">
+            <div class="demo-inline-spacing mt-1">
+              <div class="list-group">
+                <label class="list-group-item">
+                  <input class="form-check-input me-1" type="checkbox" name="single_user_onboarding_mail" value="1" @if(isset($settings->single_user_onboarding_mail) && ($settings->single_user_onboarding_mail =='y')) checked @endif>
+                  {{__('adminstaticword.single_user_onboarding_mail')}}
+                </label>
+                <label class="list-group-item">
+                  <input class="form-check-input me-1" type="checkbox" name="bulk_user_onboarding_mail" value="1" @if(isset($settings->bulk_user_onboarding_mail) && ($settings->bulk_user_onboarding_mail =='y')) checked @endif>
+                  {{__('adminstaticword.bulk_user_onboarding_mail')}}
+                </label>
+                <label class="list-group-item">
+                  <input class="form-check-input me-1" type="checkbox" name="course_activation_mail" value="1" @if(isset($settings->course_activation_mail) && ($settings->course_activation_mail =='y')) checked @endif>
+                  {{__('adminstaticword.course_activation_mail')}}
+                </label>
+                <label class="list-group-item">
+                  <input class="form-check-input me-1" type="checkbox" name="notification_mail" value="1" @if(isset($settings->notification_mail) && ($settings->notification_mail =='y')) checked @endif>
+                  {{__('adminstaticword.notification_mail')}}
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-12">
+        <button class="btn btn-primary mt-3 waves-effect waves-light float-end" type="submit">
+          @if(!empty($row)) {{ __('adminstaticword.Save') }} {{ __('adminstaticword.Changes') }} @else {{ __('adminstaticword.Save') }} @endif
+        </button>
+        <a href="{{ $route_list }}" class="btn btn-label-primary waves-effect me-2 mt-3 float-end">Cancel</a>
+      </div>
+      </form>
+    </div>
   </div>
 </div>
 

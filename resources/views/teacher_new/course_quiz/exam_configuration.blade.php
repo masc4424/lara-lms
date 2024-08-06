@@ -168,16 +168,16 @@ $is_fixed_end_time = $exam_info ? $exam_info->is_fixed_end_time : '';
 							<div class="d-flex align-items-md-center justify-content-md-between justify-content-start flex-md-row flex-column">
 								<label class="form-label" for="have_negative_marks">Negetive Marking (by %)</label>
 								<div class="btn-group have-negative-marks" role="group" aria-label="Basic radio toggle button group">
-									<input type="radio" class="btn-check" name="have_negative_marks[{{$i}}]" id="have_negative_marks0{{$i}}" value="on" {{$have_negative_marks == 'on' ? 'checked' : ''}}>
+									<input type="radio" class="btn-check" name="have_negative_marks[{{$i}}]" id="have_negative_marks0{{$i}}" value="on" {{$have_negative_marks == 'on' ? 'checked' : ''}} oninput="this.value = this.value.replace(/[^0-9]/g, '')">
 									<label class="btn btn-outline-primary waves-effect" for="have_negative_marks0{{$i}}">{{ __('adminstaticword.Yes') }}</label>
-									<input type="radio" class="btn-check" name="have_negative_marks[{{$i}}]" id="have_negative_marks1{{$i}}"  value="off" {{$have_negative_marks != 'on' ? 'checked' : ''}}>
+									<input type="radio" class="btn-check" name="have_negative_marks[{{$i}}]" id="have_negative_marks1{{$i}}"  value="off" {{$have_negative_marks != 'on' ? 'checked' : ''}} oninput="this.value = this.value.replace(/[^0-9]/g, '')">
 									<label class="btn btn-outline-primary waves-effect" for="have_negative_marks1{{$i}}">{{ __('adminstaticword.No') }}</label>
 								</div>
 							</div>
 						</div>
 					</div>
 					<div class="form-group mt-2 px-1">
-						<input value="{{$negative_marks}}" name="negative_marks[{{$i}}]" type="text" class="form-control effect_on negative-marks" placeholder="Enter a negetive mark %" @if($have_negative_marks == 'off') disabled="disabled" @endif />
+						<input value="{{$negative_marks}}" name="negative_marks[{{$i}}]" type="text" class="form-control effect_on negative-marks" placeholder="Enter a negetive mark %" @if($have_negative_marks == 'off') disabled="disabled" @endif oninput="this.value = this.value.replace(/[^0-9]/g, '')"/>
 					</div>
 				</div>
 
@@ -208,16 +208,16 @@ $is_fixed_end_time = $exam_info ? $exam_info->is_fixed_end_time : '';
 							<div class="d-flex align-items-md-center justify-content-md-between justify-content-start flex-md-row flex-column">
 								<label class="form-label" for="have_same_marks">Same marks for all questions <span class="text-danger">*</span></label>
 								<div class="btn-group have-same-marks" role="group" aria-label="Basic radio toggle button group">
-									<input type="radio" class="btn-check" name="have_same_marks[{{$i}}]" id="have_same_marks0{{$i}}" value="on" {{$have_same_marks == 'on' ? 'checked' : ''}}>
+									<input type="radio" class="btn-check" name="have_same_marks[{{$i}}]" id="have_same_marks0{{$i}}" value="on" {{$have_same_marks == 'on' ? 'checked' : ''}} oninput="this.value = this.value.replace(/[^0-9]/g, '')">
 									<label class="btn btn-outline-primary waves-effect" for="have_same_marks0{{$i}}">{{ __('adminstaticword.Yes') }}</label>
-									<input type="radio" class="btn-check" name="have_same_marks[{{$i}}]" id="have_same_marks1{{$i}}"  value="off" {{$have_same_marks != 'on' ? 'checked' : ''}}>
+									<input type="radio" class="btn-check" name="have_same_marks[{{$i}}]" id="have_same_marks1{{$i}}"  value="off" {{$have_same_marks != 'on' ? 'checked' : ''}} oninput="this.value = this.value.replace(/[^0-9]/g, '')">
 									<label class="btn btn-outline-primary waves-effect" for="have_same_marks1{{$i}}">{{ __('adminstaticword.No') }}</label>
 								</div>
 							</div>
 						</div>
 					</div>
 					<div class="form-group mt-2 px-1">
-						<input class="form-control effect_on question-marks" type="text" name="question_marks[{{$i}}]" value="{{$question_marks}}" placeholder="Enter the marks for each question" {{$have_same_marks != 'on' ? 'disabled' : ''}}/>
+						<input class="form-control effect_on question-marks" type="text" name="question_marks[{{$i}}]" value="{{$question_marks}}" placeholder="Enter the marks for each question" {{$have_same_marks != 'on' ? 'disabled' : ''}} oninput="this.value = this.value.replace(/[^0-9]/g, '')"/>
 					</div>
 				</div>
 
@@ -234,16 +234,16 @@ $is_fixed_end_time = $exam_info ? $exam_info->is_fixed_end_time : '';
 							<div class="d-flex align-items-md-center justify-content-md-between justify-content-start flex-md-row flex-column">
 								<label class="form-label" for="have_no_of_attempt">Multiple Attempts</label>
 								<div class="btn-group have-negative-marks" role="group" aria-label="Basic radio toggle button group">
-									<input type="radio" class="btn-check" name="have_no_of_attempt[{{$i}}]" id="have_no_of_attempt0{{$i}}" value="on" {{$have_no_of_attempt == 'on' ? 'checked' : ''}}>
+									<input type="radio" class="btn-check" name="have_no_of_attempt[{{$i}}]" id="have_no_of_attempt0{{$i}}" value="on" {{$have_no_of_attempt == 'on' ? 'checked' : ''}} oninput="this.value = this.value.replace(/[^0-9]/g, '')">
 									<label class="btn btn-outline-primary waves-effect" for="have_no_of_attempt0{{$i}}">{{ __('adminstaticword.Yes') }}</label>
-									<input type="radio" class="btn-check" name="have_no_of_attempt[{{$i}}]" id="have_no_of_attempt1{{$i}}"  value="off" {{$have_no_of_attempt != 'on' ? 'checked' : ''}}>
+									<input type="radio" class="btn-check" name="have_no_of_attempt[{{$i}}]" id="have_no_of_attempt1{{$i}}"  value="off" {{$have_no_of_attempt != 'on' ? 'checked' : ''}} oninput="this.value = this.value.replace(/[^0-9]/g, '')">
 									<label class="btn btn-outline-primary waves-effect" for="have_no_of_attempt1{{$i}}">{{ __('adminstaticword.No') }}</label>
 								</div>
 							</div>
 						</div>
 					</div>
 					<div class="form-group mt-2 px-1">
-						<input value="{{$no_of_attempt}}" name="no_of_attempt[{{$i}}]" type="text" class="form-control effect_on negative-marks" placeholder="Enter the number of attempt" @if($have_no_of_attempt == 'off') disabled="disabled" @endif />
+						<input value="{{$no_of_attempt}}" name="no_of_attempt[{{$i}}]" type="text" class="form-control effect_on negative-marks" placeholder="Enter the number of attempt" @if($have_no_of_attempt == 'off') disabled="disabled" @endif oninput="this.value = this.value.replace(/[^0-9]/g, '')"/>
 					</div>
 				</div>			
 

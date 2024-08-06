@@ -36,11 +36,11 @@
 				<h2>IP BLOCKED</h2>
 
 
-				@php
-					$ip = $_SERVER['REMOTE_ADDR'];
-				@endphp
+			     <p>
 
-				{{ $ip }}
+                    Your IP is blocked !! 
+                    You are restricted to access this page from outside network !!         
+                 </p>
                 
                           
 		    </div>

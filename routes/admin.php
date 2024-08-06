@@ -23,7 +23,10 @@ Route::prefix('dashboard')->group(function (){
 });
 
 // Route::get('password/reset', 'Auth\ForgotPasswordController@showLinkRequestForm')->name('password.request');
-Route::get('/account-activation', 'Auth\ForgotPasswordController@showLinkActivationForm')->name('account.activation');
+Route::any('/test-email','Auth\ForgotPasswordController@testMail')->name('user.test_mail');
+Route::get('/new-password/email', 'Auth\ForgotPasswordController@getStarted')->name('new_password.email');
+Route::post('new-password/email', 'Auth\ForgotPasswordController@sendActvationLinkEmail')->name('new_password.email');
+Route::get('/account-activation/{token}', 'Auth\ForgotPasswordController@showActivationForm')->name('account.activation');
 Route::post('password/email', 'Auth\ForgotPasswordController@sendResetLinkEmail')->name('password.email');
 
 
@@ -288,53 +291,52 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
         Route::any('my-security','UserController@my_security')->name('user.my_security');
         Route::any('check-unique-email/{id?}','UserController@check_unique_email')->name('user.check_unique_email');
 
-        Route::any('user-pending-request','UserController@pending_request')->name('user.user-pending-request');
+        Route::any('user-pending-request/{user_type}','UserController@pending_request')->name('user.user-pending-request');
         Route::post('send-onboarding-mail','UserController@send_onboarding_mail')->name('user.send_onboarding_mail');
 
+        Route::any('student_program_details','UserController@student_program_details')->name('user.student_program_details');
+
         Route::prefix('user-staff')->group(function (){
-            Route::get('/','UserController@index')->name('user.index');
-            Route::any('/create','UserController@create')->name('user.create');
-            Route::any('update/{id}','UserController@edit')->name('user.edit');
-            Route::any('profile/{id?}','UserController@profile')->name('user.profile');
-            Route::any('security/{id}','UserController@security')->name('user.security'); 
-            Route::post('delete/{id}','UserController@delete')->name('user.delete');
-            Route::post('delete-all','UserController@delete_all')->name('user.delete_all');
-            Route::post('/change-status','UserController@change_status')->name('user.change_status');
-            
-            Route::any('/assignNewRole/{id}','UserController@assignNewRole')->name('user.assignNewRole');
-            Route::any('/assigned-role-update/{id}/{user_id?}','UserController@assignedRoleUpdate')->name('user.assignedRoleUpdate');
-            Route::any('/assignedRoleAjax/{id}','UserController@assignedRoleAjax')->name('user.assignedRoleAjax');
-
-            Route::post('delete-role/{id}','UserController@deleteRole')->name('user.deleteRole');
-
+          Route::get('/','UserController@index')->name('user.index');
+          Route::any('/create','UserController@create')->name('user.create');
+          Route::any('update/{id}','UserController@edit')->name('user.edit');
+          Route::any('profile/{id?}','UserController@profile')->name('user.profile');
+          Route::any('security/{id}','UserController@security')->name('user.security'); 
+          Route::post('delete/{id}','UserController@delete')->name('user.delete');
+          Route::post('delete-all','UserController@delete_all')->name('user.delete_all');
+          Route::post('/change-status','UserController@change_status')->name('user.change_status');
+          Route::any('/assignNewRole/{id}','UserController@assignNewRole')->name('user.assignNewRole');
+          Route::any('/assigned-role-update/{id}/{user_id?}','UserController@assignedRoleUpdate')->name('user.assignedRoleUpdate');
+          Route::any('/assignedRoleAjax/{id}','UserController@assignedRoleAjax')->name('user.assignedRoleAjax');
+          Route::post('delete-role/{id}','UserController@deleteRole')->name('user.deleteRole');
         });
-
-
-
 
         /*Student*/
         Route::prefix('user-student')->group(function (){
-            Route::get('/','StudentController@index')->name('student.index');
-            Route::any('/create','StudentController@create')->name('student.create');
-            Route::post('/insertstudent','StudentController@store')->name('student.store');
-            Route::any('edit/{id}','StudentController@edit')->name('student.edit');
+          Route::get('/','StudentController@index')->name('student.index');
+          Route::any('/create','StudentController@create')->name('student.create');
+          Route::post('/insertstudent','StudentController@store')->name('student.store');
+          Route::any('edit/{id}','StudentController@edit')->name('student.edit');
+          Route::any('procedurePasswordChange/{lock_id}','StudentController@procedurePasswordChange')->name('student.procedurePasswordChange'); 
+          Route::any('/update/{id}','StudentController@update')->name('student.update');
+          Route::any('profile/{id}','StudentController@profile')->name('student.profile');
+          Route::any('security/{id}','StudentController@security')->name('student.security');    
+          Route::post('delete/{id}','StudentController@delete')->name('student.delete');
+          Route::post('/change-status','StudentController@change_status')->name('student.change_status');
+          Route::get('assigned-program/{id}','StudentController@assignedProgram')->name('student.assigned_program');
+          Route::any('assign-course/{id}','StudentController@assignCourse')->name('student.assign_course');
+          Route::any('course_details/{id}','StudentController@courseDetails')->name('student.course_details');
 
-            Route::any('procedurePasswordChange/{lock_id}','StudentController@procedurePasswordChange')->name('student.procedurePasswordChange'); 
 
-            Route::any('/update/{id}','StudentController@update')->name('student.update');
-            Route::any('profile/{id}','StudentController@profile')->name('student.profile');
-            Route::any('security/{id}','StudentController@security')->name('student.security');    
-            Route::post('delete/{id}','StudentController@delete')->name('student.delete');
-            Route::post('/change-status','StudentController@change_status')->name('student.change_status');
-            Route::get('assigned-program/{id}','StudentController@assignedProgram')->name('student.assigned_program');
-            Route::any('assign-course/{id}','StudentController@assignCourse')->name('student.assign_course');
-            Route::any('course_details/{id}','StudentController@courseDetails')->name('student.course_details');
+          Route::any('program_details/{id}','StudentController@program_details')->name('student.program_details');
+
+          Route::any('/program_details_update/{id}','StudentController@program_details_update')->name('student.program_details_update');
+
         });
 
 
         /*Teacher*/
         Route::prefix('user-teacher')->group(function (){
-        //Route::get('/','AdminTeacherController@index')->name('adminteacher.index')->middleware('HavePemission:"adminteacher.index"');
             Route::get('/','AdminTeacherController@index')->name('adminteacher.index');
             Route::any('/create','AdminTeacherController@create')->name('adminteacher.create');
             Route::any('edit/{id}','AdminTeacherController@edit')->name('adminteacher.edit'); 
@@ -344,13 +346,10 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
             Route::post('delete/{id}','AdminTeacherController@delete')->name('adminteacher.delete');
             Route::post('/change-status','AdminTeacherController@change_status')->name('adminteacher.change_status');
             Route::delete('giveMultipleRole/{id}','AdminTeacherController@giveMultipleRole')->name('adminteacher.giveMultipleRole');
-
             Route::any('/assignNewRole/{id}','AdminTeacherController@assignNewRole')->name('adminteacher.assignNewRole');
             Route::any('/assigned-role-update/{id}/{user_id?}','AdminTeacherController@assignedRoleUpdate')->name('adminteacher.assignedRoleUpdate');
             Route::any('/assignedRoleAjax/{id}','AdminTeacherController@assignedRoleAjax')->name('adminteacher.assignedRoleAjax');
-
             Route::post('delete-role/{id}','AdminTeacherController@deleteRole')->name('adminteacher.deleteRole');
-
         });
 
 
@@ -484,6 +483,13 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
 
             Route::any('/attendance-in-center/{id}','ExamSetupController@attendance_in_centre')->name('exam_setup.AttendanceInCenter');
             Route::any('/remove-attendance-in-center/{id}','ExamSetupController@remove_attendance_in_centre')->name('exam_setup.RemoveAttendanceInCenter');
+
+
+            Route::any('/remove_attendance_in_center_new/{id}','ExamSetupController@remove_attendance_in_centre_new')->name('exam_setup.RemoveAttendanceInCenterNew');
+
+            Route::any('/attendance_in_center_new/{id}','ExamSetupController@attendance_in_centre_new')->name('exam_setup.AttendanceInCenterNew');
+
+
 
             Route::get('/getAjaxQuestion/{id}','ExamSetupController@getAjaxQuestion')->name('exam_setup.getAjaxQuestion');
 
@@ -1431,10 +1437,12 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
 
 
         Route::prefix('faq')->group(function (){
-            Route::any('/details/{faq_id}','FaqController@faq_details')->name('faq.details');
-            Route::any('/create','FaqController@create')->name('faq.create');
-            Route::any('/edit/{faq_id}','FaqController@edit')->name('faq.editfaq');
+            Route::any('/faq_details/{faq_id}','FaqController@faq_details')->name('faq.details');
+            Route::any('/faq_create','FaqController@create')->name('faq.faq_create');
+            Route::any('/faq_edit/{faq_id}','FaqController@edit')->name('faq.editfaq');
             Route::any('/list','FaqController@faq_list')->name('faq.list');
+
+            Route::any('/master_setupfaq_details/{faq_id}','FaqController@master_setupfaq_details')->name('faq.master_setupfaq_details');
 
             Route::any('/update_history/{faq_id}','FaqController@update_history')->name('faq.update_history');
             Route::post('/change-status','FaqController@change_status')->name('faq.change_status');
@@ -1445,7 +1453,7 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
             
         });
 
-        Route::any('/test-email','UserController@testMail')->name('user.test_mail');
+        
         
 
         require_once('admin_main.php');

@@ -1413,7 +1413,7 @@ class ReportsContoller extends Controller
   public function attendence_exam(Request $request,$examination_id)
   {
 
-    $this->data['title'] = "Student Attendence Log";
+    $this->data['title'] = "Student Attendance Log";
     $this->data['examination_id'] = $examination_id;
 
     $costom_condition = '';
@@ -2009,7 +2009,7 @@ class ReportsContoller extends Controller
 
   public function attendence_course_list(Request $request)
   {
-    $this->data['title'] = "Course Attendence";
+    $this->data['title'] = "Course Attendance";
 
     $this->data['term_id'] = isset($request->term_id) ? $request->term_id : NULL;
     $this->data['program_id'] = isset($request->program_id) ? $request->program_id : NULL;

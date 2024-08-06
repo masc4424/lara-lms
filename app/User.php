@@ -6,6 +6,8 @@ use Auth;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Spatie\Permission\Traits\HasRoles;
 use Laravel\Passport\HasApiTokens;
@@ -15,6 +17,7 @@ use Modules\Wallet\Models\Affiliate;
 use Spatie\Translatable\HasTranslations;
 use App\Mail\WelcomeOnboard;
 use App\Setting;
+use Carbon\Carbon;
 
 
 
@@ -252,37 +255,52 @@ class User extends Authenticatable implements MustVerifyEmail
 
     public static function sendSingleOnboardEmail($mail_data)
     {
-      $setting = Setting::first();
-      if($setting->w_email_enable == 5){
+      if(checkMailConfiguration('single_user_onboarding_mail') == 'y') {
         try{
+          $user = User::where('email', $mail_data['email'])->where('is_deleted', 'n')->first();
+          // Create a password reset token for the user
+          $token = Password::broker()->createToken($user); 
+          $resetUrl = URL::temporarySignedRoute(
+            'account.activation',
+            Carbon::now()->addMinutes(config('auth.passwords.users.activation_expire')),
+            ['token' => $token, 'email' => $user->email]
+          );
+          $mail_data['client_name'] = "Adamas University's";
+          $mail_data['resetUrl'] = $resetUrl;
+          $mail_data['action'] = 'single';
           $mail_status = Mail::to($mail_data['email'])->send(new WelcomeOnboard($mail_data));
-          if($mail_status) {
-            User::where('email',$mail_data['email'])->update(['has_onboarding_mail_sent' => 'y']);
-            return true;
-          } else {
-            return false;
-          }
+          User::where('email',$mail_data['email'])->update(['has_onboarding_mail_sent' => 'y']);
+          return 1;
         }
         catch(\Swift_TransportException $e){
-          return false;
+          return 2;
         }
       }
+      return 1;
     }
 
-    public static function sendBulkOnboardEmail($mail_users)
+    public static function sendBulkOnboardEmail($mail_users, $user_type='staff')
     {
-      $setting = Setting::first();
-      if($setting->w_email_enable == 5){
+      if(checkMailConfiguration('bulk_user_onboarding_mail') == 'y') {
         try{
-          $mail_data = ['fname' => 'User','action' => 'bulk'];
+          if($user_type=='teacher') $fname = 'Professor';
+          elseif($user_type=='student') $fname = 'Student';
+          else $fname = 'Admin';
+          $mail_data = [
+            'fname' => $fname,
+            'user_type' => $user_type,
+            'client_name'=> "Adamas University's",
+            'action' => 'bulk'
+          ];
           $mail_status = Mail::bcc($mail_users)->send(new WelcomeOnboard($mail_data));
-          User::where('email',$mail_users)->update(['has_onboarding_mail_sent' => 'y']);
-          return true;
+          //User::where('email',$mail_users)->update(['has_onboarding_mail_sent' => 'y']);
+          return 1;
         }
         catch(\Swift_TransportException $e){
-          return false;
+          return 2;
         }
       }
+      return 3;
     }
 
     public function country()

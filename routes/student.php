@@ -37,7 +37,8 @@ Route::group(['namespace' => 'Student', 'prefix' => 'student'], function()
     Route::any('/getsemesterbyprogram','CourseController@getsemesterbyprogram')->name('student.course.getsemesterbyprogram');
     Route::any('/getcoursebysemester','CourseController@getcoursebysemester')->name('student.course.getcoursebysemester');
     
-    
+    Route::any('/get_semester_by_program','CourseController@get_semester_by_program')->name('student.course.get_semester_by_program');
+    Route::any('/get_course_by_semester','CourseController@get_course_by_semester')->name('student.course.get_course_by_semester');
     
 
       
@@ -117,6 +118,10 @@ Route::group(['namespace' => 'Student', 'prefix' => 'student'], function()
         Route::any('/faq_search','FaqController@faq_search')->name('student.faq.faq_search');
         Route::any('/details/{faq_id}','FaqController@faq_details')->name('student.faq.details');
     });
+
+
+    
+
 
 });
 

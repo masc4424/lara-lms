@@ -180,8 +180,8 @@
             <div class="col-md-6">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.Country') }} <span class="text-danger">*</span></label>
-                <select id="country_id" name="country_id" class="form-select select2 copy-same country-state-city" data-next-url="{{ url('country/dropdown') }}" data-next-id="state_id" data-copy-id="#rcountry_id" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }}" required>
-                  <option value="">{{ __('adminstaticword.Select') }}</option>
+                <select id="country_id" name="country_id" class="form-select select2 copy-same country-state-city" data-next-url="{{ url('country/dropdown') }}" data-next-id="state_id" data-copy-id="#rcountry_id" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Country') }}" required>
+                  <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Country') }}</option>
                   @foreach ($countries as $coun)
                   <option value="{{ $coun->country_id }}" {{(isset($row) && ($row->country_id==$coun->country_id)) ? 'selected="selected"' : ''}}>{{ $coun->nicename }}</option>
                   @endforeach
@@ -192,8 +192,8 @@
             <div class="col-md-6">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.State') }} <span class="text-danger">*</span></label>
-                <select id="state_id" name="state_id" class="form-select select2 copy-same country-state-city" data-next-url="{{ url('country/gcity') }}" data-next-id="city_id" data-copy-id="#rstate_id" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }}" required>
-                  <option value="">{{ __('adminstaticword.Select') }}</option>
+                <select id="state_id" name="state_id" class="form-select select2 copy-same country-state-city" data-next-url="{{ url('country/gcity') }}" data-next-id="city_id" data-copy-id="#rstate_id" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.State') }}" required>
+                  <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.State') }}</option>
                   @if(isset($row))
                   @foreach ($states as $s)
                   <option value="{{ $s->state_id}}" {{(isset($row) && ($row->state_id==$s->state_id)) ? 'selected="selected"' : ''}}>{{ $s->name}}</option>
@@ -206,8 +206,8 @@
             <div class="col-md-6">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.City') }} <span class="text-danger">*</span> </label>
-                <select id="city_id" name="city_id" class="form-select select2 copy-same" data-copy-id="#rcity_id" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }}" required>
-                  <option value="">{{ __('adminstaticword.Select') }}</option>
+                <select id="city_id" name="city_id" class="form-select select2 copy-same" data-copy-id="#rcity_id" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.City') }}" required>
+                  <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.City') }}</option>
                   @if(isset($row))
                   @foreach ($cities as $c)
                     <option value="{{ $c->id }}" {{(isset($row) && ($row->city_id==$c->id)) ? 'selected="selected"' : ''}}>{{ $c->name }}</option>
@@ -219,7 +219,7 @@
 
             <div class="col-md-6">
               <div class="form-group mb-3">
-                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Pin') }}<span class="text-danger">*</span></label>
+                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Pincode') }}<span class="text-danger">*</span></label>
                 <!-- <input type="text" id="pin" class="form-control" placeholder="{{ __('adminstaticword.Pin') }}" name="pin" required /> -->
                 <input type="text" pattern="[0-9]*" oninput="this.value = this.value.replace(/\D/g, '').substring(0, 6)" maxlength="6" id="pin" class="form-control" placeholder="{{ __('adminstaticword.Pin') }}" name="pin" required />
               </div>

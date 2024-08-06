@@ -123,7 +123,7 @@
 
 @section('scripts')
 <script>
-var page = "Vanue",
+var page = "Venue",
     ajaxUrl = "{{route('venue.index')}}";
    // ajaxUpdateStatusUrl = "{{route('course.change_status')}}";
    

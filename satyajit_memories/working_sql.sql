@@ -1,129 +1,220 @@
+BEGIN
+
+
+
+    INSERT INTO `courses`(
+    `mst_courses_id`,
+    `is_elective_course`,
+    `course_type_id`,
+    `award_id`,
+    `term_id`,
+    `program_id`,
+    `client_id`,
+    `academic_group_id`,
+    `academic_struct_id`,
+    `course_template_header_id`,
+    `language_id`,
+    `course_code`,
+    `title`,
+    `short_detail`,
+    `detail`,
+    `course_credits`,
+    `featured`,
+    `slug`,
+    `type`,
+    `duration`,
+    `created_by`,
+    `duration_type`,
+    `have_theory_marks`,
+    `theory_marks`,
+    `have_practical_marks`,
+    `practical_marks`,
+    `have_viva_marks`,
+    `viva_marks`,
+    `have_internal_marks`,
+    `internal_marks`,
+
+    `l`,
+    `p`,
+    `t`,
+    `is_active`
+)
 SELECT
-    `courses`.*,
-    `adm_trn_term`.`term_name`,
-    `p`.`name` AS `semester_name`,
-    `up`.`name` AS `program_name`,
-    GROUP_CONCAT(
-        DISTINCT CONCAT(
-            u.id,
-            '-',
-            u.full_name,
-            '-',
-            IF(u.user_img, u.user_img, 'df.png')
-        )
-    ) AS instructors,
-    `t1`.`total_content` AS `total_content`,
-    `t1`.`total_marks` AS `total_percentage`,
-    IF(
-        t1.get_performance_percentage,
-        t1.get_performance_percentage / 100,
-        0
-    ) AS contain_read_count,
-    `t1`.`get_performance_percentage` AS `total_red_performance`,
-    `t1`.`overal_percentage` AS `total_red_performance_percentage`
+    c.`mst_courses_id`,
+    c.`is_elective_course`,
+    c.`course_type_id`,
+    c.`award_id`,
+    t.`term_id`,
+    p.`program_id`,
+    c.`client_id`,
+    c.`academic_group_id`,
+    c.`academic_struct_id`,
+    c.`course_template_header_id`,
+    c.`language_id`,
+    c.`course_code`,
+    c.`name`,
+    c.`short_detail`,
+    c.`detail`,
+    c.`course_credits`,
+    c.`featured`,
+    c.`slug`,
+    c.`type`,
+    c.`duration`,
+   48 as created_by,
+    
+    c.`duration_type`,
+    c.`have_theory_marks`,
+    c.`theory_marks`,
+    c.`have_practical_marks`,
+    c.`practical_marks`,
+    c.`have_viva_marks`,
+    c.`viva_marks`,
+    c.`have_internal_marks`,
+    c.`internal_marks`,
+    c.`l`,
+    c.`p`,
+    c.`t`,
+    c.`is_active`
 FROM
-    `adm_tran_course_student` AS `course_students`
-INNER JOIN `users` ON `course_students`.`user_id` = `users`.`id`
-INNER JOIN `courses` ON `course_students`.`course_id` = `courses`.`id`
-INNER JOIN `adm_trn_term` ON `adm_trn_term`.`term_id` = `courses`.`term_id`
-INNER JOIN `adm_mst_university_program_course` AS `upc`
+    `adm_trn_term` AS t
+JOIN adm_mst_program AS p
 ON
-    `upc`.`mst_courses_id` = `courses`.`mst_courses_id`
-INNER JOIN `adm_mst_university_program` AS `up`
+    t.semester_type_id = p.semester_type_id AND t.client_id = p.client_id
+JOIN adm_mst_university_program_course AS upc
 ON
-    `up`.`university_program_id` = `upc`.`university_program_id`
-INNER JOIN `adm_tran_program_student` AS `ps`
+    upc.program_id = p.program_id AND upc.is_active = 'y'
+JOIN adm_mst_courses AS c
 ON
-    `ps`.`user_id` = `course_students`.`user_id` AND `up`.`university_program_id` = `ps`.`university_program_id` AND `courses`.`term_id` = `ps`.`term_id` AND `ps`.`user_id` = 25
-LEFT JOIN `adm_mst_program` AS `p`
-ON
-    `p`.`program_id` = `courses`.`program_id`
-LEFT JOIN `adm_trn_course_user` AS `cu`
-ON
-    `cu`.`course_id` = `courses`.`id` AND `course_students`.`section_id` = `cu`.`section_id`
-LEFT JOIN `users` AS `u`
-ON
-    `cu`.`user_id` = `u`.`id`
-LEFT JOIN(
-    SELECT t1.*,
-        total_content * 100 AS total_marks,
-        t2.student_id,
-        t2.get_performance_percentage,
-        get_performance_percentage * 100 /(total_content * 100) AS overal_percentage
-    FROM
-        (
-        SELECT
-            cs.course_id,
-            COALESCE(cs.section_id, 0) AS section_id,
-            COUNT(
-                scs.course_structure_content_session_id
-            ) AS total_content
-        FROM
-            adm_tran_course_structure_content_session AS scs
-        JOIN adm_tran_course_content AS cc
-        ON
-            cc.course_content_id = scs.course_content_id
-        JOIN adm_tran_course_structure AS cs
-        ON
-            cs.course_structure_id = scs.course_structure_id
-        WHERE
-            scs.is_active = 'y' AND cc.media_type_id NOT IN(6, 7, 8)
-        GROUP BY
-            cs.course_id,
-            cs.section_id
-    ) AS t1
-JOIN(
-    SELECT csp.course_id,
-        COALESCE(csp.section_id, 0) AS section_id,
-        csp.student_id,
-        SUM(csp.performance_percentage) AS get_performance_percentage
-    FROM
-        adm_tran_course_student_performance AS csp
-    JOIN adm_tran_course_structure_content_session AS csc
-    ON
-        csp.course_structure_content_session_id = csc.course_structure_content_session_id AND csc.is_active = 'y'
-    JOIN adm_tran_course_content AS cc
-    ON
-        cc.course_content_id = csc.course_content_id AND cc.media_type_id NOT IN(6, 7, 8)
-    WHERE
-        csp.student_id = 25
-    GROUP BY
-        csp.course_id,
-        csp.section_id
-) AS t2
-ON
-    t2.course_id = t1.course_id AND(
-        t2.section_id = t1.section_id OR t2.section_id = 0
-    )
-) AS t1
-ON
-    `t1`.`student_id` = `course_students`.`user_id` AND `t1`.`course_id` = `course_students`.`course_id`
-INNER JOIN(
-    SELECT cs.course_id
-    FROM
-        adm_tran_course_student AS cs
-    JOIN adm_tran_course_structure AS stru
-    ON
-        cs.course_id = stru.course_id
-    JOIN adm_tran_course_structure_content_session AS scs
-    ON
-        scs.course_structure_id = stru.course_structure_id AND scs.is_active = 'y'
-    WHERE
-        cs.user_id = 25
-    GROUP BY
-        cs.course_id
-) AS t2
-ON
-    `t2`.`course_id` = `courses`.`id`
+    c.mst_courses_id = upc.mst_courses_id
+JOIN temp_adm_tran_term_up_program_semester as temp_ps  
+ ON if(var_rean_number,temp_ps.university_program_id = upc.university_program_id 
+ AND temp_ps.program_id = upc.program_id 
+ AND temp_ps.term_id = t.term_id and temp_ps.rand_number=var_rean_number,1=1)   
+    left JOIN courses as cc on cc.mst_courses_id = c.mst_courses_id and cc.program_id = p.program_id and t.term_id = cc.term_id
 WHERE
-    `courses`.`is_active` = 'y' AND `course_students`.`user_id` = 25 AND `courses`.`client_id` = 2
+    t.`term_id` = var_term_id and cc.id is  null
 GROUP BY
-    `course_students`.`course_id`
-ORDER BY
-    `adm_trn_term`.`is_active`
-DESC
-    ,
-    `p`.`program_id`
-DESC
-    ,
-    `up`.`name` ASC;
+    upc.mst_courses_id;
+
+
+
+
+SELECT client_id into @client_id from adm_trn_term 
+WHERE term_id=var_term_id LIMIT 1;    
+
+
+/*create section master value*/
+INSERT INTO `adm_mst_section`(`client_id`,`academic_struct_id`, `name`, `description`,`created_by`,`is_program_section`,academic_struct_id)
+SELECT
+t5.client_id,t5.academic_struct_id,t5.name, t5.name as decription,t5.client_id ascreated_by,'y' as is_program_section,t5.academic_struct_id
+FROM
+(
+SELECT * FROM
+(
+SELECT t1.client_id,t2.name,t2.academic_struct_id,t1.client_id as created_by
+FROM
+(
+    
+    SELECT
+    c.id
+    ,c.mst_courses_id
+    ,c.title
+    ,up.name
+    ,up.academic_struct_id
+    ,mc.section_create_methode
+    ,up.client_id
+    ,COUNT(c.mst_courses_id) as num_attach_program
+    FROM
+    `courses` as c
+    JOIN adm_mst_courses as mc on c.mst_courses_id = mc.mst_courses_id
+    JOIN adm_trn_term as t on t.term_id = c.term_id
+    JOIN adm_mst_university_program_course as upc on upc.mst_courses_id = mc.mst_courses_id AND upc.is_active = 'y'
+    JOIN adm_mst_university_program as up on up.university_program_id = upc.university_program_id
+    
+    WHERE
+    c.`term_id` = var_term_id and c.client_id = @client_id
+    GROUP by c.mst_courses_id HAVING num_attach_program >1
+    
+) as t1
+    
+JOIN(
+        
+    SELECT
+    c.id
+    ,c.mst_courses_id
+    ,c.title
+    ,up.name
+    ,up.academic_struct_id
+    ,up.academic_struct_id
+    ,mc.section_create_methode
+    ,up.client_id
+   
+    FROM
+    `courses` as c
+    JOIN adm_mst_courses as mc on c.mst_courses_id = mc.mst_courses_id
+    JOIN adm_trn_term as t on t.term_id = c.term_id
+    JOIN adm_mst_university_program_course as upc on upc.mst_courses_id = mc.mst_courses_id AND upc.is_active = 'y'
+    JOIN adm_mst_university_program as up on up.university_program_id = upc.university_program_id
+    
+    WHERE
+    c.`term_id` = var_term_id and c.client_id = @client_id
+    ) as t2 on t2.mst_courses_id = t1.mst_courses_id and t2.section_create_methode = 's'
+ ) as t4 GROUP BY t4.name) as t5
+    LEFT JOIN adm_mst_section as sss on sss.name = t5.name
+   where sss.section_id is null;
+
+
+
+
+/* Create course section */
+
+
+INSERT INTO `adm_trn_course_user`(`client_id`, `course_id`, `section_id`, `term_id`,`created_by`)
+SELECT
+t4.*
+FROM(
+ SELECT @client_id as client_id,t3.id,if(t3.t1_mst_courses_id,t3.section_id,t3.section_id_defult) as section_id,var_term_id as term_id,@client_id as created_by
+
+from
+(
+select c.id,t1.mst_courses_id as t1_mst_courses_id,s.section_id as section_id_defult,up.name,sss.section_id
+FROM courses as c
+JOIN adm_mst_courses as mc on c.mst_courses_id = mc.mst_courses_id
+JOIN adm_trn_term as t on t.term_id = c.term_id
+JOIN adm_mst_university_program_course as upc on upc.mst_courses_id = mc.mst_courses_id AND upc.is_active = 'y'
+JOIN adm_mst_university_program as up on up.university_program_id = upc.university_program_id
+JOIN adm_mst_section as s on s.is_default = 'y' and s.client_id =@client_id and 1=1
+LEFT JOIN
+(
+SELECT
+    c.id
+    ,c.mst_courses_id
+    ,c.title
+    ,up.name
+   
+    ,mc.section_create_methode
+
+    ,up.client_id
+    ,COUNT(c.mst_courses_id) as num_attach_program
+FROM
+    `courses` as c
+    JOIN adm_mst_courses as mc on c.mst_courses_id = mc.mst_courses_id
+    JOIN adm_trn_term as t on t.term_id = c.term_id
+    JOIN adm_mst_university_program_course as upc on upc.mst_courses_id = mc.mst_courses_id AND upc.is_active = 'y'
+    JOIN adm_mst_university_program as up on up.university_program_id = upc.university_program_id
+ 
+    
+WHERE
+    c.`term_id` = var_term_id and c.client_id = @client_id 
+    GROUP by c.mst_courses_id  HAVING num_attach_program > 1 and section_create_methode='s') as t1 on t1.mst_courses_id = c.mst_courses_id
+LEFT JOIN adm_mst_section as sss on sss.name = up.name
+where c.client_id = @client_id and c.term_id = var_term_id
+    ) as t3) as t4
+    left JOIN adm_trn_course_user as cu on cu.client_id = t4.client_id and cu.section_id = t4.section_id and cu.term_id = t4.term_id AND cu.course_id = t4.id
+    where cu.course_user_id is null;
+
+
+
+
+
+END

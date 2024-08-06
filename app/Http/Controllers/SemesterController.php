@@ -67,7 +67,7 @@ class SemesterController extends Controller
                             <div class="dropdown-menu dropdown-menu-end m-0">';
                               
                               if(permissionCheck(['course.semester.update','All Permission'])){
-                              $btn .= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->semester_id.'" data-action="'.route('coursesemester.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>
+                              $btn .= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->semester_id.'" data-action="'.route('coursesemester.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Activate" : "Inactivate").'</a>
                               <div class="dropdown-divider"></div>';
                               }
 

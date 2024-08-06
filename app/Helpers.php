@@ -116,6 +116,8 @@
 
 		$sql_obj = $sql_obj->orderBy('adm_tran_examination.start_time', 'ASC');
 
+        // Print the query and bindings
+        // dd($sql_obj->toSql(), $sql_obj->getBindings());
 		
 		return  $sql_obj->first();
 	}
@@ -244,3 +246,14 @@
       }
       return ($concatParts) ? implode(', ', $concatParts) : "' '";
     }
+
+    function checkMailConfiguration($key)
+    {
+      $response = "n";
+      $settingsVariable = DB::table('adm_client_settings_value')->where('client_id',Auth::user()->client_id);
+      if($settingsVariable->exists()) {
+        $response = (string)$settingsVariable->first()->{$key};
+      }
+      return $response;
+    }
+

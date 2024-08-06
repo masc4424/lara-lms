@@ -82,7 +82,7 @@
         <tr>
           <th>Course Name</th>
 
-          <th>Program</th>
+          <th>Semester</th>
           <th>Student Number</th>
           <th>Student Attendence</th>
          

@@ -1,4 +1,8 @@
 @extends(view_admin.'/layouts.master')
+
+@section('parent_title',$parent_title)
+@section('parent_url',$route_list)
+
 @section('title', $title)
 @section('body')
 

@@ -556,6 +556,11 @@ $client_info = App\ClientModel::getPerInfo();
                   @elseif(View::hasSection('breadcrumbs'))
                     @yield('breadcrumbs')
                   @endif
+                  @if(View::hasSection('child_title'))
+                  <li class="breadcrumb-item">
+                    <a href="@yield('child_url')">@yield('child_title')</a>
+                  </li>
+                  @endif
                   <li class="breadcrumb-item active">@yield('title')</li>
                 </ol>
               </nav>
