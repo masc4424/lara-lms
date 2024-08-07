@@ -4382,7 +4382,7 @@ class ScheduleExamSetupController extends Controller
         $this->data['schedule_list'] = ExamScheduleModel::where('client_id',Auth::User()->client_id)->get();
 
 
-        $this->data['title'] = __('adminstaticword.Assign').' '.__('adminstaticword.HOD');
+        $this->data['title'] = __('adminstaticword.assigned').' '.__('adminstaticword.HOD');
         
         return view(view_admin.'.assign_hod.assign_hod_form', $this->data);
       }

@@ -7,7 +7,7 @@
   <a href={{route('department.index')}}>Department</a>
 </li>
 <li class="breadcrumb-item">
-  <a href={{route('department.programList', $department_id)}}>{{__('adminstaticword.university_program')}}</a>
+  {{__('adminstaticword.university_program')}}</a>
 </li>
 @endsection
 @section('title', __('adminstaticword.Courses'))

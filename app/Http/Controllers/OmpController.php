@@ -184,7 +184,7 @@ class OmpController extends Controller
           {
             DB::commit();
 
-            Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.OMP')]));
+            Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.OMP')]));
             return redirect()->route('omp.index');
           }
        

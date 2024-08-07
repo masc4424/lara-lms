@@ -163,6 +163,7 @@ class CourseTemplateController extends Controller
       $this->data['row'] = CourseTemplateHeaderModel::where('client_id',Auth::user()->client_id)->where('course_template_header_id',$id)->first();
       $this->data['levels'] = CourseTemplateModel::where('course_template_header_id',$id)->get();
       $this->data['action'] = route('coursetemplate.edit', $id);
+      $this->data['route_list'] = route('coursetemplate.index');
       return view(view_admin.'.course_template.form', $this->data);
     }
   }

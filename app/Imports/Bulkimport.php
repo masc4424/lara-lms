@@ -192,6 +192,7 @@ class Bulkimport implements ToModel, WithHeadingRow, WithMultipleSheets, WithEve
                 'c6' => trim($row['answer']),
 
                 'c10' => trim($row['question_type']),
+                'c11' => trim($row['marks']),
 
 
                 ]);
@@ -215,6 +216,7 @@ class Bulkimport implements ToModel, WithHeadingRow, WithMultipleSheets, WithEve
                 'c9' => trim($row['answer_4']),
 
                 'c10' => trim($row['question_type']),
+                'c11' => trim($row['marks']),
 
 
                 ]);
@@ -234,6 +236,7 @@ class Bulkimport implements ToModel, WithHeadingRow, WithMultipleSheets, WithEve
                 'c5' => trim($row['answer_4']),
 
                 'c10' => trim($row['question_type']),
+                'c11' => trim($row['marks']),
 
 
                 ]);
@@ -247,6 +250,7 @@ class Bulkimport implements ToModel, WithHeadingRow, WithMultipleSheets, WithEve
                 'c1' => trim($row['question']),
 
                 'c10' => trim($row['question_type']),
+                'c11' => trim($row['marks']),
 
 
                 ]);
@@ -263,6 +267,7 @@ class Bulkimport implements ToModel, WithHeadingRow, WithMultipleSheets, WithEve
 
                 'c2' => trim($row['answer']),
                 'c10' => trim($row['question_type']),
+                'c11' => trim($row['marks']),
 
 
                 ]);
@@ -281,6 +286,7 @@ class Bulkimport implements ToModel, WithHeadingRow, WithMultipleSheets, WithEve
                 'c5' => trim($row['answer_4']),
 
                 'c10' => trim($row['question_type']),
+                'c11' => trim($row['marks']),
 
 
                 ]);
