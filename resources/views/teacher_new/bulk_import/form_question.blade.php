@@ -150,6 +150,16 @@
             </div>
           </div>
 
+
+          <div class="row">
+            <div class="col-md-4">
+              <div class="form-group mb-3">
+                <label class="form-label" for="marks">Marks  <span class="text-danger">*</span></label>
+                <input type="text" value="{!! $row->c11 !!}" id="marks" name="marks" class="form-control" required>
+              </div>
+            </div>
+          </div>
+
           {{--<div class="row">
             <div class="col-md-12">
               <div class="form-group mb-3">
