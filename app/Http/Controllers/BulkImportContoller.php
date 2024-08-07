@@ -1526,7 +1526,8 @@ class BulkImportContoller extends Controller
             'c4' => 'Option three',
             'c5' => 'Option four',
             'c6' => 'Answer',
-            'c10' => 'Question Type'
+            'c10' => 'Question Type',
+            'c11' => 'Marks'
           );
       }
       elseif($slug == 'holiday')
@@ -2269,6 +2270,7 @@ class BulkImportContoller extends Controller
                     $insertData['c5'] = $request->option[3];
 
                     $insertData['c6'] = $request->is_correct;
+                    $insertData['c11'] = $request->marks;
                     
                   break;
               case '2':
@@ -2284,6 +2286,7 @@ class BulkImportContoller extends Controller
                     $insertData['c7'] = isset($request->is_correct[1])?$request->is_correct[1]:'';
                     $insertData['c8'] = isset($request->is_correct[2])?$request->is_correct[2]:'';
                     $insertData['c9'] = isset($request->is_correct[3])?$request->is_correct[3]:'';
+                    $insertData['c11'] = $request->marks;
 
                   break;
               case '5':
@@ -2294,11 +2297,13 @@ class BulkImportContoller extends Controller
                     $insertData['c3'] = $request->option[1];
                     $insertData['c4'] = $request->option[2];
                     $insertData['c5'] = $request->option[3];
+                    $insertData['c11'] = $request->marks;
 
                   break;
               case '6':
 
                     $insertData['c1'] = $request->c1;
+                    $insertData['c11'] = $request->marks;
 
                   break;
               case '7':
@@ -2306,6 +2311,7 @@ class BulkImportContoller extends Controller
                     $insertData['c1'] = $request->c1;              
 
                     $insertData['c2'] = $request->option[0];
+                    $insertData['c11'] = $request->marks;
 
                   break;
               case '9':
@@ -2316,6 +2322,7 @@ class BulkImportContoller extends Controller
                     $insertData['c3'] = $request->option[1];
                     $insertData['c4'] = $request->option[2];
                     $insertData['c5'] = $request->option[3];
+                    $insertData['c11'] = $request->marks;
 
                   break;
               case '10':
@@ -2326,6 +2333,7 @@ class BulkImportContoller extends Controller
                     $insertData['c3'] = $request->option[1];
                     $insertData['c4'] = $request->option[2];
                     $insertData['c5'] = $request->option[3];
+                    $insertData['c11'] = $request->marks;
 
                   break;
               default:
@@ -2336,6 +2344,7 @@ class BulkImportContoller extends Controller
                     $insertData['c3'] = isset($request->is_correct[1])?$request->is_correct[1]:'';
                     $insertData['c4'] = isset($request->is_correct[2])?$request->is_correct[2]:'';
                     $insertData['c5'] = isset($request->is_correct[3])?$request->is_correct[3]:'';
+                    $insertData['c11'] = $request->marks;
 
           }
 
