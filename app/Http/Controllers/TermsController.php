@@ -844,25 +844,10 @@ class TermsController extends Controller
     else 
     {
 
+
+
       $this->data['term_details'] = DB::table('adm_trn_term')->select('term_name','term_id','start_date','end_date')->where(['client_id' => Auth::User()->client_id, 'term_id' => $term_id])->first();
 
-      /*$results = DB::table('adm_mst_university_program as up')
-      ->join('adm_mst_university_program_course as upc', 'up.university_program_id', '=', 'upc.university_program_id')
-      ->join('adm_mst_program as p', 'p.program_id', '=', 'upc.program_id')
-      ->join('adm_trn_term as t',function($join) use($term_id){
-      	$join->on('t.semester_type_id','p.semester_type_id')
-      	->where('t.term_id',$term_id);
-      });
-
-			if(!empty($parentChildAccount))
-			{
-			  $results = $results->whereIn('up.academic_struct_id',$parentChildAccount);
-			}
-      $results = $results->where('up.client_id', Auth::user()->client_id)
-      ->groupBy('up.university_program_id', 'upc.program_id')
-      ->select('up.university_program_id', 'up.name as uv_program', 'p.program_id', 'p.name as semester_name')
-      ->get();
-		  */
 
       $sub_con = '';
 
@@ -871,6 +856,7 @@ class TermsController extends Controller
 			  $sub_con = 'AND up.academic_struct_id in('.implode(',',$parentChildAccount).')';
 			}
 			//dd($sub_con);
+
 
       $results = DB::select("
 
@@ -892,9 +878,16 @@ class TermsController extends Controller
             INNER JOIN `adm_mst_university_program_course` AS `upc`
             ON
                 `up`.`university_program_id` = `upc`.`university_program_id`
+
+
+						INNER JOIN `adm_mst_university_program_course_semester` AS `upcs`
+            ON
+                `upc`.`university_program_course_id` = `upcs`.`university_program_course_id`
+
+
             INNER JOIN `adm_mst_program` AS `p`
             ON
-                `p`.`program_id` = `upc`.`program_id`
+                `p`.`program_id` = `upcs`.`program_id`
             INNER JOIN `adm_trn_term` AS `t`
             ON
                 `t`.`semester_type_id` = `p`.`semester_type_id` AND `t`.`term_id` = $term_id
@@ -902,18 +895,23 @@ class TermsController extends Controller
                 `up`.`client_id` = ".Auth::user()->client_id ."  ".$sub_con."  
             GROUP BY
                 `up`.`university_program_id`,
-                `upc`.`program_id`
+                `upcs`.`program_id`
         ) AS t1
         JOIN adm_mst_university_program_course AS upc
         ON
-            upc.university_program_id = t1.university_program_id AND upc.program_id = t1.program_id
+            upc.university_program_id = t1.university_program_id 
+
+        INNER JOIN `adm_mst_university_program_course_semester` AS `upcs`
+            ON
+                `upc`.`university_program_course_id` = `upcs`.`university_program_course_id` AND upcs.program_id = t1.program_id
         LEFT JOIN courses AS c
         ON
-            c.mst_courses_id = upc.mst_courses_id AND c.program_id = upc.program_id AND c.term_id = ".$term_id."
+            c.mst_courses_id = upc.mst_courses_id AND c.program_id = upcs.program_id AND c.term_id = ".$term_id."
         GROUP BY
             t1.university_program_id,
             t1.program_id;
     	");
+
 
       $program_result = [];
       foreach ($results as $result) {
