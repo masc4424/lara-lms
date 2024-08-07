@@ -4365,7 +4365,7 @@ class ScheduleExamSetupController extends Controller
   
 
 
-        $this->data['title'] = __('adminstaticword.Assign').' '.__('adminstaticword.HOD');
+        $this->data['title'] = __('adminstaticword.assigned').' '.__('adminstaticword.HOD');
         
         return view(view_admin.'.assign_hod.assign_hod_form', $this->data);
       }

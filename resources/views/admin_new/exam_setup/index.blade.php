@@ -148,7 +148,7 @@
 			              <select id="status" name="status" class="form-select select2 announcement_search" data-allow-clear="true" data-placeholder="All Statuses" style="width:100%">
 			              
 			                <option value="">All Statuses</option>
-			                <option value="on">Generate</option>
+			                <option value="on">Generated</option>
 			                <option value="off">In Progress</option>
 			              </select>
 			            </div>
