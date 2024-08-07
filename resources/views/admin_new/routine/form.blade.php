@@ -209,7 +209,7 @@
             </div>
           </div>
 
-          <div class="row custom-platform {{(old('online_platform') != '3') ? 'd-none' : ''}}">
+          <div class="row custom-platform {{(old('online_platform') != '3' || old('class_mode') == 'off') ? 'd-none' : ''}}">
             <div class="col-md mb-md-0 mb-2">
               <label for="duration" class="form-label">{{ __('adminstaticword.class_joining_link') }} <span class="text-danger">*</span></label>
               <div class="form-group">
@@ -265,124 +265,6 @@
 <script>
 var page = "{{ $parent_title }}",
     ajaxUrl = "{{ $route_list }}";
-
-    $('#term_id').change();
-
-// $('#term_id').on('change',function(){
-// $('#program_id').val("").change();
-// $('#course_id').val("").change();
-// });
-
-// $('#program_id').on('change',function(){
-// $('#course_id').val("").change();
-// var program_id = $('#program_id').val();
-// var term_id = $('#term_id').val();
-// if(program_id && term_id)
-// {
-//   $('#course_id').empty();
-//   $('#course_id').append('<option value=""> Course</option>');
-//   var urlLike = "{{route('ajax.program_term_course')}}";
-   
-
-//     $.ajax({
-//       headers: {
-//       'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-//       },
-//       type:"GET",
-
-//       url: urlLike,
-//       data: {program_id : program_id,term_id:term_id},
-//       success:function(data){   
-     
-//         $.each(data, function(id, title) {
-//           $('#course_id').append('<option value="'+id+'">'+title+'</option>');
-//         });
-//       },
-//       error: function(XMLHttpRequest, textStatus, errorThrown) {
-//         console.log(XMLHttpRequest);
-//       }
-//     });
-
-    
-
-// }
-// });
-
-// $('#course_id').on('change',function(){
-// var course_id = $('#course_id').val();
-// if(course_id)
-// {
-//   $('#section_id').empty();
-
-
-//   $('#section_id').append('<option value=""> Section</option>');
-//   var urlLike = "{{route('ajax.courseSection')}}";
-   
-
-//     $.ajax({
-//       headers: {
-//       'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-//       },
-//       type:"GET",
-
-//       url: urlLike,
-//       data: {course_id : course_id},
-//       success:function(data){   
-     
-//         $.each(data, function(id, title) {
-//           $('#section_id').append('<option value="'+title.section_id+'">'+title.name+'</option>');
-//         });
-//       },
-//       error: function(XMLHttpRequest, textStatus, errorThrown) {
-//         console.log(XMLHttpRequest);
-//       }
-//     });
-
-
-// }
-
-// });
-
-
-
-
-
-// $('#section_id').on('change',function(){
-// var section_id = $('#section_id').val();
-// var course_id = $('#course_id').val();
-// if(course_id)
-// {
-//   $('#instructor_id').empty();
-
-
-//   $('#instructor_id').append('<option value=""> Section</option>');
-//   var urlLike = "{{route('ajax.sectionTeacher')}}";
-
-//    //var urlLike = "{{route('ajax.courseSection')}}";
-   
-
-//     $.ajax({
-//       headers: {
-//       'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-//       },
-//       type:"GET",
-
-//       url: urlLike,
-//       data: {course_id : course_id,section_id:section_id},
-//       success:function(data){   
-     
-//         $.each(data, function(id, title) {
-//           $('#instructor_id').append('<option value="'+title.id+'">'+title.full_name+'</option>');
-//         });
-//       },
-//       error: function(XMLHttpRequest, textStatus, errorThrown) {
-//         console.log(XMLHttpRequest);
-//       }
-//     });
-
-
-// }
-// });
 </script>
-<script src='{{asset(theme."assets/page/routine.js")}}'></script>
+<script src='{{asset(theme."assets/page/routine.js?v=".time())}}'></script>
 @endsection

@@ -80,6 +80,7 @@ $(function () {
       exam_name: $('#exam_name').val(),
       sort_by : $('#sort_by').val(),
       status : $('#status').val(),
+      schedule_id : $('#schedule_id').val(),
       exam_type : exam_type,
     
       datatable:true

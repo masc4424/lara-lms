@@ -75,7 +75,9 @@ $(function () {
   // Class Mode Change
   $('input[name="class_mode"]').on('change', function (e) {
     var cm = $('input[name="class_mode"]:checked').val();
-    (cm=='on') ? ($(".online-fields").removeClass('d-none'),$('.offline-fields').addClass('d-none')) : ($(".online-fields").addClass('d-none'),$('.offline-fields').removeClass('d-none'));  
+    (cm=='on') ? ($(".online-fields").removeClass('d-none'),$('.offline-fields').addClass('d-none')) : ($(".online-fields").addClass('d-none'),$('.offline-fields').removeClass('d-none'));
+    var op = $('input[name="online_platform"]:checked').val();
+    (cm=='on' && op=='3') ? $(".custom-platform").removeClass('d-none') : $(".custom-platform").addClass('d-none');  
   })
 
   $('input[name="isRepetition"]').on('change', function (e) {
@@ -84,8 +86,8 @@ $(function () {
   });
 
   $('input[name="online_platform"]').on('change', function (e) {
-    var cm = $('input[name="online_platform"]:checked').val();
-    (cm=='3') ? $(".custom-platform").removeClass('d-none') : $(".custom-platform").addClass('d-none');  
+    var op = $('input[name="online_platform"]:checked').val();
+    (op=='3') ? $(".custom-platform").removeClass('d-none') : $(".custom-platform").addClass('d-none');  
   })
 
   // on key up from input field

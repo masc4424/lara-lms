@@ -83,7 +83,7 @@
                 <select id="hod_user_id" class="form-select select2 filter_data" name="hod_user_id" data-next-id="examination_schedule_details" data-next-value="" data-placeholder="{{__('adminstaticword.Select')}} {{__('adminstaticword.HOD')}}">
                 <option value="">{{__('adminstaticword.Select')}} {{__('adminstaticword.HOD')}}</option>
                   @foreach($client_result as $schedule)
-                  <option value="{{$schedule->id}}">{{$schedule->fname}}</option>
+                  <option value="{{$schedule->id}}">{{$schedule->full_name}}</option>
                   @endforeach
               </select>
             </div>

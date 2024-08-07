@@ -341,6 +341,12 @@ class CourseContentController extends Controller
   {
     $userId = Auth::user()->id;
     $clientId = Auth::user()->client_id;
+    $course = Course::find($id);
+    $section_id = NULL;
+    if($course->contain_seperation == 'n' && DB::table('adm_tran_course_student')->where('course_id', $id)->where('user_id', $userId)->exists())
+    {
+      $section_id = DB::table('adm_tran_course_student')->where('course_id', $id)->where('user_id', $userId)->first()->section_id;
+    }
     $course_structure_content_session_id = $cid;
     $get_media_title = CourseStructureContentSessionModel::join('adm_tran_course_content', 'adm_tran_course_structure_content_session.course_content_id', '=', 'adm_tran_course_content.course_content_id')
                         ->join('adm_mst_media_type', 'adm_tran_course_content.media_type_id', '=', 'adm_mst_media_type.media_type_id')
@@ -352,7 +358,7 @@ class CourseContentController extends Controller
 
     if($get_media_title->code == 'link')
     {
-      $this->data['row'] = Course::find($id);
+      $this->data['row'] = $course;
       $this->data['id']=$id;
       $this->data['media_content_url'] = $get_media_title->media_content;
       $this->data['title'] = __('adminstaticword.Contents');
@@ -368,12 +374,16 @@ class CourseContentController extends Controller
       ->first(['course_structure_content_session_id','course_structure_id','media_title','media_content','media_path','code']);
 
       $structure = CourseStructureModel::find($course_structure_content_session->course_structure_id);
-      
-      $contents = CourseStructureContentSessionModel::join('adm_tran_course_structure', 'adm_tran_course_structure_content_session.course_structure_id', '=', 'adm_tran_course_structure.course_structure_id')
-      ->join('adm_tran_course_content', 'adm_tran_course_structure_content_session.course_content_id', '=', 'adm_tran_course_content.course_content_id')
-      ->join('adm_mst_media_type', 'adm_tran_course_content.media_type_id', '=', 'adm_mst_media_type.media_type_id')
-      ->where('adm_tran_course_structure.course_id', '=' ,$id)
-      ->get(
+
+      $contents = CourseStructureContentSessionModel::join('adm_tran_course_structure','adm_tran_course_structure.course_structure_id','adm_tran_course_structure_content_session.course_structure_id')
+                                                  ->join('adm_tran_course_content', 'adm_tran_course_structure_content_session.course_content_id', '=', 'adm_tran_course_content.course_content_id')
+                                                  ->join('adm_mst_media_type', 'adm_tran_course_content.media_type_id', '=', 'adm_mst_media_type.media_type_id')
+                                                  ->where('adm_tran_course_structure.course_id',$id)
+                                                  ->where('adm_tran_course_structure_content_session.is_active', '=', 'y');
+                                                  if($section_id) {
+                                                    $contents = $contents->where('adm_tran_course_structure.section_id',$section_id);
+                                                  }
+      $contents = $contents->get(
         [
           'adm_tran_course_structure_content_session.course_structure_content_session_id',
           'adm_tran_course_structure_content_session.course_structure_id',
@@ -388,9 +398,13 @@ class CourseContentController extends Controller
         $parent_course_structure_id = $temp_structure->parent_course_structure_id;
         $structure_hierarchy[] = $temp_structure->course_structure_id;
       }
-      $structures = CourseStructureModel::join('adm_tran_course_template', 'adm_tran_course_structure.course_template_id', '=', 'adm_tran_course_template.course_template_id')
-      ->where('course_id', '=' ,$id)
-      ->get(
+      $structures = CourseStructureModel::join('adm_tran_course_template', 'adm_tran_course_structure.course_template_id', 'adm_tran_course_template.course_template_id')
+                                      ->where('adm_tran_course_structure.course_id', $id)
+                                      ->where('adm_tran_course_structure.is_active', '=' , 'y');
+                                      if($section_id) {
+                                        $structures = $structures->where('adm_tran_course_structure.section_id',$section_id);
+                                      }
+      $structures = $structures->get(
         [
           'adm_tran_course_structure.course_structure_id',
           'adm_tran_course_structure.course_template_id',
@@ -403,7 +417,7 @@ class CourseContentController extends Controller
         ]
       );
     }    
-    $this->data['row'] = Course::find($id);
+    $this->data['row'] = $course;
     $this->data['title'] = __('adminstaticword.Contents');
     $this->data['course'] = Course::find($structure->course_id);
     $this->data['course_structure_content_session'] = $course_structure_content_session;
