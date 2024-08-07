@@ -734,6 +734,7 @@ class AdminTeacherController extends Controller
     }
   } 
   
+  // Modified by Amit
   public function assignNewRole(Request $request, $id)
   {
     
@@ -762,6 +763,18 @@ class AdminTeacherController extends Controller
             );
             $data = AcademicStructureUserRoleModel::create($input);
             $data->save();
+
+            $input_role = array(
+              'model_id'             => $id,
+              'role_id'             => $request->role_id,
+              'model_type'           => 'App\User'
+            );
+
+            $RoledataCount = ModelHasRolesModel::where('model_id', $id)->where('role_id', $request->role_id)->count();
+            if($RoledataCount <= 0) {
+              $Roledata = ModelHasRolesModel::insert($input_role);
+            } 
+
             DB::commit();
           }
           
@@ -817,6 +830,7 @@ class AdminTeacherController extends Controller
       } 
   }
 
+  // Modified by Amit
   public function assignedRoleUpdate(Request $request, $id, $user_id)
   {
     if($request->isMethod('post')) {
@@ -833,17 +847,33 @@ class AdminTeacherController extends Controller
           $duplicateCheck = AcademicStructureUserRoleModel::where(['academic_struct_id' => $request->academic_struct_id,'role_id' => $request->role_id,'user_id' => $user_id])->where('academic_structure_user_role_id','!=', $id)->count();
 
           if($duplicateCheck){
-            return \Response::json(['status' => 'false', 'error'=> trans('flash.error'), 'success_details'=> "Selected user already assigned to this user."]);
+            return \Response::json(['status' => 'false', 'error'=> trans('flash.error'), 'success_details'=> "Selected role already assigned to this user."]);
           } else {
             $data = AcademicStructureUserRoleModel::findOrFail($id);
+
             $input = array(
-                'academic_group_id' 	=> $request->academic_group_id,
-                'academic_struct_id' 	=> $request->academic_struct_id,
-                'role_id' 	          => $request->role_id,
-                'updated_by'					=> Auth::User()->id	
-              );
-              
+              'academic_group_id' 	=> $request->academic_group_id,
+              'academic_struct_id' 	=> $request->academic_struct_id,
+              'role_id' 	          => $request->role_id,
+              'updated_by'					=> Auth::User()->id	
+            );
+            $checkRoleOtherAccount = AcademicStructureUserRoleModel::where('academic_struct_id', '!=', $data->academic_struct_id)->where('role_id', $data->role_id)->where('user_id', $user_id)->count();
+            if($checkRoleOtherAccount <= 0) {
+              $RoledataDelete = ModelHasRolesModel::where('model_id', $user_id)->where('role_id', $data->role_id)->delete();
+            }              
             $data->update($input);
+
+            $input_role = array(
+              'model_id' => $user_id,
+              'role_id' => $request->role_id,
+              'model_type' => 'App\User'
+            );
+            $RoledataCount = ModelHasRolesModel::where('model_id', $user_id)->where('role_id', $request->role_id)->count();
+            if($RoledataCount <= 0) {
+              $Roledata = ModelHasRolesModel::insert($input_role);
+            }   
+
+
             DB::commit();
           }
           return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated'), 'success_details'=> trans('flash.UpdatedSuccessfully')]);
@@ -867,11 +897,21 @@ class AdminTeacherController extends Controller
     }
   }
 
+  // Modified by Amit
   public function deleteRole(Request $request, $id)
   {
     DB::beginTransaction();
     try {
-      $data = AcademicStructureUserRoleModel::where('academic_structure_user_role_id', $request->id)->delete();
+
+      $data = AcademicStructureUserRoleModel::findOrFail($id);
+
+      $checkRoleOtherAccount = AcademicStructureUserRoleModel::where('academic_struct_id', '!=', $data->academic_struct_id)->where('role_id', $data->role_id)->where('user_id', $data->user_id)->count();
+
+      if($checkRoleOtherAccount <= 0) {
+        $RoledataDelete = ModelHasRolesModel::where('model_id', $data->user_id)->where('role_id', $data->role_id)->delete();
+      }
+      
+      $delete_data = AcademicStructureUserRoleModel::where('academic_structure_user_role_id', $request->id)->delete();
       DB::commit();
       return response()->json(['success' => trans('flash.Deleted',['module'=>__('adminstaticword.Teacher')]), 'success_details' => trans('flash.DeletedSuccessfully',['title'=>"Role"])]);
     }   
