@@ -396,8 +396,8 @@ class CourseContainExamSetupController extends Controller
 
           'total_marks'=>$request->input('total_marks'),
 
-          'publish_date'=> !empty($request->input('publish_date')) ? date('Y-m-d', strtotime($request->input('publish_date'))) : null,
-          'end_date'=> !empty($request->input('end_date')) ? date('Y-m-d', strtotime($request->input('end_date'))) : null,
+          'publish_date'=> !empty($request->input('publish_date')) ? date('Y-m-d H:i:s', strtotime($request->input('publish_date'))) : null,
+          'end_date'=> !empty($request->input('end_date')) ? date('Y-m-d H:i:s', strtotime($request->input('end_date'))) : null,
 
           'submission_type'=> $request->input('submission_type'),
 
@@ -611,8 +611,8 @@ class CourseContainExamSetupController extends Controller
 
           'total_marks'=>$request->input('total_marks'),
 
-          'publish_date'=> !empty($request->input('publish_date')) ? date('Y-m-d', strtotime($request->input('publish_date'))) : null,
-          'end_date'=> !empty($request->input('end_date')) ? date('Y-m-d', strtotime($request->input('end_date'))) : null,
+          'publish_date'=> !empty($request->input('publish_date')) ? date('Y-m-d H:i:s', strtotime($request->input('publish_date'))) : null,
+          'end_date'=> !empty($request->input('end_date')) ? date('Y-m-d H:i:s', strtotime($request->input('end_date'))) : null,
 
           'submission_type'=> $request->input('submission_type'),
 
@@ -840,6 +840,9 @@ class CourseContainExamSetupController extends Controller
           'is_fixed_end_time'=>!empty($request->input('is_fixed_end_time'))?$request->input('is_fixed_end_time'):'off',
 
           //'is_template'=>'y',
+
+          'publish_date'=> !empty($request->input('publish_date')) ? date('Y-m-d H:i:s', strtotime($request->input('publish_date'))) : null,
+          'end_date'=> !empty($request->input('end_date')) ? date('Y-m-d H:i:s', strtotime($request->input('end_date'))) : null,
 
 
           'total_marks'=>$request->input('total_marks'),
@@ -1099,6 +1102,9 @@ class CourseContainExamSetupController extends Controller
           'is_fixed_end_time'=>!empty($request->input('is_fixed_end_time'))?$request->input('is_fixed_end_time'):'off',
 
           //'is_template'=>'y',
+
+          'publish_date'=> !empty($request->input('publish_date')) ? date('Y-m-d H:i:s', strtotime($request->input('publish_date'))) : null,
+          'end_date'=> !empty($request->input('end_date')) ? date('Y-m-d H:i:s', strtotime($request->input('end_date'))) : null,
 
 
           'total_marks'=>$request->input('total_marks'),
