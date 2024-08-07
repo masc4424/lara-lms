@@ -253,7 +253,8 @@ class UserController extends Controller
     if ($request->ajax()) {
           $query = User::select('users.id', 'users.fname', 'users.lname', 'users.email', 'users.dob', 'users.mobile', 'users.user_type', 'users.suppot_user_type', 'users.verified', 'users.status', 'users.has_onboarding_mail_sent')
               ->selectRaw("CONCAT(users.fname, ' ', users.lname) as full_name")
-              ->where('users.has_onboarding_mail_sent', 'n');
+              ->where('users.has_onboarding_mail_sent', 'n')
+              ->where('users.client_id', Auth::User()->client_id);
           switch ($user_type) {
               case 'staff':
                   // Apply the custom query for staff
