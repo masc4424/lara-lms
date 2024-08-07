@@ -83,6 +83,7 @@ class DepartmentController extends Controller
   }
 
   public function courseList(Request $request, $program_id = null){
+
     try{
         $term = Terms::where(['is_active' => 'y', 'is_admission' => 'y', 'client_id' => Auth::user()->client_id])->first('term_id');
         if(empty($term)){
@@ -115,9 +116,11 @@ class DepartmentController extends Controller
                 
             WHERE
                 upc.is_active = "y" AND up.university_program_id = '.$program_id.'
-            ORDER BY up.university_program_id,p.program_id;';
+            ORDER BY up.university_program_id,p.program_id';
+
 
         $result = DB::select($sql);
+        //dd($result);
         $result_set = [];
         if(!empty($result)){
           foreach($result as $key => $val){
@@ -145,7 +148,6 @@ class DepartmentController extends Controller
       {
         return null;
       } 
-
 
 
 
