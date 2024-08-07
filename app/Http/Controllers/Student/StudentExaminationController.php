@@ -663,8 +663,14 @@ class StudentExaminationController extends Controller
 
         //dd($this->data['exam_per_info']); 
 
+         //dd($this->data['exam_per_info']->exam_review_by_student);
 
 
+
+         /////////// if Exam Review by Student = n then the block work //////////
+         if(isset($this->data['exam_per_info']->exam_review_by_student) && ($this->data['exam_per_info']->exam_review_by_student=='n')) {
+             return redirect()->route('admin.index');
+         }
 
 
 
