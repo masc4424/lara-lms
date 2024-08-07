@@ -211,7 +211,7 @@ class OnlineExaminationController extends Controller
             }
           }
         }
-        return view('front.exam_paper_sectional_non_timed_ais',compact('exam_session','exam_settings','examination_question_groups','all_question_one_file_upload'));
+        return view('front.exam_paper_sectional_non_timed_ais',compact('exam_session','exam_settings','examination_question_groups','all_question_one_file_upload','general_instruction'));
       }
       else
       {
