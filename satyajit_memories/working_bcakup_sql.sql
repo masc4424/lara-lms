@@ -1,65 +1,225 @@
 BEGIN
 
 
-INSERT INTO `adm_tran_examination_schedule_details`(
-    `examination_schedule_id`,
-    `courses_id`,
-    `shedule_nature_id`,
-    `is_modified_schedule_details`,
-    `examination_schedule_details_dec`,
+
+    INSERT INTO `courses`(
+    `mst_courses_id`,
+    `is_elective_course`,
+    `course_type_id`,
+    `award_id`,
+    `term_id`,
+    `program_id`,
     `client_id`,
-    `is_active`,
-    `created_by`
+    `academic_group_id`,
+    `academic_struct_id`,
+    `course_template_header_id`,
+    `language_id`,
+    `course_code`,
+    `title`,
+    `short_detail`,
+    `detail`,
+    `course_credits`,
+    `featured`,
+    `slug`,
+    `type`,
+    `duration`,
+    `created_by`,
+    `duration_type`,
+    `have_theory_marks`,
+    `theory_marks`,
+    `have_practical_marks`,
+    `practical_marks`,
+    `have_viva_marks`,
+    `viva_marks`,
+    `have_internal_marks`,
+    `internal_marks`,
+
+    `l`,
+    `p`,
+    `t`,
+    `is_active`
 )
-
-
 SELECT
-    es.examination_schedule_id AS `examination_schedule_id`,
-    t1.id AS `courses_id`,
-    t1.shedule_nature_id,
-    'n' AS `is_modified_schedule_details`,
-    null AS `examination_schedule_details_dec`,
-    t1.client_id AS `client_id`,
-    'y' AS `is_active`,
-    t1.client_id  AS created_by
+    c.`mst_courses_id`,
+    c.`is_elective_course`,
+    c.`course_type_id`,
+    c.`award_id`,
+    t.`term_id`,
+    p.`program_id`,
+    c.`client_id`,
+    c.`academic_group_id`,
+    c.`academic_struct_id`,
+    c.`course_template_header_id`,
+    c.`language_id`,
+    c.`course_code`,
+    c.`name`,
+    c.`short_detail`,
+    c.`detail`,
+    c.`course_credits`,
+    c.`featured`,
+    c.`slug`,
+    c.`type`,
+    c.`duration`,
+   48 as created_by,
+    
+    c.`duration_type`,
+    c.`have_theory_marks`,
+    c.`theory_marks`,
+    c.`have_practical_marks`,
+    c.`practical_marks`,
+    c.`have_viva_marks`,
+    c.`viva_marks`,
+    c.`have_internal_marks`,
+    c.`internal_marks`,
+    c.`l`,
+    c.`p`,
+    c.`t`,
+    c.`is_active`
+FROM
+    `adm_trn_term` AS t
+JOIN adm_mst_program AS p
+ON
+    t.semester_type_id = p.semester_type_id AND t.client_id = p.client_id
+
+join adm_mst_university_program_course_semester as upcs
+ON
+    upcs.program_id = p.program_id AND upcs.is_active = 'y'
+
+JOIN adm_mst_university_program_course AS upc
+ON
+    upc.university_program_course_id = upcs.university_program_course_id AND upc.is_active = 'y'
+JOIN adm_mst_courses AS c
+ON
+    c.mst_courses_id = upc.mst_courses_id
+JOIN temp_adm_tran_term_up_program_semester as temp_ps  
+ ON if(var_rean_number,temp_ps.university_program_id = upc.university_program_id 
+ AND temp_ps.program_id = upcs.program_id 
+ AND temp_ps.term_id = t.term_id and temp_ps.rand_number=var_rean_number,1=1)   
+    left JOIN courses as cc on cc.mst_courses_id = c.mst_courses_id and cc.program_id = p.program_id and t.term_id = cc.term_id
+WHERE
+    t.`term_id` = var_term_id and cc.id is  null
+GROUP BY
+    upc.mst_courses_id;
+
+
+
+
+SELECT client_id into @client_id from adm_trn_term 
+WHERE term_id=var_term_id LIMIT 1;    
+
+
+/*create section master value*/
+INSERT INTO `adm_mst_section`(`client_id`,`academic_struct_id`, `name`, `description`,`created_by`,`is_program_section`)
+SELECT
+t5.client_id,t5.academic_struct_id,t5.name, t5.name as decription,t5.client_id ascreated_by,'y' as is_program_section
 FROM
 (
-
-
-SELECT
-
-    c.*
+SELECT * FROM
+(
+SELECT t1.client_id,t2.name,t2.academic_struct_id,t1.client_id as created_by
 FROM
-    (
-        SELECT
-    c.*,sn_t.shedule_nature_id
+(
+    
+    SELECT
+    c.id
+    ,c.mst_courses_id
+    ,c.title
+    ,up.name
+    ,up.academic_struct_id
+    ,mc.section_create_methode
+    ,up.client_id
+    ,COUNT(c.mst_courses_id) as num_attach_program
+    FROM
+    `courses` as c
+    JOIN adm_mst_courses as mc on c.mst_courses_id = mc.mst_courses_id
+    JOIN adm_trn_term as t on t.term_id = c.term_id
+    JOIN adm_mst_university_program_course as upc on upc.mst_courses_id = mc.mst_courses_id AND upc.is_active = 'y'
+    JOIN adm_mst_university_program as up on up.university_program_id = upc.university_program_id
+    
+    WHERE
+    c.`term_id` = var_term_id and c.client_id = @client_id
+    GROUP by c.mst_courses_id HAVING num_attach_program >1
+    
+) as t1
+    
+JOIN(
+        
+    SELECT
+    c.id
+    ,c.mst_courses_id
+    ,c.title
+    ,up.name
+    ,up.academic_struct_id
+    
+    ,mc.section_create_methode
+    ,up.client_id
+   
+    FROM
+    `courses` as c
+    JOIN adm_mst_courses as mc on c.mst_courses_id = mc.mst_courses_id
+    JOIN adm_trn_term as t on t.term_id = c.term_id
+    JOIN adm_mst_university_program_course as upc on upc.mst_courses_id = mc.mst_courses_id AND upc.is_active = 'y'
+    JOIN adm_mst_university_program as up on up.university_program_id = upc.university_program_id
+    
+    WHERE
+    c.`term_id` = var_term_id and c.client_id = @client_id
+    ) as t2 on t2.mst_courses_id = t1.mst_courses_id and t2.section_create_methode = 's'
+ ) as t4 GROUP BY t4.name) as t5
+    LEFT JOIN adm_mst_section as sss on sss.name = t5.name
+   where sss.section_id is null;
+
+
+
+
+/* Create course section */
+
+
+INSERT INTO `adm_trn_course_user`(`client_id`, `course_id`, `section_id`, `term_id`,`created_by`)
+SELECT
+t4.*
+FROM(
+ SELECT @client_id as client_id,t3.id,if(t3.t1_mst_courses_id,t3.section_id,t3.section_id_defult) as section_id,var_term_id as term_id,@client_id as created_by
+
+from
+(
+select c.id,t1.mst_courses_id as t1_mst_courses_id,s.section_id as section_id_defult,up.name,sss.section_id
+FROM courses as c
+JOIN adm_mst_courses as mc on c.mst_courses_id = mc.mst_courses_id
+JOIN adm_trn_term as t on t.term_id = c.term_id
+JOIN adm_mst_university_program_course as upc on upc.mst_courses_id = mc.mst_courses_id AND upc.is_active = 'y'
+JOIN adm_mst_university_program as up on up.university_program_id = upc.university_program_id
+JOIN adm_mst_section as s on s.is_default = 'y' and s.client_id =@client_id and 1=1
+LEFT JOIN
+(
+SELECT
+    c.id
+    ,c.mst_courses_id
+    ,c.title
+    ,up.name
+   
+    ,mc.section_create_methode
+
+    ,up.client_id
+    ,COUNT(c.mst_courses_id) as num_attach_program
 FROM
     `courses` as c
-    JOIN adm_mst_shedule_nature as sn_t on 1=1 
-   
+    JOIN adm_mst_courses as mc on c.mst_courses_id = mc.mst_courses_id
+    JOIN adm_trn_term as t on t.term_id = c.term_id
+    JOIN adm_mst_university_program_course as upc on upc.mst_courses_id = mc.mst_courses_id AND upc.is_active = 'y'
+    JOIN adm_mst_university_program as up on up.university_program_id = upc.university_program_id
+ 
+    
 WHERE
-   case 
-    WHEN c.have_theory_marks = 'y' THEN sn_t.shedule_nature_id=1
-                    end 
-                    
-    ) AS c
-    JOIN adm_mst_program as p on c.program_id = p.program_id 
-   ) as t1
-    JOIN adm_tran_examination_schedule as es on es.term_id = t1.term_id 
-   and case WHEN es.program_id is not null then es.program_id= t1.program_id  else 1=1 end
-    JOIN adm_mst_university_program_course  as upc on upc.mst_courses_id = t1.mst_courses_id AND case
-    WHEN es.university_program_id is not null then upc.university_program_id = es.university_program_id  else 1=1
-    end
-   AND
-    CASE 
-     WHEN es.award_id is not null THEN t1.award_id = es.award_id
-     else 1=1
-     
-     end
-    LEFT JOIN adm_tran_examination_schedule_details as esd on esd.examination_schedule_id = es.examination_schedule_id 
-    and t1.id = esd.courses_id and t1.shedule_nature_id = esd.shedule_nature_id
-WHERE es.examination_schedule_id = var_examination_schedule_id
-and esd.examination_schedule_details_id is null  GROUP by t1.id;
+    c.`term_id` = var_term_id and c.client_id = @client_id 
+    GROUP by c.mst_courses_id  HAVING num_attach_program > 1 and section_create_methode='s') as t1 on t1.mst_courses_id = c.mst_courses_id
+LEFT JOIN adm_mst_section as sss on sss.name = up.name
+where c.client_id = @client_id and c.term_id = var_term_id
+    ) as t3) as t4
+    left JOIN adm_trn_course_user as cu on cu.client_id = t4.client_id and cu.section_id = t4.section_id and cu.term_id = t4.term_id AND cu.course_id = t4.id
+    where cu.course_user_id is null;
 
 
-end
+
+
+
+END

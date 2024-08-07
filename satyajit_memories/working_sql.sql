@@ -80,15 +80,20 @@ FROM
 JOIN adm_mst_program AS p
 ON
     t.semester_type_id = p.semester_type_id AND t.client_id = p.client_id
+
+join adm_mst_university_program_course_semester as upcs
+ON
+    upcs.program_id = p.program_id AND upcs.is_active = 'y'
+
 JOIN adm_mst_university_program_course AS upc
 ON
-    upc.program_id = p.program_id AND upc.is_active = 'y'
+    upc.university_program_course_id = upcs.university_program_course_id AND upc.is_active = 'y'
 JOIN adm_mst_courses AS c
 ON
     c.mst_courses_id = upc.mst_courses_id
 JOIN temp_adm_tran_term_up_program_semester as temp_ps  
  ON if(var_rean_number,temp_ps.university_program_id = upc.university_program_id 
- AND temp_ps.program_id = upc.program_id 
+ AND temp_ps.program_id = upcs.program_id 
  AND temp_ps.term_id = t.term_id and temp_ps.rand_number=var_rean_number,1=1)   
     left JOIN courses as cc on cc.mst_courses_id = c.mst_courses_id and cc.program_id = p.program_id and t.term_id = cc.term_id
 WHERE
@@ -104,9 +109,9 @@ WHERE term_id=var_term_id LIMIT 1;
 
 
 /*create section master value*/
-INSERT INTO `adm_mst_section`(`client_id`,`academic_struct_id`, `name`, `description`,`created_by`,`is_program_section`,academic_struct_id)
+INSERT INTO `adm_mst_section`(`client_id`,`academic_struct_id`, `name`, `description`,`created_by`,`is_program_section`)
 SELECT
-t5.client_id,t5.academic_struct_id,t5.name, t5.name as decription,t5.client_id ascreated_by,'y' as is_program_section,t5.academic_struct_id
+t5.client_id,t5.academic_struct_id,t5.name, t5.name as decription,t5.client_id ascreated_by,'y' as is_program_section
 FROM
 (
 SELECT * FROM
@@ -145,7 +150,7 @@ JOIN(
     ,c.title
     ,up.name
     ,up.academic_struct_id
-    ,up.academic_struct_id
+    
     ,mc.section_create_methode
     ,up.client_id
    
