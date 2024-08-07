@@ -90,7 +90,7 @@
 <div class="card mt-2 text-center">
   <div class="card-body py-5">
     <h5 class="card-title">No Course report lined up!</h5>
-    <p class="card-text">Please select a Term & programme to view your exam reports !</p>
+    <p class="card-text">Please select a Term & Semester to view your exam reports !</p>
   </div>
 </div>
 @endif

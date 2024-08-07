@@ -643,7 +643,7 @@ class RoutineController extends Controller
                 $btn = '<div class="d-inline-block">
                         <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                         <div class="dropdown-menu dropdown-menu-end m-0">
-                            <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->routine_header_id.'" data-action="'.route('routine.schduleChangeStatus').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>
+                            <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->routine_header_id.'" data-action="'.route('routine.schduleChangeStatus').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Activate" : "Inactivate").'</a>
                             <div class="dropdown-divider"></div>
                             <form class="form-delete" id="form_delete_'.$row->routine_header_id.'" data-title="'.$row->routine_header_id.'" action="'.route("routine.routeScheduleDelete",$row->routine_header_id).'" method="post">
                             '.csrf_field().'

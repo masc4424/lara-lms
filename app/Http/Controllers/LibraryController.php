@@ -92,7 +92,7 @@ class LibraryController extends Controller
                               <div class="dropdown-divider"></div>';
                             
                               
-                               $btn .= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->library_id.'" data-action="'.route('library.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>
+                               $btn .= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->library_id.'" data-action="'.route('library.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Activate" : "Inactivate").'</a>
                               <div class="dropdown-divider"></div>';
                             }
                           if(permissionCheck(['library.delete'])){

@@ -148,7 +148,7 @@
 			              <select id="status" name="status" class="form-select select2 announcement_search" data-allow-clear="true" data-placeholder="All Statuses" style="width:100%">
 			              
 			                <option value="">All Statuses</option>
-			                <option value="on">Generate</option>
+			                <option value="on">Generated</option>
 			                <option value="off">In Progress</option>
 			              </select>
 			            </div>
@@ -180,7 +180,7 @@
 					<table class="datatables-ajax-e table display nowrap">
 						<thead>
 							<tr>
-								<th></th>
+								<!-- <th></th> -->
 								<th>{{ __('adminstaticword.Exam') }}</th>
 								<th>{{ __('adminstaticword.Students') }}</th>
 								<th>{{ __('adminstaticword.Schedule') }}</th>

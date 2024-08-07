@@ -119,6 +119,10 @@ Route::group(['namespace' => 'Student', 'prefix' => 'student'], function()
         Route::any('/details/{faq_id}','FaqController@faq_details')->name('student.faq.details');
     });
 
+
+    
+
+
 });
 
 

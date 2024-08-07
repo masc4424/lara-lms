@@ -36,7 +36,7 @@ class CourseTemplateController extends Controller
                       <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                       <div class="dropdown-menu dropdown-menu-end m-0">';
                         if(permissionCheck(['course_template_update','All Permission'])) {
-                        $btn.= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->course_template_header_id.'" data-action="'.route('coursetemplate.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>
+                        $btn.= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->course_template_header_id.'" data-action="'.route('coursetemplate.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Activate" : "Inactivate").'</a>
                                 <div class="dropdown-divider"></div>';
                         }
                         if(permissionCheck(['course_template_delete','All Permission'])) {
@@ -163,6 +163,7 @@ class CourseTemplateController extends Controller
       $this->data['row'] = CourseTemplateHeaderModel::where('client_id',Auth::user()->client_id)->where('course_template_header_id',$id)->first();
       $this->data['levels'] = CourseTemplateModel::where('course_template_header_id',$id)->get();
       $this->data['action'] = route('coursetemplate.edit', $id);
+      $this->data['route_list'] = route('coursetemplate.index');
       return view(view_admin.'.course_template.form', $this->data);
     }
   }

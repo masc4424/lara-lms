@@ -44,7 +44,7 @@
     <table class="datatables-ajax table">
       <thead>
         <tr>
-          <th></th>
+          <!-- <th></th> -->
           <th>{{ __('adminstaticword.ExamTemplate') }} {{ __('adminstaticword.Name') }}</th>
           <th>{{ __('adminstaticword.Status') }}</th>
      

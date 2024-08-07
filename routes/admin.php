@@ -147,6 +147,22 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
 
         /*==== Setup ===*/
         Route::prefix('setup')->group(function () {
+
+
+            /*==== Semester ===*/
+            Route::prefix('semester')->group(function (){
+                Route::any('/','ProgramController@index')->name('courseprogram.index');
+                Route::any('/create','ProgramController@create')->name('courseprogram.create');
+                Route::any('/update/{id}','ProgramController@update')->name('courseprogram.update');
+                Route::any('/assign_course_list/{id}','ProgramController@assignCourseList')->name('courseprogram.assign_course_list');
+                Route::any('/assign_course/{id}','ProgramController@assignCourse')->name('courseprogram.assign_course');
+                Route::any('/assign_course_update/{term_id}/{program_id}','ProgramController@assignCourseupdate')->name('courseprogram.assign_course_update');
+                Route::post('/delete/{id}','ProgramController@delete')->name('courseprogram.delete');
+                Route::post('/change-status','ProgramController@change_status')->name('courseprogram.change_status');
+                Route::any('/assign-student/{id}','ProgramController@assignStudent')->name('courseprogram.assignStudent');
+                Route::any('/term-assign-student','ProgramController@assignStudentIntoTerm')->name('courseprogram.assignStudentIntoTerm');
+            });
+            
             /*==== Venue ===*/
             Route::prefix('venue')->group(function (){
                 Route::any('/', 'VenueController@index')->name('venue.index');
@@ -225,19 +241,7 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
                 Route::any('/course/assign-course/assign-course-program','DepartmentController@assignCourseToProgram')->name('universityprogram.assignCourseToProgram');
             });
 
-            /*==== Semester ===*/
-            Route::prefix('semester')->group(function (){
-                Route::any('/','ProgramController@index')->name('courseprogram.index');
-                Route::any('/create','ProgramController@create')->name('courseprogram.create');
-                Route::any('/update/{id}','ProgramController@update')->name('courseprogram.update');
-                Route::any('/assign_course_list/{id}','ProgramController@assignCourseList')->name('courseprogram.assign_course_list');
-                Route::any('/assign_course/{id}','ProgramController@assignCourse')->name('courseprogram.assign_course');
-                Route::any('/assign_course_update/{term_id}/{program_id}','ProgramController@assignCourseupdate')->name('courseprogram.assign_course_update');
-                Route::post('/delete/{id}','ProgramController@delete')->name('courseprogram.delete');
-                Route::post('/change-status','ProgramController@change_status')->name('courseprogram.change_status');
-                Route::any('/assign-student/{id}','ProgramController@assignStudent')->name('courseprogram.assignStudent');
-                Route::any('/term-assign-student','ProgramController@assignStudentIntoTerm')->name('courseprogram.assignStudentIntoTerm');
-            });
+            
             
             /*==== Program ===*/
             Route::prefix('program')->group(function (){
@@ -294,6 +298,8 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
         Route::any('user-pending-request/{user_type}','UserController@pending_request')->name('user.user-pending-request');
         Route::post('send-onboarding-mail','UserController@send_onboarding_mail')->name('user.send_onboarding_mail');
 
+        Route::any('student_program_details','UserController@student_program_details')->name('user.student_program_details');
+
         Route::prefix('user-staff')->group(function (){
           Route::get('/','UserController@index')->name('user.index');
           Route::any('/create','UserController@create')->name('user.create');
@@ -324,6 +330,12 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
           Route::get('assigned-program/{id}','StudentController@assignedProgram')->name('student.assigned_program');
           Route::any('assign-course/{id}','StudentController@assignCourse')->name('student.assign_course');
           Route::any('course_details/{id}','StudentController@courseDetails')->name('student.course_details');
+
+
+          Route::any('program_details/{id}','StudentController@program_details')->name('student.program_details');
+
+          Route::any('/program_details_update/{id}','StudentController@program_details_update')->name('student.program_details_update');
+
         });
 
 
@@ -475,6 +487,13 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
 
             Route::any('/attendance-in-center/{id}','ExamSetupController@attendance_in_centre')->name('exam_setup.AttendanceInCenter');
             Route::any('/remove-attendance-in-center/{id}','ExamSetupController@remove_attendance_in_centre')->name('exam_setup.RemoveAttendanceInCenter');
+
+
+            Route::any('/remove_attendance_in_center_new/{id}','ExamSetupController@remove_attendance_in_centre_new')->name('exam_setup.RemoveAttendanceInCenterNew');
+
+            Route::any('/attendance_in_center_new/{id}','ExamSetupController@attendance_in_centre_new')->name('exam_setup.AttendanceInCenterNew');
+
+
 
             Route::get('/getAjaxQuestion/{id}','ExamSetupController@getAjaxQuestion')->name('exam_setup.getAjaxQuestion');
 
@@ -1450,7 +1469,7 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
     Route::prefix('notification')->group(function () {
         Route::get('/inbox', 'NotificationPanelController@inbox')->name('notification.inbox');
         Route::get('/inbox_view', 'NotificationPanelController@inbox_view')->name('notification.inbox_view');
-        Route::get('/create_notification', 'NotificationPanelController@create_notification')->name('notification.create_notification');
+        Route::any('/create_notification', 'NotificationPanelController@create_notification')->name('notification.create_notification');
         Route::get('/sent', 'NotificationPanelController@sent')->name('notification.sent');
         Route::get('/default', 'NotificationPanelController@default')->name('notification.default');
         Route::post('/send', 'NotificationPanelController@sendNotification')->name('notification.send');

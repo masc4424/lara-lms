@@ -83,7 +83,8 @@ class OnlineExaminationController extends Controller
       'time_elapsed' => $current_exam->time_elapsed,
       'route_exam'   => route($this->route_exam),
       'require_attendance_in_centre' => $current_exam->require_attendance_in_centre,
-      'is_proctoring_exam' => $current_exam->is_proctoring_exam
+      'is_proctoring_exam' => $current_exam->is_proctoring_exam,
+      'has_manual_submit' => $current_exam->has_manual_submit
     ]);
     return redirect()->route('myexams.instruction');
   }
@@ -160,7 +161,8 @@ class OnlineExaminationController extends Controller
       'exam_start_time'               => $current_datetime,
       'route_exam'                    => route($this->route_exam),
       'require_attendance_in_centre'  => $exam_session['require_attendance_in_centre'],
-      'is_proctoring_exam'            => $exam_session['is_proctoring_exam']
+      'is_proctoring_exam'            => $exam_session['is_proctoring_exam'],
+      'has_manual_submit'             => $exam_session['has_manual_submit']
     ];
     Session::put('exam_session',$exam_session);
     $general_instruction = $exam_session['exam_instruction'];
@@ -209,7 +211,7 @@ class OnlineExaminationController extends Controller
             }
           }
         }
-        return view('front.exam_paper_sectional_non_timed_ais',compact('exam_session','exam_settings','examination_question_groups','all_question_one_file_upload'));
+        return view('front.exam_paper_sectional_non_timed_ais',compact('exam_session','exam_settings','examination_question_groups','all_question_one_file_upload','general_instruction'));
       }
       else
       {
@@ -349,7 +351,8 @@ class OnlineExaminationController extends Controller
       'time_elapsed' => $current_exam->time_elapsed,
       'route_exam'   => route($this->route_exam),
       'require_attendance_in_centre' => $current_exam->require_attendance_in_centre,
-      'is_proctoring_exam' => $current_exam->is_proctoring_exam
+      'is_proctoring_exam' => $current_exam->is_proctoring_exam,
+      'has_manual_submit' => $current_exam->has_manual_submit
     ]);
     return redirect()->route('myexams.start');
   }
@@ -395,7 +398,8 @@ class OnlineExaminationController extends Controller
       'time_elapsed' => $current_exam->time_elapsed,
       'route_exam'   => route($this->route_exam),
       'require_attendance_in_centre' => $current_exam->require_attendance_in_centre,
-      'is_proctoring_exam' => $current_exam->is_proctoring_exam
+      'is_proctoring_exam' => $current_exam->is_proctoring_exam,
+      'has_manual_submit' => $current_exam->has_manual_submit
     ]);
     StudentExaminationModel::init_student_exam($student_id,$examination_id);
     return redirect()->route('myexams.start');

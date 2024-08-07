@@ -23,136 +23,137 @@
   </div>
 </div>  
 
-<div class="col-md-12">
-    <h6>Select User</h6>
-    <div class="card h-100">
-        <div class="card-header d-flex align-items-center gap-3">
-            <div class="form-check">
-                <input name="default-radio-1" class="form-check-input" type="radio" value="" id="all_users" checked>
-                <label class="form-check-label" for="all_users"> All Users </label>
-            </div>
-            <div class="form-check">
-                <input name="default-radio-1" class="form-check-input" type="radio" value="" id="specific_user">
-                <label class="form-check-label" for="specific_user"> Specific Users </label>
-            </div>
-        </div>
-        <div class="card-body d-flex align-items-center gap-3" id="userCheckboxes">
-            <div class="form-check">
-                <input class="form-check-input" type="checkbox" value="" id="chk_staff" checked>
-                <label class="form-check-label" for="chk_staff"> Staff </label>
-            </div>
-            <div class="form-check">
-                <input class="form-check-input" type="checkbox" value="" id="chk_teacher">
-                <label class="form-check-label" for="chk_teacher"> Teacher </label>
-            </div>
-            <div class="form-check">
-                <input class="form-check-input" type="checkbox" value="" id="chk_student">
-                <label class="form-check-label" for="chk_student"> Student </label>
-            </div>
-        </div>
-        <div class="card-body d-flex align-items-center gap-3 d-none pt-0 mt-0" id="usertypeDropdown">
-            <div class="col-md-3">
-                <label class="form-label" for="userselectType">Filter Users By</label>
-                <select id="userselectType" class="form-select color-dropdown select2">
-                    <option value="text-primary" selected>Select Type</option>
-                    <option value="course">Course</option>
-                    <option value="program">Program</option>
-                    <option value="account">Account</option>
-                    <option value="email">Email</option>
-                </select>
-            </div>
-        </div>
-        <div class="card-body align-items-center gap-3 d-none pt-0 mt-0" id="course_select">
-            <div class="col-md-12 mb-3">
-                <ul class="list-group">
+<!-- Form Open -->
 
-                </ul>
+<form action="/uploads" method="post" enctype="multipart/form-data">
+    <div class="col-md-12">
+        <h6>Select User</h6>
+        <div class="card h-100">
+            <div class="card-header d-flex align-items-center gap-3">
+                <div class="form-check">
+                    <input name="user_type" class="form-check-input" type="radio" value="a" id="all_users" checked>
+                    <label class="form-check-label" for="all_users"> All Users </label>
+                </div>
+                <div class="form-check">
+                    <input name="user_type" class="form-check-input" type="radio" value="s" id="specific_user">
+                    <label class="form-check-label" for="specific_user"> Specific Users </label>
+                </div>
             </div>
-            <a href="#" target="" id="addnew_course" class="fw-medium">Add Course</a>
-        </div>
-        <div class="card-body align-items-center gap-3 d-none pt-0 mt-0" id="program_select">
-            <div class="col-md-12 mb-3">
-                <ul class="list-group">
+            <div class="card-body d-flex align-items-center gap-3" id="userCheckboxes">
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" value="y" name="is_staff" id="chk_staff" checked>
+                    <label class="form-check-label" for="chk_staff"> Staff </label>
+                </div>
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" value="y" name="is_teacher" id="chk_teacher">
+                    <label class="form-check-label" for="chk_teacher"> Teacher </label>
+                </div>
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" value="y" name="is_student" id="chk_student">
+                    <label class="form-check-label" for="chk_student"> Student </label>
+                </div>
+            </div>
+            <div class="card-body d-flex align-items-center gap-3 d-none pt-0 mt-0" id="usertypeDropdown">
+                <div class="col-md-3">
+                    <label class="form-label" for="userselectType">Filter Users By</label>
+                    <select name="module" id="userselectType" class="form-select color-dropdown select2">
+                        <option value="text-primary" selected>Select Type</option>
+                        <option value="course">Course</option>
+                        <option value="program">Program</option>
+                        <option value="account">Account</option>
+                        <option value="email">Email</option>
+                    </select>
+                </div>
+            </div>
+            <div class="card-body align-items-center gap-3 d-none pt-0 mt-0" id="course_select">
+                <div class="col-md-12 mb-3">
+                    <ul class="list-group">
 
-                </ul>
+                    </ul>
+                </div>
+                <a href="#" target="" id="addnew_course" class="fw-medium">Add Course</a>
             </div>
-            <a href="#" target="" id="addnew_program" class="fw-medium">Add Program</a>
-        </div>
-        <div class="card-body align-items-center gap-3 d-none pt-0 mt-0" id="account_select">
-            <div class="col-md-12 mb-3">
-                <ul class="list-group">
+            <div class="card-body align-items-center gap-3 d-none pt-0 mt-0" id="program_select">
+                <div class="col-md-12 mb-3">
+                    <ul class="list-group">
 
-                </ul>
+                    </ul>
+                </div>
+                <a href="#" target="" id="addnew_program" class="fw-medium">Add Program</a>
             </div>
-            <a href="#" target="" id="addnew_account" class="fw-medium">Add Account</a>
-        </div>
-        <div class="card-body align-items-center gap-3 d-none pt-0 mt-0" id="email_select">
-            <div class="col-md-12 mb-3">
-                <div>
-                    <label for="multiemailtextarea" class="form-label">Email</label>
-                    <input id="TagifyBasic" class="form-control" name="TagifyBasic" value="" />
+            <div class="card-body align-items-center gap-3 d-none pt-0 mt-0" id="account_select">
+                <div class="col-md-12 mb-3">
+                    <ul class="list-group">
+
+                    </ul>
+                </div>
+                <a href="#" target="" id="addnew_account" class="fw-medium">Add Account</a>
+            </div>
+            <div class="card-body align-items-center gap-3 d-none pt-0 mt-0" id="email_select">
+                <div class="col-md-12 mb-3">
+                    <div>
+                        <label for="multiemailtextarea" class="form-label">Email</label>
+                        <input id="TagifyBasic" class="form-control" name="TagifyBasic" value="" />
+                    </div>
                 </div>
             </div>
         </div>
     </div>
-</div>
 
-<div class="col-md-12 mt-4">
-    <h6>Content</h6>
-    <div class="card h-100">
-        <div class="card-header d-flex align-items-center justify-content-between gap-3">
-            <div class="d-flex align-items-center gap-3">
-                <div class="d-flex gap-3">
-                    <div class="form-check">
-                        <input name="send_option" class="form-check-input" type="radio" value="platform" id="send_p" checked>
-                        <label class="form-check-label" for="send_p"> Send on this platform </label>
-                    </div>
-                    <div class="form-check">
-                        <input name="send_option" class="form-check-input" type="radio" value="email" id="send_e">
-                        <label class="form-check-label" for="send_e"> Send as an email </label>
+    <div class="col-md-12 mt-4">
+        <h6>Content</h6>
+        <div class="card h-100">
+            <div class="card-header d-flex align-items-center justify-content-between gap-3">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="d-flex gap-3">
+                        <div class="form-check">
+                            <input name="platform" class="form-check-input" type="radio" value="s" id="send_p" checked>
+                            <label class="form-check-label" for="send_p"> Send on this platform </label>
+                        </div>
+                        <div class="form-check">
+                            <input name="platform" class="form-check-input" type="radio" value="e" id="send_e">
+                            <label class="form-check-label" for="send_e"> Send as an email </label>
+                        </div>
                     </div>
                 </div>
+                <div class="col-md-4 d-none" id="typeDropdown">
+                    <label class="form-label" for="selectType">From Email Address</label>
+                    <select id="selectType" class="form-select color-dropdown select2">
+                        <option value="text-primary" selected="">Select Email</option>
+                        <option value="text-secondary">no-reply-@adamastech.in</option>
+                    </select>
+                </div>
             </div>
-            <div class="col-md-4 d-none" id="typeDropdown">
-                <label class="form-label" for="selectType">From Email Address</label>
-                <select id="selectType" class="form-select color-dropdown select2">
-                    <option value="text-primary" selected="">Select Email</option>
-                    <option value="text-secondary">no-reply-@adamastech.in</option>
-                </select>
-            </div>
-        </div>
-        <div class="card-body">
-            <div class="form-check nav-align-top mb-4">
-                <ul class="nav nav-tabs w-100" role="tablist">
-                    <li class="nav-item">
-                    <button
-                        type="button"
-                        class="nav-link active"
-                        role="tab"
-                        data-bs-toggle="tab"
-                        data-bs-target="#navs-top-home"
-                        aria-controls="navs-top-home"
-                        aria-selected="true">
-                        Details
-                    </button>
-                    </li>
-                    <li class="nav-item">
-                    <button
-                        type="button"
-                        class="nav-link"
-                        role="tab"
-                        data-bs-toggle="tab"
-                        data-bs-target="#navs-top-profile"
-                        aria-controls="navs-top-profile"
-                        aria-selected="false">
-                        Attachments (0)
-                    </button>
-                    </li>
-                </ul>
-                <div class="tab-content">
-                    <div class="tab-pane fade show active" id="navs-top-home" role="tabpanel">
-                        <form id="notification-form" enctype="multipart/form-data">
-                            @csrf
+            <div class="card-body">
+                <div class="form-check nav-align-top mb-4">
+                    <ul class="nav nav-tabs w-100" role="tablist">
+                        <li class="nav-item">
+                            <button
+                                type="button"
+                                class="nav-link active"
+                                role="tab"
+                                data-bs-toggle="tab"
+                                data-bs-target="#navs-top-home"
+                                aria-controls="navs-top-home"
+                                aria-selected="true">
+                                Details
+                            </button>
+                        </li>
+                        <li class="nav-item">
+                            <button
+                                type="button"
+                                class="nav-link"
+                                role="tab"
+                                data-bs-toggle="tab"
+                                data-bs-target="#navs-top-profile"
+                                aria-controls="navs-top-profile"
+                                aria-selected="false">
+                                Attachments (0)
+                            </button>
+                        </li>
+                    </ul>
+                    <div class="tab-content">
+                        <div class="tab-pane fade show active" id="navs-top-home" role="tabpanel">
                             <div class="mb-3">
                                 <label class="form-label" for="basic-default-subject">Subject</label>
                                 <input type="text" class="form-control" id="basic-default-subject" name="subject" placeholder="Subject" />
@@ -161,22 +162,21 @@
                                 <label class="form-label" for="basic-default-message">Message</label>
                                 <textarea name="message" class="form-control" id="basic-default-message" rows="10" placeholder="Message"></textarea>
                             </div>
-                        </form>
-                    </div>
-                    <div class="tab-pane fade" id="navs-top-profile" role="tabpanel">
-                        <div class="col-12">
-                            <div class="card mb-4">
-                                <div class="card-body">
-                                    <form action="/upload" class="dropzone needsclick" id="dropzone-multi">
-                                        @csrf   
-                                        <div class="dz-message needsclick">
-                                        Drop files here or click to upload
-                                            <span class="note needsclick">(This is just a demo dropzone. Selected files are<span class="fw-medium">not</span> actually uploaded.)</span>
+                        </div>
+                        <div class="tab-pane fade" id="navs-top-profile" role="tabpanel">
+                            <div class="col-12">
+                                <div class="card mb-4">
+                                    <div class="card-body">
+                                        <div class="dropzone needsclick" id="dropzone-multi">
+                                            <div class="dz-message needsclick">
+                                                Drop files here or click to upload
+                                                <span class="note needsclick">(This is just a demo dropzone. Selected files are <span class="fw-medium">not</span> actually uploaded.)</span>
+                                            </div>
+                                            <div class="fallback">
+                                                <input name="file" type="file" />
+                                            </div>
                                         </div>
-                                        <div class="fallback">
-                                            <input name="file" type="file" />
-                                        </div>
-                                    </form>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -185,36 +185,38 @@
             </div>
         </div>
     </div>
-</div>
 
+    <div class="col-md-12 mt-4">
+        <h6>Schedule</h6>
+        <div class="card h-100">
+            <div class="form-check pt-4">
+                <div class="btn-group" role="group" aria-label="Basic radio toggle button group">
+                    <input type="radio" class="btn-check" name="is_scheduled" value="l" id="later" checked="">
+                    <label class="btn btn-outline-primary waves-effect" for="later">Later</label>
 
-
-<div class="col-md-12 mt-4">
-    <h6>Schedule</h6>
-    <div class="card h-100">
-        <div class="form-check pt-4">
-            <div class="btn-group" role="group" aria-label="Basic radio toggle button group">
-            <input type="radio" class="btn-check" name="btnradio" id="later" checked="">
-            <label class="btn btn-outline-primary waves-effect" for="later">Later</label>
-
-            <input type="radio" class="btn-check" name="btnradio" id="now">
-            <label class="btn btn-outline-primary waves-effect" for="now">Now</label>
-        </div>
-        </div>
-        <div class="form-check mt-2 pb-4 pe-4">
-            <label class="form-check-label" for="schedule_date_time"> Schedule Date & Time </label>
-            <input class="form-control" type="datetime-local" value="2021-06-18T12:30:00" id="schedule_date_time">
+                    <input type="radio" class="btn-check" name="is_scheduled" value="n" id="now">
+                    <label class="btn btn-outline-primary waves-effect" for="now">Now</label>
+                </div>
+            </div>
+            <div class="form-check mt-2 pb-4 pe-4">
+                <label class="form-check-label" for="schedule_date_time"> Schedule Date & Time </label>
+                <input class="form-control" type="datetime-local" value="2021-06-18T12:30:00" name="send_date_time" id="schedule_date_time">
+            </div>
         </div>
     </div>
-</div>
 
-<div class="col-12">
-    <button class="btn btn-primary mt-3 waves-effect waves-light float-end" id="publish-button" type="submit">
-        Publish
-    </button>
+    <div class="col-12">
+        <button class="btn btn-primary mt-3 waves-effect waves-light float-end" id="publish-button" type="submit">
+            Publish
+        </button>
+        <a href="#" class="btn btn-outline-primary waves-effect cancel-subscription me-2 mt-3 waves-effect float-end">Cancel</a>
+    </div>
+</form>
 
-    <a href="#" class="btn btn-outline-primary waves-effect cancel-subscription me-2 mt-3 waves-effect float-end">Cancel</a>
-</div>
+
+
+<!-- Form -->
+
 
 
 @endsection

@@ -4,7 +4,7 @@
   <a href="javascript:void(0);">Curriculum</a>
 </li>
 @endsection
-@section('title','Course Enrolment')
+@section('title','Course Enrollment')
 @section('body')
 
 @if(Session::has('success'))
@@ -89,7 +89,7 @@
     <table class="datatables-ajax table">
       <thead>
         <tr>
-          <th></th>
+          <!-- <th></th> -->
           <th>{{ __('adminstaticword.university_program') }} {{ __('adminstaticword.Title') }}</th>          
           <th>{{ __('adminstaticword.total') }} {{ __('adminstaticword.No') }}. of {{ __('adminstaticword.Student') }}</th>
           {{--<th>{{ __('adminstaticword.allocated') }} {{ __('adminstaticword.student') }}</th>--}}

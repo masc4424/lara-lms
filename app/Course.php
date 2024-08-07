@@ -51,7 +51,9 @@ class Course extends Model
 
 
         $result = Course::join('adm_trn_term','adm_trn_term.term_id','courses.term_id')
+
                           ->join('adm_mst_university_program_course as upc','upc.mst_courses_id','courses.mst_courses_id')
+                          
                           ->join('adm_mst_university_program as up','up.university_program_id','upc.university_program_id')
                           ->leftJoin('adm_trn_course_user as cu','cu.course_id','courses.id')
                           ->leftJoin('adm_mst_program as p','p.program_id','courses.program_id')

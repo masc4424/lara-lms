@@ -44,7 +44,7 @@ Route::any('/export_doex','StudentExaminationController@export_doex')->name('mye
 
 Route::any('/admin-result/{examination_id}/{type?}','StudentExaminationController@adminResult')->name('myexams.adminResult');
 
-Route::middleware(['IsInstalled' ,'switch_languages', 'ip_block'])->group(function () {
+Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
     Route::middleware(['is_active', 'auth'])->group(function () {
         Route::get('/clear-cache',function(){
             \Artisan::call('cache:clear');

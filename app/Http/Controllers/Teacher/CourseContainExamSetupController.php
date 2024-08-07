@@ -183,7 +183,7 @@ class CourseContainExamSetupController extends Controller
     } else {
       $this->data['order'] =  0;
       $this->data['dt_ajax_url'] = route('course_contain_exam_setup.getAjax');
-      $this->data['create_exam_btn'] = '<div class="create-btn"><a href="'.route('course_contain_exam_setup.create','exam').'" class="btn btn-primary" title="'.__('adminstaticword.create').' '.__('adminstaticword.Exam').'"><i class="fa fa-plus"></i> '. __('adminstaticword.create').' '. __('adminstaticword.Exam').'</a></div>';
+      $this->data['create_exam_btn'] = '<div class="create-btn"><a href="'.route('course_contain_exam_setup.create','exam').'" class="btn btn-primary" title="'.__('adminstaticword.create').' '.__('adminstaticword.exam').'"><i class="fa fa-plus"></i> '. __('adminstaticword.create').' '. __('adminstaticword.exam').'</a></div>';
       $this->data['create_quiz_btn'] = '<div class="create-btn"><a href="'.route('course_contain_exam_setup.create','quiz').'" class="btn btn-primary" title="'.__('adminstaticword.create').' '.__('adminstaticword.Quiz').'"><i class="fa fa-plus"></i> '. __('adminstaticword.create').' '. __('adminstaticword.Quiz').'</a></div>';
       $this->data['create_assignment_btn'] = '<div class="create-btn"><a href="'.route('course_contain_exam_setup.create','assignment').'" class="btn btn-primary" title="'.__('adminstaticword.create').' '.__('adminstaticword.Assignment').'"><i class="fa fa-plus"></i> '. __('adminstaticword.create').' '. __('adminstaticword.Assignment').'</a></div>';
       $this->data['count_details'] = ExaminationModel::where('status','on')->select('exam_type',DB::raw('count(exam_type) as count_details'))->groupBy('exam_type')->orderByRaw( "FIELD(exam_type,'e','q','a')")->get();
@@ -345,6 +345,18 @@ class CourseContainExamSetupController extends Controller
           $validator->errors()->add('name', 'Name already exist');
         });
       }
+      // Add validation for pass_marks
+      if ($request->has('pass_marks') && $request->has('total_marks')) {
+          foreach ($request->input('pass_marks') as $index => $pass_mark) {
+              $total_marks = $request->input('total_marks')[$index] ?? 0;
+              if ($pass_mark > $total_marks) {
+                  $validator->after(function ($validator) {
+                      $validator->errors()->add('pass_marks', 'Pass marks cannot exceed total marks');
+                  });
+                  break;
+              }
+          }
+      }
 
       if ($validator->fails()) {
         if($request->ajax())
@@ -384,8 +396,8 @@ class CourseContainExamSetupController extends Controller
 
           'total_marks'=>$request->input('total_marks'),
 
-          'publish_date'=> !empty($request->input('publish_date')) ? date('Y-m-d', strtotime($request->input('publish_date'))) : null,
-          'end_date'=> !empty($request->input('end_date')) ? date('Y-m-d', strtotime($request->input('end_date'))) : null,
+          'publish_date'=> !empty($request->input('publish_date')) ? date('Y-m-d H:i:s', strtotime($request->input('publish_date'))) : null,
+          'end_date'=> !empty($request->input('end_date')) ? date('Y-m-d H:i:s', strtotime($request->input('end_date'))) : null,
 
           'submission_type'=> $request->input('submission_type'),
 
@@ -504,7 +516,7 @@ class CourseContainExamSetupController extends Controller
     $this->data['course_list'] = Course::getInfo();
     $this->data['exam_type'] = $request->type;
   	$this->data['exam_type_arr'] = ['exam'=>'e','quiz'=>'q','assignment'=>'a'];
-  	$this->data['exam_type_text'] = __('adminstaticword.Exam');
+  	$this->data['exam_type_text'] = __('adminstaticword.exam');
   	
   	$this->data['exam_config_ajax_url'] = route('teacher.course_contain_exam_setup.examConfiguationAjax');
     $this->data['cid'] = isset($slug[3]) && !empty($slug[4]) ? $slug[4] : '';
@@ -542,6 +554,19 @@ class CourseContainExamSetupController extends Controller
           $validator->errors()->add('name', 'Name already exist');
         });
       }
+
+      // Add validation for pass_marks
+      if ($request->has('pass_marks') && $request->has('total_marks')) {
+        foreach ($request->input('pass_marks') as $index => $pass_mark) {
+            $total_marks = $request->input('total_marks')[$index] ?? 0;
+            if ($pass_mark > $total_marks) {
+                $validator->after(function ($validator) {
+                    $validator->errors()->add('pass_marks', 'Pass marks cannot exceed total marks');
+                });
+                break;
+            }
+        }
+    }
 
       if ($validator->fails()) {
         if($request->ajax())
@@ -586,8 +611,8 @@ class CourseContainExamSetupController extends Controller
 
           'total_marks'=>$request->input('total_marks'),
 
-          'publish_date'=> !empty($request->input('publish_date')) ? date('Y-m-d', strtotime($request->input('publish_date'))) : null,
-          'end_date'=> !empty($request->input('end_date')) ? date('Y-m-d', strtotime($request->input('end_date'))) : null,
+          'publish_date'=> !empty($request->input('publish_date')) ? date('Y-m-d H:i:s', strtotime($request->input('publish_date'))) : null,
+          'end_date'=> !empty($request->input('end_date')) ? date('Y-m-d H:i:s', strtotime($request->input('end_date'))) : null,
 
           'submission_type'=> $request->input('submission_type'),
 
@@ -728,7 +753,7 @@ class CourseContainExamSetupController extends Controller
     $this->data['exam_type'] = $this->data['per_info']->exam_type ? $this->data['per_info']->exam_type :  'e';
     $this->data['exam_type_arr'] = ['e'=>'e','q'=>'q','a'=>'a'];
 
-    $this->data['exam_type_text'] = __('adminstaticword.Exam');
+    $this->data['exam_type_text'] = __('adminstaticword.exam');
 
     if($this->data['per_info']->exam_type == 'q') {
       $this->data['exam_type_text'] = __('adminstaticword.Quiz');
@@ -770,6 +795,18 @@ class CourseContainExamSetupController extends Controller
           $validator->errors()->add('name', 'Name already exist');
         });
       }
+      // Add validation for pass_marks
+      if ($request->has('pass_marks') && $request->has('total_marks')) {
+        foreach ($request->input('pass_marks') as $index => $pass_mark) {
+            $total_marks = $request->input('total_marks')[$index] ?? 0;
+            if ($pass_mark > $total_marks) {
+                $validator->after(function ($validator) {
+                    $validator->errors()->add('pass_marks', 'Pass marks cannot exceed total marks');
+                });
+                break;
+            }
+        }
+      }
       if ($validator->fails()) {
         if($request->ajax())
         {
@@ -803,6 +840,9 @@ class CourseContainExamSetupController extends Controller
           'is_fixed_end_time'=>!empty($request->input('is_fixed_end_time'))?$request->input('is_fixed_end_time'):'off',
 
           //'is_template'=>'y',
+
+          'publish_date'=> !empty($request->input('publish_date')) ? date('Y-m-d H:i:s', strtotime($request->input('publish_date'))) : null,
+          'end_date'=> !empty($request->input('end_date')) ? date('Y-m-d H:i:s', strtotime($request->input('end_date'))) : null,
 
 
           'total_marks'=>$request->input('total_marks'),
@@ -950,7 +990,7 @@ class CourseContainExamSetupController extends Controller
     $this->data['exam_type'] = $this->data['per_info']->exam_type;
     $this->data['exam_type_arr'] = ['e'=>'e','q'=>'q','a'=>'a'];
 
-    $this->data['exam_type_text'] = __('adminstaticword.Exam');
+    $this->data['exam_type_text'] = __('adminstaticword.exam');
 
     $this->data['exam_name'] = ExaminationNameModel::getClientExaminationName();
 
@@ -1016,6 +1056,19 @@ class CourseContainExamSetupController extends Controller
           $validator->errors()->add('name', 'Name already exist');
         });
       }
+
+      // Add validation for pass_marks
+      if ($request->has('pass_marks') && $request->has('total_marks')) {
+        foreach ($request->input('pass_marks') as $index => $pass_mark) {
+            $total_marks = $request->input('total_marks')[$index] ?? 0;
+            if ($pass_mark > $total_marks) {
+                $validator->after(function ($validator) {
+                    $validator->errors()->add('pass_marks', 'Pass marks cannot exceed total marks');
+                });
+                break;
+            }
+        }
+      }
       if ($validator->fails()) {
         if($request->ajax())
         {
@@ -1049,6 +1102,9 @@ class CourseContainExamSetupController extends Controller
           'is_fixed_end_time'=>!empty($request->input('is_fixed_end_time'))?$request->input('is_fixed_end_time'):'off',
 
           //'is_template'=>'y',
+
+          'publish_date'=> !empty($request->input('publish_date')) ? date('Y-m-d H:i:s', strtotime($request->input('publish_date'))) : null,
+          'end_date'=> !empty($request->input('end_date')) ? date('Y-m-d H:i:s', strtotime($request->input('end_date'))) : null,
 
 
           'total_marks'=>$request->input('total_marks'),
@@ -1257,7 +1313,7 @@ class CourseContainExamSetupController extends Controller
 
    
   	$this->data['exam_type'] = $request->exam_type;
-  	$this->data['exam_type_text'] = __('adminstaticword.Exam');
+  	$this->data['exam_type_text'] = __('adminstaticword.exam');
   	if($request->exam_type == 'quiz') {
   		$this->data['exam_type_text'] = __('adminstaticword.Quiz');
   	} else if($request->exam_type == 'assignment') {
@@ -2488,7 +2544,7 @@ class CourseContainExamSetupController extends Controller
     $this->data['exam_type'] = $this->data['per_info']->exam_type;
     $this->data['exam_type_arr'] = ['e'=>'e','q'=>'q','a'=>'a'];
 
-    $this->data['exam_type_text'] = __('adminstaticword.Exam');
+    $this->data['exam_type_text'] = __('adminstaticword.exam');
 
     if($this->data['per_info']->exam_type == 'q') {
       $this->data['exam_type_text'] = __('adminstaticword.Quiz');
@@ -2984,7 +3040,7 @@ class CourseContainExamSetupController extends Controller
     $this->data['exam_type'] = $this->data['per_info']->exam_type;
     $this->data['exam_type_arr'] = ['e'=>'e','q'=>'q','a'=>'a'];
 
-    $this->data['exam_type_text'] = __('adminstaticword.Exam');
+    $this->data['exam_type_text'] = __('adminstaticword.exam');
 
     if($this->data['per_info']->exam_type == 'q') {
       $this->data['exam_type_text'] = __('adminstaticword.Quiz');

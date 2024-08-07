@@ -58,6 +58,19 @@ $(function () {
     loadDT(dt_ajax_table, config);
   }
 
+  $(document).on('click', '#search', function() {
+    config.data = {
+      //term_id : $('#term_id').val(),
+      university_program_id : $('#university_program_id').val(),
+      section_id : $('#section_id').val(),
+      section_id2 : $('#section_id2').val(),
+      section_id3 : $('#section_id3').val(),
+      datatable:true,
+      assigned:true
+    };
+    loadDT(dt_ajax_table, config);
+  });
+
   // Filter form control to default size
   // ? setTimeout used for multilingual table initialization
   setTimeout(() => {

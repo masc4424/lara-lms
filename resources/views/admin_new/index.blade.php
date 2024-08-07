@@ -47,7 +47,7 @@ use Carbon\Carbon;
             <a href="{{route('student.index')}}" class="d-flex justify-content-between align-items-start card-widget-1 pb-3 pb-sm-0">
               <div>
                 <h4 class="mb-2">{{$student}}</h4>
-                <p class="mb-0 fw-medium text-body">{{ __('adminstaticword.Student') }}</p>
+                <p class="mb-0 fw-medium text-body">{{ __('adminstaticword.Students') }}</p>
               </div>
               <span class="avatar">
                 <span class="avatar-initial bg-label-primary rounded-pill">
@@ -85,7 +85,7 @@ use Carbon\Carbon;
             <a href="{{route('user.index')}}" class="d-flex justify-content-between align-items-start card-widget-1 pb-3 pb-sm-0">
               <div>
                 <h4 class="mb-2">{{$admin}}</h4>
-                <p class="mb-0 fw-medium text-body">{{ __('adminstaticword.Staff') }}</p>
+                <p class="mb-0 fw-medium text-body">{{ __('adminstaticword.Staffs') }}</p>
               </div>
               <span class="avatar">
                 <span class="avatar-initial bg-label-primary rounded-pill">
@@ -142,7 +142,7 @@ use Carbon\Carbon;
             <a href="{{route('exam_setup')}}" class="d-flex justify-content-between align-items-start card-widget-1 pb-3 pb-sm-0">
               <div>
                 <h4 class="mb-2">{{$active_examination}}</h4>
-                <p class="mb-0 fw-medium text-body">{{ __('adminstaticword.Active') }} {{ __('adminstaticword.Exam') }}</p>
+                <p class="mb-0 fw-medium text-body">{{ __('adminstaticword.Active') }} {{ __('adminstaticword.Exams') }}</p>
               </div>
               <span class="avatar">
                 <span class="avatar-initial bg-label-primary rounded-pill">
@@ -234,7 +234,7 @@ use Carbon\Carbon;
                         <div class="dropdown-divider"></div>
                         <a class="dropdown-item change-status" href="{{route('announcement.view',$value->announcements_id)}}">View</a>
                         <div class="dropdown-divider"></div>
-                        <a href="javascript:;" class="dropdown-item change-status status_dd_{{$value->announcements_id}}" data-id="{{$value->announcements_id}}" data-action="{{ route('announcement.change_status') }}" inverse-status="{{ ($value->is_active=='n' ? 'y' : 'n') }}">{{ ($value->is_active=='n' ? "Active" : "Inactive") }}</a>
+                        <a href="javascript:;" class="dropdown-item change-status status_dd_{{$value->announcements_id}}" data-id="{{$value->announcements_id}}" data-action="{{ route('announcement.change_status') }}" inverse-status="{{ ($value->is_active=='n' ? 'y' : 'n') }}">{{ ($value->is_active=='n' ? "Activate" : "Inactivate") }}</a>
                       </div> 
                     </div>
 
@@ -362,7 +362,7 @@ use Carbon\Carbon;
           }
         ],
         language: {
-          searchPlaceholder: "Search announcement"
+          searchPlaceholder: "Search announcement here"
         }
       });
     }

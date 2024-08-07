@@ -64,6 +64,52 @@
 </div>
 
 <div class="card">
+
+  <div class="row g-2 mb-2">
+    <div class="accordion mt-2" id="accordionExample">
+      <div class="card accordion-item active">
+        <h2 class="accordion-header" id="headingTwo">
+          <button
+            type="button"
+            class="accordion-button "
+            data-bs-toggle="collapse"
+            data-bs-target="#accordionTwo"
+            aria-expanded="true"
+            aria-controls="accordionTwo">
+            Advance Search
+          </button>
+        </h2>
+        <div
+          id="accordionTwo"
+          class="accordion-collapse "
+          aria-labelledby="headingTwo"
+          data-bs-parent="#accordionExample">
+          <div class="accordion-body">
+
+            <form id="searchForm" class="row justify-content-center1" method="get" action="{{route('universityprogram.AssignNewCourse', $program_id)}}">
+              <div class="row justify-content-center1">
+                <div class="col-md-6 mb-4">
+                  <input type="text" name="course_name" id="course_name" placeholder="Course Name" class="form-control" value="{{ isset($course_name) && $course_name != '' ? $course_name : '' }}">
+                </div>
+                <div class="col-md-6 mb-4">
+                  <input type="text" name="code" id="code" placeholder="Code" class="form-control" value="{{ isset($code) && $code != '' ? $code : '' }}"> 
+                </div>
+              </div>
+              <div class="justify-content-center mt-3 text-center">
+                <a href="{{route('universityprogram.AssignNewCourse', $program_id)}}" class="btn btn-label-primary waves-effect">
+                  Reset
+                </a>
+                <button type="submit" name="search" id="search" class="btn btn-primary waves-effect waves-light m-1">Search</button>
+              </div>
+            </form>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
   <div class="card-body">
     @if(!empty($course_list))
     <div class="demo-inline-spacing mt-3">
@@ -81,10 +127,13 @@
               <div class="d-flex justify-content-between">
                 <div class="form-check form-check-primary mt-1">
                   <input class="form-check-input checkbox"  type="checkbox" value="{{$course->mst_courses_id}}" name="mst_courses_id[]" id="customCheckPrimary{{$course->mst_courses_id}}" data-coursetitle="{{$course->course_name}}">
-                  <label class="form-check-label" for="customCheckPrimary{{$course->mst_courses_id}}"> {{$course->course_name}} </label>
+                  <label class="form-check-label" for="customCheckPrimary{{$course->mst_courses_id}}"> {{$course->course_name}} </label> - 
+                  
+                  <label class="form-check-label" for="customCheckPrimary{{$course->course_code}}"> <strong>( {{$course->course_code}} )</strong> </label>
+
                 </div>
                 <div class="add-btn w-25">
-                  <select id="program_id_{{$course->mst_courses_id}}" name="program_id[{{$course->mst_courses_id}}]" class="form-select select2" data-allow-clear="true" data-placeholder="{{__('adminstaticword.Select')}} {{__('adminstaticword.Semester')}}">
+                  <select id="program_id_{{$course->mst_courses_id}}" name="program_id[{{$course->mst_courses_id}}][]" class="form-select select2" data-allow-clear="true" data-placeholder="{{__('adminstaticword.Select')}} {{__('adminstaticword.Semester')}}" multiple>
                     <option value="">{{__('adminstaticword.Select')}} {{__('adminstaticword.Semester')}}</option>
                     @foreach($programList as $key=>$value)
                       <option value="{{$value->program_id}}">{{$value->name}}</option>

@@ -11,7 +11,7 @@ $(function () {
         searchPlaceholder: "Search "+page.toLowerCase()+" here",
       },
       columns: [
-        {data: 'term_id', name: 'term_id', width: '5%'},
+        // {data: 'term_id', name: 'term_id', width: '5%'},
         {data: 'term_serial_id', name: 'term_serial_id', width: '13%'},
         {data: 'term_name', name: 'term_name', width: '20%'},
         {data: 'expires_on', name: 'expires_on', width: '15%'},
@@ -22,22 +22,22 @@ $(function () {
         {data: 'action', name: 'action', width: '20%', orderable: false, searchable: false, className: "text-center"}
       ],
       columnDefs: [
-        {
-          // For Checkboxes
-          targets: 0,
-          searchable: false,
-          orderable: false,
-          render: function (data, type, full, meta) {
-            return '<input type="checkbox" class="dt-checkboxes form-check-input" name="term_id[]" data-tab="#navs-justified-profile" value="'+data+'">';
-          },
-          checkboxes: {
-            selectRow: false,
-            selectAllRender: '<input type="checkbox" class="form-check-input" data-tab="#navs-justified-profile">'
-          }
-        },
+        // {
+        //   // For Checkboxes
+        //   targets: 0,
+        //   searchable: false,
+        //   orderable: false,
+        //   render: function (data, type, full, meta) {
+        //     return '<input type="checkbox" class="dt-checkboxes form-check-input" name="term_id[]" data-tab="#navs-justified-profile" value="'+data+'">';
+        //   },
+        //   checkboxes: {
+        //     selectRow: false,
+        //     selectAllRender: '<input type="checkbox" class="form-check-input" data-tab="#navs-justified-profile">'
+        //   }
+        // },
 
         {
-          targets: 5,
+          targets: 4,
           render: function (data, type, full, meta) {
             var $status_number = full['is_admission'];
             var $status = {
@@ -54,7 +54,7 @@ $(function () {
         },
 
         {
-          targets: 6,
+          targets: 5,
           render: function (data, type, full, meta) {
             var $status_number = full['is_active'];
             var $status = {
@@ -71,7 +71,7 @@ $(function () {
         },
         
         { 
-          targets: 7, 
+          targets: 6, 
           orderable:  false
         }
       ],
@@ -220,7 +220,7 @@ $(function () {
             }).then(function() {
               if(response.success)
               {
-                window.location = response.redirect_url;
+                // window.location = response.redirect_url;
               }
               
             });

@@ -82,7 +82,7 @@ use Carbon\Carbon;
               <div class="d-flex justify-content-between align-items-start card-widget-1 pb-3 pb-sm-0">
                 <div>
                   <h4 class="mb-2">{{$acive_course_count}}</h4>
-                  <p class="mb-0 fw-medium text-body">{{ __('adminstaticword.Courses') }} </p>
+                  <p class="mb-0 fw-medium text-body">Courses </p>
                 </div>
                 <span class="badge bg-label-primary rounded-circle p-2">
                   <i class="ti ti-sm ti-calendar-plus"></i>

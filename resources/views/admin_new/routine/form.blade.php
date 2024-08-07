@@ -51,7 +51,7 @@
 
                 
 
-                <select id="term_id" name="term_id" class="form-select filter_multi select2" data-allow-clear="true" data-next-id="program_id" data-next-url="{{route('ajax.getProgramListByTerm')}}" data-placeholder="{{ __('adminstaticword.Terms') }}">
+                <select id="term_id" name="term_id" class="form-select filter_multi select2" data-allow-clear="true" data-next-id="program_id" data-next-url="{{route('ajax.getProgramListByTerm')}}" data-placeholder="Select {{ __('adminstaticword.Terms') }}">
                   <option value="">{{ __('adminstaticword.Terms') }}</option>
                   @foreach($term_list as $value)
                   <option @if(old('term_id') == $value->term_id) {{ 'selected' }} @else @if($value->term_id == $lest_term_id) selected @endif @endif value="{{$value->term_id}}">{{$value->term_name}}</option>
@@ -68,7 +68,7 @@
             <div class="col-md-6">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.Semester') }} <span class="text-danger">*</span></label>
-                <select id="program_id" name="program_id" class="form-select filter_multi select2" data-next-id="course_id" data-next-url="{{route('ajax.course_by_programterm_user')}}" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Semester') }}">
+                <select id="program_id" name="program_id" class="form-select filter_multi select2" data-next-id="course_id" data-next-url="{{route('ajax.course_by_programterm_user')}}" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Semester') }}">
                   <option value="">{{ __('adminstaticword.Semester') }}</option>                  
                 </select>
               </div>
@@ -76,7 +76,7 @@
             <div class="col-md-6">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.Course') }} <span class="text-danger">*</span></label>
-                <select id="course_id" name="course_id" class="form-select filter_multi select2"  data-next-id="section_id" data-next-url="{{route('ajax.getSectionListByCourse')}}" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Course') }}">
+                <select id="course_id" name="course_id" class="form-select filter_multi select2"  data-next-id="section_id" data-next-url="{{route('ajax.getSectionListByCourse')}}" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Course') }}">
                   <option value="">{{ __('adminstaticword.Course') }}</option>
                  
                 </select>
@@ -88,7 +88,7 @@
             <div class="col-md-6">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.Section') }} <span class="text-danger">*</span></label>
-                <select id="section_id" name="section_id" class="form-select filter_multi select2" data-next-id="instructor_id" data-next-url="{{route('ajax.get_teacher_bysection')}}" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Section') }}">
+                <select id="section_id" name="section_id" class="form-select filter_multi select2" data-next-id="instructor_id" data-next-url="{{route('ajax.get_teacher_bysection')}}" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Section') }}">
                   <option value="">{{ __('adminstaticword.Section') }}</option>
                   
                 </select>
@@ -97,7 +97,7 @@
             <div class="col-md-6">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.Teacher') }} <span class="text-danger">*</span></label>
-                <select id="instructor_id" name="instructor_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Teacher') }}">
+                <select id="instructor_id" name="instructor_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Teacher') }}">
                   <option value="">{{ __('adminstaticword.Teacher') }}</option>
                   
                 </select>
@@ -209,7 +209,7 @@
             </div>
           </div>
 
-          <div class="row custom-platform {{(old('online_platform') != '3') ? 'd-none' : ''}}">
+          <div class="row custom-platform {{(old('online_platform') != '3' || old('class_mode') == 'off') ? 'd-none' : ''}}">
             <div class="col-md mb-md-0 mb-2">
               <label for="duration" class="form-label">{{ __('adminstaticword.class_joining_link') }} <span class="text-danger">*</span></label>
               <div class="form-group">
@@ -227,7 +227,7 @@
 
               
                 <label class="form-label" for="location">{{ __('adminstaticword.Location') }}</label>
-                <select id="location" name="location" class="form-select select2"  data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }}">
+                <select id="location" name="location" class="form-select select2"  data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Location') }}">
                   <option value="">{{ __('adminstaticword.Select') }}</option>
                   @foreach ($venues as $val)
                   <option value="{{ $val->venue_id }}">{{ $val->name }}</option>
@@ -265,124 +265,6 @@
 <script>
 var page = "{{ $parent_title }}",
     ajaxUrl = "{{ $route_list }}";
-
-    $('#term_id').change();
-
-// $('#term_id').on('change',function(){
-// $('#program_id').val("").change();
-// $('#course_id').val("").change();
-// });
-
-// $('#program_id').on('change',function(){
-// $('#course_id').val("").change();
-// var program_id = $('#program_id').val();
-// var term_id = $('#term_id').val();
-// if(program_id && term_id)
-// {
-//   $('#course_id').empty();
-//   $('#course_id').append('<option value=""> Course</option>');
-//   var urlLike = "{{route('ajax.program_term_course')}}";
-   
-
-//     $.ajax({
-//       headers: {
-//       'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-//       },
-//       type:"GET",
-
-//       url: urlLike,
-//       data: {program_id : program_id,term_id:term_id},
-//       success:function(data){   
-     
-//         $.each(data, function(id, title) {
-//           $('#course_id').append('<option value="'+id+'">'+title+'</option>');
-//         });
-//       },
-//       error: function(XMLHttpRequest, textStatus, errorThrown) {
-//         console.log(XMLHttpRequest);
-//       }
-//     });
-
-    
-
-// }
-// });
-
-// $('#course_id').on('change',function(){
-// var course_id = $('#course_id').val();
-// if(course_id)
-// {
-//   $('#section_id').empty();
-
-
-//   $('#section_id').append('<option value=""> Section</option>');
-//   var urlLike = "{{route('ajax.courseSection')}}";
-   
-
-//     $.ajax({
-//       headers: {
-//       'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-//       },
-//       type:"GET",
-
-//       url: urlLike,
-//       data: {course_id : course_id},
-//       success:function(data){   
-     
-//         $.each(data, function(id, title) {
-//           $('#section_id').append('<option value="'+title.section_id+'">'+title.name+'</option>');
-//         });
-//       },
-//       error: function(XMLHttpRequest, textStatus, errorThrown) {
-//         console.log(XMLHttpRequest);
-//       }
-//     });
-
-
-// }
-
-// });
-
-
-
-
-
-// $('#section_id').on('change',function(){
-// var section_id = $('#section_id').val();
-// var course_id = $('#course_id').val();
-// if(course_id)
-// {
-//   $('#instructor_id').empty();
-
-
-//   $('#instructor_id').append('<option value=""> Section</option>');
-//   var urlLike = "{{route('ajax.sectionTeacher')}}";
-
-//    //var urlLike = "{{route('ajax.courseSection')}}";
-   
-
-//     $.ajax({
-//       headers: {
-//       'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-//       },
-//       type:"GET",
-
-//       url: urlLike,
-//       data: {course_id : course_id,section_id:section_id},
-//       success:function(data){   
-     
-//         $.each(data, function(id, title) {
-//           $('#instructor_id').append('<option value="'+title.id+'">'+title.full_name+'</option>');
-//         });
-//       },
-//       error: function(XMLHttpRequest, textStatus, errorThrown) {
-//         console.log(XMLHttpRequest);
-//       }
-//     });
-
-
-// }
-// });
 </script>
-<script src='{{asset(theme."assets/page/routine.js")}}'></script>
+<script src='{{asset(theme."assets/page/routine.js?v=".time())}}'></script>
 @endsection
