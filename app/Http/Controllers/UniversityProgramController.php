@@ -495,8 +495,9 @@ class UniversityProgramController extends Controller
             FROM
                 `adm_mst_university_program` as up
                 JOIN adm_mst_university_program_course as upc on upc.university_program_id = up.university_program_id
+                JOIN adm_mst_university_program_course_semester as upcs on upcs.university_program_course_id = upc.university_program_course_id
                 JOIN adm_mst_courses as mc on upc.mst_courses_id = mc.mst_courses_id
-                JOIN adm_mst_program as p on p.program_id = upc.program_id
+                JOIN adm_mst_program as p on p.program_id = upcs.program_id
             WHERE
                 up.university_program_id ='.$program_id.' order By p.program_id;';
 

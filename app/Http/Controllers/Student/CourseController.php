@@ -433,7 +433,8 @@ class CourseController extends Controller
 
   public function getsemesterbyprogram(Request $request)
   {
-    $programName = UniversityProgramCourseModel::join('adm_mst_program as amp', 'amp.program_id', '=', 'adm_mst_university_program_course.program_id')
+    $programName = UniversityProgramCourseModel::join('adm_mst_university_program_course_semester as upcs','upcs.university_program_course_id','adm_mst_university_program_course.university_program_course_id')
+    ->join('adm_mst_program as amp', 'amp.program_id', '=', 'upcs.program_id')
     ->join('adm_mst_university_program as amup', 'amup.university_program_id', '=', 'adm_mst_university_program_course.university_program_id')
     ->select('amup.name as program_name', 'amp.name as title', 'amp.program_id')
     ->where('adm_mst_university_program_course.university_program_id', $request->university_program_id)
@@ -444,9 +445,10 @@ class CourseController extends Controller
 
   public function getcoursebysemester(Request $request)
   {
-    $courses = UniversityProgramCourseModel::join('adm_mst_courses as amc', 'amc.mst_courses_id', '=', 'adm_mst_university_program_course.mst_courses_id')
+    $courses = UniversityProgramCourseModel::join('adm_mst_university_program_course_semester as upcs','upcs.university_program_course_id','adm_mst_university_program_course.university_program_course_id')
+    ->join('adm_mst_courses as amc', 'amc.mst_courses_id', '=', 'adm_mst_university_program_course.mst_courses_id')
     ->select('amc.mst_courses_id as course_id', 'amc.name as course_name')
-    ->where('adm_mst_university_program_course.program_id', $request->program_id)
+    ->where('upcs.program_id', $request->program_id)
     ->where('adm_mst_university_program_course.university_program_id', $request->university_program_id)
     ->groupBy('amc.mst_courses_id')
     ->get();
@@ -460,7 +462,9 @@ class CourseController extends Controller
      */
   public function get_semester_by_program(Request $request)
   {
-    $programName = DB::table('adm_mst_university_program_course as upc')->join('adm_mst_program as amp', 'amp.program_id', '=', 'upc.program_id')
+    $programName = DB::table('adm_mst_university_program_course as upc')
+    ->join('adm_mst_university_program_course_semester as upcs','upc.university_program_course_id','upcs.university_program_course_id')
+    ->join('adm_mst_program as amp', 'amp.program_id', '=', 'upcs.program_id')
     ->join('adm_mst_university_program as amup', 'amup.university_program_id', '=', 'upc.university_program_id')    
     ->where('upc.university_program_id', $request->university_program_id)
     ->groupBy('amp.program_id')
@@ -475,8 +479,10 @@ class CourseController extends Controller
      */
   public function get_course_by_semester(Request $request)
   {
-    $courses = DB::table('adm_mst_university_program_course as upc')->join('adm_mst_courses as amc', 'amc.mst_courses_id', '=', 'upc.mst_courses_id')    
-    ->where('upc.program_id', $request->program_id)
+    $courses = DB::table('adm_mst_university_program_course as upc')
+    ->join('adm_mst_university_program_course_semester as upcs','upc.university_program_course_id','upcs.university_program_course_id')
+    ->join('adm_mst_courses as amc', 'amc.mst_courses_id', '=', 'upc.mst_courses_id')    
+    ->where('upcs.program_id', $request->program_id)
     ->where('upc.university_program_id', $request->university_program_id)
     ->groupBy('amc.mst_courses_id')
     ->pluck('amc.name as course_name','amc.mst_courses_id as course_id')
