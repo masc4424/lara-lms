@@ -80,15 +80,15 @@ $(function () {
           dataType : "json",
           data: {client_id:client_id,status:status},
           success:function(response){
-          if(response.error) {
-              toastr.error(response.error);
-          } else { 
-              toastr.success(response.success);
-              loadDT(dt_ajax_table, config);
-          }
+            if(response.error) {
+                toastr.error(response.error);
+            } else { 
+                toastr.success(response.success);
+                loadDT(dt_ajax_table, config);
+            }
           },
           error: function(XMLHttpRequest, textStatus, errorThrown) {
-          toastr.error("Something went wrong! Please try again");
+            toastr.error("Something went wrong! Please try again");
           }
       });
       }   

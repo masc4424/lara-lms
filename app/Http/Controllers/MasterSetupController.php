@@ -99,7 +99,7 @@ class MasterSetupController extends Controller
             return '<div class="d-flex flex-column">'.$row->name.(($row->is_default=='y') ? ' (Default)' : '').'<small class="emp_post text-truncate text-muted">'.$row->struct_name.'</small></div>';
           }
           else if($header_code=='master_setup_faq') {
-            return '<a href="'.route("faq.master_setupfaq_details",[$row->faq_id]).'">'.$row->name.'</a>';
+            return '<div class="truncate"><a href="'.route("faq.master_setupfaq_details",[$row->faq_id]).'">'.$row->name.'</a></div>';
           } else {
             return $row->name;
           }
