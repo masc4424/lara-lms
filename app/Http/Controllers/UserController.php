@@ -36,6 +36,7 @@ use App\CourseProgress;
 use App\RoleModel;
 use App\ModelHasRolesModel;
 use App\EmployeeDetailsModel;
+use App\CommonModel;
 use App\ProgramModel;
 use App\ProgramStudentModel;
 use App\AcademicStructureUserRoleModel;
@@ -81,8 +82,11 @@ class UserController extends Controller
                         ->orWhereNull('users.suppot_user_type');
                       });
                     
-        
-          $users = $users->where('asur.academic_struct_id',Auth::User()->last_login_auth_struct);
+        $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+        if(!empty($parentChildAccount)){
+          $users = $users->whereIn('asur.academic_struct_id',$parentChildAccount);
+        }
+        //$users = $users->where('asur.academic_struct_id',Auth::User()->last_login_auth_struct);
                  
         if($request->mobile_no)
         {
