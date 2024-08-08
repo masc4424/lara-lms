@@ -817,6 +817,7 @@ class CourseContentController extends Controller
       $this->data['contents'] = DB::table('adm_tran_course_structure_content_session as cscs')
                                   ->join('adm_trn_temp_copy_content as cpy_con','cpy_con.course_structure_content_session_id','cscs.course_structure_content_session_id')
                                   ->join('adm_tran_course_content as cc', 'cscs.course_content_id', '=', 'cc.course_content_id')
+                                  ->where('cpy_con.user_id', Auth::User()->id)
                                   ->selectRaw("GROUP_CONCAT(cc.media_title SEPARATOR  ',') as media_title")
                                   ->first();
       $this->data['courses'] =  Course::join('adm_trn_term','adm_trn_term.term_id','courses.term_id')
