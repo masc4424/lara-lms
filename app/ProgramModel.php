@@ -7,7 +7,7 @@ use Auth;
 
 use App\Course;
 use App\Models\UniversityProgramCourseModel;
-use app\CommonModel;
+use App\CommonModel;
 
 class ProgramModel extends Model
 {
