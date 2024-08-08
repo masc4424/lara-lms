@@ -69,7 +69,7 @@ $is_fixed_end_time = $exam_info ? $exam_info->is_fixed_end_time : '';
 					</div>
 				</div>
 				<div class="form-group mt-2 px-1">
-					<input type="number" step="1" min="1" name="grace_time" value="{{$grace_time}}" id="grace_time" class="form-control" placeholder="Duration in mins"  {{$have_grace_time == 'on' ? '' : 'disabled'}} >
+					<input type="number" step="1" min="1" name="grace_time" value="{{$grace_time}}" id="grace_time" class="form-control" placeholder="Duration in mins"  {{$have_grace_time == 'on' ? '' : 'disabled'}} oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)">
 				</div>
 			</div>
 			<div class="col-md-6 col-xs-12">
@@ -87,7 +87,7 @@ $is_fixed_end_time = $exam_info ? $exam_info->is_fixed_end_time : '';
 					</div>
 				</div>
 				<div class="form-group mt-2 px-1">
-					<input type="number" step="1" min="1" value="{{$duration}}" name="duration[0]" id="duration" class="form-control" placeholder="Duration in mins">
+					<input type="number" step="1" min="1" value="{{$duration}}" name="duration[0]" id="duration" class="form-control" placeholder="Duration in mins" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)">
 				</div>
 			</div>
 
@@ -309,7 +309,7 @@ $is_fixed_end_time = $exam_info ? $exam_info->is_fixed_end_time : '';
 				@if($exam_template_type != 'snt')
 				<div class="col-md-2 col-xs-12">
 					<label class="form-label" for="total_number_question">{{__('adminstaticword.Duration')}} {{__('adminstaticword.InMinutes')}} <span class="text-danger">*</span></label>
-					<input type="number" step="1" min="1" value="{{$duration}}" name="duration[{{$i}}]" id="duration" class="form-control" placeholder="" >
+					<input type="number" step="1" min="1" value="{{$duration}}" name="duration[{{$i}}]" id="duration" class="form-control" placeholder="" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)">
 				</div>
 				@endif
 			</div>
@@ -367,7 +367,7 @@ $is_fixed_end_time = $exam_info ? $exam_info->is_fixed_end_time : '';
 						</div>
 					</div>
 					<div class="form-group mt-2 px-1">
-						<input class="form-control effect_on question-marks" type="text" name="question_marks[{{$i}}]" value="{{$question_marks}}" placeholder="Enter the marks for each question" {{$have_same_marks != 'on' ? 'disabled' : ''}}/>
+						<input class="form-control effect_on question-marks" type="text" name="question_marks[{{$i}}]" value="{{$question_marks}}" placeholder="Enter the marks for each question" {{$have_same_marks != 'on' ? 'disabled' : ''}} oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)"/>
 					</div>
 				</div>
 			</div>
