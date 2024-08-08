@@ -155,10 +155,16 @@ class FaqController extends Controller
           ->when(Auth::user()->user_type === 'op', function ($query) {
                 // Only include faq entries where users_support_staff is 'y'
                 return $query->where('faqs.users_support_staff', 'y');
-            })
+            });
 
-          ->where('faqs.client_id', Auth::User()->client_id)
-          ->where('faqs.is_active','y')
+          if(Auth::user()->client_id != "1")
+        {
+          $faqCategories = $faqCategories->where('faqs.client_id', Auth::user()->client_id);
+          $faqCategories = $faqCategories->orwhere('faqs.client_id', '1');
+        }
+
+         // $faqCategories = $faqCategories->where('faqs.client_id', Auth::User()->client_id)
+          $faqCategories = $faqCategories->where('faqs.is_active','y')
 
           ->get();
 
@@ -317,8 +323,8 @@ class FaqController extends Controller
                          }
                          $faqPairs = explode('||', $cat_val->questions);
                          
-                              $html .= '<div class="tab-pane fade show '.$active.'" id="navs-top-'.$cat_val->faq_categories_id.'" role="tabpanel">
-                               <table class="table">                          
+                              $html .= '<div class="tab-pane fade show table-container '.$active.'" id="navs-top-'.$cat_val->faq_categories_id.'" role="tabpanel">
+                               <table class="table table-view">                          
                                  <tbody class="table-border-bottom-0">';
 
                                    foreach ($faqPairs as $pair)
@@ -330,7 +336,7 @@ class FaqController extends Controller
                                         <a href="'.route('faq.update_history', $faq_id).'">
                                             <div  class="card mb-2">                                       
                                              <div class="accordion-header align-items-center d-flex justify-content-between m-2">
-                                               <div class="d-flex">'.$question.'</div>
+                                               <div class="d-flex truncate-faq">'.$question.'</div>
                                                <div class="d-flex"> 
                                                  <i class="ti ti-chevron-right me-1"></i>
                                                </div>

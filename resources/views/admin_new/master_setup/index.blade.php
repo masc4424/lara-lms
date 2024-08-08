@@ -76,7 +76,7 @@
             </table>
           </div>
         @elseif($header->code == 'master_setup_faq')
-          <div class="card-datatable table-responsive @if($key==0) active @endif" data-ajax-url="{{route('master_setup.index')}}" data-header="{{$header->code}}" data-page="{{$header->name}}" style="width:100%">
+          <div class="card-datatable table-responsive @if($key==0) active @endif" data-ajax-url="{{route('master_setup.index')}}" data-header="{{$header->code}}" data-page="{{$header->name}}">
             <table class="datatables-{{$header->code}} table">
               <thead>
                 <tr>
