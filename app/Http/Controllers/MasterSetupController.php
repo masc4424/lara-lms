@@ -59,8 +59,7 @@ class MasterSetupController extends Controller
       /////////////////////////////// Start For FAQ Section ////////////////////////////////
       else if($header_code=='master_setup_faq'){
         $results = DB::table('adm_tran_faq AS atf')->join('adm_mst_faq_categories as amfc','amfc.faq_categories_id','=','atf.faq_categories_id')->select(
-
-           'amfc.name AS category_name'
+          'amfc.name AS category_name'
           ,'atf.faq_id AS faq_id'
           ,'atf.client_id AS client_id'
           ,'atf.question AS name'
@@ -84,10 +83,10 @@ class MasterSetupController extends Controller
         $results = app("App\\".$model_name)::leftJoin('adm_mst_semester_nature','adm_mst_semester_nature.semester_nature_id','adm_mst_semester_type.semester_nature_id')->where('adm_mst_semester_type.client_id', Auth::user()->client_id)->get(['adm_mst_semester_type.*','adm_mst_semester_nature.name as nature_name']);
       }
       else {
+        $results = app("App\\".$model_name)::where('client_id', Auth::user()->client_id);
+      }
+      if(!permissionCheck([$header_code,'All Permission'])) {
         $results = [];
-        if(permissionCheck([$header_code,'All Permission'])) {
-          $results = app("App\\".$model_name)::where('client_id', Auth::user()->client_id);
-        }
       }
       return DataTables::of($results)
         ->addIndexColumn()
