@@ -175,6 +175,13 @@ $client_info = App\ClientModel::getPerInfo();
             width: 100% !important;
             table-layout: fixed; /* Ensure fixed layout for table */
         }
+        .table-td-faq
+        {
+          padding-top: 1px !important;
+          padding-bottom: 1px !important;
+          padding-left: 3px !important;
+          padding-right: 3px !important;
+        }
     </style>
     @yield('stylesheets')
   </head>
