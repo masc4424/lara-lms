@@ -332,12 +332,12 @@ class FaqController extends Controller
                                         list($faq_id, $question) = explode('::', $pair);
 
                               $html .= '<tr>
-                                     <td class="p-0 border-bottom-0">
+                                     <td class="pl-1 border-bottom-0 table-td-faq">
                                         <a href="'.route('faq.update_history', $faq_id).'">
-                                            <div  class="card mb-2">                                       
-                                             <div class="accordion-header align-items-center d-flex justify-content-between m-2">
-                                               <div class="d-flex truncate-faq">'.$question.'</div>
-                                               <div class="d-flex"> 
+                                            <div  class="card p-1 mb-1">                                       
+                                             <div class="accordion-header align-items-center d-flex justify-content-between m-2 row">
+                                               <div class="col-11 truncate-faq">'.$question.'</div>
+                                               <div class="col-1 text-end"> 
                                                  <i class="ti ti-chevron-right me-1"></i>
                                                </div>
                                              </div>                                        

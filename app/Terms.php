@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 use Auth;
 use DB;
+use app\CommonModel;
 
 class Terms extends Model
 {
@@ -16,9 +17,15 @@ class Terms extends Model
 
   public static function getClientTerms($client_id=null)
   {
+    $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
     $sql = new Terms();  
     $sql = $sql->where('client_id',Auth::User()->client_id);
+
     $sql = $sql->where('is_active','y');
+    if(!empty($parentChildAccount))
+    {
+      $sql = $sql->whereIn('academic_struct_id',$parentChildAccount);
+    }
     return $sql->get();      
   }
 

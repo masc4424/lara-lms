@@ -7,6 +7,7 @@ use Auth;
 
 use App\Course;
 use App\Models\UniversityProgramCourseModel;
+use app\CommonModel;
 
 class ProgramModel extends Model
 {
@@ -35,8 +36,17 @@ class ProgramModel extends Model
 
     public Static function getClientProgram()
     {
+        $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+
         $client_id = Auth::User()->client_id;
-        $result = ProgramModel::where('client_id',$client_id)->where('is_active','y')->get();
+
+        $result = ProgramModel::where('client_id',$client_id)->where('is_active','y');
+        if(!empty($parentChildAccount))
+        {
+            $result = $result->whereIn('academic_struct_id',$parentChildAccount);
+        }
+
+        $result = $result->get();
         return $result;
     }
 
