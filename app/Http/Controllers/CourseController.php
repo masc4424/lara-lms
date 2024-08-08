@@ -1294,7 +1294,7 @@ class CourseController extends Controller
                       ->where('c.id',$id)
                       ->where('users.client_id', Auth::User()->client_id)
                       ->where('users.status','1')
-                      ->where('users.verified','1')
+                      // ->where('users.verified','1')
                     
                       ->where('users.is_deleted','n')
                       ->where(['ps.term_id' => $course_details->term_id]);
