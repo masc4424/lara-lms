@@ -604,7 +604,7 @@ if (document.getElementById('layout-menu')) {
     var nextElement = $('select#'+$(this).data('next-id')),
         nextElementId = $(this).data('next-value'),
         ajaxUrl = $(this).data('next-url');
-        data[$(this).attr('id')] = $(this).val();
+        $(this).data("id")?data[$(this).data("id")]=$(this).val():data[$(this).attr("id")]=$(this).val();
     if(nextElement.length>0 && $(this).val()) 
     {
       $.ajax({
@@ -648,7 +648,7 @@ if (document.getElementById('layout-menu')) {
     {
       var data = {};
       $('.filter_multi').each(function() {
-        data[$(this).attr('id')] = $(this).val();
+        $(this).data("id")?data[$(this).data("id")]=$(this).val():data[$(this).attr("id")]=$(this).val();
       })
       $.ajax({
         headers: {
@@ -672,7 +672,7 @@ if (document.getElementById('layout-menu')) {
           {
             var data = {};
             $('.filter_multi').each(function() {
-              data[$(this).attr('id')] = $(this).val();
+              $(this).data("id")?data[$(this).data("id")]=$(this).val():data[$(this).attr("id")]=$(this).val();
             })
             $.ajax({
               headers: {
