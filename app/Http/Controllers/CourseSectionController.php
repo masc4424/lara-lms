@@ -30,9 +30,6 @@ class CourseSectionController extends Controller
   
   public function section(Request $request, $id)
   {
-
-
-
     if($request->isMethod('post')) {
       $rule  =  array(
         'section_id' => 'required',
@@ -42,9 +39,9 @@ class CourseSectionController extends Controller
       if($validator->fails()) {
         return redirect()->back()->withErrors(trans('flash.NoPermission'));
       } else {
-
         DB::beginTransaction();
         try {
+          $request_teacher_id = (isset($request->teacher_id) && $request->teacher_id) ? $request->teacher_id : [];
           $data = SectionModel::findOrFail($request->section_id);
           $course = Course::find($id);
           $input = array();
@@ -54,7 +51,7 @@ class CourseSectionController extends Controller
             $availableTeachers = $course_sections->pluck('user_id')->toArray();
             foreach($availableTeachers as $availableTeacher)
             {
-              if(!in_array($availableTeacher, $request->teacher_id)) {
+              if(!in_array($availableTeacher, $request_teacher_id)) {
                 CourseUser::whereClientId(Auth::user()->client_id)->whereCourseId($id)->whereSectionId($request->section_id)->whereUserId($availableTeacher)->delete();
               }
             }

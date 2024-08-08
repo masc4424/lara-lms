@@ -1419,5 +1419,6 @@ return [
     'SchoolType' => 'School Type',
     'Stream' => 'Stream',
     'Profiles' => 'Profile is successfully',
+    'nature' => 'Nature',
 
 ];
