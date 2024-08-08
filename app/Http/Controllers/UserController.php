@@ -59,7 +59,7 @@ class UserController extends Controller
   */
   public function index(Request $request)
   {
-
+    $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
     if ($request->ajax()) {
       try {
         sleep(1);
@@ -82,7 +82,7 @@ class UserController extends Controller
                         ->orWhereNull('users.suppot_user_type');
                       });
                     
-        $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+        
         if(!empty($parentChildAccount)){
           $users = $users->whereIn('asur.academic_struct_id',$parentChildAccount);
         }
