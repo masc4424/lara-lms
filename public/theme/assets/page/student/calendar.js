@@ -387,7 +387,9 @@ $( document ).ready(function() {
             dayFrame.classList.add('fc-day-holiday','fc-holiday');
             var hname = document.createElement('div');
             hname.classList.add('fc-day-holiday-name', 'text-center');
-            hname.textContent = item.hname;
+            var maxLength = 20;
+            var truncatedName = item.hname.length > maxLength ? item.hname.substring(0, maxLength) + '...' : item.hname;
+            hname.textContent = truncatedName;
             dayFrame.append(hname);
           }
         }

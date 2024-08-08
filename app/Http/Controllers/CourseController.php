@@ -86,6 +86,7 @@ class CourseController extends Controller
 
   public function index(Request $request, $param = null)
   { 
+
     $this->data['segment'] = request()->segment(2);
 
     $this->data['lest_term_id']=$lest_term_id = Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->orderBy('ordering_key','DESC')->count() ? Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->orderBy('ordering_key','DESC')->first()->term_id : -1;
@@ -154,6 +155,7 @@ class CourseController extends Controller
         ->groupBy('courses.id');
 
         if($request->input('search.value')){
+        
           $courses = $courses->get();
         }
        
