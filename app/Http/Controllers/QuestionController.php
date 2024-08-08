@@ -205,6 +205,7 @@ class QuestionController extends Controller
 
 
         $this->data['programs'] = ProgramModel::getClientProgram();
+        
         $this->data['term_list'] = Terms::getClientTerms();
 
         $this->data['courses'] = Course::getClientCourse();
