@@ -15,6 +15,22 @@
 </div>
 @endif
 
+<style type="text/css">
+  .text-truncate
+  {
+    vertical-align: top;
+  }
+  .remov_buttom_line {
+      border-bottom: 1px;
+  }
+  .readonly-prog {
+      background-color: #f6f6f6;
+  }
+  .readonly-prog:focus, .readonly-prog:focus {
+      background-color: #f6f6f6 !important;
+  }
+  </style>
+
 @if(Session::has('success'))
 <div class="alert alert-success alert-dismissible d-flex align-items-baseline" role="alert">
   <span class="alert-icon alert-icon-lg text-success me-2">
@@ -46,7 +62,7 @@
     <div class="row">
       <div class="col-12">
         <ul class="nav nav-pills" role="tablist">
-          <li class="nav-item" role="presentation">
+          <li class="nav-item me-2" role="presentation">
             <a class="nav-link" 
               href="{{route('user.my_profile')}}" 
               aria-selected="true">
@@ -87,23 +103,24 @@
       </div>
     </div>
     <div class="card mt-3">
-      <div class="card-header">
-        <h5 class="card-title mb-1">{{ __('adminstaticword.Program') }} {{ __('adminstaticword.Details') }}</h5>
-      </div>
-      <div class="card-datatable pe-4 table-responsive" data-ajax-url="{{route('user.student_program_details')}}" data-page="{{ __('adminstaticword.Program') }} {{ __('adminstaticword.Details') }}">
-        <table class="datatables-ajax table">
-          <thead>
-            <tr>
-              <th></th>
-                                <th class="text-truncate">{{ __('adminstaticword.Programs') }}</th>
-                                <th class="text-truncate">{{ __('adminstaticword.roll_no') }}</th>
-                                <th class="text-truncate">{{ __('adminstaticword.SchoolType') }}</th>
-                                <th class="text-truncate">{{ __('adminstaticword.Section') }}</th>
-                                <th class="text-truncate">{{ __('adminstaticword.Stream') }}</th>
-                                <th class="text-truncate">{{ __('adminstaticword.Action') }}</th>
-            </tr>
-          </thead>
-        </table>
+      <div class="card-body">
+        <h6 class="card-title mb-1">{{ __('adminstaticword.Program') }} {{ __('adminstaticword.Details') }}</h6>
+        <hr/>
+        <div class="card-datatable pe-4 table-responsive" data-ajax-url="{{route('user.student_program_details')}}" data-page="{{ __('adminstaticword.Program') }} {{ __('adminstaticword.Details') }}">
+          <table class="datatables-ajax table card-datatable">
+            <thead>
+              <tr>
+                <th></th>
+                <th class="text-truncate">{{ __('adminstaticword.Programs') }}</th>
+                <th class="text-truncate">{{ __('adminstaticword.roll_no') }}</th>
+                <th class="text-truncate">{{ __('adminstaticword.SchoolType') }}</th>
+                <th class="text-truncate">{{ __('adminstaticword.Section') }}</th>
+                <th class="text-truncate">{{ __('adminstaticword.Stream') }}</th>
+                <th class="text-truncate">{{ __('adminstaticword.Action') }}</th>
+              </tr>
+            </thead>
+          </table>
+        </div>
       </div>
     </div>
   </div>

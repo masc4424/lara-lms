@@ -63,6 +63,23 @@ class AnnouncementsContoller extends Controller
 
     $userId = Auth::User()->is_student_view == 'y' ? Auth::User()->student_view_id : Auth::User()->id;
     $currentDate = now();
+    $clientId = Auth::User()->client_id;
+
+    // Retrieve course_id and section_id based on user_id
+    $courseIds = DB::table('adm_tran_course_student')
+        ->where('user_id', $userId)
+        ->where('is_active', 'y')
+        ->pluck('course_id')
+        ->toArray();
+
+    $sectionIds = DB::table('adm_tran_course_student')
+        ->where('user_id', $userId)
+        ->where('is_active', 'y')
+        ->pluck('section_id')
+        ->toArray();
+
+    // Correct way to use dd
+    // dd(['course_id' => $courseIds, 'section_id' => $sectionIds]);
 
     $pages = AnnouncementModel::leftJoin('adm_mst_section as s','s.section_id','adm_tran_announcements.section_id')
     ->leftJoin('users as u','u.id','adm_tran_announcements.created_by')
@@ -98,6 +115,9 @@ class AnnouncementsContoller extends Controller
     ->leftJoin('courses as cour','cour.id','adm_tran_announcements.course_id')
 
     ->where('adm_tran_announcements.is_active', '=', 'y')
+    ->where('adm_tran_announcements.client_id', '=', $clientId)
+    ->whereIn('adm_tran_announcements.course_id', $courseIds)
+    ->whereIn('adm_tran_announcements.section_id', $sectionIds)
    ->where(DB::raw('CURDATE() BETWEEN adm_tran_announcements.publish_on and adm_tran_announcements.expires_on or adm_tran_announcements.expires_on is null'))
    
     ->whereNotNull('t1.term_id')
@@ -175,9 +195,15 @@ class AnnouncementsContoller extends Controller
     if(file_exists(AWS_PATH.'/announcements/'.$row->announcement_file)){
       $filepath = AWS_PATH.'/announcements/'.$row->announcement_file;
 
+      // Get the file extension
+      $extension = pathinfo($filepath, PATHINFO_EXTENSION);
+
+      // Set the new filename
+      $newFileName = 'announcement.' . $extension;
+
     
       //return \Response::download($filepath,$row->announcement_file,$headers);
-      return \Response::download($filepath,$row->announcement_file);
+      return \Response::download($filepath,$newFileName);
     }
   }
 
