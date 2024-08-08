@@ -95,6 +95,8 @@ class CourseTemplateController extends Controller
 
   public function create(Request $request)
   {
+
+   
     if(!permissionCheck(['course_template_create','All Permission'])) {
       return redirect()->back()->withErrors(trans('flash.NoPermission'));
     }
