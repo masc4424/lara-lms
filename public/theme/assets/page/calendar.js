@@ -325,7 +325,7 @@ $( document ).ready(function() {
       initialView: 'dayGridMonth',
       events: fetchEvents,
       plugins: [dayGridPlugin, interactionPlugin, listPlugin, timegridPlugin],
-      editable: true,
+      editable: false,
       dragScroll: true,
       dayMaxEvents: 2,
       eventResizableFromStart: true,
