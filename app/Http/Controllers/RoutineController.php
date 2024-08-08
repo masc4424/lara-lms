@@ -55,6 +55,7 @@ class RoutineController extends Controller
 
   public function fetch_events(Request $request)
   {
+
     $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
 
     $class_event = DB::table('adm_tran_routine as routine')
@@ -193,13 +194,14 @@ class RoutineController extends Controller
     $this->data['term_list'] = Terms::getClientTerms();
      
     $this->data['courses'] = Course::getClientCourse();
+
     $this->data['sections'] = SectionModel::getClientSection();
     $this->data['users'] = User::getUser(Auth::User()->client_id);
     if($request->isMethod('post')){
       /*Validation*/
       $data = [
         'term_id'=>'required',
-        'program_id' => 'required',
+        //'program_id' => 'required',
         'course_id' => 'required',
         'section_id'=>'required',
         'instructor_id'=>'required',
@@ -244,7 +246,7 @@ class RoutineController extends Controller
           'online_platform' => $request->online_platform,
           'routine_categories'=>'Classes',
           'term_id'=>$request->term_id,
-          'program_id'=>$request->program_id,
+          //'program_id'=>$request->program_id,
           'course_id'=>$request->course_id,
           'section_id'=>$request->section_id,
           'user_id'=>$request->instructor_id,
@@ -335,7 +337,7 @@ class RoutineController extends Controller
         }
       }
       catch(Exception $e) {
-        //dd($e);
+        dd($e);
 
           DB::rollback(); 
           return back();
