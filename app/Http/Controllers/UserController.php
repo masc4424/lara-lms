@@ -1368,7 +1368,7 @@ class UserController extends Controller
             DB::commit();
           }
           
-          return \Response::json(['status' => 'true', 'success'=> trans('flash.Added'), 'success_details'=> trans('flash.AddedSuccessfully')]);
+          return \Response::json(['status' => 'true', 'success'=> trans('flash.Added'), 'success_details'=> trans('flash.RoleAssignedSuccess')]);
         }
         catch(Exception $e) {
           DB::rollback(); 
@@ -1465,7 +1465,7 @@ class UserController extends Controller
 
             DB::commit();
           }
-          return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated'), 'success_details'=> trans('flash.UpdatedSuccessfully')]);
+          return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated'), 'success_details'=> trans('flash.RoleAssignedUpdate')]);
         }
         catch(Exception $e) {
           DB::rollback(); 
