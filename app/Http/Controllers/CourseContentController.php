@@ -780,14 +780,14 @@ class CourseContentController extends Controller
       DB::beginTransaction();
       try {
         CourseStructureContentSessionModel::where('created_by', Auth::User()->id)->where('is_recent','1')->update(['is_recent' => NULL]);
-        $temp_course_structure_content_session_id = DB::table('adm_tran_course_structure_content_session AS cscs')
-                                                            ->join('adm_trn_temp_copy_content as temp_cc', 'temp_cc.course_structure_content_session_id', '=', 'cscs.course_structure_content_session_id')
-                                                            ->where('temp_cc.user_id', Auth::user()->id)
-                                                            ->where('temp_cc.action', 'm')
-                                                            ->pluck('cscs.course_structure_content_session_id');
-        if(!empty($temp_course_structure_content_session_id)) {
-          CourseStructureContentSessionModel::whereIn('course_structure_content_session_id', $temp_course_structure_content_session_id)->delete();
-        }
+        // $temp_course_structure_content_session_id = DB::table('adm_tran_course_structure_content_session AS cscs')
+        //                                                     ->join('adm_trn_temp_copy_content as temp_cc', 'temp_cc.course_structure_content_session_id', '=', 'cscs.course_structure_content_session_id')
+        //                                                     ->where('temp_cc.user_id', Auth::user()->id)
+        //                                                     ->where('temp_cc.action', 'm')
+        //                                                     ->pluck('cscs.course_structure_content_session_id');
+        // if(!empty($temp_course_structure_content_session_id)) {
+        //   CourseStructureContentSessionModel::whereIn('course_structure_content_session_id', $temp_course_structure_content_session_id)->delete();
+        // }
         $temp_copy_content = DB::table('adm_trn_temp_copy_content')->where('user_id',Auth::User()->id);
         if($temp_copy_content->exists()) {
           DB::table('adm_trn_temp_copy_content')->where('user_id',Auth::User()->id)->delete();
@@ -817,8 +817,17 @@ class CourseContentController extends Controller
       $this->data['contents'] = DB::table('adm_tran_course_structure_content_session as cscs')
                                   ->join('adm_trn_temp_copy_content as cpy_con','cpy_con.course_structure_content_session_id','cscs.course_structure_content_session_id')
                                   ->join('adm_tran_course_content as cc', 'cscs.course_content_id', '=', 'cc.course_content_id')
+                                  ->where('cpy_con.user_id',Auth::User()->id)
                                   ->selectRaw("GROUP_CONCAT(cc.media_title SEPARATOR  ',') as media_title")
                                   ->first();
+      $this->data['terms'] = Course::join('adm_trn_course_user as cu', 'cu.course_id', 'courses.id')
+                      ->join('adm_trn_term as t', 't.term_id', 'courses.term_id')
+                      ->where('t.is_active', 'y')
+                      ->where('cu.user_id', Auth::User()->id)
+                      ->where('courses.client_id', Auth::User()->client_id)
+                      ->groupBy('courses.term_id')
+                      ->select(['t.term_id', 't.term_name','t.is_admission'])
+                      ->get();
       $this->data['courses'] =  Course::join('adm_trn_term','adm_trn_term.term_id','courses.term_id')
                         ->join('adm_mst_university_program_course as upc','upc.mst_courses_id','courses.mst_courses_id')
                         ->join('adm_mst_university_program as up','up.university_program_id','upc.university_program_id')
