@@ -1679,7 +1679,7 @@ class AjaxController extends Controller
         {
         $courses = $courses->whereIn('up.academic_struct_id',$parentChildAccount);
         }   
-        $courses = $courses->pluck('courses.title');
+        $courses = $courses->pluck('courses.title','courses.id');
 
         return response()->json($courses);
     }
