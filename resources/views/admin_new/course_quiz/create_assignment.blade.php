@@ -183,7 +183,7 @@ $have_same_marks = isset($examination_configuration_details) ? ($examination_con
 								</div>
 							</div>
 							<div class="form-group mt-2 px-1">
-								<input class="form-control effect_on question-marks" type="text" name="question_marks[0]" value="" placeholder="Enter the marks for each question" {{$have_same_marks != 'on' ? 'disabled' : ''}}/>
+								<input class="form-control effect_on question-marks" type="text" name="question_marks[0]" value="" placeholder="Enter the marks for each question" {{$have_same_marks != 'on' ? 'disabled' : ''}} oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)"/>
 							</div>
 						</div>
 
