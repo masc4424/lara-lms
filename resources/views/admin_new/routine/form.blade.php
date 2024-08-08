@@ -204,7 +204,7 @@
             <div class="col-md mb-md-0">
               <label for="duration" class="form-label">Duration (in minutes) <span class="text-danger">*</span></label>
               <div class="form-group mb-2">
-                <input type="number" id="duration" name="duration" class="form-control" placeholder="60" value="60">
+                <input type="number" id="duration" name="duration" class="form-control" placeholder="60" value="60" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)">
               </div>
             </div>
           </div>
