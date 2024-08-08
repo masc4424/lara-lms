@@ -85,7 +85,7 @@
 
           <div class="col-md-6">
             <div class="form-group mb-2">
-              <label for="title" class="form-label">{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Type') }} <span class="text-danger">*</span></label>
+              <label for="title" class="form-label">{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Type') }} </label>
                 <select id="course_type_id" name="course_type_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select a level">
                   <option value="">Select a Course Type</option>
                   
