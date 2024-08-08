@@ -751,6 +751,7 @@ class BulkImportContoller extends Controller
       }
       else if($slug== 'course_master')
       {
+        $this->data['title'] = __('adminstaticword.course_master');
         return view(view_admin.'.bulk_import.showuploadedData_course_master',$this->data);
       }
       else if($slug== 'active_course')
