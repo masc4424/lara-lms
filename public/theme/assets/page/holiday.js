@@ -139,6 +139,7 @@ $(function () {
         type: 'POST',
         success: function(response) {
           $('.modal[data-id="commonModal"]').modal('hide');
+          console.log(response);
           if(response.errors) {
             Swal.fire({
               title: 'Warning',
