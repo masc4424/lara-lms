@@ -86,7 +86,6 @@ class UserController extends Controller
         if(!empty($parentChildAccount)){
           $users = $users->whereIn('asur.academic_struct_id',$parentChildAccount);
         }
-        //$users = $users->where('asur.academic_struct_id',Auth::User()->last_login_auth_struct);
                  
         if($request->mobile_no)
         {
