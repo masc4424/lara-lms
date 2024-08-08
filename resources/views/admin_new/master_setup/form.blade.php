@@ -49,3 +49,18 @@
   </div>
 </div>
 @endif
+@if($header_code == "master_setup_semester_type")
+<div class="col-md-12 mb-3">
+  <label for="dobBackdrop" class="form-label">{{ __('adminstaticword.Semester') }} {{ __('adminstaticword.nature') }}</label>
+  <div class="form-group">
+    <select id="semester_nature_id" name="semester_nature_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Semester') }} {{ __('adminstaticword.nature') }}">
+      <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Semester') }} {{ __('adminstaticword.nature') }}</option>
+      @if(isset($semester_nature) && !empty($semester_nature))
+        @foreach($semester_nature as $sn)
+        <option value="{{$sn->semester_nature_id}}" {{(isset($row) && ($sn->semester_nature_id==$row->semester_nature_id)) ? 'selected="selected"' : ''}}>{{$sn->name}}</option>
+        @endforeach
+      @endif
+    </select>
+  </div>
+</div>
+@endif
