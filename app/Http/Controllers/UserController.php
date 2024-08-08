@@ -59,7 +59,7 @@ class UserController extends Controller
   */
   public function index(Request $request)
   {
-
+    $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
     if ($request->ajax()) {
       try {
         sleep(1);
@@ -82,11 +82,10 @@ class UserController extends Controller
                         ->orWhereNull('users.suppot_user_type');
                       });
                     
-        $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+        
         if(!empty($parentChildAccount)){
           $users = $users->whereIn('asur.academic_struct_id',$parentChildAccount);
         }
-        //$users = $users->where('asur.academic_struct_id',Auth::User()->last_login_auth_struct);
                  
         if($request->mobile_no)
         {
@@ -1369,7 +1368,7 @@ class UserController extends Controller
             DB::commit();
           }
           
-          return \Response::json(['status' => 'true', 'success'=> trans('flash.Added'), 'success_details'=> trans('flash.AddedSuccessfully')]);
+          return \Response::json(['status' => 'true', 'success'=> trans('flash.Added'), 'success_details'=> trans('flash.RoleAssignedSuccess')]);
         }
         catch(Exception $e) {
           DB::rollback(); 
@@ -1466,7 +1465,7 @@ class UserController extends Controller
 
             DB::commit();
           }
-          return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated'), 'success_details'=> trans('flash.UpdatedSuccessfully')]);
+          return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated'), 'success_details'=> trans('flash.RoleAssignedUpdate')]);
         }
         catch(Exception $e) {
           DB::rollback(); 

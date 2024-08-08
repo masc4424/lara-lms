@@ -268,7 +268,7 @@ class ExamTemplateController extends Controller
     $this->data['course_list'] = Course::getInfo();
     $this->data['exam_type'] = 'exam';
     $this->data['exam_type_arr'] = ['exam'=>'e','quiz'=>'q','assignment'=>'a'];
-    $this->data['exam_type_text'] = __('adminstaticword.exam');
+    $this->data['exam_type_text'] = __('adminstaticword.Exam');
     if($request->type == 'quiz') {
       $this->data['exam_type_text'] = __('adminstaticword.Quiz');
     } else if($request->type == 'assignment') {

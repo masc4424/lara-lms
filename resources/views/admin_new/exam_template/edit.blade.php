@@ -48,13 +48,13 @@
 								<div class="col-md-6">
 									<div class="form-group mb-3">
 										<label for="defaultFormControlInput" class="form-label">{{__('adminstaticword.number_of_set')}}</label>
-										<input type="number" name="number_of_set" value="{{$per_info->number_of_set}}" min="0" maxlength="150" class="form-control" placeholder="{{ __('adminstaticword.number_of_set')}}" required >
+										<input type="number" name="number_of_set" value="{{$per_info->number_of_set}}" min="0" maxlength="150" class="form-control" placeholder="{{ __('adminstaticword.number_of_set')}}" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)" required >
 									</div>
 								</div>
 								<div class="col-md-6">
 									<div class="form-group mb-3">
 										<label for="defaultFormControlInput" class="form-label">{{__('adminstaticword.suffle_set')}}</label>
-										<input type="number" name="number_of_suffle_set" value="{{$per_info->number_of_suffle_set}}" min="0" maxlength="150" class="form-control" placeholder="{{ __('adminstaticword.suffle_set')}}" required >
+										<input type="number" name="number_of_suffle_set" value="{{$per_info->number_of_suffle_set}}" min="0" maxlength="150" class="form-control" placeholder="{{ __('adminstaticword.suffle_set')}}" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)" required >
 									</div>
 								</div>
 							</div>
