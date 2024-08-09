@@ -789,7 +789,7 @@ class UserController extends Controller
      */
     public function delete(Request $request, $id)
     {
-      if(!permissionCheck(['staff.delete','All Permission'])) {
+      if(!permissionCheck(['staff_update','All Permission'])) {
         if ($request->ajax()) {
           return response()->json(['error' => trans('flash.NoPermission')]);
         } else {

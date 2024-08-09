@@ -15,6 +15,7 @@ use App\AcademicStructModel;
 use Illuminate\Http\Request;
 
 use App\Course;
+use App\CommonModel;
 
 
 
@@ -36,31 +37,88 @@ class AnnouncementsContoller extends Controller
         return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
       }
       if ($request->ajax()) {
-      $pages = DB::table('adm_tran_announcements as ca')
-                      ->leftJoin('users as u','u.id','ca.created_by')
-                      ->leftJoin('adm_mst_section as s','s.section_id','ca.section_id')
-                      ->where('ca.client_id', Auth::User()->client_id)
-                      //->where('ca.course_id', $id)
-                      ->select(['announcements_id', 'ca.course_id', 'ca.name as title', 'ca.description', 'ca.is_active', 's.name as section_name'])
-                      ->selectRaw("CONCAT(u.fname, ' ', u.lname) AS created_by");
-      // if(isset($request->sortby) && $request->sortby) {
-      //   if($request->sortby == 'id_desc') {
-      //     $pages = $pages->orderBy('cp.course_page_id', 'desc');
-      //   } else if($request->sortby == 'date_asc') {
-      //     $pages = $pages->orderBy('cp.publish_on', 'asc');
-      //   } else {
-      //     $pages = $pages->orderBy('cp.publish_on', 'desc');
-      //   }
-      // }
+        
+      // $pages = DB::table('adm_tran_announcements as ca')
+      //                 ->leftJoin('users as u','u.id','ca.created_by')
+      //                 ->leftJoin('adm_mst_section as s','s.section_id','ca.section_id')
+      //                 ->where('ca.client_id', Auth::User()->client_id)
+      //                 //->where('ca.course_id', $id)
+      //                 ->select(['announcements_id', 'ca.course_id', 'ca.name as title', 'ca.description', 'ca.is_active', 's.name as section_name'])
+      //                 ->selectRaw("CONCAT(u.fname, ' ', u.lname) AS created_by");
+      // // if(isset($request->sortby) && $request->sortby) {
+      // //   if($request->sortby == 'id_desc') {
+      // //     $pages = $pages->orderBy('cp.course_page_id', 'desc');
+      // //   } else if($request->sortby == 'date_asc') {
+      // //     $pages = $pages->orderBy('cp.publish_on', 'asc');
+      // //   } else {
+      // //     $pages = $pages->orderBy('cp.publish_on', 'desc');
+      // //   }
+      // // }
+      //$pages = AnnouncementModel::leftjoin('');
+
+      $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+
+
+        $query = DB::table('adm_tran_announcements AS a')
+          ->select('cu.course_user_id', 'a.*','s.name as section_name')
+          ->select(['a.announcements_id', 'a.course_id', 'a.name as title', 'a.description', 'a.is_active', 's.name as section_name'])
+          
+          ->leftJoin('adm_trn_course_user AS cu', function ($join) {
+              $join->on('cu.course_id', '=', 'a.course_id')
+                  ->orWhereNull('a.course_id');
+              $join->on('cu.section_id', '=', 'a.section_id')
+                  ->orWhereNull('a.section_id');
+          })
+          ->leftJoin('courses AS c', 'c.id', '=', 'cu.course_id')
+          ->leftJoin('adm_mst_university_program_course AS upc', 'upc.mst_courses_id', '=', 'c.mst_courses_id')
+          ->leftJoin('adm_mst_university_program_course_semester AS upcs', 'upcs.university_program_course_id', '=', 'upc.university_program_course_id')
+          ->leftJoin('adm_mst_section AS s', 's.section_id', '=', 'cu.section_id')
+          ->leftJoin('adm_mst_program AS p', 'p.program_id', '=', 'upcs.program_id')
+          ->where(function ($query) use ($parentChildAccount) {
+              $query->where(function ($subQuery) use ($parentChildAccount) {
+                  $subQuery->whereNotNull('a.academic_struct_id');
+                        if(!empty($parentChildAccount)) {
+                          $subQuery->whereNotIn('a.academic_struct_id', $parentChildAccount);
+                        }
+              })
+              ->orWhereNull('a.academic_struct_id');
+          })
+          ->where(function ($query) {
+              $query->where(function ($subQuery) {
+                  $subQuery->whereNotNull('a.program_id')
+                          ->whereNotNull('p.program_id');
+              })
+              ->orWhereNull('a.program_id');
+          })
+          ->where(function ($query) {
+              $query->where(function ($subQuery) {
+                  $subQuery->whereNotNull('a.course_id')
+                          ->whereNotNull('cu.course_id');
+              })
+              ->orWhereNull('a.course_id');
+          })
+          ->where(function ($query) {
+              $query->where(function ($subQuery) {
+                  $subQuery->whereNotNull('a.section_id')
+                          ->whereNotNull('cu.section_id');
+              })
+              ->orWhereNull('a.section_id');
+          })
+          ->where('a.client_id', Auth::user()->client_id)
+          ->where('cu.user_id', Auth::id()); // Add user_id check here
+          //$query = $query->get();
+
+          //dd($query);
+
 
 
       if($request->sortby){
         if($request->sortby == 'date_asc') {
-          $pages = $pages->orderBy('ca.publish_on', 'asc');
+          $query = $query->orderBy('a.publish_on', 'asc');
         } else if($request->sortby == 'date_dsc') {
-          $pages = $pages->orderBy('ca.publish_on', 'desc');
+          $query = $query->orderBy('a.publish_on', 'desc');
         } else {
-          $pages = $pages->orderBy('ca.publish_on', 'desc');
+          $query = $query->orderBy('a.publish_on', 'desc');
         }
       }
       
@@ -70,22 +128,19 @@ class AnnouncementsContoller extends Controller
         if($request->section_id == 'wos')
         {
 
-          $pages = $pages->whereNull('ca.section_id');
+          $query = $query->whereNull('a.section_id');
         }
-        else if($request->section_id == 'All')
-        {
-          $pages = $pages->where('ca.course_id', $id);
-        }
+        
         else
         {
-          $pages = $pages->where('ca.section_id',$request->section_id);
+          $query = $query->where('a.section_id',$request->section_id);
         }
 
       }
-      $pages = $pages->get();
+      $query = $query->get();
 
-      //dd($pages);
-      return DataTables::of($pages)
+      //dd($query);
+      return DataTables::of($query)
             ->addIndexColumn()
             ->addColumn('title', function($row){
               return '<a href="'.route('teacher.announcement.view',$row->announcements_id).'">'.$row->title.'</a>';
