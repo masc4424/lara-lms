@@ -66,7 +66,7 @@
               </select>
             </div> !--}}
             <div class="col-md-3 mb-3">
-              <input type="text" name="exam_name" id="exam_name" value="" placeholder="Examination Name" class="form-control">
+              <input type="text" name="exam_name" id="exam_name" value="" placeholder="Task Name" class="form-control">
             </div>
           </div>
           <div class="justify-content-center mt-3 text-center">
@@ -82,7 +82,7 @@
 </div>
 <div class="card">
   <div class="card-datatable table-responsive">
-    <table class="datatables-ajax table" data-ajax-url="{{route('teacher.mytask.index')}}" data-page="{{__('adminstaticword.Exam')}}">
+    <table class="datatables-ajax table" data-ajax-url="{{route('teacher.mytask.index')}}" data-page="{{__('adminstaticword.Task')}}">
       <thead>
         <tr>
           <th>{{ __('adminstaticword.Task') }} {{ __('adminstaticword.Title') }}</th>
