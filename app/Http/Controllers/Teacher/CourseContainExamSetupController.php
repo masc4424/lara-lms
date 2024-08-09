@@ -346,9 +346,11 @@ class CourseContainExamSetupController extends Controller
         });
       }
       // Add validation for pass_marks
+      
       if ($request->has('pass_marks') && $request->has('total_marks')) {
           foreach ($request->input('pass_marks') as $index => $pass_mark) {
-              $total_marks = $request->input('total_marks')[$index] ?? 0;
+            
+              $total_marks = $request->input('total_marks') ?? 0;
               if ($pass_mark > $total_marks) {
                   $validator->after(function ($validator) {
                       $validator->errors()->add('pass_marks', 'Pass marks cannot exceed total marks');
@@ -357,7 +359,7 @@ class CourseContainExamSetupController extends Controller
               }
           }
       }
-
+      
       if ($validator->fails()) {
         if($request->ajax())
         {
@@ -558,7 +560,7 @@ class CourseContainExamSetupController extends Controller
       // Add validation for pass_marks
       if ($request->has('pass_marks') && $request->has('total_marks')) {
         foreach ($request->input('pass_marks') as $index => $pass_mark) {
-            $total_marks = $request->input('total_marks')[$index] ?? 0;
+            $total_marks = $request->input('total_marks') ?? 0;
             if ($pass_mark > $total_marks) {
                 $validator->after(function ($validator) {
                     $validator->errors()->add('pass_marks', 'Pass marks cannot exceed total marks');
@@ -798,7 +800,7 @@ class CourseContainExamSetupController extends Controller
       // Add validation for pass_marks
       if ($request->has('pass_marks') && $request->has('total_marks')) {
         foreach ($request->input('pass_marks') as $index => $pass_mark) {
-            $total_marks = $request->input('total_marks')[$index] ?? 0;
+            $total_marks = $request->input('total_marks') ?? 0;
             if ($pass_mark > $total_marks) {
                 $validator->after(function ($validator) {
                     $validator->errors()->add('pass_marks', 'Pass marks cannot exceed total marks');
@@ -1060,7 +1062,7 @@ class CourseContainExamSetupController extends Controller
       // Add validation for pass_marks
       if ($request->has('pass_marks') && $request->has('total_marks')) {
         foreach ($request->input('pass_marks') as $index => $pass_mark) {
-            $total_marks = $request->input('total_marks')[$index] ?? 0;
+            $total_marks = $request->input('total_marks') ?? 0;
             if ($pass_mark > $total_marks) {
                 $validator->after(function ($validator) {
                     $validator->errors()->add('pass_marks', 'Pass marks cannot exceed total marks');
@@ -2681,7 +2683,7 @@ class CourseContainExamSetupController extends Controller
         $lebel_result_arr = DB::select('call Child_to_parent_course_structure('.$lid.')');
 
 				/*question label checking*/
-				if(!empty($lebel_result_arr[0]->course_structure_id))
+				/*if(!empty($lebel_result_arr[0]->course_structure_id))
 				{
 				  $questions =$questions->where('tqt.label-0', $lebel_result_arr[0]->course_structure_id);
 				}
@@ -2712,7 +2714,7 @@ class CourseContainExamSetupController extends Controller
 				if(!empty($lebel_result_arr[7]->course_structure_id))
 				{
 				  $questions =$questions->where('tqt.label-7',$lebel_result_arr[7]->course_structure_id);
-				}
+				}*/
 
 
 				//$programs = $questions->selectRaw('adm_tran_question.question_txt as question_db,qutype.name as type,adm_tran_question.question_id,tqt.marks')->get();
