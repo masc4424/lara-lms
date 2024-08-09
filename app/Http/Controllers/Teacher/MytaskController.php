@@ -93,7 +93,7 @@ class MytaskController extends Controller
       if($request->exam_name)
       {
         $examName = $request->exam_name;
-        $sql .= " WHERE adm_tran_examination.name LIKE '%".$examName."%' AND adm_tran_examination.name IS NOT NULL";
+        $sql .= " AND adm_tran_examination.name LIKE '%".$examName."%' AND adm_tran_examination.name IS NOT NULL";
       }
 
       $sql .= " GROUP BY adm_tran_examination.examination_id";
@@ -174,7 +174,7 @@ $examinations = DB::select($sql);
 
         return $btn;
       })
-      ->addColumn('start_time', function($row){
+      ->addColumn('end_at', function($row){
 
           $btn = date("d/m/Y",strtotime($row->end_at));
      
