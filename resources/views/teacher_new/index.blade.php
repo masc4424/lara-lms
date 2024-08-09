@@ -290,9 +290,9 @@ use Carbon\Carbon;
 
         
 
-          <p>Due Date : {{date('d-m-Y',strtotime($value->start_time))}} / 
+          <p>Due Date : {{date('d-m-Y',strtotime($value->end_at))}}  
 
-            {{$message}}
+        {{--   / {{$message}}  !--}}
 
           </p>
         @else

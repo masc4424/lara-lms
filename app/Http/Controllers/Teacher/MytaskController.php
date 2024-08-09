@@ -39,9 +39,9 @@ class MytaskController extends Controller
 
   public function index(Request $request)
   {
-    if(!permissionCheck(['exam_management','All Permission'])){
-      return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
-    }
+    // if(!permissionCheck(['exam_management','All Permission'])){
+    //   return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
+    // }
     if ($request->ajax()) {
 
 
@@ -55,6 +55,7 @@ class MytaskController extends Controller
       `adm_tran_examination`.`name`,
 
       `adm_tran_examination`.`exam_type`,
+      `adm_tran_examination`.`end_at`,
       `adm_tran_examination`.`start_time`,
       adm_tran_examination.start_time AS schedule,
       CASE 
@@ -92,7 +93,7 @@ class MytaskController extends Controller
       if($request->exam_name)
       {
         $examName = $request->exam_name;
-        $sql .= " WHERE adm_tran_examination.name LIKE '%$examName%' AND adm_tran_examination.name IS NOT NULL";
+        $sql .= " WHERE adm_tran_examination.name LIKE '%".$examName."%' AND adm_tran_examination.name IS NOT NULL";
       }
 
       $sql .= " GROUP BY adm_tran_examination.examination_id";
@@ -175,7 +176,7 @@ $examinations = DB::select($sql);
       })
       ->addColumn('start_time', function($row){
 
-          $btn = date("d/m/Y",strtotime($row->start_time));
+          $btn = date("d/m/Y",strtotime($row->end_at));
      
 
         return $btn;
