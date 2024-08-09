@@ -57,7 +57,7 @@ class LoginController extends Controller
 
             if (Auth::User()->status == 1 && $client->is_active=='y')
             {
-                return redirect()->route('admin.index');
+                // return redirect()->route('admin.index');
                 // if(Auth::User()->first_login == 'n')
                 // {
                 //    return redirect()->route('admin.index'); 
@@ -66,6 +66,14 @@ class LoginController extends Controller
                 // {
                 //     return redirect('password/reset');
                 // }
+
+                // if user verified or not
+                if (Auth::User()->verified == 1) {
+                    return redirect()->route('admin.index');
+                } else {
+                    Auth::logout();
+                    return redirect()->route('login')->withErrors(['email' => 'Your Email has not been verified!']);
+                }
             }
             else{
                 Auth::logout();
