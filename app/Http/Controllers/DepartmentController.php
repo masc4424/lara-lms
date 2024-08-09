@@ -50,6 +50,13 @@ class DepartmentController extends Controller
         {
           $department = $department->whereIn('academic_struct_id',$childAccount);
         }
+
+        if($request->name) {
+          $department = $department->where('name', 'like', '%' . $request->name . '%');
+        }
+        if($request->status != '') {
+            $department = $department->where('is_active', $request->status);
+        }
         
         $department = $department->get(['academic_type_id','name as department_name', 'code','academic_struct_id as department_id', 'is_active']);
         //dd($department);
