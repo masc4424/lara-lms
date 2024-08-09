@@ -1036,8 +1036,20 @@ class StudentController extends Controller
                           ->join('adm_mst_courses as mc','mc.mst_courses_id','courses.mst_courses_id')
                           ->join('adm_mst_university_program_course as upc','upc.mst_courses_id','mc.mst_courses_id')
 
+                           ->join('adm_mst_university_program_course_semester as upcs','upcs.university_program_course_id','upc.university_program_course_id')
+
+
+
 
                           ->Join('adm_mst_university_program as program','program.university_program_id','=','upc.university_program_id')
+
+                          ->join('adm_tran_program_student as ps',function($join){
+                            $join->on('ps.user_id','atcs.user_id')
+                            ->on('atcs.term_id','atcs.term_id')
+                            ->on('program.university_program_id','ps.university_program_id')
+                            ->on('ps.program_id','upcs.program_id');
+
+                          })
 
                          ->select('courses.id as courses_id','courses.title as course','term.term_id','term.term_name as term','program.university_program_id','program.name as program')
                          ->where('atcs.user_id', '=' , $id)
