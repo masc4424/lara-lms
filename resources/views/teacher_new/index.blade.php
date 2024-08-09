@@ -24,7 +24,7 @@ use Carbon\Carbon;
 @endif
 <style type="text/css">
   .your-class-height {
-  height: 423px;
+  height: 360px;
 }
 .your-class-table-height {
   height: 330px;
@@ -208,18 +208,18 @@ use Carbon\Carbon;
           </div>
           @else
             <div class="empty-your-class text-center your-class-height">
-              <div class="mt-4">
-                <img class="mt-2 mb-4" src="../../images/default/teacher_dashboard_class.png">
+              <div class="mt-2">
+                <img class="mt-3 mb-3" src="../../images/default/teacher_dashboard_class.png">
               </div>
               <div>
-                <p>No classes scheduled today</p>
+                <p class="mb-0">No classes scheduled today</p>
               </div>
               <div>
                 <h6>Meanwhile, you can go and add study material for your students.</h6>
               </div>
 
-              <div class="mb-1">
-                <a href="{{route('student.course.index')}}" class="btn btn-primary mt-2 mb-4 waves-effect">
+              <div class="mb-0">
+                <a href="{{route('student.course.index')}}" class="btn btn-primary mt-0 mb-2 waves-effect">
                     Go to courses
                 </a>
               </div>
