@@ -342,7 +342,7 @@ class TermsController extends Controller
           DB::beginTransaction();
           try {
               $data = Terms::findOrFail($request->id);
-              $is_update = Terms::where('client_id',Auth::User()->client_id)->update(['is_admission'=>'n']);
+              //$is_update = Terms::where('client_id',Auth::User()->client_id)->update(['is_admission'=>'n']);
               $set_as_addmission_term = Terms::where('term_id',$request->id)->update(['is_admission'=>'y']);
               DB::commit();
 							$status_change = ['module'=>__('adminstaticword.Term'),'title'=>$data->term_name];
