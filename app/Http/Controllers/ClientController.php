@@ -839,7 +839,7 @@ private function copyDefaultFile($defaultFile, $prefix)
 
           $input['client_id'] = $client_id;
           $input['user_type'] = 'c';
-
+          $input['verified'] = 1;
           $input['email_verified_at'] = \Carbon\Carbon::now()->toDateTimeString();
 
 
