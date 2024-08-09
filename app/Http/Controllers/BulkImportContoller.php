@@ -1631,7 +1631,15 @@ class BulkImportContoller extends Controller
        $this->data['slug'] = $slug;
        $this->data['select_validation'] = $select_validation;
 
-        $this->data['title'] = ucfirst(trans($slug)) . ' Configuration';
+       if ($slug == 'course_master') {
+        $this->data['title'] = 'Course Master Configuration'; //Sampurna //9/8/24 because title for course master was coming as course_master configuration
+        } 
+        else if($slug == 'course_student'){
+          $this->data['title'] = 'Course Student Configuration';
+        }
+        else {
+            $this->data['title'] = ucfirst(trans($slug)) . ' Configuration';
+        }
         $this->data['route_list'] = route('bulkimport.index');
         $this->data['is_student'] = true;
         $this->data['required_role'] = false;
