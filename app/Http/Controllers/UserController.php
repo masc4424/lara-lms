@@ -341,7 +341,7 @@ class UserController extends Controller
         $insertData['rcity_id'] = $request->rcity_id;
         $insertData['rpin_code'] = $request->rpin_code;
         $insertData['password'] = Hash::make($password);
-        $insertData['email_verified_at'] = \Carbon\Carbon::now()->toDateTimeString();
+        //$insertData['email_verified_at'] = \Carbon\Carbon::now()->toDateTimeString();
         $insertData['client_id'] = Auth::user()->client_id;
         $insertData['user_type'] = 'op'; 
         $insertData['role']=null;

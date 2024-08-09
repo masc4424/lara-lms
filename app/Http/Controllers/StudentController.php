@@ -280,7 +280,7 @@ class StudentController extends Controller
           $insertData['rcity_id'] = $request->rcity_id;
           $insertData['rpin_code'] = $request->rpin_code;
           $insertData['password'] = Hash::make($password);
-          $insertData['email_verified_at'] = \Carbon\Carbon::now()->toDateTimeString();
+          //$insertData['email_verified_at'] = \Carbon\Carbon::now()->toDateTimeString();
           $insertData['client_id'] = Auth::user()->client_id;
           $insertData['user_type'] = 's'; 
           $insertData['role']=$request->role ? $request->role : DB::table('roles')->where('client_id',Auth::User()->client_id)->where('student_specific','y')->orderBy('id','asc')->first()->id;
