@@ -1097,8 +1097,8 @@ function loadDT(table_id, config)
     info          : config.info,
     bDestroy      : true,
     initComplete  : function() {
-      $('.dataTables_filter input[type="search"]').css({'display' : 'inline-block', 'font-size' : '0.9375rem' });
-      var $sb = $(".dataTables_filter input[type='search']");
+      $(table_id).parents('.dataTables_wrapper').find('input[type="search"]').css({'display' : 'inline-block', 'font-size' : '0.9375rem' });
+      var $sb =  $(table_id).parents('.dataTables_wrapper').find("input[type='search']");
       // remove current handler
       $sb.off();
       // Add key hander
@@ -1112,7 +1112,7 @@ function loadDT(table_id, config)
       $sb.next(btn).remove();
       $sb.after(btn);
       btn.on("click", function (evtObj) {
-          $(table_id).DataTable().search($sb.val()).draw();
+        $(table_id).DataTable().search($sb.val()).draw();
       });
       
     },
