@@ -118,7 +118,7 @@ class FaqController extends Controller
 
                     $returnurl = route('master_setup.index').'?code=master_setup_faq';
 
-                    return \Response::json(['status' => 'true', 'returnurl' => $returnurl, 'success'=> trans('flash.UpdatedSuccessfully',['module'=>__('adminstaticword.Faq')]), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>$request->question])]);
+                    return \Response::json(['status' => 'true', 'returnurl' => $returnurl, 'success'=> trans('flash.Updated',['module'=>__('adminstaticword.Faq')]), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>$request->question])]);
                     
                }
                catch(Exception $e)

@@ -39,9 +39,9 @@ class MytaskController extends Controller
 
   public function index(Request $request)
   {
-    if(!permissionCheck(['exam_management','All Permission'])){
-      return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
-    }
+    // if(!permissionCheck(['exam_management','All Permission'])){
+    //   return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
+    // }
     if ($request->ajax()) {
 
             $student_id = Auth::User()->is_student_view == 'y' ? Auth::User()->student_view_id : Auth::User()->id;
@@ -115,17 +115,30 @@ $examinations = DB::select($sql);
     return DataTables::of($student_exams)
       ->addIndexColumn()
 
- 
+        ->addColumn('end_at', function($row){
+
+          $btn = date("d/m/Y",strtotime($row->end_at));
+     
+
+        return $btn;
+      })
 
       ->addColumn('action', function($row){
-
+        $exam_type = '';
+                    if($row->exam_type == 'e'){
+                        $exam_type = 'Examination';
+                    } else if($row->exam_type == 'q'){
+                        $exam_type = 'Quiz';
+                    } else if($row->exam_type == 'a'){
+                        $exam_type = 'Assignment';
+                    }
         
         $action = 'N/A';
                     if($row->exam_scheduled_status == 'yet_to_start'){
-                        $action = '<form class="pre-process-examination" name="pre_process_examination" method="post" action="'.Route("myexams.preprocessing",["slug" => str_slug($row->name),"id" => $row->examination_id]).'")">'.csrf_field().'<div class="text-right mt-0 "><button type="submit" name="processed_examination" class="btn btn-primary waves-effect waves-light btn-sm">Start Exam</button></div></form>';
+                        $action = '<form class="pre-process-examination" name="pre_process_examination" method="post" action="'.Route("myexams.preprocessing",["slug" => str_slug($row->name),"id" => $row->examination_id]).'")">'.csrf_field().'<div class="text-right mt-0 "><button type="submit" name="processed_examination" class="btn btn-primary waves-effect waves-light btn-sm">Start '.$exam_type.'</button></div></form>';
                     }
                     else if($row->exam_scheduled_status == 'resume_exam'){
-                        $action = '<form class="pre-process-examination" name="pre_process_examination" method="post" action="'.Route("myexams.resume_exam",["slug" => str_slug($row->name),"id" => $row->examination_id]).'")">'.csrf_field().'<div class="text-right mt-0 "><button type="submit" name="processed_examination" class="btn btn-primary waves-effect waves-light btn-sm">Resume Exam</button></div></form>';
+                        $action = '<form class="pre-process-examination" name="pre_process_examination" method="post" action="'.Route("myexams.resume_exam",["slug" => str_slug($row->name),"id" => $row->examination_id]).'")">'.csrf_field().'<div class="text-right mt-0 "><button type="submit" name="processed_examination" class="btn btn-primary waves-effect waves-light btn-sm">Resume '.$exam_type.'</button></div></form>';
                     }
                     else if($row->exam_scheduled_status == 'expired'){
                         $action = '<form class="pre-process-examination" name="pre_process_examination" method="post" action="#")">'.csrf_field().'<div class="text-right mt-0 "><button type="button" name="processed_examination" class="btn btn-danger waves-effect waves-light btn-sm">Expired</button></div></form>';
@@ -140,7 +153,7 @@ $examinations = DB::select($sql);
 
                                 $action = '<div class="text-right mt-0 d-flex gap-2">
                                 <a href="'.route("myexams.result", $row->assign_exam_student_id).'" class="btn btn-primary waves-effect waves-light btn-sm me-auto" title="Show Result"><i class="fa fa-id-card-o"></i> Show Result</a>
-                                <a id="view-exam-paper" href="'.route('myexams.view_exam_paper', $row->assign_exam_student_id).'" class="btn btn-primary waves-effect waves-light btn-sm" title="View Exam Paper">View Exam Paper</a>
+                                <a id="view-exam-paper" href="'.route('myexams.view_exam_paper', $row->assign_exam_student_id).'" class="btn btn-primary waves-effect waves-light btn-sm" title="View Exam Paper">View '.$exam_type.' Paper</a>
                             </div>';
 
                             }
@@ -159,7 +172,7 @@ $examinations = DB::select($sql);
                             </div>';
                         }
                     } else {
-                            $action = '<form class="pre-process-examination" name="pre_process_examination" method="post"" action="'.Route("myexams.preprocessing",["slug" => str_slug($row->name),"id" => $row->examination_id]).'")">'.csrf_field().'<div class="text-right mt-0 "><button type="submit" name="processed_examination" class="btn btn-primary waves-effect waves-light btn-sm">Start Exam</button></div></form>';
+                            $action = '<form class="pre-process-examination" name="pre_process_examination" method="post"" action="'.Route("myexams.preprocessing",["slug" => str_slug($row->name),"id" => $row->examination_id]).'")">'.csrf_field().'<div class="text-right mt-0 "><button type="submit" name="processed_examination" class="btn btn-primary waves-effect waves-light btn-sm">Start '.$exam_type.'</button></div></form>';
                     }
 
                     return $action;

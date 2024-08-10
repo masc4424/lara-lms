@@ -14,7 +14,7 @@ use Carbon\Carbon;
 @endsection
 <style type="text/css">
   .your-class-height {
-  height: 423px;
+  height: 360px;
 }
 .your-class-table-height {
   height: 330px;
@@ -201,18 +201,18 @@ use Carbon\Carbon;
             </div>
           @else
             <div class="empty-your-class text-center your-class-height">
-              <div class="mt-2">
-                <img class="mt-2 mb-4" src="../../images/default/student_dashboard_class.png">
+              <div class="mt-0">
+                <img class="mt-1 mb-1" src="../../images/default/student_dashboard_class.png">
               </div>
               <div>
-                <p>No classes scheduled today</p>
+                <p class="mb-0">No classes scheduled today</p>
               </div>
               <div>
                 <h6>Meanwhile, you can go and complete your courses.</h6>
               </div>
 
-              <div class="mb-1">
-                <a href="{{route('student.course.index')}}" class="btn btn-primary mt-2 mb-4 waves-effect">
+              <div class="mb-0">
+                <a href="{{route('student.course.index')}}" class="btn btn-primary mt-0 mb-2 waves-effect">
                     Go to courses
                 </a>
               </div>
@@ -281,9 +281,9 @@ use Carbon\Carbon;
 
             
 
-              <p>Due Date : {{date('d-m-Y',strtotime($value->start_time))}} / 
+              <p>Due Date : {{date('d-m-Y',strtotime($value->end_at))}} {{-- / 
 
-                {{$message}}
+                {{$message}} !--}}
 
               </p>
 

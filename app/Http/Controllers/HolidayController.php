@@ -177,7 +177,7 @@ class HolidayController extends Controller
           );
           $data->update($input);
           DB::commit();
-          return \Response::json(['status' => 'true', 'success'=> trans('flash.UpdatedSuccessfully',['module'=>__('adminstaticword.Holiday')]), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>$request->name])]);
+          return \Response::json(['status' => 'true', 'success'=> trans('flash.updated',['module'=>__('adminstaticword.Holiday')]), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>$request->name])]);
         }
         catch(Exception $e) {
           DB::rollback(); 

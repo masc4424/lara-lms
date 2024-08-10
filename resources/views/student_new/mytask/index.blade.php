@@ -82,7 +82,7 @@
 </div>!--}}
 <div class="card">
   <div class="card-datatable table-responsive">
-    <table class="datatables-ajax table" data-ajax-url="{{route('student.mytask.index')}}" data-page="{{__('adminstaticword.Exam')}}">
+    <table class="datatables-ajax table" data-ajax-url="{{route('student.mytask.index')}}" data-page="{{__('adminstaticword.Task')}}">
       <thead>
         <tr>
           <th>{{ __('adminstaticword.Task') }} {{ __('adminstaticword.Title') }}</th>

@@ -41,10 +41,10 @@ class ProgramModel extends Model
         $client_id = Auth::User()->client_id;
 
         $result = ProgramModel::where('client_id',$client_id)->where('is_active','y');
-        if(!empty($parentChildAccount))
-        {
-            $result = $result->whereIn('academic_struct_id',$parentChildAccount);
-        }
+        // if(!empty($parentChildAccount))
+        // {
+        //     $result = $result->whereIn('academic_struct_id',$parentChildAccount);
+        // }
 
         $result = $result->get();
         return $result;

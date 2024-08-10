@@ -342,7 +342,7 @@ class TermsController extends Controller
           DB::beginTransaction();
           try {
               $data = Terms::findOrFail($request->id);
-              $is_update = Terms::where('client_id',Auth::User()->client_id)->update(['is_admission'=>'n']);
+              //$is_update = Terms::where('client_id',Auth::User()->client_id)->update(['is_admission'=>'n']);
               $set_as_addmission_term = Terms::where('term_id',$request->id)->update(['is_admission'=>'y']);
               DB::commit();
 							$status_change = ['module'=>__('adminstaticword.Term'),'title'=>$data->term_name];
@@ -906,7 +906,7 @@ class TermsController extends Controller
                 `upc`.`university_program_course_id` = `upcs`.`university_program_course_id` AND upcs.program_id = t1.program_id
         LEFT JOIN courses AS c
         ON
-            c.mst_courses_id = upc.mst_courses_id AND c.program_id = upcs.program_id AND c.term_id = ".$term_id."
+            c.mst_courses_id = upc.mst_courses_id AND t1.program_id = upcs.program_id AND c.term_id = ".$term_id."
         GROUP BY
             t1.university_program_id,
             t1.program_id;

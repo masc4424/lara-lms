@@ -43,8 +43,9 @@ class FaqController extends Controller
                 // Only include faq entries where users_support_students is 'y'
                 return $query->where('faqs.users_support_students', 'y');
             })
-          ->where('faqs.client_id', Auth::User()->client_id)
-          ->where('faqs.is_active','y')
+          ->where('faqs.is_active','y');
+          $faqCategories = $faqCategories->where('faqs.client_id', Auth::User()->client_id)
+          ->orwhere('faqs.client_id', '1')         
           ->get();
 
           $this->data['category_html'] = $this->makeHtml($faqCategories);
@@ -64,6 +65,7 @@ class FaqController extends Controller
                 return $query->where('adm_tran_faq.users_support_students', 'y');
             })
         ->where('adm_tran_faq.client_id', Auth::User()->client_id)
+        ->orwhere('adm_tran_faq.client_id', '1')
         ->where('adm_tran_faq.is_active','y')
 
         ->orderBy('adm_tran_faq.faq_id')->get();

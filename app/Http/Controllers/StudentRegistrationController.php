@@ -90,11 +90,37 @@ class StudentRegistrationController extends Controller
       try
       {
         $university_program_id= $request->university_program_id;
-        $lest_term_id = '-1';
+
+
+        
+
+
+        $result = DB::table('adm_mst_university_program as up')
+          ->join('adm_mst_university_program_course as upc', 'upc.university_program_id', '=', 'up.university_program_id')
+          ->join('adm_mst_university_program_course_semester as upcs', 'upcs.university_program_course_id', '=', 'upc.university_program_course_id')
+          ->join('adm_mst_program as p', 'p.program_id', '=', 'upcs.program_id')
+          ->join('adm_trn_term as t', 't.semester_type_id', '=', 'p.semester_type_id')
+          ->where('up.university_program_id', $university_program_id)
+          ->select('up.university_program_id', 'up.name', DB::raw('MAX(t.term_id) as max_term_id'));
+
+          $lest_term_id = $result->first()->max_term_id ? $result->first()->max_term_id : -1;
+          
+          //dd($lest_term_id);
+          
+
+/*
         if(Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->exists())
         {
+
+          $universityProgramId = 24;
+
+          
+
+
           $lest_term_id = Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->orderBy('ordering_key','DESC')->first()->term_id;
         }
+
+        */
         $subQuery = DB::table('adm_tran_program_student as ps1')->select('user_id', DB::raw('MAX(term_id) as term_id'))->groupBy('user_id');
         $secondMaxterm = DB::table('adm_tran_program_student as ps2')
         ->joinSub($subQuery, 'ps1_', function($join) {
