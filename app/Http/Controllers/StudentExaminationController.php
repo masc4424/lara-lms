@@ -1048,7 +1048,7 @@ class StudentExaminationController extends Controller
 
             $total_questions = ExaminationQuestionModel::where('examination_id', '=', $examination_info->examination_id)->count();
          
-
+            
             $exam_session = [
             
             'examination_id' => $examination_info->examination_id, 
@@ -1081,17 +1081,16 @@ class StudentExaminationController extends Controller
                     }              
                 }
             }
-            else
+            /*else
             {
-                $examination_question_groups[$key]->examination_questions = '';
+                $examination_question_groups[$key]->examination_questions = ''; // Commented error code
+            }*/
+            
+            
+            if ($examination_question_groups->isEmpty()) {
+                Session::flash('error', "Question Not found");
+                return redirect()->route('exam_setup');
             }
-
-            if(empty($examination_question_groups)) {
-                return redirect()->route('admin.exam_setup');
-            }
-
-
-        
         
             return view('front.question_paper_template.t1',compact('exam_session','examination_question_groups','examination_info','type'));
         }        
