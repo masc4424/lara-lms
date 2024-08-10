@@ -54,7 +54,7 @@ class MasterSetupController extends Controller
         $results = app("App\\".$model_name)::get();
       }
       else if($header_code=='master_setup_section'){
-        $results = app("App\\".$model_name)::leftJoin('adm_tran_academic_struct','adm_tran_academic_struct.academic_struct_id','adm_mst_section.academic_struct_id')->where('adm_mst_section.is_program_section','n')->where('adm_mst_section.client_id', Auth::user()->client_id)->get(['adm_mst_section.*','adm_tran_academic_struct.name as struct_name']);
+        $results = app("App\\".$model_name)::leftJoin('adm_tran_academic_struct','adm_tran_academic_struct.academic_struct_id','adm_mst_section.academic_struct_id')->where('adm_mst_section.is_program_section','n')->where('adm_mst_section.client_id', Auth::user()->client_id)->select(['adm_mst_section.*','adm_tran_academic_struct.name as struct_name']);
       }
       /////////////////////////////// Start For FAQ Section ////////////////////////////////
       else if($header_code=='master_setup_faq'){
@@ -73,14 +73,15 @@ class MasterSetupController extends Controller
         )->orderBy('atf.faq_id', 'desc');
         if(Auth::user()->client_id != "1")
         {
-          $results = $results->where('atf.client_id', Auth::user()->client_id);
-          $results = $results->orwhere('atf.client_id', '1');
+          $results = $results->where(function($query) {
+            $query->where('atf.client_id', Auth::user()->client_id)
+                  ->orWhere('atf.client_id', 1);
+          });
         }
-        $results = $results->get();
       }
       /////////////////////////////// End For FAQ Section ////////////////////////////////
       else if($header_code=='master_setup_semester_type') {
-        $results = app("App\\".$model_name)::leftJoin('adm_mst_semester_nature','adm_mst_semester_nature.semester_nature_id','adm_mst_semester_type.semester_nature_id')->where('adm_mst_semester_type.client_id', Auth::user()->client_id)->get(['adm_mst_semester_type.*','adm_mst_semester_nature.name as nature_name']);
+        $results = app("App\\".$model_name)::leftJoin('adm_mst_semester_nature','adm_mst_semester_nature.semester_nature_id','adm_mst_semester_type.semester_nature_id')->where('adm_mst_semester_type.client_id', Auth::user()->client_id)->select(['adm_mst_semester_type.*','adm_mst_semester_nature.name as nature_name']);
       }
       else {
         $results = app("App\\".$model_name)::where('client_id', Auth::user()->client_id);
@@ -90,6 +91,34 @@ class MasterSetupController extends Controller
       }
       return DataTables::of($results)
         ->addIndexColumn()
+        ->filter(function ($query) use ($request, $header_code) {
+          if ($request->has('search') && $request->search['value'] != '') {
+              $search = $request->search['value'];
+              if($header_code=='master_setup_section') 
+              {
+                $query->where('adm_mst_section.name', 'like', "%{$search}%")
+                      ->orWhere('adm_tran_academic_struct.name', 'like', "%{$search}%");
+              } 
+              else if($header_code=='master_setup_semester_type') 
+              {
+                $query->where('adm_mst_semester_type.name', 'like', "%{$search}%")
+                      ->orWhere('adm_mst_semester_nature.name', 'like', "%{$search}%");
+              }
+              else if($header_code=='master_setup_faq') 
+              {
+                $query->where(function($query) use ($search) {
+                  $query->where('atf.question', 'like', "%{$search}%")
+                        ->orWhere('amfc.name', 'like', "%{$search}%");
+                });
+              }
+              else 
+              {
+                $query->where('name', 'like', "%{$search}%");
+              }
+              
+              
+          }
+        })
         ->addColumn('name', function($row) use($primary_key, $master_setup, $header_code) {
           if($header_code=='master_setup_section') {
             return '<div class="d-flex flex-column">'.$row->name.(($row->is_default=='y') ? ' (Default)' : '').'<small class="emp_post text-truncate text-muted">'.$row->struct_name.'</small></div>';
