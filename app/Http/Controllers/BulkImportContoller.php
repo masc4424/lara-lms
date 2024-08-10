@@ -903,7 +903,6 @@ class BulkImportContoller extends Controller
 
   public function blukImporStaff(Request $request,$slug) 
   {
-
     $uploaded_file_name=$request->file('formFile')->getClientOriginalName();
 
     $collection = Excel::toCollection([], $request->file('formFile'))->first();
@@ -924,6 +923,7 @@ class BulkImportContoller extends Controller
     $created_by=Auth::User()->id;
     $updated_by=Auth::User()->id;
     $client_id=Auth::User()->client_id;
+    $course_id=$request->course_id;
 
     if(($slug == 'staff') || ($slug == 'teacher'))
     {
@@ -980,13 +980,14 @@ class BulkImportContoller extends Controller
       "status"=>$status,
       "academic_group_id"=>Auth::User()->academic_group_id,
       "academic_struct_id"=>Auth::User()->last_login_auth_struct ? Auth::User()->last_login_auth_struct :Auth::User()->academic_struct_id,
+      "course_id"=>$course_id,
       "created_by"=>$created_by,
       "updated_by"=>$updated_by,
       'client_id'=>$client_id);
 
     }
    
-
+//dd($header_data);
     $header_id=DB::table('adm_tran_bulk_import_header')->insertGetId($header_data);
     
 
