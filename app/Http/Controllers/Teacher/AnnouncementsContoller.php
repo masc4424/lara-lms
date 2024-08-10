@@ -61,7 +61,7 @@ class AnnouncementsContoller extends Controller
 
         $query = DB::table('adm_tran_announcements AS a')
           ->select('cu.course_user_id', 'a.*','s.name as section_name')
-          ->select(['a.announcements_id', 'a.course_id', 'a.name as title', 'a.description', 'a.is_active', 's.name as section_name'])
+          ->select(['a.announcements_id', 'a.course_id', 'a.name as title', 'a.description', 'a.is_active', 's.name as section_name','a.created_by'])
           
           ->leftJoin('adm_trn_course_user AS cu', function ($join) {
               $join->on('cu.course_id', '=', 'a.course_id')
@@ -153,12 +153,18 @@ class AnnouncementsContoller extends Controller
                           <a href="'.route('teacher.announcement.view', $row->announcements_id).'" class="dropdown-item">'.__('adminstaticword.View').' '.__('adminstaticword.Announcements').'</a>
                           <div class="dropdown-divider"></div>
                             <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->announcements_id.'" data-action="'.route('teacher.course.change_status_active').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Activate" : "Inactivate").'</a>
-                            <div class="dropdown-divider"></div>
+                            ';
+
+                          if($row->created_by == Auth::user()->id){
+                            $btn .='<div class="dropdown-divider"></div>
                             <form class="form-delete" id="form_delete_' . $row->announcements_id . '" data-title="' . $row->title . '" action="' . route("teacher.course.delete", ['id' => $row->announcements_id, 'pid' => $row->announcements_id]) . '" method="post">
                               ' . csrf_field() . '
                               <button type="submit" class="dropdown-item text-danger">Delete</button>
-                            </form>
-                        </div>
+                            </form>';
+                          }
+                            
+
+                        $btn .='</div>
                         </div>';
                
                 return $btn;
