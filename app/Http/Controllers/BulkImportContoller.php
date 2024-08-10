@@ -1599,6 +1599,12 @@ class BulkImportContoller extends Controller
             'c7' => 'Is Allocate'
           );
       }
+
+      elseif($slug == 'student_register')
+      {
+         Session::flash('error', "Configuration not required");
+        return redirect(Route('bulkimport.index'));
+      }
       
 
       

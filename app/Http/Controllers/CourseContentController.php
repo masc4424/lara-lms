@@ -103,7 +103,7 @@ class CourseContentController extends Controller
                                         ->join('adm_tran_course_template as ct1', 'adm_tran_course_structure.course_template_id', 'ct1.course_template_id')
                                         ->leftJoin('adm_tran_course_template as ct2','ct2.parent_course_template_id','ct1.course_template_id')
                                         ->where('course_id', $course->id);
-                                        
+                                      
       if($section_id) {
         $structures = $structures->where('adm_tran_course_structure.section_id',$section_id);
       }

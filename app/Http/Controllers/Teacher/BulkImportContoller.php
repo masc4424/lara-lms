@@ -1388,6 +1388,11 @@ class BulkImportContoller extends Controller
             'c5' => 'Is Multiple Days'
           );
       }
+      elseif($slug == 'student_register')
+      {
+         Session::flash('error', "Configuration not required");
+        return redirect(Route('teacher.bulkimport.index'));
+      }
       
 
       
