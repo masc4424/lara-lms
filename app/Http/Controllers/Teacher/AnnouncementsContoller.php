@@ -105,7 +105,8 @@ class AnnouncementsContoller extends Controller
               ->orWhereNull('a.section_id');
           })
           ->where('a.client_id', Auth::user()->client_id)
-          ->where('cu.user_id', Auth::id()); // Add user_id check here
+          ->where('cu.user_id', Auth::id()) // Add user_id check here
+          ->groupBy('a.announcements_id');
           //$query = $query->get();
 
           //dd($query);
