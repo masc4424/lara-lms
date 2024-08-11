@@ -65,4 +65,18 @@ class SectionModel extends Model
         return $course_users;
 
     }
+
+    public static function getSectionListByCourse($course_id = null){
+      $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+
+        $section = DB::table('adm_trn_course_user as cu');
+        $section = $section->join('adm_mst_section', 'cu.section_id','adm_mst_section.section_id');
+        
+        $section = $section->where('cu.course_id', $course_id);
+        $section = $section->where('cu.user_id', Auth::user()->id);
+        
+        $section = $section->groupBy('adm_mst_section.section_id');
+        $section = $section->select('adm_mst_section.name','adm_mst_section.section_id')->get();
+        return $section;
+    }
 }
