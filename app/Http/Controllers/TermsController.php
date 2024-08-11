@@ -69,7 +69,7 @@ class TermsController extends Controller
 
 
 													if(permissionCheck(['terms_update','All Permission'])){
-														$btn .= '<a href="javascript:;" class="dropdown-item change-admission" data-id="'.$row->term_id.'" data-action="'.route('terms.change_admission').'" data-inverse-status="'.($row->is_admission=='n' ? "y" : "n").'">'.($row->is_admission=='n' ? "Set for Admission" : "Set for Admission").'</a>';
+														$btn .= '<a href="javascript:;" class="dropdown-item change-admission" data-id="'.$row->term_id.'" data-action="'.route('terms.change_admission').'" data-inverse-status="'.($row->is_admission=='n' ? "y" : "n").'">'.($row->is_admission=='n' ? "Set for Admission" : "Inactive for Admission").'</a>';
 														$btn .= '<div class="dropdown-divider"></div>';
 														$btn .= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->term_id.'" data-action="'.route('terms.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Activate" : "Inactivate").'</a>';
 													}
@@ -343,10 +343,12 @@ class TermsController extends Controller
           try {
               $data = Terms::findOrFail($request->id);
               //$is_update = Terms::where('client_id',Auth::User()->client_id)->update(['is_admission'=>'n']);
-              $set_as_addmission_term = Terms::where('term_id',$request->id)->update(['is_admission'=>'y']);
+              $set_as_addmission_term = Terms::where('term_id',$request->id)->update(['is_admission'=>$request->status]);
               DB::commit();
-							$status_change = ['module'=>__('adminstaticword.Term'),'title'=>$data->term_name];
-              return response()->json(['success' => ($data->is_active == 'y') ? trans('flash.StatusActive', $status_change) : trans('flash.StatusInactive', $status_change)]);
+              $data1 = Terms::findOrFail($request->id);
+
+							$status_change = ['module'=>__('adminstaticword.Term'),'title'=>$data1->term_name];
+              return response()->json(['success' => ($data1->is_admission == 'y') ? 'Registration Status - '. ' ' .trans('flash.StatusActive', $status_change) : 'Registration Status - '. ' ' .trans('flash.StatusInactive', $status_change)]);
           }   
           catch(Exception $e) {   
               DB::rollback(); 
