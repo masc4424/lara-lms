@@ -1246,12 +1246,17 @@ class CourseController extends Controller
         ->rawColumns(['action'])
         ->make(true); 
       } else {
-        $course_details= Course::find($id);
+        //$course_details= Course::find($id);
         $students = User::join('adm_student','adm_student.user_id','users.id')
                       ->join('adm_tran_program_student as ps','ps.user_id','adm_student.user_id')
                       ->join('adm_mst_university_program as up','up.university_program_id','ps.university_program_id')
                       ->join('adm_mst_university_program_course as upc','upc.university_program_id','up.university_program_id')
-                      ->join('courses as c','c.mst_courses_id','upc.mst_courses_id')
+
+                      ->join('courses as c',function($join){
+                        $join->on('c.mst_courses_id','upc.mst_courses_id')
+                        ->on('ps.term_id','c.term_id');
+                      })
+
                       ->leftJoin('adm_tran_course_student as cs',function($join) use($id){
                         $join->on('adm_student.user_id','cs.user_id')
                         ->where('cs.course_id',$id);
@@ -1261,8 +1266,8 @@ class CourseController extends Controller
                       ->where('c.id',$id)
                       ->where('users.client_id', Auth::User()->client_id)
                       ->where('users.status','1')                  
-                      ->where('users.is_deleted','n')
-                      ->where(['ps.term_id' => $course_details->term_id]);
+                      ->where('users.is_deleted','n');
+                      //->where(['ps.term_id' => $course_details->term_id]);
 
                       if($request->input('section_id'))
                       {
