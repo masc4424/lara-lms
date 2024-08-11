@@ -178,6 +178,9 @@ class AuthController extends Controller
                         'email' => $user->getmail()
                     ])->first();
                 if($auth){
+
+                    // Update email flag //
+                    $update = User::where('id',$auth->id)->update(['verified' => 1, 'email_verified_at' => date('Y-m-d H:i:s')]);
                     Auth::login($auth);
                     return redirect('/');
                 } else {
