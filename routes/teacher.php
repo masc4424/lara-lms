@@ -34,7 +34,7 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 
 		Route::any('/move/{id}','QuestionController@move')->name('teacher.question.move');
 
-		Route::any('/updatestore/{id}','QuestionController@updatestore')->name('teacher.question.updatestore');
+		Route::any('/updatestore/{id}/{sourse_from_id?}','QuestionController@updatestore')->name('teacher.question.updatestore');
 
 
 
