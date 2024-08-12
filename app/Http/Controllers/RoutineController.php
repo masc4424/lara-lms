@@ -60,10 +60,6 @@ class RoutineController extends Controller
 
     $class_event = DB::table('adm_tran_routine as routine')
                           ->join('adm_tran_routine_header as routine_head','routine.routine_header_id','routine_head.routine_header_id')
-
-
-
-
                           ->join('adm_mst_section as section',function($join) use($parentChildAccount){
                               $join->on('section.section_id','routine.section_id');
                               if(!empty($parentChildAccount))
@@ -74,16 +70,10 @@ class RoutineController extends Controller
                               });
                               }  
                           })
-
                           ->join('users as u', 'u.id', 'routine_head.user_id')
-
                           ->leftJoin('adm_mst_program as program','routine.program_id','program.program_id')
                           ->leftJoin('courses','routine.course_id','courses.id')
-                         
                           ->leftJoin('adm_tran_venue as v', 'v.venue_id', 'routine.location');
-
-
-
                           if($request->programId)
                           {
                            
@@ -591,21 +581,18 @@ class RoutineController extends Controller
 
 
       $shedule_list = RoutineHeaderModel::join('adm_trn_term as t','t.term_id','adm_tran_routine_header.term_id')
-                          ->join('adm_mst_program as p','p.program_id','adm_tran_routine_header.program_id') 
+                          ->leftJoin('adm_mst_program as p','p.program_id','adm_tran_routine_header.program_id') 
                           ->join('courses as c','c.id','adm_tran_routine_header.course_id')
-                       
-
                           ->join('adm_mst_section as s',function($join) use($parentChildAccount){
                               $join->on('s.section_id','adm_tran_routine_header.section_id');
                               if(!empty($parentChildAccount))
                               {
-                              $join->where(function($con) use($parentChildAccount){
-                              $con->whereIn('s.academic_struct_id',$parentChildAccount)
-                              ->orWhereNull('s.academic_struct_id');
-                              });
+                                $join->where(function($con) use($parentChildAccount){
+                                $con->whereIn('s.academic_struct_id',$parentChildAccount)
+                                  ->orWhereNull('s.academic_struct_id');
+                                });
                               }  
                           })
-
                           ->join('users','users.id','adm_tran_routine_header.user_id');
 
           if($request->term_id)
@@ -614,7 +601,7 @@ class RoutineController extends Controller
           }
           if($request->program_id)
           {
-            $shedule_list =$shedule_list->where('p.program_id',$request->program_id);
+            $shedule_list =$shedule_list->where('adm_tran_routine_header.program_id',$request->program_id);
           }
           if($request->course_id)
           {
