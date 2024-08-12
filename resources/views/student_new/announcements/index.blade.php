@@ -1,5 +1,5 @@
 @extends(view_student.'/layouts.master')
-
+@section('title', __('adminstaticword.Announcement'))
 @section('body')
 
 @if(Session::has('success'))

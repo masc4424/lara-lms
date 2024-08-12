@@ -399,6 +399,7 @@ $(document).on('click', '.form-open', function() {
         $('input[name="section_id"]').val(section_id);
         if($('#detail').length>0) initCkeditor('detail')
         loadPlayer();
+        loadModalSelect2();
       }
     },
     error: function(XMLHttpRequest, textStatus, errorThrown) {

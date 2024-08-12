@@ -351,6 +351,31 @@ class CourseContainExamSetupController extends Controller
         });
       }
 
+      // Add validation for pass_marks
+      if ($request->has('pass_marks') && $request->has('total_marks')) {
+        foreach ($request->input('pass_marks') as $index => $pass_mark) {
+            $total_marks = $request->input('total_marks') ?? 0;
+            if ($pass_mark > $total_marks) {
+                $validator->after(function ($validator) {
+                    $validator->errors()->add('pass_marks', 'Pass marks cannot exceed total marks');
+                });
+                break;
+            }
+        }
+      }
+
+      if ($request->has('max_attempt_question') && $request->has('total_number_question')) {
+        foreach ($request->input('max_attempt_question') as $index => $max_attempt_question) {
+            $total_number_question = $request->input('total_number_question')[$index] ?? 0;
+            if ($max_attempt_question > $total_number_question) {
+                $validator->after(function ($validator) {
+                    $validator->errors()->add('max_attempt_question', 'Max Attempt Questions cannot exceed Total number of Questions');
+                });
+                break;
+            }
+        }
+      }
+
       if ($validator->fails()) {
         if($request->ajax())
         {
@@ -563,6 +588,31 @@ class CourseContainExamSetupController extends Controller
         });
       }
 
+      // Add validation for pass_marks
+      if ($request->has('pass_marks') && $request->has('total_marks')) {
+        foreach ($request->input('pass_marks') as $index => $pass_mark) {
+            $total_marks = $request->input('total_marks') ?? 0;
+            if ($pass_mark > $total_marks) {
+                $validator->after(function ($validator) {
+                    $validator->errors()->add('pass_marks', 'Pass marks cannot exceed total marks');
+                });
+                break;
+            }
+        }
+      }
+
+      if ($request->has('max_attempt_question') && $request->has('total_number_question')) {
+        foreach ($request->input('max_attempt_question') as $index => $max_attempt_question) {
+            $total_number_question = $request->input('total_number_question')[$index] ?? 0;
+            if ($max_attempt_question > $total_number_question) {
+                $validator->after(function ($validator) {
+                    $validator->errors()->add('max_attempt_question', 'Max Attempt Questions cannot exceed Total number of Questions');
+                });
+                break;
+            }
+        }
+      }
+
       if ($validator->fails()) {
         if($request->ajax())
         {
@@ -766,6 +816,8 @@ class CourseContainExamSetupController extends Controller
   {
     $this->data['per_info'] = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')->select('adm_tran_examination.*','ec.examination_configuration_id','ec.exam_template_type','ec.map_template_id','ec.schedule_type','ec.total_marks','ec.publish_date','ec.end_date','ec.submission_type')->find($examination_id);
 
+    //dd($this->data['per_info']);
+
      $sum_of_duration = $request->input('duration') ? array_sum($request->input('duration')) : null;
 
     //dd($this->data['per_info']);
@@ -790,6 +842,32 @@ class CourseContainExamSetupController extends Controller
           $validator->errors()->add('name', 'Name already exist');
         });
       }
+
+      // Add validation for pass_marks
+      if ($request->has('pass_marks') && $request->has('total_marks')) {
+        foreach ($request->input('pass_marks') as $index => $pass_mark) {
+            $total_marks = $request->input('total_marks') ?? 0;
+            if ($pass_mark > $total_marks) {
+                $validator->after(function ($validator) {
+                    $validator->errors()->add('pass_marks', 'Pass marks cannot exceed total marks');
+                });
+                break;
+            }
+        }
+      }
+
+      if ($request->has('max_attempt_question') && $request->has('total_number_question')) {
+        foreach ($request->input('max_attempt_question') as $index => $max_attempt_question) {
+            $total_number_question = $request->input('total_number_question')[$index] ?? 0;
+            if ($max_attempt_question > $total_number_question) {
+                $validator->after(function ($validator) {
+                    $validator->errors()->add('max_attempt_question', 'Max Attempt Questions cannot exceed Total number of Questions');
+                });
+                break;
+            }
+        }
+      }
+
       if ($validator->fails()) {
         if($request->ajax())
         {
@@ -1035,6 +1113,32 @@ class CourseContainExamSetupController extends Controller
           $validator->errors()->add('name', 'Name already exist');
         });
       }
+
+      // Add validation for pass_marks
+      if ($request->has('pass_marks') && $request->has('total_marks')) {
+        foreach ($request->input('pass_marks') as $index => $pass_mark) {
+            $total_marks = $request->input('total_marks') ?? 0;
+            if ($pass_mark > $total_marks) {
+                $validator->after(function ($validator) {
+                    $validator->errors()->add('pass_marks', 'Pass marks cannot exceed total marks');
+                });
+                break;
+            }
+        }
+      }
+
+      if ($request->has('max_attempt_question') && $request->has('total_number_question')) {
+        foreach ($request->input('max_attempt_question') as $index => $max_attempt_question) {
+            $total_number_question = $request->input('total_number_question')[$index] ?? 0;
+            if ($max_attempt_question > $total_number_question) {
+                $validator->after(function ($validator) {
+                    $validator->errors()->add('max_attempt_question', 'Max Attempt Questions cannot exceed Total number of Questions');
+                });
+                break;
+            }
+        }
+      }
+      
       if ($validator->fails()) {
         if($request->ajax())
         {

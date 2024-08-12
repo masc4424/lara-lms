@@ -1,5 +1,5 @@
 @extends(view_student.'/layouts.master')
-
+@section('title', __('adminstaticword.Holiday'))
 @section('body')
 
 @if(Session::has('success'))
@@ -69,12 +69,12 @@
             </div>
             
             <div class="justify-content-center mt-3 text-center">
-              <button class="btn btn-primary waves-effect waves-light" type="button" id="filter">
-                <i class="ti ti-eye me-1"></i>{{ __('adminstaticword.Search') }}
-              </button>
               <a href="" class="btn btn-label-primary waves-effect">
-              {{ __('adminstaticword.Reset') }}
+                Reset
               </a>
+              <button class="btn btn-primary waves-effect waves-light m-1" type="button" id="filter">
+                {{ __('adminstaticword.Search') }}
+              </button>
             </div>
           </form>
 

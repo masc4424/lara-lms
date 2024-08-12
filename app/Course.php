@@ -155,7 +155,21 @@ class Course extends Model
     {
         $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
         $sql = new Course();
+
+        if(Auth::User()->user_type == 't')
+        {
+            $results = $results->join('adm_trn_course_user as cu',function($join){
+                $join->on('cu.course_id','courses.id')
+                ->where('courses.user_id',Auth::User()->id);
+            });
+        }
+
+
         $sql = $sql->join('adm_mst_university_program_course as upc','upc.mst_courses_id','courses.mst_courses_id');
+
+        $sql = $sql->join('adm_mst_university_program_course_semester as upcs','upcs.university_program_course_id','upc.university_program_course_id');
+
+
         $sql = $sql->join('adm_mst_university_program as up','up.university_program_id','upc.university_program_id');
 
         if(!empty($parentChildAccount))
@@ -164,7 +178,7 @@ class Course extends Model
         }  
         if($program_id)
         {
-            $sql = $sql->where('courses.program_id',$program_id);
+            $sql = $sql->where('upcs.program_id',$program_id);
 
         }
         if($term_id)
