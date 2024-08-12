@@ -893,8 +893,8 @@ FROM
         else null END as option_value,
         bih.client_id,
         bid.bulk_import_details_id,
-        CASE WHEN q.question_type_id = 1 THEN CASE WHEN adm_incr.id = 1 AND bid.c6 = 'option1' THEN 'on' WHEN adm_incr.id = 2 AND bid.c6 = 'option2' THEN 'on' WHEN adm_incr.id = 3 AND bid.c6 = 'option3' THEN 'on' WHEN adm_incr.id = 4 AND bid.c6 = 'option4' THEN 'on' ELSE 'off'
-END WHEN q.question_type_id = 2 THEN CASE WHEN adm_incr.id = 1 AND bid.c6 = 'option1' THEN 'on' WHEN adm_incr.id = 2 AND bid.c6 = 'option2' THEN 'on' WHEN adm_incr.id = 3 AND bid.c6 = 'option3' THEN 'on' WHEN adm_incr.id = 4 AND bid.c6 = 'option4' THEN 'on' ELSE 'off'
+        CASE WHEN q.question_type_id = 1 THEN CASE WHEN adm_incr.id = 1 AND bid.c6 = 'option 1' THEN 'on' WHEN adm_incr.id = 2 AND bid.c6 = 'option 2' THEN 'on' WHEN adm_incr.id = 3 AND bid.c6 = 'option 3' THEN 'on' WHEN adm_incr.id = 4 AND bid.c6 = 'option 4' THEN 'on' ELSE 'off'
+END WHEN q.question_type_id = 2 THEN CASE WHEN adm_incr.id = 1 AND bid.c6 = 'option 1' THEN 'on' WHEN adm_incr.id = 2 AND bid.c6 = 'option 2' THEN 'on' WHEN adm_incr.id = 3 AND bid.c6 = 'option 3' THEN 'on' WHEN adm_incr.id = 4 AND bid.c6 = 'option 4' THEN 'on' ELSE 'off'
 END WHEN q.question_type_id = 5 THEN 'on' WHEN q.question_type_id = 7 THEN 'on' ELSE 'on'
 END AS is_correct
 FROM

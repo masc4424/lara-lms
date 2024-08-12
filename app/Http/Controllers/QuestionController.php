@@ -46,6 +46,7 @@ use App\ProgramModel;
 use App\CourseTemplateModel;
 use App\CourseStructureModel;
 use App\RemarkSearchKeyModel;
+use App\CommonModel;
 
 
 
@@ -82,11 +83,15 @@ class QuestionController extends Controller
           ->selectRaw("program_id, name as question, is_active, 'Semister II +5 more' AS question_type")
           ->get();*/
 
+          $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+
           $questions = new QuestionModel;
           $questions = $questions->leftJoin('adm_tran_question_tagging as tqt','tqt.question_id','adm_tran_question.question_id');
           $questions = $questions->leftJoin('courses as c','c.id','tqt.courses_id');
           $questions = $questions->leftJoin('adm_mst_question_type_label as qutype','qutype.question_type_label_id','adm_tran_question.question_type_label_id');
           $questions = $questions->leftJoin('adm_tran_paragraph_contain as pc','pc.paragraph_contain_id','adm_tran_question.paragraph_contain_id');
+
+
           $questions = $questions->joinSub('select paragraph_contain_id,min(question_id) as min_question_id
           from adm_tran_question where paragraph_contain_id is not null group by paragraph_contain_id','minpgqt','minpgqt.paragraph_contain_id','=','adm_tran_question.paragraph_contain_id','left');
           if($request->examination_name_id)
@@ -97,10 +102,7 @@ class QuestionController extends Controller
           {
             $questions =$questions->where('c.term_id',$request->term_id);
           }
-          if($request->program_id)
-          {
-            $questions =$questions->where('c.program_id',$request->program_id);
-          }
+        
           if($request->course_id)
           {
             $questions =$questions->where('tqt.courses_id',$request->course_id);
@@ -141,7 +143,13 @@ class QuestionController extends Controller
           $questions = $questions->where('adm_tran_question.client_id',Auth::User()->client_id);
           $questions = $questions->where('adm_tran_question.question_type_id','!=',11);
 
-          $programs = $questions->orderBy('pg_question_type_id','DESC')->select('adm_tran_question.question_id','adm_tran_question.question_txt as question_db','adm_tran_question.is_active','qutype.name as question_type','pc.contain',DB::raw("if(`pc`.`paragraph_contain_id` is not null,minpgqt.min_question_id,`tqt`.`question_id`) as pg_question_type_id"),'tqt.question_id as actual_question_id');
+
+          if(!empty($parentChildAccount))
+          {
+            $questions = $questions->whereIn('c.academic_struct_id',$parentChildAccount);
+          }
+
+          $programs = $questions->groupBy('adm_tran_question.question_id')->orderBy('pg_question_type_id','DESC')->select('adm_tran_question.question_id','adm_tran_question.question_txt as question_db','adm_tran_question.is_active','qutype.name as question_type','pc.contain',DB::raw("if(`pc`.`paragraph_contain_id` is not null,minpgqt.min_question_id,`tqt`.`question_id`) as pg_question_type_id"),'tqt.question_id as actual_question_id');
           if($request->search['value'])
           {
              
