@@ -75,43 +75,38 @@ class StudentController extends Controller
       {
         sleep(1);
         $users = User::join('model_has_roles as mhr','mhr.model_id','users.id')
-        
-
-        ->join('roles as r','r.id','mhr.role_id')
-        ->join('adm_tran_program_student as ps',function($join){
-          $join->on('ps.user_id','users.id')
-          ->where('ps.is_active','y');
-        })
-        ->join('adm_mst_university_program as up','up.university_program_id','ps.university_program_id')
-        ->leftJoin('adm_trn_client_role as cr','cr.client_role_id','r.client_role_id')
-
-        ->where('users.is_deleted','n');
-        if(!empty($parentChildAccount))
-        {
-          $users = $users->whereIn('up.academic_struct_id',$parentChildAccount);
-        }
-        
-
-
-        if($request->mobile_no)
-        {
-        $users =$users->where('users.mobile','like','%'.$request->mobile_no.'%');
-        }
-        if($request->email)
-        {
-        $users =$users->where('users.email','like','%'.$request->email.'%');
-        }
-        if($request->role)
-        {
-        $users =$users->where('r.id',$request->role);
-        } 
-        if($request->status!='')
-        {
-          $users =$users->where('users.status',$request->status);
-        }
+                     ->join('roles as r','r.id','mhr.role_id')
+                     ->join('adm_tran_program_student as ps',function($join) {
+                        $join->on('ps.user_id','users.id')
+                             ->where('ps.is_active','y');
+                      })
+                      ->join('adm_mst_university_program as up','up.university_program_id','ps.university_program_id')
+                      ->leftJoin('adm_trn_client_role as cr','cr.client_role_id','r.client_role_id')
+                      ->where('users.is_deleted','n')
+                      ->where('users.client_id',Auth::User()->client_id);
+                      if(!empty($parentChildAccount))
+                      {
+                        $users = $users->whereIn('up.academic_struct_id',$parentChildAccount);
+                      }
+                      if($request->mobile_no)
+                      {
+                        $users =$users->where('users.mobile','like','%'.$request->mobile_no.'%');
+                      }
+                      if($request->email)
+                      {
+                        $users =$users->where('users.email','like','%'.$request->email.'%');
+                      }
+                      if($request->role)
+                      {
+                        $users =$users->where('r.id',$request->role);
+                      } 
+                      if($request->status!='')
+                      {
+                        $users =$users->where('users.status',$request->status);
+                      }
         $users = $users->select('users.*')
-        ->selectRaw("GROUP_CONCAT(if(r.system_create='y',r.name,cr.role_name) SEPARATOR ',') as role_name")
-        ->groupBy('users.id');
+                       ->selectRaw("GROUP_CONCAT(if(r.system_create='y',r.name,cr.role_name) SEPARATOR ',') as role_name")
+                       ->groupBy('users.id');
        
         return DataTables::of($users)
           ->addIndexColumn()
