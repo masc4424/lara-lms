@@ -24,7 +24,9 @@ class CourseContentController extends Controller
 {
   public function content(Request $request, $id)
   {
+
     $userId = Auth::User()->is_student_view == 'y' ? Auth::User()->student_view_id : Auth::User()->id;
+     
     $course = Course::find($id);
     $section_id = NULL;
     if($course->contain_seperation == 'n' && DB::table('adm_tran_course_student')->where('course_id', $id)->where('user_id', $userId)->exists())

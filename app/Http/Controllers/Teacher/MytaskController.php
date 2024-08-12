@@ -51,6 +51,7 @@ class MytaskController extends Controller
 
         SELECT
       ec.examination_configuration_id,
+      ec.end_date,
       adm_tran_examination.examination_id,
       `adm_tran_examination`.`name`,
 
@@ -89,7 +90,7 @@ class MytaskController extends Controller
       ON
           t_s_status.examination_id = adm_tran_examination.examination_id";
                 
-      $sql .= " WHERE DATE(adm_tran_examination.start_time) = CURDATE()";
+      $sql .= " WHERE DATE(adm_tran_examination.start_time) <= CURDATE()";
       if($request->exam_name)
       {
         $examName = $request->exam_name;
@@ -174,15 +175,15 @@ $examinations = DB::select($sql);
 
         return $btn;
       })
-      ->addColumn('end_at', function($row){
+      ->addColumn('end_date', function($row){
 
-          $btn = date("d/m/Y",strtotime($row->end_at));
+          $btn = date("d/m/Y",strtotime($row->end_date));
      
 
         return $btn;
       })
 
-       ->rawColumns(['duration','marks','action','exam_type','start_time','status'])
+       ->rawColumns(['duration','marks','action','exam_type','end_date','status'])
       ->make(true);
     } 
     else 

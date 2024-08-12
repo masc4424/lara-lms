@@ -115,9 +115,9 @@ $examinations = DB::select($sql);
     return DataTables::of($student_exams)
       ->addIndexColumn()
 
-        ->addColumn('end_at', function($row){
+        ->addColumn('end_date', function($row){
 
-          $btn = date("d/m/Y",strtotime($row->end_at));
+          $btn = date("d/m/Y",strtotime($row->end_date));
      
 
         return $btn;
@@ -209,7 +209,7 @@ $examinations = DB::select($sql);
         return $btn;
       })
 
-       ->rawColumns(['duration','marks','action','exam_type','start_time','status'])
+       ->rawColumns(['duration','marks','action','exam_type','end_date','status'])
       ->make(true);
     } 
     else 
