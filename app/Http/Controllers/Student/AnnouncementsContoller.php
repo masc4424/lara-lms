@@ -154,7 +154,7 @@ class AnnouncementsContoller extends Controller
       
       $this->data['title'] = __('adminstaticword.Announcements');
 
-      $this->data['courses'] = Course::getClientCourse();
+      $this->data['courses'] = Course::courseListForStudent();
 
       return view(view_student.'.announcements.index',$this->data);
     }
