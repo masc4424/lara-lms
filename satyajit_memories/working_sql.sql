@@ -428,11 +428,7 @@ SELECT
         bih.academic_struct_id,
         up.university_program_id,
         u_stu.id as user_id,
-<<<<<<< HEAD
-        23 as term_id,
-=======
         term.term_id as term_id,
->>>>>>> arivoo-sabir
         p.program_id,
         bih.client_id,
         'y' as is_active,
@@ -453,19 +449,11 @@ SELECT
 
     JOIN adm_mst_program as p on p.name=bid.c5 and p.client_id = u.client_id and p.program_id = upcs.program_id
 
-<<<<<<< HEAD
-    /*JOIN(
-
-        SELECT
-        MAX(t.term_id) AS term_id,
-        t.semester_type_id
-=======
     JOIN(
 
         SELECT
         MAX(t.term_id) AS term_id,
         t.semester_type_id,
->>>>>>> arivoo-sabir
         t.client_id
         FROM
         adm_trn_term AS t
@@ -482,11 +470,7 @@ SELECT
 
 
         ) as term on p.semester_type_id = term.semester_type_id and p.client_id = term.client_id
-<<<<<<< HEAD
-     */   
-=======
         
->>>>>>> arivoo-sabir
     WHERE
         bid.rand_upload_lock = var_rand_upload_lock 
         ) as t1
