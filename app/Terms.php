@@ -73,9 +73,13 @@ class Terms extends Model
                     ->groupBy('t.term_id')
                     ->get();
     } else {
-      $sql = new Terms();
-      return $sql->where('client_id', '=' , Auth::User()->client_id)
-									->get(['term_id','term_name']);
+      return Course::join('adm_trn_term as t','t.term_id','courses.term_id')
+                    ->select(['t.term_id', 't.term_name'])
+                    ->where('courses.client_id', '=' , Auth::User()->client_id)
+                    ->where('t.client_id', '=' , Auth::User()->client_id)
+                    ->where('t.is_active', '=' , 'y')
+                    ->groupBy('t.term_id')
+                    ->get();
     }
 
     
