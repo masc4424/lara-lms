@@ -33,9 +33,6 @@ class CourseStructureHelper
               {
                   CourseStructureHelper::$html .= '<ul>';
                   foreach($contents as $content) {
-                    if($user_type == 's' && ($content['code'] =='quiz' || $content['code'] == 'assignment') && !getexaminationStateForStudent($content['media_content'])){
-                      continue;
-                    }
                     if($content['course_structure_id'] == $itemBranch["course_structure_id"])
                     {
                         $activeContent = ($content['course_structure_content_session_id']==$cid) ? 'class="jtree-active"' : '';
