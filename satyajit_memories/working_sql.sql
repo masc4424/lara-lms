@@ -1,90 +1,44 @@
 BEGIN
- 
-SELECT bih.module_name into @module_name from adm_tran_bulk_import_details as bid 
-JOIN adm_tran_bulk_import_header as bih 
-on bih.bulk_import_header_id = bid.bulk_import_header_id
-WHERE bid.rand_upload_lock = var_rand_upload_lock
-GROUP by bid.bulk_import_header_id LIMIT 1;
 
- 
+DROP TEMPORARY TABLE IF EXISTS temp_child_relation;
+CREATE TEMPORARY TABLE temp_child_relation
 
-CASE(@module_name)
-WHEN 'staff' THEN
-    
-  INSERT INTO `users`(`fname`, `mname`, `lname`, `full_name`,username, `dob`, `mobile`
-    , `email`, `password`, `role`,`user_type`,`client_id`,`last_login_role`
-    ,academic_struct_id,last_login_auth_struct,academic_group_id,`verified`
-    ,`braintree_id`,`bulk_data_transfer_lock`,gender_id,gender,employee_id)
-
-SELECT
-    bid.c1 as fname
-    ,bid.c2 as mname
-    ,bid.c3 as lname
-    ,concat(bid.c1,' ',if(bid.c2 is NOT null,bid.c2,' '),' ',if(bid.c3 is NOT null,bid.c3,' ')) as full_name
-    ,concat(bid.c1,' ',if(bid.c2 is NOT null,bid.c2,' '),' ',if(bid.c3 is NOT null,bid.c3,' ')) as username
-    ,bid.c7 as dob
-    ,bid.c6 as mobile
-    ,bid.c5 as email
-    ,'$2y$10$PHd1TXxmuMJXOQHh5.zzdODe/oilJNEkSKJMs2W.j2XQpyesBkcY6' as password
-    ,roles.id as role
-    ,'op' as user_type
-    ,bih.client_id as client_id
-    ,roles.name as last_login_role
-    ,bih.academic_struct_id
-    ,bih.academic_struct_id
-    ,bih.academic_group_id
-    ,0 as verified
-    ,1 as braintree_id
-    ,var_rand_upload_lock as bulk_data_transfer_lock
-     ,g.gender_id as gender_id
-    ,g.name as gender_name
-    ,bid.c9
- 
-  
-FROM
-    `adm_tran_bulk_import_details` as bid
-    JOIN adm_tran_bulk_import_header as bih on bih.bulk_import_header_id = bid.bulk_import_header_id
-    JOIN users on users.id = bih.created_by
-    left JOIN adm_mst_gender as g on g.name = bid.c4 and g.client_id = users.client_id
-
-    JOIN adm_trn_client_role as cr on cr.role_name = bid.c8
-    JOIN roles on roles.client_role_id = cr.client_role_id
-    and roles.client_id = bih.client_id 
- WHERE
-     bid.rand_upload_lock = var_rand_upload_lock;
-
-
-INSERT INTO `model_has_roles`(`role_id`, `model_type`, `model_id`)
-SELECT  role,'App\\User' as model_type,u.id
-FROM users as u 
-WHERE u.bulk_data_transfer_lock = var_rand_upload_lock; 
-    
-  
-
-
-INSERT INTO `adm_trn_academic_structure_user_role`(
-    `academic_group_id`,
-    `academic_struct_id`,
-    `user_id`,
-    `role_id`,
-    `client_id`,
-    `created_by`
+WITH RECURSIVE ParentHierarchy AS (
+    SELECT course_structure_id, parent_course_structure_id,course_id
+    FROM adm_tran_course_structure
+    WHERE course_structure_id = parent_id 
+    UNION ALL
+    SELECT t.course_structure_id, t.parent_course_structure_id,t.course_id
+    FROM adm_tran_course_structure t
+    INNER JOIN ParentHierarchy ph ON t.parent_course_structure_id = ph.course_structure_id
 )
-
-SELECT  academic_group_id,academic_struct_id,id,role,client_id,client_id
-FROM users
-WHERE bulk_data_transfer_lock = var_rand_upload_lock; 
-    
-update adm_tran_bulk_import_details as bid
-set bid.is_active = 'n' WHERE bid.rand_upload_lock = var_rand_upload_lock;     
+SELECT * FROM ParentHierarchy;
 
 
 
+select cr.*,
+scs.course_structure_content_session_id,
+sp.course_student_performance_id,
+sp.student_id,
+COUNT(scs.course_structure_content_session_id) AS total_conten,
+COUNT(scs.course_structure_content_session_id) * 100 AS total_percentage,
+COUNT(sp.course_student_performance_id) AS contain_read_count,
+SUM(sp.performance_percentage) AS total_red_performance,
+SUM(sp.performance_percentage) / COUNT(scs.course_structure_content_session_id) AS total_red_performance_percentage
+
+
+from temp_child_relation as cr 
+JOIN courses as c on c.id = cr.course_id
+JOIN adm_tran_course_structure_content_session as scs on scs.course_structure_id = cr.course_structure_id and scs.is_active='y' 
+left JOIN adm_tran_course_student_performance as sp on sp.course_structure_content_session_id = scs.course_structure_content_session_id
+and c.id= sp.course_id and sp.student_id = student_id
+where 1=1
+
+;
 
 
 
-
-
+<<<<<<< HEAD
 WHEN 'teacher' THEN
     
     INSERT INTO `users`(`fname`, `mname`, `lname`, `full_name`,username, `dob`
@@ -428,7 +382,7 @@ SELECT
         bih.academic_struct_id,
         up.university_program_id,
         u_stu.id as user_id,
-        23 as term_id,
+        term.term_id as term_id,
         p.program_id,
         bih.client_id,
         'y' as is_active,
@@ -449,11 +403,11 @@ SELECT
 
     JOIN adm_mst_program as p on p.name=bid.c5 and p.client_id = u.client_id and p.program_id = upcs.program_id
 
-    /*JOIN(
+    JOIN(
 
         SELECT
         MAX(t.term_id) AS term_id,
-        t.semester_type_id
+        t.semester_type_id,
         t.client_id
         FROM
         adm_trn_term AS t
@@ -470,7 +424,7 @@ SELECT
 
 
         ) as term on p.semester_type_id = term.semester_type_id and p.client_id = term.client_id
-     */   
+        
     WHERE
         bid.rand_upload_lock = var_rand_upload_lock 
         ) as t1
@@ -924,7 +878,7 @@ WHERE
      ) as t1
     left JOIN adm_tran_question_option as p ON p.question_id = t1.question_id
      
-    WHERE p.question_id is null;
+    WHERE p.question_id is null and t1.option_value is not null;
 
 
 
@@ -997,4 +951,6 @@ ELSE
  
 
 end CASE; 
+=======
+>>>>>>> arivoo-satyajit-new
 END

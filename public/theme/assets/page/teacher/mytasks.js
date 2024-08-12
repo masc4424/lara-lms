@@ -14,7 +14,7 @@ $(function () {
         {data: 'name', name: 'name', width: '25%'},
         {data: 'exam_type', name: 'exam_type', width: '15%'},
         {data: 'status', name: 'status', width: '15%'},
-        {data: 'end_at', name: 'end_at', width: '15%', visible:true},
+        {data: 'end_date', name: 'end_date', width: '15%', visible:true},
         {data: 'action', name: 'action', width: '25%', orderable: false, searchable: false, className: "text-center"}
       ],
       columnDefs  : [

@@ -166,7 +166,7 @@ class AdminController extends Controller
             ->join('adm_mst_examination_configuration_details as ecd','ecd.examination_configuration_id','ec.examination_configuration_id')
             ->join('courses as c','c.id','ecd.course_id')
 
-            ->select('e.*','ec.configuration_name')
+            ->select('e.*','ec.configuration_name','ec.end_date')
             ->selectRaw('GROUP_CONCAT( c.title, " ;") as title')
             ->where('aet.teacher_id',Auth::User()->id)
            
@@ -184,7 +184,7 @@ class AdminController extends Controller
             ->join('adm_mst_examination_configuration_details as ecd','ecd.examination_configuration_id','ec.examination_configuration_id')
             ->join('courses as c','c.id','ecd.course_id')
 
-            ->select('e.*','ec.configuration_name')
+            ->select('e.*','ec.configuration_name','ec.end_date')
             ->selectRaw('GROUP_CONCAT( c.title, " ;") as title')
             ->where('aet.teacher_id',Auth::User()->id)
            
@@ -317,7 +317,7 @@ class AdminController extends Controller
             ->join('adm_mst_examination_configuration_details as ecd','ecd.examination_configuration_id','ec.examination_configuration_id')
             ->join('courses as c','c.id','ecd.course_id')
 
-            ->select('e.*','ec.configuration_name')
+            ->select('e.*','ec.configuration_name','ec.end_date')
             ->selectRaw('GROUP_CONCAT( c.title, " ;") as title')
             ->where('aet.student_id',$userId)
            
@@ -333,7 +333,7 @@ class AdminController extends Controller
             ->join('adm_mst_examination_configuration_details as ecd','ecd.examination_configuration_id','ec.examination_configuration_id')
             ->join('courses as c','c.id','ecd.course_id')
 
-            ->select('e.*','ec.configuration_name')
+            ->select('e.*','ec.configuration_name','ec.end_date')
             ->selectRaw('GROUP_CONCAT( c.title, " ;") as title')
             ->where('aet.student_id',$userId)
            
@@ -351,7 +351,47 @@ class AdminController extends Controller
 
           //  dd($this->data['upcoming_task']);
 
-            $this->data['upcoming_course'] = $teacher_course->get();
+
+
+
+
+
+
+
+
+
+                        $teacher_course = Course::join('adm_trn_term as t','t.term_id','courses.term_id')
+            ->join('adm_tran_course_student as cs','cs.course_id','courses.id')
+          
+          
+            ->leftJoin('adm_trn_course_user as cu', function($join) {
+                $join->on('cu.course_id', '=', 'courses.id')
+                    ->on('cu.section_id', '=', 'cs.section_id');
+            })
+            ->leftJoin('users as u','cu.user_id','u.id')
+            ->where('courses.is_active','y')
+             ->where('t.is_active','y')
+            ->where('cs.user_id',$userId)
+            ->groupBy('cs.course_student_id','cs.section_id');
+            $teacher_course = $teacher_course->select('courses.*','cs.section_id',
+        
+                \DB::raw("group_concat(DISTINCT CONCAT(u.full_name)) as instructors")
+            );
+         
+            $this->data['upcoming_course'] = array();
+            $upcoming_course = $teacher_course->get();
+            foreach($upcoming_course as $key=>$value)
+            {
+                $per_formance = DB::select('call test_student_course_performance_course_id('.$value->id.','.Auth::User()->id.')');
+                $value->total_red_performance_percentage = $per_formance[0]->total_red_performance_percentage;
+
+               $this->data['upcoming_course'][] = $value; 
+            }
+
+
+            
+
+            //dd( $this->data['upcoming_course'] );
             //dd($this->data['upcoming_course']);
 
 
