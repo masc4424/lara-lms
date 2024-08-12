@@ -8,6 +8,15 @@
 @section('title', 'Online ' . __('adminstaticword.Examination') . ' ' . __('adminstaticword.Centre'))
 @section('body')
 
+
+<style type="text/css">
+@media (min-width: 1400px) {
+    .container-xxl, .container-xl, .container-lg, .container-md, .container-sm, .container {
+        max-width: 100%;
+    }
+}
+</style>
+
 @if(Session::has('success'))
 <div class="alert alert-success alert-dismissible d-flex align-items-baseline" role="alert">
   <span class="alert-icon alert-icon-lg text-success me-2">
@@ -25,6 +34,24 @@
   </div>
 </div>
 @php Session::forget('success'); @endphp
+@endif
+
+@if(Session::has('error'))
+<div class="alert alert-danger alert-dismissible d-flex align-items-baseline" role="alert">
+  <span class="alert-icon alert-icon-lg text-danger me-2">
+  </span>
+  <div class="d-flex flex-column ps-1">
+    <h5 class="alert-heading mb-2">{{Session::get('error')}}</h5>
+    @if(Session::has('success_details'))
+    <p class="mb-0 text-black-50">
+      {{Session::get('success_details')}}
+    </p>
+    @php Session::forget('success_details'); @endphp
+    @endif
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+  </div>
+</div>
+@php Session::forget('error'); @endphp
 @endif
 
 @if ($errors->any())

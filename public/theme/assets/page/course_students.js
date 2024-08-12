@@ -15,9 +15,9 @@ $(function () {
       },
       columns: [
         {data: 'course_student_id', width: '5%'},
-        {data: 'student_name', name: 'student_name', width: '25%'},
-        {data: 'email', name: 'email', width: '30%'},
-        {data: 'roll_no', name: 'roll_no', width: '20%'},
+        {data: 'student_name', name: 'u.full_name', width: '20%'},
+        {data: 'email', name: 'u.email', width: '30%'},
+        {data: 'identification_number', name: 'u.identification_number', width: '25%'},
         {data: 'action', name: 'action', width: '20%', orderable: false, searchable: false, className: "text-center"}
       ],
       columnDefs: [
@@ -43,10 +43,6 @@ $(function () {
             );
           }
         },
-        { 
-          targets: 3, 
-          orderable:  false
-        }
       ],
       dom: '<"row"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6 d-flex justify-content-center justify-content-md-end"f>><"table-responsive"t><"row"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
       order: [],
@@ -265,63 +261,7 @@ $(function () {
     }
   });
 
-// End of bulk upload
-
-
-});
-
-$(document).ready(function() {
-  var dt_ajax_table = '.datatables-ajax';
-
-  if (dt_ajax_table.length > 0) {
-    var config = {
-      url: $(".card-datatable").data('action'),
-      data: {
-        datatable: true,
-        assigned: true
-      },
-      language: {
-        searchPlaceholder: "Search student here",
-      },
-      columns: [
-        { data: 'course_student_id', width: '5%' },
-        { data: 'student_name', name: 'student_name', width: '25%' },
-        { data: 'email', name: 'email', width: '30%' },
-        { data: 'roll_no', name: 'roll_no', width: '20%' },
-        { data: 'action', name: 'action', width: '20%', orderable: false, searchable: false, className: "text-center" }
-      ],
-      columnDefs: [
-        {
-          targets: 0,
-          searchable: false,
-          orderable: false,
-          render: function (data, type, full, meta) {
-            return '<input type="checkbox" class="dt-checkboxes form-check-input" name="course_student_id[]" value="' + data + '">';
-          },
-          checkboxes: {
-            selectRow: false,
-            selectAllRender: '<input type="checkbox" class="form-check-input">'
-          }
-        },
-        {
-          targets: 2,
-          render: function (data, type, full, meta) {
-            var email = full['email'];
-            return '<a href="mailto:' + email + '">' + email + '</a>';
-          }
-        },
-        { targets: 3, orderable: false }
-      ],
-      dom: '<"row"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6 d-flex justify-content-center justify-content-md-end"f>><"table-responsive"t><"row"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
-      order: [],
-      select: {
-        style: 'multi',
-        selector: 'td:first-child .dt-checkboxes'
-      }
-    };
-
-    loadDT(dt_ajax_table, config);
-  }
+  // End of bulk upload
 
   // Handle delete button click
   $(document).on('click', '.delete-btn', function(e) {
@@ -350,6 +290,7 @@ $(document).ready(function() {
           success: function(response) {
             if (response.status === 'true') {
               toastr.success(response.success);
+              $('#section_tab'+response.section_id).html(response.total_student);
               loadDT(dt_ajax_table, config); // Reload DataTable on success
             } else {
               toastr.error('Failed to delete student.');
@@ -362,6 +303,5 @@ $(document).ready(function() {
       }
     });
   });
-
 });
 

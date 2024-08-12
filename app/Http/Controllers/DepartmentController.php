@@ -50,6 +50,13 @@ class DepartmentController extends Controller
         {
           $department = $department->whereIn('academic_struct_id',$childAccount);
         }
+
+        if($request->name) {
+          $department = $department->where('name', 'like', '%' . $request->name . '%');
+        }
+        if($request->status != '') {
+            $department = $department->where('is_active', $request->status);
+        }
         
         $department = $department->get(['academic_type_id','name as department_name', 'code','academic_struct_id as department_id', 'is_active']);
         //dd($department);
@@ -218,10 +225,35 @@ class DepartmentController extends Controller
               mc.mst_courses_id';
         $result = DB::select($sql);*/
 
+        //Sampurna 10/8/24 program_list dropdown will be based on semester type (bug 843) 
+        $semesterNatureId = DB::table('adm_mst_program as p')
+            ->join('adm_mst_university_program as up', 'p.program_id', '=', 'up.duration')
+            ->join('adm_mst_semester_type as st', 'p.semester_type_id', '=', 'st.semester_type_id')
+            ->where('up.university_program_id', $program_id)
+            ->where('p.client_id', Auth::user()->client_id)
+            ->where('p.is_active', 'y')
+            ->value('st.semester_nature_id');
+
+            
+
+            $semesterTypeIds = DB::table('adm_mst_semester_type')
+            ->where('semester_nature_id', $semesterNatureId)
+            ->pluck('semester_type_id')
+            ->toArray();
+
+        //dd($semesterTypeId);
         //dd($this->data);
         $this->data['course_list'] = $query;
         $this->data['program_id'] = $program_id;
-        $this->data['programList'] = ProgramModel::where('is_active','y')->where('client_id',Auth::user()->client_id)->get();    
+        
+        //$this->data['programList'] = ProgramModel::where('is_active','y')->where('client_id',Auth::user()->client_id)->get();   
+        //Sampurna 10/8/24 program_list dropdown will be based on semester type (bug 843) 
+        $this->data['programList'] = DB::table('adm_mst_program')
+              ->whereIn('semester_type_id', $semesterTypeIds)
+              ->where('client_id', Auth::user()->client_id)
+              ->where('is_active', 'y')
+              ->get();
+
         return view(view_admin.'.department.assign_new_course', $this->data);
       }
       catch(Exception $e)

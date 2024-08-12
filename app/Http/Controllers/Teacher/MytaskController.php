@@ -39,9 +39,9 @@ class MytaskController extends Controller
 
   public function index(Request $request)
   {
-    if(!permissionCheck(['exam_management','All Permission'])){
-      return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
-    }
+    // if(!permissionCheck(['exam_management','All Permission'])){
+    //   return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
+    // }
     if ($request->ajax()) {
 
 
@@ -51,10 +51,12 @@ class MytaskController extends Controller
 
         SELECT
       ec.examination_configuration_id,
+      ec.end_date,
       adm_tran_examination.examination_id,
       `adm_tran_examination`.`name`,
 
       `adm_tran_examination`.`exam_type`,
+      `adm_tran_examination`.`end_at`,
       `adm_tran_examination`.`start_time`,
       adm_tran_examination.start_time AS schedule,
       CASE 
@@ -88,11 +90,11 @@ class MytaskController extends Controller
       ON
           t_s_status.examination_id = adm_tran_examination.examination_id";
                 
-      $sql .= " WHERE DATE(adm_tran_examination.start_time) = CURDATE()";
+      $sql .= " WHERE DATE(adm_tran_examination.start_time) <= CURDATE()";
       if($request->exam_name)
       {
         $examName = $request->exam_name;
-        $sql .= " WHERE adm_tran_examination.name LIKE '%$examName%' AND adm_tran_examination.name IS NOT NULL";
+        $sql .= " AND adm_tran_examination.name LIKE '%".$examName."%' AND adm_tran_examination.name IS NOT NULL";
       }
 
       $sql .= " GROUP BY adm_tran_examination.examination_id";
@@ -173,15 +175,15 @@ $examinations = DB::select($sql);
 
         return $btn;
       })
-      ->addColumn('start_time', function($row){
+      ->addColumn('end_date', function($row){
 
-          $btn = date("d/m/Y",strtotime($row->start_time));
+          $btn = date("d/m/Y",strtotime($row->end_date));
      
 
         return $btn;
       })
 
-       ->rawColumns(['duration','marks','action','exam_type','start_time','status'])
+       ->rawColumns(['duration','marks','action','exam_type','end_date','status'])
       ->make(true);
     } 
     else 

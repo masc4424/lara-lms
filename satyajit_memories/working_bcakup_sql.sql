@@ -1,90 +1,44 @@
 BEGIN
- 
-SELECT bih.module_name into @module_name from adm_tran_bulk_import_details as bid 
-JOIN adm_tran_bulk_import_header as bih 
-on bih.bulk_import_header_id = bid.bulk_import_header_id
-WHERE bid.rand_upload_lock = var_rand_upload_lock
-GROUP by bid.bulk_import_header_id LIMIT 1;
 
- 
+DROP TEMPORARY TABLE IF EXISTS temp_child_relation;
+CREATE TEMPORARY TABLE temp_child_relation
 
-CASE(@module_name)
-WHEN 'staff' THEN
-    
-  INSERT INTO `users`(`fname`, `mname`, `lname`, `full_name`,username, `dob`, `mobile`
-    , `email`, `password`, `role`,`user_type`,`client_id`,`last_login_role`
-    ,academic_struct_id,last_login_auth_struct,academic_group_id,`verified`
-    ,`braintree_id`,`bulk_data_transfer_lock`,gender_id,gender,employee_id)
-
-SELECT
-    bid.c1 as fname
-    ,bid.c2 as mname
-    ,bid.c3 as lname
-    ,concat(bid.c1,' ',if(bid.c2 is NOT null,bid.c2,' '),' ',if(bid.c3 is NOT null,bid.c3,' ')) as full_name
-    ,concat(bid.c1,' ',if(bid.c2 is NOT null,bid.c2,' '),' ',if(bid.c3 is NOT null,bid.c3,' ')) as username
-    ,bid.c7 as dob
-    ,bid.c6 as mobile
-    ,bid.c5 as email
-    ,'$2y$10$PHd1TXxmuMJXOQHh5.zzdODe/oilJNEkSKJMs2W.j2XQpyesBkcY6' as password
-    ,roles.id as role
-    ,'op' as user_type
-    ,bih.client_id as client_id
-    ,roles.name as last_login_role
-    ,bih.academic_struct_id
-    ,bih.academic_struct_id
-    ,bih.academic_group_id
-    ,0 as verified
-    ,1 as braintree_id
-    ,var_rand_upload_lock as bulk_data_transfer_lock
-     ,g.gender_id as gender_id
-    ,g.name as gender_name
-    ,bid.c9
- 
-  
-FROM
-    `adm_tran_bulk_import_details` as bid
-    JOIN adm_tran_bulk_import_header as bih on bih.bulk_import_header_id = bid.bulk_import_header_id
-    JOIN users on users.id = bih.created_by
-    left JOIN adm_mst_gender as g on g.name = bid.c4 and g.client_id = users.client_id
-
-    JOIN adm_trn_client_role as cr on cr.role_name = bid.c8
-    JOIN roles on roles.client_role_id = cr.client_role_id
-    and roles.client_id = bih.client_id 
- WHERE
-     bid.rand_upload_lock = var_rand_upload_lock;
-
-
-INSERT INTO `model_has_roles`(`role_id`, `model_type`, `model_id`)
-SELECT  role,'App\\User' as model_type,u.id
-FROM users as u 
-WHERE u.bulk_data_transfer_lock = var_rand_upload_lock; 
-    
-  
-
-
-INSERT INTO `adm_trn_academic_structure_user_role`(
-    `academic_group_id`,
-    `academic_struct_id`,
-    `user_id`,
-    `role_id`,
-    `client_id`,
-    `created_by`
+WITH RECURSIVE ParentHierarchy AS (
+    SELECT course_structure_id, parent_course_structure_id,course_id
+    FROM adm_tran_course_structure
+    WHERE course_structure_id = parent_id 
+    UNION ALL
+    SELECT t.course_structure_id, t.parent_course_structure_id,t.course_id
+    FROM adm_tran_course_structure t
+    INNER JOIN ParentHierarchy ph ON t.parent_course_structure_id = ph.course_structure_id
 )
-
-SELECT  academic_group_id,academic_struct_id,id,role,client_id,client_id
-FROM users
-WHERE bulk_data_transfer_lock = var_rand_upload_lock; 
-    
-update adm_tran_bulk_import_details as bid
-set bid.is_active = 'n' WHERE bid.rand_upload_lock = var_rand_upload_lock;     
+SELECT * FROM ParentHierarchy;
 
 
 
+select cr.*,
+scs.course_structure_content_session_id,
+sp.course_student_performance_id,
+sp.student_id,
+COUNT(scs.course_structure_content_session_id) AS total_conten,
+COUNT(scs.course_structure_content_session_id) * 100 AS total_percentage,
+COUNT(sp.course_student_performance_id) AS contain_read_count,
+SUM(sp.performance_percentage) AS total_red_performance,
+SUM(sp.performance_percentage) / COUNT(scs.course_structure_content_session_id) AS total_red_performance_percentage
+
+
+from temp_child_relation as cr 
+JOIN courses as c on c.id = cr.course_id
+JOIN adm_tran_course_structure_content_session as scs on scs.course_structure_id = cr.course_structure_id and scs.is_active='y' 
+left JOIN adm_tran_course_student_performance as sp on sp.course_structure_content_session_id = scs.course_structure_content_session_id
+and c.id= sp.course_id and sp.student_id = student_id
+where 1=1
+
+;
 
 
 
-
-
+<<<<<<< HEAD
 WHEN 'teacher' THEN
     
     INSERT INTO `users`(`fname`, `mname`, `lname`, `full_name`,username, `dob`
@@ -397,22 +351,11 @@ SELECT
 
  /*letest term*/
 
- SELECT t.term_id into @var_term_id
-
-    FROM
-    `adm_tran_bulk_import_details` AS bid
-    JOIN adm_tran_bulk_import_header AS bih
-    ON
-    bih.bulk_import_header_id = bid.bulk_import_header_id 
-    JOIN users as u on bih.created_by = u.id
-    JOIN adm_trn_term as t on t.client_id = u.client_id
-    where
-    bid.rand_upload_lock = var_rand_upload_lock order BY t.ordering_key desc LIMIT 1;
-
 
 
 
  INSERT INTO `adm_tran_program_student`(
+
  `academic_struct_id`,
   `university_program_id`,
    `user_id`,
@@ -439,7 +382,7 @@ SELECT
         bih.academic_struct_id,
         up.university_program_id,
         u_stu.id as user_id,
-        @var_term_id as term_id,
+        term.term_id as term_id,
         p.program_id,
         bih.client_id,
         'y' as is_active,
@@ -455,8 +398,32 @@ SELECT
     JOIN users as u on bih.created_by = u.id 
     JOIN users as u_stu on u_stu.email = bid.c2
     JOIN adm_mst_university_program as up on up.name = bid.c3
-    JOIN adm_mst_program as p on p.name=bid.c5 and p.client_id = u.client_id
-  
+    JOIN adm_mst_university_program_course as upc on upc.university_program_id = up.university_program_id
+    JOIN adm_mst_university_program_course_semester as upcs on upcs.university_program_course_id = upc.university_program_course_id
+
+    JOIN adm_mst_program as p on p.name=bid.c5 and p.client_id = u.client_id and p.program_id = upcs.program_id
+
+    JOIN(
+
+        SELECT
+        MAX(t.term_id) AS term_id,
+        t.semester_type_id,
+        t.client_id
+        FROM
+        adm_trn_term AS t
+        JOIN adm_mst_semester_type AS st
+        ON
+        t.semester_type_id = st.semester_type_id
+        JOIN adm_mst_semester_nature AS sn
+        ON
+        sn.semester_nature_id = st.semester_nature_id
+        WHERE
+        t.is_admission = 'y'
+        GROUP BY
+        sn.semester_nature_id,t.term_id
+
+
+        ) as term on p.semester_type_id = term.semester_type_id and p.client_id = term.client_id
         
     WHERE
         bid.rand_upload_lock = var_rand_upload_lock 
@@ -833,11 +800,12 @@ set bid.is_active = 'n' WHERE bid.rand_upload_lock = var_rand_upload_lock;
 
 WHEN 'question' THEN
 
-INSERT INTO `adm_tran_question`(`question_type_id`, `question_type_label_id`,`question_txt`, `client_id`, `created_by`, `bulk_import_details_id`)
+INSERT INTO `adm_tran_question`(`question_type_id`, `question_type_label_id`,`question_txt`,`marks`, `client_id`, `created_by`, `bulk_import_details_id`)
 SELECT
     t1.`question_type_id`,
     t1.question_type_label_id as `question_type_label_id`,
     t1.c1 as `question_txt`,
+    t1.c11 as marks,
     t1.`client_id`,
     t1.client_id as `created_by`,
     t1.`bulk_import_details_id`
@@ -847,6 +815,7 @@ FROM
         qtl.question_type_label_id,
         qtl.question_type_id,
         bid.c1,
+        bid.c11,
         bih.client_id,
         bid.bulk_import_details_id
     FROM
@@ -890,8 +859,8 @@ FROM
         else null END as option_value,
         bih.client_id,
         bid.bulk_import_details_id,
-        CASE WHEN q.question_type_id = 1 THEN CASE WHEN adm_incr.id = 1 AND bid.c6 = 'option1' THEN 'on' WHEN adm_incr.id = 2 AND bid.c6 = 'option2' THEN 'on' WHEN adm_incr.id = 3 AND bid.c6 = 'option3' THEN 'on' WHEN adm_incr.id = 4 AND bid.c6 = 'option4' THEN 'on' ELSE 'off'
-END WHEN q.question_type_id = 2 THEN CASE WHEN adm_incr.id = 1 AND bid.c6 = 'option1' THEN 'on' WHEN adm_incr.id = 2 AND bid.c6 = 'option2' THEN 'on' WHEN adm_incr.id = 3 AND bid.c6 = 'option3' THEN 'on' WHEN adm_incr.id = 4 AND bid.c6 = 'option4' THEN 'on' ELSE 'off'
+        CASE WHEN q.question_type_id = 1 THEN CASE WHEN adm_incr.id = 1 AND bid.c6 = 'option 1' THEN 'on' WHEN adm_incr.id = 2 AND bid.c6 = 'option 2' THEN 'on' WHEN adm_incr.id = 3 AND bid.c6 = 'option 3' THEN 'on' WHEN adm_incr.id = 4 AND bid.c6 = 'option 4' THEN 'on' ELSE 'off'
+END WHEN q.question_type_id = 2 THEN CASE WHEN adm_incr.id = 1 AND bid.c6 = 'option 1' THEN 'on' WHEN adm_incr.id = 2 AND bid.c6 = 'option 2' THEN 'on' WHEN adm_incr.id = 3 AND bid.c6 = 'option 3' THEN 'on' WHEN adm_incr.id = 4 AND bid.c6 = 'option 4' THEN 'on' ELSE 'off'
 END WHEN q.question_type_id = 5 THEN 'on' WHEN q.question_type_id = 7 THEN 'on' ELSE 'on'
 END AS is_correct
 FROM
@@ -913,7 +882,7 @@ WHERE
 
 
 
-    INSERT INTO `adm_tran_question_tagging`(`courses_id`, `examination_name_id`, `label-0`, `label-1`, `label-2`, `label-3`, `label-4`, `label-5`, `label-6`, `label-7`, `question_difficulty_id`, `question_categories_id`,`question_id`, `created_by`)
+    INSERT INTO `adm_tran_question_tagging`(`courses_id`, `examination_name_id`, `label-0`, `label-1`, `label-2`, `label-3`, `label-4`, `label-5`, `label-6`, `label-7`,`marks`, `question_difficulty_id`, `question_categories_id`,`question_id`, `created_by`)
 SELECT
     bqt1.`courses_id`,
     bqt1.`examination_name_id`,
@@ -925,6 +894,7 @@ SELECT
     bqt1.`label-5`,
     bqt1.`label-6`,
     bqt1.`label-7`,
+    bqt1.`marks`,
     bqt1.`question_difficulty_id`,
     bqt1.`question_categories_id`,
     bqt1.`question_id`,
@@ -943,6 +913,7 @@ SELECT
     bqt.`label-5`,
     bqt.`label-6`,
     bqt.`label-7`,
+    bid.`c11` as marks,
     bqt.`question_difficulty_id`,
     bqt.`question_categories_id`,
     q.`question_id`,
@@ -980,4 +951,6 @@ ELSE
  
 
 end CASE; 
+=======
+>>>>>>> arivoo-satyajit-new
 END

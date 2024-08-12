@@ -204,8 +204,8 @@ $(function () {
 
 
               Swal.fire({
-                title: response.success,
-                text:  response.success_details,
+                title: 'Question Deleted',
+                text:  'You have successfully deleted '+termText+'',
                 icon: 'success',
                 customClass: {
                   confirmButton: 'btn btn-primary'

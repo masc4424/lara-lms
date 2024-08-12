@@ -5,21 +5,7 @@ $(function () {
   loadSelect2();
   globalCourseId = $('#courseStructure0').data('course-id');
   globalCourseId = $('#courseId').val();
-  var templateId = $('#courseStructure0').data('template-id') || 0;
-  var structId = $('#courseStructure0').data('struct-id') || 0;
-  // initDataList(globalCourseId, templateId, structId).then(
-  //   function(resHtml) {
-  //     $('#courseStructure'+structId).html(resHtml);
-  //   }
-  // );
-
-  //Log to verify values
-  var sectionId = $('#section_id').val();
-  if(sectionId){
-    initDataList(globalCourseId, templateId, structId).then(function(resHtml){
-      $('#structure_hierarchy').html(resHtml);
-    });
-  }
+  
   // Update CKEditor instances before form validation
   $.validator.addMethod('ckrequired', function (value, element) {
     for (var instanceName in CKEDITOR.instances) {

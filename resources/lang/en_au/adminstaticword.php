@@ -1363,4 +1363,5 @@ return [
     'exam' => 'exam',
     'Venues' => 'Venues',
     'Schedules' => 'Schedules',
+    'nature' => 'Nature',
 ];

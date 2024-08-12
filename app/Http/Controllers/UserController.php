@@ -36,6 +36,7 @@ use App\CourseProgress;
 use App\RoleModel;
 use App\ModelHasRolesModel;
 use App\EmployeeDetailsModel;
+use App\CommonModel;
 use App\ProgramModel;
 use App\ProgramStudentModel;
 use App\AcademicStructureUserRoleModel;
@@ -58,7 +59,7 @@ class UserController extends Controller
   */
   public function index(Request $request)
   {
-
+    $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
     if ($request->ajax()) {
       try {
         sleep(1);
@@ -82,7 +83,9 @@ class UserController extends Controller
                       });
                     
         
-          $users = $users->where('asur.academic_struct_id',Auth::User()->last_login_auth_struct);
+        if(!empty($parentChildAccount)){
+          $users = $users->whereIn('asur.academic_struct_id',$parentChildAccount);
+        }
                  
         if($request->mobile_no)
         {
@@ -338,7 +341,7 @@ class UserController extends Controller
         $insertData['rcity_id'] = $request->rcity_id;
         $insertData['rpin_code'] = $request->rpin_code;
         $insertData['password'] = Hash::make($password);
-        $insertData['email_verified_at'] = \Carbon\Carbon::now()->toDateTimeString();
+        //$insertData['email_verified_at'] = \Carbon\Carbon::now()->toDateTimeString();
         $insertData['client_id'] = Auth::user()->client_id;
         $insertData['user_type'] = 'op'; 
         $insertData['role']=null;
@@ -786,7 +789,7 @@ class UserController extends Controller
      */
     public function delete(Request $request, $id)
     {
-      if(!permissionCheck(['staff.delete','All Permission'])) {
+      if(!permissionCheck(['staff_update','All Permission'])) {
         if ($request->ajax()) {
           return response()->json(['error' => trans('flash.NoPermission')]);
         } else {
@@ -1365,7 +1368,7 @@ class UserController extends Controller
             DB::commit();
           }
           
-          return \Response::json(['status' => 'true', 'success'=> trans('flash.Added'), 'success_details'=> trans('flash.AddedSuccessfully')]);
+          return \Response::json(['status' => 'true', 'success'=> trans('flash.Added'), 'success_details'=> trans('flash.RoleAssignedSuccess')]);
         }
         catch(Exception $e) {
           DB::rollback(); 
@@ -1462,7 +1465,7 @@ class UserController extends Controller
 
             DB::commit();
           }
-          return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated'), 'success_details'=> trans('flash.UpdatedSuccessfully')]);
+          return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated'), 'success_details'=> trans('flash.RoleAssignedUpdate')]);
         }
         catch(Exception $e) {
           DB::rollback(); 

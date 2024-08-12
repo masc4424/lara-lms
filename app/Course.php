@@ -155,7 +155,21 @@ class Course extends Model
     {
         $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
         $sql = new Course();
+
+        if(Auth::User()->user_type == 't')
+        {
+            $results = $results->join('adm_trn_course_user as cu',function($join){
+                $join->on('cu.course_id','courses.id')
+                ->where('courses.user_id',Auth::User()->id);
+            });
+        }
+
+
         $sql = $sql->join('adm_mst_university_program_course as upc','upc.mst_courses_id','courses.mst_courses_id');
+
+        $sql = $sql->join('adm_mst_university_program_course_semester as upcs','upcs.university_program_course_id','upc.university_program_course_id');
+
+
         $sql = $sql->join('adm_mst_university_program as up','up.university_program_id','upc.university_program_id');
 
         if(!empty($parentChildAccount))
@@ -164,7 +178,7 @@ class Course extends Model
         }  
         if($program_id)
         {
-            $sql = $sql->where('courses.program_id',$program_id);
+            $sql = $sql->where('upcs.program_id',$program_id);
 
         }
         if($term_id)
@@ -399,7 +413,35 @@ class Course extends Model
         return $status;
     }
 
-
+    public static function courseListForStudent($student_id = null){
+        $courses = DB::table('adm_tran_course_student as course_students')
+        ->join('users', 'course_students.user_id', '=', 'users.id')
+        ->join('courses', 'course_students.course_id', '=', 'courses.id')
+        ->join('adm_trn_term', 'adm_trn_term.term_id', '=', 'courses.term_id')
+        ->join('adm_mst_university_program_course as upc', 'upc.mst_courses_id', '=', 'courses.mst_courses_id')
+        ->join('adm_mst_university_program as up', 'up.university_program_id', '=', 'upc.university_program_id')
+        ->join('adm_tran_program_student as ps', function($join) {
+            $join->on('ps.user_id', '=', 'course_students.user_id')
+                ->on('up.university_program_id', '=', 'ps.university_program_id')
+                ->on('courses.term_id', '=', 'ps.term_id')
+                ->where('ps.user_id', '=', Auth::User()->id);
+        })->join(DB::raw("
+            (
+                SELECT 
+                    cs.course_id 
+                FROM adm_tran_course_student as cs 
+                JOIN adm_tran_course_structure as stru on cs.course_id = stru.course_id 
+                JOIN adm_tran_course_structure_content_session as scs on scs.course_structure_id = stru.course_structure_id and scs.is_active = 'y' 
+                WHERE cs.user_id = ".Auth::User()->id."  
+                GROUP BY cs.course_id
+            ) as t2
+        "), 't2.course_id', '=', 'courses.id')
+        ->where('courses.is_active', '=', 'y')
+        ->where('course_students.user_id', '=', Auth::User()->id)
+        ->where('courses.client_id', '=', Auth::User()->client_id)
+        ->select('courses.title','courses.id')->get();
+        return $courses;
+    }
 
 
 

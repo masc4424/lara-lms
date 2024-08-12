@@ -20,6 +20,7 @@ class HolyDayCalendar extends Model
                     $join->whereRaw('t2.id <= DATEDIFF(t1.end_day, t1.start_day) + 1');
                 })
                 ->where('t1.client_id', $client_id)
+                ->where('t1.is_active', 'y')
                 ->select(DB::raw('DATE_ADD(t1.start_day, INTERVAL (t2.id - 1) DAY) as hdate'), 't1.name as hname')
                 ->get()->toArray();
   }

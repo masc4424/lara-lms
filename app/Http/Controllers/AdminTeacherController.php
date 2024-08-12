@@ -274,7 +274,7 @@ class AdminTeacherController extends Controller
        $insertData['rcity_id'] = $request->rcity_id;
        $insertData['rpin_code'] = $request->rpin_code;
        $insertData['password'] = Hash::make($password);
-       $insertData['email_verified_at'] = \Carbon\Carbon::now()->toDateTimeString();
+       //$insertData['email_verified_at'] = \Carbon\Carbon::now()->toDateTimeString();
        $insertData['client_id'] = Auth::user()->client_id;
        $insertData['user_type'] = 't'; 
        $insertData['role']=$request->role ? $request->role : DB::table('roles')->where('client_id',Auth::User()->client_id)->where('is_teacher_spacific','y')->orderBy('id','asc')->first()->id;
@@ -778,7 +778,7 @@ class AdminTeacherController extends Controller
             DB::commit();
           }
           
-          return \Response::json(['status' => 'true', 'success'=> trans('flash.Added'), 'success_details'=> trans('flash.AddedSuccessfully')]);
+          return \Response::json(['status' => 'true', 'success'=> trans('flash.Added'), 'success_details'=> trans('flash.RoleAssignedSuccess')]);
         }
         catch(Exception $e) {
           DB::rollback(); 
@@ -876,7 +876,7 @@ class AdminTeacherController extends Controller
 
             DB::commit();
           }
-          return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated'), 'success_details'=> trans('flash.UpdatedSuccessfully')]);
+          return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated'), 'success_details'=> trans('flash.RoleAssignedUpdate')]);
         }
         catch(Exception $e) {
           DB::rollback(); 

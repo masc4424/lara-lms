@@ -95,6 +95,8 @@ class CourseTemplateController extends Controller
 
   public function create(Request $request)
   {
+
+   
     if(!permissionCheck(['course_template_create','All Permission'])) {
       return redirect()->back()->withErrors(trans('flash.NoPermission'));
     }
@@ -104,6 +106,7 @@ class CourseTemplateController extends Controller
         'name' => $request->name
       ];
       $this->data['title'] = __('adminstaticword.Add').' '.__('adminstaticword.Template');
+      $this->data['route_list'] = route('coursetemplate.index');
       $this->data['row'] = (object)$row;
       $this->data['levels'] = [];
       $this->data['action'] = route('coursetemplate.store');

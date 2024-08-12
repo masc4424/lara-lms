@@ -73,7 +73,7 @@ class ProgramController extends Controller
                 if(permissionCheck(['semester_update','semester_delete','semester_assign_students','All Permission'])) {
                 $btn = '<div class="d-inline-block">
                           <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
-                          <div class="dropdown-menu dropdown-menu-end m-0 position-fixed">';
+                          <div class="dropdown-menu dropdown-menu-end m-0">';
                             
                             if(permissionCheck(['semester_update','All Permission'])){
                             $btn .= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->program_id.'" data-action="'.route('courseprogram.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Activate" : "Inactivate").'</a>

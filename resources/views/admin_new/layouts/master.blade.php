@@ -142,6 +142,46 @@ $client_info = App\ClientModel::getPerInfo();
     ul.bulk-errors-show {
     margin-top: 14px;
 }
+.truncate {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 100px; /* Adjust based on needs */
+        }
+        .truncate-faq {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 96%; /* Adjust based on needs */
+        }
+
+        @media (max-width: 768px) {
+            .truncate-faq {
+                max-width: 75px; /* Adjust width for tablets */
+            }
+        }
+
+        @media (max-width: 480px) {
+            .truncate-faq {
+                max-width: 50px; /* Adjust width for mobile devices */
+            }
+        }
+.table-container {
+            width: 100%; /* Container takes full width of viewport */
+            overflow-x: auto; /* Horizontal scroll if needed */
+        }
+
+        .table-view {
+            width: 100% !important;
+            table-layout: fixed; /* Ensure fixed layout for table */
+        }
+        .table-td-faq
+        {
+          padding-top: 1px !important;
+          padding-bottom: 1px !important;
+          padding-left: 3px !important;
+          padding-right: 3px !important;
+        }
     </style>
     @yield('stylesheets')
   </head>

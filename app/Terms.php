@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 use Auth;
 use DB;
+use app\CommonModel;
 
 class Terms extends Model
 {
@@ -16,9 +17,15 @@ class Terms extends Model
 
   public static function getClientTerms($client_id=null)
   {
+    $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
     $sql = new Terms();  
     $sql = $sql->where('client_id',Auth::User()->client_id);
+
     $sql = $sql->where('is_active','y');
+    if(!empty($parentChildAccount))
+    {
+      $sql = $sql->whereIn('academic_struct_id',$parentChildAccount);
+    }
     return $sql->get();      
   }
 
@@ -66,9 +73,13 @@ class Terms extends Model
                     ->groupBy('t.term_id')
                     ->get();
     } else {
-      $sql = new Terms();
-      return $sql->where('client_id', '=' , Auth::User()->client_id)
-									->get(['term_id','term_name']);
+      return Course::join('adm_trn_term as t','t.term_id','courses.term_id')
+                    ->select(['t.term_id', 't.term_name'])
+                    ->where('courses.client_id', '=' , Auth::User()->client_id)
+                    ->where('t.client_id', '=' , Auth::User()->client_id)
+                    ->where('t.is_active', '=' , 'y')
+                    ->groupBy('t.term_id')
+                    ->get();
     }
 
     

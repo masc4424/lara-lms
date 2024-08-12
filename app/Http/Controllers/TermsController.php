@@ -59,7 +59,7 @@ class TermsController extends Controller
 							if(permissionCheck(['terms_update','terms_delete','All Permission'])) {
 								$btn = '<div class="d-inline-block">
 													<a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
-													<div class="dropdown-menu dropdown-menu-end m-0 position-fixed">';
+													<div class="dropdown-menu dropdown-menu-end m-0">';
 													
 
 
@@ -69,7 +69,7 @@ class TermsController extends Controller
 
 
 													if(permissionCheck(['terms_update','All Permission'])){
-														$btn .= '<a href="javascript:;" class="dropdown-item change-admission" data-id="'.$row->term_id.'" data-action="'.route('terms.change_admission').'" data-inverse-status="'.($row->is_admission=='n' ? "y" : "n").'">'.($row->is_admission=='n' ? "Set for Admission" : "Set for Admission").'</a>';
+														$btn .= '<a href="javascript:;" class="dropdown-item change-admission" data-id="'.$row->term_id.'" data-action="'.route('terms.change_admission').'" data-inverse-status="'.($row->is_admission=='n' ? "y" : "n").'">'.($row->is_admission=='n' ? "Set for Admission" : "Inactive for Admission").'</a>';
 														$btn .= '<div class="dropdown-divider"></div>';
 														$btn .= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->term_id.'" data-action="'.route('terms.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Activate" : "Inactivate").'</a>';
 													}
@@ -342,11 +342,13 @@ class TermsController extends Controller
           DB::beginTransaction();
           try {
               $data = Terms::findOrFail($request->id);
-              $is_update = Terms::where('client_id',Auth::User()->client_id)->update(['is_admission'=>'n']);
-              $set_as_addmission_term = Terms::where('term_id',$request->id)->update(['is_admission'=>'y']);
+              //$is_update = Terms::where('client_id',Auth::User()->client_id)->update(['is_admission'=>'n']);
+              $set_as_addmission_term = Terms::where('term_id',$request->id)->update(['is_admission'=>$request->status]);
               DB::commit();
-							$status_change = ['module'=>__('adminstaticword.Term'),'title'=>$data->term_name];
-              return response()->json(['success' => ($data->is_active == 'y') ? trans('flash.StatusActive', $status_change) : trans('flash.StatusInactive', $status_change)]);
+              $data1 = Terms::findOrFail($request->id);
+
+							$status_change = ['module'=>__('adminstaticword.Term'),'title'=>$data1->term_name];
+              return response()->json(['success' => ($data1->is_admission == 'y') ? 'Registration Status - '. ' ' .trans('flash.StatusActive', $status_change) : 'Registration Status - '. ' ' .trans('flash.StatusInactive', $status_change)]);
           }   
           catch(Exception $e) {   
               DB::rollback(); 
@@ -906,7 +908,7 @@ class TermsController extends Controller
                 `upc`.`university_program_course_id` = `upcs`.`university_program_course_id` AND upcs.program_id = t1.program_id
         LEFT JOIN courses AS c
         ON
-            c.mst_courses_id = upc.mst_courses_id AND c.program_id = upcs.program_id AND c.term_id = ".$term_id."
+            c.mst_courses_id = upc.mst_courses_id AND t1.program_id = upcs.program_id AND c.term_id = ".$term_id."
         GROUP BY
             t1.university_program_id,
             t1.program_id;

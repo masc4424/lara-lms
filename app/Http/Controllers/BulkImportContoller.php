@@ -751,6 +751,7 @@ class BulkImportContoller extends Controller
       }
       else if($slug== 'course_master')
       {
+        $this->data['title'] = __('adminstaticword.course_master');
         return view(view_admin.'.bulk_import.showuploadedData_course_master',$this->data);
       }
       else if($slug== 'active_course')
@@ -902,7 +903,6 @@ class BulkImportContoller extends Controller
 
   public function blukImporStaff(Request $request,$slug) 
   {
-
     $uploaded_file_name=$request->file('formFile')->getClientOriginalName();
 
     $collection = Excel::toCollection([], $request->file('formFile'))->first();
@@ -923,6 +923,7 @@ class BulkImportContoller extends Controller
     $created_by=Auth::User()->id;
     $updated_by=Auth::User()->id;
     $client_id=Auth::User()->client_id;
+    $course_id=$request->course_id;
 
     if(($slug == 'staff') || ($slug == 'teacher'))
     {
@@ -979,13 +980,14 @@ class BulkImportContoller extends Controller
       "status"=>$status,
       "academic_group_id"=>Auth::User()->academic_group_id,
       "academic_struct_id"=>Auth::User()->last_login_auth_struct ? Auth::User()->last_login_auth_struct :Auth::User()->academic_struct_id,
+      "course_id"=>$course_id,
       "created_by"=>$created_by,
       "updated_by"=>$updated_by,
       'client_id'=>$client_id);
 
     }
    
-
+//dd($header_data);
     $header_id=DB::table('adm_tran_bulk_import_header')->insertGetId($header_data);
     
 
@@ -1598,6 +1600,12 @@ class BulkImportContoller extends Controller
             'c7' => 'Is Allocate'
           );
       }
+
+      elseif($slug == 'student_register')
+      {
+         Session::flash('error', "Configuration not required");
+        return redirect(Route('bulkimport.index'));
+      }
       
 
       
@@ -1630,7 +1638,15 @@ class BulkImportContoller extends Controller
        $this->data['slug'] = $slug;
        $this->data['select_validation'] = $select_validation;
 
-        $this->data['title'] = ucfirst(trans($slug)) . ' Configuration';
+       if ($slug == 'course_master') {
+        $this->data['title'] = 'Course Master Configuration'; //Sampurna //9/8/24 because title for course master was coming as course_master configuration
+        } 
+        else if($slug == 'course_student'){
+          $this->data['title'] = 'Course Student Configuration';
+        }
+        else {
+            $this->data['title'] = ucfirst(trans($slug)) . ' Configuration';
+        }
         $this->data['route_list'] = route('bulkimport.index');
         $this->data['is_student'] = true;
         $this->data['required_role'] = false;
@@ -2310,7 +2326,7 @@ class BulkImportContoller extends Controller
 
                     $insertData['c1'] = $request->c1;              
 
-                    $insertData['c2'] = $request->option[0];
+                    $insertData['c2'] = preg_replace('/<\/?p>/', '', $request->option[0]);
                     $insertData['c11'] = $request->marks;
 
                   break;
@@ -3773,6 +3789,7 @@ class BulkImportContoller extends Controller
       }
       else if($slug== 'course_master')
       {
+        $this->data['title'] = __('adminstaticword.course_master');
         return view(view_admin.'.bulk_import.log.showuploadedData_log_course_master',$this->data);
       }
       else if($slug== 'active_course')

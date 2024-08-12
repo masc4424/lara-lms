@@ -623,6 +623,18 @@ class ExamSetupController extends Controller
             }
         }
 
+        if ($request->has('max_attempt_question') && $request->has('total_number_question')) {
+          foreach ($request->input('max_attempt_question') as $index => $max_attempt_question) {
+              $total_number_question = $request->input('total_number_question')[$index] ?? 0;
+              if ($max_attempt_question > $total_number_question) {
+                  $validator->after(function ($validator) {
+                      $validator->errors()->add('max_attempt_question', 'Max Attempt Questions cannot exceed Total number of Questions');
+                  });
+                  break;
+              }
+          }
+        }
+
       if ($validator->fails()) {
         if($request->ajax())
         {
@@ -885,6 +897,19 @@ class ExamSetupController extends Controller
                 }
             }
         }
+
+        if ($request->has('max_attempt_question') && $request->has('total_number_question')) {
+          foreach ($request->input('max_attempt_question') as $index => $max_attempt_question) {
+              $total_number_question = $request->input('total_number_question')[$index] ?? 0;
+              if ($max_attempt_question > $total_number_question) {
+                  $validator->after(function ($validator) {
+                      $validator->errors()->add('max_attempt_question', 'Max Attempt Questions cannot exceed Total number of Questions');
+                  });
+                  break;
+              }
+          }
+        }
+        
       if ($validator->fails()) {
         if($request->ajax())
         {
