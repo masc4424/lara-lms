@@ -112,7 +112,7 @@ class QuestionyExport implements FromCollection,WithHeadings,WithEvents
         {
            $selects=[  //selects should have column_name and options
          
-                ['columns_name'=>'B','options'=>['True','False']],
+                ['columns_name'=>'B','options'=>['T','F']],
                 ['columns_name'=>'C','options'=>$question_type_array],
            
             ];  

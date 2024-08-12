@@ -8,6 +8,15 @@
 @section('title', 'Online ' . __('adminstaticword.Examination') . ' ' . __('adminstaticword.Centre'))
 @section('body')
 
+
+<style type="text/css">
+@media (min-width: 1400px) {
+    .container-xxl, .container-xl, .container-lg, .container-md, .container-sm, .container {
+        max-width: 100%;
+    }
+}
+</style>
+
 @if(Session::has('success'))
 <div class="alert alert-success alert-dismissible d-flex align-items-baseline" role="alert">
   <span class="alert-icon alert-icon-lg text-success me-2">
