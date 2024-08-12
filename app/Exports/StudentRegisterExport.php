@@ -45,7 +45,16 @@ class StudentRegisterExport implements FromCollection,WithHeadings,WithEvents
 
         $semester =array();
 
-        $lest_term_id = Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->orderBy('ordering_key','DESC')->first()->term_id;    
+            $result = DB::table('adm_mst_university_program as up')
+          ->join('adm_mst_university_program_course as upc', 'upc.university_program_id', '=', 'up.university_program_id')
+          ->join('adm_mst_university_program_course_semester as upcs', 'upcs.university_program_course_id', '=', 'upc.university_program_course_id')
+          ->join('adm_mst_program as p', 'p.program_id', '=', 'upcs.program_id')
+          ->join('adm_trn_term as t', 't.semester_type_id', '=', 'p.semester_type_id')
+          ->where('up.university_program_id', $program_id)
+          ->where('t.is_admission','y')
+          ->select('up.university_program_id', 'up.name', DB::raw('MAX(t.term_id) as max_term_id'));
+
+          $lest_term_id = $result->first()->max_term_id ? $result->first()->max_term_id : -1;   
    
 
         $semester_result = ProgramModel::getClientProgramWithTermProgram($lest_term_id,'reg');
