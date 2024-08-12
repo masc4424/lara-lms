@@ -274,11 +274,11 @@ class CourseController extends Controller
                 $progress_bar_class = 'progress-bar';
               }
 
-                $progress ='<div class="d-flex flex-row"><div class="progress col-9 nopadding-md">
+                $progress ='<div class="d-flex flex-row"><div class="progress col-8 nopadding-md">
                 <div class="'.$progress_bar_class.' prog-class '.$row->id.'" role="progressbar" style="width: '.$per_formance[0]->total_red_performance_percentage.'%" aria-valuenow="25" aria-valuemin="0" aria-valuemax="100">                
                 </div></div>';
 
-                $progress .= '<div class="col-3 mt-n1 pl-1">'.round($per_formance[0]->total_red_performance_percentage).'%</div>';
+                $progress .= '<div class="col-4 mt-n1 pl-1">'.round($per_formance[0]->total_red_performance_percentage).'%</div>';
                 $progress .= '</div>';
                 return $progress;
 

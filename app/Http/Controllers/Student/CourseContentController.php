@@ -337,7 +337,7 @@ class CourseContentController extends Controller
       ->where('course_structure_content_session_id', '=' ,$cid)
       ->first(['course_structure_content_session_id','course_structure_id','media_title','media_content','media_path','code']);
 
-      if($course_structure_content_session->code=='quiz' || $course_structure_content_session->code=='assignment' && !getexaminationStateForStudent($course_structure_content_session->media_content,Auth::User()->id)) {
+      if(($course_structure_content_session->code=='quiz' || $course_structure_content_session->code=='assignment') && !getexaminationStateForStudent($course_structure_content_session->media_content,Auth::User()->id)) {
         return redirect()->route('admin.index')->withErrors(trans('flash.NoPermission'));
       }
 
