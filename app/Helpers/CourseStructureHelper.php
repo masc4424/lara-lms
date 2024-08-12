@@ -27,22 +27,25 @@ class CourseStructureHelper
           if (isset($branch[$parentId])) {
               CourseStructureHelper::$html .= '<ul>';
               foreach ($branch[$parentId] as $keyBranch => $itemBranch) {
-              $activeClass = in_array($itemBranch["course_structure_id"],$structure_hierarchy) ? 'class="jstree-open"' : '';
-              CourseStructureHelper::$html .= '<li '.$activeClass.' data-jstree=\'{"icon" : "ti ti-folder"}\'>'.$itemBranch['title'];
-              if($itemBranch["is_leaf_node"]=='y')
-              {
-                  CourseStructureHelper::$html .= '<ul>';
-                  foreach($contents as $content) {
-                    if($content['course_structure_id'] == $itemBranch["course_structure_id"])
-                    {
+                $activeClass = in_array($itemBranch["course_structure_id"],$structure_hierarchy) ? 'class="jstree-open"' : '';
+                CourseStructureHelper::$html .= '<li '.$activeClass.' data-jstree=\'{"icon" : "ti ti-folder"}\'>'.$itemBranch['title'];
+                if($itemBranch["is_leaf_node"]=='y')
+                {
+                    CourseStructureHelper::$html .= '<ul>';
+                    foreach($contents as $content) {
+                      if($user_type == 's' && ($content['code'] =='quiz' || $content['code'] == 'assignment') && !getexaminationStateForStudent($content['media_content'])){
+                        continue;
+                      }
+                      if($content['course_structure_id'] == $itemBranch["course_structure_id"])
+                      {
                         $activeContent = ($content['course_structure_content_session_id']==$cid) ? 'class="jtree-active"' : '';
                         CourseStructureHelper::$html .= '<li '.$activeContent.' data-jstree=\'{"icon" : "ti ti-'.$content['icon'].'"}\'><a href="'.route($route_view_content,[$itemBranch["course_id"],$content['course_structure_content_session_id']]).'">'.$content['media_title'].'</a></li>';
+                      }
                     }
-                  }
-                  CourseStructureHelper::$html .= '</ul>';
-              }
-              CourseStructureHelper::get_structure_tree($templateHeaderId,$structures, $branch, $contents, $structure_hierarchy, $cid, $user_type, $itemBranch["course_structure_id"], $itemBranch['course_template_id']);
-              CourseStructureHelper::$html .= '</li>';
+                    CourseStructureHelper::$html .= '</ul>';
+                }
+                CourseStructureHelper::get_structure_tree($templateHeaderId,$structures, $branch, $contents, $structure_hierarchy, $cid, $user_type, $itemBranch["course_structure_id"], $itemBranch['course_template_id']);
+                CourseStructureHelper::$html .= '</li>';
               }
               CourseStructureHelper::$html .= '</ul>';
           }
