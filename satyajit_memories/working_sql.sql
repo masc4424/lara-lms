@@ -397,18 +397,6 @@ SELECT
 
  /*letest term*/
 
- SELECT t.term_id into @var_term_id
-
-    FROM
-    `adm_tran_bulk_import_details` AS bid
-    JOIN adm_tran_bulk_import_header AS bih
-    ON
-    bih.bulk_import_header_id = bid.bulk_import_header_id 
-    JOIN users as u on bih.created_by = u.id
-    JOIN adm_trn_term as t on t.client_id = u.client_id
-    where
-    bid.rand_upload_lock = var_rand_upload_lock order BY t.ordering_key desc LIMIT 1;
-
 
 
 
@@ -440,7 +428,7 @@ SELECT
         bih.academic_struct_id,
         up.university_program_id,
         u_stu.id as user_id,
-        @var_term_id as term_id,
+        23 as term_id,
         p.program_id,
         bih.client_id,
         'y' as is_active,
@@ -456,9 +444,33 @@ SELECT
     JOIN users as u on bih.created_by = u.id 
     JOIN users as u_stu on u_stu.email = bid.c2
     JOIN adm_mst_university_program as up on up.name = bid.c3
-    JOIN adm_mst_program as p on p.name=bid.c5 and p.client_id = u.client_id
-  
-        
+    JOIN adm_mst_university_program_course as upc on upc.university_program_id = up.university_program_id
+    JOIN adm_mst_university_program_course_semester as upcs on upcs.university_program_course_id = upc.university_program_course_id
+
+    JOIN adm_mst_program as p on p.name=bid.c5 and p.client_id = u.client_id and p.program_id = upcs.program_id
+
+    /*JOIN(
+
+        SELECT
+        MAX(t.term_id) AS term_id,
+        t.semester_type_id
+        t.client_id
+        FROM
+        adm_trn_term AS t
+        JOIN adm_mst_semester_type AS st
+        ON
+        t.semester_type_id = st.semester_type_id
+        JOIN adm_mst_semester_nature AS sn
+        ON
+        sn.semester_nature_id = st.semester_nature_id
+        WHERE
+        t.is_admission = 'y'
+        GROUP BY
+        sn.semester_nature_id,t.term_id
+
+
+        ) as term on p.semester_type_id = term.semester_type_id and p.client_id = term.client_id
+     */   
     WHERE
         bid.rand_upload_lock = var_rand_upload_lock 
         ) as t1
@@ -893,8 +905,8 @@ FROM
         else null END as option_value,
         bih.client_id,
         bid.bulk_import_details_id,
-        CASE WHEN q.question_type_id = 1 THEN CASE WHEN adm_incr.id = 1 AND bid.c6 = 'option1' THEN 'on' WHEN adm_incr.id = 2 AND bid.c6 = 'option2' THEN 'on' WHEN adm_incr.id = 3 AND bid.c6 = 'option3' THEN 'on' WHEN adm_incr.id = 4 AND bid.c6 = 'option4' THEN 'on' ELSE 'off'
-END WHEN q.question_type_id = 2 THEN CASE WHEN adm_incr.id = 1 AND bid.c6 = 'option1' THEN 'on' WHEN adm_incr.id = 2 AND bid.c6 = 'option2' THEN 'on' WHEN adm_incr.id = 3 AND bid.c6 = 'option3' THEN 'on' WHEN adm_incr.id = 4 AND bid.c6 = 'option4' THEN 'on' ELSE 'off'
+        CASE WHEN q.question_type_id = 1 THEN CASE WHEN adm_incr.id = 1 AND bid.c6 = 'option 1' THEN 'on' WHEN adm_incr.id = 2 AND bid.c6 = 'option 2' THEN 'on' WHEN adm_incr.id = 3 AND bid.c6 = 'option 3' THEN 'on' WHEN adm_incr.id = 4 AND bid.c6 = 'option 4' THEN 'on' ELSE 'off'
+END WHEN q.question_type_id = 2 THEN CASE WHEN adm_incr.id = 1 AND bid.c6 = 'option 1' THEN 'on' WHEN adm_incr.id = 2 AND bid.c6 = 'option 2' THEN 'on' WHEN adm_incr.id = 3 AND bid.c6 = 'option 3' THEN 'on' WHEN adm_incr.id = 4 AND bid.c6 = 'option 4' THEN 'on' ELSE 'off'
 END WHEN q.question_type_id = 5 THEN 'on' WHEN q.question_type_id = 7 THEN 'on' ELSE 'on'
 END AS is_correct
 FROM
