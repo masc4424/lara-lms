@@ -239,9 +239,9 @@ $(function () {
     });    
   });
 
-  $(document).on('change', '#sort_by', function() {
+  $(document).on('change', '.filter_dt', function() {
     config.data = {
-      sortby: $(this).val(),
+      sortby: $('#sort_by').val(),
       datatable:true
     };
     loadDT(dt_ajax_table, config);

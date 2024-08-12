@@ -1,5 +1,5 @@
 @extends(view_teacher.'/layouts.master')
-
+@section('title', __('adminstaticword.Announcement'))
 @section('body')
 
 @if(Session::has('success'))
@@ -21,23 +21,26 @@
 @php Session::forget('success'); @endphp
 @endif
 
-<div class="row">
-  <div class="col-12">
-    <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mt-3 mb-3">
-      <div class="col-md-2">
-        <select id="sort_by" name="sort_by" class="form-select select2" data-allow-clear="true" data-placeholder="Sort By" style="width:100%">
-          <option value="">{{ __('adminstaticword.SortBy') }}</option>
-          <option value="id_desc">{{ __('adminstaticword.Relevance') }}</option>
-          <option value="date_asc">{{ __('adminstaticword.Date') }} ({{ __('adminstaticword.OldToRecent') }})</option>
-          <option value="date_desc">{{ __('adminstaticword.Date') }} ({{ __('adminstaticword.RecentToOld') }})</option>
-        </select>
-      </div>
-     
-    </div>
+<div class="row"> 
+  <div class="col-md-3">
+    <select id="sort_by" name="sort_by" class="form-select select2 filter_dt" data-allow-clear="true" data-placeholder="Sort By" style="width:100%">
+      <option value="">{{ __('adminstaticword.SortBy') }}</option>
+      <option value="id_desc">{{ __('adminstaticword.Relevance') }}</option>
+      <option value="date_asc">{{ __('adminstaticword.Date') }} ({{ __('adminstaticword.OldToRecent') }})</option>
+      <option value="date_desc">{{ __('adminstaticword.Date') }} ({{ __('adminstaticword.RecentToOld') }})</option>
+    </select>
   </div>
+  <!-- <div class="col-md-3">
+    <select id="section_id" name="section_id" class="form-select select2 filter_dt"  data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Section') }}">
+      <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Section') }}</option>
+      @foreach($sections_list as $key=>$value)
+      <option value="{{$value->name}}">{{$value->name}}</option>
+      @endforeach 
+    </select>
+  </div> -->
 </div>
 
-<div class="card">
+<div class="card mt-3">
   <div class="card-datatable table-responsive">
     <table class="datatables-ajax table">
       <thead>
@@ -71,5 +74,5 @@ var page = "{{__('adminstaticword.Announcement')}}",
     ajaxUrl = "{{route('teacher.announcement.index')}}",
     ajaxUpdateStatusUrl = "";
 </script>
-<script src='{{asset(theme."assets/page/teacher/announcements.js")}}'></script>
+<script src='{{asset(theme."assets/page/teacher/announcements.js?v=".time())}}'></script>
 @endsection
