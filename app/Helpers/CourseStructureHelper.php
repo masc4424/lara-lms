@@ -173,7 +173,7 @@ class CourseStructureHelper
                                                           }
                                                           if($content['code'] =='assignment') {
                                                             $exam_status = getexaminationState($content['media_content']);
-                                                            if($user_type == 't') {
+                                                            if($user_type == 't' && $exam_status && $exam_status->exam_scheduled_status=='completed') {
                                                               CourseStructureHelper::$html .= '<a href="'.route($route_check_paper,$content['media_content']).'" class="btn btn-label-success btn-sm me-1 d-inline-flex px-4 waves-effect"><i class="ti ti-eye ti-sm me-1"></i> Check Paper</a>';
                                                             }
                                                           }

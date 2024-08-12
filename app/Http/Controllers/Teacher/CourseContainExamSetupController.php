@@ -2732,6 +2732,8 @@ class CourseContainExamSetupController extends Controller
 
         $lebel_result_arr = DB::select('call Child_to_parent_course_structure('.$lid.')');
 
+        // Infuture Needed // Dont delete
+
 				/*question label checking*/
 				/*if(!empty($lebel_result_arr[0]->course_structure_id))
 				{
@@ -3027,19 +3029,13 @@ class CourseContainExamSetupController extends Controller
 
           $exam_course_exam = DB::select('call cour_exam_examascontain('.$examination_id.','.$cid.','.$lid.','.Auth::User()->id.')');
 
-          //$per_formance = DB::select('call test_student_course_performance('.$structure->course_structure_id.','.Auth::User()->id.')');
-
-          /*
-          first insert : adm_tran_course_content
-
-          media_type_id = (8/9)
-
-          media title: exam name (first query from adm_tran_examination)
-          media_path:  examination_id.
-
-          /*course containt convert */
-
-          /*exam process auto complete  ->schule ,asssing student, asssigned teacher */
+          $updateDate = DB::table('adm_tran_examination as ate')
+                      ->join('adm_mst_examination_configuration as amec', 'ate.exam_configuration_id', '=', 'amec.examination_configuration_id')
+                      ->where('ate.examination_id', $examination_id)
+                      ->update([
+                          'ate.start_time' => DB::raw('amec.publish_date'),
+                          'ate.end_at' => DB::raw('amec.end_date')
+                      ]);
 
           DB::commit();
 

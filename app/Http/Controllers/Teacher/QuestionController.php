@@ -75,10 +75,10 @@ class QuestionController extends Controller
         $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
 
           $questions = new QuestionModel;
-          $questions = $questions->leftJoin('adm_tran_question_tagging as tqt','tqt.question_id','adm_tran_question.question_id');
-          $questions = $questions->leftJoin('courses as c','c.id','tqt.courses_id');
+          $questions = $questions->join('adm_tran_question_tagging as tqt','tqt.question_id','adm_tran_question.question_id');
+          $questions = $questions->Join('courses as c','c.id','tqt.courses_id');
 
-          $questions = $questions->leftJoin('adm_trn_course_user as cu',function($join){
+          $questions = $questions->join('adm_trn_course_user as cu',function($join){
             $join->on('cu.course_id','c.id')
             ->where('cu.user_id',Auth::user()->id);
           });
@@ -139,12 +139,13 @@ class QuestionController extends Controller
           $questions = $questions->where('adm_tran_question.question_type_id','!=',11);
 
 
-          if(!empty($parentChildAccount))
+         // Temporary Commented - in future if required // 
+          /*if(!empty($parentChildAccount))
           {
             $questions = $questions->whereIn('c.academic_struct_id',$parentChildAccount);
-          }
+          }*/
 
-          $programs = $questions->groupBy('adm_tran_question.question_id')->orderBy('pg_question_type_id','DESC')->select('adm_tran_question.question_id','adm_tran_question.question_txt as question_db','adm_tran_question.is_active','qutype.name as question_type','pc.contain',DB::raw("if(`pc`.`paragraph_contain_id` is not null,minpgqt.min_question_id,`tqt`.`question_id`) as pg_question_type_id"),'tqt.question_id as actual_question_id');
+          $programs = $questions->groupBy('adm_tran_question.question_id')->orderBy('pg_question_type_id','DESC')->select('adm_tran_question.question_id','adm_tran_question.question_txt as question_db','adm_tran_question.is_active','qutype.name as question_type','pc.contain',DB::raw("if(`pc`.`paragraph_contain_id` is not null,minpgqt.min_question_id,`tqt`.`question_id`) as pg_question_type_id"),'tqt.question_id as actual_question_id')->get();
           if($request->search['value'])
           {
              
