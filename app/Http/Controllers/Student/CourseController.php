@@ -149,65 +149,24 @@ class CourseController extends Controller
     ->join('courses', 'course_students.course_id', '=', 'courses.id')
     ->join('adm_trn_term', 'adm_trn_term.term_id', '=', 'courses.term_id')
     ->join('adm_mst_university_program_course as upc', 'upc.mst_courses_id', '=', 'courses.mst_courses_id')
+    ->join('adm_mst_university_program_course_semester as upcs', 'upcs.university_program_course_id', '=', 'upc.university_program_course_id')
+
     ->join('adm_mst_university_program as up', 'up.university_program_id', '=', 'upc.university_program_id')
     ->join('adm_tran_program_student as ps', function($join) {
         $join->on('ps.user_id', '=', 'course_students.user_id')
              ->on('up.university_program_id', '=', 'ps.university_program_id')
              ->on('courses.term_id', '=', 'ps.term_id')
+             ->on('upcs.program_id','ps.program_id')
              ->where('ps.user_id', '=', Auth::User()->id);
     })
-    ->leftJoin('adm_mst_program as p', 'p.program_id', '=', 'courses.program_id')
-    ->leftJoin('adm_trn_course_user as cu', function($join) {
+    
+    ->Join('adm_trn_course_user as cu', function($join) {
         $join->on('cu.course_id', '=', 'courses.id')
              ->on('course_students.section_id', '=', 'cu.section_id');
     })
+    ->leftJoin('adm_mst_program as p', 'p.program_id', '=', 'ps.program_id')
+
     ->leftJoin('users as u', 'cu.user_id', '=', 'u.id')
-    ->leftJoin(DB::raw("
-        (
-            SELECT t1.*, 
-            total_content * 100 as total_marks, 
-            t2.student_id, 
-            t2.get_performance_percentage, 
-            get_performance_percentage * 100 / (total_content * 100) as overal_percentage 
-            FROM (
-                SELECT 
-                    cs.course_id, 
-                    COALESCE(cs.section_id, 0) as section_id, 
-                    COUNT(scs.course_structure_content_session_id) AS total_content 
-                FROM adm_tran_course_structure_content_session as scs 
-                JOIN adm_tran_course_content as cc on cc.course_content_id = scs.course_content_id 
-                JOIN adm_tran_course_structure as cs on cs.course_structure_id = scs.course_structure_id 
-                WHERE scs.is_active = 'y' and cc.media_type_id not in (6, 7, 8) 
-                GROUP BY cs.course_id, cs.section_id
-            ) as t1 
-            JOIN (
-                SELECT 
-                    csp.course_id, 
-                    COALESCE(csp.section_id, 0) as section_id, 
-                    csp.student_id, 
-                    SUM(csp.performance_percentage) AS get_performance_percentage 
-                FROM adm_tran_course_student_performance as csp 
-                JOIN adm_tran_course_structure_content_session as csc on csp.course_structure_content_session_id = csc.course_structure_content_session_id and csc.is_active = 'y' 
-                JOIN adm_tran_course_content as cc on cc.course_content_id = csc.course_content_id and cc.media_type_id not in (6, 7, 8) 
-                WHERE csp.student_id = ".Auth::User()->id."  
-                GROUP BY csp.course_id, csp.section_id
-            ) as t2 on t2.course_id = t1.course_id and (t2.section_id = t1.section_id or t2.section_id = 0)
-        ) as t1
-    "), function($join) {
-        $join->on('t1.student_id', '=', 'course_students.user_id')
-             ->on('t1.course_id', '=', 'course_students.course_id');
-    })
-    ->join(DB::raw("
-        (
-            SELECT 
-                cs.course_id 
-            FROM adm_tran_course_student as cs 
-            JOIN adm_tran_course_structure as stru on cs.course_id = stru.course_id 
-            JOIN adm_tran_course_structure_content_session as scs on scs.course_structure_id = stru.course_structure_id and scs.is_active = 'y' 
-            WHERE cs.user_id = ".Auth::User()->id."  
-            GROUP BY cs.course_id
-        ) as t2
-    "), 't2.course_id', '=', 'courses.id')
     ->where('courses.is_active', '=', 'y')
     ->where('course_students.user_id', '=', Auth::User()->id)
     ->where('courses.client_id', '=', Auth::User()->client_id)
@@ -217,11 +176,8 @@ class CourseController extends Controller
         'p.name as semester_name',
         'up.name as program_name',
         DB::raw("GROUP_CONCAT(DISTINCT CONCAT(u.id, '-', u.full_name, '-', IF(u.user_img, u.user_img, 'df.png'))) AS instructors"),
-        't1.total_content as total_content',
-        't1.total_marks as total_percentage',
-        DB::raw("IF(t1.get_performance_percentage, t1.get_performance_percentage / 100, 0) AS contain_read_count"),
-        't1.get_performance_percentage AS total_red_performance',
-        't1.overal_percentage AS total_red_performance_percentage'
+       
+        
     );
 
     if($request->university_program_id)
@@ -250,20 +206,12 @@ class CourseController extends Controller
    // dd($request->programs_id);
 
 
+
+
       return DataTables::of($courses)
             ->addIndexColumn()
             ->addColumn('instructors', function($row) {
-           /*   if($row->instructor_images) {
-                  $instructor_images = explode(',',$row->instructor_images);
-                  $btn = '<div class="d-flex align-items-center avatar-group gap-1">';
-                  foreach($instructor_images as $instructor_image)
-                  {
-                    $btn .= '<div class="avatar avatar-sm"><img src="'.AWS_PATH_SHOW.'/profile_img/'.$instructor_image.'" alt="Avatar" class="rounded-circle pull-up"></div>';
-                  }
-                  $btn .= '</div>';
-                } else {
-                  $btn = '';
-                } */
+    
 
                 if($row->instructors) {
                   $instructors = explode(',',$row->instructors);
@@ -294,7 +242,12 @@ class CourseController extends Controller
                 return $btn;
             })
             ->addColumn('progress',function($row){
-              $per = round($row->total_red_performance_percentage);
+
+              $per_formance = DB::select('call test_student_course_performance_course_id('.$row->id.','.Auth::User()->id.')');
+
+
+
+              $per = round($per_formance[0]->total_red_performance_percentage);
               //$per = 100;
               if($per == 0)
               {
@@ -322,10 +275,10 @@ class CourseController extends Controller
               }
 
                 $progress ='<div class="d-flex flex-row"><div class="progress col-9 nopadding-md">
-                <div class="'.$progress_bar_class.' prog-class '.$row->id.'" role="progressbar" style="width: '.$row->total_red_performance_percentage.'%" aria-valuenow="25" aria-valuemin="0" aria-valuemax="100">                
+                <div class="'.$progress_bar_class.' prog-class '.$row->id.'" role="progressbar" style="width: '.$per_formance[0]->total_red_performance_percentage.'%" aria-valuenow="25" aria-valuemin="0" aria-valuemax="100">                
                 </div></div>';
 
-                $progress .= '<div class="col-3 mt-n1 pl-1">'.round($row->total_red_performance_percentage).'%</div>';
+                $progress .= '<div class="col-3 mt-n1 pl-1">'.round($per_formance[0]->total_red_performance_percentage).'%</div>';
                 $progress .= '</div>';
                 return $progress;
 
