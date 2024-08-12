@@ -816,6 +816,8 @@ class CourseContainExamSetupController extends Controller
   {
     $this->data['per_info'] = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')->select('adm_tran_examination.*','ec.examination_configuration_id','ec.exam_template_type','ec.map_template_id','ec.schedule_type','ec.total_marks','ec.publish_date','ec.end_date','ec.submission_type')->find($examination_id);
 
+    //dd($this->data['per_info']);
+
      $sum_of_duration = $request->input('duration') ? array_sum($request->input('duration')) : null;
 
     //dd($this->data['per_info']);

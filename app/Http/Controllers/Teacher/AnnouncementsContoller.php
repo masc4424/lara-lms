@@ -2,24 +2,20 @@
 
 namespace App\Http\Controllers\Teacher;
 use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
 
 use Auth;
 use DB;
 use Image;
 use DataTables;
+
 use App\AnnouncementModel;
 use App\ProgramModel;
 use App\AcademicGroupModel;
 use App\AcademicStructModel;
-
-use Illuminate\Http\Request;
-
 use App\Course;
 use App\CommonModel;
-
-
-
-
+use App\SectionModel;
 
 class AnnouncementsContoller extends Controller
 {
@@ -37,32 +33,10 @@ class AnnouncementsContoller extends Controller
         return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
       }
       if ($request->ajax()) {
-        
-      // $pages = DB::table('adm_tran_announcements as ca')
-      //                 ->leftJoin('users as u','u.id','ca.created_by')
-      //                 ->leftJoin('adm_mst_section as s','s.section_id','ca.section_id')
-      //                 ->where('ca.client_id', Auth::User()->client_id)
-      //                 //->where('ca.course_id', $id)
-      //                 ->select(['announcements_id', 'ca.course_id', 'ca.name as title', 'ca.description', 'ca.is_active', 's.name as section_name'])
-      //                 ->selectRaw("CONCAT(u.fname, ' ', u.lname) AS created_by");
-      // // if(isset($request->sortby) && $request->sortby) {
-      // //   if($request->sortby == 'id_desc') {
-      // //     $pages = $pages->orderBy('cp.course_page_id', 'desc');
-      // //   } else if($request->sortby == 'date_asc') {
-      // //     $pages = $pages->orderBy('cp.publish_on', 'asc');
-      // //   } else {
-      // //     $pages = $pages->orderBy('cp.publish_on', 'desc');
-      // //   }
-      // // }
-      //$pages = AnnouncementModel::leftjoin('');
-
-      $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
-
-
+        $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
         $query = DB::table('adm_tran_announcements AS a')
-          ->select('cu.course_user_id', 'a.*','s.name as section_name')
-          ->select(['a.announcements_id', 'a.course_id', 'a.name as title', 'a.description', 'a.is_active', 's.name as section_name'])
-          
+          ->select('cu.course_user_id', 'a.*')
+          ->select(['a.announcements_id', 'a.course_id', 'a.name as title', 'a.description', 'a.is_active', 's.name as section_name','a.created_by'])
           ->leftJoin('adm_trn_course_user AS cu', function ($join) {
               $join->on('cu.course_id', '=', 'a.course_id')
                   ->orWhereNull('a.course_id');
@@ -106,41 +80,28 @@ class AnnouncementsContoller extends Controller
           })
           ->where('a.client_id', Auth::user()->client_id)
           ->where('cu.user_id', Auth::id()); // Add user_id check here
-          //$query = $query->get();
-
-          //dd($query);
-
-
-
-      if($request->sortby){
-        if($request->sortby == 'date_asc') {
-          $query = $query->orderBy('a.publish_on', 'asc');
-        } else if($request->sortby == 'date_dsc') {
-          $query = $query->orderBy('a.publish_on', 'desc');
-        } else {
-          $query = $query->orderBy('a.publish_on', 'desc');
-        }
-      }
-      
-      if($request->section_id)
-      {
-
-        if($request->section_id == 'wos')
-        {
-
-          $query = $query->whereNull('a.section_id');
-        }
-        
-        else
-        {
-          $query = $query->where('a.section_id',$request->section_id);
-        }
-
-      }
-      $query = $query->get();
-
-      //dd($query);
-      return DataTables::of($query)
+          if($request->section_id)
+          {
+            if($request->section_id == 'wos')
+            {
+              $query = $query->whereNull('a.section_id');
+            }
+            else
+            {
+              $query = $query->where('a.section_id',$request->section_id);
+            }
+          }
+          $query = $query->groupBy('a.announcements_id');
+          if($request->sortby){
+            if($request->sortby == 'date_asc') {
+              $query = $query->orderBy('a.publish_on', 'asc');
+            } else if($request->sortby == 'date_dsc') {
+              $query = $query->orderBy('a.publish_on', 'desc');
+            } else {
+              $query = $query->orderBy('a.publish_on', 'desc');
+            }
+          }
+          return DataTables::of($query)
             ->addIndexColumn()
             ->addColumn('title', function($row){
               return '<a href="'.route('teacher.announcement.view',$row->announcements_id).'">'.$row->title.'</a>';
@@ -152,12 +113,18 @@ class AnnouncementsContoller extends Controller
                           <a href="'.route('teacher.announcement.view', $row->announcements_id).'" class="dropdown-item">'.__('adminstaticword.View').' '.__('adminstaticword.Announcements').'</a>
                           <div class="dropdown-divider"></div>
                             <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->announcements_id.'" data-action="'.route('teacher.course.change_status_active').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Activate" : "Inactivate").'</a>
-                            <div class="dropdown-divider"></div>
+                            ';
+
+                          if($row->created_by == Auth::user()->id){
+                            $btn .='<div class="dropdown-divider"></div>
                             <form class="form-delete" id="form_delete_' . $row->announcements_id . '" data-title="' . $row->title . '" action="' . route("teacher.course.delete", ['id' => $row->announcements_id, 'pid' => $row->announcements_id]) . '" method="post">
                               ' . csrf_field() . '
                               <button type="submit" class="dropdown-item text-danger">Delete</button>
-                            </form>
-                        </div>
+                            </form>';
+                          }
+                            
+
+                        $btn .='</div>
                         </div>';
                
                 return $btn;
@@ -166,21 +133,8 @@ class AnnouncementsContoller extends Controller
             ->make(true);
       } 
       else {
-
-        $course_sections = DB::table('adm_trn_course_user as cu')
-                        ->join('adm_mst_section as sec','sec.section_id','cu.section_id')
-                        ->join('users','users.id','cu.user_id')
-                        ->where('cu.client_id',Auth::user()->client_id)
-                    //    ->where('cu.course_id',$id)
-                        ->groupBy('cu.section_id')
-                        ->select(['cu.course_user_id','cu.section_id','sec.name']);
-      $this->data['course_sections'] = $course_sections->get();
-
-
-       
+        $this->data['sections_list'] = SectionModel::courseSection(NULL,Auth::user()->id);
         $this->data['title'] = __('adminstaticword.Announcements');
-
-
         return view(view_teacher.'.announcements.index', $this->data);
       }
 

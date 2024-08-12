@@ -129,7 +129,7 @@ $(function () {
   $(document).on('click', '.change-admission', function() {
     var id = $(this).data('id'),
         status = $(this).data('inverse-status'),
-        ajaxUpdateStatusUrl = $(this).data('action');
+        ajaxUpdateStatusUrl_ad = $(this).data('action');
     if(id && status)
     {
       $.ajax({
@@ -137,7 +137,7 @@ $(function () {
         'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
         },
         type:"post",
-        url: ajaxUpdateStatusUrl,
+        url: ajaxUpdateStatusUrl_ad,
         dataType : "json",
         data: {id:id,status:status},
         success:function(response){

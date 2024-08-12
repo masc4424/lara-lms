@@ -768,7 +768,7 @@ class LibraryController extends Controller
 
 
 
-        if(LibraryCourseModel::where('library_id',$library_id)->count())
+        if(LibraryCourseModel::where('library_id',$library_id)->where('client_id', Auth::user()->client_id)->count())
         {
     
           $questions =$questions->Join('adm_tran_library_course as lcs',function($join) use ($library_id){
@@ -846,6 +846,7 @@ class LibraryController extends Controller
         $questions =$questions->where('label-7',$request->input('label7'));
       }
 
+      $questions = $questions->where('adm_tran_question.client_id', Auth::user()->client_id);
       $questions = $questions->groupBy('adm_tran_question.question_id');
 
       $programs = $questions->selectRaw("adm_tran_question.question_id,adm_tran_question.question_txt as question_db,qutype.name as question_type,qpiq.library_integrate_question_id")->get();

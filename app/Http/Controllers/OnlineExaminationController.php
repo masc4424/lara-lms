@@ -54,14 +54,15 @@ class OnlineExaminationController extends Controller
     }
     else
     {
+      
       if(permissionCheck(['exam_setup','All Permission']))
       {
         $this->reinitialize_exam($client_id, $student_id, $examination_id);
         $current_exam = StudentExaminationModel::get_student_examination($student_id, ['examination_id'=>$examination_id])->first();
-      }
+      } 
     }
-    if(!$current_exam) {
-      return redirect()->route($this->route_exam);
+    if(!isset($current_exam)) {
+      return redirect()->route($this->route_exam)->withErrors(trans('flash.NoPermission'));
     } else if(Auth::user()->user_type == 's' && $current_exam->require_attendance_in_centre=='y' && $current_exam->attendence_status_in_centre != 'p') {
       return redirect()->route($this->route_exam)->withErrors(trans('flash.AttendanceRequired'));
     } 

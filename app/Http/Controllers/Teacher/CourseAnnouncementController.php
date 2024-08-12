@@ -23,6 +23,7 @@ use Cookie;
 use Carbon\Carbon;
 
 use App\AnnouncementModel;
+use App\SectionModel;
 use App\Course;
 use App\Terms;
 
@@ -139,14 +140,15 @@ class CourseAnnouncementController extends Controller
     } else {
       $this->data['row'] = Course::find($id);
 
-      $course_sections = DB::table('adm_trn_course_user as cu')
-                        ->join('adm_mst_section as sec','sec.section_id','cu.section_id')
-                        ->join('users','users.id','cu.user_id')
-                        ->where('cu.client_id',Auth::user()->client_id)
-                        ->where('cu.course_id',$id)
-                        ->groupBy('cu.section_id')
-                        ->select(['cu.course_user_id','cu.section_id','sec.name']);
-      $this->data['course_sections'] = $course_sections->get();
+      // $course_sections = DB::table('adm_trn_course_user as cu')
+      //                   ->join('adm_mst_section as sec','sec.section_id','cu.section_id')
+      //                   ->join('users','users.id','cu.user_id')
+      //                   ->where('cu.client_id',Auth::user()->client_id)
+      //                   ->where('cu.course_id',$id)
+      //                   ->groupBy('cu.section_id')
+      //                   ->select(['cu.course_user_id','cu.section_id','sec.name']);
+      // $this->data['course_sections'] = $course_sections->get();
+      $this->data['course_sections'] = SectionModel::getSectionListByCourse($id);
 
 
       $this->data['title'] = __('adminstaticword.Announcements');
@@ -214,15 +216,10 @@ class CourseAnnouncementController extends Controller
         }
       }
     } else {
-      $this->data['id'] = $id;
-      $course_sections = DB::table('adm_trn_course_user as cu')
-                                    ->join('adm_mst_section as sec','sec.section_id','cu.section_id')
-                                    ->join('users','users.id','cu.user_id')
-                                    ->where('cu.client_id',Auth::user()->client_id)
-                                    ->where('cu.course_id',$id)
-                                    ->groupBy('cu.section_id')
-                                    ->select(['cu.course_user_id','cu.section_id','sec.name']);
-      $this->data['course_sections'] = $course_sections->get();
+      $this->data['id'] = $id;     
+
+       $this->data['course_sections'] = SectionModel::getSectionListByCourse($id);
+
       $formHtml = view(view_teacher.'.course.tabs.form_announcement', $this->data)->render();
       return \Response::json(['html'=>$formHtml, 'action'=>route('course.create_announcement', $id)]);
     }

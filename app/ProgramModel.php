@@ -4,6 +4,7 @@ namespace App;
 
 use Illuminate\Database\Eloquent\Model;
 use Auth;
+use DB;
 
 use App\Course;
 use App\Models\UniversityProgramCourseModel;
@@ -20,16 +21,39 @@ class ProgramModel extends Model
     public Static function getActiveTermProgram($term_id = null)
     {
 
-        $sql = ProgramModel::join('courses as c','c.program_id','adm_mst_program.program_id')
-                ->join('adm_trn_term as t','t.term_id','c.term_id')
-                ->where('c.is_active','y')
-                ->where('t.is_active','y')
-                ->where('adm_mst_program.is_active','y')
-                ->where('c.client_id',Auth::User()->client_id)
-                ->select('adm_mst_program.program_id','adm_mst_program.name','t.term_name as  t_name','t.term_id')
+        $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
 
-                ->groupBy('adm_mst_program.program_id')->groupby('t.term_id')->orderBy('adm_mst_program.name')->get();
-        return $sql;        
+        $client_id = Auth::User()->client_id;
+
+        $results = DB::table('courses as c');
+
+        if(Auth::User()->user_type == 't')
+        {
+            $results = $results->join('adm_trn_course_user as cu',function($join){
+                $join->on('cu.course_id','c.id')
+                ->where('c.user_id',Auth::User()->id);
+            });
+        }
+
+        $results = $results->join('adm_mst_university_program_course as upc', 'upc.mst_courses_id', '=', 'c.mst_courses_id')
+        ->join('adm_mst_university_program_course_semester as upcs', 'upcs.university_program_course_id', '=', 'upc.university_program_course_id')
+        ->join('adm_mst_program as p', 'p.program_id', '=', 'upcs.program_id')
+        ->join('adm_trn_term as t', 't.term_id', '=', 'c.term_id')
+        ->where('c.client_id', $client_id);
+
+        if(!empty($parentChildAccount))
+        {
+            $results = $results->whereIn('c.academic_struct_id',$parentChildAccount);
+        }
+
+        $results = $results->where('c.is_active', 'y')
+        ->where('t.is_active', 'y')
+        ->groupBy('c.term_id', 'p.program_id')
+        ->orderBy('t.term_id', 'desc')
+        ->orderBy('p.program_id', 'asc')
+        ->select('p.program_id', 'p.name', 't.term_id', DB::raw('t.term_name as t_name'))
+        ->get();
+        return $results;        
     }
 
 
@@ -54,8 +78,9 @@ class ProgramModel extends Model
     {
         $client_id = Auth::User()->client_id;
 
-        $result = UniversityProgramCourseModel::join('courses as c','c.mst_courses_id','adm_mst_university_program_course.mst_courses_id')
-        ->join('adm_mst_program as p','p.program_id','c.program_id')
+        $result = UniversityProgramCourseModel::join('adm_mst_university_program_course_semester as upcs','upcs.university_program_course_id','adm_mst_university_program_course.university_program_course_id')
+        ->join('courses as c','c.mst_courses_id','adm_mst_university_program_course.mst_courses_id')
+        ->join('adm_mst_program as p','p.program_id','upcs.program_id')
         ->where('p.client_id',$client_id)
         ->where('p.is_active','y')
         ->where('c.term_id',$term_id);
@@ -67,10 +92,34 @@ class ProgramModel extends Model
         {
             $result = $result->where('adm_mst_university_program_course.university_program_id',$programId);
         }
+
         $result = $result->select('p.*');
 
 
         $result = $result->groupBy('p.program_id')->orderBy('p.program_id', 'asc')->get();
+        return $result; 
+
+    }
+
+    public static function getClientProgramWithTermProgramReg($term_id,$programId=null)
+    {
+        $client_id = Auth::User()->client_id;
+
+        $result = UniversityProgramCourseModel::join('adm_mst_university_program_course_semester as upcs','upcs.university_program_course_id','adm_mst_university_program_course.university_program_course_id')
+      
+        ->join('adm_mst_program as p','p.program_id','upcs.program_id')
+        ->where('p.client_id',$client_id)
+        ->where('p.is_active','y');
+       
+        $result = $result->where('adm_mst_university_program_course.university_program_id',$programId);
+      
+      
+        $result = $result->select('p.*');
+
+
+        $result = $result->groupBy('p.program_id')->orderBy('p.program_id', 'asc')->get();
+
+      
         return $result; 
 
     }

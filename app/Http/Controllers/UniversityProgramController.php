@@ -726,14 +726,15 @@ class UniversityProgramController extends Controller
           //echo $data->mst_courses_id;dd();
           $course_data = MstCourse::where('mst_courses_id',$data->mst_courses_id)->first();
 
-        
+          /* ========== We need in feature ============*/
+          /*
             // Check if the course is active in the courses table
             $activeCourse = Course::where('mst_courses_id', $course_data->mst_courses_id)->exists();
 
             if ($activeCourse) {
                 throw new Exception(trans('flash.ActiveCourseCannotDelete', ['title' => $course_data->name]));
             }
-
+          */
             $data->delete();
             DB::commit();
 
