@@ -2318,7 +2318,7 @@ class BulkImportContoller extends Controller
 
                     $insertData['c1'] = $request->c1;              
 
-                    $insertData['c2'] = $request->option[0];
+                    $insertData['c2'] = preg_replace('/<\/?p>/', '', $request->option[0]);
                     $insertData['c11'] = $request->marks;
 
                   break;

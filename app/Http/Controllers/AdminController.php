@@ -166,7 +166,7 @@ class AdminController extends Controller
             ->join('adm_mst_examination_configuration_details as ecd','ecd.examination_configuration_id','ec.examination_configuration_id')
             ->join('courses as c','c.id','ecd.course_id')
 
-            ->select('e.*','ec.configuration_name')
+            ->select('e.*','ec.configuration_name','ec.end_date')
             ->selectRaw('GROUP_CONCAT( c.title, " ;") as title')
             ->where('aet.teacher_id',Auth::User()->id)
            
@@ -184,7 +184,7 @@ class AdminController extends Controller
             ->join('adm_mst_examination_configuration_details as ecd','ecd.examination_configuration_id','ec.examination_configuration_id')
             ->join('courses as c','c.id','ecd.course_id')
 
-            ->select('e.*','ec.configuration_name')
+            ->select('e.*','ec.configuration_name','ec.end_date')
             ->selectRaw('GROUP_CONCAT( c.title, " ;") as title')
             ->where('aet.teacher_id',Auth::User()->id)
            
@@ -317,7 +317,7 @@ class AdminController extends Controller
             ->join('adm_mst_examination_configuration_details as ecd','ecd.examination_configuration_id','ec.examination_configuration_id')
             ->join('courses as c','c.id','ecd.course_id')
 
-            ->select('e.*','ec.configuration_name')
+            ->select('e.*','ec.configuration_name','ec.end_date')
             ->selectRaw('GROUP_CONCAT( c.title, " ;") as title')
             ->where('aet.student_id',$userId)
            
@@ -333,7 +333,7 @@ class AdminController extends Controller
             ->join('adm_mst_examination_configuration_details as ecd','ecd.examination_configuration_id','ec.examination_configuration_id')
             ->join('courses as c','c.id','ecd.course_id')
 
-            ->select('e.*','ec.configuration_name')
+            ->select('e.*','ec.configuration_name','ec.end_date')
             ->selectRaw('GROUP_CONCAT( c.title, " ;") as title')
             ->where('aet.student_id',$userId)
            
