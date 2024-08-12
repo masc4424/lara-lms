@@ -390,11 +390,12 @@ $( document ).ready(function() {
             dayFrame.classList.add('fc-day-holiday','fc-holiday');
             var hname = document.createElement('div');
             hname.classList.add('fc-day-holiday-name', 'text-center');
+            hname.setAttribute('data-bs-toggle','tooltip');
+            hname.setAttribute('data-bs-placement','bottom');
+            hname.setAttribute('data-bs-original-title',item.hname);
             // Set a maximum length for truncation
             var maxLength = 16;
-            var truncatedHname = item.hname.length > maxLength
-                ? item.hname.substring(0, maxLength) + '...'
-                : item.hname;
+            var truncatedHname = item.hname.length > maxLength ? item.hname.substring(0, maxLength) + '...' : item.hname;
             hname.textContent = truncatedHname;
             dayFrame.append(hname);
           }
@@ -423,7 +424,9 @@ $( document ).ready(function() {
     calendar.render();
     // Modify sidebar toggler
     modifyToggler();
-
+    
+    // loadTooltip
+    loadTooltip();
     // Sidebar Toggle Btn
     if (btnToggleSidebar) {
       btnToggleSidebar.addEventListener('click', e => {
