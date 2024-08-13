@@ -203,7 +203,7 @@ class BulkImportContoller extends Controller
 
       $this->data['course_list'] = Course::getClientCourse(); //getInfo();
       //dd($this->data['course_list']);
-      $this->data['program_list'] = ProgramModel::getClientProgram();
+      $this->data['program_list'] = Terms::getClientTerms();
 
       
       $this->data['slug'] = 'question';
