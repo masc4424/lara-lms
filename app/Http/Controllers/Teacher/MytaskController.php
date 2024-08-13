@@ -90,7 +90,7 @@ class MytaskController extends Controller
       ON
           t_s_status.examination_id = adm_tran_examination.examination_id";
                 
-      $sql .= " WHERE DATE(adm_tran_examination.start_time) <= CURDATE()";
+     // $sql .= " WHERE DATE(adm_tran_examination.start_time) <= CURDATE()";
       if($request->exam_name)
       {
         $examName = $request->exam_name;
@@ -176,9 +176,18 @@ $examinations = DB::select($sql);
         return $btn;
       })
       ->addColumn('end_date', function($row){
-
-          $btn = date("d/m/Y",strtotime($row->end_date));
-     
+          if($row->exam_type == 'e')
+          {
+            $btn = date("d/m/Y",strtotime($row->end_et));
+          }
+          elseif($row->exam_type == 'q')
+          {
+            $btn = date("d/m/Y",strtotime($row->end_date));
+          }
+          elseif($row->exam_type == 'a')
+          {
+            $btn = date("d/m/Y",strtotime($row->end_date));
+          }
 
         return $btn;
       })

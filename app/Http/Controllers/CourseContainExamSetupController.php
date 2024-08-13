@@ -3155,7 +3155,7 @@ class CourseContainExamSetupController extends Controller
     $this->data['cid'] = $cid;
     $this->data['lid'] = $lid;
 
-    //dd(1111111);
+    
     return view(view_admin.'.course_quiz.question_selection',$this->data);
   }
 
