@@ -178,7 +178,7 @@ $examinations = DB::select($sql);
       ->addColumn('end_date', function($row){
           if($row->exam_type == 'e')
           {
-            $btn = date("d/m/Y",strtotime($row->end_et));
+            $btn = date("d/m/Y",strtotime($row->end_at));
           }
           elseif($row->exam_type == 'q')
           {

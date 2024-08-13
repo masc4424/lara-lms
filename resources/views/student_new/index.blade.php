@@ -290,7 +290,7 @@ use Carbon\Carbon;
 
             
               @if($value->exam_type == 'e')
-              <p>Due Date : {{date('d-m-Y',strtotime($value->end_et))}} {{-- / 
+              <p>Due Date : {{date('d-m-Y',strtotime($value->end_at))}} {{-- / 
 
                 {{$message}} !--}}
 
