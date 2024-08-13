@@ -30,12 +30,12 @@
           </div>
 
           <div class="col-md-6 mb-2">
-             <label class="form-label" for="formValidationName"> Semester <span class="text-danger">*</span> </label>
+             <label class="form-label" for="formValidationName"> Term <span class="text-danger">*</span> </label>
             <div class="form-group">
-              <select id="Program_id" name="program_id" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Semester') }}" data-next-id="course_id" data-next-url="{{route('ajax.getCoursesByProgram')}}" data-next-value="course_id" required >
-                <option value="">{{ __('adminstaticword.Semester') }}</option>
+              <select id="program_term_id" name="program_term_id" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Term') }}" data-next-id="course_id" data-next-url="{{route('ajax.getCourseListByTerm')}}" data-next-value="course_id" required >
+                <option value="">{{ __('adminstaticword.Term') }}</option>
                 @foreach($program_list as $row)
-                  <option value="{{$row->program_id}}" >{{$row->name}}</option>
+                  <option value="{{$row->term_id}}" >{{$row->term_name}}</option>
                 @endforeach
               </select>
             </div>

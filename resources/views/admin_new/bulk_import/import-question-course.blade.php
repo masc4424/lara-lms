@@ -29,7 +29,7 @@
             </div>
           </div>
 
-          <div class="col-md-6 mb-2">
+          <div class="col-md-6 mb-2 d-none">
              <label class="form-label" for="formValidationName"> Semester <span class="text-danger">*</span> </label>
             <div class="form-group">
               <select id="Program_id" name="program_id" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Semester') }}" data-next-id="course_id" data-next-url="{{route('ajax.getCoursesByProgram')}}" data-next-value="course_id" required >
@@ -65,7 +65,7 @@
             </div>
           </div>
 
-          <div class="col-md-6 mb-2">
+          <div class="col-md-6 mb-2 d-none">
             <label class="form-label" for="formValidationName"> Course <span class="text-danger">*</span> </label>
             <div class="form-group">
               <select id="course_id" name="course_id" class="form-select hierarch_tagging select2" data-allow-clear="false" data-placeholder="{{ __('adminstaticword.Course') }}"  data-row="1"  next-url="{{route('ajax.getHierarchTagging')}}"  required>
