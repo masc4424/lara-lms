@@ -248,4 +248,15 @@
   </li>--}}
 
 
+    <!-- Program -->
+    <li class="menu-item {{ Nav::isRoute('teacher.bulkimport.showimportfiles') }}">
+      <a href="{{route('teacher.bulkimport.showimportfiles','question')}}" class="menu-link">
+        <i class="menu-icon tf-icons ti ti-copy"></i>
+        <div data-i18n="Bulk Upload Details">Bulk Upload Details</div>
+      </a>
+    </li>
+
+
+
+
 </ul>
