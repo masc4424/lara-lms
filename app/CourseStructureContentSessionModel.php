@@ -12,7 +12,7 @@ class CourseStructureContentSessionModel extends Model
   protected $primaryKey = 'course_structure_content_session_id';
   protected $fillable = ['course_structure_id', 'course_content_id', 'term_id', 'is_active', 'created_by', 'updated_by']; 
 
-  public Static function getCourseContents($user_type = 'op', $course_id, $section_id=NULL)
+  public Static function getCourseContents($user_type = 'op', $course_id, $section_id=NULL, $userId = NULL)
   {
     if(Auth::User()->user_type == 't')
     {
@@ -37,6 +37,37 @@ class CourseStructureContentSessionModel extends Model
                     'mt.name',
                     'mt.code',
                     'mt.icon'
+                ]);
+    }
+    else if($user_type == 's')
+    {
+      return  CourseStructureContentSessionModel::join('adm_tran_course_structure as cs','cs.course_structure_id','adm_tran_course_structure_content_session.course_structure_id')
+                ->join('courses as c','c.id','cs.course_id')
+                ->join('adm_tran_course_content as cc', 'cc.course_content_id', '=', 'adm_tran_course_structure_content_session.course_content_id')
+                ->join('adm_mst_media_type as mt', 'mt.media_type_id', '=', 'cc.media_type_id')
+                ->leftJoin('adm_tran_course_student_performance as csp',function($join) use($userId) {
+                  $join->on('csp.course_structure_content_session_id','adm_tran_course_structure_content_session.course_structure_content_session_id')
+                  ->where('student_id', $userId);
+                })
+                ->where('c.client_id', Auth::User()->client_id)
+                ->where('cs.course_id', $course_id)
+                ->where('adm_tran_course_structure_content_session.is_active', '=', 'y')
+                ->where(function($query) use ($section_id) {
+                  $query->where('c.contain_seperation', 'y')
+                        ->orWhere(function($query) use ($section_id) {
+                            $query->where('cs.section_id', $section_id);
+                        });
+                })
+                ->get([
+                    'adm_tran_course_structure_content_session.*',
+                    'cc.media_type_id',
+                    'cc.media_title',
+                    'cc.media_content',
+                    'cc.media_path',
+                    'mt.name',
+                    'mt.code',
+                    'mt.icon',
+                    'csp.course_student_performance_id'
                 ]);
     }
   }
@@ -66,6 +97,7 @@ class CourseStructureContentSessionModel extends Model
                 'cc.media_content',
                 'cc.media_path',
                 'mt.code',
+                'mt.icon',
                 'c.contain_seperation',
                 'cs.section_id'
               ]);

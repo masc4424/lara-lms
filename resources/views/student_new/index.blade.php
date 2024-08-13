@@ -46,7 +46,16 @@ use Carbon\Carbon;
 </div>
 @php Session::forget('success'); @endphp
 @endif
-
+@if ($errors->any())
+<div class="alert alert-danger">
+    <strong>Whoops!</strong> There were some problems.<br><br>
+    <ul>
+        @foreach ($errors->all() as $error)
+            <li>{{ $error }}</li>
+        @endforeach
+    </ul>
+</div>
+@endif
 
 <div class="row">
   <div class="col-lg-8 col-md-8 col-sm-12 col-xs-12">
@@ -280,14 +289,19 @@ use Carbon\Carbon;
             @endphp
 
             
+              @if($value->exam_type == 'e')
+              <p>Due Date : {{date('d-m-Y',strtotime($value->end_et))}} {{-- / 
 
+                {{$message}} !--}}
+
+              </p>
+              @else
               <p>Due Date : {{date('d-m-Y',strtotime($value->end_date))}} {{-- / 
 
                 {{$message}} !--}}
 
               </p>
-
-
+              @endif
 
        {{--   <p>Due Date : {{date('d-m-Y', strtotime($value->start_time))}}</p>  !--}}
         @else

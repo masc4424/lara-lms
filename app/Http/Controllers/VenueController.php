@@ -45,7 +45,7 @@ class VenueController extends Controller
       try
       {
         sleep(1);
-          $venue = VenueModel::all();
+          $venue = VenueModel::where('client_id','=',Auth::User()->client_id)->orderBy('venue_id', 'desc')->get();
           return DataTables::of($venue)
           ->addIndexColumn()
           ->addColumn('action', function($row){
@@ -170,6 +170,7 @@ class VenueController extends Controller
 
             $data->camera_id = $request['camera_id'];
             $data->rfid_id = $request['rfid_id'];
+            $data->client_id = Auth::User()->client_id;
 
             $data->created_by = Auth::User()->id;
             $data->save();
@@ -280,28 +281,8 @@ class VenueController extends Controller
 
           $insertData['camera_id'] = $request->camera_id;
           $insertData['rfid_id'] = $request->rfid_id;
+          $insertData['client_id'] = Auth::User()->client_id;
 
-          /*$insertData['c11'] = $request->c11;
-          $insertData['c12'] = $request->c12;
-          $insertData['c13'] = $request->c13;
-          $insertData['c14'] = $request->c14;
-          $insertData['c15'] = $request->c15;
-          $insertData['c16'] = $request->c16;
-          $insertData['c17'] = $request->c17;
-          $insertData['c18'] = $request->c18;
-          $insertData['c19'] = $request->c19;
-          $insertData['c20'] = $request->c20;
-          $insertData['c21'] = $request->c21;
-          $insertData['c22'] = $request->c22;
-          $insertData['c23'] = $request->c23;
-          $insertData['c24'] = $request->c24;*/
-
-        //  $insertData['email_verified_at'] = \Carbon\Carbon::now()->toDateTimeString();
-       //   $insertData['client_id'] = Auth::user()->client_id;
-        //  $insertData['role']=null;
-       //   $insertData['status'] = isset($request->status) ? 1 : 0;
-       //   $insertData['verified'] = isset($request->verified) ? 1 : 0;
-       //   $insertData['detail'] = $request->detail;
 
        
           $insertData['updated_at'] = date('Y-m-d H:i:s');

@@ -1612,7 +1612,7 @@ class AjaxController extends Controller
 
     public function examScheduleDetailsByexamSchedule(Request $request)
     {
-        $schedule_id = $request['id'];
+        $schedule_id = isset($request['id']) ? $request['id'] : $request['examination_schedule'];
         $schedule_details = DB::table('adm_tran_examination_schedule_details as esd')
                               ->join('adm_tran_examination_schedule as es','es.examination_schedule_id','esd.examination_schedule_id')
                               ->join('courses as c','c.id','esd.courses_id')
@@ -1623,7 +1623,7 @@ class AjaxController extends Controller
 
     public function examScheduleVenueByexamScheduleDetails(Request $request)
     {
-        $schedule_details_id = $request['id'];
+        $schedule_details_id = isset($request['id']) ? $request['id'] : $request['examination_schedule_details'];
         $schedule_venue = DB::table('adm_tran_exam_schedule_venue as esv')
                               ->join('adm_tran_examination_schedule_details as esd','esd.examination_schedule_details_id','esv.examination_schedule_details_id')
                               ->join('adm_tran_venue as v','v.venue_id','esv.venue_id')
