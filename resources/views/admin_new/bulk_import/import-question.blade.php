@@ -68,7 +68,7 @@
           <div class="col-md-6 mb-2">
             <label class="form-label" for="formValidationName"> Course <span class="text-danger">*</span> </label>
             <div class="form-group">
-              <select id="course_id" name="course_id" class="form-select hierarch_tagging select2" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Course') }}"  data-row="1" required>
+              <select id="course_id" name="course_id" class="form-select hierarch_tagging select2" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Course') }}"  data-row="1"  next-url="{{route('ajax.getHierarchTagging')}}"  required>
               </select>
             </div>
           </div>
