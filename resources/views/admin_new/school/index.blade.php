@@ -112,7 +112,7 @@
     <table class="datatables-ajax table">
       <thead>
         <tr>
-          <th></th>
+          <!-- <th></th> -->
           <th>{{ __('adminstaticword.School') }} {{ __('adminstaticword.Name') }}</th>
           <th class="text-center">{{ __('adminstaticword.Action') }}</th>
         </tr>

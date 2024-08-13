@@ -5,7 +5,7 @@
       @foreach($course_sections as $key => $course_user)
       @if($active_section->section_id==$course_user->section_id)
       <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mt-3 mb-3">
-        <div class="col-md-2">
+        <div class="col-md-4">
           <h5 class="card-header">{{$course_user->name}} ({{(int)$course_user->total_student}})</h5>
         </div>
         <a href="{{route('course.section_student',[$row->id, $course_user->section_id])}}" class="btn btn-label-primary waves-effect waves-light form-open" data-action="{{route('course.create_page', $row->id)}}" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.Page') }}">
@@ -66,8 +66,8 @@
               </select>
             </div>
             <div class="col-md-3 mb-3">
-              <select id="section_id" name="section_id" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.All')}} {{__('adminstaticword.Section')}}">
-                <option value="">{{__('adminstaticword.All')}} {{__('adminstaticword.Section')}}</option>
+              <select id="section_id" name="section_id" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.All')}} {{__('adminstaticword.SchoolType')}}">
+                <option value="">{{__('adminstaticword.All')}} {{__('adminstaticword.SchoolType')}}</option>
 
                 @foreach($section_list as $key=>$value)
 
@@ -77,6 +77,31 @@
                 @endforeach
                
               </select>
+            </div>
+
+
+            <div class="col-md-3">
+                      <select id="section_id2" name="section_id2" class="form-select select2 " data-allow-clear="true" data-placeholder="All Section" style="width:100%">
+                        <option value="">Select Section</option>
+                          @foreach($section_list as $key=>$value)
+
+                          <option value="{{$value->section_id}}">{{$value->name}}</option>
+
+
+                          @endforeach
+                      </select>
+            </div>
+
+            <div class="col-md-3">
+                      <select id="section_id3" name="section_id3" class="form-select select2 " data-allow-clear="true" data-placeholder="All Stream" style="width:100%">
+                        <option value="">Select Stream</option>
+                           @foreach($section_list as $key=>$value)
+
+                          <option value="{{$value->section_id}}">{{$value->name}}</option>
+
+
+                          @endforeach
+                      </select>
             </div>
            
           </div>

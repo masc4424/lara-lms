@@ -14,7 +14,7 @@ $(function () {
         {data: 'exam_name', name: 'exam_name', width: '25%'},
         {data: 'exam_type', name: 'exam_type', width: '15%'},
         {data: 'exam_scheduled_status', name: 'exam_scheduled_status', width: '15%'},
-        {data: 'start_time', name: 'start_time', width: '15%', visible:true},
+        {data: 'end_date', name: 'end_date', width: '15%', visible:true},
         {data: 'action', name: 'action', width: '25%', orderable: false, searchable: false, className: "text-center"}
       ],
       columnDefs  : [
@@ -44,8 +44,8 @@ $(function () {
               'completed': { title: 'Completed', class: ' bg-label-success pt-2 pb-2' },
               'upcoming': { title: 'Upcoming', class: ' bg-label-primary pt-2 pb-2' },
               'expired': { title: 'Expired', class: ' bg-label-danger pt-2 pb-2' },
-              'yet_to_start': { title: 'Yet to start', class: ' bg-label-warning pt-2 pb-2' },
-              'resume_exam': { title: 'Resumed Exam', class: ' bg-label-warning pt-2 pb-2' },
+              'yet_to_start': { title: 'Pending', class: ' bg-label-warning pt-2 pb-2' },
+              'resume_exam': { title: 'Incomplete', class: ' bg-label-danger pt-2 pb-2' },
             };
             if (typeof $status[$status_number] === 'undefined') {
               return data;

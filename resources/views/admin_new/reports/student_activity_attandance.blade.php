@@ -48,7 +48,7 @@
     </select>
   </div>
   <div class="col-md-3 mb-2">
-    <select id="course_id" name="course_id" class="form-select select2 filter_data" data-next-id="section_id" data-next-url="{{route('teacher.section_by_course')}}" data-next-value="{{$section_id}}" data-allow-clear="true" data-placeholder="Select Course" style="width:100%" data-next-id="section_id" data-next-url="{{route('teacher.section_by_course')}}" data-next-value="{{$section_id}}" data-allow-clear="true" data-placeholder="Course">
+    <select id="course_id" name="course_id" class="form-select select2 filter_data" data-next-id="section_id" data-next-url="{{route('teacher.section_by_course')}}" data-next-value="{{$section_id}}" data-allow-clear="true" data-placeholder="Select Course" style="width:100%" data-next-id="section_id" data-next-url="{{route('teacher.section_by_course')}}" data-next-value="{{$section_id}}" data-allow-clear="true" data-placeholder="Select Course">
       <option value="">Select Course</option>
     </select>
   </div>
@@ -58,8 +58,8 @@
 
   <div class="col-md-2 mb-2">
     <div class="form-group">
-      <select id="section_id" name="section_id" class="form-select select2" data-allow-clear="true" data-placeholder="Section">
-        <option value="">Section</option>
+      <select id="section_id" name="section_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select Section">
+        <option value="">Select Section</option>
       </select>
     </div>
   </div>
@@ -162,7 +162,7 @@
 <div class="card mt-2 text-center">
   <div class="card-body py-5">
     <h5 class="card-title">No Student Activity Report lined up!</h5>
-    <p class="card-text">Please select a Term, Programme & Course to view your exam reports !</p>
+    <p class="card-text">Please select a Term, Semester, Course & Section to view student's activity reports !</p>
   </div>
 </div>
 @endif

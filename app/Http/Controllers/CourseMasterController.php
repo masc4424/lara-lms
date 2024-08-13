@@ -129,7 +129,7 @@ class CourseMasterController extends Controller
                   <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                   <div class="dropdown-menu dropdown-menu-end m-0">';
                       if(permissionCheck(['course_master_update','All Permission'])) {
-                      $btn.= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->mst_courses_id.'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Published" : "Unpublished").'</a>
+                      $btn.= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->mst_courses_id.'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Publish" : "Unpublish").'</a>
                       <div class="dropdown-divider"></div>';
                       }
                       if(permissionCheck(['course_master_delete','All Permission'])) {

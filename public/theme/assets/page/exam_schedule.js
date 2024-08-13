@@ -12,7 +12,7 @@ $(function () {
         searchPlaceholder: "Search "+page.toLowerCase()+" here",
       },
       columns: [
-        {data: 'examination_schedule_id', width: '5%'},
+        // {data: 'examination_schedule_id', width: '5%'},
         {data: 'schedule_title', name: 'schedule_title', width: '15%'},
         {data: 'schedule_on', name: 'schedule_on', width: '15%'},
         {data: 'publish_date', name: 'publish_date', width: '15%'},
@@ -22,20 +22,20 @@ $(function () {
         {data: 'action', name: 'action', width: '15%', orderable: false, searchable: false, className: "text-center"}
       ],
       columnDefs  : [
+        // {
+        //   targets: 0,
+        //   searchable: false,
+        //   orderable: false,
+        //   render: function (data, type, full, meta) {
+        //     return '<input type="checkbox" class="dt-checkboxes form-check-input" name="user_id[]" value="'+full.id+'">';
+        //   },
+        //   checkboxes: {
+        //     selectRow: true,
+        //     selectAllRender: '<input type="checkbox" class="form-check-input">'
+        //   }
+        // },
         {
-          targets: 0,
-          searchable: false,
-          orderable: false,
-          render: function (data, type, full, meta) {
-            return '<input type="checkbox" class="dt-checkboxes form-check-input" name="user_id[]" value="'+full.id+'">';
-          },
-          checkboxes: {
-            selectRow: true,
-            selectAllRender: '<input type="checkbox" class="form-check-input">'
-          }
-        },
-        {
-          targets: 6,
+          targets: 5,
           render: function (data, type, full, meta) {
             var $status_number = full['is_active'];
             var $status = {
@@ -51,7 +51,7 @@ $(function () {
           }
         },
         { 
-          targets: 7, 
+          targets: 6, 
           orderable:  false,
         }
       ],

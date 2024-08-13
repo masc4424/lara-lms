@@ -23,6 +23,7 @@ use Cookie;
 use Carbon\Carbon;
 
 use App\AnnouncementModel;
+use App\SectionModel;
 use App\Course;
 use App\Terms;
 
@@ -123,7 +124,7 @@ class CourseAnnouncementController extends Controller
                 $btn = '<div class="d-inline-block">
                         <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                         <div class="dropdown-menu dropdown-menu-end m-0">
-                            <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->announcements_id.'" data-action="'.route('course.announcement_change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>
+                            <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->announcements_id.'" data-action="'.route('course.announcement_change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Activate" : "Inactivate").'</a>
                             <div class="dropdown-divider"></div>
                             <form class="form-delete" id="form_delete_'.$row->announcements_id.'" data-title="'.$row->title.'" action="'.route("course.delete_announcement",[$row->course_id,$row->announcements_id]).'" method="post">
                             '.csrf_field().'
@@ -139,14 +140,15 @@ class CourseAnnouncementController extends Controller
     } else {
       $this->data['row'] = Course::find($id);
 
-      $course_sections = DB::table('adm_trn_course_user as cu')
-                        ->join('adm_mst_section as sec','sec.section_id','cu.section_id')
-                        ->join('users','users.id','cu.user_id')
-                        ->where('cu.client_id',Auth::user()->client_id)
-                        ->where('cu.course_id',$id)
-                        ->groupBy('cu.section_id')
-                        ->select(['cu.course_user_id','cu.section_id','sec.name']);
-      $this->data['course_sections'] = $course_sections->get();
+      // $course_sections = DB::table('adm_trn_course_user as cu')
+      //                   ->join('adm_mst_section as sec','sec.section_id','cu.section_id')
+      //                   ->join('users','users.id','cu.user_id')
+      //                   ->where('cu.client_id',Auth::user()->client_id)
+      //                   ->where('cu.course_id',$id)
+      //                   ->groupBy('cu.section_id')
+      //                   ->select(['cu.course_user_id','cu.section_id','sec.name']);
+      // $this->data['course_sections'] = $course_sections->get();
+      $this->data['course_sections'] = SectionModel::getSectionListByCourse($id);
 
 
       $this->data['title'] = __('adminstaticword.Announcements');
@@ -214,15 +216,10 @@ class CourseAnnouncementController extends Controller
         }
       }
     } else {
-      $this->data['id'] = $id;
-      $course_sections = DB::table('adm_trn_course_user as cu')
-                                    ->join('adm_mst_section as sec','sec.section_id','cu.section_id')
-                                    ->join('users','users.id','cu.user_id')
-                                    ->where('cu.client_id',Auth::user()->client_id)
-                                    ->where('cu.course_id',$id)
-                                    ->groupBy('cu.section_id')
-                                    ->select(['cu.course_user_id','cu.section_id','sec.name']);
-      $this->data['course_sections'] = $course_sections->get();
+      $this->data['id'] = $id;     
+
+       $this->data['course_sections'] = SectionModel::getSectionListByCourse($id);
+
       $formHtml = view(view_teacher.'.course.tabs.form_announcement', $this->data)->render();
       return \Response::json(['html'=>$formHtml, 'action'=>route('course.create_announcement', $id)]);
     }

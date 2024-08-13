@@ -13,27 +13,27 @@ $(function () {
         emptyTable: "<div class='mt-4 mb-3'>No "+page.toLowerCase()+" added yet. Click on the button below to add new one</div><div class='mb-4'>"+$('.create-button').html()+"</div>",
       },
       columns: [
-        {data: 'library_id', name: 'library_id', width: '10%'},
+        // {data: 'library_id', name: 'library_id', width: '10%'},
         {data: 'name', name: 'name', width: '45%'},
         {data: 'is_active', name: 'is_active', width: '10%'},
         {data: 'action', name: 'action', width: '15%', orderable: false, searchable: false, className: "text-center"}
       ],
       columnDefs: [
+        // {
+        //   // For Checkboxes
+        //   targets: 0,
+        //   searchable: false,
+        //   orderable: false,
+        //   render: function (data, type, full, meta) {
+        //     return '<input type="checkbox" class="dt-checkboxes form-check-input" name="library_id[]" value="'+data+'">';
+        //   },
+        //   checkboxes: {
+        //     selectRow: false,
+        //     selectAllRender: '<input type="checkbox" class="form-check-input">'
+        //   }
+        // },
         {
-          // For Checkboxes
-          targets: 0,
-          searchable: false,
-          orderable: false,
-          render: function (data, type, full, meta) {
-            return '<input type="checkbox" class="dt-checkboxes form-check-input" name="library_id[]" value="'+data+'">';
-          },
-          checkboxes: {
-            selectRow: false,
-            selectAllRender: '<input type="checkbox" class="form-check-input">'
-          }
-        },
-        {
-          targets: 2,
+          targets: 1,
           render: function (data, type, full, meta) {
             var $status_number = full['is_active'];
             var $status = {
@@ -49,7 +49,7 @@ $(function () {
           }
         },
         { 
-          targets: 3, 
+          targets: 2, 
           orderable:  false,
         }
       ],

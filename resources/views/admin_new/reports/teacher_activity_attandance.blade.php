@@ -33,7 +33,7 @@
 <form class="row g-2" id="validation-form" method="get" action="{{route('reports.teacher_activity_attandance')}}" enctype="multipart/form-data">
   <div class="col-md-2 mb-3">
     <div class="form-group">
-      <select id="term_id" name="term_id" class="form-select select2" data-allow-clear="true" data-placeholder="Term">
+      <select id="term_id" name="term_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select Term">
         <option value="">Term</option>
         @foreach($terms as $term)
         <option value="{{$term->term_id}}" {{($term->term_id==$term_id) ? 'selected' : ''}}>{{$term->term_name}}</option>
@@ -43,7 +43,7 @@
   </div>
   <div class="col-md-2 mb-2">
     <div class="form-group">
-      <select id="teacher_id" name="teacher_id" class="form-select select2" data-allow-clear="true" data-placeholder="Teacher">
+      <select id="teacher_id" name="teacher_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select Teacher">
         <option value="">Teacher</option>
         @foreach($teachers as $teacher)
         <option value="{{$teacher->id}}" {{($teacher->id==$teacher_id) ? 'selected' : ''}}>{{$teacher->full_name}}</option>

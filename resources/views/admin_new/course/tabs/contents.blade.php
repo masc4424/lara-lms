@@ -28,7 +28,7 @@
     <a href="{{route('teacher_student_view.course.content',$row->id)}}" class="btn btn-label-primary waves-effect waves-light">
       <i class="ti ti-eyeglass me-1"></i>Student View
     </a>
-    <button type="button" class="btn btn-label-primary waves-effect waves-light copy_move_multiple_content" data-action="{{route('teacher.course.copy_content')}}"><i class="ti ti-copy me-1"></i>Copy</button>
+    <button type="button" class="btn btn-label-primary waves-effect waves-light copy_move_multiple_content" data-action="{{route('course.copy_content')}}"><i class="ti ti-copy me-1"></i>Copy</button>
     <!-- <button type="button" class="btn btn-label-primary waves-effect waves-light copy_move_multiple_content" data-action="{{route('course.copy_content')}}"><i class="ti ti-copy me-1"></i>Copy</button>
     <button type="button" class="btn btn-label-primary waves-effect waves-light copy_move_multiple_content" data-action="{{route('course.move_content')}}"><i class="ti ti-arrow-right me-1"></i>Move</button> -->
   </div>

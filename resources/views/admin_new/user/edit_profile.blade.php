@@ -213,8 +213,8 @@
             <div class="col-md-4">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.Availability') }} </label>
-                <select id="availability" name="availability" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }}" disabled>
-                  <option value="">{{ __('adminstaticword.Select') }}</option>
+                <select id="availability" name="availability" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Availability') }}" disabled>
+                  <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Availability') }}</option>
                   @foreach(AVAILABILITY as $key=>$value)
                   <option value="{{$key}}" {{ (!empty($employeeDetails->availability) && $employeeDetails->availability == $key) ? 'selected' : '' }}>{{$value}}</option>
                   @endforeach
@@ -249,7 +249,7 @@
             <div class="col-md-3">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.Country') }} </label>
-                <select id="country_id" name="country_id" class="form-select select2 copy-same country-state-city" data-next-url="{{ url('country/dropdown') }}" data-next-id="state_id" data-copy-id="#rcountry_id" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }}">
+                <select id="country_id" name="country_id" class="form-select select2 copy-same country-state-city" data-next-url="{{ url('country/dropdown') }}" data-next-id="state_id" data-copy-id="#rcountry_id" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Country') }}">
                   <option value="">{{ __('adminstaticword.Select') }}</option>
                   @foreach ($countries as $coun)
                   <option value="{{ $coun->country_id }}" {{(isset($row) && ($row->country_id==$coun->country_id)) ? 'selected="selected"' : ''}}>{{ $coun->nicename }}</option>
@@ -260,7 +260,7 @@
             <div class="col-md-3">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.State') }} </label>
-                <select id="state_id" name="state_id" class="form-select select2 copy-same country-state-city" data-next-url="{{ url('country/gcity') }}" data-next-id="city_id" data-copy-id="#rstate_id" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }}">
+                <select id="state_id" name="state_id" class="form-select select2 copy-same country-state-city" data-next-url="{{ url('country/gcity') }}" data-next-id="city_id" data-copy-id="#rstate_id" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.State') }}">
                   <option value="">{{ __('adminstaticword.Select') }}</option>
                   @if(isset($row))
                   @foreach ($states as $s)
@@ -273,7 +273,7 @@
             <div class="col-md-3">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.City') }} </label>
-                <select id="city_id" name="city_id" class="form-select select2 copy-same" data-copy-id="#rcity_id" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }}">
+                <select id="city_id" name="city_id" class="form-select select2 copy-same" data-copy-id="#rcity_id" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.City') }}">
                   <option value="">{{ __('adminstaticword.Select') }}</option>
                   @if(isset($row))
                   @foreach ($cities as $c)
@@ -315,7 +315,7 @@
             <div class="col-md-3">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.Country') }} </label>
-                <select id="rcountry_id" name="rcountry_id" class="form-select select2 country-state-city" data-next-url="{{ url('country/dropdown') }}" data-next-id="rstate_id" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }}">
+                <select id="rcountry_id" name="rcountry_id" class="form-select select2 country-state-city" data-next-url="{{ url('country/dropdown') }}" data-next-id="rstate_id" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Country') }}">
                   <option value="">{{ __('adminstaticword.Select') }}</option>
                   @foreach ($countries as $coun)
                   <option value="{{ $coun->country_id }}" {{(isset($row) && ($row->rcountry_id==$coun->country_id)) ? 'selected="selected"' : ''}}>{{ $coun->nicename }}</option>
@@ -326,7 +326,7 @@
             <div class="col-md-3">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.State') }} </label>
-                <select id="rstate_id" name="rstate_id" class="form-select select2 country-state-city" data-next-url="{{ url('country/gcity') }}" data-next-id="rcity_id" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }}">
+                <select id="rstate_id" name="rstate_id" class="form-select select2 country-state-city" data-next-url="{{ url('country/gcity') }}" data-next-id="rcity_id" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.State') }}">
                   <option value="">{{ __('adminstaticword.Select') }}</option>
                   @if(isset($row))
                   @foreach ($states as $s)
@@ -339,7 +339,7 @@
             <div class="col-md-3">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.City') }} </label>
-                <select id="rcity_id" name="rcity_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }}">
+                <select id="rcity_id" name="rcity_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.City') }}">
                   <option value="">{{ __('adminstaticword.Select') }}</option>
                   @if(isset($row))
                   @foreach ($cities as $c)

@@ -103,11 +103,13 @@ class ScheduleExamSetupController extends Controller
       $user_id = Auth::user()->id;
       if($loginrole->show_partial_data == 'y')
       {
-        $exam_schedule = $exam_schedule->join('adm_tran_examination as e','e.exam_configuration_id','ec.examination_configuration_id');
-        $exam_schedule = $exam_schedule->join('adm_tran_assign_exam_teacher as aet','aet.examination_id','e.examination_id');
+        $exam_schedule = $exam_schedule->leftjoin('adm_tran_examination as e','e.exam_configuration_id','ec.examination_configuration_id');
+        $exam_schedule = $exam_schedule->leftjoin('adm_tran_assign_exam_teacher as aet','aet.examination_id','e.examination_id');
       
         $exam_schedule = $exam_schedule->where(function($con) use($user_id){
-          $con->where('aet.teacher_id',$user_id);});
+          $con->where('spah.user_id',$user_id);
+          $con->orWhere('aet.teacher_id',$user_id);
+        });
 
         
      
@@ -120,6 +122,10 @@ class ScheduleExamSetupController extends Controller
         {
         $exam_schedule = $exam_schedule->where('u.id', Auth::user()->id);
         }
+      }
+      if($request->input('schedule_id'))
+      {
+        $exam_schedule = $exam_schedule->where('es.examination_schedule_id', $request->input('schedule_id'));
       }
       $exam_schedule = $exam_schedule->groupBy('adm_tran_examination_schedule_details.examination_schedule_details_id');
 
@@ -148,7 +154,7 @@ class ScheduleExamSetupController extends Controller
                   $btn = '<div class="d-inline-block">
                       <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                       <div class="dropdown-menu dropdown-menu-end m-0">';
-                        $btn .= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->examination_schedule_details_id.'" data-action="'.route('exam_schedule.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>
+                        $btn .= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->examination_schedule_details_id.'" data-action="'.route('exam_schedule.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Activate" : "Inactivate").'</a>
                         <div class="dropdown-divider"></div>';
                         $btn.= '<form class="form-delete" id="form_delete_'.$row->examination_schedule_details_id.'" data-title="'.$row->name.'" action="'.route("exam_schedule.delete",$row->examination_schedule_details_id).'" method="post">
                         '.csrf_field().'
@@ -175,6 +181,8 @@ class ScheduleExamSetupController extends Controller
         $this->data['exam_schedule_ajax_url'] = route('exam_setup.schedule_exam');
         $this->data['exam_publish_ajax_url'] = route('exam_setup.publishExam');
         $this->data['courses'] = Course::getClientCourse();
+
+        $this->data['schedule_list'] = ExamScheduleModel::where('client_id',Auth::User()->client_id)->get();
         return view(view_admin.'.schedule_exam.index',$this->data);
       }
 		
@@ -192,7 +200,20 @@ class ScheduleExamSetupController extends Controller
    
       $examType = $request->exam_type;
       $examinations = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')
-          ->leftJoin('adm_tran_assign_exam_teacher as aet','aet.examination_id','adm_tran_examination.examination_id')
+
+          ->leftJoin('adm_tran_examination_schedule_details as esd','esd.examination_schedule_details_id','ec.examination_schedule_details_id');
+
+
+          if(Auth::user()->suppot_user_type != 'c')
+          {
+            $examinations = $examinations->join('shedule_paper_allot_hod as spah','spah.examination_schedule_details_id','esd.examination_schedule_details_id');
+          }
+
+
+          
+
+
+          $examinations = $examinations->leftJoin('adm_tran_assign_exam_teacher as aet','aet.examination_id','adm_tran_examination.examination_id')
           ->leftJoin('users','users.id','aet.teacher_id')
           ->leftJoin('adm_tran_assign_exam_student as aes','aes.examination_id','adm_tran_examination.examination_id')
           ->leftJoin('adm_tran_examination_question as eq','eq.examination_id','adm_tran_examination.examination_id')
@@ -213,10 +234,13 @@ class ScheduleExamSetupController extends Controller
       $loginrole = RoleModel::where('name',Auth::user()->last_login_role)->first();
       if($loginrole->show_partial_data == 'y')
       {
+        $examinations = $examinations->where(function ($query) {
+              $query->where('aet.teacher_id', Auth::user()->id);
+              $query->orWhere('spah.user_id', Auth::user()->id);
+        });
 
-
-        $examinations = $examinations->where('aet.teacher_id',Auth::user()->id);
-        $examinations = $examinations->where('aet.role_id',$loginrole->id);
+        //$examinations = $examinations->where('aet.teacher_id',Auth::user()->id);
+       // $examinations = $examinations->where('aet.role_id',$loginrole->id);
         $dependent_role_id = $loginrole->dependent_role_id;
 
 
@@ -721,7 +745,7 @@ class ScheduleExamSetupController extends Controller
     $this->data['exam_type'] = $request->type;
 
   	$this->data['exam_type_arr'] = ['exam'=>'e','quiz'=>'q','assignment'=>'a'];
-  	$this->data['exam_type_text'] = __('adminstaticword.Exam');
+  	$this->data['exam_type_text'] = __('adminstaticword.exam');
   	if($request->type == 'quiz') {
   		$this->data['exam_type_text'] = __('adminstaticword.Quiz');
   	} else if($request->type == 'assignment') {
@@ -771,7 +795,7 @@ class ScheduleExamSetupController extends Controller
     $this->data['exam_type'] = $this->data['per_info']->exam_type ? $this->data['per_info']->exam_type :  'e';
     $this->data['exam_type_arr'] = ['e'=>'e','q'=>'q','a'=>'a'];
 
-    $this->data['exam_type_text'] = __('adminstaticword.Exam');
+    $this->data['exam_type_text'] = __('adminstaticword.exam');
 
     if($this->data['per_info']->exam_type == 'q') {
       $this->data['exam_type_text'] = __('adminstaticword.Quiz');
@@ -991,7 +1015,7 @@ class ScheduleExamSetupController extends Controller
     $this->data['exam_type'] = $this->data['per_info']->exam_type;
     $this->data['exam_type_arr'] = ['e'=>'e','q'=>'q','a'=>'a'];
 
-    $this->data['exam_type_text'] = __('adminstaticword.Exam');
+    $this->data['exam_type_text'] = __('adminstaticword.exam');
 
     $this->data['exam_name'] = ExaminationNameModel::getClientExaminationName();
 
@@ -1090,7 +1114,7 @@ class ScheduleExamSetupController extends Controller
 
    
   	$this->data['exam_type'] = $request->exam_type;
-  	$this->data['exam_type_text'] = __('adminstaticword.Exam');
+  	$this->data['exam_type_text'] = __('adminstaticword.exam');
   	if($request->exam_type == 'quiz') {
   		$this->data['exam_type_text'] = __('adminstaticword.Quiz');
   	} else if($request->exam_type == 'assignment') {
@@ -2330,7 +2354,7 @@ class ScheduleExamSetupController extends Controller
     $this->data['exam_type'] = $this->data['per_info']->exam_type;
     $this->data['exam_type_arr'] = ['e'=>'e','q'=>'q','a'=>'a'];
 
-    $this->data['exam_type_text'] = __('adminstaticword.Exam');
+    $this->data['exam_type_text'] = __('adminstaticword.exam');
 
     if($this->data['per_info']->exam_type == 'q') {
       $this->data['exam_type_text'] = __('adminstaticword.Quiz');
@@ -2837,7 +2861,7 @@ class ScheduleExamSetupController extends Controller
     $this->data['exam_type'] = $this->data['per_info']->exam_type;
     $this->data['exam_type_arr'] = ['e'=>'e','q'=>'q','a'=>'a'];
 
-    $this->data['exam_type_text'] = __('adminstaticword.Exam');
+    $this->data['exam_type_text'] = __('adminstaticword.exam');
 
     if($this->data['per_info']->exam_type == 'q') {
       $this->data['exam_type_text'] = __('adminstaticword.Quiz');
@@ -4127,7 +4151,7 @@ class ScheduleExamSetupController extends Controller
       $this->data['exam_type'] = $this->data['per_info']->exam_type;
       $this->data['exam_type_arr'] = ['e'=>'e','q'=>'q','a'=>'a'];
 
-      $this->data['exam_type_text'] = __('adminstaticword.Exam');
+      $this->data['exam_type_text'] = __('adminstaticword.exam');
 
       if($this->data['per_info']->exam_type == 'q') {
         $this->data['exam_type_text'] = __('adminstaticword.Quiz');
@@ -4362,10 +4386,10 @@ class ScheduleExamSetupController extends Controller
 
         $this->data['client_result'] = $results;
 
-  
+        $this->data['schedule_list'] = ExamScheduleModel::where('client_id',Auth::User()->client_id)->get();
 
 
-        $this->data['title'] = __('adminstaticword.Assign').' '.__('adminstaticword.HOD');
+        $this->data['title'] = __('adminstaticword.assigned').' '.__('adminstaticword.HOD');
         
         return view(view_admin.'.assign_hod.assign_hod_form', $this->data);
       }
@@ -4406,8 +4430,12 @@ class ScheduleExamSetupController extends Controller
         ->leftJoin('shedule_paper_allot_hod as spah', function ($join) use ($request) {
             $join->on('spah.examination_schedule_details_id', '=', 'esd.examination_schedule_details_id')
                  ->where('spah.user_id', '=', $request->hod_user_id);
-        })
-        ->whereNull('spah.shedule_paper_allot_hod_id')
+        });
+        if($request->schedule_id)
+        {
+          $result =$result->where('es.examination_schedule_id',$request->schedule_id);
+        }
+        $result = $result->whereNull('spah.shedule_paper_allot_hod_id')
         ->get();
 
         return DataTables::of($result)
@@ -4527,8 +4555,13 @@ class ScheduleExamSetupController extends Controller
         ->leftJoin('shedule_paper_allot_hod as spah', function ($join) use ($request) {
             $join->on('spah.examination_schedule_details_id', '=', 'esd.examination_schedule_details_id')
             ->where('spah.user_id', '=', $request->hod_user_id);
-        })
-        ->whereNotNull('spah.shedule_paper_allot_hod_id')
+        });
+        if($request->schedule_id)
+        {
+          $result =$result->where('es.examination_schedule_id',$request->schedule_id);
+        }
+        $result =$result->whereNotNull('spah.shedule_paper_allot_hod_id')
+    
         ->get();
 
         return DataTables::of($result)

@@ -5,21 +5,7 @@ $(function () {
   loadSelect2();
   globalCourseId = $('#courseStructure0').data('course-id');
   globalCourseId = $('#courseId').val();
-  var templateId = $('#courseStructure0').data('template-id') || 0;
-  var structId = $('#courseStructure0').data('struct-id') || 0;
-  // initDataList(globalCourseId, templateId, structId).then(
-  //   function(resHtml) {
-  //     $('#courseStructure'+structId).html(resHtml);
-  //   }
-  // );
-
-  //Log to verify values
-  var sectionId = $('#section_id').val();
-  if(sectionId){
-    initDataList(globalCourseId, templateId, structId).then(function(resHtml){
-      $('#structure_hierarchy').html(resHtml);
-    });
-  }
+  
   // Update CKEditor instances before form validation
   $.validator.addMethod('ckrequired', function (value, element) {
     for (var instanceName in CKEDITOR.instances) {
@@ -326,6 +312,33 @@ $(function () {
     alert('move');
   })
 });
+
+$(document).on('change', '#question_type_id', function() {
+    //var role=$(this).val();
+    $("#exporttemplate").addClass('disablehref');
+   
+    var question_type_id=$(this).find(":selected").val();
+    var ajaxurl=$("#exporttemplate").data('ajax-url');
+    if(question_type_id)
+    {    
+      $.ajax({
+        url: ajaxurl,
+        data: {
+          question_type_id : question_type_id,
+         
+          slug:'question'
+        },
+        type: 'get',
+        success: function(response) {
+          $("#exporttemplate").removeClass('disablehref');
+          $("#exporttemplate").attr('href', response);
+        },
+        error: function(XMLHttpRequest, textStatus, errorThrown) {
+          toastr.error("Something went wrong! Please try again");
+        }
+      });
+    }
+  });
 
 $(document).on('click', '.form-open', function() {
   var title = $(this).data('title'),

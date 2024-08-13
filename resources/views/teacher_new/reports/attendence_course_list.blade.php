@@ -1,4 +1,8 @@
 @extends(view_teacher.'/layouts.master')
+@section('parent_url', 'javascript:void(0);')
+@section('parent_title', 'Reports & Analytics')
+@section('child_url', 'javascript:void(0);')
+@section('child_title', 'Course')
 @section('title', $title)
 @section('body')
 
@@ -29,7 +33,7 @@
           <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 ">
             <div class="col-md-6">
               <div class="row m-2">
-                <div class="col-md-6">
+                {{--<div class="col-md-6">
                   <select id="program_id" name="program_id" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="Semester" style="width:100%">
                     <option value="">Select Semester</option>
                     @foreach($program_list as $key=>$value)
@@ -37,10 +41,10 @@
                     @endforeach
                 
                   </select>
-                </div>
+                </div> --}}
 
                 <div class="col-md-6">
-                  <select id="term_id" name="term_id" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="Term" style="width:100%">
+                  <select id="term_id" name="term_id" class="form-select select2 filter_data" data-id="id" data-next-id="course_id" data-next-url="{{route('teacher.course_by_term')}}" data-allow-clear="true" data-placeholder="Term" style="width:100%">
                     <option value="">Select Term</option>
 
                     @foreach($term_list as $key=>$value)

@@ -55,7 +55,12 @@ $met = App\Setting::first();
     <!--? Config:  Mandatory theme config file contain global vars & default theme options, Set your preferred theme option in this file.  -->
     <script src='{{asset(theme."assets/js/config.js")}}'></script>
 
-    
+    <style type="text/css">
+      .font-sans
+      {
+        font-family: sans-serif;
+      }
+    </style>
 
   </head>
 
@@ -160,12 +165,12 @@ $met = App\Setting::first();
                         </div>  
                     </div>
                     <div class="mb-4 mt-4">
-                      <button class="btn btn-primary d-grid w-100" type="submit">{{__('adminstaticword.Login')}}</button>
+                      <button class="btn btn-primary d-grid w-100 font-sans" type="submit">{{__('adminstaticword.Login')}}</button>
                     </div>
                   </form>
 
                   <div class="mb-2 mt-2">
-                    <a href="{{route('microsoftSignin')}}" class="btn btn-outline-dark w-100  waves-effect">
+                    <a href="{{route('microsoftSignin')}}" class="btn btn-outline-dark w-100  waves-effect font-sans">
                       <img src="https://learn.microsoft.com/en-us/entra/identity-platform/media/howto-add-branding-in-apps/ms-symbollockup_mssymbol_19.png" class="me-2">Sign in with Microsoft 
                     </a>
                   </div>

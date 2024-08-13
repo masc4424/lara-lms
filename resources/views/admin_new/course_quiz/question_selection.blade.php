@@ -1,6 +1,6 @@
 @extends(view_admin.'/layouts.master')
-@section('parent_url', route('course_contain_exam_setup'))
-@section('parent_title', __('adminstaticword.Examination').' '. __('adminstaticword.Center'))
+@section('parent_url', route('course.content',$cid))
+@section('parent_title', __('adminstaticword.Active').' '. __('adminstaticword.Course').' '. __('adminstaticword.Content'))
 @section('title',$per_info->name)
 @section('body')
 

@@ -351,6 +351,31 @@ class CourseContainExamSetupController extends Controller
         });
       }
 
+      // Add validation for pass_marks
+      if ($request->has('pass_marks') && $request->has('total_marks')) {
+        foreach ($request->input('pass_marks') as $index => $pass_mark) {
+            $total_marks = $request->input('total_marks') ?? 0;
+            if ($pass_mark > $total_marks) {
+                $validator->after(function ($validator) {
+                    $validator->errors()->add('pass_marks', 'Pass marks cannot exceed total marks');
+                });
+                break;
+            }
+        }
+      }
+
+      if ($request->has('max_attempt_question') && $request->has('total_number_question')) {
+        foreach ($request->input('max_attempt_question') as $index => $max_attempt_question) {
+            $total_number_question = $request->input('total_number_question')[$index] ?? 0;
+            if ($max_attempt_question > $total_number_question) {
+                $validator->after(function ($validator) {
+                    $validator->errors()->add('max_attempt_question', 'Max Attempt Questions cannot exceed Total number of Questions');
+                });
+                break;
+            }
+        }
+      }
+
       if ($validator->fails()) {
         if($request->ajax())
         {
@@ -398,8 +423,8 @@ class CourseContainExamSetupController extends Controller
 
           'total_marks'=>$request->input('total_marks'),
 
-          'publish_date'=> !empty($request->input('publish_date')) ? date('Y-m-d', strtotime($request->input('publish_date'))) : null,
-          'end_date'=> !empty($request->input('end_date')) ? date('Y-m-d', strtotime($request->input('end_date'))) : null,
+          'publish_date'=> !empty($request->input('publish_date')) ? date('Y-m-d H:i:s', strtotime($request->input('publish_date'))) : null,
+          'end_date'=> !empty($request->input('end_date')) ? date('Y-m-d H:i:s', strtotime($request->input('end_date'))) : null,
 
           'submission_type'=> $request->input('submission_type'),
 
@@ -563,6 +588,31 @@ class CourseContainExamSetupController extends Controller
         });
       }
 
+      // Add validation for pass_marks
+      if ($request->has('pass_marks') && $request->has('total_marks')) {
+        foreach ($request->input('pass_marks') as $index => $pass_mark) {
+            $total_marks = $request->input('total_marks') ?? 0;
+            if ($pass_mark > $total_marks) {
+                $validator->after(function ($validator) {
+                    $validator->errors()->add('pass_marks', 'Pass marks cannot exceed total marks');
+                });
+                break;
+            }
+        }
+      }
+
+      if ($request->has('max_attempt_question') && $request->has('total_number_question')) {
+        foreach ($request->input('max_attempt_question') as $index => $max_attempt_question) {
+            $total_number_question = $request->input('total_number_question')[$index] ?? 0;
+            if ($max_attempt_question > $total_number_question) {
+                $validator->after(function ($validator) {
+                    $validator->errors()->add('max_attempt_question', 'Max Attempt Questions cannot exceed Total number of Questions');
+                });
+                break;
+            }
+        }
+      }
+
       if ($validator->fails()) {
         if($request->ajax())
         {
@@ -606,8 +656,8 @@ class CourseContainExamSetupController extends Controller
 
           'total_marks'=>$request->input('total_marks'),
 
-          'publish_date'=> !empty($request->input('publish_date')) ? date('Y-m-d', strtotime($request->input('publish_date'))) : null,
-          'end_date'=> !empty($request->input('end_date')) ? date('Y-m-d', strtotime($request->input('end_date'))) : null,
+          'publish_date'=> !empty($request->input('publish_date')) ? date('Y-m-d H:i:s', strtotime($request->input('publish_date'))) : null,
+          'end_date'=> !empty($request->input('end_date')) ? date('Y-m-d H:i:s', strtotime($request->input('end_date'))) : null,
 
           'submission_type'=> $request->input('submission_type'),
 
@@ -766,6 +816,8 @@ class CourseContainExamSetupController extends Controller
   {
     $this->data['per_info'] = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')->select('adm_tran_examination.*','ec.examination_configuration_id','ec.exam_template_type','ec.map_template_id','ec.schedule_type','ec.total_marks','ec.publish_date','ec.end_date','ec.submission_type')->find($examination_id);
 
+    //dd($this->data['per_info']);
+
      $sum_of_duration = $request->input('duration') ? array_sum($request->input('duration')) : null;
 
     //dd($this->data['per_info']);
@@ -790,6 +842,32 @@ class CourseContainExamSetupController extends Controller
           $validator->errors()->add('name', 'Name already exist');
         });
       }
+
+      // Add validation for pass_marks
+      if ($request->has('pass_marks') && $request->has('total_marks')) {
+        foreach ($request->input('pass_marks') as $index => $pass_mark) {
+            $total_marks = $request->input('total_marks') ?? 0;
+            if ($pass_mark > $total_marks) {
+                $validator->after(function ($validator) {
+                    $validator->errors()->add('pass_marks', 'Pass marks cannot exceed total marks');
+                });
+                break;
+            }
+        }
+      }
+
+      if ($request->has('max_attempt_question') && $request->has('total_number_question')) {
+        foreach ($request->input('max_attempt_question') as $index => $max_attempt_question) {
+            $total_number_question = $request->input('total_number_question')[$index] ?? 0;
+            if ($max_attempt_question > $total_number_question) {
+                $validator->after(function ($validator) {
+                    $validator->errors()->add('max_attempt_question', 'Max Attempt Questions cannot exceed Total number of Questions');
+                });
+                break;
+            }
+        }
+      }
+
       if ($validator->fails()) {
         if($request->ajax())
         {
@@ -822,8 +900,8 @@ class CourseContainExamSetupController extends Controller
           'grace_time'=>(!empty($request->input('have_grace_time')) && $request->input('have_grace_time')=='on')?$request->input('grace_time'):null,
           'is_fixed_end_time'=>!empty($request->input('is_fixed_end_time'))?$request->input('is_fixed_end_time'):'off',
 
-          'publish_date'=> !empty($request->input('publish_date')) ? date('Y-m-d', strtotime($request->input('publish_date'))) : null,
-          'end_date'=> !empty($request->input('end_date')) ? date('Y-m-d', strtotime($request->input('end_date'))) : null,
+          'publish_date'=> !empty($request->input('publish_date')) ? date('Y-m-d H:i:s', strtotime($request->input('publish_date'))) : null,
+          'end_date'=> !empty($request->input('end_date')) ? date('Y-m-d H:i:s', strtotime($request->input('end_date'))) : null,
 
           //'is_template'=>'y',
           'total_marks'=>$request->input('total_marks'),          
@@ -1035,6 +1113,32 @@ class CourseContainExamSetupController extends Controller
           $validator->errors()->add('name', 'Name already exist');
         });
       }
+
+      // Add validation for pass_marks
+      if ($request->has('pass_marks') && $request->has('total_marks')) {
+        foreach ($request->input('pass_marks') as $index => $pass_mark) {
+            $total_marks = $request->input('total_marks') ?? 0;
+            if ($pass_mark > $total_marks) {
+                $validator->after(function ($validator) {
+                    $validator->errors()->add('pass_marks', 'Pass marks cannot exceed total marks');
+                });
+                break;
+            }
+        }
+      }
+
+      if ($request->has('max_attempt_question') && $request->has('total_number_question')) {
+        foreach ($request->input('max_attempt_question') as $index => $max_attempt_question) {
+            $total_number_question = $request->input('total_number_question')[$index] ?? 0;
+            if ($max_attempt_question > $total_number_question) {
+                $validator->after(function ($validator) {
+                    $validator->errors()->add('max_attempt_question', 'Max Attempt Questions cannot exceed Total number of Questions');
+                });
+                break;
+            }
+        }
+      }
+      
       if ($validator->fails()) {
         if($request->ajax())
         {
@@ -1068,8 +1172,8 @@ class CourseContainExamSetupController extends Controller
           'is_fixed_end_time'=>!empty($request->input('is_fixed_end_time'))?$request->input('is_fixed_end_time'):'off',
 
           //'is_template'=>'y',
-          'publish_date'=> !empty($request->input('publish_date')) ? date('Y-m-d', strtotime($request->input('publish_date'))) : null,
-          'end_date'=> !empty($request->input('end_date')) ? date('Y-m-d', strtotime($request->input('end_date'))) : null,
+          'publish_date'=> !empty($request->input('publish_date')) ? date('Y-m-d H:i:s', strtotime($request->input('publish_date'))) : null,
+          'end_date'=> !empty($request->input('end_date')) ? date('Y-m-d H:i:s', strtotime($request->input('end_date'))) : null,
 
 
           'total_marks'=>$request->input('total_marks'),
@@ -2943,19 +3047,14 @@ class CourseContainExamSetupController extends Controller
 
           $exam_course_exam = DB::select('call cour_exam_examascontain('.$examination_id.','.$cid.','.$lid.','.Auth::User()->id.')');
 
-          //$per_formance = DB::select('call test_student_course_performance('.$structure->course_structure_id.','.Auth::User()->id.')');
-
-          /*
-          first insert : adm_tran_course_content
-
-          media_type_id = (8/9)
-
-          media title: exam name (first query from adm_tran_examination)
-          media_path:  examination_id.
-
-          /*course containt convert */
-
-          /*exam process auto complete  ->schule ,asssing student, asssigned teacher */
+          $updateDate = DB::table('adm_tran_examination as ate')
+                      ->join('adm_mst_examination_configuration as amec', 'ate.exam_configuration_id', '=', 'amec.examination_configuration_id')
+                      ->where('ate.examination_id', $examination_id)
+                      ->update([
+                          'ate.start_time' => DB::raw('amec.publish_date'),
+                          'ate.end_at' => DB::raw('amec.end_date')
+                      ]);       
+          
 
           DB::commit();
 
@@ -3056,7 +3155,7 @@ class CourseContainExamSetupController extends Controller
     $this->data['cid'] = $cid;
     $this->data['lid'] = $lid;
 
-    //dd(1111111);
+    
     return view(view_admin.'.course_quiz.question_selection',$this->data);
   }
 

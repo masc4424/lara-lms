@@ -44,6 +44,7 @@ class FaqController extends Controller
                 return $query->where('faqs.users_support_teacher', 'y');
             })
         ->where('faqs.client_id', Auth::User()->client_id)
+        ->orwhere('faqs.client_id', '1')
         ->where('faqs.is_active','y')
 
           ->get();
@@ -64,6 +65,7 @@ class FaqController extends Controller
                 return $query->where('adm_tran_faq.users_support_teacher', 'y');
             })
         ->where('adm_tran_faq.client_id', Auth::User()->client_id)
+        ->orwhere('adm_tran_faq.client_id', '1')
         ->where('adm_tran_faq.is_active','y')
         ->orderBy('adm_tran_faq.faq_id')->get();
         //dd($contents);

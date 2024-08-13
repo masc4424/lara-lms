@@ -14,10 +14,10 @@ use Carbon\Carbon;
 @endsection
 <style type="text/css">
   .your-class-height {
-  height: 423px;
+  height: 360px;
 }
 .your-class-table-height {
-  height: 330px;
+  height: 284px;
 }
 .course-height-user-name
 {
@@ -46,12 +46,21 @@ use Carbon\Carbon;
 </div>
 @php Session::forget('success'); @endphp
 @endif
-
+@if ($errors->any())
+<div class="alert alert-danger">
+    <strong>Whoops!</strong> There were some problems.<br><br>
+    <ul>
+        @foreach ($errors->all() as $error)
+            <li>{{ $error }}</li>
+        @endforeach
+    </ul>
+</div>
+@endif
 
 <div class="row">
   <div class="col-lg-8 col-md-8 col-sm-12 col-xs-12">
     <h5 class="card-header mb-3">
-       Welcome back {{Auth::User()['full_name']}}
+       Welcome Back, {{Auth::User()['full_name']}} !
     </h5>
 
 
@@ -82,7 +91,7 @@ use Carbon\Carbon;
               <div class="d-flex justify-content-between align-items-start card-widget-1 pb-3 pb-sm-0">
                 <div>
                   <h4 class="mb-2">{{$acive_course_count}}</h4>
-                  <p class="mb-0 fw-medium text-body">{{ __('adminstaticword.Courses') }} </p>
+                  <p class="mb-0 fw-medium text-body">Courses </p>
                 </div>
                 <span class="badge bg-label-primary rounded-circle p-2">
                   <i class="ti ti-sm ti-calendar-plus"></i>
@@ -201,18 +210,18 @@ use Carbon\Carbon;
             </div>
           @else
             <div class="empty-your-class text-center your-class-height">
-              <div class="mt-2">
-                <img class="mt-2 mb-4" src="../../images/default/student_dashboard_class.png">
+              <div class="mt-0">
+                <img class="mt-1 mb-1" src="../../images/default/student_dashboard_class.png">
               </div>
               <div>
-                <p>No classes scheduled today</p>
+                <p class="mb-0">No classes scheduled today</p>
               </div>
               <div>
                 <h6>Meanwhile, you can go and complete your courses.</h6>
               </div>
 
-              <div class="mb-1">
-                <a href="{{route('student.course.index')}}" class="btn btn-primary mt-2 mb-4 waves-effect">
+              <div class="mb-0">
+                <a href="{{route('student.course.index')}}" class="btn btn-primary mt-0 mb-2 waves-effect">
                     Go to courses
                 </a>
               </div>
@@ -280,14 +289,19 @@ use Carbon\Carbon;
             @endphp
 
             
+              @if($value->exam_type == 'e')
+              <p>Due Date : {{date('d-m-Y',strtotime($value->end_at))}} {{-- / 
 
-              <p>Due Date : {{date('d-m-Y',strtotime($value->start_time))}} / 
-
-                {{$message}}
+                {{$message}} !--}}
 
               </p>
+              @else
+              <p>Due Date : {{date('d-m-Y',strtotime($value->end_date))}} {{-- / 
 
+                {{$message}} !--}}
 
+              </p>
+              @endif
 
        {{--   <p>Due Date : {{date('d-m-Y', strtotime($value->start_time))}}</p>  !--}}
         @else

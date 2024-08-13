@@ -170,29 +170,29 @@ $have_same_marks = isset($examination_configuration_details) ? ($examination_con
 
 						<div class="col-md col-xs-12 same-marks-container">
 							<div class="card m-1">
-								<div class="card-body px-2 py-2">
-									<div class="d-flex align-items-md-center justify-content-md-between justify-content-start flex-md-row flex-column">
-										<label class="form-label" for="have_same_marks">Same marks for all questions <span class="text-danger">*</span></label>
-										<div class="btn-group have-same-marks" role="group" aria-label="Basic radio toggle button group">
-											<input type="radio" class="btn-check" name="have_same_marks[0]" id="have_same_marks00" value="on" {{$have_same_marks == 'on' ? 'checked' : ''}}>
-											<label class="btn btn-outline-primary waves-effect" for="have_same_marks00">{{ __('adminstaticword.Yes') }}</label>
-											<input type="radio" class="btn-check" name="have_same_marks[0]" id="have_same_marks10"  value="off" {{$have_same_marks != 'on' ? 'checked' : ''}}>
-											<label class="btn btn-outline-primary waves-effect" for="have_same_marks11">{{ __('adminstaticword.No') }}</label>
-										</div>
+									<div class="card-body px-2 py-2">
+											<div class="d-flex align-items-md-center justify-content-md-between justify-content-start flex-md-row flex-column">
+													<label class="form-label" for="have_same_marks">Same marks for all questions <span class="text-danger">*</span></label>
+													<div class="btn-group have-same-marks" role="group" aria-label="Basic radio toggle button group">
+															<input type="radio" class="btn-check" name="have_same_marks[0]" id="have_same_marks00" value="on" onclick="document.querySelector('.question-marks').removeAttribute('disabled')" {{$have_same_marks == 'on' ? 'checked' : ''}}>
+															<label class="btn btn-outline-primary waves-effect" for="have_same_marks00">{{ __('adminstaticword.Yes') }}</label>
+															<input type="radio" class="btn-check" name="have_same_marks[0]" id="have_same_marks10" value="off" onclick="document.querySelector('.question-marks').setAttribute('disabled', 'disabled')" {{$have_same_marks != 'on' ? 'checked' : ''}}>
+															<label class="btn btn-outline-primary waves-effect" for="have_same_marks10">{{ __('adminstaticword.No') }}</label>
+													</div>
+											</div>
 									</div>
-								</div>
 							</div>
 							<div class="form-group mt-2 px-1">
-								<input class="form-control effect_on question-marks" type="text" name="question_marks[0]" value="" placeholder="Enter the marks for each question" {{$have_same_marks != 'on' ? 'disabled' : ''}}/>
+									<input class="form-control effect_on question-marks" type="text" name="question_marks[0]" value="" placeholder="Enter the marks for each question" {{$have_same_marks != 'on' ? 'disabled' : ''}} oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)"/>
 							</div>
-						</div>
+					</div>					
 
 						<div class="row">
 							<div class="col-md col-xs-12" id="exam_schedule_type_container">
 								<div class="form-group mb-2">
 									<label class="form-label" for="publish_date">Publish Date<span class="text-danger">*</span></label>
 									<!-- <input type="text" name="publish_date" id="publish_date" value="" class="form-control datepicker-disable-past" placeholder=""> -->
-									<div class="input-group datepicker has-end-datepicker" id="datepickerStart" data-enddatepicker=".end-datepicker">
+									<div class="input-group has-end-datetimepicker datetimepicker datetimepicker-disable-past" id="datepickerStart" data-enddatepicker=".end-datepicker">
 										<input type="text" id="start_date" name="publish_date" class="form-control" placeholder="DD-MM-YYYY" autocomplete="off" data-input>
 										<span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span>
 									</div>
@@ -203,7 +203,7 @@ $have_same_marks = isset($examination_configuration_details) ? ($examination_con
 								<div class="form-group mb-2">
 									<label class="form-label" for="name">Last Date to Submit<span class="text-danger">*</span></label>
 									<!-- <input type="text" name="end_date" value="" class="form-control datepicker-disable-past" placeholder=""> -->
-									<div class="input-group datepicker has-end-datepicker" id="datepickerStart" data-enddatepicker=".end-datepicker">
+									<div class="input-group has-end-datetimepicker datetimepicker datetimepicker-disable-past" id="datepickerStart" data-enddatepicker=".end-datepicker">
 										<input type="text" id="end_date" name="end_date" class="form-control" placeholder="DD-MM-YYYY"  autocomplete="off" data-input>
 										<span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span>
 									</div>

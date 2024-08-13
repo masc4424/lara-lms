@@ -14,7 +14,7 @@ $(function () {
         {data: 'name', name: 'name', width: '25%'},
         {data: 'exam_type', name: 'exam_type', width: '15%'},
         {data: 'status', name: 'status', width: '15%'},
-        {data: 'start_time', name: 'start_time', width: '15%', visible:true},
+        {data: 'end_date', name: 'end_date', width: '15%', visible:true},
         {data: 'action', name: 'action', width: '25%', orderable: false, searchable: false, className: "text-center"}
       ],
       columnDefs  : [
@@ -26,7 +26,7 @@ $(function () {
             var $status = {
               'c': { title: 'Marked for All', class: ' bg-label-success' },
               'n': { title: 'Incomplete', class: ' bg-label-danger' },
-              'p': { title: 'Unmarkeds', class: ' bg-label-warning' },
+              'p': { title: 'Unmarked', class: ' bg-label-warning' },
             };
             if (typeof $status[$status_number] === 'undefined') {
               return data;

@@ -9,7 +9,7 @@
   </li>
   
 
-  <li class="menu-item {{ Nav::isRoute('student.course.index') }}">
+  <li class="menu-item {{ Nav::hasSegment('course', 2, 'active open') }}">
     <a href="{{route('student.course.index')}}" class="menu-link">
       <i class="menu-icon tf-icons ti ti-book" aria-hidden="true"></i>
       <div data-i18n="{{  __('adminstaticword.Course') }}">{{ __('adminstaticword.Course') }}</div>

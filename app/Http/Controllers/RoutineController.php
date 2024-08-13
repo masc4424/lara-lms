@@ -55,14 +55,11 @@ class RoutineController extends Controller
 
   public function fetch_events(Request $request)
   {
+
     $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
 
     $class_event = DB::table('adm_tran_routine as routine')
                           ->join('adm_tran_routine_header as routine_head','routine.routine_header_id','routine_head.routine_header_id')
-
-
-
-
                           ->join('adm_mst_section as section',function($join) use($parentChildAccount){
                               $join->on('section.section_id','routine.section_id');
                               if(!empty($parentChildAccount))
@@ -73,16 +70,10 @@ class RoutineController extends Controller
                               });
                               }  
                           })
-
                           ->join('users as u', 'u.id', 'routine_head.user_id')
-
                           ->leftJoin('adm_mst_program as program','routine.program_id','program.program_id')
                           ->leftJoin('courses','routine.course_id','courses.id')
-                         
                           ->leftJoin('adm_tran_venue as v', 'v.venue_id', 'routine.location');
-
-
-
                           if($request->programId)
                           {
                            
@@ -193,13 +184,14 @@ class RoutineController extends Controller
     $this->data['term_list'] = Terms::getClientTerms();
      
     $this->data['courses'] = Course::getClientCourse();
+
     $this->data['sections'] = SectionModel::getClientSection();
     $this->data['users'] = User::getUser(Auth::User()->client_id);
     if($request->isMethod('post')){
       /*Validation*/
       $data = [
         'term_id'=>'required',
-        'program_id' => 'required',
+        //'program_id' => 'required',
         'course_id' => 'required',
         'section_id'=>'required',
         'instructor_id'=>'required',
@@ -244,7 +236,7 @@ class RoutineController extends Controller
           'online_platform' => $request->online_platform,
           'routine_categories'=>'Classes',
           'term_id'=>$request->term_id,
-          'program_id'=>$request->program_id,
+          //'program_id'=>$request->program_id,
           'course_id'=>$request->course_id,
           'section_id'=>$request->section_id,
           'user_id'=>$request->instructor_id,
@@ -335,7 +327,7 @@ class RoutineController extends Controller
         }
       }
       catch(Exception $e) {
-        //dd($e);
+        dd($e);
 
           DB::rollback(); 
           return back();
@@ -589,21 +581,18 @@ class RoutineController extends Controller
 
 
       $shedule_list = RoutineHeaderModel::join('adm_trn_term as t','t.term_id','adm_tran_routine_header.term_id')
-                          ->join('adm_mst_program as p','p.program_id','adm_tran_routine_header.program_id') 
+                          ->leftJoin('adm_mst_program as p','p.program_id','adm_tran_routine_header.program_id') 
                           ->join('courses as c','c.id','adm_tran_routine_header.course_id')
-                       
-
                           ->join('adm_mst_section as s',function($join) use($parentChildAccount){
                               $join->on('s.section_id','adm_tran_routine_header.section_id');
                               if(!empty($parentChildAccount))
                               {
-                              $join->where(function($con) use($parentChildAccount){
-                              $con->whereIn('s.academic_struct_id',$parentChildAccount)
-                              ->orWhereNull('s.academic_struct_id');
-                              });
+                                $join->where(function($con) use($parentChildAccount){
+                                $con->whereIn('s.academic_struct_id',$parentChildAccount)
+                                  ->orWhereNull('s.academic_struct_id');
+                                });
                               }  
                           })
-
                           ->join('users','users.id','adm_tran_routine_header.user_id');
 
           if($request->term_id)
@@ -612,7 +601,7 @@ class RoutineController extends Controller
           }
           if($request->program_id)
           {
-            $shedule_list =$shedule_list->where('p.program_id',$request->program_id);
+            $shedule_list =$shedule_list->where('adm_tran_routine_header.program_id',$request->program_id);
           }
           if($request->course_id)
           {
@@ -643,7 +632,7 @@ class RoutineController extends Controller
                 $btn = '<div class="d-inline-block">
                         <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                         <div class="dropdown-menu dropdown-menu-end m-0">
-                            <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->routine_header_id.'" data-action="'.route('routine.schduleChangeStatus').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>
+                            <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->routine_header_id.'" data-action="'.route('routine.schduleChangeStatus').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Activate" : "Inactivate").'</a>
                             <div class="dropdown-divider"></div>
                             <form class="form-delete" id="form_delete_'.$row->routine_header_id.'" data-title="'.$row->routine_header_id.'" action="'.route("routine.routeScheduleDelete",$row->routine_header_id).'" method="post">
                             '.csrf_field().'

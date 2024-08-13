@@ -1,10 +1,10 @@
 @extends(view_teacher.'/layouts.master')
 @section('breadcrumbs')
 <li class="breadcrumb-item">
-  <a href="{{ route('bulkimport.index') }}">{{ __('adminstaticword.BulkAction') }}</a> 
+  <a href="{{ route('teacher.bulkimport.index') }}">{{ __('adminstaticword.BulkAction') }}</a> 
 </li>
 <li class="breadcrumb-item">
-  <a href="{{ route('bulkimport.showimportdata',[$breadcrumbs->module_name,$breadcrumbs->bulk_import_header_id]) }}">{{$parent_title}}</a>
+  <a href="{{ route('teacher.bulkimport.showimportdata',[$breadcrumbs->module_name,$breadcrumbs->bulk_import_header_id]) }}">{{$parent_title}}</a>
 </li>
 @endsection
 @section('title', 'Edit Question')
@@ -110,11 +110,11 @@
                                   $isTrueOpt = 0;
 
                                   if($row->c10 == 'MCQ (Multiple Choice Questions)'){
-                                    if($row->c6 =='Option'.$i){
+                                    if($row->c6 =='Option '.$i){
                                       $isTrueOpt = 1;
                                     }
                                   }elseif($row->c10 == 'MSQ (Multiple Select Questions)'){
-                                    if($row->c6 =='Option'.$i || $row->c7 =='Option'.$i || $row->c8 =='Option'.$i || $row->c9 =='Option'.$i){
+                                    if($row->c6 =='Option '.$i || $row->c7 =='Option '.$i || $row->c8 =='Option '.$i || $row->c9 =='Option '.$i){
                                       $isTrueOpt = 1;
                                     }  
                                     
@@ -128,9 +128,9 @@
                                     </td>
                                     <td> 
                                       @if($row->c10 == 'MSQ (Multiple Select Questions)')
-                                        <input class="form-check-input" type="checkbox" name="is_correct[]" id="inlineRadio{{$i}}" value="Option{{$i}}" @if($isTrueOpt == 1) checked @endif />
+                                        <input class="form-check-input" type="checkbox" name="is_correct[]" id="inlineRadio{{$i}}" value="Option {{$i}}" @if($isTrueOpt == 1) checked @endif />
                                       @else
-                                      <input class="form-check-input" type="radio" name="is_correct" id="inlineRadio{{$i}}" value="Option{{$i}}" @if($isTrueOpt == 1) checked @endif />
+                                      <input class="form-check-input" type="radio" name="is_correct" id="inlineRadio{{$i}}" value="Option {{$i}}" @if($isTrueOpt == 1) checked @endif />
                                       @endif
                                     </td>
                                   </tr>
@@ -146,6 +146,16 @@
                     <hr />
                   </div>
                 </div>
+              </div>
+            </div>
+          </div>
+
+
+          <div class="row">
+            <div class="col-md-4">
+              <div class="form-group mb-3">
+                <label class="form-label" for="marks">Marks  <span class="text-danger">*</span></label>
+                <input type="text" value="{!! $row->c11 !!}" id="marks" name="marks" class="form-control" required>
               </div>
             </div>
           </div>
@@ -175,7 +185,7 @@
         <button class="btn btn-primary mt-3 waves-effect waves-light float-end" type="submit">
           @if(!empty($row)) {{ __('adminstaticword.Save') }} {{ __('adminstaticword.Changes') }} @else {{ __('adminstaticword.Save') }} @endif
         </button>
-        <a href="{{ $route_list }}" class="btn btn-label-primary waves-effect me-2 mt-3 float-end">{{ __('adminstaticword.cancel') }}</a>
+     {{--   <a href="{{ $route_list }}" class="btn btn-label-primary waves-effect me-2 mt-3 float-end">{{ __('adminstaticword.cancel') }}</a> !--}}
       </div>
     </form>
   </div>

@@ -121,10 +121,10 @@
     <table class="datatables-ajax table">
       <thead>
         <tr>
-          <th></th>
+          <!-- <th></th> -->
           <th>{{ __('adminstaticword.Title') }}</th>
           <th>{{ __('adminstaticword.CreatedBy') }}</th>
-          <th>Program</th>
+          <th>Semester</th>
           <th>Course</th>
           <th>{{ __('adminstaticword.Status') }}</th>
           <th class="text-center">{{ __('adminstaticword.Action') }}</th>

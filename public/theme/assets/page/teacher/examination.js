@@ -35,7 +35,7 @@ $(function () {
             var $status = {
               'c': { title: 'Marked for All', class: ' bg-label-success' },
               'n': { title: 'Incomplete', class: ' bg-label-danger' },
-              'p': { title: 'Unmarkeds', class: ' bg-label-warning' },
+              'p': { title: 'Unmarked', class: ' bg-label-warning' },
             };
             if (typeof $status[$status_number] === 'undefined') {
               return data;

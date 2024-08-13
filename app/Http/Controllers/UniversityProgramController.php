@@ -89,10 +89,10 @@ class UniversityProgramController extends Controller
               ->addColumn('action', function($row){
                   $btn = '<div class="d-inline-block">
                             <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
-                            <div class="dropdown-menu dropdown-menu-end m-0 position-fixed">';
+                            <div class="dropdown-menu dropdown-menu-end m-0">';
                               
                               if(permissionCheck(['program_update','All Permission'])){
-                              $btn .= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->university_program_id.'" data-action="'.route('universityprogram.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>
+                              $btn .= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->university_program_id.'" data-action="'.route('universityprogram.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Activate" : "Inactivate").'</a>
                               <div class="dropdown-divider"></div>';
                               }
 
@@ -183,7 +183,7 @@ class UniversityProgramController extends Controller
                 return $name;
               })
               ->addColumn('duration', function ($row) { // Added line
-                return $row->duration . ' ( ' . $row->total_credits . ' credits)'; // Added line
+                return $row->duration . ' ( ' . intval($row->total_credits) . ' credits)'; // Added line
               })
               ->addColumn('action', function($row){  
                 // if(permissionCheck(['program_update','All Permission'])){
@@ -495,8 +495,9 @@ class UniversityProgramController extends Controller
             FROM
                 `adm_mst_university_program` as up
                 JOIN adm_mst_university_program_course as upc on upc.university_program_id = up.university_program_id
+                JOIN adm_mst_university_program_course_semester as upcs on upcs.university_program_course_id = upc.university_program_course_id
                 JOIN adm_mst_courses as mc on upc.mst_courses_id = mc.mst_courses_id
-                JOIN adm_mst_program as p on p.program_id = upc.program_id
+                JOIN adm_mst_program as p on p.program_id = upcs.program_id
             WHERE
                 up.university_program_id ='.$program_id.' order By p.program_id;';
 
@@ -725,14 +726,15 @@ class UniversityProgramController extends Controller
           //echo $data->mst_courses_id;dd();
           $course_data = MstCourse::where('mst_courses_id',$data->mst_courses_id)->first();
 
-        
+          /* ========== We need in feature ============*/
+          /*
             // Check if the course is active in the courses table
             $activeCourse = Course::where('mst_courses_id', $course_data->mst_courses_id)->exists();
 
             if ($activeCourse) {
                 throw new Exception(trans('flash.ActiveCourseCannotDelete', ['title' => $course_data->name]));
             }
-
+          */
             $data->delete();
             DB::commit();
 

@@ -93,7 +93,7 @@
         <div class="card-body">
           <div class="col-12">
             <div class="d-flex justify-content-between">
-              <h6>{{ __('adminstaticword.Schedule') }} {{ __('adminstaticword.Details') }}</h6>
+              <h6>{{ __('adminstaticword.Schedule') }} {{ __('adminstaticword.Detail') }}</h6>
             </div>
             <hr class="mt-2" />
           </div>

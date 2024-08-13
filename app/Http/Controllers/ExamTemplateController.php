@@ -92,7 +92,7 @@ class ExamTemplateController extends Controller
                             <div class="dropdown-menu dropdown-menu-end m-0">';
                             
                           //if(permissionCheck(['update.exam_template'])){ 
-                              $btn .= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->examination_configuration_id.'" data-action="'.route('exam_template.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>';
+                              $btn .= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->examination_configuration_id.'" data-action="'.route('exam_template.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Activate" : "Inactivate").'</a>';
                           //}
                           if(permissionCheck(['delete.exam_template'])){     
                             $btn .='<div class="dropdown-divider"></div>
@@ -447,7 +447,7 @@ class ExamTemplateController extends Controller
     $this->data['exam_type'] = 'e';
     $this->data['exam_type_arr'] = ['e'=>'e','q'=>'q','a'=>'a'];
 
-    $this->data['exam_type_text'] = __('adminstaticword.Exam');
+    $this->data['exam_type_text'] = __('adminstaticword.exam');
 
    
     $this->data['exam_config_ajax_url'] = route('exam_template.examConfiguationAjax');
