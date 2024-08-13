@@ -171,7 +171,7 @@ $is_fixed_end_time = $exam_info ? $exam_info->is_fixed_end_time : '';
 								<div class="btn-group have-negative-marks" role="group" aria-label="Basic radio toggle button group">
 									<input type="radio" class="btn-check" name="have_negative_marks[{{$i}}]" id="have_negative_marks0{{$i}}" value="on" {{$have_negative_marks == 'on' ? 'checked' : ''}} oninput="this.value = this.value.replace(/[^0-9]/g, '')">
 									<label class="btn btn-outline-primary waves-effect" for="have_negative_marks0{{$i}}">{{ __('adminstaticword.Yes') }}</label>
-									<input type="radio" class="btn-check" name="have_negative_marks[{{$i}}]" id="have_negative_marks1{{$i}}"  value="off" {{$have_negative_marks != 'on' ? 'checked' : ''}} oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+									<input type="radio" class="btn-check" name="have_negative_marks[{{$i}}]" id="have_negative_marks1{{$i}}"  value="off" {{$have_negative_marks != 'on' ? 'checked' : ''}}>
 									<label class="btn btn-outline-primary waves-effect" for="have_negative_marks1{{$i}}">{{ __('adminstaticword.No') }}</label>
 								</div>
 							</div>
@@ -211,7 +211,7 @@ $is_fixed_end_time = $exam_info ? $exam_info->is_fixed_end_time : '';
 								<div class="btn-group have-same-marks" role="group" aria-label="Basic radio toggle button group">
 									<input type="radio" class="btn-check" name="have_same_marks[{{$i}}]" id="have_same_marks0{{$i}}" value="on" {{$have_same_marks == 'on' ? 'checked' : ''}} oninput="this.value = this.value.replace(/[^0-9]/g, '')">
 									<label class="btn btn-outline-primary waves-effect" for="have_same_marks0{{$i}}">{{ __('adminstaticword.Yes') }}</label>
-									<input type="radio" class="btn-check" name="have_same_marks[{{$i}}]" id="have_same_marks1{{$i}}"  value="off" {{$have_same_marks != 'on' ? 'checked' : ''}} oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+									<input type="radio" class="btn-check" name="have_same_marks[{{$i}}]" id="have_same_marks1{{$i}}"  value="off" {{$have_same_marks != 'on' ? 'checked' : ''}}>
 									<label class="btn btn-outline-primary waves-effect" for="have_same_marks1{{$i}}">{{ __('adminstaticword.No') }}</label>
 								</div>
 							</div>
@@ -237,7 +237,7 @@ $is_fixed_end_time = $exam_info ? $exam_info->is_fixed_end_time : '';
 								<div class="btn-group have-negative-marks" role="group" aria-label="Basic radio toggle button group">
 									<input type="radio" class="btn-check" name="have_no_of_attempt[{{$i}}]" id="have_no_of_attempt0{{$i}}" value="on" {{$have_no_of_attempt == 'on' ? 'checked' : ''}} oninput="this.value = this.value.replace(/[^0-9]/g, '')">
 									<label class="btn btn-outline-primary waves-effect" for="have_no_of_attempt0{{$i}}">{{ __('adminstaticword.Yes') }}</label>
-									<input type="radio" class="btn-check" name="have_no_of_attempt[{{$i}}]" id="have_no_of_attempt1{{$i}}"  value="off" {{$have_no_of_attempt != 'on' ? 'checked' : ''}} oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+									<input type="radio" class="btn-check" name="have_no_of_attempt[{{$i}}]" id="have_no_of_attempt1{{$i}}"  value="off" {{$have_no_of_attempt != 'on' ? 'checked' : ''}} >
 									<label class="btn btn-outline-primary waves-effect" for="have_no_of_attempt1{{$i}}">{{ __('adminstaticword.No') }}</label>
 								</div>
 							</div>
