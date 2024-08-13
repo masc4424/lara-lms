@@ -31,7 +31,7 @@ class ProgramModel extends Model
         {
             $results = $results->join('adm_trn_course_user as cu',function($join){
                 $join->on('cu.course_id','c.id')
-                ->where('c.user_id',Auth::User()->id);
+                ->where('cu.user_id',Auth::User()->id);
             });
         }
 

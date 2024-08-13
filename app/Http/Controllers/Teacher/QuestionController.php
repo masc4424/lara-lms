@@ -45,6 +45,7 @@ use App\QuestionCategoriesModel;
 use App\ProgramModel;
 use App\CourseTemplateModel;
 use App\CourseStructureModel;
+use App\RemarkSearchKeyModel;
 use App\CommonModel;
 
 
@@ -205,10 +206,10 @@ class QuestionController extends Controller
     {
 
 
-
       $this->data['question_difficulty_option'] = QuestionDifficultyModel::getInfo();
       $this->data['examination_name_list'] = ExaminationNameModel::getClientExaminationName();
       $this->data['question_categories_list'] = QuestionCategoriesModel::getCategoriesName();
+      $this->data['remark_search_key_list'] = RemarkSearchKeyModel::where('client_id',Auth::user()->client_id)->get();
 
        
 
@@ -581,12 +582,13 @@ class QuestionController extends Controller
       }  
     }
 
-    public function edit(Request $request,$question_id)
+    public function edit(Request $request,$question_id,$sourse_from_id=null)
     {
 
 
 
       $this->data['question_header'] = QuestionModel::getInfo($question_id);
+      $this->data['sourse_from_id'] = $sourse_from_id;
 
       $this->data['paragraph_contain_id'] = $this->data['question_header']->paragraph_contain_id;
       if($this->data['paragraph_contain_id'])
@@ -665,7 +667,7 @@ class QuestionController extends Controller
       return view(view_teacher.'.question_bank.edit',$this->data);
     }
 
-    public function updatestore(Request $request,$question_id)
+    public function updatestore(Request $request,$question_id,$sourse_from_id=null)
     {
       $validator = Validator::make($request->all(), [
       'question_type_id'=>'required',
@@ -925,18 +927,34 @@ class QuestionController extends Controller
         }
         DB::commit();
 
-        if($question_id)
+        // if($question_id)
+        // {
+        //   return response()->json([
+        //    // 'error' => NULL,
+        //     'redirect'=>route('teacher.question.index')
+        //   ]);
+        // }
+        // else
+        // {
+        //   return response()->json([
+        //    // 'error' => NULL,
+        //     'redirect'=>route('teacher.question.index')
+        //   ]);
+        // }
+        Utils::question_base64_imageconvert($question_id);
+
+
+        
+        if($sourse_from_id)
         {
           return response()->json([
-           // 'error' => NULL,
-            'redirect'=>route('teacher.question.index')
+          'success' => true,'sourse_from_url'=>route("myexams.questionPaperTemplate",[$sourse_from_id,"preview"])
           ]);
         }
         else
         {
-          return response()->json([
-           // 'error' => NULL,
-            'redirect'=>route('teacher.question.index')
+           return response()->json([
+          'success' => true,'sourse_from_url'=>false
           ]);
         }
 

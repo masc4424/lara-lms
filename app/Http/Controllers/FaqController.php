@@ -242,10 +242,16 @@ class FaqController extends Controller
         ->when(Auth::user()->user_type === 'op', function ($query) {
                 // Only include faq entries where users_support_staff is 'y'
                 return $query->where('adm_tran_faq.users_support_staff', 'y');
-            })
+            });
 
-        ->where('adm_tran_faq.client_id', Auth::User()->client_id)
-        ->where('adm_tran_faq.is_active','y')
+        if(Auth::user()->client_id != "1")
+        {
+          $contents = $contents->where('adm_tran_faq.client_id', Auth::user()->client_id);
+          $contents = $contents->orwhere('adm_tran_faq.client_id', '1');
+        }
+
+        //->where('adm_tran_faq.client_id', Auth::User()->client_id)
+        $contents = $contents->where('adm_tran_faq.is_active','y')
 
         ->orderBy('adm_tran_faq.faq_id')->get();
         

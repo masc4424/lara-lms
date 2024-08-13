@@ -170,22 +170,22 @@ $have_same_marks = isset($examination_configuration_details) ? ($examination_con
 
 						<div class="col-md col-xs-12 same-marks-container">
 							<div class="card m-1">
-								<div class="card-body px-2 py-2">
-									<div class="d-flex align-items-md-center justify-content-md-between justify-content-start flex-md-row flex-column">
-										<label class="form-label" for="have_same_marks">Same marks for all questions <span class="text-danger">*</span></label>
-										<div class="btn-group have-same-marks" role="group" aria-label="Basic radio toggle button group">
-											<input type="radio" class="btn-check" name="have_same_marks[0]" id="have_same_marks00" value="on" {{$have_same_marks == 'on' ? 'checked' : ''}}>
-											<label class="btn btn-outline-primary waves-effect" for="have_same_marks00">{{ __('adminstaticword.Yes') }}</label>
-											<input type="radio" class="btn-check" name="have_same_marks[0]" id="have_same_marks10"  value="off" {{$have_same_marks != 'on' ? 'checked' : ''}}>
-											<label class="btn btn-outline-primary waves-effect" for="have_same_marks11">{{ __('adminstaticword.No') }}</label>
-										</div>
+									<div class="card-body px-2 py-2">
+											<div class="d-flex align-items-md-center justify-content-md-between justify-content-start flex-md-row flex-column">
+													<label class="form-label" for="have_same_marks">Same marks for all questions <span class="text-danger">*</span></label>
+													<div class="btn-group have-same-marks" role="group" aria-label="Basic radio toggle button group">
+															<input type="radio" class="btn-check" name="have_same_marks[0]" id="have_same_marks00" value="on" onclick="document.querySelector('.question-marks').removeAttribute('disabled')" {{$have_same_marks == 'on' ? 'checked' : ''}}>
+															<label class="btn btn-outline-primary waves-effect" for="have_same_marks00">{{ __('adminstaticword.Yes') }}</label>
+															<input type="radio" class="btn-check" name="have_same_marks[0]" id="have_same_marks10" value="off" onclick="document.querySelector('.question-marks').setAttribute('disabled', 'disabled')" {{$have_same_marks != 'on' ? 'checked' : ''}}>
+															<label class="btn btn-outline-primary waves-effect" for="have_same_marks10">{{ __('adminstaticword.No') }}</label>
+													</div>
+											</div>
 									</div>
-								</div>
 							</div>
 							<div class="form-group mt-2 px-1">
-								<input class="form-control effect_on question-marks" type="text" name="question_marks[0]" value="" placeholder="Enter the marks for each question" {{$have_same_marks != 'on' ? 'disabled' : ''}} oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)"/>
+									<input class="form-control effect_on question-marks" type="text" name="question_marks[0]" value="" placeholder="Enter the marks for each question" {{$have_same_marks != 'on' ? 'disabled' : ''}} oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)"/>
 							</div>
-						</div>
+					</div>					
 
 						<div class="row">
 							<div class="col-md col-xs-12" id="exam_schedule_type_container">

@@ -17,7 +17,7 @@ use Carbon\Carbon;
   height: 360px;
 }
 .your-class-table-height {
-  height: 330px;
+  height: 284px;
 }
 .course-height-user-name
 {
@@ -60,7 +60,7 @@ use Carbon\Carbon;
 <div class="row">
   <div class="col-lg-8 col-md-8 col-sm-12 col-xs-12">
     <h5 class="card-header mb-3">
-       Welcome back {{Auth::User()['full_name']}}
+       Welcome Back, {{Auth::User()['full_name']}} !
     </h5>
 
 
@@ -290,7 +290,7 @@ use Carbon\Carbon;
 
             
               @if($value->exam_type == 'e')
-              <p>Due Date : {{date('d-m-Y',strtotime($value->end_et))}} {{-- / 
+              <p>Due Date : {{date('d-m-Y',strtotime($value->end_at))}} {{-- / 
 
                 {{$message}} !--}}
 
