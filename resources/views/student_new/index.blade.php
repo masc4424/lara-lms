@@ -289,14 +289,19 @@ use Carbon\Carbon;
             @endphp
 
             
+              @if($value->exam_type == 'e')
+              <p>Due Date : {{date('d-m-Y',strtotime($value->end_et))}} {{-- / 
 
+                {{$message}} !--}}
+
+              </p>
+              @else
               <p>Due Date : {{date('d-m-Y',strtotime($value->end_date))}} {{-- / 
 
                 {{$message}} !--}}
 
               </p>
-
-
+              @endif
 
        {{--   <p>Due Date : {{date('d-m-Y', strtotime($value->start_time))}}</p>  !--}}
         @else

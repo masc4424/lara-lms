@@ -762,18 +762,6 @@ class BulkImportContoller extends Controller
         try {
           $input = $request->all();
 
-          /*
-          $insertData['c1'] = $request->c1;
-          $insertData['c2'] = $request->option[0];
-          $insertData['c3'] = $request->option[1];
-          $insertData['c4'] = $request->option[2];
-          $insertData['c5'] = $request->option[3];
-          $insertData['c6'] = $request->is_correct[0];
-          $insertData['c7'] = $request->is_correct[1];
-          $insertData['c8'] = isset($request->is_correct[2])?$request->is_correct[2]:'';
-          $insertData['c9'] = isset($request->is_correct[3])?$request->is_correct[3]:'';
-          */
-
           switch ($request->question_type_id) {
               case '1':
 
@@ -825,7 +813,7 @@ class BulkImportContoller extends Controller
 
                     $insertData['c1'] = $request->c1;              
 
-                    $insertData['c2'] = $request->option[0];
+                    $insertData['c2'] = preg_replace('/<\/?p>/', '', $request->option[0]);
                     $insertData['c11'] = $request->marks;
 
                   break;

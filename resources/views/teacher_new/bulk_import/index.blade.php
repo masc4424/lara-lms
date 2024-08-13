@@ -52,13 +52,13 @@
 </div>
 @endif
 
-<div class="row">
+{{--<div class="row">
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
       <h5 class="card-header">{{ __('adminstaticword.your_bulk_actions_at_one_place') }}</h5>
     </div>
   </div>
-</div>
+</div>!--}}
 
 <div class="card">
   <div class="card-datatable table-responsive" data-ajax-url="{{route('academic_structure.group.index')}}" data-page="{{__('adminstaticword.BulkAction')}}">
@@ -206,10 +206,10 @@
             <button type="button" class="btn btn-label-primary btn-sm waves-effect waves-light form-open" data-action="{{route('teacher.bulkimport.blukImportForm','question')}}" data-title="Bulk Import - Question"><i class="ti ti-upload ti-sm"></i> {{ __('adminstaticword.Bulk') }} {{ __('adminstaticword.Upload') }}</button>
             @endif
 
-            @if(permissionCheck(['bulkimport_view_data']))
+        {{--    @if(permissionCheck(['bulkimport_view_data']))  !--}}
 
             <a href="{{route('teacher.bulkimport.showimportfiles','question')}}" class="btn btn-label-success btn-sm waves-effect waves-light"><i class="ti ti-arrow-up-right ti-sm"></i> {{ __('adminstaticword.view') }}</a>
-            @endif
+        {{--    @endif  !--}}
 
             @if(permissionCheck(['bulkimport_configatation']))
             <a href="{{route('teacher.bulkimport.blukImportConfiguration','question')}}" class="btn btn-label-warning btn-sm waves-effect waves-light"><i class="ti ti-settings ti-sm"></i> {{ __('adminstaticword.Configuration') }}</a>

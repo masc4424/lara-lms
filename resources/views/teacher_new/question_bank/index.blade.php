@@ -148,7 +148,7 @@ var page = "{{__('adminstaticword.Question')}} {{__('adminstaticword.Bank')}}",
         processData: false,
         contentType: false,
         type: 'POST',
-        success: function(response) {alert(response);
+        success: function(response) {
           $('.modal[data-id="commonModal"]').modal('hide');
           if(response.errors) {
             Swal.fire({
