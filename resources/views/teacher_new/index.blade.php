@@ -48,7 +48,7 @@ use Carbon\Carbon;
 <div class="row">
   <div class="col-lg-8 col-md-8 col-sm-12 col-xs-12">
     <h5 class="card-header mb-3">
-       Welcome Back {{Auth::User()['full_name']}}
+       Welcome Back, {{Auth::User()['full_name']}} !
     </h5>
 
 
