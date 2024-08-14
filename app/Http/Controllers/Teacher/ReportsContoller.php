@@ -1822,7 +1822,7 @@ WHERE r.date = CURDATE() ".$costom_condition." AND r.client_id =".Auth::User()->
 
   
     $this->data['program_list'] = ProgramModel::getClientProgram();
-    $this->data['course_list'] = Course::getClientCourse();
+    $this->data['course_list'] = Course::getClientCourseByProgramTermUser();
     $this->data['term_list'] = Terms::getClientTerms();
 
     return view(view_teacher.'.reports.todays_course', $this->data);
@@ -1832,10 +1832,6 @@ WHERE r.date = CURDATE() ".$costom_condition." AND r.client_id =".Auth::User()->
   public function student_course(Request $request)
   {
     $this->data['title'] = "Enrolled Students";
-
-
-
-
     $costom_condition = '';
 
     if($request->input('program_id'))
@@ -1887,7 +1883,7 @@ WHERE r.date = CURDATE() ".$costom_condition." AND r.client_id =".Auth::User()->
     //dd($this->data['running_exam_list']);
 
     $this->data['program_list'] = ProgramModel::getClientProgram();
-    $this->data['course_list'] = Course::getClientCourse();
+    $this->data['course_list'] = Course::getClientCourseByProgramTermUser();
     $this->data['term_list'] = Terms::getClientTerms();
 
     return view(view_teacher.'.reports.student_course', $this->data);
@@ -2002,7 +1998,7 @@ WHERE
 
 
     $this->data['program_list'] = ProgramModel::getClientProgram();
-    $this->data['course_list'] = Course::getClientCourse();
+    $this->data['course_list'] = Course::getClientCourseByProgramTermUser();
     $this->data['term_list'] = Terms::getClientTerms();
 
     return view(view_teacher.'.reports.instractor_course', $this->data);
@@ -2052,7 +2048,7 @@ WHERE
 
     
     $this->data['program_list'] = ProgramModel::getClientProgram();
-    $this->data['course_list'] = Course::getClientCourse();
+    $this->data['course_list'] = Course::getClientCourseByProgramTermUser();
     $this->data['term_list'] = Terms::getClientTerms();
 
     return view(view_teacher.'.reports.attendence_course_list', $this->data);
