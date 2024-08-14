@@ -1,28 +1,190 @@
 BEGIN
+declare var_end_date date;
+declare var_term_id int;
+declare var_client_id int;
+declare var_assign_teacher_id int;
+
+INSERT into adm_tran_course_content(media_type_id,
+media_title,
+media_content,
+created_by)
+
+select
+tn.media_type_id,
+tn.media_title,
+tn.media_content,
+tn.created_by
+
+from(
+select 
+t2.media_type_id,
+t1.media_title,
+t1.media_content,
+t1.created_by
+FROM
+(
+SELECT if(ex.exam_type='q','quiz','assignment') as media_code,
+ex.name as media_title,
+ex.examination_id as media_content,
+created_by as created_by
+FROM adm_tran_examination as ex WHERE ex.examination_id = examination_id
+) as t1 
+JOIN adm_mst_media_type as t2 ON t2.code = t1.media_code) as tn
+left join  adm_tran_course_content as cc on cc.media_content = tn.media_content
+where cc.media_content is null; 
 
 
-select section_id into @section_id from adm_tran_course_student where course_id = var_course_id and user_id = var_student_id limit 1; 
-select cr.*,
-scs.course_structure_content_session_id,
-sp.course_student_performance_id,
-sp.student_id,
-COUNT(scs.course_structure_content_session_id) AS total_conten,
-COUNT(scs.course_structure_content_session_id) * 100 AS total_percentage,
-COUNT(sp.course_student_performance_id) AS contain_read_count,
-SUM(sp.performance_percentage) AS total_red_performance,
-SUM(sp.performance_percentage) / COUNT(scs.course_structure_content_session_id) AS total_red_performance_percentage
+
+set @course_content_id = (select course_content_id from adm_tran_course_content order BY course_content_id DESC limit 1);
 
 
-from adm_tran_course_structure as cr 
-JOIN courses as c on c.id = cr.course_id
-JOIN adm_tran_course_structure_content_session as scs on scs.course_structure_id = cr.course_structure_id and scs.is_active='y' 
-left JOIN adm_tran_course_student_performance as sp on sp.course_structure_content_session_id = scs.course_structure_content_session_id
-and c.id= sp.course_id and sp.student_id = var_student_id
-where cr.course_id = var_course_id
-and if(c.contain_seperation = 'n',cr.section_id=@section_id,1=1)
+insert into adm_tran_course_structure_content_session(
+    course_structure_id,
+    course_content_id,
+    term_id,
+    created_by
+)
+select
 
+tn.course_structure_id,
+tn.course_content_id,
+tn.term_id,
+tn.created_by
+
+from
+(
+select 
+lib_id as course_structure_id,
+@course_content_id as course_content_id,
+c.term_id as term_id,
+created_by as created_by
+from courses as c WHERE c.id = course_id) as tn
+left join adm_tran_course_structure_content_session as cscs on cscs.course_content_id = tn.course_content_id and tn.course_structure_id = cscs.course_structure_id and tn.term_id = cscs.term_id
+where cscs.course_structure_content_session_id is null;
+
+
+
+
+
+select end_date into var_end_date from courses as c  join adm_trn_term as tt on tt.term_id = c.term_id where c.id= course_id limit 1;
+
+
+update adm_tran_examination
+set start_time = NOW(),
+end_at = var_end_date,
+is_publish='on',
+is_examination_paper_generate='on',
+examination_step_complete = 'on'
+
+  where examination_id = examination_id;
+  
+  select u.client_id into var_client_id from users as u   where u.id= created_by limit 1;
+
+
+
+INSERT into adm_tran_assign_exam_student(examination_id,
+student_id,
+client_id,
+created_by
+)
+
+select
+
+tn.examination_id,
+tn.student_id,
+tn.client_id,
+tn.created_by
+
+from(
+SELECT
+examination_id as examination_id,
+`user_id` as student_id,
+var_client_id as client_id,
+created_by as created_by
+
+FROM
+`adm_tran_course_student` AS cs
+WHERE cs.course_id = course_id) as tn 
+LEFT JOIN adm_tran_assign_exam_student as aes on aes.student_id =tn.student_id and aes.examination_id = tn.examination_id
+where aes.assign_exam_student_id is null;
+
+
+
+INSERT into adm_tran_assign_exam_teacher(
+examination_id,
+teacher_id,
+client_id,
+created_by
+)
+
+select
+
+tn.examination_id,
+tn.user_id,
+tn.client_id,
+tn.created_by 
+
+from
+(
+
+SELECT
+examination_id as examination_id,
+cu.user_id,
+var_client_id as client_id,
+created_by as created_by 
+FROM
+`adm_trn_course_user` AS cu
+join adm_tran_examination as e on 1=1
+
+
+WHERE
+cu.course_id = course_id
+and e.exam_type = 'a'
+and e.examination_id  = examination_id) as tn 
+LEFT JOIN adm_tran_assign_exam_teacher as aet on aet.teacher_id = tn.user_id and aet.examination_id = tn.examination_id
+where aet.assign_exam_teacher_id is null
 ;
 
 
+
+select cu.assign_exam_teacher_id into var_assign_teacher_id from adm_tran_assign_exam_teacher as cu   where cu.examination_id = examination_id limit 1;
+
+
+INSERT into adm_tran_assign_exam_teacher_student(
+    examination_id,
+    assign_exam_teacher__id,
+    assign_exam_student_id,
+    client_id,
+    created_by
+
+    )
+
+select 
+
+    tn.examination_id,
+    tn.assign_exam_teacher__id,
+    tn.assign_exam_student_id,
+    tn.client_id,
+    tn.assign_exam_teacher__id as created_by
+
+from(    
+SELECT
+    examination_id as examination_id,
+    var_assign_teacher_id as assign_exam_teacher__id,
+    aes.assign_exam_student_id,
+    var_client_id as client_id
+
+    
+FROM
+    adm_tran_assign_exam_student AS aes
+    JOIN adm_tran_examination as e on aes.examination_id = e.examination_id AND e.exam_type = 'a'
+    
+WHERE
+    aes.examination_id = examination_id) as tn
+
+    LEFT JOIN adm_tran_assign_exam_teacher_student as ets on ets.examination_id = tn.examination_id and  ets.assign_exam_student_id = tn.assign_exam_student_id
+
+    where ets.assign_exam_teacher_student_id is null
+    ;
 
 END

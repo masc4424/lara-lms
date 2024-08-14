@@ -516,14 +516,15 @@ class CourseContainExamSetupController extends Controller
         else
         {
           Session::flash('error',trans('flash.AddErorr'));
-          return redirect(Route('teacher.course_contain_exam_setup'));
+          return redirect(Route('teacher.course.content',$slug[4]));
         }
       }
       catch(\Throwable  $e){ 
         //dd($e);
         DB::rollback(); 
         Session::flash('error',trans('flash.AddErorr'));
-        return redirect(Route('teacher.course_contain_exam_setup'));
+        //return redirect(Route('teacher.course_contain_exam_setup'));
+        return redirect(Route('teacher.course.content',$slug[4]));
       }
     }
     $this->data['title']="Create new question paper";
@@ -742,15 +743,16 @@ class CourseContainExamSetupController extends Controller
         }
         else
         {
+          DB::rollback(); 
           Session::flash('error',trans('flash.AddErorr'));
-          return redirect(Route('teacher.course_contain_exam_setup'));
+          return redirect(Route('teacher.course.content',$slug[4]));
         }
       }
       catch(\Throwable  $e){ 
 
         DB::rollback(); 
         Session::flash('error',trans('flash.AddErorr'));
-        return redirect(Route('teacher.course_contain_exam_setup'));
+        return redirect(Route('teacher.course.content',$slug[4]));
       }
     }
   }
@@ -999,14 +1001,15 @@ class CourseContainExamSetupController extends Controller
         else
         {
           Session::flash('error',trans('flash.AddErorr'));
-          return redirect(Route('teacher.course_contain_exam_setup'));
+          return redirect(Route('teacher.course.content',$cid));
+          
         }
       }
       catch(\Throwable  $e){ 
 
         DB::rollback(); 
         Session::flash('error',trans('flash.AddErorr'));
-        return redirect(Route('teacher.course_contain_exam_setup'));
+        return redirect(Route('teacher.course.content',$cid));
       }
     }
 
@@ -1038,6 +1041,9 @@ class CourseContainExamSetupController extends Controller
     $this->data['cid'] = $cid;
     $this->data['lid'] = $lid;
 
+    if($this->data['cid']) {
+      $this->data['course_details'] = Course::find($this->data['cid']);
+    }
     
 
     if($this->data['per_info']->exam_type == 'q') {
@@ -1274,14 +1280,15 @@ class CourseContainExamSetupController extends Controller
         else
         {
           Session::flash('error',trans('flash.AddErorr'));
-          return redirect(Route('teacher.course_contain_exam_setup'));
+          return redirect(Route('teacher.course.content',$cid));
+          
         }
       }
       catch(\Throwable  $e){ 
 
         DB::rollback(); 
         Session::flash('error',trans('flash.AddErorr'));
-        return redirect(Route('teacher.course_contain_exam_setup'));
+        return redirect(Route('teacher.course.content',$cid));
       }
     }
   }
@@ -3037,9 +3044,9 @@ class CourseContainExamSetupController extends Controller
                           'ate.end_at' => DB::raw('amec.end_date')
                       ]);
 
-          DB::commit();
+         
 
-          //dd($exam_course_exam);
+          DB::commit();
 
           if($request->ajax())
           {
