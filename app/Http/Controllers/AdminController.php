@@ -321,7 +321,7 @@ class AdminController extends Controller
             ->select('e.*','ec.configuration_name','ec.end_date')
             ->selectRaw('GROUP_CONCAT( c.title, " ;") as title')
             ->where('aet.student_id',$userId)
-           
+            ->where('e.is_active','y')
          //   ->whereDate('e.start_time', '=', now()->format('Y-m-d')) // Filter for today's date or later
             //->where('e.start_time','>=',date('Y-m-d H:m:d'))
             ->groupBy('e.examination_id')
@@ -337,7 +337,7 @@ class AdminController extends Controller
             ->select('e.*','ec.configuration_name','ec.end_date')
             ->selectRaw('GROUP_CONCAT( c.title, " ;") as title')
             ->where('aet.student_id',$userId)
-           
+            ->where('e.is_active','y')
          //   ->whereDate('e.start_time', '=', now()->format('Y-m-d')) // Filter for today's date or later
            // ->where('e.start_time','>=',date('Y-m-d H:m:d'))
             ->groupBy('e.examination_id')
