@@ -107,16 +107,25 @@ $examinations = DB::select($sql);
  
 
       ->addColumn('action', function($row){
-
+        $currentDateTime = new \DateTime();
         
         if($row->is_active == 'n')
         {
-
-          $btn = ' <a href="'.route("teacher.examination.student_summary_from_mytask",$row->examination_id).'">
-
-          <button type="button" class="badge btn btn-warning waves-effect waves-light">Resume Check</button>
-
-          </a>';
+          if(($row->exam_type == 'a') || ($row->exam_type == 'q'))
+          {
+            $targetDateTime = new \DateTime($row->end_date);
+            if ($currentDateTime < $targetDateTime) {
+            $btn = ' <a href="#"><button type="button" class="badge btn btn-label-secondary waves-effect waves-light">Resume</button></a>';
+            }
+            else
+            {
+              $btn = '<a href="'.route("teacher.examination.student_summary_from_mytask",$row->examination_id).'"><button type="button" class="badge btn btn-warning waves-effect waves-light">Resume</button></a>';
+            }
+          }
+          else
+          {
+            $btn = ' <a href="'.route("teacher.examination.student_summary_from_mytask",$row->examination_id).'"><button type="button" class="badge btn btn-warning waves-effect waves-light">Resume</button></a>';
+          }
 
         }
         elseif($row->is_active == 'p')
