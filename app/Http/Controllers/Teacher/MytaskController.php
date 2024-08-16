@@ -112,9 +112,9 @@ $examinations = DB::select($sql);
         if($row->is_active == 'n')
         {
 
-          $btn = ' <a href="'.route("teacher.examination.student_summary",$row->examination_id).'">
+          $btn = ' <a href="'.route("teacher.examination.student_summary_from_mytask",$row->examination_id).'">
 
-          <button type="button" class="badge btn btn-warning waves-effect waves-light">Resume</button>
+          <button type="button" class="badge btn btn-warning waves-effect waves-light">Resume Check</button>
 
           </a>';
 
@@ -123,7 +123,7 @@ $examinations = DB::select($sql);
         {
 
 
-          $btn = ' <a href="'.route("teacher.examination.student_summary",$row->examination_id).'">
+          $btn = ' <a href="'.route("teacher.examination.student_summary_from_mytask",$row->examination_id).'">
 
           <button type="button" class="badge btn btn-primary  waves-effect waves-light">Check Now</button>
 
@@ -134,7 +134,7 @@ $examinations = DB::select($sql);
         else
         {
 
-          $btn = ' <a href="'.route("teacher.examination.student_summary",$row->examination_id).'">
+          $btn = ' <a href="'.route("teacher.examination.student_summary_from_mytask",$row->examination_id).'">
 
           <button type="button" class="badge btn btn-info waves-effect waves-light">View Result</button>
 
