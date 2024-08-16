@@ -191,6 +191,7 @@ class AdminController extends Controller
            // ->whereDate('e.start_time', '=', now()->format('Y-m-d')) // Filter for today's date or later
            // ->where('e.start_time','>=',date('Y-m-d H:m:d'))
             ->groupBy('e.examination_id')
+            ->orderBy('e.examination_id','DESC')
 
 
             ->skip(0)
@@ -340,6 +341,7 @@ class AdminController extends Controller
          //   ->whereDate('e.start_time', '=', now()->format('Y-m-d')) // Filter for today's date or later
            // ->where('e.start_time','>=',date('Y-m-d H:m:d'))
             ->groupBy('e.examination_id')
+            ->orderBy('e.examination_id','DESC')
 
             ->skip(0)
             ->take(3)
