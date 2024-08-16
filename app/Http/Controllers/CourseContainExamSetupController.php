@@ -531,7 +531,7 @@ class CourseContainExamSetupController extends Controller
         {
        
           Session::flash('error',trans('flash.AddErorr'));
-          return redirect(Route('course_contain_exam_setup'));
+          return redirect(Route('course.content',$slug[3]));
         }
       }
       catch(\Throwable  $e){ 
@@ -539,7 +539,7 @@ class CourseContainExamSetupController extends Controller
 
         DB::rollback(); 
         Session::flash('error',trans('flash.AddErorr'));
-        return redirect(Route('course_contain_exam_setup'));
+        return redirect(Route('course.content',$slug[3]));
       }
     }
     $this->data['title']="Create new question paper";
@@ -762,14 +762,14 @@ class CourseContainExamSetupController extends Controller
         else
         {
           Session::flash('error',trans('flash.AddErorr'));
-          return redirect(Route('course_contain_exam_setup'));
+          return redirect(Route('course.content',$slug[3]));
         }
       }
       catch(\Throwable  $e){ 
 
         DB::rollback(); 
         Session::flash('error',trans('flash.AddErorr'));
-        return redirect(Route('course_contain_exam_setup'));
+        return redirect(Route('course.content',$slug[3]));
       }
     }
   }
@@ -1057,6 +1057,10 @@ class CourseContainExamSetupController extends Controller
     $this->data['exam_config_ajax_url'] = route('course_contain_exam_setup.examConfiguationAjax');
     $this->data['cid'] = $cid;
     $this->data['lid'] = $lid;
+
+    if($this->data['cid']) {
+      $this->data['course_details'] = Course::find($this->data['cid']);
+    }
 
     if($this->data['per_info']->exam_type == 'q') {
       $this->data['exam_type_text'] = __('adminstaticword.Quiz');

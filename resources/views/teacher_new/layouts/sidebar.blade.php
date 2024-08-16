@@ -90,13 +90,14 @@
           <div data-i18n="{{ __('adminstaticword.CourseActivity') }}">{{ __('adminstaticword.CourseActivity') }}</div>
         </a>
       </li>
+      {{--
       <li class="menu-item {{ Nav::isRoute('teacher.reports.course_progress') }}">
         <a href="{{route('teacher.reports.course_progress')}}" class="menu-link">
           <div data-i18n="{{ __('adminstaticword.CourseProgress') }}">{{ __('adminstaticword.CourseProgress') }}</div>
         </a>
       </li>
 
-      {{--
+      
       <li class="menu-item {{ Nav::isRoute('teacher.reports.examination') }}">
         <a href="{{route('teacher.reports.examination')}}" class="menu-link">
           <div data-i18n="{{ __('adminstaticword.Examination') }}">{{ __('adminstaticword.Examination') }}</div>
