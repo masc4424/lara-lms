@@ -767,16 +767,16 @@ class BulkImportContoller extends Controller
         DB::beginTransaction();
         try {
           $input = $request->all();
-
+ //dd($request);
           switch ($request->question_type_id) {
               case '1':
 
                     $insertData['c1'] = $request->c1;
 
-                    $insertData['c2'] = $request->option[0];
-                    $insertData['c3'] = $request->option[1];
-                    $insertData['c4'] = $request->option[2];
-                    $insertData['c5'] = $request->option[3];
+                    $insertData['c2'] = preg_replace('/<\/?p>/', '', $request->option[0]);
+                    $insertData['c3'] = preg_replace('/<\/?p>/', '', $request->option[1]);
+                    $insertData['c4'] = preg_replace('/<\/?p>/', '', $request->option[2]);
+                    $insertData['c5'] = preg_replace('/<\/?p>/', '', $request->option[3]);
 
                     $insertData['c6'] = $request->is_correct;
                     $insertData['c11'] = $request->marks;
@@ -786,10 +786,10 @@ class BulkImportContoller extends Controller
 
                     $insertData['c1'] = $request->c1;
 
-                    $insertData['c2'] = $request->option[0];
-                    $insertData['c3'] = $request->option[1];
-                    $insertData['c4'] = $request->option[2];
-                    $insertData['c5'] = $request->option[3];
+                    $insertData['c2'] = preg_replace('/<\/?p>/', '', $request->option[0]);
+                    $insertData['c3'] = preg_replace('/<\/?p>/', '', $request->option[1]);
+                    $insertData['c4'] = preg_replace('/<\/?p>/', '', $request->option[2]);
+                    $insertData['c5'] = preg_replace('/<\/?p>/', '', $request->option[3]);
 
                     $insertData['c6'] = isset($request->is_correct[0])?$request->is_correct[0]:'';
                     $insertData['c7'] = isset($request->is_correct[1])?$request->is_correct[1]:'';
@@ -802,10 +802,10 @@ class BulkImportContoller extends Controller
                    
                     $insertData['c1'] = $request->c1;
 
-                    $insertData['c2'] = $request->option[0];
-                    $insertData['c3'] = $request->option[1];
-                    $insertData['c4'] = $request->option[2];
-                    $insertData['c5'] = $request->option[3];
+                    $insertData['c2'] = preg_replace('/<\/?p>/', '', $request->option[0]);
+                    $insertData['c3'] = preg_replace('/<\/?p>/', '', $request->option[1]);
+                    $insertData['c4'] = preg_replace('/<\/?p>/', '', $request->option[2]);
+                    $insertData['c5'] = preg_replace('/<\/?p>/', '', $request->option[3]);
                     $insertData['c11'] = $request->marks;
 
                   break;
@@ -827,10 +827,10 @@ class BulkImportContoller extends Controller
                    
                     $insertData['c1'] = $request->c1;
 
-                    $insertData['c2'] = $request->option[0];
-                    $insertData['c3'] = $request->option[1];
-                    $insertData['c4'] = $request->option[2];
-                    $insertData['c5'] = $request->option[3];
+                    $insertData['c2'] = preg_replace('/<\/?p>/', '', $request->option[0]);
+                    $insertData['c3'] = preg_replace('/<\/?p>/', '', $request->option[1]);
+                    $insertData['c4'] = preg_replace('/<\/?p>/', '', $request->option[2]);
+                    $insertData['c5'] = preg_replace('/<\/?p>/', '', $request->option[3]);
                     $insertData['c11'] = $request->marks;
 
                   break;
@@ -838,10 +838,10 @@ class BulkImportContoller extends Controller
                    
                     $insertData['c1'] = $request->c1;
 
-                    $insertData['c2'] = $request->option[0];
-                    $insertData['c3'] = $request->option[1];
-                    $insertData['c4'] = $request->option[2];
-                    $insertData['c5'] = $request->option[3];
+                    $insertData['c2'] = preg_replace('/<\/?p>/', '', $request->option[0]);
+                    $insertData['c3'] = preg_replace('/<\/?p>/', '', $request->option[1]);
+                    $insertData['c4'] = preg_replace('/<\/?p>/', '', $request->option[2]);
+                    $insertData['c5'] = preg_replace('/<\/?p>/', '', $request->option[3]);
                     $insertData['c11'] = $request->marks;
 
                   break;
@@ -2253,27 +2253,27 @@ class BulkImportContoller extends Controller
       $this->data['slug'] = $slug;
       if($slug=='program')
       {
-        return view(view_teacher.'.bulk_import.log.showuploadedData_log_program',$this->data);
+        return view(view_teacher.'.bulk_import.log_blade_view.showuploadedData_log_program',$this->data);
       }
       else if($slug== 'course_master')
       {
-        return view(view_teacher.'.bulk_import.log.showuploadedData_log_course_master',$this->data);
+        return view(view_teacher.'.bulk_import.log_blade_view.showuploadedData_log_course_master',$this->data);
       }
       else if($slug== 'active_course')
       {
-        return view(view_teacher.'.bulk_import.log.showuploadedData_log_active_course',$this->data);
+        return view(view_teacher.'.bulk_import.log_blade_view.showuploadedData_log_active_course',$this->data);
       } 
       else if($slug== 'holiday')
       {
-        return view(view_teacher.'.bulk_import.log.showuploadedData_log_holiday',$this->data);
+        return view(view_teacher.'.bulk_import.log_blade_view.showuploadedData_log_holiday',$this->data);
       } 
       else if($slug== 'question')
       {
-        return view(view_teacher.'.bulk_import.log.showuploadedData_log_question',$this->data);
+        return view(view_teacher.'.bulk_import.log_blade_view.showuploadedData_log_question',$this->data);
       } 
       else
       {
-        return view(view_teacher.'.bulk_import.log.showuploadedData_log',$this->data);
+        return view(view_teacher.'.bulk_import.log_blade_view.showuploadedData_log',$this->data);
       } 
       
     }

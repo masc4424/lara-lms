@@ -26,7 +26,7 @@
 <div class="row">
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
-      <h5 class="card-header">{{ $title }}</h5>
+      <h5 class="card-header">{{ ucfirst($title) }}</h5>
       
     </div>
   </div>
@@ -46,7 +46,7 @@
           
           </div>
 
-          
+         
           
           
         </div>
@@ -58,27 +58,29 @@
         <thead>
           <tr>
             <th></th>
-            <th>Term</th>
+            <th>Student Name</th>
+            <th>Email</th>
+            <th>Program</th>
+            <th>Promote From</th>
+            <th>Promote To</th>
 
-           <th>Program</th>
-
-           <th>Course Code</th>
-
-           <th>{{ __('adminstaticword.BulkActionUploadeddataError') }}</th>
-
-         
+            <th>{{ __('adminstaticword.BulkActionUploadeddataError') }}</th>
             <th class="text-center">{{ __('adminstaticword.Action') }}</th>
+            
           </tr>
         </thead>
       </table>
     </div>
   </div>
-
   <div class="col-12">
         
 
+
         <a href="{{ route('bulkimport.showimportfiles',$slug) }}" class="btn btn-default waves-effect waves-light float-end mt-3 me-3">Back</a>
   </div>
+
+          
+
 
 </form>
 @endsection
@@ -90,6 +92,6 @@ var page = "{{ $title }}",
    
     
 </script>
-<script src='{{asset(theme."assets/page/teacher/log/showuploadeddata_log_active_course.js")}}'></script>
+<script src='{{asset(theme."assets/page/teacher/bulk_upload_log_js/showuploadedData_log_course_student_upload.js")}}'></script>
 
 @endsection

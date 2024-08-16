@@ -58,15 +58,17 @@
         <thead>
           <tr>
             <th></th>
-            <th>Student Name</th>
-            <th>Email</th>
-            <th>Roll No.</th>
-            <th>Course</th>
-            <th>Section</th>
+            <th>{{ __('adminstaticword.title') }}</th>
 
-            <th>{{ __('adminstaticword.BulkActionUploadeddataError') }}</th>
+           <th>{{ __('adminstaticword.Holiday') }} {{ __('adminstaticword.Type') }}</th>
+
+           <th>{{ __('adminstaticword.StartsOn') }}</th>
+           <th>{{ __('adminstaticword.EndsOn') }}</th>
+
+           <th>{{ __('adminstaticword.BulkActionUploadeddataError') }}</th>
+
+         
             <th class="text-center">{{ __('adminstaticword.Action') }}</th>
-            
           </tr>
         </thead>
       </table>
@@ -74,8 +76,9 @@
   </div>
   <div class="col-12">
         
-       
-        <a href="{{ route('bulkimport.showimportfiles',$slug) }}" class="btn btn-default waves-effect waves-light float-end mt-3 me-3">Back</a>
+ 
+
+        <a href="{{ route('bulkimport.showimportfiles',$slug) }}" class="btn btn-default waves-effect waves-light float-end mt-3 me-3">{{ __("adminstaticword.Back") }}</a>
   </div>
 
           
@@ -91,6 +94,6 @@ var page = "{{ $title }}",
    
     
 </script>
-<script src='{{asset(theme."assets/page/teacher/log/showuploadedData_log_course_student_upload.js")}}'></script>
+<script src='{{asset(theme."assets/page/teacher/bulk_upload_log_js/showuploadedData_log_holiday.js")}}'></script>
 
 @endsection

@@ -58,14 +58,18 @@
         <thead>
           <tr>
             <th></th>
-            <th>{{ __('adminstaticword.title') }}</th>
+            <th>{{ __('adminstaticword.Question') }}</th>
+            <th>Option 1</th>
+            <th>Option 2</th>
+            <th>Option 3</th>
+            <th>Option 4</th>
+            <th>Answer</th>
 
-           <th>{{ __('adminstaticword.Holiday') }} {{ __('adminstaticword.Type') }}</th>
+            <th>{{ __('adminstaticword.Question') }} {{ __('adminstaticword.Type') }}</th>
 
-           <th>{{ __('adminstaticword.StartsOn') }}</th>
-           <th>{{ __('adminstaticword.EndsOn') }}</th>
+         
 
-           <th>{{ __('adminstaticword.BulkActionUploadeddataError') }}</th>
+            <th>{{ __('adminstaticword.BulkActionUploadeddataError') }}</th>
 
          
             <th class="text-center">{{ __('adminstaticword.Action') }}</th>
@@ -76,14 +80,8 @@
   </div>
   <div class="col-12">
         
- 
-
         <a href="{{ route('bulkimport.showimportfiles',$slug) }}" class="btn btn-default waves-effect waves-light float-end mt-3 me-3">{{ __("adminstaticword.Back") }}</a>
   </div>
-
-          
-
-
 </form>
 @endsection
 
@@ -94,6 +92,6 @@ var page = "{{ $title }}",
    
     
 </script>
-<script src='{{asset(theme."assets/page/teacher/log/showuploadedData_log_holiday.js")}}'></script>
+<script src='{{asset(theme."assets/page/teacher/bulk_upload_log_js/showuploadedData_log_question.js")}}'></script>
 
 @endsection

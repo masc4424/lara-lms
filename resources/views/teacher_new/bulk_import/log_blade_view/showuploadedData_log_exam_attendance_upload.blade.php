@@ -58,15 +58,14 @@
         <thead>
           <tr>
             <th></th>
-            <th>Student Name</th>
-            <th>Email</th>
-            <th>Program</th>
-            <th>Promote From</th>
-            <th>Promote To</th>
+            <th>Student Roll Number</th>
 
-            <th>{{ __('adminstaticword.BulkActionUploadeddataError') }}</th>
+           <th>Exam Paper</th>
+
+           <th>{{ __('adminstaticword.BulkActionUploadeddataError') }}</th>
+
+         
             <th class="text-center">{{ __('adminstaticword.Action') }}</th>
-            
           </tr>
         </thead>
       </table>
@@ -74,9 +73,7 @@
   </div>
   <div class="col-12">
         
-
-
-        <a href="{{ route('bulkimport.showimportfiles',$slug) }}" class="btn btn-default waves-effect waves-light float-end mt-3 me-3">Back</a>
+        <a href="{{ route('bulkimport.showimportfiles',$slug) }}" class="btn btn-default waves-effect waves-light float-end mt-3 me-3">{{ __("adminstaticword.Back") }}</a>
   </div>
 
           
@@ -92,6 +89,6 @@ var page = "{{ $title }}",
    
     
 </script>
-<script src='{{asset(theme."assets/page/teacher/log/showuploadedData_log_course_student_upload.js")}}'></script>
+<script src='{{asset(theme."assets/page/teacher/bulk_upload_log_js/showuploadedData_log_exam_attendance_upload.js")}}'></script>
 
 @endsection

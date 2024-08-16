@@ -26,7 +26,7 @@
 <div class="row">
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
-      <h5 class="card-header">{{ $title }}</h5>
+      <h5 class="card-header">{{$title}}</h5>
       
     </div>
   </div>
@@ -58,16 +58,10 @@
         <thead>
           <tr>
             <th></th>
-            <th>{{ __('adminstaticword.BulkActionUploadeddataName') }}</th>           
-            
-            <th>Level Of Study</th>
-
-            <th>Degree Type</th>
-            <th>Code</th>
-            <th>Duration</th>
-
-            <th>{{ __('adminstaticword.BulkActionDesc') }}</th>
-
+            <th>{{ __('adminstaticword.BulkActionUploadeddataName') }}</th>
+            <th>{{ __('adminstaticword.BulkActionUploadeddataEmail') }}</th>
+            <th>{{ __('adminstaticword.BulkActionUploadeddataMobile') }}</th>
+            <th>Role</th>
             <th>{{ __('adminstaticword.BulkActionUploadeddataError') }}</th>
             <th class="text-center">{{ __('adminstaticword.Action') }}</th>
           </tr>
@@ -89,6 +83,6 @@ var page = "{{ $title }}",
    
     
 </script>
-<script src='{{asset(theme."assets/page/teacher/log/showuploadeddata_log_program.js")}}'></script>
+<script src='{{asset(theme."assets/page/teacher/bulk_upload_log_js/showuploadeddata_log.js")}}'></script>
 
 @endsection

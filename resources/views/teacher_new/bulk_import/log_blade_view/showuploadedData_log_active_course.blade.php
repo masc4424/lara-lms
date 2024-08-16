@@ -35,8 +35,8 @@
 
 
 <form action="{{route('bulkimport.blukImportIndividualData')}}">
-<input type="hidden" name="bulk_import_header_id" value="{{ $bulk_import_header_id }}">
-<input type="hidden" name="slug" value="{{ $title }}">
+  <input type="hidden" name="bulk_import_header_id" value="{{ $bulk_import_header_id }}">
+  <input type="hidden" name="slug" value="{{ $title }}">
   <div class="card">
 
     <div class="row">
@@ -58,31 +58,28 @@
         <thead>
           <tr>
             <th></th>
-            <th>{{ __('adminstaticword.course') }} {{ __('adminstaticword.Title') }}</th>
+            <th>Term</th>
 
-           <th>{{ __('adminstaticword.course') }} {{ __('adminstaticword.Code') }}</th>
+           <th>Program</th>
 
-           <th>{{ __('adminstaticword.course') }} {{ __('adminstaticword.Credits') }}</th>
-
-           <th>{{ __('adminstaticword.Template') }}</th>
-
-           <th>{{ __('adminstaticword.Level') }}</th>
-
-           <th>{{ __('adminstaticword.course') }} {{ __('adminstaticword.Type') }}</th>
+           <th>Course Code</th>
 
            <th>{{ __('adminstaticword.BulkActionUploadeddataError') }}</th>
 
-           <th class="text-center">{{ __('adminstaticword.Action') }}</th>
+         
+            <th class="text-center">{{ __('adminstaticword.Action') }}</th>
           </tr>
         </thead>
       </table>
     </div>
   </div>
+
   <div class="col-12">
         
 
-        <a href="{{ route('bulkimport.showimportfiles',$slug) }}" class="btn btn-default waves-effect waves-light float-end mt-3 me-3">{{ __("adminstaticword.Back") }}</a>
+        <a href="{{ route('bulkimport.showimportfiles',$slug) }}" class="btn btn-default waves-effect waves-light float-end mt-3 me-3">Back</a>
   </div>
+
 </form>
 @endsection
 
@@ -93,6 +90,6 @@ var page = "{{ $title }}",
    
     
 </script>
-<script src='{{asset(theme."assets/page/teacher/log/showuploadeddata_log_course_master.js")}}'></script>
+<script src='{{asset(theme."assets/page/teacher/bulk_upload_log_js/showuploadeddata_log_active_course.js")}}'></script>
 
 @endsection
