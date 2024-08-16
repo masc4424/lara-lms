@@ -89,7 +89,8 @@ class MytaskController extends Controller
           ) AS t_s_status
       ON
           t_s_status.examination_id = adm_tran_examination.examination_id";
-                
+          
+        $sql .= " WHERE `adm_tran_examination`.`is_active` = 'y'";      
      // $sql .= " WHERE DATE(adm_tran_examination.start_time) <= CURDATE()";
       if($request->exam_name)
       {

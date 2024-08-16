@@ -42,7 +42,26 @@
 .input-group:focus-within {
     box-shadow: 0 0.125rem 0.25rem rgb(165 163 174 / 0%) !important;
 }
-
+.truncate-faq {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 98%;
+}
+.table-td-faq {
+    padding-top: 1px !important;
+    padding-bottom: 1px !important;
+    padding-left: 3px !important;
+    padding-right: 3px !important;
+}
+.table-view {
+    width: 100% !important;
+    table-layout: fixed;
+}
+.table-container {
+    width: 100%;
+    overflow-x: auto;
+}
 </style>
 
 <div class="row">

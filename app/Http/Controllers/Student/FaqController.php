@@ -131,8 +131,8 @@ class FaqController extends Controller
                          }
                          $faqPairs = explode('||', $cat_val->questions);
                          
-                              $html .= '<div class="tab-pane fade show '.$active.'" id="navs-top-'.$cat_val->faq_categories_id.'" role="tabpanel">
-                               <table class="table">                          
+                              $html .= '<div class="tab-pane fade table-container show '.$active.'" id="navs-top-'.$cat_val->faq_categories_id.'" role="tabpanel">
+                               <table class="table table-view">                          
                                  <tbody class="table-border-bottom-0">';
 
                                    foreach ($faqPairs as $pair)
@@ -140,12 +140,12 @@ class FaqController extends Controller
                                         list($faq_id, $question) = explode('::', $pair);
 
                               $html .= '<tr>
-                                     <td class="p-0 border-bottom-0">
+                                     <td class="p-0 border-bottom-0 table-td-faq">
                                         <a href="'.route('student.faq.details', $faq_id).'">
-                                            <div  class="card mb-2">                                       
-                                             <div class="accordion-header align-items-center d-flex justify-content-between m-2">
-                                               <div class="d-flex">'.$question.'</div>
-                                               <div class="d-flex"> 
+                                            <div  class="card p-1 mb-1">                                       
+                                             <div class="accordion-header align-items-center d-flex justify-content-between m-2 row">
+                                               <div class="col-11 truncate-faq">'.$question.'</div>
+                                               <div class="col-1"> 
                                                  <i class="ti ti-chevron-right me-1"></i>
                                                </div>
                                              </div>                                        
