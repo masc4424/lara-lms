@@ -25,7 +25,7 @@
 
 <!-- Form Open -->
 
-<form action="{{route('notification.create_notification')}}" id="notification-form" name="notification-form" method="post" enctype="multipart/form-data">
+<form action="{{route('teacher.notification.create_notification')}}" id="notification-form" name="notification-form" method="post" enctype="multipart/form-data">
     @csrf
     <div class="col-md-12">
         <h6>Select User</h6>
@@ -33,14 +33,14 @@
             <div class="card-header d-flex align-items-center gap-3">
                 <div class="form-check">
                     <input name="user_type" class="form-check-input" type="radio" value="a" id="all_users" checked>
-                    <label class="form-check-label" for="all_users"> All Users </label>
+                    <label class="form-check-label" for="all_users"> All Students </label>
                 </div>
                 <div class="form-check">
                     <input name="user_type" class="form-check-input" type="radio" value="s" id="specific_user">
-                    <label class="form-check-label" for="specific_user"> Specific Users </label>
+                    <label class="form-check-label" for="specific_user"> Specific Students </label>
                 </div>
             </div>
-            <div class="card-body d-flex align-items-center gap-3" id="userCheckboxes">
+            {{--<div class="card-body d-flex align-items-center gap-3" id="userCheckboxes">
                 <div class="form-check">
                     <input class="form-check-input" type="checkbox" value="y" name="is_staff" id="chk_staff" checked>
                     <label class="form-check-label" for="chk_staff"> Staff </label>
@@ -53,15 +53,13 @@
                     <input class="form-check-input" type="checkbox" value="y" name="is_student" id="chk_student">
                     <label class="form-check-label" for="chk_student"> Student </label>
                 </div>
-            </div>
+            </div>--}}
             <div class="card-body d-flex align-items-center gap-3 d-none pt-0 mt-0" id="usertypeDropdown">
                 <div class="col-md-3">
-                    <label class="form-label" for="userselectType">Filter Users By</label>
+                    <label class="form-label" for="userselectType">Filter Students By</label>
                     <select name="module" id="userselectType" class="form-select color-dropdown select2">
                         <option value="text-primary" selected>Select Type</option>
                         <option value="course">Course</option>
-                        <option value="program">Program</option>
-                        <option value="account">Account</option>
                         <option value="email">Email</option>
                     </select>
                 </div>
@@ -256,15 +254,15 @@
 @endsection
 @section('scripts')
 <script>
-    var notificationUrl = "{{ route('notification.sent') }}";
-    var courseFormUrl = "{{ route('notification.getCourseForm') }}";
-    var programFormUrl = "{{ route('notification.getProgramForm') }}";
-    var accountFormUrl = "{{ route('notification.getAccountForm') }}";
+    var notificationUrl = "{{ route('teacher.notification.sent') }}";
+    var courseFormUrl = "{{ route('teacher.notification.getCourseForm') }}";
+    var programFormUrl = "{{ route('teacher.notification.getProgramForm') }}";
+    var accountFormUrl = "{{ route('teacher.notification.getAccountForm') }}";
 </script>
 
 
-<script src='{{asset(theme."assets/page/create_notification_admin.js")}}'></script>
-<script src='{{asset(theme."assets/page/notificationpanel.js")}}'></script>
+<script src='{{asset(theme."assets/page/create_notification_teacher.js")}}'></script>
+<script src='{{asset(theme."assets/page/teacher/notificationpanel.js")}}'></script>
 {{--<script src='{{asset(theme."assets/js/forms-file-upload.js")}}'></script>--}}
 <script src='{{asset(theme."assets/js/forms-tagify.js")}}'></script>
 @endsection
