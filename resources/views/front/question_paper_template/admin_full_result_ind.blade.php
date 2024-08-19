@@ -50,6 +50,9 @@ body {
 			bottom: 0;
   	}
 }
+img.adsis-image {
+    width: 226px;
+}
 </style>
 </head>
 <body>
@@ -63,32 +66,79 @@ body {
 		<div class="report-body mt-lg-5">
 			<div class="top-report-body mx-4 mb-5">
 				<div class="row">
-					<div class="col-md-3 py-3">
+					{{--
+					<div class="col-md-4 py-3">
 						<strong>{{$examination_info->examinamtion_name}}</strong>
 						<div>Writing Time : {{$examination_info->duration}} mins</div>
 					</div>
-					<div class="col-md-6 text-center">
-						<img src="{{ asset('images/logo/'.$setting->logo) }}" class="img-fluid" alt="logo">
+					<div class="col-md-5 text-center">
+						<img src="{{ asset('images/logo/'.$setting->logo) }}" class="adsis-image" alt="logo">
 					</div>
 					<div class="col-md-3 px-5 py-3 align-content-end">
-						<div>Date : {{date('d-m-Y',strtotime($examination_info->start_time))}}</div>
-						<div>Full Marks : {{round($examination_info->total_marks)}}</div>
+						<div class="pl-4">Date : {{date('d-m-Y',strtotime($examination_info->start_time))}}</div>
+						<div class="pl-4">Full Marks : {{round($examination_info->total_marks)}}</div>
 					</div>
+					!--}}
+
+
+					<table width="100%" border="1" class="ml-3 mr-3">
+						<tr>
+							<td width="20%" colspan="2">
+								<strong>{{$examination_info->examinamtion_name}}</strong>
+								<div>Writing Time : {{$examination_info->duration}} mins</div>
+							</td>
+
+							
+						
+							<td width="20%" class="text-center">
+								<img src="{{ asset('images/logo/'.$setting->logo) }}" class="adsis-image" alt="logo">
+							</td>
+
+							<td width="20%">&nbsp;</td>
+						
+							<td width="20%" class="pl-5">
+								<div class="pl-5">Date : {{date('d-m-Y',strtotime($examination_info->start_time))}}</div>
+								<div class="pl-5">Full Marks : {{round($examination_info->total_marks)}}</div>
+							</td>
+						</tr>
+
+						<tr>
+							<td width="20%">
+								<strong>Name : {{$value1['result_samary']->full_name}}</strong>
+									<div>DOB : {{date('d-m-Y',strtotime($value1['result_samary']->dob))}}</div>
+							</td>
+
+							<td width="20%">&nbsp;</td>
+
+							<td width="20%" class=" text-center">
+								<strong>Email : {{$value1['result_samary']->email}}</strong>
+							</td>
+
+							<td width="20%">&nbsp;</td>
+
+							<td width="20%">
+								<div class="pl-4">Rank : {{$value1['result_samary']->rank_}}</div>
+								<div class="pl-4">Score : {{$value1['result_samary']->actual_total_get_marks}}</div>
+							</td>
+						</tr>
+					</table>
 				</div>
 			</div>
 			<div class="middle-report-body mx-4 mb-5">
 				<div class="row">
-					<div class="col-md-3">
+					{{--
+					<div class="col-md-4">
 						<strong>Name : {{$value1['result_samary']->full_name}}</strong>
 						<div>DOB : {{date('d-m-Y',strtotime($value1['result_samary']->dob))}}</div>
 					</div>
-					<div class="col-md-6 text-center">
+					<div class="col-md-5 text-center">
 						<strong>Email : {{$value1['result_samary']->email}}</strong>
 					</div>
-					<div class="col-md-3 px-5">
+					<div class="col-md-3 ">
 						<div>Rank : {{$value1['result_samary']->rank_}}</div>
 						<div>Score : {{$value1['result_samary']->actual_total_get_marks}}</div>
 					</div>
+					!--}}
 				</div>
 			</div>
 			<div class="bottom-report-body mx-4">
