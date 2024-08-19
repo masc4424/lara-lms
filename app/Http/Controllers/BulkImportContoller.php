@@ -925,7 +925,7 @@ class BulkImportContoller extends Controller
     $client_id=Auth::User()->client_id;
     $course_id=$request->course_id;
 
-    if(($slug == 'staff') || ($slug == 'teacher'))
+    if(($slug == 'teacher'))
     {
 
       $academic_group_id = $request->input('academic_group_id');
