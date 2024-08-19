@@ -92,7 +92,7 @@
             <div class="card-body align-items-center gap-3 d-none pt-0 mt-0" id="email_select">
                 
                 
-                <div class="col-md-3">
+                {{-- <div class="col-md-3">
                     <label class="form-label" for="role_id">Role</label>
                     <select name="role_id" id="role_id" class="form-select color-dropdown select2 filter_data" data-next-id="specific_role_user_email" data-next-url="{{route('ajax.getUserByRole')}}" data-id="role_id">
                         <option value="" selected>Select Role</option>
@@ -109,9 +109,9 @@
                         <input class="form-check-input" type="checkbox" id="is_specific_role" name="is_specific_role">
                         <label class="form-check-label" for="is_specific_role"> Specific User </label>
                     </div>
-                </div>
+                </div> --}}
 
-                <div class="col-md-12 mb-3 mt-4 d-none" id="specific_role_user">
+                <div class="col-md-12 mb-3 mt-4" id="specific_role_user">
                     <div>
                         <label class="form-label" for="specific_role_user_email">Email(s)</label>
                         <select name="specific_role_user_email[]" id="specific_role_user_email" class="form-select color-dropdown select2" multiple>

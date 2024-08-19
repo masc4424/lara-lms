@@ -25,8 +25,6 @@ $(function () {
         }
     });
 
-
-
     const $allUsersRadio = $('#all_users');
     const $specificUserRadio = $('#specific_user');
     const $userCheckboxes = $('#userCheckboxes');
@@ -36,8 +34,6 @@ $(function () {
         $userCheckboxes.removeClass('d-none');
         $typeDropdown.addClass('d-none');
         $('#course_select').addClass('d-none');
-        $('#program_select').addClass('d-none');
-        $('#account_select').addClass('d-none');
         $('#email_select').addClass('d-none');
 
         $('#chk_staff').prop('checked', true);
@@ -57,70 +53,25 @@ $(function () {
             counter = 1;            
 
             $('#course_select .col-md-12 .list-group').html('');
-            $('#program_select .col-md-12 .list-group').html('');
-            $('#account_select .col-md-12 .list-group').html('');
-            //$('#email_select .col-md-12 .list-group').html('');
 
             $('#course_select').removeClass('d-none');
-            $('#program_select').addClass('d-none');
-            $('#account_select').addClass('d-none');
             $('#email_select').addClass('d-none');
 
 
             loadCourseSelect();
-        } 
-        else if($(this).val() === 'program'){
-            counter = 1;            
-
-            $('#course_select .col-md-12 .list-group').html('');
-            $('#program_select .col-md-12 .list-group').html('');
-            $('#account_select .col-md-12 .list-group').html('');
-            //$('#email_select .col-md-12 .list-group').html('');
-
-            $('#program_select').removeClass('d-none');
-            $('#course_select').addClass('d-none');
-            $('#account_select').addClass('d-none');
-            $('#email_select').addClass('d-none');
-
-            loadProgramSelect();
-        }
-        else if($(this).val() === 'account'){
-            counter = 1;
-                        
-            $('#course_select .col-md-12 .list-group').html('');
-            $('#program_select .col-md-12 .list-group').html('');
-            $('#account_select .col-md-12 .list-group').html('');
-            //$('#email_select .col-md-12 .list-group').html('');
-
-            $('#account_select').removeClass('d-none');
-            $('#course_select').addClass('d-none');
-            $('#program_select').addClass('d-none');
-            $('#email_select').addClass('d-none');
-
-            loadAccountSelect();
         }
         else if($(this).val() === 'email'){
             counter = 1;
             $('#email_select').removeClass('d-none');
-            $('#course_select').addClass('d-none');
-            $('#program_select').addClass('d-none');
-            $('#account_select').addClass('d-none');
+            $('#course_select').addClass('d-none');            
 
             $('#course_select .col-md-12 .list-group').html('');
-            $('#program_select .col-md-12 .list-group').html('');
-            $('#account_select .col-md-12 .list-group').html('');
-            //$('#email_select .col-md-12 .list-group').html('');
         }
         else {
             $('#course_select').addClass('d-none');
-            $('#program_select').addClass('d-none');
-            $('#account_select').addClass('d-none');
             $('#email_select').addClass('d-none');
 
             $('#course_select .col-md-12 .list-group').html('');
-            $('#program_select .col-md-12 .list-group').html('');
-            $('#account_select .col-md-12 .list-group').html('');
-            //$('#email_select .col-md-12 .list-group').html('');
         }
     });
 

@@ -17,6 +17,7 @@ use App\Models\NotificationAttachment;
 use App\Models\NotificationSelectiveMail;
 use App\AcademicStructModel;
 use App\RoleModel;
+use App\Course;
 use App\Models\NotificationUser;
 use App\common\Utils;
 use DateTime;
@@ -210,10 +211,8 @@ class NotificationPanelController extends Controller
                     if($header_id){
                         $entity_data['notification_header_id'] = $header_id;
                         $entity_data['client_id'] = Auth::User()->client_id;
-                        $entity_data['created_by'] = Auth::User()->id;
-                        $entity_data['is_staff'] = $request->is_staff ? 'y' : 'n';
-                        $entity_data['is_teacher'] = $request->is_teacher ? 'y' : 'n';
-                        $entity_data['is_student'] = $request->is_student ? 'y' : 'n';
+                        $entity_data['created_by'] = Auth::User()->id;                        
+                        $entity_data['is_student'] = 'y';
 
                         $entity_id = NotificationEntities::insertGetId($entity_data);  
                         DB::commit();
@@ -257,13 +256,13 @@ class NotificationPanelController extends Controller
                                 'client_id' => Auth::User()->client_id,
                                 'created_by' => Auth::User()->id,
                                 'module' => isset($request->module) && !empty($request->module) ? $request->module : null,
-                                'role_id' => isset($request->role_id) && !empty($request->role_id) ? $request->role_id : null,
-                                'is_specific_role' => isset($request->is_specific_role) && !empty($request->is_specific_role) ? 'y' : 'n'
+                                'role_id' => null,
+                                'is_specific_role' => 'y'
                             );
 
                             $entityInsert = NotificationEntities::insertGetId($entity_data);
                             
-                            $email_data = [];
+                            $email_data = []; $email_list = [];
                             if(isset($request->specific_role_user_email) && !empty($request->specific_role_user_email)){
                                 
                                 foreach($request->specific_role_user_email as $key => $value){
@@ -273,9 +272,13 @@ class NotificationPanelController extends Controller
                                         'created_by' => Auth::User()->id,
                                         'email' => $value
                                     );
+
+                                    $email_list[] = $value;
                                 }
                                 $emailInsert = NotificationSelectiveMail::insert($email_data);                                    
                             }
+
+                            //dd($email_list);
                             DB::commit();                            
 
                             // Email notification code here //
@@ -283,12 +286,12 @@ class NotificationPanelController extends Controller
                             if($header_data['platform'] == "e"){ // e = email notification                    
 
                             // Send email notification here //
-                            $email_data['msg_title'] = $request->msg_title;
-                            $email_data['msg_body'] = $request->msg_body;
-                            $email_data['filename'] = $filename != '' ? AWS_PATH.'/notification_file/'.$filename : '';
-                            $email_data['email_list'] = $email_list;
+                            $email_info['msg_title'] = $request->msg_title;
+                            $email_info['msg_body'] = $request->msg_body;
+                            $email_info['filename'] = $filename != '' ? AWS_PATH.'/notification_file/'.$filename : '';
+                            $email_info['email_list'] = $email_list;
 
-                            $notify_email = Utils::sendNotificationEmail($email_data);
+                            $notify_email = Utils::sendNotificationEmail($email_info);
 
                     
                             // redirect after mail sent // 
@@ -311,14 +314,12 @@ class NotificationPanelController extends Controller
                                         'client_id' => Auth::User()->client_id,
                                         'created_by' => Auth::User()->id,
 
-                                        'is_staff' => (isset($request->is_staff) && !empty($request->is_staff)) || (isset($select_data[$key]['is_staff']) && !empty($select_data[$key]['is_staff'])) ? 'y' : 'n',
-
-                                        'is_teacher' => (isset($request->is_teacher) && !empty($request->is_teacher)) || (isset($select_data[$key]['is_teacher']) && !empty($select_data[$key]['is_teacher'])) ? 'y' : 'n',
-
-                                        'is_student' => (isset($request->is_student) && !empty($request->is_student)) || (isset($select_data[$key]['is_student']) && !empty($select_data[$key]['is_student'])) ? 'y' : 'n',
+                                        'is_staff' => 'n',
+                                        'is_teacher' => 'n',
+                                        'is_student' => 'y',
 
                                         'module' => isset($request->module) && !empty($request->module) ? $request->module : null,
-                                        'term_id' => isset($select_data[$key]['term_id']) && !empty($select_data[$key]['term_id']) ? $select_data[$key]['term_id'] : null,
+                                        'term_id' => null,
                                         'courses_id' => isset($select_data[$key]['course_id']) && !empty($select_data[$key]['course_id']) ? $select_data[$key]['course_id'] : null,
                                         'section_id' => isset($select_data[$key]['section_id']) && !empty($select_data[$key]['section_id']) ? $select_data[$key]['section_id'] : null,
                                         'university_program_id' => isset($select_data[$key]['university_program_id']) && !empty($select_data[$key]['university_program_id']) ? $select_data[$key]['university_program_id'] : null,
@@ -328,7 +329,7 @@ class NotificationPanelController extends Controller
 
                                     );
                                 }
-
+                                                                
                                 $entityInsert = NotificationEntities::insert($entity_data);
                                 DB::commit();
 
@@ -372,10 +373,7 @@ class NotificationPanelController extends Controller
             }
 
         } else {
-            $this->data['role'] = RoleModel::getClientRole(Auth::User()->client_id);           
-            $this->data['user_mails'] = User::join('adm_trn_academic_structure_user_role as sur', 'sur.user_id', '=', 'users.id')
-            ->where('users.client_id', Auth::user()->client_id)
-            ->pluck('users.email', 'users.email as email1')->all();
+            $this->data['user_mails'] = Course::getCourseStudentsForTeacher();            
             return view(view_teacher.'.notification.create_notification', $this->data);
         }
         
@@ -383,12 +381,15 @@ class NotificationPanelController extends Controller
 
     public function getCourseForm(Request $request)
     {
-        $terms = Terms::getUserTerms(Auth::User()->user_type);
+        $courses = Course::getTeacherCourses();
 
-        $terms_html = '<option value="">Select Term</option>';
-        foreach($terms as $key=> $value){
-            $terms_html .= '<option value="'.$value->term_id.'" >'.$value->term_name.'</option>';
+        $course_html = '<option value="">Select a Course</option>';
+        if($courses->isNotEmpty()){
+            foreach($courses as $key=> $value){
+                $course_html .= '<option value="'.$value->id.'" >'.$value->title.'</option>';
+            }
         }
+        
         // Get the current counter from the request, or default to 1
         $counter = $request->input('counter');
     
@@ -402,23 +403,16 @@ class NotificationPanelController extends Controller
                             <div class="col-md-12 text-end">
                                 <i class="ti ti-x me-1 remove-course" style="cursor: pointer;"></i>
                             </div>
-                            <div class="col-md-4 mb-2">
-                                <label for="emailBackdrop" class="form-label">Term<span class="text-danger">*</span></label>
-                                <div class="form-group">
-                                    <select id="'.$courseTermId.'" data-id="term_id" name="select_data['.$courseTermId.'][term_id]" class="form-select select2 filter_data" data-next-id="'.$courseSelectId.'" data-next-url="'.route('ajax.course_by_programterm_user').'" data-next-value=""  data-allow-clear="true" data-placeholder="Select Term" required>
-                                        '.$terms_html.'
-                                    </select>
-                                </div>
-                            </div>
-                            <div class="col-md-4 mb-2">
+                            
+                            <div class="col-md-6 mb-2">
                                 <label for="dobBackdrop" class="form-label">Course <span class="text-danger">*</span></label>
                                 <div class="form-group">
                                     <select id="'.$courseSelectId.'" data-id="course_id" name="select_data['.$courseTermId.'][course_id]]" data-next-url="'.route('teacher.section_by_course').'" data-next-id="'.$select2SectionId.'"  class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="Select a course" required>
-                                        <option value="">Select a Course</option>
+                                      '.$course_html.'
                                     </select>
                                 </div>
                             </div>
-                            <div class="col-md-4 mb-2">
+                            <div class="col-md-6 mb-2">
                                 <label for="select2course" class="form-label">Section</label>
                                 <div class="select2-secondary">
                                     <select id="'.$select2SectionId.'" name="select_data['.$courseTermId.'][section_id]" class="select2 form-select">
@@ -642,34 +636,34 @@ class NotificationPanelController extends Controller
 
     public function change_status(Request $request)
     {
-    // if(!permissionCheck(['course_master_update','All Permission'])) {
-    //   return response()->json(['error' => trans('flash.NoPermission')]);
-    // }
-    if($request->ajax()) {
-      $validator = Validator::make($request->all(), [
-          'id' => 'required',
-          'status' => 'required',
-      ]);
-      if($validator->fails()) {
-          return response()->json(['error' => trans('flash.UpdateError')]);
-      } else {
-          DB::beginTransaction();
-          try {
-              $data = NotificationUser::findOrFail($request->id);
-              $data->is_seen = $request->status;
-              $data->save();
-              DB::commit();
-			
-            $status_change = ['module'=>__('adminstaticword.Notification'),'title'=>"Notification"];
-            return response()->json(['success' => ($data->is_seen == 'y') ? trans('flash.read', $status_change) : trans('flash.unread', $status_change)]);
-          }   
-          catch(Exception $e) {   
-              DB::rollback(); 
-              return back();
-          }
-      }
+        // if(!permissionCheck(['course_master_update','All Permission'])) {
+        //   return response()->json(['error' => trans('flash.NoPermission')]);
+        // }
+        if($request->ajax()) {
+        $validator = Validator::make($request->all(), [
+            'id' => 'required',
+            'status' => 'required',
+        ]);
+        if($validator->fails()) {
+            return response()->json(['error' => trans('flash.UpdateError')]);
+        } else {
+            DB::beginTransaction();
+            try {
+                $data = NotificationUser::findOrFail($request->id);
+                $data->is_seen = $request->status;
+                $data->save();
+                DB::commit();
+                
+                $status_change = ['module'=>__('adminstaticword.Notification'),'title'=>"Notification"];
+                return response()->json(['success' => ($data->is_seen == 'y') ? trans('flash.read', $status_change) : trans('flash.unread', $status_change)]);
+            }   
+            catch(Exception $e) {   
+                DB::rollback(); 
+                return back();
+            }
+        }
+        }
     }
-  }
 
 
 }
