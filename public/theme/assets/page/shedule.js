@@ -6,33 +6,34 @@ $(function () {
       page = $('.card-datatable').data('page'),
       ajaxUrl = $('.card-datatable').data('ajax-url');
 
-  if (dt_ajax_table.length>0) {
+  if (dt_ajax_table.length > 0) {
     var config = {
       url: ajaxUrl,
       language: {
-        searchPlaceholder: "Search "+page.toLowerCase()+" here",
+        searchPlaceholder: "Search " + page.toLowerCase() + " here",
       },
       columns: [
-        {data: 'routine_header_id', name: 'routine_header_id', width: '5%'},
-        {data: 'term_name', name: 'term_name', width: '10%'},
-        {data: 'p_name', name: 'p_name', width: '10%'},
-        {data: 'c_title', name: 'c_title', width: '20%'},
-
-        {data: 'time', name: 'time', width: '10%'},
-        {data: 'date_from', name: 'date_from', width: '10%'},
-        {data: 'date_to', name: 'date_to', width: '10%'},
-        {data: 'teacher', name: 'teacher', width: '15%'},
-
-        {data: 'is_active_time', name: 'is_active_time', width: '10%'},
-           ],
+        { data: 'routine_header_id', name: 'routine_header_id', width: '5%', visible: false },
+        { data: 'term_name', name: 'term_name', width: '10%' },
+        { data: 'p_name', name: 'p_name', width: '10%', visible: false },
+        { data: 'c_title', name: 'c_title', width: '20%' },
+        { data: 'time', name: 'time', width: '10%', visible: false },
+        { data: 'date_from', name: 'date_from', width: '10%', visible: false },
+        { data: 'date_to', name: 'date_to', width: '10%', visible: false },
+        { data: 'schedule', name: 'schedule', width: '20%' },
+        { data: 'teacher', name: 'teacher', width: '15%' },
+        { data: 'is_active_time', name: 'is_active_time', width: '10%' },
+      ],
       columnDefs: [
         {
-          targets: 8,
+          targets: 9,
+          orderable: false,
           render: function (data, type, full, meta) {
             var $status_number = full['is_active_time'];
             var $status = {
-              'R': { title: 'Running', class: ' bg-label-success' },
-              'NR': { title: 'Not Responding', class: ' bg-label-danger' },
+              'R': { title: 'Running', class: 'bg-label-success' },
+              'EXP': { title: 'Expired', class: 'bg-label-secondary' },
+              'YTS': { title: 'Yet To Start', class: 'bg-label-warning' }
             };
             if (typeof $status[$status_number] === 'undefined') {
               return data;
@@ -42,10 +43,55 @@ $(function () {
             );
           }
         },
-        { 
+        {
+          targets: 7,
+          orderable: false,
+          render: function (data, type, full, meta) {
+            if (full.start_time && full.end_time) {
+              var startDateTime = new Date(full.date_from + ' ' + full.time);
+              var endDateTime = new Date(full.date_to + ' ' + full.end_time);
+              var startDateString = startDateTime.toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' });
+              var startTimeString = startDateTime.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+              var endDateString = endDateTime.toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' });
+              var endTimeString = endDateTime.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+        
+              var startDate = new Date(full.date_from);
+              var endDateLabel;
+        
+              var tomorrow = new Date(startDate);
+              tomorrow.setDate(startDate.getDate() + 1);
+        
+              if (startDateString === endDateString) {
+                endDateLabel = 'same day';
+              } else if (endDateTime.toDateString() === tomorrow.toDateString()) {
+                endDateLabel = 'tomorrow';
+              } else {
+                endDateLabel = endDateString;
+              }
+        
+              return '<div>' + startDateString + ' at ' + startTimeString + '</div><small class="text-muted">Ends ' + (endDateLabel === 'same day' ? 'on the same day' : (endDateLabel === 'tomorrow' ? 'tomorrow' : 'on ' + endDateLabel)) + ' at ' + endTimeString + '</small>';
+            } else {
+              return '<a href="javascript:void(0);" class="btn btn-primary btn-sm form-open" data-id="' + full.routine_header_id + '" data-action="' + route('routine.schedule_exam') + '" data-title="Schedule Now">Schedule Now</a>';
+            }
+          }
+        },
+        {
           targets: 8, 
-          orderable:  false
-        }
+          render: function (data, type, full, meta) {
+            var imageExist = `${AWS_PATH}`;
+            var imageUrl = `${AWS_PATH_SHOW}/profile_img/${full.teacher_image}`;
+            return `
+              <div class="d-flex flex-wrap">
+                <div class="avatar me-3">
+                  <img src="${imageUrl}" alt="" class="rounded-circle" />
+                </div>
+                <div>
+                  <h6 class="mb-0">${full.teacher}</h6>
+                  <small>${full.teacher_section}</small>
+                </div>
+              </div>`;
+          }
+        }               
       ],
       order: []
     };

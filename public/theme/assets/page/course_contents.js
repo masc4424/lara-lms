@@ -418,6 +418,8 @@ $(document).on('change', 'input[name="media_path_mode"]', function(e) {
 $(document).on('click', '.change-status', function() {
   var btn = $(this);
   var id = $(this).data('id');
+  var ex_id = $(this).data('ex-id');
+  
   if(btn.hasClass('btn-label-success')) {
     var status = 'n';
   } else {
@@ -433,7 +435,7 @@ $(document).on('click', '.change-status', function() {
       type:"post",
       url: ajaxUpdateStatusUrl,
       dataType : "json",
-      data: {id:id,status:status},
+      data: {id:id,status:status,exid:ex_id},
       success:function(response){
         if(response.error) {
           toastr.error(response.error);

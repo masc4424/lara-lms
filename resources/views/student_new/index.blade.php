@@ -27,6 +27,12 @@ use Carbon\Carbon;
 {
   height: 140px !important;
 }
+.truncate-task {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 250px;
+}
 </style>
 @if(Session::has('success'))
 <div class="alert alert-success alert-dismissible d-flex align-items-baseline" role="alert">
@@ -253,7 +259,7 @@ use Carbon\Carbon;
     @foreach($upcoming_task as $key=>$value)
     <div class="card mt-2">   <!--text-center -->
       <div class="card-body">
-        <h5 class="card-title">{{$value->name}}</h5>
+        <h5 class="card-title truncate-task">{{$value->name}}</h5>
         <h6 class="card-subtitle text-muted mb-3">{{$value->title}}</h6>
         @if($value->start_time)
 

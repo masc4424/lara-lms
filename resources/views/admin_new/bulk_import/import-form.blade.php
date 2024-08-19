@@ -9,8 +9,8 @@
       <li class="list-group-item d-flex justify-content-between flex-column">
         <div class="row">
 
-          
-          @if(($slug == 'staff') || ($slug == 'teacher'))
+          {{--
+          @if(($slug == 'teacher'))
           <div class="col-md-12 mb-3">
             <label for="account" class="form-label">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Account') }}</label>
             <ul class="list-group">
@@ -45,13 +45,15 @@
             </ul>
           </div>
           @endif
+
+          !--}}
           @if($slug == 'staff')
           <div class="col-md-6">
             <div class="form-group">
               <div class="col-md-12 mb-2">             
                  <div class="mb-3">
                     <label for="formFile" class="form-label">{{ __('adminstaticword.DownloadTemplate') }}</label>
-                    <a id="exporttemplate" class="form-control btn btn-outline-success waves-effect disablehref" data-ajax-url="{{route('blukexport.getexporturl')}}" href="{{route('blukexport.export',['staff'])}}"><i class="fa-solid fa-download"></i>&nbsp;&nbsp; {{ __('adminstaticword.DownloadTemplate') }}</a>
+                    <a id="exporttemplate" class="form-control btn btn-outline-success waves-effect " data-ajax-url="{{route('blukexport.getexporturl')}}" href="{{route('blukexport.export',['staff'])}}"><i class="fa-solid fa-download"></i>&nbsp;&nbsp; {{ __('adminstaticword.DownloadTemplate') }}</a>
                 </div>
               </div>
             </div>
@@ -62,7 +64,7 @@
               <div class="col-md-12 mb-2">             
                <div class="mb-3">
                   <label for="formFile" class="form-label">{{ __('adminstaticword.DownloadTemplate') }}</label>
-                  <a id="exporttemplate" class="form-control btn btn-outline-success waves-effect disablehref" data-ajax-url="{{route('blukexport.getexporturl')}}" href="{{route('blukexport.export',['teacher','teacher'])}}"><i class="fa-solid fa-download"></i>&nbsp;&nbsp; {{ __('adminstaticword.DownloadTemplate') }}</a>
+                  <a id="exporttemplate" class="form-control btn btn-outline-success waves-effect " data-ajax-url="{{route('blukexport.getexporturl')}}" href="{{route('blukexport.export',['teacher','teacher'])}}"><i class="fa-solid fa-download"></i>&nbsp;&nbsp; {{ __('adminstaticword.DownloadTemplate') }}</a>
                 </div>
               </div>
             </div>

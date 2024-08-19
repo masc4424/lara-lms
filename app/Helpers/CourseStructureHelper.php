@@ -14,6 +14,7 @@ class CourseStructureHelper
       $route_view_content = 'course.view_content';
       if($user_type == 't') $route_view_content = 'teacher.course.view_content';
       else if($user_type == 's') $route_view_content = 'student.course.view_content';
+
       try{
           $template = CourseTemplateModel::where('course_template_header_id', '=' ,$templateHeaderId)
                                       ->where('course_template_id', '=' ,$templateId)->first();
@@ -33,13 +34,15 @@ class CourseStructureHelper
                 {
                     CourseStructureHelper::$html .= '<ul>';
                     foreach($contents as $content) {
+                      $content_route = ($content['code']=='link' && $user_type !== 's') ? $content['media_content'] : route($route_view_content,[$itemBranch["course_id"],$content['course_structure_content_session_id']]);
+                      $content_route_target = ($content['code']=='link') ? 'target="_blank"' : '';
                       if($user_type == 's' && ($content['code'] =='quiz' || $content['code'] == 'assignment') && !getexaminationStateForStudent($content['media_content'])){
                         continue;
                       }
                       if($content['course_structure_id'] == $itemBranch["course_structure_id"])
                       {
                         $activeContent = ($content['course_structure_content_session_id']==$cid) ? 'class="jtree-active"' : '';
-                        CourseStructureHelper::$html .= '<li '.$activeContent.' data-jstree=\'{"icon" : "ti ti-'.$content['icon'].'"}\'><a href="'.route($route_view_content,[$itemBranch["course_id"],$content['course_structure_content_session_id']]).'">'.$content['media_title'].'</a></li>';
+                        CourseStructureHelper::$html .= '<li '.$activeContent.' data-jstree=\'{"icon" : "ti ti-'.$content['icon'].'"}\'><a href="'.$content_route.'" '.$content_route_target.'>'.$content['media_title'].'</a></li>';
                       }
                     }
                     CourseStructureHelper::$html .= '</ul>';
@@ -117,6 +120,7 @@ class CourseStructureHelper
               if($content['course_structure_id'] == $parentId)
               {
                 $content_route = ($content['code']=='link' && $user_type !== 's') ? $content['media_content'] : route($route_view_content,[$course_id,$content['course_structure_content_session_id']]);
+                $content_route_target = ($content['code']=='link') ? 'target="_blank"' : '';
                 CourseStructureHelper::$html .= '<div class="card accordion-item border">
                                                   <div class="accordion-header d-flex align-items-center justify-content-between text-truncate">
                                                     <div class="d-flex align-items-center">
@@ -127,7 +131,7 @@ class CourseStructureHelper
                                                           <input class="form-check-input content-checkbox" type="checkbox" name="multi_content_id[]" value="'.$content['course_structure_content_session_id'].'" id="content_checkbox_'.$content['course_structure_content_session_id'].'">
                                                       </div>';
                                                       }
-                                                      CourseStructureHelper::$html .= '<a class="accordion-button px-2 collapsed text-primary" href="'.$content_route.'">
+                                                      CourseStructureHelper::$html .= '<a class="accordion-button px-2 collapsed text-primary" href="'.$content_route.'" '.$content_route_target.'>
                                                       <i class="ti ti-'.$content['icon'].' ti-sm me-1"></i>
                                                       '.$content['media_title'].'
                                                       </a>
@@ -195,9 +199,9 @@ class CourseStructureHelper
                                                     if($user_type !== 's')
                                                     {
                                                       if($content['is_active']=='y') {
-                                                        CourseStructureHelper::$html .= '<button type="button" class="btn btn-label-success waves-effect btn-sm me-1 change-status" data-id="'.$content['course_structure_content_session_id'].'" data-action="'.route('teacher.course.content_change_status').'" data-inverse-status="n" data-parent-structure="'.$parentId.'" data-parent-template-id="'.$templateId.'"><i class="ti ti-check"></i></button>';
+                                                        CourseStructureHelper::$html .= '<button type="button" class="btn btn-label-success waves-effect btn-sm me-1 change-status" data-id="'.$content['course_structure_content_session_id'].'" data-action="'.route('teacher.course.content_change_status').'" data-inverse-status="n" data-parent-structure="'.$parentId.'" data-parent-template-id="'.$templateId.'" data-ex-id="'.$content['media_content'].'"><i class="ti ti-check"></i></button>';
                                                       } else {
-                                                        CourseStructureHelper::$html .= '<button type="button" class="btn btn-label-danger waves-effect btn-sm me-1 change-status" data-id="'.$content['course_structure_content_session_id'].'" data-action="'.route('teacher.course.content_change_status').'" data-inverse-status="y" data-parent-structure="'.$parentId.'" data-parent-template-id="'.$templateId.'"><i class="ti ti-ban"></i></button>';
+                                                        CourseStructureHelper::$html .= '<button type="button" class="btn btn-label-danger waves-effect btn-sm me-1 change-status" data-id="'.$content['course_structure_content_session_id'].'" data-action="'.route('teacher.course.content_change_status').'" data-inverse-status="y" data-parent-structure="'.$parentId.'" data-parent-template-id="'.$templateId.'" data-ex-id="'.$content['media_content'].'"><i class="ti ti-ban"></i></button>';
                                                       }
                                                       CourseStructureHelper::$html .= '<div class="d-inline-block me-3">
                                                         <a href="javascript:void(0);" class="dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots"></i></a>
