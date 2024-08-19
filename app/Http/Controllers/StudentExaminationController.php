@@ -1201,7 +1201,7 @@ class StudentExaminationController extends Controller
 
 
 
-        $basic_export_array = [0,1,2,3,4,5];
+        $basic_export_array = [0,1,2,3,4,5,6,7,8];
        
         //dd($this->data['export_table_array']);
 
@@ -1219,12 +1219,14 @@ class StudentExaminationController extends Controller
         }
         else if($type == 'excel')
         {
+
+
            
             return view('front.question_paper_template.admin_full_result_excel',$this->data);
         }
         else if($type == 'excel_section')
         {
-            $ins_val = 5;
+            $ins_val = 8;
 
             foreach($this->data['configeration_details_info'] as $key=>$value)
             {
@@ -1234,6 +1236,8 @@ class StudentExaminationController extends Controller
             
 
             $this->data['export_table_array'] = json_encode($basic_export_array);
+
+
            
             return view('front.question_paper_template.admin_full_result_excel_section',$this->data);
         }

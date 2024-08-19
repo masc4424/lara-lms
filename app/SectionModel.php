@@ -39,7 +39,9 @@ class SectionModel extends Model
                           }
                           if(!empty($parentChildAccountwithnull))
                           {
-                            $course_section = $course_section->whereIn('s.academic_struct_id',$parentChildAccountwithnull);
+                            $course_section = $course_section->where(function($con) use($parentChildAccountwithnull){
+                              $con->whereIn('s.academic_struct_id',$parentChildAccountwithnull)->orWhereNull('s.academic_struct_id');
+                            });
                           }
       $course_section =$course_section->groupBy('cu.section_id')
                                       ->select(['cu.section_id','s.name'])

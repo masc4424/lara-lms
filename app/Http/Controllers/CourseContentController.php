@@ -30,6 +30,7 @@ class CourseContentController extends Controller
   {
 
 
+
     $userId = Auth::User()->id;
     if ($request->ajax()) {
       $course = Course::find($id);
@@ -89,8 +90,11 @@ class CourseContentController extends Controller
 
       
 
-
+      //dd($parentChildAccountwithnull);
       $sections_list = SectionModel::courseSection($id,null,$parentChildAccountwithnull);
+
+      //dd($sections_list);
+
       $parent_id = 0;
       $section_id = NULL;
       if(count($sections_list)>0 && $course->contain_seperation == 'n') {
