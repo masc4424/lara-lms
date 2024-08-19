@@ -25,6 +25,39 @@ class CourseContentController extends Controller
 
   public function content(Request $request, $id)
   {
+    $userId = Course::randCourseStudent($id);
+    $course = Course::find($id);
+    $section_id = NULL;
+    if($course->contain_seperation == 'n' && DB::table('adm_tran_course_student')->where('course_id', $id)->where('user_id', $userId)->exists())
+    {
+      $section_id = DB::table('adm_tran_course_student')->where('course_id', $id)->where('user_id', $userId)->first()->section_id;
+    }
+    $this->data['row'] = Course::find($id);
+    $this->data['title'] = __('adminstaticword.Contents');
+
+    //Get All Course Structure By Course ID and Section ID (When course.contain_seperation = 'n')
+    $structures = CourseStructureModel::getCourseStructures('s', $id, $section_id);
+
+    //Get All Course Content By Course ID and Section ID (When course.contain_seperation = 'n')
+    $contents = CourseStructureContentSessionModel::getCourseContents('s', $id, $section_id, $userId);
+    
+    $this->data['structure_hierarchy'] = CourseStructureHelper::get_structure_hierarchy($id, $course->course_template_header_id, $structures->toArray(), array(), $contents->toArray(), 's', 0);
+    $templates = CourseTemplateModel::where('course_template_header_id',$this->data['row']->course_template_header_id)->orderBy("parent_course_template_id");
+    $this->data['template_names'] = '';
+    if($templates->count()>0) 
+    {
+      $template_names = $templates->pluck('name')->toArray();
+      $this->data['template_names'] = implode(', ',$template_names);
+    }
+    $this->data['templates'] = $templates->get();
+    $this->data['custom_js'] = 'course_contents.js';
+    $this->data['tab_content'] = view(teacher_student_view.'.course.tabs.contents', $this->data)->render();
+    $this->data['parent_page_url'] = route('teacher_student_view.course.content',$id);
+    return view(teacher_student_view.'.course.form', $this->data);
+  }
+
+  public function content_bkp(Request $request, $id)
+  {
 
     $rand_student_id = Course::randCourseStudent($id);
 

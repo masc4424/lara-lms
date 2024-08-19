@@ -14,7 +14,7 @@ class CourseStructureHelper
       $route_view_content = 'course.view_content';
       if($user_type == 't') $route_view_content = 'teacher.course.view_content';
       else if($user_type == 's') $route_view_content = 'student.course.view_content';
-
+      else if($user_type == 'sv') $route_view_content = 'teacher_student_view.course.view_content';
       try{
           $template = CourseTemplateModel::where('course_template_header_id', '=' ,$templateHeaderId)
                                       ->where('course_template_id', '=' ,$templateId)->first();
@@ -36,7 +36,7 @@ class CourseStructureHelper
                     foreach($contents as $content) {
                       $content_route = ($content['code']=='link' && $user_type !== 's') ? $content['media_content'] : route($route_view_content,[$itemBranch["course_id"],$content['course_structure_content_session_id']]);
                       $content_route_target = ($content['code']=='link') ? 'target="_blank"' : '';
-                      if($user_type == 's' && ($content['code'] =='quiz' || $content['code'] == 'assignment') && !getexaminationStateForStudent($content['media_content'])){
+                      if(($user_type == 's' || $user_type == 'sv') && ($content['code'] =='quiz' || $content['code'] == 'assignment') && !getexaminationStateForStudent($content['media_content'])){
                         continue;
                       }
                       if($content['course_structure_id'] == $itemBranch["course_structure_id"])
@@ -75,6 +75,20 @@ class CourseStructureHelper
       $route_check_paper = 'teacher.examination.student_summary';
     } 
     else if($user_type == 's') {
+      $me_class = 'me-2';
+      $route_view_content = 'student.course.view_content';
+      $route_add_structure = 'teacher.course.content_structure';
+      $route_change_structure_status = 'teacher.course.structure_change_status';
+      $route_delete_structure = 'teacher.course.delete_structure';
+      $route_add_content = 'teacher.course.content_data';
+      $route_change_content_status = 'teacher.course.content_change_status';
+      $route_copy_content = 'teacher.course.copy_content';
+      $route_exam_edit = 'teacher.course_contain_exam_setup.edit';
+      $route_poll_edit = 'teacher.poll.update';
+      $route_delete_content = 'course.delete_content';
+      $route_check_paper = 'teacher.examination.student_summary';
+    }
+    else if($user_type == 'sv') {
       $me_class = 'me-2';
       $route_view_content = 'student.course.view_content';
       $route_add_structure = 'teacher.course.content_structure';
