@@ -58,7 +58,7 @@
 @section('scripts')
 <script>
 var page = "{{__('adminstaticword.Examination')}}",
-    ajaxUrl = "{{route('teacher.examination.student_summary',$id)}}",
+    ajaxUrl = "{{route('teacher.examination.student_summary_from_mytask',$id)}}",
     ajaxUpdateStatusUrl = "";
 </script>
 <script src='{{asset(theme."assets/page/teacher/examination_student.js")}}'></script>

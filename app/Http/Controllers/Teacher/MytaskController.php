@@ -116,16 +116,16 @@ $examinations = DB::select($sql);
           {
             $targetDateTime = new \DateTime($row->end_date);
             if ($currentDateTime < $targetDateTime) {
-            $btn = ' <a href="#"><button type="button" class="badge btn btn-label-secondary waves-effect waves-light">Resume</button></a>';
+            $btn = ' <a href="#"><button type="button" class="badge btn btn-label-secondary waves-effect waves-light">Check Paper</button></a>';
             }
             else
             {
-              $btn = '<a href="'.route("teacher.examination.student_summary_from_mytask",$row->examination_id).'"><button type="button" class="badge btn btn-warning waves-effect waves-light">Resume</button></a>';
+              $btn = '<a href="'.route("teacher.examination.student_summary_from_mytask",$row->examination_id).'"><button type="button" class="badge btn btn-warning waves-effect waves-light">Check Paper</button></a>';
             }
           }
           else
           {
-            $btn = ' <a href="'.route("teacher.examination.student_summary_from_mytask",$row->examination_id).'"><button type="button" class="badge btn btn-warning waves-effect waves-light">Resume</button></a>';
+            $btn = ' <a href="'.route("teacher.examination.student_summary_from_mytask",$row->examination_id).'"><button type="button" class="badge btn btn-warning waves-effect waves-light">Check Paper</button></a>';
           }
 
         }
