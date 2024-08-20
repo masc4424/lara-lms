@@ -47,10 +47,10 @@
                             
                             <div class="col-md-2">
                                 <label class="form-label" for="type">status</label>
-                                <select id="is_sent" name="is_sent" data-allow-clear="true" data-placeholder="Status" class="select2 form-select">
+                                <select id="is_seen" name="is_seen" data-allow-clear="true" data-placeholder="Status" class="select2 form-select">
                                     <option value="">Select status</option>
-                                    <option value="y">Sent</option>
-                                    <option value="n">Pending</option>
+                                    <option value="y">Read</option>
+                                    <option value="n">Unread</option>
                                 </select>
                             </div>
                             <div class="col-md-3">
@@ -113,9 +113,9 @@
 
 <script>
 var page = "{{__('adminstaticword.Notification')}}",
-    ajaxUpdateStatusUrl = "{{ route('notification.change_status') }}";
-    ajaxUrl = "{{route('notification.inbox')}}";
+    ajaxUpdateStatusUrl = "{{ route('teacher.notification.change_status') }}";
+    ajaxUrl = "{{route('teacher.notification.inbox')}}";
 </script>
 
-<script src='{{asset(theme."assets/page/notification_inbox.js")}}'></script>
+<script src='{{asset(theme."assets/page/teacher/notification_inbox.js")}}'></script>
 @endsection

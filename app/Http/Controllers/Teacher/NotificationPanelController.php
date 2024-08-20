@@ -40,8 +40,8 @@ class NotificationPanelController extends Controller
                 ->where('nh.platform', 's')
                 ->where('adm_trn_notification_users.user_id', Auth::user()->id);
 
-                if($request->is_sent){
-                    $notification = $notification->where('nh.is_sent','like','%'.$request->is_sent.'%');
+                if($request->is_seen){
+                    $notification = $notification->where('adm_trn_notification_users.is_seen', $request->is_seen);
                 }
                 if(($request->start_date) && ($request->end_date)){
 
@@ -65,7 +65,7 @@ class NotificationPanelController extends Controller
                 ->addIndexColumn()
 
                 ->addColumn('msg_title', function($row){
-                    $msg_title = '<a href="'.route('notification.inbox_view', $row->notification_message_id).'">'.$row->msg_title.'</a>';
+                    $msg_title = '<a href="'.route('teacher.notification.inbox_view', $row->notification_message_id).'">'.$row->msg_title.'</a>';
                     return $msg_title;
                 })  
 
@@ -93,13 +93,14 @@ class NotificationPanelController extends Controller
                             
                     $btn.= '</div>
                         </div>';
-                    $file_path = '#';
+                        
                     if($row->attachment != null){
                         $file_path = AWS_PATH_SHOW.'/notification_file/'.$row->attachment;
-                    }
-                   
-                    $btn.= '<a href="'.$file_path.'" target="_blank" class="btn btn-sm btn-icon" data-title="'. __("adminstaticword.Download") .' '. __('adminstaticword.Attachment').'">
-                    <i class="text-primary fa-solid fa-paperclip"></i></a>';
+                        $btn.= '<a href="'.$file_path.'" target="_blank" class="btn btn-sm btn-icon" data-title="'. __("adminstaticword.Download") .' '. __('adminstaticword.Attachment').'"><i class="text-primary fa-solid fa-paperclip"></i></a>';
+                    } else {
+                        $btn.= '<a href="#" class="btn btn-sm btn-icon" data-title="'. __("adminstaticword.Download") .' '. __('adminstaticword.Attachment').'"></a>';
+                    }                 
+                    
                     return $btn;
                 })
                 ->rawColumns(['action','msg_body','msg_title'])
@@ -257,7 +258,8 @@ class NotificationPanelController extends Controller
                                 'created_by' => Auth::User()->id,
                                 'module' => isset($request->module) && !empty($request->module) ? $request->module : null,
                                 'role_id' => null,
-                                'is_specific_role' => 'y'
+                                'is_specific_role' => 'y',
+                                'is_student' => 'y'
                             );
 
                             $entityInsert = NotificationEntities::insertGetId($entity_data);
@@ -596,13 +598,16 @@ class NotificationPanelController extends Controller
                             
                     $btn.= '</div>
                         </div>';
-                    $file_path = '#';
+                    
                     if($row->attachment != null){
                         $file_path = AWS_PATH_SHOW.'/notification_file/'.$row->attachment;
+                        $btn.= '<a href="'.$file_path.'" target="_blank" class="btn btn-sm btn-icon" data-title="'. __("adminstaticword.Download") .' '. __('adminstaticword.Attachment').'">
+                        <i class="text-primary fa-solid fa-paperclip"></i></a>';
+                    } else {
+                        $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon" data-title="'. __("adminstaticword.Download") .' '. __('adminstaticword.Attachment').'"></a>';
                     }
                    
-                    $btn.= '<a href="'.$file_path.'" target="_blank" class="btn btn-sm btn-icon" data-title="'. __("adminstaticword.Download") .' '. __('adminstaticword.Attachment').'">
-                    <i class="text-primary fa-solid fa-paperclip"></i></a>';
+                    
                     return $btn;
                 })
                 ->rawColumns(['action','msg_body'])

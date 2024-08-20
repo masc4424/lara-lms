@@ -262,7 +262,7 @@ $client_info = App\ClientModel::getPerInfo();
                             class="dropdown-notifications-all text-body"
                             data-bs-toggle="tooltip"
                             data-bs-placement="top"
-                            title="Mark all as read"
+                            title="New Notification"
                             ><span class="badge bg-label-primary fs-6">{{$notifications['total_new_notification']}} New</span></a>
                         </div>
                       </li>
