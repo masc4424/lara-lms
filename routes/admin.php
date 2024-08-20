@@ -628,6 +628,8 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
 
             Route::any('/set_schedule_exam_paper/{exam_id}/{status}','ScheduleExamSetupController@set_schedule_exam_paper')->name('schedule_exam_setup.set_schedule_exam_paper');
 
+            Route::any('/assign-questionSelection-offline/{id}/{cofig_dtail_id?}/{sl_id?}/{leble_id?}/{type?}','ScheduleExamSetupController@assignQuestionSelectionOffline')->name('schedule_exam_setup.assignQuestionSelectionOffline');
+
         });
 
         Route::prefix('assign_hod')->group(function (){

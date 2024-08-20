@@ -4191,7 +4191,7 @@ class ScheduleExamSetupController extends Controller
 
 
 
-
+      $this->data['examination_configuration'] = ExaminationConfigurationModel::where('examination_configuration_id',$this->data['per_info']->examination_configuration_id)->first();
 
 
       $this->data['term_list'] = Terms::getClientTerms();
