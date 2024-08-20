@@ -81,44 +81,43 @@ img.adsis-image {
 					!--}}
 
 
-					<table width="100%" border="1" class="ml-3 mr-3">
+					<table width="100%" border="0" class="ml-1 mr-1">
 						<tr>
-							<td width="20%" colspan="2">
+							<td width="40%" colspan="3">
 								<strong>{{$examination_info->examinamtion_name}}</strong>
 								<div>Writing Time : {{$examination_info->duration}} mins</div>
-							</td>
-
+							</td>					
 							
-						
 							<td width="20%" class="text-center">
 								<img src="{{ asset('images/logo/'.$setting->logo) }}" class="adsis-image" alt="logo">
 							</td>
-
-							<td width="20%">&nbsp;</td>
-						
-							<td width="20%" class="pl-5">
-								<div class="pl-5">Date : {{date('d-m-Y',strtotime($examination_info->start_time))}}</div>
-								<div class="pl-5">Full Marks : {{round($examination_info->total_marks)}}</div>
+							<td width="10%">&nbsp;</td>
+							<td width="10%">&nbsp;</td>							
+							<td width="20%" class="pl-1">
+								<div class="pl-2">Date : {{date('d-m-Y',strtotime($examination_info->start_time))}}</div>
+								<div class="pl-2">Full Marks : {{round($examination_info->total_marks)}}</div>
 							</td>
 						</tr>
 
 						<tr>
-							<td width="20%">
+							<td width="30%" colspan="2">
 								<strong>Name : {{$value1['result_samary']->full_name}}</strong>
 									<div>DOB : {{date('d-m-Y',strtotime($value1['result_samary']->dob))}}</div>
 							</td>
 
-							<td width="20%">&nbsp;</td>
+							
+							
 
-							<td width="20%" class=" text-center">
+							<td width="40%" colspan="3" class=" text-center">
 								<strong>Email : {{$value1['result_samary']->email}}</strong>
 							</td>
 
-							<td width="20%">&nbsp;</td>
+							
+							<td width="10%">&nbsp;</td>	
 
-							<td width="20%">
-								<div class="pl-4">Rank : {{$value1['result_samary']->rank_}}</div>
-								<div class="pl-4">Score : {{$value1['result_samary']->actual_total_get_marks}}</div>
+							<td width="20%" class="pl-1">
+								<div class="pl-2">Rank : {{$value1['result_samary']->rank_}}</div>
+								<div class="pl-2">Score : {{$value1['result_samary']->actual_total_get_marks}}</div>
 							</td>
 						</tr>
 					</table>
