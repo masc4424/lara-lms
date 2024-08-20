@@ -139,7 +139,7 @@ class AdminTeacherController extends Controller
                               <input type="hidden" name="email[]" value="'.$row->email.'"/>
                               <input type="hidden" name="user_type" value="teacher"/>
                               <input type="hidden" name="action" value="single"/>
-                              <button type="submit" class="dropdown-item">Send Activation Mail</button>
+                              <button type="submit" class="dropdown-item">Send Activation Email</button>
                             </form>
                             <div class="dropdown-divider"></div>';
                             if(permissionCheck(['teacher_delete','All Permission'])) {
