@@ -51,14 +51,17 @@ class AnnouncementsContoller extends Controller
                       ->leftJoin("adm_mst_program as p",'p.program_id','ca.program_id')
 
                       ->where('ca.client_id', Auth::User()->client_id);
+
                       if(!empty($parentChildAccount)){
-                        $pages = $pages->whereIn('ca.academic_struct_id',$parentChildAccount);
+                        $pages = $pages->where(function($con) use($parentChildAccount){
+                            $con->whereIn('ca.academic_struct_id',$parentChildAccount)->orWhereNull('ca.academic_struct_id');
+                          });
                       }
+
                       if($request->course_id)
                       {
-
                         $pages = $pages->where('c.id',$request->course_id)
-                      ->WhereNotNull('c.id');
+                        ->WhereNotNull('c.id');
                       }
 
 
