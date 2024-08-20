@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 use Auth;
 use DB;
-use app\CommonModel;
+use App\CommonModel;
 
 class Terms extends Model
 {
