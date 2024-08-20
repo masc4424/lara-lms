@@ -43,7 +43,7 @@ class AnnouncementsContoller extends Controller
       try
       {
         sleep(1);
-
+        $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
         $pages = DB::table('adm_tran_announcements as ca')
                       ->leftJoin('users as u','u.id','ca.created_by')
                       ->leftJoin('adm_mst_section as s','s.section_id','ca.section_id')
@@ -51,7 +51,9 @@ class AnnouncementsContoller extends Controller
                       ->leftJoin("adm_mst_program as p",'p.program_id','ca.program_id')
 
                       ->where('ca.client_id', Auth::User()->client_id);
-
+                      if(!empty($parentChildAccount)){
+                        $pages = $pages->whereIn('ca.academic_struct_id',$parentChildAccount);
+                      }
                       if($request->course_id)
                       {
 
