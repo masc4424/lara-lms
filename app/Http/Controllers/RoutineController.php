@@ -561,6 +561,10 @@ class RoutineController extends Controller
 
   public function routeSchedule(Request $request)
   {
+    $AWS_PATH_SHOW = AWS_PATH_SHOW;
+    // dd($AWS_PATH_SHOW);
+    $AWS_PATH = AWS_PATH;
+    // dd($AWS_PATH);
 
     if(!permissionCheck(['routine_schedule','All Permission'])){
       return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
@@ -612,8 +616,22 @@ class RoutineController extends Controller
 
 
 
-          $shedule_list =$shedule_list->select('adm_tran_routine_header.*','t.term_name','p.name as p_name','c.title as c_title','s.name as s_name')
-          ->selectRaw('adm_tran_routine_header.start_time as time,adm_tran_routine_header.start_date as date_from,adm_tran_routine_header.end_date as date_to,users.full_name as teacher,CASE WHEN DATE_FORMAT(NOW(), "%Y-%m-%d") BETWEEN adm_tran_routine_header.start_date AND adm_tran_routine_header.end_date THEN "R" ELSE "NR" end as is_active_time')
+          $shedule_list = $shedule_list->select('adm_tran_routine_header.*', 't.term_name', 'p.name as p_name', 'c.title as c_title', 's.name as s_name', 'users.full_name as teacher', 's.name as teacher_section', 'users.user_img as teacher_image')
+          ->selectRaw('
+            adm_tran_routine_header.start_time as time,
+            adm_tran_routine_header.start_date as date_from,
+            adm_tran_routine_header.end_date as date_to,
+            adm_tran_routine_header.end_time as end_time,
+            users.full_name as teacher,
+            s.name as teacher_section,
+            CASE 
+              WHEN CONCAT(adm_tran_routine_header.start_date, " ", adm_tran_routine_header.start_time) > NOW() 
+              THEN "YTS"
+              WHEN CONCAT(adm_tran_routine_header.end_date, " ", adm_tran_routine_header.end_time) < NOW() 
+              THEN "EXP"
+              ELSE "R" 
+            END as is_active_time'
+          )
           ->get();
 
                   
@@ -665,6 +683,8 @@ class RoutineController extends Controller
 
         $this->data['courses'] = Course::getClientCourse();
         $this->data['sections'] = SectionModel::getClientSection();
+        $this->data['AWS_PATH_SHOW'] = $AWS_PATH_SHOW;
+        $this->data['AWS_PATH'] = $AWS_PATH;
 
 
         $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();

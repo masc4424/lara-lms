@@ -89,7 +89,8 @@ class MytaskController extends Controller
           ) AS t_s_status
       ON
           t_s_status.examination_id = adm_tran_examination.examination_id";
-                
+          
+        $sql .= " WHERE `adm_tran_examination`.`is_active` = 'y'";      
      // $sql .= " WHERE DATE(adm_tran_examination.start_time) <= CURDATE()";
       if($request->exam_name)
       {
@@ -107,23 +108,32 @@ $examinations = DB::select($sql);
  
 
       ->addColumn('action', function($row){
-
+        $currentDateTime = new \DateTime();
         
         if($row->is_active == 'n')
         {
-
-          $btn = ' <a href="'.route("teacher.examination.student_summary",$row->examination_id).'">
-
-          <button type="button" class="badge btn btn-warning waves-effect waves-light">Resume</button>
-
-          </a>';
+          if(($row->exam_type == 'a') || ($row->exam_type == 'q'))
+          {
+            $targetDateTime = new \DateTime($row->end_date);
+            if ($currentDateTime < $targetDateTime) {
+            $btn = ' <a href="#"><button type="button" class="badge btn btn-label-secondary waves-effect waves-light">Check Paper</button></a>';
+            }
+            else
+            {
+              $btn = '<a href="'.route("teacher.examination.student_summary_from_mytask",$row->examination_id).'"><button type="button" class="badge btn btn-warning waves-effect waves-light">Check Paper</button></a>';
+            }
+          }
+          else
+          {
+            $btn = ' <a href="'.route("teacher.examination.student_summary_from_mytask",$row->examination_id).'"><button type="button" class="badge btn btn-warning waves-effect waves-light">Check Paper</button></a>';
+          }
 
         }
         elseif($row->is_active == 'p')
         {
 
 
-          $btn = ' <a href="'.route("teacher.examination.student_summary",$row->examination_id).'">
+          $btn = ' <a href="'.route("teacher.examination.student_summary_from_mytask",$row->examination_id).'">
 
           <button type="button" class="badge btn btn-primary  waves-effect waves-light">Check Now</button>
 
@@ -134,7 +144,7 @@ $examinations = DB::select($sql);
         else
         {
 
-          $btn = ' <a href="'.route("teacher.examination.student_summary",$row->examination_id).'">
+          $btn = ' <a href="'.route("teacher.examination.student_summary_from_mytask",$row->examination_id).'">
 
           <button type="button" class="badge btn btn-info waves-effect waves-light">View Result</button>
 

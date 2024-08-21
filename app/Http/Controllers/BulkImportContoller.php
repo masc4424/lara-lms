@@ -925,7 +925,7 @@ class BulkImportContoller extends Controller
     $client_id=Auth::User()->client_id;
     $course_id=$request->course_id;
 
-    if(($slug == 'staff') || ($slug == 'teacher'))
+    if(($slug == 'teacher'))
     {
 
       $academic_group_id = $request->input('academic_group_id');
@@ -2028,13 +2028,27 @@ class BulkImportContoller extends Controller
       }
       else if($slug=='teacher')
       {
+        $client_id = Auth::User()->client_id;      
+        $roles = RoleModel::leftJoin('adm_trn_client_role as cr','cr.client_role_id','roles.client_role_id')
+        ->where(function($join) use($client_id){
+        $join->where('roles.client_id', '=' , Auth::User()->client_id);
 
+        })
+        ->where('roles.name','!=',$client_id)
+        ->where('roles.student_specific','n')
+       
+        ->select('roles.id','roles.is_active','roles.system_create')
+        ->selectRaw("cr.role_name as role_name")
+        ->orderBy('roles.system_create','asc')->orderBy('cr.client_role_id','desc')
+        ->get();
 
-        $role = RoleModel::getClientRole(Auth::User()->client_id,null,null,'y');
-
-        //dd($role);
+        $role_arr = array();
+        foreach($roles as $roles_val)
+        { 
+           $role_arr[]=$roles_val->role_name;
+        }
         $file_name="teacher_".rand()."--.xlsx";
-        return Excel::download(new TeacherExport($role), $file_name);
+        return Excel::download(new TeacherExport($role_arr), $file_name);
       }
       else if($slug=='student')
       {

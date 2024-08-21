@@ -1849,9 +1849,15 @@ class ExamSetupController extends Controller
           return true;
           }
           else
-          {
-          Session::flash('success',trans('flash.AddedSuccessfully'));
+          {//dd('123');
+         // Session::flash('success',trans('flash.AddedSuccessfully'));
           //return redirect(Route('exam_setup',$examination_id));
+
+
+          Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.User')]));
+          Session::flash('success_details',trans('flash.AddedSuccessfully',['title'=>__('adminstaticword.User')]));
+
+
           return redirect()->back();
           }
         }
@@ -1893,7 +1899,11 @@ class ExamSetupController extends Controller
       {
         DB::commit();
 
-        Session::flash('success',trans('flash.DeletedSuccessfully'));
+        //Session::flash('success',trans('flash.DeletedSuccessfully'));
+
+        Session::flash('success',trans('flash.DeletedSuccessfully',['title'=>__('adminstaticword.User')]));
+
+
         return redirect(Route('exam_setup.assignTeacherExam',$per_info->examination_id));
 
       }
@@ -3602,7 +3612,11 @@ class ExamSetupController extends Controller
             }
             else
             {
-              Session::flash('success',trans('flash.AddedSuccessfully'));
+              //Session::flash('success',trans('flash.AddedSuccessfully'));
+
+              Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.Teacher')]));
+              Session::flash('success_details',trans('flash.AddedSuccessfully',['title'=>__('adminstaticword.Teacher')]));
+
               return redirect(Route('exam_setup'));
             }
            

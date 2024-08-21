@@ -946,19 +946,27 @@ class CourseController extends Controller
       if($request->assigned=='true')
       {
         $students = DB::table('adm_tran_course_student as cs')
+                      ->join('courses as c', 'c.id', 'cs.course_id')
+                      ->join('users as u', 'u.id', 'cs.user_id')
+
                       ->join('adm_trn_course_user as cu',function($join) use($sid){
 
                         $join->on('cu.course_id','cs.course_id')
                         ->where('cu.section_id',$sid);
                       })
-                      ->join('users as u','u.id','cs.user_id')
+                   
                       ->Join('adm_mst_section as s','s.section_id','cs.section_id')
-                      ->Join('adm_tran_program_student as ps','ps.user_id','cs.user_id')
+
+                      ->Join('adm_tran_program_student as ps', function($join) {
+                      $join->on('ps.user_id', 'cs.user_id')
+                      ->on('c.term_id', 'ps.term_id');
+                      })
+
                       ->where('cs.client_id', Auth::User()->client_id)
                       ->where('cu.user_id',Auth::User()->id)
                       ->where('cs.course_id', $id)
                       ->where('cs.section_id', $sid)
-                      ->groupBy('cu.user_id')
+                      ->groupBy('cs.user_id')
                       ->select(['course_student_id','email','identification_number as roll_no'])
                       ->selectRaw("CONCAT(u.fname, ' ', u.lname) AS student_name")->get();
           return DataTables::of($students)

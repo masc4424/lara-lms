@@ -5,9 +5,11 @@
         @if(!empty($row->user_img) && file_exists(AWS_PATH.'/profile_img/'.$row->user_img))
           <img src="{{AWS_PATH_SHOW}}/profile_img/{{$row->user_img}}" alt="user-avatar" class="d-block w-px-100 h-px-100 rounded my-3">
         @else
-        {{-- <img src="{{ Avatar::create($row->short_name)->toBase64() }}" alt="user-avatar" class="d-block w-px-100 h-px-100 rounded my-3"> !--}}
-
-        {!! default_user_profile_image(Auth::User()["short_name"],'w-px-100 h-px-100 my-3') !!}
+        @if($row->short_name)
+          <img src="{{ Avatar::create($row->short_name)->toBase64() }}" alt="user-avatar" class="d-block w-px-100 h-px-100 rounded my-3">
+        @else
+            {!! default_user_profile_image($row->short_name, 'w-px-100 h-px-100 my-3') !!}
+        @endif
 
         @endif
         <div class="customer-info text-center">

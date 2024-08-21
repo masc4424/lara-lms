@@ -45,7 +45,12 @@
 
 @foreach($templates as $key => $template)
 @if($template->parent_course_template_id == 0)
-<div class="accordion mt-3" id="courseStructure0" data-course-id="{{$row->id}}" data-template-id="0" data-struct-id="0">
-</div>
+<!-- <div class="accordion mt-3" id="courseStructure0" data-course-id="{{$row->id}}" data-template-id="0" data-struct-id="0">
+</div> -->
 @endif
 @endforeach
+
+<input type="hidden" id="courseId" value="{{$row->id}}">
+<div id="structure_hierarchy">
+{!! $structure_hierarchy !!}
+</div>

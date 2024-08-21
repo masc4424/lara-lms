@@ -14,32 +14,7 @@ class CourseStructureContentSessionModel extends Model
 
   public Static function getCourseContents($user_type = 'op', $course_id, $section_id=NULL, $userId = NULL)
   {
-    if(Auth::User()->user_type == 't')
-    {
-      return  CourseStructureContentSessionModel::join('adm_tran_course_structure as cs','cs.course_structure_id','adm_tran_course_structure_content_session.course_structure_id')
-                ->join('courses as c','c.id','cs.course_id')
-                ->join('adm_tran_course_content as cc', 'cc.course_content_id', '=', 'adm_tran_course_structure_content_session.course_content_id')
-                ->join('adm_mst_media_type as mt', 'mt.media_type_id', '=', 'cc.media_type_id')
-                ->where('c.client_id', Auth::User()->client_id)
-                ->where('cs.course_id', $course_id)
-                ->where(function($query) use ($section_id) {
-                  $query->where('c.contain_seperation', 'y')
-                        ->orWhere(function($query) use ($section_id) {
-                            $query->where('cs.section_id', $section_id);
-                        });
-                })
-                ->get([
-                    'adm_tran_course_structure_content_session.*',
-                    'cc.media_type_id',
-                    'cc.media_title',
-                    'cc.media_content',
-                    'cc.media_path',
-                    'mt.name',
-                    'mt.code',
-                    'mt.icon'
-                ]);
-    }
-    else if($user_type == 's')
+    if($user_type == 's')
     {
       return  CourseStructureContentSessionModel::join('adm_tran_course_structure as cs','cs.course_structure_id','adm_tran_course_structure_content_session.course_structure_id')
                 ->join('courses as c','c.id','cs.course_id')
@@ -70,13 +45,36 @@ class CourseStructureContentSessionModel extends Model
                     'csp.course_student_performance_id'
                 ]);
     }
+    else
+    {
+      return  CourseStructureContentSessionModel::join('adm_tran_course_structure as cs','cs.course_structure_id','adm_tran_course_structure_content_session.course_structure_id')
+                ->join('courses as c','c.id','cs.course_id')
+                ->join('adm_tran_course_content as cc', 'cc.course_content_id', '=', 'adm_tran_course_structure_content_session.course_content_id')
+                ->join('adm_mst_media_type as mt', 'mt.media_type_id', '=', 'cc.media_type_id')
+                ->where('c.client_id', Auth::User()->client_id)
+                ->where('cs.course_id', $course_id)
+                ->where(function($query) use ($section_id) {
+                  $query->where('c.contain_seperation', 'y')
+                        ->orWhere(function($query) use ($section_id) {
+                            $query->where('cs.section_id', $section_id);
+                        });
+                })
+                ->get([
+                    'adm_tran_course_structure_content_session.*',
+                    'cc.media_type_id',
+                    'cc.media_title',
+                    'cc.media_content',
+                    'cc.media_path',
+                    'mt.name',
+                    'mt.code',
+                    'mt.icon'
+                ]);
+    }
   }
 
   public Static function getCourseContentBySections($user_type = 'op', $course_id, $course_structure_content_session_id, $section_id=[])
   {
-    if($user_type == 't')
-    {
-      return  DB::table('adm_tran_course_structure_content_session as cscs')
+    return  DB::table('adm_tran_course_structure_content_session as cscs')
               ->join('adm_tran_course_content as cc', 'cscs.course_content_id', '=', 'cc.course_content_id')
               ->join('adm_tran_course_structure as cs','cs.course_structure_id', '=','cscs.course_structure_id')
               ->join('courses as c','c.id', '=','cs.course_id')
@@ -101,7 +99,6 @@ class CourseStructureContentSessionModel extends Model
                 'c.contain_seperation',
                 'cs.section_id'
               ]);
-    }
   }
 }
 

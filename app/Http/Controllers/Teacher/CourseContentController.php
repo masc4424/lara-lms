@@ -510,6 +510,13 @@ class CourseContentController extends Controller
               $data = CourseStructureContentSessionModel::findOrFail($request->id);
               $data->is_active = $request->status;
               $data->save();
+
+
+              if(isset($request->exid) && ($request->exid != ""))
+              {
+                DB::table('adm_tran_examination')->where('examination_id', $request->exid)->update(['is_active' => $request->status]);
+              }
+              
               $content = CourseContentModel::where('course_content_id', '=' ,$data->course_content_id)->first();
               DB::commit();
               $status_change = ['module'=> 'Content','title'=> $content->media_title];
