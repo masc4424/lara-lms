@@ -158,10 +158,12 @@ class FaqController extends Controller
             });
 
           if(Auth::user()->client_id != "1")
-        {
-          $faqCategories = $faqCategories->where('faqs.client_id', Auth::user()->client_id);
-          $faqCategories = $faqCategories->orwhere('faqs.client_id', '1');
-        }
+          {
+               $faqCategories = $faqCategories->where( function($con) {
+                   $con->where('faqs.client_id', Auth::user()->client_id)
+                    ->orWhere('faqs.client_id', '1');
+               });
+          }
 
          // $faqCategories = $faqCategories->where('faqs.client_id', Auth::User()->client_id)
           $faqCategories = $faqCategories->where('faqs.is_active','y')
