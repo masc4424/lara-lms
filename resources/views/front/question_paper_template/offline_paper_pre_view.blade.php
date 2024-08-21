@@ -300,7 +300,7 @@ hr.top-divider {
 							@endforeach
 							<label>
 
-							<a href="{{route('exam_setup.assignQuestionSelectionOffline',[$examination_info->examination_id,$examination_question_groups_val->examination_configuration_details_id,$question_new_val['off_line_question_sl_id'],$off_line_question_lebel_id_val['off_line_question_lebel_id']])}}" class="float-end text-danger m-5"><i class="fa fa-link"></i> Add  New Question In This Position  </a>
+							<a href="{{route('schedule_exam_setup.assignQuestionSelectionOffline',[$examination_info->examination_id,$examination_question_groups_val->examination_configuration_details_id,$question_new_val['off_line_question_sl_id'],$off_line_question_lebel_id_val['off_line_question_lebel_id']])}}" class="float-end text-danger m-5"><i class="fa fa-link"></i> Add  New Question In This Position  </a>
 
 							</label>
 						@endforeach

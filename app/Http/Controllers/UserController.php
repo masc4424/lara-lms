@@ -142,7 +142,7 @@ class UserController extends Controller
                             <input type="hidden" name="email[]" value="'.$row->email.'"/>
                             <input type="hidden" name="user_type" value="staff"/>
                             <input type="hidden" name="action" value="single"/>
-                            <button type="submit" class="dropdown-item">Send Activation Mail</button>
+                            <button type="submit" class="dropdown-item">Send Activation Email</button>
                           </form>
                           <div class="dropdown-divider"></div>';
                         if(permissionCheck(['staff_delete','All Permission'])) {
@@ -234,19 +234,19 @@ class UserController extends Controller
           $mail_status = User::sendBulkOnboardEmail($bcc_recipients,$user_type);
         }
         if($mail_status==1) {
-          Session::flash('success','Mail Sent Successfully');
+          Session::flash('success','Email sent successfully');
           if($request->action == 'single') {
-            Session::flash('success_details','Mail sent successfully to '.$user->full_name);
+            Session::flash('success_details','Email sent successfully to '.$user->full_name);
           } else {
-            Session::flash('success_details','Mail sent successfully to '.count($bcc_recipients).' user(s)');
+            Session::flash('success_details','Email sent successfully to '.count($bcc_recipients).' user(s)');
           }
           return redirect()->back();
         } else {
-          return redirect()->back()->withErrors('Mail has not sent due to wrong configuration. Please contact to the Administrator');
+          return redirect()->back()->withErrors('Email has not sent due to wrong configuration. Please contact to the Administrator');
         }
       }
       catch(\Swift_TransportException $e){
-        return redirect()->back()->withErrors('Mail has not sent due to wrong configuration. Please contact to the Administrator');
+        return redirect()->back()->withErrors('Email has not sent due to wrong configuration. Please contact to the Administrator');
       }
     }
   }
@@ -257,6 +257,7 @@ class UserController extends Controller
           $query = User::select('users.id', 'users.fname', 'users.lname', 'users.email', 'users.dob', 'users.mobile', 'users.user_type', 'users.suppot_user_type', 'users.verified', 'users.status', 'users.has_onboarding_mail_sent')
               ->selectRaw("CONCAT(users.fname, ' ', users.lname) as full_name")
               ->where('users.has_onboarding_mail_sent', 'n')
+              ->where('users.verified', '0')
               ->where('users.client_id', Auth::User()->client_id);
           switch ($user_type) {
               case 'staff':
