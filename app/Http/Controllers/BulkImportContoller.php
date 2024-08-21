@@ -203,7 +203,7 @@ class BulkImportContoller extends Controller
 
       $this->data['course_list'] = Course::getClientCourse(); //getInfo();
       //dd($this->data['course_list']);
-      $this->data['program_list'] = ProgramModel::getClientProgram();
+      $this->data['program_list'] = Terms::getClientTerms();
 
       
       $this->data['slug'] = 'question';
@@ -751,6 +751,7 @@ class BulkImportContoller extends Controller
       }
       else if($slug== 'course_master')
       {
+        $this->data['title'] = __('adminstaticword.course_master');
         return view(view_admin.'.bulk_import.showuploadedData_course_master',$this->data);
       }
       else if($slug== 'active_course')
@@ -902,7 +903,6 @@ class BulkImportContoller extends Controller
 
   public function blukImporStaff(Request $request,$slug) 
   {
-
     $uploaded_file_name=$request->file('formFile')->getClientOriginalName();
 
     $collection = Excel::toCollection([], $request->file('formFile'))->first();
@@ -923,8 +923,9 @@ class BulkImportContoller extends Controller
     $created_by=Auth::User()->id;
     $updated_by=Auth::User()->id;
     $client_id=Auth::User()->client_id;
+    $course_id=$request->course_id;
 
-    if(($slug == 'staff') || ($slug == 'teacher'))
+    if(($slug == 'teacher'))
     {
 
       $academic_group_id = $request->input('academic_group_id');
@@ -979,13 +980,14 @@ class BulkImportContoller extends Controller
       "status"=>$status,
       "academic_group_id"=>Auth::User()->academic_group_id,
       "academic_struct_id"=>Auth::User()->last_login_auth_struct ? Auth::User()->last_login_auth_struct :Auth::User()->academic_struct_id,
+      "course_id"=>$course_id,
       "created_by"=>$created_by,
       "updated_by"=>$updated_by,
       'client_id'=>$client_id);
 
     }
    
-
+//dd($header_data);
     $header_id=DB::table('adm_tran_bulk_import_header')->insertGetId($header_data);
     
 
@@ -1526,7 +1528,8 @@ class BulkImportContoller extends Controller
             'c4' => 'Option three',
             'c5' => 'Option four',
             'c6' => 'Answer',
-            'c10' => 'Question Type'
+            'c10' => 'Question Type',
+            'c11' => 'Marks'
           );
       }
       elseif($slug == 'holiday')
@@ -1597,6 +1600,12 @@ class BulkImportContoller extends Controller
             'c7' => 'Is Allocate'
           );
       }
+
+      elseif($slug == 'student_register')
+      {
+         Session::flash('error', "Configuration not required");
+        return redirect(Route('bulkimport.index'));
+      }
       
 
       
@@ -1629,7 +1638,15 @@ class BulkImportContoller extends Controller
        $this->data['slug'] = $slug;
        $this->data['select_validation'] = $select_validation;
 
-        $this->data['title'] = ucfirst(trans($slug)) . ' Configuration';
+       if ($slug == 'course_master') {
+        $this->data['title'] = 'Course Master Configuration'; //Sampurna //9/8/24 because title for course master was coming as course_master configuration
+        } 
+        else if($slug == 'course_student'){
+          $this->data['title'] = 'Course Student Configuration';
+        }
+        else {
+            $this->data['title'] = ucfirst(trans($slug)) . ' Configuration';
+        }
         $this->data['route_list'] = route('bulkimport.index');
         $this->data['is_student'] = true;
         $this->data['required_role'] = false;
@@ -2011,13 +2028,27 @@ class BulkImportContoller extends Controller
       }
       else if($slug=='teacher')
       {
+        $client_id = Auth::User()->client_id;      
+        $roles = RoleModel::leftJoin('adm_trn_client_role as cr','cr.client_role_id','roles.client_role_id')
+        ->where(function($join) use($client_id){
+        $join->where('roles.client_id', '=' , Auth::User()->client_id);
 
+        })
+        ->where('roles.name','!=',$client_id)
+        ->where('roles.student_specific','n')
+       
+        ->select('roles.id','roles.is_active','roles.system_create')
+        ->selectRaw("cr.role_name as role_name")
+        ->orderBy('roles.system_create','asc')->orderBy('cr.client_role_id','desc')
+        ->get();
 
-        $role = RoleModel::getClientRole(Auth::User()->client_id,null,null,'y');
-
-        //dd($role);
+        $role_arr = array();
+        foreach($roles as $roles_val)
+        { 
+           $role_arr[]=$roles_val->role_name;
+        }
         $file_name="teacher_".rand()."--.xlsx";
-        return Excel::download(new TeacherExport($role), $file_name);
+        return Excel::download(new TeacherExport($role_arr), $file_name);
       }
       else if($slug=='student')
       {
@@ -2269,6 +2300,7 @@ class BulkImportContoller extends Controller
                     $insertData['c5'] = $request->option[3];
 
                     $insertData['c6'] = $request->is_correct;
+                    $insertData['c11'] = $request->marks;
                     
                   break;
               case '2':
@@ -2284,6 +2316,7 @@ class BulkImportContoller extends Controller
                     $insertData['c7'] = isset($request->is_correct[1])?$request->is_correct[1]:'';
                     $insertData['c8'] = isset($request->is_correct[2])?$request->is_correct[2]:'';
                     $insertData['c9'] = isset($request->is_correct[3])?$request->is_correct[3]:'';
+                    $insertData['c11'] = $request->marks;
 
                   break;
               case '5':
@@ -2294,18 +2327,21 @@ class BulkImportContoller extends Controller
                     $insertData['c3'] = $request->option[1];
                     $insertData['c4'] = $request->option[2];
                     $insertData['c5'] = $request->option[3];
+                    $insertData['c11'] = $request->marks;
 
                   break;
               case '6':
 
                     $insertData['c1'] = $request->c1;
+                    $insertData['c11'] = $request->marks;
 
                   break;
               case '7':
 
                     $insertData['c1'] = $request->c1;              
 
-                    $insertData['c2'] = $request->option[0];
+                    $insertData['c2'] = preg_replace('/<\/?p>/', '', $request->option[0]);
+                    $insertData['c11'] = $request->marks;
 
                   break;
               case '9':
@@ -2316,6 +2352,7 @@ class BulkImportContoller extends Controller
                     $insertData['c3'] = $request->option[1];
                     $insertData['c4'] = $request->option[2];
                     $insertData['c5'] = $request->option[3];
+                    $insertData['c11'] = $request->marks;
 
                   break;
               case '10':
@@ -2326,6 +2363,7 @@ class BulkImportContoller extends Controller
                     $insertData['c3'] = $request->option[1];
                     $insertData['c4'] = $request->option[2];
                     $insertData['c5'] = $request->option[3];
+                    $insertData['c11'] = $request->marks;
 
                   break;
               default:
@@ -2336,6 +2374,7 @@ class BulkImportContoller extends Controller
                     $insertData['c3'] = isset($request->is_correct[1])?$request->is_correct[1]:'';
                     $insertData['c4'] = isset($request->is_correct[2])?$request->is_correct[2]:'';
                     $insertData['c5'] = isset($request->is_correct[3])?$request->is_correct[3]:'';
+                    $insertData['c11'] = $request->marks;
 
           }
 
@@ -3764,6 +3803,7 @@ class BulkImportContoller extends Controller
       }
       else if($slug== 'course_master')
       {
+        $this->data['title'] = __('adminstaticword.course_master');
         return view(view_admin.'.bulk_import.log.showuploadedData_log_course_master',$this->data);
       }
       else if($slug== 'active_course')

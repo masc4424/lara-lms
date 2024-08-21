@@ -36,6 +36,7 @@ use App\CourseProgress;
 use App\RoleModel;
 use App\ModelHasRolesModel;
 use App\EmployeeDetailsModel;
+use App\CommonModel;
 use App\ProgramModel;
 use App\ProgramStudentModel;
 use App\AcademicStructureUserRoleModel;
@@ -58,7 +59,7 @@ class UserController extends Controller
   */
   public function index(Request $request)
   {
-
+    $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
     if ($request->ajax()) {
       try {
         sleep(1);
@@ -82,7 +83,9 @@ class UserController extends Controller
                       });
                     
         
-          $users = $users->where('asur.academic_struct_id',Auth::User()->last_login_auth_struct);
+        if(!empty($parentChildAccount)){
+          $users = $users->whereIn('asur.academic_struct_id',$parentChildAccount);
+        }
                  
         if($request->mobile_no)
         {
@@ -139,7 +142,7 @@ class UserController extends Controller
                             <input type="hidden" name="email[]" value="'.$row->email.'"/>
                             <input type="hidden" name="user_type" value="staff"/>
                             <input type="hidden" name="action" value="single"/>
-                            <button type="submit" class="dropdown-item">Send Activation Mail</button>
+                            <button type="submit" class="dropdown-item">Send Activation Email</button>
                           </form>
                           <div class="dropdown-divider"></div>';
                         if(permissionCheck(['staff_delete','All Permission'])) {
@@ -231,19 +234,19 @@ class UserController extends Controller
           $mail_status = User::sendBulkOnboardEmail($bcc_recipients,$user_type);
         }
         if($mail_status==1) {
-          Session::flash('success','Mail Sent Successfully');
+          Session::flash('success','Email sent successfully');
           if($request->action == 'single') {
-            Session::flash('success_details','Mail sent successfully to '.$user->full_name);
+            Session::flash('success_details','Email sent successfully to '.$user->full_name);
           } else {
-            Session::flash('success_details','Mail sent successfully to '.count($bcc_recipients).' user(s)');
+            Session::flash('success_details','Email sent successfully to '.count($bcc_recipients).' user(s)');
           }
           return redirect()->back();
         } else {
-          return redirect()->back()->withErrors('Mail has not sent due to wrong configuration. Please contact to the Administrator');
+          return redirect()->back()->withErrors('Email has not sent due to wrong configuration. Please contact to the Administrator');
         }
       }
       catch(\Swift_TransportException $e){
-        return redirect()->back()->withErrors('Mail has not sent due to wrong configuration. Please contact to the Administrator');
+        return redirect()->back()->withErrors('Email has not sent due to wrong configuration. Please contact to the Administrator');
       }
     }
   }
@@ -253,7 +256,9 @@ class UserController extends Controller
     if ($request->ajax()) {
           $query = User::select('users.id', 'users.fname', 'users.lname', 'users.email', 'users.dob', 'users.mobile', 'users.user_type', 'users.suppot_user_type', 'users.verified', 'users.status', 'users.has_onboarding_mail_sent')
               ->selectRaw("CONCAT(users.fname, ' ', users.lname) as full_name")
-              ->where('users.has_onboarding_mail_sent', 'n');
+              ->where('users.has_onboarding_mail_sent', 'n')
+              ->where('users.verified', '0')
+              ->where('users.client_id', Auth::User()->client_id);
           switch ($user_type) {
               case 'staff':
                   // Apply the custom query for staff
@@ -337,7 +342,7 @@ class UserController extends Controller
         $insertData['rcity_id'] = $request->rcity_id;
         $insertData['rpin_code'] = $request->rpin_code;
         $insertData['password'] = Hash::make($password);
-        $insertData['email_verified_at'] = \Carbon\Carbon::now()->toDateTimeString();
+        //$insertData['email_verified_at'] = \Carbon\Carbon::now()->toDateTimeString();
         $insertData['client_id'] = Auth::user()->client_id;
         $insertData['user_type'] = 'op'; 
         $insertData['role']=null;
@@ -785,7 +790,7 @@ class UserController extends Controller
      */
     public function delete(Request $request, $id)
     {
-      if(!permissionCheck(['staff.delete','All Permission'])) {
+      if(!permissionCheck(['staff_update','All Permission'])) {
         if ($request->ajax()) {
           return response()->json(['error' => trans('flash.NoPermission')]);
         } else {
@@ -928,7 +933,7 @@ class UserController extends Controller
         if($isUpdate)
         {
           DB::commit();
-          Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Profile')]));
+          Session::flash('success',trans('flash.updated',['module'=>__('adminstaticword.Profiles')]));
           return redirect()->route('admin.index');
         }
         else
@@ -1257,7 +1262,8 @@ class UserController extends Controller
     }
   }
 
-  public function assignNewRole(Request $request, $id)
+  /*
+  public function assignNewRoleBackup(Request $request, $id)
   {
     
     if($request->isMethod('post')) { 
@@ -1285,6 +1291,19 @@ class UserController extends Controller
             );
             $data = AcademicStructureUserRoleModel::create($input);
             $data->save();
+
+            $input_role = array(
+              'model_id'             => $id,
+              'role_id'             => $request->role_id,
+              'model_type'           => 'App\User'
+            );
+
+            $RoledataCount = ModelHasRolesModel::where('model_id', $id)->where('role_id', $request->role_id)->count();
+            if($RoledataCount <= 0) {
+              $Roledata = ModelHasRolesModel::create($input_role);
+              $Roledata->save();
+            }   
+
             DB::commit();
           }
           
@@ -1304,7 +1323,67 @@ class UserController extends Controller
       return \Response::json(['html'=>$formHtml, 'action'=>route('user.assignNewRole',$id)]);
     }
   }
+  */
 
+  // Modified by Amit
+  public function assignNewRole(Request $request, $id)
+  {
+    
+    if($request->isMethod('post')) { 
+      $rule  =  array(
+        'academic_struct_id' => 'required',
+        'role_id' => 'required'
+      );
+      $validator = Validator::make($request->all(),$rule);
+      if($validator->fails()) {
+        return \Response::json(['errors'=>$validator->errors()]);
+      } else {
+        DB::beginTransaction();
+        try {
+          $duplicateCheck = AcademicStructureUserRoleModel::where(['academic_struct_id' => $request->academic_struct_id,'role_id' => $request->role_id,'user_id' => $id])->count();
+          if($duplicateCheck){
+            return \Response::json(['status' => 'false', 'error'=> trans('flash.error'), 'success_details'=> "Selected user already assigned to this user."]);
+          } else {
+            $input = array(
+              'academic_group_id' 	=> $request->academic_group_id,
+              'academic_struct_id' 	=> $request->academic_struct_id,
+              'user_id' 	          => $id,
+              'role_id' 	          => $request->role_id,
+              'client_id'						=> Auth::User()->client_id,
+              'created_by'					=> Auth::User()->id	
+            );
+            $data = AcademicStructureUserRoleModel::create($input);
+            $data->save();
+
+            $input_role = array(
+              'model_id'             => $id,
+              'role_id'             => $request->role_id,
+              'model_type'           => 'App\User'
+            );
+
+            $RoledataCount = ModelHasRolesModel::where('model_id', $id)->where('role_id', $request->role_id)->count();
+            if($RoledataCount <= 0) {
+              $Roledata = ModelHasRolesModel::insert($input_role);
+            } 
+
+            DB::commit();
+          }
+          
+          return \Response::json(['status' => 'true', 'success'=> trans('flash.Added'), 'success_details'=> trans('flash.RoleAssignedSuccess')]);
+        }
+        catch(Exception $e) {
+          DB::rollback(); 
+          return back();
+        }
+      }
+    } else {
+      $this->data['user_id'] = $id;
+      $this->data['role'] = RoleModel::getClientRole(Auth::User()->client_id,null,null,'y');
+      $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+      $formHtml = view(view_admin.'.user.role_assign_form', $this->data)->render();
+      return \Response::json(['html'=>$formHtml, 'action'=>route('adminteacher.assignNewRole',$id)]);
+    }
+  }
 
   public function assignedRoleAjax(Request $request, $id){
     if ($request->ajax()) {
@@ -1341,7 +1420,98 @@ class UserController extends Controller
       } 
   }
 
+  // Modified by Amit
   public function assignedRoleUpdate(Request $request, $id, $user_id)
+  {
+    if($request->isMethod('post')) {
+      $rule  =  array(
+        'academic_struct_id' => 'required',
+        'role_id' => 'required'
+      );
+      $validator = Validator::make($request->all(),$rule);
+      if($validator->fails()) {
+        return \Response::json(['errors'=>$validator->errors()]);
+      } else {
+        DB::beginTransaction();
+        try {
+          $duplicateCheck = AcademicStructureUserRoleModel::where(['academic_struct_id' => $request->academic_struct_id,'role_id' => $request->role_id,'user_id' => $user_id])->where('academic_structure_user_role_id','!=', $id)->count();
+
+          if($duplicateCheck){
+            return \Response::json(['status' => 'false', 'error'=> trans('flash.error'), 'success_details'=> "Selected role already assigned to this user."]);
+          } else {
+            $data = AcademicStructureUserRoleModel::findOrFail($id);
+
+            $input = array(
+              'academic_group_id' 	=> $request->academic_group_id,
+              'academic_struct_id' 	=> $request->academic_struct_id,
+              'role_id' 	          => $request->role_id,
+              'updated_by'					=> Auth::User()->id	
+            );
+            $checkRoleOtherAccount = AcademicStructureUserRoleModel::where('academic_struct_id', '!=', $data->academic_struct_id)->where('role_id', $data->role_id)->where('user_id', $user_id)->count();
+            if($checkRoleOtherAccount <= 0) {
+              $RoledataDelete = ModelHasRolesModel::where('model_id', $user_id)->where('role_id', $data->role_id)->delete();
+            }              
+            $data->update($input);
+
+            $input_role = array(
+              'model_id' => $user_id,
+              'role_id' => $request->role_id,
+              'model_type' => 'App\User'
+            );
+            $RoledataCount = ModelHasRolesModel::where('model_id', $user_id)->where('role_id', $request->role_id)->count();
+            if($RoledataCount <= 0) {
+              $Roledata = ModelHasRolesModel::insert($input_role);
+            }   
+
+
+            DB::commit();
+          }
+          return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated'), 'success_details'=> trans('flash.RoleAssignedUpdate')]);
+        }
+        catch(Exception $e) {
+          DB::rollback(); 
+          return back();
+        }
+      }
+    } else {
+      $this->data['user_id'] = $user_id;
+      $this->data['row'] = AcademicStructureUserRoleModel::findOrFail($id);
+      $this->data['role'] = RoleModel::getClientRole(Auth::User()->client_id,null,null,'y');
+      $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+      $this->data['academic_structure'] = AcademicStructModel::get_structures(Auth::User()->client_id, $this->data['row']->academic_group_id);
+      
+      //dd($this->data['role']);
+      $formHtml = view(view_admin.'.user.role_assign_form', $this->data)->render();
+      return \Response::json(['html'=>$formHtml, 'action'=>route('adminteacher.assignedRoleUpdate',[$id,$user_id])]);
+
+    }
+  }
+  // Modified by Amit
+  public function deleteRole(Request $request, $id)
+  {
+    DB::beginTransaction();
+    try {
+
+      $data = AcademicStructureUserRoleModel::findOrFail($id);
+
+      $checkRoleOtherAccount = AcademicStructureUserRoleModel::where('academic_struct_id', '!=', $data->academic_struct_id)->where('role_id', $data->role_id)->where('user_id', $data->user_id)->count();
+
+      if($checkRoleOtherAccount <= 0) {
+        $RoledataDelete = ModelHasRolesModel::where('model_id', $data->user_id)->where('role_id', $data->role_id)->delete();
+      }
+      
+      $delete_data = AcademicStructureUserRoleModel::where('academic_structure_user_role_id', $request->id)->delete();
+      DB::commit();
+      return response()->json(['success' => trans('flash.Deleted',['module'=>__('adminstaticword.Teacher')]), 'success_details' => trans('flash.DeletedSuccessfully',['title'=>"Role"])]);
+    }   
+    catch(Exception $e) {   
+        DB::rollback(); 
+        return back();
+    }
+  }  
+
+
+  /*public function assignedRoleUpdateBackup(Request $request, $id, $user_id)
   {
     if($request->isMethod('post')) {
       $rule  =  array(
@@ -1360,6 +1530,7 @@ class UserController extends Controller
             return \Response::json(['status' => 'false', 'error'=> trans('flash.error'), 'success_details'=> "Selected user already assigned to this user."]);
           } else {
             $data = AcademicStructureUserRoleModel::findOrFail($id);
+
             $input = array(
                 'academic_group_id'   => $request->academic_group_id,
                 'academic_struct_id'  => $request->academic_struct_id,
@@ -1368,6 +1539,10 @@ class UserController extends Controller
               );
               
             $data->update($input);
+
+
+
+
             DB::commit();
           }
           return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated'), 'success_details'=> trans('flash.UpdatedSuccessfully')]);
@@ -1391,10 +1566,11 @@ class UserController extends Controller
 
 
     }
-  }
+  }*/
 
 
-  public function deleteRole(Request $request, $id)
+  /*
+  public function deleteRoleBackup(Request $request, $id)
   {
     DB::beginTransaction();
     try {
@@ -1407,7 +1583,7 @@ class UserController extends Controller
         return back();
     }
   }
-
+  */
 
   public function switchRoleAccount(Request $request)
   {

@@ -604,7 +604,7 @@ if (document.getElementById('layout-menu')) {
     var nextElement = $('select#'+$(this).data('next-id')),
         nextElementId = $(this).data('next-value'),
         ajaxUrl = $(this).data('next-url');
-        data[$(this).attr('id')] = $(this).val();
+        $(this).data("id")?data[$(this).data("id")]=$(this).val():data[$(this).attr("id")]=$(this).val();
     if(nextElement.length>0 && $(this).val()) 
     {
       $.ajax({
@@ -648,7 +648,7 @@ if (document.getElementById('layout-menu')) {
     {
       var data = {};
       $('.filter_multi').each(function() {
-        data[$(this).attr('id')] = $(this).val();
+        $(this).data("id")?data[$(this).data("id")]=$(this).val():data[$(this).attr("id")]=$(this).val();
       })
       $.ajax({
         headers: {
@@ -672,7 +672,7 @@ if (document.getElementById('layout-menu')) {
           {
             var data = {};
             $('.filter_multi').each(function() {
-              data[$(this).attr('id')] = $(this).val();
+              $(this).data("id")?data[$(this).data("id")]=$(this).val():data[$(this).attr("id")]=$(this).val();
             })
             $.ajax({
               headers: {
@@ -1060,6 +1060,9 @@ function initCkeditor(editor,height)
 
 function loadDT(table_id, config)
 {
+  if ($.fn.DataTable.isDataTable(table_id)) {
+    $(table_id).DataTable().destroy();
+  }
   if(typeof config.data === "undefined") config.data = {datatable:true};
   if(typeof config.select === "undefined") config.select = [];
   if(typeof config.searching === "undefined") config.searching = true;
@@ -1094,8 +1097,8 @@ function loadDT(table_id, config)
     info          : config.info,
     bDestroy      : true,
     initComplete  : function() {
-      $('.dataTables_filter input[type="search"]').css({'display' : 'inline-block', 'font-size' : '0.9375rem' });
-      var $sb = $(".dataTables_filter input[type='search']");
+      $(table_id).parents('.dataTables_wrapper').find('input[type="search"]').css({'display' : 'inline-block', 'font-size' : '0.9375rem' });
+      var $sb =  $(table_id).parents('.dataTables_wrapper').find("input[type='search']");
       // remove current handler
       $sb.off();
       // Add key hander
@@ -1109,7 +1112,7 @@ function loadDT(table_id, config)
       $sb.next(btn).remove();
       $sb.after(btn);
       btn.on("click", function (evtObj) {
-          $(table_id).DataTable().search($sb.val()).draw();
+        $(table_id).DataTable().search($sb.val()).draw();
       });
       
     },

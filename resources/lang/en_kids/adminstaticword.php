@@ -1047,7 +1047,7 @@ return [
     'Fav_Icon' =>'Fav Icon',
     'copyright'=>'Copyright',
     'Accounts' => 'Accounts',
-    'account_switch' => "Switch role and acoount",
+    'account_switch' => "Switch role and account",
     'Date_from'=>'Date From',
     'Date_to'=>'Date To',
     'Management'=>'Management',
@@ -1171,6 +1171,7 @@ return [
     'Venues' => 'Venues',
     'Schedules' => 'Schedules',
     'has_manual_submit' => 'Manual Submit Required in Exam Center',
+    'nature' => 'Nature',
 
 
 ];

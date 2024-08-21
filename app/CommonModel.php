@@ -57,7 +57,7 @@ class CommonModel extends Model
 				// Extract the parent_child values
 				$values1 = explode(',', $parent_id[0]->parent_child);
 				$values2 = explode(',', $child_id[0]->parent_child);
-				$nullArray = array(0,null);
+				$nullArray = array(0);
 
 				// Merge the values
 				$mergedValues = array_merge($values1, $values2);
@@ -118,5 +118,8 @@ class CommonModel extends Model
 		} else {
 			return [];
 		}
-	}	
+	}
+
+
+
 }

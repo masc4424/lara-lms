@@ -122,6 +122,7 @@
           <th>{{ __('adminstaticword.Time')}}</th>
           <th>{{ __('adminstaticword.Date_from')}}</th>
           <th>{{ __('adminstaticword.Date_to')}}</th>
+          <th>{{ __('adminstaticword.Schedule')}}</th>
           <th>{{ __('adminstaticword.Teacher')}}</th>
 
           <th>{{ __('adminstaticword.Status') }}</th>
@@ -137,5 +138,9 @@
 @endsection
 
 @section('scripts')
+<script>
+  var AWS_PATH_SHOW = "{{ $AWS_PATH_SHOW }}";
+  var AWS_PATH = "{{ $AWS_PATH }}";
+</script>
 <script src='{{asset(theme."assets/page/shedule.js?v=".time())}}'></script>
 @endsection

@@ -95,6 +95,8 @@ class CourseTemplateController extends Controller
 
   public function create(Request $request)
   {
+
+   
     if(!permissionCheck(['course_template_create','All Permission'])) {
       return redirect()->back()->withErrors(trans('flash.NoPermission'));
     }
@@ -104,6 +106,7 @@ class CourseTemplateController extends Controller
         'name' => $request->name
       ];
       $this->data['title'] = __('adminstaticword.Add').' '.__('adminstaticword.Template');
+      $this->data['route_list'] = route('coursetemplate.index');
       $this->data['row'] = (object)$row;
       $this->data['levels'] = [];
       $this->data['action'] = route('coursetemplate.store');
@@ -163,6 +166,7 @@ class CourseTemplateController extends Controller
       $this->data['row'] = CourseTemplateHeaderModel::where('client_id',Auth::user()->client_id)->where('course_template_header_id',$id)->first();
       $this->data['levels'] = CourseTemplateModel::where('course_template_header_id',$id)->get();
       $this->data['action'] = route('coursetemplate.edit', $id);
+      $this->data['route_list'] = route('coursetemplate.index');
       return view(view_admin.'.course_template.form', $this->data);
     }
   }

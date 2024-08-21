@@ -75,43 +75,38 @@ class StudentController extends Controller
       {
         sleep(1);
         $users = User::join('model_has_roles as mhr','mhr.model_id','users.id')
-        
-
-        ->join('roles as r','r.id','mhr.role_id')
-        ->join('adm_tran_program_student as ps',function($join){
-          $join->on('ps.user_id','users.id')
-          ->where('ps.is_active','y');
-        })
-        ->join('adm_mst_university_program as up','up.university_program_id','ps.university_program_id')
-        ->leftJoin('adm_trn_client_role as cr','cr.client_role_id','r.client_role_id')
-
-        ->where('users.is_deleted','n');
-        if(!empty($parentChildAccount))
-        {
-          $users = $users->whereIn('up.academic_struct_id',$parentChildAccount);
-        }
-        
-
-
-        if($request->mobile_no)
-        {
-        $users =$users->where('users.mobile','like','%'.$request->mobile_no.'%');
-        }
-        if($request->email)
-        {
-        $users =$users->where('users.email','like','%'.$request->email.'%');
-        }
-        if($request->role)
-        {
-        $users =$users->where('r.id',$request->role);
-        } 
-        if($request->status!='')
-        {
-          $users =$users->where('users.status',$request->status);
-        }
+                     ->join('roles as r','r.id','mhr.role_id')
+                     ->join('adm_tran_program_student as ps',function($join) {
+                        $join->on('ps.user_id','users.id')
+                             ->where('ps.is_active','y');
+                      })
+                      ->join('adm_mst_university_program as up','up.university_program_id','ps.university_program_id')
+                      ->leftJoin('adm_trn_client_role as cr','cr.client_role_id','r.client_role_id')
+                      ->where('users.is_deleted','n')
+                      ->where('users.client_id',Auth::User()->client_id);
+                      if(!empty($parentChildAccount))
+                      {
+                        $users = $users->whereIn('up.academic_struct_id',$parentChildAccount);
+                      }
+                      if($request->mobile_no)
+                      {
+                        $users =$users->where('users.mobile','like','%'.$request->mobile_no.'%');
+                      }
+                      if($request->email)
+                      {
+                        $users =$users->where('users.email','like','%'.$request->email.'%');
+                      }
+                      if($request->role)
+                      {
+                        $users =$users->where('r.id',$request->role);
+                      } 
+                      if($request->status!='')
+                      {
+                        $users =$users->where('users.status',$request->status);
+                      }
         $users = $users->select('users.*')
-        ->selectRaw("GROUP_CONCAT(if(r.system_create='y',r.name,cr.role_name) SEPARATOR ',') as role_name")
-        ->groupBy('users.id');
+                       ->selectRaw("GROUP_CONCAT(if(r.system_create='y',r.name,cr.role_name) SEPARATOR ',') as role_name")
+                       ->groupBy('users.id');
        
         return DataTables::of($users)
           ->addIndexColumn()
@@ -142,7 +137,7 @@ class StudentController extends Controller
                               <input type="hidden" name="email[]" value="'.$row->email.'"/>
                               <input type="hidden" name="user_type" value="student"/>
                               <input type="hidden" name="action" value="single"/>
-                              <button type="submit" class="dropdown-item">Send Activation Mail</button>
+                              <button type="submit" class="dropdown-item">Send Activation Email</button>
                             </form>
                             <div class="dropdown-divider"></div>';
                         if(permissionCheck(['student_enroll','All Permission'])) {
@@ -280,7 +275,7 @@ class StudentController extends Controller
           $insertData['rcity_id'] = $request->rcity_id;
           $insertData['rpin_code'] = $request->rpin_code;
           $insertData['password'] = Hash::make($password);
-          $insertData['email_verified_at'] = \Carbon\Carbon::now()->toDateTimeString();
+          //$insertData['email_verified_at'] = \Carbon\Carbon::now()->toDateTimeString();
           $insertData['client_id'] = Auth::user()->client_id;
           $insertData['user_type'] = 's'; 
           $insertData['role']=$request->role ? $request->role : DB::table('roles')->where('client_id',Auth::User()->client_id)->where('student_specific','y')->orderBy('id','asc')->first()->id;
@@ -1036,8 +1031,20 @@ class StudentController extends Controller
                           ->join('adm_mst_courses as mc','mc.mst_courses_id','courses.mst_courses_id')
                           ->join('adm_mst_university_program_course as upc','upc.mst_courses_id','mc.mst_courses_id')
 
+                           ->join('adm_mst_university_program_course_semester as upcs','upcs.university_program_course_id','upc.university_program_course_id')
+
+
+
 
                           ->Join('adm_mst_university_program as program','program.university_program_id','=','upc.university_program_id')
+
+                          ->join('adm_tran_program_student as ps',function($join){
+                            $join->on('ps.user_id','atcs.user_id')
+                            ->on('atcs.term_id','atcs.term_id')
+                            ->on('program.university_program_id','ps.university_program_id')
+                            ->on('ps.program_id','upcs.program_id');
+
+                          })
 
                          ->select('courses.id as courses_id','courses.title as course','term.term_id','term.term_name as term','program.university_program_id','program.name as program')
                          ->where('atcs.user_id', '=' , $id)

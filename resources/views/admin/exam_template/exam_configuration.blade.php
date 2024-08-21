@@ -85,7 +85,7 @@ $is_fixed_end_time = $exam_info ? $exam_info->is_fixed_end_time : '';
 						</div>
 						<div class="form-group mb-3">
 							<label for="exampleInputDetails">{{__('adminstaticword.Duration')}} {{__('adminstaticword.InMinutes')}} </label>
-							<input type="number" step="1" min="1" value="{{$duration}}" name="duration[0]" id="duration" class="form-control" placeholder="">
+							<input type="number" step="1" min="1" value="{{$duration}}" name="duration[0]" id="duration" class="form-control" placeholder="" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)">
 						</div>
 					</div>
 					@endif
@@ -168,25 +168,25 @@ $is_fixed_end_time = $exam_info ? $exam_info->is_fixed_end_time : '';
 					<div class="col-md-6 ">
 						<div class="form-group mb-3">
 							<label for="exampleInputDetails">{{__('adminstaticword.number_of')}} {{__('adminstaticword.question')}}  <span class="text-danger">*</span> </label> 
-							<input  required name="total_number_question[{{$i}}]" type="number" value="{{$total_number_question}}" class="form-control number_of_question clear_txt" placeholder="" required />
+							<input  required name="total_number_question[{{$i}}]" type="number" value="{{$total_number_question}}" class="form-control number_of_question clear_txt" placeholder="" required oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)"/>
 						</div>
 						<div class="form-group mb-3">
 							<label for="exampleInputDetails">{{__('adminstaticword.Pass')}} {{__('adminstaticword.Marks')}}  <span class="text-danger">*</span> </label>
-							<input value="{{$pass_marks}}" name="pass_marks[{{$i}}]" type="number" step="0.01" class="form-control" placeholder="" required />
+							<input value="{{$pass_marks}}" name="pass_marks[{{$i}}]" type="number" step="0.01" class="form-control" placeholder="" required oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)" />
 						</div>
 					</div>
 					
 					<div class="col-md-6  same-marks-container">
 						<div class="form-group mb-3">
 							<label for="exampleInputDetails">Have Same {{__('adminstaticword.Marks')}} ?  <span class="text-danger">*</span> </label>
-								<select class="form-control js-example-basic-single have-same-marks effect" name="have_same_marks[{{$i}}]" required>
+								<select class="form-control js-example-basic-single have-same-marks effect" name="have_same_marks[{{$i}}]" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)" required>
 								<option value="on" {{$have_same_marks == 'on' ? 'selected' : ''}}>Yes</option>
 								<option value="off" {{$have_same_marks == 'off' ? 'selected' : ''}}>No</option>
 								</select>
 						</div>
 						<div class="form-group mb-3">
 							<label for="exampleInputDetails">{{__('adminstaticword.Marks')}} of Question</label>
-							<input class="form-control effect_on question-marks" type="number" step="0.01" name="question_marks[{{$i}}]" value="{{$question_marks}}" placeholder=""/>
+							<input class="form-control effect_on question-marks" type="number" step="0.01" name="question_marks[{{$i}}]" value="{{$question_marks}}" placeholder="" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)"/>
 						</div>
 					</div>
 				</div>
@@ -195,27 +195,27 @@ $is_fixed_end_time = $exam_info ? $exam_info->is_fixed_end_time : '';
 					<div class="col-md-6  negative-marks-container">
 						<div class="form-group mb-3">
 							<label for="exampleInputDetails">Have Negative Marks ?  <span class="text-danger">*</span> </label>
-								<select class="form-control js-example-basic-single have-negative-marks effect" name="have_negative_marks[{{$i}}]" required>
+								<select class="form-control js-example-basic-single have-negative-marks effect" name="have_negative_marks[{{$i}}]" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)" required>
 								<option value="on" {{$have_negative_marks == 'on' ? 'selected' : ''}}>Yes</option>
 								<option value="off" {{$have_negative_marks == 'off' ? 'selected' : ''}}>No</option>
 								</select>
 						</div>
 						<div class="form-group mb-3">
 							<label for="exampleInputDetails">Negative Marks(%)  </label>
-							<input value="{{$negative_marks}}" name="negative_marks[{{$i}}]" type="number" step="0.01" class="form-control effect_on negative-marks" placeholder="" @if($have_negative_marks == 'off') disabled="disabled" @endif/>
+							<input value="{{$negative_marks}}" name="negative_marks[{{$i}}]" type="number" step="0.01" class="form-control effect_on negative-marks" placeholder="" @if($have_negative_marks == 'off') disabled="disabled" @endif oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)"/>
 						</div>
 					</div>
 					<div class="col-md-6  partial-marks-container">
 						<div class="form-group mb-3">
 							<label for="exampleInputDetails">Have Partial Marks ?  <span class="text-danger">*</span> </label>
-								<select class="form-control js-example-basic-single have-partial-marks effect" name="have_partial_marks[{{$i}}]" required>
+								<select class="form-control js-example-basic-single have-partial-marks effect" name="have_partial_marks[{{$i}}]" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)" required>
 								<option value="on" {{$have_partial_marks == 'on' ? 'selected' : ''}}>Yes</option>
 								<option value="off" {{$have_partial_marks == 'off' ? 'selected' : ''}}>No</option>
 								</select>
 						</div>
 						<div class="form-group mb-3">
 							<label for="exampleInputDetails">Partial Marks(%)</label>
-							<input value="{{$partial_marks}}" name="partial_marks[{{$i}}]" type="number" step="0.01" class="form-control partial-marks effect_on" placeholder=""  @if($have_partial_marks == 'off') disabled="disabled" @endif/>
+							<input value="{{$partial_marks}}" name="partial_marks[{{$i}}]" type="number" step="0.01" class="form-control partial-marks effect_on" placeholder=""  @if($have_partial_marks == 'off') disabled="disabled" @endif oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)"/>
 						</div>
 					</div>
 
@@ -224,7 +224,7 @@ $is_fixed_end_time = $exam_info ? $exam_info->is_fixed_end_time : '';
 						
 						<div class="form-group mb-3">
 							<label for="exampleInputDetails">{{__('adminstaticword.MaxAttemptQuestion')}}  <span class="text-danger">*</span> </label>
-							<input value="{{$max_attempt_question}}" name="max_attempt_question[{{$i}}]" min="0" type="number" class="form-control check_attempt_question effect_on" placeholder="" required />
+							<input value="{{$max_attempt_question}}" name="max_attempt_question[{{$i}}]" min="0" type="number" class="form-control check_attempt_question effect_on" placeholder="" required oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)"/>
 						</div>
 					</div>
 

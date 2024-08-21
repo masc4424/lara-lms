@@ -53,10 +53,11 @@ class LoginController extends Controller
                 DB::table('users')->where('id',Auth::User()->id)->update(['last_login_auth_struct'=>$last_account_structure_id]);
             }
             DB::select('call parent_to_child_account_structure('.Auth::User()->id.')');
+            $client = DB::table('adm_mst_client')->where('client_id',Auth::User()->client_id)->first();
 
-            if (Auth::User()->status == 1)
+            if (Auth::User()->status == 1 && $client->is_active=='y')
             {
-                return redirect()->route('admin.index');
+                // return redirect()->route('admin.index');
                 // if(Auth::User()->first_login == 'n')
                 // {
                 //    return redirect()->route('admin.index'); 
@@ -65,10 +66,18 @@ class LoginController extends Controller
                 // {
                 //     return redirect('password/reset');
                 // }
+
+                // if user verified or not
+                if (Auth::User()->verified == 1) {
+                    return redirect()->route('admin.index');
+                } else {
+                    Auth::logout();
+                    return redirect()->route('login')->withErrors(['email' => 'Your Email has not been verified!']);
+                }
             }
             else{
                 Auth::logout();
-                return redirect()->route('login')->with('delete','You are deactivated !'); 
+                return redirect()->route('login')->withErrors(['email' => 'Your Account has been deactivated !']); 
             }
         }
         else

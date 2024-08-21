@@ -623,6 +623,18 @@ class ExamSetupController extends Controller
             }
         }
 
+        if ($request->has('max_attempt_question') && $request->has('total_number_question')) {
+          foreach ($request->input('max_attempt_question') as $index => $max_attempt_question) {
+              $total_number_question = $request->input('total_number_question')[$index] ?? 0;
+              if ($max_attempt_question > $total_number_question) {
+                  $validator->after(function ($validator) {
+                      $validator->errors()->add('max_attempt_question', 'Max Attempt Questions cannot exceed Total number of Questions');
+                  });
+                  break;
+              }
+          }
+        }
+
       if ($validator->fails()) {
         if($request->ajax())
         {
@@ -885,6 +897,19 @@ class ExamSetupController extends Controller
                 }
             }
         }
+
+        if ($request->has('max_attempt_question') && $request->has('total_number_question')) {
+          foreach ($request->input('max_attempt_question') as $index => $max_attempt_question) {
+              $total_number_question = $request->input('total_number_question')[$index] ?? 0;
+              if ($max_attempt_question > $total_number_question) {
+                  $validator->after(function ($validator) {
+                      $validator->errors()->add('max_attempt_question', 'Max Attempt Questions cannot exceed Total number of Questions');
+                  });
+                  break;
+              }
+          }
+        }
+        
       if ($validator->fails()) {
         if($request->ajax())
         {
@@ -1824,9 +1849,15 @@ class ExamSetupController extends Controller
           return true;
           }
           else
-          {
-          Session::flash('success',trans('flash.AddedSuccessfully'));
+          {//dd('123');
+         // Session::flash('success',trans('flash.AddedSuccessfully'));
           //return redirect(Route('exam_setup',$examination_id));
+
+
+          Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.User')]));
+          Session::flash('success_details',trans('flash.AddedSuccessfully',['title'=>__('adminstaticword.User')]));
+
+
           return redirect()->back();
           }
         }
@@ -1868,7 +1899,11 @@ class ExamSetupController extends Controller
       {
         DB::commit();
 
-        Session::flash('success',trans('flash.DeletedSuccessfully'));
+        //Session::flash('success',trans('flash.DeletedSuccessfully'));
+
+        Session::flash('success',trans('flash.DeletedSuccessfully',['title'=>__('adminstaticword.User')]));
+
+
         return redirect(Route('exam_setup.assignTeacherExam',$per_info->examination_id));
 
       }
@@ -3577,7 +3612,11 @@ class ExamSetupController extends Controller
             }
             else
             {
-              Session::flash('success',trans('flash.AddedSuccessfully'));
+              //Session::flash('success',trans('flash.AddedSuccessfully'));
+
+              Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.Teacher')]));
+              Session::flash('success_details',trans('flash.AddedSuccessfully',['title'=>__('adminstaticword.Teacher')]));
+
               return redirect(Route('exam_setup'));
             }
            

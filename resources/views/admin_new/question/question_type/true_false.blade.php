@@ -15,17 +15,17 @@
           @if($question_array)
           @php $option = 'option_1'; @endphp
           <div class="form-check form-check-inline">	
-            <input class="form-check-input minimal" type="radio" name="option[0]" value="True" @if ($question_array->$option == 'True') checked @endif><label class="form-check-label" for="inlineRadio1">True</label> 
+            <input class="form-check-input minimal" type="radio" name="option[0]" value="T" @if ($question_array->$option == 'T') checked @endif><label class="form-check-label" for="inlineRadio1">True</label> 
           </div>
           <div class="form-check form-check-inline">
-            <input class="form-check-input minimal" type="radio" name="option[0]" value="False" @if ($question_array->$option == 'False') checked @endif><label class="form-check-label" for="inlineRadio1">False </label>
+            <input class="form-check-input minimal" type="radio" name="option[0]" value="F" @if ($question_array->$option == 'F') checked @endif><label class="form-check-label" for="inlineRadio1">False </label>
           </div>
           @else
           <div class="form-check form-check-inline">
-            <input class="form-check-input minimal" type="radio" name="option[0]" value="True"><label class="form-check-label" for="inlineRadio1">True </label>
+            <input class="form-check-input minimal" type="radio" name="option[0]" value="T"><label class="form-check-label" for="inlineRadio1">True </label>
           </div>
           <div class="form-check form-check-inline">
-            <input class="form-check-input minimal" type="radio" name="option[0]" value="False"><label class="form-check-label" for="inlineRadio1">False</label>
+            <input class="form-check-input minimal" type="radio" name="option[0]" value="F"><label class="form-check-label" for="inlineRadio1">False</label>
           </div>
           @endif
         </div>

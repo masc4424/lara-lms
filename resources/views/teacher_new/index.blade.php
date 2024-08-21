@@ -24,14 +24,20 @@ use Carbon\Carbon;
 @endif
 <style type="text/css">
   .your-class-height {
-  height: 423px;
+  height: 360px;
 }
 .your-class-table-height {
-  height: 330px;
+  height: 284px;
 }
 .course-img-height
 {
   height: 140px !important;
+}
+.truncate-task {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 250px;
 }
 </style>
 @if ($errors->any())
@@ -48,7 +54,7 @@ use Carbon\Carbon;
 <div class="row">
   <div class="col-lg-8 col-md-8 col-sm-12 col-xs-12">
     <h5 class="card-header mb-3">
-       Welcome back {{Auth::User()['full_name']}}
+       Welcome Back, {{Auth::User()['full_name']}} !
     </h5>
 
 
@@ -208,18 +214,18 @@ use Carbon\Carbon;
           </div>
           @else
             <div class="empty-your-class text-center your-class-height">
-              <div class="mt-4">
-                <img class="mt-2 mb-4" src="../../images/default/teacher_dashboard_class.png">
+              <div class="mt-2">
+                <img class="mt-3 mb-3" src="../../images/default/teacher_dashboard_class.png">
               </div>
               <div>
-                <p>No classes scheduled today</p>
+                <p class="mb-0">No classes scheduled today</p>
               </div>
               <div>
                 <h6>Meanwhile, you can go and add study material for your students.</h6>
               </div>
 
-              <div class="mb-1">
-                <a href="{{route('student.course.index')}}" class="btn btn-primary mt-2 mb-4 waves-effect">
+              <div class="mb-0">
+                <a href="{{route('student.course.index')}}" class="btn btn-primary mt-0 mb-2 waves-effect">
                     Go to courses
                 </a>
               </div>
@@ -253,7 +259,7 @@ use Carbon\Carbon;
     @foreach($upcoming_task as $key=>$value)
     <div class="card mt-2">   <!--text-center -->
       <div class="card-body">
-        <h5 class="card-title">{{$value->name}}</h5>
+        <h5 class="card-title truncate-task">{{$value->name}}</h5>
         <h6 class="card-subtitle text-muted mb-3">{{$value->title}}</h6>
         @if($value->start_time)
 
@@ -289,12 +295,21 @@ use Carbon\Carbon;
         @endphp
 
         
+          @if($value->exam_type == 'e')
+          <p>Due Date : {{date('d-m-Y',strtotime($value->end_at))}}  
 
-          <p>Due Date : {{date('d-m-Y',strtotime($value->start_time))}} / 
-
-            {{$message}}
+        {{--   / {{$message}}  !--}}
 
           </p>
+          @else
+            <p>Due Date : {{date('d-m-Y',strtotime($value->end_date))}} {{-- / 
+
+            {{$message}} !--}}
+
+            </p>
+          @endif
+
+
         @else
           <p>Due Date : </p>
         @endif

@@ -183,7 +183,7 @@ class UniversityProgramController extends Controller
                 return $name;
               })
               ->addColumn('duration', function ($row) { // Added line
-                return $row->duration . ' ( ' . $row->total_credits . ' credits)'; // Added line
+                return $row->duration . ' ( ' . intval($row->total_credits) . ' credits)'; // Added line
               })
               ->addColumn('action', function($row){  
                 // if(permissionCheck(['program_update','All Permission'])){
@@ -495,8 +495,9 @@ class UniversityProgramController extends Controller
             FROM
                 `adm_mst_university_program` as up
                 JOIN adm_mst_university_program_course as upc on upc.university_program_id = up.university_program_id
+                JOIN adm_mst_university_program_course_semester as upcs on upcs.university_program_course_id = upc.university_program_course_id
                 JOIN adm_mst_courses as mc on upc.mst_courses_id = mc.mst_courses_id
-                JOIN adm_mst_program as p on p.program_id = upc.program_id
+                JOIN adm_mst_program as p on p.program_id = upcs.program_id
             WHERE
                 up.university_program_id ='.$program_id.' order By p.program_id;';
 
@@ -725,14 +726,15 @@ class UniversityProgramController extends Controller
           //echo $data->mst_courses_id;dd();
           $course_data = MstCourse::where('mst_courses_id',$data->mst_courses_id)->first();
 
-        
+          /* ========== We need in feature ============*/
+          /*
             // Check if the course is active in the courses table
             $activeCourse = Course::where('mst_courses_id', $course_data->mst_courses_id)->exists();
 
             if ($activeCourse) {
                 throw new Exception(trans('flash.ActiveCourseCannotDelete', ['title' => $course_data->name]));
             }
-
+          */
             $data->delete();
             DB::commit();
 

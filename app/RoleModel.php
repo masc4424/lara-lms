@@ -59,7 +59,8 @@ class RoleModel extends Model
 		}
 		else if($teacher_spacific == 'y')
 		{
-			$result = $result->where('roles.is_teacher_spacific','y');
+			//$result = $result->where('roles.is_teacher_spacific','y');
+			$result = $result->where('roles.student_specific','n');
 		}
 		else
 		{

@@ -53,7 +53,7 @@
 			  <div class="col-12">
 			    <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
 			      <h5 class="card-header"></h5>			                 
-			      <a href="{{route('assign_hod')}}" class="btn btn-primary waves-effect waves-light">{{ __('adminstaticword.Assign') }} {{ __('adminstaticword.HOD') }}</a>     
+			      <a href="{{route('assign_hod')}}" class="btn btn-primary waves-effect waves-light">{{ __('adminstaticword.assigned') }} {{ __('adminstaticword.HOD') }}</a>     
 			    </div>
 			  </div>
 			</div>
@@ -105,6 +105,17 @@
 									<option value="off">In Progress</option>
 								</select>
 								</div>
+
+								<div class="col-3">
+			            <div>
+			                <select id="schedule_id" class="form-select select2 filter_data" name="schedule_id" data-next-id="examination_schedule_details" data-next-value="" data-placeholder="{{__('adminstaticword.Select')}} {{__('adminstaticword.Schedule')}}">
+			                <option value="">{{__('adminstaticword.Select')}} {{__('adminstaticword.Schedule')}}</option>
+			                  @foreach($schedule_list as $schedule)
+			                  <option value="{{$schedule->examination_schedule_id}}">{{$schedule->schedule_title}}</option>
+			                  @endforeach
+			              </select>
+			            </div>
+			          </div>
 
 					
 

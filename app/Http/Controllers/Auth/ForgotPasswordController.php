@@ -124,7 +124,10 @@ class ForgotPasswordController extends Controller
         // Handle the case where the token has expired
         return redirect()->route('new_password.email')->withErrors(['email'=> 'Token has expired. Please enter your registered mail and try again']);
       }
-      User::where('email', $request->email)->update(['verified' => 1]);
+      User::where('email', $request->email)->update([
+        'verified' => 1,
+        'email_verified_at' => Carbon::now(), // Sampurna 09/08/2024 to fix email/verify problem
+    ]);
       return view('auth.passwords.activation', $data);
     }
     

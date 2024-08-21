@@ -59,7 +59,7 @@ class TermsController extends Controller
 							if(permissionCheck(['terms_update','terms_delete','All Permission'])) {
 								$btn = '<div class="d-inline-block">
 													<a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
-													<div class="dropdown-menu dropdown-menu-end m-0 position-fixed">';
+													<div class="dropdown-menu dropdown-menu-end m-0">';
 													
 
 
@@ -69,13 +69,13 @@ class TermsController extends Controller
 
 
 													if(permissionCheck(['terms_update','All Permission'])){
-														$btn .= '<a href="javascript:;" class="dropdown-item change-admission" data-id="'.$row->term_id.'" data-action="'.route('terms.change_admission').'" data-inverse-status="'.($row->is_admission=='n' ? "y" : "n").'">'.($row->is_admission=='n' ? "Set for Admission" : "Set for Admission").'</a>';
+														$btn .= '<a href="javascript:;" class="dropdown-item change-admission" data-id="'.$row->term_id.'" data-action="'.route('terms.change_admission').'" data-inverse-status="'.($row->is_admission=='n' ? "y" : "n").'">'.($row->is_admission=='n' ? "Set for Admission" : "Inactive for Admission").'</a>';
 														$btn .= '<div class="dropdown-divider"></div>';
 														$btn .= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->term_id.'" data-action="'.route('terms.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Activate" : "Inactivate").'</a>';
 													}
 
-													$btn .= '<div class="dropdown-divider"></div>';
-													$btn .= '<a href="'.route('terms.autoAssignActiveCourse',$row->term_id).'" class="dropdown-item auto-assign-active-course1" data-id="'.$row->term_id.'" data-action="'.route('terms.autoAssignActiveCourse',$row->term_id).'">Auto Assign Active Course</a>';
+													// $btn .= '<div class="dropdown-divider"></div>';
+													// $btn .= '<a href="'.route('terms.autoAssignActiveCourse',$row->term_id).'" class="dropdown-item auto-assign-active-course1" data-id="'.$row->term_id.'" data-action="'.route('terms.autoAssignActiveCourse',$row->term_id).'">Auto Assign Active Course</a>';
 													//$btn .= '<div class="dropdown-divider"></div>';
 
                           if(permissionCheck(['student_enroll','All Permission'])) {
@@ -342,11 +342,13 @@ class TermsController extends Controller
           DB::beginTransaction();
           try {
               $data = Terms::findOrFail($request->id);
-              $is_update = Terms::where('client_id',Auth::User()->client_id)->update(['is_admission'=>'n']);
-              $set_as_addmission_term = Terms::where('term_id',$request->id)->update(['is_admission'=>'y']);
+              //$is_update = Terms::where('client_id',Auth::User()->client_id)->update(['is_admission'=>'n']);
+              $set_as_addmission_term = Terms::where('term_id',$request->id)->update(['is_admission'=>$request->status]);
               DB::commit();
-							$status_change = ['module'=>__('adminstaticword.Term'),'title'=>$data->term_name];
-              return response()->json(['success' => ($data->is_active == 'y') ? trans('flash.StatusActive', $status_change) : trans('flash.StatusInactive', $status_change)]);
+              $data1 = Terms::findOrFail($request->id);
+
+							$status_change = ['module'=>__('adminstaticword.Term'),'title'=>$data1->term_name];
+              return response()->json(['success' => ($data1->is_admission == 'y') ? 'Registration Status - '. ' ' .trans('flash.StatusActive', $status_change) : 'Registration Status - '. ' ' .trans('flash.StatusInactive', $status_change)]);
           }   
           catch(Exception $e) {   
               DB::rollback(); 
@@ -844,25 +846,10 @@ class TermsController extends Controller
     else 
     {
 
+
+
       $this->data['term_details'] = DB::table('adm_trn_term')->select('term_name','term_id','start_date','end_date')->where(['client_id' => Auth::User()->client_id, 'term_id' => $term_id])->first();
 
-      /*$results = DB::table('adm_mst_university_program as up')
-      ->join('adm_mst_university_program_course as upc', 'up.university_program_id', '=', 'upc.university_program_id')
-      ->join('adm_mst_program as p', 'p.program_id', '=', 'upc.program_id')
-      ->join('adm_trn_term as t',function($join) use($term_id){
-      	$join->on('t.semester_type_id','p.semester_type_id')
-      	->where('t.term_id',$term_id);
-      });
-
-			if(!empty($parentChildAccount))
-			{
-			  $results = $results->whereIn('up.academic_struct_id',$parentChildAccount);
-			}
-      $results = $results->where('up.client_id', Auth::user()->client_id)
-      ->groupBy('up.university_program_id', 'upc.program_id')
-      ->select('up.university_program_id', 'up.name as uv_program', 'p.program_id', 'p.name as semester_name')
-      ->get();
-		  */
 
       $sub_con = '';
 
@@ -871,6 +858,7 @@ class TermsController extends Controller
 			  $sub_con = 'AND up.academic_struct_id in('.implode(',',$parentChildAccount).')';
 			}
 			//dd($sub_con);
+
 
       $results = DB::select("
 
@@ -892,9 +880,16 @@ class TermsController extends Controller
             INNER JOIN `adm_mst_university_program_course` AS `upc`
             ON
                 `up`.`university_program_id` = `upc`.`university_program_id`
+
+
+						INNER JOIN `adm_mst_university_program_course_semester` AS `upcs`
+            ON
+                `upc`.`university_program_course_id` = `upcs`.`university_program_course_id`
+
+
             INNER JOIN `adm_mst_program` AS `p`
             ON
-                `p`.`program_id` = `upc`.`program_id`
+                `p`.`program_id` = `upcs`.`program_id`
             INNER JOIN `adm_trn_term` AS `t`
             ON
                 `t`.`semester_type_id` = `p`.`semester_type_id` AND `t`.`term_id` = $term_id
@@ -902,18 +897,23 @@ class TermsController extends Controller
                 `up`.`client_id` = ".Auth::user()->client_id ."  ".$sub_con."  
             GROUP BY
                 `up`.`university_program_id`,
-                `upc`.`program_id`
+                `upcs`.`program_id`
         ) AS t1
         JOIN adm_mst_university_program_course AS upc
         ON
-            upc.university_program_id = t1.university_program_id AND upc.program_id = t1.program_id
+            upc.university_program_id = t1.university_program_id 
+
+        INNER JOIN `adm_mst_university_program_course_semester` AS `upcs`
+            ON
+                `upc`.`university_program_course_id` = `upcs`.`university_program_course_id` AND upcs.program_id = t1.program_id
         LEFT JOIN courses AS c
         ON
-            c.mst_courses_id = upc.mst_courses_id AND c.program_id = upc.program_id AND c.term_id = ".$term_id."
+            c.mst_courses_id = upc.mst_courses_id AND t1.program_id = upcs.program_id AND c.term_id = ".$term_id."
         GROUP BY
             t1.university_program_id,
             t1.program_id;
     	");
+
 
       $program_result = [];
       foreach ($results as $result) {

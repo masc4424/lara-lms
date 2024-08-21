@@ -113,7 +113,7 @@
     <table class="datatables-ajax table">
       <thead>
         <tr>
-          <th></th>
+          <!-- <th></th> -->
           <th>{{ __('adminstaticword.SlNo') }}</th>
           <th>{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Code') }}</th>
           <th>{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Name') }}</th>
@@ -133,6 +133,6 @@ var page = "{{__('adminstaticword.Course')}}",
     ajaxUrl = "{{route('course-mst.index')}}",
     ajaxUpdateStatusUrl = "{{route('course-mst.change_status')}}";
 </script>
-<script src='{{asset(theme."assets/page/course_master.js")}}'></script>
+<script src='{{asset(theme."assets/page/course_master.js?v=".time())}}'></script>
 <script src='{{asset(theme."assets/page/bulk_import/bulk_upload_course_master.js?v=".time())}}'></script>
 @endsection

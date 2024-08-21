@@ -27,28 +27,27 @@ class SectionModel extends Model
 
     public static function courseSection($course_id = null,$teacher_id=null,$parentChildAccountwithnull=[])
     {
-
-        //dd($course_id,$teacher_id,$parentChildAccountwithnull);
-
-        $course_section = DB::table('adm_trn_course_user as cu')
-                                      ->join('adm_mst_section as s','s.section_id','cu.section_id')
-                                      
-                                      ->where('cu.course_id',$course_id);
-                                      if($teacher_id)
-                                      {
-                                      $course_section = $course_section->where('cu.user_id',$teacher_id
-                                        ); 
-                                      }
-                                      if(!empty($parentChildAccountwithnull))
-                                      {
-                                        $course_section = $course_section->whereIn('s.academic_struct_id',$parentChildAccountwithnull);
-                                      }
-                                      $course_section =$course_section->groupBy('cu.section_id')
+      $course_section = DB::table('adm_trn_course_user as cu')
+                          ->join('adm_mst_section as s','s.section_id','cu.section_id');
+                          if($course_id)
+                          {
+                            $course_section = $course_section->where('cu.course_id',$course_id);
+                          }
+                          if($teacher_id)
+                          {
+                            $course_section = $course_section->where('cu.user_id',$teacher_id); 
+                          }
+                          if(!empty($parentChildAccountwithnull))
+                          {
+                            $course_section = $course_section->where(function($con) use($parentChildAccountwithnull){
+                              $con->whereIn('s.academic_struct_id',$parentChildAccountwithnull)->orWhereNull('s.academic_struct_id');
+                            });
+                          }
+      $course_section =$course_section->groupBy('cu.section_id')
                                       ->select(['cu.section_id','s.name'])
                                       ->orderBy('cu.section_id')
                                       ->get();
-
-        return  $course_section;                             
+      return  $course_section;                             
 
     }
 
@@ -64,5 +63,19 @@ class SectionModel extends Model
 
         return $course_users;
 
+    }
+
+    public static function getSectionListByCourse($course_id = null){
+      $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+
+        $section = DB::table('adm_trn_course_user as cu');
+        $section = $section->join('adm_mst_section', 'cu.section_id','adm_mst_section.section_id');
+        
+        $section = $section->where('cu.course_id', $course_id);
+        $section = $section->where('cu.user_id', Auth::user()->id);
+        
+        $section = $section->groupBy('adm_mst_section.section_id');
+        $section = $section->select('adm_mst_section.name','adm_mst_section.section_id')->get();
+        return $section;
     }
 }

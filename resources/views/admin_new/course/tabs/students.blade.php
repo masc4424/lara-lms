@@ -10,11 +10,10 @@
         {
           $activeSectionTotalStudent = (int)$course_user->total_student;
         }
-
         @endphp
         <li class="nav-item" role="presentation">
           <a href="{{route('course.section_student',[$row->id, $course_user->section_id])}}" class="nav-link @if($active_section->section_id==$course_user->section_id) active @endif" role="tab">
-            {{$course_user->name}} ({{(int)$course_user->total_student}})
+            {{$course_user->name}} (<span id="section_tab{{$course_user->section_id}}">{{(int)$course_user->total_student}}</span>)
           </a>
         </li>
         @endforeach
@@ -54,7 +53,7 @@
             <th></th>
             <th>{{ __('adminstaticword.Student') }} {{ __('adminstaticword.Name') }}</th>
             <th>{{ __('adminstaticword.Email') }}</th>
-            <th>Roll No</th>
+            <th>{{ __('adminstaticword.Student') }} {{ __('adminstaticword.ID') }}</th>
             <th class="text-center">{{ __('adminstaticword.Action') }}</th>
           </tr>
         </thead>
