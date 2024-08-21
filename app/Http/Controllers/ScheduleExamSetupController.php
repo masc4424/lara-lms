@@ -120,7 +120,10 @@ class ScheduleExamSetupController extends Controller
         $exam_schedule = $exam_schedule->where(function($con) use($user_id,$dependent_role_id,$top_lable,$role_id){
           $con->where('spah.user_id',$user_id);
           $con->orWhere('aet.teacher_id',$user_id);
-          $con->orWhere('e.approver_id',$dependent_role_id);
+           if($dependent_role_id)
+          {
+            $con->orWhere('e.approver_id',$dependent_role_id);
+          }
           if($top_lable == 1)
           {
            $con->orWhere('e.approver_id',$role_id); 
@@ -138,8 +141,12 @@ class ScheduleExamSetupController extends Controller
         
         $exam_schedule = $exam_schedule->where(function($con) use($user_id,$dependent_role_id,$top_lable,$role_id){
           $con->where('u.id',$user_id);
+          if($dependent_role_id)
+          {
+            $con->orWhere('e.approver_id',$dependent_role_id);
+          }
           
-          $con->orWhere('e.approver_id',$dependent_role_id);
+          
           if($top_lable == 1)
           {
            $con->orWhere('e.approver_id',$role_id); 
@@ -275,10 +282,7 @@ class ScheduleExamSetupController extends Controller
             $con = $con->where('adm_tran_examination.approver_status','y');
             $con = $con->where('adm_tran_examination.approver_id',$dependent_role_id);
           }
-          else
-          {
-            $con = $con->whereNull('adm_tran_examination.approver_id');
-          }
+          
          
         });
 
@@ -301,8 +305,12 @@ class ScheduleExamSetupController extends Controller
 
         $examinations = $examinations->where(function($con) use($dependent_role_id,$top_lable,$role_id){
           $con->where('adm_tran_examination.approver_status','y');
+          if($dependent_role_id)
+          {
+            $con->orWhere('adm_tran_examination.approver_id',$dependent_role_id);
+          }
         
-          $con->orWhere('adm_tran_examination.approver_id',$dependent_role_id);
+          
           if($top_lable == 1)
           {
            $con->orWhere('adm_tran_examination.approver_id',$role_id); 
@@ -4183,7 +4191,7 @@ class ScheduleExamSetupController extends Controller
 
 
 
-
+      $this->data['examination_configuration'] = ExaminationConfigurationModel::where('examination_configuration_id',$this->data['per_info']->examination_configuration_id)->first();
 
 
       $this->data['term_list'] = Terms::getClientTerms();
