@@ -34,7 +34,7 @@ class AnnouncementsContoller extends Controller
     if ($request->ajax()) {
 
 
-      $user_id = Auth::user()->id;
+          $user_id = Auth::user()->id;
           $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
           // Subquery for section
           $sectionSubquery = DB::table('adm_tran_announcements as a')
