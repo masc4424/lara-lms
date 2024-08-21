@@ -1,4 +1,8 @@
 @extends(view_teacher.'/layouts.master')
+@section('parent_url', 'javascript:void(0);')
+@section('parent_title', 'Reports & Analytics')
+@section('child_url', 'javascript:void(0);')
+@section('child_title', 'Course')
 @section('title', $title)
 @section('body')
 
@@ -21,63 +25,41 @@
     <div id="chapterTwo" class="accordion-collapse {{request()->_token ? 'collapsed show' : 'collapse'}} m-2" data-bs-parent="#courseContent">
 
 
-    <form action="{{ route('teacher.reports.course.attendance_list') }}" method="GET" enctype="multipart/form-data">
-    {{ csrf_field() }}
+      <form action="{{ route('teacher.reports.course.attendance_list') }}" method="GET" enctype="multipart/form-data">
+      {{ csrf_field() }}
 
-      <div class="row">
-        <div class="col-12">
-          <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 ">
-            <div class="col-md-6">
-              <div class="row m-2">
-                <div class="col-md-6">
-                  <select id="program_id" name="program_id" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="Semester" style="width:100%">
-                    <option value="">Select Semester</option>
-                    @foreach($program_list as $key=>$value)
-                    <option value="{{$value->program_id}}" {{request()->program_id == $value->program_id ? 'selected' : ''}}>{{$value->name}}</option>
-                    @endforeach
-                
-                  </select>
-                </div>
+      <div class="row">         
+           
+          {{--<div class="col-md-6">
+            <select id="program_id" name="program_id" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="Semester" style="width:100%">
+              <option value="">Select Semester</option>
+              @foreach($program_list as $key=>$value)
+              <option value="{{$value->program_id}}" {{request()->program_id == $value->program_id ? 'selected' : ''}}>{{$value->name}}</option>
+              @endforeach
+          
+            </select>
+          </div>--}}
+          <div class="col-md-6">
+            <select id="term_id" name="term_id" data-id="id" class="form-select select2 filter_data" data-next-id="course_id" data-next-url="{{route('teacher.course_by_term')}}" data-allow-clear="true" data-placeholder="Term" style="width:100%">
+              <option value="">Select Term</option>
 
-                <div class="col-md-6">
-                  <select id="term_id" name="term_id" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="Term" style="width:100%">
-                    <option value="">Select Term</option>
-
-                    @foreach($term_list as $key=>$value)
-                    <option value="{{$value->term_id}}" {{request()->term_id == $value->term_id ? 'selected' : ''}}>{{$value->term_name}}</option>
-                    @endforeach
-                
-                  </select>
-                </div>
-
-
-
-              </div>
-            </div>
-
-            <div class="col-md-6">
-              <div class="row m-2">
-
-                  
-                <div class="col-md-6">
-                  <select id="course_id" name="course_id" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="Course" style="width:100%">
-                    <option value="">Select Course</option>
-
-                    @foreach($course_list as $key=>$value)
-                    <option value="{{$value->id}}" {{request()->course_id == $value->id ? 'selected' : ''}}>{{$value->title}}</option>
-                    @endforeach
-                
-                  </select>
-                </div>
-
-
-            
-               
-              </div>
-            </div>
+              @foreach($term_list as $key=>$value)
+              <option value="{{$value->term_id}}" {{request()->term_id == $value->term_id ? 'selected' : ''}}>{{$value->term_name}}</option>
+              @endforeach
+          
+            </select>
           </div>
+            
+          <div class="col-md-6">
+            <select id="course_id" name="course_id" class="form-select select2" data-allow-clear="true" data-placeholder="Course" style="width:100%">
+              <option value="">Select Course</option>
 
-        
+              @foreach($course_list as $key=>$value)
+              <option value="{{$value->id}}" {{request()->course_id == $value->id ? 'selected' : ''}}>{{$value->title}}</option>
+              @endforeach
+          
+            </select>
+          </div>  
 
           <div class="modal-footer justify-content-center">
             <button type="submit" class="btn btn-primary waves-effect waves-light m-1">Search</button>
@@ -85,9 +67,7 @@
               Reset
             </a>
           </div>
-
         </div>
-      </div>
 
       </form>
 

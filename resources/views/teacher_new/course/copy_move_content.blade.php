@@ -70,7 +70,7 @@
             <div class="col-md-4">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.Term') }}  <span class="text-danger">*</span></label>
-                <select id="active_term" name="active_term" class="form-select filter_data select2" data-next-id="active_course" data-next-url="{{route('teacher.course_by_term')}}" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Term') }}">
+                <select id="active_term" data-id="id" name="active_term" class="form-select filter_data select2" data-next-id="active_course" data-next-url="{{route('teacher.course_by_term')}}" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Term') }}">
                   <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Term') }}</option>
                   @foreach($terms as $term)
                   <option value="{{$term->term_id}}">{{$term->term_name}}</option>

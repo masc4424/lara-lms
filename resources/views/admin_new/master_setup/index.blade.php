@@ -76,7 +76,7 @@
             </table>
           </div>
         @elseif($header->code == 'master_setup_faq')
-          <div class="card-datatable table-responsive @if($key==0) active @endif" data-ajax-url="{{route('master_setup.index')}}" data-header="{{$header->code}}" data-page="{{$header->name}}" style="width:100%">
+          <div class="card-datatable table-responsive @if($key==0) active @endif" data-ajax-url="{{route('master_setup.index')}}" data-header="{{$header->code}}" data-page="{{$header->name}}">
             <table class="datatables-{{$header->code}} table">
               <thead>
                 <tr>
@@ -116,11 +116,10 @@
 
 @section('scripts')
 <script src='{{asset(theme."assets/page/master_setup.js?v=".time())}}'></script>
-{{--<script src='{{asset(theme."assets/page/master_setup_faq_list.js?v=".time())}}'></script>!--}}
 
 @if(isset($code))
 <script type="text/javascript">
-  window.onload = function() {
+window.onload = function() {
   $('.{{$code}}').trigger('click');
 };
 </script>

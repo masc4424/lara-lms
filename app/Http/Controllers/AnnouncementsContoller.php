@@ -43,26 +43,31 @@ class AnnouncementsContoller extends Controller
       try
       {
         sleep(1);
-
+        $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
         $pages = DB::table('adm_tran_announcements as ca')
-                        ->leftJoin('users as u','u.id','ca.created_by')
-                        ->leftJoin('adm_mst_section as s','s.section_id','ca.section_id')
-                        ->leftJoin("courses as c",'c.id','ca.course_id')
-                        ->leftJoin("adm_mst_program as p",'p.program_id','ca.program_id')
+                      ->leftJoin('users as u','u.id','ca.created_by')
+                      ->leftJoin('adm_mst_section as s','s.section_id','ca.section_id')
+                      ->leftJoin("courses as c",'c.id','ca.course_id')
+                      ->leftJoin("adm_mst_program as p",'p.program_id','ca.program_id')
 
-                        ->where('ca.client_id', Auth::User()->client_id);
+                      ->where('ca.client_id', Auth::User()->client_id);
 
-                        if($request->course_id)
-                        {
+                      if(!empty($parentChildAccount)){
+                        $pages = $pages->where(function($con) use($parentChildAccount){
+                            $con->whereIn('ca.academic_struct_id',$parentChildAccount)->orWhereNull('ca.academic_struct_id');
+                          });
+                      }
 
-                          $pages = $pages->where('c.id',$request->course_id)
+                      if($request->course_id)
+                      {
+                        $pages = $pages->where('c.id',$request->course_id)
                         ->WhereNotNull('c.id');
-                        }
+                      }
 
 
-                        //->where('ca.course_id', $id)
-                      $pages = $pages->select(['announcements_id', 'ca.course_id', 'ca.name as title', 'ca.description','ca.is_active', 's.name as section_name'])
-                        ->selectRaw("CONCAT(u.fname, ' ', u.lname) AS created_by,p.name as program,c.title as course");  
+                      //->where('ca.course_id', $id)
+                    $pages = $pages->select(['announcements_id', 'ca.course_id', 'ca.name as title', 'ca.description','ca.is_active', 's.name as section_name'])
+                      ->selectRaw("CONCAT(u.fname, ' ', u.lname) AS created_by,p.name as program,c.title as course");  
         $pages = $pages->get();
         return DataTables::of($pages)
           ->addIndexColumn()
@@ -85,7 +90,7 @@ class AnnouncementsContoller extends Controller
 
                   if(permissionCheck(['announcement_update'])){ 
                     $btn.= '<div class="dropdown-divider"></div>
-                        <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->announcements_id.'" data-action="'.route('announcement.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>';
+                        <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->announcements_id.'" data-action="'.route('announcement.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Activate" : "Inactivate").'</a>';
                   }
 
                   if(permissionCheck(['announcement_delete'])){ 

@@ -180,6 +180,9 @@ class ExaminationModel extends Model
 		users.full_name,
 		users.dob,
 		users.email,
+		sch.name as school_name,
+		sect.name as section_name,
+		strm.name as stream,
 		t1.assign_exam_student_id,
 		sum(t1.get_marks) as actual_total_get_marks,
 		sum(t1.get_marks_) as original_total_get_marks,
@@ -193,6 +196,11 @@ class ExaminationModel extends Model
 		FROM adm_tran_assign_exam_student  as t2
 
 		JOIN users on t2.student_id = users.id and users.user_type='s'
+		JOIN adm_tran_program_student as ps on ps.user_id = users.id and ps.is_active = 'y'
+		left JOIN adm_mst_section as sch on ps.section_id = sch.section_id
+		left JOIN adm_mst_section as sect on ps.section_id_2 = sect.section_id 
+		left JOIN adm_mst_section as strm on ps.section_id_3 = strm.section_id 
+
 		JOIN
 		(
 		SELECT
@@ -298,17 +306,34 @@ class ExaminationModel extends Model
 
     }
 
-		public Static function getStudentsByExamination($client_id,$examination_id,$attendence_status_in_centre = 'p')
+		public Static function getStudentsByExamination($client_id,$examination_id,$attendence_status_in_centre = 'p',$section_id,$section_id_two,$section_id_three)
 		{
-			return DB::table('adm_tran_assign_exam_student as aes')
+			$student = DB::table('adm_tran_assign_exam_student as aes')
 									->join('users as u','u.id','aes.student_id')
+									->join('adm_tran_program_student as tps','tps.user_id','u.id')
+
+
 									->where('aes.client_id',$client_id)
 									->where('aes.examination_id',$examination_id)
 									->where('u.user_type','s')
 									->whereRaw("IF('".$attendence_status_in_centre."' = 'p', aes.attendence_status_in_centre = 'p', aes.attendence_status_in_centre != 'p')")
 									->groupBy('aes.assign_exam_student_id')
-									->select('aes.assign_exam_student_id','aes.attendence_status_in_centre','u.full_name','u.email')
-									->get();
+									->select('aes.assign_exam_student_id','aes.attendence_status_in_centre','u.full_name','u.email');
+
+			if($section_id)
+	        {
+	            $student =  $student->where('tps.section_id',$section_id);
+	        }
+	        if($section_id_two)
+	        {
+	            $student =  $student->where('tps.section_id_2',$section_id_two);
+	        }
+	        if($section_id_three)
+	        {
+	            $student =  $student->where('tps.section_id_3',$section_id_three);
+	        }
+
+			return $student = $student->get();
 									
 		}
 

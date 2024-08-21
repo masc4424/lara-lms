@@ -450,9 +450,9 @@ $client_info = App\ClientModel::getPerInfo();
                   <a class="nav-link dropdown-toggle hide-arrow" href="javascript:void(0);" data-bs-toggle="dropdown">
                     <div class="avatar avatar-online">
                       @if(Auth::User()['user_img'] != null && Auth::User()['user_img'] !='' && @file_exists(AWS_PATH.'/profile_img/'.Auth::user()['user_img']))
-                      <img src='{{AWS_PATH_SHOW}}/profile_img/{{Auth::User()["user_img"]}}' alt class="h-auto rounded-circle" />
+                      <img src='{{AWS_PATH_SHOW}}/profile_img/{{Auth::User()["user_img"]}}' alt class="rounded-circle" />
                       @else
-                      {!! default_user_profile_image(Auth::User()["short_name"],'rounded-circle') !!}
+                      <img src='{{ Avatar::create(Auth::User()["short_name"])->toBase64() }}' alt class="rounded-circle" />
                       @endif
                     </div>
                   </a>
@@ -461,12 +461,19 @@ $client_info = App\ClientModel::getPerInfo();
                       <a class="dropdown-item" href="{{route('user.my_profile')}}">
                         <div class="d-flex">
                           <div class="flex-shrink-0 me-3">
-                            <div class="avatar avatar-online">
+                            {{-- <div class="avatar avatar-online">
                               @if(Auth::User()['user_img'] != null && Auth::User()['user_img'] !='' && @file_get_contents(AWS_PATH_SHOW.'/profile_img/'.Auth::user()['user_img']))
                               <img src='{{AWS_PATH_SHOW}}/profile_img/{{Auth::User()["user_img"]}}' alt class="h-auto rounded-circle" />
                               @else
                               {!! default_user_profile_image(Auth::User()["short_name"],'rounded-circle') !!}
 
+                              @endif
+                            </div> --}}
+                            <div class="avatar avatar-online">
+                              @if(Auth::User()['user_img'] != null && Auth::User()['user_img'] !='' && file_exists(AWS_PATH.'/profile_img/'.Auth::user()['user_img']))
+                              <img src='{{AWS_PATH_SHOW}}/profile_img/{{Auth::User()["user_img"]}}' alt class="rounded-circle" />
+                              @else
+                              <img src='{{ Avatar::create(Auth::User()["short_name"])->toBase64() }}' alt class="rounded-circle" />
                               @endif
                             </div>
                           </div>
@@ -555,6 +562,11 @@ $client_info = App\ClientModel::getPerInfo();
                   </li>
                   @elseif(View::hasSection('breadcrumbs'))
                     @yield('breadcrumbs')
+                  @endif
+                  @if(View::hasSection('child_title'))
+                  <li class="breadcrumb-item">
+                    <a href="@yield('child_url')">@yield('child_title')</a>
+                  </li>
                   @endif
                   <li class="breadcrumb-item active">@yield('title')</li>
                 </ol>
@@ -654,7 +666,7 @@ $client_info = App\ClientModel::getPerInfo();
     <script src='{{asset(theme."assets/vendor/libs/jquery-validation/jquery.validate.min.js")}}'></script>
     <script src='{{asset(theme."assets/vendor/libs/jquery-validation/additional-methods.min.js")}}'></script>
     <script src='{{asset(theme."assets/vendor/libs/bs-stepper/bs-stepper.js")}}'></script>
-    <script src='{{asset(theme."assets/vendor/libs/@form-validation/umd/bundle/popular.min.js")}}'></script>
+    <script src='{{asset(theme."assets/vendor/libs/@form-validation/umd/bundle/teacher.popular.min.js")}}'></script>
     <script src='{{asset(theme."assets/vendor/libs/@form-validation/umd/plugin-bootstrap5/index.min.js")}}'></script>
     <script src='{{asset(theme."assets/vendor/libs/@form-validation/umd/plugin-auto-focus/index.min.js")}}'></script>
     <script src='{{asset(theme."assets/vendor/libs/toastr/toastr.js")}}'></script>

@@ -255,15 +255,14 @@ class User extends Authenticatable implements MustVerifyEmail
 
     public static function sendSingleOnboardEmail($mail_data)
     {
-      $setting = Setting::first();
-      if($setting->w_email_enable == 1){
+      if(checkMailConfiguration('single_user_onboarding_mail') == 'y') {
         try{
           $user = User::where('email', $mail_data['email'])->where('is_deleted', 'n')->first();
           // Create a password reset token for the user
           $token = Password::broker()->createToken($user); 
           $resetUrl = URL::temporarySignedRoute(
             'account.activation',
-            Carbon::now()->addMinutes(config('auth.passwords.users.expire')),
+            Carbon::now()->addMinutes(config('auth.passwords.users.activation_expire')),
             ['token' => $token, 'email' => $user->email]
           );
           $mail_data['client_name'] = "Adamas University's";
@@ -277,12 +276,12 @@ class User extends Authenticatable implements MustVerifyEmail
           return 2;
         }
       }
+      return 1;
     }
 
     public static function sendBulkOnboardEmail($mail_users, $user_type='staff')
     {
-      $setting = Setting::first();
-      if($setting->w_email_enable == 1){
+      if(checkMailConfiguration('bulk_user_onboarding_mail') == 'y') {
         try{
           if($user_type=='teacher') $fname = 'Professor';
           elseif($user_type=='student') $fname = 'Student';
@@ -294,13 +293,14 @@ class User extends Authenticatable implements MustVerifyEmail
             'action' => 'bulk'
           ];
           $mail_status = Mail::bcc($mail_users)->send(new WelcomeOnboard($mail_data));
-          //User::where('email',$mail_users)->update(['has_onboarding_mail_sent' => 'y']);
+          User::whereIn('email',$mail_users)->update(['has_onboarding_mail_sent' => 'y']);
           return 1;
         }
         catch(\Swift_TransportException $e){
           return 2;
         }
       }
+      return 3;
     }
 
     public function country()

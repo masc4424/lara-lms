@@ -81,11 +81,12 @@ class ForgotPasswordController extends Controller
           $token = Password::broker()->createToken($user); 
           $resetUrl = URL::temporarySignedRoute(
             'account.activation',
-            Carbon::now()->addMinutes(config('auth.passwords.users.expire')),
+            Carbon::now()->addMinutes(config('auth.passwords.users.activation_expire')),
             ['token' => $token, 'email' => $user->email]
           );
           $mail_data = [
             'fname' => $user->fname,
+            'client_name'=> "Adamas University's",
             'resetUrl' => $resetUrl
           ];
           try{
@@ -119,11 +120,14 @@ class ForgotPasswordController extends Controller
         return redirect()->route('new_password.email')->withErrors(['email'=> 'Token is invalid. Please enter your registered mail and try again']);
       }
 
-      if (Carbon::parse($passwordReset->created_at)->addMinutes(config('auth.passwords.users.expire'))->isPast()) {
+      if (Carbon::parse($passwordReset->created_at)->addMinutes(config('auth.passwords.users.activation_expire'))->isPast()) {
         // Handle the case where the token has expired
         return redirect()->route('new_password.email')->withErrors(['email'=> 'Token has expired. Please enter your registered mail and try again']);
       }
-      User::where('email', $request->email)->update(['verified' => 1]);
+      User::where('email', $request->email)->update([
+        'verified' => 1,
+        'email_verified_at' => Carbon::now(), // Sampurna 09/08/2024 to fix email/verify problem
+    ]);
       return view('auth.passwords.activation', $data);
     }
     
@@ -147,6 +151,7 @@ class ForgotPasswordController extends Controller
           );
           $mail_data = [
             'fname' => $user->fname,
+            'client_name'=> "Adamas University's",
             'resetUrl' => $resetUrl
           ];
           try{

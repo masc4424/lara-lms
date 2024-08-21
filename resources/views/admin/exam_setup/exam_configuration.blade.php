@@ -70,14 +70,14 @@ $have_grace_time = $exam_info ? $exam_info->have_grace_time : '';
 					<div class="col-md-6 d-flex">
 						<div class="form-group half-width">
 							<label for="exampleInputDetails">{{__('adminstaticword.HaveGraceTime')}} <span class="redstar">*</span> </label>
-							<select class="form-control js-example-basic-single" name="have_grace_time" id="have_grace_time" required>
+							<select class="form-control js-example-basic-single" name="have_grace_time" id="have_grace_time" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)" required>
 								<option value="off" {{$have_grace_time == 'off' ? 'selected' : ''}}>{{ __('adminstaticword.No') }}</option>
 								<option value="on" {{$have_grace_time == 'on' ? 'selected' : ''}}>{{ __('adminstaticword.Yes') }}</option>
 							</select>
 						</div>
 						<div class="form-group">
 							<label for="exampleInputDetails">{{__('adminstaticword.GraceTime')}} {{__('adminstaticword.InMinutes')}}</label>
-							<input type="number" step="1" min="1" name="grace_time" value="{{$grace_time}}" id="grace_time" class="form-control" placeholder=""  {{$have_grace_time == 'on' ? '' : 'disabled'}} >
+							<input type="number" step="1" min="1" name="grace_time" value="{{$grace_time}}" id="grace_time" class="form-control" placeholder=""  {{$have_grace_time == 'on' ? '' : 'disabled'}} oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)">
 						</div>
 					</div>
 					

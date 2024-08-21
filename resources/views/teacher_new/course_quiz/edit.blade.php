@@ -1,7 +1,15 @@
 @extends(view_teacher.'/layouts.master')
-@section('parent_url', route('teacher.course_contain_exam_setup'))
-@section('parent_title', __('adminstaticword.Quiz').' '. __('adminstaticword.Center'))
-@section('title', __('adminstaticword.Edit').' '. __('adminstaticword.Quiz'))
+@section('breadcrumbs')
+<li class="breadcrumb-item">
+  <a href="{{route('teacher.course.index')}}">Course</a>
+</li>
+@if(isset($course_details))
+<li class="breadcrumb-item">
+  <a href="{{route('teacher.course.content',$cid)}}">{{$course_details->title}}</a>
+</li>
+@endif
+@endsection
+@section('title', __('adminstaticword.New').' '. __('adminstaticword.Quiz'))
 @section('stylesheets')
 <style>
 .btn-check:checked + .btn-outline-primary, .btn-check:active + .btn-outline-primary, .btn-outline-primary:active, .btn-outline-primary.active, .btn-outline-primary.dropdown-toggle.show {
@@ -103,7 +111,7 @@
 						<div class="col-md-12">
 							<div class="form-group mb-3">
 								<label class="form-label" for="name">Full Marks<span class="text-danger">*</span></label>
-								<input type="text" name="total_marks" value="{{$per_info->total_marks}}" class="form-control" placeholder="">
+								<input type="text" name="total_marks" value="{{$per_info->total_marks}}" class="form-control" placeholder="" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)">
 							</div>
 						</div>
 
@@ -150,8 +158,8 @@
 								<div class="form-group mb-2">
 									<label class="form-label" for="publish_date">Publish Date<span class="text-danger">*</span></label>
 									<!-- <input type="text" name="publish_date" id="publish_date" value="" class="form-control datepicker-disable-past" placeholder=""> -->
-									<div class="input-group datepicker has-end-datepicker" id="datepickerStart" data-enddatepicker=".end-datepicker">
-										<input type="text" id="start_date" name="publish_date" class="form-control" placeholder="DD-MM-YYYY" value="{{date('d-m-Y',strtotime($per_info->publish_date))}}" autocomplete="off" data-input>
+									<div class="input-group datetimepicker datetimepicker-disable-past" id="datepickerStart" data-enddatepicker=".end-datepicker">
+										<input type="text" id="start_date" name="publish_date" class="form-control" placeholder="DD-MM-YYYY" value="{{date('d-m-Y H:i:s',strtotime($per_info->publish_date))}}" autocomplete="off" data-input>
 										<span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span>
 									</div>
 								</div>
@@ -161,8 +169,8 @@
 								<div class="form-group mb-2">
 									<label class="form-label" for="name">End Date<span class="text-danger">*</span></label>
 									<!-- <input type="text" name="end_date" value="" class="form-control datepicker-disable-past" placeholder=""> -->
-									<div class="input-group datepicker has-end-datepicker" id="datepickerStart" data-enddatepicker=".end-datepicker">
-										<input type="text" id="end_date" name="end_date" class="form-control" placeholder="DD-MM-YYYY" value="{{date('d-m-Y',strtotime($per_info->end_date))}}" autocomplete="off" data-input>
+									<div class="input-group has-end-datetimepicker datetimepicker datetimepicker-disable-past" id="datepickerStart" data-enddatepicker=".end-datepicker">
+										<input type="text" id="end_date" name="end_date" class="form-control" placeholder="DD-MM-YYYY" value="{{date('d-m-Y H:i:s',strtotime($per_info->end_date))}}" autocomplete="off" data-input>
 										<span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span>
 									</div>
 									

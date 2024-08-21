@@ -106,7 +106,7 @@ class CourseController extends Controller
                   $btn = '<div class="d-inline-block">
                           <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                           <div class="dropdown-menu dropdown-menu-end m-0">
-                              <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->id.'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Published" : "Unpublished").'</a>';
+                              <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->id.'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Publish" : "Unpublish").'</a>';
 
                               $btn.= '<div class="dropdown-divider"></div><a href="'.route('teacher_student_view.course.content',$row->id).'" class="dropdown-item change-status" data-id="'.$row->id.'">Student View</a>';
                               
@@ -946,19 +946,27 @@ class CourseController extends Controller
       if($request->assigned=='true')
       {
         $students = DB::table('adm_tran_course_student as cs')
+                      ->join('courses as c', 'c.id', 'cs.course_id')
+                      ->join('users as u', 'u.id', 'cs.user_id')
+
                       ->join('adm_trn_course_user as cu',function($join) use($sid){
 
                         $join->on('cu.course_id','cs.course_id')
                         ->where('cu.section_id',$sid);
                       })
-                      ->join('users as u','u.id','cs.user_id')
+                   
                       ->Join('adm_mst_section as s','s.section_id','cs.section_id')
-                      ->Join('adm_tran_program_student as ps','ps.user_id','cs.user_id')
+
+                      ->Join('adm_tran_program_student as ps', function($join) {
+                      $join->on('ps.user_id', 'cs.user_id')
+                      ->on('c.term_id', 'ps.term_id');
+                      })
+
                       ->where('cs.client_id', Auth::User()->client_id)
                       ->where('cu.user_id',Auth::User()->id)
                       ->where('cs.course_id', $id)
                       ->where('cs.section_id', $sid)
-                      ->groupBy('cu.user_id')
+                      ->groupBy('cs.user_id')
                       ->select(['course_student_id','email','identification_number as roll_no'])
                       ->selectRaw("CONCAT(u.fname, ' ', u.lname) AS student_name")->get();
           return DataTables::of($students)
@@ -1039,7 +1047,7 @@ class CourseController extends Controller
                 $btn = '<div class="d-inline-block">
                         <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                         <div class="dropdown-menu dropdown-menu-end m-0">
-                            <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->announcements_id.'" data-action="'.route('course.page_change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>
+                            <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->announcements_id.'" data-action="'.route('course.page_change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Activate" : "Inactivate").'</a>
                             <div class="dropdown-divider"></div>
                             <form class="form-delete" id="form_delete_'.$row->announcements_id.'" data-title="'.$row->title.'" action="'.route("teacher.course.destroy",$row->announcements_id).'" method="post">
                             '.csrf_field().'
@@ -1100,7 +1108,7 @@ class CourseController extends Controller
                 $btn = '<div class="d-inline-block">
                         <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                         <div class="dropdown-menu dropdown-menu-end m-0">
-                            <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->course_page_id.'" data-action="'.route('course.page_change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>
+                            <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->course_page_id.'" data-action="'.route('course.page_change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Activate" : "Inactivate").'</a>
                             <div class="dropdown-divider"></div>
                             <form class="form-delete" id="form_delete_'.$row->course_page_id.'" data-title="'.$row->title.'" action="'.route("teacher.course.delete_page", [$row->course_id,$row->course_page_id]).'" method="post">
                             '.csrf_field().'

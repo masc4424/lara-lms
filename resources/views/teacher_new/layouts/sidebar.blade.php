@@ -90,13 +90,14 @@
           <div data-i18n="{{ __('adminstaticword.CourseActivity') }}">{{ __('adminstaticword.CourseActivity') }}</div>
         </a>
       </li>
+      {{--
       <li class="menu-item {{ Nav::isRoute('teacher.reports.course_progress') }}">
         <a href="{{route('teacher.reports.course_progress')}}" class="menu-link">
           <div data-i18n="{{ __('adminstaticword.CourseProgress') }}">{{ __('adminstaticword.CourseProgress') }}</div>
         </a>
       </li>
 
-      {{--
+      
       <li class="menu-item {{ Nav::isRoute('teacher.reports.examination') }}">
         <a href="{{route('teacher.reports.examination')}}" class="menu-link">
           <div data-i18n="{{ __('adminstaticword.Examination') }}">{{ __('adminstaticword.Examination') }}</div>
@@ -246,6 +247,17 @@
     
     </ul>
   </li>--}}
+
+
+    <!-- Program -->
+    <li class="menu-item {{ Nav::isRoute('teacher.bulkimport.showimportfiles') }}">
+      <a href="{{route('teacher.bulkimport.showimportfiles','question')}}" class="menu-link">
+        <i class="menu-icon tf-icons ti ti-copy"></i>
+        <div data-i18n="Bulk Upload Details">Bulk Upload Details</div>
+      </a>
+    </li>
+
+
 
 
 </ul>

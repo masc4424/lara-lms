@@ -28,6 +28,10 @@
          
           <th>EMAIL</th>
 
+          <th>School Type</th>
+          <th>Section</th>
+          <th>Stream</th>
+
           @foreach($result_details[0]['result_details'] as $key1=>$value1)
 
           <th>{{$value1->group_name}}
@@ -57,6 +61,12 @@
             <td>{{$ch=$ch+1}}</td>
             <td> {{$value1['result_samary']->full_name}}</td>
             <td>{{$value1['result_samary']->email}}</td>
+
+            
+
+            <td>{{$value1['result_samary']->school_name}}</td>
+            <td>{{$value1['result_samary']->section_name}}</td>
+            <td>{{$value1['result_samary']->stream}}</td>
 
             @foreach($value1['result_details'] as $key2=>$value2)
 

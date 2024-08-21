@@ -47,7 +47,7 @@
       </li>
       <li class="nav-item">
         <a href="{{route('course.elective')}}" class="nav-link <?=$segment == "elective" ? "active" : "" ?>" role="tab">
-          Electives
+          Elective's
         </a>
       </li>
 
@@ -181,7 +181,7 @@
     <table class="datatables-ajax table">
       <thead>
         <tr>
-          <th></th>
+          <!-- <th></th> -->
           <th>{{ __('adminstaticword.Code') }}</th>
           <th>{{ __('adminstaticword.Name') }}</th>
           <th>{{ __('adminstaticword.Semester') }}</th>

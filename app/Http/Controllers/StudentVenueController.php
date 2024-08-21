@@ -150,7 +150,6 @@ class StudentVenueController extends Controller
       {
         $this->data['schedule_list'] = ExamScheduleModel::all();
 
-  
 
 
         $this->data['title'] = __('adminstaticword.Assign').' '.__('adminstaticword.Students');

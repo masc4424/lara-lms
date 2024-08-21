@@ -1,6 +1,18 @@
 @extends(view_admin.'/layouts.master')
-@section('parent_url', route('course_contain_exam_setup'))
-@section('parent_title', __('adminstaticword.Assignment_setting').' '. __('adminstaticword.Center'))
+@section('breadcrumbs')
+<li class="breadcrumb-item">
+  <a href="javascript:void(0);">Curriculum</a>
+</li>
+<li class="breadcrumb-item">
+  <a href="{{route('course.index')}}">Active Course</a>
+</li>
+@if(isset($course_details))
+<li class="breadcrumb-item">
+  <a href="{{route('course.content',$cid)}}">{{$course_details->title}}</a>
+</li>
+@endif
+@endsection
+
 @section('title', __('adminstaticword.Edit').' '. __('adminstaticword.Assignment_setting'))
 @section('stylesheets')
 <style>
@@ -191,7 +203,7 @@ $question_marks = isset($examination_configuration_details['question_marks']) ? 
 								</div>
 							</div>
 							<div class="form-group mt-2 px-1">
-								<input class="form-control effect_on question-marks" type="text" name="question_marks[0]" value="{{$question_marks}}"  placeholder="Enter the marks for each question" {{$have_same_marks != 'on' ? 'disabled' : ''}}/>
+								<input class="form-control effect_on question-marks" type="text" name="question_marks[0]" value="{{$question_marks}}"  placeholder="Enter the marks for each question" {{$have_same_marks != 'on' ? 'disabled' : ''}} oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)"/>
 							</div>
 						</div>
 
@@ -199,8 +211,8 @@ $question_marks = isset($examination_configuration_details['question_marks']) ? 
 							<div class="col-md col-xs-12" id="exam_schedule_type_container">
 								<div class="form-group mb-2">
 									<label class="form-label" for="publish_date">Publish Date<span class="text-danger">*</span></label>
-									<div class="input-group datepicker datepicker-disable-past has-end-datepicker" id="datepickerStart" data-enddatepicker=".end-datepicker">
-										<input type="text" id="start_date" name="publish_date" class="form-control" placeholder="DD-MM-YYYY" value="{{date('d-m-Y', strtotime($per_info->publish_date))}}" autocomplete="off" data-input>
+									<div class="input-group datetimepicker datetimepicker-disable-past" id="datepickerStart" data-enddatepicker=".end-datepicker">
+										<input type="text" id="start_date" name="publish_date" class="form-control" placeholder="DD-MM-YYYY" value="{{date('d-m-Y H:i:s', strtotime($per_info->publish_date))}}" autocomplete="off" data-input>
 										<span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span>
 									</div>
 								</div>
@@ -209,8 +221,8 @@ $question_marks = isset($examination_configuration_details['question_marks']) ? 
 							<div class="col-md col-xs-12" id="exam_schedule_type_container">
 								<div class="form-group mb-2">
 									<label class="form-label" for="name">Last Date to Submit<span class="text-danger">*</span></label>
-									<div class="input-group datepicker datepicker-disable-past has-end-datepicker" id="datepickerStart" data-enddatepicker=".end-datepicker">
-										<input type="text" id="end_date" name="end_date" class="form-control" placeholder="DD-MM-YYYY" value="{{date('d-m-Y', strtotime($per_info->end_date))}}" autocomplete="off" data-input>
+									<div class="input-group datetimepicker datetimepicker-disable-past" id="datepickerStart" data-enddatepicker=".end-datepicker">
+										<input type="text" id="end_date" name="end_date" class="form-control" placeholder="DD-MM-YYYY" value="{{date('d-m-Y H:i:s', strtotime($per_info->end_date))}}" autocomplete="off" data-input>
 										<span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span>
 									</div>
 									

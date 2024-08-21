@@ -45,6 +45,8 @@ use App\QuestionCategoriesModel;
 use App\ProgramModel;
 use App\CourseTemplateModel;
 use App\CourseStructureModel;
+use App\RemarkSearchKeyModel;
+use App\CommonModel;
 
 
 
@@ -71,21 +73,87 @@ class QuestionController extends Controller
                                 ->selectRaw("program_id, name as question, is_active, 'Semister II +5 more' AS question_type")
                                 ->get();*/
 
-        $questions = new QuestionModel;
-              $questions = $questions->leftJoin('adm_tran_question_tagging as tqt','tqt.question_id','adm_tran_question.question_id');
-             // $questions = $questions->leftJoin('adm_mst_question_type as qutype','qutype.question_type_id','adm_tran_question.question_type_id');
+        $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
 
-              $questions = $questions->leftJoin('adm_mst_question_type_label as qutype','qutype.question_type_label_id','adm_tran_question.question_type_label_id');
+          $questions = new QuestionModel;
+          $questions = $questions->join('adm_tran_question_tagging as tqt','tqt.question_id','adm_tran_question.question_id');
+          $questions = $questions->Join('courses as c','c.id','tqt.courses_id');
 
-              $questions = $questions->leftJoin('adm_tran_paragraph_contain as pc','pc.paragraph_contain_id','adm_tran_question.paragraph_contain_id');
+          $questions = $questions->join('adm_trn_course_user as cu',function($join){
+            $join->on('cu.course_id','c.id')
+            ->where('cu.user_id',Auth::user()->id);
+          });
 
-              $questions = $questions->joinSub('select paragraph_contain_id,min(question_id) as min_question_id
-             from adm_tran_question where paragraph_contain_id is not null group by paragraph_contain_id','minpgqt','minpgqt.paragraph_contain_id','=','adm_tran_question.paragraph_contain_id','left');
+          $questions = $questions->leftJoin('adm_mst_question_type_label as qutype','qutype.question_type_label_id','adm_tran_question.question_type_label_id');
+          $questions = $questions->leftJoin('adm_tran_paragraph_contain as pc','pc.paragraph_contain_id','adm_tran_question.paragraph_contain_id');
 
-              $questions = $questions->where('adm_tran_question.created_by',Auth::User()->id);
 
-              $programs = $questions->orderBy('pg_question_type_id','DESC')->select('adm_tran_question.question_id','adm_tran_question.question_txt as question_db','adm_tran_question.is_active','qutype.name as question_type','pc.contain',DB::raw("if(`pc`.`paragraph_contain_id` is not null,minpgqt.min_question_id,`tqt`.`question_id`) as pg_question_type_id"),'tqt.question_id as actual_question_id')->get();
+          $questions = $questions->joinSub('select paragraph_contain_id,min(question_id) as min_question_id
+          from adm_tran_question where paragraph_contain_id is not null group by paragraph_contain_id','minpgqt','minpgqt.paragraph_contain_id','=','adm_tran_question.paragraph_contain_id','left');
+          if($request->examination_name_id)
+          {
+            $questions =$questions->where('tqt.examination_name_id',$request->examination_name_id);
+          }
+          if($request->term_id)
+          {
+            $questions =$questions->where('c.term_id',$request->term_id);
+          }
+        
+          if($request->course_id)
+          {
+            $questions =$questions->where('tqt.courses_id',$request->course_id);
+          }
+          /*question label checking*/
+          if($request->input('label0'))
+          {
+            $questions =$questions->where('tqt.label-0',$request->input('label0'));
+          }
+          if($request->input('label1'))
+          {
+            $questions =$questions->where('tqt.label-1',$request->input('label1'));
+          }
+          if($request->input('label2'))
+          {
+            $questions =$questions->where('tqt.label-2',$request->input('label2'));
+          }
+          if($request->input('label3'))
+          {
+            $questions =$questions->where('tqt.label-3',$request->input('label3'));
+          }
+          if($request->input('label4'))
+          {
+            $questions =$questions->where('tqt.label-4',$request->input('label4'));
+          }
+          if($request->input('label5'))
+          {
+            $questions =$questions->where('tqt.label-5',$request->input('label5'));
+          }
+          if($request->input('label6'))
+          {
+            $questions =$questions->where('tqt.label-6',$request->input('label6'));
+          }
+          if($request->input('label7'))
+          {
+            $questions =$questions->where('tqt.label-7',$request->input('label7'));
+          }
+          $questions = $questions->where('adm_tran_question.client_id',Auth::User()->client_id);
+          $questions = $questions->where('adm_tran_question.question_type_id','!=',11);
 
+
+         // Temporary Commented - in future if required // 
+          /*if(!empty($parentChildAccount))
+          {
+            $questions = $questions->whereIn('c.academic_struct_id',$parentChildAccount);
+          }*/
+
+          $programs = $questions->groupBy('adm_tran_question.question_id')->orderBy('pg_question_type_id','DESC')->select('adm_tran_question.question_id','adm_tran_question.question_txt as question_db','adm_tran_question.is_active','qutype.name as question_type','pc.contain',DB::raw("if(`pc`.`paragraph_contain_id` is not null,minpgqt.min_question_id,`tqt`.`question_id`) as pg_question_type_id"),'tqt.question_id as actual_question_id')->get();
+          if($request->search['value'])
+          {
+             
+             
+
+            $programs = $programs->Where('adm_tran_question.question_txt', 'like', '%' . $request->search['value'] . '%')->get();
+          }
         return DataTables::of($programs)
                 ->addIndexColumn()
                 ->addColumn('action', function($row){
@@ -94,9 +162,9 @@ class QuestionController extends Controller
                               <div class="dropdown-menu dropdown-menu-end m-0 position-fixed">
 
 
-                              <a href="javascript:void(0);" class="dropdown-item form-open_question_show" data-action="'.route("ajax.viewQuestion",$row->question_id).'" data-title="'.__('adminstaticword.View').' '.__('adminstaticword.Question').'"><i class="text-primary ti ti-eye"></i> view</a>
+                              <a href="javascript:void(0);" class="dropdown-item form-open_question_show" data-action="'.route("ajax.viewQuestion",$row->question_id).'" data-title="'.__('adminstaticword.View').' '.__('adminstaticword.Question').'">view<i class="text-primary ti ti-eye"></i></a>
 
-                                <a href="javascript:;" class="dropdown-item change-status"  data-action="'.route('question.change_status').'" data-id="'.$row->question_id.'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>
+                                <a href="javascript:;" class="dropdown-item change-status"  data-action="'.route('question.change_status').'" data-id="'.$row->question_id.'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Activate" : "Inactivate").'</a>
                                 <div class="dropdown-divider"></div>
                                 <form class="form-delete" id="form_delete_'.$row->question_id.'" data-title="'.str_replace(['<p>', '</p>'], '', $row->question_db).'" action="'.route("teacher.question.delete",$row->question_id).'" method="post">
                                 '.csrf_field().'
@@ -138,10 +206,10 @@ class QuestionController extends Controller
     {
 
 
-
       $this->data['question_difficulty_option'] = QuestionDifficultyModel::getInfo();
       $this->data['examination_name_list'] = ExaminationNameModel::getClientExaminationName();
       $this->data['question_categories_list'] = QuestionCategoriesModel::getCategoriesName();
+      $this->data['remark_search_key_list'] = RemarkSearchKeyModel::where('client_id',Auth::user()->client_id)->get();
 
        
 
@@ -514,12 +582,13 @@ class QuestionController extends Controller
       }  
     }
 
-    public function edit(Request $request,$question_id)
+    public function edit(Request $request,$question_id,$sourse_from_id=null)
     {
 
 
 
       $this->data['question_header'] = QuestionModel::getInfo($question_id);
+      $this->data['sourse_from_id'] = $sourse_from_id;
 
       $this->data['paragraph_contain_id'] = $this->data['question_header']->paragraph_contain_id;
       if($this->data['paragraph_contain_id'])
@@ -598,7 +667,7 @@ class QuestionController extends Controller
       return view(view_teacher.'.question_bank.edit',$this->data);
     }
 
-    public function updatestore(Request $request,$question_id)
+    public function updatestore(Request $request,$question_id,$sourse_from_id=null)
     {
       $validator = Validator::make($request->all(), [
       'question_type_id'=>'required',
@@ -858,18 +927,34 @@ class QuestionController extends Controller
         }
         DB::commit();
 
-        if($question_id)
+        // if($question_id)
+        // {
+        //   return response()->json([
+        //    // 'error' => NULL,
+        //     'redirect'=>route('teacher.question.index')
+        //   ]);
+        // }
+        // else
+        // {
+        //   return response()->json([
+        //    // 'error' => NULL,
+        //     'redirect'=>route('teacher.question.index')
+        //   ]);
+        // }
+        Utils::question_base64_imageconvert($question_id);
+
+
+        
+        if($sourse_from_id)
         {
           return response()->json([
-           // 'error' => NULL,
-            'redirect'=>route('teacher.question.index')
+          'success' => true,'sourse_from_url'=>route("myexams.questionPaperTemplate",[$sourse_from_id,"preview"])
           ]);
         }
         else
         {
-          return response()->json([
-           // 'error' => NULL,
-            'redirect'=>route('teacher.question.index')
+           return response()->json([
+          'success' => true,'sourse_from_url'=>false
           ]);
         }
 

@@ -41,6 +41,7 @@
 <form class="form-send-onboarding-mail" id="form_send_onboarding_mail" action="{{route('user.send_onboarding_mail')}}" method="post">
   {{ csrf_field() }}
   <input type="hidden" name="user_type" value="{{$user_type}}"/>
+  <input type="hidden" name="action" value="bulk"/>
   <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
     <h5 class="card-header">{{ $title }}</h5>
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-2">

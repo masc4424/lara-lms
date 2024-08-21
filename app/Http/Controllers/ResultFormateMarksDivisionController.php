@@ -25,7 +25,7 @@ class ResultFormateMarksDivisionController extends Controller
 						$btn = '<div class="d-inline-block">
 										<a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
 										<div class="dropdown-menu dropdown-menu-end m-0">';
-										$btn .= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->result_formate_marks_divition_id.'" data-action="'.route('result_formate_marks_division.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>';
+										$btn .= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->result_formate_marks_divition_id.'" data-action="'.route('result_formate_marks_division.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Activate" : "Inactivate").'</a>';
 										$btn .= '<div class="dropdown-divider"></div>
 										<form class="form-delete" id="form_delete_'.$row->result_formate_marks_divition_id.'" data-title="'.__('adminstaticword.marks_division').'" action="'.route("result_formate_marks_division.delete",$row->result_formate_marks_divition_id).'" method="post">
 										'.csrf_field().'

@@ -33,7 +33,7 @@
 <form class="row g-2" id="validation-form" method="get" action="{{route('teacher.reports.attendance')}}" enctype="multipart/form-data">
   <div class="col-md-2 mb-3">
     <div class="form-group">
-      <select id="term_id" name="term_id" class="form-select select2 filter_data" data-next-id="course_id" data-next-url="{{route('teacher.course_by_term')}}" data-next-value="{{$course_id}}" data-allow-clear="true" data-placeholder="Term">
+      <select id="term_id" name="term_id" data-id="id" class="form-select select2 filter_data" data-next-id="course_id" data-next-url="{{route('teacher.course_by_term')}}" data-next-value="{{$course_id}}" data-allow-clear="true" data-placeholder="Term">
         <option value="">Term</option>
         @foreach($terms as $term)
         <option value="{{$term->term_id}}" {{($term->term_id==$term_id) ? 'selected' : ''}}>{{$term->term_name}}</option>
@@ -119,7 +119,7 @@
 <div class="card mt-2 text-center">
   <div class="card-body py-5">
     <h5 class="card-title">No Course Activity report lined up!</h5>
-    <p class="card-text">Please select a Term, Course & Section to view your exam reports !</p>
+    <p class="card-text">Please select a Term, Course & Section to view your attendence reports !</p>
   </div>
 </div>
 @endif

@@ -84,7 +84,7 @@
           <div class="col-4">
             <div class="mb-3">
               <label class="form-label" for="basic-default-country">{{__('adminstaticword.Venue')}}</label>
-              <select class="form-select select2" id="examination_schedule_venue" name="examination_schedule_venue"  data-placeholder="{{__('adminstaticword.All')}} {{__('adminstaticword.Venue')}}">
+              <select class="form-select select2" id="examination_schedule_venue" name="examination_schedule_venue"  data-placeholder="{{__('adminstaticword.All')}} {{__('adminstaticword.Venues')}}">
                 <option value="">{{__('adminstaticword.Select')}} {{__('adminstaticword.Venue')}}</option>
               </select>
             </div>

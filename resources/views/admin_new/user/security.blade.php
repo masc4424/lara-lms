@@ -62,6 +62,17 @@
               {{ __('adminstaticword.Account') }}
             </a>
           </li>
+          @if ($is_student)
+          <li class="nav-item me-2" role="presentation">
+            <a class="nav-link" 
+              href="{{$program_details}}" 
+              aria-selected="true" 
+              tabindex="-1">
+              <i class="tf-icons ti ti-circle ti-xs me-1"></i>
+              {{ __('adminstaticword.Program') }} {{ __('adminstaticword.Details') }}
+            </a>
+          </li>
+          @endif
           @if(isset($course_details))
           <li class="nav-item me-2" role="presentation">
             <a class="nav-link" 

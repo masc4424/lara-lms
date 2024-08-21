@@ -10,42 +10,42 @@ $(function () {
         searchPlaceholder: "Search "+page.toLowerCase()+" ",
       },
       columns: [
-        {data: 'question_id', width: '5%'},
+        // {data: 'question_id', width: '5%'},
         {data: 'question', name: 'question', width: '45%'},
         {data: 'question_type', name: 'question_type', width: '20%'},
-        //{data: 'is_active', name: 'is_active', width: '10%'},
+        {data: 'is_active', name: 'is_active', width: '10%'},
         
         {data: 'action', name: 'action', width: '15%', orderable: false, searchable: false, className: "text-center"}
       ],
       columnDefs  : [
-        {
-          targets: 0,
-          searchable: false,
-          orderable: false,
-          render: function (data, type, full, meta) {
-            return '<input type="checkbox" class="dt-checkboxes form-check-input" name="user_id[]" value="'+full.id+'">';
-          },
-          checkboxes: {
-            selectRow: true,
-            selectAllRender: '<input type="checkbox" class="form-check-input">'
-          }
-        },
         // {
-        //   targets: 3,
+        //   targets: 0,
+        //   searchable: false,
+        //   orderable: false,
         //   render: function (data, type, full, meta) {
-        //     var $status_number = full['is_active'];
-        //     var $status = {
-        //       'y': { title: 'Active', class: ' bg-label-success' },
-        //       'n': { title: 'Inactive', class: ' bg-label-danger' },
-        //     };
-        //     if (typeof $status[$status_number] === 'undefined') {
-        //       return data;
-        //     }
-        //     return (
-        //       '<span class="badge ' + $status[$status_number].class + '">' + $status[$status_number].title + '</span>'
-        //     );
+        //     return '<input type="checkbox" class="dt-checkboxes form-check-input" name="user_id[]" value="'+full.id+'">';
+        //   },
+        //   checkboxes: {
+        //     selectRow: true,
+        //     selectAllRender: '<input type="checkbox" class="form-check-input">'
         //   }
         // },
+        {
+          targets: 2,
+          render: function (data, type, full, meta) {
+            var $status_number = full['is_active'];
+            var $status = {
+              'y': { title: 'Active', class: ' bg-label-success' },
+              'n': { title: 'Inactive', class: ' bg-label-danger' },
+            };
+            if (typeof $status[$status_number] === 'undefined') {
+              return data;
+            }
+            return (
+              '<span class="badge ' + $status[$status_number].class + '">' + $status[$status_number].title + '</span>'
+            );
+          }
+        },
         // { 
         //   targets: 3 , 
         //   orderable:  false,

@@ -183,7 +183,7 @@ class CourseContainExamSetupController extends Controller
     } else {
       $this->data['order'] =  0;
       $this->data['dt_ajax_url'] = route('course_contain_exam_setup.getAjax');
-      $this->data['create_exam_btn'] = '<div class="create-btn"><a href="'.route('course_contain_exam_setup.create','exam').'" class="btn btn-primary" title="'.__('adminstaticword.create').' '.__('adminstaticword.Exam').'"><i class="fa fa-plus"></i> '. __('adminstaticword.create').' '. __('adminstaticword.Exam').'</a></div>';
+      $this->data['create_exam_btn'] = '<div class="create-btn"><a href="'.route('course_contain_exam_setup.create','exam').'" class="btn btn-primary" title="'.__('adminstaticword.create').' '.__('adminstaticword.exam').'"><i class="fa fa-plus"></i> '. __('adminstaticword.create').' '. __('adminstaticword.exam').'</a></div>';
       $this->data['create_quiz_btn'] = '<div class="create-btn"><a href="'.route('course_contain_exam_setup.create','quiz').'" class="btn btn-primary" title="'.__('adminstaticword.create').' '.__('adminstaticword.Quiz').'"><i class="fa fa-plus"></i> '. __('adminstaticword.create').' '. __('adminstaticword.Quiz').'</a></div>';
       $this->data['create_assignment_btn'] = '<div class="create-btn"><a href="'.route('course_contain_exam_setup.create','assignment').'" class="btn btn-primary" title="'.__('adminstaticword.create').' '.__('adminstaticword.Assignment').'"><i class="fa fa-plus"></i> '. __('adminstaticword.create').' '. __('adminstaticword.Assignment').'</a></div>';
       $this->data['count_details'] = ExaminationModel::where('status','on')->select('exam_type',DB::raw('count(exam_type) as count_details'))->groupBy('exam_type')->orderByRaw( "FIELD(exam_type,'e','q','a')")->get();
@@ -345,7 +345,33 @@ class CourseContainExamSetupController extends Controller
           $validator->errors()->add('name', 'Name already exist');
         });
       }
+      // Add validation for pass_marks
+      
+      if ($request->has('pass_marks') && $request->has('total_marks')) {
+          foreach ($request->input('pass_marks') as $index => $pass_mark) {
+            
+              $total_marks = $request->input('total_marks') ?? 0;
+              if ($pass_mark > $total_marks) {
+                  $validator->after(function ($validator) {
+                      $validator->errors()->add('pass_marks', 'Pass marks cannot exceed total marks');
+                  });
+                  break;
+              }
+          }
+      }
 
+      if ($request->has('max_attempt_question') && $request->has('total_number_question')) {
+        foreach ($request->input('max_attempt_question') as $index => $max_attempt_question) {
+            $total_number_question = $request->input('total_number_question')[$index] ?? 0;
+            if ($max_attempt_question > $total_number_question) {
+                $validator->after(function ($validator) {
+                    $validator->errors()->add('max_attempt_question', 'Max Attempt Questions cannot exceed Total number of Questions');
+                });
+                break;
+            }
+        }
+      }
+      
       if ($validator->fails()) {
         if($request->ajax())
         {
@@ -384,8 +410,8 @@ class CourseContainExamSetupController extends Controller
 
           'total_marks'=>$request->input('total_marks'),
 
-          'publish_date'=> !empty($request->input('publish_date')) ? date('Y-m-d', strtotime($request->input('publish_date'))) : null,
-          'end_date'=> !empty($request->input('end_date')) ? date('Y-m-d', strtotime($request->input('end_date'))) : null,
+          'publish_date'=> !empty($request->input('publish_date')) ? date('Y-m-d H:i:s', strtotime($request->input('publish_date'))) : null,
+          'end_date'=> !empty($request->input('end_date')) ? date('Y-m-d H:i:s', strtotime($request->input('end_date'))) : null,
 
           'submission_type'=> $request->input('submission_type'),
 
@@ -490,21 +516,22 @@ class CourseContainExamSetupController extends Controller
         else
         {
           Session::flash('error',trans('flash.AddErorr'));
-          return redirect(Route('teacher.course_contain_exam_setup'));
+          return redirect(Route('teacher.course.content',$slug[4]));
         }
       }
       catch(\Throwable  $e){ 
         //dd($e);
         DB::rollback(); 
         Session::flash('error',trans('flash.AddErorr'));
-        return redirect(Route('teacher.course_contain_exam_setup'));
+        //return redirect(Route('teacher.course_contain_exam_setup'));
+        return redirect(Route('teacher.course.content',$slug[4]));
       }
     }
     $this->data['title']="Create new question paper";
     $this->data['course_list'] = Course::getInfo();
     $this->data['exam_type'] = $request->type;
   	$this->data['exam_type_arr'] = ['exam'=>'e','quiz'=>'q','assignment'=>'a'];
-  	$this->data['exam_type_text'] = __('adminstaticword.Exam');
+  	$this->data['exam_type_text'] = __('adminstaticword.exam');
   	
   	$this->data['exam_config_ajax_url'] = route('teacher.course_contain_exam_setup.examConfiguationAjax');
     $this->data['cid'] = isset($slug[3]) && !empty($slug[4]) ? $slug[4] : '';
@@ -541,6 +568,31 @@ class CourseContainExamSetupController extends Controller
         $validator->after(function ($validator){
           $validator->errors()->add('name', 'Name already exist');
         });
+      }
+
+      // Add validation for pass_marks
+      if ($request->has('pass_marks') && $request->has('total_marks')) {
+        foreach ($request->input('pass_marks') as $index => $pass_mark) {
+            $total_marks = $request->input('total_marks') ?? 0;
+            if ($pass_mark > $total_marks) {
+                $validator->after(function ($validator) {
+                    $validator->errors()->add('pass_marks', 'Pass marks cannot exceed total marks');
+                });
+                break;
+            }
+        }
+      }
+
+      if ($request->has('max_attempt_question') && $request->has('total_number_question')) {
+        foreach ($request->input('max_attempt_question') as $index => $max_attempt_question) {
+            $total_number_question = $request->input('total_number_question')[$index] ?? 0;
+            if ($max_attempt_question > $total_number_question) {
+                $validator->after(function ($validator) {
+                    $validator->errors()->add('max_attempt_question', 'Max Attempt Questions cannot exceed Total number of Questions');
+                });
+                break;
+            }
+        }
       }
 
       if ($validator->fails()) {
@@ -586,8 +638,8 @@ class CourseContainExamSetupController extends Controller
 
           'total_marks'=>$request->input('total_marks'),
 
-          'publish_date'=> !empty($request->input('publish_date')) ? date('Y-m-d', strtotime($request->input('publish_date'))) : null,
-          'end_date'=> !empty($request->input('end_date')) ? date('Y-m-d', strtotime($request->input('end_date'))) : null,
+          'publish_date'=> !empty($request->input('publish_date')) ? date('Y-m-d H:i:s', strtotime($request->input('publish_date'))) : null,
+          'end_date'=> !empty($request->input('end_date')) ? date('Y-m-d H:i:s', strtotime($request->input('end_date'))) : null,
 
           'submission_type'=> $request->input('submission_type'),
 
@@ -691,15 +743,16 @@ class CourseContainExamSetupController extends Controller
         }
         else
         {
+          DB::rollback(); 
           Session::flash('error',trans('flash.AddErorr'));
-          return redirect(Route('teacher.course_contain_exam_setup'));
+          return redirect(Route('teacher.course.content',$slug[4]));
         }
       }
       catch(\Throwable  $e){ 
 
         DB::rollback(); 
         Session::flash('error',trans('flash.AddErorr'));
-        return redirect(Route('teacher.course_contain_exam_setup'));
+        return redirect(Route('teacher.course.content',$slug[4]));
       }
     }
   }
@@ -728,7 +781,7 @@ class CourseContainExamSetupController extends Controller
     $this->data['exam_type'] = $this->data['per_info']->exam_type ? $this->data['per_info']->exam_type :  'e';
     $this->data['exam_type_arr'] = ['e'=>'e','q'=>'q','a'=>'a'];
 
-    $this->data['exam_type_text'] = __('adminstaticword.Exam');
+    $this->data['exam_type_text'] = __('adminstaticword.exam');
 
     if($this->data['per_info']->exam_type == 'q') {
       $this->data['exam_type_text'] = __('adminstaticword.Quiz');
@@ -770,6 +823,31 @@ class CourseContainExamSetupController extends Controller
           $validator->errors()->add('name', 'Name already exist');
         });
       }
+      // Add validation for pass_marks
+      if ($request->has('pass_marks') && $request->has('total_marks')) {
+        foreach ($request->input('pass_marks') as $index => $pass_mark) {
+            $total_marks = $request->input('total_marks') ?? 0;
+            if ($pass_mark > $total_marks) {
+                $validator->after(function ($validator) {
+                    $validator->errors()->add('pass_marks', 'Pass marks cannot exceed total marks');
+                });
+                break;
+            }
+        }
+      }
+
+      if ($request->has('max_attempt_question') && $request->has('total_number_question')) {
+        foreach ($request->input('max_attempt_question') as $index => $max_attempt_question) {
+            $total_number_question = $request->input('total_number_question')[$index] ?? 0;
+            if ($max_attempt_question > $total_number_question) {
+                $validator->after(function ($validator) {
+                    $validator->errors()->add('max_attempt_question', 'Max Attempt Questions cannot exceed Total number of Questions');
+                });
+                break;
+            }
+        }
+      }
+
       if ($validator->fails()) {
         if($request->ajax())
         {
@@ -803,6 +881,9 @@ class CourseContainExamSetupController extends Controller
           'is_fixed_end_time'=>!empty($request->input('is_fixed_end_time'))?$request->input('is_fixed_end_time'):'off',
 
           //'is_template'=>'y',
+
+          'publish_date'=> !empty($request->input('publish_date')) ? date('Y-m-d H:i:s', strtotime($request->input('publish_date'))) : null,
+          'end_date'=> !empty($request->input('end_date')) ? date('Y-m-d H:i:s', strtotime($request->input('end_date'))) : null,
 
 
           'total_marks'=>$request->input('total_marks'),
@@ -920,14 +1001,15 @@ class CourseContainExamSetupController extends Controller
         else
         {
           Session::flash('error',trans('flash.AddErorr'));
-          return redirect(Route('teacher.course_contain_exam_setup'));
+          return redirect(Route('teacher.course.content',$cid));
+          
         }
       }
       catch(\Throwable  $e){ 
 
         DB::rollback(); 
         Session::flash('error',trans('flash.AddErorr'));
-        return redirect(Route('teacher.course_contain_exam_setup'));
+        return redirect(Route('teacher.course.content',$cid));
       }
     }
 
@@ -950,7 +1032,7 @@ class CourseContainExamSetupController extends Controller
     $this->data['exam_type'] = $this->data['per_info']->exam_type;
     $this->data['exam_type_arr'] = ['e'=>'e','q'=>'q','a'=>'a'];
 
-    $this->data['exam_type_text'] = __('adminstaticword.Exam');
+    $this->data['exam_type_text'] = __('adminstaticword.exam');
 
     $this->data['exam_name'] = ExaminationNameModel::getClientExaminationName();
 
@@ -959,6 +1041,9 @@ class CourseContainExamSetupController extends Controller
     $this->data['cid'] = $cid;
     $this->data['lid'] = $lid;
 
+    if($this->data['cid']) {
+      $this->data['course_details'] = Course::find($this->data['cid']);
+    }
     
 
     if($this->data['per_info']->exam_type == 'q') {
@@ -1016,6 +1101,32 @@ class CourseContainExamSetupController extends Controller
           $validator->errors()->add('name', 'Name already exist');
         });
       }
+
+      // Add validation for pass_marks
+      if ($request->has('pass_marks') && $request->has('total_marks')) {
+        foreach ($request->input('pass_marks') as $index => $pass_mark) {
+            $total_marks = $request->input('total_marks') ?? 0;
+            if ($pass_mark > $total_marks) {
+                $validator->after(function ($validator) {
+                    $validator->errors()->add('pass_marks', 'Pass marks cannot exceed total marks');
+                });
+                break;
+            }
+        }
+      }
+
+      if ($request->has('max_attempt_question') && $request->has('total_number_question')) {
+        foreach ($request->input('max_attempt_question') as $index => $max_attempt_question) {
+            $total_number_question = $request->input('total_number_question')[$index] ?? 0;
+            if ($max_attempt_question > $total_number_question) {
+                $validator->after(function ($validator) {
+                    $validator->errors()->add('max_attempt_question', 'Max Attempt Questions cannot exceed Total number of Questions');
+                });
+                break;
+            }
+        }
+      }
+      
       if ($validator->fails()) {
         if($request->ajax())
         {
@@ -1049,6 +1160,9 @@ class CourseContainExamSetupController extends Controller
           'is_fixed_end_time'=>!empty($request->input('is_fixed_end_time'))?$request->input('is_fixed_end_time'):'off',
 
           //'is_template'=>'y',
+
+          'publish_date'=> !empty($request->input('publish_date')) ? date('Y-m-d H:i:s', strtotime($request->input('publish_date'))) : null,
+          'end_date'=> !empty($request->input('end_date')) ? date('Y-m-d H:i:s', strtotime($request->input('end_date'))) : null,
 
 
           'total_marks'=>$request->input('total_marks'),
@@ -1166,14 +1280,15 @@ class CourseContainExamSetupController extends Controller
         else
         {
           Session::flash('error',trans('flash.AddErorr'));
-          return redirect(Route('teacher.course_contain_exam_setup'));
+          return redirect(Route('teacher.course.content',$cid));
+          
         }
       }
       catch(\Throwable  $e){ 
 
         DB::rollback(); 
         Session::flash('error',trans('flash.AddErorr'));
-        return redirect(Route('teacher.course_contain_exam_setup'));
+        return redirect(Route('teacher.course.content',$cid));
       }
     }
   }
@@ -1257,7 +1372,7 @@ class CourseContainExamSetupController extends Controller
 
    
   	$this->data['exam_type'] = $request->exam_type;
-  	$this->data['exam_type_text'] = __('adminstaticword.Exam');
+  	$this->data['exam_type_text'] = __('adminstaticword.exam');
   	if($request->exam_type == 'quiz') {
   		$this->data['exam_type_text'] = __('adminstaticword.Quiz');
   	} else if($request->exam_type == 'assignment') {
@@ -2488,7 +2603,7 @@ class CourseContainExamSetupController extends Controller
     $this->data['exam_type'] = $this->data['per_info']->exam_type;
     $this->data['exam_type_arr'] = ['e'=>'e','q'=>'q','a'=>'a'];
 
-    $this->data['exam_type_text'] = __('adminstaticword.Exam');
+    $this->data['exam_type_text'] = __('adminstaticword.exam');
 
     if($this->data['per_info']->exam_type == 'q') {
       $this->data['exam_type_text'] = __('adminstaticword.Quiz');
@@ -2624,8 +2739,10 @@ class CourseContainExamSetupController extends Controller
 
         $lebel_result_arr = DB::select('call Child_to_parent_course_structure('.$lid.')');
 
+        // Infuture Needed // Dont delete
+
 				/*question label checking*/
-				if(!empty($lebel_result_arr[0]->course_structure_id))
+				/*if(!empty($lebel_result_arr[0]->course_structure_id))
 				{
 				  $questions =$questions->where('tqt.label-0', $lebel_result_arr[0]->course_structure_id);
 				}
@@ -2656,7 +2773,7 @@ class CourseContainExamSetupController extends Controller
 				if(!empty($lebel_result_arr[7]->course_structure_id))
 				{
 				  $questions =$questions->where('tqt.label-7',$lebel_result_arr[7]->course_structure_id);
-				}
+				}*/
 
 
 				//$programs = $questions->selectRaw('adm_tran_question.question_txt as question_db,qutype.name as type,adm_tran_question.question_id,tqt.marks')->get();
@@ -2919,23 +3036,17 @@ class CourseContainExamSetupController extends Controller
 
           $exam_course_exam = DB::select('call cour_exam_examascontain('.$examination_id.','.$cid.','.$lid.','.Auth::User()->id.')');
 
-          //$per_formance = DB::select('call test_student_course_performance('.$structure->course_structure_id.','.Auth::User()->id.')');
+          $updateDate = DB::table('adm_tran_examination as ate')
+                      ->join('adm_mst_examination_configuration as amec', 'ate.exam_configuration_id', '=', 'amec.examination_configuration_id')
+                      ->where('ate.examination_id', $examination_id)
+                      ->update([
+                          'ate.start_time' => DB::raw('amec.publish_date'),
+                          'ate.end_at' => DB::raw('amec.end_date')
+                      ]);
 
-          /*
-          first insert : adm_tran_course_content
-
-          media_type_id = (8/9)
-
-          media title: exam name (first query from adm_tran_examination)
-          media_path:  examination_id.
-
-          /*course containt convert */
-
-          /*exam process auto complete  ->schule ,asssing student, asssigned teacher */
+         
 
           DB::commit();
-
-          //dd($exam_course_exam);
 
           if($request->ajax())
           {
@@ -2984,7 +3095,7 @@ class CourseContainExamSetupController extends Controller
     $this->data['exam_type'] = $this->data['per_info']->exam_type;
     $this->data['exam_type_arr'] = ['e'=>'e','q'=>'q','a'=>'a'];
 
-    $this->data['exam_type_text'] = __('adminstaticword.Exam');
+    $this->data['exam_type_text'] = __('adminstaticword.exam');
 
     if($this->data['per_info']->exam_type == 'q') {
       $this->data['exam_type_text'] = __('adminstaticword.Quiz');

@@ -134,10 +134,10 @@ class ExamVenueController extends Controller
         $this->data['paper'] = ExamScheduleDetailsModel::query()
         ->select('adm_tran_examination_schedule_details.*', 'c.title')
         ->join('courses as c', 'c.id', '=', 'adm_tran_examination_schedule_details.courses_id')
-        ->where('adm_tran_examination_schedule_details.examination_schedule_id', $id)
+        ->where('adm_tran_examination_schedule_details.examination_schedule_details_id', $id)
         ->get();
 
-
+        //dd($this->data['paper']);
 
         $this->data['id'] = $id;
         $this->data['venue'] = VenueModel::all();

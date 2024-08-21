@@ -39,9 +39,9 @@ class MytaskController extends Controller
 
   public function index(Request $request)
   {
-    if(!permissionCheck(['exam_management','All Permission'])){
-      return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
-    }
+    // if(!permissionCheck(['exam_management','All Permission'])){
+    //   return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
+    // }
     if ($request->ajax()) {
 
 
@@ -51,10 +51,12 @@ class MytaskController extends Controller
 
         SELECT
       ec.examination_configuration_id,
+      ec.end_date,
       adm_tran_examination.examination_id,
       `adm_tran_examination`.`name`,
 
       `adm_tran_examination`.`exam_type`,
+      `adm_tran_examination`.`end_at`,
       `adm_tran_examination`.`start_time`,
       adm_tran_examination.start_time AS schedule,
       CASE 
@@ -87,12 +89,13 @@ class MytaskController extends Controller
           ) AS t_s_status
       ON
           t_s_status.examination_id = adm_tran_examination.examination_id";
-                
-      $sql .= " WHERE DATE(adm_tran_examination.start_time) = CURDATE()";
+          
+        $sql .= " WHERE `adm_tran_examination`.`is_active` = 'y'";      
+     // $sql .= " WHERE DATE(adm_tran_examination.start_time) <= CURDATE()";
       if($request->exam_name)
       {
         $examName = $request->exam_name;
-        $sql .= " WHERE adm_tran_examination.name LIKE '%$examName%' AND adm_tran_examination.name IS NOT NULL";
+        $sql .= " AND adm_tran_examination.name LIKE '%".$examName."%' AND adm_tran_examination.name IS NOT NULL";
       }
 
       $sql .= " GROUP BY adm_tran_examination.examination_id";
@@ -105,23 +108,32 @@ $examinations = DB::select($sql);
  
 
       ->addColumn('action', function($row){
-
+        $currentDateTime = new \DateTime();
         
         if($row->is_active == 'n')
         {
-
-          $btn = ' <a href="'.route("teacher.examination.student_summary",$row->examination_id).'">
-
-          <button type="button" class="badge btn btn-warning waves-effect waves-light">Resume</button>
-
-          </a>';
+          if(($row->exam_type == 'a') || ($row->exam_type == 'q'))
+          {
+            $targetDateTime = new \DateTime($row->end_date);
+            if ($currentDateTime < $targetDateTime) {
+            $btn = ' <a href="#"><button type="button" class="badge btn btn-label-secondary waves-effect waves-light">Check Paper</button></a>';
+            }
+            else
+            {
+              $btn = '<a href="'.route("teacher.examination.student_summary_from_mytask",$row->examination_id).'"><button type="button" class="badge btn btn-warning waves-effect waves-light">Check Paper</button></a>';
+            }
+          }
+          else
+          {
+            $btn = ' <a href="'.route("teacher.examination.student_summary_from_mytask",$row->examination_id).'"><button type="button" class="badge btn btn-warning waves-effect waves-light">Check Paper</button></a>';
+          }
 
         }
         elseif($row->is_active == 'p')
         {
 
 
-          $btn = ' <a href="'.route("teacher.examination.student_summary",$row->examination_id).'">
+          $btn = ' <a href="'.route("teacher.examination.student_summary_from_mytask",$row->examination_id).'">
 
           <button type="button" class="badge btn btn-primary  waves-effect waves-light">Check Now</button>
 
@@ -132,7 +144,7 @@ $examinations = DB::select($sql);
         else
         {
 
-          $btn = ' <a href="'.route("teacher.examination.student_summary",$row->examination_id).'">
+          $btn = ' <a href="'.route("teacher.examination.student_summary_from_mytask",$row->examination_id).'">
 
           <button type="button" class="badge btn btn-info waves-effect waves-light">View Result</button>
 
@@ -173,15 +185,24 @@ $examinations = DB::select($sql);
 
         return $btn;
       })
-      ->addColumn('start_time', function($row){
-
-          $btn = date("d/m/Y",strtotime($row->start_time));
-     
+      ->addColumn('end_date', function($row){
+          if($row->exam_type == 'e')
+          {
+            $btn = date("d/m/Y",strtotime($row->end_at));
+          }
+          elseif($row->exam_type == 'q')
+          {
+            $btn = date("d/m/Y",strtotime($row->end_date));
+          }
+          elseif($row->exam_type == 'a')
+          {
+            $btn = date("d/m/Y",strtotime($row->end_date));
+          }
 
         return $btn;
       })
 
-       ->rawColumns(['duration','marks','action','exam_type','start_time','status'])
+       ->rawColumns(['duration','marks','action','exam_type','end_date','status'])
       ->make(true);
     } 
     else 

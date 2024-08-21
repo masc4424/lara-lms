@@ -29,648 +29,181 @@ $contain= isset($contain_info) ? $contain_info->contain : null;
 
 $paragraph_contain_id = isset($contain_info) ? $contain_info->paragraph_contain_id : null;
 ?>
-  <form action="{{ route('teacher.question.store') }}" method="POST" id="createquestionfrom" enctype="multipart/form-data">
-    {{ csrf_field() }}
-    <input type="hidden" name="paragraph_contain_id" id="paragraph_contain_id" value="{{$paragraph_contain_id}}">
-    <input type="hidden" name="library_id" value="{{$library_id}}">
-
-    <div class="row">
-      <div class="col-12">
-        <div class="accordion mt-2" id="courseContent">
-          <div class="card accordion-item active">
-            <div class="accordion-header" id="headingOne">
-              <button
-                id="nxt_1"
-                type="button"
-                class="accordion-button collapsed"
-                data-bs-toggle="collapse"
-                data-bs-target="#Basis_of_question"
-                aria-expanded="true"
-                aria-controls="Basis_of_question">
-                {{__('adminstaticword.Basis_of') }} {{__('adminstaticword.Question') }}
-              </button>
+<div id="wizard-validation" class="bs-stepper mt-2 linear">
+  <div class="bs-stepper-header">
+    <div class="step active" data-target="#account-details-validation">
+      <button type="button" class="step-trigger" aria-selected="true">
+        <span class="bs-stepper-circle">1</span>
+        <span class="bs-stepper-label mt-1">
+          <span class="bs-stepper-title">Question Type</span>
+          <span class="bs-stepper-subtitle">Choose Question Type</span>
+        </span>
+      </button>
+    </div>
+    <div class="line">
+      <i class="ti ti-chevron-right"></i>
+    </div>
+    <div class="step" data-target="#personal-info-validation">
+      <button type="button" class="step-trigger" aria-selected="false" disabled="disabled">
+        <span class="bs-stepper-circle">2</span>
+        <span class="bs-stepper-label">
+          <span class="bs-stepper-title">Question Tagging</span>
+          <span class="bs-stepper-subtitle">Choose category and enter marks</span>
+        </span>
+      </button>
+    </div>
+    <div class="line">
+      <i class="ti ti-chevron-right"></i>
+    </div>
+    <div class="step" data-target="#social-links-validation">
+      <button type="button" class="step-trigger" aria-selected="false" disabled="disabled">
+        <span class="bs-stepper-circle">3</span>
+        <span class="bs-stepper-label">
+          <span class="bs-stepper-title">Question Details</span>
+          <span class="bs-stepper-subtitle">Enter Question, Options and Hint</span>
+        </span>
+      </button>
+    </div>
+  </div>
+  <div class="bs-stepper-content">
+    <form class="submit-no-disable" id="wizard-validation-form" action="{{ route('teacher.question.store') }}" method="POST" onsubmit="return false" enctype="multipart/form-data">
+      {{ csrf_field() }}
+      <input type="hidden" name="paragraph_contain_id" id="paragraph_contain_id" value="{{$paragraph_contain_id}}">
+      <input type="hidden" name="library_id" value="{{$library_id}}">
+      <!-- Account Details -->
+      <div id="account-details-validation" class="content active dstepper-block fv-plugins-bootstrap5 fv-plugins-framework">
+        <div class="row g-3">
+          <div class="d-flex align-items-center mb-1">
+            <div class="form-check form-check-inline">
+              <input
+                class="form-check-input categories"
+                type="radio"
+                name="categories"
+                id="inlineRadio1"
+                value="iq" 
+                @if($paragraph_contain_id == null)checked @endif
+                />
+              <label class="form-check-label" for="inlineRadio1">Individual Question </label>
             </div>
-            <div id="Basis_of_question" class="accordion-collapse collapse show" data-bs-parent="#courseContent">
-              <div class="accordion-body py-3 border-top">
-                <div class="d-flex align-items-center mb-3">
-                  <div class="form-check form-check-inline">
-                    <input
-                      class="form-check-input categories"
-                      type="radio"
-                      name="categories"
-                      id="inlineRadio1"
-                      value="iq" 
-                      @if($paragraph_contain_id == null)checked @endif
-                      />
-                    <label class="form-check-label" for="inlineRadio1">Individual Question </label>
-                  </div>
-                  <div class="form-check form-check-inline">
-                    <input
-                      class="form-check-input categories"
-                      type="radio"
-                      name="categories"
-                      id="inlineRadio2"
-                      value="gq"
-                      @if($paragraph_contain_id != null)checked @endif 
-                      />
-                    <label class="form-check-label" for="inlineRadio2">Group Question</label>
-                  </div>
-                </div>
-                <div class="d-flex align-items-center mb-3  @if($paragraph_contain_id == null) d-none @endif" id="categories">
-                  <div class="col-md-12">
-                    <div class="form-group mb-3">
-                      <div><a href="{{Route('teacher.question.previous_contain')}}" id="Previous_contain" class="float-end form-label text-danger" for="formValidationName"> Click here to show all added questions </a></div>
-                      <textarea id="editor99" name="passage" rows="2" class="form-control editor passage" placeholder=""   @if($paragraph_contain_id == null) disabled @endif>{{$contain}}</textarea>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="d-flex align-items-center mb-1">
-                  <div class="col-md-12">
-                    <label for="select2Basic" class="form-label">Question Type</label>
-                    <select name="question_type_id" id="question_type_id" class="select2 form-select" data-allow-clear="true" required>
-                      <option value="none" selected disabled hidden> 
-                      Select a type of question
-                      </option>
-                      @foreach($question_type_option as $key=>$value)
-                      <option value="{{$value->id}}">{{$value->name}}</option>
-                      @endforeach
-                    </select>
-                  </div>
-                </div>
-
-                <div class="d-flex align-items-center mb-1">
-                  <div class="demo-inline-spacing"> 
-                    {{-- 
-
-                    <button  class="btn btn-info  previous" data-id="1" >
-                        <i class="ti ti-x ti-xs"></i>
-                        <span class="align-middle">Previous</span>
-                    </button>
-
-                    !--}}
-                    <label  class="btn btn-primary btn-sm next" data-id="1">
-                      <span class="align-middle">Next <i class="ti ti-corner-right-down ms-1"></i></span>
-                    </label>
-                  </div>
-                </div>
-
+            <div class="form-check form-check-inline">
+              <input
+                class="form-check-input categories"
+                type="radio"
+                name="categories"
+                id="inlineRadio2"
+                value="gq"
+                @if($paragraph_contain_id != null)checked @endif 
+                />
+              <label class="form-check-label" for="inlineRadio2">Group Question</label>
+            </div>
+            @if(!empty($remark_search_key_list))
+            <div class="col-md-5 form-check form-check-inline">
+              <select name="remark_search_key_id" id="remark_search_key_id" class="select2 form-select" data-allow-clear="true" >
+                <option value="none" selected disabled hidden> 
+                Select Your Remark Word
+                </option>
+                @foreach($remark_search_key_list as $key=>$value)
+                <option value="{{$value->remark_search_key_id}}">{{$value->key_word}}</option>
+                @endforeach
+              </select>
+            </div>
+            @endif
+          </div>
+          <div class="d-flex align-items-center mb-1  @if($paragraph_contain_id == null) d-none @endif" id="categories">
+            <div class="col-md-12">
+              <div class="form-group">
+                <div><a href="{{Route('teacher.question.previous_contain')}}" id="Previous_contain" class="float-end form-label text-danger" for="formValidationName"> Click here to show all added questions </a></div>
+                <div class="clearfix"></div>
+                <textarea id="editor99" name="passage" rows="2" class="form-control text-editor passage" placeholder=""   @if($paragraph_contain_id == null) disabled="disabled" @endif>{{$contain}}</textarea>
               </div>
             </div>
           </div>
-          <div class="card accordion-item" data-id="2">
-            <div class="accordion-header" id="headingTwo">
-              <button
-                id="nxt_2"
-                type="button"
-                class="accordion-button collapsed"
-                data-bs-toggle="collapse"
-                data-bs-target="#chapterTwo"
-                aria-expanded="false"
-                aria-controls="chapterTwo">
-                {{  __('adminstaticword.Question')}} {{  __('adminstaticword.Details')}}
-              </button>
-            </div>
-            <div id="chapterTwo" class="accordion-collapse collapse" data-bs-parent="#courseContent">
-              <div class="accordion-body py-3 border-top">
-                
-                <div id="question_body">
-
-                </div>
-
-
-
-                <div class="d-flex align-items-center mb-3">
-                  <div class="demo-inline-spacing"> 
-                    <label  class="btn btn-info  previous" data-id="2" >
-                        <span class="align-middle"><i class="ti ti-corner-left-up ms-1"></i> Previous</span>
-                    </label>
-                    <label  class="btn btn-primary  next" data-id="2">
-                        <span class="align-middle">Next <i class="ti ti-corner-right-down ms-1"></i></span>
-                    </label>
-                  </div>
-                </div>
-                
-              </div>
+          <div class="d-flex align-items-center mb-1">
+            <div class="col-md-12 wizerd-input">
+              <label for="select2Basic" class="form-label">Question Type</label>
+              <select name="question_type_id" id="question_type_id" class="select2 form-select" data-allow-clear="true" data-placeholder="Select one type of question">
+                <option value="">Select one type of question</option>
+                @foreach($question_type_option as $key=>$value)
+                <option value="{{$value->id}}">{{$value->name}}</option>
+                @endforeach
+              </select>
             </div>
           </div>
-          <div class="card accordion-item mb-0" data-id="3">
-            <div class="accordion-header" id="headingThree">
-              <button
-              id="nxt_3"
-                type="button"
-                class="accordion-button collapsed"
-                data-bs-toggle="collapse"
-                data-bs-target="#chapterThree"
-                aria-expanded="false"
-                aria-controls="chapterThree">
-                {{  __('adminstaticword.Related_to') }} {{  __('adminstaticword.Question') }}
-              </button>
-            </div>
-            <div id="chapterThree" class="accordion-collapse collapse" data-bs-parent="#courseContent">
-              <div class="accordion-body py-3 border-top">
-                
-                <div id="question_body1">
-                  {!!$course_question_difficulty_html!!}
-                </div>
-            
-          
-                
-                <div class="d-flex align-items-center mb-3">
-                  <div class="demo-inline-spacing"> 
-                    
-                    <label  class="btn btn-info  previous" data-id="3" >
-                        <span class="align-middle"><i class="ti ti-corner-left-up ms-1"></i> Previous</span>
-                    </label>
-
-                    
-                  </div>
-                </div>
-
-              </div>
-            </div>
+          <div class="col-12 d-flex justify-content-between">
+            <button class="btn btn-label-secondary btn-prev waves-effect" type="button" disabled="disabled">
+              <i class="ti ti-arrow-left me-sm-1 me-0"></i>
+              <span class="align-middle d-sm-inline-block d-none">Previous</span>
+            </button>
+            <button class="btn btn-primary btn-next waves-effect waves-light" type="button">
+              <span class="align-middle d-sm-inline-block d-none me-sm-1">Next</span>
+              <i class="ti ti-arrow-right"></i>
+            </button>
           </div>
         </div>
       </div>
-      <div class="col-12">
-        
-        <button name="submit" value="submit" type="submit" class="btn btn-primary mt-3 waves-effect waves-light float-end btn-submit" id="submit" disabled="disabled" data-id="2"><i class="ti ti-device-floppy me-1"></i> {{ __('adminstaticword.Save') }}</button>
-
-        <button name="submit" value="submit" type="submit" class="btn btn-primary btn-submit float-end m-2 mt-3 waves-effect waves-light" id="submit" disabled="disabled" data-id="1"><i class="ti ti-device-floppy me-1"></i> {{ __('adminstaticword.Save_addmore') }}</button>
-
-        <a href="{{ route('teacher.question.create') }}" class="btn btn-label-secondary cancel-subscription me-2 mt-3 waves-effect float-end"><i class="ti ti-refresh me-1"></i> {{ __('adminstaticword.Reset') }}</a>
+      <!-- Personal Info -->
+      <div id="personal-info-validation" class="content fv-plugins-bootstrap5 fv-plugins-framework">
+        <div class="row g-3">
+          <div id="question_body1">
+            {!!$course_question_difficulty_html!!}
+          </div>
+          <div class="col-12 d-flex justify-content-between">
+            <button class="btn btn-label-secondary btn-prev waves-effect" type="button">
+              <i class="ti ti-arrow-left me-sm-1 me-0"></i>
+              <span class="align-middle d-sm-inline-block d-none">Previous</span>
+            </button>
+            <button class="btn btn-primary btn-next waves-effect waves-light" type="button">
+              <span class="align-middle d-sm-inline-block d-none me-sm-1">Next</span>
+              <i class="ti ti-arrow-right"></i>
+            </button>
+          </div>
+        </div>
       </div>
-    </div>
-  </form>
+      <!-- Social Links -->
+      <div id="social-links-validation" class="content fv-plugins-bootstrap5 fv-plugins-framework">
+        <div class="row g-3">
+          <div id="question_body"></div>
+          <div class="col-12 d-flex justify-content-between">
+            <button class="btn btn-label-secondary btn-prev waves-effect" type="button">
+              <i class="ti ti-arrow-left me-sm-1 me-0"></i>
+              <span class="align-middle d-sm-inline-block d-none">Previous</span>
+            </button>
+            <div>
+              <button class="btn btn-primary waves-effect waves-light float-end btn-next btn-submit" data-id="1"><i class="ti ti-device-floppy me-1"></i> {{ __('adminstaticword.Save_addmore') }}</button>
+
+              <button class="btn btn-next btn-primary btn-submit float-end me-2 waves-effect waves-light" data-id="2"><i class="ti ti-device-floppy me-1"></i> {{ __('adminstaticword.Save') }}</button>
+            </div>
+            
+            <!-- <button class="btn btn-success btn-next btn-submit waves-effect waves-light">Submit</button> -->
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+<a href="{{ route('teacher.question.create') }}" class="btn btn-label-secondary cancel-subscription me-2 mt-3 waves-effect float-end"><i class="ti ti-refresh me-1"></i> {{ __('adminstaticword.Reset') }}</a>
  
 @endsection
 
 @section('scripts')
-
 <script>
-
-  var question_list_url = "{{route('teacher.question.index')}}";
-(function($) {
-  "use strict";
-  loadSelect2();
-
-  var save_more = false;
-
-  $('.btn-submit').on('click',function(){
-    if($(this).data('id') == 1) {
-      save_more = false;
-    } else {
-      save_more = true;
-    }
-    
-  });
-
-  $('.categories').on('click',function(){
-    var categories = $(this).val();
-    if(categories == 'gq')
-    {
-
-      $('#categories').removeClass('d-none');
-      $('#editor99').attr('disabled',false);
-
-    }
-    else
-    {
-      $('#categories').addClass('d-none');
-      $('#editor99').attr('disabled',true);
-
-    }
-    
-  });
-  /* Change Question id*/
-  $('#question_type_id').on('change',function(){
-    $('#question_body').html('');
-    $('.btn-submit').attr('disabled',true);
-    $('#download_template').attr('disabled',true);
-    var urlLike = "{{route('ajax.getQuestionTemplate')}}";
-    var question_type_id = $('#question_type_id').val();
-
-    $.ajax({
-      headers: {
-      'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-      },
-      type:"GET",
-      url: urlLike,
-      data: {question_type_id: question_type_id},
-      success:function(data){   
-        $('#question_body').append(data);
-        $('.btn-submit').attr('disabled',false);
-        $('#download_template').attr('disabled',false);
-        var table_lenth = $('#i').val();
-        table_lenth = parseInt(table_lenth)+2;
-        if($("#editor0").length>0) initCkeditor('editor0');
-        if($("#editor1").length>0) initCkeditor('editor1');
-
-
-
-
-
-
-
-
-        $(".js-example-basic-single").select2();
-      },
-      error: function(XMLHttpRequest, textStatus, errorThrown) {
-        console.log(XMLHttpRequest);
-      }
-    });
-  });
-
-  /* Download template */
-  $('#download_template').on('click',function(){
-    var urlLike = "{{route('teacher.question.export')}}?";
-    var subject_id = $('#subject_id').val();
-    var module_id = $('#module_id').val();
-    var chapter_id = $('#chapter_id').val();
-    var topic_id = $('#topic_id').val();
-    var question_type_id = $('#question_type_id').val();
-    var question_difficulty_id = $('#question_difficulty_id').val();
-    var i = $('#i').val();
-    var i_match = 'none';
-    if(question_type_id == 3){
-      var i_match = $('#i_match').val();
-    }
-    if(subject_id != 'none')
-    {
-      urlLike += "&subject_id="+subject_id ;
-    }
-    if(module_id != 'none')
-    {
-      urlLike += "&module_id="+module_id ;
-    }
-    if(chapter_id != 'none')
-    {
-      urlLike += "&=chapter_id"+chapter_id ;
-    }
-    if(topic_id != 'none')
-    {
-      urlLike += "&topic_id="+topic_id ;
-    }
-    if(question_type_id != 'none')
-    {
-      urlLike += "&question_type_id="+question_type_id ;
-    }
-    if(question_difficulty_id != 'none')
-    {
-      urlLike += "&question_difficulty_id="+question_difficulty_id ;
-    }
-    if(i != 'none')
-    {
-      urlLike += "&i="+i ;
-    }
-    if(i_match != 'none')
-    {
-      urlLike += "&i_match="+i_match;
-    }
-    location.href = urlLike;
-  });
-
-  /* Convert to Ckeditor on clicking text area input  */
-  $(document).on("click", ".text-editor", function() {
-    var editorID = $(this).attr('id');
-    initCkeditor(editorID);
-    //CKEDITOR.instances[editorID].destroy();
-  });
-
-  /* Remove dynamic option */
-  $('#question_body').on('click','#rem_qua',function(){
-    if($('#i').val()>1) {
-      var i = parseInt($('#i').val()) - 1;
-      $('#i').val(i);
-      $('#dynamic_table tbody tr:last-child').remove();
-      if($('#i').val()<=1) $("#rem_qua").prop("disabled",true);
-    }
-  });
-
-  /* Add dynamic option */
-  $('#question_body').on('click','#add_qua',function(){
-    var question_type_id = $('#question_type_id').val();
-    var i = parseInt($('#i').val()) + 1;
-    $('#i').val(i);
-    $("#rem_qua").prop("disabled",false);
-    var urlLike = "{{route('ajax.getQuestionRowTemplate')}}";
-    $.ajax({
-      headers: {
-      'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-      },
-      type:"GET",
-      url: urlLike,
-      data: {i:i,question_type:question_type_id,question_type_label_id:question_type_id},
-      success:function(data){   
-        $('#dynamic_table tbody').append(data);
-      },
-      error: function(XMLHttpRequest, textStatus, errorThrown) {
-        console.log(XMLHttpRequest);
-      }
-    });
-  });
-
-
-  /* Add dynamic answer option for matching*/
-  $('#question_body').on('click','#match_add_qua',function(){
-    var question_type_id = $('#question_type_id').val();
-    var i = parseInt($('#ans_i').val()) + 1;
-    $('#ans_i').val(i);
-    $("#match_rem_qua").prop("disabled",false);
-    var urlLike = "{{route('ajax.getMatchingQuestionRowTemplateAnswerOption')}}";
-    $.ajax({
-      headers: {
-      'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-      },
-      type:"GET",
-      url: urlLike,
-      data: {i:i,question_type:question_type_id},
-      success:function(data){   
-        $('#dynamic_table_match tbody').append(data);
-      },
-      error: function(XMLHttpRequest, textStatus, errorThrown) {
-        console.log(XMLHttpRequest);
-      }
-    });
-  });
-
-
-  /* Remove dynamic answer option for matching */
-  $('#question_body').on('click','#match_rem_qua',function(){
-    if($('#ans_i').val()>1) {
-      var i = parseInt($('#ans_i').val()) - 1;
-      $('#ans_i').val(i);
-      $('#dynamic_table_match tbody tr:last-child').remove();
-      if($('#ans_i').val()<=1) $("#match_rem_qua").prop("disabled",true);
-    }
-  });
-
-  /* Form Submit */
-  $('#createquestionfrom').on('submit',function(e){
-    e.preventDefault();
-    var urlLike = "{{route('teacher.question.store')}}";
-    var question_type_id = $('#question_type_id').val();
-    for(var instanceName in CKEDITOR.instances) {
-      CKEDITOR.instances[ instanceName ].updateElement();
-    }
-    $.ajax({
-      headers: {
-      'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-      },
-      type:"POST",
-      url: urlLike,
-      data: $(this).serialize(),
-      success:function(data){
-        var selectedCat = $('input[name="categories"]:checked').val();
-
-        if($.isEmptyObject(data.error)) {
-            
-
-          $('#paragraph_contain_id').val(data.paragraph_contain_id);
-          $('#question_type_id').change();
-
-          //Swal.fire({title: 'Success!',text: "Question added successfully.",icon: 'success',confirmButtonText: 'Ok'})
-          Swal.fire({
-            title: "Success",
-            text:  "Question added successfully",
-            icon: 'success',
-            customClass: {
-              confirmButton: 'btn btn-primary'
-            },
-            buttonsStyling: false
-          }).then(function (result) {
-            if (result.value) {
-              console.log(save_more);
-              if(save_more) {
-                window.location.href = question_list_url;
-              }
-            }
-          });
-          
-          // .then(function() {
-          //     window.location = data.redirect;
-
-          //   });
-          $('.btn-submit').prop('disabled', false);
-        }
-        else
-        {
-          
-          //Swal.fire({title: 'Error!',text: "Question no.",icon: 'warning',confirmButtonText: 'Ok'})
-          Swal.fire({
-                title: 'Warning',
-                text:  "Some error occurred. Please try again",
-                icon: 'warning',
-                customClass: {
-                  confirmButton: 'btn btn-primary'
-                },
-                buttonsStyling: false
-              });
-
-              $('.btn-submit').prop('disabled', false);
-        }
-      },
-      error: function(XMLHttpRequest, textStatus, errorThrown) {
-        console.log(XMLHttpRequest);
-      }
-    });
-  });
-
-  /*Today question*/
-  $('#question_body').on('click','#today_add_qustion',function(){
-    $('.modal-content').html('');
-    var urlLike = "{{route('ajax.todayAddQuestion')}}";
-    var question_type_id = $('#question_type_id').val();
-    $.ajax({
-      headers: {
-      'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-      },
-      type:"GET",
-      url: urlLike,
-      data: {question_type_id: question_type_id},
-      success:function(data){   
-        $('.modal-content').append(data);
-        
-        MathJax.Hub.Typeset();
-      },
-      error: function(XMLHttpRequest, textStatus, errorThrown) {
-        console.log(XMLHttpRequest);
-      }
-    });
-  });
-
-
-  $('#question_body').on('click','#select_previous_contain',function(){
-    $('.modal-content').html('');
-    var urlLike = "{{route('ajax.pragraphContain')}}";
-    
-    $.ajax({
-      headers: {
-      'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-      },
-      type:"GET",
-      url: urlLike,
-    
-      success:function(data){   
-        $('.modal-content').append(data);
-        MathJax.Hub.Typeset();
-      },
-      error: function(XMLHttpRequest, textStatus, errorThrown) {
-        console.log(XMLHttpRequest);
-      }
-    });
-  });
-
-  /*deficalty qution course*/
-  $('#question_body1').on('click','#rem_qua_difficulty',function(){
-    if($('#i_difficulty').val()>1)
-    {
-      var i = parseInt($('#i_difficulty').val()) - 1;
-      $('#i_difficulty').val(i);
-      $('#dynamic_course_mapping .box-custom:last-child').remove();
-      if($('#i_difficulty').val()<=1) $("#rem_qua_difficulty").prop("disabled",true);
-    }
-    
-  });
-
-  $('#question_body1').on('click','#add_qua_difficulty',function(){
-    var i = parseInt($('#i_difficulty').val()) + 1;
-    $('#i_difficulty').val(i);
-    $('#rem_qua_difficulty').prop('disabled',false);
-    var urlLike = "{{route('ajax.getDefficultyRow')}}";
-    $.ajax({
-      headers: {
-        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-      },
-      type:"GET",
-      url: urlLike,
-      data: {i:i},
-      success:function(data){   
-        $('#dynamic_course_mapping').append(data);
-        $(".js-example-basic-single").select2();
-      },
-      error: function(XMLHttpRequest, textStatus, errorThrown) {
-        console.log(XMLHttpRequest);
-      }
-    });
-  });
-
-  /*get hierarch_tagging*/
-  $('#question_body1').on('change','.hierarch_tagging',function() {
-    var hierarch_tagging = $(this);
-    var row = $(this).attr('data-row');
-
-    $('#dynamic_course_Structure_'+row).html('');
-
-    var dataSet = '';
-
-    var course_id = $(this).val();
-  
-    var urlLike = "{{route('ajax.getHierarchTagging')}}";
-    $.ajax({
-      headers: {
-        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-      },
-      type:"GET",
-      url: urlLike,
-      data: {course_id:course_id,row:row},
-      success:function(data) {
-        
-      $('#dynamic_course_Structure_'+row).append(data);
-        
-      },
-      error: function(XMLHttpRequest, textStatus, errorThrown) {
-        console.log(XMLHttpRequest);
-      }
-    });
-  });
-
-  /*Course structure label changing*/
-  $('#question_body1').on('change','.course_struct_opt',function() {
-    var course_struct_opt = $(this);
-    var row = $(this).attr('data-row');
-    console.log(row);
-
-    var child = $(this).attr('data-child');
-    var first_child = child;
-    var parent = $(this).attr('data-parent');
-    var course_template_id = $(this).attr('data-course_template_id');
-    var course_id = $(this).attr('data-course');
-
-    var parent_course_structure_id = $(this).val();
-
-    var child_id_val_opt = 'label_'+row+'_'+child;
-
-    var child_id_val = 'label_'+row+'_'+child;
-
-
-    /*Empty child label option*/
-
-    var fb = 0;
-    while(child != 0)
-    {
-    
-      $('#'+child_id_val).empty();
-      child = $('#'+child_id_val).attr('data-child');
-      child_id_val = 'label_'+row+'_'+child;
-      
-      /*fource brack*/
-      /*
-      fb = fb+1;
-      if(fb == 7)
-      {
-        child = 0;
-      }*/
-    }
-  
-    var urlLike = "{{route('ajax.getCourseStructChildOpt')}}";
-    $.ajax({
-      headers: {
-        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-      },
-      type:"GET",
-      url: urlLike,
-      data: {course_id:course_id,child:first_child,parent_course_structure_id:parent_course_structure_id},
-      success:function(data) {
-        $('#'+child_id_val_opt).append('<option value="" selected>Select a Option</option>');
-        $.each(data, function(i, v){
-            $('#'+child_id_val_opt).append('<option value="'+v.course_structure_id+'">'+v.title+'</option>');
-          });
-        
-      },
-      error: function(XMLHttpRequest, textStatus, errorThrown) {
-        console.log(XMLHttpRequest);
-      }
-    });
-  });
-
-  $('.next').on('click',function(){
-    if($(this).data('id') == 1) 
-    {
-      if($('#question_type_id').val() == null || $('#question_type_id').val() == '')
-      {
-        toastr.error("Please choose Question Type");
-      }
-      else
-      {
-        switchPrevOrNextElement($(this).data('id') + 1);
-      }
-    }
-    else if($(this).data('id') == 2)
-    {
-      $('#nxt_' + ($(this).data('id') + 1)).click();
-    }
-  });
-
-  $('.previous').on('click',function(){
-    switchPrevOrNextElement($(this).data('id') - 1);
-  });
-
-  function switchPrevOrNextElement(id)
-  {
-    $('#nxt_'+id).click();
-  }
-
-})(jQuery);
+  var routeQuestionTemplate = "{{route('ajax.getQuestionTemplate')}}",
+      routeQuestionRowTemplate = "{{route('ajax.getQuestionRowTemplate')}}",
+      routeMatchingQuestionRowTemplateAnswerOption = "{{route('ajax.getMatchingQuestionRowTemplateAnswerOption')}}",
+      routeRecentAddedQuestions = "{{route('ajax.todayAddQuestion')}}",
+      routeParagraphContent = "{{route('ajax.pragraphContain')}}",
+      routeDefficultyRow = "{{route('ajax.getDefficultyRow')}}",
+      routeHierarchTagging = "{{route('ajax.getHierarchTagging')}}",
+      routeCourseByProgramTerm = "{{route('ajax.program_term_course')}}",
+      routeCourseStructChildOpt = "{{route('ajax.getCourseStructChildOpt')}}",
+      routeDownloadTemplate = "{{route('teacher.question.export')}}?",
+      question_list_url = "{{route('teacher.question.index')}}",
+      routeStoreQuestion = "{{route('teacher.question.store')}}";
 </script>
+<script src='{{asset(theme."assets/page/teacher/question_create.js?v=".time())}}'></script>
+<style>
+  input[disabled], textarea[disabled], select[disabled], button[disabled] {
+    cursor: not-allowed;
+  }
+</style>
 @endsection

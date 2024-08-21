@@ -14,7 +14,7 @@
                       <tr>
                         <td class="pad" style="padding-bottom:5px;padding-left:10px;padding-right:10px;padding-top:10px;">
                           <div style="color:#B1AED1;font-family:Arial, 'Helvetica Neue', Helvetica, sans-serif;font-size:20px;line-height:120%;text-align:center;mso-line-height-alt:24px;">
-                            <p style="margin: 0; word-break: break-word;">Reset Password</p>
+                            <p style="margin: 0; word-break: break-word;">{{ __('email.reset_password_header') }}</p>
                           </div>
                         </td>
                       </tr>
@@ -82,7 +82,7 @@
                     <tr>
                       <td class="pad" style="padding-bottom:10px;padding-left:10px;padding-right:10px;">
                         <div style="color:#FFFFFF;font-family:'Roboto',Tahoma,Verdana,Segoe,sans-serif;font-size:34px;line-height:120%;text-align:left;mso-line-height-alt:40.8px;">
-                          <p style="margin: 0; word-break: break-word;">Please reset your password</p>
+                          <p style="margin: 0; word-break: break-word;">{{ __('email.reset_password_text') }}</p>
                         </div>
                       </td>
                     </tr>
@@ -92,7 +92,7 @@
                       <td class="pad" style="padding-bottom:10px;padding-left:10px;padding-right:10px;">
                         <div style="color:#FFFFFF;font-family:Arial, 'Helvetica Neue', Helvetica, sans-serif;font-size:14px;line-height:150%;text-align:left;mso-line-height-alt:21px;">
                           <p style="margin: 0; word-break: break-word;">Dear {{$user['fname']}}</p>
-                          <p style="margin: 0;">We have sent you this email in response to your request to reset your password on Adamas University's Learning Management System Platform!</p>
+                          <p style="margin: 0;">{{ __('email.reset_password_invitation_text',['client_name'=>$user['client_name']]) }}</p>
                           <p style="margin: 0; word-break: break-word;">____________________________</p>
                           <p style="margin: 0; word-break: break-word;">To reset your password, please follow the link below. The link is valid for 60min.</p>
                         </div>
@@ -114,7 +114,7 @@
                           <a href="{{$user['resetUrl']}}" style="background-color:#C362FF;border-bottom:0px solid transparent;border-left:0px solid transparent;border-radius:50px;border-right:0px solid transparent;border-top:0px solid transparent;color:#ffffff;display:inline-block;font-family:'Roboto', Tahoma, Verdana, Segoe, sans-serif;font-size:16px;font-weight:undefined;mso-border-alt:none;padding-bottom:5px;padding-top:5px;text-align:center;text-decoration:none;width:auto;word-break:keep-all;" target="_blank">
                             <span style="word-break: break-word; padding-left: 50px; padding-right: 50px; font-size: 16px; display: inline-block; letter-spacing: normal;">
                               <span style="word-break: break-word; line-height: 32px;">
-                                <strong>Reset password</strong>
+                                <strong>{{ __('email.reset_password_btn') }}</strong>
                               </span>
                             </span>
                           </a>

@@ -34,7 +34,7 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 
 		Route::any('/move/{id}','QuestionController@move')->name('teacher.question.move');
 
-		Route::any('/updatestore/{id}','QuestionController@updatestore')->name('teacher.question.updatestore');
+		Route::any('/updatestore/{id}/{sourse_from_id?}','QuestionController@updatestore')->name('teacher.question.updatestore');
 
 
 
@@ -158,6 +158,9 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 	});
 
 	Route::get('/student_summary/{id}','ExaminationContoller@studentSummary')->name('teacher.examination.student_summary');
+
+	Route::get('/student_summary_from_mytask/{id}','ExaminationContoller@studentSummary_from_mytask')->name('teacher.examination.student_summary_from_mytask');
+
 
 	Route::get('/holiday','HolidayContoller@index')->name('teacher.holiday.index');
 
@@ -324,6 +327,8 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 			Route::any('/blukImporStaff/{slug?}','BulkImportContoller@blukImporStaff')->name('teacher.bulkimport.blukImporStaff');
 			Route::any('/blukImportShowimportfiles/{type}','BulkImportContoller@showimportfiles')->name('teacher.bulkimport.showimportfiles');
 			Route::any('/blukImportShowimportdata/{type}/{id}','BulkImportContoller@showimportdata')->name('teacher.bulkimport.showimportdata');
+
+			Route::any('/blukImportShowimportLogdata/{type}/{id}','BulkImportContoller@showimportlogdata')->name('teacher.bulkimport.showimportlogdata');
 
 			Route::any('/blukImportIndividualData','BulkImportContoller@blukImportIndividualData')->name('teacher.bulkimport.blukImportIndividualData');
 

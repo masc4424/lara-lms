@@ -84,6 +84,7 @@ return [
     'AddErorr'=>'Your Information not save, Please try again',
     'NoPermission' => 'You Have No Permission to Access',
     'AttendanceRequired' => 'Attendance Required into the centre',
+    'updated' => ':module updated',
 
 
 

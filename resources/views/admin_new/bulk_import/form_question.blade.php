@@ -110,11 +110,11 @@
                                   $isTrueOpt = 0;
 
                                   if($row->c10 == 'MCQ (Multiple Choice Questions)'){
-                                    if($row->c6 =='Option'.$i){
+                                    if($row->c6 =='Option '.$i){
                                       $isTrueOpt = 1;
                                     }
                                   }elseif($row->c10 == 'MSQ (Multiple Select Questions)'){
-                                    if($row->c6 =='Option'.$i || $row->c7 =='Option'.$i || $row->c8 =='Option'.$i || $row->c9 =='Option'.$i){
+                                    if($row->c6 =='Option '.$i || $row->c7 =='Option '.$i || $row->c8 =='Option '.$i || $row->c9 =='Option '.$i){
                                       $isTrueOpt = 1;
                                     }  
                                     
@@ -128,9 +128,9 @@
                                     </td>
                                     <td> 
                                       @if($row->c10 == 'MSQ (Multiple Select Questions)')
-                                        <input class="form-check-input" type="checkbox" name="is_correct[]" id="inlineRadio{{$i}}" value="Option{{$i}}" @if($isTrueOpt == 1) checked @endif />
+                                        <input class="form-check-input" type="checkbox" name="is_correct[]" id="inlineRadio{{$i}}" value="Option {{$i}}" @if($isTrueOpt == 1) checked @endif />
                                       @else
-                                      <input class="form-check-input" type="radio" name="is_correct" id="inlineRadio{{$i}}" value="Option{{$i}}" @if($isTrueOpt == 1) checked @endif />
+                                      <input class="form-check-input" type="radio" name="is_correct" id="inlineRadio{{$i}}" value="Option {{$i}}" @if($isTrueOpt == 1) checked @endif />
                                       @endif
                                     </td>
                                   </tr>
@@ -149,6 +149,18 @@
               </div>
             </div>
           </div>
+
+
+         
+          <div class="row">
+            <div class="col-md-4">
+              <div class="form-group mb-3">
+                <label class="form-label" for="marks">Marks  <span class="text-danger">*</span></label>
+                <input type="text" value="{!! $row->c11 !!}" id="marks" name="marks" class="form-control" required>
+              </div>
+            </div>
+          </div>
+
 
           {{--<div class="row">
             <div class="col-md-12">

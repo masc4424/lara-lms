@@ -64,7 +64,7 @@ class OmpController extends Controller
                     <div class="dropdown-menu dropdown-menu-end m-0">
                     
                       <div class="dropdown-divider"></div>';
-                    $btn .=  '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->omp_details_id.'" data-action="'.route('omp.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>
+                    $btn .=  '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->omp_details_id.'" data-action="'.route('omp.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Activate" : "Inactivate").'</a>
                       <div class="dropdown-divider"></div>';
                       if(permissionCheck(['omp_delete','All Permission']))
                       {
@@ -184,7 +184,7 @@ class OmpController extends Controller
           {
             DB::commit();
 
-            Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.OMP')]));
+            Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.OMP')]));
             return redirect()->route('omp.index');
           }
        

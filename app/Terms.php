@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 use Auth;
 use DB;
+use App\CommonModel;
 
 class Terms extends Model
 {
@@ -16,9 +17,15 @@ class Terms extends Model
 
   public static function getClientTerms($client_id=null)
   {
+    $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
     $sql = new Terms();  
     $sql = $sql->where('client_id',Auth::User()->client_id);
+
     $sql = $sql->where('is_active','y');
+    if(!empty($parentChildAccount))
+    {
+      $sql = $sql->whereIn('academic_struct_id',$parentChildAccount);
+    }
     return $sql->get();      
   }
 
@@ -66,9 +73,13 @@ class Terms extends Model
                     ->groupBy('t.term_id')
                     ->get();
     } else {
-      $sql = new Terms();
-      return $sql->where('client_id', '=' , Auth::User()->client_id)
-									->get(['term_id','term_name']);
+      return Course::join('adm_trn_term as t','t.term_id','courses.term_id')
+                    ->select(['t.term_id', 't.term_name'])
+                    ->where('courses.client_id', '=' , Auth::User()->client_id)
+                    ->where('t.client_id', '=' , Auth::User()->client_id)
+                    ->where('t.is_active', '=' , 'y')
+                    ->groupBy('t.term_id')
+                    ->get();
     }
 
     
@@ -103,7 +114,11 @@ class Terms extends Model
   public static function autoAssignActiveCourse($term_id,$client_id,$user_id)
   {
     $result = DB::statement("INSERT INTO `courses`(`mst_courses_id`,`is_elective_course`,`course_type_id`,`award_id`,`term_id`,`program_id`,`client_id`,`academic_group_id`,`academic_struct_id`,`course_template_header_id`,`language_id`,`course_code`,`title`,`short_detail`,`detail`,`course_credits`,`featured`,`slug`,`type`,`duration`,`created_by`,`duration_type`,`have_theory_marks`,`theory_marks`,`have_practical_marks`,`practical_marks`,`have_viva_marks`,`viva_marks`,`have_internal_marks`,`internal_marks`,`l`,`p`,`t`,`is_active`)SELECT c.`mst_courses_id`,c.`is_elective_course`,c.`course_type_id`,c.`award_id`,t.`term_id`,p.`program_id`,c.`client_id`,c.`academic_group_id`,c.`academic_struct_id`,c.`course_template_header_id`,c.`language_id`,c.`course_code`,c.`name`,c.`short_detail`,c.`detail`,c.`course_credits`,c.`featured`,c.`slug`,c.`type`,c.`duration`," .$user_id." as created_by,c.`duration_type`,c.`have_theory_marks`,c.`theory_marks`,c.`have_practical_marks`,c.`practical_marks`,c.`have_viva_marks`,c.`viva_marks`,c.`have_internal_marks`,c.`internal_marks`,c.`l`,c.`p`,c.`t`,c.`is_active` FROM `adm_trn_term` AS t
-            JOIN adm_mst_program AS p ON t.semester_type_id = p.semester_type_id AND t.client_id = p.client_id JOIN adm_mst_university_program_course AS upc ON upc.program_id = p.program_id AND upc.is_active = 'y' JOIN adm_mst_courses AS c ON c.mst_courses_id = upc.mst_courses_id
+            JOIN adm_mst_program AS p ON t.semester_type_id = p.semester_type_id AND t.client_id = p.client_id JOIN adm_mst_university_program_course_semester AS upcs ON upcs.program_id = p.program_id AND upcs.is_active = 'y'
+
+            JOIN adm_mst_university_program_course AS upcs ON upc.university_program_course_id = p.university_program_course_id AND upc.is_active = 'y' 
+
+            JOIN adm_mst_courses AS c ON c.mst_courses_id = upc.mst_courses_id
                 left JOIN courses as cc on cc.mst_courses_id = c.mst_courses_id and cc.program_id = p.program_id and t.term_id = cc.term_id WHERE t.`term_id` = ".$term_id." and t.`client_id` = ".$client_id." and cc.id is  null GROUP BY upc.mst_courses_id;
       ");
     return $result;
