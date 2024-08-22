@@ -74,7 +74,7 @@ class AdminTeacherController extends Controller
                 ->on('r.id','asur.role_id');
                 })
                     ->leftJoin('adm_trn_client_role as cr','cr.client_role_id','r.client_role_id')
-                    ->where('users.user_type','t')->where('users.client_id',Auth::User()->client_id)
+                   
                     ->where('users.is_deleted','n');
 
                     if(!empty($parentChildAccount))
@@ -386,35 +386,32 @@ class AdminTeacherController extends Controller
        }
        DB::beginTransaction();
        try {
-         $input = $request->all();
-         $insertData['fname'] = $request->fname;
-         $insertData['mname'] = $request->mname;
-         $insertData['lname'] = $request->lname;
- 
-         $insertData['full_name'] =  trim($request->fname.($request->mname ? ' '.$request->mname : '').($request->lname ? ' '.$request->lname : ''));
- 
- 
-         //$insertData['email'] = $request->email;
-         $insertData['mobile'] = $request->mobile;
-         $insertData['dob'] = Carbon::createFromFormat('d-m-Y',$request->dob)->format('Y-m-d');
-         $insertData['employee_id'] = $request->employee_id;
-         $insertData['gender_id'] = $request->gender;
-         $insertData['address'] = $request->address;
-         $insertData['country_id'] = $request->country_id;
-         $insertData['state_id'] = $request->state_id;
-         $insertData['city_id'] = $request->city_id;
-         $insertData['pin_code'] = $request->pin_code;
-         $insertData['raddress'] = $request->raddress;
-         $insertData['rcountry_id'] = $request->rcountry_id;
-         $insertData['rstate_id'] = $request->rstate_id;
-         $insertData['rcity_id'] = $request->rcity_id;
-         $insertData['rpin_code'] = $request->rpin_code;
-         $insertData['email_verified_at'] = \Carbon\Carbon::now()->toDateTimeString();
-         $insertData['client_id'] = Auth::user()->client_id;
-         $insertData['status'] = $user->status;
-         $insertData['verified'] = $user->verified;
-         $insertData['detail'] = $request->detail;
-         $insertData['availability'] = $request->availability;
+          $input = $request->all();
+          $insertData['fname'] = $request->fname;
+          $insertData['mname'] = $request->mname;
+          $insertData['lname'] = $request->lname;
+          $insertData['full_name'] =  trim($request->fname.($request->mname ? ' '.$request->mname : '').($request->lname ? ' '.$request->lname : ''));
+          //$insertData['email'] = $request->email;
+          $insertData['mobile'] = $request->mobile;
+          $insertData['dob'] = Carbon::createFromFormat('d-m-Y',$request->dob)->format('Y-m-d');
+          $insertData['employee_id'] = $request->employee_id;
+          $insertData['gender_id'] = $request->gender;
+          $insertData['address'] = $request->address;
+          $insertData['country_id'] = $request->country_id;
+          $insertData['state_id'] = $request->state_id;
+          $insertData['city_id'] = $request->city_id;
+          $insertData['pin_code'] = $request->pin_code;
+          $insertData['raddress'] = $request->raddress;
+          $insertData['rcountry_id'] = $request->rcountry_id;
+          $insertData['rstate_id'] = $request->rstate_id;
+          $insertData['rcity_id'] = $request->rcity_id;
+          $insertData['rpin_code'] = $request->rpin_code;
+          $insertData['email_verified_at'] = \Carbon\Carbon::now()->toDateTimeString();
+          $insertData['client_id'] = Auth::user()->client_id;
+          $insertData['status'] = isset($request->status) ? 1 : 0;
+          $insertData['verified'] = isset($request->verified) ? 1 : 0;
+          $insertData['detail'] = $request->detail;
+          $insertData['availability'] = $request->availability;
  
          /*$insertData['last_login_auth_struct'] = $request->academic_struct_id;
          $insertData['academic_group_id'] = $request->academic_group_id;
@@ -422,8 +419,8 @@ class AdminTeacherController extends Controller
  
          $insertData['role']=$request->role ? $request->role : DB::table('roles')->where('client_id',Auth::User()->client_id)->where('is_teacher_spacific','y')->orderBy('id','asc')->first()->id;*/
          
-         $isUpdate = $user->where('id',$id)->update($insertData);
-         $insertId = $id;
+          $isUpdate = $user->where('id',$id)->update($insertData);
+          $insertId = $id;
  
          /* Employee Details */
          // $employeeData['employee_id']=$request->employee_id;

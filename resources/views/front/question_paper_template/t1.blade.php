@@ -124,6 +124,7 @@ body {
 	</button>
 </div>
     <script src="{{ asset('theme/assets/vendor/libs/jquery/jquery.js') }}"></script>
+
 <script type="text/javascript">
 	// window.onload = addPageNumbers;
 	// function addPageNumbers() {
@@ -154,5 +155,7 @@ $("#print_button").click(function(){
   window.location.reload(true);
 });
 </script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/MathJax.js?config=TeX-MML-AM_CHTML" async></script>
+
 </body>
 </html>
