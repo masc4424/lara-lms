@@ -67,7 +67,7 @@ class HomeController extends BaseController
 				"email" => $user->email,
 				"user_img" => $user_img,
 				"created_at" => $user->created_at,
-				"status" => $user->status,
+				"status" => (int) $user->status,
 				"uniqueId" => null,
 			];
 			return $this->sendResponse($this->data,'', 'array');
