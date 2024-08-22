@@ -484,8 +484,8 @@ class UserController extends Controller
         $insertData['academic_struct_id'] = $request->academic_struct_id;
         $insertData['academic_group_id'] = $request->academic_group_id;*/
 
-        $insertData['status'] = $user->status;
-        $insertData['verified'] = $user->verified;
+        $insertData['status'] = isset($request->status) ? 1 : 0;
+        $insertData['verified'] = isset($request->verified) ? 1 : 0;
         $insertData['detail'] = $request->detail;
         $insertData['updated_at'] = date('Y-m-d H:i:s');
         $insertData['availability'] = $request->availability;
