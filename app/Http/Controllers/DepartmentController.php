@@ -108,19 +108,11 @@ class DepartmentController extends Controller
                 ,p.name as sem_name
             FROM
                 adm_mst_university_program AS up
-
-                
-                JOIN adm_mst_university_program_course as upc on upc.university_program_id = up.university_program_id
-
-                join adm_mst_university_program_course_semester as upcs on upcs.university_program_course_id = upc.university_program_course_id
-                
+                JOIN adm_mst_university_program_course as upc ON upc.university_program_id = up.university_program_id
+                JOIN adm_mst_university_program_course_semester as upcs ON upcs.university_program_course_id = upc.university_program_course_id
                 JOIN adm_mst_courses as c ON c.mst_courses_id = upc.mst_courses_id
-
-
                 JOIN adm_mst_program as p ON p.program_id = upcs.program_id
-
-                LEFT JOIN adm_mst_course_type as ct on ct.course_type_id = c.course_type_id
-                
+                LEFT JOIN adm_mst_course_type as ct ON ct.course_type_id = c.course_type_id
             WHERE
                 upc.is_active = "y" AND up.university_program_id = '.$program_id.'
             ORDER BY up.university_program_id,p.program_id';

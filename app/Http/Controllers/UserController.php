@@ -484,8 +484,8 @@ class UserController extends Controller
         $insertData['academic_struct_id'] = $request->academic_struct_id;
         $insertData['academic_group_id'] = $request->academic_group_id;*/
 
-        $insertData['status'] = $user->status;
-        $insertData['verified'] = $user->verified;
+        $insertData['status'] = isset($request->status) ? 1 : 0;
+        $insertData['verified'] = isset($request->verified) ? 1 : 0;
         $insertData['detail'] = $request->detail;
         $insertData['updated_at'] = date('Y-m-d H:i:s');
         $insertData['availability'] = $request->availability;
@@ -1664,6 +1664,27 @@ class UserController extends Controller
 
           DB::select('call parent_to_child_account_structure('.Auth::User()->id.')');
 
+
+
+
+          $result = User::select('users.last_login_role', 'cr.role_name')
+          ->join('roles as r', 'r.name', '=', 'users.last_login_role')
+          ->join('adm_trn_client_role as cr', 'cr.client_role_id', '=', 'r.client_role_id')
+          ->where('users.id', Auth::User()->id);
+
+
+
+          if($result->count() > 0)
+          {
+
+            Session::put('current_role', $result->first()->role_name);
+
+          
+          }
+          else
+          {
+            session(['current_role' => 'Client']); 
+          }
 
 
           return response()->json(['success' => trans('flash.Updated',['module'=> "Account & Role"]), 'success_details' => trans('flash.DeletedSuccessfully',['title'=>"Role"])]);

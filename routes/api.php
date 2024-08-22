@@ -72,6 +72,12 @@ Route::prefix('arivoo')->group(function (){
 		Route::post('getTermReport','Api\ReportController@getTermReport');
 		Route::post('getAttendanceReport','Api\ReportController@getAttendanceReport');
 
+
+		/* FAQ */
+		Route::get('faqcategory', 'Api\FaqController@faqCategory');
+		Route::get('getFaqs', 'Api\FaqController@getFaqs');
+
+
 	});
 
 });
