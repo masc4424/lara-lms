@@ -1,0 +1,129 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Http\Controllers\Api\BaseController;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\URL;
+use Laravel\Passport\Client;
+
+use DB;
+use Validator;
+use App\FaqCategoryModel;
+use App\FaqModel;
+
+class FaqController extends BaseController
+{
+
+	protected $data;
+	private 	$client;
+
+	public function __construct()
+	{
+		$this->data = [];
+		$this->client = Client::find(2);
+	}
+
+
+	public function faqCategory(Request $request)
+	{
+    
+		try {
+
+      $faqCategories = FaqCategoryModel::select([
+             'adm_mst_faq_categories.faq_categories_id',
+             'adm_mst_faq_categories.name AS category_name',
+          ])
+          ->Join('adm_tran_faq AS faqs', 'adm_mst_faq_categories.faq_categories_id', '=', 'faqs.faq_categories_id')
+          ->groupBy('adm_mst_faq_categories.name')
+          ->orderBy('adm_mst_faq_categories.faq_categories_id')
+          ->orderBy('faqs.faq_id')
+          ->where('faqs.platforms_mobile','y')
+
+          ->when(Auth::user()->user_type === 's', function ($query) {
+                // Only include faq entries where users_support_students is 'y'
+                return $query->where('faqs.users_support_students', 'y');
+            })
+
+          ->when(Auth::user()->user_type === 't', function ($query) {
+              // Only include faq entries where users_support_students is 'y'
+              return $query->where('faqs.users_support_teacher', 'y');
+          })
+
+          ->when(Auth::user()->user_type === 'op', function ($query) {
+              // Only include faq entries where users_support_staff is 'y'
+              return $query->where('faqs.users_support_staff', 'y');
+          })
+          ->where('faqs.is_active','y');
+
+          $faqCategories = $faqCategories->where(function($con){
+            $con->where('faqs.client_id', Auth::user()->client_id)
+            ->orWhere('faqs.client_id', '1');
+          })         
+          
+          ->get();
+
+        $this->data['faq_category'] = $faqCategories;
+			  return $this->sendResponse($this->data,'', 'array');
+		}
+		catch(Exception $e) {   
+			return $this->sendError('Forbidden', 403);
+		}
+	}
+
+  public function getFaqs(Request $request)
+	{
+    
+		try {
+      $category_id = $request->has('faq_category_id') ? $request->get('faq_category_id') : '';
+			$page = $request->has('pageNo') ? $request->get('pageNo') : 1;
+			$limit = $request->has('limit') ? $request->get('limit') : 10;
+
+      $faqs = FaqModel::select([
+            'adm_tran_faq.faq_id as id',
+            'adm_tran_faq.question as faq_qsn',
+            'adm_tran_faq.answer as faq_ans',
+          ])          
+          ->orderBy('adm_tran_faq.faq_id')
+          ->where('adm_tran_faq.platforms_mobile','y')
+
+          ->when(Auth::user()->user_type === 's', function ($query) {
+            // Only include faq entries where users_support_students is 'y'
+            return $query->where('adm_tran_faq.users_support_students', 'y');
+          })
+
+          ->when(Auth::user()->user_type === 't', function ($query) {
+            // Only include faq entries where users_support_students is 'y'
+            return $query->where('adm_tran_faq.users_support_teacher', 'y');
+          })
+
+          ->when(Auth::user()->user_type === 'op', function ($query) {
+            // Only include faq entries where users_support_staff is 'y'
+            return $query->where('adm_tran_faq.users_support_staff', 'y');
+          })
+
+          ->where('adm_tran_faq.is_active','y');
+
+          if(!empty($category_id)) {
+            $faqs = $faqs->where('adm_tran_faq.faq_categories_id', $category_id);
+          }
+
+          $faqs = $faqs->where(function($con){
+            $con->where('adm_tran_faq.client_id', Auth::User()->client_id)
+              ->orWhere('adm_tran_faq.client_id', '1');
+          });         
+          
+
+        $this->data['total_record'] = $faqs->count();
+        $faqs = $faqs->limit($limit)->offset(($page - 1) * $limit);
+
+        $this->data['faq'] = $faqs->get();
+			  return $this->sendResponse($this->data,'', 'array');
+		}
+		catch(Exception $e) {   
+			return $this->sendError('Forbidden', 403);
+		}
+	}
+
+}

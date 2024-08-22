@@ -45,8 +45,10 @@ class FaqController extends Controller
             })
           ->where('faqs.is_active','y');
           $faqCategories = $faqCategories->where('faqs.client_id', Auth::User()->client_id)
-          ->orwhere('faqs.client_id', '1')         
+          ->orwhere('faqs.client_id', '1')        
           ->get();
+          
+          //dd($faqCategories);
 
           $this->data['category_html'] = $this->makeHtml($faqCategories);
 
