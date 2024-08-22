@@ -43,6 +43,33 @@ class LoginController extends Controller
 
         $gsetting = Setting::first();
 
+        if(Auth::User())
+        {
+
+            $result = User::select('users.last_login_role', 'cr.role_name')
+            ->join('roles as r', 'r.name', '=', 'users.last_login_role')
+            ->join('adm_trn_client_role as cr', 'cr.client_role_id', '=', 'r.client_role_id')
+            ->where('users.id', Auth::User()->id);
+            
+
+
+            if($result->count() > 0)
+            {
+                session(['current_role' => $result->first()->role_name]);
+            }
+            else
+            {
+               session(['current_role' => 'Client']); 
+            }
+
+
+        }
+        
+        
+
+
+        
+
         
 
         if(Auth::User())
