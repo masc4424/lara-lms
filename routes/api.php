@@ -78,6 +78,10 @@ Route::prefix('arivoo')->group(function (){
 		Route::get('getFaqs', 'Api\FaqController@getFaqs');
 
 
+		/* Support */
+		Route::get('getSupportData', 'Api\HomeController@getSupportData');
+
+
 	});
 
 });

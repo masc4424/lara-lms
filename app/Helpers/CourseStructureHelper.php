@@ -477,7 +477,7 @@ class CourseStructureHelper
                           if($content->course_structure_id == $structure->course_structure_id)
                           {
                               $courseContent[] = array(
-                                  'contentId' => $content->course_structure_content_session_id,
+                                  'contentId' => (int) $content->course_structure_content_session_id,
                                   'contentName' => $content->media_title,
                 "contentType" => $content->code,
                                   'contentCompletionStatus' => ($content->performance_percentage=='100.00') ? true : false,
