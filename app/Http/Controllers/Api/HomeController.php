@@ -391,4 +391,18 @@ class HomeController extends BaseController
 			return $this->sendError('Forbidden', 403);
 		}
 	}
+
+
+	public function getSupportData(Request $request)
+	{
+		try {
+			$client_id = Auth::user()->client_id;
+			$support_data = ClientModel::where('client_id', $client_id)->select('support_email', 'support_phone')->first();
+			return $this->sendResponse($support_data, 'success', 'array');
+		} catch (Exception $e) {
+			return $this->sendError('Forbidden', 403);
+		}
+	}
+			
+			
 }
