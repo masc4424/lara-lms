@@ -15,11 +15,11 @@ $(function () {
       },
       columns: [
         {data: 'student_id', width: '5%'},
-        {data: 'student_name', name: 'student_name', width: '25%'},
-        {data: 'email', name: 'email', width: '30%'},
-        {data: 'program_name', name: 'program_name', width: '30%'},
-        {data: 'section', name: 'section', width: '30%'},
-        {data: 'roll_no', name: 'roll_no', width: '20%'},
+        {data: 'student_name', name: 'student_name', width: '20%'},
+        {data: 'email', name: 'email', width: '20%'},
+        {data: 'program_name', name: 'program_name', width: '20%'},
+        {data: 'section', name: 'section', width: '20%'},
+        {data: 'roll_no', name: 'roll_no', width: '15%'}
       ],
       columnDefs: [
         {

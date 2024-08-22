@@ -181,7 +181,7 @@
     <table class="datatables-ajax table">
       <thead>
         <tr>
-          <th></th>
+          <!-- <th></th> -->
           <th>{{ __('adminstaticword.Code') }}</th>
           <th>{{ __('adminstaticword.Name') }}</th>
           <th>{{ __('adminstaticword.Semester') }}</th>

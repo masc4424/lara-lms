@@ -118,7 +118,7 @@ class FaqController extends Controller
 
                     $returnurl = route('master_setup.index').'?code=master_setup_faq';
 
-                    return \Response::json(['status' => 'true', 'returnurl' => $returnurl, 'success'=> trans('flash.UpdatedSuccessfully',['module'=>__('adminstaticword.Faq')]), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>$request->question])]);
+                    return \Response::json(['status' => 'true', 'returnurl' => $returnurl, 'success'=> trans('flash.Updated',['module'=>__('adminstaticword.Faq')]), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>$request->question])]);
                     
                }
                catch(Exception $e)
@@ -155,10 +155,18 @@ class FaqController extends Controller
           ->when(Auth::user()->user_type === 'op', function ($query) {
                 // Only include faq entries where users_support_staff is 'y'
                 return $query->where('faqs.users_support_staff', 'y');
-            })
+            });
 
-          ->where('faqs.client_id', Auth::User()->client_id)
-          ->where('faqs.is_active','y')
+          if(Auth::user()->client_id != "1")
+          {
+               $faqCategories = $faqCategories->where( function($con) {
+                   $con->where('faqs.client_id', Auth::user()->client_id)
+                    ->orWhere('faqs.client_id', '1');
+               });
+          }
+
+         // $faqCategories = $faqCategories->where('faqs.client_id', Auth::User()->client_id)
+          $faqCategories = $faqCategories->where('faqs.is_active','y')
 
           ->get();
 
@@ -236,10 +244,16 @@ class FaqController extends Controller
         ->when(Auth::user()->user_type === 'op', function ($query) {
                 // Only include faq entries where users_support_staff is 'y'
                 return $query->where('adm_tran_faq.users_support_staff', 'y');
-            })
+            });
 
-        ->where('adm_tran_faq.client_id', Auth::User()->client_id)
-        ->where('adm_tran_faq.is_active','y')
+        if(Auth::user()->client_id != "1")
+        {
+          $contents = $contents->where('adm_tran_faq.client_id', Auth::user()->client_id);
+          $contents = $contents->orwhere('adm_tran_faq.client_id', '1');
+        }
+
+        //->where('adm_tran_faq.client_id', Auth::User()->client_id)
+        $contents = $contents->where('adm_tran_faq.is_active','y')
 
         ->orderBy('adm_tran_faq.faq_id')->get();
         
@@ -317,8 +331,8 @@ class FaqController extends Controller
                          }
                          $faqPairs = explode('||', $cat_val->questions);
                          
-                              $html .= '<div class="tab-pane fade show '.$active.'" id="navs-top-'.$cat_val->faq_categories_id.'" role="tabpanel">
-                               <table class="table">                          
+                              $html .= '<div class="tab-pane fade show table-container '.$active.'" id="navs-top-'.$cat_val->faq_categories_id.'" role="tabpanel">
+                               <table class="table table-view">                          
                                  <tbody class="table-border-bottom-0">';
 
                                    foreach ($faqPairs as $pair)
@@ -326,12 +340,12 @@ class FaqController extends Controller
                                         list($faq_id, $question) = explode('::', $pair);
 
                               $html .= '<tr>
-                                     <td class="p-0 border-bottom-0">
+                                     <td class="pl-1 border-bottom-0 table-td-faq">
                                         <a href="'.route('faq.update_history', $faq_id).'">
-                                            <div  class="card mb-2">                                       
-                                             <div class="accordion-header align-items-center d-flex justify-content-between m-2">
-                                               <div class="d-flex">'.$question.'</div>
-                                               <div class="d-flex"> 
+                                            <div  class="card p-1 mb-1">                                       
+                                             <div class="accordion-header align-items-center d-flex justify-content-between m-2 row">
+                                               <div class="col-11 truncate-faq">'.$question.'</div>
+                                               <div class="col-1 text-end"> 
                                                  <i class="ti ti-chevron-right me-1"></i>
                                                </div>
                                              </div>                                        

@@ -8,19 +8,25 @@ use Maatwebsite\Excel\Events\AfterSheet;
 use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
 use PhpOffice\PhpSpreadsheet\Cell\DataValidation;
 
+use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
+
 use App\RoleModel;
+use App\AcademicStructModel;
 use DB;
 use Auth;
 
 class TeacherExport implements FromCollection,WithHeadings,WithEvents
 {
+
     protected  $users;
     protected  $selects;
     protected  $row_count;
     protected  $column_count;
+    protected $academic_structure_arr;
 
     public function __construct($role)
     {
+        $this->academic_structure_arr = array();
      
         $client_id=Auth::user()->client_id;
 
@@ -39,23 +45,31 @@ class TeacherExport implements FromCollection,WithHeadings,WithEvents
         }
         /*End Create Gender array for drop down */
      
-        if(!empty($role))
-        {
-            foreach($role as $role_val)
-            { 
-               $role_arr[]=$role_val->name;
-            }
-        }
-
 
         /*$selects=[  //selects should have column_name and options
             ['columns_name'=>'D','options'=>$gender_arr],
             ['columns_name'=>'I','options'=>$status],
         ];*/
         //$role=['admin'];
+
+
+        $academic_structure = AcademicStructModel::get_acccount_structure();
+        $academic_structure_arr__ = array();
+        
+        if(!empty($academic_structure))
+        {
+            foreach($academic_structure as $value)
+            { 
+               $academic_structure_arr__[]=$value->name;
+            }
+        }
+
+        $this->academic_structure_arr = $academic_structure_arr__;
+
         $selects=[  //selects should have column_name and options
             ['columns_name'=>'D','options'=>$gender_arr],
-            ['columns_name'=>'H','options'=>$role_arr]
+            ['columns_name'=>'H','options'=>$role],
+            ['columns_name'=>'J','options'=>'DepartmentList'],
         ];
 
         $this->selects=$selects;
@@ -80,7 +94,8 @@ class TeacherExport implements FromCollection,WithHeadings,WithEvents
             'Mobile',          
             'Date of birth (DD-MM-YYYY)',
             'Role',
-            'Employee id'
+            'Employee id',
+            'Account'
         ];
     }
 
@@ -95,6 +110,11 @@ class TeacherExport implements FromCollection,WithHeadings,WithEvents
             AfterSheet::class => function(AfterSheet $event) {
                 $row_count = $this->row_count;
                 $column_count = $this->column_count;
+
+                // Add department list to a new sheet and create named range
+                $this->addNamedRange($event->sheet->getDelegate(), 'DepartmentList', $this->academic_structure_arr);
+
+
                 foreach ($this->selects as $select){
                     $drop_column = $select['columns_name'];
                     $options = $select['options'];
@@ -110,8 +130,12 @@ class TeacherExport implements FromCollection,WithHeadings,WithEvents
                     $validation->setError('Value is not in list.');
                     $validation->setPromptTitle('Pick from list');
                     $validation->setPrompt('Please pick a value from the drop-down list.');
-                    $validation->setFormula1(sprintf('"%s"',implode(',',$options)));
-
+                    //$validation->setFormula1(sprintf('"%s"',implode(',',$options)));
+                     if (is_array($options)) {
+                        $validation->setFormula1(sprintf('"%s"', implode(',', $options)));
+                    } else {
+                        $validation->setFormula1(sprintf('=%s', $options)); // Using named range
+                    }
                     
                     // clone validation to remaining rows
                     for ($i = 3; $i <= $row_count; $i++) {
@@ -132,5 +156,27 @@ class TeacherExport implements FromCollection,WithHeadings,WithEvents
 
             },
         ];
+    }
+    private function addNamedRange(Worksheet $worksheet, $name, $data)
+    {
+
+        
+        $spreadsheet = $worksheet->getParent();
+        $newSheet = $spreadsheet->createSheet();
+        $newSheet->setTitle('DataLists');
+
+        // Add data to the new sheet
+        foreach ($data as $index => $item) {
+            $newSheet->setCellValue('A' . ($index + 1), $item);
+        }
+
+        // Define the named range
+        $spreadsheet->addNamedRange(
+            new \PhpOffice\PhpSpreadsheet\NamedRange(
+                $name,
+                $newSheet,
+                '$A$1:$A$' . count($data)
+            )
+        );
     }
 }

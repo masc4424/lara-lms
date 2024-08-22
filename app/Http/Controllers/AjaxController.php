@@ -1232,6 +1232,7 @@ class AjaxController extends Controller
         {
             $course = Course::join('adm_trn_course_user as cs','cs.course_id','courses.id')
                     ->join('adm_mst_university_program_course as upc','upc.mst_courses_id','courses.mst_courses_id')
+                    ->join('adm_mst_university_program_course_semester as upcs','upcs.university_program_course_id','upc.university_program_course_id')
                     ->join('adm_mst_university_program as up','up.university_program_id','upc.university_program_id')
                     ->leftjoin('users as u','cs.user_id','u.id');
 
@@ -1241,7 +1242,7 @@ class AjaxController extends Controller
             }  
 
             if($program_id) {
-                $course = $course->where('courses.program_id', $program_id);
+                $course = $course->where('upcs.program_id', $program_id);
                 $course = $course->where('courses.term_id', $term_id);
             }
             if($term_id) {
@@ -1331,16 +1332,17 @@ class AjaxController extends Controller
 
         $term_id = $request['id'];
         $course = Course::join('adm_trn_course_user as cs','cs.course_id','courses.id')
-                                            ->where('cs.term_id', $term_id)
-                                            ->where('courses.client_id', Auth::User()->client_id);
-                                            //->where('courses.is_active', 'y');
+                ->where('cs.term_id', $term_id)
+                ->where('courses.client_id', Auth::User()->client_id);
+                //->where('courses.is_active', 'y');
 
-                                            if(Auth::User()->user_type != 's')
-                                            {
-                                                $course = $course->where('cs.user_id', Auth::User()->id);
-                                            }
-                                            
-                                            $course = $course->pluck('courses.title','courses.id')->all();
+                if(Auth::User()->user_type != 's')
+                {
+                    $course = $course->where('cs.user_id', Auth::User()->id);
+                }
+                
+                $course = $course->pluck('courses.title','courses.id')->all();
+                
         return response()->json($course);
     }
 
@@ -1554,6 +1556,8 @@ class AjaxController extends Controller
 
         $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
 
+
+
         $course_id = $request['course_id'];
         $section = DB::table('adm_trn_course_user as cu');
         $section = $section->join('adm_mst_section',function($join) use($parentChildAccount){
@@ -1576,7 +1580,9 @@ class AjaxController extends Controller
     public function getProgramListByTerm(Request $request)
     {
         $term_id = $request['term_id'];
-        $program = Course::join('adm_mst_program as p','courses.program_id','p.program_id')->where('courses.term_id', $term_id)->where('p.is_active','y');
+        $program = Course::join('adm_mst_university_program_course as upc','upc.mst_courses_id','courses.mst_courses_id')
+        ->join('adm_mst_university_program_course_semester as upcs','upcs.university_program_course_id','upc.university_program_course_id')
+        ->join('adm_mst_program as p','p.program_id','upcs.program_id')->where('courses.term_id', $term_id)->where('p.is_active','y');
         $program = $program->pluck('p.name','p.program_id')->all();
         return response()->json($program);
     }
@@ -1606,7 +1612,7 @@ class AjaxController extends Controller
 
     public function examScheduleDetailsByexamSchedule(Request $request)
     {
-        $schedule_id = $request['id'];
+        $schedule_id = isset($request['id']) ? $request['id'] : $request['examination_schedule'];
         $schedule_details = DB::table('adm_tran_examination_schedule_details as esd')
                               ->join('adm_tran_examination_schedule as es','es.examination_schedule_id','esd.examination_schedule_id')
                               ->join('courses as c','c.id','esd.courses_id')
@@ -1617,7 +1623,7 @@ class AjaxController extends Controller
 
     public function examScheduleVenueByexamScheduleDetails(Request $request)
     {
-        $schedule_details_id = $request['id'];
+        $schedule_details_id = isset($request['id']) ? $request['id'] : $request['examination_schedule_details'];
         $schedule_venue = DB::table('adm_tran_exam_schedule_venue as esv')
                               ->join('adm_tran_examination_schedule_details as esd','esd.examination_schedule_details_id','esv.examination_schedule_details_id')
                               ->join('adm_tran_venue as v','v.venue_id','esv.venue_id')
@@ -1679,7 +1685,7 @@ class AjaxController extends Controller
         {
         $courses = $courses->whereIn('up.academic_struct_id',$parentChildAccount);
         }   
-        $courses = $courses->pluck('courses.title');
+        $courses = $courses->pluck('courses.title','courses.id');
 
         return response()->json($courses);
     }

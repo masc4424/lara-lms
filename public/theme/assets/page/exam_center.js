@@ -16,7 +16,7 @@ $(function () {
         exam_type:exam_type,
       },
       columns: [
-        {data: 'examination_id', width: '5%'},
+        // {data: 'examination_id', width: '5%'},
         {data: 'name', name: 'name', width: '18%'},
         {data: 'assign_student', name: 'assign_student', width: '10%'},
         {data: 'schedule_exam', name: 'schedule_exam', width: '22%'},
@@ -27,20 +27,20 @@ $(function () {
         {data: 'action', name: 'action', width: '17%', orderable: false, searchable: false, className: "text-center"}
       ],
       columnDefs: [
+        // {
+        //   targets: 0,
+        //   searchable: false,
+        //   orderable: false,
+        //   render: function (data, type, full, meta) {
+        //     return '<input type="checkbox" class="dt-checkboxes form-check-input" name="user_id[]" value="'+full.examination_id+'">';
+        //   },
+        //   checkboxes: {
+        //     selectRow: true,
+        //     selectAllRender: '<input type="checkbox" class="form-check-input">'
+        //   }
+        // },
         {
-          targets: 0,
-          searchable: false,
-          orderable: false,
-          render: function (data, type, full, meta) {
-            return '<input type="checkbox" class="dt-checkboxes form-check-input" name="user_id[]" value="'+full.examination_id+'">';
-          },
-          checkboxes: {
-            selectRow: true,
-            selectAllRender: '<input type="checkbox" class="form-check-input">'
-          }
-        },
-        {
-          targets: 5,
+          targets: 4,
           render: function (data, type, full, meta) {
             var $status_number = full['is_proctoring_exam'];
             var $status = {
@@ -56,7 +56,7 @@ $(function () {
           }
         },
         {
-          targets: 6,
+          targets: 5,
           render: function (data, type, full, meta) {
             var $status_number = full['examination_step_complete'];
             var $status = {
@@ -74,7 +74,7 @@ $(function () {
         },
 
         {
-          targets: 7,
+          targets: 6,
           render: function (data, type, full, meta) {
             var $status_number = full['off_line_examination_paper_status'];
             var $status = {
@@ -94,7 +94,7 @@ $(function () {
         },
 
         { 
-          targets: 8, 
+          targets: 7, 
           orderable:  false
         }
       ],

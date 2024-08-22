@@ -90,11 +90,38 @@ class StudentRegistrationController extends Controller
       try
       {
         $university_program_id= $request->university_program_id;
-        $lest_term_id = '-1';
+
+
+        
+
+
+        $result = DB::table('adm_mst_university_program as up')
+          ->join('adm_mst_university_program_course as upc', 'upc.university_program_id', '=', 'up.university_program_id')
+          ->join('adm_mst_university_program_course_semester as upcs', 'upcs.university_program_course_id', '=', 'upc.university_program_course_id')
+          ->join('adm_mst_program as p', 'p.program_id', '=', 'upcs.program_id')
+          ->join('adm_trn_term as t', 't.semester_type_id', '=', 'p.semester_type_id')
+          ->where('up.university_program_id', $university_program_id)
+          ->where('t.is_admission','y')
+          ->select('up.university_program_id', 'up.name', DB::raw('MAX(t.term_id) as max_term_id'));
+
+          $lest_term_id = $result->first()->max_term_id ? $result->first()->max_term_id : -1;
+          
+          //dd($lest_term_id);
+          
+
+/*
         if(Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->exists())
         {
+
+          $universityProgramId = 24;
+
+          
+
+
           $lest_term_id = Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->orderBy('ordering_key','DESC')->first()->term_id;
         }
+
+        */
         $subQuery = DB::table('adm_tran_program_student as ps1')->select('user_id', DB::raw('MAX(term_id) as term_id'))->groupBy('user_id');
         $secondMaxterm = DB::table('adm_tran_program_student as ps2')
         ->joinSub($subQuery, 'ps1_', function($join) {
@@ -237,8 +264,13 @@ class StudentRegistrationController extends Controller
     if ($request->post()) {
       try
       {
-        //dd($request->input());
-        $lest_term_id = Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->orderBy('ordering_key','DESC')->first()->term_id;
+
+
+         
+
+
+
+        //$lest_term_id = Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->orderBy('ordering_key','DESC')->first()->term_id;
         
         $student_registration_data = $request->input('student_registration_data');
         
@@ -257,6 +289,19 @@ class StudentRegistrationController extends Controller
             //dd($student_program_data);
 
 
+
+            $result = DB::table('adm_mst_university_program as up')
+            ->join('adm_mst_university_program_course as upc', 'upc.university_program_id', '=', 'up.university_program_id')
+            ->join('adm_mst_university_program_course_semester as upcs', 'upcs.university_program_course_id', '=', 'upc.university_program_course_id')
+            ->join('adm_mst_program as p', 'p.program_id', '=', 'upcs.program_id')
+            ->join('adm_trn_term as t', 't.semester_type_id', '=', 'p.semester_type_id')
+            ->where('up.university_program_id', $student_program_data->university_program_id)
+            ->where('t.is_admission','y')
+            ->select('up.university_program_id', 'up.name', DB::raw('MAX(t.term_id) as max_term_id'));
+
+            $lest_term_id = $result->first()->max_term_id ? $result->first()->max_term_id : -1;                        
+
+
             
             if(isset($student_registration_data['program_id'][$key]) && !empty($student_registration_data['program_id'][$key])){
 
@@ -269,6 +314,8 @@ class StudentRegistrationController extends Controller
               $insert_data['client_id'] = $student_program_data->client_id;
               $insert_data['created_at'] = date('Y-m-d H:i:s');
               $insert_data['created_by'] = Auth::user()->id;
+
+             
 
 
 
@@ -319,17 +366,36 @@ class StudentRegistrationController extends Controller
         }
       $this->data['student_list_arr']=$student_list_arr;
 
+
+
   
       //dd($this->data['student_list_arr']);
       $this->data['university_programs'] = UniversityProgramModel::getClientProgram();
 
-      $lest_term_id = Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->orderBy('ordering_key','DESC')->first()->term_id;    
+      $university_program_id = array_key_first($this->data['student_list_arr']);
+
+    $result = DB::table('adm_mst_university_program as up')
+    ->join('adm_mst_university_program_course as upc', 'upc.university_program_id', '=', 'up.university_program_id')
+    ->join('adm_mst_university_program_course_semester as upcs', 'upcs.university_program_course_id', '=', 'upc.university_program_course_id')
+    ->join('adm_mst_program as p', 'p.program_id', '=', 'upcs.program_id')
+    ->join('adm_trn_term as t', 't.semester_type_id', '=', 'p.semester_type_id')
+    ->where('up.university_program_id', $university_program_id)
+    ->where('t.is_admission','y')
+    ->select('up.university_program_id', 'up.name', DB::raw('MAX(t.term_id) as max_term_id'));
+
+    $lest_term_id = $result->first()->max_term_id ? $result->first()->max_term_id : -1;
 
 
-      $this->data['programs'] = ProgramModel::getClientProgramWithTermProgram($lest_term_id,'reg');
+
+
+      //$lest_term_id = Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->orderBy('ordering_key','DESC')->first()->term_id;    
+
+
+      $this->data['programs'] = ProgramModel::getClientProgramWithTermProgramReg($lest_term_id,$university_program_id);
 
       //dd($this->data['programs']);
-      $this->data['terms'] = Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->get(['term_id','term_name','is_admission']);  
+      //$this->data['terms'] = Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->get(['term_id','term_name','is_admission']); 
+
       return view(view_admin.'.student_registration.register_student',$this->data);
     }
   }

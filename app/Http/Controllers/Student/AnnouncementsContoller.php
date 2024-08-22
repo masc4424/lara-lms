@@ -16,6 +16,7 @@ use App\Course;
 use App\AnnouncementModel;
 use App\ProgramModel;
 use App\Terms;
+use App\CommonModel;
 
 
 class AnnouncementsContoller extends Controller
@@ -32,101 +33,197 @@ class AnnouncementsContoller extends Controller
 
     if ($request->ajax()) {
 
-    /*$today = date('Y-m-d');
-    $pages = DB::table('adm_tran_announcements as ca')
-                    ->leftJoin('users as u','u.id','ca.created_by')
-                    ->leftJoin('adm_mst_section as s','s.section_id','ca.section_id')
-                    ->where('ca.client_id', Auth::User()->client_id)
-                    //->where('ca.course_id', $id)
-                    ->where('ca.is_active', 'y')
-                    ->whereDate('ca.publish_on','<=', $today)
-                    ->whereDate('ca.expires_on','>=', $today)
 
-                    ->select(['announcements_id', 'ca.course_id', 'ca.name as title', 'ca.description', 'ca.is_active', 's.name as section_name','ca.publish_on','ca.expires_on'])
-                    ->selectRaw("CONCAT(u.fname, ' ', u.lname) AS created_by");
+          $user_id = Auth::user()->id;
+          $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+          // Subquery for section
+          $sectionSubquery = DB::table('adm_tran_announcements as a')
+              ->leftJoin('adm_tran_course_student as cu', function($join) use($user_id) {
+                  $join->on('cu.course_id', '=', 'a.course_id')
+                      ->on('cu.section_id', '=', 'a.section_id')
+                      ->where('cu.user_id', '=', $user_id);
+              })
+              ->whereNotNull('a.section_id')
+              ->whereNull('cu.course_student_id')
+              ->select('a.announcements_id');
 
-    if(isset($request->announcement_name) && !empty($request->announcement_name)) {
-      $pages->where('ca.name', 'like', $request->announcement_name.'%');
-    }
+          // Subquery for course
+          $courseSubquery = DB::table('adm_tran_announcements as a')
+              ->leftJoin('adm_tran_course_student as cu', function($join) use($user_id) {
+                  $join->on('cu.course_id', '=', 'a.course_id')
+                      ->on('cu.section_id', '=', 'a.section_id')
+                      ->where('cu.user_id', '=', $user_id);
+              })
+              ->whereNotNull('a.section_id')
+              ->whereNull('cu.course_student_id')
+              ->select('a.announcements_id');
 
-    if(isset($request->sortby) && $request->sortby) {
-      if($request->sortby == 'id_desc') {
-        $pages = $pages->orderBy('cp.course_page_id', 'desc');
-      } else if($request->sortby == 'date_asc') {
-        $pages = $pages->orderBy('cp.publish_on', 'asc');
-      } else {
-        $pages = $pages->orderBy('cp.publish_on', 'desc');
-      }
-    }
-    $pages = $pages->get();*/
+          // Subquery for program
+          $programSubquery = DB::table('adm_tran_announcements as a')
+              ->join('adm_mst_university_program as up', 'up.university_program_id', '=', 'a.university_program_id')
+              ->join('adm_mst_university_program_course as upc', 'upc.university_program_id', '=', 'up.university_program_id')
+              ->join('courses as c', 'c.mst_courses_id', '=', 'upc.mst_courses_id')
+              ->join('adm_trn_term as t', function($join) {
+                  $join->on('t.term_id', '=', 'c.term_id')
+                      ->where('t.is_active', '=', 'y');
+              })
+              ->leftJoin('adm_tran_course_student as cu', function($join) use($user_id) {
+                  $join->on('cu.course_id', '=', 'c.id')
+                      ->where('cu.user_id', '=', $user_id);
+              })
+              ->whereNull('cu.course_student_id')
+              ->select('a.announcements_id');
+
+          // Main query
+          $results = DB::table('adm_tran_announcements as a')
+              ->join('users as u', 'u.id', '=', 'a.created_by')
+              ->leftJoinSub($sectionSubquery, 'section', function($join) {
+                  $join->on('section.announcements_id', '=', 'a.announcements_id');
+              })
+              ->leftJoinSub($courseSubquery, 'course_', function($join) {
+                  $join->on('course_.announcements_id', '=', 'a.announcements_id');
+              })
+              ->leftJoinSub($programSubquery, 'program_', function($join) {
+                  $join->on('program_.announcements_id', '=', 'a.announcements_id');
+              })
+              ->leftJoin('courses AS c', 'c.id', '=', 'a.course_id')
+              ->leftJoin('adm_mst_section AS s', 's.section_id', '=', 'a.section_id')
+              ->leftJoin('adm_mst_program AS p', 'p.program_id', '=', 'a.program_id')
+              ->leftJoin('adm_mst_university_program AS up', 'up.university_program_id', '=', 'a.university_program_id')
+              ->whereNull('section.announcements_id')
+              ->whereNull('course_.announcements_id')
+              ->whereNull('program_.announcements_id')
+              ->where('a.client_id', AUth::user()->client_id);
+
+              if(!empty($parentChildAccount)){
+                $results = $results->where(function($con) use($parentChildAccount){
+                    $con->whereIn('a.academic_struct_id',$parentChildAccount)->orWhereNull('a.academic_struct_id');
+                  });
+              }
+
+              if($request->sortby){
+                if($request->sortby == 'date_asc') {
+                  $results = $results->orderBy('a.publish_on', 'asc');
+                } else if($request->sortby == 'date_dsc') {
+                  $results = $results->orderBy('a.publish_on', 'desc');
+                } else {
+                  $results = $results->orderBy('a.publish_on', 'desc');
+                }
+              }
+
+              if($request->section_id)
+              {
+                if($request->section_id == 'wos')
+                {
+                  $results = $results->whereNull('a.section_id');
+                }
+                else
+                {
+                  $results = $results->where('a.section_id',$request->section_id);
+                }
+              }
+
+              $results = $results->select(['a.announcements_id', 'a.course_id', 'a.name as title', 'a.description', 'a.is_active', 's.name as section_name','a.publish_on','a.expires_on','c.title as course_title','u.full_name as created_by'])
+
+                        
+              ->get();
 
 
-    $userId = Auth::User()->is_student_view == 'y' ? Auth::User()->student_view_id : Auth::User()->id;
+
+    /*$userId = Auth::User()->is_student_view == 'y' ? Auth::User()->student_view_id : Auth::User()->id;
     $currentDate = now();
+    $clientId = Auth::User()->client_id;
 
-    $pages = AnnouncementModel::leftJoin('adm_mst_section as s','s.section_id','adm_tran_announcements.section_id')
-    ->leftJoin('users as u','u.id','adm_tran_announcements.created_by')
-    ->leftJoin(DB::raw('(SELECT cs.course_id, c.term_id, c.program_id, cs.section_id
-                FROM adm_tran_course_student AS cs
-                JOIN courses AS c ON cs.course_id = c.id
-                WHERE cs.user_id = '.$userId.' AND cs.is_active = "y") AS t1'), 'adm_tran_announcements.term_id', '=', 't1.term_id')
-    ->leftJoin(DB::raw('(SELECT cs.course_id, c.term_id, c.program_id, cs.section_id
-                FROM adm_tran_course_student AS cs
-                JOIN courses AS c ON cs.course_id = c.id
-                WHERE cs.user_id = '.$userId.' AND cs.is_active = "y") AS t2'), function ($join) {
-    $join->on('adm_tran_announcements.term_id', '=', 't2.term_id')
-       ->on('adm_tran_announcements.program_id', '=', 't2.program_id');
-    })
-    ->leftJoin(DB::raw('(SELECT cs.course_id, c.term_id, c.program_id, cs.section_id
-                FROM adm_tran_course_student AS cs
-                JOIN courses AS c ON cs.course_id = c.id
-                WHERE cs.user_id = '.$userId.' AND cs.is_active = "y") AS t3'), function ($join) {
-    $join->on('adm_tran_announcements.term_id', '=', 't3.term_id')
-       ->on('adm_tran_announcements.program_id', '=', 't3.program_id')
-       ->on('adm_tran_announcements.course_id', '=', 't3.course_id');
-    })
-    ->leftJoin(DB::raw('(SELECT cs.course_id, c.term_id, c.program_id, cs.section_id
-                FROM adm_tran_course_student AS cs
-                JOIN courses AS c ON cs.course_id = c.id
-                WHERE cs.user_id = '.$userId.' AND cs.is_active = "y") AS t4'), function ($join) {
-    $join->on('adm_tran_announcements.term_id', '=', 't4.term_id')
-       ->on('adm_tran_announcements.program_id', '=', 't4.program_id')
-       ->on('adm_tran_announcements.course_id', '=', 't4.course_id')
-       ->on('adm_tran_announcements.section_id', '=', 't4.section_id');
-    })
 
-    ->leftJoin('courses as cour','cour.id','adm_tran_announcements.course_id')
 
-    ->where('adm_tran_announcements.is_active', '=', 'y')
-   ->where(DB::raw('CURDATE() BETWEEN adm_tran_announcements.publish_on and adm_tran_announcements.expires_on or adm_tran_announcements.expires_on is null'))
-   
-    ->whereNotNull('t1.term_id')
-    ->where(function ($query) {
-    $query->whereNull('adm_tran_announcements.program_id')
-        ->orWhereNotNull('t2.program_id');
-    })
-    ->where(function ($query) {
-    $query->whereNull('adm_tran_announcements.course_id')
-        ->orWhereNotNull('t3.course_id');
-    })
-    ->where(function ($query) use ($request) {
-        if ($request->course_id) {
-            $query->where('adm_tran_announcements.course_id', $request->course_id);
+    $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+
+
+        $query = DB::table('adm_tran_announcements AS a')
+          
+
+          ->select(['a.announcements_id', 'a.course_id', 'a.name as title', 'a.description', 'a.is_active', 's.name as section_name','a.publish_on','a.expires_on','c.title as course_title','u.full_name as created_by'])
+    
+        ->join('users as u','u.id','a.created_by')
+          
+          ->leftJoin('adm_tran_course_student AS cu', function ($join) {
+              $join->on('cu.course_id', '=', 'a.course_id')
+                  ->orWhereNull('a.course_id');
+              $join->on('cu.section_id', '=', 'a.section_id')
+                  ->orWhereNull('a.section_id');
+          })
+          ->leftJoin('courses AS c', 'c.id', '=', 'cu.course_id')
+          ->leftJoin('adm_mst_university_program_course AS upc', 'upc.mst_courses_id', '=', 'c.mst_courses_id')
+          ->leftJoin('adm_mst_university_program_course_semester AS upcs', 'upcs.university_program_course_id', '=', 'upc.university_program_course_id')
+          ->leftJoin('adm_mst_section AS s', 's.section_id', '=', 'cu.section_id')
+          ->leftJoin('adm_mst_program AS p', 'p.program_id', '=', 'upcs.program_id')
+          ->where(function ($query) use ($parentChildAccount) {
+              $query->where(function ($subQuery) use ($parentChildAccount) {
+                  $subQuery->whereNotNull('a.academic_struct_id');
+                        if(!empty($parentChildAccount)) {
+                          $subQuery->whereNotIn('a.academic_struct_id', $parentChildAccount);
+                        }
+              })
+              ->orWhereNull('a.academic_struct_id');
+          })
+          ->where(function ($query) {
+              $query->where(function ($subQuery) {
+                  $subQuery->whereNotNull('a.program_id')
+                          ->whereNotNull('p.program_id');
+              })
+              ->orWhereNull('a.program_id');
+          })
+          ->where(function ($query) {
+              $query->where(function ($subQuery) {
+                  $subQuery->whereNotNull('a.course_id')
+                          ->whereNotNull('cu.course_id');
+              })
+              ->orWhereNull('a.course_id');
+          })
+          ->where(function ($query) {
+              $query->where(function ($subQuery) {
+                  $subQuery->whereNotNull('a.section_id')
+                          ->whereNotNull('cu.section_id');
+              })
+              ->orWhereNull('a.section_id');
+          })
+          ->where('a.client_id', Auth::user()->client_id)
+          ->where('cu.user_id', $userId); 
+
+
+      if($request->sortby){
+        if($request->sortby == 'date_asc') {
+          $query = $query->orderBy('a.publish_on', 'asc');
+        } else if($request->sortby == 'date_dsc') {
+          $query = $query->orderBy('a.publish_on', 'desc');
+        } else {
+          $query = $query->orderBy('a.publish_on', 'desc');
         }
-        $query->whereNull('adm_tran_announcements.section_id')
-              ->orWhereNotNull('t4.section_id');
-    })
-    ->groupBy('adm_tran_announcements.announcements_id')
-    ->select(['adm_tran_announcements.announcements_id', 'adm_tran_announcements.course_id', 'adm_tran_announcements.name as title', 'adm_tran_announcements.description', 'adm_tran_announcements.is_active', 's.name as section_name','adm_tran_announcements.publish_on','adm_tran_announcements.expires_on','cour.title as course_title'])
-    ->selectRaw("CONCAT(u.fname, ' ', u.lname) AS created_by")
+      }
+      
+      if($request->section_id)
+      {
 
-    ->get();
+        if($request->section_id == 'wos')
+        {
 
-   // ->toSql();
+          $query = $query->whereNull('a.section_id');
+        }
+        
+        else
+        {
+          $query = $query->where('a.section_id',$request->section_id);
+        }
+
+      }
+    $query = $query->groupBy('a.announcements_id')->get();*/
 
 
-   // dd($pages);
-    return DataTables::of($pages)
+
+
+    
+
+    return DataTables::of($results)
           ->addIndexColumn()
           ->addColumn('publish_on', function($row){
               return date('d-M-Y',strtotime($row->publish_on));
@@ -148,7 +245,7 @@ class AnnouncementsContoller extends Controller
       
       $this->data['title'] = __('adminstaticword.Announcements');
 
-      $this->data['courses'] = Course::getClientCourse();
+      $this->data['courses'] = Course::courseListForStudent();
 
       return view(view_student.'.announcements.index',$this->data);
     }
@@ -175,9 +272,15 @@ class AnnouncementsContoller extends Controller
     if(file_exists(AWS_PATH.'/announcements/'.$row->announcement_file)){
       $filepath = AWS_PATH.'/announcements/'.$row->announcement_file;
 
+      // Get the file extension
+      $extension = pathinfo($filepath, PATHINFO_EXTENSION);
+
+      // Set the new filename
+      $newFileName = 'announcement.' . $extension;
+
     
       //return \Response::download($filepath,$row->announcement_file,$headers);
-      return \Response::download($filepath,$row->announcement_file);
+      return \Response::download($filepath,$newFileName);
     }
   }
 

@@ -69,7 +69,7 @@ $is_fixed_end_time = $exam_info ? $exam_info->is_fixed_end_time : '';
 					</div>
 				</div>
 				<div class="form-group mt-2 px-1">
-					<input type="number" step="1" min="1" name="grace_time" value="{{$grace_time}}" id="grace_time" class="form-control" placeholder="Duration in mins"  {{$have_grace_time == 'on' ? '' : 'disabled'}} >
+					<input type="number" step="1" min="1" name="grace_time" value="{{$grace_time}}" id="grace_time" class="form-control" placeholder="Duration in mins"  {{$have_grace_time == 'on' ? '' : 'disabled'}} oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)">
 				</div>
 			</div>
 			<div class="col-md-6 col-xs-12">
@@ -87,7 +87,7 @@ $is_fixed_end_time = $exam_info ? $exam_info->is_fixed_end_time : '';
 					</div>
 				</div>
 				<div class="form-group mt-2 px-1">
-					<input type="number" step="1" min="1" value="{{$duration}}" name="duration[0]" id="duration" class="form-control" placeholder="Duration in mins">
+					<input type="number" step="1" min="1" value="{{$duration}}" name="duration[0]" id="duration" class="form-control" placeholder="Duration in mins" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)">
 				</div>
 			</div>
 
@@ -155,6 +155,7 @@ $is_fixed_end_time = $exam_info ? $exam_info->is_fixed_end_time : '';
 				<div class="col-md-4 col-xs-12">
 					<label class="form-label" for="total_number_question">{{__('adminstaticword.Pass')}} {{__('adminstaticword.Marks')}} <span class="text-danger">*</span></label>
 					<input value="{{$pass_marks}}" name="pass_marks[{{$i}}]" type="text" class="form-control" placeholder="" required oninput="this.value = this.value.match(/^\d*\.?\d{0,2}$/) ? this.value : this.value.slice(0, -1)" />
+					
 				</div>
 				<div class="col-md-4 col-xs-12">
 					<label class="form-label" for="total_number_question">{{__('adminstaticword.MaxAttemptQuestion')}} <span class="text-danger">*</span></label>
@@ -170,7 +171,7 @@ $is_fixed_end_time = $exam_info ? $exam_info->is_fixed_end_time : '';
 								<div class="btn-group have-negative-marks" role="group" aria-label="Basic radio toggle button group">
 									<input type="radio" class="btn-check" name="have_negative_marks[{{$i}}]" id="have_negative_marks0{{$i}}" value="on" {{$have_negative_marks == 'on' ? 'checked' : ''}} oninput="this.value = this.value.replace(/[^0-9]/g, '')">
 									<label class="btn btn-outline-primary waves-effect" for="have_negative_marks0{{$i}}">{{ __('adminstaticword.Yes') }}</label>
-									<input type="radio" class="btn-check" name="have_negative_marks[{{$i}}]" id="have_negative_marks1{{$i}}"  value="off" {{$have_negative_marks != 'on' ? 'checked' : ''}} oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+									<input type="radio" class="btn-check" name="have_negative_marks[{{$i}}]" id="have_negative_marks1{{$i}}"  value="off" {{$have_negative_marks != 'on' ? 'checked' : ''}}>
 									<label class="btn btn-outline-primary waves-effect" for="have_negative_marks1{{$i}}">{{ __('adminstaticword.No') }}</label>
 								</div>
 							</div>
@@ -210,7 +211,7 @@ $is_fixed_end_time = $exam_info ? $exam_info->is_fixed_end_time : '';
 								<div class="btn-group have-same-marks" role="group" aria-label="Basic radio toggle button group">
 									<input type="radio" class="btn-check" name="have_same_marks[{{$i}}]" id="have_same_marks0{{$i}}" value="on" {{$have_same_marks == 'on' ? 'checked' : ''}} oninput="this.value = this.value.replace(/[^0-9]/g, '')">
 									<label class="btn btn-outline-primary waves-effect" for="have_same_marks0{{$i}}">{{ __('adminstaticword.Yes') }}</label>
-									<input type="radio" class="btn-check" name="have_same_marks[{{$i}}]" id="have_same_marks1{{$i}}"  value="off" {{$have_same_marks != 'on' ? 'checked' : ''}} oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+									<input type="radio" class="btn-check" name="have_same_marks[{{$i}}]" id="have_same_marks1{{$i}}"  value="off" {{$have_same_marks != 'on' ? 'checked' : ''}}>
 									<label class="btn btn-outline-primary waves-effect" for="have_same_marks1{{$i}}">{{ __('adminstaticword.No') }}</label>
 								</div>
 							</div>
@@ -236,7 +237,7 @@ $is_fixed_end_time = $exam_info ? $exam_info->is_fixed_end_time : '';
 								<div class="btn-group have-negative-marks" role="group" aria-label="Basic radio toggle button group">
 									<input type="radio" class="btn-check" name="have_no_of_attempt[{{$i}}]" id="have_no_of_attempt0{{$i}}" value="on" {{$have_no_of_attempt == 'on' ? 'checked' : ''}} oninput="this.value = this.value.replace(/[^0-9]/g, '')">
 									<label class="btn btn-outline-primary waves-effect" for="have_no_of_attempt0{{$i}}">{{ __('adminstaticword.Yes') }}</label>
-									<input type="radio" class="btn-check" name="have_no_of_attempt[{{$i}}]" id="have_no_of_attempt1{{$i}}"  value="off" {{$have_no_of_attempt != 'on' ? 'checked' : ''}} oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+									<input type="radio" class="btn-check" name="have_no_of_attempt[{{$i}}]" id="have_no_of_attempt1{{$i}}"  value="off" {{$have_no_of_attempt != 'on' ? 'checked' : ''}} >
 									<label class="btn btn-outline-primary waves-effect" for="have_no_of_attempt1{{$i}}">{{ __('adminstaticword.No') }}</label>
 								</div>
 							</div>
@@ -308,7 +309,7 @@ $is_fixed_end_time = $exam_info ? $exam_info->is_fixed_end_time : '';
 				@if($exam_template_type != 'snt')
 				<div class="col-md-2 col-xs-12">
 					<label class="form-label" for="total_number_question">{{__('adminstaticword.Duration')}} {{__('adminstaticword.InMinutes')}} <span class="text-danger">*</span></label>
-					<input type="number" step="1" min="1" value="{{$duration}}" name="duration[{{$i}}]" id="duration" class="form-control" placeholder="" >
+					<input type="number" step="1" min="1" value="{{$duration}}" name="duration[{{$i}}]" id="duration" class="form-control" placeholder="" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)">
 				</div>
 				@endif
 			</div>
@@ -366,7 +367,7 @@ $is_fixed_end_time = $exam_info ? $exam_info->is_fixed_end_time : '';
 						</div>
 					</div>
 					<div class="form-group mt-2 px-1">
-						<input class="form-control effect_on question-marks" type="text" name="question_marks[{{$i}}]" value="{{$question_marks}}" placeholder="Enter the marks for each question" {{$have_same_marks != 'on' ? 'disabled' : ''}}/>
+						<input class="form-control effect_on question-marks" type="text" name="question_marks[{{$i}}]" value="{{$question_marks}}" placeholder="Enter the marks for each question" {{$have_same_marks != 'on' ? 'disabled' : ''}} oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)"/>
 					</div>
 				</div>
 			</div>

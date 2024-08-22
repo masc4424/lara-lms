@@ -137,7 +137,7 @@
             @if(!$is_student)
             <div class="col-md-4">
               <div class="form-group mb-3">
-                <label class="form-label" for="formValidationName">{{ __('adminstaticword.EmployeeId') }} </label>
+                <label class="form-label" for="formValidationName">{{ __('adminstaticword.EmployeeId') }} <span class="text-danger">*</span></label>
                 <input type="text" id="employee_id" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.EmployeeId') }}" name="employee_id" maxlength="16" @if(!empty($row->employee_id)) value="{{$row->employee_id}}" @else value="{{old('employee_id')}}" @endif />
               </div>
             </div>
@@ -161,6 +161,30 @@
               <textarea rows="3" class="form-control" placeholder="Please provide a description (if any)"  name="detail" maxlength="150">@if(!empty($row->detail)) {{$row->detail}} @endif</textarea>
             </div>
           </div>
+          @if($is_edit == 'y')
+          <div class="row">
+            <div class="col-md-2">
+              <label class="switch">
+                <input type="checkbox" class="switch-input" name="status" value="1"  {{ !empty($row->status) && $row->status == '1' ? 'checked' : ''}}>
+                <span class="switch-label px-0">{{ __('adminstaticword.Status') }}</span>
+                <span class="switch-toggle-slider mx-1">
+                  <span class="switch-on"></span>
+                  <span class="switch-off"></span>
+                </span>
+              </label>
+            </div>
+            <div class="col-md-2">
+              <label class="switch">
+                <input type="checkbox" class="switch-input" name="verified" value="1" {{ !empty($row->verified) && $row->verified == '1' ? 'checked' : ''}}>
+                <span class="switch-label px-0">{{ __('adminstaticword.Verified') }}</span>
+                <span class="switch-toggle-slider mx-1">
+                  <span class="switch-on"></span>
+                  <span class="switch-off"></span>
+                </span>
+              </label>
+            </div>
+          </div>
+          @endif
         </div>
       </div>
       @if(isset($is_edit) && $is_edit != "y")

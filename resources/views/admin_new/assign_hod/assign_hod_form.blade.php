@@ -58,7 +58,7 @@
 
   <div class="col-3">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mt-2 mb-4">
-      <h5 class="card-header title">{{__('adminstaticword.Assign')}} {{__('adminstaticword.HOD')}}</h5>
+      <h5 class="card-header title">{{__('adminstaticword.assigned')}} {{__('adminstaticword.HOD')}}</h5>
     </div>
   </div>
   <div class="col-12 mb-4">
@@ -83,7 +83,7 @@
                 <select id="hod_user_id" class="form-select select2 filter_data" name="hod_user_id" data-next-id="examination_schedule_details" data-next-value="" data-placeholder="{{__('adminstaticword.Select')}} {{__('adminstaticword.HOD')}}">
                 <option value="">{{__('adminstaticword.Select')}} {{__('adminstaticword.HOD')}}</option>
                   @foreach($client_result as $schedule)
-                  <option value="{{$schedule->id}}">{{$schedule->fname}}</option>
+                  <option value="{{$schedule->id}}">{{$schedule->full_name}}</option>
                   @endforeach
               </select>
             </div>

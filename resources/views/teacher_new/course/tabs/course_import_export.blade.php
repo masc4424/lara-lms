@@ -119,7 +119,7 @@
           <div class="col mb-0">
             <label for="emailBackdrop" class="form-label for-section">Import from section</label>
             <div class="form-group mb-2">
-              <select id="section_id" name="section_id" class="form-select select2" multiple data-allow-clear="true" data-placeholder="Select a section" >
+              <select id="section_id" name="section_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select a section" >
                 <option value="">Select a section</option>
                 
               </select>

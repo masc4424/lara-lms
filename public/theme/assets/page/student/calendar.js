@@ -327,7 +327,7 @@ $( document ).ready(function() {
       initialView: 'dayGridMonth',
       events: fetchEvents,
       plugins: [dayGridPlugin, interactionPlugin, listPlugin, timegridPlugin],
-      editable: true,
+      editable: false,
       dragScroll: true,
       dayMaxEvents: 2,
       eventResizableFromStart: true,
@@ -387,7 +387,12 @@ $( document ).ready(function() {
             dayFrame.classList.add('fc-day-holiday','fc-holiday');
             var hname = document.createElement('div');
             hname.classList.add('fc-day-holiday-name', 'text-center');
-            hname.textContent = item.hname;
+            hname.setAttribute('data-bs-toggle','tooltip');
+            hname.setAttribute('data-bs-placement','bottom');
+            hname.setAttribute('data-bs-original-title',item.hname);
+            var maxLength = 20;
+            var truncatedName = item.hname.length > maxLength ? item.hname.substring(0, maxLength) + '...' : item.hname;
+            hname.textContent = truncatedName;
             dayFrame.append(hname);
           }
         }
@@ -428,7 +433,8 @@ $( document ).ready(function() {
     calendar.render();
     // Modify sidebar toggler
     modifyToggler();
-
+    // loadTooltip
+    loadTooltip();
     // Sidebar Toggle Btn
     if (btnToggleSidebar) {
       btnToggleSidebar.addEventListener('click', e => {

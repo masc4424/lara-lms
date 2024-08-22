@@ -1,17 +1,13 @@
 @extends(view_admin.'/layouts.master')
-{{-- @section('grandparent_title','Department')
-@section('grandparent_url', route('department.index'))
-@section('parent_title',__('adminstaticword.university_program'))
-@section('parent_url', route('universityprogram.index')) --}}
 @section('breadcrumbs')
 <li class="breadcrumb-item">
   <a href="javascript:void(0);">Account Management</a>
 </li>
 <li class="breadcrumb-item">
-  <a href={{route('department.index')}}>Department</a>
+  <a href="{{route('department.index')}}">Department</a>
 </li>
 <li class="breadcrumb-item">
-  <a href={{route('universityprogram.index')}}>{{__('adminstaticword.university_program')}}</a>
+  {{__('adminstaticword.university_program')}}</a>
 </li>
 @endsection
 @section('title', __('adminstaticword.Courses'))
@@ -93,7 +89,7 @@
                   <td width="10%" class="text-center" rowspan="2"><b>SI No</b></td>
                   <td width="15%" class="text-center" rowspan="2"><b>Category Index</b></td>
                   <td width="15%" class="text-center" rowspan="2"><b>Paper code</b></td>
-                  <td width="30%" class="text-center" rowspan="2"><b>Name of the paper</b></td>
+                  <td width="30%" class="text-center" rowspan="2"><b>Name of the paper (Core/Elective)</b></td>
                   <td class="text-center" colspan="4"><b>Periods per week</b></td>
                   <td width="10%" class="text-center" rowspan="2"><b>Credit</b></td>
                   <td width="10%" class="text-center" rowspan="2"><b>Action</b></td>
@@ -118,7 +114,7 @@
                   <td class="text-center">{{$j}}</td>
                   <td class="text-center">{{$course->course_type_name}}</td>
                   <td class="text-center">{{$course->course_code}}</td>
-                  <td class="text-center">{{$course->course_name}}</td>
+                  <td class="text-center">{{$course->course_name}} ({{$course->is_elective_course=='y' ? 'Elective' : 'Core'}})</td>
                   <td class="text-center">{{ intval($course->l) }}</td>
                   <td class="text-center">{{ intval($course->p) }}</td>
                   <td class="text-center">{{ intval($course->t) }}</td>

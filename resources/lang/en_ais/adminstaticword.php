@@ -1047,7 +1047,7 @@ return [
     'Fav_Icon' =>'Fav Icon',
     'copyright'=>'Copyright',
     'Accounts' => 'Accounts',
-    'account_switch' => "Switch role and acoount",
+    'account_switch' => "Switch role and account",
     'Date_from'=>'Date From',
     'Date_to'=>'Date To',
     'Management'=>'Management',
@@ -1319,4 +1319,5 @@ return [
     'course_activation_mail' => 'Course Activation Mail',
     'notification_mail' => 'Notification Mail',
     'has_manual_submit' => 'Manual Submit Required in Exam Center',
+    'nature' => 'Nature',
 ];

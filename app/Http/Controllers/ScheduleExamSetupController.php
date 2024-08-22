@@ -77,9 +77,9 @@ class ScheduleExamSetupController extends Controller
      
       $exam_schedule = ExamScheduleDetailsModel::join('adm_tran_examination_schedule AS es', 'adm_tran_examination_schedule_details.examination_schedule_id', 'es.examination_schedule_id');
       $exam_schedule = $exam_schedule->join('courses as c','c.id','adm_tran_examination_schedule_details.courses_id');
-      $exam_schedule = $exam_schedule->join('adm_mst_program as p','p.program_id','c.program_id');
+      //$exam_schedule = $exam_schedule->join('adm_mst_program as p','p.program_id','c.program_id');
       $exam_schedule = $exam_schedule->join('adm_trn_term as t','t.term_id','c.term_id');
-      $exam_schedule = $exam_schedule->leftjoin('adm_mst_degree_type as dt','dt.degree_type_id','p.degree_type_id');
+      //$exam_schedule = $exam_schedule->leftjoin('adm_mst_degree_type as dt','dt.degree_type_id','p.degree_type_id');
       $exam_schedule = $exam_schedule->leftjoin('adm_mst_examination_configuration as ec','ec.examination_schedule_details_id','adm_tran_examination_schedule_details.examination_schedule_details_id');
 
       ////////////////  Allot HOD Table  ////////////////////
@@ -97,20 +97,38 @@ class ScheduleExamSetupController extends Controller
 
       ////////////////  Allot HOD Table  ////////////////////
 
-      $exam_schedule = $exam_schedule->select('adm_tran_examination_schedule_details.examination_schedule_details_id','t.term_name','c.title as course_title','p.name as program_name','dt.name as degree_type','es.schedule_title','es.start_date','es.end_date','es.publish_date','es.is_active','es.examination_schedule_id', 'ec.examination_configuration_id as exam_id');
+      $exam_schedule = $exam_schedule->select('adm_tran_examination_schedule_details.examination_schedule_details_id','t.term_name','c.title as course_title','es.schedule_title','es.start_date','es.end_date','es.publish_date','es.is_active','es.examination_schedule_id', 'ec.examination_configuration_id as exam_id');
+
+      $exam_schedule = $exam_schedule->selectRaw('"Yearly" as program_name,"test" as degree_type');
       $exam_schedule = $exam_schedule->where(['adm_tran_examination_schedule_details.client_id' => Auth::user()->client_id]);
       $loginrole = RoleModel::where('name',Auth::user()->last_login_role)->first();
+      $role_id = $loginrole->id;
+      $dependent_role_id = $loginrole->dependent_role_id;
+      $top_lable = 0;
+      /*check any one depen on me*/
+      if(RoleModel::where('dependent_role_id',$loginrole->id)->count() == 0)
+      {
+        $top_lable = 1;
+      }
+
       $user_id = Auth::user()->id;
       if($loginrole->show_partial_data == 'y')
       {
-        $exam_schedule = $exam_schedule->join('adm_tran_examination as e','e.exam_configuration_id','ec.examination_configuration_id');
-        $exam_schedule = $exam_schedule->join('adm_tran_assign_exam_teacher as aet','aet.examination_id','e.examination_id');
+        $exam_schedule = $exam_schedule->leftjoin('adm_tran_examination as e','e.exam_configuration_id','ec.examination_configuration_id');
+        $exam_schedule = $exam_schedule->leftjoin('adm_tran_assign_exam_teacher as aet','aet.examination_id','e.examination_id');
       
-        $exam_schedule = $exam_schedule->where(function($con) use($user_id){
-          $con->where('aet.teacher_id',$user_id);});
-
-        
-     
+        $exam_schedule = $exam_schedule->where(function($con) use($user_id,$dependent_role_id,$top_lable,$role_id){
+          $con->where('spah.user_id',$user_id);
+          $con->orWhere('aet.teacher_id',$user_id);
+           if($dependent_role_id)
+          {
+            $con->orWhere('e.approver_id',$dependent_role_id);
+          }
+          if($top_lable == 1)
+          {
+           $con->orWhere('e.approver_id',$role_id); 
+          }
+        });
 
       }
       else
@@ -118,8 +136,28 @@ class ScheduleExamSetupController extends Controller
         
         if(Auth::user()->suppot_user_type != 'c')
         {
-        $exam_schedule = $exam_schedule->where('u.id', Auth::user()->id);
+
+        $exam_schedule = $exam_schedule->leftjoin('adm_tran_examination as e','e.exam_configuration_id','ec.examination_configuration_id');  
+        
+        $exam_schedule = $exam_schedule->where(function($con) use($user_id,$dependent_role_id,$top_lable,$role_id){
+          $con->where('u.id',$user_id);
+          if($dependent_role_id)
+          {
+            $con->orWhere('e.approver_id',$dependent_role_id);
+          }
+          
+          
+          if($top_lable == 1)
+          {
+           $con->orWhere('e.approver_id',$role_id); 
+          }
+        });
+
         }
+      }
+      if($request->input('schedule_id'))
+      {
+        $exam_schedule = $exam_schedule->where('es.examination_schedule_id', $request->input('schedule_id'));
       }
       $exam_schedule = $exam_schedule->groupBy('adm_tran_examination_schedule_details.examination_schedule_details_id');
 
@@ -175,6 +213,8 @@ class ScheduleExamSetupController extends Controller
         $this->data['exam_schedule_ajax_url'] = route('exam_setup.schedule_exam');
         $this->data['exam_publish_ajax_url'] = route('exam_setup.publishExam');
         $this->data['courses'] = Course::getClientCourse();
+
+        $this->data['schedule_list'] = ExamScheduleModel::where('client_id',Auth::User()->client_id)->get();
         return view(view_admin.'.schedule_exam.index',$this->data);
       }
 		
@@ -192,7 +232,20 @@ class ScheduleExamSetupController extends Controller
    
       $examType = $request->exam_type;
       $examinations = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')
-          ->leftJoin('adm_tran_assign_exam_teacher as aet','aet.examination_id','adm_tran_examination.examination_id')
+
+          ->leftJoin('adm_tran_examination_schedule_details as esd','esd.examination_schedule_details_id','ec.examination_schedule_details_id');
+
+
+          if(Auth::user()->suppot_user_type != 'c')
+          {
+            $examinations = $examinations->join('shedule_paper_allot_hod as spah','spah.examination_schedule_details_id','esd.examination_schedule_details_id');
+          }
+
+
+          
+
+
+          $examinations = $examinations->leftJoin('adm_tran_assign_exam_teacher as aet','aet.examination_id','adm_tran_examination.examination_id')
           ->leftJoin('users','users.id','aet.teacher_id')
           ->leftJoin('adm_tran_assign_exam_student as aes','aes.examination_id','adm_tran_examination.examination_id')
           ->leftJoin('adm_tran_examination_question as eq','eq.examination_id','adm_tran_examination.examination_id')
@@ -211,12 +264,13 @@ class ScheduleExamSetupController extends Controller
 
 
       $loginrole = RoleModel::where('name',Auth::user()->last_login_role)->first();
+      $role_id = $loginrole->id;
       if($loginrole->show_partial_data == 'y')
       {
-
-
-        $examinations = $examinations->where('aet.teacher_id',Auth::user()->id);
-        $examinations = $examinations->where('aet.role_id',$loginrole->id);
+        $examinations = $examinations->where(function ($query) {
+              $query->where('aet.teacher_id', Auth::user()->id);
+              $query->orWhere('spah.user_id', Auth::user()->id);
+        });
         $dependent_role_id = $loginrole->dependent_role_id;
 
 
@@ -228,21 +282,42 @@ class ScheduleExamSetupController extends Controller
             $con = $con->where('adm_tran_examination.approver_status','y');
             $con = $con->where('adm_tran_examination.approver_id',$dependent_role_id);
           }
-          else
-          {
-            $con = $con->whereNull('adm_tran_examination.approver_id');
-          }
+          
          
         });
-
-        //$examinations = $examinations->where('adm_tran_examination.approver_status','y');
-        //$examinations = $examinations->where('adm_tran_examination.approver_id',$loginrole->dependent_role_id);
 
       } 
       if($loginrole->dependent_role_id)
       {
-        $examinations = $examinations->where('adm_tran_examination.approver_status','y');
-        $examinations = $examinations->where('adm_tran_examination.approver_id',$loginrole->dependent_role_id);
+      
+      $top_lable = 0;
+      /*check any one depen on me*/
+      if(RoleModel::where('dependent_role_id',$loginrole->id)->count() == 0)
+      {
+        $top_lable = 1;
+      }
+
+        //$examinations = $examinations->where('adm_tran_examination.approver_status','y');
+        //$examinations = $examinations->where('adm_tran_examination.approver_id',$loginrole->dependent_role_id);
+        $dependent_role_id = $loginrole->dependent_role_id;
+
+
+
+        $examinations = $examinations->where(function($con) use($dependent_role_id,$top_lable,$role_id){
+          $con->where('adm_tran_examination.approver_status','y');
+          if($dependent_role_id)
+          {
+            $con->orWhere('adm_tran_examination.approver_id',$dependent_role_id);
+          }
+        
+          
+          if($top_lable == 1)
+          {
+           $con->orWhere('adm_tran_examination.approver_id',$role_id); 
+          }
+        });
+
+
       }    
 
 
@@ -4116,7 +4191,7 @@ class ScheduleExamSetupController extends Controller
 
 
 
-
+      $this->data['examination_configuration'] = ExaminationConfigurationModel::where('examination_configuration_id',$this->data['per_info']->examination_configuration_id)->first();
 
 
       $this->data['term_list'] = Terms::getClientTerms();
@@ -4365,7 +4440,7 @@ class ScheduleExamSetupController extends Controller
         $this->data['schedule_list'] = ExamScheduleModel::where('client_id',Auth::User()->client_id)->get();
 
 
-        $this->data['title'] = __('adminstaticword.Assign').' '.__('adminstaticword.HOD');
+        $this->data['title'] = __('adminstaticword.assigned').' '.__('adminstaticword.HOD');
         
         return view(view_admin.'.assign_hod.assign_hod_form', $this->data);
       }

@@ -117,7 +117,7 @@
     <table class="datatables-ajax table">
       <thead>
         <tr>
-          <th></th>
+          <!-- <th></th> -->
           <th>{{ __('adminstaticword.Start') }} {{ __('adminstaticword.Date') }}</th>
           <th>{{ __('adminstaticword.End') }} {{ __('adminstaticword.Date') }}</th>
           <th>{{ __('adminstaticword.Holiday') }} {{ __('adminstaticword.Name') }}</th>

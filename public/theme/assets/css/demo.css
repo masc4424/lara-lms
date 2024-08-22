@@ -296,6 +296,10 @@ input[disabled], textarea[disabled], select[disabled], button[disabled] {
   pointer-events: auto !important;
 }
 
+.fc-event {
+  cursor: pointer;
+}
+
 .fc-day-holiday.fc-holiday {
   background-color: #FFDDDD;
   cursor: not-allowed;

@@ -399,6 +399,7 @@ $(document).on('click', '.form-open', function() {
         $('input[name="section_id"]').val(section_id);
         if($('#detail').length>0) initCkeditor('detail')
         loadPlayer();
+        loadModalSelect2();
       }
     },
     error: function(XMLHttpRequest, textStatus, errorThrown) {
@@ -417,6 +418,8 @@ $(document).on('change', 'input[name="media_path_mode"]', function(e) {
 $(document).on('click', '.change-status', function() {
   var btn = $(this);
   var id = $(this).data('id');
+  var ex_id = $(this).data('ex-id');
+  
   if(btn.hasClass('btn-label-success')) {
     var status = 'n';
   } else {
@@ -432,7 +435,7 @@ $(document).on('click', '.change-status', function() {
       type:"post",
       url: ajaxUpdateStatusUrl,
       dataType : "json",
-      data: {id:id,status:status},
+      data: {id:id,status:status,exid:ex_id},
       success:function(response){
         if(response.error) {
           toastr.error(response.error);

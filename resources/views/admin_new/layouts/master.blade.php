@@ -142,6 +142,46 @@ $client_info = App\ClientModel::getPerInfo();
     ul.bulk-errors-show {
     margin-top: 14px;
 }
+.truncate {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 100px; /* Adjust based on needs */
+        }
+        .truncate-faq {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 96%; /* Adjust based on needs */
+        }
+
+        @media (max-width: 768px) {
+            .truncate-faq {
+                max-width: 75px; /* Adjust width for tablets */
+            }
+        }
+
+        @media (max-width: 480px) {
+            .truncate-faq {
+                max-width: 50px; /* Adjust width for mobile devices */
+            }
+        }
+.table-container {
+            width: 100%; /* Container takes full width of viewport */
+            overflow-x: auto; /* Horizontal scroll if needed */
+        }
+
+        .table-view {
+            width: 100% !important;
+            table-layout: fixed; /* Ensure fixed layout for table */
+        }
+        .table-td-faq
+        {
+          padding-top: 1px !important;
+          padding-bottom: 1px !important;
+          padding-left: 3px !important;
+          padding-right: 3px !important;
+        }
     </style>
     @yield('stylesheets')
   </head>
@@ -485,7 +525,7 @@ $client_info = App\ClientModel::getPerInfo();
                     <a class="nav-link dropdown-toggle hide-arrow" href="javascript:void(0);" data-bs-toggle="dropdown">
                       <div class="avatar avatar-online">
                         @if(Auth::User()['user_img'] != null && Auth::User()['user_img'] !='' && file_exists(AWS_PATH.'/profile_img/'.Auth::user()['user_img']))
-                        <img src='{{AWS_PATH_SHOW}}/profile_img/{{Auth::User()["user_img"]}}' alt class="h-auto rounded-circle" />
+                        <img src='{{AWS_PATH_SHOW}}/profile_img/{{Auth::User()["user_img"]}}' alt class="rounded-circle" />
                         @else
                         <img src='{{ Avatar::create(Auth::User()["short_name"])->toBase64() }}' alt class="rounded-circle" />
                         @endif
@@ -498,7 +538,7 @@ $client_info = App\ClientModel::getPerInfo();
                             <div class="flex-shrink-0 me-3">
                               <div class="avatar avatar-online">
                                 @if(Auth::User()['user_img'] != null && Auth::User()['user_img'] !='' && file_exists(AWS_PATH.'/profile_img/'.Auth::user()['user_img']))
-                                <img src='{{AWS_PATH_SHOW}}/profile_img/{{Auth::User()["user_img"]}}' alt class="h-auto rounded-circle" />
+                                <img src='{{AWS_PATH_SHOW}}/profile_img/{{Auth::User()["user_img"]}}' alt class="rounded-circle" />
                                 @else
                                 <img src='{{ Avatar::create(Auth::User()["short_name"])->toBase64() }}' alt class="rounded-circle" />
                                 @endif
@@ -506,7 +546,7 @@ $client_info = App\ClientModel::getPerInfo();
                             </div>
                             <div class="flex-grow-1">
                               <span class="fw-medium d-block">{{Auth::User()['full_name']}}</span>
-                              <small class="text-muted">Admin</small>
+                              <small class="text-muted">{{session('current_role')}}</small>
                             </div>
                           </div>
                         </a>

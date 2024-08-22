@@ -509,4 +509,157 @@ class ExaminationContoller extends Controller
 
   }
 
+  public function studentSummary_from_mytask(Request $request,$id)
+  {
+
+
+
+    if ($request->ajax()) {
+     
+      try
+      {
+        sleep(1);
+      
+
+    $examinations = DB::select("
+
+          SELECT
+        tc_al.assign_exam_teacher_student_id
+        ,CONCAT(u.fname,' ',if(u.mname,CONCAT(u.mname,' '),''),u.lname) as name
+          ,u.email
+          ,tc_al.paper_checking_status as is_active
+          ,'' as ranking
+          ,'' as marks
+          ,aes.end_at
+          
+      FROM
+          adm_tran_assign_exam_teacher_student AS tc_al
+          JOIN adm_tran_assign_exam_student as aes on aes.assign_exam_student_id = tc_al.assign_exam_student_id
+          JOIN users as u on u.id = aes.student_id
+      JOIN(
+          SELECT
+              ec.examination_configuration_id,
+              adm_tran_examination.examination_id,
+              `adm_tran_examination`.`name`,
+              adm_tran_examination.start_time AS SCHEDULE,
+              SUM(ec.total_marks) AS marks,
+              SUM(ec.duration) AS duration
+          FROM
+              `adm_tran_examination`
+          JOIN adm_mst_examination_configuration AS ec
+          ON
+              ec.examination_configuration_id = adm_tran_examination.exam_configuration_id
+          JOIN adm_mst_examination_configuration_details AS ecd
+          ON
+              ecd.examination_configuration_id = ec.examination_configuration_id
+          JOIN adm_tran_assign_exam_teacher AS et
+          ON
+              et.examination_id = adm_tran_examination.examination_id AND et.teacher_id = ".Auth::User()->id." 
+          GROUP BY
+              adm_tran_examination.examination_id
+          HAVING
+              adm_tran_examination.examination_id = ".$id." 
+      ) AS t_s_status
+      ON
+          t_s_status.examination_id = tc_al.examination_id
+      WHERE
+          tc_al.examination_id = ".$id." ;"
+   
+
+            
+    );
+
+
+
+    //dd($examinations);
+
+    return DataTables::of($examinations)
+      ->addIndexColumn()
+
+ 
+
+      ->addColumn('action', function($row){
+        if($row->is_active == 'n')
+        {
+
+          if($row->end_at)
+          {
+
+            $btn = ' <a href="'.route("teacher.assessment",$row->assign_exam_teacher_student_id).'">
+
+            <button type="button" class="btn rounded-pill btn-warning waves-effect waves-light">View</button>
+
+            </a>';
+
+
+          }
+          else
+          {
+            $btn = '<span class="badge  bg-label-danger">Not submitted</span>';
+
+          }
+
+         
+        }
+        elseif($row->is_active == 'p')
+        {
+
+
+          $btn = ' <a href="'.route("teacher.assessment",$row->assign_exam_teacher_student_id).'">
+
+          <button type="button" class="btn rounded-pill btn-primary  waves-effect waves-light">Check Now</button>
+
+          </a>';
+
+
+        }
+        else
+        {
+
+          $btn = ' <a href="'.route("teacher.assessment",$row->assign_exam_teacher_student_id).'">
+
+          <button type="button" class="btn rounded-pill btn-info waves-effect waves-light">View Result</button>
+
+          </a>';
+        }
+          
+          return $btn;
+      })
+       ->rawColumns(['action'])
+      ->make(true);
+    }
+    catch(Exception $e)
+    {
+      return null;
+    }
+    } 
+    else 
+    {
+      /*
+      if(!(Gate::check('All Permission') || Gate::check('course.program.index')))
+      {
+        return redirect()->back()->withErrors(trans('flash.NoPermission'));
+      }
+      */
+
+      //$this->data['alloted_papers']=User::getAllotedPapers(Auth::User()->id);
+
+      //$this->data['complete_papers']=User::getCompletePapers(Auth::User()->id);
+
+      //$this->data['not_complete_papers']=User::getNotCompletePapers(Auth::User()->id);
+
+
+      //$this->data['course_list'] = Course::getTeacherAssignCourse(Auth::User()->id);
+
+      //$this->data['examination_list'] = ExaminationModel::getUserExamination(Auth::User()->id);
+
+      $this->data['courses'] = Course::all();
+      $this->data['id'] = $id;
+      $this->data['mytask_url'] = route('teacher.mytask.index');
+      return view(view_teacher.'.examination.student_exam_from_mytask',$this->data);
+      //return view(view_admin.'.course_program.index', $this->data);
+    }  
+
+  }
+
 }

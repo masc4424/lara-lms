@@ -180,6 +180,9 @@ class ExaminationModel extends Model
 		users.full_name,
 		users.dob,
 		users.email,
+		sch.name as school_name,
+		sect.name as section_name,
+		strm.name as stream,
 		t1.assign_exam_student_id,
 		sum(t1.get_marks) as actual_total_get_marks,
 		sum(t1.get_marks_) as original_total_get_marks,
@@ -193,6 +196,11 @@ class ExaminationModel extends Model
 		FROM adm_tran_assign_exam_student  as t2
 
 		JOIN users on t2.student_id = users.id and users.user_type='s'
+		JOIN adm_tran_program_student as ps on ps.user_id = users.id and ps.is_active = 'y'
+		left JOIN adm_mst_section as sch on ps.section_id = sch.section_id
+		left JOIN adm_mst_section as sect on ps.section_id_2 = sect.section_id 
+		left JOIN adm_mst_section as strm on ps.section_id_3 = strm.section_id 
+
 		JOIN
 		(
 		SELECT

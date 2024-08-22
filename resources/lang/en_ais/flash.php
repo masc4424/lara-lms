@@ -92,5 +92,6 @@ return [
     'AttendanceRequired' => 'Attendance Required into the centre',
 
     'AddError' => 'Please add data before saving',
+    'updated' => ':module updated',
 
 ];

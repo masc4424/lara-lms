@@ -96,7 +96,7 @@
             </div>
           </div>
           <div class="justify-content-center mt-3 text-center">
-            <a href="javascript:void(0);" class="btn btn-label-primary waves-effect">
+            <a href="{{route('reports.examinations')}}" class="btn btn-label-primary waves-effect">
               Reset
             </a>
             <button type="submit" class="btn btn-primary waves-effect waves-light m-1">Search</button>

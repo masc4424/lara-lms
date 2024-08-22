@@ -25,7 +25,7 @@ use App\common\Utils;
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mt-2 mb-2">
       <h5 class="card-header">{{__('adminstaticword.Assign')}} {{__('Question')}}</h5>
       <div class="float-end">
-         <a href="{{ route('myexams.questionPaperTemplate',[$per_info->examination_id,'preview']) }}"><button  class="btn btn-success"><i class="fa fa-info-circle me-2"></i> Question Pre View </button></a>
+         
       </div>
     </div>
   </div>
@@ -326,11 +326,16 @@ use App\common\Utils;
                 </thead>
               </table>
             </div>
+            </form>
             <div class="mt-2 mb-3 float-end">
-              <button type="button" class="btn btn-outline-primary waves-effect">Clear All</button>
-              <button type="submit" name="submit" value="submit" class="btn btn-primary waves-effect">Save Question</button>
+          {{--    <button type="button" class="btn btn-outline-primary waves-effect">Clear All</button>
+              <button type="submit" name="submit" value="submit" class="btn btn-primary waves-effect">Save Question</button> !--}}
+
+              <a href="{{ route('schedule_exam_setup.schedule_details_wise_paper',[$examination_configuration->examination_schedule_details_id]) }}"><button  class="btn btn-primary waves-effect">Return to list page</button></a>
+
+              <a href="{{ route('myexams.questionPaperTemplate',[$per_info->examination_id,'preview']) }}"><button  class="btn btn-success"><i class="fa fa-info-circle me-2"></i> Question Pre View </button></a>
             </div>
-          </form>
+          
         </div>
       </div>
     </div>

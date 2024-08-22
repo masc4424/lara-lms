@@ -37,7 +37,8 @@ class HolidayContoller extends Controller
         ->join('adm_mst_holy_day_type as u','u.holy_type_id','ca.holy_type_id')
         ->select('ca.*','u.name as type')
 
-        ->where('ca.client_id', Auth::User()->client_id);
+        ->where('ca.client_id', Auth::User()->client_id)
+        ->where('ca.is_active', 'y');
         
 
          if(isset($request->holiday_name) && !empty($request->holiday_name)) {
