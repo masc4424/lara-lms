@@ -107,13 +107,13 @@ class HomeController extends BaseController
 				$firstItem = $items->first();
 				return 
 				[
-					"id" => (int)$firstItem->program_id,
+					"id" => (int) $firstItem->program_id,
 					"programName" => $firstItem->programName,
 					"termsList" => $items->map(function ($item) {
 						return [
-							"id" => (int)$item->term_id,
+							"id" => (int) $item->term_id,
 							"termsName" => $item->termsName,
-							"semesterId" => $item->semester_id,
+							"semesterId" => (int) $item->semester_id,
 							"semesterName" => $item->semester_name,
 							"sessionStartDate" => $item->sessionStartDate,
 							"sessionEndDate" => $item->sessionEndDate
