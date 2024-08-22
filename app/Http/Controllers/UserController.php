@@ -1664,26 +1664,30 @@ class UserController extends Controller
 
           DB::select('call parent_to_child_account_structure('.Auth::User()->id.')');
 
-
-
-
-          $result = User::select('users.last_login_role', 'cr.role_name')
-          ->join('roles as r', 'r.name', '=', 'users.last_login_role')
-          ->join('adm_trn_client_role as cr', 'cr.client_role_id', '=', 'r.client_role_id')
-          ->where('users.id', Auth::User()->id);
-
-
-
-          if($result->count() > 0)
+          if(Auth::User())
           {
 
-            Session::put('current_role', $result->first()->role_name);
 
-          
-          }
-          else
-          {
-            session(['current_role' => 'Client']); 
+
+            $result = User::select('users.last_login_role', 'cr.role_name')
+            ->join('roles as r', 'r.name', '=', 'users.last_login_role')
+            ->join('adm_trn_client_role as cr', 'cr.client_role_id', '=', 'r.client_role_id')
+            ->where('users.id', Auth::User()->id);
+
+
+
+            if($result->count() > 0)
+            {
+
+              Session::put('current_role', $result->first()->role_name);
+
+            
+            }
+            else
+            {
+              session(['current_role' => 'Client']); 
+            }
+
           }
 
 
