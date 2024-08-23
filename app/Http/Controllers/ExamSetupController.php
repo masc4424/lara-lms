@@ -4248,7 +4248,10 @@ class ExamSetupController extends Controller
         } 
         return response()->json($records);
       }      
-    
+
+      $this->data['examination_configuration'] = ExaminationConfigurationModel::where('examination_configuration_id',$this->data['per_info']->examination_configuration_id)->first();
+
+
       $this->data['question_type_option'] = QuestionTypeModel::getSelectOption();
       $this->data['question_difficulty_option'] = QuestionDifficultyModel::getSelectOptionQBank();
       $this->data['course_list'] = Course::getInfo();
