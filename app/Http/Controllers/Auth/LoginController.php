@@ -45,13 +45,11 @@ class LoginController extends Controller
 
         if(Auth::User())
         {
-
             $result = User::select('users.last_login_role', 'cr.role_name')
-            ->join('roles as r', 'r.name', '=', 'users.last_login_role')
+            //->join('roles as r', 'r.name', '=', 'users.last_login_role') 
+            ->join('roles as r', DB::raw('BINARY r.name'), '=', DB::raw('BINARY users.last_login_role')) // Modified by AMIT
             ->join('adm_trn_client_role as cr', 'cr.client_role_id', '=', 'r.client_role_id')
             ->where('users.id', Auth::User()->id);
-            
-
 
             if($result->count() > 0)
             {
@@ -61,16 +59,7 @@ class LoginController extends Controller
             {
                session(['current_role' => 'Client']); 
             }
-
-
-        }
-        
-        
-
-
-        
-
-        
+        } 
 
         if(Auth::User())
         {
