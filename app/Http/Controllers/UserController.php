@@ -1666,30 +1666,20 @@ class UserController extends Controller
 
           if(Auth::User())
           {
-
-
-
             $result = User::select('users.last_login_role', 'cr.role_name')
-            ->join('roles as r', 'r.name', '=', 'users.last_login_role')
+            //->join('roles as r', 'r.name', '=', 'users.last_login_role')
+            ->join('roles as r', DB::raw('BINARY r.name'), '=', DB::raw('BINARY users.last_login_role')) // Modified by AMIT
             ->join('adm_trn_client_role as cr', 'cr.client_role_id', '=', 'r.client_role_id')
             ->where('users.id', Auth::User()->id);
-
-
-
             if($result->count() > 0)
             {
-
-              Session::put('current_role', $result->first()->role_name);
-
-            
+              Session::put('current_role', $result->first()->role_name);            
             }
             else
             {
               session(['current_role' => 'Client']); 
             }
-
           }
-
 
           return response()->json(['success' => trans('flash.Updated',['module'=> "Account & Role"]), 'success_details' => trans('flash.DeletedSuccessfully',['title'=>"Role"])]);
         }
