@@ -282,6 +282,10 @@ class ScheduleExamSetupController extends Controller
             $con = $con->where('adm_tran_examination.approver_status','y');
             $con = $con->where('adm_tran_examination.approver_id',$dependent_role_id);
           }
+          else
+          {
+            $con = $con->where('adm_tran_examination.approver_status','!=','y');
+          }
           
          
         });

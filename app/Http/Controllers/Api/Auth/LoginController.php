@@ -60,7 +60,20 @@ class LoginController extends BaseController
 								RefreshToken::whereNotIn('access_token_id',function($query) {
 										$query->select('id as access_token_id')->from('oauth_access_tokens');
 								})->delete();
-								return $this->issueToken($request, 'password');  
+								return $this->issueToken($request, 'password'); 
+
+								/*$token = $this->issueToken($request, 'password');
+
+								$result = User::select('users.last_login_role', 'cr.role_name')
+								->join('roles as r', DB::raw('BINARY r.name'), '=', DB::raw('BINARY users.last_login_role'))
+								->join('adm_trn_client_role as cr', 'cr.client_role_id', '=', 'r.client_role_id')
+								->where('users.id', $authUser->id)->first();
+								
+								$data = json_decode($token->getContent(), true);
+								$data['data']['role_name'] = $result->role_name;
+								$data['data']['role_id'] = $result->last_login_role;
+								return response()->json($data, $token->status());*/
+
 							}
 							else
 							{
