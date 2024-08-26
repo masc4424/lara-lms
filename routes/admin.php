@@ -237,6 +237,7 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
                 Route::any('/','DepartmentController@index')->name('department.index');
                 Route::any('/program/{department_id}','UniversityProgramController@programList')->name('department.programList');
                 Route::any('/course/{program_id}','DepartmentController@courseList')->name('department.courseList');
+                Route::any('/update-course-criteria/{program_id}/{semester_id}','DepartmentController@updateCourseCriteria')->name('department.updateCourseCriteria');
                 Route::any('/course/assign-new_course/{program_id}','DepartmentController@AssignNewCourse')->name('department.AssignNewCourse');
                 Route::any('/course/assign-course/assign-course-program','DepartmentController@assignCourseToProgram')->name('universityprogram.assignCourseToProgram');
             });
@@ -914,7 +915,7 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
             Route::post('/delete','RoutineController@deleteRoutine')->name('routine.delete');
             Route::any('/route_schedule', 'RoutineController@routeSchedule')->name('routine.route_schedule');
             Route::post('/route_schedule/delete/{id}','RoutineController@routeScheduleDelete')->name('routine.routeScheduleDelete');
-            Route::post('/route_schedule/change-status','TermsController@schduleChangeStatus')->name('routine.schduleChangeStatus');
+            Route::post('/route_schedule/change-status','RoutineController@schduleChangeStatus')->name('routine.schduleChangeStatus');
 
             Route::any('/join-online-class/{routine_id}', 'RoutineController@join_online_class')->name('routine.join_online_class');
         });
