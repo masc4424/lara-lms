@@ -11,6 +11,32 @@
 </li>
 @endsection
 @section('title', __('adminstaticword.Courses'))
+@section('stylesheets')
+<style>
+.accordion-button::before {
+    flex-shrink: 0;
+    width: var(--bs-accordion-btn-icon-width);
+    height: var(--bs-accordion-btn-icon-width);
+    content: "";
+    margin-right:5px;
+    background-image: var(--bs-accordion-btn-icon);
+    background-repeat: no-repeat;
+    background-size: var(--bs-accordion-btn-icon-width);
+    transition: var(--bs-accordion-btn-icon-transition);
+}
+.accordion-button:not(.collapsed)::before {
+    background-image: var(--bs-accordion-btn-active-icon);
+    transform: var(--bs-accordion-btn-icon-transform);
+}
+.accordion-button::after {
+  display:none
+}
+.accordion.accordion-without-arrow .accordion-button::before {
+  background-image: none !important;
+  width: 0px;
+}
+</style>
+@endsection
 @section('body')
 
 @if(Session::has('success'))
@@ -69,16 +95,26 @@
     @if(!empty($course_list))
     @php $i = 1; @endphp
     @foreach($course_list as $key => $value)
-     @php $j = 1; 
+     @php $j = 1;
      $total_credit = array_sum(array_column(json_decode(json_encode($value), true), 'course_credits'));
     @endphp
     <div class="accordion mt-3 accordion-bordered" id="accordionStyle<?=$i?>">      
       <div class="accordion-item card active accordion-inner">
-        <h2 class="accordion-header">
+        <div class="accordion-header d-flex align-items-center flex-grow-1 text-truncate">
           <button type="button" class="accordion-button " data-bs-toggle="collapse" data-bs-target="#accordionStyle<?=$i?>-<?=$i?>" aria-expanded="false" data-total-credit="(Credits: {{ $total_credit }})"> <!-- collapsed -->
-            {{$key}}
+            {{$key}} [Core - {{(int)$value[0]->number_of_core_course}}, Elective - {{(int)$value[0]->number_of_elective_course}}]
           </button>
-        </h2>
+          <button
+            type="button"
+            class="btn btn-label-primary btn-sm me-3 form-open d-inline-flex px-4"
+            data-action="{{route('department.updateCourseCriteria',[$program_id,$value[0]->sem_id])}}"
+            data-program="{{$program_id}}"
+            data-semester="{{$value[0]->sem_id}}"
+            data-title="Update Course Criteria">
+            <i class="ti ti-plus me-1"></i>
+            Update Course Criteria
+          </button>
+        </div>
 
         <div id="accordionStyle<?=$i?>-<?=$i?>" class="accordion-collapse collapse show accordion-inner-show" data-bs-parent="#accordionStyle<?=$i?>" style="">
           <div class="accordion-body">

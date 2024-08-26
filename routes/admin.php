@@ -237,6 +237,7 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
                 Route::any('/','DepartmentController@index')->name('department.index');
                 Route::any('/program/{department_id}','UniversityProgramController@programList')->name('department.programList');
                 Route::any('/course/{program_id}','DepartmentController@courseList')->name('department.courseList');
+                Route::any('/update-course-criteria/{program_id}/{semester_id}','DepartmentController@updateCourseCriteria')->name('department.updateCourseCriteria');
                 Route::any('/course/assign-new_course/{program_id}','DepartmentController@AssignNewCourse')->name('department.AssignNewCourse');
                 Route::any('/course/assign-course/assign-course-program','DepartmentController@assignCourseToProgram')->name('universityprogram.assignCourseToProgram');
             });
