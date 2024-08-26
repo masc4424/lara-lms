@@ -73,7 +73,9 @@ class RoutineController extends Controller
                           ->join('users as u', 'u.id', 'routine_head.user_id')
                           ->leftJoin('adm_mst_program as program','routine.program_id','program.program_id')
                           ->leftJoin('courses','routine.course_id','courses.id')
-                          ->leftJoin('adm_tran_venue as v', 'v.venue_id', 'routine.location');
+                          ->leftJoin('adm_tran_venue as v', 'v.venue_id', 'routine.location')
+                          ->where('routine_head.is_deleted','n')
+                          ->where('routine.is_active','y');
                           if($request->programId)
                           {
                            
@@ -570,21 +572,12 @@ class RoutineController extends Controller
       return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
     }
 
-
-    
-
-
     if ($request->ajax()) {
-
       try
       {
         sleep(1);
-
-      $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
-
-
-
-      $shedule_list = RoutineHeaderModel::join('adm_trn_term as t','t.term_id','adm_tran_routine_header.term_id')
+        $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+        $shedule_list = RoutineHeaderModel::join('adm_trn_term as t','t.term_id','adm_tran_routine_header.term_id')
                           ->leftJoin('adm_mst_program as p','p.program_id','adm_tran_routine_header.program_id') 
                           ->join('courses as c','c.id','adm_tran_routine_header.course_id')
                           ->join('adm_mst_section as s',function($join) use($parentChildAccount){
@@ -597,8 +590,8 @@ class RoutineController extends Controller
                                 });
                               }  
                           })
-                          ->join('users','users.id','adm_tran_routine_header.user_id');
-
+                          ->join('users','users.id','adm_tran_routine_header.user_id')
+                          ->where('adm_tran_routine_header.is_deleted','n');
           if($request->term_id)
           {
             $shedule_list =$shedule_list->where('t.term_id',$request->term_id);
@@ -613,9 +606,6 @@ class RoutineController extends Controller
           }
 
           $shedule_list =$shedule_list->where('adm_tran_routine_header.client_id',Auth::User()->client_id);
-
-
-
           $shedule_list = $shedule_list->select('adm_tran_routine_header.*', 't.term_name', 'p.name as p_name', 'c.title as c_title', 's.name as s_name', 'users.full_name as teacher', 's.name as teacher_section', 'users.user_img as teacher_image')
           ->selectRaw('
             adm_tran_routine_header.start_time as time,
@@ -624,28 +614,39 @@ class RoutineController extends Controller
             adm_tran_routine_header.end_time as end_time,
             users.full_name as teacher,
             s.name as teacher_section,
-            CASE 
-              WHEN CONCAT(adm_tran_routine_header.start_date, " ", adm_tran_routine_header.start_time) > NOW() 
-              THEN "YTS"
+            CASE
               WHEN CONCAT(adm_tran_routine_header.end_date, " ", adm_tran_routine_header.end_time) < NOW() 
               THEN "EXP"
+              WHEN adm_tran_routine_header.is_active = "n"
+              THEN "INACT"
+              WHEN CONCAT(adm_tran_routine_header.start_date, " ", adm_tran_routine_header.start_time) > NOW() 
+              THEN "YTS"
               ELSE "R" 
             END as is_active_time'
           )
           ->get();
-
-                  
-
-
-
-
       return DataTables::of($shedule_list)
             ->addIndexColumn()
-
-
-        
-
-
+            ->addColumn('teacher', function($row){
+              if(!empty($row->teacher_image) && file_exists(AWS_PATH.'/profile_img/'.$row->teacher_image)) {
+                $image_path = '<img src="'.AWS_PATH_SHOW.'/profile_img/'.$row->teacher_image.'" alt="Avatar" class="rounded-circle">';
+              } else {
+                $shortname = strtoupper(substr($row->teacher, 0, 1));
+                $image_path = default_user_profile_image($shortname,"rounded-circle pull-up");
+              }  
+              $btn = '<div class="d-flex justify-content-start align-items-center user-name">
+                        <div class="avatar-wrapper">
+                          <div class="avatar me-2">
+                            '.$image_path.'
+                          </div>
+                        </div>
+                        <div class="d-flex flex-column">
+                          <span class="emp_name text-truncate">'.$row->teacher.'</span>
+                          <small class="emp_post text-truncate text-muted">'.$row->teacher_section.'</small>
+                        </div>
+                      </div>';
+            return $btn;
+            })
             ->addColumn('action', function($row){
                 $btn = '<div class="d-inline-block">
                         <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
@@ -658,10 +659,9 @@ class RoutineController extends Controller
                             </form>
                         </div>
                         </div>';
-        
                 return $btn;
             })
-            ->rawColumns(['action'])
+            ->rawColumns(['teacher','action'])
             ->make(true);
 
       }
@@ -722,28 +722,18 @@ class RoutineController extends Controller
 
   public function routeScheduleDelete(Request $request,$id)
   {
-    // if(!(Gate::check('All Permission') || Gate::check('term.update')))
-    // {
-    //  return response()->json(['error' => trans('flash.NoPermission')]);
-    // }
     if($request->ajax()) {
-     
-      if($validator->fails()) {
-          return response()->json(['error' => trans('flash.UpdateError')]);
-      } else {
-          DB::beginTransaction();
-          try {
-              $data = RoutineHeaderModel::findOrFail($request->id);
-              $data->is_deleted ='y';
-              $data->save();
-              DB::commit();
-              $status_change = ['module'=>__('adminstaticword.Schedule')];
-              return response()->json(['success' => ($data->is_active == 'y') ? trans('flash.StatusActive', $status_change) : trans('flash.StatusInactive', $status_change)]);
-          }   
-          catch(Exception $e) {   
-              DB::rollback(); 
-              return back();
-          }
+      DB::beginTransaction();
+      try {
+          $data = RoutineHeaderModel::findOrFail($request->id);
+          $data->is_deleted ='y';
+          $data->save();
+          DB::commit();
+          return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>__('adminstaticword.Schedule')]), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>$data->description])]);
+      }   
+      catch(Exception $e) {   
+          DB::rollback(); 
+          return back();
       }
     }
   }
@@ -753,12 +743,8 @@ class RoutineController extends Controller
    * @param Request
    * @return JSON [success]
    */
-   public function schduleChangeStatus(Request $request)
+  public function schduleChangeStatus(Request $request)
   {
-    // if(!(Gate::check('All Permission') || Gate::check('term.update')))
-    // {
-    //  return response()->json(['error' => trans('flash.NoPermission')]);
-    // }
     if($request->ajax()) {
       $validator = Validator::make($request->all(), [
           'id' => 'required',
@@ -767,23 +753,26 @@ class RoutineController extends Controller
       if($validator->fails()) {
           return response()->json(['error' => trans('flash.UpdateError')]);
       } else {
-          DB::beginTransaction();
-          try {
-              $data = Terms::findOrFail($request->id);
-              $data->is_active = $request->status;
-              $data->save();
-              DB::commit();
-              $status_change = ['module'=>__('adminstaticword.Term'),'title'=>$data->term_name];
-              return response()->json(['success' => ($data->is_active == 'y') ? trans('flash.StatusActive', $status_change) : trans('flash.StatusInactive', $status_change)]);
-          }   
-          catch(Exception $e) {   
-              DB::rollback(); 
-              return back();
-          }
+        DB::beginTransaction();
+        try {
+            $data = RoutineHeaderModel::findOrFail($request->id);
+            $current_date = Carbon::now()->toDateString();
+            if($request->status == 'y') {
+              RoutineModel::where('routine_header_id',$request->id)->update(['is_active'=>'y']);
+            } else {
+              RoutineModel::where('routine_header_id',$request->id)->where('date','>=',$current_date)->update(['is_active'=>'n']);
+            }
+            $data->is_active = $request->status;
+            $data->save();
+            DB::commit();
+            $status_change = ['module'=>__('adminstaticword.Schedule'),'title'=>$data->description];
+            return response()->json(['success' => ($data->is_active == 'y') ? trans('flash.StatusActive', $status_change) : trans('flash.StatusInactive', $status_change)]);
+        }   
+        catch(Exception $e) {   
+            DB::rollback(); 
+            return back();
+        }
       }
     }
   }
-
-
-
 }

@@ -914,7 +914,7 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
             Route::post('/delete','RoutineController@deleteRoutine')->name('routine.delete');
             Route::any('/route_schedule', 'RoutineController@routeSchedule')->name('routine.route_schedule');
             Route::post('/route_schedule/delete/{id}','RoutineController@routeScheduleDelete')->name('routine.routeScheduleDelete');
-            Route::post('/route_schedule/change-status','TermsController@schduleChangeStatus')->name('routine.schduleChangeStatus');
+            Route::post('/route_schedule/change-status','RoutineController@schduleChangeStatus')->name('routine.schduleChangeStatus');
 
             Route::any('/join-online-class/{routine_id}', 'RoutineController@join_online_class')->name('routine.join_online_class');
         });

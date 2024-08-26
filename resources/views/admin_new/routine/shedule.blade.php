@@ -126,6 +126,7 @@
           <th>{{ __('adminstaticword.Teacher')}}</th>
 
           <th>{{ __('adminstaticword.Status') }}</th>
+          <th>{{ __('adminstaticword.Action') }}</th>
           
         </tr>
       </thead>
