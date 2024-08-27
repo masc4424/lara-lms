@@ -35,12 +35,13 @@ class CourseController extends BaseController
       $userId = Auth::User()->id;
 			$courseId = $request->courseId;
       $course = CourseModel::find($courseId);
+      $sectionId = NULL;
       if($course->contain_seperation == 'n' && DB::table('adm_tran_course_student')->where('course_id', $courseId)->where('user_id', $userId)->exists())
       {
-        $section_id = DB::table('adm_tran_course_student')->where('course_id', $courseId)->where('user_id', $userId)->first()->section_id;
+        $sectionId = DB::table('adm_tran_course_student')->where('course_id', $courseId)->where('user_id', $userId)->first()->section_id;
       }
 			$templates = CourseModel::getCourseTemplates($courseId);
-			$structures = CourseModel::getCourseStructures($courseId,'s',$section_id);
+			$structures = CourseModel::getCourseStructures($courseId,'s',$sectionId);
 			foreach($structures as $key => $structure)
 			{
 				$per_formance = DB::select('call test_student_course_performance('.$structure->course_structure_id.','.$userId.')');
