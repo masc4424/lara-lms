@@ -672,6 +672,11 @@ class ExamSetupController extends Controller
           'is_fixed_end_time'=>!empty($request->input('is_fixed_end_time'))?$request->input('is_fixed_end_time'):'off',
           //'is_template'=>'y',
           'duration'=>$sum_of_duration,
+
+          'is_end_time_alert'=>!empty($request->input('is_end_time_alert'))?$request->input('is_end_time_alert'):'off',
+          'endtimealert_duration'=>!empty($request->input('endtimealert_duration'))?$request->input('endtimealert_duration'):'',
+
+
           'map_template_id'=>$request->input('template_name'),
 
           'total_marks'=>$request->input('total_marks'),
@@ -708,6 +713,12 @@ class ExamSetupController extends Controller
     			'grace_time'=>(!empty($request->input('have_grace_time')) && $request->input('have_grace_time')=='on')?$request->input('grace_time'):null,
     			'is_fixed_end_time'=>!empty($request->input('is_fixed_end_time'))?$request->input('is_fixed_end_time'):'off',
     			'duration'=>$sum_of_duration,
+
+
+          'is_end_time_alert'=>!empty($request->input('is_end_time_alert'))?$request->input('is_end_time_alert'):'off',
+          'endtimealert_duration'=>!empty($request->input('endtimealert_duration'))?$request->input('endtimealert_duration'):'',
+
+
     			'instruction'=>$request->input('instruction'),
           'result_publish_type'=>$request->input('result_publish_type'),
 
@@ -733,10 +744,14 @@ class ExamSetupController extends Controller
           if($request->input('exam_template_type') != 'st')
           {
             $duration_in_minutes=!empty($request->input('duration')[0])?$request->input('duration')[0]:NULL;
+
+            //$endtimealert_duration=!empty($request->input('endtimealert_duration')[0])?$request->input('endtimealert_duration')[0]:NULL;
           }
           else
           {
             $duration_in_minutes=!empty($request->input('duration')[$i])?$request->input('duration')[$i]:NULL;
+
+            //$endtimealert_duration=!empty($request->input('endtimealert_duration')[$i])?$request->input('endtimealert_duration')[$i]:NULL;
           }
 
 
@@ -754,6 +769,8 @@ class ExamSetupController extends Controller
     				'partial_marks'=>!empty($request->input('partial_marks')[$i])?$request->input('partial_marks')[$i]:NULL,
 
             'duration_in_minutes'=>$duration_in_minutes,
+
+         //   'endtimealert_duration'=>!empty($request->input('endtimealert_duration')[$i])?$request->input('endtimealert_duration')[$i]:NULL,
 
             'max_attempt_question'=>!empty($request->input('max_attempt_question')[$i])?$request->input('max_attempt_question')[$i]:NULL,
 
@@ -870,6 +887,8 @@ class ExamSetupController extends Controller
 
     $this->data['per_info'] = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')->select('adm_tran_examination.*','ec.examination_configuration_id','ec.exam_template_type','ec.map_template_id','ec.schedule_type','ec.total_marks','ec.examination_schedule_id','ec.examination_schedule_details_id','ec.number_of_set','ec.number_of_suffle_set')->find($examination_id);
     $sum_of_duration = $request->input('duration') ? array_sum($request->input('duration')) : null;
+
+
     if($request->ajax()) {
       $validator = Validator::make($request->all(), [
         'examination_name_id' => 'required',
@@ -948,6 +967,12 @@ class ExamSetupController extends Controller
           
           //'map_template_id'=>$request->input('template_name'),
           'duration' =>$sum_of_duration,
+
+          'is_end_time_alert'=>!empty($request->input('is_end_time_alert'))?$request->input('is_end_time_alert'):'off',
+          'endtimealert_duration'=>!empty($request->input('endtimealert_duration'))?$request->input('endtimealert_duration'):null,
+
+
+
           'client_id'=>Auth::User()->client_id,
           //'created_by'=>Auth::User()->id
 
@@ -984,6 +1009,13 @@ class ExamSetupController extends Controller
 
           'is_fixed_end_time'=>!empty($request->input('is_fixed_end_time'))?$request->input('is_fixed_end_time'):'off',
           'duration'=>$sum_of_duration,
+
+
+          'is_end_time_alert'=>!empty($request->input('is_end_time_alert'))?$request->input('is_end_time_alert'):'off',
+          'endtimealert_duration'=>!empty($request->input('endtimealert_duration'))?$request->input('endtimealert_duration'):null,
+
+
+
           'instruction'=>$request->input('instruction'),
           'result_publish_type'=>$request->input('result_publish_type'),
 
@@ -1009,10 +1041,14 @@ class ExamSetupController extends Controller
           if($request->input('exam_template_type') != 'st')
           {
             $duration_in_minutes=!empty($request->input('duration')[0])?$request->input('duration')[0]:NULL;
+
+            //$endtimealert_duration=!empty($request->input('endtimealert_duration')[0])?$request->input('endtimealert_duration')[0]:NULL;
           }
           else
           {
             $duration_in_minutes=!empty($request->input('duration')[$i])?$request->input('duration')[$i]:NULL;
+
+            //$endtimealert_duration=!empty($request->input('endtimealert_duration')[$i])?$request->input('endtimealert_duration')[$i]:NULL;
           }
 
           //Set exam configuration details data
@@ -1026,6 +1062,8 @@ class ExamSetupController extends Controller
             'partial_marks'=>!empty($request->input('partial_marks')[$i])?$request->input('partial_marks')[$i]:NULL,
 
             'duration_in_minutes'=>$duration_in_minutes,
+
+           // 'endtimealert_duration'=>!empty($request->input('endtimealert_duration')[$i])?$request->input('endtimealert_duration')[$i]:NULL,
 
             'max_attempt_question'=>!empty($request->input('max_attempt_question')[$i])?$request->input('max_attempt_question')[$i]:NULL,
 
