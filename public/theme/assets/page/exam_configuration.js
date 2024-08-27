@@ -153,6 +153,12 @@ function initConfigurationJS()
 			"off"==is_fixed_end_time?$("#duration").attr("disabled",!1).attr("required",!0):$("#duration").attr("disabled",!0).val("").attr("required",!1)
 		});
 
+		/*endtimealert_duration*/
+		$('input[name="is_end_time_alert"]').on('change', function(e) {
+			var is_end_time_alert = $("input[name='is_end_time_alert']:checked").val();
+			"on"==is_end_time_alert?$("#endtimealert_duration").attr("disabled",!1).attr("required",!0):$("#endtimealert_duration").attr("disabled",!0).val("").attr("required",!1)
+		});
+
 		/*Same Marks*/
 		$('.have-same-marks').find('input[type="radio"]').on("change",function(){
 			"off"==$(this).val()?$(this).parents(".same-marks-container").find(".question-marks").val("").attr("disabled",!0).attr("required",!1):$(this).parents(".same-marks-container").find(".question-marks").attr("disabled",!1).attr("required",!0)

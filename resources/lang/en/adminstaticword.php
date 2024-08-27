@@ -1420,5 +1420,6 @@ return [
     'Stream' => 'Stream',
     'Profiles' => 'Profile is successfully',
     'nature' => 'Nature',
+    'Alert' => 'Alert',
 
 ];
