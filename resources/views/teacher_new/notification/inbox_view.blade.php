@@ -4,7 +4,7 @@
   <a href="javascript:void(0);">{{ __('adminstaticword.Notification') }}</a>
 </li>
 <li class="breadcrumb-item">
-  <a href="{{route('notification.inbox')}}">{{ __('adminstaticword.Inbox') }}</a>
+  <a href="{{route('teacher.notification.inbox')}}">{{ __('adminstaticword.Inbox') }}</a>
 </li>
 @endsection
 @section('title', 'View')

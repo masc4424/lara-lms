@@ -110,7 +110,7 @@ class NotificationPanelController extends Controller
         } 
         else 
         {
-            $this->data['notification_count'] = NotificationHeader::where(['client_id' => Auth::user()->client_id, 'created_by' => Auth::user()->id])->count();
+            $this->data['notification_count'] = NotificationUser::where(['client_id' => Auth::user()->client_id, 'user_id' => Auth::user()->id])->count();
             return view(view_admin.'.notification.inbox', $this->data);
         }   
     }
@@ -214,12 +214,20 @@ class NotificationPanelController extends Controller
                         $entity_data['is_teacher'] = $request->is_teacher ? 'y' : 'n';
                         $entity_data['is_student'] = $request->is_student ? 'y' : 'n';
 
-                        $entity_id = NotificationEntities::insertGetId($entity_data);  
+                        $entity_id = NotificationEntities::insertGetId($entity_data);                        
+
+                        $result = DB::select('call 	userSetForNotification('.$header_id.')');                        
+
                         DB::commit();
                         
                         // Email notification code here //
-                        $email_list = ['amit1.shee@adamastech.in'];
-                        if($header_data['platform'] == "e"){ // e = email notification                    
+
+                       
+                        if($header_data['platform'] == "e"){ // e = email notification    
+
+                        $email_list =  NotificationUser::getNotificationUserList($header_id);
+                        
+                        $updateStatus = NotificationUser::updateNotificationSentStatus($header_id);
 
                         // Send email notification here //
 
@@ -233,7 +241,10 @@ class NotificationPanelController extends Controller
                         // redirect after mail sent // 
                         return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.Notification')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$request->msg_title])]);
 
-                        } else {
+                        } else {                           
+                            
+                            $updateStatus = NotificationUser::updateNotificationSentStatus($header_id);
+
                             return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.Notification')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$request->msg_title])]);
                         }  
 
@@ -275,11 +286,17 @@ class NotificationPanelController extends Controller
                                 }
                                 $emailInsert = NotificationSelectiveMail::insert($email_data);                                    
                             }
-                            DB::commit();                            
+                            DB::commit();
+
+                            $result = DB::select('call 	userSetForNotification('.$header_id.')');                            
 
                             // Email notification code here //
-                            $email_list = ['amit1.shee@adamastech.in'];
-                            if($header_data['platform'] == "e"){ // e = email notification                    
+                            
+                            if($header_data['platform'] == "e"){ // e = email notification      
+
+                            $email_list =  NotificationUser::getNotificationUserList($header_id);
+                        
+                            $updateStatus = NotificationUser::updateNotificationSentStatus($header_id);              
 
                             // Send email notification here //
                             $email_data['msg_title'] = $request->msg_title;
@@ -294,6 +311,7 @@ class NotificationPanelController extends Controller
                             return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.Notification')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$request->msg_title])]);
 
                             } else {
+                                $updateStatus = NotificationUser::updateNotificationSentStatus($header_id); 
                                 return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.Notification')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$request->msg_title])]);
                             }
                         } 
@@ -330,10 +348,16 @@ class NotificationPanelController extends Controller
 
                                 $entityInsert = NotificationEntities::insert($entity_data);
                                 DB::commit();
-
+                                
+                                $result = DB::select('call 	userSetForNotification('.$header_id.')');
+                               
                                 // Email notification code here //
-                                $email_list = ['amit1.shee@adamastech.in'];
-                                if($header_data['platform'] == "e"){ // e = email notification                    
+                                
+                                if($header_data['platform'] == "e"){ // e = email notification     
+
+                                $email_list =  NotificationUser::getNotificationUserList($header_id);
+                        
+                                $updateStatus = NotificationUser::updateNotificationSentStatus($header_id);               
 
                                 // Send email notification here //
                                 $email_data['msg_title'] = $request->msg_title;
@@ -347,6 +371,7 @@ class NotificationPanelController extends Controller
                                 return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.Notification')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$request->msg_title])]);
 
                                 } else {
+                                    $updateStatus = NotificationUser::updateNotificationSentStatus($header_id);
                                     return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.Notification')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$request->msg_title])]);
                                 }  
 

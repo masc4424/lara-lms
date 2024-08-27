@@ -250,13 +250,14 @@
     function notificationTray(){
         $notification = NotificationUser::join('adm_trn_notification_headers as nh', 'nh.notification_header_id', '=', 'adm_trn_notification_users.notification_header_id')
         ->join('adm_trn_notification_messages as nm', 'nm.notification_header_id', '=', 'nh.notification_header_id')
-        ->join('users as u', 'u.id', '=', 'adm_trn_notification_users.created_by')
+        ->join('users as u', 'u.id', '=', 'adm_trn_notification_users.user_id')
         ->where('adm_trn_notification_users.is_seen', 'n')
         ->where('nh.platform', 's')
         ->where('adm_trn_notification_users.client_id', Auth::user()->client_id)
         ->where('adm_trn_notification_users.user_id', Auth::user()->id)
         ->select('adm_trn_notification_users.is_seen', 'nm.msg_title', 'nm.msg_body', 'adm_trn_notification_users.notification_user_id', 'nm.notification_message_id','u.user_img', 'u.full_name', 'adm_trn_notification_users.created_at')
         ->orderBy('nh.created_at', 'desc');
+
         
         $data['total_new_notification'] = $notification->count();
         $data['new_notification'] = $notification->take(5)->get();
