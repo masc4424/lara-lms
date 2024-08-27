@@ -32,12 +32,18 @@ class CourseController extends BaseController
 			return $this->sendError('Invalid Client ID or Secret', 401);
 		}
 		try {
+      $userId = Auth::User()->id;
 			$courseId = $request->courseId;
+      $course = CourseModel::find($courseId);
+      if($course->contain_seperation == 'n' && DB::table('adm_tran_course_student')->where('course_id', $courseId)->where('user_id', $userId)->exists())
+      {
+        $section_id = DB::table('adm_tran_course_student')->where('course_id', $courseId)->where('user_id', $userId)->first()->section_id;
+      }
 			$templates = CourseModel::getCourseTemplates($courseId);
-			$structures = CourseModel::getCourseStructures($courseId);
+			$structures = CourseModel::getCourseStructures($courseId,'s',$section_id);
 			foreach($structures as $key => $structure)
 			{
-				$per_formance = DB::select('call test_student_course_performance('.$structure->course_structure_id.','.Auth::User()->id.')');
+				$per_formance = DB::select('call test_student_course_performance('.$structure->course_structure_id.','.$userId.')');
 				$completion_percentage = "0.0";
 				if(!empty($per_formance) && $per_formance[0]->total_red_performance_percentage)
 				{
@@ -45,8 +51,8 @@ class CourseController extends BaseController
 				}
 				$structures[$key]->completion_percentage = $completion_percentage;
 			}
-			$contents = CourseModel::getCourseContents($courseId, Auth::User()->id);
-			$this->data['labels'] = CourseStructureHelper::get_structure_tree_api($templates, $structures, $contents);
+			$contents = CourseModel::getCourseContents($courseId, $userId, 's');
+			$this->data['labels'] = CourseStructureHelper::get_structure_tree_api($templates, $structures, $contents, $userId, 's');
 			return $this->sendResponse($this->data,'', 'array');
 		}
 		catch(Exception $e) {   

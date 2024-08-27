@@ -3,6 +3,7 @@
 namespace App\Models\Api;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Auth;
 use DB;
 
 class CourseModel extends Model
@@ -11,59 +12,76 @@ class CourseModel extends Model
 
     public static function getCourseTemplates($courseId)
     {
-        return DB::table('adm_tran_course_template as ct')
-                        ->join('courses as c', 'c.course_template_header_id', '=', 'ct.course_template_header_id')
-                        ->where('c.id', '=' ,$courseId)
-                        ->get(['course_template_id','parent_course_template_id','name','is_leaf_node']);
+      return  DB::table('adm_tran_course_template as ct')
+                ->join('courses as c', 'c.course_template_header_id', '=', 'ct.course_template_header_id')
+                ->where('c.id', '=' ,$courseId)
+                ->get(['course_template_id','parent_course_template_id','name','is_leaf_node']);
     }
 
-    public static function getCourseStructures($courseId)
+    public static function getCourseStructures($courseId,$user_type='s',$section_id=NULL)
     {
-        return DB::table('adm_tran_course_structure as cs')
-                ->join('adm_tran_course_template as ct', 'cs.course_template_id', '=', 'ct.course_template_id')
-                ->where('course_id', '=' ,$courseId)
-                ->get([
-                    'cs.course_structure_id',
-                    'cs.course_template_id',
-                    'ct.parent_course_template_id',
-                    'cs.course_id',
-                    'cs.parent_course_structure_id',
-                    'cs.title',
-                    'cs.is_active',
-                    'ct.is_leaf_node',
-                ]);
+      $courseStructure =  DB::table('adm_tran_course_structure as cs')
+                            ->join('courses as c','c.id','cs.course_id')
+                            ->join('adm_tran_course_template as ct', 'cs.course_template_id', '=', 'ct.course_template_id')
+                            ->where('c.client_id', Auth::User()->client_id)
+                            ->where('cs.course_id', '=' ,$courseId)
+                            ->where(function($query) use ($section_id) {
+                              $query->where('c.contain_seperation', 'y')
+                                    ->orWhere(function($query) use ($section_id) {
+                                        $query->where('cs.section_id', $section_id);
+                                    });
+                            });
+                            if($user_type=='s') {
+                              $courseStructure = $courseStructure->where('cs.is_active','y');
+                            }
+      $courseStructure = $courseStructure->get([
+        'cs.course_structure_id',
+        'cs.course_template_id',
+        'ct.parent_course_template_id',
+        'cs.course_id',
+        'cs.parent_course_structure_id',
+        'cs.title',
+        'cs.is_active',
+        'ct.is_leaf_node',
+      ]);
+      return $courseStructure;
     }
 
-    public static function getCourseContents($courseId, $userId)
+    public static function getCourseContents($courseId, $userId, $user_type='s')
     {
-        return DB::table('adm_tran_course_structure_content_session as cscs')
-                ->join('adm_tran_course_structure as cs', 'cscs.course_structure_id', '=', 'cs.course_structure_id')
-                ->join('courses as c', function($join)
-                    {
-                        $join->on('c.id', '=', 'cs.course_id');
-                        $join->on('c.term_id', '=', 'cscs.term_id');
-                    })
-                ->join('adm_tran_course_student as cst', function($join) use ($userId)
-                    {
-                        $join->on('c.id', 'cst.course_id')
-                        ->where('cst.user_id', $userId);
-                    })
-                ->join('adm_tran_course_content as cc', 'cscs.course_content_id', '=', 'cc.course_content_id')
-                ->join('adm_mst_media_type as mt', 'cc.media_type_id', '=', 'mt.media_type_id')
-                ->leftJoin('adm_tran_course_student_performance as csp',function($join) use ($userId) {
-                    $join->on('csp.course_structure_content_session_id','cscs.course_structure_content_session_id')
-                    ->where('student_id', $userId);
-                })
-                ->where('cs.course_id', '=' ,$courseId)
-                ->get([
-                    'cscs.course_structure_content_session_id',
-                    'cscs.course_structure_id',
-                    'cc.media_type_id',
-                    'cc.media_title',
-                    'mt.code',
-                    'csp.performance_percentage',
-                    'csp.remaining_time'
-                ]);
+      $courseContent =  DB::table('adm_tran_course_structure_content_session as cscs')
+                          ->join('adm_tran_course_structure as cs', 'cscs.course_structure_id', '=', 'cs.course_structure_id')
+                          ->join('courses as c', function($join)
+                              {
+                                  $join->on('c.id', '=', 'cs.course_id');
+                                  $join->on('c.term_id', '=', 'cscs.term_id');
+                              })
+                          ->join('adm_tran_course_student as cst', function($join) use ($userId)
+                              {
+                                  $join->on('c.id', 'cst.course_id')
+                                  ->where('cst.user_id', $userId);
+                              })
+                          ->join('adm_tran_course_content as cc', 'cscs.course_content_id', '=', 'cc.course_content_id')
+                          ->join('adm_mst_media_type as mt', 'cc.media_type_id', '=', 'mt.media_type_id')
+                          ->leftJoin('adm_tran_course_student_performance as csp',function($join) use ($userId) {
+                              $join->on('csp.course_structure_content_session_id','cscs.course_structure_content_session_id')
+                              ->where('student_id', $userId);
+                          })
+                          ->where('cs.course_id', '=' ,$courseId);
+                          if($user_type=='s') {
+                            $courseContent = $courseContent->where('cscs.is_active','y');
+                          }
+      $courseContent = $courseContent->get([
+                            'cscs.course_structure_content_session_id',
+                            'cscs.course_structure_id',
+                            'cc.media_type_id',
+                            'cc.media_title',
+                            'cc.media_content',
+                            'mt.code',
+                            'csp.performance_percentage',
+                            'csp.remaining_time'
+                        ]);
+      return $courseContent;
     }
 
     public static function getCourseContent($courseId, $contentId, $userId)
