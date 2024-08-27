@@ -453,55 +453,58 @@ class CourseStructureHelper
       }
   }
 
-  public static function get_structure_tree_api($templates, $structures, $contents, $structureId=0, $templateId=0) 
+  public static function get_structure_tree_api($templates, $structures, $contents, $user_id, $user_type='s', $structureId=0, $templateId=0) 
   {
-      try{
-          $data = NULL;
-          foreach($templates as $template)
-          {
-              if($template->parent_course_template_id == $templateId)
-              {
-                  $data['labelName'] = $template->name;
-                  $data['labelhasContent'] = $template->is_leaf_node;
-              }
-          }
-          $loopStart = 0;
-          foreach($structures as $key => $structure)
-          {
-              if($structure->parent_course_structure_id == $structureId)
-              {
-                  $courseContent = NULL;
-                  if($structure->is_leaf_node=='y')
-                  {
-                      foreach($contents as $content) {
-                          if($content->course_structure_id == $structure->course_structure_id)
-                          {
-                              $courseContent[] = array(
-                                  'contentId' => (int) $content->course_structure_content_session_id,
-                                  'contentName' => $content->media_title,
-                "contentType" => $content->code,
-                                  'contentCompletionStatus' => ($content->performance_percentage=='100.00') ? true : false,
-                                  'contentRemaining' => (int)$content->remaining_time
-                              );
-                          }
-                      }
-                  }
-                  $data['labelList'][] = array(
-                      'title' => $structure->title,
-                      'completion_percentage' => $structure->completion_percentage,
-                      'contents' => $courseContent,
-                      'labels' => CourseStructureHelper::get_structure_tree_api($templates, $structures, $contents, $structure->course_structure_id, $structure->course_template_id)
-                  );
-                  $loopStart++; 
-              }
-          }
-          if($loopStart == 0 && $data) {
-              $data['labelList'] = array();
-          }
-          return $data;
-      }catch(\Exception $e){
-
+    try{
+      $data = NULL;
+      foreach($templates as $template)
+      {
+        if($template->parent_course_template_id == $templateId)
+        {
+          $data['labelName'] = $template->name;
+          $data['labelhasContent'] = $template->is_leaf_node;
+        }
       }
+      $loopStart = 0;
+      foreach($structures as $key => $structure)
+      {
+        if($structure->parent_course_structure_id == $structureId)
+        {
+          $courseContent = NULL;
+          if($structure->is_leaf_node=='y')
+          {
+            foreach($contents as $content) {
+              if($user_type == 's' && ($content->code =='quiz' || $content->code == 'assignment') && !getexaminationStateForStudent($content->media_content,$user_id)){
+                continue;
+              }
+              if($content->course_structure_id == $structure->course_structure_id)
+              {
+                $courseContent[] = array(
+                  'contentId' => (int) $content->course_structure_content_session_id,
+                  'contentName' => $content->media_title,
+                  'contentType' => $content->code,
+                  'contentCompletionStatus' => ($content->performance_percentage=='100.00') ? true : false,
+                  'contentRemaining' => (int)$content->remaining_time
+                );
+              }
+            }
+          }
+          $data['labelList'][] = array(
+            'title' => $structure->title,
+            'completion_percentage' => $structure->completion_percentage,
+            'contents' => $courseContent,
+            'labels' => CourseStructureHelper::get_structure_tree_api($templates, $structures, $contents, $user_id, $user_type, $structure->course_structure_id, $structure->course_template_id)
+          );
+          $loopStart++; 
+        }
+      }
+      if($loopStart == 0 && $data) {
+          $data['labelList'] = array();
+      }
+      return $data;
+    }catch(\Exception $e){
+
+    }
   }
 
   public static function getYoutubeEmbedUrl($url)
