@@ -104,9 +104,11 @@ class VenueFoilController extends Controller
           ->join('adm_tran_exam_schedule_student as ess', function ($join) {
               $join->on(DB::raw('ess.registration_no COLLATE utf8mb4_general_ci'), '=', DB::raw('rqp.registration_no COLLATE utf8mb4_general_ci'));
           })  
-          ->where('rqp.exam_schedule_foil_id', $id)
-          ->get();
+          ->where('rqp.exam_schedule_foil_id', $id);
 
+          if ($request->input('search.value')) {              
+            $student = $student->get();
+          }
 
               
 

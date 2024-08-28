@@ -346,8 +346,7 @@ class BulkImportContoller extends Controller
                             ->where('t1.module_name',$slug)
                             ->where('t1.client_id',Auth::User()->client_id)
                             ->groupBy('t1.bulk_import_header_id')
-                            ->orderBy('t1.bulk_import_header_id', 'DESC')
-                            ->get();
+                            ->orderBy('t1.bulk_import_header_id', 'DESC');
 
         return DataTables::of($staff_results)
                 ->addIndexColumn()
@@ -466,8 +465,7 @@ class BulkImportContoller extends Controller
           ->where('t1.bulk_import_header_id',$id)
           ->where('t1.is_active','y')
           
-          ->groupBy('t1.bulk_import_details_id')
-          ->get();
+          ->groupBy('t1.bulk_import_details_id');
 
           return DataTables::of($rs)
           

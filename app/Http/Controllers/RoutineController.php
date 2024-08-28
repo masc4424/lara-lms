@@ -623,8 +623,11 @@ class RoutineController extends Controller
               THEN "YTS"
               ELSE "R" 
             END as is_active_time'
-          )
-          ->get();
+          );
+
+          if ($request->input('search.value')) {              
+            $shedule_list = $shedule_list->get();
+          }
       return DataTables::of($shedule_list)
             ->addIndexColumn()
             ->addColumn('teacher', function($row){

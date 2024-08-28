@@ -77,8 +77,12 @@ class ExamTemplateController extends Controller
       $exam_templates = $exam_templates->where('exam_template_type',$request->exam_template_type);
     }
     $exam_templates = $exam_templates->where('client_id',Auth::User()->client_id);
-    $programs = $exam_templates->selectRaw("adm_mst_examination_configuration.configuration_name as name,adm_mst_examination_configuration.examination_configuration_id,adm_mst_examination_configuration.is_active")->groupBy('adm_mst_examination_configuration.examination_configuration_id')->get();
-                          
+    $programs = $exam_templates->selectRaw("adm_mst_examination_configuration.configuration_name as name,adm_mst_examination_configuration.examination_configuration_id,adm_mst_examination_configuration.is_active")->groupBy('adm_mst_examination_configuration.examination_configuration_id');
+        
+    if ($request->input('search.value')) {
+      $programs = $programs->get();
+    }
+    
       return DataTables::of($programs)
               ->addIndexColumn()
               ->addColumn('checkbox', function($row){
