@@ -230,6 +230,35 @@ class Course extends Model
         return $courses;
         
     }
+
+
+    public static function getTeacherCourses(){
+        return $result = Course::join('adm_trn_course_user as cs','cs.course_id','courses.id')
+        ->where('courses.client_id', Auth::User()->client_id)
+        ->where('cs.user_id', Auth::User()->id)
+        ->groupBy('courses.id')
+        ->get(['courses.id','courses.title']);
+    }
+
+
+    public static function getCourseStudentsForTeacher(){
+        $emails = DB::table('adm_tran_course_student AS cs')
+            ->join('adm_trn_course_user AS cu', function($join) {
+                $join->on('cs.course_id', '=', 'cu.course_id')
+                    ->on('cs.section_id', '=', 'cu.section_id');
+            })
+            ->join('users AS u', 'cs.user_id', '=', 'u.id')
+            ->join('adm_trn_term AS t', function($join) {
+                $join->on('t.term_id', '=', 'cu.term_id')
+                    ->where('t.is_active', '=', 'y');
+            })
+            ->where('cu.user_id', '=', 56)
+            ->groupBy('u.email')
+            ->pluck('u.email');
+
+
+        return $emails;
+    }
  
      
 
