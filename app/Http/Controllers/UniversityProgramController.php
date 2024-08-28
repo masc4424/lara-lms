@@ -83,7 +83,7 @@ class UniversityProgramController extends Controller
           if ($request->input('search.value')) {              
             $programs = $programs->get();
           }
-          
+
         return DataTables::of($programs)
               ->addIndexColumn()
               ->addColumn('name', function($row){
