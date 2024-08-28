@@ -200,8 +200,12 @@ class CourseController extends Controller
     $courses = $courses->groupBy('course_students.course_id')
     ->orderBy('adm_trn_term.is_active', 'DESC')
     ->orderBy('p.program_id', 'DESC')
-    ->orderBy('up.name', 'ASC')
-    ->get();
+    ->orderBy('up.name', 'ASC');
+
+    if($request->input('search.value')){
+      $courses = $courses->get();
+    }
+
     
    // dd($request->programs_id);
 

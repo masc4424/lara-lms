@@ -36,8 +36,13 @@ class ExamEnrolmentController extends Controller
         { 
             $scheduleData = ExamScheduleModel::join('adm_trn_term as term', 'term.term_id', 'adm_tran_examination_schedule.term_id');
             
-            $scheduleData = $scheduleData->select('adm_tran_examination_schedule.*', 'term.term_name')->selectRaw('"B.Tech" as degree')->where('adm_tran_examination_schedule.client_id', Auth::user()->client_id)->get();
+            $scheduleData = $scheduleData->select('adm_tran_examination_schedule.*', 'term.term_name')->selectRaw('"B.Tech" as degree')->where('adm_tran_examination_schedule.client_id', Auth::user()->client_id);
             //dd($scheduleData);
+
+            if($request->input('search.value')){
+                $scheduleData = $scheduleData->get();
+            }
+       
 
             return DataTables::of($scheduleData)
                 ->addIndexColumn()
