@@ -995,6 +995,14 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
 
             Route::any('/course-teachers','ReportsContoller@course_teachers')->name('reports.course_teachers');
 
+            Route::prefix('permission')->group(function(){
+                Route::any('/meaning_of_permission','PermissionController@meaning_of_permission')->name('permission.meaning_of_permission');
+
+                Route::any('/update_meaning_of_permission/{id}','PermissionController@update_meaning_of_permission')->name('permission.meaning_of_permission.update');
+
+                Route::any('/meaning_of_permission_view_more/{id}','PermissionController@meaning_of_permission_view_more')->name('permission.meaning_of_permission.meaning_of_permission_view_more');
+            });
+
             Route::prefix('exam')->group(function (){
 
                 
