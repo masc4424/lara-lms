@@ -93,12 +93,16 @@ class CourseController extends Controller
                       $courses =$courses->where('courses.is_elective_course',$request->is_elective_course);
                     }
                     
+                    
+        $courses =  $courses->select(['courses.id', 'course_code', 'title', 'courses.is_active'])
+                    ->selectRaw("'' as instructors")
+                    ->groupBy('courses.id');
+
                     if($request->input('search.value')){
-                      $courses =  $courses->select(['courses.id', 'course_code', 'title', 'courses.is_active'])
-                                  ->selectRaw("'' as instructors")
-                                  ->groupBy('courses.id')
-                                  ->get();
+                      $courses = $courses->get();
                     }
+             
+                    
         
         return DataTables::of($courses)
               ->addIndexColumn()
