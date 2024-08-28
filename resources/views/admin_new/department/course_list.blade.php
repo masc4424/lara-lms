@@ -102,18 +102,23 @@
       <div class="accordion-item card active accordion-inner">
         <div class="accordion-header d-flex align-items-center flex-grow-1 text-truncate">
           <button type="button" class="accordion-button " data-bs-toggle="collapse" data-bs-target="#accordionStyle<?=$i?>-<?=$i?>" aria-expanded="false" data-total-credit="(Credits: {{ $total_credit }})"> <!-- collapsed -->
-            {{$key}} [Core - {{(int)$value[0]->number_of_core_course}}, Elective - {{(int)$value[0]->number_of_elective_course}}]
+            {{$key}}
           </button>
-          <button
-            type="button"
-            class="btn btn-label-primary btn-sm me-3 form-open d-inline-flex px-4"
-            data-action="{{route('department.updateCourseCriteria',[$program_id,$value[0]->sem_id])}}"
-            data-program="{{$program_id}}"
-            data-semester="{{$value[0]->sem_id}}"
-            data-title="Update Course Criteria">
-            <i class="ti ti-plus me-1"></i>
-            Update Course Criteria
-          </button>
+          <div>
+          </div>
+          <div>
+            <span class="badge rounded-pill bg-label-secondary me-2">Core - {{(int)$value[0]->number_of_core_course}}, Elective - {{(int)$value[0]->number_of_elective_course}}</span>
+            <button
+              type="button"
+              class="btn btn-label-primary btn-sm me-3 form-open d-inline-flex px-4"
+              data-action="{{route('department.updateCourseCriteria',[$program_id,$value[0]->sem_id])}}"
+              data-program="{{$program_id}}"
+              data-semester="{{$value[0]->sem_id}}"
+              data-title="Update Course Criteria">
+              <i class="ti ti-plus me-1"></i>
+              Update Course Criteria
+            </button>
+          </div>
         </div>
 
         <div id="accordionStyle<?=$i?>-<?=$i?>" class="accordion-collapse collapse show accordion-inner-show" data-bs-parent="#accordionStyle<?=$i?>" style="">
@@ -125,7 +130,8 @@
                   <td width="10%" class="text-center" rowspan="2"><b>SI No</b></td>
                   <td width="15%" class="text-center" rowspan="2"><b>Category Index</b></td>
                   <td width="15%" class="text-center" rowspan="2"><b>Paper code</b></td>
-                  <td width="30%" class="text-center" rowspan="2"><b>Name of the paper (Core/Elective)</b></td>
+                  <td width="30%" class="text-center" rowspan="2"><b>Name of the paper</b></td>
+                  <td width="30%" class="text-center" rowspan="2"><b>Core/Elective</b></td>
                   <td class="text-center" colspan="4"><b>Periods per week</b></td>
                   <td width="10%" class="text-center" rowspan="2"><b>Credit</b></td>
                   <td width="10%" class="text-center" rowspan="2"><b>Action</b></td>
@@ -150,7 +156,8 @@
                   <td class="text-center">{{$j}}</td>
                   <td class="text-center">{{$course->course_type_name}}</td>
                   <td class="text-center">{{$course->course_code}}</td>
-                  <td class="text-center">{{$course->course_name}} ({{$course->is_elective_course=='y' ? 'Elective' : 'Core'}})</td>
+                  <td class="text-center">{{$course->course_name}}</td>
+                  <td class="text-center">{{$course->is_elective_course=='y' ? 'Elective' : 'Core'}}</td>
                   <td class="text-center">{{ intval($course->l) }}</td>
                   <td class="text-center">{{ intval($course->p) }}</td>
                   <td class="text-center">{{ intval($course->t) }}</td>
