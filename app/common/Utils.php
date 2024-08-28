@@ -338,6 +338,26 @@ class Utils
     
 	} 
 
+
+	public static function sendNotificationEmail($data){
+
+		$email = $data['email_list'];
+		$template_subject = $data['msg_title'];
+		$values['message_body'] = $data['msg_body'];
+		$filename = $data['filename'];
+
+		$result = Mail::send('email.notification-template', $values, function ($message) use ($email, $template_subject,$filename){
+				$message->from(env('MAIL_USERNAME'), env('MAIL_FROM_NAME'));
+				$message->bcc($email);
+				$message->subject("$template_subject");
+				if($filename != ''){
+						$message->attach($filename);
+				}					
+		});
+
+		return $result;
+
+	}
 	
 
 }
