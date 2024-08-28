@@ -45,7 +45,7 @@ class VenueController extends Controller
       try
       {
         sleep(1);
-          $venue = VenueModel::where('client_id','=',Auth::User()->client_id)->orderBy('venue_id', 'desc')->get();
+          $venue = VenueModel::where('client_id','=',Auth::User()->client_id)->orderBy('venue_id', 'desc');
           return DataTables::of($venue)
           ->addIndexColumn()
           ->addColumn('action', function($row){

@@ -121,8 +121,7 @@ class ExaminationEvaluationController extends Controller
       }
     
 
-      $results = $results->groupBy('adm_tran_exam_schedule_foil.exam_schedule_foil_id')
-      ->get();
+      $results = $results->groupBy('adm_tran_exam_schedule_foil.exam_schedule_foil_id');
 
  
       

@@ -51,7 +51,7 @@ class MasterSetupController extends Controller
       $model_name = $master_setup->model_name;
       $primary_key = app("App\\".$model_name)->getKeyName();
       if($header_code=='omp'){
-        $results = app("App\\".$model_name)::get();
+        $results = app("App\\".$model_name);
       }
       else if($header_code=='master_setup_section'){
         $results = app("App\\".$model_name)::leftJoin('adm_tran_academic_struct','adm_tran_academic_struct.academic_struct_id','adm_mst_section.academic_struct_id')->where('adm_mst_section.is_program_section','n')->where('adm_mst_section.client_id', Auth::user()->client_id)->select(['adm_mst_section.*','adm_tran_academic_struct.name as struct_name']);

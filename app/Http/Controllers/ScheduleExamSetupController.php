@@ -4388,8 +4388,8 @@ class ScheduleExamSetupController extends Controller
             $join->on('spah.examination_schedule_details_id', '=', 'esd.examination_schedule_details_id')
                  ->where('spah.user_id', '=', $request->hod_user_id);
         })
-        ->whereNull('spah.shedule_paper_allot_hod_id')
-        ->get();
+        ->whereNull('spah.shedule_paper_allot_hod_id');
+        
             return DataTables::of($result)
             ->addIndexColumn()
             ->addColumn('action', function($row){

@@ -40,6 +40,11 @@ class ExamScheduleController extends Controller
                                            ->leftJoin('adm_mst_degree_type as dt', 'dt.degree_type_id','adm_tran_examination_schedule.degree_type_id')
                                            ->where('adm_tran_examination_schedule.client_id', '=' , Auth::User()->client_id)
                                            ->select('adm_tran_examination_schedule.*','term.term_name', 'dt.name as degree');
+
+                                           if($request->input('search.value')){
+                                            $exam_schedules = $exam_schedules->get();
+                                          }
+
         return DataTables::of($exam_schedules)
               ->addIndexColumn()
               ->addColumn('schedule_on', function($row){

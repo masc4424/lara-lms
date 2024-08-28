@@ -50,7 +50,11 @@ class CoursePageController extends Controller
           $pages = $pages->orderBy('cp.publish_on', 'desc');
         }
       }
-      $pages = $pages->get();
+
+      if($request->input('search.value')){
+        $pages = $pages->get();
+      }
+      //$pages = $pages->get();
       return DataTables::of($pages)
             ->addIndexColumn()
             ->addColumn('publish_on', function($row){

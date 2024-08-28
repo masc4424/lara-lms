@@ -75,7 +75,12 @@ class CourseAnnouncementController extends Controller
         }
 
       }
-      $pages = $pages->get();
+
+      if($request->input('search.value')){
+        $pages = $pages->get();
+      }
+
+      //$pages = $pages->get();
       return DataTables::of($pages)
             ->addIndexColumn()
             ->addColumn('publish_date', function($row){

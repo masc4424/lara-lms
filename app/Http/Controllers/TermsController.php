@@ -574,6 +574,11 @@ class TermsController extends Controller
           //->select(['adm_mst_university_program.university_program_id','adm_mst_university_program.name', 'as.name as department', 'adm_mst_university_program.is_active','a.name as award_name','amp.name as duration,DB::raw(count("ps.user_id") as number_student)']);
 
                 //  dd($programs->get());
+
+                if($request->input('search.value')){
+                  $programs = $programs->get();
+                }
+        
         return DataTables::of($programs)
               ->addIndexColumn()
               ->addColumn('name', function($row){
