@@ -275,7 +275,13 @@ $client_info = App\ClientModel::getPerInfo();
                 @endif               
                 <ul class="navbar-nav flex-row align-items-center">
                   <!-- Notification -->
-                  {{-- 
+
+                  @php 
+
+                  $notifications = notificationTray();
+
+                  @endphp
+                  
                   <li class="nav-item dropdown-notifications navbar-dropdown dropdown me-3 me-xl-1">
                     <a
                       class="nav-link dropdown-toggle hide-arrow"
@@ -284,7 +290,7 @@ $client_info = App\ClientModel::getPerInfo();
                       data-bs-auto-close="outside"
                       aria-expanded="false">
                       <i class="ti ti-bell ti-md"></i>
-                      <span class="badge bg-danger rounded-pill badge-notifications">5</span>
+                      <span class="badge bg-danger rounded-pill badge-notifications">{{$notifications['total_new_notification']}}</span>
                     </a>
                     <ul class="dropdown-menu dropdown-menu-end py-0">
                       <li class="dropdown-menu-header border-bottom">
@@ -296,228 +302,73 @@ $client_info = App\ClientModel::getPerInfo();
                             class="dropdown-notifications-all text-body"
                             data-bs-toggle="tooltip"
                             data-bs-placement="top"
-                            title="Mark all as read"
-                            ><span class="badge bg-label-primary fs-6">8 New</span></a>
+                            title="New Notification"
+                            ><span class="badge bg-label-primary fs-6">{{$notifications['total_new_notification']}} New</span></a>
                         </div>
                       </li>
                       <li class="dropdown-notifications-list scrollable-container">
                         <ul class="list-group list-group-flush">
+                          @if(isset($notifications['new_notification']) && !empty($notifications['new_notification']))
+                          @foreach($notifications['new_notification'] as $notification)
+
+                          @php
+                          $msg_body = strip_tags($notification->msg_body);
+                          $limit = 50;
+                          if (strlen($msg_body) > 50) {
+                            $msg_body = substr($msg_body, 0, $limit) . '...';
+                          }
+                          $previousDateTime = $notification->created_at;
+                          // Create DateTime objects
+                          $currentDateTime = new DateTime();
+                          $previousDateTime = new DateTime($previousDateTime);
+
+                          // Calculate the difference
+                          $interval = $currentDateTime->diff($previousDateTime);
+
+                          // Convert the difference to hours and minutes
+                          $hours = $interval->days * 24 + $interval->h;
+                          $minutes = $interval->i;
+                          $totalHours = $hours + ($minutes / 60);
+
+                          @endphp
+                          
                           <li class="list-group-item list-group-item-action dropdown-notifications-item">
                             <div class="d-flex">
                               <div class="flex-shrink-0 me-3">
                                 <div class="avatar">
-                                  <img src="../../assets/img/avatars/1.png" alt class="h-auto rounded-circle" />
+                                  @if($notification->user_img != null && $notification->user_img !='' && file_exists(AWS_PATH.'/profile_img/'.$notification->user_img))
+                                  <img src='{{AWS_PATH_SHOW}}/profile_img/{{$notification->user_img}}' alt class="h-auto rounded-circle" />
+                                  @else
+                                  <img src='{{ Avatar::create($notification->full_name)->toBase64() }}' alt class="rounded-circle" />
+                                  @endif
                                 </div>
+                                
                               </div>
+                              <a href="{{route('notification.inbox_view', $notification->notification_message_id)}}" class="text-body" >
                               <div class="flex-grow-1">
-                                <h6 class="mb-1">Congratulation Lettie 🎉</h6>
-                                <p class="mb-0">Won the monthly best seller gold badge</p>
-                                <small class="text-muted">1h ago</small>
+                                <h6 class="mb-1">{{$notification->msg_title}} 🎉</h6>
+                                <p class="mb-0">{{$msg_body}}</p>
+                                <small class="text-muted">{{$hours}}h {{$minutes}}m ago</small>
                               </div>
-                              <div class="flex-shrink-0 dropdown-notifications-actions">
-                                <a href="javascript:void(0)" class="dropdown-notifications-read"
-                                  ><span class="badge badge-dot"></span
-                                ></a>
-                                <a href="javascript:void(0)" class="dropdown-notifications-archive"
-                                  ><span class="ti ti-x"></span
-                                ></a>
-                              </div>
+                              </a>
+                             
                             </div>
                           </li>
-                          <li class="list-group-item list-group-item-action dropdown-notifications-item">
-                            <div class="d-flex">
-                              <div class="flex-shrink-0 me-3">
-                                <div class="avatar">
-                                  <span class="avatar-initial rounded-circle bg-label-danger">CF</span>
-                                </div>
-                              </div>
-                              <div class="flex-grow-1">
-                                <h6 class="mb-1">Charles Franklin</h6>
-                                <p class="mb-0">Accepted your connection</p>
-                                <small class="text-muted">12hr ago</small>
-                              </div>
-                              <div class="flex-shrink-0 dropdown-notifications-actions">
-                                <a href="javascript:void(0)" class="dropdown-notifications-read"
-                                  ><span class="badge badge-dot"></span
-                                ></a>
-                                <a href="javascript:void(0)" class="dropdown-notifications-archive"
-                                  ><span class="ti ti-x"></span
-                                ></a>
-                              </div>
-                            </div>
-                          </li>
-                          <li class="list-group-item list-group-item-action dropdown-notifications-item marked-as-read">
-                            <div class="d-flex">
-                              <div class="flex-shrink-0 me-3">
-                                <div class="avatar">
-                                  <img src='{{asset(theme."assets/img/avatars/2.png")}}' alt="User Profile" class="h-auto rounded-circle" />
-                                </div>
-                              </div>
-                              <div class="flex-grow-1">
-                                <h6 class="mb-1">New Message ✉️</h6>
-                                <p class="mb-0">You have new message from Natalie</p>
-                                <small class="text-muted">1h ago</small>
-                              </div>
-                              <div class="flex-shrink-0 dropdown-notifications-actions">
-                                <a href="javascript:void(0)" class="dropdown-notifications-read"
-                                  ><span class="badge badge-dot"></span
-                                ></a>
-                                <a href="javascript:void(0)" class="dropdown-notifications-archive"
-                                  ><span class="ti ti-x"></span
-                                ></a>
-                              </div>
-                            </div>
-                          </li>
-                          <li class="list-group-item list-group-item-action dropdown-notifications-item">
-                            <div class="d-flex">
-                              <div class="flex-shrink-0 me-3">
-                                <div class="avatar">
-                                  <span class="avatar-initial rounded-circle bg-label-success"
-                                    ><i class="ti ti-shopping-cart"></i
-                                  ></span>
-                                </div>
-                              </div>
-                              <div class="flex-grow-1">
-                                <h6 class="mb-1">Whoo! You have new order 🛒</h6>
-                                <p class="mb-0">ACME Inc. made new order $1,154</p>
-                                <small class="text-muted">1 day ago</small>
-                              </div>
-                              <div class="flex-shrink-0 dropdown-notifications-actions">
-                                <a href="javascript:void(0)" class="dropdown-notifications-read"
-                                  ><span class="badge badge-dot"></span
-                                ></a>
-                                <a href="javascript:void(0)" class="dropdown-notifications-archive"
-                                  ><span class="ti ti-x"></span
-                                ></a>
-                              </div>
-                            </div>
-                          </li>
-                          <li class="list-group-item list-group-item-action dropdown-notifications-item marked-as-read">
-                            <div class="d-flex">
-                              <div class="flex-shrink-0 me-3">
-                                <div class="avatar">
-                                  <img src="../../assets/img/avatars/9.png" alt class="h-auto rounded-circle" />
-                                </div>
-                              </div>
-                              <div class="flex-grow-1">
-                                <h6 class="mb-1">Application has been approved 🚀</h6>
-                                <p class="mb-0">Your ABC project application has been approved.</p>
-                                <small class="text-muted">2 days ago</small>
-                              </div>
-                              <div class="flex-shrink-0 dropdown-notifications-actions">
-                                <a href="javascript:void(0)" class="dropdown-notifications-read"
-                                  ><span class="badge badge-dot"></span
-                                ></a>
-                                <a href="javascript:void(0)" class="dropdown-notifications-archive"
-                                  ><span class="ti ti-x"></span
-                                ></a>
-                              </div>
-                            </div>
-                          </li>
-                          <li class="list-group-item list-group-item-action dropdown-notifications-item marked-as-read">
-                            <div class="d-flex">
-                              <div class="flex-shrink-0 me-3">
-                                <div class="avatar">
-                                  <span class="avatar-initial rounded-circle bg-label-success"
-                                    ><i class="ti ti-chart-pie"></i
-                                  ></span>
-                                </div>
-                              </div>
-                              <div class="flex-grow-1">
-                                <h6 class="mb-1">Monthly report is generated</h6>
-                                <p class="mb-0">July monthly financial report is generated</p>
-                                <small class="text-muted">3 days ago</small>
-                              </div>
-                              <div class="flex-shrink-0 dropdown-notifications-actions">
-                                <a href="javascript:void(0)" class="dropdown-notifications-read"
-                                  ><span class="badge badge-dot"></span
-                                ></a>
-                                <a href="javascript:void(0)" class="dropdown-notifications-archive"
-                                  ><span class="ti ti-x"></span
-                                ></a>
-                              </div>
-                            </div>
-                          </li>
-                          <li class="list-group-item list-group-item-action dropdown-notifications-item marked-as-read">
-                            <div class="d-flex">
-                              <div class="flex-shrink-0 me-3">
-                                <div class="avatar">
-                                  <img src="../../assets/img/avatars/5.png" alt class="h-auto rounded-circle" />
-                                </div>
-                              </div>
-                              <div class="flex-grow-1">
-                                <h6 class="mb-1">Send connection request</h6>
-                                <p class="mb-0">Peter sent you connection request</p>
-                                <small class="text-muted">4 days ago</small>
-                              </div>
-                              <div class="flex-shrink-0 dropdown-notifications-actions">
-                                <a href="javascript:void(0)" class="dropdown-notifications-read"
-                                  ><span class="badge badge-dot"></span
-                                ></a>
-                                <a href="javascript:void(0)" class="dropdown-notifications-archive"
-                                  ><span class="ti ti-x"></span
-                                ></a>
-                              </div>
-                            </div>
-                          </li>
-                          <li class="list-group-item list-group-item-action dropdown-notifications-item">
-                            <div class="d-flex">
-                              <div class="flex-shrink-0 me-3">
-                                <div class="avatar">
-                                  <img src="../../assets/img/avatars/6.png" alt class="h-auto rounded-circle" />
-                                </div>
-                              </div>
-                              <div class="flex-grow-1">
-                                <h6 class="mb-1">New message from Jane</h6>
-                                <p class="mb-0">Your have new message from Jane</p>
-                                <small class="text-muted">5 days ago</small>
-                              </div>
-                              <div class="flex-shrink-0 dropdown-notifications-actions">
-                                <a href="javascript:void(0)" class="dropdown-notifications-read"
-                                  ><span class="badge badge-dot"></span
-                                ></a>
-                                <a href="javascript:void(0)" class="dropdown-notifications-archive"
-                                  ><span class="ti ti-x"></span
-                                ></a>
-                              </div>
-                            </div>
-                          </li>
-                          <li class="list-group-item list-group-item-action dropdown-notifications-item marked-as-read">
-                            <div class="d-flex">
-                              <div class="flex-shrink-0 me-3">
-                                <div class="avatar">
-                                  <span class="avatar-initial rounded-circle bg-label-warning"
-                                    ><i class="ti ti-alert-triangle"></i
-                                  ></span>
-                                </div>
-                              </div>
-                              <div class="flex-grow-1">
-                                <h6 class="mb-1">CPU is running high</h6>
-                                <p class="mb-0">CPU Utilization Percent is currently at 88.63%,</p>
-                                <small class="text-muted">5 days ago</small>
-                              </div>
-                              <div class="flex-shrink-0 dropdown-notifications-actions">
-                                <a href="javascript:void(0)" class="dropdown-notifications-read"
-                                  ><span class="badge badge-dot"></span
-                                ></a>
-                                <a href="javascript:void(0)" class="dropdown-notifications-archive"
-                                  ><span class="ti ti-x"></span
-                                ></a>
-                              </div>
-                            </div>
-                          </li>
+                          @endforeach
+                          @endif
+
+
                         </ul>
                       </li>
                       <li class="dropdown-menu-footer border-top">
-                      <button
-                        class=" btn btn-primary dropdown-item d-flex justify-content-center text-white p-2 h-px-40 mb-1 align-items-center"
-                        onclick="javascript:void(0);">
+                      <a href="{{route('notification.inbox')}}"
+                        class=" btn btn-primary dropdown-item d-flex justify-content-center text-white p-2 h-px-40 mb-1 align-items-center">
                         View all notifications
-                      </button>
+                      </a>
                       </li>
                     </ul>
                   </li>
-                  --}}
+                  
                   <!--/ Notification -->
 
                   <!-- User -->

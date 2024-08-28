@@ -1,192 +1,413 @@
 BEGIN
-declare var_end_date date;
-declare var_term_id int;
-declare var_client_id int;
-declare var_assign_teacher_id int;
 
-INSERT into adm_tran_course_content(media_type_id,
-media_title,
-media_content,
-created_by)
-
-select
-tn.media_type_id,
-tn.media_title,
-tn.media_content,
-tn.created_by
-
-from(
-select 
-t2.media_type_id,
-t1.media_title,
-t1.media_content,
-t1.created_by
+SELECT
+    @var_user_type := nh.user_type
 FROM
-(
-SELECT if(ex.exam_type='q','quiz','assignment') as media_code,
-ex.name as media_title,
-ex.examination_id as media_content,
-var_created_by as created_by
-FROM adm_tran_examination as ex WHERE ex.examination_id = var_examination_id
+    `adm_trn_notification_headers` AS nh
+WHERE
+    nh.`notification_header_id` = var_notification_header_id;
+
+CASE(@var_user_type)
+
+
+
+/*WHEN  'a' THEN
+
+INSERT INTO `adm_trn_notification_users`(`notification_header_id`,
+    `user_id`,
+   `client_id`,`created_by`) 
+
+
+  SELECT 
+
+  t1.notification_header_id
+  ,t1.id
+  ,t1.client_id
+  ,t1.created_by 
+
+
+  FROM
+ (
+    SELECT
+    nh.notification_header_id
+    ,u.id
+    ,nh.client_id
+    ,nh.client_id as created_by
+
+FROM
+    `users` as u 
+    JOIN model_has_roles as mhr on mhr.model_id = u.id
+    JOIN roles as r on r.id = mhr.role_id
+    JOIN adm_trn_notification_headers as nh on nh.client_id = u.client_id 
+    JOIN adm_trn_notification_ind_entities as nie on nie.notification_header_id = nh.notification_header_id and r.student_specific = 'n' and r.is_teacher_spacific = 'n' and nh.client_id = nie.client_id
+WHERE 
+nh.notification_header_id =var_notification_header_id and nie.is_staff = 'y' GROUP by u.id
+
+
+UNION
+
+SELECT
+    nh.notification_header_id
+    ,u.id
+    ,nh.client_id
+    ,nh.client_id as created_by
+FROM
+    `users` as u 
+    JOIN model_has_roles as mhr on mhr.model_id = u.id
+    JOIN roles as r on r.id = mhr.role_id
+    JOIN adm_trn_notification_headers as nh on nh.client_id = u.client_id 
+    JOIN adm_trn_notification_ind_entities as nie on nie.notification_header_id = nh.notification_header_id  and r.is_teacher_spacific = 'y' and nh.client_id = nie.client_id
+WHERE 
+nh.notification_header_id =var_notification_header_id and nie.is_teacher = 'y' GROUP by u.id
+
+
+UNION
+
+SELECT
+    nh.notification_header_id
+    ,u.id
+    ,nh.client_id
+    ,nh.client_id as created_by
+FROM
+    `users` as u 
+    JOIN model_has_roles as mhr on mhr.model_id = u.id
+    JOIN roles as r on r.id = mhr.role_id
+    JOIN adm_trn_notification_headers as nh on nh.client_id = u.client_id 
+    JOIN adm_trn_notification_ind_entities as nie on nie.notification_header_id = nh.notification_header_id  and r.student_specific = 'y' and nh.client_id = nie.client_id
+WHERE 
+nh.notification_header_id =var_notification_header_id and nie.is_student = 'y' GROUP by u.id
+
 ) as t1 
-JOIN adm_mst_media_type as t2 ON t2.code = t1.media_code) as tn
-left join  adm_tran_course_content as cc on cc.media_content = tn.media_content
-where cc.media_content is null; 
+left JOIN adm_trn_notification_users as nu 
+on nu.notification_header_id= t1.notification_header_id 
+ and nu.user_id=t1.id
+ where nu.notification_header_id is null;
 
+*/
 
-
-set @course_content_id = (select course_content_id from adm_tran_course_content order BY course_content_id DESC limit 1);
-
-
-insert into adm_tran_course_structure_content_session(
-    course_structure_id,
-    course_content_id,
-    term_id,
-    created_by
-)
-select
-
-tn.course_structure_id,
-tn.course_content_id,
-tn.term_id,
-tn.created_by
-
-from
-(
-select 
-var_lib_id as course_structure_id,
-@course_content_id as course_content_id,
-c.term_id as term_id,
-var_created_by as created_by
-from courses as c WHERE c.id = var_course_id) as tn
-left join adm_tran_course_structure_content_session as cscs on cscs.course_content_id = tn.course_content_id and tn.course_structure_id = cscs.course_structure_id and tn.term_id = cscs.term_id
-where cscs.course_structure_content_session_id is null;
-
-
-
-
-
-select end_date into var_end_date from courses as c  join adm_trn_term as tt on tt.term_id = c.term_id where c.id= var_course_id limit 1;
-
-
-update adm_tran_examination
-set start_time = NOW(),
-end_at = var_end_date,
-is_publish='on',
-is_examination_paper_generate='on',
-examination_step_complete = 'on'
-
-  where examination_id = var_examination_id;
+SELECT 'amit' as amit;
+ ELSE 
   
-  
-  select u.client_id into var_client_id from users as u   where u.id= var_created_by limit 1;
+
+
+    SELECT
+    @var_model_type := nie.module
+    FROM
+    `adm_trn_notification_headers` AS nh
+    JOIN adm_trn_notification_ind_entities as nie on nie.notification_header_id = nh.notification_header_id
+    WHERE
+    nh.`notification_header_id` = var_notification_header_id limit 1;
+
+    case(@var_model_type)
+        when 'account' then
+
+        drop table if exists temp_child_relation;
+        CREATE TEMPORARY TABLE temp_child_relation
+
+        WITH RECURSIVE ParentHierarchy AS (
+        SELECT ac.academic_struct_id,ac.parent_academic_struct_id,nie.notification_ind_entity_id
+        FROM adm_tran_academic_struct as ac
+        INNER JOIN adm_trn_notification_ind_entities as nie on nie.account_structure_id = ac.academic_struct_id 
+        and nie.notification_header_id = var_notification_header_id
+
+        UNION ALL
+        SELECT t.academic_struct_id,t.parent_academic_struct_id,ph.notification_ind_entity_id
+        FROM adm_tran_academic_struct as t
 
 
 
-INSERT into adm_tran_assign_exam_student(examination_id,
-student_id,
-client_id,
-created_by
-)
+        INNER JOIN ParentHierarchy ph ON t.parent_academic_struct_id = ph.academic_struct_id
+        )
+        SELECT * FROM ParentHierarchy;
 
-select
 
-tn.examination_id,
-tn.student_id,
-tn.client_id,
-tn.created_by
+           drop table if exists temp_child_relation_teacher;
+        CREATE TEMPORARY TABLE temp_child_relation_teacher
 
-from(
-SELECT
-var_examination_id as examination_id,
-`user_id` as student_id,
-var_client_id as client_id,
-var_created_by as created_by
+        WITH RECURSIVE ParentHierarchy AS (
+        SELECT ac.academic_struct_id,ac.parent_academic_struct_id,nie.notification_ind_entity_id
+        FROM adm_tran_academic_struct as ac
+        INNER JOIN adm_trn_notification_ind_entities as nie on nie.account_structure_id = ac.academic_struct_id 
+        and nie.notification_header_id = var_notification_header_id
+
+        UNION ALL
+        SELECT t.academic_struct_id,t.parent_academic_struct_id,ph.notification_ind_entity_id
+        FROM adm_tran_academic_struct as t
+
+
+
+        INNER JOIN ParentHierarchy ph ON t.parent_academic_struct_id = ph.academic_struct_id
+        )
+        SELECT * FROM ParentHierarchy;
+
+
+   drop table if exists temp_child_relation_student;
+        CREATE TEMPORARY TABLE temp_child_relation_student
+
+        WITH RECURSIVE ParentHierarchy AS (
+        SELECT ac.academic_struct_id,ac.parent_academic_struct_id,nie.notification_ind_entity_id
+        FROM adm_tran_academic_struct as ac
+        INNER JOIN adm_trn_notification_ind_entities as nie on nie.account_structure_id = ac.academic_struct_id 
+        and nie.notification_header_id = var_notification_header_id
+
+        UNION ALL
+        SELECT t.academic_struct_id,t.parent_academic_struct_id,ph.notification_ind_entity_id
+        FROM adm_tran_academic_struct as t
+
+
+
+        INNER JOIN ParentHierarchy ph ON t.parent_academic_struct_id = ph.academic_struct_id
+        )
+        SELECT * FROM ParentHierarchy;
+
+
+
+
+
+    INSERT INTO `adm_trn_notification_users`(`notification_header_id`,
+    `user_id`,
+    `client_id`,`created_by`) 
+
+
+  SELECT 
+
+  t1.notification_header_id
+  ,t1.id
+  ,t1.client_id
+  ,t1.created_by 
+
+
+  FROM
+ (
+    SELECT
+    nh.notification_header_id
+    ,u.id
+    ,nh.client_id
+    ,nh.client_id as created_by
 
 FROM
-`adm_tran_course_student` AS cs
-WHERE cs.course_id = var_course_id) as tn 
-LEFT JOIN adm_tran_assign_exam_student as aes on aes.student_id =tn.student_id and aes.examination_id = tn.examination_id
-where aes.assign_exam_student_id is null;
+    `users` as u 
+    JOIN model_has_roles as mhr on mhr.model_id = u.id
+    JOIN roles as r on r.id = mhr.role_id
+
+    JOIN adm_trn_notification_headers as nh on nh.client_id = u.client_id 
+    JOIN adm_trn_notification_ind_entities as nie on nie.notification_header_id = nh.notification_header_id 
+     and r.student_specific = 'n' 
+     and r.is_teacher_spacific = 'n' 
+     and nh.client_id = nie.client_id
+    JOIN temp_child_relation  on temp_child_relation.notification_ind_entity_id = nie.notification_ind_entity_id
+    JOIN adm_trn_academic_structure_user_role as asur  on asur.user_id = mhr.model_id 
+        and asur.role_id = mhr.role_id and asur.academic_struct_id = temp_child_relation.academic_struct_id
+
+WHERE 
+nh.notification_header_id =var_notification_header_id and nie.is_staff = 'y' GROUP by u.id
 
 
-
-INSERT into adm_tran_assign_exam_teacher(
-examination_id,
-teacher_id,
-client_id,
-created_by
-)
-
-select
-
-tn.examination_id,
-tn.user_id,
-tn.client_id,
-tn.created_by 
-
-from
-(
+UNION
 
 SELECT
-var_examination_id as examination_id,
-cu.user_id,
-var_client_id as client_id,
-var_created_by as created_by 
+    nh.notification_header_id
+    ,u.id
+    ,nh.client_id
+    ,nh.client_id as created_by
 FROM
-`adm_trn_course_user` AS cu
-join adm_tran_examination as e on 1=1
+    `users` as u 
+    JOIN model_has_roles as mhr on mhr.model_id = u.id
+    JOIN roles as r on r.id = mhr.role_id
+    JOIN adm_trn_notification_headers as nh on nh.client_id = u.client_id 
+    JOIN adm_trn_notification_ind_entities as nie on nie.notification_header_id = nh.notification_header_id  and r.is_teacher_spacific = 'y' and nh.client_id = nie.client_id
+    
+    JOIN temp_child_relation_teacher  on temp_child_relation_teacher.notification_ind_entity_id = nie.notification_ind_entity_id
+    JOIN adm_trn_academic_structure_user_role as asur  on asur.user_id = mhr.model_id 
+    and asur.role_id = mhr.role_id and asur.academic_struct_id = temp_child_relation_teacher.academic_struct_id
+
+   
+
+WHERE 
+nh.notification_header_id =var_notification_header_id and nie.is_teacher = 'y' GROUP by u.id
 
 
-WHERE
-cu.course_id = var_course_id
-and e.exam_type = 'a'
-and e.examination_id  = var_examination_id) as tn 
-LEFT JOIN adm_tran_assign_exam_teacher as aet on aet.teacher_id = tn.user_id and aet.examination_id = tn.examination_id
-where aet.assign_exam_teacher_id is null
-;
+UNION
 
-
-
-select cu.assign_exam_teacher_id into var_assign_teacher_id from adm_tran_assign_exam_teacher as cu   where cu.examination_id = var_examination_id limit 1;
-
-
-INSERT into adm_tran_assign_exam_teacher_student(
-    examination_id,
-    assign_exam_teacher__id,
-    assign_exam_student_id,
-    client_id,
-    created_by
-
-    )
-
-select 
-
-    tn.examination_id,
-    tn.assign_exam_teacher__id,
-    tn.assign_exam_student_id,
-    tn.client_id,
-    tn.assign_exam_teacher__id as created_by
-
-from(    
 SELECT
-    var_examination_id as examination_id,
-    var_assign_teacher_id as assign_exam_teacher__id,
-    aes.assign_exam_student_id,
-    var_client_id as client_id
+    nh.notification_header_id
+    ,u.id
+    ,nh.client_id
+    ,nh.client_id as created_by
+FROM
+    `users` as u 
+    JOIN model_has_roles as mhr on mhr.model_id = u.id
+    JOIN roles as r on r.id = mhr.role_id
+    JOIN adm_trn_notification_headers as nh on nh.client_id = u.client_id 
+    JOIN adm_trn_notification_ind_entities as nie on nie.notification_header_id = nh.notification_header_id  and r.student_specific = 'y' and nh.client_id = nie.client_id
+
+    JOIN temp_child_relation_student  on temp_child_relation_student.notification_ind_entity_id = nie.notification_ind_entity_id
+    JOIN adm_trn_academic_structure_user_role as asur  on asur.user_id = mhr.model_id 
+    and asur.role_id = mhr.role_id and asur.academic_struct_id = temp_child_relation_student.academic_struct_id
 
     
+WHERE 
+nh.notification_header_id =var_notification_header_id 
+and nie.is_student = 'y' GROUP by u.id
+
+) as t1
+
+left JOIN adm_trn_notification_users as nu 
+on nu.notification_header_id= t1.notification_header_id 
+ and nu.user_id=t1.id
+ where nu.notification_header_id is null;
+
+
+
+
+
+WHEN 'course' THEN
+
+INSERT INTO `adm_trn_notification_users`(`notification_header_id`,
+    `user_id`,
+    `client_id`,`created_by`)
+
+SELECT 
+
+t1.notification_header_id
+,t1.id
+,t1.client_id
+,t1.created_by 
+
+
 FROM
-    adm_tran_assign_exam_student AS aes
-    JOIN adm_tran_examination as e on aes.examination_id = e.examination_id AND e.exam_type = 'a'
+(     
+
+SELECT
+    nh.notification_header_id
+    ,cs.user_id as id
+   
+    ,nh.client_id
+    ,nh.client_id as created_by
+FROM
+    `adm_trn_notification_headers` as nh
+    JOIN adm_trn_notification_ind_entities as nie on nh.notification_header_id = nie.notification_header_id
+    JOIN adm_tran_course_student as cs on cs.course_id = nie.courses_id
+    and if(nie.section_id is NOT null,cs.section_id = nie.section_id,1=1)
+    and if(nie.is_teacher ='n' and nie.is_student = 'n',1=1,nie.is_student = 'y') 
+    where nh.notification_header_id = var_notification_header_id GROUP by cs.user_id
     
+    UNION
+    
+SELECT
+    nh.notification_header_id
+    ,cs.user_id as id
+   
+    ,nh.client_id
+    ,nh.client_id as created_by
+FROM
+    `adm_trn_notification_headers` as nh
+    JOIN adm_trn_notification_ind_entities as nie on nh.notification_header_id = nie.notification_header_id
+    JOIN adm_trn_course_user as cs on cs.course_id = nie.courses_id
+    and if(nie.section_id is NOT null,cs.section_id = nie.section_id,1=1)
+    and if(nie.is_teacher ='n' and nie.is_student = 'n',1=1,nie.is_teacher = 'y') 
+    where nh.notification_header_id = var_notification_header_id GROUP by cs.user_id
+
+    ) as t1
+
+left JOIN adm_trn_notification_users as nu 
+on nu.notification_header_id= t1.notification_header_id 
+ and nu.user_id=t1.id
+ where nu.notification_header_id is null; 
+
+
+ WHEN 'program' THEN
+
+ INSERT INTO `adm_trn_notification_users`(`notification_header_id`,
+    `user_id`,
+    `client_id`,`created_by`)
+
+SELECT 
+
+t1.notification_header_id
+,t1.id
+,t1.client_id
+,t1.created_by 
+
+
+FROM
+( 
+
+ SELECT
+    nh.notification_header_id
+    ,ps.user_id as id
+    ,nh.client_id
+    ,nh.client_id as created_by
+FROM
+    `adm_trn_notification_headers` AS nh
+    JOIN adm_trn_notification_ind_entities as nie on nie.notification_header_id = nh.notification_header_id
+    JOIN adm_tran_program_student as ps on ps.university_program_id = nie.university_program_id and ps.term_id = nie.term_id and if(nie.program_id is not null, nie.program_id = ps.program_id,1=1)
 WHERE
-    aes.examination_id =var_examination_id) as tn
+    nh.notification_header_id = var_notification_header_id GROUP BY ps.user_id
 
-    LEFT JOIN adm_tran_assign_exam_teacher_student as ets on ets.examination_id = tn.examination_id 
-     and  ets.assign_exam_student_id = tn.assign_exam_student_id
+    ) as t1
 
-    where ets.assign_exam_teacher_student_id is null
-    ;
+left JOIN adm_trn_notification_users as nu 
+on nu.notification_header_id= t1.notification_header_id 
+ and nu.user_id=t1.id
+ where nu.notification_header_id is null; 
+
+
+
+
+        
+
+
+else
+
+
+ INSERT INTO `adm_trn_notification_users`(`notification_header_id`,
+    `user_id`,
+    `client_id`,`created_by`)
+
+SELECT 
+
+t1.notification_header_id
+,t1.id
+,t1.client_id
+,t1.created_by 
+
+
+FROM
+( 
+    
+
+
+    SELECT
+    nh.notification_header_id
+    ,u.id
+    ,nh.client_id
+    ,nh.client_id as created_by
+FROM
+    `adm_trn_notification_headers` AS nh
+   JOIN adm_trn_notification_selective_mails as nsm on nsm.notification_header_id = nh.notification_header_id
+   JOIN users as u on u.email = nsm.email
+WHERE
+    nh.notification_header_id = var_notification_header_id GROUP BY u.id
+
+) as t1
+
+left JOIN adm_trn_notification_users as nu 
+on nu.notification_header_id= t1.notification_header_id 
+ and nu.user_id=t1.id
+ where nu.notification_header_id is null;     
+
+
+
+END CASE;
+
+
+
+
+
+END CASE;
+
+
+
 
 END

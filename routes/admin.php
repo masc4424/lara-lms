@@ -995,6 +995,14 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
 
             Route::any('/course-teachers','ReportsContoller@course_teachers')->name('reports.course_teachers');
 
+            Route::prefix('permission')->group(function(){
+                Route::any('/meaning_of_permission','PermissionController@meaning_of_permission')->name('permission.meaning_of_permission');
+
+                Route::any('/update_meaning_of_permission/{id}','PermissionController@update_meaning_of_permission')->name('permission.meaning_of_permission.update');
+
+                Route::any('/meaning_of_permission_view_more/{id}','PermissionController@meaning_of_permission_view_more')->name('permission.meaning_of_permission.meaning_of_permission_view_more');
+            });
+
             Route::prefix('exam')->group(function (){
 
                 
@@ -1470,15 +1478,18 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
 
     // =========Notification Panel=================
     Route::prefix('notification')->group(function () {
-        Route::get('/inbox', 'NotificationPanelController@inbox')->name('notification.inbox');
-        Route::get('/inbox_view', 'NotificationPanelController@inbox_view')->name('notification.inbox_view');
+        Route::any('/inbox', 'NotificationPanelController@inbox')->name('notification.inbox');
+        Route::get('/inbox_view/{id}', 'NotificationPanelController@inbox_view')->name('notification.inbox_view');
         Route::any('/create_notification', 'NotificationPanelController@create_notification')->name('notification.create_notification');
-        Route::get('/sent', 'NotificationPanelController@sent')->name('notification.sent');
+        Route::any('/sent', 'NotificationPanelController@sent')->name('notification.sent');
         Route::get('/default', 'NotificationPanelController@default')->name('notification.default');
-        Route::post('/send', 'NotificationPanelController@sendNotification')->name('notification.send');
         Route::get('/getCourseForm', 'NotificationPanelController@getCourseForm')->name('notification.getCourseForm');
         Route::get('/getProgramForm', 'NotificationPanelController@getProgramForm')->name('notification.getProgramForm');
         Route::get('/getAccountForm', 'NotificationPanelController@getAccountForm')->name('notification.getAccountForm');
+
+        Route::post('/change-status','NotificationPanelController@change_status')->name('notification.change_status');
+
+
     });
 
 });
