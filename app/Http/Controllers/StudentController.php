@@ -626,6 +626,7 @@ class StudentController extends Controller
             $location = AWS_PATH.'/profile_img/';
             //Sync with AI
             $response = AiAttendanceModel::syncProfileImageToAI($id,$request->file('user_img'));
+            dd($response);
             // Upload file
             $file->move($location,$filename);
             // Remove if file exist

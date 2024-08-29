@@ -87,6 +87,27 @@ class RoutineModel extends Model
         return $data;
     }
 
-
+    public static function getClassStudents($routine_id)
+    {
+      return  DB::table('adm_tran_course_student')
+                ->join('adm_tran_routine as r',function($join) use($routine_id) {
+                  $join->on('r.course_id','adm_tran_course_student.course_id')
+                      ->on('r.section_id','adm_tran_course_student.section_id')
+                      ->where('r.routine_id',$routine_id);
+                })
+                ->leftJoin('adm_trn_student_attendence as sa',function($join) use($routine_id) {
+                  $join->on('sa.student_id','adm_tran_course_student.user_id')
+                       ->where('sa.routine_id',$routine_id);
+                })
+                ->join('courses as c','c.id','r.course_id')
+                ->join('users as u','u.id','adm_tran_course_student.user_id')
+                ->leftJoin('adm_tran_program_student as ps',function($join){
+                  $join->on('ps.user_id','adm_tran_course_student.user_id')
+                    ->on('ps.term_id','c.term_id');
+                })
+                ->groupBy('adm_tran_course_student.user_id')
+                ->select('adm_tran_course_student.user_id')
+                ->get();
+    }
 
 }
