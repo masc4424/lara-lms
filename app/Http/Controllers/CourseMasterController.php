@@ -109,10 +109,15 @@ class CourseMasterController extends Controller
         {
           $courses =$courses->where('is_elective_course','like','%'.$request->course_type.'%');
         }
-        $courses = $courses->select(['adm_mst_courses.mst_courses_id', 'adm_mst_courses.course_code', 'adm_mst_courses.title', 'adm_mst_courses.is_active'])
+        $courses = $courses->select(['adm_mst_courses.mst_courses_id', 'adm_mst_courses.course_code', 'adm_mst_courses.title', 'adm_mst_courses.is_active','adm_mst_courses.academic_struct_id'])
                           ->selectRaw('ROW_NUMBER() OVER(ORDER BY adm_mst_courses.created_at DESC) as Serial');
                            
-        $sl = 1;            
+        $sl = 1;  
+
+
+        $ChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+        $ParentAccount = CommonModel::parentAccountStructure(Auth::User()->last_login_auth_struct);
+
         return DataTables::of($courses)
         ->addIndexColumn()
         ->addColumn('title', function($row){
@@ -122,15 +127,22 @@ class CourseMasterController extends Controller
         ->addColumn('sl_no', function($row){
           return $row->Serial;
         })
-        ->addColumn('action', function($row){
+        ->addColumn('action', function($row) use($ChildAccount,$ParentAccount){
           $btn = '';
+
+          if(in_array($row->academic_struct_id,$ChildAccount) || empty($ParentAccount))
+          {
+
+
           if(permissionCheck(['course_master_update','course_master_delete','All Permission'])) {
           $btn = '<div class="d-inline-block">
                   <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                   <div class="dropdown-menu dropdown-menu-end m-0">';
                       if(permissionCheck(['course_master_update','All Permission'])) {
+
                       $btn.= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->mst_courses_id.'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Publish" : "Unpublish").'</a>
                       <div class="dropdown-divider"></div>';
+                      
                       }
                       if(permissionCheck(['course_master_delete','All Permission'])) {
                       $btn.= '<form class="form-delete" id="form_delete_'.$row->mst_courses_id.'" data-title="'.$row->title.'" action="'.route("course-mst.destroy",$row->mst_courses_id).'" method="post">
@@ -144,6 +156,7 @@ class CourseMasterController extends Controller
               $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route("course-mst.edit",$row->mst_courses_id).'" data-title="'. __("adminstaticword.edit") .' '. __('adminstaticword.Course').'"><i class="text-primary ti ti-pencil"></i></a>';
             }
           }
+        }
           return $btn;
         })
         ->rawColumns(['sl_no','action','title'])

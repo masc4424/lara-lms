@@ -234,8 +234,11 @@ class AnnouncementsContoller extends Controller
               return date('d-M-Y',strtotime($row->expires_on));
             })
           ->addColumn('action', function($row){
+            $btn ='';
+            if (permissionCheck(['student_announcement_action_button','All Permission'])) {
               $btn = '<a href="'.route('student.announcement.view', $row->announcements_id).'" class="btn btn-label-primary">'.__('adminstaticword.view_announcement').'</a>
                     </div>';
+            }
                    
               
               return $btn;
