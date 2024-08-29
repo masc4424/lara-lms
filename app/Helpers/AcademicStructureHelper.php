@@ -28,13 +28,16 @@ class AcademicStructureHelper
               }
               AcademicStructureHelper::$html .= '<div class="card accordion-item border">
                                                     <div class="accordion-header d-flex align-items-center flex-grow-1 text-truncate">
-                                                      <button 
+                                                      <div 
                                                           type="button" 
                                                           class="accordion-button px-2 collapsed flex-grow-1 text-truncate ms-3"
                                                           data-bs-toggle="collapse" 
                                                           data-bs-target="#collapse'.$itemBranch['academic_struct_id'].'" aria-expanded="true">
-                                                          '.$itemBranch['name'].' <span class="text-muted">('.$itemBranch['total_sub_account'].')'.$struct_name.'</span>
-                                                      </button>';
+
+                                                          <div>
+                                                          '.$itemBranch['name'].' ('.$itemBranch['total_sub_account'].')
+                                                         <span class="text-muted">'.$struct_name.'</span></div>
+                                                      </div>';
               AcademicStructureHelper::$html .= '     <button type="button"
                                                         class="btn btn-label-primary btn-sm me-1 form-open d-inline-flex px-4"
                                                         data-action="'.route('academic_structure.create').'"
