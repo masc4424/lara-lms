@@ -87,16 +87,24 @@ class HomeController extends BaseController
 			$user_details = Auth::user();
 			$result = DB::table('adm_mst_program AS p')
 					->select('up.name as programName', 'up.university_program_id as program_id','p.name as semester_name','raw_data.program_id as semester_id', 'raw_data.term_id', 't.term_name as termsName', 't.start_date as sessionStartDate', 't.end_date as sessionEndDate')
-					->join(DB::raw('(SELECT c.*
+					->join(DB::raw('(SELECT c.*,cs.user_id
 									FROM `courses` AS c
 									JOIN adm_tran_course_student AS cs
 									ON c.id = cs.course_id AND cs.user_id = '.$user_details->id.') AS raw_data'), function ($join) {
 										$join->on('raw_data.program_id', '=', 'p.program_id');
 									})
+						
 					->join('adm_trn_term AS t', 't.term_id', '=', 'raw_data.term_id')
 					->join('adm_mst_courses as mc','mc.mst_courses_id','raw_data.mst_courses_id')
 					->join('adm_mst_university_program_course as upc','upc.mst_courses_id','mc.mst_courses_id')
 					->join('adm_mst_university_program as up','up.university_program_id','upc.university_program_id')
+
+					->join('adm_tran_program_student as ps',function($join){
+								$join->on('ps.university_program_id', '=', 'up.university_program_id');
+								$join->on('raw_data.term_id', '=', 'ps.term_id')
+								->on('raw_data.user_id', '=', 'ps.user_id');
+            })
+
 					->orderBy('t.start_date','asc')
 					->groupBy('up.university_program_id')
 					->get();
@@ -125,7 +133,7 @@ class HomeController extends BaseController
 			$this->data = [
 				'programList' => $grouped
 			];
-
+			
 			return $this->sendResponse($this->data,'', 'array');
 		}   
 		catch(Exception $e) {   
