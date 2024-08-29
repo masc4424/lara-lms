@@ -100,6 +100,9 @@ class ExamPaperAllotmentController extends Controller
 
       $exam_schedule = $exam_schedule->groupBy('adm_tran_examination_schedule_details.examination_schedule_details_id');
       
+      if ($request->input('search.value')) {
+        $exam_schedule = $exam_schedule->get();
+      }
     
 
     return DataTables::of($exam_schedule)

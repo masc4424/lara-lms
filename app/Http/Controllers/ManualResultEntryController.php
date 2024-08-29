@@ -101,6 +101,10 @@ class ManualResultEntryController extends Controller
       
       //dd($exam_schedule);
 
+      if ($request->input('search.value')) {
+        $exam_schedule = $exam_schedule->get();
+      }
+
     return DataTables::of($exam_schedule)
       ->addIndexColumn()
       ->addColumn('add_exam', function($row){

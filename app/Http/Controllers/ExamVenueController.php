@@ -57,8 +57,12 @@ class ExamVenueController extends Controller
         ->join('courses as c', 'c.id', '=', 'esd.courses_id')
         ->leftJoin('adm_tran_exam_schedule_venue as esv', 'esv.examination_schedule_details_id', '=', 'esd.examination_schedule_details_id')
         ->leftJoin('adm_tran_venue as v', 'v.venue_id', '=', 'esv.venue_id')
-        ->groupBy('esd.examination_schedule_details_id')
-        ->get();
+        ->groupBy('esd.examination_schedule_details_id');
+        
+        if ($request->input('search.value')) {
+          $result = $result->get();
+        }
+
         return DataTables::of($result)
         ->addIndexColumn()
         ->addColumn('action', function($row){

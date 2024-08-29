@@ -58,6 +58,10 @@ class ResultTemplateController extends Controller
             'adm_result_template.is_active as status'
           );
 
+          if ($request->input('search.value')) {
+            $result = $result->get();
+          }
+
           return DataTables::of($result)
             ->addIndexColumn()
             ->addColumn('action', function($row){

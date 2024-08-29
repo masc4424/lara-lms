@@ -150,7 +150,7 @@ class CourseController extends Controller
         } else {
           $courses =$courses->where('is_elective_course','like','%n%');
         }
-        $courses = $courses->select(['courses.id', 'p.name','course_code', 'title', 'term_name', 'courses.is_active', DB::raw("group_concat(DISTINCT CONCAT(u.id,'-',u.full_name,'-',if(u.user_img,u.user_img,'df.png'))) as instructors")])
+        $courses = $courses->select(['courses.id','courses.academic_struct_id' ,'p.name','course_code', 'title', 'term_name', 'courses.is_active', DB::raw("group_concat(DISTINCT CONCAT(u.id,'-',u.full_name,'-',if(u.user_img,u.user_img,'df.png'))) as instructors")])
         ->orWhere('courses.term_id','DESC')
         ->groupBy('courses.id');
 
@@ -160,9 +160,14 @@ class CourseController extends Controller
         }
        
 
+       $ChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+        $ParentAccount = CommonModel::parentAccountStructure(Auth::User()->last_login_auth_struct);
+
+
+
         return DataTables::of($courses)
             ->addIndexColumn()
-            ->addColumn('instructors', function($row){
+            ->addColumn('instructors', function($row) {
               if($row->instructors) {
                 $instructors = explode(',',$row->instructors);
                 $btn = '<div class="d-flex align-items-center avatar-group gap-1">';
@@ -189,14 +194,18 @@ class CourseController extends Controller
               }
               return $btn;
             })
-            ->addColumn('action', function($row){
+            ->addColumn('action', function($row) use($ChildAccount,$ParentAccount){
               $btn = '';
               if(permissionCheck(['active_course_update','active_course_delete','All Permission'])) {
                 $btn = '<div class="d-inline-block">
                         <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                         <div class="dropdown-menu dropdown-menu-end m-0">';
                           if(permissionCheck(['active_course_update','All Permission'])) {
-                            $btn.= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->id.'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Publish" : "Unpublish").'</a>';
+                            
+                            if(in_array($row->academic_struct_id,$ChildAccount) || empty($ParentAccount))
+                            {
+                              $btn.= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->id.'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Publish" : "Unpublish").'</a>';
+                            }
                           }
 
                           $btn.= '<div class="dropdown-divider"></div><a href="'.route('teacher_student_view.course.content',$row->id).'" class="dropdown-item change-status" data-id="'.$row->id.'">Student View</a>';
@@ -206,11 +215,15 @@ class CourseController extends Controller
 
 
                           if(permissionCheck(['active_course_delete','All Permission'])) {
-                            $btn.= '<div class="dropdown-divider"></div>
-                            <form class="form-delete" id="form_delete_'.$row->id.'" data-title="'.$row->title.'" action="'.route("course.destroy",$row->id).'" method="post">
-                            '.csrf_field().'
-                            <button type="submit" class="dropdown-item text-danger">Delete</button>
-                            </form>';
+
+                            if(in_array($row->academic_struct_id,$ChildAccount) || empty($ParentAccount))
+                            {
+                              $btn.= '<div class="dropdown-divider"></div>
+                              <form class="form-delete" id="form_delete_'.$row->id.'" data-title="'.$row->title.'" action="'.route("course.destroy",$row->id).'" method="post">
+                              '.csrf_field().'
+                              <button type="submit" class="dropdown-item text-danger">Delete</button>
+                              </form>';
+                            }
                           }
                         $btn.= '</div>
                         </div>';
@@ -840,6 +853,9 @@ class CourseController extends Controller
 
       // Add the line to fetch academic structure data
       $this->data['academic_structure'] = AcademicStructModel::get_acccount_structure();
+
+      $this->data['ChildAccount'] = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+      $this->data['ParentAccount'] = CommonModel::parentAccountStructure(Auth::User()->last_login_auth_struct);
 
       if($request->isMethod('post')) {
         $rule  =  array(

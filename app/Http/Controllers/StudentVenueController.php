@@ -115,8 +115,8 @@ class StudentVenueController extends Controller
                             ->on('esa.examination_schedule_application_id', '=', 'esac.examination_schedule_application_id');
                     })
                     ->select('esa.*')
-                    ->where('esd.examination_schedule_details_id', '=', 1)
-                    ->get();
+                    ->where('esd.examination_schedule_details_id', '=', 1);
+                    
             return DataTables::of($result)
             ->addIndexColumn()
             ->addColumn('action', function($row){
