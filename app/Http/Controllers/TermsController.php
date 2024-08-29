@@ -609,12 +609,17 @@ class TermsController extends Controller
                                 $btn.= '<div class="dropdown-divider"></div>';
                               }
 
+                              if(permissionCheck(['programbytermSemester','All Permission'])) {
                               $btn.= '<a href="'.route('terms.programbytermSemester',[$row->university_program_id,$row->term_id]).'" class="dropdown-item change-status">Semester wise students</a>'; 
+                              }
 
+                              if(permissionCheck(['programbytermSemester','All Permission'])) {
+                                $btn.= '<div class="dropdown-divider"></div>';
+                              }
 
-                              $btn.= '<a href="'.route('terms.course_wise_students',[$row->university_program_id,$row->term_id]).'" class="dropdown-item change-status">Course wise students</a>';
-
-                              
+                              if(permissionCheck(['course_wise_students','All Permission'])) {
+                                $btn.= '<a href="'.route('terms.course_wise_students',[$row->university_program_id,$row->term_id]).'" class="dropdown-item change-status">Course wise students</a>';
+                              }
 
 
                             $btn.= '</div>
@@ -716,11 +721,13 @@ class TermsController extends Controller
                               }
 
 
+                              if(permissionCheck(['student_enroll','All Permission'])) {
+                                $btn.= '<div class="dropdown-divider"></div>';
+                              }
 
-
-
-                              $btn.= '<a href="'.route('terms.course_wise_students',[$row->university_program_id,$row->term_id,$row->program_id]).'" class="dropdown-item change-status">Course wise student</a>';
-
+                              if(permissionCheck(['student_enroll','All Permission'])) {
+                                $btn.= '<a href="'.route('terms.course_wise_students',[$row->university_program_id,$row->term_id,$row->program_id]).'" class="dropdown-item change-status">Course wise student</a>';
+                              }
                               
 
 

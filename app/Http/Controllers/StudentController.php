@@ -121,7 +121,7 @@ class StudentController extends Controller
           })
           ->addColumn('action', function($row){
             $btn = '';
-            if(permissionCheck(['student_update','student_delete','All Permission'])) {
+            if(permissionCheck(['student_update','student_delete','send_onboarding_mail','All Permission'])) {
               $btn = '<div class="d-inline-block">
                         <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                         <div class="dropdown-menu dropdown-menu-end m-0">';
@@ -132,14 +132,16 @@ class StudentController extends Controller
                         if(permissionCheck(['student_update','All Permission']) && permissionCheck(['student_delete','All Permission'])) {
                           $btn.= '<div class="dropdown-divider"></div>';
                         }
-                        $btn.= '<form class="form-send-onboarding-mail" id="form_send_onboarding_mail_'.$row->id.'" data-title="'.$row->name.'" action="'.route("user.send_onboarding_mail").'" method="post">
-                              '.csrf_field().'
-                              <input type="hidden" name="email[]" value="'.$row->email.'"/>
-                              <input type="hidden" name="user_type" value="student"/>
-                              <input type="hidden" name="action" value="single"/>
-                              <button type="submit" class="dropdown-item">Send Activation Email</button>
-                            </form>
-                            <div class="dropdown-divider"></div>';
+                        if(permissionCheck(['send_onboarding_mail','All Permission'])) {
+                          $btn.= '<form class="form-send-onboarding-mail" id="form_send_onboarding_mail_'.$row->id.'" data-title="'.$row->name.'" action="'.route("user.send_onboarding_mail").'" method="post">
+                                '.csrf_field().'
+                                <input type="hidden" name="email[]" value="'.$row->email.'"/>
+                                <input type="hidden" name="user_type" value="student"/>
+                                <input type="hidden" name="action" value="single"/>
+                                <button type="submit" class="dropdown-item">Send Activation Email</button>
+                              </form>
+                              <div class="dropdown-divider"></div>';
+                        }
                         if(permissionCheck(['student_enroll','All Permission'])) {
                           $btn.= '<a href="'.route('course.autoStudentCourseAssign', ['student',$row->id]).'" class="dropdown-item change-status">Auto Assign Student to Course </a>';
                           $btn.= '<div class="dropdown-divider"></div>';
@@ -196,7 +198,7 @@ class StudentController extends Controller
         $this->data['bulk_import'] = false;
       }
 
-      if(permissionCheck(['student_update','student_delete','All Permission'])){
+      if(permissionCheck(['student_update','student_delete','send_onboarding_mail','All Permission'])){
         $this->data['action_column'] = true;
       } else{
         $this->data['action_column'] = false;
