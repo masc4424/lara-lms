@@ -53,8 +53,9 @@ class OmpController extends Controller
                       ->select(['mo.name', 'od.*']);
 
 
-     
-      $pages = $pages->get();
+      if ($request->input('search.value')) {              
+        $pages = $pages->get();
+      }
 
       return DataTables::of($pages)
         ->addIndexColumn()

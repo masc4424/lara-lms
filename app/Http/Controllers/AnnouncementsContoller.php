@@ -67,8 +67,11 @@ class AnnouncementsContoller extends Controller
 
                       //->where('ca.course_id', $id)
                     $pages = $pages->select(['announcements_id', 'ca.course_id', 'ca.name as title', 'ca.description','ca.is_active', 's.name as section_name'])
-                      ->selectRaw("CONCAT(u.fname, ' ', u.lname) AS created_by,p.name as program,c.title as course");  
-        $pages = $pages->get();
+                      ->selectRaw("CONCAT(u.fname, ' ', u.lname) AS created_by,p.name as program,c.title as course"); 
+                      
+                      if ($request->input('search.value')) {              
+                        $pages = $pages->get();
+                      }
         return DataTables::of($pages)
           ->addIndexColumn()
           ->addColumn('title', function($row){

@@ -161,9 +161,9 @@ class ScheduleExamSetupController extends Controller
       }
       $exam_schedule = $exam_schedule->groupBy('adm_tran_examination_schedule_details.examination_schedule_details_id');
 
-      // if($request->input('search.value')){
+      if($request->input('search.value')){
           $exam_schedule = $exam_schedule->get();
-      // }
+      }
       
       return DataTables::of($exam_schedule)
         ->addIndexColumn()
@@ -4388,8 +4388,8 @@ class ScheduleExamSetupController extends Controller
             $join->on('spah.examination_schedule_details_id', '=', 'esd.examination_schedule_details_id')
                  ->where('spah.user_id', '=', $request->hod_user_id);
         })
-        ->whereNull('spah.shedule_paper_allot_hod_id')
-        ->get();
+        ->whereNull('spah.shedule_paper_allot_hod_id');
+        
             return DataTables::of($result)
             ->addIndexColumn()
             ->addColumn('action', function($row){

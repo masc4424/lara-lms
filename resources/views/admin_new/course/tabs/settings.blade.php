@@ -298,12 +298,18 @@
       </div>
 
     </div>
+
+    
+    
     <div class="col-12">
+      @if(in_array($row->academic_struct_id,$ChildAccount) || empty($ParentAccount))
       <button class="btn btn-primary mt-3 waves-effect waves-light float-end" data-bs-toggle="modal" data-bs-target="#pricingModal">
         Save
       </button>
       <button class="btn btn-label-primary waves-effect me-2 mt-3 float-end">Cancel</button>
+      @endif
     </div>
+    
   </div>
 
 
@@ -325,14 +331,19 @@
       @endif
       <div class="button-wrapper" style="display: none;">
         <label for="upload" class="btn btn-primary me-2 mb-3 waves-effect waves-light" tabindex="0">
+           @if(in_array($row->academic_struct_id,$ChildAccount) || empty($ParentAccount))
+
           <span class="d-none d-sm-block">@if(!empty($row->preview_image)) Update @else Add @endif photo</span>
+          @endif
           <i class="ti ti-upload d-block d-sm-none"></i>
           <input type="file" id="upload" name="preview_image" class="account-file-input" hidden="" accept="image/png, image/jpeg">
         </label>
+         @if(in_array($row->academic_struct_id,$ChildAccount) || empty($ParentAccount))
         <button type="button" class="btn btn-label-secondary account-image-reset mb-3 waves-effect">
           <i class="ti ti-refresh-dot d-block d-sm-none"></i>
           <span class="d-none d-sm-block">Reset</span>
         </button>
+        @endif
         <div class="text-muted">Allowed JPG, GIF or PNG. Max size of 800K</div>
       </div>
     </div>

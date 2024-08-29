@@ -230,12 +230,20 @@ use Carbon\Carbon;
                     <div class="d-inline-block"> 
                       <a href="javascript:;" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown"><i class="text-primary ti ti-dots-vertical"></i></a> 
                       <div class="dropdown-menu dropdown-menu-end m-0"> 
-                        <a class="dropdown-item change-status" href="{{route('announcement.update',$value->announcements_id)}}">Edit</a>
+                        @if(permissionCheck(['announcement_update','All Permission']))
+                        
+                          <a class="dropdown-item change-status" href="{{route('announcement.update',$value->announcements_id)}}">Edit</a>
+                        
+                        @endif
                         <div class="dropdown-divider"></div>
-                        <a class="dropdown-item change-status" href="{{route('announcement.view',$value->announcements_id)}}">View</a>
-                        <div class="dropdown-divider"></div>
-                        <a href="javascript:;" class="dropdown-item change-status status_dd_{{$value->announcements_id}}" data-id="{{$value->announcements_id}}" data-action="{{ route('announcement.change_status') }}" inverse-status="{{ ($value->is_active=='n' ? 'y' : 'n') }}">{{ ($value->is_active=='n' ? "Activate" : "Inactivate") }}</a>
-                      </div> 
+                        @if(permissionCheck(['admin_announcement_view','All Permission']))
+                          <a class="dropdown-item change-status" href="{{route('announcement.view',$value->announcements_id)}}">View</a>
+                        @endif
+                          <div class="dropdown-divider"></div>
+                        @if(permissionCheck(['admin_announcement_inactivate','All Permission']))
+                          <a href="javascript:;" class="dropdown-item change-status status_dd_{{$value->announcements_id}}" data-id="{{$value->announcements_id}}" data-action="{{ route('announcement.change_status') }}" inverse-status="{{ ($value->is_active=='n' ? 'y' : 'n') }}">{{ ($value->is_active=='n' ? "Activate" : "Inactivate") }}</a>
+                        @endif
+                        </div> 
                     </div>
 
 
