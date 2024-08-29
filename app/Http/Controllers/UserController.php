@@ -127,7 +127,7 @@ class UserController extends Controller
           })
           ->addColumn('action', function($row){
             $btn = '';
-            if(permissionCheck(['staff_update','staff_delete','All Permission'])) {
+            if(permissionCheck(['staff_update','staff_delete','send_onboarding_mail','All Permission'])) {
               $btn = '<div class="d-inline-block">
                         <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                         <div class="dropdown-menu dropdown-menu-end m-0">';
@@ -137,6 +137,7 @@ class UserController extends Controller
                         if(permissionCheck(['staff_update','All Permission']) && permissionCheck(['staff_delete','All Permission'])) {
                           $btn.= '<div class="dropdown-divider"></div>';
                         }
+                        if(permissionCheck(['send_onboarding_mail','All Permission'])) {
                         $btn.= '<form class="form-send-onboarding-mail" id="form_send_onboarding_mail_'.$row->id.'" data-title="'.$row->name.'" action="'.route("user.send_onboarding_mail").'" method="post">
                             '.csrf_field().'
                             <input type="hidden" name="email[]" value="'.$row->email.'"/>
@@ -145,6 +146,7 @@ class UserController extends Controller
                             <button type="submit" class="dropdown-item">Send Activation Email</button>
                           </form>
                           <div class="dropdown-divider"></div>';
+                        }
                         if(permissionCheck(['staff_delete','All Permission'])) {
                         $btn.= '<form class="form-delete" id="form_delete_'.$row->id.'" data-title="'.$row->name.'" action="'.route("user.delete",$row->id).'" method="post">
                             '.csrf_field().'
@@ -194,7 +196,7 @@ class UserController extends Controller
         $this->data['bulk_import'] = false;
       }
       
-      if(permissionCheck(['staff_update','staff_delete','All Permission'])){
+      if(permissionCheck(['staff_update','staff_delete','send_onboarding_mail','All Permission'])){
         $this->data['action_column'] = true;
       } else{
         $this->data['action_column'] = false;

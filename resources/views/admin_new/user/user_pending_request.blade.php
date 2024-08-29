@@ -44,9 +44,11 @@
   <input type="hidden" name="action" value="bulk"/>
   <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
     <h5 class="card-header">{{ $title }}</h5>
-    <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-2">
-      <button type="submit" class="btn btn-primary"><i class="ti ti-mail me-1"></i>Send Email</button>
-    </div>
+    @if(permissionCheck(['send_onboarding_mail','All Permission'])) 
+      <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-2">
+        <button type="submit" class="btn btn-primary"><i class="ti ti-mail me-1"></i>Send Email</button>
+      </div>
+    @endif
   </div>
   <div class="card">
     <div class="card-datatable table-responsive">
