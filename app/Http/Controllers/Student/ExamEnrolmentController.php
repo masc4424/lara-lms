@@ -36,13 +36,8 @@ class ExamEnrolmentController extends Controller
         { 
             $scheduleData = ExamScheduleModel::join('adm_trn_term as term', 'term.term_id', 'adm_tran_examination_schedule.term_id');
             
-            $scheduleData = $scheduleData->select('adm_tran_examination_schedule.*', 'term.term_name')->selectRaw('"B.Tech" as degree')->where('adm_tran_examination_schedule.client_id', Auth::user()->client_id);
+            $scheduleData = $scheduleData->select('adm_tran_examination_schedule.*', 'term.term_name')->selectRaw('"B.Tech" as degree')->where('adm_tran_examination_schedule.client_id', Auth::user()->client_id)->get();
             //dd($scheduleData);
-
-            if($request->input('search.value')){
-                $scheduleData = $scheduleData->get();
-            }
-       
 
             return DataTables::of($scheduleData)
                 ->addIndexColumn()
@@ -57,13 +52,15 @@ class ExamEnrolmentController extends Controller
                 })
 
                 ->addColumn('action', function($row){
-                    $action = 'N/A';
+                    $action = '';
+                    if (permissionCheck(['student_exam_enrollment_action_button','All Permission'])) {
+                        $action = 'N/A';
                     
                         $action = '<a class="btn btn-primary" href="'.Route('examenrolment.examEnrolmentForm', ['id' => $row->examination_schedule_id]).'">
                             Enrollment Form
                         </a>';
 
-
+                    }
 
                     return $action;
                 })
