@@ -92,6 +92,8 @@ class UniversityProgramController extends Controller
                 return $name;
               })
               ->addColumn('action', function($row){
+                $btn = '';
+                if(permissionCheck(['program_update','student_enroll','courseList_view','program_delete','All Permission'])) {
                   $btn = '<div class="d-inline-block">
                             <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                             <div class="dropdown-menu dropdown-menu-end m-0">';
@@ -135,7 +137,7 @@ class UniversityProgramController extends Controller
                   $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route('universityprogram.update',$row->university_program_id).'" data-title="'. __("adminstaticword.Update") .' '. __('adminstaticword.university_program').'"><i class="text-primary ti ti-pencil"></i></a>';
                 }
 
-
+              }
                   return $btn;
               })
               ->rawColumns(['action','name'])
