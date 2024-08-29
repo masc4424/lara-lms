@@ -52,8 +52,10 @@ class AcademicStructureHelper
                                                       </button>';
               AcademicStructureHelper::$html .= '     <div class="d-inline-block me-3">
                                                         <a href="javascript:void(0);" class="dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots"></i></a>
-                                                        <div class="dropdown-menu dropdown-menu-end m-0">
-                                                          <a href="javascript:void(0);" 
+                                                        <div class="dropdown-menu dropdown-menu-end m-0">';
+                                                        if(permissionCheck(['academic_structure_update','All Permission']))
+                                                        {
+                                                          AcademicStructureHelper::$html .= '<a href="javascript:void(0);" 
                                                             class="form-open dropdown-item"
                                                             data-type="edit" 
                                                             data-action="'.route('academic_structure.update',$itemBranch['academic_struct_id']).'"
@@ -62,12 +64,15 @@ class AcademicStructureHelper
                                                             data-title="'.__('adminstaticword.Edit').' '.$account_level.'">
                                                             Edit
                                                           </a>
-                                                          <div class="dropdown-divider"></div>
-                                                          <form class="form-delete submit-no-disable" id="form_delete_'.$itemBranch['academic_struct_id'].'" data-title="'.$itemBranch['name'].'" data-structure="'.$itemBranch['academic_struct_id'].'" data-parent-structure="'.$itemBranch['parent_academic_struct_id'].'" data-grand-parent-structure="'.$grandParentId.'" action="'.route('academic_structure.delete',$itemBranch['academic_struct_id']).'" method="post">
+                                                          <div class="dropdown-divider"></div>';
+                                                        }
+                                                        if(permissionCheck(['academic_structure_delete','All Permission'])) {
+                                                          AcademicStructureHelper::$html .= '<form class="form-delete submit-no-disable" id="form_delete_'.$itemBranch['academic_struct_id'].'" data-title="'.$itemBranch['name'].'" data-structure="'.$itemBranch['academic_struct_id'].'" data-parent-structure="'.$itemBranch['parent_academic_struct_id'].'" data-grand-parent-structure="'.$grandParentId.'" action="'.route('academic_structure.delete',$itemBranch['academic_struct_id']).'" method="post">
                                                             '.csrf_field().'
                                                             <button type="submit" class="dropdown-item text-danger">Delete</button>
-                                                          </form>
-                                                        </div>
+                                                          </form>';
+                                                        }
+                                                       AcademicStructureHelper::$html .= ' </div>
                                                       </div>';
               AcademicStructureHelper::$html .= '   </div>
                                                     <div id="collapse'.$itemBranch['academic_struct_id'].'" class="accordion-collapse collapse">
