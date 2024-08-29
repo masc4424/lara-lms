@@ -116,10 +116,11 @@ class UniversityProgramController extends Controller
 
                               // $btn.= '<a href="'.route('universityprogram.courseList',$row->university_program_id).'" class="dropdown-item change-status"  data-action="'.route('universityprogram.courseList',$row->university_program_id).'" data-title="'. __("adminstaticword.Update") .' '. __('adminstaticword.Course').'">Edit Course</a>
                               // <div class="dropdown-divider"></div>';
-
+                              if(permissionCheck(['courseList_view','All Permission'])){
                               $btn.= '<a href="'.route('department.courseList',$row->university_program_id).'" class="dropdown-item change-status"  data-action="'.route('department.courseList',$row->university_program_id).'" data-title="'. __("adminstaticword.View") .' '. __('adminstaticword.Course').'">View Course</a>
                               <div class="dropdown-divider"></div>';
-                              
+                              }
+
                               if(permissionCheck(['program_delete','All Permission'])){
                                 $btn.= '<form class="form-delete" id="form_delete_'.$row->university_program_id.'" data-title="'.$row->name.'" action="'.route("universityprogram.delete",$row->university_program_id).'" method="post">
                                 '.csrf_field().'
@@ -194,7 +195,8 @@ class UniversityProgramController extends Controller
                 // if(permissionCheck(['program_update','All Permission'])){
                 //   $btn = '<a href="'.route('department.courseList',$row->university_program_id).'" class="btn btn-sm btn-icon " data-title="'. __("adminstaticword.Update") .' '. __('adminstaticword.Semester').'"><i class="text-primary ti ti-eye"></i></a>';
                 // }
-                if(permissionCheck(['program_update','All Permission'])){
+                $btn = '';
+                if(permissionCheck(['courseList_view','All Permission'])){
                   $btn = '<a href="'.route('department.courseList',$row->university_program_id).'" class="btn btn-primary btn-sm" data-title="'. __("adminstaticword.View") .' '. __('adminstaticword.Courses').'">'. __("View courses") .'</a>';
                 }
                 return $btn;
