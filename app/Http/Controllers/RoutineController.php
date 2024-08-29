@@ -629,7 +629,7 @@ class RoutineController extends Controller
             ->addIndexColumn()
             ->addColumn('teacher', function($row){
               if(!empty($row->teacher_image) && file_exists(AWS_PATH.'/profile_img/'.$row->teacher_image)) {
-                $image_path = '<img src="'.AWS_PATH_SHOW.'/profile_img/'.$row->teacher_image.'" alt="Avatar" class="rounded-circle">';
+                $image_path = '<img src="'.AWS_PATH.'/profile_img/'.$row->teacher_image.'" alt="Avatar" class="rounded-circle">';
               } else {
                 $shortname = strtoupper(substr($row->teacher, 0, 1));
                 $image_path = default_user_profile_image($shortname,"rounded-circle pull-up");
