@@ -59,6 +59,7 @@ class ClientSettingsValueController extends Controller
           'bulk_user_onboarding_mail' => isset($request->bulk_user_onboarding_mail) ? 'y' : 'n',
           'course_activation_mail' => isset($request->course_activation_mail) ? 'y' : 'n',
           'notification_mail' => isset($request->notification_mail) ? 'y' : 'n',
+          'user_img_sync_with_ai' => isset($request->user_img_sync_with_ai) ? 'y' : 'n',
           'client_id'=>Auth::User()->client_id,
           'is_active'=>'y',
           'created_by'=>Auth::User()->id          

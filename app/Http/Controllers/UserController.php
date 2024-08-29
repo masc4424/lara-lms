@@ -42,6 +42,7 @@ use App\ProgramStudentModel;
 use App\AcademicStructureUserRoleModel;
 use App\AcademicStructModel;
 use App\GenderModel;
+use App\Models\Api\AiAttendanceModel;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Log;
 use DataTables;
@@ -514,6 +515,8 @@ class UserController extends Controller
           $filename = time().'.'.$extension;
           // File upload location
           $location = AWS_PATH.'/profile_img/';
+          //Sync with AI
+          $response = AiAttendanceModel::syncProfileImageToAI($id,$request->file('user_img'));
           // Upload file
           $file->move($location,$filename);
           // Remove if file exist
@@ -525,7 +528,9 @@ class UserController extends Controller
           //Update DB Data
           $update_data = array(
             'user_img' => $filename,
-            'updated_by' => Auth::user()->id
+            'user_img_sync_with_ai' => (isset($response['success']) && $response['success']) ? 'y' : 'n',
+            'updated_by' => Auth::user()->id,
+            
           );
           //Update Query
           $user->where('id',$id)->update($update_data);
@@ -914,6 +919,8 @@ class UserController extends Controller
           $filename = time().'.'.$extension;
           // File upload location
           $location = AWS_PATH.'/profile_img/';
+          //Sync with AI
+          $response = AiAttendanceModel::syncProfileImageToAI($id,$request->file('user_img'));
           // Upload file
           $file->move($location,$filename);
           // Remove if file exist
@@ -925,6 +932,7 @@ class UserController extends Controller
           //Update DB Data
           $update_data = array(
             'user_img' => $filename,
+            'user_img_sync_with_ai' => (isset($response['success']) && $response['success']) ? 'y' : 'n',
             'updated_by' => Auth::user()->id
           );
           //Update Query

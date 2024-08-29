@@ -50,7 +50,7 @@ use App\Terms;
 use DataTables;
 use App\CommonModel;
 use App\SectionModel;
-
+use App\Models\Api\AiAttendanceModel;
 
 class StudentController extends Controller
 {
@@ -624,6 +624,8 @@ class StudentController extends Controller
             $filename = time().'.'.$extension;
             // File upload location
             $location = AWS_PATH.'/profile_img/';
+            //Sync with AI
+            $response = AiAttendanceModel::syncProfileImageToAI($id,$request->file('user_img'));
             // Upload file
             $file->move($location,$filename);
             // Remove if file exist
@@ -635,6 +637,7 @@ class StudentController extends Controller
             //Update DB Data
             $update_data = array(
               'user_img' => $filename,
+              'user_img_sync_with_ai' => (isset($response['success']) && $response['success']) ? 'y' : 'n',
               'updated_by' => Auth::user()->id
             );
             //Update Query
