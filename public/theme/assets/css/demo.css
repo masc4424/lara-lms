@@ -316,3 +316,9 @@ input[disabled], textarea[disabled], select[disabled], button[disabled] {
 .fc-day-holiday .fc-day-holiday-name {
   display: none;
 }
+
+.responsive-img img
+{
+  height: auto !important;
+  max-width: 100%;
+}
