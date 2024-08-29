@@ -14,15 +14,6 @@ class RoutineModel extends Model
         $current_datetime = date('Y-m-d H:i:s');
         $classes = DB::table('adm_tran_routine as routine')
                     ->join('adm_tran_routine_header as routine_head','routine.routine_header_id','routine_head.routine_header_id')
-                    ->leftJoin('adm_mst_program as program','routine.program_id','program.program_id')
-                    ->leftJoin('courses','routine.course_id','courses.id')
-					->leftJoin('adm_mst_university_program_course as upc','upc.mst_courses_id','courses.mst_courses_id')
-					->leftJoin('adm_mst_university_program as up','up.university_program_id','upc.university_program_id')
-                    ->leftJoin('adm_mst_section as section','routine.section_id','section.section_id')
-                    ->leftJoin('adm_trn_student_attendence as sa', function ($join) use ($user_id) {
-                        $join->on('sa.routine_id', '=', 'routine.routine_id')
-                            ->where('sa.student_id',$user_id);
-                    })
                     ->join('users as u', 'u.id', 'routine_head.user_id')
                     ->Join('adm_tran_course_student as cs', function ($join) {
                         $join->on('cs.course_id', '=', 'routine.course_id')
@@ -31,7 +22,24 @@ class RoutineModel extends Model
                                     ->orWhere('routine.section_id', '=', null);
                             })
                             ->orWhereNull('cs.course_id');
+                        })                    
+                    ->join('courses','routine.course_id','courses.id')
+                    ->join('adm_mst_university_program_course as upc','upc.mst_courses_id','courses.mst_courses_id')
+					->join('adm_mst_university_program as up','up.university_program_id','upc.university_program_id')
+                    ->join('adm_mst_section as section','routine.section_id','section.section_id')
+
+                    ->join('adm_tran_program_student as ps',function($join){
+                        $join->on('ps.university_program_id', '=', 'up.university_program_id');
+                        $join->on('cs.term_id', '=', 'ps.term_id')
+                        ->on('cs.user_id', '=', 'ps.user_id');
                     })
+
+                    ->leftJoin('adm_mst_program as program','routine.program_id','program.program_id')                    
+                    ->leftJoin('adm_trn_student_attendence as sa', function ($join) use ($user_id) {
+                        $join->on('sa.routine_id', '=', 'routine.routine_id')
+                            ->where('sa.student_id',$user_id);
+                    })
+                   
                     ->where('cs.user_id',$user_id); 
         if($termId) 
         {
@@ -39,7 +47,7 @@ class RoutineModel extends Model
         }
         if($semesterId) 
         {
-            $classes = $classes->where('routine.program_id',$semesterId);
+            $classes = $classes->where('ps.program_id',$semesterId);
         }
         if($programId) {
             $classes = $classes->where('up.university_program_id',$programId);
