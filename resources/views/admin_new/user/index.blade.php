@@ -103,7 +103,7 @@
             </div>
 
             <div class="col-md-3 mb-4">
-              <input type="text" name="email" id="email" value="" placeholder="{{ __('adminstaticword.Email') }}" class="form-control" maxlength="30">
+              <input type="text" name="email" id="email" value="" placeholder="{{ __('adminstaticword.Email') }}" class="form-control">
             </div>
 
             <div class="col-md-3 mb-4">

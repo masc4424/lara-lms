@@ -288,7 +288,10 @@ class CourseController extends Controller
 
             })
             ->addColumn('action', function($row){
+              $btn = '';
+              if (permissionCheck(['student_course_content_action_button','All Permission'])) {
                 $btn = '<a href="'.route("student.course.content",$row->id).'" class="btn btn-sm btn-primary btn-icon item-edit"><i class="ti ti-chevron-right"></i></a>';
+              }
                 return $btn;
             })
             ->rawColumns(['instructors','action','progress'])

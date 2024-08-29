@@ -166,36 +166,40 @@ class ExaminationContoller extends Controller
  
 
       ->addColumn('action', function($row){
+        $btn = '';
         if($row->is_active == 'n')
         {
+          if (permissionCheck(['teacher_examinaton_list_resume_button','All Permission'])) {
 
-          $btn = ' <a href="'.route("teacher.examination.student_summary",$row->examination_id).'">
+            $btn = '<a href="'.route("teacher.examination.student_summary",$row->examination_id).'">
 
-          <button type="button" class="btn rounded-pill btn-warning waves-effect waves-light">Resume</button>
+            <button type="button" class="btn rounded-pill btn-warning waves-effect waves-light">Resume</button>
 
-          </a>';
+            </a>';
+          }
 
         }
         elseif($row->is_active == 'p')
         {
+          if (permissionCheck(['teacher_examinaton_list_checknow_button','All Permission'])) {
 
+            $btn .= '<a href="'.route("teacher.examination.student_summary",$row->examination_id).'">
 
-          $btn = ' <a href="'.route("teacher.examination.student_summary",$row->examination_id).'">
+            <button type="button" class="btn rounded-pill btn-primary  waves-effect waves-light">Check Now</button>
 
-          <button type="button" class="btn rounded-pill btn-primary  waves-effect waves-light">Check Now</button>
-
-          </a>';
-
-
+            </a>';
+          }
         }
         else
         {
+          if (permissionCheck(['teacher_examinaton_list_viewresult_button','All Permission'])) {
 
-          $btn = ' <a href="'.route("teacher.examination.student_summary",$row->examination_id).'">
+            $btn .= '<a href="'.route("teacher.examination.student_summary",$row->examination_id).'">
 
-          <button type="button" class="btn rounded-pill btn-info waves-effect waves-light">View Result</button>
+            <button type="button" class="btn rounded-pill btn-info waves-effect waves-light">View Result</button>
 
-          </a>';
+            </a>';
+          }
         }
           
           return $btn;

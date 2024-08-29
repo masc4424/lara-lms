@@ -34,13 +34,15 @@
       <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
           <h4 class="card-header">Sent Notification</h4>
           <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-2">
-            <a href="{{route('teacher.notification.create_notification')}}" class="btn btn-primary waves-effect waves-light" 
-                data-bs-toggle="popover"
-                data-bs-placement="bottom"
-                data-bs-content='Click here to Sent Notification in this organization'
-                title='Add Notification'>
-                <i class="ti ti-plus me-1"></i>Create
-            </a>
+            @if(permissionCheck(['teacher_notification_create_button','All Permission']))
+                <a href="{{route('teacher.notification.create_notification')}}" class="btn btn-primary waves-effect waves-light" 
+                    data-bs-toggle="popover"
+                    data-bs-placement="bottom"
+                    data-bs-content='Click here to Sent Notification in this organization'
+                    title='Add Notification'>
+                    <i class="ti ti-plus me-1"></i>Create
+                </a>
+            @endif
           </div>
       </div>
   </div>

@@ -1421,5 +1421,6 @@ return [
     'Profiles' => 'Profile is successfully',
     'nature' => 'Nature',
     'Alert' => 'Alert',
+    'meaning_of_permission' => 'Meaning of permission',
 
 ];
