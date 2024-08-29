@@ -1671,6 +1671,19 @@ class AjaxController extends Controller
         
     }
 
+
+    public function getUniversityProgramByTerm(Request $request){
+        $term_id = $request->input('term_id');
+         $programs = UniversityProgramModel::Join('adm_tran_academic_struct as as','as.academic_struct_id','adm_mst_university_program.academic_struct_id')
+        ->join('adm_mst_university_program_course as upc', 'upc.university_program_id', 'adm_mst_university_program.university_program_id')
+        ->join('courses as c', 'c.mst_courses_id', 'upc.mst_courses_id')        
+        ->where('adm_mst_university_program.client_id', '=' , Auth::User()->client_id)
+        ->where('c.term_id', '=' , $term_id)
+        ->groupBy('adm_mst_university_program.university_program_id')
+        ->pluck('adm_mst_university_program.name','adm_mst_university_program.university_program_id')->all();
+        return response()->json($programs);
+    }
+
     public function getCoursesByProgram(Request $request)
     {
         $program_id = $request->input('Program_id');
@@ -1739,6 +1752,21 @@ class AjaxController extends Controller
                                             
         $course =  $course->pluck('adm_mst_section.name','adm_mst_section.section_id')->all();
         return response()->json($course);
+    }
+
+
+    public function getUserByRole(Request $request){
+        $role = $request->input('role_id');
+        $user = User::join('adm_trn_academic_structure_user_role as sur', 'sur.user_id', '=', 'users.id')
+        ->where('users.client_id', Auth::user()->client_id);
+        if($role){
+            $user = $user->where('sur.role_id', $role);
+        }
+        
+        
+        $user = $user->pluck('users.email', 'users.email as email1')->all();
+        //dd($user);
+        return response()->json($user);
     }
 
 

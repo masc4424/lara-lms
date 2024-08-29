@@ -45,8 +45,13 @@ class TermsController extends Controller
 					if($request->term_name) {
 		        $terms =$terms->where('adm_trn_term.term_name','like','%'.$request->term_name.'%');
 		      }
-					$terms =$terms->get(['adm_trn_term.term_id','adm_trn_term.term_serial_id','adm_trn_term.term_name','adm_trn_term.end_date','adm_trn_term.is_active','adm_trn_term.is_admission','st.name as semester_type']);
-					return DataTables::of($terms)
+					$terms =$terms->select(['adm_trn_term.term_id','adm_trn_term.term_serial_id','adm_trn_term.term_name','adm_trn_term.end_date','adm_trn_term.is_active','adm_trn_term.is_admission','st.name as semester_type']);
+					
+          if($request->input('search.value')){
+            $terms = $terms->get();
+          }
+
+          return DataTables::of($terms)
 						->addIndexColumn()
 						->addColumn('term_name', function($row){
 							//$title = '<a href="'.route('course.create_active_course',$row->term_id).'" class=""  data-title="'. __("adminstaticword.Active") .' '. __('adminstaticword.Course').'">'.$row->term_name.'</a>';
@@ -574,6 +579,11 @@ class TermsController extends Controller
           //->select(['adm_mst_university_program.university_program_id','adm_mst_university_program.name', 'as.name as department', 'adm_mst_university_program.is_active','a.name as award_name','amp.name as duration,DB::raw(count("ps.user_id") as number_student)']);
 
                 //  dd($programs->get());
+
+                if($request->input('search.value')){
+                  $programs = $programs->get();
+                }
+        
         return DataTables::of($programs)
               ->addIndexColumn()
               ->addColumn('name', function($row){
