@@ -105,23 +105,26 @@ class CourseController extends Controller
               ->addColumn('action', function($row){
                   $btn = '<div class="d-inline-block">
                           <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
-                          <div class="dropdown-menu dropdown-menu-end m-0">
-                              <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->id.'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Publish" : "Unpublish").'</a>';
+                          <div class="dropdown-menu dropdown-menu-end m-0">';
 
+                            if (permissionCheck(['teacher_course_list_studentview_button','All Permission'])) {
+                              $btn .= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->id.'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Publish" : "Unpublish").'</a>';
+                            }
+                            if (permissionCheck(['teacher_course_list_studentview_button','All Permission'])) {
                               $btn.= '<div class="dropdown-divider"></div><a href="'.route('teacher_student_view.course.content',$row->id).'" class="dropdown-item change-status" data-id="'.$row->id.'">Student View</a>';
-                              
-                              if(Gate::check('under_develpment')){
+                            }
+                            if(Gate::check('under_develpment')){
                               $btn.= '<div class="dropdown-divider"></div>
                               <form class="form-delete" id="form_delete_'.$row->id.'" data-title="'.$row->title.'" action="'.route("teacher.course.destroy",$row->id).'" method="post">
                               '.csrf_field().'
                               <button type="submit" class="dropdown-item text-danger">Delete</button>
                               </form>';
-                              }
-
-
+                            }
                           $btn.= '</div>
                           </div>';
+                if (permissionCheck(['teacher_course_list_view_button','All Permission'])) {
                   $btn.= '<a href="'.route("teacher.course.content",$row->id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-eye"></i></a>';
+                }
                   return $btn;
               })
               ->rawColumns(['title','action'])

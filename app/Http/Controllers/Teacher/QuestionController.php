@@ -159,20 +159,32 @@ class QuestionController extends Controller
                 ->addColumn('action', function($row){
                     $btn = '<div class="d-inline-block">
                               <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
-                              <div class="dropdown-menu dropdown-menu-end m-0 position-fixed">
+                              <div class="dropdown-menu dropdown-menu-end m-0 position-fixed">';
 
+                              if (permissionCheck(['teacher_question_list_view_button','All Permission'])) {
+                                $btn .= '<a href="javascript:void(0);" class="dropdown-item form-open_question_show" data-action="'.route("ajax.viewQuestion",$row->question_id).'" data-title="'.__('adminstaticword.View').' '.__('adminstaticword.Question').'">view<i class="text-primary ti ti-eye"></i></a>';
+                              }
 
-                              <a href="javascript:void(0);" class="dropdown-item form-open_question_show" data-action="'.route("ajax.viewQuestion",$row->question_id).'" data-title="'.__('adminstaticword.View').' '.__('adminstaticword.Question').'">view<i class="text-primary ti ti-eye"></i></a>
+                              $btn .= '<div class="dropdown-divider"></div>';
 
-                                <a href="javascript:;" class="dropdown-item change-status"  data-action="'.route('question.change_status').'" data-id="'.$row->question_id.'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Activate" : "Inactivate").'</a>
-                                <div class="dropdown-divider"></div>
-                                <form class="form-delete" id="form_delete_'.$row->question_id.'" data-title="'.str_replace(['<p>', '</p>'], '', $row->question_db).'" action="'.route("teacher.question.delete",$row->question_id).'" method="post">
-                                '.csrf_field().'
-                                <button type="submit" class="dropdown-item text-danger">Delete</button>
-                                </form>
-                              </div>
-                            </div>';
-                    $btn.= '<a href="'.route('teacher.question.edit',$row->question_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+                              if (permissionCheck(['teacher_question_list_status_button','All Permission'])) {
+                                 $btn .= '<a href="javascript:;" class="dropdown-item change-status"  data-action="'.route('question.change_status').'" data-id="'.$row->question_id.'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Activate" : "Inactivate").'</a>';
+                              }
+
+                              $btn .= '<div class="dropdown-divider"></div>';
+
+                              if (permissionCheck(['teacher_question_list_delete_button','All Permission'])) {
+                                 $btn .= '<form class="form-delete" id="form_delete_'.$row->question_id.'" data-title="'.str_replace(['<p>', '</p>'], '', $row->question_db).'" action="'.route("teacher.question.delete",$row->question_id).'" method="post">
+                                            '.csrf_field().'
+                                            <button type="submit" class="dropdown-item text-danger">Delete</button>
+                                          </form>';
+                              }
+
+                              $btn .= '</div></div>';
+                              
+                    if (permissionCheck(['teacher_question_list_edit_button','All Permission'])) {
+                      $btn.= '<a href="'.route('teacher.question.edit',$row->question_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+                    }
                     return $btn;
                 })
                  ->addColumn('checkbox', function($row){
