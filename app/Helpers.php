@@ -186,13 +186,13 @@
             }
             else
             {
-                // $img = Avatar::create($short_name)->toBase64();
-                // $html .= '<img src="'.$img.'" alt="user-avatar" class="d-block '.$external_class.' rounded" id="uploadedAvatar">';
+                 $img = Avatar::create($short_name)->toBase64();
+                 $html .= '<img src="'.$img.'" alt="user-avatar" class="d-block '.$external_class.' rounded" id="uploadedAvatar">';
                // $img = AWS_PATH_SHOW . '/default_image/user.png';
 
-                $img = url('images/default/user.png');
+               // $img = url('images/default/user.png');
 
-                $html .= '<img src="'.$img.'" alt="user-avatar" class="d-block '.$external_class.' rounded" id="'.$id.'">';
+               // $html .= '<img src="'.$img.'" alt="user-avatar" class="d-block '.$external_class.' rounded" id="'.$id.'">';
             }
             return $html;
         }catch(\Exception $e){
