@@ -11,9 +11,11 @@
   </div>
 
   <div class="col-2">
+    @if(permissionCheck(['active_course_update','All Permission'])) 
          <button class="btn bg-label-primary d-grid w-100 mb-2 mt-3 waves-effect waves-light img-upload" data-bs-toggle="offcanvas" data-bs-target="#sendInvoiceOffcanvas" data-title="Course Image" data-url="{{route('course.image_upload')}}"  data-course-id="{{$id}}">
                         <span class="d-flex align-items-center justify-content-center text-nowrap"><i class="ti ti-exchange ti-xs me-2"></i>Change</span>
           </button> 
+    @endif
   </div>
 </div>
 
@@ -303,9 +305,11 @@
     
     <div class="col-12">
       @if(in_array($row->academic_struct_id,$ChildAccount) || empty($ParentAccount))
-      <button class="btn btn-primary mt-3 waves-effect waves-light float-end" data-bs-toggle="modal" data-bs-target="#pricingModal">
-        Save
-      </button>
+        @if(permissionCheck(['active_course_update','All Permission'])) 
+          <button class="btn btn-primary mt-3 waves-effect waves-light float-end" data-bs-toggle="modal" data-bs-target="#pricingModal">
+            Save
+          </button>
+        @endif
       <button class="btn btn-label-primary waves-effect me-2 mt-3 float-end">Cancel</button>
       @endif
     </div>

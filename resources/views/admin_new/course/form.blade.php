@@ -59,15 +59,19 @@
   <div class="nav-align-top nav-tabs-shadow">
     <ul class="nav nav-tabs nav-fill" role="tablist">
       <li class="nav-item">
-        <a href="{{route('course.content',$row->id)}}" class="nav-link {{ Nav::isResource('course-mgt/contents') }}" role="tab">
-          Course Content
-        </a>
+        @if(permissionCheck(['active_course_view','All Permission']))
+          <a href="{{route('course.content',$row->id)}}" class="nav-link {{ Nav::isResource('course-mgt/contents') }}" role="tab">
+            Course Content
+          </a>
+        @endif
       </li>
       </li>
       <li class="nav-item">
-        <a href="{{route('course.student',$row->id)}}" class="nav-link {{ Nav::isResource('course-mgt/students') }}" role="tab">
-          Students
-        </a>
+        @if(permissionCheck(['course_student_view','All Permission']))
+          <a href="{{route('course.student',$row->id)}}" class="nav-link {{ Nav::isResource('course-mgt/students') }}" role="tab">
+            Students
+          </a>
+        @endif
       </li>
       <!-- <li class="nav-item">
         <button type="button" class="nav-link" role="tab" data-bs-toggle="tab" data-bs-target="#navs-justified-examination" aria-controls="navs-justified-home" aria-selected="true">
@@ -104,24 +108,32 @@
  
 
       <li class="nav-item">
-        <a href="{{route('course.announcement',$row->id)}}" class="nav-link {{ Nav::isResource('course-mgt/announcement') }}" role="tab">
-          {{__('adminstaticword.Announcements')}}
-        </a>
+        @if(permissionCheck(['admin_announcement_view','All Permission']))
+          <a href="{{route('course.announcement',$row->id)}}" class="nav-link {{ Nav::isResource('course-mgt/announcement') }}" role="tab">
+            {{__('adminstaticword.Announcements')}}
+          </a>
+        @endif
       </li>
       <li class="nav-item">
-        <a href="{{route('course.page',$row->id)}}" class="nav-link {{ Nav::isResource('course-mgt/pages') }}" role="tab">
-          {{__('adminstaticword.Pages')}}
-        </a>
+        @if(permissionCheck(['course_page_view','All Permission']))
+          <a href="{{route('course.page',$row->id)}}" class="nav-link {{ Nav::isResource('course-mgt/pages') }}" role="tab">
+            {{__('adminstaticword.Pages')}}
+          </a>
+        @endif
       </li>
       <li class="nav-item">
-        <a href="{{route('course.edit',$row->id)}}" class="nav-link {{ Nav::isResource('course-mgt/settings') }}" role="tab">
-          {{__('adminstaticword.Settings')}}
-        </a>
+        @if(permissionCheck(['active_course_update','All Permission'])) 
+          <a href="{{route('course.edit',$row->id)}}" class="nav-link {{ Nav::isResource('course-mgt/settings') }}" role="tab">
+            {{__('adminstaticword.Settings')}}
+          </a>
+        @endif
       </li>
       <li class="nav-item">
-        <a href="{{route('course.section',$row->id)}}" class="nav-link {{ Nav::isResource('course-mgt/sections') }}" role="tab">
-          {{__('adminstaticword.Sections')}}
-        </a>
+        @if(permissionCheck(['course_section_view','All Permission']))
+          <a href="{{route('course.section',$row->id)}}" class="nav-link {{ Nav::isResource('course-mgt/sections') }}" role="tab">
+            {{__('adminstaticword.Sections')}}
+          </a>
+        @endif
       </li>
     </ul>
   </div>
