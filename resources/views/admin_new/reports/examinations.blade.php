@@ -141,9 +141,11 @@
           <td><div class="d-flex justify-content-start align-items-center">{{$value->attendent_student}} <sub>/{{$value->total_student}}  </sub></div></td>
           <td><div class="d-flex justify-content-start align-items-center">{{$value->submite_student}}</div></td>
           <td>
-            <a href="{{route('reports.exam.attendence',$value->examination_id)}}" class="btn btn-icon btn-label-primary waves-effect">
-              <span class="ti ti-arrow-right"></span>
-            </a>
+            @if(permissionCheck(['admin_report_exam_attendance', 'All Permission']))
+              <a href="{{route('reports.exam.attendence',$value->examination_id)}}" class="btn btn-icon btn-label-primary waves-effect">
+                <span class="ti ti-arrow-right"></span>
+              </a>
+            @endif
           </td>
         </tr>
         @endforeach
