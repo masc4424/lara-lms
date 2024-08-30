@@ -66,15 +66,18 @@ class ExamVenueController extends Controller
         return DataTables::of($result)
         ->addIndexColumn()
         ->addColumn('action', function($row){
-          $btn = '<div class="d-inline-block">
-                    <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+          $btn = '';
+          if(permissionCheck(['exam_venue.assign_exam_venue','All Permission'])){
+            $btn = '<div class="d-inline-block">
+                      <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
 
-                    <div class="dropdown-menu dropdown-menu-end m-0">
-                      <a href="'.route("exam_venue.assign_exam_venue",$row->examination_schedule_details_id).'" class="dropdown-item change-status" data-action=>'."View Venue".'</a>
-                                            
+                      <div class="dropdown-menu dropdown-menu-end m-0">
+                        <a href="'.route("exam_venue.assign_exam_venue",$row->examination_schedule_details_id).'" class="dropdown-item change-status" data-action=>'."View Venue".'</a>
+                                              
 
-                    </div>
-                  </div>';
+                      </div>
+                    </div>';
+          }
         
           return $btn;
         })
@@ -108,6 +111,8 @@ class ExamVenueController extends Controller
             return DataTables::of($result)
             ->addIndexColumn()
             ->addColumn('action', function($row){
+              $btn = '';
+              if(permissionCheck(['exam_venue.edit','All Permission'])){
               $btn = '<div class="d-inline-block">
                         <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
 
@@ -116,7 +121,7 @@ class ExamVenueController extends Controller
                           
                         </div>
                       </div>';
-            
+              }
               return $btn;
             })
             ->rawColumns(['action'])
