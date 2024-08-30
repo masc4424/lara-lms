@@ -44,7 +44,7 @@ class LoginController extends BaseController
 			try {
 				if($this->client->id == $request->client_id && $this->client->secret == $request->client_secret)
 				{
-					$authUser = User::where('email', $request->emailId)->where('is_deleted', 'n')->first(['id','fname','mname','lname','mobile','dob','email','user_img','created_at','status','email_verified_at']);
+					$authUser = User::where('email', $request->emailId)->where('is_deleted', 'n')->first(['id','fname','mname','lname','mobile','dob','email','user_img','created_at','status','user_type','email_verified_at']);
 					if(isset($authUser) && $authUser->status == 0)
 					{
 						return $this->sendError('Blocked User', 401);
@@ -55,25 +55,27 @@ class LoginController extends BaseController
 						{
 							if($authUser->email_verified_at != NULL)
 							{
-								$request->request->add(['user' => $authUser->toArray()]);
+                $role = [];
+                $userRole = User::select('users.last_login_role', 'cr.role_name')
+                              ->join('roles as r', DB::raw('BINARY r.name'), '=', DB::raw('BINARY users.last_login_role'))
+                              ->join('adm_trn_client_role as cr', 'cr.client_role_id', '=', 'r.client_role_id')
+                              ->where('users.id', $authUser->id);
+                if($userRole->exists()) {
+                  $userRole = $userRole->first();
+                  $role = array(
+                    'role_id' => $userRole->last_login_role,
+                    'role_name' => $userRole->role_name
+                  );
+                }
+								$request->request->add([
+                  'user_type' => $authUser->user_type,
+                  'role'  => $role
+                ]);
 								Token::where('user_id', $authUser->id)->delete();
 								RefreshToken::whereNotIn('access_token_id',function($query) {
 										$query->select('id as access_token_id')->from('oauth_access_tokens');
 								})->delete();
-								//return $this->issueToken($request, 'password'); 
-
-								$token = $this->issueToken($request, 'password');
-
-								$result = User::select('users.last_login_role', 'cr.role_name')
-								->join('roles as r', DB::raw('BINARY r.name'), '=', DB::raw('BINARY users.last_login_role'))
-								->join('adm_trn_client_role as cr', 'cr.client_role_id', '=', 'r.client_role_id')
-								->where('users.id', $authUser->id)->first();
-								
-								$data = json_decode($token->getContent(), true);
-								$data['data']['role_name'] = $result->role_name;
-								$data['data']['role_id'] = $result->last_login_role;
-								return response()->json($data, $token->status());
-
+								return $this->issueToken($request, 'password'); 
 							}
 							else
 							{

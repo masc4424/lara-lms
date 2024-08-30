@@ -47,6 +47,7 @@ Route::prefix('arivoo')->group(function (){
 
 		/* My Class */
 		Route::get('getClassDetails','Api\RoutineController@getClassDetails');
+    Route::get('getStudentListByClass','Api\RoutineController@getStudentListByClass');
 
 		/* My Course Details */
 		Route::get('getCourseContentDetails','Api\CourseController@getCourseContentDetails');
@@ -79,8 +80,8 @@ Route::prefix('arivoo')->group(function (){
 		/* Support */
 		Route::get('getSupportData', 'Api\HomeController@getSupportData');
 
-    /* AI Attendance */
-    Route::post('updateUserAttendance', 'Api\AiAttendanceController@updateUserAttendance');
+    /* Attendance */
+    Route::post('getAttendaceByFace', 'Api\AttendanceController@getAttendaceByFace');
 
 
 	});
