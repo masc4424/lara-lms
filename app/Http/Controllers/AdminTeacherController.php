@@ -37,6 +37,7 @@ use App\EmployeeDetailsModel;
 use App\AcademicStructureUserRoleModel;
 use App\AcademicStructModel;
 use App\GenderModel;
+use App\Models\Api\AiAttendanceModel;
 use Carbon\Carbon;
 use DataTables;
 use App\CommonModel;
@@ -436,30 +437,33 @@ class AdminTeacherController extends Controller
  
          $isRoleInitialize = ModelHasRolesModel::insertGetId(['role_id'=>$insertData['role'],'model_type'=>'App\User','model_id'=>$insertId]);*/
  
-         if($request->file('user_img')) {
-           $file = $request->file('user_img');
-           // File extension
-           $extension = $file->getClientOriginalExtension();
-           // File Name
-           $filename = time().'.'.$extension;
-           // File upload location
-           $location = AWS_PATH.'/profile_img/';
-           // Upload file
-           $file->move($location,$filename);
-           // Remove if file exist
-           if(!empty($user->user_img)){
-             if(file_exists(AWS_PATH.'/profile_img/'.$user->user_img)){
-                 unlink(AWS_PATH.'/profile_img/'.$user->user_img);
-             }
-           }
-           //Update DB Data
-           $update_data = array(
-             'user_img' => $filename,
-             'updated_by' => Auth::user()->id
-           );
-           //Update Query
-           $user->where('id',$id)->update($update_data);
-         }
+          if($request->file('user_img')) {
+            $file = $request->file('user_img');
+            // File extension
+            $extension = $file->getClientOriginalExtension();
+            // File Name
+            $filename = time().'.'.$extension;
+            // File upload location
+            $location = AWS_PATH.'/profile_img/';
+            //Sync with AI
+            $response = AiAttendanceModel::syncProfileImageToAI($id,$request->file('user_img'));
+            // Upload file  
+            $file->move($location,$filename);
+            // Remove if file exist
+            if(!empty($user->user_img)){
+              if(file_exists(AWS_PATH.'/profile_img/'.$user->user_img)){
+                  unlink(AWS_PATH.'/profile_img/'.$user->user_img);
+              }
+            }
+            //Update DB Data
+            $update_data = array(
+              'user_img' => $filename,
+              'user_img_sync_with_ai' => (isset($response['success']) && $response['success']) ? 'y' : 'n',
+              'updated_by' => Auth::user()->id
+            );
+            //Update Query
+            $user->where('id',$id)->update($update_data);
+          }
          if($isUpdate)
          {
            
