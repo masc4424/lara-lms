@@ -52,6 +52,7 @@
       @endif
     </div>
   </div>
+  {{-- 
   @if(isset($active_term))
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
@@ -59,6 +60,7 @@
     </div>
   </div>
   @endif
+  !--}}
 </div>
 <div class="row g-2 mb-2">
   <!-- <div class="col-md-2 mb-2">
@@ -94,7 +96,7 @@
               </select>
             </div> --}}
             <div class="col-md-3 mb-3">
-              <select id="university_program_id" name="university_program_id" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.select')}} {{__('adminstaticword.Programs')}}">
+              <select id="university_program_id" name="university_program_id" class="form-select select2 filter_multi"  data-next-url="{{route('ajax.getProgramListByTerm')}}" data-next-value="{{$program_id}}" data-success-next-id="course_id" data-success-next-url="{{route('ajax.course_by_programterm_user')}}" data-success-next-value="{{$course_id}}"  data-allow-clear="true" data-placeholder="Select Term">
                 <option value="">{{__('adminstaticword.select')}} {{__('adminstaticword.Programs')}}</option>
                 @foreach($university_programs as $program)
                 <option value="{{$program->university_program_id}}">{{$program->name}}</option>
