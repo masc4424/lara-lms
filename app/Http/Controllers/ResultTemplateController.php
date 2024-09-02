@@ -68,23 +68,27 @@ class ResultTemplateController extends Controller
                 $btn = '<div class="d-inline-block">
                           <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                           <div class="dropdown-menu dropdown-menu-end m-0 position-fixed">';
-                            
-                          $btn .= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->id.'" data-inverse-status="'.($row->status=='y' ? "n" : "y").'">'.($row->status=='y' ? "Inactivate" : "Activate").'</a>
-                            <div class="dropdown-divider"></div>
-                            
-                            <form class="form-delete" id="form_delete_'.$row->id.'" data-title="'.$row->name.'" action="'.route("user.delete",$row->id).'" method="post">
+                          if(permissionCheck(['admin_result_template_status_button', 'All Permission'])){
+                            $btn .= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->id.'" data-inverse-status="'.($row->status=='y' ? "n" : "y").'">'.($row->status=='y' ? "Inactivate" : "Activate").'</a>
+                            <div class="dropdown-divider"></div>';
+                          }
+                          if(permissionCheck(['admin_result_template_delete_button', 'All Permission'])){
+                            $btn .='<form class="form-delete" id="form_delete_'.$row->id.'" data-title="'.$row->name.'" action="'.route("user.delete",$row->id).'" method="post">
                             '.csrf_field().'
                             <button type="submit" class="dropdown-item text-danger">Delete</button>
                             </form>
                             <div class="dropdown-divider"></div>
                             ';
-
-
-
-                          $btn .= '<a href="'.route("student_marksheet_print.sample_print",1).'" class="dropdown-item" target="_blank">View Sample</a>';
+                          }
+                          if(permissionCheck(['admin_result_template_sample_print_button', 'All Permission'])){
+                            $btn .= '<a href="'.route("student_marksheet_print.sample_print",1).'" class="dropdown-item" target="_blank">View Sample</a>';
+                          }
                           $btn .= '</div>
                         </div>';
-                $btn.= '<a href="'.route('result_template.edit',$row->id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+
+                        if(permissionCheck(['admin_result_template_update_button', 'All Permission'])){
+                          $btn.= '<a href="'.route('result_template.edit',$row->id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+                        }
                 return $btn;
             })
             ->rawColumns(['action'])
