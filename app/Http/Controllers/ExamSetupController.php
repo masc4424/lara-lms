@@ -356,13 +356,16 @@ class ExamSetupController extends Controller
 
                   if($row->exam_method == 'on')
                   {
+                    if(permissionCheck(['exam_setup.view_question_details','All Permission'])) {
 
                     $btn .=   '<div class="dropdown-divider"></div>
                               <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'woa']).'" class="text-primary dropdown-item">Questions Details</a>';
+                    }
+                    if(permissionCheck(['exam_setup.view_answer_details','All Permission'])) {
 
                     $btn .=   '<div class="dropdown-divider"></div>
                               <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'wa']).'" class="text-primary dropdown-item">Answer Paper</a>'; 
-
+                    }
                   }
                   else
                   {
@@ -400,11 +403,12 @@ class ExamSetupController extends Controller
 
                   }               
 
-   
+                  if(permissionCheck(['exam_setup.view_student_result','All Permission'])) {
+
                     $btn .=   '<div class="dropdown-divider"></div>
                               <a href="'.route("myexams.adminResult",$row->examination_id).'" class="text-primary dropdown-item">Student Result</a>';                    
                   
-
+                  }
 
                            
                   if(5 == 6)
@@ -421,10 +425,12 @@ class ExamSetupController extends Controller
                               <a href="'.route("exam_setup.resultProcess",$row->examination_id).'" class="text-warning dropdown-item">Result Process</button></a>';
                   }
 
-                  $btn .= '<div class="dropdown-divider"></div>
+                  if(permissionCheck(['exam_setup.set_as_proctoring','All Permission'])) {
 
-                  <a href="javascript:;" class="dropdown-item text-primary change-is_proctoring_exam" data-id="'.$row->examination_id.'" data-action="'.route('proctoring.change_is_proctoring_exam').'" data-inverse-status="'.($row->is_proctoring_exam=='n' ? "y" : "n").'">'.($row->is_proctoring_exam=='n' ? "Set as Proctoring Exam" : "Remove Proctoring Exam").'</a>';
+                    $btn .= '<div class="dropdown-divider"></div>
 
+                    <a href="javascript:;" class="dropdown-item text-primary change-is_proctoring_exam" data-id="'.$row->examination_id.'" data-action="'.route('proctoring.change_is_proctoring_exam').'" data-inverse-status="'.($row->is_proctoring_exam=='n' ? "y" : "n").'">'.($row->is_proctoring_exam=='n' ? "Set as Proctoring Exam" : "Remove Proctoring Exam").'</a>';
+                  }
 
 
 
@@ -432,7 +438,9 @@ class ExamSetupController extends Controller
                           </div>';
                   if($row->total_student_give_exam == 0)
                   {
-                    $btn.= '<a href="'.route("exam_setup.edit",$row->examination_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+                    if(permissionCheck(['exam_setup.exam.edit','All Permission'])) {
+                      $btn.= '<a href="'.route("exam_setup.edit",$row->examination_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+                    }
                   }
 
 

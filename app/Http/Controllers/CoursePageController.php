@@ -61,6 +61,8 @@ class CoursePageController extends Controller
               return date('d-M-Y',strtotime($row->publish_on));
             })
             ->addColumn('action', function($row){
+              $btn='';
+              if(permissionCheck(['course_page_delete','All Permission'])) {
                 $btn = '<div class="d-inline-block">
                         <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                         <div class="dropdown-menu dropdown-menu-end m-0">
@@ -72,8 +74,12 @@ class CoursePageController extends Controller
                             </form>
                         </div>
                         </div>';
+              }
+              if(permissionCheck(['course_page_edit','All Permission'])) {
                 $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route('course.update_page', [$row->course_id,$row->course_page_id]).'" data-title="'.__('adminstaticword.Edit').' '.__('adminstaticword.Page').'"><i class="text-primary ti ti-pencil"></i></a>';
-                return $btn;
+                
+              }
+              return $btn;
             })
             ->rawColumns(['publish_on','action'])
             ->make(true);
