@@ -107,9 +107,10 @@ class HomeController extends BaseController
 
 					->orderBy('t.start_date','asc')
 					->groupBy('up.university_program_id')
+					->groupBy('raw_data.term_id')
 					->get();
 					//$grouped = $result;
-
+					//dd($result);
 			$grouped = $result->groupBy('program_id')->map(function ($items) 
 			{
 				$firstItem = $items->first();

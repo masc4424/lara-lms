@@ -59,13 +59,16 @@ class ReportController extends BaseController
 							];
 						}
 					}
+
+					
+
 					$this->data = [
-						'resultStatus' => !empty($reportData['myRank']) && ($reportData['myRank']->pass_marks < $reportData['myRank']->get_marks) ? 'Pass' : 'Fail',
+						'resultStatus' => !empty($reportData['myRank']) && ((float) $reportData['myRank']->pass_marks <= (float) $reportData['myRank']->get_marks) ? 'Pass' : 'Fail',
 						'totalDuration' => !empty($reportData['examInfo']) ? (string)(int)$reportData['examInfo']->total_duration : "0",
 						'myDuration' => !empty($reportData['myRank']) ? (string)(int)$reportData['myRank']->my_duration : "0",
 						'myRank' => !empty($reportData['myRank']) ? (int)$reportData['myRank']->student_rank : 0,
-						'myScore' => !empty($reportData['myRank']) ? $reportData['myRank']->get_marks : "0",
-						'highestScore' => !empty($reportData['highestRank']) ? $reportData['highestRank']->get_marks : "0",
+						'myScore' => !empty($reportData['myRank']) ? (float) $reportData['myRank']->get_marks : "0",
+						'highestScore' => !empty($reportData['highestRank']) ? (float) $reportData['highestRank']->get_marks : "0",
 						'totalScore' => !empty($reportData['myRank']) ? $reportData['myRank']->total_marks : "0",
 						'maxAttemptQuestions' => !empty($reportData['examInfo']) ? $reportData['examInfo']->max_attempt_question : "0",
 						'passMarks' => !empty($reportData['examInfo']) ? $reportData['examInfo']->pass_marks : "0",
