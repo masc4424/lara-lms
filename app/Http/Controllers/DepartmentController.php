@@ -58,7 +58,11 @@ class DepartmentController extends Controller
             $department = $department->where('is_active', $request->status);
         }
         
-        $department = $department->get(['academic_type_id','name as department_name', 'code','academic_struct_id as department_id', 'is_active']);
+        $department = $department->select(['academic_type_id','name as department_name', 'code','academic_struct_id as department_id', 'is_active']);
+        
+        if($request->input('search.value')){
+          $department = $department->get();
+        }
         //dd($department);
         return DataTables::of($department)
               ->addIndexColumn()

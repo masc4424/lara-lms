@@ -64,8 +64,9 @@
         <a href="{{route('bulkimport.index')}}" class="btn btn-label-primary waves-effect waves-light"><i class="ti ti-upload me-1"></i> {{ __('adminstaticword.Bulk') }} {{ __('adminstaticword.Upload') }}</a>
         <!-- <button type="button" class="btn btn-label-primary waves-effect waves-light form-open" data-action="{{route('bulkimport.blukImportForm',strtolower($title))}}" data-title="Bulk Import - {{$title}}"><i class="ti ti-upload me-1"></i> Bulk Upload</button> -->
         @endif
-       
-        <a href="{{ route('user.user-pending-request', $user_type) }}" class="btn btn-label-primary waves-effect waves-light"><i class="ti ti-info-circle me-1"></i>View Pending Request</a>
+        @if(permissionCheck(['view_pending_request','All Permission'])) 
+          <a href="{{ route('user.user-pending-request', $user_type) }}" class="btn btn-label-primary waves-effect waves-light"><i class="ti ti-info-circle me-1"></i>View Pending Request</a>
+        @endif
       </div>
     </div>
   </div>
@@ -103,7 +104,7 @@
             </div>
 
             <div class="col-md-3 mb-4">
-              <input type="text" name="email" id="email" value="" placeholder="{{ __('adminstaticword.Email') }}" class="form-control" maxlength="30">
+              <input type="text" name="email" id="email" value="" placeholder="{{ __('adminstaticword.Email') }}" class="form-control">
             </div>
 
             <div class="col-md-3 mb-4">

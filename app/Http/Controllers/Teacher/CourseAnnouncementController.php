@@ -137,9 +137,11 @@ class CourseAnnouncementController extends Controller
                 }
               }
 
-              $results = $results->select('cu.course_user_id', 'a.*')
-                        ->select(['a.announcements_id', 'a.course_id', 'a.name as title', 'a.description', 'a.is_active', 's.name as section_name','a.created_by'])
-              ->get();
+              if ($request->input('search.value')) {
+                $results = $results->select('cu.course_user_id', 'a.*')
+                          ->select(['a.announcements_id', 'a.course_id', 'a.name as title', 'a.description', 'a.is_active', 's.name as section_name','a.created_by'])
+                ->get();
+              }
       
 
       /*$pages = DB::table('adm_tran_announcements as ca')

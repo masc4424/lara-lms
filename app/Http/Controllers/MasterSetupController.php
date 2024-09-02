@@ -24,6 +24,7 @@ use App\SectionModel;
 use App\SemesterNatureModel;
 use App\AcademicStructModel;
 use App\FaqModel;
+use App\CommonModel;
 
 class MasterSetupController extends Controller
 {
@@ -51,10 +52,22 @@ class MasterSetupController extends Controller
       $model_name = $master_setup->model_name;
       $primary_key = app("App\\".$model_name)->getKeyName();
       if($header_code=='omp'){
-        $results = app("App\\".$model_name)::get();
+        $results = app("App\\".$model_name);
       }
       else if($header_code=='master_setup_section'){
-        $results = app("App\\".$model_name)::leftJoin('adm_tran_academic_struct','adm_tran_academic_struct.academic_struct_id','adm_mst_section.academic_struct_id')->where('adm_mst_section.is_program_section','n')->where('adm_mst_section.client_id', Auth::user()->client_id)->select(['adm_mst_section.*','adm_tran_academic_struct.name as struct_name']);
+
+        $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+
+        $results = app("App\\".$model_name)::leftJoin('adm_tran_academic_struct','adm_tran_academic_struct.academic_struct_id','adm_mst_section.academic_struct_id')->where('adm_mst_section.is_program_section','n')->where('adm_mst_section.client_id', Auth::user()->client_id);
+        if(!empty($parentChildAccount))
+        {
+          $results = $results->where(function($con) use($parentChildAccount){
+            $con->whereIn('adm_tran_academic_struct.academic_struct_id',$parentChildAccount)->orWhereNull('adm_tran_academic_struct.academic_struct_id');
+          });
+        }
+
+
+        $results = $results->select(['adm_mst_section.*','adm_tran_academic_struct.name as struct_name']);
       }
       /////////////////////////////// Start For FAQ Section ////////////////////////////////
       else if($header_code=='master_setup_faq'){
@@ -89,6 +102,10 @@ class MasterSetupController extends Controller
       if(!permissionCheck([$header_code,'All Permission'])) {
         $results = [];
       }
+
+      $ChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+      $ParentAccount = CommonModel::parentAccountStructure(Auth::User()->last_login_auth_struct);
+
       return DataTables::of($results)
         ->addIndexColumn()
         ->filter(function ($query) use ($request, $header_code) {
@@ -120,19 +137,19 @@ class MasterSetupController extends Controller
           }
         })
         ->addColumn('name', function($row) use($primary_key, $master_setup, $header_code) {
-          if($header_code=='master_setup_section') {
-            return '<div class="d-flex flex-column">'.$row->name.(($row->is_default=='y') ? ' (Default)' : '').'<small class="emp_post text-truncate text-muted">'.$row->struct_name.'</small></div>';
-          }
-          if($header_code=='master_setup_semester_type') {
-            return '<div class="d-flex flex-column">'.$row->name.'<small class="emp_post text-truncate text-muted">'.$row->nature_name.'</small></div>';
-          }
-          else if($header_code=='master_setup_faq') {
-            return '<div class="truncate"><a href="'.route("faq.master_setupfaq_details",[$row->faq_id]).'">'.$row->name.'</a></div>';
-          } else {
-            return $row->name;
-          }
+            if($header_code=='master_setup_section') {
+              return '<div class="d-flex flex-column">'.$row->name.(($row->is_default=='y') ? ' (Default)' : '').'<small class="emp_post text-truncate text-muted">'.$row->struct_name.'</small></div>';
+            }
+            if($header_code=='master_setup_semester_type') {
+              return '<div class="d-flex flex-column">'.$row->name.'<small class="emp_post text-truncate text-muted">'.$row->nature_name.'</small></div>';
+            }
+            else if($header_code=='master_setup_faq') {
+              return '<div class="truncate"><a href="'.route("faq.master_setupfaq_details",[$row->faq_id]).'">'.$row->name.'</a></div>';
+            } else {
+              return $row->name;
+            }
         })
-        ->addColumn('action', function($row) use($primary_key, $master_setup, $header_code){
+        ->addColumn('action', function($row) use($primary_key, $master_setup, $header_code,$ChildAccount,$ParentAccount){
           $btn = '<div class="d-inline-block">
             <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
             <div class="dropdown-menu dropdown-menu-end m-0">';
@@ -155,26 +172,100 @@ class MasterSetupController extends Controller
             }
             else
             {
-              if($master_setup->has_details=='y') {
-                $btn .='<a href="'.route("master_setup.details",[$master_setup->id,$row->$primary_key]).'" class="dropdown-item">View Details</a>';
+
+              if($header_code=='master_setup_section')
+              {
+
+
+
+                if($row->academic_struct_id && in_array($row->academic_struct_id,$ChildAccount))
+                {
+                  $btn .='<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->$primary_key.'" data-action="'.route('master_setup.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Activate" : "Inactivate").'</a>';
+                 
+                    $btn .='<div class="dropdown-divider"></div>
+                      <form class="form-delete" id="form_delete_'.$row->$primary_key.'" data-title="'.$row->name.'" action="'.route("master_setup.delete",$row->$primary_key).'" method="post">
+                      '.csrf_field().'
+                      <input type="hidden" name="header_code" value="'.$master_setup->code.'">
+                      <button type="submit" class="dropdown-item text-danger">Delete</button>
+                      </form>
+                    </div>';
+                }
+                else
+                {
+                  if(empty($ParentAccount))
+                  {
+                    
+
+
+                    $btn .='<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->$primary_key.'" data-action="'.route('master_setup.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Activate" : "Inactivate").'</a>';
+                 
+                    $btn .='<div class="dropdown-divider"></div>
+                      <form class="form-delete" id="form_delete_'.$row->$primary_key.'" data-title="'.$row->name.'" action="'.route("master_setup.delete",$row->$primary_key).'" method="post">
+                      '.csrf_field().'
+                      <input type="hidden" name="header_code" value="'.$master_setup->code.'">
+                      <button type="submit" class="dropdown-item text-danger">Delete</button>
+                      </form>
+                    </div>';
+                    
+
+
+                  }
+                }
+
+                
+
+              }
+              else
+              {
+
+                if($master_setup->has_details=='y') {
+                  $btn .='<a href="'.route("master_setup.details",[$master_setup->id,$row->$primary_key]).'" class="dropdown-item">View Details</a>';
+                }
+
+                $btn .='<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->$primary_key.'" data-action="'.route('master_setup.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Activate" : "Inactivate").'</a>';
+                if($header_code!='omp')
+                {
+                  $btn .='<div class="dropdown-divider"></div>
+                    <form class="form-delete" id="form_delete_'.$row->$primary_key.'" data-title="'.$row->name.'" action="'.route("master_setup.delete",$row->$primary_key).'" method="post">
+                    '.csrf_field().'
+                    <input type="hidden" name="header_code" value="'.$master_setup->code.'">
+                    <button type="submit" class="dropdown-item text-danger">Delete</button>
+                    </form>
+                  </div>';
+                }
+
+
               }
 
-              $btn .='<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->$primary_key.'" data-action="'.route('master_setup.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Activate" : "Inactivate").'</a>';
-              if($header_code!='omp')
-              {
-                $btn .='<div class="dropdown-divider"></div>
-                  <form class="form-delete" id="form_delete_'.$row->$primary_key.'" data-title="'.$row->name.'" action="'.route("master_setup.delete",$row->$primary_key).'" method="post">
-                  '.csrf_field().'
-                  <input type="hidden" name="header_code" value="'.$master_setup->code.'">
-                  <button type="submit" class="dropdown-item text-danger">Delete</button>
-                  </form>
-                </div>';
-              }
+
+
+              
             }
             $btn .='</div>';
             if($header_code!='master_setup_faq')
             {
-              $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route("master_setup.update",$row->$primary_key).'" data-title="'.__('adminstaticword.Edit').' '.$master_setup->name.'"><i class="text-primary ti ti-pencil"></i></a>';
+              if($header_code=='master_setup_section')
+              {
+                if($row->academic_struct_id && in_array($row->academic_struct_id,$ChildAccount))
+                {
+                  $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route("master_setup.update",$row->$primary_key).'" data-title="'.__('adminstaticword.Edit').' '.$master_setup->name.'"><i class="text-primary ti ti-pencil"></i></a>';
+                }
+                else
+                {
+                  if(empty($ParentAccount))
+                  {
+                    $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route("master_setup.update",$row->$primary_key).'" data-title="'.__('adminstaticword.Edit').' '.$master_setup->name.'"><i class="text-primary ti ti-pencil"></i></a>';
+                  }
+                }
+
+                
+
+              }
+              else
+              {
+                $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route("master_setup.update",$row->$primary_key).'" data-title="'.__('adminstaticword.Edit').' '.$master_setup->name.'"><i class="text-primary ti ti-pencil"></i></a>';
+              }
+              
             }
           return $btn;
         })

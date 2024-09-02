@@ -37,6 +37,7 @@ use App\EmployeeDetailsModel;
 use App\AcademicStructureUserRoleModel;
 use App\AcademicStructModel;
 use App\GenderModel;
+use App\Models\Api\AiAttendanceModel;
 use Carbon\Carbon;
 use DataTables;
 use App\CommonModel;
@@ -124,7 +125,7 @@ class AdminTeacherController extends Controller
 
               ->addColumn('action', function($row){
                 $btn = '';
-                if(permissionCheck(['teacher_update','teacher_delete','All Permission'])) {
+                if(permissionCheck(['teacher_update','teacher_delete','send_onboarding_mail','All Permission'])) {
                   $btn = '<div class="d-inline-block">
                             <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                             <div class="dropdown-menu dropdown-menu-end m-0">';
@@ -134,6 +135,7 @@ class AdminTeacherController extends Controller
                             if(permissionCheck(['teacher_update','All Permission']) && permissionCheck(['teacher_delete','All Permission'])) {
                               $btn.= '<div class="dropdown-divider"></div>';
                             }
+                            if(permissionCheck(['send_onboarding_mail','All Permission'])) {
                             $btn.= '<form class="form-send-onboarding-mail" id="form_send_onboarding_mail_'.$row->id.'" data-title="'.$row->name.'" action="'.route("user.send_onboarding_mail").'" method="post">
                               '.csrf_field().'
                               <input type="hidden" name="email[]" value="'.$row->email.'"/>
@@ -142,6 +144,7 @@ class AdminTeacherController extends Controller
                               <button type="submit" class="dropdown-item">Send Activation Email</button>
                             </form>
                             <div class="dropdown-divider"></div>';
+                            }
                             if(permissionCheck(['teacher_delete','All Permission'])) {
                             $btn.= '<form class="form-delete" id="form_delete_'.$row->id.'" data-title="'.$row->name.'" action="'.route("adminteacher.delete",$row->id).'" method="post">
                                 '.csrf_field().'
@@ -195,7 +198,7 @@ class AdminTeacherController extends Controller
         $this->data['bulk_import'] = false;
       }
 
-      if(permissionCheck(['teacher_update','teacher_delete','All Permission'])){
+      if(permissionCheck(['teacher_update','teacher_delete','send_onboarding_mail','All Permission'])){
         $this->data['action_column'] = true;
       } else{
         $this->data['action_column'] = false;
@@ -434,30 +437,33 @@ class AdminTeacherController extends Controller
  
          $isRoleInitialize = ModelHasRolesModel::insertGetId(['role_id'=>$insertData['role'],'model_type'=>'App\User','model_id'=>$insertId]);*/
  
-         if($request->file('user_img')) {
-           $file = $request->file('user_img');
-           // File extension
-           $extension = $file->getClientOriginalExtension();
-           // File Name
-           $filename = time().'.'.$extension;
-           // File upload location
-           $location = AWS_PATH.'/profile_img/';
-           // Upload file
-           $file->move($location,$filename);
-           // Remove if file exist
-           if(!empty($user->user_img)){
-             if(file_exists(AWS_PATH.'/profile_img/'.$user->user_img)){
-                 unlink(AWS_PATH.'/profile_img/'.$user->user_img);
-             }
-           }
-           //Update DB Data
-           $update_data = array(
-             'user_img' => $filename,
-             'updated_by' => Auth::user()->id
-           );
-           //Update Query
-           $user->where('id',$id)->update($update_data);
-         }
+          if($request->file('user_img')) {
+            $file = $request->file('user_img');
+            // File extension
+            $extension = $file->getClientOriginalExtension();
+            // File Name
+            $filename = time().'.'.$extension;
+            // File upload location
+            $location = AWS_PATH.'/profile_img/';
+            //Sync with AI
+            $response = AiAttendanceModel::syncProfileImageToAI($id,$request->file('user_img'));
+            // Upload file  
+            $file->move($location,$filename);
+            // Remove if file exist
+            if(!empty($user->user_img)){
+              if(file_exists(AWS_PATH.'/profile_img/'.$user->user_img)){
+                  unlink(AWS_PATH.'/profile_img/'.$user->user_img);
+              }
+            }
+            //Update DB Data
+            $update_data = array(
+              'user_img' => $filename,
+              'user_img_sync_with_ai' => (isset($response['success']) && $response['success']) ? 'y' : 'n',
+              'updated_by' => Auth::user()->id
+            );
+            //Update Query
+            $user->where('id',$id)->update($update_data);
+          }
          if($isUpdate)
          {
            

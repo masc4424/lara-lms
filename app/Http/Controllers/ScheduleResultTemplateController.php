@@ -39,6 +39,11 @@ class ScheduleResultTemplateController extends Controller
 										})
 										->leftJoin('adm_result_template as rt', 'rt.result_template_id', '=', 'srt.result_template_id')
 										->groupBy('up.university_program_id');
+
+										if ($request->input('search.value')) {              
+											$results = $results->get();
+										}
+
 				return DataTables::of($results)
 					->addIndexColumn()
 					->addColumn('result_template_name', function($row){

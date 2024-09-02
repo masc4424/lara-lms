@@ -155,8 +155,13 @@ class QuestionController extends Controller
              
              
 
-            $programs = $programs->Where('adm_tran_question.question_txt', 'like', '%' . $request->search['value'] . '%')->get();
+            $programs = $programs->Where('adm_tran_question.question_txt', 'like', '%' . $request->search['value'] . '%');
           }
+
+          if ($request->input('search.value')) {
+            $programs = $programs->get();
+          }
+
           return DataTables::of($programs)
                 ->addIndexColumn()
                 ->addColumn('action', function($row){

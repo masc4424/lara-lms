@@ -71,6 +71,11 @@ class ResultProcessController extends Controller
 
       //$result =  DB::select($sql);
         //dd($result);
+
+        if ($request->input('search.value')) {              
+          $exam_schedules = $exam_schedules->get();
+        }
+        
         return DataTables::of($exam_schedules)
         ->addIndexColumn()
         ->addColumn('action', function($row){

@@ -42,6 +42,7 @@ use App\ProgramStudentModel;
 use App\AcademicStructureUserRoleModel;
 use App\AcademicStructModel;
 use App\GenderModel;
+use App\Models\Api\AiAttendanceModel;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Log;
 use DataTables;
@@ -127,7 +128,7 @@ class UserController extends Controller
           })
           ->addColumn('action', function($row){
             $btn = '';
-            if(permissionCheck(['staff_update','staff_delete','All Permission'])) {
+            if(permissionCheck(['staff_update','staff_delete','send_onboarding_mail','All Permission'])) {
               $btn = '<div class="d-inline-block">
                         <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                         <div class="dropdown-menu dropdown-menu-end m-0">';
@@ -137,6 +138,7 @@ class UserController extends Controller
                         if(permissionCheck(['staff_update','All Permission']) && permissionCheck(['staff_delete','All Permission'])) {
                           $btn.= '<div class="dropdown-divider"></div>';
                         }
+                        if(permissionCheck(['send_onboarding_mail','All Permission'])) {
                         $btn.= '<form class="form-send-onboarding-mail" id="form_send_onboarding_mail_'.$row->id.'" data-title="'.$row->name.'" action="'.route("user.send_onboarding_mail").'" method="post">
                             '.csrf_field().'
                             <input type="hidden" name="email[]" value="'.$row->email.'"/>
@@ -145,6 +147,7 @@ class UserController extends Controller
                             <button type="submit" class="dropdown-item">Send Activation Email</button>
                           </form>
                           <div class="dropdown-divider"></div>';
+                        }
                         if(permissionCheck(['staff_delete','All Permission'])) {
                         $btn.= '<form class="form-delete" id="form_delete_'.$row->id.'" data-title="'.$row->name.'" action="'.route("user.delete",$row->id).'" method="post">
                             '.csrf_field().'
@@ -194,7 +197,7 @@ class UserController extends Controller
         $this->data['bulk_import'] = false;
       }
       
-      if(permissionCheck(['staff_update','staff_delete','All Permission'])){
+      if(permissionCheck(['staff_update','staff_delete','send_onboarding_mail','All Permission'])){
         $this->data['action_column'] = true;
       } else{
         $this->data['action_column'] = false;
@@ -514,6 +517,8 @@ class UserController extends Controller
           $filename = time().'.'.$extension;
           // File upload location
           $location = AWS_PATH.'/profile_img/';
+          //Sync with AI
+          $response = AiAttendanceModel::syncProfileImageToAI($id,$request->file('user_img'));
           // Upload file
           $file->move($location,$filename);
           // Remove if file exist
@@ -525,7 +530,9 @@ class UserController extends Controller
           //Update DB Data
           $update_data = array(
             'user_img' => $filename,
-            'updated_by' => Auth::user()->id
+            'user_img_sync_with_ai' => (isset($response['success']) && $response['success']) ? 'y' : 'n',
+            'updated_by' => Auth::user()->id,
+            
           );
           //Update Query
           $user->where('id',$id)->update($update_data);
@@ -914,6 +921,8 @@ class UserController extends Controller
           $filename = time().'.'.$extension;
           // File upload location
           $location = AWS_PATH.'/profile_img/';
+          //Sync with AI
+          $response = AiAttendanceModel::syncProfileImageToAI($id,$request->file('user_img'));
           // Upload file
           $file->move($location,$filename);
           // Remove if file exist
@@ -925,6 +934,7 @@ class UserController extends Controller
           //Update DB Data
           $update_data = array(
             'user_img' => $filename,
+            'user_img_sync_with_ai' => (isset($response['success']) && $response['success']) ? 'y' : 'n',
             'updated_by' => Auth::user()->id
           );
           //Update Query

@@ -11,6 +11,7 @@ class ReportModel extends Model
 {
     public static function getExaminationReport($examId,$studentId)
     {
+        
         $data = [];
         $examInfoQuery = DB::select("SELECT c.examination_id,IF(c.exam_type = 'e','Examination',IF(c.exam_type = 'q','Quiz', 'Assignment')) AS exam_type,
                                 c.start_time,c.end_at,c.name,
@@ -25,7 +26,9 @@ class ReportModel extends Model
                                 LEFT JOIN courses as c1 on c1.id = cd.course_id
                                 LEFT JOIN adm_mst_program as p on p.program_id = c1.program_id
                                 WHERE c.examination_id = ".$examId."  group by c.examination_id having c.examination_id is not null Limit 1");
+        
         $checkStudentAttentExam = AssignExamStudentModel::where('examination_id',$examId)->where('student_id',$studentId)->whereNotNull('start_time')->count();
+        //dd($examInfoQuery);
         if(count($examInfoQuery) &&  $checkStudentAttentExam) {
             $data['examInfo'] = $examInfoQuery[0];
             $rankListQuery = DB::Select("SELECT t1.*,ROW_NUMBER() OVER(ORDER BY t1.get_marks desc) student_rank
@@ -68,13 +71,15 @@ class ReportModel extends Model
                                                 JOIN adm_tran_student_examination AS se ON se.examination_configuration_details_id = rd.examination_configuration_details_id AND se.assign_exam_student_id = rd.assign_exam_student_id AND se.question_id = rd.question_id
                                                 JOIN users as u on u.id=rd.student_id
                                                 WHERE rd.examination_id = ".$examId."
-                                                GROUP BY rd.student_id ORDER BY get_marks DESC)
+                                                GROUP BY rd.student_id ORDER BY get_marks DESC )
                                             as t1) 
                                           as t2 
                                           JOIN adm_tran_assign_exam_student as aes on aes.examination_id = t2.examination_id
-                                          where t2.id =".$studentId
+                                          where t2.id =".$studentId. 
+                                         " ORDER BY my_duration DESC"
 
                 );
+                //dd($myRankQuery);
                 if(count($myRankQuery))
                 {
                     $data['myRank'] = $myRankQuery[0];

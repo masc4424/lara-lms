@@ -29,7 +29,7 @@ class CourseController extends Controller
     
     if ($request->ajax()) {     
       
-    dd(Auth::User()->student_view_id);
+    // dd(Auth::User()->student_view_id);
     $userId = Auth::User()->is_student_view == 'y' ? Auth::User()->student_view_id : Auth::User()->id;
 
     $courses = DB::table('adm_tran_course_student as course_students')->select(
@@ -78,8 +78,11 @@ class CourseController extends Controller
                   }
                   
               
-    $courses = $courses->groupBy('course_students.course_student_id')
-    ->get();
+    $courses = $courses->groupBy('course_students.course_student_id');
+
+    if($request->input('search.value')){
+      $courses = $courses->get();
+    }
     
     //dd($courses);
 
