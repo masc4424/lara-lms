@@ -198,7 +198,7 @@ class CourseController extends BaseController
 			$courseId = $request->courseId;
 			$page = $request->has('pageNo') ? $request->get('pageNo') : 1;
 			$limit = $request->has('limit') ? $request->get('limit') : 10;
-			$results = CourseModel::getCoursePages(Auth::user()->id, $courseId, $page, $limit);
+			$results = CourseModel::getCoursePages(Auth::user()->id, Auth::user()->type, $courseId, $page, $limit);
 			$this->data = array();
 			$this->data['numberOfPages'] =  ceil($results['total_record']/$limit);
 			foreach($results['pages'] as $result)
