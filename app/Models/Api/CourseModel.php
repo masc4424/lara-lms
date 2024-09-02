@@ -202,7 +202,7 @@ class CourseModel extends Model
         }
     }
 
-    public static function getCoursePages($user_id, $courseId, $page, $limit)
+    public static function getCoursePages($user_id, $user_type='s', $courseId, $page, $limit)
     {
         $data = DB::table('adm_trn_course_page as cp')
                     ->join('courses as c', function($join)
@@ -211,9 +211,11 @@ class CourseModel extends Model
                             $join->on('c.term_id', 'cp.term_id');
                         })
                     ->join('users as u','u.id','cp.created_by')
-                    ->where('cp.course_id', $courseId)
-                    ->where('cp.is_active', 'y')
-                    ->select(['cp.course_page_id', 'cp.title', 'cp.content', 'cp.publish_on'])
+                    ->where('cp.course_id', $courseId);
+                    if($user_type=='s') {
+                      $data = $data->where('cp.is_active', 'y');
+                    }
+                    $data = $data->select(['cp.course_page_id', 'cp.title', 'cp.content', 'cp.publish_on'])
                     ->selectRaw("CONCAT(u.fname, ' ', u.lname) AS created_by");
         $result['total_record'] = $data->count();
         $data = $data->limit($limit)->offset(($page - 1) * $limit);
