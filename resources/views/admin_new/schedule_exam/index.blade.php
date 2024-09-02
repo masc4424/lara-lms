@@ -52,9 +52,11 @@
 			<div class="row">
 			  <div class="col-12">
 			    <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
-			      <h5 class="card-header"></h5>			                 
-			      <a href="{{route('assign_hod')}}" class="btn btn-primary waves-effect waves-light">{{ __('adminstaticword.assigned') }} {{ __('adminstaticword.HOD') }}</a>     
-			    </div>
+			      <h5 class="card-header"></h5>
+						@if(permissionCheck(['schedule_exam_assign_hod','All Permission'])) 
+			      	<a href="{{route('assign_hod')}}" class="btn btn-primary waves-effect waves-light">{{ __('adminstaticword.assigned') }} {{ __('adminstaticword.HOD') }}</a>     
+						@endif
+						</div>
 			  </div>
 			</div>
 
