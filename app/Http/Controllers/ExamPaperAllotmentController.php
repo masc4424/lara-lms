@@ -108,21 +108,31 @@ class ExamPaperAllotmentController extends Controller
     return DataTables::of($exam_schedule)
       ->addIndexColumn()
       ->addColumn('add_exam', function($row){
-
-        $btn = '<a class="btn btn-secondary btn-sm" href="javascript:void(0)">'. __('adminstaticword.Assign').' '.__('adminstaticword.Now').'</a>';
+        $btn = '';
+        if(permissionCheck(['admin_assign_evaluator_add_exam_button', 'All Permission'])){
+          $btn .= '<a class="btn btn-secondary btn-sm" href="javascript:void(0)">'. __('adminstaticword.Assign').' '.__('adminstaticword.Now').'</a>';
+        }
         if($row->is_examination_paper_generate == 'on') {
-          $btn = ($row->total_student ? '<a href="'.route('exam_setup.assignStudentExam',$row->examination_id).'"><i class="ti ti-point-filled text-success ti-sm"></i> '.$row->total_student.' '.__('adminstaticword.Assigned').'</a>' : '<a class="btn btn-primary btn-sm" href="'.route('exam_setup.assignStudentExam',$row->examination_id).'">'. __('adminstaticword.Assign').' '.__('adminstaticword.Now').'</a>');
+          if(permissionCheck(['admin_assign_evaluator_paper_generate_button', 'All Permission'])){
+            $btn .= ($row->total_student ? '<a href="'.route('exam_setup.assignStudentExam',$row->examination_id).'"><i class="ti ti-point-filled text-success ti-sm"></i> '.$row->total_student.' '.__('adminstaticword.Assigned').'</a>' : '<a class="btn btn-primary btn-sm" href="'.route('exam_setup.assignStudentExam',$row->examination_id).'">'. __('adminstaticword.Assign').' '.__('adminstaticword.Now').'</a>');
+          }
         }
         return $btn;
       })
 
       ->addColumn('schedule_on', function($row){
-          $btn = '<div>'.date("d-M-Y",strtotime($row->start_date)).' at '.date("h:i A",strtotime($row->start_date)).'</div><small class="text-muted">Ends on '. ((date("Y-m-d",strtotime($row->start_date)) == date("Y-m-d",strtotime($row->end_date))) ? 'same day' : date("d-M-Y",strtotime($row->end_date))).' at '.date("h:i A",strtotime($row->end_date)).'</small>';
+        $btn = '';
+        if(permissionCheck(['admin_assign_evaluator_schedule_on_button', 'All Permission'])){
+          $btn .= '<div>'.date("d-M-Y",strtotime($row->start_date)).' at '.date("h:i A",strtotime($row->start_date)).'</div><small class="text-muted">Ends on '. ((date("Y-m-d",strtotime($row->start_date)) == date("Y-m-d",strtotime($row->end_date))) ? 'same day' : date("d-M-Y",strtotime($row->end_date))).' at '.date("h:i A",strtotime($row->end_date)).'</small>';
+        }
           return $btn;
         })
 
       ->addColumn('status', function($row){
-        $btn = '<a class="btn btn-secondary btn-sm" href="javascript:void(0)">'. __('adminstaticword.Assign').' '.__('adminstaticword.Now').'</a>';
+        $btn = '';
+        if(permissionCheck(['admin_assign_evaluator_status_button', 'All Permission'])){
+          $btn .= '<a class="btn btn-secondary btn-sm" href="javascript:void(0)">'. __('adminstaticword.Assign').' '.__('adminstaticword.Now').'</a>';
+        }
         return $btn;
 
       })
@@ -130,7 +140,9 @@ class ExamPaperAllotmentController extends Controller
       ->addColumn('action', function($row){
             $btn = '';
             if($row->exam_id > 0){
-              $btn.= '<a href="'.route('schedule_exam_setup.paper_allotment.schedule_details_wise_paper',[$row->examination_schedule_details_id]).'" class="btn btn-sm btn-icon " data-title=""><i class="text-primary ti ti-eye"></i></a>';
+              if(permissionCheck(['admin_assign_evaluator_allotment_button', 'All Permission'])){
+                $btn.= '<a href="'.route('schedule_exam_setup.paper_allotment.schedule_details_wise_paper',[$row->examination_schedule_details_id]).'" class="btn btn-sm btn-icon " data-title=""><i class="text-primary ti ti-eye"></i></a>';
+              }
             } 
             
           return $btn;
