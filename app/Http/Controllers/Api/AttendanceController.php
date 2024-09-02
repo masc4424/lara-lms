@@ -12,6 +12,7 @@ use DB;
 use Validator;
 use App\Models\Api\AiAttendanceModel;
 use App\Models\Api\RoutineModel;
+use App\StudentAttendenceModel;
 
 class AttendanceController extends BaseController
 {
@@ -42,12 +43,54 @@ class AttendanceController extends BaseController
 			}
       else
       {
-        $routine_id = $request->class_id;
+        $classId = $request->class_id;
         if($request->file('face')) {
           $files = $request->file('face');
           //Call AI API to Sync with AI
           $response = AiAttendanceModel::detectUserImageFromAI($files);
-          return $this->sendResponse($response, '', 'array');
+          $classStudents = RoutineModel::getClassStudents($classId);
+          if(isset($response['success']) && $response['success'])
+          {
+            $detectedUsers = $response['msg'];
+            $saveData = [];
+            foreach($classStudents as $student)
+            {
+              $key = array_search($student->user_id, array_column($response['msg'], 'ext_img_id'));
+              if($key && $key >= 0) {
+                $attendance_type = ($detectedUsers[$key]['present']) ? '1' : '0';
+              } else {
+                $attendance_type = '0';
+              }
+              $saveData[] = [
+                'student_id'      =>  (int)$student->user_id,
+                'routine_id'      =>  (int)$classId,
+                'attendence_type' =>  $attendance_type,
+                'teacher_id'      =>  Auth::user()->id,
+                'client_id'       =>  Auth::user()->client_id,
+                'created_by'      =>  Auth::user()->id, 
+              ]; 
+            }
+            if(!empty($saveData))
+            {
+              DB::beginTransaction();
+              //Delete all attendance
+              StudentAttendenceModel::where('routine_id',$classId)->delete();
+              //Insert Attendance
+              StudentAttendenceModel::insert($saveData);
+              DB::commit();
+            }
+          }
+          $classStudents = RoutineModel::getClassStudents($classId);
+          $this->data = array();
+          foreach($classStudents as $student)
+          {
+            $this->data[] = array(
+              "student_id" => (int)$student->user_id,
+              "student_name" => (string)$student->full_name,
+              "present" => $student->attendence_type=='1' ? true : false
+            );
+          }
+          return $this->sendResponse($this->data,'', 'array');
         }
       }
 		}   
