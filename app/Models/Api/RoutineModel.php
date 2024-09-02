@@ -58,6 +58,7 @@ class RoutineModel extends Model
                         $join->where('cu.user_id','=', $user_id);
                       })
                       ->join('adm_mst_program as program','program.program_id','courses.program_id')
+                      ->join('adm_mst_program as ps','ps.program_id','courses.program_id')
                       ->join('adm_trn_term as t','t.term_id','courses.term_id')
                       ->join('adm_mst_section as se', function($join) { // Updated (AMIT)
                         $join->on('se.section_id','routine.section_id');
