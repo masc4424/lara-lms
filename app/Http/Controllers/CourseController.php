@@ -208,11 +208,13 @@ class CourseController extends Controller
                             }
                           }
 
-                          $btn.= '<div class="dropdown-divider"></div><a href="'.route('teacher_student_view.course.content',$row->id).'" class="dropdown-item change-status" data-id="'.$row->id.'">Student View</a>';
-
+                          if(permissionCheck(['course_student_view','All Permission'])) {
+                            $btn.= '<div class="dropdown-divider"></div><a href="'.route('teacher_student_view.course.content',$row->id).'" class="dropdown-item change-status" data-id="'.$row->id.'">Student View</a>';
+                          }
                           // Assign Students//
-                          $btn.= '<div class="dropdown-divider"></div><a href="'.route('course.student', $row->id).'" class="dropdown-item change-status" data-id="'.$row->id.'">Assign Students</a>';
-
+                          if(permissionCheck(['course_student_assign','All Permission'])) {
+                            $btn.= '<div class="dropdown-divider"></div><a href="'.route('course.student', $row->id).'" class="dropdown-item change-status" data-id="'.$row->id.'">Assign Students</a>';
+                          }
 
                           if(permissionCheck(['active_course_delete','All Permission'])) {
 
@@ -235,8 +237,10 @@ class CourseController extends Controller
             })
 
             ->addColumn('title_link', function($row){
-                
+              $btn = '';
+              if(permissionCheck(['active_course_view','All Permission'])) {
                 $btn= '<a href="'.route("course.content",$row->id).'"> '.$row->title.' </a>';
+              }
                 return $btn;
             })
             ->rawColumns(['instructors','action','programs','title_link'])
@@ -1251,6 +1255,8 @@ class CourseController extends Controller
         return DataTables::of($students)
         ->addIndexColumn()
         ->addColumn('action', function($row) {
+          if(permissionCheck(['course_student_remove','All Permission'])) {
+
             $btn = '<div class="d-inline-block">
                         <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false">
                             <i class="text-primary ti ti-dots-vertical"></i>
@@ -1264,6 +1270,7 @@ class CourseController extends Controller
                         </div>
                     </div>';
             return $btn;
+          }
         })
         ->rawColumns(['action'])
         ->make(true); 

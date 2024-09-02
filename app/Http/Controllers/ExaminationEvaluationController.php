@@ -128,9 +128,11 @@ class ExaminationEvaluationController extends Controller
       return DataTables::of($results)
         ->addIndexColumn()
         ->addColumn('action', function($row){
+          if(permissionCheck(['evaluate', 'All Permission'])){
           return ' <a href="'.route("examination.evaluation_details",$row->exam_schedule_foil_id).'">
                     <button type="button" class="btn btn-primary btn-sm waves-effect waves-light">Evaluate</button>
                   </a>'; 
+          }
         })
         ->rawColumns(['action'])
         ->make(true);

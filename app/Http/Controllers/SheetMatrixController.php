@@ -80,9 +80,13 @@ class SheetMatrixController extends Controller
       ->addIndexColumn()
 
       ->addColumn('action', function($row){
-              $btn = '<a href="'.route('sheet_matrix.view',[$row->exam_schedule_foil_id]).'" class="btn btn-sm btn-icon " data-title="Student Attendance"><i class="text-primary ti ti-eye"></i></a>';
-
+        $btn = '';
+        if(permissionCheck(['view_sheet_matrix','All Permission'])) {
+            $btn = '<a href="'.route('sheet_matrix.view',[$row->exam_schedule_foil_id]).'" class="btn btn-sm btn-icon " data-title="Student Attendance"><i class="text-primary ti ti-eye"></i></a>';
+        }
+        if(permissionCheck(['create_sheet_matrix','All Permission'])) {
             $btn .= '<a href="'.route('sheet_matrix.create',[$row->exam_schedule_foil_id]).'" class="btn btn-sm btn-icon " data-title="Student Attendance"><i class="text-primary ti ti-plus"></i></a>';
+          }
           return $btn;
         })
        

@@ -519,6 +519,8 @@ use App\Course;
 
         Route::get('/get-section-by-course_for_search_student','AjaxController@getSectionByCourse_for_search_student')->name('ajax.section_by_course_for_search_student');
 
+        Route::get('/get-semester-by-uprogram-and-term','AjaxController@getSemesterByUprogramAndTerm')->name('ajax.get-semester-by-uprogram-and-term');
+
 
         // Route::any('/get-course-by-academic_group_id','AjaxController@getCourseByAcademicGroupId')->name('ajax.getCourseByAcademicGroupId');
 

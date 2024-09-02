@@ -19,13 +19,15 @@
     <p class="text-center mb-2">
         click on the button below to create your first notification.
     </p>
-    <a href="{{route('teacher.notification.create_notification')}}" class="btn btn-primary waves-effect waves-light mb-2" 
-        data-bs-toggle="popover"
-        data-bs-placement="bottom"
-        data-bs-content='Click here to Sent Notification in this organization'
-        title='Add Notification'>
-        <i class="ti ti-plus me-1"></i>Create
-    </a>
+    @if(permissionCheck(['teacher_notification_create_button','All Permission']))
+        <a href="{{route('teacher.notification.create_notification')}}" class="btn btn-primary waves-effect waves-light mb-2" 
+            data-bs-toggle="popover"
+            data-bs-placement="bottom"
+            data-bs-content='Click here to Sent Notification in this organization'
+            title='Add Notification'>
+            <i class="ti ti-plus me-1"></i>Create
+        </a>
+    @endif
 </div>
 @else
 

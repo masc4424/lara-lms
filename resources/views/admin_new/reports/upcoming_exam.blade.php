@@ -114,7 +114,9 @@
           <td><span class="badge  {{lebale_color[$value->status]}}">{{lable[$value->status]}}</span></td>
 
           <td>
-            <a href="{{route('reports.exam.attendence',$value->examination_id)}}" class="btn-info"><i class="ti ti-eye me-1"></i></a>
+            @if(permissionCheck(['admin_exam_attendance', 'All Permission']))
+              <a href="{{route('reports.exam.attendence',$value->examination_id)}}" class="btn-info"><i class="ti ti-eye me-1"></i></a>
+            @endif
           </td>
      
         </tr>
