@@ -186,19 +186,26 @@ class ScheduleExamSetupController extends Controller
                   $btn = '<div class="d-inline-block">
                       <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                       <div class="dropdown-menu dropdown-menu-end m-0">';
+                      if(permissionCheck(['inactivate_schedule_exam','All Permission'])) {
                         $btn .= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->examination_schedule_details_id.'" data-action="'.route('exam_schedule.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Activate" : "Inactivate").'</a>
                         <div class="dropdown-divider"></div>';
+                      }
+                      if(permissionCheck(['delete_schedule_exam','All Permission'])) {
                         $btn.= '<form class="form-delete" id="form_delete_'.$row->examination_schedule_details_id.'" data-title="'.$row->name.'" action="'.route("exam_schedule.delete",$row->examination_schedule_details_id).'" method="post">
                         '.csrf_field().'
                         <button type="submit" class="dropdown-item text-danger">Delete</button>
                         </form>';
-                      $btn.= '</div>
-                    </div>';
-            if($row->exam_id > 0){
-              $btn.= '<a href="'.route('schedule_exam_setup.schedule_details_wise_paper',[$row->examination_schedule_details_id]).'" class="btn btn-sm btn-icon " data-title=""><i class="text-primary ti ti-eye"></i></a>';
-            } else {
-              $btn.= '<a href="'.route('schedule_exam_setup.create',[$row->examination_schedule_details_id,'exam']).'" class="btn btn-sm btn-icon " data-title=""><i class="text-primary ti ti-plus"></i></a>';
-            }
+                        $btn.= '</div>
+                        </div>';
+                      }
+                      if(permissionCheck(['create_schedule_exam','All Permission'])) {
+
+                        if($row->exam_id > 0){
+                          $btn.= '<a href="'.route('schedule_exam_setup.schedule_details_wise_paper',[$row->examination_schedule_details_id]).'" class="btn btn-sm btn-icon " data-title=""><i class="text-primary ti ti-eye"></i></a>';
+                        } else {
+                          $btn.= '<a href="'.route('schedule_exam_setup.create',[$row->examination_schedule_details_id,'exam']).'" class="btn btn-sm btn-icon " data-title=""><i class="text-primary ti ti-plus"></i></a>';
+                        }
+                      }
           return $btn;
         })
         ->rawColumns(['add_exam','schedule_on','status','action'])
