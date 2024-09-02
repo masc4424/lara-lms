@@ -1172,6 +1172,8 @@ return [
     'Schedules' => 'Schedules',
     'has_manual_submit' => 'Manual Submit Required in Exam Center',
     'nature' => 'Nature',
+    'user_img_sync_with_ai' => 'Profile Image sync with AI',
+    'user_attendance_with_ai' => 'User Attendance with AI',
 
 
 ];

@@ -362,7 +362,7 @@ class AdminController extends Controller
 
 
 
-                        $teacher_course = Course::join('adm_trn_term as t','t.term_id','courses.term_id')
+            $teacher_course = Course::join('adm_trn_term as t','t.term_id','courses.term_id')
             ->join('adm_tran_course_student as cs','cs.course_id','courses.id')
           
           

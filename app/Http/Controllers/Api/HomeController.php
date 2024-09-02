@@ -87,21 +87,30 @@ class HomeController extends BaseController
 			$user_details = Auth::user();
 			$result = DB::table('adm_mst_program AS p')
 					->select('up.name as programName', 'up.university_program_id as program_id','p.name as semester_name','raw_data.program_id as semester_id', 'raw_data.term_id', 't.term_name as termsName', 't.start_date as sessionStartDate', 't.end_date as sessionEndDate')
-					->join(DB::raw('(SELECT c.*
+					->join(DB::raw('(SELECT c.*,cs.user_id
 									FROM `courses` AS c
 									JOIN adm_tran_course_student AS cs
 									ON c.id = cs.course_id AND cs.user_id = '.$user_details->id.') AS raw_data'), function ($join) {
 										$join->on('raw_data.program_id', '=', 'p.program_id');
 									})
+						
 					->join('adm_trn_term AS t', 't.term_id', '=', 'raw_data.term_id')
 					->join('adm_mst_courses as mc','mc.mst_courses_id','raw_data.mst_courses_id')
 					->join('adm_mst_university_program_course as upc','upc.mst_courses_id','mc.mst_courses_id')
 					->join('adm_mst_university_program as up','up.university_program_id','upc.university_program_id')
+
+					->join('adm_tran_program_student as ps',function($join){
+								$join->on('ps.university_program_id', '=', 'up.university_program_id');
+								$join->on('raw_data.term_id', '=', 'ps.term_id')
+								->on('raw_data.user_id', '=', 'ps.user_id');
+            })
+
 					->orderBy('t.start_date','asc')
 					->groupBy('up.university_program_id')
+					->groupBy('raw_data.term_id')
 					->get();
 					//$grouped = $result;
-
+					//dd($result);
 			$grouped = $result->groupBy('program_id')->map(function ($items) 
 			{
 				$firstItem = $items->first();
@@ -125,7 +134,7 @@ class HomeController extends BaseController
 			$this->data = [
 				'programList' => $grouped
 			];
-
+			
 			return $this->sendResponse($this->data,'', 'array');
 		}   
 		catch(Exception $e) {   
@@ -147,18 +156,22 @@ class HomeController extends BaseController
 			$limit = $request->has('limit') ? $request->get('limit') : 5;
 			$keyword = NULL;
 			$isComplete = $request->has('isComplete') ? $request->get('isComplete') : 'no';
-			$result = RoutineModel::getClassDetails(Auth::user()->id, $termId, $semesterId, $programId, $page, $limit, $keyword, $isComplete);
+      $isForToday = $request->has('isForToday') ? $request->get('isForToday') : 'no';
+			$result = RoutineModel::getClassDetails(Auth::user()->id, Auth::user()->user_type, $termId, $semesterId, $programId, $page, $limit, $keyword, $isComplete, $isForToday);
 			$this->data = array();
 			foreach($result['classes'] as $class)
 			{
 				$teacher_image = (!empty($class->teacher_image) && file_exists(AWS_PATH.'/profile_img/'.$class->teacher_image)) ? URL::to('').AWS_PATH_SHOW.'/profile_img/'.$class->teacher_image : NULL;
 				$this->data[] = array(
+					"class_id" => (int)$class->routine_id,
+          "class_status" => $class->class_status,
 					"date" => $class->date,
 					"class_mode" => $class->class_mode,
 					"present" => $class->present,
 					"programName" => $class->programName,
 					"courseName" => $class->courseName,
 					"duration" => (string)$class->duration,
+					"location" => $class->location,
 					"join_link" => $class->join_link,
 					"record_link" => $class->record_link,
 					"teacherDetails" => 
@@ -168,40 +181,6 @@ class HomeController extends BaseController
 					]
 				);
 			}
-			// $data = [
-			// 	[
-			// 			"class_status" => "Scheduled",
-			// 			"date" => "2023-06-26T07:16:06.000000Z",
-			// 			"class_mode" => "Online",
-			// 			"present" => false,
-			// 			"programName" => "Mcom(2023-2024)",
-			// 			"courseName" => "Media & Coummunication",
-			// 			"duration" => "60 Mins",
-			// 			"join_link" => "yuuuuu",
-			// 			"record_link" => null,
-			// 			"teacherDetails" =>
-			// 			[
-			// 					"name" => "Teacher One",
-			// 					"profileImage" => ""
-			// 			]
-			// 	],
-			// 	[
-			// 			"class_status" => "Scheduled",
-			// 			"date" => "2023-06-26T07:16:06.000000Z",
-			// 			"class_mode" => "Online",
-			// 			"present" => false,
-			// 			"programName" => "Mcom(2023-2024)",
-			// 			"courseName" => "Media & Coummunication",
-			// 			"duration" => "60 Mins",
-			// 			"join_link" => "yuuuuu",
-			// 			"record_link" => null,
-			// 			"teacherDetails" =>
-			// 			[
-			// 					"name" => "Teacher Two",
-			// 					"profileImage" => ""
-			// 			]
-			// 	]
-			// ];
 			return $this->sendResponse($this->data,'', 'array');
 		}
 		catch(Exception $e) {   
