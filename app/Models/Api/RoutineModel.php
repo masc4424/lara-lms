@@ -153,6 +153,7 @@ class RoutineModel extends Model
                     ->on('ps.term_id','c.term_id');
                 })
                 ->groupBy('adm_tran_course_student.user_id')
+                ->orderBy('adm_tran_course_student.user_id')
                 ->get(['adm_tran_course_student.user_id','u.full_name','sa.attendence_type']);
     }
 

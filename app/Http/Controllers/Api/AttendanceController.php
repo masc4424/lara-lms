@@ -26,6 +26,55 @@ class AttendanceController extends BaseController
 		$this->client = Client::find(2);
 	}
 
+  public function markAttendance(Request $request)
+	{
+		if(!$this->validateClient($this->client))
+		{
+			return $this->sendError('Invalid Client ID or Secret', 401);
+		}
+		try {
+      $validator = Validator::make($request->all(), [
+				'class_id' => 'required',
+        'student_ids'  => 'required|array',
+			]);
+      if($validator->fails()) 
+			{
+				return $this->sendError('Invalid Input', 403);
+			}
+      else
+      {
+        $classId = $request->class_id;
+        $student_ids = $request->student_ids;
+        $classStudents = RoutineModel::getClassStudents($classId);
+        $saveData = [];
+        foreach($classStudents as $student)
+        {
+          $saveData[] = [
+            'student_id'      =>  (int)$student->user_id,
+            'routine_id'      =>  (int)$classId,
+            'attendence_type' =>  (in_array($student->user_id, $student_ids) ? '1' : '0'),
+            'teacher_id'      =>  Auth::user()->id,
+            'client_id'       =>  Auth::user()->client_id,
+            'created_by'      =>  Auth::user()->id, 
+          ]; 
+        }
+        if(!empty($saveData))
+        {
+          DB::beginTransaction();
+          //Delete all attendance
+          StudentAttendenceModel::where('routine_id',$classId)->delete();
+          //Insert Attendance
+          StudentAttendenceModel::insert($saveData);
+          DB::commit();
+        }
+        return $this->sendResponse($this->data,'Attendace mark successful', 'array');
+      }
+		}   
+		catch(Exception $e) {
+			return $this->sendError('Forbidden', 403);
+		} 
+	}
+
   public function getAttendaceByFace(Request $request)
 	{
 		if(!$this->validateClient($this->client))
@@ -52,43 +101,20 @@ class AttendanceController extends BaseController
           if(isset($response['success']) && $response['success'])
           {
             $detectedUsers = $response['msg'];
-            $saveData = [];
             foreach($classStudents as $student)
             {
               $key = array_search($student->user_id, array_column($response['msg'], 'ext_img_id'));
               if($key && $key >= 0) {
-                $attendance_type = ($detectedUsers[$key]['present']) ? '1' : '0';
+                $attendance_type = $detectedUsers[$key]['present'];
               } else {
-                $attendance_type = '0';
+                $attendance_type = false;
               }
-              $saveData[] = [
-                'student_id'      =>  (int)$student->user_id,
-                'routine_id'      =>  (int)$classId,
-                'attendence_type' =>  $attendance_type,
-                'teacher_id'      =>  Auth::user()->id,
-                'client_id'       =>  Auth::user()->client_id,
-                'created_by'      =>  Auth::user()->id, 
+              $this->data[] = [
+                "student_id" => (int)$student->user_id,
+                "student_name" => (string)$student->full_name,
+                "present" => $attendance_type
               ]; 
             }
-            if(!empty($saveData))
-            {
-              DB::beginTransaction();
-              //Delete all attendance
-              StudentAttendenceModel::where('routine_id',$classId)->delete();
-              //Insert Attendance
-              StudentAttendenceModel::insert($saveData);
-              DB::commit();
-            }
-          }
-          $classStudents = RoutineModel::getClassStudents($classId);
-          $this->data = array();
-          foreach($classStudents as $student)
-          {
-            $this->data[] = array(
-              "student_id" => (int)$student->user_id,
-              "student_name" => (string)$student->full_name,
-              "present" => $student->attendence_type=='1' ? true : false
-            );
           }
           return $this->sendResponse($this->data,'', 'array');
         }

@@ -81,6 +81,7 @@ Route::prefix('arivoo')->group(function (){
 		Route::get('getSupportData', 'Api\HomeController@getSupportData');
 
     /* Attendance */
+    Route::post('markAttendance', 'Api\AttendanceController@markAttendance');
     Route::post('getAttendaceByFace', 'Api\AttendanceController@getAttendaceByFace');
 
 
