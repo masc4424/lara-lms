@@ -58,10 +58,11 @@ class RoutineModel extends Model
                         $join->where('cu.user_id','=', $user_id);
                       })
                       ->join('adm_mst_program as program','program.program_id','courses.program_id')
+                      ->join('adm_mst_program as ps','ps.program_id','courses.program_id')
                       ->join('adm_trn_term as t','t.term_id','courses.term_id')
-                      ->join('adm_mst_section as se', function($join) { // Updated (AMIT)
-                        $join->on('se.section_id','routine.section_id');
-                        $join->on('cu.section_id', 'se.section_id');
+                      ->join('adm_mst_section as section', function($join) { // Updated (AMIT)
+                        $join->on('section.section_id','routine.section_id');
+                        $join->on('cu.section_id', 'section.section_id');
                       })
                       ->leftJoin('adm_tran_venue as venue','routine.location','venue.venue_id')
                       ->leftJoin('adm_trn_student_attendence as sa',function($join){
@@ -81,8 +82,12 @@ class RoutineModel extends Model
                         ELSE 'Ongoing'
                       END AS class_status,
                       IF(sa.student_attendence_id,'true','false') as present,
+                      program.program_id as programId,
                       program.name as programName,
+                      courses.id as courseId,
                       courses.title as courseName,
+                      section.section_id as sectionId,
+                      section.name as sectionName,
                       FLOOR((TIME_TO_SEC(routine.end_time) - TIME_TO_SEC(routine.start_time))/60) as duration,
                       venue.name as location,
                       IF(routine.class_joining_link,routine.class_joining_link,'') as join_link, 
@@ -152,6 +157,7 @@ class RoutineModel extends Model
                     ->on('ps.term_id','c.term_id');
                 })
                 ->groupBy('adm_tran_course_student.user_id')
+                ->orderBy('adm_tran_course_student.user_id')
                 ->get(['adm_tran_course_student.user_id','u.full_name','sa.attendence_type']);
     }
 
