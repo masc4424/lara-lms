@@ -71,14 +71,16 @@
                       
                       </select>
                     </div>
-                    {{-- <div class="col-md-2">
-                      <select id="assign_student_section_id" name="assign_student_section_id" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.All')}} School {{__('adminstaticword.Type')}}">
-                       <option value="">Select Section</option>
-                          @foreach($sections as $section)
-                          <option value="{{$section->section_id}}" >{{$section->name}}</option>
-                          @endforeach
-                      </select>
-                    </div> --}}
+                    @if(permissionCheck(['assign_student_school_type','All Permission']))
+                      <div class="col-md-2">
+                        <select id="assign_student_section_id" name="assign_student_section_id" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.All')}} School {{__('adminstaticword.Type')}}">
+                        <option value="">Select Section</option>
+                            @foreach($sections as $section)
+                            <option value="{{$section->section_id}}" >{{$section->name}}</option>
+                            @endforeach
+                        </select>
+                      </div>
+                    @endif
 
 
                     <div class="col-md-3">
