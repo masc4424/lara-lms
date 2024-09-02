@@ -51,8 +51,12 @@ class RoutineController extends BaseController
 					"date" => $class->date,
 					"class_mode" => $class->class_mode,
 					"present" => $class->present,
+          "programId" => $class->programId,
 					"programName" => $class->programName,
+          "courseId" => $class->courseId,
 					"courseName" => $class->courseName,
+          "sectionId" => $class->sectionId,
+					"sectionName" => $class->sectionName,
 					"duration" => (string)$class->duration,
 					"location" => $class->location,
 					"join_link" => $class->join_link,
@@ -95,7 +99,7 @@ class RoutineController extends BaseController
           $this->data[] = array(
             "student_id" => (int)$student->user_id,
             "student_name" => (string)$student->full_name,
-            "present" => $student->attendence_type==1 ? true : false
+            "present" => $student->attendence_type=='1' ? true : false
           );
         }
         return $this->sendResponse($this->data,'', 'array');

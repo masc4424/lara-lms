@@ -46,8 +46,8 @@ Route::prefix('arivoo')->group(function (){
 		Route::get('courseList','Api\HomeController@courseList');
 
 		/* My Class */
-		Route::get('getClassDetails','Api\RoutineController@getClassDetails');
-    Route::get('getStudentListByClass','Api\RoutineController@getStudentListByClass');
+		Route::get('getClassDetails','Api\RoutineController@getClassDetails'); // For Teacher & Student Both
+    Route::get('getStudentListByClass','Api\RoutineController@getStudentListByClass'); // For Teacher Only
 
 		/* My Course Details */
 		Route::get('getCourseContentDetails','Api\CourseController@getCourseContentDetails');
@@ -80,7 +80,8 @@ Route::prefix('arivoo')->group(function (){
 		/* Support */
 		Route::get('getSupportData', 'Api\HomeController@getSupportData');
 
-    /* Attendance */
+    /* Attendance (For Teacher Only) */
+    Route::post('markAttendance', 'Api\AttendanceController@markAttendance');
     Route::post('getAttendaceByFace', 'Api\AttendanceController@getAttendaceByFace');
 
 
