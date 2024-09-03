@@ -271,7 +271,6 @@ class HomeController extends BaseController
 					foreach($teacher_ids as $tid){
 						$teacherDetails[$i]['name'] = $teacher_names[$i];
 						if(isset($instructor_images[$i]) && !empty($instructor_images[$i])){
-
 							if(file_exists(AWS_PATH.'/profile_img/'.$instructor_images[$i])) {
 								$user_img = URL::to('').AWS_PATH_SHOW.'/profile_img/'.$instructor_images[$i];
 							} else {
@@ -294,22 +293,41 @@ class HomeController extends BaseController
 						}
 					}
 
+          $sectionDetails = [];
+          if($userType == 't')
+          {
+            if($val->section_id) {
+              $section_names = explode(',',$val->section_name);
+              $section_ids = explode(',',$val->section_id); $j = 0;
+              foreach($section_ids as $sid) {
+                $sectionDetails[$j]['section_id'] = $section_ids[$j];
+                $sectionDetails[$j]['section_name'] = $section_names[$j];
+                $j++;
+              }
+            }
+          }
+
 					$this->data['courseList'][] = [
             "courses_id" => (int)$val->id,
             "is_elective_course" => $val->is_elective_course,
             "course_code" => (string)$val->course_code,
             "course_title" => (string)$val->title,
+            "course_content_status" => (string)($val->contain_seperation=='y' ? 'unique' : 'common'),
+            "program_id" => (int)$val->university_program_id,
             "program_name" => (string)$val->university_program_name,
+            "semester_id" => (int)$val->program_id,
             "semester_name" => (string)$val->program_name,
+            "term_id" => (int)$val->term_id,
             "term_name" => (string)$val->term_name,
             "total_content" => (int)$val->total_content,
-            "last_viewed_content" => (string)$val->last_viewed_content,
+            "last_viewed_content" => !empty($val->last_viewed_content) ? (string)$val->last_viewed_content : "",
             "total_percentage" => (string)$val->total_percentage,
             "content_read_count" => (int)$val->content_read_count,
             "total_read_performance" => (($val->total_read_performance) ? (string)$val->total_read_performance : NULL),
             "total_read_performance_percentage" => (($val->total_read_performance_percentage) ? (string)$val->total_read_performance_percentage : NULL),
             "preview_image" => $preview_image,
-            "teacherDetails" => $teacherDetails
+            "teacherDetails" => $teacherDetails,
+            "sectionDetails" => $sectionDetails
 					];		
 				}
 			}			
