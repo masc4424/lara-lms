@@ -564,6 +564,9 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
 
 
 
+
+
+
         });
 
     //Route::prefix('proctoring_exam')->group(function (){
@@ -996,6 +999,16 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
             Route::any('/course-students-list/{cid}','ReportsContoller@course_student_lists')->name('reports.course_student_lists');
 
             Route::any('/course-teachers','ReportsContoller@course_teachers')->name('reports.course_teachers');
+
+
+            Route::get('/exam_export_list','ExamSetupController@exam_export_list')->name('reports.exam_export_list');
+
+            Route::any('/exam_export_view/{examination_id}','ExamSetupController@exam_export_view')->name('reports.exam_export_list.exam_export_view');
+
+
+            Route::get('/export_absent_list','ExamSetupController@export_absent_list')->name('reports.export_absent_list');
+            Route::any('/export_absent_view','ExamSetupController@exam_export_absent_view')->name('reports.export_absent_view');
+
 
             Route::prefix('permission')->group(function(){
                 Route::any('/meaning_of_permission','PermissionController@meaning_of_permission')->name('permission.meaning_of_permission');

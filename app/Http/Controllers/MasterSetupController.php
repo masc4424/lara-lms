@@ -218,6 +218,7 @@ class MasterSetupController extends Controller
               else
               {
 
+
                 if($master_setup->has_details=='y') {
                   $btn .='<a href="'.route("master_setup.details",[$master_setup->id,$row->$primary_key]).'" class="dropdown-item">View Details</a>';
                 }
@@ -252,7 +253,9 @@ class MasterSetupController extends Controller
                 }
                 else
                 {
-                  if(empty($ParentAccount))
+
+                 
+                  if(empty($ParentAccount) || (count($ParentAccount) == 1))
                   {
                     $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route("master_setup.update",$row->$primary_key).'" data-title="'.__('adminstaticword.Edit').' '.$master_setup->name.'"><i class="text-primary ti ti-pencil"></i></a>';
                   }

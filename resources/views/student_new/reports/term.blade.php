@@ -119,7 +119,7 @@ $overall_percentage = $total_read_percentage * 100 / $total_percentage;
             </div>
           </td>
           <td>{{$value->contain_read_count}}<sub>/{{$value->total_content}}</sub></td>
-          <td>{{$value->total_attemp_exam}}<sub>/{{$value->total_attemp_exam}}</sub></td>
+          <td>{{$value->total_attemp_exam}}<sub>/{{$value->total_exam}}</sub></td>
           <td>{{$value->total_attemp_quize}}<sub>/{{$value->total_quize}}</sub></td>
           <td>{{$value->total_attemp_asessment}}<sub>/{{$value->total_asessment}}</sub></td>
          
