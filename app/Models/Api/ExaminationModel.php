@@ -50,17 +50,19 @@ class ExaminationModel extends Model
                     'adm_tran_examination.end_at',
                     'adm_tran_examination.exam_type',
                     'ec.pass_marks',
+                    'c.title as course_name',
                     DB::raw("'' as assign_exam_student_id, '' as exam_start_time, '' as exam_scheduled_status"),
                     DB::raw("CASE 
-                                WHEN t_s_status._status = 'n' THEN 'n'
-                                WHEN t_s_status._status = 'c' THEN 'c'
-                                ELSE 'p' 
+                                WHEN t_s_status._status = 'n' THEN 'Incomplete'
+					            WHEN t_s_status._status = 'c' THEN 'completed'
+					            ELSE 'Unmarked' 
                             END AS is_active"),
                     DB::raw('SUM(ec.total_marks) AS total_marks'),
                     DB::raw('SUM(ec.duration) AS duration')
                 )
                 ->join('adm_mst_examination_configuration as ec', 'ec.examination_configuration_id', '=', 'adm_tran_examination.exam_configuration_id')
                 ->join('adm_mst_examination_configuration_details as ecd', 'ecd.examination_configuration_id', '=', 'ec.examination_configuration_id')
+                ->leftjoin('courses as c', 'c.id', 'ecd.course_id')
                 ->join('adm_tran_assign_exam_teacher as et', function($join) use ($user_id) {
                     $join->on('et.examination_id', '=', 'adm_tran_examination.examination_id')
                         ->where('et.teacher_id', '=', $user_id);

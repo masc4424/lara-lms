@@ -84,8 +84,10 @@ class ExaminationController extends BaseController
           $this->data['examLists'][] = array(
             "examId" => (int)$result->examination_id,
             "examName" => $result->exam_name,
+            "status" => $result->is_active,
             "examType" => $result->exam_type,
             "examTypeName" => $examTypeName,
+            "courseName" => $result->course_name,
             "examStart"		=> $result->start_time,
             "examEnd"		=> $result->end_at,
             'examDuration' => $result->duration,
@@ -456,4 +458,55 @@ class ExaminationController extends BaseController
 		} 
 		
 	}
+
+
+
+
+	/*Teacher Get Exam*/
+	/*public function getTeacherExam(Request $request){
+		$page = $request->has('pageNo') ? $request->get('pageNo') : 1;
+		$limit = $request->has('limit') ? $request->get('limit') : 20;
+		$teacherId = Auth::id(); // Get the current authenticated user's ID
+
+		$data = DB::table('adm_tran_examination')
+		    ->select(
+		        'ec.examination_configuration_id',
+		        'adm_tran_examination.examination_id',
+		        'adm_tran_examination.name',
+		        'adm_tran_examination.start_time as schedule',
+		        //'c.title as course_name',
+		        DB::raw("CASE 
+		            WHEN t_s_status._status = 'n' THEN 'Incomplete'
+		            WHEN t_s_status._status = 'c' THEN 'completed'
+		            ELSE 'Unmarked'
+		        END AS is_active"),
+		        DB::raw('SUM(ec.total_marks) AS marks'),
+		        DB::raw('SUM(ec.duration) AS duration')
+		    )
+		    ->join('adm_mst_examination_configuration as ec', 'ec.examination_configuration_id', '=', 'adm_tran_examination.exam_configuration_id')
+		    ->join('adm_mst_examination_configuration_details as ecd', 'ecd.examination_configuration_id', '=', 'ec.examination_configuration_id')
+
+		    //->join('courses as c', 'c.id', 'ecd.course_id')
+
+		    ->join('adm_tran_assign_exam_teacher as et', function ($join) use ($teacherId) {
+		        $join->on('et.examination_id', '=', 'adm_tran_examination.examination_id')
+		            ->where('et.teacher_id', '=', $teacherId);
+		    })
+		    ->join(DB::raw('(SELECT examination_id, GROUP_CONCAT(DISTINCT paper_checking_status SEPARATOR ", ") AS _status
+		        FROM adm_tran_assign_exam_teacher_student
+		        GROUP BY examination_id) AS t_s_status'), 't_s_status.examination_id', '=', 'adm_tran_examination.examination_id')
+		    ->where('adm_tran_examination.exam_type', 'e')
+		    ->groupBy(
+		        'ec.examination_configuration_id',
+		        'adm_tran_examination.examination_id',
+		        'adm_tran_examination.name',
+		        'adm_tran_examination.start_time'
+		    );
+
+		    $result['total_record'] = $data->count();
+			$data = $data->limit($limit)->offset(($page - 1) * $limit);
+			$result['examLists'] = $data->get();
+
+	 	dd($result);
+	}*/
 }
