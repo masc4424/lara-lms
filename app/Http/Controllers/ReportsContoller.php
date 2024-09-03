@@ -17,6 +17,8 @@ use App\ExaminationNameModel;
 use App\AssignExamStudentModel;
 use App\Terms;
 use App\User;
+use App\RoleModel;
+use DataTables;
 
 class ReportsContoller extends Controller
 {
@@ -2320,4 +2322,187 @@ class ReportsContoller extends Controller
     $this->data['title'] = 'Running Exam Attendance';
     return view(view_admin.'.reports.running_exam', $this->data);
   }
+
+
+    public function deptprogramstaff(Request $request)
+    {
+        if ($request->ajax()) {
+            try {
+                $users = User::join('model_has_roles as mhr','mhr.model_id','users.id')
+                ->join('roles as r',function($join){
+                $join->on('r.id','mhr.role_id')
+                ->where('is_teacher_spacific','!=','y')
+                ->where('student_specific','!=','y');
+                })
+                ->join('adm_trn_academic_structure_user_role as asur',function($join){
+                $join->on('asur.user_id','users.id')
+                ->on('r.id','asur.role_id');
+                })
+                ->leftJoin('adm_trn_client_role as cr','cr.client_role_id','r.client_role_id')
+                ->where('users.is_deleted','n')
+                ->where('users.client_id',Auth::User()->client_id)
+                ->where('users.user_type','!=','c')
+                ->where(function($con){
+                $con->where('users.suppot_user_type','<>','c')
+                ->orWhereNull('users.suppot_user_type');
+                });
+
+                $users =$users->orderBy('users.fname');
+                $users =$users->groupBy('users.id')
+                ->select('users.*')
+                ->selectRaw("GROUP_CONCAT(cr.role_name SEPARATOR ', ') as role_name");
+
+                return DataTables::of($users)
+                    ->addIndexColumn()
+                    ->addColumn('full_name', function($row){
+                        return '<a href="'.route('user.profile',$row->id).'">'.$row->full_name.'</a>';
+                    })
+                    ->addColumn('email', function($row){
+                    return '<a href="'.route('user.profile',$row->id).'">'.$row->email.'</a>';
+                    })
+                    ->addColumn('role_name', function($row){
+                    return $row->role_name;
+                    })
+                    ->addColumn('semester', function($row){
+                        return 'Semester-I';
+                    })
+                    ->rawColumns(['full_name','email'])
+                    ->make(true);
+            } catch (\Exception $e) {
+                return response()->json(['error' => $e->getMessage()], 500);
+            }
+        } else {
+            $this->data['title'] = __('adminstaticword.Staff');
+            $this->data['user_type'] = 'staff';
+            $this->data['role'] = RoleModel::getClientRole(Auth::User()->client_id);
+            $this->data['is_teacher'] = false;
+            $this->data['route_list'] = route('reports.deptprogramstaff');
+
+
+            return view(view_admin.'.reports.user_staff', $this->data);
+        }
+    }
+
+    public function deptprogramteacher(Request $request)
+    {
+        if ($request->ajax()) {
+            try {
+                $users = User::join('model_has_roles as mhr','mhr.model_id','users.id')
+                ->join('roles as r',function($join){
+                $join->on('r.id','mhr.role_id')
+                ->where('is_teacher_spacific','y');
+                })
+                ->join('adm_trn_academic_structure_user_role as asur',function($join){
+                $join->on('asur.user_id','users.id')
+                ->on('r.id','asur.role_id');
+                })
+                    ->leftJoin('adm_trn_client_role as cr','cr.client_role_id','r.client_role_id')
+                   
+                    ->where('users.is_deleted','n');
+
+                return DataTables::of($users)
+                    ->addIndexColumn()
+                    ->addColumn('full_name', function($row){
+                        return '<a href="'.route('user.profile',$row->id).'">'.$row->full_name.'</a>';
+                    })
+                    ->addColumn('email', function($row){
+                    return '<a href="'.route('user.profile',$row->id).'">'.$row->email.'</a>';
+                    })
+                    ->addColumn('role_name', function($row){
+                    return $row->role_name;
+                    })
+                    ->addColumn('semester', function($row){
+                        return 'Semester-I';
+                    })
+
+                    ->addColumn('action', function($row){
+                        $btn = '<div class="d-inline-block">
+                                  <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <i class="text-primary ti ti-dots-vertical"></i>
+                                  </a>
+                                  <div class="dropdown-menu dropdown-menu-end m-0">
+                                    <a href="javascript:;" class="dropdown-item change-status">Semester wise class</a>
+                                  </div>
+                                </div>';
+                        return $btn;
+                    })
+                    
+
+                    ->rawColumns(['full_name','email','action'])
+                    ->make(true);
+            } catch (\Exception $e) {
+                return response()->json(['error' => $e->getMessage()], 500);
+            }
+        } else {
+
+            $this->data['title'] = __('adminstaticword.teacher');
+            $this->data['user_type'] = 'teacher';
+            $this->data['role'] = RoleModel::getClientRole(Auth::User()->client_id);
+            $this->data['is_teacher'] = true;
+            $this->data['route_list'] = route('reports.deptprogramteacher');
+            
+            return view(view_admin.'.reports.user_teacher', $this->data);
+        }
+    }
+
+    public function deptprogramstudent(Request $request)
+    {
+        if ($request->ajax()) {
+            try {
+                $users = User::join('model_has_roles as mhr','mhr.model_id','users.id')
+                     ->join('roles as r','r.id','mhr.role_id')
+                     ->join('adm_tran_program_student as ps',function($join) {
+                        $join->on('ps.user_id','users.id')
+                             ->where('ps.is_active','y');
+                      })
+                      ->join('adm_mst_university_program as up','up.university_program_id','ps.university_program_id')
+                      ->leftJoin('adm_trn_client_role as cr','cr.client_role_id','r.client_role_id')
+                      ->where('users.is_deleted','n')
+                      ->where('users.client_id',Auth::User()->client_id);
+
+                return DataTables::of($users)
+                    ->addIndexColumn()
+                    ->addColumn('full_name', function($row){
+                        return '<a href="'.route('user.profile',$row->id).'">'.$row->full_name.'</a>';
+                    })
+                    ->addColumn('email', function($row){
+                    return '<a href="'.route('user.profile',$row->id).'">'.$row->email.'</a>';
+                    })
+                    ->addColumn('role_name', function($row){
+                    return $row->role_name;
+                    })
+                    ->addColumn('semester', function($row){
+                        return 'Semester-I';
+                    })
+
+                    ->addColumn('action', function($row){
+                        $btn = '<div class="d-inline-block">
+                                  <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <i class="text-primary ti ti-dots-vertical"></i>
+                                  </a>
+                                  <div class="dropdown-menu dropdown-menu-end m-0">
+                                    <a href="javascript:;" class="dropdown-item change-status">View course details</a>
+                                  </div>
+                                </div>';
+                        return $btn;
+                    })
+
+                    ->rawColumns(['full_name','email','action'])
+                    ->make(true);
+            } catch (\Exception $e) {
+                return response()->json(['error' => $e->getMessage()], 500);
+            }
+        } else {
+            $this->data['title'] = __('adminstaticword.Student');
+            $this->data['user_type'] = 'student';
+            $this->data['role'] = RoleModel::getClientRole(Auth::User()->client_id);
+            $this->data['is_student'] = true;
+            $this->data['is_teacher'] = false;
+            $this->data['route_list'] = route('reports.deptprogramstudent');
+
+
+            return view(view_admin.'.reports.user_student', $this->data);
+        }
+    }
+
 }

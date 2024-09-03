@@ -983,6 +983,12 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
             Route::any('/examinations','ReportsContoller@examinations')->name('reports.examinations');
             Route::any('/dept_program','ReportsContoller@dept_program')->name('reports.dept_program');
 
+            Route::any('/dept_program/staff','ReportsContoller@deptprogramstaff')->name('reports.deptprogramstaff');
+
+            Route::any('/dept_program/teacher','ReportsContoller@deptprogramteacher')->name('reports.deptprogramteacher');
+
+            Route::any('/dept_program/student','ReportsContoller@deptprogramstudent')->name('reports.deptprogramstudent');
+
             Route::any('/examinations/attendance/{id}','ReportsContoller@examination_attendance')->name('reports.examination_attendance');
             Route::any('/examinations/score/{id}','ReportsContoller@examination_score')->name('reports.examination_score');
 
