@@ -624,6 +624,12 @@
     </a>
     <ul class="menu-sub">
 
+      <li class="menu-item {{ Nav::isResource('report/dept_program') }}">
+        <a href="{{route('reports.dept_program')}}" class="menu-link">
+          <div data-i18n="Department Program Report">Department Program Report</div>
+        </a>
+    </li>
+
       @if(permissionCheck(['reports_course_todays','All Permission']))
 
       <li class="menu-item {{ Nav::isResource('report/examinations') }}">
