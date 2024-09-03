@@ -848,30 +848,37 @@
   @endif
 
 <!-- Notification -->
-  <li class="menu-item {{ Nav::hasSegment(['notification'], 1, 'active open') }}">
-    <a href="javascript:void(0);" class="menu-link menu-toggle gap-2">
-      <i class="ti ti-mail-opened fs-4"></i>
-      <div data-i18n="{{ __('adminstaticword.Notification') }}">{{ __('adminstaticword.Notification') }}</div>
-    </a>
-    <ul class="menu-sub">
-      <li class="menu-item {{ Nav::hasSegment(['inbox'], 2) }}">
-        <a href="{{route('notification.inbox')}}" class="menu-link">
-          <div data-i18n="{{ __('adminstaticword.Inbox') }}">{{ __('adminstaticword.Inbox') }}</div>
-        </a>
-      </li>
-      <li class="menu-item {{ Nav::hasSegment(['sent'], 2) }}">
-        <a href="{{route('notification.sent')}}" class="menu-link">
-          <div data-i18n="{{ __('adminstaticword.Sent') }}">{{ __('adminstaticword.Sent') }}</div>
-        </a>
-      </li>
-      <li class="menu-item {{ Nav::hasSegment(['default'], 2) }}">
-        <a href="{{route('notification.default')}}" class="menu-link">
-          <div data-i18n="{{ __('adminstaticword.Default') }}">{{ __('adminstaticword.Default') }}</div>
-        </a>
-      </li>
-    </ul>
-  </li>
-
+  @if(permissionCheck(['notification','notification.inbox','notification.sent','notification.default','All Permission']))
+    <li class="menu-item {{ Nav::hasSegment(['notification'], 1, 'active open') }}">
+      <a href="javascript:void(0);" class="menu-link menu-toggle gap-2">
+        <i class="ti ti-mail-opened fs-4"></i>
+        <div data-i18n="{{ __('adminstaticword.Notification') }}">{{ __('adminstaticword.Notification') }}</div>
+      </a>
+      <ul class="menu-sub">
+        @if(permissionCheck(['notification.inbox','All Permission']))
+        <li class="menu-item {{ Nav::hasSegment(['inbox'], 2) }}">
+          <a href="{{route('notification.inbox')}}" class="menu-link">
+            <div data-i18n="{{ __('adminstaticword.Inbox') }}">{{ __('adminstaticword.Inbox') }}</div>
+          </a>
+        </li>
+        @endif
+        @if(permissionCheck(['notification.sent','All Permission']))
+        <li class="menu-item {{ Nav::hasSegment(['sent'], 2) }}">
+          <a href="{{route('notification.sent')}}" class="menu-link">
+            <div data-i18n="{{ __('adminstaticword.Sent') }}">{{ __('adminstaticword.Sent') }}</div>
+          </a>
+        </li>
+        @endif
+        @if(permissionCheck(['notification.default','All Permission']))
+        <li class="menu-item {{ Nav::hasSegment(['default'], 2) }}">
+          <a href="{{route('notification.default')}}" class="menu-link">
+            <div data-i18n="{{ __('adminstaticword.Default') }}">{{ __('adminstaticword.Default') }}</div>
+          </a>
+        </li>
+        @endif
+      </ul>
+    </li>
+  @endif
   
   
 </ul>

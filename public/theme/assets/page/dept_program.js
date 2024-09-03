@@ -28,6 +28,7 @@ $(function () {
         config.data = {
             name: $('#name').val(),
             program_name: $('#program_name').val(),
+            hod: $('#hod').val(),
             datatable: true
         };
         loadDT(dt_ajax_table, config);

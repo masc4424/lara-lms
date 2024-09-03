@@ -162,11 +162,11 @@ class ReportsContoller extends Controller
         if ($request->ajax()) {
             try {
 
-                // $this->data['departments'] = AcademicStructModel::where([
-                //     'academic_type_id' => 2,
-                //     'client_id' => Auth::user()->client_id,
-                //     'is_active' => 'y'
-                // ]);
+                $departments = AcademicStructModel::where([
+                    'academic_type_id' => 2,
+                    'client_id' => Auth::user()->client_id,
+                    'is_active' => 'y'
+                ]);
 
                 $programs = UniversityProgramModel::getClientProgram();
 
@@ -190,7 +190,7 @@ class ReportsContoller extends Controller
                             $btn .= '<a href="' . route('reports.deptprogramstaff') . '" class="dropdown-item" data-id="" data-action="" >Show Staff</a>
                               <div class="dropdown-divider"></div>';
 
-                            $btn .= '<a href="' . route('reports.deptprogramstaff') . '" class="dropdown-item" data-id="" data-action="" >Show Students</a>
+                            $btn .= '<a href="' . route('reports.deptprogramstudent') . '" class="dropdown-item" data-id="" data-action="" >Show Students</a>
                             <div class="dropdown-divider"></div>';
 
                             $btn .= '<a href="' . route('reports.deptprogramteacher') . '" class="dropdown-item" data-id="" data-action="" >Show Teachers</a>';
@@ -205,7 +205,13 @@ class ReportsContoller extends Controller
                 return null;
             }
         } else {
-            return view(view_admin.'.reports.dept_program');
+            $this->data['departments'] = AcademicStructModel::where([
+                'academic_type_id' => 2,
+                'client_id' => Auth::user()->client_id,
+                'is_active' => 'y'
+            ]);
+            $this->data['programs'] = UniversityProgramModel::getClientProgram();
+            return view(view_admin.'.reports.dept_program', $this->data);
         }
     }
 
