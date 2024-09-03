@@ -224,6 +224,7 @@ class StudentController extends Controller
       $this->data['route_change_status'] = route('student.change_status');      
       $this->data['is_student'] = true;
       $this->data['is_teacher'] = false;
+      $this->data['is_staff'] = false;
       $this->data['required_role'] = false;
 
       $this->data['role'] = RoleModel::getClientRole(Auth::User()->client_id);
