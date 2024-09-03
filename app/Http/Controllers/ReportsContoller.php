@@ -162,11 +162,11 @@ class ReportsContoller extends Controller
         if ($request->ajax()) {
             try {
 
-                // $this->data['departments'] = AcademicStructModel::where([
-                //     'academic_type_id' => 2,
-                //     'client_id' => Auth::user()->client_id,
-                //     'is_active' => 'y'
-                // ]);
+                $departments = AcademicStructModel::where([
+                    'academic_type_id' => 2,
+                    'client_id' => Auth::user()->client_id,
+                    'is_active' => 'y'
+                ]);
 
                 $programs = UniversityProgramModel::getClientProgram();
 
@@ -205,7 +205,13 @@ class ReportsContoller extends Controller
                 return null;
             }
         } else {
-            return view(view_admin.'.reports.dept_program');
+            $this->data['departments'] = AcademicStructModel::where([
+                'academic_type_id' => 2,
+                'client_id' => Auth::user()->client_id,
+                'is_active' => 'y'
+            ]);
+            $this->data['programs'] = UniversityProgramModel::getClientProgram();
+            return view(view_admin.'.reports.dept_program', $this->data);
         }
     }
 
