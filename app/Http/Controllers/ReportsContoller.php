@@ -7,12 +7,15 @@ use Illuminate\Support\Facades\Gate;
 
 use DB;
 use Auth;
+use DataTables;
 use Session;
 use Validator;
 
 use App\Course;
 use App\RoutineModel;
 use App\ProgramModel;
+use App\UniversityProgramModel;
+use App\AcademicStructModel;
 use App\ExaminationNameModel;
 use App\AssignExamStudentModel;
 use App\Terms;
@@ -155,136 +158,56 @@ class ReportsContoller extends Controller
 
     public function dept_program(Request $request)
     {
+        if ($request->ajax()) {
+            try {
 
-     
-        $this->data['term_id'] = isset($request->term_id) ? $request->term_id : NULL;
-        $this->data['program_id'] = isset($request->program_id) ? $request->program_id : NULL;
-        $this->data['course_id'] = isset($request->course_id) ? $request->course_id : NULL;
-        $this->data['exam_type_id'] = isset($request->exam_type_id) ? $request->exam_type_id : NULL;
-        $this->data['status'] = isset($request->status) ? $request->status : NULL;
+                // $this->data['departments'] = AcademicStructModel::where([
+                //     'academic_type_id' => 2,
+                //     'client_id' => Auth::user()->client_id,
+                //     'is_active' => 'y'
+                // ]);
 
-        $this->data['programs'] = ProgramModel::getClientProgram();
-        $this->data['terms'] = Terms::getUserTerms(Auth::User()->user_type);
-        $this->data['exam_types'] = ExaminationNameModel::where('is_active','y')->where('client_id',Auth::User()->client_id)->get(['examination_name_id','name']);
+                $programs = UniversityProgramModel::getClientProgram();
 
-        /*Report data*/
+                return DataTables::of($programs)
+                    ->addIndexColumn()
+                    ->addColumn('name', function($row) {
+                        $department = AcademicStructModel::find($row->academic_struct_id);
+                        return $department ? $department->name : 'N/A';
+                    })
+                    ->addColumn('program_name', function($row) {
+                        return $row->name;
+                    })
+                    ->addColumn('hod', function() {
+                        return 'HOD';
+                    })
+                    ->addColumn('action', function($row) {
+                        $btn = '<div class="d-inline-block">
+                            <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+                            <div class="dropdown-menu dropdown-menu-end m-0">';
 
+                            $btn .= '<a href="javascript:;" class="dropdown-item" data-id="" data-action="" >Show Staff</a>
+                              <div class="dropdown-divider"></div>';
 
+                            $btn .= '<a href="javascript:;" class="dropdown-item" data-id="" data-action="" >Show Students</a>
+                            <div class="dropdown-divider"></div>';
 
-
-        $costom_condition = '';
-
-        if($request->input('program_id'))
-        {
-            $costom_condition .= ' AND p.program_id='.$request->input('program_id');
-
+                            $btn .= '<a href="javascript:;" class="dropdown-item" data-id="" data-action="" >Show Teachers</a>';
+                              
+                        $btn.= '</div>
+                        </div>';
+                        return $btn;
+                    })
+                    ->rawColumns(['action', 'name', 'program_name','hod'])
+                    ->make(true);
+            } catch (Exception $e) {
+                return null;
+            }
+        } else {
+            return view(view_admin.'.reports.dept_program');
         }
-
-        if($request->input('course_id'))
-        {
-
-            $costom_condition .= ' AND c1.id='.$request->input('course_id');
-
-        }
-
-        if($request->input('term_id'))
-        {
-
-            $costom_condition .= ' AND c1.term_id = '.$request->input('term_id');
-
-        }
-
-
-        if($request->input('schedule_type'))
-        {
-
-            $costom_condition .= " AND ec.schedule_type ='".$request->input('schedule_type')."' ";
-
-        }
-
-        if($request->input('exam_template_type'))
-        {
-
-            $costom_condition .= " AND ec.exam_template_type ='".$request->input('exam_template_type')."' ";
-
-        }
-
-
-
-        $this->data['running_exam_list'] = DB::Select("
-
-
-        SELECT t1.*
-        ,COUNT(es.student_id) as total_student
-        ,SUM(IF(es.start_time,1,0)) as attendent_student
-        ,SUM(IF(es.end_at,1,0)) as submite_student
-        FROM
-        (   
-
-        SELECT
-        c.examination_id,
-        IF(
-        c.exam_type = 'e',
-        'Examination',
-        IF(
-        c.exam_type = 'q',
-        'Quiz',
-        'Assessment'
-        )
-        ) AS exam_type,
-        c.start_time,
-        c.end_at,
-        case
-
-        when NOW() BETWEEN c.start_time AND c.end_at then 'Running'
-
-        when CURDATE() BETWEEN  DATE_FORMAT(c.start_time, '%Y-%m-%d') AND  DATE_FORMAT(c.end_at, '%Y-%m-%d') then 'today'
-
-        when now() <= c.start_time then 'Upcoming'
-
-        when now() >= c.end_at then 'Completed'
-
-        
-        else 'no'
-        end as status,
-        c.name,
-        if(ec.schedule_type='nt','No timer',if(ec.schedule_type='npt' ,'No Pause Time','Pause Time')) as schedule_type,
-        if(ec.exam_template_type='ns','Non-Sectional',if(ec.exam_template_type='st' ,'Sectional With Time','Sectional with out time')) as exam_template_type,
-        ec.duration,
-        sum(cd.pass_marks) as pass_marks,
-        sum(cd.total_marks) as total_marks,
-        sum(cd.max_attempt_question) as max_attempt_question,
-        sum(cd.total_number_question) as total_number_question 
-        FROM
-        adm_tran_examination AS c
-        JOIN adm_mst_examination_configuration as ec on ec.examination_configuration_id = c.exam_configuration_id
-        JOIN adm_mst_examination_configuration_details as cd on cd.examination_configuration_id = ec.examination_configuration_id
-
-        left JOIN courses as c1 on c1.id = cd.course_id
-        LEFT JOIN adm_mst_program as p on p.program_id = c1.program_id
-        WHERE c.exam_type = 'e' AND c.client_id = ".Auth::User()->client_id." ".$costom_condition." AND c.start_time IS NOT NULL
-        GROUP BY
-        c.examination_id
-
-        ) as t1
-
-        LEFT JOIN adm_tran_assign_exam_student as es on es.examination_id = t1.examination_id
-        GROUP by t1.examination_id
-
-
-        ");
-
-
-        //dd($this->data['running_exam_list']);
-
-
-
-
-       
-        /*End report data*/
-
-        return view(view_admin.'.reports.dept_program', $this->data);
     }
+
 
     public function examination_attendance(Request $request)
     {
