@@ -115,7 +115,7 @@
                 @endforeach
               </select>
             </div>
-
+            @if(($is_student) && ($is_teacher))
             <div class="col-md-3 mb-2">
               <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-next-id="program_id" data-next-url="{{route('ajax.getProgramListByTerm')}}" data-next-value="{{$program_id}}" data-allow-clear="true" data-placeholder="Select Term" style="width:100%">
                 <option value="">Select Term</option>
@@ -125,8 +125,8 @@
               </select>
             </div>
             <div class="col-md-3 mb-3">
-              <select id="university_program_id" name="university_program_id" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.All')}} {{__('adminstaticword.Programs')}}">
-                <option value="">{{__('adminstaticword.All')}} {{__('adminstaticword.Programs')}}</option>
+              <select id="university_program_id" name="university_program_id" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.Select')}} {{__('adminstaticword.Programs')}}">
+                <option value="">{{__('adminstaticword.Select')}} {{__('adminstaticword.Programs')}}</option>
                 @foreach($university_programs as $program)
                 <option value="{{$program->university_program_id}}">{{$program->name}}</option>
                 @endforeach
@@ -137,7 +137,7 @@
                 <option value="">Select Semester</option>
               </select>
             </div>
-
+            @endif
             <div class="col-md-3 mb-4">
               <select id="status" name="status" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Status') }}">
                 <option value="">{{ __('adminstaticword.Status') }}</option>
