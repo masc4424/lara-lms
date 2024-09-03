@@ -100,6 +100,14 @@
           <div class="row justify-content-center1">
 
             <div class="col-md-3 mb-4">
+              <select id="status" name="status" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Status') }}">
+                <option value="">{{ __('adminstaticword.Status') }}</option>
+                <option value="1">{{ __('adminstaticword.Active') }}</option>
+                <option value="0">{{ __('adminstaticword.Deactive') }}</option>
+              </select>
+            </div>
+
+            <div class="col-md-3 mb-4">
               <input type="text" name="mobile_no" id="mobile_no" value="" placeholder="{{ __('adminstaticword.Mobile') }}" class="form-control" maxlength="10">
             </div>
 
@@ -107,14 +115,6 @@
               <input type="text" name="email" id="email" value="" placeholder="{{ __('adminstaticword.Email') }}" class="form-control">
             </div>
 
-            <div class="col-md-3 mb-4">
-              <select id="role" name="role" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Role') }}">
-                <option value="">{{ __('adminstaticword.Role') }}</option>
-                @foreach($role as $key=>$value)
-                <option value="{{$value->id}}">{{$value->name}}</option>
-                @endforeach
-              </select>
-            </div>
             @if(($is_student) || ($is_teacher))
             <div class="col-md-3 mb-2">
               <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-next-id="program_id" data-next-url="{{route('ajax.getProgramListByTerm')}}" data-next-value="{{$program_id}}" data-allow-clear="true" data-placeholder="Select Term" style="width:100%">
@@ -138,13 +138,28 @@
               </select>
             </div>
             @endif
-            <div class="col-md-3 mb-4">
-              <select id="status" name="status" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Status') }}">
-                <option value="">{{ __('adminstaticword.Status') }}</option>
-                <option value="1">{{ __('adminstaticword.Active') }}</option>
-                <option value="0">{{ __('adminstaticword.Deactive') }}</option>
+
+            @if(($is_staff) || ($is_teacher))
+            <div class="col-md-3 mb-3">
+              <select id="account" name="account" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.All') }} {{ __('adminstaticword.Account') }}" style="width:100%">
+                <option value="">{{ __('adminstaticword.All') }} {{ __('adminstaticword.Account') }}</option>
+                @foreach($accounts as $account)
+                <option value="{{$account->academic_struct_id}}">{{$account->struct_name}}</option>
+                @endforeach
               </select>
             </div>
+            @endif
+
+            <div class="col-md-3 mb-4">
+              <select id="role" name="role" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Role') }}">
+                <option value="">{{ __('adminstaticword.Role') }}</option>
+                @foreach($role as $key=>$value)
+                <option value="{{$value->id}}">{{$value->name}}</option>
+                @endforeach
+              </select>
+            </div>
+            
+            
            
           </div>
           <div class="justify-content-center mt-3 text-center">
