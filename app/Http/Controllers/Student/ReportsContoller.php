@@ -758,6 +758,30 @@ class ReportsContoller extends Controller
         $sql = DB::select("
 
             SELECT
+            t5.user_id,
+            t5.term_id,
+            t5.course_id,
+            t5.title,
+            t5.course_code,
+            t5.total_content,
+            t5.total_percentage,
+            t5.contain_read_count,
+            t5.total_red_performance,
+            t5.total_red_performance_percentage,
+
+            count(t4.examination_id) as total_exam,
+            count(t4.start_time) as total_attemp_exam,
+            t5.total_asessment,
+            t5.total_attemp_asessment,
+            t5.total_quize,
+            t5.total_attemp_quize
+            FROM
+
+
+            (
+
+
+            SELECT
             t3.`user_id`
             ,t3.`term_id`
             ,t3.course_id
@@ -769,8 +793,7 @@ class ReportsContoller extends Controller
             ,COALESCE(t3.total_red_performance,0) as total_red_performance
             ,COALESCE(t3.total_red_performance_percentage,0) as total_red_performance_percentage
             ,t3.exam_type
-            ,sum(t3.exam) as total_exam
-            ,sum(t3.attemp_exam) as total_attemp_exam
+         
             ,sum(t3.asessment) as total_asessment
             ,sum(t3.attemp_asessment) as total_attemp_asessment
             ,sum(t3.quize) as total_quize
@@ -784,11 +807,11 @@ class ReportsContoller extends Controller
             select
             t1.*
             ,t2.exam_type
-            ,if(t2.exam_type = 'e',1,0) as exam
+            
             ,if(t2.exam_type = 'a',1,0) as asessment
             ,if(t2.exam_type = 'q',1,0) as quize
                   
-            ,if(t2.exam_type = 'e' and t2.start_time is not null,1,0) as attemp_exam  
+            
             ,if(t2.exam_type = 'a' and t2.start_time is not null,1,0) as attemp_asessment
             ,if(t2.exam_type = 'q' and t2.start_time is not null,1,0) as attemp_quize      
                   
@@ -821,7 +844,9 @@ class ReportsContoller extends Controller
                 FROM
                     `adm_tran_course_student` as cs
                     JOIN courses as c on cs.course_id = c.id
-                    JOIN adm_tran_course_structure as cstr on cstr.course_id = c.id
+                    JOIN adm_tran_course_structure as cstr on cstr.course_id = c.id AND 
+                    (cs.section_id = cstr.section_id or cstr.section_id is null)
+
                     LEFT JOIN adm_tran_course_structure_content_session as cscs on cscs.course_structure_id = cstr.course_structure_id and cscs.course_content_id is not null
                     left JOIN adm_tran_course_content as cc on cc.course_content_id = cscs.course_content_id
                     LEFT JOIN adm_tran_course_student_performance as csp on csp.course_structure_content_session_id = cscs.course_structure_content_session_id and cs.user_id = csp.student_id
@@ -849,7 +874,7 @@ class ReportsContoller extends Controller
                     `adm_tran_examination` as e
                     JOIN adm_tran_course_content as cc on cc.media_content = e.examination_id    
 
-                    JOIN adm_mst_examination_configuration as ec on e.exam_configuration_id=ec.examination_configuration_id and ec.exam_review_by_student = 'y'
+                    JOIN adm_mst_examination_configuration as ec on e.exam_configuration_id=ec.examination_configuration_id 
 
                     JOIN adm_mst_examination_configuration_details as ecd on ecd.examination_configuration_id = ec.examination_configuration_id and ecd.course_id is not null
 
@@ -857,11 +882,54 @@ class ReportsContoller extends Controller
                     JOIN adm_tran_assign_exam_student as aes on aes.examination_id = e.examination_id
                    
                 ) as t2 on t1.course_id = t2.course_id  and t1.user_id = t2.student_id
-            ) as t3 where t3.course_id is not null and t3.user_id is not null GROUP by t3.user_id,t3.exam_type,t3.course_id;
+
+                        
+            ) AS t3
+            WHERE
+                t3.course_id IS NOT NULL AND t3.user_id IS NOT NULL
+            GROUP BY
+                t3.user_id,
+                -- t3.exam_type,
+                t3.course_id
+                
+             ) as t5
+
+             LEFT JOIN(
+                SELECT
+                    e.exam_type, 
+                    e.examination_id,
+                    e.examination_name_id,
+                    ecd.course_id, 
+                    aes.student_id, 
+                    aes.start_time, 
+                    aes.end_at 
+                FROM
+                    `adm_tran_examination` AS e
+                    -- JOIN adm_tran_course_content as cc on cc.media_content = e.examination_id 
+                JOIN adm_mst_examination_configuration AS ec
+                ON
+                    e.exam_configuration_id = ec.examination_configuration_id
+                JOIN adm_mst_examination_configuration_details AS ecd
+                ON
+                    ecd.examination_configuration_id = ec.examination_configuration_id
+                JOIN adm_tran_assign_exam_student AS aes
+                ON
+                    aes.examination_id = e.examination_id
+                    
+                 JOIN adm_tran_course_student as cs on cs.course_id = ecd.course_id and aes.student_id = cs.user_id and cs.user_id = ".Auth::User()->id." 
+                    WHERE e.exam_type = 'e'
+                  GROUP by e.examination_id 
+            ) AS t4
+            ON
+                
+                t5.course_id = t4.course_id  AND t5.user_id = t4.student_id
+                GROUP BY t5.course_id;
 
         ");
 
         $this->data['reports_result'] = $sql;
+
+        //dd($this->data['reports_result']);
 
         if(count($this->data['reports_result'])==0)
         {
