@@ -84,8 +84,10 @@ class ExaminationController extends BaseController
           $this->data['examLists'][] = array(
             "examId" => (int)$result->examination_id,
             "examName" => $result->exam_name,
+            "status" => $result->is_active,
             "examType" => $result->exam_type,
             "examTypeName" => $examTypeName,
+            "courseName" => $result->course_name,
             "examStart"		=> $result->start_time,
             "examEnd"		=> $result->end_at,
             'examDuration' => $result->duration,
