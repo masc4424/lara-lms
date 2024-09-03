@@ -616,7 +616,7 @@
   @endif
 
   <!-- Report -->
-  @if(permissionCheck(['reports_course_todays','reports_course_todays','reports_course_todays','reports_course_todays','reports_course_todays','meaning_of_permission','exam_export_list','All Permission']))
+  @if(permissionCheck(['report_dept_program','report_examinations','reports_student_activity_attandance','reports.teacher_activity_attandance','reports.teacher_activity_attandance','reports_course_student','reports_course_teachers','reports.exam_export_list','reports.export_absent_list','meaning_of_permission','All Permission']))
   <li class="menu-item {{ Nav::hasSegment(['report'], 1, 'active open') }}">
     <a href="javascript:void(0);" class="menu-link menu-toggle">
       <i class="menu-icon tf-icons ti ti-chart-pie-3"></i>
@@ -624,7 +624,15 @@
     </a>
     <ul class="menu-sub">
 
-      @if(permissionCheck(['reports_course_todays','All Permission']))
+      @if(permissionCheck(['report_dept_program','All Permission']))
+      <li class="menu-item {{ Nav::isResource('report/dept_program') }}">
+        <a href="{{route('reports.dept_program')}}" class="menu-link">
+          <div data-i18n="Department Program Report">Department Program</div>
+        </a>
+      </li>
+      @endif
+
+      @if(permissionCheck(['report_examinations','All Permission']))
 
       <li class="menu-item {{ Nav::isResource('report/examinations') }}">
           <a href="{{route('reports.examinations')}}" class="menu-link">
@@ -633,7 +641,7 @@
       </li>
       @endif
 
-      @if(permissionCheck(['reports_course_todays','All Permission']))
+      @if(permissionCheck(['reports_student_activity_attandance','All Permission']))
 
       <li class="menu-item {{ Nav::isResource('report/student-activity') }}">
           <a href="{{route('reports.student_activity_attandance')}}" class="menu-link">
@@ -642,7 +650,7 @@
       </li>
       @endif
 
-      @if(permissionCheck(['reports_course_todays','All Permission']))
+      @if(permissionCheck(['reports.teacher_activity_attandance','All Permission']))
 
       <li class="menu-item {{ Nav::isResource('report/teacher-activity') }}">
           <a href="{{route('reports.teacher_activity_attandance')}}" class="menu-link">
@@ -651,7 +659,7 @@
       </li>
       @endif
 
-      @if(permissionCheck(['reports_course_todays','All Permission']))
+      @if(permissionCheck(['reports_course_student','All Permission']))
 
       <li class="menu-item {{ Nav::isRoute('reports.course_students') }}">
           <a href="{{route('reports.course_students')}}" class="menu-link">
@@ -660,7 +668,7 @@
       </li>
       @endif
 
-      @if(permissionCheck(['reports_course_todays','All Permission']))
+      @if(permissionCheck(['reports_course_teachers','All Permission']))
 
       <li class="menu-item {{ Nav::isRoute('reports.course_teachers') }}">
           <a href="{{route('reports.course_teachers')}}" class="menu-link">
@@ -670,17 +678,21 @@
       @endif
 
     
-
+      @if(permissionCheck(['reports.exam_export_list','All Permission']))
       <li class="menu-item {{ Nav::isRoute('reports.exam_export_list') }}">
           <a href="{{route('reports.exam_export_list')}}" class="menu-link">
             <div data-i18n="SMS Data Exchange">SMS Data Exchange</div>
           </a>
       </li>
+      @endif
+
+      @if(permissionCheck(['reports.export_absent_list','All Permission']))
       <li class="menu-item {{ Nav::isRoute('reports.export_absent_list') }}">
           <a href="{{route('reports.export_absent_list')}}" class="menu-link">
             <div data-i18n="SMS Data Exchange">SMS Absent Data Exchange</div>
           </a>
       </li>
+      @endif
    
 
 
@@ -695,7 +707,7 @@
       @endif
 
 
-      @if(permissionCheck(['reports_exam_upcoming','All Permission']))
+      @if(permissionCheck(['reports_exam_upcoming','exam_running','exam_todays','reports_exam_upcoming','reports_exam_completed','reports_exam_list','reports_exam_list_attence','reports_exam_list_marks','All Permission']))
       <li class="menu-item {{ Nav::isResource('report/exam', NULL, 'active open') }}">
         <a href="javascript:void(0);" class="menu-link menu-toggle">
           <div data-i18n="Exam">Exam</div>
