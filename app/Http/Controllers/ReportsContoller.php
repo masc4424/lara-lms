@@ -187,13 +187,13 @@ class ReportsContoller extends Controller
                             <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                             <div class="dropdown-menu dropdown-menu-end m-0">';
 
-                            $btn .= '<a href="javascript:;" class="dropdown-item" data-id="" data-action="" >Show Staff</a>
+                            $btn .= '<a href="' . route('reports.deptprogramstaff') . '" class="dropdown-item" data-id="" data-action="" >Show Staff</a>
                               <div class="dropdown-divider"></div>';
 
-                            $btn .= '<a href="javascript:;" class="dropdown-item" data-id="" data-action="" >Show Students</a>
+                            $btn .= '<a href="' . route('reports.deptprogramstaff') . '" class="dropdown-item" data-id="" data-action="" >Show Students</a>
                             <div class="dropdown-divider"></div>';
 
-                            $btn .= '<a href="javascript:;" class="dropdown-item" data-id="" data-action="" >Show Teachers</a>';
+                            $btn .= '<a href="' . route('reports.deptprogramteacher') . '" class="dropdown-item" data-id="" data-action="" >Show Teachers</a>';
                               
                         $btn.= '</div>
                         </div>';
