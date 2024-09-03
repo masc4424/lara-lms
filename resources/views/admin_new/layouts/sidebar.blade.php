@@ -616,7 +616,7 @@
   @endif
 
   <!-- Report -->
-  @if(permissionCheck(['reports_course_todays','reports_course_todays','reports_course_todays','reports_course_todays','reports_course_todays','meaning_of_permission','All Permission']))
+  @if(permissionCheck(['reports_course_todays','reports_course_todays','reports_course_todays','reports_course_todays','reports_course_todays','meaning_of_permission','exam_export_list','All Permission']))
   <li class="menu-item {{ Nav::hasSegment(['report'], 1, 'active open') }}">
     <a href="javascript:void(0);" class="menu-link menu-toggle">
       <i class="menu-icon tf-icons ti ti-chart-pie-3"></i>
@@ -668,6 +668,20 @@
           </a>
       </li>
       @endif
+
+    
+
+      <li class="menu-item {{ Nav::isRoute('reports.exam_export_list') }}">
+          <a href="{{route('reports.exam_export_list')}}" class="menu-link">
+            <div data-i18n="SMS Data Exchange">SMS Data Exchange</div>
+          </a>
+      </li>
+      <li class="menu-item {{ Nav::isRoute('reports.export_absent_list') }}">
+          <a href="{{route('reports.export_absent_list')}}" class="menu-link">
+            <div data-i18n="SMS Data Exchange">SMS Absent Data Exchange</div>
+          </a>
+      </li>
+   
 
 
       @if(permissionCheck(['meaning_of_permission','All Permission']))
