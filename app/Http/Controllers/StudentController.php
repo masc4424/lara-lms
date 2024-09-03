@@ -84,6 +84,23 @@ class StudentController extends Controller
                       ->leftJoin('adm_trn_client_role as cr','cr.client_role_id','r.client_role_id')
                       ->where('users.is_deleted','n')
                       ->where('users.client_id',Auth::User()->client_id);
+                      if($request->term_id)
+                      {
+                        $users = $users->where('ps.term_id',$request->term_id);
+                      }
+
+                      if($request->program_id)
+                      {
+                        $users = $users->where('ps.program_id',$request->program_id);
+                      }
+                      
+                      if($request->university_program_id)
+                      {
+                        $users = $users->where('up.university_program_id',$request->university_program_id);
+                      }
+                      
+
+
                       if(!empty($parentChildAccount))
                       {
                         $users = $users->whereIn('up.academic_struct_id',$parentChildAccount);
@@ -214,6 +231,8 @@ class StudentController extends Controller
       $program_id = ProgramModel::getClientProgram();
       $this->data['program_id'] = $program_id;
       $this->data['university_programs'] = UniversityProgramModel::getClientProgram($parentChildAccount);
+
+
 
       return view(view_admin.'.user.index',$this->data);
   
