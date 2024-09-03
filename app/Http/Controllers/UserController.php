@@ -205,6 +205,7 @@ class UserController extends Controller
 
       $this->data['route_change_status'] = route('user.change_status');
       $this->data['is_student'] = false;
+      $this->data['is_teacher'] = false;
       $this->data['required_role'] = true;
       $this->data['role'] = RoleModel::getClientRole(Auth::User()->client_id);
       $this->data['ajaxUrlAccountRole'] = "";

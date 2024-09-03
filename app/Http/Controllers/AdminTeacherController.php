@@ -210,6 +210,7 @@ class AdminTeacherController extends Controller
 
       $this->data['route_change_status'] = route('adminteacher.change_status');
       $this->data['is_student'] = false;
+      $this->data['is_teacher'] = true;
       $this->data['required_role'] = false;
       $this->data['role'] = RoleModel::getClientRole(Auth::User()->client_id);
       $this->data['terms'] = Terms::getUserTerms(Auth::User()->user_type);
