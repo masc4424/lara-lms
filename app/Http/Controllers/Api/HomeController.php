@@ -14,6 +14,8 @@ use App\ClientModel;
 use App\Models\Api\CourseModel;
 use App\Models\Api\RoutineModel;
 use App\Models\Api\ExaminationModel;
+use App\Models\Api\UniversityProgramModel;
+use App\Terms;
 
 class HomeController extends BaseController
 {
@@ -329,6 +331,35 @@ class HomeController extends BaseController
 			$support_data = ClientModel::where('client_id', $client_id)->select('support_email', 'support_phone')->first();
 			return $this->sendResponse($support_data, 'success', 'array');
 		} catch (Exception $e) {
+			return $this->sendError('Forbidden', 403);
+		}
+	}
+
+
+	public function getAcademicsList(Request $request){
+		try 
+		{
+			$data_set = array();
+			$term = Terms::where(['is_active' => 'y', 'client_id' => Auth::user()->client_id])->orderBy('term_id','desc')->get(['term_id', 'term_name']);
+	        //dd($term);
+	        if(isset($term) && $term->isNotEmpty()){
+	        	foreach($term as $t_key => $t_val){
+	        		$teacherProgram = UniversityProgramModel::getTeacherPrograms($t_val->term_id);
+	        		$semesters = UniversityProgramModel::getSemesterByTerm($t_val->term_id);
+	        		$data_set[] = array(
+	        			'term' => array(
+	        				'term_id' => $t_val->term_id,
+	        				'term_name' => $t_val->term_name,
+	        				'programs' => $teacherProgram,
+	        				'semesters' => $semesters
+	        			)
+	        			
+	        		);
+	        	}
+	        }
+			return $this->sendResponse($data_set,'', 'array');
+		}
+		catch(Exception $e) {   
 			return $this->sendError('Forbidden', 403);
 		}
 	}
