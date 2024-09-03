@@ -206,7 +206,7 @@ class HomeController extends BaseController
 			$courseId = $request->has('courseId') ? $request->get('courseId') : NULL;
 			$page = $request->has('pageNo') ? $request->get('pageNo') : 1;
 			$limit = $request->has('limit') ? $request->get('limit') : 20;
-			$results = ExaminationModel::getExaminations(Auth::user()->id, $programId, $semesterId, $termId, $courseId, $page, $limit);
+			$results = ExaminationModel::getExaminations(Auth::user()->id, Auth::user()->user_type, $programId, $semesterId, $termId, $courseId, $page, $limit);
 			$this->data = array();
 			$this->data['numberOfPages'] =  ceil($results['total_record']/$limit);
 			foreach($results['examLists'] as $result)
