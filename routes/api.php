@@ -73,16 +73,20 @@ Route::prefix('arivoo')->group(function (){
 		Route::post('getTermReport','Api\ReportController@getTermReport');
 		Route::post('getAttendanceReport','Api\ReportController@getAttendanceReport');
 
-		/* FAQ */
+		/* FAQ Teacher/Student */
 		Route::get('faqcategory', 'Api\FaqController@faqCategory');
 		Route::get('getFaqs', 'Api\FaqController@getFaqs');
 
-		/* Support */
+		/* Support Teacher/Student */
 		Route::get('getSupportData', 'Api\HomeController@getSupportData');
 
     /* Attendance (For Teacher Only) */
     Route::post('markAttendance', 'Api\AttendanceController@markAttendance');
-    Route::post('getAttendaceByFace', 'Api\AttendanceController@getAttendaceByFace');
+    Route::post('getAttendaceByFace', 'Api\AttendanceController@getAttendaceByFace');	    
+
+		/*Teacher */
+		Route::get('getRoleList', 'Api\UserController@getRoleList');
+		Route::post('submitRole', 'Api\UserController@submitRole');
 
 
 	});
