@@ -27,13 +27,15 @@ class ExaminationController extends BaseController
 	public function getExaminations(Request $request)
 	{
 		try {
+      $userId = Auth::user()->id;
+      $userType = Auth::user()->user_type;
 			$programId = $request->has('programId') ? $request->get('programId') : NULL;
 			$semesterId = $request->has('semesterId') ? $request->get('semesterId') : NULL;
 			$termId = $request->has('termId') ? $request->get('termId') : NULL;
 			$courseId = $request->has('courseId') ? $request->get('courseId') : NULL;
 			$page = $request->has('pageNo') ? $request->get('pageNo') : 1;
 			$limit = $request->has('limit') ? $request->get('limit') : 20;
-			$results = ExaminationModel::getExaminations(Auth::user()->id, $programId, $semesterId, $termId, $courseId, $page, $limit);
+			$results = ExaminationModel::getExaminations($userId, $userType, $programId, $semesterId, $termId, $courseId, $page, $limit);
 			$this->data = array();
 			$this->data['numberOfPages'] =  ceil($results['total_record']/$limit);
 			foreach($results['examLists'] as $result)
@@ -60,20 +62,38 @@ class ExaminationController extends BaseController
 				{
 					$resultStatus = "";
 				}
-				$this->data['examLists'][] = array(
-					"examId" => (int)$result->examination_id,
-					"examStudentAssignedId" => (int)$result->assign_exam_student_id,
-					"examName" => $result->exam_name,
-					"examType" => $result->exam_type,
-					"examTypeName" => $examTypeName,
-					"examStart"		=> $result->start_time,
-					"examEnd"		=> $result->end_at,
-					'examDuration' => $result->duration,
-					'examFullMarks' => $result->total_marks,
-					'examAttendanceStatus' => ($result->exam_start_time ? 'true' : 'false'),
-					'examStatus' => $result->exam_scheduled_status,
-					'resultStatus' => $resultStatus
-				);
+        if($userType == 's')
+        {
+          $this->data['examLists'][] = array(
+            "examId" => (int)$result->examination_id,
+            "examStudentAssignedId" => (int)$result->assign_exam_student_id,
+            "examName" => $result->exam_name,
+            "examType" => $result->exam_type,
+            "examTypeName" => $examTypeName,
+            "examStart"		=> $result->start_time,
+            "examEnd"		=> $result->end_at,
+            'examDuration' => $result->duration,
+            'examFullMarks' => $result->total_marks,
+            'examAttendanceStatus' => ($result->exam_start_time ? 'true' : 'false'),
+            'examStatus' => $result->exam_scheduled_status,
+            'resultStatus' => $resultStatus
+          );
+        }
+        else
+        {
+          $this->data['examLists'][] = array(
+            "examId" => (int)$result->examination_id,
+            "examName" => $result->exam_name,
+            "examType" => $result->exam_type,
+            "examTypeName" => $examTypeName,
+            "examStart"		=> $result->start_time,
+            "examEnd"		=> $result->end_at,
+            'examDuration' => $result->duration,
+            'examFullMarks' => $result->total_marks,
+            'examPassMarks' => $result->pass_marks
+          );
+        }
+				
 			}
 			return $this->sendResponse($this->data,'', 'array');
 		}
