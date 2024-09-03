@@ -21,7 +21,6 @@ use App\AssignExamStudentModel;
 use App\Terms;
 use App\User;
 use App\RoleModel;
-use DataTables;
 
 class ReportsContoller extends Controller
 {
@@ -2300,7 +2299,7 @@ class ReportsContoller extends Controller
             $this->data['role'] = RoleModel::getClientRole(Auth::User()->client_id);
             $this->data['is_teacher'] = false;
             $this->data['route_list'] = route('reports.deptprogramstaff');
-
+            $this->data['programs'] = ProgramModel::getClientProgram();
 
             return view(view_admin.'.reports.user_staff', $this->data);
         }
@@ -2344,7 +2343,7 @@ class ReportsContoller extends Controller
                                     <i class="text-primary ti ti-dots-vertical"></i>
                                   </a>
                                   <div class="dropdown-menu dropdown-menu-end m-0">
-                                    <a href="javascript:;" class="dropdown-item change-status">Semester wise class</a>
+                                    <a href="' . route('errors.featurelaunchsoon') . '" class="dropdown-item change-status">Semester wise class</a>
                                   </div>
                                 </div>';
                         return $btn;
@@ -2363,7 +2362,8 @@ class ReportsContoller extends Controller
             $this->data['role'] = RoleModel::getClientRole(Auth::User()->client_id);
             $this->data['is_teacher'] = true;
             $this->data['route_list'] = route('reports.deptprogramteacher');
-            
+            $this->data['programs'] = ProgramModel::getClientProgram();
+
             return view(view_admin.'.reports.user_teacher', $this->data);
         }
     }
@@ -2404,7 +2404,7 @@ class ReportsContoller extends Controller
                                     <i class="text-primary ti ti-dots-vertical"></i>
                                   </a>
                                   <div class="dropdown-menu dropdown-menu-end m-0">
-                                    <a href="javascript:;" class="dropdown-item change-status">View course details</a>
+                                    <a href="' . route('errors.featurelaunchsoon') . '" class="dropdown-item">View course details</a>
                                   </div>
                                 </div>';
                         return $btn;
@@ -2422,6 +2422,7 @@ class ReportsContoller extends Controller
             $this->data['is_student'] = true;
             $this->data['is_teacher'] = false;
             $this->data['route_list'] = route('reports.deptprogramstudent');
+            $this->data['programs'] = ProgramModel::getClientProgram();
 
 
             return view(view_admin.'.reports.user_student', $this->data);

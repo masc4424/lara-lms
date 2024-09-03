@@ -1,7 +1,10 @@
 @extends(view_admin.'/layouts.master')
 @section('breadcrumbs')
 <li class="breadcrumb-item">
-  <a href="javascript:void(0);">{{ __("adminstaticword.Users") }}</a>
+  <a href="javascript:void(0);">Report & Analytics</a>
+</li>
+<li class="breadcrumb-item">
+  <a href="javascript:void(0);">Department Program Report</a>
 </li>
 @endsection
 @section('title', $title)
@@ -47,9 +50,63 @@
     </div>
   </div>
 </div>
-
 <div class="row g-2 mb-2">
-  
+  <div class="accordion mt-2" id="accordionExample">
+    <div class="card accordion-item">
+      <h2 class="accordion-header" id="headingTwo">
+        <button
+          type="button"
+          class="accordion-button collapsed"
+          data-bs-toggle="collapse"
+          data-bs-target="#accordionTwo"
+          aria-expanded="true"
+          aria-controls="accordionTwo">
+          {{ __('adminstaticword.Advance') }} {{ __('adminstaticword.Search') }}
+        </button>
+      </h2>
+      <div
+        id="accordionTwo"
+        class="accordion-collapse collapse"
+        aria-labelledby="headingTwo"
+        data-bs-parent="#accordionExample">
+        <div class="accordion-body">
+          <div class="row justify-content-center1">
+            <div class="col-md-3 mb-4">
+              <input type="text" name="mobile_no" id="mobile_no" value="" placeholder="{{ __('adminstaticword.Mobile') }}" class="form-control" maxlength="10">
+            </div>
+
+            <div class="col-md-3 mb-4">
+              <input type="text" name="email" id="email" value="" placeholder="{{ __('adminstaticword.Email') }}" class="form-control">
+            </div>
+
+            <div class="col-md-3 mb-3">
+              <select id="program_id" name="program_id" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.All')}} {{__('adminstaticword.Semesters')}}">
+                <option value="">{{__('adminstaticword.All')}} {{__('adminstaticword.Semesters')}}</option>
+                @foreach($programs as $program)
+                <option value="{{$program->program_id}}">{{$program->name}}</option>
+                @endforeach
+              </select>
+            </div>
+
+            <div class="col-md-3 mb-4">
+              <select id="role" name="role" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Role') }}">
+                <option value="">{{ __('adminstaticword.Role') }}</option>
+                @foreach($role as $key=>$value)
+                <option value="{{$value->id}}">{{$value->name}}</option>
+                @endforeach
+              </select>
+            </div>
+          </div>
+          <div class="justify-content-center mt-3 text-center">
+            <a href="" class="btn btn-label-primary waves-effect">
+              Reset
+            </a>
+            <button type="button" name="search" id="search" class="btn btn-primary waves-effect waves-light m-1">{{ __('adminstaticword.Search') }}</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 </div>
 
 <div class="card">
