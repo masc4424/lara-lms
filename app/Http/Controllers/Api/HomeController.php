@@ -11,6 +11,7 @@ use Laravel\Passport\Client;
 use DB;
 use App\Setting;
 use App\ClientModel;
+use App\Models\Api\CourseModel;
 use App\Models\Api\RoutineModel;
 use App\Models\Api\ExaminationModel;
 
@@ -252,71 +253,17 @@ class HomeController extends BaseController
 		try {
 			$user_details = Auth::user();
 			$userId = $user_details->id;
+      $userType = $user_details->user_type;
 			$clientId = $user_details->client_id;
-			$programId = $request->programId;
-			$semesterId = $request->semesterId;
-			$termId = $request->termId;
+			$programId = $request->has('programId') ? $request->get('programId') : NULL;
+			$semesterId = $request->has('semesterId') ? $request->get('semesterId') : NULL;
+			$termId = $request->has('termId') ? $request->get('termId') : NULL;
 			$page = $request->has('pageNo') ? $request->get('pageNo') : 1;
 			$limit = $request->has('limit') ? $request->get('limit') : 20;
-			$courses = DB::table(DB::raw('(SELECT
-			`courses`.*,
-			`course_students`.`user_id` AS user_id,
-			p.name AS program_name,
-			COUNT(course_contents.course_content_id) AS total_content,
-			COUNT(course_contents.course_content_id) * 100 AS total_percentage,
-			COUNT(course_student_performances.course_student_performance_id) AS content_read_count,
-			SUM(course_student_performances.performance_percentage) AS total_read_performance,
-			(SUM(course_student_performances.performance_percentage) / COUNT(course_contents.course_content_id)) AS total_read_performance_percentage,
-			GROUP_CONCAT(DISTINCT u.user_img) AS instructor_images,
-			GROUP_CONCAT(DISTINCT u.id) AS teacher_ids,
-			GROUP_CONCAT(DISTINCT CONCAT(u.fname, " ", u.lname)) AS teacher_name,
-			MAX(course_student_performances.updated_at) AS last_updated_at
-			FROM
-					`adm_tran_course_student` AS `course_students`
-			INNER JOIN `users` ON `course_students`.`user_id` = `users`.`id`
-			INNER JOIN `courses` ON `course_students`.`course_id` = `courses`.`id`
-			INNER JOIN `adm_mst_program` AS `p` ON `p`.`program_id` = `courses`.`program_id`
-			INNER JOIN `adm_tran_course_structure` AS `course_structures` ON `course_structures`.`course_id` = `courses`.`id`
-			LEFT JOIN `adm_tran_course_structure_content_session` AS `course_structure_content_sessions` ON `course_structure_content_sessions`.`course_structure_id` = `course_structures`.`course_structure_id` AND `course_structure_content_sessions`.`course_content_id` IS NOT NULL
-			LEFT JOIN `adm_tran_course_content` AS `course_contents` ON `course_contents`.`course_content_id` = `course_structure_content_sessions`.`course_content_id`
-			LEFT JOIN `adm_tran_course_student_performance` AS `course_student_performances` ON `course_student_performances`.`course_structure_content_session_id` = `course_structure_content_sessions`.`course_structure_content_session_id` AND `course_students`.`user_id` = '.$userId.' AND `course_student_performances`.`student_id` = `course_students`.`user_id`
-			LEFT JOIN `adm_trn_course_user` AS `cu` ON `cu`.`course_id` = `courses`.`id`
-			LEFT JOIN `users` AS `u` ON `cu`.`user_id` = `u`.`id`
-			WHERE
-					`course_contents`.`course_content_id` IS NOT NULL AND `courses`.`is_active` = "y" AND `course_students`.`user_id` = '.$userId.' AND `courses`.`client_id` = '.$clientId.'
-			GROUP BY
-					`course_students`.`course_student_id`
-			) AS t1'))
-			->join('adm_trn_term as t','t.term_id','t1.term_id')
-			->join('adm_mst_courses as mc','mc.mst_courses_id','t1.mst_courses_id')
-			->join('adm_mst_university_program_course as upc','upc.mst_courses_id','mc.mst_courses_id')
-			->join('adm_mst_university_program as up','up.university_program_id','upc.university_program_id')
-			->leftJoin('adm_tran_course_student_performance as csp', function($join) {
-					$join->on('csp.student_id', '=', 't1.user_id')
-							->on('csp.updated_at', '=', 't1.last_updated_at')
-							->whereNotNull('csp.updated_at');
-			})
-			->leftJoin('adm_tran_course_structure_content_session as cscs', 'cscs.course_structure_content_session_id', '=', 'csp.course_structure_content_session_id')
-			->leftJoin('adm_tran_course_content as cc', 'cc.course_content_id', '=', 'cscs.course_content_id')
-			->where('t1.user_id', $userId)
-			->groupBy('t1.id')
-			->select('t1.*', 'cc.media_title as last_viewed_content','up.name as university_program_name','t.term_name');
-			if($termId) {
-					$courses = $courses->where('t1.term_id',$termId);
-			}
-			if($programId) {
-					$courses = $courses->where('up.university_program_id',$programId);
-			}
-			if($semesterId) {
-				$courses = $courses->where('t1.program_id',$semesterId);
-			}
-			$total_record = $courses->count();
-			$courses = $courses->limit($limit)->offset(($page - 1) * $limit);
-			$courses = $courses->get();
-			$this->data = array();
-			$this->data['numberOfPages'] =  ceil($total_record/$limit);
-			if($courses && !empty($courses)){
-				foreach($courses as $val){						
+			$results = CourseModel::getCourseList($clientId, $userId, $userType, $termId, $programId, $semesterId, $page, $limit);
+      $this->data['numberOfPages'] =  ceil($results['total_record']/$limit);
+			if($results['courses'] && !empty($results['courses'])){
+				foreach($results['courses'] as $val){						
 					$teacherDetails= [];
 					$instructor_images = explode(',',$val->instructor_images);
 					$teacher_names = explode(',',$val->teacher_name);
@@ -348,22 +295,21 @@ class HomeController extends BaseController
 					}
 
 					$this->data['courseList'][] = [
-							"courses_id" => (int)$val->id,
-							"is_elective_course" => $val->is_elective_course,
-							"course_code" => (string)$val->course_code,
-							"course_title" => (string)$val->title,
-							"program_name" => (string)$val->university_program_name,
-							"semester_name" => (string)$val->program_name,
-							"term_name" => (string)$val->term_name,
-							"total_content" => (int)$val->total_content,
-							"last_viewed_content" => (string)$val->last_viewed_content,
-							"total_percentage" => (string)$val->total_percentage,
-							"content_read_count" => (int)$val->content_read_count,
-							"total_read_performance" => (($val->total_read_performance) ? (string)$val->total_read_performance : NULL),
-							"total_read_performance_percentage" => (($val->total_read_performance_percentage) ? (string)$val->total_read_performance_percentage : NULL),
-							"preview_image" => $preview_image,
-							"teacherDetails" => $teacherDetails
-							
+            "courses_id" => (int)$val->id,
+            "is_elective_course" => $val->is_elective_course,
+            "course_code" => (string)$val->course_code,
+            "course_title" => (string)$val->title,
+            "program_name" => (string)$val->university_program_name,
+            "semester_name" => (string)$val->program_name,
+            "term_name" => (string)$val->term_name,
+            "total_content" => (int)$val->total_content,
+            "last_viewed_content" => (string)$val->last_viewed_content,
+            "total_percentage" => (string)$val->total_percentage,
+            "content_read_count" => (int)$val->content_read_count,
+            "total_read_performance" => (($val->total_read_performance) ? (string)$val->total_read_performance : NULL),
+            "total_read_performance_percentage" => (($val->total_read_performance_percentage) ? (string)$val->total_read_performance_percentage : NULL),
+            "preview_image" => $preview_image,
+            "teacherDetails" => $teacherDetails
 					];		
 				}
 			}			

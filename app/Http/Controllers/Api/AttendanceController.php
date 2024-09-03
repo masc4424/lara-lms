@@ -98,6 +98,7 @@ class AttendanceController extends BaseController
           //Call AI API to Sync with AI
           $response = AiAttendanceModel::detectUserImageFromAI($files);
           $classStudents = RoutineModel::getClassStudents($classId);
+          $classStudentsIds = $classStudents->pluck('user_id')->toArray();
           if(isset($response['success']) && $response['success'])
           {
             $detectedUsers = $response['msg'];
@@ -109,11 +110,41 @@ class AttendanceController extends BaseController
               } else {
                 $attendance_type = false;
               }
-              $this->data[] = [
+              if(file_exists(AWS_PATH.'/profile_img/'.$student->user_img)) {
+								$user_img = URL::to('').AWS_PATH_SHOW.'/profile_img/'.$student->user_img;
+							} else {
+								$user_img = NULL;
+							}
+              $this->data['recognized'][] = [
                 "student_id" => (int)$student->user_id,
+                "student_uid" => (string)$student->identification_number,
                 "student_name" => (string)$student->full_name,
+                "student_image" => $user_img,
                 "present" => $attendance_type
               ]; 
+            }
+            foreach($detectedUsers as $student)
+            {
+              if(!in_array($student['ext_img_id'],$classStudentsIds))
+              {
+                $identification_number = "";
+                $full_name = "";
+                if((int)$student['ext_img_id']) {
+                  $user = DB::table('users')->where('id',$student['ext_img_id']);
+                  if($user->exists()) {
+                    $user = $user->first(['identification_number','full_name']);
+                    $identification_number = $user->identification_number;
+                    $full_name = $user->full_name;
+                  }
+                }
+                $this->data['unrecognized'][] = [
+                  "student_id" => (int)$student['ext_img_id'],
+                  "student_uid" => (string)$identification_number,
+                  "student_name" => (string)$full_name,
+                  "student_image" => $student['recognized'] ? $student['recognized'] : $student['unrecognized'],
+                  "present" => $student['present']
+                ];
+              }
             }
           }
           return $this->sendResponse($this->data,'', 'array');
