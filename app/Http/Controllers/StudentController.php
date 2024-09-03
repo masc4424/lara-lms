@@ -209,7 +209,10 @@ class StudentController extends Controller
       $this->data['required_role'] = false;
 
       $this->data['role'] = RoleModel::getClientRole(Auth::User()->client_id);
-
+      $this->data['terms'] = Terms::getUserTerms(Auth::User()->user_type);
+      $program_id = ProgramModel::getClientProgram();
+      $this->data['program_id'] = $program_id;
+      $this->data['university_programs'] = UniversityProgramModel::getClientProgram($parentChildAccount);
 
       return view(view_admin.'.user.index',$this->data);
   

@@ -116,6 +116,28 @@
               </select>
             </div>
 
+            <div class="col-md-3 mb-2">
+              <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-next-id="program_id" data-next-url="{{route('ajax.getProgramListByTerm')}}" data-next-value="{{$program_id}}" data-allow-clear="true" data-placeholder="Select Term" style="width:100%">
+                <option value="">Select Term</option>
+                @foreach($terms as $key=>$value)
+                <option value="{{$value->term_id}}" {{request()->term_id == $value->term_id ? 'selected' : ''}}>{{$value->term_name}}</option>
+                @endforeach
+              </select>
+            </div>
+            <div class="col-md-3 mb-3">
+              <select id="university_program_id" name="university_program_id" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.All')}} {{__('adminstaticword.Programs')}}">
+                <option value="">{{__('adminstaticword.All')}} {{__('adminstaticword.Programs')}}</option>
+                @foreach($university_programs as $program)
+                <option value="{{$program->university_program_id}}">{{$program->name}}</option>
+                @endforeach
+              </select>
+            </div>
+            <div class="col-md-3 mb-2">
+              <select id="program_id" name="program_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="Select Semester" style="width:100%">
+                <option value="">Select Semester</option>
+              </select>
+            </div>
+
             <div class="col-md-3 mb-4">
               <select id="status" name="status" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Status') }}">
                 <option value="">{{ __('adminstaticword.Status') }}</option>
