@@ -158,7 +158,7 @@ class RoutineModel extends Model
                 })
                 ->groupBy('adm_tran_course_student.user_id')
                 ->orderBy('adm_tran_course_student.user_id')
-                ->get(['adm_tran_course_student.user_id','u.full_name','sa.attendence_type']);
+                ->get(['adm_tran_course_student.user_id','u.full_name','u.user_img','u.identification_number','sa.attendence_type']);
     }
 
 }
