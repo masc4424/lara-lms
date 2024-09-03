@@ -232,7 +232,7 @@
                     <label class="btn btn-outline-primary waves-effect" for="now">Now</label>
                 </div>
             </div>
-            <div class="form-check mt-2 pb-4 pe-4">
+            <div class="form-check mt-2 pb-4 pe-4 col-md-6">
                 <label class="form-check-label" for="schedule_date_time"> Schedule Date & Time </label>
                 <input class="form-control" type="datetime-local" name="send_date_time" id="schedule_date_time" required="required">
             </div>

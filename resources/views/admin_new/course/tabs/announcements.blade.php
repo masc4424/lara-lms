@@ -1,8 +1,10 @@
 <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column mt-3">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-right justify-content-md-between justify-content-start flex-md-row flex-column float-end">
-            <a href="{{route('teacher_student_view.course.announcement',$row->id)}}" class="btn btn-label-primary waves-effect waves-light">
-        <i class="ti ti-eyeglass me-1"></i>Student View
-      </a>
+      @if(permissionCheck(['course_student_view','All Permission']))
+        <a href="{{route('teacher_student_view.course.announcement',$row->id)}}" class="btn btn-label-primary waves-effect waves-light">
+          <i class="ti ti-eyeglass me-1"></i>Student View
+        </a>
+      @endif
     </div>
 </div>
 
@@ -36,10 +38,11 @@
           </div>
     
 
-
-      <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('course.create_announcement', $row->id)}}" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.Announcement') }}">
-        <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.Announcement") }}
-      </a>
+          @if(permissionCheck(['announcement_create','All Permission']))
+            <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('course.create_announcement', $row->id)}}" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.Announcement') }}">
+              <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.Announcement") }}
+            </a>
+          @endif
     </div>
   </div>
 </div>

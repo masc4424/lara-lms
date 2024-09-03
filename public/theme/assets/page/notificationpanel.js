@@ -8,6 +8,10 @@ $(function () {
 
     initCkeditor('basic-default-message')
 
+    $('#schedule_date_time').focus(function() {
+        this.showPicker();  
+    });
+
     $('input[name="platform"]').on('change', function() {
         if ($('#send_e').is(':checked')) {
             $('#typeDropdown').removeClass('d-none');

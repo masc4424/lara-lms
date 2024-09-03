@@ -12,9 +12,11 @@
         }
         @endphp
         <li class="nav-item" role="presentation">
-          <a href="{{route('course.section_student',[$row->id, $course_user->section_id])}}" class="nav-link @if($active_section->section_id==$course_user->section_id) active @endif" role="tab">
-            {{$course_user->name}} (<span id="section_tab{{$course_user->section_id}}">{{(int)$course_user->total_student}}</span>)
-          </a>
+          @if(permissionCheck(['course_section_view','All Permission']))
+            <a href="{{route('course.section_student',[$row->id, $course_user->section_id])}}" class="nav-link @if($active_section->section_id==$course_user->section_id) active @endif" role="tab">
+              {{$course_user->name}} (<span id="section_tab{{$course_user->section_id}}">{{(int)$course_user->total_student}}</span>)
+            </a>
+          @endif
         </li>
         @endforeach
       </ul>
@@ -25,22 +27,30 @@
   <form id="validation-form1" method="post" action="{{route('course.remove_students_by_section',[$row->id, $active_section->section_id])}}">
   {{ csrf_field() }}
   <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mt-3 mb-3">
-    <a href="javascript:void(0);" data-bs-toggle="popover" data-bs-placement="bottom" data-bs-content="{{$active_section->teachers}}" data-bs-original-title="Teachers" aria-describedby="popover841226">
-      <i class="ti ti-chalkboard me-1"></i>
-    </a>
+    @if(permissionCheck(['course_teacher_view','All Permission'])) 
+      <a href="javascript:void(0);" data-bs-toggle="popover" data-bs-placement="bottom" data-bs-content="{{$active_section->teachers}}" data-bs-original-title="Teachers" aria-describedby="popover841226">
+        <i class="ti ti-chalkboard me-1"></i>
+      </a>
+    @endif
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-2">
       @if($activeSectionTotalStudent)
-      <button type="submit" class="btn btn-label-danger waves-effect waves-light remove-student">
-        <i class="ti ti-trash me-1"></i>{{ __("adminstaticword.remove") }} {{ __("adminstaticword.Students") }}
-      </button>
+        @if(permissionCheck(['course_student_remove','All Permission']))
+          <button type="submit" class="btn btn-label-danger waves-effect waves-light remove-student">
+            <i class="ti ti-trash me-1"></i>{{ __("adminstaticword.remove") }} {{ __("adminstaticword.Students") }}
+          </button>
+        @endif
       @endif
-      <a href="{{route('course.assign_students_by_section',[$row->id, $active_section->section_id])}}" class="btn btn-label-primary waves-effect waves-light">
-        <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.Students") }}
-      </a>
+      @if(permissionCheck(['student_enroll','All Permission']))
+        <a href="{{route('course.assign_students_by_section',[$row->id, $active_section->section_id])}}" class="btn btn-label-primary waves-effect waves-light">
+          <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.Students") }}
+        </a>
+      @endif
 
-      <a href="javascript:void(0);" data-action="{{ route('course.bulk_upload_by_section',[$row->id, $active_section->section_id]) }}" class="btn btn-primary waves-effect waves-light form-open">
-        <i class="ti ti-upload ti-sm"></i> {{ __("adminstaticword.bulk_upload") }} {{ __("adminstaticword.Students") }}
-      </a>
+      @if(permissionCheck(['bulkimport_course_student']) && permissionCheck(['bulkimport_bulk_upload']))
+        <a href="javascript:void(0);" data-action="{{ route('course.bulk_upload_by_section',[$row->id, $active_section->section_id]) }}" class="btn btn-primary waves-effect waves-light form-open">
+          <i class="ti ti-upload ti-sm"></i> {{ __("adminstaticword.bulk_upload") }} {{ __("adminstaticword.Students") }}
+        </a>
+      @endif
 
 
     </div>

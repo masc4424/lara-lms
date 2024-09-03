@@ -108,21 +108,31 @@ class ExamPaperAllotmentController extends Controller
     return DataTables::of($exam_schedule)
       ->addIndexColumn()
       ->addColumn('add_exam', function($row){
-
-        $btn = '<a class="btn btn-secondary btn-sm" href="javascript:void(0)">'. __('adminstaticword.Assign').' '.__('adminstaticword.Now').'</a>';
+        $btn = '';
+        if(permissionCheck(['admin_assign_evaluator_add_exam_button', 'All Permission'])){
+          $btn .= '<a class="btn btn-secondary btn-sm" href="javascript:void(0)">'. __('adminstaticword.Assign').' '.__('adminstaticword.Now').'</a>';
+        }
         if($row->is_examination_paper_generate == 'on') {
-          $btn = ($row->total_student ? '<a href="'.route('exam_setup.assignStudentExam',$row->examination_id).'"><i class="ti ti-point-filled text-success ti-sm"></i> '.$row->total_student.' '.__('adminstaticword.Assigned').'</a>' : '<a class="btn btn-primary btn-sm" href="'.route('exam_setup.assignStudentExam',$row->examination_id).'">'. __('adminstaticword.Assign').' '.__('adminstaticword.Now').'</a>');
+          if(permissionCheck(['admin_assign_evaluator_paper_generate_button', 'All Permission'])){
+            $btn .= ($row->total_student ? '<a href="'.route('exam_setup.assignStudentExam',$row->examination_id).'"><i class="ti ti-point-filled text-success ti-sm"></i> '.$row->total_student.' '.__('adminstaticword.Assigned').'</a>' : '<a class="btn btn-primary btn-sm" href="'.route('exam_setup.assignStudentExam',$row->examination_id).'">'. __('adminstaticword.Assign').' '.__('adminstaticword.Now').'</a>');
+          }
         }
         return $btn;
       })
 
       ->addColumn('schedule_on', function($row){
-          $btn = '<div>'.date("d-M-Y",strtotime($row->start_date)).' at '.date("h:i A",strtotime($row->start_date)).'</div><small class="text-muted">Ends on '. ((date("Y-m-d",strtotime($row->start_date)) == date("Y-m-d",strtotime($row->end_date))) ? 'same day' : date("d-M-Y",strtotime($row->end_date))).' at '.date("h:i A",strtotime($row->end_date)).'</small>';
+        $btn = '';
+        if(permissionCheck(['admin_assign_evaluator_schedule_on_button', 'All Permission'])){
+          $btn .= '<div>'.date("d-M-Y",strtotime($row->start_date)).' at '.date("h:i A",strtotime($row->start_date)).'</div><small class="text-muted">Ends on '. ((date("Y-m-d",strtotime($row->start_date)) == date("Y-m-d",strtotime($row->end_date))) ? 'same day' : date("d-M-Y",strtotime($row->end_date))).' at '.date("h:i A",strtotime($row->end_date)).'</small>';
+        }
           return $btn;
         })
 
       ->addColumn('status', function($row){
-        $btn = '<a class="btn btn-secondary btn-sm" href="javascript:void(0)">'. __('adminstaticword.Assign').' '.__('adminstaticword.Now').'</a>';
+        $btn = '';
+        if(permissionCheck(['admin_assign_evaluator_status_button', 'All Permission'])){
+          $btn .= '<a class="btn btn-secondary btn-sm" href="javascript:void(0)">'. __('adminstaticword.Assign').' '.__('adminstaticword.Now').'</a>';
+        }
         return $btn;
 
       })
@@ -130,7 +140,9 @@ class ExamPaperAllotmentController extends Controller
       ->addColumn('action', function($row){
             $btn = '';
             if($row->exam_id > 0){
-              $btn.= '<a href="'.route('schedule_exam_setup.paper_allotment.schedule_details_wise_paper',[$row->examination_schedule_details_id]).'" class="btn btn-sm btn-icon " data-title=""><i class="text-primary ti ti-eye"></i></a>';
+              if(permissionCheck(['admin_assign_evaluator_allotment_button', 'All Permission'])){
+                $btn.= '<a href="'.route('schedule_exam_setup.paper_allotment.schedule_details_wise_paper',[$row->examination_schedule_details_id]).'" class="btn btn-sm btn-icon " data-title=""><i class="text-primary ti ti-eye"></i></a>';
+              }
             } 
             
           return $btn;
@@ -232,25 +244,31 @@ class ExamPaperAllotmentController extends Controller
         return DataTables::of($examinations)
               ->addIndexColumn()
               ->addColumn('assign_student', function($row){
-                $btn = '<a class="btn btn-secondary btn-sm" href="javascript:void(0)">'. __('adminstaticword.Assign').' '.__('adminstaticword.Now').'</a>';
-                if($row->is_examination_paper_generate == 'on') {
-                  $btn = ($row->total_student ? '<a href="'.route('exam_setup.assignStudentExam',$row->examination_id).'"><i class="ti ti-point-filled text-success ti-sm"></i> '.$row->total_student.' '.__('adminstaticword.Assigned').'</a>' : '<a class="btn btn-primary btn-sm" href="'.route('exam_setup.assignStudentExam',$row->examination_id).'">'. __('adminstaticword.Assign').' '.__('adminstaticword.Now').'</a>');
+                $btn = '';
+                if(permissionCheck(['admin_assign_evaluator_assign_student_button', 'All Permission'])){
+                  $btn = '<a class="btn btn-secondary btn-sm" href="javascript:void(0)">'. __('adminstaticword.Assign').' '.__('adminstaticword.Now').'</a>';
+                  if($row->is_examination_paper_generate == 'on') {
+                    $btn = ($row->total_student ? '<a href="'.route('exam_setup.assignStudentExam',$row->examination_id).'"><i class="ti ti-point-filled text-success ti-sm"></i> '.$row->total_student.' '.__('adminstaticword.Assigned').'</a>' : '<a class="btn btn-primary btn-sm" href="'.route('exam_setup.assignStudentExam',$row->examination_id).'">'. __('adminstaticword.Assign').' '.__('adminstaticword.Now').'</a>');
+                  }
                 }
                 return $btn;
               })
               ->addColumn('schedule_exam', function($row){
-                $btn = '<a class="btn btn-secondary btn-sm" href="javascript:void(0)">'. __('adminstaticword.Schedule').' '.__('adminstaticword.Now').'</a>';
-                if($row->total_student) {
-                  $btn = (($row->start_time && $row->end_at) ? '<div>'.date("d-M-Y",strtotime($row->start_time)).' at '.date("h:i A",strtotime($row->start_time)).'</div><small class="text-muted">Ends on '. ((date("Y-m-d",strtotime($row->start_time)) == date("Y-m-d",strtotime($row->end_at))) ? 'same day' : date("d-M-Y",strtotime($row->end_at))).' at '.date("h:i A",strtotime($row->end_at)).'</small>' : '<a href="javascript:void(0);" class="btn btn-primary btn-sm form-open" data-id="'.$row->examination_id.'" data-action="'.route('exam_setup.schedule_exam').'" data-title="'. __('adminstaticword.Schedule') .' '. __('adminstaticword.Now') .'">'. __('adminstaticword.Schedule') .' '. __('adminstaticword.Now') .'</a>');
+                $btn = '';
+                if(permissionCheck(['admin_assign_evaluator_schedule_exam_button', 'All Permission'])){
+                  $btn = '<a class="btn btn-secondary btn-sm" href="javascript:void(0)">'. __('adminstaticword.Schedule').' '.__('adminstaticword.Now').'</a>';
+                  if($row->total_student) {
+                    $btn = (($row->start_time && $row->end_at) ? '<div>'.date("d-M-Y",strtotime($row->start_time)).' at '.date("h:i A",strtotime($row->start_time)).'</div><small class="text-muted">Ends on '. ((date("Y-m-d",strtotime($row->start_time)) == date("Y-m-d",strtotime($row->end_at))) ? 'same day' : date("d-M-Y",strtotime($row->end_at))).' at '.date("h:i A",strtotime($row->end_at)).'</small>' : '<a href="javascript:void(0);" class="btn btn-primary btn-sm form-open" data-id="'.$row->examination_id.'" data-action="'.route('exam_setup.schedule_exam').'" data-title="'. __('adminstaticword.Schedule') .' '. __('adminstaticword.Now') .'">'. __('adminstaticword.Schedule') .' '. __('adminstaticword.Now') .'</a>');
+                  }
                 }
                 return $btn;
               })
               ->addColumn('assign_teacher', function($row){
 
                 $btn = '';
-
-                $btn = ($row->total_teacher ? '<a href="'.route('schedule_exam_setup.paper_allotment.assignTeacherExam',$row->examination_id).'" title="'.$row->teachers_name.'"><i class="ti ti-point-filled text-success ti-sm"></i> '.$row->total_teacher.' '.__('adminstaticword.Assigned').'</a>' : '<a class="btn btn-primary btn-sm" href="'.route('schedule_exam_setup.paper_allotment.assignTeacherExam',$row->examination_id).'"  title="'.$row->teachers_name.'">'. __('adminstaticword.Assign') .' '.__('adminstaticword.Now') .'</a>');
-                
+                if(permissionCheck(['admin_assign_evaluator_assign_teacher_button', 'All Permission'])){
+                  $btn = ($row->total_teacher ? '<a href="'.route('schedule_exam_setup.paper_allotment.assignTeacherExam',$row->examination_id).'" title="'.$row->teachers_name.'"><i class="ti ti-point-filled text-success ti-sm"></i> '.$row->total_teacher.' '.__('adminstaticword.Assigned').'</a>' : '<a class="btn btn-primary btn-sm" href="'.route('schedule_exam_setup.paper_allotment.assignTeacherExam',$row->examination_id).'"  title="'.$row->teachers_name.'">'. __('adminstaticword.Assign') .' '.__('adminstaticword.Now') .'</a>');
+                }
                 return $btn;
               })
               ->addColumn('action', function($row){
@@ -330,16 +348,17 @@ class ExamPaperAllotmentController extends Controller
                   }
                   else
                   {
-                     $btn .=   '<div class="dropdown-divider"></div>
+                    if(permissionCheck(['admin_assign_evaluator_questionPaperTemplate_button','All Permission'])){
+                      $btn .=   '<div class="dropdown-divider"></div>
                       <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'preview']).'" class="text-primary dropdown-item">View Question Paper</a>';
-
-                      if($row->is_examination_paper_generate != 'on') {
+                    }
+                    if($row->is_examination_paper_generate != 'on') {
+                      if(permissionCheck(['admin_assign_evaluator_lable_msg_button','All Permission'])){
                         $leble_msg = $row->is_scheduled_selective_exam_paper == 'n' ? "Set Schedule Exam Paper" : "Remove Schedule Exam Paper";
                         $btn .=   '<div class="dropdown-divider"></div>
                         <a href="'.route("schedule_exam_setup.set_schedule_exam_paper",[$row->examination_id,$row->is_scheduled_selective_exam_paper]).'" class="text-primary dropdown-item">'.$leble_msg .'</a>';
                       }
-
-                      
+                    }   
                   }
 
                   if(permissionCheck(['exam_setup.off_line_paper_delete','All Permission']))
@@ -372,29 +391,33 @@ class ExamPaperAllotmentController extends Controller
                 {
 
 
-
-                  $btn = '<div class="d-inline-block">
+                  if(permissionCheck(['admin_assign_evaluator_start_exam_button','All Permission'])){
+                    $btn = '<div class="d-inline-block">
                             <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                             <div class="dropdown-menu dropdown-menu-end m-0">
                               <form class="pre-process-examination" name="pre_process_examination" method="post" action="'.route("myexams.preprocessing",["slug" => str_slug($row->name),"id" => $row->examination_id]).'")">
                                 '.csrf_field().'
                                 <button type="submit" name="processed_examination" class="text-primary dropdown-item">Start Exam</button>
                               </form>';
+                  }
 
                   if($row->assigned_start_time && $row->assigned_end_time==NULL)
                   {
-                    $btn .= '<div class="dropdown-divider"></div><form class="pre-process-examination" name="pre_process_examination" method="post" action="'.Route("myexams.resume_exam",["slug" => str_slug($row->name),"id" => $row->examination_id]).'")">'.csrf_field().'<button type="submit" name="processed_examination" class="text-primary dropdown-item">Resume Exam</button></form>';
+                    if(permissionCheck(['admin_assign_evaluator_resume_exam_button','All Permission'])){
+                      $btn .= '<div class="dropdown-divider"></div><form class="pre-process-examination" name="pre_process_examination" method="post" action="'.Route("myexams.resume_exam",["slug" => str_slug($row->name),"id" => $row->examination_id]).'")">'.csrf_field().'<button type="submit" name="processed_examination" class="text-primary dropdown-item">Resume Exam</button></form>';
+                    }
                   }
 
                   if($row->exam_method == 'on')
                   {
-
-                    $btn .=   '<div class="dropdown-divider"></div>
+                    if(permissionCheck(['admin_assign_evaluator_questions_details_button','All Permission'])){
+                      $btn .=   '<div class="dropdown-divider"></div>
                               <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'woa']).'" class="text-primary dropdown-item">Questions Details</a>';
-
-                    $btn .=   '<div class="dropdown-divider"></div>
+                    }
+                    if(permissionCheck(['admin_assign_evaluator_answer_paper_button','All Permission'])){
+                      $btn .=   '<div class="dropdown-divider"></div>
                               <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'wa']).'" class="text-primary dropdown-item">Answer Paper</a>'; 
-
+                    }
                   }
                   else
                   {
@@ -402,50 +425,68 @@ class ExamPaperAllotmentController extends Controller
                       if($row->is_nat_exam_format == "y"){
                         
                         // PDF //
-                        $btn .=   '<div class="dropdown-divider"></div>
+                        if(permissionCheck(['admin_assign_evaluator_paper1_button','All Permission'])){
+                          $btn .=   '<div class="dropdown-divider"></div>
                               <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'off',1]).'" class="text-primary dropdown-item">Download PDF Question Paper-1</a>';
-                        $btn .=   '<div class="dropdown-divider"></div>
-                        <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'off',2]).'" class="text-primary dropdown-item">Download PDF Question Paper-2</a>';  
-                        $btn .=   '<div class="dropdown-divider"></div>
-                        <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'off',3]).'" class="text-primary dropdown-item">Download PDF Question Paper-3</a>';  
-                        $btn .=   '<div class="dropdown-divider"></div>
-                        <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'off',4]).'" class="text-primary dropdown-item">Download PDF Question Paper-4</a>';  
-
+                        }
+                        if(permissionCheck(['admin_assign_evaluator_paper2_button','All Permission'])){
+                          $btn .=   '<div class="dropdown-divider"></div>
+                          <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'off',2]).'" class="text-primary dropdown-item">Download PDF Question Paper-2</a>';
+                        }  
+                        if(permissionCheck(['admin_assign_evaluator_paper3_button','All Permission'])){
+                          $btn .=   '<div class="dropdown-divider"></div>
+                          <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'off',3]).'" class="text-primary dropdown-item">Download PDF Question Paper-3</a>';
+                        }  
+                        if(permissionCheck(['admin_assign_evaluator_paper4_button','All Permission'])){
+                          $btn .=   '<div class="dropdown-divider"></div>
+                          <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'off',4]).'" class="text-primary dropdown-item">Download PDF Question Paper-4</a>';  
+                        }
                         // DOC // 
-
-                        $btn .=   '<div class="dropdown-divider"></div>
+                        
+                        if(permissionCheck(['admin_assign_evaluator_docpaper1_button','All Permission'])){
+                          $btn .=   '<div class="dropdown-divider"></div>
                               <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'doc_con_img',1]).'" class="text-primary dropdown-item">Download DOC Question Paper-1</a>';
-                        $btn .=   '<div class="dropdown-divider"></div>
-                        <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'doc_con_img',2]).'" class="text-primary dropdown-item">Download DOC Question Paper-2</a>';
-                        $btn .=   '<div class="dropdown-divider"></div>
-                        <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'doc_con_img',3]).'" class="text-primary dropdown-item">Download DOC Question Paper-3</a>';
-                        $btn .=   '<div class="dropdown-divider"></div>
-                        <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'doc_con_img',4]).'" class="text-primary dropdown-item">Download DOC Question Paper-4</a>';
-
+                        }
+                        if(permissionCheck(['admin_assign_evaluator_docpaper2_button','All Permission'])){
+                          $btn .=   '<div class="dropdown-divider"></div>
+                          <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'doc_con_img',2]).'" class="text-primary dropdown-item">Download DOC Question Paper-2</a>';
+                        }
+                        if(permissionCheck(['admin_assign_evaluator_docpaper3_button','All Permission'])){
+                          $btn .=   '<div class="dropdown-divider"></div>
+                          <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'doc_con_img',3]).'" class="text-primary dropdown-item">Download DOC Question Paper-3</a>';
+                        }
+                        if(permissionCheck(['admin_assign_evaluator_docpaper4_button','All Permission'])){
+                          $btn .=   '<div class="dropdown-divider"></div>
+                          <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'doc_con_img',4]).'" class="text-primary dropdown-item">Download DOC Question Paper-4</a>';
+                        }
                       } else {
-                        $btn .=   '<div class="dropdown-divider"></div>
+                        if(permissionCheck(['admin_assign_evaluator_downloadpdfpaper_button','All Permission'])){
+                          $btn .=   '<div class="dropdown-divider"></div>
                               <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'off']).'" class="text-primary dropdown-item">Download PDF Question Paper</a>';  
-
-                        $btn .=   '<div class="dropdown-divider"></div>
+                        }
+                        if(permissionCheck(['admin_assign_evaluator_downloaddocpaper_button','All Permission'])){
+                          $btn .=   '<div class="dropdown-divider"></div>
                               <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'doc']).'" class="text-primary dropdown-item">Download DOC Question Paper</a>';
+                        }
                       }
 
                   }               
 
-   
+                  if(permissionCheck(['admin_assign_evaluator_student_result_button','All Permission'])){
                     $btn .=   '<div class="dropdown-divider"></div>
                               <a href="'.route("myexams.adminResult",$row->examination_id).'" class="text-primary dropdown-item">Student Result</a>';                    
-                  
-
+                  }
 
                            
                   if(5 == 6)
                   {
-                    $btn .=   '<div class="dropdown-divider"></div>
+                    if(permissionCheck(['admin_assign_evaluator_delete_button','All Permission'])){
+                      $btn .=   '<div class="dropdown-divider"></div>
                                 <form class="form-delete" id="form_delete_'.$row->examination_id.'" data-title="'.$row->name.'" action="'.route("exam_setup.delete",$row->examination_id).'" method="post">
                                   '.csrf_field().'
                                   <button type="submit" class="dropdown-item text-danger">Delete</button>
                                 </form>';
+                    }
                   }
                   if($row->result_publish_type=='ba' && $row->result_process_status!='c')
                   {

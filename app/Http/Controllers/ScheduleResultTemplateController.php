@@ -50,7 +50,10 @@ class ScheduleResultTemplateController extends Controller
 						return '<a href="'.route("student_marksheet_print.sample_print",1).'" class="">'.$row->result_template_name.'</a>';
 					})
 					->addColumn('action', function($row){
-							$btn = '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route("schedule_result_template.update",[$row->examination_schedule_id,$row->university_program_id,$row->program_id]).'" data-title="'.__('adminstaticword.Result').' '.__('adminstaticword.Template').'"><i class="text-primary ti ti-link"></i></a>';
+						$btn ='';
+						if(permissionCheck(['admin_schedule_result_template_button', 'All Permission'])){
+							$btn .= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route("schedule_result_template.update",[$row->examination_schedule_id,$row->university_program_id,$row->program_id]).'" data-title="'.__('adminstaticword.Result').' '.__('adminstaticword.Template').'"><i class="text-primary ti ti-link"></i></a>';
+						}
 						return $btn;
 					})
 					->rawColumns(['result_template_name','action'])

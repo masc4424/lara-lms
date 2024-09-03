@@ -102,7 +102,9 @@
           <td>{{$value->fname}} {{$value->mname}} {{$value->lname}}</td>
 
           <td>
-            <a href="{{route('reports.course.routine_attendance',$value->routine_id)}}" class="btn-info"><i class="ti ti-eye me-1"></i></a>
+            @if(permissionCheck(['admin_course_routine_attendance', 'All Permission']))
+              <a href="{{route('reports.course.routine_attendance',$value->routine_id)}}" class="btn-info"><i class="ti ti-eye me-1"></i></a>
+            @endif
           </td>
          
      
