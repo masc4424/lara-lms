@@ -87,6 +87,10 @@ class UserController extends Controller
         if(!empty($parentChildAccount)){
           $users = $users->whereIn('asur.academic_struct_id',$parentChildAccount);
         }
+        if($request->account)
+        {
+          $users = $users->where('asur.academic_struct_id',$request->account);
+        }
                  
         if($request->mobile_no)
         {
@@ -637,7 +641,7 @@ class UserController extends Controller
      */
     public function profile(Request $request, $id)
     {
-      $user = User::leftJoin('countries as conloc','conloc.id','users.country_id')
+      $user = User::leftJoin('allcountry as conloc','conloc.id','users.country_id')
               ->leftJoin('adm_tran_academic_struct as as','as.academic_struct_id','users.academic_struct_id')
               ->leftJoin('adm_tran_program_student as ps','ps.user_id','users.id')
               ->leftJoin('adm_mst_university_program as up','up.university_program_id','ps.university_program_id')
@@ -721,7 +725,7 @@ class UserController extends Controller
           return back();
         }
       } else {
-        $user = User::leftJoin('countries as conloc','conloc.id','users.country_id')
+        $user = User::leftJoin('allcountry as conloc','conloc.id','users.country_id')
               ->leftJoin('adm_tran_academic_struct as as','as.academic_struct_id','users.academic_struct_id')
               ->leftJoin('adm_tran_program_student as ps','ps.user_id','users.id')
               ->leftJoin('adm_mst_university_program as up','up.university_program_id','ps.university_program_id')
@@ -1007,7 +1011,7 @@ class UserController extends Controller
   {
     $id = Auth::user()->id;
     $this->data['user_type'] = Auth::User()->user_type;
-    $user = User::leftJoin('countries as conloc','conloc.id','users.country_id')
+    $user = User::leftJoin('allcountry as conloc','conloc.id','users.country_id')
                 ->leftJoin('adm_tran_academic_struct as as','as.academic_struct_id','users.academic_struct_id')
                 ->leftJoin('adm_tran_program_student as ps','ps.user_id','users.id')
                 ->leftJoin('adm_mst_university_program as up','up.university_program_id','ps.university_program_id')
@@ -1125,7 +1129,7 @@ class UserController extends Controller
 
           $this->data['account_role'] = $nestedArray;
           //dd($this->data['account_role']);
-          $user = User::leftJoin('countries as conloc','conloc.id','users.country_id')
+          $user = User::leftJoin('allcountry as conloc','conloc.id','users.country_id')
                       ->leftJoin('adm_tran_academic_struct as as','as.academic_struct_id','users.academic_struct_id')
                       ->leftJoin('adm_tran_program_student as ps','ps.user_id','users.id')
                       ->leftJoin('adm_mst_university_program as up','up.university_program_id','ps.university_program_id')
@@ -1225,7 +1229,7 @@ class UserController extends Controller
         return back();
       }
     } else {
-      $user = User::leftJoin('countries as conloc','conloc.id','users.country_id')
+      $user = User::leftJoin('allcountry as conloc','conloc.id','users.country_id')
                   ->leftJoin('adm_tran_academic_struct as as','as.academic_struct_id','users.academic_struct_id')
                   ->leftJoin('adm_tran_program_student as ps','ps.user_id','users.id')
                   ->leftJoin('adm_mst_university_program as up','up.university_program_id','ps.university_program_id')
@@ -1776,7 +1780,7 @@ class UserController extends Controller
 
       $this->data['account_role'] = $nestedArray;
       //dd($this->data['account_role']);
-      $user = User::leftJoin('countries as conloc','conloc.id','users.country_id')
+      $user = User::leftJoin('allcountry as conloc','conloc.id','users.country_id')
                   ->leftJoin('adm_tran_academic_struct as as','as.academic_struct_id','users.academic_struct_id')
                   ->leftJoin('adm_tran_program_student as ps','ps.user_id','users.id')
                   ->leftJoin('adm_mst_university_program as up','up.university_program_id','ps.university_program_id')
@@ -1883,7 +1887,7 @@ class UserController extends Controller
       {
       $id = Auth::user()->id;
       $this->data['user_type'] = Auth::User()->user_type;
-      $user = User::leftJoin('countries as conloc','conloc.id','users.country_id')
+      $user = User::leftJoin('allcountry as conloc','conloc.id','users.country_id')
                   ->leftJoin('adm_tran_academic_struct as as','as.academic_struct_id','users.academic_struct_id')
                   ->leftJoin('adm_tran_program_student as ps','ps.user_id','users.id')
                   ->leftJoin('adm_mst_university_program as up','up.university_program_id','ps.university_program_id')

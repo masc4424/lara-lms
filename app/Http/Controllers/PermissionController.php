@@ -25,20 +25,17 @@ class PermissionController extends Controller
     if($request->ajax())
     {
       try {
-        $result = RoleModel::join('role_has_permissions AS rhp','rhp.role_id','roles.id')
-        ->join('permissions AS p','p.id','rhp.permission_id')
-        ->where('roles.name', Auth::User()->client_id)
-        ->where('p.parents_id','!=','0');
+        $result = PermissionsModel::where('permissions.parents_id','!=','0');
 
         if($request->description) {
-            $result = $result->where('p.description','like','%'.$request->description.'%');
+            $result = $result->where('permissions.description','like','%'.$request->description.'%');
           }
 
         if($request->name) {
-            $result = $result->where('p.name','like','%'.$request->name.'%');
+            $result = $result->where('permissions.name','like','%'.$request->name.'%');
           }
 
-        $result =$result->select('p.*')->get();
+        $result =$result->select('permissions.*')->get();
         return DataTables::of($result)
         ->addIndexColumn()
         ->addColumn('description', function($row){
@@ -53,14 +50,24 @@ class PermissionController extends Controller
             })
         ->addColumn('action', function($row){
             $btn = '';
-            if(!permissionCheck(['meaning_of_permission_edit','All Permission']))
-            {
-              $btn.= '<a href="javascript:void(0);" class="read-more" data-action="'.route("permission.meaning_of_permission.meaning_of_permission_view_more",$row->id).'" data-title="'.__('adminstaticword.View').' '.__('adminstaticword.Details').'"><i class="text-primary ti ti-eye"></i></a>';
-            }
-            else
-            {
-              $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route("permission.meaning_of_permission.update",$row->id).'" data-title="'.__('adminstaticword.Edit').' '.__('adminstaticword.Details').'"><i class="text-primary ti ti-pencil"></i></a>';
-            }
+            
+              if(Auth::User()->client_id == '1')
+              {
+                $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route("permission.meaning_of_permission.update",$row->id).'" data-title="'.__('adminstaticword.Edit').' '.__('adminstaticword.Details').'"><i class="text-primary ti ti-pencil"></i></a>';
+              }
+              else
+              {
+                if(!permissionCheck(['meaning_of_permission_edit','All Permission']))
+                {
+                  $btn.= '<a href="javascript:void(0);" class="read-more" data-action="'.route("permission.meaning_of_permission.meaning_of_permission_view_more",$row->id).'" data-title="'.__('adminstaticword.View').' '.__('adminstaticword.Details').'"><i class="text-primary ti ti-eye"></i></a>';
+                }
+                else
+                {
+                  $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route("permission.meaning_of_permission.update",$row->id).'" data-title="'.__('adminstaticword.Edit').' '.__('adminstaticword.Details').'"><i class="text-primary ti ti-pencil"></i></a>';
+                }
+              }
+              
+            
             return $btn;
         })
         ->rawColumns(['action','description'])

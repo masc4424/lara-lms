@@ -109,9 +109,9 @@ class AttendanceController extends BaseController
             {
               $key = array_search($student->user_id, array_column($detectedUsers, 'ext_img_id'));
               if($key === false) {
-                $attendance_type = false;
+                $attendance_type = 'Absent';
               } else {
-                $attendance_type = $detectedUsers[$key]['present'];
+                $attendance_type = ($detectedUsers[$key]['present']) ? 'Present' : 'Absent';
               }
               if(file_exists(AWS_PATH.'/profile_img/'.$student->user_img)) {
 								$user_img = URL::to('').AWS_PATH_SHOW.'/profile_img/'.$student->user_img;
@@ -123,7 +123,7 @@ class AttendanceController extends BaseController
                 "student_uid" => (string)$student->identification_number,
                 "student_name" => (string)$student->full_name,
                 "student_image" => $user_img,
-                "present" => $attendance_type
+                "present" => (string)$attendance_type
               ]; 
             }
             foreach($detectedUsers as $student)
@@ -140,12 +140,13 @@ class AttendanceController extends BaseController
                     $full_name = $user->full_name;
                   }
                 }
+                $attendance_type = ($student['present']) ? 'Present' : 'Absent';
                 $this->data['unrecognized'][] = [
                   "student_id" => (int)$student['ext_img_id'],
                   "student_uid" => (string)$identification_number,
                   "student_name" => (string)$full_name,
                   "student_image" => $student['recognized'] ? $student['recognized'] : $student['unrecognized'],
-                  "present" => $student['present']
+                  "present" => (string)$attendance_type
                 ];
               }
             }

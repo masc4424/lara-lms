@@ -158,7 +158,20 @@ class RoutineModel extends Model
                 })
                 ->groupBy('adm_tran_course_student.user_id')
                 ->orderBy('adm_tran_course_student.user_id')
-                ->get(['adm_tran_course_student.user_id','u.full_name','u.user_img','u.identification_number','sa.attendence_type']);
+                ->select(
+                  'adm_tran_course_student.user_id',
+                  'u.full_name',
+                  'u.user_img',
+                  'u.identification_number',
+                  DB::raw("
+                      CASE 
+                          WHEN sa.attendence_type = '1' THEN 'Present'
+                          WHEN sa.attendence_type = '0' THEN 'Absent'
+                          ELSE 'Unmarked'
+                      END as attendence_type
+                  ")
+                )
+                ->get();
     }
 
 }
