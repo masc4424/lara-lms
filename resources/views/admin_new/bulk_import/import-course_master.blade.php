@@ -10,7 +10,7 @@
             <div class="form-group">
               <div class="col-md-12 mb-2">             
                  <div class="mb-3">
-                    <label for="formFile" class="form-label">{{ __('adminstaticword.DownloadTemplate') }}</label>
+                    <label class="form-label">{{ __('adminstaticword.DownloadTemplate') }}</label>
                     <a id="exporttemplate" class="form-control btn btn-outline-success waves-effect" data-ajax-url="{{route('blukexport.getexporturl')}}" href="{{route('blukexport.export',['course_master','course_master'])}}"><i class="fa-solid fa-download"></i>&nbsp;&nbsp; {{ __('adminstaticword.DownloadTemplate') }}</a>
                 </div>
               </div>
