@@ -85,7 +85,11 @@ class AdminTeacherController extends Controller
                     if(!empty($parentChildAccount))
                     {
                       $users = $users->whereIn('asur.academic_struct_id',$parentChildAccount);
-                    }    
+                    } 
+                    if($request->account)
+                    {
+                      $users = $users->where('asur.academic_struct_id',$request->account);
+                    }   
 
                     if($request->mobile_no)
                     {
@@ -214,7 +218,8 @@ class AdminTeacherController extends Controller
       $this->data['is_staff'] = false;
       $this->data['required_role'] = false;
       $this->data['role'] = RoleModel::getClientRole(Auth::User()->client_id);
-      $this->data['terms'] = Terms::getUserTerms(Auth::User()->user_type);
+      //$this->data['terms'] = Terms::getUserTerms(Auth::User()->user_type);
+      $this->data['terms'] = Terms::getClientTerms();
       $program_id = ProgramModel::getClientProgram();
       $this->data['program_id'] = $program_id;
       $this->data['university_programs'] = UniversityProgramModel::getClientProgram($parentChildAccount);
@@ -547,7 +552,7 @@ class AdminTeacherController extends Controller
    */
   public function profile(Request $request, $id)
   {
-    $user = User::leftJoin('countries as conloc','conloc.id','users.country_id')
+    $user = User::leftJoin('allcountry as conloc','conloc.id','users.country_id')
             ->leftJoin('adm_tran_academic_struct as as','as.academic_struct_id','users.academic_struct_id')
             ->leftJoin('adm_tran_program_student as ps','ps.user_id','users.id')
             ->leftJoin('adm_mst_university_program as up','up.university_program_id','ps.university_program_id')
@@ -632,7 +637,7 @@ class AdminTeacherController extends Controller
         return back();
       }
     } else {
-      $user = User::leftJoin('countries as conloc','conloc.id','users.country_id')
+      $user = User::leftJoin('allcountry as conloc','conloc.id','users.country_id')
               ->leftJoin('adm_tran_academic_struct as as','as.academic_struct_id','users.academic_struct_id')
               ->leftJoin('adm_tran_program_student as ps','ps.user_id','users.id')
               ->leftJoin('adm_mst_university_program as up','up.university_program_id','ps.university_program_id')
