@@ -22,6 +22,8 @@ use App\Terms;
 use App\User;
 use App\RoleModel;
 
+use App\CommonModel;
+
 class ReportsContoller extends Controller
 {
     public function examinations(Request $request)
@@ -162,38 +164,31 @@ class ReportsContoller extends Controller
         if ($request->ajax()) {
             try {
 
-                $departments = AcademicStructModel::where([
-                    'academic_type_id' => 2,
-                    'client_id' => Auth::user()->client_id,
-                    'is_active' => 'y'
-                ]);
-
+                
                 $programs = UniversityProgramModel::getClientProgram();
 
                 return DataTables::of($programs)
                     ->addIndexColumn()
                     ->addColumn('name', function($row) {
-                        $department = AcademicStructModel::find($row->academic_struct_id);
-                        return $department ? $department->name : 'N/A';
+                        //$department = AcademicStructModel::find($row->academic_struct_id);
+                        return $row->dept_name ? $row->dept_name : 'N/A';
                     })
                     ->addColumn('program_name', function($row) {
                         return $row->name;
                     })
-                    ->addColumn('hod', function() {
-                        return 'HOD';
-                    })
+                   
                     ->addColumn('action', function($row) {
                         $btn = '<div class="d-inline-block">
                             <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                             <div class="dropdown-menu dropdown-menu-end m-0">';
 
-                            $btn .= '<a href="' . route('reports.deptprogramstaff') . '" class="dropdown-item" data-id="" data-action="" >Show Staff</a>
-                              <div class="dropdown-divider"></div>';
+                            // $btn .= '<a href="' . route('reports.deptprogramstaff') . '" class="dropdown-item" data-id="" data-action="" >Show Staff</a>
+                            //   <div class="dropdown-divider"></div>';
 
-                            $btn .= '<a href="' . route('reports.deptprogramstudent') . '" class="dropdown-item" data-id="" data-action="" >Show Students</a>
+                            $btn .= '<a href="' . route('reports.deptprogramstudent',$row->university_program_id) . '" class="dropdown-item" data-id="" data-action="" >Show Students</a>
                             <div class="dropdown-divider"></div>';
 
-                            $btn .= '<a href="' . route('reports.deptprogramteacher') . '" class="dropdown-item" data-id="" data-action="" >Show Teachers</a>';
+                            $btn .= '<a href="' . route('reports.deptprogramteacher',$row->university_program_id) . '" class="dropdown-item" data-id="" data-action="" >Show Teachers</a>';
                               
                         $btn.= '</div>
                         </div>';
@@ -205,11 +200,20 @@ class ReportsContoller extends Controller
                 return null;
             }
         } else {
-            $this->data['departments'] = AcademicStructModel::where([
-                'academic_type_id' => 2,
-                'client_id' => Auth::user()->client_id,
-                'is_active' => 'y'
-            ]);
+
+
+        $childAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+        
+        $department = AcademicStructModel::where(['academic_type_id' => 2, 'client_id' => Auth::user()->client_id, 'is_active' => 'y']);
+
+        if(!empty($childAccount))
+        {
+          $department = $department->whereIn('academic_struct_id',$childAccount);
+        }
+
+            
+        $this->data['departments'] = $department->select(['name', 'code','academic_struct_id'])->get();
+
             $this->data['programs'] = UniversityProgramModel::getClientProgram();
             return view(view_admin.'.reports.dept_program', $this->data);
         }
@@ -2311,8 +2315,10 @@ class ReportsContoller extends Controller
         }
     }
 
-    public function deptprogramteacher(Request $request)
+    public function deptprogramteacher(Request $request,$id)
     {
+
+        $this->data['id'] = $id;
         if ($request->ajax()) {
             try {
                 $users = User::join('model_has_roles as mhr','mhr.model_id','users.id')
@@ -2336,12 +2342,7 @@ class ReportsContoller extends Controller
                     ->addColumn('email', function($row){
                     return '<a href="'.route('user.profile',$row->id).'">'.$row->email.'</a>';
                     })
-                    ->addColumn('role_name', function($row){
-                    return $row->role_name;
-                    })
-                    ->addColumn('semester', function($row){
-                        return 'Semester-I';
-                    })
+                 
 
                     ->addColumn('action', function($row){
                         $btn = '<div class="d-inline-block">
@@ -2365,17 +2366,20 @@ class ReportsContoller extends Controller
 
             $this->data['title'] = __('adminstaticword.teacher');
             $this->data['user_type'] = 'teacher';
-            $this->data['role'] = RoleModel::getClientRole(Auth::User()->client_id);
+            //$this->data['role'] = RoleModel::getClientRole(Auth::User()->client_id);
             $this->data['is_teacher'] = true;
-            $this->data['route_list'] = route('reports.deptprogramteacher');
+            $this->data['route_list'] = route('reports.deptprogramteacher',$id);
             $this->data['programs'] = ProgramModel::getClientProgram();
+            $this->data['terms'] = Terms::getClientTerms();
+            //dd($this->data['terms']);
 
             return view(view_admin.'.reports.user_teacher', $this->data);
         }
     }
 
-    public function deptprogramstudent(Request $request)
+    public function deptprogramstudent(Request $request,$id)
     {
+        $this->data['id'] = $id;
         if ($request->ajax()) {
             try {
                 $users = User::join('model_has_roles as mhr','mhr.model_id','users.id')
@@ -2422,12 +2426,13 @@ class ReportsContoller extends Controller
                 return response()->json(['error' => $e->getMessage()], 500);
             }
         } else {
+
             $this->data['title'] = __('adminstaticword.Student');
             $this->data['user_type'] = 'student';
             $this->data['role'] = RoleModel::getClientRole(Auth::User()->client_id);
             $this->data['is_student'] = true;
             $this->data['is_teacher'] = false;
-            $this->data['route_list'] = route('reports.deptprogramstudent');
+            $this->data['route_list'] = route('reports.deptprogramstudent',$id);
             $this->data['programs'] = ProgramModel::getClientProgram();
 
 

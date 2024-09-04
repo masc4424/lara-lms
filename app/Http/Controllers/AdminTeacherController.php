@@ -85,7 +85,11 @@ class AdminTeacherController extends Controller
                     if(!empty($parentChildAccount))
                     {
                       $users = $users->whereIn('asur.academic_struct_id',$parentChildAccount);
-                    }    
+                    } 
+                    if($request->account)
+                    {
+                      $users = $users->where('asur.academic_struct_id',$request->account);
+                    }   
 
                     if($request->mobile_no)
                     {

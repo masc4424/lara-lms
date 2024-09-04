@@ -15,7 +15,7 @@ $(function () {
                 { data: 'DT_RowIndex', name: 'DT_RowIndex', orderable: false, searchable: false },
                 { data: 'name', name: 'name' },
                 { data: 'program_name', name: 'program_name' },
-                { data: 'hod', name: 'hod' },
+               
                 { data: 'action', name: 'action', orderable: false, searchable: false }
             ],
             order: [], 

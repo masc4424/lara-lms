@@ -80,6 +80,18 @@
               <input type="text" name="email" id="email" value="" placeholder="{{ __('adminstaticword.Email') }}" class="form-control">
             </div>
 
+
+            <div class="col-md-3 mb-4">
+              <select id="term_id" name="term_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Terms') }}">
+                <option value="">{{ __('adminstaticword.Terms') }}</option>
+                @foreach($terms as $key=>$value)
+                <option value="{{$value->term_id}}">{{$value->term_name}}</option>
+                @endforeach
+              </select>
+            </div>
+
+            
+
             <div class="col-md-3 mb-3">
               <select id="program_id" name="program_id" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.All')}} {{__('adminstaticword.Semesters')}}">
                 <option value="">{{__('adminstaticword.All')}} {{__('adminstaticword.Semesters')}}</option>
@@ -89,14 +101,6 @@
               </select>
             </div>
 
-            <div class="col-md-3 mb-4">
-              <select id="role" name="role" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Role') }}">
-                <option value="">{{ __('adminstaticword.Role') }}</option>
-                @foreach($role as $key=>$value)
-                <option value="{{$value->id}}">{{$value->name}}</option>
-                @endforeach
-              </select>
-            </div>
           </div>
           <div class="justify-content-center mt-3 text-center">
             <a href="" class="btn btn-label-primary waves-effect">
@@ -111,14 +115,13 @@
 </div>
 
 <div class="card">
-  <div class="card-datatable table-responsive" data-ajax-url="{{ route('reports.deptprogramteacher') }}" data-page="teacher">
+  <div class="card-datatable table-responsive" data-ajax-url="{{ route('reports.deptprogramteacher',$id) }}" data-page="teacher">
     <table class="datatables-ajax table display nowrap">
       <thead>
         <tr>
           <th>{{ __('adminstaticword.Name') }}</th>
           <th>{{ __('adminstaticword.Email') }}</th>
-          <th>Semester</th>
-          <th>{{ __('adminstaticword.Role') }}</th>
+        
            <th>{{ __('adminstaticword.Action') }}</th>
         </tr>
       </thead>
