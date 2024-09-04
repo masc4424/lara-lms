@@ -1,16 +1,10 @@
 @extends(view_student.'/layouts.master')
 @section('breadcrumbs')
 <li class="breadcrumb-item">
-  <a href="javascript:void(0);">Account Management</a>
-</li>
-<li class="breadcrumb-item">
-  <a href="{{route('department.index')}}">Department</a>
-</li>
-<li class="breadcrumb-item">
-  {{__('adminstaticword.university_program')}}</a>
+  <a href="javascript:void(0);">Apply For Course</a>
 </li>
 @endsection
-@section('title', __('adminstaticword.Courses'))
+@section('title', __('adminstaticword.ApplyForCourse'))
 @section('stylesheets')
 <style>
 .accordion-button::before {
@@ -68,8 +62,8 @@
     
     <div class="accordion mt-3 accordion-bordered" id="accordionStyle">      
       <div class="accordion-item card active accordion-inner">
-        <div class="accordion-header d-flex align-items-center flex-grow-1 text-truncate m-4">    
-          <p>B.A (Hons) Political Science</p>
+        <div class="accordion-header d-flex align-items-center flex-grow-1 text-truncate justify-content-between m-4">    
+          <span><p>B.A (Hons) Political Science</p></span>
           <span class="badge rounded-pill bg-label-secondary me-2">Core - , Elective - </span>
         </div>
 

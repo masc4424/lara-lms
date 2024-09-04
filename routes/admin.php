@@ -1513,6 +1513,12 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
 
     });
 
+    // ================== Application Course For Student Panel ================
+
+    Route::get('/application_course','ApplyCourseController@index')->name('application_course.index');
+    Route::get('/application_course/courselist','ApplyCourseController@courselist')->name('application_course.courselist');
+
+
 });
 
 
