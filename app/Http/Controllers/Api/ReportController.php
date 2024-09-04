@@ -31,18 +31,30 @@ class ReportController extends BaseController
 			return $this->sendError('Invalid Client ID or Secret', 401);
 		}
 		try {
-			$validator = Validator::make($request->all(), [
-				'examId' => 'required',
-			]);
+      $userType = Auth::user()->user_type;
+      if($userType == 's') {
+        $validator = Validator::make($request->all(), [
+          'examId' => 'required',
+        ]);
+      } else {
+        $validator = Validator::make($request->all(), [
+          'examId' => 'required',
+          'studentId' => 'required'
+        ]);
+      }
 			if($validator->fails()) 
 			{
 				return $this->sendError('Invalid Input', 403);
 			}
 			else
 			{
-				$studentId = Auth::user()->id;
+        if($userType == 's') {
+          $userId = Auth::user()->id;
+        } else {
+          $userId = $request->studentId;
+        }
 				$examId = $request->examId;
-				$reportData = ReportModel::getExaminationReport($examId,$studentId);
+				$reportData = ReportModel::getExaminationReport($examId,$userId);
 				if($reportData && isset($reportData['myRank']))
 				{
 					$rankLists = [];
@@ -59,9 +71,6 @@ class ReportController extends BaseController
 							];
 						}
 					}
-
-					
-
 					$this->data = [
 						'resultStatus' => !empty($reportData['myRank']) && ((float) $reportData['myRank']->pass_marks <= (float) $reportData['myRank']->get_marks) ? 'Pass' : 'Fail',
 						'totalDuration' => !empty($reportData['examInfo']) ? (string)(int)$reportData['examInfo']->total_duration : "0",
@@ -117,12 +126,12 @@ class ReportController extends BaseController
 			}
 			else
 			{
-				$studentId = Auth::user()->id;
+				$userId = Auth::user()->id;
 				$programId = $request->programId;
 				$semesterId = $request->semesterId;
 				$termId = $request->termId;
 				$courseId = $request->courseId;
-				$reportData = ReportModel::getCourseReport($studentId,$programId,$semesterId,$termId,$courseId);
+				$reportData = ReportModel::getCourseReport($userId,$programId,$semesterId,$termId,$courseId);
 				if($reportData)
 				{
 					$attempted = !empty($reportData['overallRecords']) ? $reportData['overallRecords']->total_number_question - $reportData['overallRecords']->not_attem : NULL;
@@ -161,12 +170,12 @@ class ReportController extends BaseController
 			}
 			else
 			{
-				$studentId = Auth::user()->id;
+				$userId = Auth::user()->id;
 				$programId = $request->programId;
 				$semesterId = $request->semesterId;
 				$termId = $request->termId;
 				$courseId = $request->courseId;
-				$reportData = ReportModel::getExamLeaderboardReport($studentId,$programId,$semesterId,$termId,$courseId);
+				$reportData = ReportModel::getExamLeaderboardReport($userId,$programId,$semesterId,$termId,$courseId);
 				if($reportData)
 				{
 					$examLeaderboardLists = [];
@@ -213,11 +222,11 @@ class ReportController extends BaseController
 			}
 			else
 			{
-				$studentId = Auth::user()->id;
+				$userId = Auth::user()->id;
 				$programId = $request->programId;
 				$semesterId = $request->semesterId;
 				$termId = $request->termId;
-				$reportData = ReportModel::getTermReport($studentId,$programId,$semesterId,$termId);
+				$reportData = ReportModel::getTermReport($userId,$programId,$semesterId,$termId);
 				if($reportData)
 				{
 					$overAllPercentage = 0;
@@ -281,11 +290,11 @@ class ReportController extends BaseController
 			}
 			else
 			{
-				$studentId = Auth::user()->id;
+				$userId = Auth::user()->id;
 				$programId = $request->programId;
 				$semesterId = $request->semesterId;
 				$termId = $request->termId;
-				$reportData = ReportModel::getAttendanceReport($studentId,$programId,$semesterId,$termId);
+				$reportData = ReportModel::getAttendanceReport($userId,$programId,$semesterId,$termId);
 				if($reportData)
 				{
 					$attendanceLists = [];

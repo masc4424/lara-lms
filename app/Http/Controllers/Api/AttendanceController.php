@@ -102,13 +102,16 @@ class AttendanceController extends BaseController
           if(isset($response['success']) && $response['success'])
           {
             $detectedUsers = $response['msg'];
+            if(!$detectedUsers) {
+              return $this->sendError('Incorrect Pictures', 403);
+            }
             foreach($classStudents as $student)
             {
-              $key = array_search($student->user_id, array_column($response['msg'], 'ext_img_id'));
-              if($key && $key >= 0) {
-                $attendance_type = $detectedUsers[$key]['present'];
-              } else {
+              $key = array_search($student->user_id, array_column($detectedUsers, 'ext_img_id'));
+              if($key === false) {
                 $attendance_type = false;
+              } else {
+                $attendance_type = $detectedUsers[$key]['present'];
               }
               if(file_exists(AWS_PATH.'/profile_img/'.$student->user_img)) {
 								$user_img = URL::to('').AWS_PATH_SHOW.'/profile_img/'.$student->user_img;
