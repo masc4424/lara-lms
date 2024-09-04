@@ -60,7 +60,7 @@ class UserController extends Controller
   */
   public function index(Request $request)
   {
-    $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+    $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
     if ($request->ajax()) {
       try {
         sleep(1);
