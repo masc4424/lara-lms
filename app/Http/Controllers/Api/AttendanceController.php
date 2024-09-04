@@ -145,7 +145,7 @@ class AttendanceController extends BaseController
                   "student_uid" => (string)$identification_number,
                   "student_name" => (string)$full_name,
                   "student_image" => $student['recognized'] ? $student['recognized'] : $student['unrecognized'],
-                  "present" => $student['present']
+                  "present" => 'Absent'
                 ];
               }
             }

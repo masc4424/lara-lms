@@ -188,7 +188,7 @@ class TeacherController extends Controller
   }
 
  
-  public function assessment(Request $request,$assign_exam_teacher_student_id)
+  public function assessment_old(Request $request,$assign_exam_teacher_student_id)
   {
 
     //dd($assign_exam_teacher_student_id);
@@ -261,26 +261,13 @@ class TeacherController extends Controller
     //return view('teacher.assessment', $this->data);
   }
 
-  public function assessment_new(Request $request,$assign_exam_teacher_student_id)
+  public function assessment(Request $request,$assign_exam_teacher_student_id)
   {
-    $teacherId = Auth::User()->id;
-    $exam_summary = AssignExamTeacherStudentModel::join('adm_tran_assign_exam_student as aes','aes.assign_exam_student_id','adm_tran_assign_exam_teacher_student.assign_exam_student_id')
-                                                ->join('adm_tran_assign_exam_teacher as aet','aet.assign_exam_teacher_id','adm_tran_assign_exam_teacher_student.assign_exam_teacher__id')
-                                                ->join('adm_tran_examination as e','e.examination_id','adm_tran_assign_exam_teacher_student.examination_id')
-                                                ->join('adm_mst_examination_configuration AS ec', 'ec.examination_configuration_id', '=', 'e.exam_configuration_id')
-                                                ->join('adm_mst_examination_name as c','c.examination_name_id','e.examination_name_id')
-                                                ->join('users as ut','ut.id','aet.teacher_id')
-                                                ->join('users as us','us.id','aes.student_id')
-                                                ->select('us.fname','us.lname','c.name as course_title','e.examination_id','e.name as exam_name','aes.assign_exam_student_id','aes.all_question_one_file_upload','aes.annoted_file','adm_tran_assign_exam_teacher_student.assign_exam_teacher_student_id')
-                                                ->where('adm_tran_assign_exam_teacher_student.assign_exam_teacher_student_id',$assign_exam_teacher_student_id)
-                                                ->first();
-    //dd($exam_summary->toArray());
-    $this->data['exam_summary'] = $exam_summary;
-    $this->data['pdf_file'] = '';
-    $this->data['question_groups'] = [];
-    $this->data['questions'] = [];
-    $this->data['assignExamStudentId'] = $exam_summary->assign_exam_student_id;
-    return view('evaluation.marking',$this->data);
+    $assign_exam_student_id =  DB::table('adm_tran_assign_exam_teacher_student as aets')
+                      ->join('adm_tran_assign_exam_student as aes','aes.assign_exam_student_id','aets.assign_exam_student_id')
+                      ->where('aets.assign_exam_teacher_student_id',$assign_exam_teacher_student_id)
+                      ->first('aes.assign_exam_student_id')->assign_exam_student_id;
+    return redirect(Route('examination.evaluation_marking',$assign_exam_student_id));
   }
 
   public function addFeedback(Request $request,$assign_exam_teacher_student_id,$question_id)

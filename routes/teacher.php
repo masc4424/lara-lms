@@ -408,7 +408,7 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 Route::get('teacher/dashboard', 'TeacherController@index')->name('teacher.dashboard');
 Route::any('teacher/getExamAjax', 'TeacherController@getExamAjax')->name('teacher.getExamAjax');
 Route::post('teacher/search-papers','TeacherController@search_papers')->name('teacher.searchpapers');
-Route::get('teacher/assessment/{id}','TeacherController@assessment_new')->name('teacher.assessment');
+Route::get('teacher/assessment/{id}','TeacherController@assessment')->name('teacher.assessment');
 Route::any('teacher/assessment/add_feedback/{assign_exam_teacher_student_id}/{id}','TeacherController@addFeedback')->name('teacher.add_feedback');
 Route::any('teacher/assessment-store/{id}','TeacherController@assessmentStore')->name('teacher.assessment-store');
 Route::get('teacher/reports-analytics', 'TeacherController@reports_analytics')->name('teacher.reportsandanalytics');

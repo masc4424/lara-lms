@@ -21,81 +21,69 @@ class ExaminationMarkingController extends Controller
 {
   public function evaluation_marking(Request $request, $id)
   {
-
     if(!permissionCheck(['exam_management','All Permission'])){
       //return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
     }
     $teacherId = Auth::User()->id;
     $assignExamStudentId = $id;
-    $exam_summary = DB::table(function ($query) use($assignExamStudentId) {
-      $query->select(
-              'aes.assign_exam_student_id',
-              'aes.all_question_one_file_upload',
-              'aes.annoted_file',
-              'aes.examination_schedule_details_id',
-              'frqp.registration_no',
-              'e.examination_id',
-              'e.exam_configuration_id',
-              'qps.name AS question_paper_set',
-              'ec.total_marks',
-              DB::raw('SUM(IF(rd.result_details_id, 1, 0)) AS total_checked'),
-              DB::raw('COALESCE(SUM(rd.weightage), 0) AS student_score')
-          )
-          ->from('adm_tran_assign_exam_student AS aes')
-          ->join('adm_tran_examination AS e', 'e.examination_id', '=', 'aes.examination_id')
-          ->join('adm_mst_examination_configuration AS ec', 'ec.examination_configuration_id', '=', 'e.exam_configuration_id')
-          ->leftJoin('adm_tran_result_details AS rd', 'rd.assign_exam_student_id', '=', 'aes.assign_exam_student_id')
-          ->join('adm_mst_question_paper_set AS qps', 'qps.question_paper_set_id', '=', 'e.set_name_id')
-          ->join('adm_tran_foil_registration_question_papper AS frqp', 'frqp.foil_registration_question_papper_id', '=', 'aes.foil_registration_question_papper_id')
-          ->where('aes.assign_exam_student_id', '=', $assignExamStudentId)
-          ->groupBy('e.examination_id');
-        }, 't1')
-        ->join('adm_mst_examination_configuration_details AS ecd', 'ecd.examination_configuration_id', '=', 't1.exam_configuration_id')
-        ->join('courses AS c', 'c.id', '=', 'ecd.course_id')
-        ->join('adm_tran_examination_schedule_details AS esd', 'esd.examination_schedule_details_id', '=', 't1.examination_schedule_details_id')
-        ->join('adm_tran_examination_schedule AS es', 'es.examination_schedule_id', '=', 'esd.examination_schedule_id')
-        ->join('adm_mst_examination_name AS en', 'en.examination_name_id', '=', 'es.examination_name_id')
-        ->join('adm_tran_exam_schedule_student AS ess', function ($join) {
-            $join->on('ess.examination_schedule_id', '=', 'es.examination_schedule_id')
-                ->on('ess.registration_no', '=', 't1.registration_no');
-        })
-        ->select(
-            't1.*',
-            DB::raw('SUM(ecd.max_attempt_question) AS total_question'),
-            DB::raw('GROUP_CONCAT(DISTINCT c.title) AS course_name'),
-            'es.schedule_title',
-            'en.name AS examination_name',
-            'ess.full_name AS student_name'
+    $exam_method = AssignExamStudentModel::join('adm_tran_examination as e', 'e.examination_id', '=', 'adm_tran_assign_exam_student.examination_id')->first('e.exam_method')->exam_method;
+    if($exam_method == 'on') {
+      $exam_summary = DB::table(function ($query) use($assignExamStudentId) {
+        $query->select(
+          'us.full_name as student_name',
+          'c.name as course_title',
+          'e.examination_id',
+          'e.exam_configuration_id',
+          'e.name as exam_name',
+          'en.name as examination_name',
+          'ec.total_marks',
+          'aes.assign_exam_student_id',
+          'aes.all_question_one_file_upload',
+          'aes.annoted_file',
+          'aets.assign_exam_teacher_student_id',
+          DB::raw("'Assessment' AS schedule_title, '0' AS examination_schedule_details_id, 'Set 1' AS question_paper_set, '0' AS registration_no, SUM(IF(rd.result_details_id, 1, 0)) AS total_checked, COALESCE(SUM(rd.weightage), 0) AS student_score")
         )
-        ->first();
+        ->from('adm_tran_assign_exam_teacher_student AS aets')
+        ->join('adm_tran_assign_exam_student as aes','aes.assign_exam_student_id','aets.assign_exam_student_id')
+        ->join('adm_tran_assign_exam_teacher as aet','aet.assign_exam_teacher_id','aets.assign_exam_teacher__id')
+        ->join('adm_tran_examination as e','e.examination_id','aets.examination_id')
+        ->join('adm_mst_examination_name as en', 'en.examination_name_id', '=', 'e.examination_name_id')
+        ->join('adm_mst_examination_configuration AS ec', 'ec.examination_configuration_id', '=', 'e.exam_configuration_id')
+        ->join('adm_mst_examination_name as c','c.examination_name_id','e.examination_name_id')
+        ->join('users as ut','ut.id','aet.teacher_id')
+        ->join('users as us','us.id','aes.student_id')
+        ->leftJoin('adm_tran_result_details AS rd', 'rd.assign_exam_student_id', '=', 'aes.assign_exam_student_id')
+        ->where('aes.assign_exam_student_id', '=', $assignExamStudentId);
+      }, 't1')
+      ->join('adm_mst_examination_configuration_details AS ecd', 'ecd.examination_configuration_id', '=', 't1.exam_configuration_id')
+      ->join('courses AS c', 'c.id', '=', 'ecd.course_id')
+      ->select(
+        't1.*',
+        DB::raw('SUM(ecd.max_attempt_question) AS total_question'),
+        DB::raw('GROUP_CONCAT(DISTINCT c.title) AS course_name')
+      )
+      ->first();
 
-        
-        $question_groups = DB::table('adm_mst_examination_configuration_details as ecd')
-        ->select(
-          'ecd.examination_configuration_details_id',
-          'ecd.group_name',
-          'ecd.max_attempt_question'
-        )
-        ->join('adm_mst_examination_configuration', 'adm_mst_examination_configuration.examination_configuration_id', '=', 'ecd.examination_configuration_id')
-        ->join('adm_tran_examination', 'adm_tran_examination.exam_configuration_id', '=', 'adm_mst_examination_configuration.examination_configuration_id')
-        ->where('adm_tran_examination.examination_id', $exam_summary->examination_id)
-        ->get();
-        
-        $questions = DB::table('adm_tran_examination_question as eq')
-        ->select(
-          'eq.examination_question_id',
-          'eq.examination_configuration_details_id',
-          'eq.question_id',
-          DB::raw("CONCAT(qsr.sl_no,'.',COALESCE(CONCAT(qlable.lebel_txt,'.'), ''),eq.off_line_question_sl) AS label_text"),
-          'q.question_txt',
-          'q.question_type_id',
-          'eq.weightage',
-          'eq.negative_marks',
-          DB::raw('IF(rd.result_details_id, 1, 0) AS question_checked'),
-          'rd.weightage as student_score'
-        )
-        ->join('adm_off_line_question_lebel as qlable', 'qlable.off_line_question_lebel_id', '=', 'eq.off_line_question_lebel_id')
-        ->join('adm_off_line_question_sl as qsr', 'qsr.off_line_question_sl_id', '=', 'qlable.off_line_question_sl_id')
+      $question_groups =  DB::table('adm_mst_examination_configuration_details as ecd')
+            ->join('adm_tran_examination_question as eq', 'eq.examination_configuration_details_id', '=', 'ecd.examination_configuration_details_id')
+            ->join('adm_tran_question as q', 'q.question_id', '=', 'eq.question_id')
+            ->join('adm_mst_examination_configuration', 'adm_mst_examination_configuration.examination_configuration_id', '=', 'ecd.examination_configuration_id')
+            ->join('adm_tran_examination', 'adm_tran_examination.exam_configuration_id', '=', 'adm_mst_examination_configuration.examination_configuration_id')
+            ->where('q.question_type_id', 6)
+            ->where('adm_tran_examination.examination_id', $exam_summary->examination_id)
+            ->groupBy('ecd.examination_configuration_details_id')
+            ->select(
+              'ecd.examination_configuration_details_id',
+              'ecd.group_name',
+              'ecd.max_attempt_question'
+            )
+            ->get();
+      $questions =  DB::table('adm_tran_student_examination as se')
+        ->join('adm_tran_examination_question AS eq', function ($join) use($exam_summary) {
+          $join->on('se.examination_configuration_details_id', '=', 'eq.examination_configuration_details_id')
+            ->on('se.question_id', '=', 'eq.question_id')
+            ->where('se.assign_exam_student_id', $exam_summary->assign_exam_student_id);
+        })
         ->join('adm_tran_question as q', 'q.question_id', '=', 'eq.question_id')
         ->leftJoin('adm_tran_result_details AS rd', function ($join) use($exam_summary) {
           $join->on('rd.examination_configuration_details_id', '=', 'eq.examination_configuration_details_id')
@@ -103,7 +91,102 @@ class ExaminationMarkingController extends Controller
               ->where('rd.assign_exam_student_id', $exam_summary->assign_exam_student_id);
         })
         ->where('eq.examination_id', $exam_summary->examination_id)
+        ->where('q.question_type_id', 6)
+        ->orderBy('se.sequence_number')
+        ->select(
+          'eq.examination_question_id',
+          'eq.examination_configuration_details_id',
+          'eq.question_id',
+          'se.sequence_number as label_text',
+          'q.question_txt',
+          'q.question_type_id',
+          'eq.weightage',
+          'eq.negative_marks',
+          DB::raw('IF(rd.result_details_id, 1, 0) AS question_checked'),
+          'rd.weightage as student_score'
+        )
         ->get();
+    } else {
+      $exam_summary = DB::table(function ($query) use($assignExamStudentId) {
+        $query->select(
+                'aes.assign_exam_student_id',
+                'aes.all_question_one_file_upload',
+                'aes.annoted_file',
+                'aes.examination_schedule_details_id',
+                'frqp.registration_no',
+                'e.examination_id',
+                'e.exam_configuration_id',
+                'qps.name AS question_paper_set',
+                'ec.total_marks',
+                DB::raw('SUM(IF(rd.result_details_id, 1, 0)) AS total_checked'),
+                DB::raw('COALESCE(SUM(rd.weightage), 0) AS student_score')
+            )
+            ->from('adm_tran_assign_exam_student AS aes')
+            ->join('adm_tran_examination AS e', 'e.examination_id', '=', 'aes.examination_id')
+            ->join('adm_mst_examination_configuration AS ec', 'ec.examination_configuration_id', '=', 'e.exam_configuration_id')
+            ->leftJoin('adm_tran_result_details AS rd', 'rd.assign_exam_student_id', '=', 'aes.assign_exam_student_id')
+            ->join('adm_mst_question_paper_set AS qps', 'qps.question_paper_set_id', '=', 'e.set_name_id')
+            ->join('adm_tran_foil_registration_question_papper AS frqp', 'frqp.foil_registration_question_papper_id', '=', 'aes.foil_registration_question_papper_id')
+            ->where('aes.assign_exam_student_id', '=', $assignExamStudentId)
+            ->groupBy('e.examination_id');
+          }, 't1')
+          ->join('adm_mst_examination_configuration_details AS ecd', 'ecd.examination_configuration_id', '=', 't1.exam_configuration_id')
+          ->join('courses AS c', 'c.id', '=', 'ecd.course_id')
+          ->join('adm_tran_examination_schedule_details AS esd', 'esd.examination_schedule_details_id', '=', 't1.examination_schedule_details_id')
+          ->join('adm_tran_examination_schedule AS es', 'es.examination_schedule_id', '=', 'esd.examination_schedule_id')
+          ->join('adm_mst_examination_name AS en', 'en.examination_name_id', '=', 'es.examination_name_id')
+          ->join('adm_tran_exam_schedule_student AS ess', function ($join) {
+              $join->on('ess.examination_schedule_id', '=', 'es.examination_schedule_id')
+                  ->on('ess.registration_no', '=', 't1.registration_no');
+          })
+          ->select(
+              't1.*',
+              DB::raw('SUM(ecd.max_attempt_question) AS total_question'),
+              DB::raw('GROUP_CONCAT(DISTINCT c.title) AS course_name'),
+              'es.schedule_title',
+              'en.name AS examination_name',
+              'ess.full_name AS student_name'
+          )
+          ->first();
+  
+          
+          $question_groups = DB::table('adm_mst_examination_configuration_details as ecd')
+          ->select(
+            'ecd.examination_configuration_details_id',
+            'ecd.group_name',
+            'ecd.max_attempt_question'
+          )
+          ->join('adm_mst_examination_configuration', 'adm_mst_examination_configuration.examination_configuration_id', '=', 'ecd.examination_configuration_id')
+          ->join('adm_tran_examination', 'adm_tran_examination.exam_configuration_id', '=', 'adm_mst_examination_configuration.examination_configuration_id')
+          ->where('adm_tran_examination.examination_id', $exam_summary->examination_id)
+          ->get();
+          
+          $questions = DB::table('adm_tran_examination_question as eq')
+          ->select(
+            'eq.examination_question_id',
+            'eq.examination_configuration_details_id',
+            'eq.question_id',
+            DB::raw("CONCAT(qsr.sl_no,'.',COALESCE(CONCAT(qlable.lebel_txt,'.'), ''),eq.off_line_question_sl) AS label_text"),
+            'q.question_txt',
+            'q.question_type_id',
+            'eq.weightage',
+            'eq.negative_marks',
+            DB::raw('IF(rd.result_details_id, 1, 0) AS question_checked'),
+            'rd.weightage as student_score'
+          )
+          ->join('adm_off_line_question_lebel as qlable', 'qlable.off_line_question_lebel_id', '=', 'eq.off_line_question_lebel_id')
+          ->join('adm_off_line_question_sl as qsr', 'qsr.off_line_question_sl_id', '=', 'qlable.off_line_question_sl_id')
+          ->join('adm_tran_question as q', 'q.question_id', '=', 'eq.question_id')
+          ->leftJoin('adm_tran_result_details AS rd', function ($join) use($exam_summary) {
+            $join->on('rd.examination_configuration_details_id', '=', 'eq.examination_configuration_details_id')
+                ->on('rd.question_id', '=', 'eq.question_id')
+                ->where('rd.assign_exam_student_id', $exam_summary->assign_exam_student_id);
+          })
+          ->where('eq.examination_id', $exam_summary->examination_id)
+          ->get();
+    }
+
+    
     $serial_questions = [];
     foreach($question_groups as $question_group)
     {
@@ -204,7 +287,7 @@ class ExaminationMarkingController extends Controller
         {
           $result_final_object->update($update_tab2_inputs);
         }
-        else
+        else if($examination_schedule_details_id > 0)
         {
           DB::table('adm_tran_tab2')->insert($insert_tab2_inputs);
         }
