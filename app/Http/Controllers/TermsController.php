@@ -83,9 +83,9 @@ class TermsController extends Controller
 													// $btn .= '<a href="'.route('terms.autoAssignActiveCourse',$row->term_id).'" class="dropdown-item auto-assign-active-course1" data-id="'.$row->term_id.'" data-action="'.route('terms.autoAssignActiveCourse',$row->term_id).'">Auto Assign Active Course</a>';
 													//$btn .= '<div class="dropdown-divider"></div>';
 
-                          if(permissionCheck(['student_enroll','All Permission'])) {
-                            $btn.= '<div class="dropdown-divider"></div>';
-                          }
+                          // if(permissionCheck(['student_enroll','All Permission'])) {
+                          //   $btn.= '<div class="dropdown-divider"></div>';
+                          // }
                           if(permissionCheck(['student_enroll','All Permission'])) {
                             $btn.= '<a href="'.route('course.autoStudentCourseAssign', ['term',$row->term_id]).'" class="dropdown-item change-status">Auto Assign Student to Course </a>';
                           }
