@@ -96,6 +96,7 @@ $(function () {
           } 
         },
         error: function(XMLHttpRequest, textStatus, errorThrown) {
+          $('#publish-button').prop('disabled', false);
           toastr.error("Something went wrong! Please try again");
         }
       });

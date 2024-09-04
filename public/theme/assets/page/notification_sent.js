@@ -41,7 +41,7 @@ $(function () {
             var $status_number = full['is_sent'];
             var $status = {
               'y': { title: 'Sent', class: ' bg-label-success' },
-              'n': { title: 'Pending', class: ' bg-label-danger' },
+              'n': { title: 'Pending', class: ' bg-label-warning' },
             };
             if (typeof $status[$status_number] === 'undefined') {
               return data;

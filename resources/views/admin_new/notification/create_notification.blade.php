@@ -46,11 +46,11 @@
                     <label class="form-check-label" for="chk_staff"> Staff </label>
                 </div>
                 <div class="form-check">
-                    <input class="form-check-input" type="checkbox" value="y" name="is_teacher" id="chk_teacher">
+                    <input class="form-check-input" type="checkbox" value="y" name="is_teacher" id="chk_teacher" checked>
                     <label class="form-check-label" for="chk_teacher"> Teacher </label>
                 </div>
                 <div class="form-check">
-                    <input class="form-check-input" type="checkbox" value="y" name="is_student" id="chk_student">
+                    <input class="form-check-input" type="checkbox" value="y" name="is_student" id="chk_student" checked>
                     <label class="form-check-label" for="chk_student"> Student </label>
                 </div>
             </div>
@@ -149,13 +149,13 @@
                         </div>
                     </div>
                 </div>
-                <div class="col-md-4 d-none" id="typeDropdown">
+                {{--<div class="col-md-4 d-none" id="typeDropdown">
                     <label class="form-label" for="selectType">From Email Address</label>
                     <select id="selectType" class="form-select color-dropdown select2">
                         <option value="text-primary" selected="">Select Email</option>
                         <option value="text-secondary">no-reply-@adamastech.in</option>
                     </select>
-                </div>
+                </div> --}}
             </div>
             <div class="card-body">
                 <div class="form-check nav-align-top mb-4">
@@ -203,7 +203,7 @@
                                         <div class="dropzone needsclick" id="dropzone-multi">
                                             <div class="dz-message needsclick">
                                                 Drop files here or click to upload
-                                                <span class="note needsclick">(This is just a demo dropzone. Selected files are <span class="fw-medium">not</span> actually uploaded.)</span>
+                                                <span class="note needsclick">(You can only upload one file at once. Make a .zip file if you want to upload multiple files.)</span>
                                             </div>
                                             <div class="fallback">
                                                 <!-- <input name="attachment" type="file" /> -->

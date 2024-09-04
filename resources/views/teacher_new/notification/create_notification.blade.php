@@ -147,13 +147,14 @@
                         </div>
                     </div>
                 </div>
+                {{-- 
                 <div class="col-md-4 d-none" id="typeDropdown">
                     <label class="form-label" for="selectType">From Email Address</label>
                     <select id="selectType" class="form-select color-dropdown select2">
                         <option value="text-primary" selected="">Select Email</option>
                         <option value="text-secondary">no-reply-@adamastech.in</option>
                     </select>
-                </div>
+                </div> --}}
             </div>
             <div class="card-body">
                 <div class="form-check nav-align-top mb-4">
@@ -201,7 +202,7 @@
                                         <div class="dropzone needsclick" id="dropzone-multi">
                                             <div class="dz-message needsclick">
                                                 Drop files here or click to upload
-                                                <span class="note needsclick">(This is just a demo dropzone. Selected files are <span class="fw-medium">not</span> actually uploaded.)</span>
+                                                <span class="note needsclick">(You can only upload one file at once. Make a .zip file if you want to upload multiple files.)</span>
                                             </div>
                                             <div class="fallback">
                                                 <!-- <input name="attachment" type="file" /> -->
@@ -230,7 +231,7 @@
                     <label class="btn btn-outline-primary waves-effect" for="now">Now</label>
                 </div>
             </div>
-            <div class="form-check mt-2 pb-4 pe-4">
+            <div class="form-check mt-2 pb-4 pe-4 col-md-6">
                 <label class="form-check-label" for="schedule_date_time"> Schedule Date & Time </label>
                 <input class="form-control" type="datetime-local" name="send_date_time" id="schedule_date_time" required="required">
             </div>
