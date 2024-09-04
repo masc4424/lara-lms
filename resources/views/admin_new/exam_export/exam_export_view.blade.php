@@ -27,20 +27,20 @@
     <table class="datatables-basic table">
       <thead>
         <tr>
-          <th>Group Name</th>
-          <th>Full Name</th>
-          <th>Email</th>
-          <th>Assign exam student id</th>
-          <th>Exam Name</th>
-          <th>Exam Subject</th>
-          <th>Full Marks</th>
-          <th>Score</th>
-          <th>Get marks gross</th>
-          <th>Negative Marks</th>
-          <th>Get correct</th>
-          <th>Not attempted</th>
-          <th>Total question</th>
-          <th>Get incorrect</th>
+          <th>group_name</th>
+          <th>full_name</th>
+          <th>email</th>
+          <th>assign_exam_student_id</th>
+          <th>exam_name</th>
+          <th>exam_subject</th>
+          <th>full_mask</th>
+          <th>score</th>
+          <th>get_marks_gross</th>
+          <th>negative_marks</th>
+          <th>get_correct</th>
+          <th>not_attempted</th>
+          <th>total_question</th>
+          <th>get_incorrect</th>
         </tr>
       </thead>
       <tbody>
