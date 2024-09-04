@@ -27,12 +27,12 @@
     <table class="datatables-basic table">
       <thead>
         <tr>
-          <th>User Id</th>
-          <th>Full Name</th>
-          <th>Email</th>
-          <th>Class Name</th>
-          <th>Section Name</th>
-          <th>Exam Name</th>
+          <th>user_id</th>
+          <th>full_name</th>
+          <th>email</th>
+          <th>class_name</th>
+          <th>section_name</th>
+          <th>exam_name</th>
         </tr>
       </thead>
       <tbody>
