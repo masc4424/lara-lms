@@ -142,6 +142,15 @@ class NotificationPanelController extends Controller
     {
         if($request->isMethod('post')) 
         {  
+            $rule  =  array(
+				'msg_title' => 'required',
+                'msg_body' => 'required'
+			);
+            $validator = Validator::make($request->all(),$rule);
+			if($validator->fails()) {
+				return \Response::json(['errors'=>$validator->errors()]);
+			}
+
             $filename = '';
             try {
                 DB::beginTransaction();
