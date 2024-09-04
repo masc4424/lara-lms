@@ -137,7 +137,7 @@ class GetPermissionLabeHelperl
                         })
                         ->where('p.spacial_case','n')
                         ->where('p.parents_id',$parent_id)
-                        ->select('p.id','p.name','p.label_name','rhp.permission_id')
+                        ->select('p.id','p.name','p.label_name','p.description','rhp.permission_id')
                         ->orderBy('p.ordering','asc')
                         ->get();
             return $result;
@@ -152,7 +152,7 @@ class GetPermissionLabeHelperl
                         })
                         ->where('rhp.role_id',$client_role)
                         ->where('p.parents_id',$parent_id)
-                        ->select('p.id','p.name','p.label_name','rhp1.permission_id')
+                        ->select('p.id','p.name','p.label_name','p.description','rhp1.permission_id')
                         ->orderBy('p.ordering','asc')
                         ->get();
             return $result;
