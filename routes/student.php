@@ -121,7 +121,7 @@ Route::group(['namespace' => 'Student', 'prefix' => 'student'], function()
     });
 
 
-    
+    Route::get('/apply_course','ApplyCourseController@courseList')->name('student.apply_course.index');
 
 
 });

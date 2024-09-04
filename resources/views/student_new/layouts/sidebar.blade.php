@@ -16,6 +16,13 @@
     </a>
   </li>
 
+  <li class="menu-item {{ Nav::hasSegment('apply_course', 2, 'active open') }}">
+    <a href="{{route('student.apply_course.index')}}" class="menu-link">
+      <i class="menu-icon tf-icons ti ti-hand-finger" aria-hidden="true"></i>
+      <div data-i18n="{{  __('adminstaticword.ApplyForCourse') }}">{{ __('adminstaticword.ApplyForCourse') }}</div>
+    </a>
+  </li>
+
   <li class="menu-item {{ Nav::isRoute('myexams.show') }}">
     <a href="{{route('myexams.show')}}" class="menu-link">
       <i class="menu-icon tf-icons ti ti-clipboard-check" aria-hidden="true"></i>
