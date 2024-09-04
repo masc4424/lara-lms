@@ -1424,4 +1424,7 @@ return [
     'meaning_of_permission' => 'Meaning of permission',
     'user_img_sync_with_ai' => 'Profile Image sync with AI',
     'user_attendance_with_ai' => 'User Attendance with AI',
+    'ShowFilescourse_criteria' => 'Course Criteria',
+    'Course_criteria' => 'Course Criteria',
+    'Core' => 'Core',
 ];
