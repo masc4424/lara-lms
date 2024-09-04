@@ -36,12 +36,14 @@ class UniversityProgramModel extends Model
     {
         $client_id = Auth::User()->client_id;
         $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
-        $result = UniversityProgramModel::where('client_id',$client_id)->where('is_active','y');
+        $result = UniversityProgramModel::join('adm_tran_academic_struct as acs','acs.academic_struct_id','adm_mst_university_program.academic_struct_id')
+
+        ->where('adm_mst_university_program.client_id',$client_id)->where('adm_mst_university_program.is_active','y');
         if(!empty($parentChildAccount))
         {
         $result = $result->whereIn('adm_mst_university_program.academic_struct_id',$parentChildAccount);
         }
-        $result = $result->get();
+        $result = $result->select('adm_mst_university_program.*','acs.name as dept_name')->get();
         return $result;
     }
 

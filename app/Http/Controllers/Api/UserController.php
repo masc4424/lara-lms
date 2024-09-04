@@ -13,6 +13,7 @@ use Validator;
 use Hash;
 
 use App\User;
+use App\Models\Api\AiAttendanceModel;
 
 class UserController extends BaseController
 {
@@ -80,6 +81,8 @@ class UserController extends BaseController
 				$filename = time().'.'.$extension;
 				// File upload location
 				$location = AWS_PATH.'/profile_img/';
+        //Sync with AI
+        $response = AiAttendanceModel::syncProfileImageToAI(Auth::user()->id,$request->file('profile_image'));
 				// Upload file
 				$file->move($location,$filename);
 				// Remove if file exist
@@ -91,6 +94,7 @@ class UserController extends BaseController
 				//Update DB Data
 				$updateData = array(
 					'user_img' => $filename,
+          'user_img_sync_with_ai' => (isset($response['success']) && $response['success']) ? 'y' : 'n',
 					'updated_by' => Auth::user()->id
 				);
 				//Update Query

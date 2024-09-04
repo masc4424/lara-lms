@@ -106,7 +106,7 @@ class RoutineController extends BaseController
             "student_uid" => (string)$student->identification_number,
             "student_name" => (string)$student->full_name,
             "student_image" => $user_img,
-            "present" => $student->attendence_type=='1' ? true : false
+            "present" => (string)$student->attendence_type
           );
         }
         return $this->sendResponse($this->data,'', 'array');

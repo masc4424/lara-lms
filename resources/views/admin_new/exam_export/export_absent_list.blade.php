@@ -30,7 +30,8 @@
       <div class="card-body">
         <div class="border p-3" id="section-block">
           <div class="form-group">
-            <select id="examination_id" name="examination_id[]" class="form-select select2" data-allow-clear="true" multiple>
+            <select id="examination_id" name="examination_id[]" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Examinations') }}" multiple>
+              <option value="">Select {{ __('adminstaticword.Examinations') }}</option>
                 @foreach($examinations as $val)
                   <option value="{{$val->examination_id}}">{{$val->name}}</option>
                 @endforeach
@@ -45,4 +46,7 @@
   </div>                
 </div>
 </form>
+@endsection
+@section('scripts')
+<script src='{{asset(theme."assets/page/sms_data_excenge.js?v=".time())}}'></script>
 @endsection

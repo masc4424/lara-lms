@@ -635,6 +635,7 @@ $(function () {
       term_id : $('#term_id').val(),
       university_program_id : $('#university_program_id').val(),
       program_id : $('#program_id').val(),
+      account : $('#account').val(),
       
       datatable:true
     };
