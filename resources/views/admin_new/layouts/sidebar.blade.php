@@ -275,18 +275,18 @@
       </li>
       @endif
 
-
+      @if(permissionCheck(['application_course_list','All Permission']))
+      <li class="menu-item">
+        <a href="{{route('application_course.index')}}" class="menu-link">
+          <i class="menu-icon tf-icons ti ti-hand-finger" aria-hidden="true"></i>
+          <div data-i18n="{{  __('adminstaticword.ApplyForCourse') }}">{{ __('adminstaticword.ApplicationCourseForStudent') }}</div>
+        </a>
+      </li>
+      @endif
 
     </ul>
   </li>
   @endif
-
-  <li class="menu-item {{ Nav::hasSegment('application_course', 2, 'active open') }}">
-    <a href="{{route('application_course.index')}}" class="menu-link">
-      <i class="menu-icon tf-icons ti ti-hand-finger" aria-hidden="true"></i>
-      <div data-i18n="{{  __('adminstaticword.ApplyForCourse') }}">{{ __('adminstaticword.ApplicationCourseForStudent') }}</div>
-    </a>
-  </li>
 
   <!-- Routine -->
   @if(permissionCheck(['omp.index','routine_schedule','routine','holiday_list','All Permission']))
