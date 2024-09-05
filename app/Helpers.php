@@ -264,6 +264,7 @@
         ->join('adm_trn_notification_messages as nm', 'nm.notification_header_id', '=', 'nh.notification_header_id')
         ->join('users as u', 'u.id', '=', 'adm_trn_notification_users.user_id')
         ->where('adm_trn_notification_users.is_seen', 'n')
+        ->where('adm_trn_notification_users.is_sent', 'y')
         ->where('nh.platform', 's')
         ->where('adm_trn_notification_users.client_id', Auth::user()->client_id)
         ->where('adm_trn_notification_users.user_id', Auth::user()->id)

@@ -1431,5 +1431,11 @@ return [
 
     'ShowFilescourse_criteria' => 'Course Criteria',
     'Course_criteria' => 'Course Criteria',
-    'Core' => 'Core'
+    'Core' => 'Core',
+    'SMS_Publish_Result' => 'SMS Publish Result',
+    'SMS_Exchange_Process_Completed' => 'SMS Exchange Process Completed',
+    'SMS_Process_Data' => 'SMS Process Data',
+    'SMS_Gate_Data' => 'SMS Gate Data',
+    'SMS_Gate_Data' => 'SMS Gate Data',
+    'Initial' => 'Initial',
 ];
