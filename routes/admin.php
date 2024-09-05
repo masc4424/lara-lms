@@ -799,6 +799,7 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
                 Route::any('paste-content','CourseContentController@paste_content')->name('course.paste_content');
                 Route::any('undo-content','CourseContentController@undo_content')->name('course.undo_content');
                 Route::post('/change-content-status','CourseContentController@change_content_status')->name('course.content_change_status');
+                Route::post('/update-order','CourseStructureOrderingController@updateOrder')->name('course.update_order');
             });
 
             Route::prefix('students')->group(function (){
@@ -1016,6 +1017,9 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
             Route::any('/export_absent_view','ExamSetupController@exam_export_absent_view')->name('reports.export_absent_view');
 
 
+            Route::get('/student_course_allocation','StudentController@student_course_allocation')->name('reports.student_course_allocation');
+
+
             Route::prefix('permission')->group(function(){
                 Route::any('/meaning_of_permission','PermissionController@meaning_of_permission')->name('permission.meaning_of_permission');
 
@@ -1094,6 +1098,8 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
             Route::any('/bulkedit_teacher/{id}', 'BulkImportContoller@bulkEdit_teacher')->name('bulkimport.bulkedit_teacher');
             Route::any('/bulkedit_student/{id}', 'BulkImportContoller@bulkEdit_student')->name('bulkimport.bulkEdit_student');
             Route::any('/bulkEdit_program/{id}', 'BulkImportContoller@bulkEdit_program')->name('bulkimport.bulkEdit_program');
+
+            Route::any('/bulkEdit_course_criteria/{id}', 'BulkImportContoller@bulkEdit_course_criteria')->name('bulkimport.bulkEdit_course_criteria');
 
             Route::any('/bulkEdit_question/{id}', 'BulkImportContoller@bulkEdit_question')->name('bulkimport.bulkEdit_question');
 

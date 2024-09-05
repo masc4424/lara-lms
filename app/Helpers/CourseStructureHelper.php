@@ -135,10 +135,10 @@ class CourseStructureHelper
               {
                 $content_route = ($content['code']=='link' && !in_array($user_type,['s','sv'])) ? $content['media_content'] : route($route_view_content,[$course_id,$content['course_structure_content_session_id']]);
                 $content_route_target = ($content['code']=='link') ? 'target="_blank"' : '';
-                CourseStructureHelper::$html .= '<div class="card accordion-item border">
+                CourseStructureHelper::$html .= '<div class="card accordion-item border" data-course-id="' . $course_id . '" data-sorting-type="content" data-parent-id="' . $content['course_structure_id'] . '" data-session-id="' . $content['course_structure_content_session_id'] . '">
                                                   <div class="accordion-header d-flex align-items-center justify-content-between text-truncate">
                                                     <div class="d-flex align-items-center">
-                                                      <i class="ti ti-grip-vertical ti-sm ms-3"></i>';
+                                                      <i class="ti ti-grip-vertical ti-sm ms-3 drag-handle cursor-move"></i>';
                                                       if(!in_array($user_type,['s','sv']))
                                                       {
                                                       CourseStructureHelper::$html .= '<div class="form-check ms-2">
@@ -270,9 +270,9 @@ class CourseStructureHelper
         if (isset($branch[$parentId])) {
             CourseStructureHelper::$html .= '<div class="accordion">';
             foreach ($branch[$parentId] as $keyBranch => $itemBranch) {
-                CourseStructureHelper::$html .= '<div class="card accordion-item border">
+                CourseStructureHelper::$html .= '<div class="card accordion-item border" data-course-id="'.$itemBranch['course_id'].'" data-sorting-type="structure" data-parent-id="'.$itemBranch['parent_course_structure_id'].'" data-item-id="'.$itemBranch['course_structure_id'].'">
                                                     <div class="accordion-header d-flex align-items-center flex-grow-1 text-truncate">
-                                                        <i class="ti ti-grip-vertical ti-sm ms-3"></i>
+                                                        <i class="ti ti-grip-vertical ti-sm ms-3 drag-handle cursor-move"></i>
                                                         <button 
                                                             type="button" 
                                                             class="accordion-button px-2 radio-course-structure collapsed flex-grow-1 text-truncate me-3"
@@ -429,7 +429,7 @@ class CourseStructureHelper
                           {
                               CourseStructureHelper::$html .= '<div class="card accordion-item border">
                                                                   <div class="accordion-header d-flex align-items-center flex-grow-1 text-truncate me-5">
-                                                                  <i class="ti ti-grip-vertical ti-sm ms-3"></i>
+                                                                  <i class="ti ti-grip-vertical ti-sm ms-3 drag-handle cursor-move"></i>
                                                                   <a class="accordion-button px-2 collapsed text-primary" href="'.route($route_view_content,[$itemBranch["course_id"],$content['course_structure_content_session_id']]).'">
                                                                   <i class="ti ti-'.$content['icon'].' ti-sm me-1"></i>
                                                                   '.$content['media_title'].'

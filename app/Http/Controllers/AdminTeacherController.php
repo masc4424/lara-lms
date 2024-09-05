@@ -69,28 +69,26 @@ class AdminTeacherController extends Controller
 
       $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);  
 
-      $users = User::join('model_has_roles as mhr','mhr.model_id','users.id')
-                ->join('roles as r',function($join){
-                $join->on('r.id','mhr.role_id')
-                ->where('is_teacher_spacific','y');
-                })
-                ->join('adm_trn_academic_structure_user_role as asur',function($join){
-                $join->on('asur.user_id','users.id')
-                ->on('r.id','asur.role_id');
-                })
+      $users =  User::join('model_has_roles as mhr','mhr.model_id','users.id')
+                    ->join('roles as r',function($join){
+                    $join->on('r.id','mhr.role_id')
+                    ->where('is_teacher_spacific','y');
+                    })
+                    ->join('adm_trn_academic_structure_user_role as asur',function($join){
+                    $join->on('asur.user_id','users.id')
+                    ->on('r.id','asur.role_id');
+                    })
                     ->leftJoin('adm_trn_client_role as cr','cr.client_role_id','r.client_role_id')
-                   
+                    ->where('users.client_id',Auth::User()->client_id)
                     ->where('users.is_deleted','n');
-
                     if(!empty($parentChildAccount))
-                    {
+                    { 
                       $users = $users->whereIn('asur.academic_struct_id',$parentChildAccount);
                     } 
                     if($request->account)
                     {
                       $users = $users->where('asur.academic_struct_id',$request->account);
                     }   
-
                     if($request->mobile_no)
                     {
                     $users =$users->where('users.mobile','like','%'.$request->mobile_no.'%');
@@ -107,7 +105,6 @@ class AdminTeacherController extends Controller
                     {
                       $users =$users->where('users.status',$request->status);
                     }   
-
                     $users = $users->select('users.*')
                     //->selectRaw("r.name as role_name")
                     ->groupBy('users.id')

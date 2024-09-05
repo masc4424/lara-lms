@@ -700,6 +700,14 @@
           </a>
       </li>
       @endif
+
+    {{--  @if(permissionCheck(['reports.export_absent_list','All Permission']))  !--}}
+      <li class="menu-item {{ Nav::isRoute('reports.export_absent_list') }}">
+          <a href="{{route('reports.student_course_allocation')}}" class="menu-link">
+            <div data-i18n="Student Course Allocation">Student Course Allocation</div>
+          </a>
+      </li>
+    {{--  @endif  !--}}
    
 
 

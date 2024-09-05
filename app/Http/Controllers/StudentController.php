@@ -1362,4 +1362,32 @@ class StudentController extends Controller
     }
   }
 
+
+  public function student_course_allocation(Request $request)
+  {
+
+    $results = DB::table('adm_tran_program_student AS tps')
+    ->join('adm_mst_university_program AS mup', 'mup.university_program_id', '=', 'tps.university_program_id')
+    ->join('users as u','u.id','tps.user_id')
+    ->leftJoin('adm_mst_program as p','p.program_id','tps.program_id')
+    ->leftJoin('adm_trn_term as t','t.term_id','tps.term_id')
+    ->where('tps.is_active','y')  
+    ->select(
+        'u.full_name AS student_name',
+        'u.email AS email',
+        'u.identification_number AS identification_number',
+        'mup.name AS program_name',
+        'p.name as semester_name',
+        't.term_name as term_name'
+        
+
+    )
+    ->get();
+
+    $this->data['student_course'] = $results;
+    return view(view_admin.'.student_report.student_course_allocation_view',$this->data);
+  }
+
+
+
 }

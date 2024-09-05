@@ -93,10 +93,14 @@ class CourseController extends Controller
 
     $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
 
+  
+
 
     if ($request->ajax()) {
       try
       {
+
+
         sleep(1);
         $courses =  Course::join('adm_trn_term','adm_trn_term.term_id','courses.term_id')
                           ->join('adm_mst_university_program_course as upc','upc.mst_courses_id','courses.mst_courses_id')

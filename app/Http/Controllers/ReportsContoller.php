@@ -2317,7 +2317,10 @@ class ReportsContoller extends Controller
 
     public function deptprogramteacher(Request $request,$id)
     {
+        $this->data['terms'] = Terms::getUniversityProgramTerms($id);
+        $leatest_term = count($this->data['terms']) ? $this->data['terms'][0]->term_id : NULL;
 
+        
         $this->data['id'] = $id;
         if ($request->ajax()) {
             try {
@@ -2370,7 +2373,7 @@ class ReportsContoller extends Controller
             $this->data['is_teacher'] = true;
             $this->data['route_list'] = route('reports.deptprogramteacher',$id);
             $this->data['programs'] = ProgramModel::getClientProgram();
-            $this->data['terms'] = Terms::getClientTerms();
+           // $this->data['terms'] = Terms::getClientTerms();
             //dd($this->data['terms']);
 
             return view(view_admin.'.reports.user_teacher', $this->data);
