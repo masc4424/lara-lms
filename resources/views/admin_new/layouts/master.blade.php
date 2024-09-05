@@ -583,6 +583,7 @@ $client_info = App\ClientModel::getPerInfo();
     <script src='{{asset(theme."assets/vendor/libs/ckeditor/ckeditor.js")}}'></script>
     <script src='{{asset(theme."assets/vendor/libs/dropzone/dropzone.js")}}'></script>
     <script src='{{asset(theme."assets/vendor/libs/tagify/tagify.js")}}'></script>
+    <script src='{{asset(theme."assets/vendor/libs/sortablejs/sortable.js")}}'></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.4/MathJax.js?config=TeX-AMS_HTML"></script> 
     <script> var matheditor_enable = '{{$met->matheditor_enable}}'; </script>
     <!-- Main JS -->

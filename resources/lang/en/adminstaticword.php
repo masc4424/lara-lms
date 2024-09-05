@@ -1425,7 +1425,11 @@ return [
     'user_img_sync_with_ai' => 'Profile Image sync with AI',
     'user_attendance_with_ai' => 'User Attendance with AI',
     'ApplyForCourse' => 'Apply For Course',
+
+    'ApplicationCourseForStudent' => 'Application Course For Student',
+    'CourseList' => 'Course List',
+
     'ShowFilescourse_criteria' => 'Course Criteria',
     'Course_criteria' => 'Course Criteria',
-    'Core' => 'Core',
+    'Core' => 'Core'
 ];

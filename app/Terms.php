@@ -106,6 +106,8 @@ class Terms extends Model
     $sql->join('adm_trn_term', 'adm_trn_term.term_id','courses.term_id');
     $sql = $sql->where('courses.client_id',Auth::User()->client_id);
     $sql = $sql->where('up.university_program_id',$university_program_id);
+    $sql=$sql->orderBy('courses.term_id','DESC');
+
     $sql = $sql->groupBy('courses.term_id');
     $result = $sql->get();
     return $result;
