@@ -1012,6 +1012,8 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
 
             Route::any('/exam_export_view/{examination_id}','ExamSetupController@exam_export_view')->name('reports.exam_export_list.exam_export_view');
 
+            Route::post('/change_sms_gate_data_approve_status','ExamSetupController@change_sms_gate_data_approve_status')->name('reports.change_sms_gate_data_approve_status');
+
 
             Route::get('/export_absent_list','ExamSetupController@export_absent_list')->name('reports.export_absent_list');
             Route::any('/export_absent_view','ExamSetupController@exam_export_absent_view')->name('reports.export_absent_view');

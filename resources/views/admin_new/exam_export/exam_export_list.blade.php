@@ -133,7 +133,8 @@
 								<th>{{ __('adminstaticword.Exam') }}</th>
 								<th>{{ __('adminstaticword.Students') }}</th>
 								<th>{{ __('adminstaticword.Schedule') }}</th>
-								<th>{{ __('adminstaticword.Status') }}</th>
+						{{--		<th>{{ __('adminstaticword.Status') }}</th>  !--}}
+                <th>SMS Data Exchange Status</th>
 								<th >{{ __('adminstaticword.Action') }}</th>
 							</tr>
 						</thead>
