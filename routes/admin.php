@@ -799,6 +799,7 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
                 Route::any('paste-content','CourseContentController@paste_content')->name('course.paste_content');
                 Route::any('undo-content','CourseContentController@undo_content')->name('course.undo_content');
                 Route::post('/change-content-status','CourseContentController@change_content_status')->name('course.content_change_status');
+                Route::post('/update-order','CourseStructureOrderingController@updateOrder')->name('course.update_order');
             });
 
             Route::prefix('students')->group(function (){

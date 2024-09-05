@@ -33,6 +33,7 @@ class CourseStructureContentSessionModel extends Model
                             $query->where('cs.section_id', $section_id);
                         });
                 })
+                ->orderBy('adm_tran_course_structure_content_session.ordering', 'asc')
                 ->get([
                     'adm_tran_course_structure_content_session.*',
                     'cc.media_type_id',
@@ -59,6 +60,7 @@ class CourseStructureContentSessionModel extends Model
                             $query->where('cs.section_id', $section_id);
                         });
                 })
+                ->orderBy('adm_tran_course_structure_content_session.ordering', 'asc')
                 ->get([
                     'adm_tran_course_structure_content_session.*',
                     'cc.media_type_id',
