@@ -5706,6 +5706,7 @@ class ExamSetupController extends Controller
                                       ->where('ec.examination_schedule_id',null)
                                       ->where('ec.examination_schedule_details_id',null)
                                       ->where('adm_tran_examination.result_process_status','c')
+                                      ->where('adm_tran_examination.sms_gate_data_approve_status','!=','pr')
 
                                       ->where('adm_tran_examination.client_id',Auth::User()->client_id);
 
@@ -5776,6 +5777,28 @@ class ExamSetupController extends Controller
                 }
                 return $btn;
               })
+              ->addColumn('sms_gate_data_approve_status', function($row){                
+                if($row->sms_gate_data_approve_status == 'i') {
+                  $btn = '<span class="badge  bg-label-success">'.__('adminstaticword.Initial').'</span>';
+                }
+                elseif($row->sms_gate_data_approve_status == 'gd')
+                {
+                  $btn = '<span class="badge  bg-label-success">'.__('adminstaticword.SMS_Gate_Data').'</span>';
+                }
+                elseif($row->sms_gate_data_approve_status == 'pd')
+                {
+                  $btn = '<span class="badge  bg-label-success">'.__('adminstaticword.SMS_Process_Data').'</span>';
+                }
+                elseif($row->sms_gate_data_approve_status == 'pr')
+                {
+                  $btn = '<span class="badge  bg-label-danger">'.__('adminstaticword.SMS_Publish_Result').'</span>';
+                }
+                else
+                {
+                  $btn = '<span class="badge  bg-label-success">'.__('adminstaticword.Initial').'</span>';
+                }
+                return $btn;
+              })
               ->addColumn('schedule_exam', function($row){
                 $btn = '<a class="btn btn-secondary btn-sm" href="javascript:void(0)">'. __('adminstaticword.Schedule').' '.__('adminstaticword.Now').'</a>';
                 if($row->total_student) {
@@ -5785,7 +5808,24 @@ class ExamSetupController extends Controller
               })
               ->addColumn('action', function($row){
 
-                    $btn = '<a href="'.route("reports.exam_export_list.exam_export_view",$row->examination_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-eye"></i></a>';
+                    $btn = '<div class="d-inline-block">
+                              <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+                            <div class="dropdown-menu dropdown-menu-end m-0">';
+
+                    $btn.= '<a href="javascript:;" data-action="'.route("reports.change_sms_gate_data_approve_status").'" class="dropdown-item change-sms_gate_data_approve_status" data-id="'.$row->examination_id.'" data-inverse-status="'.($row->sms_gate_data_approve_status == 'i' ? "gd" :
+               ($row->sms_gate_data_approve_status == 'gd' ? "pd" :
+               ($row->sms_gate_data_approve_status == 'pd' ? "pr" :
+               ($row->sms_gate_data_approve_status == 'pr' ? "prc" : "")))).'">'.($row->sms_gate_data_approve_status == 'i' ? __('adminstaticword.SMS_Gate_Data') :
+                       ($row->sms_gate_data_approve_status == 'gd' ? __('adminstaticword.SMS_Process_Data') :
+                       ($row->sms_gate_data_approve_status == 'pd' ? __('adminstaticword.SMS_Publish_Result') :
+                       ($row->sms_gate_data_approve_status == 'pr' ? __('adminstaticword.SMS_Exchange_Process_Completed') : "")))).'</a>';
+
+                     $btn.= '</div>
+                        </div>';
+
+
+
+                    $btn .= '<a href="'.route("reports.exam_export_list.exam_export_view",$row->examination_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-eye"></i></a>';
                   
                   return $btn;
 
@@ -5793,7 +5833,7 @@ class ExamSetupController extends Controller
 
 
               })
-              ->rawColumns(['name','assign_student','schedule_exam','assign_teacher','action'])
+              ->rawColumns(['name','assign_student','schedule_exam','assign_teacher','action','sms_gate_data_approve_status'])
               ->make(true);
     } else {
       $this->data['order'] =  0;
@@ -6030,6 +6070,37 @@ ON
       
          
           return view(view_admin.'.exam_export.exam_export_absent_view',$this->data);
+  }
+
+  public function change_sms_gate_data_approve_status(Request $request)
+  {
+  
+    if($request->ajax()) {
+      $validator = Validator::make($request->all(), [
+          'examination_id' => 'required',
+          'status' => 'required',
+      ]);
+      if($validator->fails()) {
+          return response()->json(['error' => trans('flash.UpdateError')]);
+      } else {
+          DB::beginTransaction();
+          try {
+              $data = ExaminationModel::findOrFail($request->examination_id);
+              $data->sms_gate_data_approve_status = $request->status;
+              $data->save();
+              DB::commit();
+              $status_change = ['module'=>__('adminstaticword.Examination'),'title'=>$data->title];
+              return response()->json(['success' => ($data->sms_gate_data_approve_status == 'i' ? __('adminstaticword.Status').' '.__('adminstaticword.Change').'-'.__('adminstaticword.Initial') :
+                       ($data->sms_gate_data_approve_status == 'gd' ? __('adminstaticword.Status').' '.__('adminstaticword.Change').'-'.__('adminstaticword.SMS_Gate_Data') :
+                       ($data->sms_gate_data_approve_status == 'pd' ? __('adminstaticword.Status').' '.__('adminstaticword.Change').'-'.__('adminstaticword.SMS_Process_Data') :
+                       ($data->sms_gate_data_approve_status == 'pr' ? __('adminstaticword.Status').' '.__('adminstaticword.Change').'-'.__('adminstaticword.SMS_Publish_Result') : ""))))]);
+          }   
+          catch(Exception $e) {   
+              DB::rollback(); 
+              return back();
+          }
+      }
+    }
   }
 
 }
