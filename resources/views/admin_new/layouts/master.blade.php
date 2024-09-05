@@ -279,7 +279,6 @@ $client_info = App\ClientModel::getPerInfo();
                   @php 
 
                   $notifications = notificationTray();
-
                   @endphp
                   
                   <li class="nav-item dropdown-notifications navbar-dropdown dropdown me-3 me-xl-1">
@@ -347,7 +346,7 @@ $client_info = App\ClientModel::getPerInfo();
                               <a href="{{route('notification.inbox_view', $notification->notification_message_id)}}" class="text-body" >
                               <div class="flex-grow-1">
                                 <h6 class="mb-1">{{$notification->msg_title}} 🎉</h6>
-                                <p class="mb-0">{{$msg_body}}</p>
+                                <p class="mb-0">{!! $msg_body !!}</p>
                                 <small class="text-muted">{{$hours}}h {{$minutes}}m ago</small>
                               </div>
                               </a>
