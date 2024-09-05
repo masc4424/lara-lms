@@ -1016,6 +1016,9 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
             Route::any('/export_absent_view','ExamSetupController@exam_export_absent_view')->name('reports.export_absent_view');
 
 
+            Route::get('/student_course_allocation','StudentController@student_course_allocation')->name('reports.student_course_allocation');
+
+
             Route::prefix('permission')->group(function(){
                 Route::any('/meaning_of_permission','PermissionController@meaning_of_permission')->name('permission.meaning_of_permission');
 
