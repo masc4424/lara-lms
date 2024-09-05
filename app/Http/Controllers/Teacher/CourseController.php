@@ -68,6 +68,7 @@ use Validator;
 use App\UniversityProgramModel;
 use App\Terms;
 use App\Models\UniversityProgramCourseModel;
+use App\CommonModel;
 
 
 class CourseController extends Controller
@@ -84,6 +85,9 @@ class CourseController extends Controller
  
       if ($request->ajax()) {
 
+        $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+
+
         $courses = Course::where('courses.client_id', '=' , Auth::User()->client_id)
                     ->Join('adm_trn_course_user as cu','cu.course_id','courses.id')
                     ->join('users as u','cu.user_id','u.id')
@@ -91,6 +95,11 @@ class CourseController extends Controller
                     if($request->is_elective_course)
                     {
                       $courses =$courses->where('courses.is_elective_course',$request->is_elective_course);
+                    }
+
+                    if(!empty($parentChildAccount))
+                    {
+                      $courses = $courses->whereIn('courses.academic_struct_id',$parentChildAccount);
                     }
                     
                     
