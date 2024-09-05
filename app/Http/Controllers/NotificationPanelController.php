@@ -153,6 +153,7 @@ class NotificationPanelController extends Controller
 
             $filename = '';
             try {
+                $is_scheduled = $request->input('is_scheduled');
                 DB::beginTransaction();
 
                 if($request->is_scheduled == 'l'){
@@ -238,8 +239,9 @@ class NotificationPanelController extends Controller
                         if($header_data['platform'] == "e"){ // e = email notification    
 
                         $email_list =  NotificationUser::getNotificationUserList($header_id);
-                        
-                        $updateStatus = NotificationUser::updateNotificationSentStatus($header_id);
+                        if($is_scheduled == 'n'){
+                            $updateStatus = NotificationUser::updateNotificationSentStatus($header_id);
+                        }
 
                         // Send email notification here //
 
@@ -254,8 +256,9 @@ class NotificationPanelController extends Controller
                         return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.Notification')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$request->msg_title])]);
 
                         } else {                           
-                            
-                            $updateStatus = NotificationUser::updateNotificationSentStatus($header_id);
+                            if($is_scheduled == 'n'){
+                                $updateStatus = NotificationUser::updateNotificationSentStatus($header_id);
+                            }
 
                             return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.Notification')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$request->msg_title])]);
                         }  
@@ -307,8 +310,9 @@ class NotificationPanelController extends Controller
                             if($header_data['platform'] == "e"){ // e = email notification      
 
                             $email_list =  NotificationUser::getNotificationUserList($header_id);
-                        
-                            $updateStatus = NotificationUser::updateNotificationSentStatus($header_id);              
+                            if($is_scheduled == 'n'){
+                                $updateStatus = NotificationUser::updateNotificationSentStatus($header_id);   
+                            }           
 
                             // Send email notification here //
                             $email_data['msg_title'] = $request->msg_title;
@@ -323,7 +327,9 @@ class NotificationPanelController extends Controller
                             return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.Notification')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$request->msg_title])]);
 
                             } else {
-                                $updateStatus = NotificationUser::updateNotificationSentStatus($header_id); 
+                                if($is_scheduled == 'n'){
+                                    $updateStatus = NotificationUser::updateNotificationSentStatus($header_id); 
+                                }
                                 return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.Notification')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$request->msg_title])]);
                             }
                         } 
@@ -368,8 +374,9 @@ class NotificationPanelController extends Controller
                                 if($header_data['platform'] == "e"){ // e = email notification     
 
                                 $email_list =  NotificationUser::getNotificationUserList($header_id);
-                        
-                                $updateStatus = NotificationUser::updateNotificationSentStatus($header_id);               
+                                if($is_scheduled == 'n'){
+                                    $updateStatus = NotificationUser::updateNotificationSentStatus($header_id);  
+                                }             
 
                                 // Send email notification here //
                                 $email_data['msg_title'] = $request->msg_title;
@@ -383,7 +390,9 @@ class NotificationPanelController extends Controller
                                 return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.Notification')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$request->msg_title])]);
 
                                 } else {
-                                    $updateStatus = NotificationUser::updateNotificationSentStatus($header_id);
+                                    if($is_scheduled == 'n'){
+                                        $updateStatus = NotificationUser::updateNotificationSentStatus($header_id);
+                                    }
                                     return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.Notification')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$request->msg_title])]);
                                 }  
 

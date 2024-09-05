@@ -357,25 +357,12 @@ class HomeController extends BaseController
 	public function getAcademicsList(Request $request){
 		try 
 		{
-			$data_set = array();
-			$term = Terms::where(['is_active' => 'y', 'client_id' => Auth::user()->client_id])->orderBy('term_id','desc')->get(['term_id', 'term_name']);
-	        //dd($term);
-	        if(isset($term) && $term->isNotEmpty()){
-	        	foreach($term as $t_key => $t_val){
-	        		$teacherProgram = UniversityProgramModel::getTeacherPrograms($t_val->term_id);
-	        		$semesters = UniversityProgramModel::getSemesterByTerm($t_val->term_id);
-	        		$data_set[] = array(
-	        			'term' => array(
-	        				'term_id' => $t_val->term_id,
-	        				'term_name' => $t_val->term_name,
-	        				'programs' => $teacherProgram,
-	        				'semesters' => $semesters
-	        			)
-	        			
-	        		);
-	        	}
-	        }
-			return $this->sendResponse($data_set,'', 'array');
+			$this->data['terms'] = DB::table('adm_trn_term')
+									 ->where(['is_active' => 'y', 'client_id' => Auth::user()->client_id])
+									 ->orderBy('term_id','desc')
+									 ->select(['term_id', 'term_name'])
+									 ->get();
+			return $this->sendResponse($this->data,'', 'array');
 		}
 		catch(Exception $e) {   
 			return $this->sendError('Forbidden', 403);
