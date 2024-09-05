@@ -2015,7 +2015,7 @@ class BulkImportContoller extends Controller
       ob_end_clean(); 
       ob_start();
   
-      
+
       if($slug=='staff')
       {
 
@@ -2089,21 +2089,19 @@ class BulkImportContoller extends Controller
         return Excel::download(new SemesterExport($role), $file_name);
       }
 
-
       else if($slug=='course_master')
       {
-        //$academic_group_id = $_REQUEST['academic_group_id'];
-        //$academic_struct_id = $_REQUEST['academic_struct_id'];
-
+        
 
         $file_name="course_master_".rand()."--.xlsx";
         DB::table('adm_mst_system_dowload_gn_file')->insert(
           [
             'name'=>$file_name,
             'parm_1'=>$role,
-            //'parm_2'=>$academic_group_id,
-            //'parm_3'=>$academic_struct_id
+
           ]);
+
+
         return Excel::download(new courseMasterExport($role), $file_name);
       }
 
@@ -2182,6 +2180,7 @@ class BulkImportContoller extends Controller
       else if($slug=='course_student'){
         $course_id = $id1;
         $section_id = $id2;
+  
 
         $file_name="course_student_".rand()."--.xlsx";
         DB::table('adm_mst_system_dowload_gn_file')->insert(['name'=>$file_name,'parm_1'=>$role]);
