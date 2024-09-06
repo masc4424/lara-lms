@@ -110,7 +110,7 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 				Route::any('/delete/{id}/{pid}','CourseAnnouncementController@delete_page')->name('teacher.course.delete_page3');
 				Route::post('/change-status','CourseAnnouncementController@page_change_status')->name('teacher.course.page_change_status4');
 				Route::post('/change_status_active','CourseAnnouncementController@change_status_active')->name('teacher.course.change_status_active');
-				Route::post('/delete/{id}/{pid}', 'CourseAnnouncementController@delete')->name('teacher.course.delete');
+				Route::post('/delete/{id}/{pid}', 'CourseAnnouncementController@delete')->name('teacher.course.delete_announcement');
 
 		});
 

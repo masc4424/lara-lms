@@ -44,7 +44,8 @@ class LoginController extends BaseController
 			try {
 				if($this->client->id == $request->client_id && $this->client->secret == $request->client_secret)
 				{
-					$authUser = User::where('email', $request->emailId)->where('is_deleted', 'n')->first(['id','fname','mname','lname','mobile','dob','email','user_img','created_at','status','user_type','email_verified_at']);
+					$authUser = User::where('email', $request->emailId)->where('is_deleted', 'n')->first(['id','fname','mname','lname','mobile','dob','email','user_img','created_at','status','user_type_mobile','email_verified_at']);
+					//dd($authUser);
 					if(isset($authUser) && $authUser->status == 0)
 					{
 						return $this->sendError('Blocked User', 401);
@@ -53,22 +54,25 @@ class LoginController extends BaseController
 					{
 						if(isset($authUser))
 						{
+							DB::select('call parent_to_child_account_structure_mobile('.$authUser->id.')');
+
 							if($authUser->email_verified_at != NULL)
 							{
                 $role = [];
-                $userRole = User::select('users.last_login_role', 'cr.role_name')
-                              ->join('roles as r', DB::raw('BINARY r.name'), '=', DB::raw('BINARY users.last_login_role'))
+                $userRole = User::select('users.last_login_role_mobile', 'cr.role_name','r.id as role_id','users.last_login_auth_struct_mobile')
+                              ->join('roles as r', DB::raw('BINARY r.name'), '=', DB::raw('BINARY users.last_login_role_mobile'))
                               ->join('adm_trn_client_role as cr', 'cr.client_role_id', '=', 'r.client_role_id')
                               ->where('users.id', $authUser->id);
                 if($userRole->exists()) {
                   $userRole = $userRole->first();
                   $role = array(
-                    'role_id' => $userRole->last_login_role,
+                  	'academic_struct_id' => $userRole->last_login_auth_struct_mobile,
+                    'role_id' => $userRole->role_id,
                     'role_name' => $userRole->role_name
                   );
                 }
 								$request->request->add([
-                  'user_type' => $authUser->user_type,
+                  'user_type_mobile' => $authUser->user_type_mobile != NULL ? $authUser->user_type_mobile : 's',
                   'role'  => $role
                 ]);
 								Token::where('user_id', $authUser->id)->delete();
