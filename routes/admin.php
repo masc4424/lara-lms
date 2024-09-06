@@ -1021,6 +1021,8 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
 
             Route::get('/student_course_allocation','StudentController@student_course_allocation')->name('reports.student_course_allocation');
 
+            Route::get('/student_list','StudentController@student_list')->name('reports.student_list');
+
 
             Route::prefix('permission')->group(function(){
                 Route::any('/meaning_of_permission','PermissionController@meaning_of_permission')->name('permission.meaning_of_permission');
