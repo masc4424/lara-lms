@@ -251,6 +251,7 @@ class StudentController extends Controller
 
     public function create(Request $request)
     {
+      //dd($request->all());
       if(!permissionCheck(['student_create','All Permission'])) {
         return redirect()->back()->withErrors(trans('flash.NoPermission'));
       }
@@ -305,6 +306,7 @@ class StudentController extends Controller
           //$insertData['email_verified_at'] = \Carbon\Carbon::now()->toDateTimeString();
           $insertData['client_id'] = Auth::user()->client_id;
           $insertData['user_type'] = 's'; 
+          $insertData['user_type_mobile'] = 's';
           $insertData['role']=$request->role ? $request->role : DB::table('roles')->where('client_id',Auth::User()->client_id)->where('student_specific','y')->orderBy('id','asc')->first()->id;
           $insertData['status'] = 1; 
           $insertData['verified'] = 0;
@@ -340,7 +342,9 @@ class StudentController extends Controller
           //CourseStudentModel::insertStudentCourse($data->id,$request->university_program_id,$trans_id);
           if($insertId)
           {
+            
             DB::commit();
+            
 
             $role_id = ModelHasRolesModel::where('model_id',$insertId)->first()->role_id;
             DB::select("update users set role=".$role_id." where id=".$data->id);

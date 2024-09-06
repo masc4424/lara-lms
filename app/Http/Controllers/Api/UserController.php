@@ -287,6 +287,7 @@ class UserController extends BaseController
         $user = User::where('id', $id)->first();
         $struct_id = $request->academic_struct_id;
         
+        // Not required now //
         if($user_type == "c" && $struct_id == null && $request->role_id == null){
           $role_id = Auth::user()->role;
           $role_name = RoleModel::select('name')->where('id', $role_id)->first();
@@ -305,26 +306,6 @@ class UserController extends BaseController
             'last_login_auth_struct_mobile' => $struct_id,
             'last_login_role_mobile' => $role_name ? $role_name->name : Auth::user()->client_id,
           );
-
-          if($user_type == "c" || $suppot_user_type == "c")
-          {
-            $input['suppot_user_type']="c";
-          }
-
-          /*check role nature*/
-          if(RoleModel::where('id',$request->role_id)->where('student_specific','y')->count())
-          {
-            $input['user_type'] = 's';
-          }
-          else if(RoleModel::where('id',$request->role_id)->where('is_teacher_spacific','y')->count())
-          {
-            $input['user_type'] = 't';
-          }
-          else
-          {            
-            $input['user_type'] = 'op';          
-          
-          }
 
         }
         
