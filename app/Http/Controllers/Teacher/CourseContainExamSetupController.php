@@ -46,6 +46,7 @@ use App\LibraryModel;
 use App\ExaminationNameModel;
 use Carbon\Carbon;
 use App\SectionModel;
+use App\CourseContentModel;
 
 
 
@@ -805,9 +806,7 @@ class CourseContainExamSetupController extends Controller
 
 
     if($request->isMethod('post')) {
-
-
-  
+      
       $validator = Validator::make($request->all(), [
         'examination_name_id' => 'required',
         'exam_template_type' => 'required',
@@ -928,6 +927,8 @@ class CourseContainExamSetupController extends Controller
       
         //Insert exam data and return insert id
         $examId = ExaminationModel::where('examination_id',$this->data['per_info']->examination_id)->update($examData);
+
+        $updateCourseContent = CourseContentModel::where('media_content', $this->data['per_info']->examination_id)->update(['media_title' => $request->input('name')]);
 
 
         $totalSection = $request->input('exam_template_type')=='ns' ? 1 : $request->input('number_of_section');
@@ -1207,6 +1208,8 @@ class CourseContainExamSetupController extends Controller
       
         //Insert exam data and return insert id
         $examId = ExaminationModel::where('examination_id',$this->data['per_info']->examination_id)->update($examData);
+
+        $updateCourseContent = CourseContentModel::where('media_content', $this->data['per_info']->examination_id)->update(['media_title' => $request->input('name')]);
 
 
         $totalSection = $request->input('exam_template_type')=='ns' ? 1 : $request->input('number_of_section');
