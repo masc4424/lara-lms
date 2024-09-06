@@ -26,6 +26,8 @@ class NotificationPanelController extends Controller
 {
     public function inbox(Request $request)
     {
+        $client_id = Auth::user()->client_id;
+        $user_id = Auth::user()->id;
         if ($request->ajax()) 
         {
             try 
@@ -34,9 +36,10 @@ class NotificationPanelController extends Controller
                $notification = NotificationUser::join('adm_trn_notification_headers as nh', 'nh.notification_header_id', '=', 'adm_trn_notification_users.notification_header_id')
                 ->join('adm_trn_notification_messages as nm', 'nm.notification_header_id', '=', 'nh.notification_header_id')
                 ->leftJoin('adm_trn_notification_attachments as na', 'na.notification_message_id', '=', 'nm.notification_message_id')
-                ->where('adm_trn_notification_users.client_id', Auth::user()->client_id)
-                ->where('nh.platform', 's')
-                ->where('adm_trn_notification_users.user_id', Auth::user()->id);
+                ->where('adm_trn_notification_users.client_id', $client_id)
+                ->where('adm_trn_notification_users.is_sent', 'y')
+                ->where('nh.platform', 's')                
+                ->where('adm_trn_notification_users.user_id', $user_id);
 
                 if($request->is_sent){
                     $notification = $notification->where('nh.is_sent','like','%'.$request->is_sent.'%');
