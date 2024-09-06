@@ -392,6 +392,78 @@ $(document).on('click', '.form-open', function() {
   });   
 })
 
+$(document).on('submit', '.form-publish-exam', function(event) {
+  event.preventDefault();
+  var ajaxURL = $(this).data('ajax-url');
+  var actionUrl = $(this).attr('action');
+  $.ajax({
+    headers: {
+    'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+    },
+    type:"get",
+    url: ajaxURL,
+    dataType : "json",
+    beforeSend:function(){
+    },
+    success:function(data){
+      Swal.fire({
+        title: 'You have checked paper for '+data.countExaminationPaperCheck+' out of '+data.countStudentExamGiven+' students. Do you want to process the result ?',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'Yes',
+        cancelButtonText: 'No',
+        customClass: {
+          confirmButton: 'btn btn-primary me-3',
+          cancelButton: 'btn btn-label-secondary'
+        },
+        buttonsStyling: false
+      }).then(function (result) {
+        if (result.value) {
+          $.ajax({
+            headers: {
+              'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+            },
+            url: actionUrl,
+            data: data,
+            type: 'POST',
+            success: function(response) {
+              if(response.error) {
+                toastr.error(response.error);
+              } else {
+                initDataList(globalCourseId, globalTemplateId, globalStructId).then(
+                  function(resHtml) {
+                    if(globalStructId) {
+                      $('#course_structure'+globalStructId).html(resHtml);
+                    } else {
+                      $('#structure_hierarchy').html(resHtml);
+                    }
+                    shortablecontenttecher();
+                  }
+                );
+                Swal.fire({
+                  title: response.success,
+                  text:  response.success_details,
+                  icon: 'success',
+                  customClass: {
+                    confirmButton: 'btn btn-primary'
+                  },
+                  buttonsStyling: false
+                }); 
+              }
+            },
+            error: function(XMLHttpRequest, textStatus, errorThrown) {
+              toastr.error("Something went wrong! Please try again");
+            }
+          });
+        }
+      });
+    },
+    error: function(XMLHttpRequest, textStatus, errorThrown) {
+      toastr.error("Something went wrong! Please try again");
+    }
+  });   
+})
+
 // Class Mode Change
 $(document).on('change', 'input[name="media_path_mode"]', function(e) {
   var cm = $('input[name="media_path_mode"]:checked').val();

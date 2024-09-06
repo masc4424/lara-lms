@@ -73,6 +73,7 @@ class CourseStructureHelper
       $route_poll_edit = 'teacher.poll.update';
       $route_delete_content = 'course.delete_content';
       $route_check_paper = 'teacher.examination.student_summary';
+      $route_view_result = 'teacher.examination.student_summary';
     } 
     else if($user_type == 's') {
       $me_class = 'me-2';
@@ -86,7 +87,8 @@ class CourseStructureHelper
       $route_exam_edit = 'teacher.course_contain_exam_setup.edit';
       $route_poll_edit = 'teacher.poll.update';
       $route_delete_content = 'course.delete_content';
-      $route_check_paper = 'teacher.examination.student_summary';
+      $route_check_paper = '';
+      $route_view_result = '';
     }
     else if($user_type == 'sv') {
       $me_class = 'me-2';
@@ -100,7 +102,8 @@ class CourseStructureHelper
       $route_exam_edit = 'teacher.course_contain_exam_setup.edit';
       $route_poll_edit = 'teacher.poll.update';
       $route_delete_content = 'course.delete_content';
-      $route_check_paper = 'teacher.examination.student_summary';
+      $route_check_paper = '';
+      $route_view_result = '';
     }
     else {
       $me_class = '';
@@ -115,6 +118,7 @@ class CourseStructureHelper
       $route_poll_edit = 'poll.update';
       $route_delete_content = 'course.delete_content';
       $route_check_paper = '';
+      $route_view_result = 'myexams.adminResult';
   }
     try{
         if (empty($branch)) {
@@ -184,18 +188,37 @@ class CourseStructureHelper
                                                         }
                                                       }
                                                       else {
-                                                        if($content['code'] =='quiz') {
-                                                          $exam_status = getexaminationState($content['media_content'],Auth::User()->id);
-                                                          if($exam_status && $exam_status->exam_scheduled_status=='resume_exam') {
-                                                            CourseStructureHelper::$html .= '<form class="pre-process-examination" name="pre_process_examination" method="post" action="'.Route("myexams.resume_exam",["slug" => str_slug($content['media_title']),"id" => $content['media_content']]).'")">'.csrf_field().'<button type="submit" name="processed_examination" class="btn btn-label-primary btn-sm me-1 d-inline-flex px-4 waves-effect"><i class="ti ti-arrow-right ti-sm me-1"></i> Resume '.ucfirst($content['code']).'</button></form>';
-                                                          } else {
-                                                            CourseStructureHelper::$html .= '<form class="pre-process-examination" name="pre_process_examination" method="post" action="'.Route("myexams.preprocessing",["slug" => str_slug($content['media_title']),"id" => $content['media_content']]).'")">'.csrf_field().'<button type="submit" name="processed_examination" class="btn btn-label-primary btn-sm me-1 d-inline-flex px-4 waves-effect"><i class="ti ti-arrow-right ti-sm me-1"></i> Start '.ucfirst($content['code']).'</button></form>';
+                                                        if($content['code'] =='quiz' || $content['code'] =='assignment')
+                                                        {
+                                                          $general_exam_status = getexaminationState($content['media_content']);
+                                                          $own_exam_status = getexaminationState($content['media_content'],Auth::User()->id);
+                                                          $exam_status = 'start_exam';
+                                                          if($own_exam_status && $own_exam_status->exam_scheduled_status == 'resume_exam') {
+                                                            $exam_status = 'resume_exam';
                                                           }
-                                                        }
-                                                        if($content['code'] =='assignment') {
-                                                          $exam_status = getexaminationState($content['media_content']);
-                                                          if($user_type == 't' && $exam_status && $exam_status->exam_scheduled_status=='completed') {
+                                                          if($content['code'] == 'assignment')
+                                                          {
+                                                            if($user_type == 't') 
+                                                            {
+                                                              $teacher_exam_status = getexaminationStateForTeacher($content['media_content']);
+                                                              if($teacher_exam_status[0]->is_active == 'c') {
+                                                                $exam_status = 'view_result';
+                                                              } else if($teacher_exam_status[0]->is_active == 'p') {
+                                                                $exam_status = 'check_paper';
+                                                              }
+                                                            }
+                                                          }
+                                                          if($exam_status == 'view_result') {
+                                                            CourseStructureHelper::$html .= '<a href="'.route($route_view_result,$content['media_content']).'" class="btn btn-label-success btn-sm me-1 d-inline-flex px-4 waves-effect"><i class="ti ti-eye ti-sm me-1"></i>View Result</a>';
+                                                          }
+                                                          else if($exam_status == 'check_paper') {
                                                             CourseStructureHelper::$html .= '<a href="'.route($route_check_paper,$content['media_content']).'" class="btn btn-label-success btn-sm me-1 d-inline-flex px-4 waves-effect"><i class="ti ti-eye ti-sm me-1"></i> Check Paper</a>';
+                                                          }
+                                                          else if($exam_status == 'resume_exam') {
+                                                            CourseStructureHelper::$html .= '<form class="pre-process-examination" name="pre_process_examination" method="post" action="'.Route("myexams.resume_exam",["slug" => str_slug($content['media_title']),"id" => $content['media_content']]).'")">'.csrf_field().'<button type="submit" name="processed_examination" class="btn btn-label-primary btn-sm me-1 d-inline-flex px-4 waves-effect"><i class="ti ti-arrow-right ti-sm me-1"></i> Resume '.ucfirst($content['code']).'</button></form>';
+                                                          }
+                                                          else if($exam_status == 'start_exam') {
+                                                            CourseStructureHelper::$html .= '<form class="pre-process-examination" name="pre_process_examination" method="post" action="'.Route("myexams.preprocessing",["slug" => str_slug($content['media_title']),"id" => $content['media_content']]).'")">'.csrf_field().'<button type="submit" name="processed_examination" class="btn btn-label-primary btn-sm me-1 d-inline-flex px-4 waves-effect"><i class="ti ti-arrow-right ti-sm me-1"></i> Start '.ucfirst($content['code']).'</button></form>';
                                                           }
                                                         }
                                                       }
@@ -234,6 +257,13 @@ class CourseStructureHelper
                                                                 Edit
                                                             </a>
                                                             <div class="dropdown-divider"></div>';
+                                                            if($user_type == 't' && $content['code'] == 'assignment') {
+                                                              CourseStructureHelper::$html .=  '<form class="form-publish-exam submit-no-disable" id="form_publish_result_'.$content['course_structure_content_session_id'].'" data-title="'.$content['media_title'].'" data-ajax-url="'.route('teacher.examination.confirm_paper_checked',$content['media_content']).'"  action="'.route('teacher.examination.result_process',$content['media_content']).'" method="post">
+                                                                '.csrf_field().'
+                                                                <button type="submit" class="dropdown-item text-danger">Publish Result</button>
+                                                                </form>
+                                                              <div class="dropdown-divider"></div>';
+                                                            }
                                                         } else if($content['code'] =='poll') {
                                                             $edit_url = route($route_poll_edit,[$content['media_content'], $course_id, $parentId, $content['course_structure_content_session_id']]);
                                                             CourseStructureHelper::$html .=  '<a href="'.$edit_url.'" 
