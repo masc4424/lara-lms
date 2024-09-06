@@ -16,6 +16,7 @@ use App\ExaminationModel;
 use App\StudentExaminationModel;
 use App\ExaminationConfigurationDetailsModel;
 use App\AssignExamStudentModel;
+use App\AssignExamTeacherStudentModel;
 
 class ExaminationMarkingController extends Controller
 {
@@ -38,6 +39,7 @@ class ExaminationMarkingController extends Controller
           'en.name as examination_name',
           'ec.total_marks',
           'aes.assign_exam_student_id',
+          'e.question_paper_uploaded_file',
           'aes.all_question_one_file_upload',
           'aes.annoted_file',
           'aets.assign_exam_teacher_student_id',
@@ -101,6 +103,8 @@ class ExaminationMarkingController extends Controller
           'q.question_txt',
           'q.question_type_id',
           'eq.weightage',
+          'se.desc_ans1',
+          'se.desc_ans2',
           'eq.negative_marks',
           DB::raw('IF(rd.result_details_id, 1, 0) AS question_checked'),
           'rd.weightage as student_score'
@@ -110,6 +114,7 @@ class ExaminationMarkingController extends Controller
       $exam_summary = DB::table(function ($query) use($assignExamStudentId) {
         $query->select(
                 'aes.assign_exam_student_id',
+                'e.question_paper_uploaded_file',
                 'aes.all_question_one_file_upload',
                 'aes.annoted_file',
                 'aes.examination_schedule_details_id',
@@ -170,6 +175,7 @@ class ExaminationMarkingController extends Controller
             'q.question_txt',
             'q.question_type_id',
             'eq.weightage',
+            DB::raw("'' AS desc_ans1, '' AS desc_ans2"),
             'eq.negative_marks',
             DB::raw('IF(rd.result_details_id, 1, 0) AS question_checked'),
             'rd.weightage as student_score'
@@ -185,8 +191,6 @@ class ExaminationMarkingController extends Controller
           ->where('eq.examination_id', $exam_summary->examination_id)
           ->get();
     }
-
-    
     $serial_questions = [];
     foreach($question_groups as $question_group)
     {
@@ -200,7 +204,14 @@ class ExaminationMarkingController extends Controller
       }
     }
     $this->data['exam_summary'] = $exam_summary;
+    $this->data['exam_method'] = $exam_method;
+    $this->data['question_file'] = '';
     $this->data['pdf_file'] = '';
+    if(!empty($exam_summary->question_paper_uploaded_file)){
+      if(file_exists(AWS_PATH.'/'.$exam_summary->question_paper_uploaded_file)){
+        $this->data['question_file'] = URL::to('/').AWS_PATH_SHOW.'/'.$exam_summary->question_paper_uploaded_file;
+      }
+    }
     if(!empty($exam_summary->annoted_file)){
       if(file_exists(AWS_PATH.'/'.$exam_summary->annoted_file)){
         $this->data['pdf_file'] = URL::to('/').AWS_PATH_SHOW.'/'.$exam_summary->annoted_file;
@@ -263,6 +274,8 @@ class ExaminationMarkingController extends Controller
           }
         }
       }
+      /*update status :  p = Partial Complete, c = Complete*/
+      AssignExamTeacherStudentModel::where('assign_exam_student_id',$assign_exam_student_id)->where('examination_id',$examination_id)->update(['paper_checking_status'=>$request->action_type]);
       $total_marks = DB::table('adm_tran_result_details')
                        ->select(DB::raw('SUM(weightage) AS total_marks'))
                        ->where('assign_exam_student_id',$assign_exam_student_id)->first('total_marks')->total_marks;

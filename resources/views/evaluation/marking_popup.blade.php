@@ -32,6 +32,7 @@
 
 <div class="card shadow-none bg-transparent border border-label-secondary mx-4">
   <div class="card-body" style="overflow-y: auto; height: 280px">
+    <input type="hidden" name="action_type" value="c">
     <input type="hidden" name="assign_exam_student_id" value="{{$exam_summary->assign_exam_student_id}}">
     <input type="hidden" name="examination_id" value="{{$exam_summary->examination_id}}">
     <input type="hidden" name="exam_configuration_id" value="{{$exam_summary->exam_configuration_id}}">
