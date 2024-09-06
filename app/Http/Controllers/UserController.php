@@ -1661,14 +1661,10 @@ class UserController extends Controller
           }
           else
           {
-
             
-            $input['user_type'] = 'op';
-           
+            $input['user_type'] = 'op';           
           
           }
-
-
 
         }
         //print_r($input);

@@ -244,7 +244,7 @@ class UserController extends BaseController
 
       	$j = 0; $checked = false; $roles_arr = array();
       	foreach($account as $role){
-	      	if(($role['unique_role_name'] == Auth::user()->last_login_role) && $role['academic_struct_id'] == Auth::user()->last_login_auth_struct) {	        
+	      	if(($role['unique_role_name'] == Auth::user()->last_login_role_mobile) && $role['academic_struct_id'] == Auth::user()->last_login_auth_struct_mobile) {	        
 	          	$checked = true;
 
 	      	} else {
@@ -255,8 +255,8 @@ class UserController extends BaseController
 		      	"role_id" => $role['role_id'],
 		      	"academic_struct_id" => $account[$i]['academic_struct_id'],
 		      	"academic_group_id" => $account[$i]['academic_group_id'],
-	          	"role_name" => $role['role_name'],
-	          	"is_selected" => $checked
+	          "role_name" => $role['role_name'],
+	          "is_selected" => $checked
 	      	);
 		    $j++;
         }
@@ -290,19 +290,20 @@ class UserController extends BaseController
         if($user_type == "c" && $struct_id == null && $request->role_id == null){
           $role_id = Auth::user()->role;
           $role_name = RoleModel::select('name')->where('id', $role_id)->first();
+
           $input = array(
-            'last_login_auth_struct' => null,
-            'last_login_role' => $role_name->name,
+            'last_login_auth_struct_mobile' => null,
+            'last_login_role_mobile' => $role_name->name,
           );
         } else {        
 
           $role_id = $request->role_id;
 
           $role_name = RoleModel::select('name')->where('id', $role_id)->first();
-
+          //dd($role_name);
           $input = array(
-            'last_login_auth_struct' => $struct_id,
-            'last_login_role' => $role_name ? $role_name->name : Auth::user()->client_id,
+            'last_login_auth_struct_mobile' => $struct_id,
+            'last_login_role_mobile' => $role_name ? $role_name->name : Auth::user()->client_id,
           );
 
           if($user_type == "c" || $suppot_user_type == "c")
@@ -326,14 +327,14 @@ class UserController extends BaseController
           }
 
         }
-       
-        $isUpdate = $user->update($input);
+        
+        $isUpdate = User::where('id', $id)->update($input);
 
         if($isUpdate)
         {
           DB::commit();       
 
-          DB::select('call parent_to_child_account_structure('.Auth::User()->id.')');          
+          DB::select('call parent_to_child_account_structure_mobile('.Auth::User()->id.')');          
 
           return $this->sendResponse('','', 'array');
         }

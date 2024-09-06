@@ -1389,5 +1389,27 @@ class StudentController extends Controller
   }
 
 
+  public function student_list(Request $request)
+  {
+    $results = DB::table('users as u')
+    ->join('adm_tran_program_student as ps', function ($join) {
+        $join->on('ps.user_id', '=', 'u.id')
+             ->where('ps.is_active', '=', 'y');
+    })
+    ->join('adm_mst_university_program as up', 'up.university_program_id', '=', 'ps.university_program_id')
+    ->join('adm_mst_section as sch', 'sch.section_id', '=', 'ps.section_id')
+    ->leftJoin('adm_mst_section as sec', 'sec.section_id', '=', 'ps.section_id_2')
+    ->leftJoin('adm_mst_section as str', 'str.section_id', '=', 'ps.section_id_3')
+    ->where('u.status', '=', 1)
+    ->where('u.verified', '=', 1)
+    ->groupBy('u.id')
+    ->select('u.*','sch.name as school_type','sec.name as section','str.name as stream')
+    ->get();
+
+    $this->data['student_list'] = $results;
+    return view(view_admin.'.student_report.student_list_view',$this->data);
+  }
+
+
 
 }
