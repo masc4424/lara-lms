@@ -701,6 +701,13 @@
       </li>
       @endif
 
+      <li class="menu-item {{ Nav::isRoute('reports.student_list') }}">
+          <a href="{{route('reports.student_list')}}" class="menu-link">
+            <div data-i18n="{{ __('adminstaticword.Student') }} {{ __('adminstaticword.list') }}">{{ __('adminstaticword.Student') }} {{ __('adminstaticword.list') }}</div>
+          </a>
+      </li>
+
+
     {{--  @if(permissionCheck(['reports.export_absent_list','All Permission']))  !--}}
       <li class="menu-item {{ Nav::isRoute('reports.export_absent_list') }}">
           <a href="{{route('reports.student_course_allocation')}}" class="menu-link">
