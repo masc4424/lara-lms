@@ -1291,7 +1291,7 @@ return [
     'Finished' => 'Finished',
     'NoStarted' => 'No Started',
     'Joinhere' => 'Join here',
-    'NoMark' => 'NoMark',
+    'NoMark' => 'No Mark',
     'JoinNow' => 'Join Now',
     'Noclassesscheduledtoday' => 'No classes scheduled today',
     'Check' => 'Check',
