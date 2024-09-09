@@ -201,10 +201,12 @@ class CourseStructureHelper
                                                             if($user_type == 't') 
                                                             {
                                                               $teacher_exam_status = getexaminationStateForTeacher($content['media_content']);
-                                                              if($teacher_exam_status[0]->is_active == 'c') {
-                                                                $exam_status = 'view_result';
-                                                              } else if($teacher_exam_status[0]->is_active == 'p') {
-                                                                $exam_status = 'check_paper';
+                                                              if(isset($teacher_exam_status[0])) {
+                                                                if($teacher_exam_status[0]->is_active == 'c') {
+                                                                  $exam_status = 'view_result';
+                                                                } else if($teacher_exam_status[0]->is_active == 'p') {
+                                                                  $exam_status = 'check_paper';
+                                                                }
                                                               }
                                                             }
                                                           }
@@ -258,11 +260,14 @@ class CourseStructureHelper
                                                             </a>
                                                             <div class="dropdown-divider"></div>';
                                                             if($user_type == 't' && $content['code'] == 'assignment') {
-                                                              CourseStructureHelper::$html .=  '<form class="form-publish-exam submit-no-disable" id="form_publish_result_'.$content['course_structure_content_session_id'].'" data-title="'.$content['media_title'].'" data-ajax-url="'.route('teacher.examination.confirm_paper_checked',$content['media_content']).'"  action="'.route('teacher.examination.result_process',$content['media_content']).'" method="post">
+                                                              $teacher_exam_status = getexaminationStateForTeacher($content['media_content']);
+                                                              if(isset($teacher_exam_status[0]) && $teacher_exam_status[0]->is_active != 'c') {
+                                                                CourseStructureHelper::$html .=  '<form class="form-publish-exam submit-no-disable" id="form_publish_result_'.$content['course_structure_content_session_id'].'" data-title="'.$content['media_title'].'" data-ajax-url="'.route('teacher.examination.confirm_paper_checked',$content['media_content']).'"  action="'.route('teacher.examination.result_process',$content['media_content']).'" method="post">
                                                                 '.csrf_field().'
-                                                                <button type="submit" class="dropdown-item text-danger">Publish Result</button>
+                                                                <button type="submit" class="dropdown-item">Publish Result</button>
                                                                 </form>
-                                                              <div class="dropdown-divider"></div>';
+                                                                <div class="dropdown-divider"></div>';
+                                                              }
                                                             }
                                                         } else if($content['code'] =='poll') {
                                                             $edit_url = route($route_poll_edit,[$content['media_content'], $course_id, $parentId, $content['course_structure_content_session_id']]);
