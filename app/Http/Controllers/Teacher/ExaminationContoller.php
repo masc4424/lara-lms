@@ -381,8 +381,8 @@ class ExaminationContoller extends Controller
         ,CONCAT(u.fname,' ',if(u.mname,CONCAT(u.mname,' '),''),u.lname) as name
           ,u.email
           ,tc_al.paper_checking_status as is_active
-          ,'' as ranking
-          ,'' as marks
+          ,'-' as ranking
+          ,'-' as marks
           ,aes.end_at
           
       FROM
@@ -533,8 +533,8 @@ class ExaminationContoller extends Controller
         ,CONCAT(u.fname,' ',if(u.mname,CONCAT(u.mname,' '),''),u.lname) as name
           ,u.email
           ,tc_al.paper_checking_status as is_active
-          ,'' as ranking
-          ,'' as marks
+          ,'-' as ranking
+          ,'-' as marks
           ,aes.end_at
           
       FROM
