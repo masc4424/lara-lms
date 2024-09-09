@@ -358,6 +358,8 @@ class UserController extends Controller
         $insertData['user_type'] = 'op'; 
         $insertData['role']=null;
         $insertData['last_login_auth_struct'] = $request->academic_struct_id;
+        $insertData['last_login_auth_struct_mobile'] = $request->academic_struct_id;
+        $insertData['user_type_mobile'] = 'op';
         $insertData['academic_struct_id'] = $request->academic_struct_id;
         $insertData['status'] = 1; 
         $insertData['verified'] = 0;

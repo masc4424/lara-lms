@@ -110,7 +110,7 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 				Route::any('/delete/{id}/{pid}','CourseAnnouncementController@delete_page')->name('teacher.course.delete_page3');
 				Route::post('/change-status','CourseAnnouncementController@page_change_status')->name('teacher.course.page_change_status4');
 				Route::post('/change_status_active','CourseAnnouncementController@change_status_active')->name('teacher.course.change_status_active');
-				Route::post('/delete/{id}/{pid}', 'CourseAnnouncementController@delete')->name('teacher.course.delete');
+				Route::post('/delete/{id}/{pid}', 'CourseAnnouncementController@delete')->name('teacher.course.delete_announcement');
 
 		});
 
@@ -155,6 +155,8 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 		Route::get('/','ExaminationContoller@index')->name('teacher.examination.index');
 		Route::get('/evaluation','ExaminationEvaluationController@index')->name('teacher.examination.evaluation');
 		Route::get('/evaluation-details/{id}','ExaminationEvaluationController@evaluation_details')->name('teacher.examination.evaluation_details');
+    Route::get('/confirm-paper-checked/{id}','ExaminationContoller@confirm_paper_checked')->name('teacher.examination.confirm_paper_checked');
+    Route::post('/result-process/{id}','ExaminationContoller@result_process')->name('teacher.examination.result_process');
 	});
 
 	Route::get('/student_summary/{id}','ExaminationContoller@studentSummary')->name('teacher.examination.student_summary');

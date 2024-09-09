@@ -25,6 +25,7 @@ use App\QuestionModel;
 use App\AssignExamTeacherStudentModel;
 use App\AssignExamTeacherStudentMarksModel;
 use App\StudentExaminationModel;
+use App\ExaminationResultDetailsModel;
 
 
 
@@ -664,6 +665,29 @@ class ExaminationContoller extends Controller
       //return view(view_admin.'.course_program.index', $this->data);
     }  
 
+  }
+
+  public function confirm_paper_checked(Request $request, $examination_id)
+  {
+    $countExaminationPaperCheck =  ExaminationModel::countExaminationPaperCheck($examination_id);
+    $countStudentExamGiven =  ExaminationModel::countStudentExamGiven($examination_id);
+    return \Response::json(['countExaminationPaperCheck'=>$countExaminationPaperCheck, 'countStudentExamGiven' => $countStudentExamGiven]);
+  }
+
+  public function result_process(Request $request,$examination_id)
+  {
+    if($request->ajax()) {
+      DB::beginTransaction();
+			try {
+        ExaminationResultDetailsModel::prepare_exam_result($examination_id);
+        return \Response::json(['status' => 'true', 'success'=> 'Examination Result', 'success_details'=> 'Result has been published successfully']);
+			}   
+			catch(Exception $e) {   
+					DB::rollback(); 
+					return back();
+			}
+    }
+    
   }
 
 }
