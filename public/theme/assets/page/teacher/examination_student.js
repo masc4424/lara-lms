@@ -7,7 +7,7 @@ $(function () {
     var config = {
       url: ajaxUrl,
       language: {
-        searchPlaceholder: "Search "+page.toLowerCase()+" here",
+        searchPlaceholder: "Search student here",
       },
       columns: [
         {data: 'name', name: 'name', width: '25%'},
