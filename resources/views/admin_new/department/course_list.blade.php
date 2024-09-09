@@ -11,6 +11,32 @@
 </li>
 @endsection
 @section('title', __('adminstaticword.Courses'))
+@section('stylesheets')
+<style>
+.accordion-button::before {
+    flex-shrink: 0;
+    width: var(--bs-accordion-btn-icon-width);
+    height: var(--bs-accordion-btn-icon-width);
+    content: "";
+    margin-right:5px;
+    background-image: var(--bs-accordion-btn-icon);
+    background-repeat: no-repeat;
+    background-size: var(--bs-accordion-btn-icon-width);
+    transition: var(--bs-accordion-btn-icon-transition);
+}
+.accordion-button:not(.collapsed)::before {
+    background-image: var(--bs-accordion-btn-active-icon);
+    transform: var(--bs-accordion-btn-icon-transform);
+}
+.accordion-button::after {
+  display:none
+}
+.accordion.accordion-without-arrow .accordion-button::before {
+  background-image: none !important;
+  width: 0px;
+}
+</style>
+@endsection
 @section('body')
 
 @if(Session::has('success'))
@@ -45,16 +71,20 @@
       <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-2">
 
         @if(!empty($course_list))
-          <a href="javascript:void(0)" class="btn btn-primary waves-effect waves-light" id="printsection"> 
-            <i class="ti ti-file-description me-1"></i> {{ __('adminstaticword.Print') }} 
-          </a>
+          @if(permissionCheck(['courseList_print','All Permission']))
+            <a href="javascript:void(0)" class="btn btn-primary waves-effect waves-light" id="printsection"> 
+              <i class="ti ti-file-description me-1"></i> {{ __('adminstaticword.Print') }} 
+            </a>
+          @endif
         @endif
 
         @if(!empty($course_list))
-          <a href="{{route('department.AssignNewCourse', $program_id)}}" class="btn btn-primary waves-effect waves-light"     
-            data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.course') }} {{ __('adminstaticword.Assign') }}"> 
-            <i class="ti ti-plus me-1"></i> {{ __('adminstaticword.assigned') }} {{ __('adminstaticword.New') }} {{ __('adminstaticword.course') }} 
-          </a>
+          @if(permissionCheck(['program_update','All Permission']))
+            <a href="{{route('department.AssignNewCourse', $program_id)}}" class="btn btn-primary waves-effect waves-light"     
+              data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.course') }} {{ __('adminstaticword.Assign') }}"> 
+              <i class="ti ti-plus me-1"></i> {{ __('adminstaticword.assigned') }} {{ __('adminstaticword.New') }} {{ __('adminstaticword.course') }} 
+            </a>
+          @endif
         @endif
               
       </div>
@@ -69,16 +99,33 @@
     @if(!empty($course_list))
     @php $i = 1; @endphp
     @foreach($course_list as $key => $value)
-     @php $j = 1; 
+     @php $j = 1;
      $total_credit = array_sum(array_column(json_decode(json_encode($value), true), 'course_credits'));
     @endphp
     <div class="accordion mt-3 accordion-bordered" id="accordionStyle<?=$i?>">      
       <div class="accordion-item card active accordion-inner">
-        <h2 class="accordion-header">
+        <div class="accordion-header d-flex align-items-center flex-grow-1 text-truncate">
           <button type="button" class="accordion-button " data-bs-toggle="collapse" data-bs-target="#accordionStyle<?=$i?>-<?=$i?>" aria-expanded="false" data-total-credit="(Credits: {{ $total_credit }})"> <!-- collapsed -->
             {{$key}}
           </button>
-        </h2>
+          <div>
+          </div>
+          <div>
+            <span class="badge rounded-pill bg-label-secondary me-2">Core - {{(int)$value[0]->number_of_core_course}}, Elective - {{(int)$value[0]->number_of_elective_course}}</span>
+            @if(permissionCheck(['program_update','All Permission']))
+              <button
+                type="button"
+                class="btn btn-label-primary btn-sm me-3 form-open d-inline-flex px-4"
+                data-action="{{route('department.updateCourseCriteria',[$program_id,$value[0]->sem_id])}}"
+                data-program="{{$program_id}}"
+                data-semester="{{$value[0]->sem_id}}"
+                data-title="Update Course Criteria">
+                <i class="ti ti-plus me-1"></i>
+                Update Course Criteria
+              </button>
+            @endif
+          </div>
+        </div>
 
         <div id="accordionStyle<?=$i?>-<?=$i?>" class="accordion-collapse collapse show accordion-inner-show" data-bs-parent="#accordionStyle<?=$i?>" style="">
           <div class="accordion-body">
@@ -89,7 +136,8 @@
                   <td width="10%" class="text-center" rowspan="2"><b>SI No</b></td>
                   <td width="15%" class="text-center" rowspan="2"><b>Category Index</b></td>
                   <td width="15%" class="text-center" rowspan="2"><b>Paper code</b></td>
-                  <td width="30%" class="text-center" rowspan="2"><b>Name of the paper (Core/Elective)</b></td>
+                  <td width="30%" class="text-center" rowspan="2"><b>Name of the paper</b></td>
+                  <td width="30%" class="text-center" rowspan="2"><b>Core/Elective</b></td>
                   <td class="text-center" colspan="4"><b>Periods per week</b></td>
                   <td width="10%" class="text-center" rowspan="2"><b>Credit</b></td>
                   <td width="10%" class="text-center" rowspan="2"><b>Action</b></td>
@@ -114,7 +162,8 @@
                   <td class="text-center">{{$j}}</td>
                   <td class="text-center">{{$course->course_type_name}}</td>
                   <td class="text-center">{{$course->course_code}}</td>
-                  <td class="text-center">{{$course->course_name}} ({{$course->is_elective_course=='y' ? 'Elective' : 'Core'}})</td>
+                  <td class="text-center">{{$course->course_name}}</td>
+                  <td class="text-center">{{$course->is_elective_course=='y' ? 'Elective' : 'Core'}}</td>
                   <td class="text-center">{{ intval($course->l) }}</td>
                   <td class="text-center">{{ intval($course->p) }}</td>
                   <td class="text-center">{{ intval($course->t) }}</td>
@@ -126,12 +175,14 @@
                   <td class="text-center">{{ intval($course->l+$course->p+$course->t) }}</td>
                   <td class="text-center">{{ intval($course->course_credits) }}</td>
                   <td class="text-center">
+                    @if(permissionCheck(['program_update','All Permission']))
                       <form class="form-delete-assign-course" id="form_delete_{{$course->university_program_course_id}}" data-title="{{$course->course_name}}" action="{{route('universityprogram.AssignCourseDelete', $course->university_program_course_id)}}" method="post">
                           {!! csrf_field() !!}
                         <small>
                           <button type="submit" class="btn btn-label-danger m-1 waves-effect delete-button"><i class="ti ti-trash me-1"></i></button>
                         </small>
                       </form>
+                    @endif
                   </td>
                 </tr>
                 <?php $j++ ?>
@@ -166,12 +217,15 @@
           <img src="{{ asset('images/default/no_course.png') }}" alt="No Courses Assigned" class="img-fluid w-20 mb-4">
       </div>
         <h5 class="card-title">No courses assigned in programs.</h5>
-        <p class="card-text">Click on the button below to assign courses.</p>
-        <a href="{{route('department.AssignNewCourse', $program_id)}}" class="btn btn-primary waves-effect waves-light" 
-           
-          data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.course') }} {{ __('adminstaticword.Assign') }}"> 
-            <i class="ti ti-plus me-1"></i> {{ __('adminstaticword.assigned') }} {{ __('adminstaticword.New') }} {{ __('adminstaticword.course') }} 
+        
+        @if(permissionCheck(['program_update','All Permission']))
+          <p class="card-text">Click on the button below to assign courses.</p>
+          <a href="{{route('department.AssignNewCourse', $program_id)}}" class="btn btn-primary waves-effect waves-light" 
+            
+            data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.course') }} {{ __('adminstaticword.Assign') }}"> 
+              <i class="ti ti-plus me-1"></i> {{ __('adminstaticword.assigned') }} {{ __('adminstaticword.New') }} {{ __('adminstaticword.course') }} 
           </a>
+        @endif
       </div>
     </div>
 

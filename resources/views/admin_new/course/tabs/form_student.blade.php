@@ -65,7 +65,7 @@
               
               </select>
             </div>
-            <div class="col-md-3 mb-3">
+            {{-- <div class="col-md-3 mb-3">
               <select id="section_id" name="section_id" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.All')}} {{__('adminstaticword.SchoolType')}}">
                 <option value="">{{__('adminstaticword.All')}} {{__('adminstaticword.SchoolType')}}</option>
 
@@ -77,11 +77,11 @@
                 @endforeach
                
               </select>
-            </div>
+            </div> --}}
 
 
             <div class="col-md-3">
-                      <select id="section_id2" name="section_id2" class="form-select select2 " data-allow-clear="true" data-placeholder="All Section" style="width:100%">
+                      <select id="section_id" name="section_id2" class="form-select select2 " data-allow-clear="true" data-placeholder="All Section" style="width:100%">
                         <option value="">Select Section</option>
                           @foreach($section_list as $key=>$value)
 

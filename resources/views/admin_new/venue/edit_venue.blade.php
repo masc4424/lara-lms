@@ -286,9 +286,11 @@
    
 
       <div class="col-12">
-        <button class="btn btn-primary mt-3 waves-effect waves-light float-end" type="submit">
-          @if(!empty($row)) {{ __('adminstaticword.Save') }} {{ __('adminstaticword.Changes') }} @else {{ __('adminstaticword.Save') }} @endif
-        </button>
+        @if(permissionCheck(['exam_venue.edit','All Permission'])){
+          <button class="btn btn-primary mt-3 waves-effect waves-light float-end" type="submit">
+            @if(!empty($row)) {{ __('adminstaticword.Save') }} {{ __('adminstaticword.Changes') }} @else {{ __('adminstaticword.Save') }} @endif
+          </button>
+        @endif
         <a href="{{ $route_list }}" class="btn btn-label-primary waves-effect me-2 mt-3 float-end">{{ __('adminstaticword.cancel') }}</a>
       </div>
     </form>

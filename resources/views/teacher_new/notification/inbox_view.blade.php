@@ -1,10 +1,10 @@
 @extends(view_teacher.'/layouts.master')
 @section('breadcrumbs')
 <li class="breadcrumb-item">
-  <a href="javascript:void(0);">Notification</a>
+  <a href="javascript:void(0);">{{ __('adminstaticword.Notification') }}</a>
 </li>
 <li class="breadcrumb-item">
-  <a href="javascript:void(0);">Inbox</a>
+  <a href="{{route('teacher.notification.inbox')}}">{{ __('adminstaticword.Inbox') }}</a>
 </li>
 @endsection
 @section('title', 'View')
@@ -14,9 +14,11 @@
 <div class="row">
   <div class="col-12">
       <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
-          <h4 class="card-header">Notification Title</h4>
+          <h4 class="card-header">{{$message_detail->msg_title}}</h4>
+
+          @if(isset($message_detail->attachment) && !empty($message_detail->attachment))
           <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-2">
-            <a href="#" class="btn btn-primary waves-effect waves-light" 
+            <a href="{{AWS_PATH_SHOW.'/notification_file/'.$message_detail->attachment}}" target="_blank" class="btn btn-primary waves-effect waves-light" 
                 data-bs-toggle="popover"
                 data-bs-placement="bottom"
                 data-bs-content='Click here to Sent Notification in this organization'
@@ -24,13 +26,17 @@
                 <i class="ti ti-download me-1"></i>Download Attachment
             </a>
           </div>
+          @endif
+
       </div>
   </div>
 </div>  
 
 <div class="col-md-12">
     <div class="card">
-        <p class="mt-2 mb-2">Notification content Here</p>
+        <div class="card-body">
+        <?=$message_detail->msg_body?>
+        </div>
     </div>
 </div>
 

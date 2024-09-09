@@ -392,5 +392,24 @@ class ExaminationModel extends Model
 								->count();
 		}
 
+    public Static function countExaminationPaperCheck($examination_id)
+    {
+      return DB::table('adm_tran_assign_exam_teacher_student as aets')
+                  ->join('adm_tran_assign_exam_student as aes', 'aes.assign_exam_student_id','aets.assign_exam_student_id')
+                  ->join('users as u','u.id','aes.student_id')
+                  ->where('aets.paper_checking_status','c')
+                  ->where('aets.examination_id',$examination_id)
+                  ->count();
+    }
+
+    public Static function countStudentExamGiven($examination_id)
+    {
+      return DB::table('adm_tran_assign_exam_student as aes')
+      ->join('users as u','u.id','aes.student_id')
+      ->where('aes.examination_id',$examination_id)
+      ->whereNotNull('aes.start_time')
+      ->count();
+    }
+
 
 }

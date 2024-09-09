@@ -1,118 +1,729 @@
 <?php
 
 namespace App\Http\Controllers\Teacher;
-
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
+use Validator;
+use Auth;
+use DB;
+use Carbon\Carbon;
+use App\User;
+use App\Terms;
+use App\Models\NotificationHeader;
+use App\Models\NotificationEntities;
+use App\Models\NotificationMessages;
+use App\Models\NotificationAttachment;
+use App\Models\NotificationSelectiveMail;
+use App\AcademicStructModel;
+use App\RoleModel;
+use App\Course;
+use App\Models\NotificationUser;
+use App\common\Utils;
+use DateTime;
+use DataTables;
+use Mail;
 
 class NotificationPanelController extends Controller
 {
-    // Method to render the inbox view
-    // public function inbox()
-    // {
-    //     return view(view_teacher.'.notification.inbox');
-    // }
-    public function inbox()
+    public function inbox(Request $request)
     {
-        $inbox_list = 0; // Set the value of inbox_list as required
-        return view(view_teacher.'.notification.inbox', compact('inbox_list'));
-    }
-    public function sent()
-    {
-        $send_list = 0;
-        return view(view_teacher.'.notification.sent', compact('send_list'));
-    }
-    // Method to render the sent view
-
-    public function addCourse(Request $request)
-{
-    // Get the current counter from the request, or default to 1
-    $counter = $request->input('counter', 1);
-
-    // Generate unique IDs using the counter
-    $courseTermId = 'course_term_' . $counter;
-    $courseSelectId = 'course_select_id_' . $counter;
-    $select2CourseId = 'select2Course_' . $counter;
-
-    $addCourse = "
-        <li class=\"list-group-item d-flex justify-content-between flex-column border-top mt-2\">
-            <div class=\"row\">
-                <div class=\"col-md-12 text-end\">
-                    <i class=\"ti ti-x me-1 remove-course\" style=\"cursor: pointer;\"></i>
-                </div>
+        $client_id = Auth::user()->client_id;
+        $user_id = Auth::user()->id;
+        if ($request->ajax()) 
+        {
+            try 
+            {
                 
-                <div class=\"col-md-6 mb-2\">
-                    <label for=\"dobBackdrop\" class=\"form-label\">Course <span class=\"text-danger\">*</span></label>
-                    <div class=\"form-group\">
-                        <select id=\"$courseSelectId\" name=\"course_select_id[]\" class=\"form-select select2\" data-allow-clear=\"true\" data-placeholder=\"Select a course\">
-                            <option value=\"\">Select a Course</option>
-                        </select>
-                    </div>
-                </div>
-                <div class=\"col-md-6 mb-2\">
-                    <label for=\"select2course\" class=\"form-label\">Section(s)</label>
-                    <div class=\"select2-secondary\">
-                        <select id=\"$select2CourseId\" name=\"section[]\" class=\"select2 form-select\" multiple disabled>
-                            <option value=\"all\" selected>All</option>
-                        </select>
-                    </div>
-                </div>
-            </div>
-        </li>";
+               $notification = NotificationUser::join('adm_trn_notification_headers as nh', 'nh.notification_header_id', '=', 'adm_trn_notification_users.notification_header_id')
+                ->join('adm_trn_notification_messages as nm', 'nm.notification_header_id', '=', 'nh.notification_header_id')
+                ->leftJoin('adm_trn_notification_attachments as na', 'na.notification_message_id', '=', 'nm.notification_message_id')
+                ->where('adm_trn_notification_users.client_id', $client_id)
+                ->where('adm_trn_notification_users.is_sent', 'y')
+                ->where('nh.platform', 's')                
+                ->where('adm_trn_notification_users.user_id', $user_id);
 
-    return response()->json([
-        'html' => $addCourse,
-        'counter' => $counter + 1 // Increment the counter
-    ]);
-}
+                if($request->is_seen){
+                    $notification = $notification->where('adm_trn_notification_users.is_seen', $request->is_seen);
+                }
+                if(($request->start_date) && ($request->end_date)){
 
-    // public function addCourse()
-    // {
-    //     $addCourse = '
-    //         <li class="list-group-item d-flex justify-content-between flex-column border-top-2 mt-2">
-    //             <div class="row">
-    //              <div class="col-md-12 text-end">
-    //                 <i class="ti ti-x me-1 remove-course" style="cursor: pointer;"></i>
-    //             </div>
-    //                 <div class="col-md-4 mb-2">
-    //                     <label for="emailBackdrop" class="form-label">Term<span class="text-danger">*</span></label>
-    //                     <div class="form-group">
-    //                         <select id="course_term" name="course_term" class="form-select select2" data-allow-clear="true" data-placeholder="Select Term">
-    //                             <option value="">Select a term</option>
-    //                         </select>
-    //                     </div>
-    //                 </div>
-    //                 <div class="col-md-4 mb-2">
-    //                     <label for="dobBackdrop" class="form-label">Course <span class="text-danger">*</span></label>
-    //                     <div class="form-group">
-    //                         <select id="course_select_id" name="course_select_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select a level">
-    //                             <option value="">Select a Course</option>
-    //                         </select>
-    //                     </div>
-    //                 </div>
-    //                 <div class="col-md-4 mb-2">
-    //                     <label for="select2course" class="form-label">Section(s)</label>
-    //                     <div class="select2-secondary">
-    //                         <select id="select2Course" class="select2 form-select" multiple disabled>
-    //                             <option value="all" selected>All</option>
-    //                         </select>
-    //                     </div>
-    //                 </div>
-    //             </div>
-    //         </li>';
- 
-    //     return response()->json([
-    //         'html' => $addCourse
-    //     ]);
-    // }
-    public function inbox_view()
-    {
-        return view(view_teacher.'.notification.inbox_view');
+                    $startDate = $request->start_date ? Carbon::parse($request->start_date)->format('Y-m-d H:i:s') : null;
+                    $endDate = $request->end_date ? Carbon::parse($request->end_date)->format('Y-m-d H:i:s') : null;
+                    $notification =$notification->whereBetween('nh.send_date_time', [$startDate, $endDate]);
+                }                
+
+
+                $notification = $notification->select('adm_trn_notification_users.is_seen', 'nm.msg_title', 'nm.msg_body', 'adm_trn_notification_users.notification_user_id', 'na.attachment','nm.notification_message_id')
+                ->orderBy('nh.created_at', 'desc');//->get();
+
+                
+                
+                if($request->input('search.value')){
+                    $notification = $notification->get();
+                }
+                                
+                           
+                return DataTables::of($notification)
+                ->addIndexColumn()
+
+                ->addColumn('msg_title', function($row){
+                    $msg_title = '<a href="'.route('teacher.notification.inbox_view', $row->notification_message_id).'">'.$row->msg_title.'</a>';
+                    return $msg_title;
+                })  
+
+                ->addColumn('msg_body', function($row){
+                    $msg_body = strip_tags($row->msg_body);
+                    return $this->truncateText($msg_body, 50);
+                })             
+               
+                ->addColumn('action', function($row){
+                $btn = '';               
+                $btn = '<div class="d-inline-block">
+                        <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+                        <div class="dropdown-menu dropdown-menu-end m-0">';
+
+                        if(permissionCheck(['teacher_notification_inbox_status_button', 'All Permission'])){
+                            $btn.= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->notification_user_id.'" data-inverse-status="'.($row->is_seen=='n' ? "y" : "n").'">'.($row->is_seen=='n' ? "Read" : "Unread").'</a>
+                            <div class="dropdown-divider"></div>';
+                        }
+                        if(permissionCheck(['teacher_notification_inbox_delete_button', 'All Permission'])){
+                            $btn.= '<form class="form-delete" id="form_delete_'.$row->notification_user_id.'" data-title="'.$row->title.'" action="" method="post">
+                            '.csrf_field().'
+                            <button type="submit" class="dropdown-item text-danger">Delete</button>
+                            </form>';
+                        }
+                        
+                            
+                    $btn.= '</div>
+                        </div>';
+                        
+                    if($row->attachment != null){
+                        $file_path = AWS_PATH_SHOW.'/notification_file/'.$row->attachment;
+                        if(permissionCheck(['teacher_notification_inbox_attachment_download_button', 'All Permission'])){
+                            $btn.= '<a href="'.$file_path.'" target="_blank" class="btn btn-sm btn-icon" data-title="'. __("adminstaticword.Download") .' '. __('adminstaticword.Attachment').'"><i class="text-primary fa-solid fa-paperclip"></i></a>';
+                        }
+                    } else {
+                        if(permissionCheck(['teacher_notification_inbox_attachment_download_button', 'All Permission'])){
+                            $btn.= '<a href="#" class="btn btn-sm btn-icon" data-title="'. __("adminstaticword.Download") .' '. __('adminstaticword.Attachment').'"></a>';
+                        }
+                    }                 
+                    
+                    return $btn;
+                })
+                ->rawColumns(['action','msg_body','msg_title'])
+                ->make(true);
+            }
+            catch(Exception $e)
+            {
+                return null;
+            }     
+        } 
+        else 
+        {
+            $this->data['notification_count'] = NotificationUser::where(['client_id' => Auth::user()->client_id, 'user_id' => Auth::user()->id])->count();
+            return view(view_teacher.'.notification.inbox', $this->data);
+        }   
     }
 
-    public function create_notification()
+    public function inbox_view(Request $request, $id)
     {
-        return view(view_teacher.'.notification.create_notification');
+        $this->data['message_detail'] = NotificationMessages::join('adm_trn_notification_headers as nh', 'nh.notification_header_id', '=', 'adm_trn_notification_messages.notification_header_id')
+        ->join('adm_trn_notification_users as nu', function($join) {
+            $join->on('nu.notification_header_id', '=', 'nh.notification_header_id')
+            ->where('nu.user_id', Auth::user()->id);
+        })
+
+        ->leftJoin('adm_trn_notification_attachments as na', 'na.notification_message_id', '=', 'adm_trn_notification_messages.notification_message_id')
+        
+        ->where(['adm_trn_notification_messages.client_id' => Auth::user()->client_id, 'adm_trn_notification_messages.notification_message_id' => $id])
+        ->select('adm_trn_notification_messages.*', 'na.attachment','nu.user_id','nh.notification_header_id')
+        ->first();
+        if(isset($this->data['message_detail']) && !empty($this->data['message_detail'])){
+            $update = NotificationUser::where(['user_id' => $this->data['message_detail']->user_id, 'notification_header_id' => $this->data['message_detail']->notification_header_id])->update(['is_seen' => 'y']);
+        }
+        
+        return view(view_teacher.'.notification.inbox_view', $this->data);
+    }
+
+    public function create_notification(Request $request)
+    {
+        if($request->isMethod('post')) 
+        {  
+            $rule  =  array(
+				'msg_title' => 'required',
+                'msg_body' => 'required'
+			);
+            $validator = Validator::make($request->all(),$rule);
+			if($validator->fails()) {
+				return \Response::json(['errors'=>$validator->errors()]);
+			}
+            
+            $filename = '';
+            try {
+                $is_scheduled = $request->input('is_scheduled');
+                DB::beginTransaction();
+
+                if($request->is_scheduled == 'l'){
+                    $inputDatetime = $request->input('send_date_time');
+                    $header_data['send_date_time'] = $inputDatetime;
+                } else {
+                    $header_data['send_date_time'] = date('Y-m-d H:i:s');
+                    $header_data['is_sent'] = 'y';
+                }
+                $header_data['user_type'] = $request->user_type;
+                $header_data['created_by'] = Auth::User()->id;
+                $header_data['client_id'] = Auth::User()->client_id;
+                $header_data['platform'] = $request->platform;
+                $header_id = NotificationHeader::insertGetId($header_data);
+
+                if($header_id)
+                {
+                    $msg_data['notification_header_id'] = $header_id;
+                    $msg_data['msg_title'] = $request->msg_title;
+                    $msg_data['msg_body'] = $request->msg_body;
+                    $msg_data['created_by'] = Auth::User()->id;
+                    $msg_data['client_id'] = Auth::User()->client_id;
+
+                    $msg_id = NotificationMessages::insertGetId($msg_data);
+
+                    if($msg_id)
+                    {
+                        if($request->file('attachment')) 
+                        {
+                            $attachment_data = [];
+                            $file = $request->file('attachment');
+                            foreach ($file as $key => $value) 
+                            {
+                                $extension = $value->getClientOriginalExtension();
+                                // File Name
+                                $filename = Str::uuid().time().'.'.$extension;
+                                
+                                // File upload location
+                                $location = AWS_PATH.'/notification_file/';
+                                // Upload file
+                                $value->move($location,$filename);
+                                // Remove if file exist
+                                if(!empty($request->attachment)){
+                                    if(file_exists(AWS_PATH.'/notification_file/'.$value)){
+                                        unlink(AWS_PATH.'/notification_file/'.$value);
+                                    }
+                                }
+                                $attachment_data[] = array(
+                                    'notification_message_id' => $msg_id,
+                                    'attachemnt_type' => $extension,
+                                    'attachment' => $filename,
+                                    'created_by' => Auth::User()->id,
+                                    'client_id' => Auth::User()->client_id
+                                    
+                                );
+                                
+                            }
+                            $notification_attchment = NotificationAttachment::insert($attachment_data);
+                        }
+                    }
+                }
+
+                if($request->user_type == "a") // a = all users, s = specific users 
+                { 
+                    
+                    if($header_id){
+                        $entity_data['notification_header_id'] = $header_id;
+                        $entity_data['client_id'] = Auth::User()->client_id;
+                        $entity_data['created_by'] = Auth::User()->id;                        
+                        $entity_data['is_student'] = 'y';
+
+                        $entity_id = NotificationEntities::insertGetId($entity_data);  
+                        DB::commit();
+
+                        $result = DB::select('call 	userSetForNotification('.$header_id.')');
+                        
+                        // Email notification code here //
+                        
+                        if($header_data['platform'] == "e"){ // e = email notification
+
+                        $email_list =  NotificationUser::getNotificationUserList($header_id);                        
+                        
+                        if($is_scheduled == 'n'){
+                            $updateStatus = NotificationUser::updateNotificationSentStatus($header_id);
+                        }              
+
+                        // Send email notification here //
+
+                        $email_data['msg_title'] = $request->msg_title;
+                        $email_data['msg_body'] = $request->msg_body;
+                        $email_data['filename'] = $filename != '' ? AWS_PATH.'/notification_file/'.$filename : '';
+                        $email_data['email_list'] = $email_list;
+
+                        $notify_email = Utils::sendNotificationEmail($email_data);
+                
+                        // redirect after mail sent // 
+                        return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.Notification')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$request->msg_title])]);
+
+                        } else {
+                            if($is_scheduled == 'n'){
+                                $updateStatus = NotificationUser::updateNotificationSentStatus($header_id);
+                            }
+                            return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.Notification')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$request->msg_title])]);
+                        }  
+
+                    } else {
+                        DB::rollBack();
+                        return \Response::json(['status' => 'false', 'errors'=> trans('flash.NotCreatedSuccessfully',['module'=>__('adminstaticword.Notification')]), 'success_details'=> trans('flash.NotCreatedSuccessfully',['title'=>$request->msg_title])]);
+                    }                    
+
+                } 
+                else  // s = specific users
+                {                    
+                    if($header_id)
+                    {
+                        $entity_data = [];
+
+                        if(isset($request->module) && !empty($request->module) && $request->module == "email")
+                        {
+                            $entity_data = array(
+                                'notification_header_id' => $header_id,
+                                'client_id' => Auth::User()->client_id,
+                                'created_by' => Auth::User()->id,
+                                'module' => isset($request->module) && !empty($request->module) ? $request->module : null,
+                                'role_id' => null,
+                                'is_specific_role' => 'y',
+                                'is_student' => 'y'
+                            );
+
+                            $entityInsert = NotificationEntities::insertGetId($entity_data);
+                            
+                            $email_data = []; $email_list = [];
+                            if(isset($request->specific_role_user_email) && !empty($request->specific_role_user_email)){
+                                
+                                foreach($request->specific_role_user_email as $key => $value){
+                                    $email_data[] = array(
+                                        'notification_header_id' => $header_id,
+                                        'client_id' => Auth::User()->client_id,
+                                        'created_by' => Auth::User()->id,
+                                        'email' => $value
+                                    );
+
+                                    $email_list[] = $value;
+                                }
+                                $emailInsert = NotificationSelectiveMail::insert($email_data);                                    
+                            }
+
+                            //dd($email_list);
+                            DB::commit();    
+
+                            $result = DB::select('call 	userSetForNotification('.$header_id.')');                        
+
+                            // Email notification code here //
+                            
+                            if($header_data['platform'] == "e"){ // e = email notification   
+
+                            $email_list =  NotificationUser::getNotificationUserList($header_id);
+                        
+                            if($is_scheduled == 'n'){
+                                $updateStatus = NotificationUser::updateNotificationSentStatus($header_id);
+                            }                  
+
+                            // Send email notification here //
+                            $email_info['msg_title'] = $request->msg_title;
+                            $email_info['msg_body'] = $request->msg_body;
+                            $email_info['filename'] = $filename != '' ? AWS_PATH.'/notification_file/'.$filename : '';
+                            $email_info['email_list'] = $email_list;
+
+                            $notify_email = Utils::sendNotificationEmail($email_info);
+
+                    
+                            // redirect after mail sent // 
+                            return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.Notification')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$request->msg_title])]);
+
+                            } else {
+                                if($is_scheduled == 'n'){
+                                    $updateStatus = NotificationUser::updateNotificationSentStatus($header_id);
+                                }  
+                                return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.Notification')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$request->msg_title])]);
+                            }
+                        } 
+                        else 
+                        {
+
+                            if(isset($request->select_data) && !empty($request->select_data)){
+                                $select_data = $request->select_data;
+                                //dd($select_data);
+                                foreach ($select_data as $key => $value) {
+                                    
+                                    $entity_data[] = array(
+                                        'notification_header_id' => $header_id,
+                                        'client_id' => Auth::User()->client_id,
+                                        'created_by' => Auth::User()->id,
+
+                                        'is_staff' => 'n',
+                                        'is_teacher' => 'n',
+                                        'is_student' => 'y',
+
+                                        'module' => isset($request->module) && !empty($request->module) ? $request->module : null,
+                                        'term_id' => null,
+                                        'courses_id' => isset($select_data[$key]['course_id']) && !empty($select_data[$key]['course_id']) ? $select_data[$key]['course_id'] : null,
+                                        'section_id' => isset($select_data[$key]['section_id']) && !empty($select_data[$key]['section_id']) ? $select_data[$key]['section_id'] : null,
+                                        'university_program_id' => isset($select_data[$key]['university_program_id']) && !empty($select_data[$key]['university_program_id']) ? $select_data[$key]['university_program_id'] : null,
+                                        'program_id' => isset($select_data[$key]['program_id']) && !empty($select_data[$key]['program_id']) ? $select_data[$key]['program_id'] : null,
+
+                                        'account_structure_id' => isset($select_data[$key]['account_structure_id']) && !empty($select_data[$key]['account_structure_id']) ? $select_data[$key]['account_structure_id'] : null,
+
+                                    );
+                                }
+                                                                
+                                $entityInsert = NotificationEntities::insert($entity_data);
+                                DB::commit();
+
+                                $result = DB::select('call 	userSetForNotification('.$header_id.')');
+
+                                // Email notification code here //
+                                
+                                if($header_data['platform'] == "e"){ // e = email notification     
+
+                                $email_list =  NotificationUser::getNotificationUserList($header_id);
+                        
+                                if($is_scheduled == 'n'){
+                                    $updateStatus = NotificationUser::updateNotificationSentStatus($header_id);
+                                }                
+
+                                // Send email notification here //
+                                $email_data['msg_title'] = $request->msg_title;
+                                $email_data['msg_body'] = $request->msg_body;
+                                $email_data['filename'] = $filename != '' ? AWS_PATH.'/notification_file/'.$filename : '';
+                                $email_data['email_list'] = $email_list;
+
+                                $notify_email = Utils::sendNotificationEmail($email_data);
+                        
+                                // redirect after mail sent // 
+                                return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.Notification')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$request->msg_title])]);
+
+                                } else {
+                                    if($is_scheduled == 'n'){
+                                        $updateStatus = NotificationUser::updateNotificationSentStatus($header_id);
+                                    } 
+                                    return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.Notification')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$request->msg_title])]);
+                                }  
+
+                            }  else {
+                                DB::rollback();
+                                return \Response::json(['status' => 'false', 'errors'=> trans('flash.NotCreatedSuccessfully',['module'=>__('adminstaticword.Notification')]), 'success_details'=> trans('flash.NotCreatedSuccessfully',['title'=>$request->msg_title])]);
+                            }
+
+                        }
+                                              
+                    } 
+                    else 
+                    {
+                        DB::rollBack();
+                        return \Response::json(['status' => 'false', 'errors'=> trans('flash.NotCreatedSuccessfully',['module'=>__('adminstaticword.Notification')]), 'success_details'=> trans('flash.NotCreatedSuccessfully',['title'=>$request->msg_title])]);
+                    }  
+                }
+            }
+            catch(Exception $e) {
+                DB::rollback(); 
+                return back();
+            }
+
+        } else {
+            $this->data['user_mails'] = Course::getCourseStudentsForTeacher();            
+            return view(view_teacher.'.notification.create_notification', $this->data);
+        }
+        
+    }
+
+    public function getCourseForm(Request $request)
+    {
+        $courses = Course::getTeacherCourses();
+
+        $course_html = '<option value="">Select a Course</option>';
+        if($courses->isNotEmpty()){
+            foreach($courses as $key=> $value){
+                $course_html .= '<option value="'.$value->id.'" >'.$value->title.'</option>';
+            }
+        }
+        
+        // Get the current counter from the request, or default to 1
+        $counter = $request->input('counter');
+    
+        // Generate unique IDs using the counter
+        $courseTermId = 'course_term_' . $counter;
+        $courseSelectId = 'course_select_id_' . $counter;
+        $select2SectionId = 'select2Section_' . $counter;
+
+        $addCourse = '<li class="list-group-item d-flex justify-content-between flex-column border-top mt-2">
+                        <div class="row">
+                            <div class="col-md-12 text-end">
+                                <i class="ti ti-x me-1 remove-course" style="cursor: pointer;"></i>
+                            </div>
+                            
+                            <div class="col-md-6 mb-2">
+                                <label for="dobBackdrop" class="form-label">Course <span class="text-danger">*</span></label>
+                                <div class="form-group">
+                                    <select id="'.$courseSelectId.'" data-id="course_id" name="select_data['.$courseTermId.'][course_id]]" data-next-url="'.route('teacher.section_by_course').'" data-next-id="'.$select2SectionId.'"  class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="Select a course" required>
+                                      '.$course_html.'
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-2">
+                                <label for="select2course" class="form-label">Section</label>
+                                <div class="select2-secondary">
+                                    <select id="'.$select2SectionId.'" name="select_data['.$courseTermId.'][section_id]" class="select2 form-select">
+                                        <option value="all" selected>All</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </li>';
+    
+        return response()->json([
+            'html' => $addCourse,
+            'counter' => $counter + 1 // Increment the counter
+        ]);
+    }
+
+    public function getProgramForm(Request $request)
+    {
+        $terms = Terms::getUserTerms(Auth::User()->user_type);
+
+        $terms_html = '<option value="">Select Term</option>';
+        foreach($terms as $key=> $value){
+            $terms_html .= '<option value="'.$value->term_id.'" >'.$value->term_name.'</option>';
+        }
+        // Get the current counter from the request, or default to 1
+        $counter = $request->input('counter');
+
+        //getSemesterByTerm
+        
+        // Generate unique IDs using the counter
+        $programTermId = 'program_term_' . $counter;
+        $programSelectId = 'program_select_id_' . $counter;
+        $semesterId = 'semesterId' . $counter;
+
+        $addCourse = '<li class="list-group-item d-flex justify-content-between flex-column border-top mt-2">
+                        <div class="row">
+                            <div class="col-md-12 text-end">
+                                <i class="ti ti-x me-1 remove-course" style="cursor: pointer;"></i>
+                            </div>
+                            <div class="col-md-4 mb-2">
+                                <label for="emailBackdrop" class="form-label">Term<span class="text-danger">*</span></label>
+                                <div class="form-group">
+                                    <select id="'.$programTermId.'" data-id="term_id" name="select_data['.$programTermId.'][term_id]" class="form-select select2 filter_multi" data-next-id="'.$programSelectId.'" data-next-url="'.route('ajax.getUniversityProgramByTerm').'" data-success-next-id="'.$semesterId.'" data-success-next-url="'.route('ajax.getProgramListByTerm').'" data-next-value="" data-allow-clear="true" data-placeholder="Select Term" required>
+                                        '.$terms_html.'
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-4 mb-2">
+                                <label for="dobBackdrop" class="form-label">Program <span class="text-danger">*</span></label>
+                                <div class="form-group">
+                                    <select id="'.$programSelectId.'" data-id="university_program_id" name="select_data['.$programTermId.'][university_program_id]]"  class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="Select a course" required>
+                                        <option value="">Select a Program</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-4 mb-2">
+                                <label for="select2course" class="form-label">Semester</label>
+                                <div class="select2-secondary">
+                                    <select id="'.$semesterId.'" name="select_data['.$programTermId.'][program_id]" class="select2 form-select">
+                                        <option value="all" selected>All</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </li>';
+    
+        return response()->json([
+            'html' => $addCourse,
+            'counter' => $counter + 1 // Increment the counter
+        ]);
+    }
+
+    public function getAccountForm(Request $request)
+    {
+        // Get the current counter from the request, or default to 1
+        $counter = $request->input('counter');
+    
+        // Generate unique IDs using the counter
+        $accountId = 'account_select_id_' . $counter;
+        $chkAccStaffId = 'chk_acc_staff_' . $counter;
+        $chkAccTeacherId = 'chk_acc_teacher_' . $counter;
+        $chkAccStudentId = 'chk_acc_student_' . $counter;
+
+        $academic_structure = AcademicStructModel::get_acccount_structure();
+
+        $account_html = '<option value="">Select Account</option>';
+        foreach($academic_structure as $key=> $value){
+            $account_html .= '<option value="'.$value->academic_struct_id.'" >'.$value->name.'</option>';
+        }
+
+    
+        $addAccount = '<li class="list-group-item d-flex justify-content-between flex-column border-top mt-2">
+                        <div class="row">
+                            <div class="col-md-12 text-end">
+                                <i class="ti ti-x me-1 remove-course" style="cursor: pointer;"></i>
+                            </div>
+                            <div class="col-md-12 mb-2">
+                                <label for="$accountId" class="form-label">Account<span class="text-danger">*</span></label>
+                                <div class="form-group">
+                                    <select id="'.$accountId.'" name="select_data['.$accountId.'][account_structure_id]" class="form-select select2" data-allow-clear="true" data-placeholder="Select Account">
+                                        '.$account_html.'
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" value="y" name="select_data['.$accountId.'][is_staff]" id="'.$chkAccStaffId.'" checked>
+                                <label class="form-check-label" for="'.$chkAccStaffId.'"> Staff </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" value="y" name="select_data['.$accountId.'][is_teacher]" id="'.$chkAccTeacherId.'" checked>
+                                <label class="form-check-label" for="'.$chkAccTeacherId.'"> Teacher </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" value="y" name="select_data['.$accountId.'][is_student]" id="'.$chkAccStudentId.'" checked>
+                                <label class="form-check-label" for="'.$chkAccStudentId.'"> Student </label>
+                            </div>
+                        </div>
+                    </li>';
+    
+        return response()->json([
+            'html' => $addAccount,
+            'counter' => $counter + 1 // Increment the counter
+        ]);
+    }    
+    
+
+    public function sent(Request $request)
+    {
+        
+        if ($request->ajax()) 
+        {
+            try 
+            {
+                
+               $notification = NotificationHeader::join('adm_trn_notification_messages as nm', 'nm.notification_header_id', '=', 'adm_trn_notification_headers.notification_header_id')
+                ->leftJoin('adm_trn_notification_attachments as na', 'na.notification_message_id', '=', 'nm.notification_message_id')
+                ->where('adm_trn_notification_headers.client_id', Auth::user()->client_id)
+                ->where('adm_trn_notification_headers.created_by', Auth::user()->id);
+
+                if($request->is_sent){
+                    $notification =$notification->where('adm_trn_notification_headers.is_sent','like','%'.$request->is_sent.'%');
+                }
+                if(($request->start_date) && ($request->end_date)){
+
+                    $startDate = $request->start_date ? Carbon::parse($request->start_date)->format('Y-m-d H:i:s') : null;
+                    $endDate = $request->end_date ? Carbon::parse($request->end_date)->format('Y-m-d H:i:s') : null;
+                    $notification =$notification->whereBetween('adm_trn_notification_headers.send_date_time', [$startDate, $endDate]);
+                }                
+
+
+                $notification = $notification->select('adm_trn_notification_headers.is_sent', 'nm.msg_title', 'nm.msg_body', 'nm.notification_message_id', 'nm.notification_header_id','na.attachment')
+                ->orderBy('adm_trn_notification_headers.created_at', 'desc');//->get();
+
+                
+                
+                if($request->input('search.value')){
+                    $notification = $notification->get();
+                }
+                                
+                           
+                return DataTables::of($notification)
+                ->addIndexColumn()
+
+                ->addColumn('msg_body', function($row){
+                    $msg_body = strip_tags($row->msg_body);
+                    return $this->truncateText($msg_body, 50);
+                })             
+               
+                ->addColumn('action', function($row){
+                $btn = '';               
+                $btn = '<div class="d-inline-block">
+                        <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+                        <div class="dropdown-menu dropdown-menu-end m-0">';                            
+                        if (permissionCheck(['teacher_notification_delete_button','All Permission'])) {
+                            $btn.= '<form class="form-delete" id="form_delete_'.$row->notification_message_id.'" data-title="'.$row->title.'" action="" method="post">
+                            '.csrf_field().'
+                            <button type="submit" class="dropdown-item text-danger">Delete</button>
+                            </form>';
+                        }
+                            
+                    $btn.= '</div>
+                        </div>';
+                    
+                    if($row->attachment != null){
+                        $file_path = AWS_PATH_SHOW.'/notification_file/'.$row->attachment;
+                        if (permissionCheck(['teacher_notification_attachment_button','All Permission'])) {
+                            $btn.= '<a href="'.$file_path.'" target="_blank" class="btn btn-sm btn-icon" data-title="'. __("adminstaticword.Download") .' '. __('adminstaticword.Attachment').'">
+                            <i class="text-primary fa-solid fa-paperclip"></i></a>';
+                        }
+                    } else {
+                        if (permissionCheck(['teacher_notification_download_attachment_button','All Permission'])) {
+                            $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon" data-title="'. __("adminstaticword.Download") .' '. __('adminstaticword.Attachment').'"></a>';
+                        }
+                    }
+                   
+                    
+                    return $btn;
+                })
+                ->rawColumns(['action','msg_body'])
+                ->make(true);
+            }
+            catch(Exception $e)
+            {
+                return null;
+            }     
+        } 
+        else 
+        {
+            $this->data['notification_count'] = NotificationHeader::where(['client_id' => Auth::user()->client_id, 'created_by' => Auth::user()->id])->count();
+            return view(view_teacher.'.notification.sent', $this->data);
+        }        
+    }
+
+    private function truncateText($text, $limit = 100)
+    {
+        if (strlen($text) > $limit) {
+            return substr($text, 0, $limit) . '...';
+        }
+        return $text;
+    }
+
+    public function default()
+    {
+        return view(view_teacher.'.notification.default');
+    }
+
+
+    public function change_status(Request $request)
+    {
+        // if(!permissionCheck(['course_master_update','All Permission'])) {
+        //   return response()->json(['error' => trans('flash.NoPermission')]);
+        // }
+        if($request->ajax()) {
+        $validator = Validator::make($request->all(), [
+            'id' => 'required',
+            'status' => 'required',
+        ]);
+        if($validator->fails()) {
+            return response()->json(['error' => trans('flash.UpdateError')]);
+        } else {
+            DB::beginTransaction();
+            try {
+                $data = NotificationUser::findOrFail($request->id);
+                $data->is_seen = $request->status;
+                $data->save();
+                DB::commit();
+                
+                $status_change = ['module'=>__('adminstaticword.Notification'),'title'=>"Notification"];
+                return response()->json(['success' => ($data->is_seen == 'y') ? trans('flash.read', $status_change) : trans('flash.unread', $status_change)]);
+            }   
+            catch(Exception $e) {   
+                DB::rollback(); 
+                return back();
+            }
+        }
+        }
     }
 
 

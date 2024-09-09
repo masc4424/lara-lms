@@ -76,6 +76,7 @@ $(function () {
                   } else {
                     $('#structure_hierarchy').html(resHtml);
                   }
+                  shortablecontenttecher();
                 }
               );
               Swal.fire({
@@ -311,6 +312,7 @@ $(function () {
   $('#move_multiple_content').on('click', function() {
     alert('move');
   })
+  shortablecontenttecher();
 });
 
 $(document).on('change', '#question_type_id', function() {
@@ -338,6 +340,7 @@ $(document).on('change', '#question_type_id', function() {
         }
       });
     }
+    shortablecontenttecher();
   });
 
 $(document).on('click', '.form-open', function() {
@@ -382,6 +385,78 @@ $(document).on('click', '.form-open', function() {
         if($('#detail').length>0) initCkeditor('detail')
         loadPlayer();
       }
+    },
+    error: function(XMLHttpRequest, textStatus, errorThrown) {
+      toastr.error("Something went wrong! Please try again");
+    }
+  });   
+})
+
+$(document).on('submit', '.form-publish-exam', function(event) {
+  event.preventDefault();
+  var ajaxURL = $(this).data('ajax-url');
+  var actionUrl = $(this).attr('action');
+  $.ajax({
+    headers: {
+    'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+    },
+    type:"get",
+    url: ajaxURL,
+    dataType : "json",
+    beforeSend:function(){
+    },
+    success:function(data){
+      Swal.fire({
+        title: 'You have checked paper for '+data.countExaminationPaperCheck+' out of '+data.countStudentExamGiven+' students. Do you want to process the result ?',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'Yes',
+        cancelButtonText: 'No',
+        customClass: {
+          confirmButton: 'btn btn-primary me-3',
+          cancelButton: 'btn btn-label-secondary'
+        },
+        buttonsStyling: false
+      }).then(function (result) {
+        if (result.value) {
+          $.ajax({
+            headers: {
+              'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+            },
+            url: actionUrl,
+            data: data,
+            type: 'POST',
+            success: function(response) {
+              if(response.error) {
+                toastr.error(response.error);
+              } else {
+                initDataList(globalCourseId, globalTemplateId, globalStructId).then(
+                  function(resHtml) {
+                    if(globalStructId) {
+                      $('#course_structure'+globalStructId).html(resHtml);
+                    } else {
+                      $('#structure_hierarchy').html(resHtml);
+                    }
+                    shortablecontenttecher();
+                  }
+                );
+                Swal.fire({
+                  title: response.success,
+                  text:  response.success_details,
+                  icon: 'success',
+                  customClass: {
+                    confirmButton: 'btn btn-primary'
+                  },
+                  buttonsStyling: false
+                }); 
+              }
+            },
+            error: function(XMLHttpRequest, textStatus, errorThrown) {
+              toastr.error("Something went wrong! Please try again");
+            }
+          });
+        }
+      });
     },
     error: function(XMLHttpRequest, textStatus, errorThrown) {
       toastr.error("Something went wrong! Please try again");
@@ -471,6 +546,7 @@ $(document).on('submit', '.form-delete', function(event) {
                 } else {
                   $('#structure_hierarchy').html(resHtml);
                 }
+                shortablecontenttecher();
               }
             );
             Swal.fire({
@@ -509,6 +585,7 @@ $(document).on('change', '#section_id', function() {
   initDataList(globalCourseId, globalTemplateId, '0').then(
     function(resHtml) {
       $('#structure_hierarchy').html(resHtml);
+      shortablecontenttecher();
     }
   );
 })
@@ -531,5 +608,82 @@ async function initDataList(courseId, templateId, structId)
         Swal.fire({title: 'Error!', text: errorThrown, icon: 'warning', confirmButtonText: 'Ok'})
       }
     });
+  }); 
+}
+function shortablecontenttecher() {
+  $('.accordion').each(function(index) {
+    const dynamicId = 'handle-list-' + index + '-' + Math.floor(Math.random() * 1000);
+    $(this).attr('id', dynamicId);
+
+    const handleList = $(this).get(0);
+    if (handleList) {
+      Sortable.create(handleList, {
+        animation: 150,
+        group: {
+          name: dynamicId,
+          pull: false,
+          put: false
+        },
+        handle: '.drag-handle',
+        onEnd: function (evt) {
+          // Get necessary attributes
+          var courseId = evt.item.getAttribute('data-course-id');
+          var parentId = evt.item.getAttribute('data-parent-id');
+          var sortingType = evt.item.getAttribute('data-sorting-type');
+
+          // Capture the updated order
+          var newOrder = [];
+          if (sortingType === 'structure') {
+            // If sorting type is 'structure', use data-item-id
+            $(evt.from).children().each(function() {
+                newOrder.push($(this).data('item-id'));
+            });
+        } else {
+            // Else, use data-session-id
+            $(evt.from).children().each(function() {
+                newOrder.push($(this).data('session-id'));
+            });
+        }
+
+          // Log the IDs
+          console.log('Course ID:', courseId);
+          console.log('Parent ID:', parentId);
+          console.log('Sorting Type:', sortingType);
+          console.log('New Order:', newOrder);
+
+          // Prepare data for AJAX request
+          let data = {
+            course_id: courseId,
+            sorting_type: sortingType, // Include sorting type
+            new_order: newOrder,
+          };
+
+          // Send AJAX request to update the order
+          $.ajax({
+            url: '/course-mgt/contents/update-order',
+            type: 'POST',
+            data: JSON.stringify(data),
+            contentType: 'application/json',
+            headers: {
+              'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+            },
+            success: function(response) {
+              if (response.success) {
+                if (response.message === 'Order updated successfully.') {
+                  toastr.success('Sorting successful!');
+                } else {
+                  toastr.error('No change in order.');
+                }
+              } else {
+                toastr.error(response.message);
+              }
+            },
+            error: function(xhr, status, error) {
+              toastr.error('An error occurred while updating the sorting order.');
+            }
+          });
+        }
+      });
+    }
   }); 
 }

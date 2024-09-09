@@ -156,7 +156,7 @@ class StudentRegistrationController extends Controller
           $student_result = $student_result->where('ps.program_id', '=', $request->semester_program_id);
         }
         $student_result = $student_result->groupBy('ps.user_id')
-        ->select('ps.user_id','u.full_name', 'up.name as program_name','p_.name as pre_semester_name', 'p.name as semester_name', 'u.email', 'ps.program_student_id as ps_program_student_id',DB::raw($lest_term_id.' as lest_term_id'),'ps.term_id')->get();
+        ->select('ps.user_id','u.full_name', 'up.name as program_name','p_.name as pre_semester_name', 'p.name as semester_name', 'u.email', 'ps.program_student_id as ps_program_student_id',DB::raw($lest_term_id.' as lest_term_id'),'ps.term_id');
         //dd($student_result);
         if($request->input('search.value')){
           $student_result = $student_result->get();
@@ -247,7 +247,8 @@ class StudentRegistrationController extends Controller
       }
       $this->data['university_programs'] = UniversityProgramModel::getClientProgram();
       $this->data['programs'] = ProgramModel::getClientProgram();
-      //$this->data['terms'] = Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->get(['term_id','term_name','is_admission']);  
+      //$this->data['terms'] = Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->get(['term_id','term_name','is_admission']);
+        
       $this->data['active_term'] = Terms::getActiveTerms();
       return view(view_admin.'.student_registration.index',$this->data);
     }

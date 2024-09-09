@@ -4,14 +4,21 @@
   <a href="javascript:void(0);">{{ __("adminstaticword.Users") }}</a>
 </li>
 <li class="breadcrumb-item">
-  <a href={{route('role.index')}}>{{__('adminstaticword.RolesAndPermissions')}}</a>
+  <a href="{{route('role.index')}}">{{__('adminstaticword.RolesAndPermissions')}}</a>
 </li>
 @endsection
 {{-- @section('parent_url', route('role.index'))
 @section('parent_title', __('adminstaticword.RolesAndPermissions')) --}}
 @section('title', $title)
 @section('body')
-
+<style type="text/css">
+  .tooltip-inner {
+    max-width: 100% !important;
+}
+.tooltip {
+    width: 300px !important;
+}
+</style>
 @if(Session::has('success'))
 <div class="alert alert-success alert-dismissible d-flex align-items-baseline" role="alert">
   <span class="alert-icon alert-icon-lg text-success me-2">
@@ -175,7 +182,16 @@
                         @foreach($permission_info as $permission_info_key=>$permission_info_value)
                         <div class="form-check form-check-inline mb-3">
                           <input class="form-check-input selectPermission" type="checkbox" id="permission_{{$permission_info_value->id}}" name="permission[{{$permission_info_value->id}}]" value="{{$permission_info_value->id}}" {{$permission_info_value->permission_id ? 'checked' : ''}}>
-                          <label class="form-check-label" for="permission_{{$permission_info_value->id}}"> {{$permission_info_value->label_name}} </label>
+                          <label class="form-check-label" for="permission_{{$permission_info_value->id}}"> {{$permission_info_value->label_name}}  
+
+
+
+                            
+
+                          </label>
+                          @if((isset($permission_info_value->description)) && ($permission_info_value->description != ''))
+                                <i class="ti ti-info-circle" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="Permission description" data-bs-original-title="{{ $permission_info_value->description }}"></i>
+                            @endif
                         </div>
                         @endforeach
                       </div>

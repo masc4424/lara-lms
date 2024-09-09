@@ -7,6 +7,11 @@ $have_grace_time = $exam_info ? $exam_info->have_grace_time : 'off';
 
 $grace_time = $have_grace_time == 'off' ? 'off' : ($exam_info ? $exam_info->grace_time : 'off');
 $is_fixed_end_time = $exam_info ? $exam_info->is_fixed_end_time : 'off';
+
+$is_end_time_alert = $exam_info ? $exam_info->is_end_time_alert : 'off';
+
+$endtimealert_duration = $exam_info ? $exam_info->endtimealert_duration : '';
+
 $exam_method = $exam_method;
 @endphp
 
@@ -65,7 +70,6 @@ $exam_method = $exam_method;
 		</div>
 	</div>
 </div>
-
 @if($exam_template_type == 'ns' || $exam_template_type == 'snt')
 	@php
 	if($exam_template_type == 'snt') {
@@ -111,6 +115,70 @@ $exam_method = $exam_method;
 				</div>
 				<div class="form-group mt-2 px-1">
 					<input type="number" step="1" min="1" value="{{$duration}}" name="duration[0]" id="duration" class="form-control" placeholder="Duration in mins"  {{$is_fixed_end_time == 'on' ? 'disabled' : 'required'}} >
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<div class="card mt-3 py-2 px-3 online_off_line">
+		<div class="row">
+			<div class="col-md-6 col-xs-12">
+				<div class="card m-1">
+					<div class="card- px-2 py-2">
+						<div class="d-flex align-items-md-center justify-content-md-between justify-content-start flex-md-row flex-column">
+							<label class="form-label" for="template_name">
+							{{__('adminstaticword.Exam')}}
+							{{__('adminstaticword.EndTime')}} 
+							{{__('adminstaticword.Alert')}} <span class="text-danger">*</span></label>
+							<div class="btn-group" role="group" aria-label="Basic radio toggle button group">
+
+								<input type="radio" class="btn-check" name="is_end_time_alert" id="is_end_time_alert1" value="on" {{$is_end_time_alert == 'on' ? 'checked' : ''}}>
+								<label class="btn btn-outline-primary btn-sm waves-effect" for="is_end_time_alert1">{{ __('adminstaticword.Yes') }}</label>
+								<input type="radio" class="btn-check" name="is_end_time_alert" id="is_end_time_alert2"  value="off" {{$is_end_time_alert != 'on' ? 'checked' : ''}}>
+								<label class="btn btn-outline-primary btn-sm waves-effect" for="is_end_time_alert2">{{ __('adminstaticword.No') }}</label>
+
+
+							</div>
+						</div>
+					</div>
+				</div>
+				<div class="form-group mt-2 px-1">
+
+					<input type="number" step="1" min="1" name="endtimealert_duration" value="{{$endtimealert_duration}}" id="endtimealert_duration" class="form-control" placeholder="Exam end time alert in mins"  {{$is_end_time_alert == 'on' ? 'required' : 'disabled'}} >
+
+				</div>
+			</div>
+		</div>
+	</div>
+	@endif
+@elseif($exam_template_type == 'st')
+	@if($schedule_type == 'npt')
+	<div class="card mt-3 py-2 px-3 online_off_line">
+		<div class="row">
+			<div class="col-md-6 col-xs-12">
+				<div class="card m-1">
+					<div class="card- px-2 py-2">
+						<div class="d-flex align-items-md-center justify-content-md-between justify-content-start flex-md-row flex-column">
+							<label class="form-label" for="template_name">
+							{{__('adminstaticword.Exam')}}
+							{{__('adminstaticword.EndTime')}} 
+							{{__('adminstaticword.Alert')}} <span class="text-danger">*</span></label>
+							<div class="btn-group" role="group" aria-label="Basic radio toggle button group">
+
+								<input type="radio" class="btn-check" name="is_end_time_alert" id="is_end_time_alert1" value="on" {{$is_end_time_alert == 'on' ? 'checked' : ''}}>
+								<label class="btn btn-outline-primary btn-sm waves-effect" for="is_end_time_alert1">{{ __('adminstaticword.Yes') }}</label>
+								<input type="radio" class="btn-check" name="is_end_time_alert" id="is_end_time_alert2"  value="off" {{$is_end_time_alert != 'on' ? 'checked' : ''}}>
+								<label class="btn btn-outline-primary btn-sm waves-effect" for="is_end_time_alert2">{{ __('adminstaticword.No') }}</label>
+
+
+							</div>
+						</div>
+					</div>
+				</div>
+				<div class="form-group mt-2 px-1">
+
+					<input type="number" step="1" min="1" name="endtimealert_duration" value="{{$endtimealert_duration}}" id="endtimealert_duration" class="form-control" placeholder="Exam end time alert in mins"  {{$is_end_time_alert == 'on' ? 'required' : 'disabled'}} >
+
 				</div>
 			</div>
 		</div>
@@ -249,6 +317,9 @@ $exam_method = $exam_method;
 	$have_partial_marks = isset($examination_configuration_details[$i]) ? ($examination_configuration_details[$i]->partial_marks ? 'on' : 'off') : 'off';
 	$partial_marks = isset($examination_configuration_details[$i]) ? $examination_configuration_details[$i]->partial_marks : '';
 	$duration = isset($examination_configuration_details[$i]) ? $examination_configuration_details[$i]->duration_in_minutes : '';
+
+	$endtimealert_duration = isset($examination_configuration_details[$i]) ? $examination_configuration_details[$i]->endtimealert_duration : '';
+
 	$group_name = isset($examination_configuration_details[$i]) ? $examination_configuration_details[$i]->group_name : '';
 	$max_attempt_question = isset($examination_configuration_details[$i]) ? $examination_configuration_details[$i]->max_attempt_question : '';
 	$note = isset($examination_configuration_details[$i]) ? $examination_configuration_details[$i]->note : '';

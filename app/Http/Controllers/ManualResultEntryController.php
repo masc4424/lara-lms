@@ -101,19 +101,28 @@ class ManualResultEntryController extends Controller
       
       //dd($exam_schedule);
 
+      if ($request->input('search.value')) {
+        $exam_schedule = $exam_schedule->get();
+      }
+
     return DataTables::of($exam_schedule)
       ->addIndexColumn()
       ->addColumn('add_exam', function($row){
 
         $btn = '<a class="btn btn-secondary btn-sm" href="javascript:void(0)">'. __('adminstaticword.Assign').' '.__('adminstaticword.Now').'</a>';
         if($row->is_examination_paper_generate == 'on') {
+          if(permissionCheck(['assignStudentExam', 'All Permission'])){
           $btn = ($row->total_student ? '<a href="'.route('exam_setup.assignStudentExam',$row->examination_id).'"><i class="ti ti-point-filled text-success ti-sm"></i> '.$row->total_student.' '.__('adminstaticword.Assigned').'</a>' : '<a class="btn btn-primary btn-sm" href="'.route('exam_setup.assignStudentExam',$row->examination_id).'">'. __('adminstaticword.Assign').' '.__('adminstaticword.Now').'</a>');
+          }
         }
         return $btn;
       })
       ->addColumn('theory', function($row){
+        $btn = '';
           if($row->have_theory_marks == 'y'){
-            $btn = '<a href="'.route('manual_result_entry.manual_entry',['examination_schedule_details_id' => $row->examination_schedule_details_id,'type' => 't']).'" class="btn btn-sm btn-icon btn-primary" data-title=""><i class="fa-solid fa-arrow-right"></i></a>';
+            if(permissionCheck(['manual_result_entry_theory', 'All Permission'])){
+              $btn = '<a href="'.route('manual_result_entry.manual_entry',['examination_schedule_details_id' => $row->examination_schedule_details_id,'type' => 't']).'" class="btn btn-sm btn-icon btn-primary" data-title=""><i class="fa-solid fa-arrow-right"></i></a>';
+            }  
           } else {
             $btn = "--";
           }
@@ -122,16 +131,22 @@ class ManualResultEntryController extends Controller
 
         })
       ->addColumn('internal', function($row){
+        $btn = '';
           if($row->have_internal_marks == 'y'){
-            $btn = '<a href="'.route('manual_result_entry.manual_entry',['examination_schedule_details_id' => $row->examination_schedule_details_id,'type' => 'i']).'" class="btn btn-sm btn-icon btn-primary" data-title=""><i class="fa-solid fa-arrow-right"></i></a>';
+            if(permissionCheck(['manual_result_entry_internal', 'All Permission'])){
+              $btn = '<a href="'.route('manual_result_entry.manual_entry',['examination_schedule_details_id' => $row->examination_schedule_details_id,'type' => 'i']).'" class="btn btn-sm btn-icon btn-primary" data-title=""><i class="fa-solid fa-arrow-right"></i></a>';
+            }
           } else{
             $btn = "--";
           }
           return $btn;
       })
       ->addColumn('practical', function($row){
+        $btn = '';
           if($row->have_practical_marks == 'y'){
-            $btn = '<a href="'.route('manual_result_entry.manual_entry',['examination_schedule_details_id' => $row->examination_schedule_details_id,'type' => 'p']).'" class="btn btn-sm btn-icon btn-primary" data-title=""><i class="fa-solid fa-arrow-right"></i></a>';
+            if(permissionCheck(['manual_result_entry_practical', 'All Permission'])){
+              $btn = '<a href="'.route('manual_result_entry.manual_entry',['examination_schedule_details_id' => $row->examination_schedule_details_id,'type' => 'p']).'" class="btn btn-sm btn-icon btn-primary" data-title=""><i class="fa-solid fa-arrow-right"></i></a>';
+            }
           } else {
             $btn = "--";
           }
@@ -139,14 +154,19 @@ class ManualResultEntryController extends Controller
 
         })
       ->addColumn('viva', function($row){
+        $btn = '';
           if($row->have_viva_marks == 'y'){
-            $btn = '<a href="'.route('manual_result_entry.manual_entry',['examination_schedule_details_id' => $row->examination_schedule_details_id,'type' => 'v']).'" class="btn btn-sm btn-icon btn-primary" data-title=""><i class="fa-solid fa-arrow-right"></i></a>';
+            if(permissionCheck(['manual_result_entry_viva', 'All Permission'])){
+              $btn = '<a href="'.route('manual_result_entry.manual_entry',['examination_schedule_details_id' => $row->examination_schedule_details_id,'type' => 'v']).'" class="btn btn-sm btn-icon btn-primary" data-title=""><i class="fa-solid fa-arrow-right"></i></a>';
+            }
           } else {
             $btn = "--";
           }
           return $btn;
         })
       ->addColumn('action', function($row){
+        $btn = '';
+        if(permissionCheck(['manual_result_entry_changestatus', 'All Permission'])){
                   $btn = '<div class="d-inline-block">
                       <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                       <div class="dropdown-menu dropdown-menu-end m-0">';
@@ -155,6 +175,7 @@ class ManualResultEntryController extends Controller
                  
                       $btn.= '</div>
                     </div>';
+        }
           return $btn;
         })
       

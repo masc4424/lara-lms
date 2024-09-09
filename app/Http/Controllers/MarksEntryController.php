@@ -88,12 +88,18 @@ class MarksEntryController extends Controller
       ->addIndexColumn()
 
       ->addColumn('action', function($row){
+            $btn = '';
+            if(permissionCheck(['admin_result_entry_present_attendance_button', 'All Permission'])){
               $btn = '<a href="'.route('schedule_exam_marks.presentStudentForMarksEntry',[$row->exam_schedule_foil_id]).'" class="btn btn-sm btn-icon " data-title="Present Attendance"><i class="text-primary ti ti-eye"></i></a>';
+            }
           return $btn;
         })
 
         ->addColumn('student', function($row){
+            $btn = '';
+            if(permissionCheck(['admin_result_entry_total_foil_student_button', 'All Permission'])){
               $btn = $row->present_student.'/'.$row->total_foil_student;
+            }
           return $btn;
         })
       

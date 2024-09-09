@@ -188,7 +188,7 @@ class TeacherController extends Controller
   }
 
  
-  public function assessment(Request $request,$assign_exam_teacher_student_id)
+  public function assessment_old(Request $request,$assign_exam_teacher_student_id)
   {
 
     //dd($assign_exam_teacher_student_id);
@@ -259,6 +259,15 @@ class TeacherController extends Controller
     ->get();
      return view(view_teacher.'.examination.assessment',$this->data);
     //return view('teacher.assessment', $this->data);
+  }
+
+  public function assessment(Request $request,$assign_exam_teacher_student_id)
+  {
+    $assign_exam_student_id =  DB::table('adm_tran_assign_exam_teacher_student as aets')
+                      ->join('adm_tran_assign_exam_student as aes','aes.assign_exam_student_id','aets.assign_exam_student_id')
+                      ->where('aets.assign_exam_teacher_student_id',$assign_exam_teacher_student_id)
+                      ->first('aes.assign_exam_student_id')->assign_exam_student_id;
+    return redirect(Route('examination.evaluation_marking',$assign_exam_student_id));
   }
 
   public function addFeedback(Request $request,$assign_exam_teacher_student_id,$question_id)

@@ -26,7 +26,8 @@ class CourseTemplateController extends Controller
         if($request->name) {
           $course_template =$course_template->where('name','like','%'.$request->name.'%');
         }
-        $course_template = $course_template->get();
+
+        //$course_template = $course_template->get();
         return DataTables::of($course_template)
         ->addIndexColumn()
         ->addColumn('action', function($row){
