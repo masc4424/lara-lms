@@ -28,6 +28,11 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 
 		Route::any('/containAjax','QuestionController@containAjax')->name('teacher.question.containAjax');
 
+		Route::get('/getCourseProgramNew/{university_program_id}','QuestionController@getCourseProgramNew')->name('teacher.question.getCourseProgramNew');
+
+
+		Route::any('/ajaxgetCourseByProgramNewforquestion','QuestionController@ajaxgetCourseByProgramNewforquestion')->name('teacher.question.ajaxgetCourseByProgramNewforquestion');
+
 
 
 		Route::any('/edit/{id}','QuestionController@edit')->name('teacher.question.edit');
