@@ -38,8 +38,9 @@ class HolidayContoller extends Controller
           $pages->where('ca.name', 'like', '%'.$request->holiday_name.'%');
         }
                      
-
-      $pages = $pages->get();
+        if($request->input('search.value')){
+          $pages = $pages->get();
+        }
 
       //dd($pages);
       return DataTables::of($pages)

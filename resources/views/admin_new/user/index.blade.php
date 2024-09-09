@@ -64,8 +64,9 @@
         <a href="{{route('bulkimport.index')}}" class="btn btn-label-primary waves-effect waves-light"><i class="ti ti-upload me-1"></i> {{ __('adminstaticword.Bulk') }} {{ __('adminstaticword.Upload') }}</a>
         <!-- <button type="button" class="btn btn-label-primary waves-effect waves-light form-open" data-action="{{route('bulkimport.blukImportForm',strtolower($title))}}" data-title="Bulk Import - {{$title}}"><i class="ti ti-upload me-1"></i> Bulk Upload</button> -->
         @endif
-       
-        <a href="{{ route('user.user-pending-request', $user_type) }}" class="btn btn-label-primary waves-effect waves-light"><i class="ti ti-info-circle me-1"></i>View Pending Request</a>
+        @if(permissionCheck(['view_pending_request','All Permission'])) 
+          <a href="{{ route('user.user-pending-request', $user_type) }}" class="btn btn-label-primary waves-effect waves-light"><i class="ti ti-info-circle me-1"></i>View Pending Request</a>
+        @endif
       </div>
     </div>
   </div>
@@ -99,12 +100,55 @@
           <div class="row justify-content-center1">
 
             <div class="col-md-3 mb-4">
+              <select id="status" name="status" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Status') }}">
+                <option value="">{{ __('adminstaticword.Status') }}</option>
+                <option value="1">{{ __('adminstaticword.Active') }}</option>
+                <option value="0">{{ __('adminstaticword.Deactive') }}</option>
+              </select>
+            </div>
+
+            <div class="col-md-3 mb-4">
               <input type="text" name="mobile_no" id="mobile_no" value="" placeholder="{{ __('adminstaticword.Mobile') }}" class="form-control" maxlength="10">
             </div>
 
             <div class="col-md-3 mb-4">
-              <input type="text" name="email" id="email" value="" placeholder="{{ __('adminstaticword.Email') }}" class="form-control" maxlength="30">
+              <input type="text" name="email" id="email" value="" placeholder="{{ __('adminstaticword.Email') }}" class="form-control">
             </div>
+
+            @if(($is_student))
+            <div class="col-md-3 mb-2">
+              <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-next-id="program_id" data-next-url="{{route('ajax.getProgramListByTerm')}}" data-next-value="{{$program_id}}" data-allow-clear="true" data-placeholder="Select Term" style="width:100%">
+                <option value="">Select Term</option>
+                @foreach($terms as $key=>$value)
+                <option value="{{$value->term_id}}" {{request()->term_id == $value->term_id ? 'selected' : ''}}>{{$value->term_name}}</option>
+                @endforeach
+              </select>
+            </div>
+            <div class="col-md-3 mb-3">
+              <select id="university_program_id" name="university_program_id" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.Select')}} {{__('adminstaticword.Programs')}}">
+                <option value="">{{__('adminstaticword.Select')}} {{__('adminstaticword.Programs')}}</option>
+                @foreach($university_programs as $program)
+                <option value="{{$program->university_program_id}}">{{$program->name}}</option>
+                @endforeach
+              </select>
+            </div>
+            <div class="col-md-3 mb-2">
+              <select id="program_id" name="program_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="Select Semester" style="width:100%">
+                <option value="">Select Semester</option>
+              </select>
+            </div>
+            @endif
+
+            @if(($is_staff) || ($is_teacher))
+            <div class="col-md-3 mb-3">
+              <select id="account" name="account" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.All') }} {{ __('adminstaticword.Account') }}" style="width:100%">
+                <option value="">{{ __('adminstaticword.All') }} {{ __('adminstaticword.Account') }}</option>
+                @foreach($accounts as $account)
+                <option value="{{$account->academic_struct_id}}">{{$account->struct_name}}</option>
+                @endforeach
+              </select>
+            </div>
+            @endif
 
             <div class="col-md-3 mb-4">
               <select id="role" name="role" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Role') }}">
@@ -114,14 +158,8 @@
                 @endforeach
               </select>
             </div>
-
-            <div class="col-md-3 mb-4">
-              <select id="status" name="status" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Status') }}">
-                <option value="">{{ __('adminstaticword.Status') }}</option>
-                <option value="1">{{ __('adminstaticword.Active') }}</option>
-                <option value="0">{{ __('adminstaticword.Deactive') }}</option>
-              </select>
-            </div>
+            
+            
            
           </div>
           <div class="justify-content-center mt-3 text-center">

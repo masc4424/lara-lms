@@ -173,10 +173,11 @@
             <a href="{{ $route_list }}" class="btn btn-label-primary waves-effect waves-light" >
               Cancel
             </a>
-
-            <button type="submit" class="btn btn-primary waves-effect waves-light"  data-title="">
-              Submit
-            </button>
+            @if(permissionCheck(['active_course_create','All Permission']))
+              <button type="submit" class="btn btn-primary waves-effect waves-light"  data-title="">
+                Submit
+              </button>
+            @endif
         </div>
 
     </div>

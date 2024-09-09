@@ -71,10 +71,18 @@ class ResultProcessController extends Controller
 
       //$result =  DB::select($sql);
         //dd($result);
+
+        if ($request->input('search.value')) {              
+          $exam_schedules = $exam_schedules->get();
+        }
+        
         return DataTables::of($exam_schedules)
         ->addIndexColumn()
         ->addColumn('action', function($row){
-              $btn = '<a href="'.route('result_process.process',[$row->examination_schedule_id]).'" class="btn btn-sm btn-icon " data-title="Student Attendance">Process</a>';
+          $btn ='';
+          if(permissionCheck(['admin_result_process_button', 'All Permission'])){
+              $btn .= '<a href="'.route('result_process.process',[$row->examination_schedule_id]).'" class="btn btn-sm btn-icon " data-title="Student Attendance">Process</a>';
+          }
           return $btn;
         })
         ->rawColumns(['action'])

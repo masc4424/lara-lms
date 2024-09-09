@@ -54,3 +54,7 @@ DROP PROCEDURE termCreateActiveCourse	;
 
 DROP PROCEDURE test_student_course_performance	;
 
+DROP PROCEDURE userSetForNotification;
+
+DROP PROCEDURE test_student_course_performance_course_id;
+

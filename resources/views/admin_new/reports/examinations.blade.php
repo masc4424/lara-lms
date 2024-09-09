@@ -1,5 +1,5 @@
 @extends(view_admin.'/layouts.master')
-@section('title', 'Examinations Report')
+@section('title', 'Examination Report')
 @section('parent_url', 'javascript:void(0);')
 @section('parent_title', 'Reports & Analytics')
 @section('body')
@@ -26,7 +26,7 @@
 <div class="row">
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
-      <h5 class="card-header">Examinations Report</h5>
+      <h5 class="card-header">Examination Report</h5>
     </div>
   </div>
 </div>
@@ -141,9 +141,11 @@
           <td><div class="d-flex justify-content-start align-items-center">{{$value->attendent_student}} <sub>/{{$value->total_student}}  </sub></div></td>
           <td><div class="d-flex justify-content-start align-items-center">{{$value->submite_student}}</div></td>
           <td>
-            <a href="{{route('reports.exam.attendence',$value->examination_id)}}" class="btn btn-icon btn-label-primary waves-effect">
-              <span class="ti ti-arrow-right"></span>
-            </a>
+            @if(permissionCheck(['admin_report_exam_attendance', 'All Permission']))
+              <a href="{{route('reports.exam.attendence',$value->examination_id)}}" class="btn btn-icon btn-label-primary waves-effect">
+                <span class="ti ti-arrow-right"></span>
+              </a>
+            @endif
           </td>
         </tr>
         @endforeach

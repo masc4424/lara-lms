@@ -13,7 +13,7 @@ class PermissionsModel extends Model
 	
 
 	protected $fillable = [
-	'name'
+	'name','description'
 	];
 
 public static function setClientPermission($client_id,$role,$insertId,$permissions=[])

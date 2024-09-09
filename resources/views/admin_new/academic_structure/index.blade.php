@@ -30,6 +30,9 @@
   background-image: none !important;
   width: 0px;
 }
+.accordion-body {
+    padding-left: 47px !important;
+}
 </style>
 <div class="row">
   <div class="col-12">

@@ -49,62 +49,6 @@ class RoutineController extends Controller
   public function fetch_events(Request $request)
   {
 
-<<<<<<< HEAD
-    $calendar_events = DB::table('adm_tran_routine as routine')
-                          ->join('adm_tran_routine_header as routine_head','routine.routine_header_id','routine_head.routine_header_id')
-                          ->join('users as u', 'u.id', 'routine_head.user_id');
-
-
-
-                          if($request->programId)
-                          {
-                           
-                            $calendar_events =  $calendar_events->where('routine.program_id',$request->programId);
-
-                          }
-                          if($request->teacher)
-                          {
-
-                            $calendar_events =  $calendar_events->where('routine.user_id',$request->teacher);
-
-                          }
-                          if($request->course)
-                          {
-
-                            $calendar_events =  $calendar_events->where('routine.course_id',$request->course);
-
-                          }
-                          if($request->section)
-                          {
-                           
-                            $calendar_events =  $calendar_events->where('routine.section_id',$request->section);
-
-                          }
-                          // if(Auth::User()->user_type != 'c')
-                          // {
-                          //   $calendar_events =  $calendar_events->where('routine.user_id',Auth::User()->id);
-                          // }
-
-
-
-                        $calendar_events =  $calendar_events->selectRaw("
-                            routine.routine_id as id,
-                            routine_head.description as title,
-                            CONCAT(routine.date, 'T', routine_head.start_time)  as start,
-                            CONCAT(routine.date, 'T', routine_head.end_time)  as end,
-                            concat(SUBSTRING(u.fname,1,1),'.',u.lname) as instructor_name,
-                            routine_head.routine_categories
-                        ")->get();
-    $calendar_events = $calendar_events->map(function($calendar_event){
-      if(!isset($calendar_event->extendedProps)) {   // checking if a key exist
-        $array = array('calendar' => 'Classes');
-        $calendar_event->extendedProps = $array;
-      }
-      return $calendar_event;
-    });
-    return \Response::json(['events' => $calendar_events]);
-  }
-=======
       $calendar_events = DB::table('adm_tran_routine as routine')
                             ->join('adm_tran_routine_header as routine_head','routine.routine_header_id','routine_head.routine_header_id')
                             ->join('users as u', 'u.id', 'routine_head.user_id');
@@ -150,7 +94,6 @@ class RoutineController extends Controller
       });
       return \Response::json(['events' => $calendar_events]);
     }
->>>>>>> c41cdfd9b25201212be1711e6cc92db4a2a51e5a
 
   /**
    * Show the form for creating a new resource.

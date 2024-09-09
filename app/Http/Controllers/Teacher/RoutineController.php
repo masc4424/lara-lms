@@ -21,6 +21,7 @@ use App\Terms;
 use App\RoutineModel;
 use App\OMPRoutineModel;
 use App\HolyDayCalendar;
+use App\CommonModel;
 
 
 
@@ -38,15 +39,29 @@ class RoutineController extends Controller
       if(!permissionCheck(['routine','All Permission'])){
         return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
       }
+
+       $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+
+
       $this->data['holidays'] = json_encode(HolyDayCalendar::getHolidaysForRoutine(Auth::User()->client_id));
       $this->data['create_btn'] = '<div class="create-btn mt-8">Weekend - Sat, Sun <a href="javascript:void(0);">'. __('adminstaticword.Change').'</a></div>';
       $this->data['programs'] = ProgramModel::where('client_id',Auth::User()->client_id)->where('is_active','y')->get(['program_id','name']);
       $this->data['teachers'] = User::getTeacher(Auth::User()->client_id);
-      $this->data['courses'] = Course::join('adm_trn_course_user as cs','cs.course_id','courses.id')
+      $courses = Course::join('adm_trn_course_user as cs','cs.course_id','courses.id')
                                       ->where('courses.client_id', Auth::User()->client_id)
-                                      ->where('cs.user_id', Auth::User()->id)
-                                      ->groupBy('courses.id')
+                                      ->where('cs.user_id', Auth::User()->id);
+
+
+      if(!empty($parentChildAccount))
+      {
+        $courses = $courses->whereIn('courses.academic_struct_id',$parentChildAccount);
+      }
+
+        $courses =  $courses->groupBy('courses.id')
                                       ->get(['courses.id','courses.title']);
+
+      $this->data['courses'] = $courses;
+
       return view(view_teacher.'.routine.index',$this->data);
     }
 
@@ -58,7 +73,9 @@ class RoutineController extends Controller
                             ->leftJoin('courses','routine.course_id','courses.id')
                             ->leftJoin('adm_mst_section as section','routine.section_id','section.section_id')
                             ->join('users as u', 'u.id', 'routine_head.user_id')
-                            ->leftJoin('adm_tran_venue as v', 'v.venue_id', 'routine.location');
+                            ->leftJoin('adm_tran_venue as v', 'v.venue_id', 'routine.location')
+                            ->where('routine_head.is_deleted','n')
+                            ->where('routine.is_active','y');
                             if($request->programId)
                             {
                               $class_event =  $class_event->where('routine.program_id',$request->programId);

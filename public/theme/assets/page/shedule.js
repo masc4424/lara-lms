@@ -23,6 +23,7 @@ $(function () {
         { data: 'schedule', name: 'schedule', width: '20%' },
         { data: 'teacher', name: 'teacher', width: '15%' },
         { data: 'is_active_time', name: 'is_active_time', width: '10%' },
+        { data: 'action', name: 'action', width: '10%' },
       ],
       columnDefs: [
         {
@@ -33,6 +34,7 @@ $(function () {
             var $status = {
               'R': { title: 'Running', class: 'bg-label-success' },
               'EXP': { title: 'Expired', class: 'bg-label-secondary' },
+              'INACT': { title: 'Inactive', class: 'bg-label-secondary' },
               'YTS': { title: 'Yet To Start', class: 'bg-label-warning' }
             };
             if (typeof $status[$status_number] === 'undefined') {
@@ -75,23 +77,23 @@ $(function () {
             }
           }
         },
-        {
-          targets: 8, 
-          render: function (data, type, full, meta) {
-            var imageExist = `${AWS_PATH}`;
-            var imageUrl = `${AWS_PATH_SHOW}/profile_img/${full.teacher_image}`;
-            return `
-              <div class="d-flex flex-wrap">
-                <div class="avatar me-3">
-                  <img src="${imageUrl}" alt="" class="rounded-circle" />
-                </div>
-                <div>
-                  <h6 class="mb-0">${full.teacher}</h6>
-                  <small>${full.teacher_section}</small>
-                </div>
-              </div>`;
-          }
-        }               
+        // {
+        //   targets: 8, 
+        //   render: function (data, type, full, meta) {
+        //     var imageExist = `${AWS_PATH}`;
+        //     var imageUrl = `${AWS_PATH_SHOW}/profile_img/${full.teacher_image}`;
+        //     return `
+        //       <div class="d-flex flex-wrap">
+        //         <div class="avatar me-3">
+        //           <img src="${imageUrl}" alt="" class="rounded-circle" />
+        //         </div>
+        //         <div>
+        //           <h6 class="mb-0">${full.teacher}</h6>
+        //           <small>${full.teacher_section}</small>
+        //         </div>
+        //       </div>`;
+        //   }
+        // }               
       ],
       order: []
     };

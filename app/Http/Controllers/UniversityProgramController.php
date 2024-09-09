@@ -79,6 +79,11 @@ class UniversityProgramController extends Controller
           $programs = $programs->select(['adm_mst_university_program.university_program_id','adm_mst_university_program.name', 'as.name as department', 'adm_mst_university_program.is_active','a.name as award_name','amp.name as duration']);
 
                   //dd($programs->get());
+
+          if ($request->input('search.value')) {              
+            $programs = $programs->get();
+          }
+
         return DataTables::of($programs)
               ->addIndexColumn()
               ->addColumn('name', function($row){
@@ -87,6 +92,8 @@ class UniversityProgramController extends Controller
                 return $name;
               })
               ->addColumn('action', function($row){
+                $btn = '';
+                if(permissionCheck(['program_update','student_enroll','courseList_view','program_delete','All Permission'])) {
                   $btn = '<div class="d-inline-block">
                             <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                             <div class="dropdown-menu dropdown-menu-end m-0">';
@@ -111,10 +118,11 @@ class UniversityProgramController extends Controller
 
                               // $btn.= '<a href="'.route('universityprogram.courseList',$row->university_program_id).'" class="dropdown-item change-status"  data-action="'.route('universityprogram.courseList',$row->university_program_id).'" data-title="'. __("adminstaticword.Update") .' '. __('adminstaticword.Course').'">Edit Course</a>
                               // <div class="dropdown-divider"></div>';
-
+                              if(permissionCheck(['courseList_view','All Permission'])){
                               $btn.= '<a href="'.route('department.courseList',$row->university_program_id).'" class="dropdown-item change-status"  data-action="'.route('department.courseList',$row->university_program_id).'" data-title="'. __("adminstaticword.View") .' '. __('adminstaticword.Course').'">View Course</a>
                               <div class="dropdown-divider"></div>';
-                              
+                              }
+
                               if(permissionCheck(['program_delete','All Permission'])){
                                 $btn.= '<form class="form-delete" id="form_delete_'.$row->university_program_id.'" data-title="'.$row->name.'" action="'.route("universityprogram.delete",$row->university_program_id).'" method="post">
                                 '.csrf_field().'
@@ -129,7 +137,7 @@ class UniversityProgramController extends Controller
                   $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route('universityprogram.update',$row->university_program_id).'" data-title="'. __("adminstaticword.Update") .' '. __('adminstaticword.university_program').'"><i class="text-primary ti ti-pencil"></i></a>';
                 }
 
-
+              }
                   return $btn;
               })
               ->rawColumns(['action','name'])
@@ -189,7 +197,8 @@ class UniversityProgramController extends Controller
                 // if(permissionCheck(['program_update','All Permission'])){
                 //   $btn = '<a href="'.route('department.courseList',$row->university_program_id).'" class="btn btn-sm btn-icon " data-title="'. __("adminstaticword.Update") .' '. __('adminstaticword.Semester').'"><i class="text-primary ti ti-eye"></i></a>';
                 // }
-                if(permissionCheck(['program_update','All Permission'])){
+                $btn = '';
+                if(permissionCheck(['courseList_view','All Permission'])){
                   $btn = '<a href="'.route('department.courseList',$row->university_program_id).'" class="btn btn-primary btn-sm" data-title="'. __("adminstaticword.View") .' '. __('adminstaticword.Courses').'">'. __("View courses") .'</a>';
                 }
                 return $btn;

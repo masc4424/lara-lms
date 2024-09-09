@@ -58,7 +58,11 @@ class DepartmentController extends Controller
             $department = $department->where('is_active', $request->status);
         }
         
-        $department = $department->get(['academic_type_id','name as department_name', 'code','academic_struct_id as department_id', 'is_active']);
+        $department = $department->select(['academic_type_id','name as department_name', 'code','academic_struct_id as department_id', 'is_active']);
+        
+        if($request->input('search.value')){
+          $department = $department->get();
+        }
         //dd($department);
         return DataTables::of($department)
               ->addIndexColumn()
@@ -105,7 +109,10 @@ class DepartmentController extends Controller
                 ,c.course_name as course_name
                 ,c.*
                 ,ct.name as course_type_name
+                ,p.program_id as sem_id
                 ,p.name as sem_name
+                ,cc.number_of_core_course
+                ,cc.number_of_elective_course
             FROM
                 adm_mst_university_program AS up
                 JOIN adm_mst_university_program_course as upc ON upc.university_program_id = up.university_program_id
@@ -113,6 +120,7 @@ class DepartmentController extends Controller
                 JOIN adm_mst_courses as c ON c.mst_courses_id = upc.mst_courses_id
                 JOIN adm_mst_program as p ON p.program_id = upcs.program_id
                 LEFT JOIN adm_mst_course_type as ct ON ct.course_type_id = c.course_type_id
+                LEFT JOIN adm_tran_course_criteria as cc ON cc.university_program_id = up.university_program_id AND cc.program_id = p.program_id
             WHERE
                 upc.is_active = "y" AND up.university_program_id = '.$program_id.'
             ORDER BY up.university_program_id,p.program_id';
@@ -125,8 +133,7 @@ class DepartmentController extends Controller
           foreach($result as $key => $val){
             $result_set[$val->sem_name][] = $val;
           }
-        } 
-
+        }
         $department_id = !empty($result) ? $result[0]->department_id : null;
 
         $this->data['course_list'] = $result_set;
@@ -464,6 +471,48 @@ class DepartmentController extends Controller
       Session::flash('error', 'An error occurred: ' . $e->getMessage());
       //return back();
       return redirect()->back();
+    }
+  }
+
+  //Update Course Criteria
+  public function updateCourseCriteria(Request $request, $program_id, $semester_id)
+  {
+    $course_criteria = DB::table('adm_tran_course_criteria')->where('client_id',Auth::User()->client_id)->where('university_program_id',$program_id)->where('program_id',$semester_id);
+    $program = UniversityProgramModel::where('university_program_id', $program_id)->first();
+    $semester = ProgramModel::where('program_id', $semester_id)->first();
+    if($request->isMethod('post')) {
+      try {
+        DB::beginTransaction();
+        $input = array(
+          'number_of_core_course'     => $request->number_of_core_course,
+          'number_of_elective_course' => $request->number_of_elective_course,
+          'client_id'						      => Auth::User()->client_id
+        );
+        if($course_criteria->exists()) {
+          $input['updated_by'] = Auth::User()->id;
+          $course_criteria->update($input);
+        } else {
+          $input['university_program_id'] = $program_id;
+          $input['program_id'] = $semester_id;
+          $input['created_by'] = Auth::User()->id;
+          DB::table('adm_tran_course_criteria')->insertGetId($input);
+        } 
+        DB::commit();
+        Session::flash('success',trans('flash.Updated',['module'=>'Course Criteria']));
+        Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$semester->name]));
+        return redirect()->route('department.courseList',$program_id);
+      }
+      catch(Exception $e) {
+        DB::rollback(); 
+        return back();
+      }
+      
+    } else {
+      $this->data['row'] = $course_criteria->first();
+      $this->data['program'] = $program;
+      $this->data['semester'] = $semester;
+      $formHtml = view(view_admin.'.department.update_course_criteria_form', $this->data)->render();
+      return \Response::json(['html'=>$formHtml, 'action'=>route('department.updateCourseCriteria',[$program_id,$semester_id])]);
     }
   }
 

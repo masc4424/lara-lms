@@ -26,7 +26,7 @@ $(function () {
           targets: 0,
           searchable: false,
           orderable: false,
-          visible:false,
+          visible:false, 
           render: function (data, type, full, meta) {
             return '<input type="checkbox" class="dt-checkboxes form-check-input" name="course_student_id[]" value="'+data+'">';
           },
