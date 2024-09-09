@@ -303,7 +303,8 @@ class AjaxController extends Controller
         $this->data['examination_name_list'] = ExaminationNameModel::getClientExaminationName();
         $this->data['question_categories_list'] = QuestionCategoriesModel::getCategoriesName();
 
-
+         $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+      $this->data['university_programs'] = UniversityProgramModel::getClientProgram($parentChildAccount);
 
         $this->data['program_list'] = ProgramModel::getActiveTermProgram();
 
