@@ -302,6 +302,8 @@ class AdminTeacherController extends Controller
        $insertData['last_login_auth_struct'] = $request->academic_struct_id;
        $insertData['academic_group_id'] = $request->academic_group_id;
        $insertData['academic_struct_id'] = $request->academic_struct_id;
+       $insertData['last_login_auth_struct_mobile'] = $request->academic_struct_id;
+       $insertData['user_type_mobile'] = 't';
        $insertData['availability'] = $request->availability;
        $data = User::create($insertData);
        $data->save();

@@ -137,10 +137,11 @@ class CourseAnnouncementController extends Controller
                 }
               }
 
-              if ($request->input('search.value')) {
-                $results = $results->select('cu.course_user_id', 'a.*')
-                          ->select(['a.announcements_id', 'a.course_id', 'a.name as title', 'a.description', 'a.is_active', 's.name as section_name','a.created_by'])
-                ->get();
+              $results = $results->select('cu.course_user_id', 'a.*')
+                          ->select(['a.announcements_id', 'a.course_id', 'a.name as title', 'a.description', 'a.is_active', 's.name as section_name','a.created_by']);
+
+              if ($request->input('search.value')) {                
+                $results = $results->get();
               }
       
 
@@ -205,7 +206,7 @@ class CourseAnnouncementController extends Controller
                         <div class="dropdown-menu dropdown-menu-end m-0">
                             <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->announcements_id.'" data-action="'.route('course.announcement_change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Activate" : "Inactivate").'</a>
                             <div class="dropdown-divider"></div>
-                            <form class="form-delete" id="form_delete_'.$row->announcements_id.'" data-title="'.$row->title.'" action="'.route("course.delete_announcement",[$row->course_id,$row->announcements_id]).'" method="post">
+                            <form class="form-delete" id="form_delete_'.$row->announcements_id.'" data-title="'.$row->title.'" action="'.route("teacher.course.delete_announcement",[$row->course_id,$row->announcements_id]).'" method="post">
                             '.csrf_field().'
                             <button type="submit" class="dropdown-item text-danger">Delete</button>
                             </form>
