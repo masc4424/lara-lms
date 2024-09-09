@@ -623,7 +623,7 @@
   @endif
 
   <!-- Report -->
-  @if(permissionCheck(['report_dept_program','report_examinations','reports_student_activity_attandance','reports.teacher_activity_attandance','reports.teacher_activity_attandance','reports_course_student','reports_course_teachers','reports.exam_export_list','reports.export_absent_list','meaning_of_permission','All Permission']))
+  @if(permissionCheck(['report_dept_program','report_examinations','reports_student_activity_attandance','reports.teacher_activity_attandance','reports.teacher_activity_attandance','reports_course_student','reports_course_teachers','reports.exam_export_list','reports.export_absent_list','reports.student_course_allocation','meaning_of_permission','All Permission']))
   <li class="menu-item {{ Nav::hasSegment(['report'], 1, 'active open') }}">
     <a href="javascript:void(0);" class="menu-link menu-toggle">
       <i class="menu-icon tf-icons ti ti-chart-pie-3"></i>
@@ -701,6 +701,7 @@
       </li>
       @endif
 
+
       <li class="menu-item {{ Nav::isRoute('reports.student_list') }}">
           <a href="{{route('reports.student_list')}}" class="menu-link">
             <div data-i18n="{{ __('adminstaticword.Student') }} {{ __('adminstaticword.list') }}">{{ __('adminstaticword.Student') }} {{ __('adminstaticword.list') }}</div>
@@ -710,11 +711,15 @@
 
     {{--  @if(permissionCheck(['reports.export_absent_list','All Permission']))  !--}}
       <li class="menu-item {{ Nav::isRoute('reports.export_absent_list') }}">
+
+     @if(permissionCheck(['reports.student_course_allocation','All Permission']))  !
+      <li class="menu-item {{ Nav::isRoute('reports.student_course_allocation') }}">
+
           <a href="{{route('reports.student_course_allocation')}}" class="menu-link">
             <div data-i18n="Student Course Allocation">Student Course Allocation</div>
           </a>
       </li>
-    {{--  @endif  !--}}
+     @endif  
    
 
 
