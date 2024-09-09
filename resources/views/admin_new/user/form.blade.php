@@ -46,9 +46,7 @@
             @if(!empty($row->user_img) && file_exists(AWS_PATH.'/profile_img/'.$row->user_img))
               <img src="{{AWS_PATH_SHOW}}/profile_img/{{$row->user_img}}" alt="user-avatar" class="d-block w-px-100 h-px-100 rounded" id="uploadedAvatar">
             @else
-
-            {!! default_user_profile_image($row->short_name,'w-px-100 h-px-100') !!}
-
+            {!! default_user_profile_image($row->short_name,'w-px-100 h-px-100','uploadedAvatar') !!}
             @endif
             <div class="button-wrapper">
               <label for="upload" class="btn btn-primary me-2 mb-3 waves-effect waves-light" tabindex="0">

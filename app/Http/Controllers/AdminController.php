@@ -79,6 +79,7 @@ class AdminController extends Controller
 
             $start_date = date('Y-m-d');
             $end_date = Carbon::createFromFormat('Y-m-d', $start_date)->subMonth(1)->format('Y-m-d');
+            $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
 
 
 
@@ -118,8 +119,15 @@ class AdminController extends Controller
                 ->join('adm_trn_course_user as cu', 'cu.course_id', 'courses.id')
                 ->where('courses.is_active', 'y')
                 ->where('t.is_active', 'y')  // Check if term is active
-                ->where('cu.user_id', Auth::User()->id)
-                ->groupBy('cu.course_id');
+                ->where('cu.user_id', Auth::User()->id);
+
+
+                if(!empty($parentChildAccount))
+                {
+                  $teacher_course = $teacher_course->whereIn('courses.academic_struct_id',$parentChildAccount);
+                }
+                
+                $teacher_course = $teacher_course->groupBy('cu.course_id');
 
 
 
@@ -362,7 +370,7 @@ class AdminController extends Controller
 
 
 
-                        $teacher_course = Course::join('adm_trn_term as t','t.term_id','courses.term_id')
+            $teacher_course = Course::join('adm_trn_term as t','t.term_id','courses.term_id')
             ->join('adm_tran_course_student as cs','cs.course_id','courses.id')
           
           

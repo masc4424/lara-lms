@@ -9,33 +9,76 @@ class ExaminationModel extends Model
 {
 	protected $table = 'adm_tran_student_examination';
 
-	public Static function getExaminations($user_id, $programId, $semesterId, $termId, $courseId=NULL, $page, $limit)
+	public Static function getExaminations($user_id, $user_type='s', $programId, $semesterId, $termId, $courseId=NULL, $page, $limit)
 	{
-		$current_datetime = date('Y-m-d H:i:s');
-		$data = 	DB::table('adm_tran_examination as exm')
-                        ->join("adm_tran_assign_exam_student as asgn_exm", "asgn_exm.examination_id", "=", "exm.examination_id")
-                        ->join("adm_mst_examination_name", "adm_mst_examination_name.examination_name_id", "=", "exm.examination_name_id")
-                        ->join("adm_mst_examination_configuration as exm_config", "exm_config.examination_configuration_id", "=", "exm.exam_configuration_id")
-                        ->where('exm.exam_type', 'e')
-												->where('asgn_exm.student_id', $user_id);
-		$data = $data->selectRaw("exm.examination_id, exm.exam_configuration_id, exm.name as exam_name, exm.start_time, exm.have_grace_time, exm.grace_time, exm.end_at, exm.is_fixed_end_time, exm.instruction, exm.result_publish_type, exm.publish_time, asgn_exm.assign_exam_student_id,asgn_exm.start_time as exam_start_time, asgn_exm.is_paused, COALESCE(asgn_exm.time_elapsed,0) as time_elapsed, asgn_exm.end_at as exam_end_at,
-		IFNULL(exm.duration,TIMESTAMPDIFF(minute, exm.start_time, exm.end_at)) as duration,
-		IF(exm.duration, least((exm.duration-COALESCE(asgn_exm.total_time_elapsed,0)), TIMESTAMPDIFF(minute, '".$current_datetime."', exm.end_at)), (TIMESTAMPDIFF(minute, '".$current_datetime."', exm.end_at) - COALESCE(asgn_exm.total_time_elapsed,0))) as duration_pending,
-		adm_mst_examination_name.name,exm.exam_type,exm_config.total_marks,exm.result_process_status");
-		$data = $data->selectRaw("CASE WHEN(asgn_exm.start_time IS NULL AND asgn_exm.end_at IS NULL AND exm.grace_time IS NULL AND '".$current_datetime."' BETWEEN exm.start_time AND exm.end_at) THEN 'yet_to_start'
-														WHEN(asgn_exm.start_time IS NOT NULL AND asgn_exm.end_at IS NULL AND exm.grace_time IS NULL AND '".$current_datetime."' BETWEEN exm.start_time AND exm.end_at) THEN 'resume_exam'
-														WHEN(asgn_exm.start_time IS NULL AND asgn_exm.end_at IS NULL AND exm.grace_time IS NOT NULL AND '".$current_datetime."' BETWEEN exm.start_time AND DATE_ADD(exm.start_time,INTERVAL exm.grace_time MINUTE)) THEN 'yet_to_start' 
-														WHEN(exm.start_time > '".$current_datetime."') THEN 'upcoming' 
-														WHEN(exm.start_time < '".$current_datetime."' AND asgn_exm.end_at IS NOT NULL) THEN 'completed' 
-														WHEN(asgn_exm.start_time IS NULL AND exm.grace_time IS NULL AND exm.end_at < '".$current_datetime."') THEN 'expired' 
-														WHEN(asgn_exm.start_time IS NULL AND exm.grace_time IS NOT NULL AND DATE_ADD(exm.start_time,INTERVAL exm.grace_time MINUTE) < '".$current_datetime."') THEN 'expired'
-														END AS exam_scheduled_status");
-		$data = $data->orderBy('exm.start_time', 'ASC');
-		$data = $data->groupBy('exm.examination_id');
-		$result['total_record'] = $data->count();
-		$data = $data->limit($limit)->offset(($page - 1) * $limit);
-		$result['examLists'] = $data->get();
-		return $result;
+    if($user_type == 's')
+    {
+      $current_datetime = date('Y-m-d H:i:s');
+      $data = 	DB::table('adm_tran_examination as exm')
+                          ->join("adm_tran_assign_exam_student as asgn_exm", "asgn_exm.examination_id", "=", "exm.examination_id")
+                          ->join("adm_mst_examination_name", "adm_mst_examination_name.examination_name_id", "=", "exm.examination_name_id")
+                          ->join("adm_mst_examination_configuration as exm_config", "exm_config.examination_configuration_id", "=", "exm.exam_configuration_id")
+                          ->where('exm.exam_type', 'e')
+                          ->where('asgn_exm.student_id', $user_id);
+      $data = $data->selectRaw("exm.examination_id, exm.exam_configuration_id, exm.name as exam_name, exm.start_time, exm.have_grace_time, exm.grace_time, exm.end_at, exm.is_fixed_end_time, exm.instruction, exm.result_publish_type, exm.publish_time, asgn_exm.assign_exam_student_id,asgn_exm.start_time as exam_start_time, asgn_exm.is_paused, COALESCE(asgn_exm.time_elapsed,0) as time_elapsed, asgn_exm.end_at as exam_end_at,
+      IFNULL(exm.duration,TIMESTAMPDIFF(minute, exm.start_time, exm.end_at)) as duration,
+      IF(exm.duration, least((exm.duration-COALESCE(asgn_exm.total_time_elapsed,0)), TIMESTAMPDIFF(minute, '".$current_datetime."', exm.end_at)), (TIMESTAMPDIFF(minute, '".$current_datetime."', exm.end_at) - COALESCE(asgn_exm.total_time_elapsed,0))) as duration_pending,
+      adm_mst_examination_name.name,exm.exam_type,exm_config.total_marks,exm.result_process_status");
+      $data = $data->selectRaw("CASE WHEN(asgn_exm.start_time IS NULL AND asgn_exm.end_at IS NULL AND exm.grace_time IS NULL AND '".$current_datetime."' BETWEEN exm.start_time AND exm.end_at) THEN 'yet_to_start'
+                              WHEN(asgn_exm.start_time IS NOT NULL AND asgn_exm.end_at IS NULL AND exm.grace_time IS NULL AND '".$current_datetime."' BETWEEN exm.start_time AND exm.end_at) THEN 'resume_exam'
+                              WHEN(asgn_exm.start_time IS NULL AND asgn_exm.end_at IS NULL AND exm.grace_time IS NOT NULL AND '".$current_datetime."' BETWEEN exm.start_time AND DATE_ADD(exm.start_time,INTERVAL exm.grace_time MINUTE)) THEN 'yet_to_start' 
+                              WHEN(exm.start_time > '".$current_datetime."') THEN 'upcoming' 
+                              WHEN(exm.start_time < '".$current_datetime."' AND asgn_exm.end_at IS NOT NULL) THEN 'completed' 
+                              WHEN(asgn_exm.start_time IS NULL AND exm.grace_time IS NULL AND exm.end_at < '".$current_datetime."') THEN 'expired' 
+                              WHEN(asgn_exm.start_time IS NULL AND exm.grace_time IS NOT NULL AND DATE_ADD(exm.start_time,INTERVAL exm.grace_time MINUTE) < '".$current_datetime."') THEN 'expired'
+                              END AS exam_scheduled_status");
+      $data = $data->orderBy('exm.start_time', 'ASC');
+      $data = $data->groupBy('exm.examination_id');
+      $result['total_record'] = $data->count();
+      $data = $data->limit($limit)->offset(($page - 1) * $limit);
+      $result['examLists'] = $data->get();
+      return $result;
+    }
+		else
+    {
+      $data = DB::table('adm_tran_examination')
+                ->select(
+                    'ec.examination_configuration_id',
+                    'adm_tran_examination.examination_id',
+                    'adm_tran_examination.name as exam_name',
+                    'adm_tran_examination.start_time',
+                    'adm_tran_examination.end_at',
+                    'adm_tran_examination.exam_type',
+                    'ec.pass_marks',
+                    'c.title as course_name',
+                    DB::raw("'' as assign_exam_student_id, '' as exam_start_time, '' as exam_scheduled_status"),
+                    DB::raw("CASE 
+                                WHEN t_s_status._status = 'n' THEN 'Incomplete'
+					            WHEN t_s_status._status = 'c' THEN 'completed'
+					            ELSE 'Unmarked' 
+                            END AS is_active"),
+                    DB::raw('SUM(ec.total_marks) AS total_marks'),
+                    DB::raw('SUM(ec.duration) AS duration')
+                )
+                ->join('adm_mst_examination_configuration as ec', 'ec.examination_configuration_id', '=', 'adm_tran_examination.exam_configuration_id')
+                ->join('adm_mst_examination_configuration_details as ecd', 'ecd.examination_configuration_id', '=', 'ec.examination_configuration_id')
+                ->leftjoin('courses as c', 'c.id', 'ecd.course_id')
+                ->join('adm_tran_assign_exam_teacher as et', function($join) use ($user_id) {
+                    $join->on('et.examination_id', '=', 'adm_tran_examination.examination_id')
+                        ->where('et.teacher_id', '=', $user_id);
+                })
+                ->join(DB::raw('(SELECT tc_al.examination_id,
+                                        GROUP_CONCAT(DISTINCT `paper_checking_status` SEPARATOR ", ") AS _status
+                                FROM `adm_tran_assign_exam_teacher_student` AS tc_al
+                                GROUP BY tc_al.examination_id) AS t_s_status'),
+                      't_s_status.examination_id', '=', 'adm_tran_examination.examination_id')
+                ->where('adm_tran_examination.exam_type', 'e')
+                ->groupBy('adm_tran_examination.examination_id');
+      $result['total_record'] = $data->count();
+      $data = $data->limit($limit)->offset(($page - 1) * $limit);
+      $result['examLists'] = $data->get();
+      return $result;
+    }
 	}
 
 	public Static  function init_student_exam($student_id,$examination_id)

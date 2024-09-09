@@ -28,6 +28,7 @@ class CourseStructureModel extends Model
     if($user_type=='s') {
       $data = $data->where('adm_tran_course_structure.is_active', '=' , 'y');
     }
+    $data = $data->orderBy('adm_tran_course_structure.ordering', 'asc');
     $data = $data->get([
       'adm_tran_course_structure.course_structure_id',
       'adm_tran_course_structure.course_template_id',

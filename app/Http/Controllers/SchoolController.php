@@ -38,7 +38,11 @@ class SchoolController extends Controller
     if ($request->ajax()) {
       try
       {
-        $school = AcademicStructModel::where(['academic_type_id' => 1, 'client_id' => Auth::user()->client_id, 'is_active' => 'y'])->get(['academic_type_id','name as school_name', 'code','academic_struct_id as school_id']);
+        $school = AcademicStructModel::where(['academic_type_id' => 1, 'client_id' => Auth::user()->client_id, 'is_active' => 'y'])->select(['academic_type_id','name as school_name', 'code','academic_struct_id as school_id']);
+        
+        if($request->input('search.value')){
+          $school = $school->get();
+        }
         //dd($school);
         return DataTables::of($school)
               ->addIndexColumn()
@@ -74,7 +78,11 @@ class SchoolController extends Controller
     if ($request->ajax()) {
       try
       {
-        $department = AcademicStructModel::where(['academic_type_id' => 2,'parent_academic_struct_id' => $school_id, 'client_id' => Auth::user()->client_id, 'is_active' => 'y'])->get(['academic_type_id','name as department_name', 'code','academic_struct_id as department_id']);
+        $department = AcademicStructModel::where(['academic_type_id' => 2,'parent_academic_struct_id' => $school_id, 'client_id' => Auth::user()->client_id, 'is_active' => 'y'])->select(['academic_type_id','name as department_name', 'code','academic_struct_id as department_id']);
+        
+        if($request->input('search.value')){
+          $department = $department->get();
+        }
         // dd($department);
         return DataTables::of($department)
               ->addIndexColumn()

@@ -75,6 +75,10 @@ Route::prefix('question')->group(function (){
     Route::any('/delete/{id}','QuestionController@delete')->name('question.delete');
 
     Route::post('/change-status','QuestionController@change_status')->name('question.change_status');
+
+
+    Route::any('/getCourseByProgramNew_for_question','QuestionController@getCourseByProgramNew_for_question')->name('question.getCourseByProgramNew_for_question');
+    
 });
 
 
@@ -237,6 +241,7 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
                 Route::any('/','DepartmentController@index')->name('department.index');
                 Route::any('/program/{department_id}','UniversityProgramController@programList')->name('department.programList');
                 Route::any('/course/{program_id}','DepartmentController@courseList')->name('department.courseList');
+                Route::any('/update-course-criteria/{program_id}/{semester_id}','DepartmentController@updateCourseCriteria')->name('department.updateCourseCriteria');
                 Route::any('/course/assign-new_course/{program_id}','DepartmentController@AssignNewCourse')->name('department.AssignNewCourse');
                 Route::any('/course/assign-course/assign-course-program','DepartmentController@assignCourseToProgram')->name('universityprogram.assignCourseToProgram');
             });
@@ -563,6 +568,9 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
 
 
 
+
+
+
         });
 
     //Route::prefix('proctoring_exam')->group(function (){
@@ -795,6 +803,7 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
                 Route::any('paste-content','CourseContentController@paste_content')->name('course.paste_content');
                 Route::any('undo-content','CourseContentController@undo_content')->name('course.undo_content');
                 Route::post('/change-content-status','CourseContentController@change_content_status')->name('course.content_change_status');
+                Route::post('/update-order','CourseStructureOrderingController@updateOrder')->name('course.update_order');
             });
 
             Route::prefix('students')->group(function (){
@@ -914,7 +923,7 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
             Route::post('/delete','RoutineController@deleteRoutine')->name('routine.delete');
             Route::any('/route_schedule', 'RoutineController@routeSchedule')->name('routine.route_schedule');
             Route::post('/route_schedule/delete/{id}','RoutineController@routeScheduleDelete')->name('routine.routeScheduleDelete');
-            Route::post('/route_schedule/change-status','TermsController@schduleChangeStatus')->name('routine.schduleChangeStatus');
+            Route::post('/route_schedule/change-status','RoutineController@schduleChangeStatus')->name('routine.schduleChangeStatus');
 
             Route::any('/join-online-class/{routine_id}', 'RoutineController@join_online_class')->name('routine.join_online_class');
         });
@@ -980,6 +989,14 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
         Route::prefix('report')->group(function (){
 
             Route::any('/examinations','ReportsContoller@examinations')->name('reports.examinations');
+            Route::any('/dept_program','ReportsContoller@dept_program')->name('reports.dept_program');
+
+            Route::any('/dept_program/staff','ReportsContoller@deptprogramstaff')->name('reports.deptprogramstaff');
+
+            Route::any('/dept_program/teacher/{id}','ReportsContoller@deptprogramteacher')->name('reports.deptprogramteacher');
+
+            Route::any('/dept_program/student/{id}','ReportsContoller@deptprogramstudent')->name('reports.deptprogramstudent');
+
             Route::any('/examinations/attendance/{id}','ReportsContoller@examination_attendance')->name('reports.examination_attendance');
             Route::any('/examinations/score/{id}','ReportsContoller@examination_score')->name('reports.examination_score');
 
@@ -993,6 +1010,31 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
             Route::any('/course-students-list/{cid}','ReportsContoller@course_student_lists')->name('reports.course_student_lists');
 
             Route::any('/course-teachers','ReportsContoller@course_teachers')->name('reports.course_teachers');
+
+
+            Route::get('/exam_export_list','ExamSetupController@exam_export_list')->name('reports.exam_export_list');
+
+            Route::any('/exam_export_view/{examination_id}','ExamSetupController@exam_export_view')->name('reports.exam_export_list.exam_export_view');
+
+            Route::post('/change_sms_gate_data_approve_status','ExamSetupController@change_sms_gate_data_approve_status')->name('reports.change_sms_gate_data_approve_status');
+
+
+            Route::get('/export_absent_list','ExamSetupController@export_absent_list')->name('reports.export_absent_list');
+            Route::any('/export_absent_view','ExamSetupController@exam_export_absent_view')->name('reports.export_absent_view');
+
+
+            Route::get('/student_course_allocation','StudentController@student_course_allocation')->name('reports.student_course_allocation');
+
+            Route::get('/student_list','StudentController@student_list')->name('reports.student_list');
+
+
+            Route::prefix('permission')->group(function(){
+                Route::any('/meaning_of_permission','PermissionController@meaning_of_permission')->name('permission.meaning_of_permission');
+
+                Route::any('/update_meaning_of_permission/{id}','PermissionController@update_meaning_of_permission')->name('permission.meaning_of_permission.update');
+
+                Route::any('/meaning_of_permission_view_more/{id}','PermissionController@meaning_of_permission_view_more')->name('permission.meaning_of_permission.meaning_of_permission_view_more');
+            });
 
             Route::prefix('exam')->group(function (){
 
@@ -1065,6 +1107,8 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
             Route::any('/bulkedit_student/{id}', 'BulkImportContoller@bulkEdit_student')->name('bulkimport.bulkEdit_student');
             Route::any('/bulkEdit_program/{id}', 'BulkImportContoller@bulkEdit_program')->name('bulkimport.bulkEdit_program');
 
+            Route::any('/bulkEdit_course_criteria/{id}', 'BulkImportContoller@bulkEdit_course_criteria')->name('bulkimport.bulkEdit_course_criteria');
+
             Route::any('/bulkEdit_question/{id}', 'BulkImportContoller@bulkEdit_question')->name('bulkimport.bulkEdit_question');
 
             Route::any('/bulkEdit_course_master/{id}', 'BulkImportContoller@bulkEdit_course_master')->name('bulkimport.bulkEdit_course_master');
@@ -1089,6 +1133,7 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
             Route::any('/getBulkImportSubmit_ONE','BulkImportContoller@getBulkImportSubmit_ONE')->name('bulkimport.getBulkImportSubmit_ONE');
 
             Route::any('/blukexport/exporturl','BulkImportContoller@getexporturl')->name('blukexport.getexporturl');
+
             Route::any('/blukexport/{slug}/{role?}/{id1?}/{id2?}','BulkImportContoller@export')->name('blukexport.export');
             //Route::any('/blukexport/{slug}/{role?}','BulkImportContoller@export')->name('bulkimport.export');
 
@@ -1469,16 +1514,25 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
 
     // =========Notification Panel=================
     Route::prefix('notification')->group(function () {
-        Route::get('/inbox', 'NotificationPanelController@inbox')->name('notification.inbox');
-        Route::get('/inbox_view', 'NotificationPanelController@inbox_view')->name('notification.inbox_view');
+        Route::any('/inbox', 'NotificationPanelController@inbox')->name('notification.inbox');
+        Route::get('/inbox_view/{id}', 'NotificationPanelController@inbox_view')->name('notification.inbox_view');
         Route::any('/create_notification', 'NotificationPanelController@create_notification')->name('notification.create_notification');
-        Route::get('/sent', 'NotificationPanelController@sent')->name('notification.sent');
+        Route::any('/sent', 'NotificationPanelController@sent')->name('notification.sent');
         Route::get('/default', 'NotificationPanelController@default')->name('notification.default');
-        Route::post('/send', 'NotificationPanelController@sendNotification')->name('notification.send');
         Route::get('/getCourseForm', 'NotificationPanelController@getCourseForm')->name('notification.getCourseForm');
         Route::get('/getProgramForm', 'NotificationPanelController@getProgramForm')->name('notification.getProgramForm');
         Route::get('/getAccountForm', 'NotificationPanelController@getAccountForm')->name('notification.getAccountForm');
+
+        Route::post('/change-status','NotificationPanelController@change_status')->name('notification.change_status');
+
+
     });
+
+    // ================== Application Course For Student Panel ================
+
+    Route::get('/application_course','ApplyCourseController@index')->name('application_course.index');
+    Route::get('/application_course/courselist','ApplyCourseController@courselist')->name('application_course.courselist');
+
 
 });
 

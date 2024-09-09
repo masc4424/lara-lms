@@ -73,6 +73,7 @@ class CourseStructureHelper
       $route_poll_edit = 'teacher.poll.update';
       $route_delete_content = 'course.delete_content';
       $route_check_paper = 'teacher.examination.student_summary';
+      $route_view_result = 'teacher.examination.student_summary';
     } 
     else if($user_type == 's') {
       $me_class = 'me-2';
@@ -86,7 +87,8 @@ class CourseStructureHelper
       $route_exam_edit = 'teacher.course_contain_exam_setup.edit';
       $route_poll_edit = 'teacher.poll.update';
       $route_delete_content = 'course.delete_content';
-      $route_check_paper = 'teacher.examination.student_summary';
+      $route_check_paper = '';
+      $route_view_result = '';
     }
     else if($user_type == 'sv') {
       $me_class = 'me-2';
@@ -100,7 +102,8 @@ class CourseStructureHelper
       $route_exam_edit = 'teacher.course_contain_exam_setup.edit';
       $route_poll_edit = 'teacher.poll.update';
       $route_delete_content = 'course.delete_content';
-      $route_check_paper = 'teacher.examination.student_summary';
+      $route_check_paper = '';
+      $route_view_result = '';
     }
     else {
       $me_class = '';
@@ -115,6 +118,7 @@ class CourseStructureHelper
       $route_poll_edit = 'poll.update';
       $route_delete_content = 'course.delete_content';
       $route_check_paper = '';
+      $route_view_result = 'myexams.adminResult';
   }
     try{
         if (empty($branch)) {
@@ -135,10 +139,10 @@ class CourseStructureHelper
               {
                 $content_route = ($content['code']=='link' && !in_array($user_type,['s','sv'])) ? $content['media_content'] : route($route_view_content,[$course_id,$content['course_structure_content_session_id']]);
                 $content_route_target = ($content['code']=='link') ? 'target="_blank"' : '';
-                CourseStructureHelper::$html .= '<div class="card accordion-item border">
+                CourseStructureHelper::$html .= '<div class="card accordion-item border" data-course-id="' . $course_id . '" data-sorting-type="content" data-parent-id="' . $content['course_structure_id'] . '" data-session-id="' . $content['course_structure_content_session_id'] . '">
                                                   <div class="accordion-header d-flex align-items-center justify-content-between text-truncate">
                                                     <div class="d-flex align-items-center">
-                                                      <i class="ti ti-grip-vertical ti-sm ms-3"></i>';
+                                                      <i class="ti ti-grip-vertical ti-sm ms-3 drag-handle cursor-move"></i>';
                                                       if(!in_array($user_type,['s','sv']))
                                                       {
                                                       CourseStructureHelper::$html .= '<div class="form-check ms-2">
@@ -184,18 +188,39 @@ class CourseStructureHelper
                                                         }
                                                       }
                                                       else {
-                                                        if($content['code'] =='quiz') {
-                                                          $exam_status = getexaminationState($content['media_content'],Auth::User()->id);
-                                                          if($exam_status && $exam_status->exam_scheduled_status=='resume_exam') {
-                                                            CourseStructureHelper::$html .= '<form class="pre-process-examination" name="pre_process_examination" method="post" action="'.Route("myexams.resume_exam",["slug" => str_slug($content['media_title']),"id" => $content['media_content']]).'")">'.csrf_field().'<button type="submit" name="processed_examination" class="btn btn-label-primary btn-sm me-1 d-inline-flex px-4 waves-effect"><i class="ti ti-arrow-right ti-sm me-1"></i> Resume '.ucfirst($content['code']).'</button></form>';
-                                                          } else {
-                                                            CourseStructureHelper::$html .= '<form class="pre-process-examination" name="pre_process_examination" method="post" action="'.Route("myexams.preprocessing",["slug" => str_slug($content['media_title']),"id" => $content['media_content']]).'")">'.csrf_field().'<button type="submit" name="processed_examination" class="btn btn-label-primary btn-sm me-1 d-inline-flex px-4 waves-effect"><i class="ti ti-arrow-right ti-sm me-1"></i> Start '.ucfirst($content['code']).'</button></form>';
+                                                        if($content['code'] =='quiz' || $content['code'] =='assignment')
+                                                        {
+                                                          $general_exam_status = getexaminationState($content['media_content']);
+                                                          $own_exam_status = getexaminationState($content['media_content'],Auth::User()->id);
+                                                          $exam_status = 'start_exam';
+                                                          if($own_exam_status && $own_exam_status->exam_scheduled_status == 'resume_exam') {
+                                                            $exam_status = 'resume_exam';
                                                           }
-                                                        }
-                                                        if($content['code'] =='assignment') {
-                                                          $exam_status = getexaminationState($content['media_content']);
-                                                          if($user_type == 't' && $exam_status && $exam_status->exam_scheduled_status=='completed') {
+                                                          if($content['code'] == 'assignment')
+                                                          {
+                                                            if($user_type == 't') 
+                                                            {
+                                                              $teacher_exam_status = getexaminationStateForTeacher($content['media_content']);
+                                                              if(isset($teacher_exam_status[0])) {
+                                                                if($teacher_exam_status[0]->is_active == 'c') {
+                                                                  $exam_status = 'view_result';
+                                                                } else if($teacher_exam_status[0]->is_active == 'p') {
+                                                                  $exam_status = 'check_paper';
+                                                                }
+                                                              }
+                                                            }
+                                                          }
+                                                          if($exam_status == 'view_result') {
+                                                            CourseStructureHelper::$html .= '<a href="'.route($route_view_result,$content['media_content']).'" class="btn btn-label-success btn-sm me-1 d-inline-flex px-4 waves-effect"><i class="ti ti-eye ti-sm me-1"></i>View Result</a>';
+                                                          }
+                                                          else if($exam_status == 'check_paper') {
                                                             CourseStructureHelper::$html .= '<a href="'.route($route_check_paper,$content['media_content']).'" class="btn btn-label-success btn-sm me-1 d-inline-flex px-4 waves-effect"><i class="ti ti-eye ti-sm me-1"></i> Check Paper</a>';
+                                                          }
+                                                          else if($exam_status == 'resume_exam') {
+                                                            CourseStructureHelper::$html .= '<form class="pre-process-examination" name="pre_process_examination" method="post" action="'.Route("myexams.resume_exam",["slug" => str_slug($content['media_title']),"id" => $content['media_content']]).'")">'.csrf_field().'<button type="submit" name="processed_examination" class="btn btn-label-primary btn-sm me-1 d-inline-flex px-4 waves-effect"><i class="ti ti-arrow-right ti-sm me-1"></i> Resume '.ucfirst($content['code']).'</button></form>';
+                                                          }
+                                                          else if($exam_status == 'start_exam') {
+                                                            CourseStructureHelper::$html .= '<form class="pre-process-examination" name="pre_process_examination" method="post" action="'.Route("myexams.preprocessing",["slug" => str_slug($content['media_title']),"id" => $content['media_content']]).'")">'.csrf_field().'<button type="submit" name="processed_examination" class="btn btn-label-primary btn-sm me-1 d-inline-flex px-4 waves-effect"><i class="ti ti-arrow-right ti-sm me-1"></i> Start '.ucfirst($content['code']).'</button></form>';
                                                           }
                                                         }
                                                       }
@@ -234,6 +259,16 @@ class CourseStructureHelper
                                                                 Edit
                                                             </a>
                                                             <div class="dropdown-divider"></div>';
+                                                            if($user_type == 't' && $content['code'] == 'assignment') {
+                                                              $teacher_exam_status = getexaminationStateForTeacher($content['media_content']);
+                                                              if(isset($teacher_exam_status[0]) && $teacher_exam_status[0]->is_active != 'c') {
+                                                                CourseStructureHelper::$html .=  '<form class="form-publish-exam submit-no-disable" id="form_publish_result_'.$content['course_structure_content_session_id'].'" data-title="'.$content['media_title'].'" data-ajax-url="'.route('teacher.examination.confirm_paper_checked',$content['media_content']).'"  action="'.route('teacher.examination.result_process',$content['media_content']).'" method="post">
+                                                                '.csrf_field().'
+                                                                <button type="submit" class="dropdown-item">Publish Result</button>
+                                                                </form>
+                                                                <div class="dropdown-divider"></div>';
+                                                              }
+                                                            }
                                                         } else if($content['code'] =='poll') {
                                                             $edit_url = route($route_poll_edit,[$content['media_content'], $course_id, $parentId, $content['course_structure_content_session_id']]);
                                                             CourseStructureHelper::$html .=  '<a href="'.$edit_url.'" 
@@ -270,9 +305,9 @@ class CourseStructureHelper
         if (isset($branch[$parentId])) {
             CourseStructureHelper::$html .= '<div class="accordion">';
             foreach ($branch[$parentId] as $keyBranch => $itemBranch) {
-                CourseStructureHelper::$html .= '<div class="card accordion-item border">
+                CourseStructureHelper::$html .= '<div class="card accordion-item border" data-course-id="'.$itemBranch['course_id'].'" data-sorting-type="structure" data-parent-id="'.$itemBranch['parent_course_structure_id'].'" data-item-id="'.$itemBranch['course_structure_id'].'">
                                                     <div class="accordion-header d-flex align-items-center flex-grow-1 text-truncate">
-                                                        <i class="ti ti-grip-vertical ti-sm ms-3"></i>
+                                                        <i class="ti ti-grip-vertical ti-sm ms-3 drag-handle cursor-move"></i>
                                                         <button 
                                                             type="button" 
                                                             class="accordion-button px-2 radio-course-structure collapsed flex-grow-1 text-truncate me-3"
@@ -429,7 +464,7 @@ class CourseStructureHelper
                           {
                               CourseStructureHelper::$html .= '<div class="card accordion-item border">
                                                                   <div class="accordion-header d-flex align-items-center flex-grow-1 text-truncate me-5">
-                                                                  <i class="ti ti-grip-vertical ti-sm ms-3"></i>
+                                                                  <i class="ti ti-grip-vertical ti-sm ms-3 drag-handle cursor-move"></i>
                                                                   <a class="accordion-button px-2 collapsed text-primary" href="'.route($route_view_content,[$itemBranch["course_id"],$content['course_structure_content_session_id']]).'">
                                                                   <i class="ti ti-'.$content['icon'].' ti-sm me-1"></i>
                                                                   '.$content['media_title'].'
@@ -453,55 +488,58 @@ class CourseStructureHelper
       }
   }
 
-  public static function get_structure_tree_api($templates, $structures, $contents, $structureId=0, $templateId=0) 
+  public static function get_structure_tree_api($templates, $structures, $contents, $user_id, $user_type='s', $structureId=0, $templateId=0) 
   {
-      try{
-          $data = NULL;
-          foreach($templates as $template)
-          {
-              if($template->parent_course_template_id == $templateId)
-              {
-                  $data['labelName'] = $template->name;
-                  $data['labelhasContent'] = $template->is_leaf_node;
-              }
-          }
-          $loopStart = 0;
-          foreach($structures as $key => $structure)
-          {
-              if($structure->parent_course_structure_id == $structureId)
-              {
-                  $courseContent = NULL;
-                  if($structure->is_leaf_node=='y')
-                  {
-                      foreach($contents as $content) {
-                          if($content->course_structure_id == $structure->course_structure_id)
-                          {
-                              $courseContent[] = array(
-                                  'contentId' => (int) $content->course_structure_content_session_id,
-                                  'contentName' => $content->media_title,
-                "contentType" => $content->code,
-                                  'contentCompletionStatus' => ($content->performance_percentage=='100.00') ? true : false,
-                                  'contentRemaining' => (int)$content->remaining_time
-                              );
-                          }
-                      }
-                  }
-                  $data['labelList'][] = array(
-                      'title' => $structure->title,
-                      'completion_percentage' => $structure->completion_percentage,
-                      'contents' => $courseContent,
-                      'labels' => CourseStructureHelper::get_structure_tree_api($templates, $structures, $contents, $structure->course_structure_id, $structure->course_template_id)
-                  );
-                  $loopStart++; 
-              }
-          }
-          if($loopStart == 0 && $data) {
-              $data['labelList'] = array();
-          }
-          return $data;
-      }catch(\Exception $e){
-
+    try{
+      $data = NULL;
+      foreach($templates as $template)
+      {
+        if($template->parent_course_template_id == $templateId)
+        {
+          $data['labelName'] = $template->name;
+          $data['labelhasContent'] = $template->is_leaf_node;
+        }
       }
+      $loopStart = 0;
+      foreach($structures as $key => $structure)
+      {
+        if($structure->parent_course_structure_id == $structureId)
+        {
+          $courseContent = NULL;
+          if($structure->is_leaf_node=='y')
+          {
+            foreach($contents as $content) {
+              if($user_type == 's' && ($content->code =='quiz' || $content->code == 'assignment') && !getexaminationStateForStudent($content->media_content,$user_id)){
+                continue;
+              }
+              if($content->course_structure_id == $structure->course_structure_id)
+              {
+                $courseContent[] = array(
+                  'contentId' => (int) $content->course_structure_content_session_id,
+                  'contentName' => $content->media_title,
+                  'contentType' => $content->code,
+                  'contentCompletionStatus' => ($content->performance_percentage=='100.00') ? true : false,
+                  'contentRemaining' => (int)$content->remaining_time
+                );
+              }
+            }
+          }
+          $data['labelList'][] = array(
+            'title' => $structure->title,
+            'completion_percentage' => $structure->completion_percentage,
+            'contents' => $courseContent,
+            'labels' => CourseStructureHelper::get_structure_tree_api($templates, $structures, $contents, $user_id, $user_type, $structure->course_structure_id, $structure->course_template_id)
+          );
+          $loopStart++; 
+        }
+      }
+      if($loopStart == 0 && $data) {
+          $data['labelList'] = array();
+      }
+      return $data;
+    }catch(\Exception $e){
+
+    }
   }
 
   public static function getYoutubeEmbedUrl($url)

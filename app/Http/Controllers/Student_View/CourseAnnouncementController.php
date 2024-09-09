@@ -50,7 +50,11 @@ class CourseAnnouncementController extends Controller
           $announcements = $announcements->orderBy('cp.publish_on', 'desc');
         }
       }
-      $announcements = $announcements->get();
+      //$announcements = $announcements->get();
+
+      if($request->input('search.value')){
+        $announcements = $announcements->get();
+      }
       return DataTables::of($announcements)
             ->addIndexColumn()
             ->addColumn('action', function($row){

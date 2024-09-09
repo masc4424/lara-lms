@@ -30,7 +30,7 @@ class AnnouncementController extends BaseController
 			$courseId = $request->has('courseId') ? $request->get('courseId')  : NULL;
 			$page = $request->has('pageNo') ? $request->get('pageNo') : 1;
 			$limit = $request->has('limit') ? $request->get('limit') : 20;
-			$results = AnnouncementModel::getAnnouncements(Auth::user()->id, $courseId, $page, $limit);
+			$results = AnnouncementModel::getAnnouncements(Auth::user()->id, Auth::user()->user_type, $courseId, $page, $limit);
 			$this->data = array();
 			$this->data['numberOfPages'] =  ceil($results['total_record']/$limit);
 			foreach($results['announcements'] as $result)

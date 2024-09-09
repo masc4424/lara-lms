@@ -82,6 +82,7 @@ $(function () {
                   } else {
                     $('#structure_hierarchy').html(resHtml);
                   }
+                  shortablecontent();
                 }
               );
               Swal.fire({
@@ -347,7 +348,7 @@ $(function () {
     }
   });
 
-
+  shortablecontent();
 });
 
 $(document).on('click', '.form-open', function() {
@@ -492,6 +493,7 @@ $(document).on('submit', '.form-delete', function(event) {
                 } else {
                   $('#structure_hierarchy').html(resHtml);
                 }
+                shortablecontent();
               }
             );
             Swal.fire({
@@ -530,6 +532,7 @@ $(document).on('change', '#section_id', function() {
   initDataList(globalCourseId, globalTemplateId, '0').then(
     function(resHtml) {
       $('#structure_hierarchy').html(resHtml);
+      shortablecontent();
     }
   );
 })
@@ -552,5 +555,83 @@ async function initDataList(courseId, templateId, structId)
         Swal.fire({title: 'Error!', text: errorThrown, icon: 'warning', confirmButtonText: 'Ok'})
       }
     });
+  }); 
+}
+
+function shortablecontent() {
+  $('.accordion').each(function(index) {
+    const dynamicId = 'handle-list-' + index + '-' + Math.floor(Math.random() * 1000);
+    $(this).attr('id', dynamicId);
+
+    const handleList = $(this).get(0);
+    if (handleList) {
+      Sortable.create(handleList, {
+        animation: 150,
+        group: {
+          name: dynamicId,
+          pull: false,
+          put: false
+        },
+        handle: '.drag-handle',
+        onEnd: function (evt) {
+          // Get necessary attributes
+          var courseId = evt.item.getAttribute('data-course-id');
+          var parentId = evt.item.getAttribute('data-parent-id');
+          var sortingType = evt.item.getAttribute('data-sorting-type');
+
+          // Capture the updated order
+          var newOrder = [];
+          if (sortingType === 'structure') {
+            // If sorting type is 'structure', use data-item-id
+            $(evt.from).children().each(function() {
+                newOrder.push($(this).data('item-id'));
+            });
+        } else {
+            // Else, use data-session-id
+            $(evt.from).children().each(function() {
+                newOrder.push($(this).data('session-id'));
+            });
+        }
+
+          // Log the IDs
+          console.log('Course ID:', courseId);
+          console.log('Parent ID:', parentId);
+          console.log('Sorting Type:', sortingType);
+          console.log('New Order:', newOrder);
+
+          // Prepare data for AJAX request
+          let data = {
+            course_id: courseId,
+            sorting_type: sortingType, // Include sorting type
+            new_order: newOrder,
+          };
+
+          // Send AJAX request to update the order
+          $.ajax({
+            url: '/course-mgt/contents/update-order',
+            type: 'POST',
+            data: JSON.stringify(data),
+            contentType: 'application/json',
+            headers: {
+              'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+            },
+            success: function(response) {
+              if (response.success) {
+                if (response.message === 'Order updated successfully.') {
+                  toastr.success('Sorting successful!');
+                } else {
+                  toastr.error('No change in order.');
+                }
+              } else {
+                toastr.error(response.message);
+              }
+            },
+            error: function(xhr, status, error) {
+              toastr.error('An error occurred while updating the sorting order.');
+            }
+          });
+        }
+      });
+    }
   }); 
 }

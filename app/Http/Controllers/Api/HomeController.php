@@ -11,8 +11,11 @@ use Laravel\Passport\Client;
 use DB;
 use App\Setting;
 use App\ClientModel;
+use App\Models\Api\CourseModel;
 use App\Models\Api\RoutineModel;
 use App\Models\Api\ExaminationModel;
+use App\Models\Api\UniversityProgramModel;
+use App\Terms;
 
 class HomeController extends BaseController
 {
@@ -87,21 +90,30 @@ class HomeController extends BaseController
 			$user_details = Auth::user();
 			$result = DB::table('adm_mst_program AS p')
 					->select('up.name as programName', 'up.university_program_id as program_id','p.name as semester_name','raw_data.program_id as semester_id', 'raw_data.term_id', 't.term_name as termsName', 't.start_date as sessionStartDate', 't.end_date as sessionEndDate')
-					->join(DB::raw('(SELECT c.*
+					->join(DB::raw('(SELECT c.*,cs.user_id
 									FROM `courses` AS c
 									JOIN adm_tran_course_student AS cs
 									ON c.id = cs.course_id AND cs.user_id = '.$user_details->id.') AS raw_data'), function ($join) {
 										$join->on('raw_data.program_id', '=', 'p.program_id');
 									})
+						
 					->join('adm_trn_term AS t', 't.term_id', '=', 'raw_data.term_id')
 					->join('adm_mst_courses as mc','mc.mst_courses_id','raw_data.mst_courses_id')
 					->join('adm_mst_university_program_course as upc','upc.mst_courses_id','mc.mst_courses_id')
 					->join('adm_mst_university_program as up','up.university_program_id','upc.university_program_id')
+
+					->join('adm_tran_program_student as ps',function($join){
+								$join->on('ps.university_program_id', '=', 'up.university_program_id');
+								$join->on('raw_data.term_id', '=', 'ps.term_id')
+								->on('raw_data.user_id', '=', 'ps.user_id');
+            })
+
 					->orderBy('t.start_date','asc')
 					->groupBy('up.university_program_id')
+					->groupBy('raw_data.term_id')
 					->get();
 					//$grouped = $result;
-
+					//dd($result);
 			$grouped = $result->groupBy('program_id')->map(function ($items) 
 			{
 				$firstItem = $items->first();
@@ -125,7 +137,7 @@ class HomeController extends BaseController
 			$this->data = [
 				'programList' => $grouped
 			];
-
+			
 			return $this->sendResponse($this->data,'', 'array');
 		}   
 		catch(Exception $e) {   
@@ -147,18 +159,26 @@ class HomeController extends BaseController
 			$limit = $request->has('limit') ? $request->get('limit') : 5;
 			$keyword = NULL;
 			$isComplete = $request->has('isComplete') ? $request->get('isComplete') : 'no';
-			$result = RoutineModel::getClassDetails(Auth::user()->id, $termId, $semesterId, $programId, $page, $limit, $keyword, $isComplete);
+      $isForToday = $request->has('isForToday') ? $request->get('isForToday') : 'no';
+			$result = RoutineModel::getClassDetails(Auth::user()->id, Auth::user()->user_type, $termId, $semesterId, $programId, $page, $limit, $keyword, $isComplete, $isForToday);
 			$this->data = array();
 			foreach($result['classes'] as $class)
 			{
 				$teacher_image = (!empty($class->teacher_image) && file_exists(AWS_PATH.'/profile_img/'.$class->teacher_image)) ? URL::to('').AWS_PATH_SHOW.'/profile_img/'.$class->teacher_image : NULL;
 				$this->data[] = array(
+					"class_id" => (int)$class->routine_id,
+          "class_status" => $class->class_status,
 					"date" => $class->date,
 					"class_mode" => $class->class_mode,
 					"present" => $class->present,
+          "programId" => $class->programId,
 					"programName" => $class->programName,
+          "courseId" => $class->courseId,
 					"courseName" => $class->courseName,
+          "sectionId" => $class->sectionId,
+					"sectionName" => $class->sectionName,
 					"duration" => (string)$class->duration,
+					"location" => $class->location,
 					"join_link" => $class->join_link,
 					"record_link" => $class->record_link,
 					"teacherDetails" => 
@@ -168,40 +188,6 @@ class HomeController extends BaseController
 					]
 				);
 			}
-			// $data = [
-			// 	[
-			// 			"class_status" => "Scheduled",
-			// 			"date" => "2023-06-26T07:16:06.000000Z",
-			// 			"class_mode" => "Online",
-			// 			"present" => false,
-			// 			"programName" => "Mcom(2023-2024)",
-			// 			"courseName" => "Media & Coummunication",
-			// 			"duration" => "60 Mins",
-			// 			"join_link" => "yuuuuu",
-			// 			"record_link" => null,
-			// 			"teacherDetails" =>
-			// 			[
-			// 					"name" => "Teacher One",
-			// 					"profileImage" => ""
-			// 			]
-			// 	],
-			// 	[
-			// 			"class_status" => "Scheduled",
-			// 			"date" => "2023-06-26T07:16:06.000000Z",
-			// 			"class_mode" => "Online",
-			// 			"present" => false,
-			// 			"programName" => "Mcom(2023-2024)",
-			// 			"courseName" => "Media & Coummunication",
-			// 			"duration" => "60 Mins",
-			// 			"join_link" => "yuuuuu",
-			// 			"record_link" => null,
-			// 			"teacherDetails" =>
-			// 			[
-			// 					"name" => "Teacher Two",
-			// 					"profileImage" => ""
-			// 			]
-			// 	]
-			// ];
 			return $this->sendResponse($this->data,'', 'array');
 		}
 		catch(Exception $e) {   
@@ -222,7 +208,7 @@ class HomeController extends BaseController
 			$courseId = $request->has('courseId') ? $request->get('courseId') : NULL;
 			$page = $request->has('pageNo') ? $request->get('pageNo') : 1;
 			$limit = $request->has('limit') ? $request->get('limit') : 20;
-			$results = ExaminationModel::getExaminations(Auth::user()->id, $programId, $semesterId, $termId, $courseId, $page, $limit);
+			$results = ExaminationModel::getExaminations(Auth::user()->id, Auth::user()->user_type, $programId, $semesterId, $termId, $courseId, $page, $limit);
 			$this->data = array();
 			$this->data['numberOfPages'] =  ceil($results['total_record']/$limit);
 			foreach($results['examLists'] as $result)
@@ -269,71 +255,17 @@ class HomeController extends BaseController
 		try {
 			$user_details = Auth::user();
 			$userId = $user_details->id;
+      $userType = $user_details->user_type;
 			$clientId = $user_details->client_id;
-			$programId = $request->programId;
-			$semesterId = $request->semesterId;
-			$termId = $request->termId;
+			$programId = $request->has('programId') ? $request->get('programId') : NULL;
+			$semesterId = $request->has('semesterId') ? $request->get('semesterId') : NULL;
+			$termId = $request->has('termId') ? $request->get('termId') : NULL;
 			$page = $request->has('pageNo') ? $request->get('pageNo') : 1;
 			$limit = $request->has('limit') ? $request->get('limit') : 20;
-			$courses = DB::table(DB::raw('(SELECT
-			`courses`.*,
-			`course_students`.`user_id` AS user_id,
-			p.name AS program_name,
-			COUNT(course_contents.course_content_id) AS total_content,
-			COUNT(course_contents.course_content_id) * 100 AS total_percentage,
-			COUNT(course_student_performances.course_student_performance_id) AS content_read_count,
-			SUM(course_student_performances.performance_percentage) AS total_read_performance,
-			(SUM(course_student_performances.performance_percentage) / COUNT(course_contents.course_content_id)) AS total_read_performance_percentage,
-			GROUP_CONCAT(DISTINCT u.user_img) AS instructor_images,
-			GROUP_CONCAT(DISTINCT u.id) AS teacher_ids,
-			GROUP_CONCAT(DISTINCT CONCAT(u.fname, " ", u.lname)) AS teacher_name,
-			MAX(course_student_performances.updated_at) AS last_updated_at
-			FROM
-					`adm_tran_course_student` AS `course_students`
-			INNER JOIN `users` ON `course_students`.`user_id` = `users`.`id`
-			INNER JOIN `courses` ON `course_students`.`course_id` = `courses`.`id`
-			INNER JOIN `adm_mst_program` AS `p` ON `p`.`program_id` = `courses`.`program_id`
-			INNER JOIN `adm_tran_course_structure` AS `course_structures` ON `course_structures`.`course_id` = `courses`.`id`
-			LEFT JOIN `adm_tran_course_structure_content_session` AS `course_structure_content_sessions` ON `course_structure_content_sessions`.`course_structure_id` = `course_structures`.`course_structure_id` AND `course_structure_content_sessions`.`course_content_id` IS NOT NULL
-			LEFT JOIN `adm_tran_course_content` AS `course_contents` ON `course_contents`.`course_content_id` = `course_structure_content_sessions`.`course_content_id`
-			LEFT JOIN `adm_tran_course_student_performance` AS `course_student_performances` ON `course_student_performances`.`course_structure_content_session_id` = `course_structure_content_sessions`.`course_structure_content_session_id` AND `course_students`.`user_id` = '.$userId.' AND `course_student_performances`.`student_id` = `course_students`.`user_id`
-			LEFT JOIN `adm_trn_course_user` AS `cu` ON `cu`.`course_id` = `courses`.`id`
-			LEFT JOIN `users` AS `u` ON `cu`.`user_id` = `u`.`id`
-			WHERE
-					`course_contents`.`course_content_id` IS NOT NULL AND `courses`.`is_active` = "y" AND `course_students`.`user_id` = '.$userId.' AND `courses`.`client_id` = '.$clientId.'
-			GROUP BY
-					`course_students`.`course_student_id`
-			) AS t1'))
-			->join('adm_trn_term as t','t.term_id','t1.term_id')
-			->join('adm_mst_courses as mc','mc.mst_courses_id','t1.mst_courses_id')
-			->join('adm_mst_university_program_course as upc','upc.mst_courses_id','mc.mst_courses_id')
-			->join('adm_mst_university_program as up','up.university_program_id','upc.university_program_id')
-			->leftJoin('adm_tran_course_student_performance as csp', function($join) {
-					$join->on('csp.student_id', '=', 't1.user_id')
-							->on('csp.updated_at', '=', 't1.last_updated_at')
-							->whereNotNull('csp.updated_at');
-			})
-			->leftJoin('adm_tran_course_structure_content_session as cscs', 'cscs.course_structure_content_session_id', '=', 'csp.course_structure_content_session_id')
-			->leftJoin('adm_tran_course_content as cc', 'cc.course_content_id', '=', 'cscs.course_content_id')
-			->where('t1.user_id', $userId)
-			->groupBy('t1.id')
-			->select('t1.*', 'cc.media_title as last_viewed_content','up.name as university_program_name','t.term_name');
-			if($termId) {
-					$courses = $courses->where('t1.term_id',$termId);
-			}
-			if($programId) {
-					$courses = $courses->where('up.university_program_id',$programId);
-			}
-			if($semesterId) {
-				$courses = $courses->where('t1.program_id',$semesterId);
-			}
-			$total_record = $courses->count();
-			$courses = $courses->limit($limit)->offset(($page - 1) * $limit);
-			$courses = $courses->get();
-			$this->data = array();
-			$this->data['numberOfPages'] =  ceil($total_record/$limit);
-			if($courses && !empty($courses)){
-				foreach($courses as $val){						
+			$results = CourseModel::getCourseList($clientId, $userId, $userType, $termId, $programId, $semesterId, $page, $limit);
+      $this->data['numberOfPages'] =  ceil($results['total_record']/$limit);
+			if($results['courses'] && !empty($results['courses'])){
+				foreach($results['courses'] as $val){						
 					$teacherDetails= [];
 					$instructor_images = explode(',',$val->instructor_images);
 					$teacher_names = explode(',',$val->teacher_name);
@@ -341,7 +273,6 @@ class HomeController extends BaseController
 					foreach($teacher_ids as $tid){
 						$teacherDetails[$i]['name'] = $teacher_names[$i];
 						if(isset($instructor_images[$i]) && !empty($instructor_images[$i])){
-
 							if(file_exists(AWS_PATH.'/profile_img/'.$instructor_images[$i])) {
 								$user_img = URL::to('').AWS_PATH_SHOW.'/profile_img/'.$instructor_images[$i];
 							} else {
@@ -364,23 +295,41 @@ class HomeController extends BaseController
 						}
 					}
 
+          $sectionDetails = [];
+          if($userType == 't')
+          {
+            if($val->section_id) {
+              $section_names = explode(',',$val->section_name);
+              $section_ids = explode(',',$val->section_id); $j = 0;
+              foreach($section_ids as $sid) {
+                $sectionDetails[$j]['section_id'] = $section_ids[$j];
+                $sectionDetails[$j]['section_name'] = $section_names[$j];
+                $j++;
+              }
+            }
+          }
+
 					$this->data['courseList'][] = [
-							"courses_id" => (int)$val->id,
-							"is_elective_course" => $val->is_elective_course,
-							"course_code" => (string)$val->course_code,
-							"course_title" => (string)$val->title,
-							"program_name" => (string)$val->university_program_name,
-							"semester_name" => (string)$val->program_name,
-							"term_name" => (string)$val->term_name,
-							"total_content" => (int)$val->total_content,
-							"last_viewed_content" => (string)$val->last_viewed_content,
-							"total_percentage" => (string)$val->total_percentage,
-							"content_read_count" => (int)$val->content_read_count,
-							"total_read_performance" => (($val->total_read_performance) ? (string)$val->total_read_performance : NULL),
-							"total_read_performance_percentage" => (($val->total_read_performance_percentage) ? (string)$val->total_read_performance_percentage : NULL),
-							"preview_image" => $preview_image,
-							"teacherDetails" => $teacherDetails
-							
+            "courses_id" => (int)$val->id,
+            "is_elective_course" => $val->is_elective_course,
+            "course_code" => (string)$val->course_code,
+            "course_title" => (string)$val->title,
+            "course_content_status" => (string)($val->contain_seperation=='y' ? 'unique' : 'common'),
+            "program_id" => (int)$val->university_program_id,
+            "program_name" => (string)$val->university_program_name,
+            "semester_id" => (int)$val->program_id,
+            "semester_name" => (string)$val->program_name,
+            "term_id" => (int)$val->term_id,
+            "term_name" => (string)$val->term_name,
+            "total_content" => (int)$val->total_content,
+            "last_viewed_content" => !empty($val->last_viewed_content) ? (string)$val->last_viewed_content : "",
+            "total_percentage" => (string)$val->total_percentage,
+            "content_read_count" => (int)$val->content_read_count,
+            "total_read_performance" => (($val->total_read_performance) ? (string)$val->total_read_performance : NULL),
+            "total_read_performance_percentage" => (($val->total_read_performance_percentage) ? (string)$val->total_read_performance_percentage : NULL),
+            "preview_image" => $preview_image,
+            "teacherDetails" => $teacherDetails,
+            "sectionDetails" => $sectionDetails
 					];		
 				}
 			}			
@@ -400,6 +349,22 @@ class HomeController extends BaseController
 			$support_data = ClientModel::where('client_id', $client_id)->select('support_email', 'support_phone')->first();
 			return $this->sendResponse($support_data, 'success', 'array');
 		} catch (Exception $e) {
+			return $this->sendError('Forbidden', 403);
+		}
+	}
+
+
+	public function getAcademicsList(Request $request){
+		try 
+		{
+			$this->data['terms'] = DB::table('adm_trn_term')
+									 ->where(['is_active' => 'y', 'client_id' => Auth::user()->client_id])
+									 ->orderBy('term_id','desc')
+									 ->select(['term_id', 'term_name'])
+									 ->get();
+			return $this->sendResponse($this->data,'', 'array');
+		}
+		catch(Exception $e) {   
 			return $this->sendError('Forbidden', 403);
 		}
 	}

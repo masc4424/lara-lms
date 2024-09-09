@@ -49,16 +49,18 @@ class VenueAdmitCardPrintController extends Controller
           $schedule = DB::table('adm_tran_examination_schedule as es')
           ->leftJoin('adm_tran_exam_schedule_student as ess', 'es.examination_schedule_id', '=', 'ess.examination_schedule_id')
           ->select('es.examination_schedule_id', 'es.schedule_title','es.is_active', DB::raw('COUNT(ess.exam_schedule_student_id) as student_count'))
-          ->groupBy('es.examination_schedule_id', 'es.schedule_title')
-          ->get();
-                  
+          ->groupBy('es.examination_schedule_id', 'es.schedule_title');
+
+          if ($request->input('search.value')) {
+            $schedule = $schedule->get();
+          }
 
             return DataTables::of($schedule)
             ->addIndexColumn()
             ->addColumn('action', function($row){
+              if(permissionCheck(['print_admit_card', 'All Permission'])){
               $btn = '<div class="d-inline-block">
                         <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
-
                         <div class="dropdown-menu dropdown-menu-end m-0">
                           <a href="'.route("admit_card_print.individual_admin_card_print",$row->examination_schedule_id).'" class="dropdown-item change-status" data-action=>'."Individual Print".'</a>
 
@@ -68,7 +70,7 @@ class VenueAdmitCardPrintController extends Controller
 
                         </div>
                       </div>';
-            
+              }
               return $btn;
             })
             ->rawColumns(['action'])

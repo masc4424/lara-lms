@@ -16,6 +16,15 @@
     </a>
   </li>
 
+  @if(permissionCheck(['apply_course_list','All Permission']))
+  <li class="menu-item {{ Nav::hasSegment('apply_course', 2, 'active open') }}">
+    <a href="{{route('student.apply_course.index')}}" class="menu-link">
+      <i class="menu-icon tf-icons ti ti-hand-finger" aria-hidden="true"></i>
+      <div data-i18n="{{  __('adminstaticword.ApplyForCourse') }}">{{ __('adminstaticword.ApplyForCourse') }}</div>
+    </a>
+  </li>
+  @endif
+
   <li class="menu-item {{ Nav::isRoute('myexams.show') }}">
     <a href="{{route('myexams.show')}}" class="menu-link">
       <i class="menu-icon tf-icons ti ti-clipboard-check" aria-hidden="true"></i>
@@ -86,22 +95,22 @@
     </ul>
   </li>
   <!-- Notification -->
-  {{-- 
-  <li class="menu-item">
+  
+  <li class="menu-item {{ Nav::hasSegment(['notification'], 2, 'active open') }}">
     <a href="javascript:void(0);" class="menu-link menu-toggle gap-2">
       <i class="ti ti-mail-opened fs-4"></i>
       <div data-i18n="{{ __('adminstaticword.Notification') }}">{{ __('adminstaticword.Notification') }}</div>
     </a>
     <ul class="menu-sub">
-      <li class="menu-item">
-        <a href="" class="menu-link">
+      <li class="menu-item {{ Nav::hasSegment(['inbox'], 3) }}">
+        <a href="{{route('student.notification.inbox')}}" class="menu-link">
           <div data-i18n="{{ __('adminstaticword.Inbox') }}">{{ __('adminstaticword.Inbox') }}</div>
         </a>
       </li>
      
     
     </ul>
-  </li>--}}
+  </li>
 
 
 </ul>

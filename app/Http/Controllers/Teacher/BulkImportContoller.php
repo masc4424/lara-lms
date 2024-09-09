@@ -519,9 +519,13 @@ class BulkImportContoller extends Controller
                               <div class="dropdown-menu dropdown-menu-end m-0">';
                                 if(($row->total_recode > 0) && ($row->total_upload > 0) && ($row->total_upload == $row->total_recode))
                                 {
-                                  $btn .= '<a href="'.route('teacher.bulkimport.showimportlogdata',[$slug,$row->bulk_import_header_id]).'" class="dropdown-item change-status" data-id="'.$row->bulk_import_header_id.'">View logs</a>';
-                                }else{    
-                                $btn .= '<a href="'.route('teacher.bulkimport.showimportdata',[$slug,$row->bulk_import_header_id]).'" class="dropdown-item change-status" data-id="'.$row->bulk_import_header_id.'">View logs</a>';
+                                  if (permissionCheck(['teacher_bulkimport_showimportlogdata_button','All Permission'])) {
+                                    $btn .= '<a href="'.route('teacher.bulkimport.showimportlogdata',[$slug,$row->bulk_import_header_id]).'" class="dropdown-item change-status" data-id="'.$row->bulk_import_header_id.'">View logs</a>';
+                                  }
+                                }else{   
+                                  if (permissionCheck(['teacher_bulkimport_showimportdata_button','All Permission'])) {
+                                    $btn .= '<a href="'.route('teacher.bulkimport.showimportdata',[$slug,$row->bulk_import_header_id]).'" class="dropdown-item change-status" data-id="'.$row->bulk_import_header_id.'">View logs</a>';
+                                  }
                                 }
                                                               
                               $btn .= '</div>
