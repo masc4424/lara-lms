@@ -118,7 +118,7 @@
 							<label class="form-label" for="form-repeater-1-1">{{ __('adminstaticword.Semester')}} :</label>
 
 
-							<select class="form-select program_term_id select2" name="program_term_id[{{$course_difficulty_key+1}}]" id="program_{{$course_difficulty_key+1}}" data-row="{{$course_difficulty_key+1}}">
+							<select class="form-select select2" name="program_term_id[{{$course_difficulty_key+1}}]" id="program_{{$course_difficulty_key+1}}" data-row="{{$course_difficulty_key+1}}">
 
 							<option value="" selected >Select a {{ __('adminstaticword.Semester')}}</option>
 
