@@ -381,8 +381,8 @@ class ExaminationContoller extends Controller
         ,CONCAT(u.fname,' ',if(u.mname,CONCAT(u.mname,' '),''),u.lname) as name
           ,u.email
           ,tc_al.paper_checking_status as is_active
-          ,'' as ranking
-          ,'' as marks
+          ,'-' as ranking
+          ,'-' as marks
           ,aes.end_at
           
       FROM
@@ -440,7 +440,7 @@ class ExaminationContoller extends Controller
 
             $btn = ' <a href="'.route("teacher.assessment",$row->assign_exam_teacher_student_id).'">
 
-            <button type="button" class="btn rounded-pill btn-warning waves-effect waves-light">Resume</button>
+            <button type="button" class="btn rounded-pill btn-warning waves-effect waves-light">Check Paper</button>
 
             </a>';
 
@@ -533,8 +533,8 @@ class ExaminationContoller extends Controller
         ,CONCAT(u.fname,' ',if(u.mname,CONCAT(u.mname,' '),''),u.lname) as name
           ,u.email
           ,tc_al.paper_checking_status as is_active
-          ,'' as ranking
-          ,'' as marks
+          ,'-' as ranking
+          ,'-' as marks
           ,aes.end_at
           
       FROM
