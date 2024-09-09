@@ -215,6 +215,38 @@ $(function () {
     });
   });
 
+
+  /*get hierarch_tagging*/
+  $('#question_body1').on('change','.course-by-universityprogram',function() {
+    var hierarch_tagging = $(this);
+    var row = $(this).attr('data-row');
+
+    var nexturl = $(this).attr('data-next-url');
+
+    //$('#dynamic_course_Structure_'+row).html('');
+    var dataSet = '';
+    var university_program_id = $(this).val();
+    $.ajax({
+      headers: {
+        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+      },
+      type:"GET",
+      url: nexturl,
+      data: {university_program_id:university_program_id,row:row},
+      success:function(data) {
+      $('#course_id_'+row).empty();
+      $('#course_id_'+row).append('<option value="" selected>Select a Course</option>');
+        $.each(data, function(i, v){
+          $('#course_id_'+row).append('<option value="'+i+'">'+v+'</option>');
+        });
+
+      },
+      error: function(XMLHttpRequest, textStatus, errorThrown) {
+        console.log(XMLHttpRequest);
+      }
+    });
+  });
+
   /*Select term program*/
   $('#question_body1').on('change','.program_term_id',function(){
     var program_term_id = $(this).val();
