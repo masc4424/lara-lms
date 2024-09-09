@@ -23,6 +23,38 @@
   <div data-repeater-list="group-a" class=".box-custom">
     <div data-repeater-item>
       <div class="row">
+        <div class="mb-3 col-lg-4 col-xl-4 col-12 mb-0">
+          <label class="form-label" for="form-repeater-1-1">Question Categories :</label>
+          <select class="form-select question_categories select2" name="question_categories[1]" id="question_categories_1" data-row="1">
+
+            <option value="" selected >Select a {{ __('adminstaticword.QuestionCategories')}}</option>
+
+            @foreach($question_categories_list as $key => $value)
+            <option value="{{$value->question_categories_id }}" >{{$value->name}}</option>
+            @endforeach
+
+          </select>
+        </div>
+
+        <div class="mb-3 col-lg-4 col-xl-4 col-12 mb-0">
+          <label class="form-label" for="form-repeater-1-1">Difficulty :</label>
+          <select class="form-select question_difficulty_id select2" name="question_difficulty_id[1]" id="question_difficulty_id_1">
+
+            @foreach($question_difficulty_option as $key=>$value)
+            <option value="{{$value->id}}">{{$value->name}}</option>
+            @endforeach
+
+          </select>
+        </div>
+
+        <div class="mb-3 col-lg-4 col-xl-4 col-12 mb-0">
+          <label class="form-label" for="form-repeater-1-1">Marks :</label>
+          <input type="number" step="1" name="marks[1]" id="marks_1" value="" class="form-control" placeholder="Enter marks here">
+         
+        </div>
+
+      </div>
+   {{--   <div class="row">
           <div class="mb-3 col-lg-4 col-xl-4 col-12 mb-0">
             <label class="form-label" for="form-repeater-1-1">Examination :</label>
             
@@ -48,6 +80,44 @@
 								@endforeach
 							</select>
           </div>
+      </div> !--}}
+
+      <div class="row">
+          <div class="mb-3 col-lg-4 col-xl-4 col-12 mb-0">
+            <label class="form-label" for="form-repeater-1-1">{{__('adminstaticword.Programs')}} :</label>
+            <select id="university_program_id_1" data-id="university_program_id" data-row="1" name="university_program_id[1]" class="form-select filter_data select2 select2-hidden-accessible"  data-allow-clear="true" data-next-url="{{route('teacher.question.ajaxgetCourseByProgramNewforquestion')}}" data-allow-clear="true" data-next-id="course_id_1">
+              <option value="">{{__('adminstaticword.Select')}} {{__('adminstaticword.Programs')}}</option>
+              @foreach($university_programs as $program)
+              <option value="{{$program->university_program_id}}">{{$program->name}}</option>
+              @endforeach
+            </select>
+          </div>
+
+          <div class="mb-3 col-lg-4 col-xl-4 col-12 mb-0">
+            <label class="form-label" for="form-repeater-1-1">{{ __('adminstaticword.Examination')}} :</label>
+            <select class="form-select examination select2" name="examination[1]" id="examination_1" data-row="1">
+              <option value="" selected >Select a {{ __('adminstaticword.Examination')}}</option
+              @foreach($examination_name_list as $key => $value)
+              <option value="{{$value->examination_name_id }}">{{$value->name}}</option>
+              @endforeach
+            </select>
+          </div>
+          <div class="mb-3 col-lg-4 col-xl-4 col-12 mb-0">
+            <label class="form-label" for="form-repeater-1-1">{{ __('adminstaticword.Semester')}} :</label>
+            <select class="form-select select2" name="program_term_id[1]" id="program_1" data-row="1">
+              <option value="" selected >Select a {{ __('adminstaticword.Semester')}}</option>
+              @foreach($program_list as $key => $value)
+              <option value="{{$value->program_id.'###'.$value->term_id }}">{{$value->name}} - {{$value->t_name}}</option>
+              @endforeach
+            </select>
+          </div>
+          <div class="mb-3 col-lg-4 col-xl-4 col-12 mb-0 wizerd-input">
+            <label class="form-label" for="form-repeater-1-1">{{ __('adminstaticword.Course')}} <span class="text-danger">*</span> :</label>
+            <select class="form-select course_id hierarch_tagging select2" name="courses_id[1]" id="course_id_1" data-row="1">
+              <option value="">Select a {{ __('adminstaticword.Course')}} </option>
+              
+            </select>
+          </div>
       </div>
 
 			<div id="dynamic_course_Structure_1">
@@ -55,38 +125,7 @@
 
 			</div>
 
-      <div class="row">
-        <div class="mb-3 col-lg-4 col-xl-4 col-12 mb-0">
-					<label class="form-label" for="form-repeater-1-1">Question Categories :</label>
-					<select class="form-select question_categories select2" name="question_categories[1]" id="question_categories_1" data-row="1">
-
-						<option value="" selected >Select a {{ __('adminstaticword.QuestionCategories')}}</option>
-
-						@foreach($question_categories_list as $key => $value)
-						<option value="{{$value->question_categories_id }}" >{{$value->name}}</option>
-						@endforeach
-
-					</select>
-        </div>
-
-        <div class="mb-3 col-lg-4 col-xl-4 col-12 mb-0">
-        	<label class="form-label" for="form-repeater-1-1">Difficulty :</label>
-					<select class="form-select question_difficulty_id select2" name="question_difficulty_id[1]" id="question_difficulty_id_1">
-
-						@foreach($question_difficulty_option as $key=>$value)
-						<option value="{{$value->id}}">{{$value->name}}</option>
-						@endforeach
-
-					</select>
-        </div>
-
-        <div class="mb-3 col-lg-4 col-xl-4 col-12 mb-0">
-          <label class="form-label" for="form-repeater-1-1">Marks :</label>
-          <input type="number" step="1" name="marks[1]" id="marks_1" value="" class="form-control" placeholder="Enter marks here">
-         
-        </div>
-
-      </div>
+      
 
       <hr />
     </div>

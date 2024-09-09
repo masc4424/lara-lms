@@ -57,9 +57,13 @@ class RoleController extends Controller
                           ->where('roles.name','!=',$client_id)
                           ->select('roles.id','roles.is_active','roles.system_create')
                           ->selectRaw("if (roles.system_create = 'y',CONCAT(roles.name),cr.role_name) as role_name,if(roles.student_specific='y','Student',if(roles.is_teacher_spacific='y','Teacher','Administrator')) as auth,cr_.role_name as dependency,if(r.show_partial_data='y','Partial','Full') as access_information")
-                          ->orderBy('roles.system_create','asc')->orderBy('cr.client_role_id','desc')
-                          ->get();
-      return DataTables::of($programs)
+                          ->orderBy('roles.system_create','asc')->orderBy('cr.client_role_id','desc');
+
+                          if($request->input('search.value')){
+                            $programs = $programs->get();
+                          }
+      
+              return DataTables::of($programs)
               ->addIndexColumn()
               ->addColumn('dependency', function ($row) {
                 return !empty($row->dependency) ? $row->dependency : '-';

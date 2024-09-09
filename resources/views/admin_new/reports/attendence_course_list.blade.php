@@ -99,7 +99,9 @@
           <td>{{$value->program}}</td>
           <td>{{$value->number_student}}</td>
           <td>
-            <a href="{{route('reports.course.attendance',$value->id)}}" class="btn-info"><i class="ti ti-eye me-1"></i></a>
+            @if(permissionCheck(['admin_course_attendance', 'All Permission']))
+              <a href="{{route('reports.course.attendance',$value->id)}}" class="btn-info"><i class="ti ti-eye me-1"></i></a>
+            @endif
           </td>
 
      

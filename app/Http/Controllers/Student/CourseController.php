@@ -200,8 +200,12 @@ class CourseController extends Controller
     $courses = $courses->groupBy('course_students.course_id')
     ->orderBy('adm_trn_term.is_active', 'DESC')
     ->orderBy('p.program_id', 'DESC')
-    ->orderBy('up.name', 'ASC')
-    ->get();
+    ->orderBy('up.name', 'ASC');
+
+    if($request->input('search.value')){
+      $courses = $courses->get();
+    }
+
     
    // dd($request->programs_id);
 
@@ -284,7 +288,10 @@ class CourseController extends Controller
 
             })
             ->addColumn('action', function($row){
+              $btn = '';
+              if (permissionCheck(['student_course_content_action_button','All Permission'])) {
                 $btn = '<a href="'.route("student.course.content",$row->id).'" class="btn btn-sm btn-primary btn-icon item-edit"><i class="ti ti-chevron-right"></i></a>';
+              }
                 return $btn;
             })
             ->rawColumns(['instructors','action','progress'])

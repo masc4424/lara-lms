@@ -111,7 +111,9 @@
           <td>{{$value->start_time}}</td>
           <td>{{$value->end_at}}</td>
           <td>
+          @if(permissionCheck(['admin_exam_attendance', 'All Permission']))
             <a href="{{route('reports.exam.attendence',$value->examination_id)}}" class="btn-info"><i class="ti ti-eye me-1"></i></a>
+          @endif
           </td>
 
 

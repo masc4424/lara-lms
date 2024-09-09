@@ -105,11 +105,11 @@ class VenueGenerateAdmitController extends Controller
           ->join('adm_tran_exam_schedule_student as ess', function ($join) {
               $join->on(DB::raw('ess.registration_no COLLATE utf8mb4_general_ci'), '=', DB::raw('sac.registration_no COLLATE utf8mb4_general_ci'));
           })  
-          ->where('sac.examination_schedule_id', $id)
-          ->get();
+          ->where('sac.examination_schedule_id', $id);
 
-
-              
+          if($request->input('search.value')){
+            $student = $student->get();
+          }
 
             return DataTables::of($student)
             ->addIndexColumn()

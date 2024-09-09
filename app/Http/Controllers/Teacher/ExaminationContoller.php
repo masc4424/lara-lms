@@ -25,6 +25,7 @@ use App\QuestionModel;
 use App\AssignExamTeacherStudentModel;
 use App\AssignExamTeacherStudentMarksModel;
 use App\StudentExaminationModel;
+use App\ExaminationResultDetailsModel;
 
 
 
@@ -166,36 +167,40 @@ class ExaminationContoller extends Controller
  
 
       ->addColumn('action', function($row){
+        $btn = '';
         if($row->is_active == 'n')
         {
+          if (permissionCheck(['teacher_examinaton_list_resume_button','All Permission'])) {
 
-          $btn = ' <a href="'.route("teacher.examination.student_summary",$row->examination_id).'">
+            $btn = '<a href="'.route("teacher.examination.student_summary",$row->examination_id).'">
 
-          <button type="button" class="btn rounded-pill btn-warning waves-effect waves-light">Resume</button>
+            <button type="button" class="btn rounded-pill btn-warning waves-effect waves-light">Resume</button>
 
-          </a>';
+            </a>';
+          }
 
         }
         elseif($row->is_active == 'p')
         {
+          if (permissionCheck(['teacher_examinaton_list_checknow_button','All Permission'])) {
 
+            $btn .= '<a href="'.route("teacher.examination.student_summary",$row->examination_id).'">
 
-          $btn = ' <a href="'.route("teacher.examination.student_summary",$row->examination_id).'">
+            <button type="button" class="btn rounded-pill btn-primary  waves-effect waves-light">Check Now</button>
 
-          <button type="button" class="btn rounded-pill btn-primary  waves-effect waves-light">Check Now</button>
-
-          </a>';
-
-
+            </a>';
+          }
         }
         else
         {
+          if (permissionCheck(['teacher_examinaton_list_viewresult_button','All Permission'])) {
 
-          $btn = ' <a href="'.route("teacher.examination.student_summary",$row->examination_id).'">
+            $btn .= '<a href="'.route("teacher.examination.student_summary",$row->examination_id).'">
 
-          <button type="button" class="btn rounded-pill btn-info waves-effect waves-light">View Result</button>
+            <button type="button" class="btn rounded-pill btn-info waves-effect waves-light">View Result</button>
 
-          </a>';
+            </a>';
+          }
         }
           
           return $btn;
@@ -376,8 +381,8 @@ class ExaminationContoller extends Controller
         ,CONCAT(u.fname,' ',if(u.mname,CONCAT(u.mname,' '),''),u.lname) as name
           ,u.email
           ,tc_al.paper_checking_status as is_active
-          ,'' as ranking
-          ,'' as marks
+          ,'-' as ranking
+          ,'-' as marks
           ,aes.end_at
           
       FROM
@@ -435,7 +440,7 @@ class ExaminationContoller extends Controller
 
             $btn = ' <a href="'.route("teacher.assessment",$row->assign_exam_teacher_student_id).'">
 
-            <button type="button" class="btn rounded-pill btn-warning waves-effect waves-light">Resume</button>
+            <button type="button" class="btn rounded-pill btn-warning waves-effect waves-light">Check Paper</button>
 
             </a>';
 
@@ -528,8 +533,8 @@ class ExaminationContoller extends Controller
         ,CONCAT(u.fname,' ',if(u.mname,CONCAT(u.mname,' '),''),u.lname) as name
           ,u.email
           ,tc_al.paper_checking_status as is_active
-          ,'' as ranking
-          ,'' as marks
+          ,'-' as ranking
+          ,'-' as marks
           ,aes.end_at
           
       FROM
@@ -660,6 +665,29 @@ class ExaminationContoller extends Controller
       //return view(view_admin.'.course_program.index', $this->data);
     }  
 
+  }
+
+  public function confirm_paper_checked(Request $request, $examination_id)
+  {
+    $countExaminationPaperCheck =  ExaminationModel::countExaminationPaperCheck($examination_id);
+    $countStudentExamGiven =  ExaminationModel::countStudentExamGiven($examination_id);
+    return \Response::json(['countExaminationPaperCheck'=>$countExaminationPaperCheck, 'countStudentExamGiven' => $countStudentExamGiven]);
+  }
+
+  public function result_process(Request $request,$examination_id)
+  {
+    if($request->ajax()) {
+      DB::beginTransaction();
+			try {
+        ExaminationResultDetailsModel::prepare_exam_result($examination_id);
+        return \Response::json(['status' => 'true', 'success'=> 'Examination Result', 'success_details'=> 'Result has been published successfully']);
+			}   
+			catch(Exception $e) {   
+					DB::rollback(); 
+					return back();
+			}
+    }
+    
   }
 
 }

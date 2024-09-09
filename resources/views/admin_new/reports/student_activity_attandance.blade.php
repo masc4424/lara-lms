@@ -34,7 +34,7 @@
 
 
 
-    <div class="col-md-3 mb-2">
+  <div class="col-md-3 mb-2">
     <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-next-id="program_id" data-next-url="{{route('ajax.getProgramListByTerm')}}" data-next-value="{{$program_id}}" data-success-next-id="course_id" data-success-next-url="{{route('ajax.course_by_programterm_user')}}" data-success-next-value="{{$course_id}}"  data-allow-clear="true" data-placeholder="Select Term" style="width:100%">
       <option value="">Select Term</option>
       @foreach($terms as $key=>$value)

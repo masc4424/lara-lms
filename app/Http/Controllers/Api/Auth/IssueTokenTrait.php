@@ -27,7 +27,9 @@ trait IssueTokenTrait{
 		}
 		else
 		{
-			$response = $data; 
+			$response = $data;
+      $response['userType'] = USER_TYPE[$request->user_type_mobile];
+      $response['role'] = $request->role;
 			return $this->sendResponse($response,'');
 		}
 	}

@@ -4,89 +4,174 @@ namespace App\Models\Api;
 
 use Illuminate\Database\Eloquent\Model;
 use DB;
+use Carbon\Carbon;
 
 class RoutineModel extends Model
 {
-    public static function getClassDetails($user_id, $termId=NULL, $semesterId=NULL, $programId=NULL, $page, $limit, $keyword = NULL, $isComplete='no')
+    public static function getClassDetails($user_id, $user_type, $termId=NULL, $semesterId=NULL, $programId=NULL, $page, $limit, $keyword = NULL, $isComplete='no', $isForToday = 'no')
     {
-        $data['total_record'] = 0;
-        $data['classDetails'] = array();
-        $current_datetime = date('Y-m-d H:i:s');
-        $classes = DB::table('adm_tran_routine as routine')
-                    ->join('adm_tran_routine_header as routine_head','routine.routine_header_id','routine_head.routine_header_id')
-                    ->leftJoin('adm_mst_program as program','routine.program_id','program.program_id')
-                    ->leftJoin('courses','routine.course_id','courses.id')
-					->leftJoin('adm_mst_university_program_course as upc','upc.mst_courses_id','courses.mst_courses_id')
-					->leftJoin('adm_mst_university_program as up','up.university_program_id','upc.university_program_id')
-                    ->leftJoin('adm_mst_section as section','routine.section_id','section.section_id')
-                    ->leftJoin('adm_trn_student_attendence as sa', function ($join) use ($user_id) {
-                        $join->on('sa.routine_id', '=', 'routine.routine_id')
-                            ->where('sa.student_id',$user_id);
-                    })
-                    ->join('users as u', 'u.id', 'routine_head.user_id')
-                    ->Join('adm_tran_course_student as cs', function ($join) {
-                        $join->on('cs.course_id', '=', 'routine.course_id')
-                            ->where(function ($query) {
-                                $query->on('cs.section_id', '=', 'routine.section_id')
-                                    ->orWhere('routine.section_id', '=', null);
-                            })
-                            ->orWhereNull('cs.course_id');
-                    })
-                    ->where('cs.user_id',$user_id); 
-        if($termId) 
-        {
-            $classes = $classes->where('routine_head.term_id',$termId);
-        }
-        if($semesterId) 
-        {
-            $classes = $classes->where('routine.program_id',$semesterId);
-        }
-        if($programId) {
-            $classes = $classes->where('up.university_program_id',$programId);
-        }
-        if($isComplete == 'yes')
-        {
-            $classes = $classes->whereRaw("TIMESTAMP(routine.date,routine.end_time) < Now()");
-        }
-        else
-        {
-            $classes = $classes->whereRaw("TIMESTAMP(routine.date,routine.end_time) >= Now()");
-        }
+      // Get the current date and time
+      $currentDate = Carbon::now()->toDateString();
+      $currentTime = Carbon::now()->toTimeString();
+      $data['total_record'] = 0;
+      $data['classDetails'] = array();
+      if($user_type=='s') 
+      {
+        $classes =  DB::table('adm_tran_routine as routine')
+                      ->join('adm_tran_routine_header as routine_head','routine.routine_header_id','routine_head.routine_header_id')
+                      ->join('users as u', 'u.id', 'routine_head.user_id')
+                      ->Join('adm_tran_course_student as cs', function ($join) {
+                          $join->on('cs.course_id', '=', 'routine.course_id')
+                              ->where(function ($query) {
+                                  $query->on('cs.section_id', '=', 'routine.section_id')
+                                      ->orWhere('routine.section_id', '=', null);
+                              })
+                              ->orWhereNull('cs.course_id');
+                      })                    
+                      ->join('courses','routine.course_id','courses.id')
+                      ->join('adm_mst_university_program_course as upc','upc.mst_courses_id','courses.mst_courses_id')
+                      ->join('adm_mst_university_program as up','up.university_program_id','upc.university_program_id')
+                      ->join('adm_mst_section as section','routine.section_id','section.section_id')
+                      ->join('adm_tran_program_student as ps',function($join){
+                          $join->on('ps.university_program_id', '=', 'up.university_program_id');
+                          $join->on('cs.term_id', '=', 'ps.term_id')
+                          ->on('cs.user_id', '=', 'ps.user_id');
+                      })
+                      ->leftJoin('adm_mst_program as program','routine.program_id','program.program_id')
+                      ->leftJoin('adm_tran_venue as venue','routine.location','venue.venue_id')                    
+                      ->leftJoin('adm_trn_student_attendence as sa', function ($join) use ($user_id) {
+                          $join->on('sa.routine_id', '=', 'routine.routine_id')
+                              ->where('sa.student_id',$user_id);
+                      })
+                      ->where('cs.user_id',$user_id); 
+      }
+      else if($user_type=='t')
+      {
+        $classes =  DB::table('adm_tran_routine as routine')
+                      ->join('adm_tran_routine_header as routine_head','routine.routine_header_id','routine_head.routine_header_id')
+                      ->join('users as u', 'u.id', 'routine_head.user_id')
+                      ->join('courses','courses.id','routine.course_id')
+                      ->join('adm_mst_university_program_course as upc','upc.mst_courses_id','courses.mst_courses_id')
+                      ->join('adm_mst_university_program as up','up.university_program_id','upc.university_program_id')
+                      ->join('adm_trn_course_user as cu',function($join) use ($user_id){
+                        $join->on('cu.course_id','routine.course_id');
+                        $join->where('cu.user_id','=', $user_id);
+                      })
+                      ->join('adm_mst_program as program','program.program_id','courses.program_id')
+                      ->join('adm_mst_program as ps','ps.program_id','courses.program_id')
+                      ->join('adm_trn_term as t','t.term_id','courses.term_id')
+                      ->join('adm_mst_section as section', function($join) { // Updated (AMIT)
+                        $join->on('section.section_id','routine.section_id');
+                        $join->on('cu.section_id', 'section.section_id');
+                      })
+                      ->leftJoin('adm_tran_venue as venue','routine.location','venue.venue_id')
+                      ->leftJoin('adm_trn_student_attendence as sa',function($join){
+                          $join->on('sa.routine_id','routine.routine_id');
+                      })
+                      ->where('cu.user_id',$user_id);
+      }
+      $classes = self::whereParams($classes, $termId, $semesterId, $programId, $isComplete, $keyword, $isForToday);
+      $classes = $classes->selectRaw("
+                      routine.routine_id,
+                      CASE WHEN routine_head.routine_type = 'on' THEN 'Online' ELSE 'Offline' END as class_mode,
+                      CONCAT(routine.date, 'T', routine_head.start_time) as date,
+                      CASE
+                        WHEN routine.date > '$currentDate' THEN 'Upcoming'
+                        WHEN routine.date = '$currentDate' AND routine.start_time >= '$currentTime' THEN 'Scheduled'
+                        WHEN routine.date < '$currentDate' OR routine.end_time < '$currentTime' THEN 'Completed'
+                        ELSE 'Ongoing'
+                      END AS class_status,
+                      IF(sa.student_attendence_id,'true','false') as present,
+                      program.program_id as programId,
+                      program.name as programName,
+                      courses.id as courseId,
+                      courses.title as courseName,
+                      section.section_id as sectionId,
+                      section.name as sectionName,
+                      FLOOR((TIME_TO_SEC(routine.end_time) - TIME_TO_SEC(routine.start_time))/60) as duration,
+                      venue.name as location,
+                      IF(routine.class_joining_link,routine.class_joining_link,'') as join_link, 
+                      '' as record_link,
+                      concat(u.fname,' ',u.lname) as teacher_name,
+                      user_img as teacher_image
+                  ")
+                  ->groupBy('routine.routine_id')
+                  ->orderByRaw("CONCAT(routine.date, 'T', routine_head.start_time) ASC");
+      
+      $total_record = $classes->get();
+      $data['total_record'] = $total_record->count();
 
-        if($keyword)
-        {
-            $classes = $classes->where(function($condition) use ($keyword) {
-                $condition->where('program.name', 'like', '%'.$keyword.'%')
-                    ->orWhere('courses.title', 'like', '%'.$keyword.'%')
-                    ->orWhere('routine.location', 'like', '%'.$keyword.'%')
-                    ->orWhere('u.fname', 'like', '%'.$keyword.'%');
-            });
-        }
-        
-        $classes = $classes->selectRaw("
-                        CONCAT(routine.date, 'T', routine_head.start_time) as date,
-                        CASE WHEN routine_head.routine_type = 'on' THEN 'Online' ELSE 'Offline' END as class_mode,
-                        IF(sa.student_attendence_id,'true','false') as present,
-                        program.name as programName,
-                        courses.title as courseName,
-                        FLOOR((TIME_TO_SEC(routine.end_time) - TIME_TO_SEC(routine.start_time))/60) as duration,
-                        routine.location, 
-                        '' as join_link,
-                        '' as record_link,
-                        concat(u.fname,' ',u.lname) as teacher_name,
-                        user_img as teacher_image
-                    ")
-                    ->groupBy('routine.routine_id')
-                    ->orderByRaw("CONCAT(routine.date, 'T', routine_head.start_time) ASC");
-        
-        $total_record = $classes->get();
-        $data['total_record'] = $total_record->count();
-
-        $classes = $classes->limit($limit)->offset(($page - 1) * $limit);
-        $data['classes'] = $classes->get();
-        return $data;
+      $classes = $classes->limit($limit)->offset(($page - 1) * $limit);
+      $data['classes'] = $classes->get();
+      return $data;
+    }
+    
+    protected static function whereParams($classes, $termId, $semesterId, $programId, $isComplete, $keyword, $isForToday)
+    {
+      $current_date = date('Y-m-d');
+      if($termId) {
+        $classes = $classes->where('routine_head.term_id',$termId);
+      }
+      if($semesterId) {
+        $classes = $classes->where('ps.program_id',$semesterId);
+      }
+      if($programId) {
+        $classes = $classes->where('up.university_program_id',$programId);
+      }
+      if($isComplete == 'yes') {
+        $classes = $classes->whereRaw("TIMESTAMP(routine.date,routine.end_time) < Now()");
+      } else {
+        $classes = $classes->whereRaw("TIMESTAMP(routine.date,routine.end_time) >= Now()");
+      }
+      if($isForToday == 'yes') {
+        $classes = $classes->where('routine.date',$current_date);
+      }
+      if($keyword)
+      {
+        $classes = $classes->where(function($condition) use ($keyword) {
+            $condition->where('program.name', 'like', '%'.$keyword.'%')
+                ->orWhere('courses.title', 'like', '%'.$keyword.'%')
+                ->orWhere('routine.location', 'like', '%'.$keyword.'%')
+                ->orWhere('u.fname', 'like', '%'.$keyword.'%');
+        });
+      }
+      return $classes;
     }
 
-
+    public static function getClassStudents($routine_id)
+    {
+      return  DB::table('adm_tran_course_student')
+                ->join('adm_tran_routine as r',function($join) use($routine_id) {
+                  $join->on('r.course_id','adm_tran_course_student.course_id')
+                      ->on('r.section_id','adm_tran_course_student.section_id')
+                      ->where('r.routine_id',$routine_id);
+                })
+                ->leftJoin('adm_trn_student_attendence as sa',function($join) use($routine_id) {
+                  $join->on('sa.student_id','adm_tran_course_student.user_id')
+                       ->where('sa.routine_id',$routine_id);
+                })
+                ->join('courses as c','c.id','r.course_id')
+                ->join('users as u','u.id','adm_tran_course_student.user_id')
+                ->leftJoin('adm_tran_program_student as ps',function($join){
+                  $join->on('ps.user_id','adm_tran_course_student.user_id')
+                    ->on('ps.term_id','c.term_id');
+                })
+                ->groupBy('adm_tran_course_student.user_id')
+                ->orderBy('adm_tran_course_student.user_id')
+                ->select(
+                  'adm_tran_course_student.user_id',
+                  'u.full_name',
+                  'u.user_img',
+                  'u.identification_number',
+                  DB::raw("
+                      CASE 
+                          WHEN sa.attendence_type = '1' THEN 'Present'
+                          WHEN sa.attendence_type = '0' THEN 'Absent'
+                          ELSE 'Unmarked'
+                      END as attendence_type
+                  ")
+                )
+                ->get();
+    }
 
 }

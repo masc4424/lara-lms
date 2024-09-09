@@ -47,6 +47,7 @@ use App\CourseTemplateModel;
 use App\CourseStructureModel;
 use App\RemarkSearchKeyModel;
 use App\CommonModel;
+use App\UniversityProgramModel;
 
 
 
@@ -155,8 +156,13 @@ class QuestionController extends Controller
              
              
 
-            $programs = $programs->Where('adm_tran_question.question_txt', 'like', '%' . $request->search['value'] . '%')->get();
+            $programs = $programs->Where('adm_tran_question.question_txt', 'like', '%' . $request->search['value'] . '%');
           }
+
+          if ($request->input('search.value')) {
+            $programs = $programs->get();
+          }
+
           return DataTables::of($programs)
                 ->addIndexColumn()
                 ->addColumn('action', function($row){
@@ -164,21 +170,22 @@ class QuestionController extends Controller
                   <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                   <div class="dropdown-menu dropdown-menu-end m-0">';
 
-                  // if(permissionCheck(['question.edit'])){
-                    $btn .= '<a href="javascript:void(0);" class="dropdown-item form-open_question_show" data-action="'.route("ajax.viewQuestion",$row->question_id).'" data-title="'.__('adminstaticword.View').' '.__('adminstaticword.Question').'"><i class="text-primary ti ti-eye"></i> view</a>';
-                 
-
-
+                  if(permissionCheck(['question.view'])){
+                    $btn .= '<a href="javascript:void(0);" class="dropdown-item form-open_question_show" data-action="'.route("ajax.viewQuestion",$row->question_id).'" data-title="'.__('adminstaticword.View').' '.__('adminstaticword.Question').'"><i class="text-primary ti ti-eye"></i> view</a>
+                    <div class="dropdown-divider"></div>';
+                  }
+              
+                if(permissionCheck(['question.edit'])){
                   $btn .= '<a href="javascript:;" class="dropdown-item change-status" data-action="'.route('question.change_status').'" data-id="'.$row->question_id.'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Activate" : "Inactivate").'</a>
                   <div class="dropdown-divider"></div>';
 
-                  // }
-                //if(permissionCheck(['question.delete'])){
+                }
+                if(permissionCheck(['question.delete'])){
                   $btn .= '<form class="form-delete" id="form_delete_'.$row->question_id.'" data-title="'.$row->name.'" action="'.route("question.delete",$row->question_id).'" method="post">
                   '.csrf_field().'
                   <button type="submit" class="dropdown-item text-danger">Delete</button>
                   </form>';
-                //}
+                }
 
                   $btn .= '</div>
                   </div>';
@@ -243,7 +250,8 @@ class QuestionController extends Controller
       $this->data['remark_search_key_list'] = RemarkSearchKeyModel::where('client_id',Auth::user()->client_id)->get();
       //dd($this->data['remark_search_key_list']);
 
-       
+       $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+      $this->data['university_programs'] = UniversityProgramModel::getClientProgram($parentChildAccount);
 
       $this->data['course_list'] = Course::getClientCourse();
   
@@ -268,6 +276,8 @@ class QuestionController extends Controller
         //dd($this->data['contain_info']->contain);
         
       }
+
+
       
       
       $this->data['question_type_option'] = QuestionTypeModel::getSelectOption();
@@ -691,6 +701,7 @@ class QuestionController extends Controller
 
         /* Insert difficalty level*/
         $courses_id_array = $request->input('courses_id');
+        $university_program_id_array = $request->input('university_program_id');
         $question_difficulty_id_array = $request->input('question_difficulty_id');
        
         $marks_array = $request->input('marks');
@@ -718,6 +729,9 @@ class QuestionController extends Controller
           
           'marks'=>$marks_array[$key],
           'examination_name_id'=>$examination_array[$key],
+
+          'university_program_id'=>$university_program_id_array[$key],
+
           'question_categories_id'=>$question_categories_array[$key],
           'courses_id'=>$value,
           'question_id'=>$insertId,
@@ -800,11 +814,12 @@ class QuestionController extends Controller
       $this->data['program_list'] = ProgramModel::getActiveTermProgram();
 
 
-
+      $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+      $this->data['university_programs'] = UniversityProgramModel::getClientProgram($parentChildAccount);
 
 
       $this->data['question_difficulty_option'] = QuestionDifficultyModel::getInfo();
-      $this->data['course_list'] = Course::getInfo();
+      //$this->data['course_list'] = Course::getInfo();
       $this->data['course_difficulty_count'] = QuestionTaggingModel::where('question_id',$question_id)->count();
 
       $this->data['remark_search_key_list'] = RemarkSearchKeyModel::where('client_id',Auth::user()->client_id)->get();
@@ -814,11 +829,15 @@ class QuestionController extends Controller
 
 
       /*course structure data*/
-      
+      $course_array = array();
 
       foreach ($this->data['course_difficulty'] as $key => $value)
       {
-
+          if(isset($value->program_id) && ($value->program_id != ""))
+          {
+            $course_array[$key]['course_array'] = $this->coursebyProgramNew($value->university_program_id);
+            $course_array[$key]['university_program_id'] =$value->university_program_id;
+          }
 
           $course = Course::find($value->courses_id);
           //dd($course);
@@ -855,7 +874,7 @@ class QuestionController extends Controller
 
   
 
-      
+      $this->data['course_program'] = $course_array;
       $position_pf_correct_ans = '';
 
       $this->data['examination_name_list'] = ExaminationNameModel::getClientExaminationName();
@@ -1094,6 +1113,9 @@ class QuestionController extends Controller
 
         /* Insert difficalty level*/
         $courses_id_array = $request->input('courses_id');
+
+        $university_program_id_array = $request->input('university_program_id');
+
         $question_difficulty_id_array = $request->input('question_difficulty_id');
        
         $marks_array = $request->input('marks');
@@ -1123,6 +1145,9 @@ class QuestionController extends Controller
           
           'marks'=>$marks_array[$key],
           'examination_name_id'=>$examination_array[$key],
+
+          'university_program_id'=>$university_program_id_array[$key],
+          
           'question_categories_id'=>$question_categories_array[$key],
           'courses_id'=>$value,
           'question_id'=>$question_id,
@@ -1518,5 +1543,44 @@ class QuestionController extends Controller
         }
       }
     }
+
+
+  public function getCourseByProgramNew_for_question(Request $request)
+  {
+      $university_program_id = $request['university_program_id'];
+
+
+      $sql = DB::table('adm_mst_university_program_course as upc');
+      $sql = $sql->Join('adm_mst_courses as mc', 'mc.mst_courses_id', 'upc.mst_courses_id');
+      $sql = $sql->Join('courses as c', 'c.mst_courses_id', 'upc.mst_courses_id');
+      $sql = $sql->where('upc.university_program_id', $university_program_id);
+      $sql = $sql->where('upc.client_id', Auth::User()->client_id);
+      //$sql = $sql->select('mc.course_name','c.id as course_id');
+     //return $result = $sql->get();
+
+      $sql = $sql->pluck('mc.course_name','c.id as course_id');
+      $result = $sql->all();
+
+     return response()->json($result);
+  }
+
+  public function coursebyProgramNew($university_program_id)
+    {
+      //$university_program_id = $request['university_program_id'];
+
+
+      $sql = DB::table('adm_mst_university_program_course as upc');
+      $sql = $sql->Join('adm_mst_courses as mc', 'mc.mst_courses_id', 'upc.mst_courses_id');
+      $sql = $sql->Join('courses as c', 'c.mst_courses_id', 'upc.mst_courses_id');
+      $sql = $sql->where('upc.university_program_id', $university_program_id);
+      $sql = $sql->where('upc.client_id', Auth::User()->client_id);
+      //$sql = $sql->select('mc.course_name','c.id as course_id');
+     //return $result = $sql->get();
+
+      $sql = $sql->select('mc.course_name','c.id as course_id');
+      $result = $sql->get();
+
+     return $result;
+  }
        
 }

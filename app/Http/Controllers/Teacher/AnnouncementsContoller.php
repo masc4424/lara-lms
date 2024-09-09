@@ -204,18 +204,24 @@ class AnnouncementsContoller extends Controller
             ->addColumn('action', function($row){
                 $btn = '<div class="d-inline-block">
                         <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
-                        <div class="dropdown-menu dropdown-menu-end m-0">
-                          <a href="'.route('teacher.announcement.view', $row->announcements_id).'" class="dropdown-item">'.__('adminstaticword.View').' '.__('adminstaticword.Announcements').'</a>
-                          <div class="dropdown-divider"></div>
-                            <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->announcements_id.'" data-action="'.route('teacher.course.change_status_active').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Activate" : "Inactivate").'</a>
+                        <div class="dropdown-menu dropdown-menu-end m-0">';
+                          if (permissionCheck(['teacher_announcement_view_button','All Permission'])) {
+                            $btn .= '<a href="'.route('teacher.announcement.view', $row->announcements_id).'" class="dropdown-item">'.__('adminstaticword.View').' '.__('adminstaticword.Announcements').'</a>';
+                          }
+                          $btn .= '<div class="dropdown-divider"></div>';
+                          if (permissionCheck(['teacher_announcement_status_button','All Permission'])) {
+                            $btn .= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->announcements_id.'" data-action="'.route('teacher.course.change_status_active').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Activate" : "Inactivate").'</a>
                             ';
+                          }
 
                           if($row->created_by == Auth::user()->id){
-                            $btn .='<div class="dropdown-divider"></div>
-                            <form class="form-delete" id="form_delete_' . $row->announcements_id . '" data-title="' . $row->title . '" action="' . route("teacher.course.delete", ['id' => $row->announcements_id, 'pid' => $row->announcements_id]) . '" method="post">
-                              ' . csrf_field() . '
-                              <button type="submit" class="dropdown-item text-danger">Delete</button>
-                            </form>';
+                            if (permissionCheck(['teacher_announcement_delete_button','All Permission'])) {
+                              $btn .='<div class="dropdown-divider"></div>
+                              <form class="form-delete" id="form_delete_' . $row->announcements_id . '" data-title="' . $row->title . '" action="' . route("teacher.course.delete", ['id' => $row->announcements_id, 'pid' => $row->announcements_id]) . '" method="post">
+                                ' . csrf_field() . '
+                                <button type="submit" class="dropdown-item text-danger">Delete</button>
+                              </form>';
+                            }
                           }
                             
 
