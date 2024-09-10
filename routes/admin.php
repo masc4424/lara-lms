@@ -1315,6 +1315,7 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
         Route::any('/assign_exam_teacher_student/{id}','CourseContainExamSetupController@assignExamTeacherStudent')->name('course_contain_exam_setup.assignExamTeacherStudent');
 
         Route::any('/demo_exam/{id}','CourseContainExamSetupController@demoExam')->name('course_contain_exam_setup.demoExam');
+        Route::any('/re-allocate-student-exam/{id}/{cid}/{lid}','CourseContainExamSetupController@reAllocateStudentExam')->name('course_contain_exam_setup.reAllocateStudentExam');
     });
 
 
