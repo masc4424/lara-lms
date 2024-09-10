@@ -279,7 +279,6 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
             });
 
 
-            Route::any('/programbyterm/{term_id?}','TermsController@program_by_term')->name('terms.program_by_term');
 
             Route::any('/programbytermSemester/{universityprogram_id}/{term_id}','TermsController@programbytermSemester')->name('terms.programbytermSemester');
 
@@ -762,9 +761,8 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
             Route::any('/elective','CourseController@index')->name('course.elective');
             Route::any('/choose-term','CourseController@chooseTerm')->name('course.choose_term');
             Route::any('/create_active_course/{term}/{program_id?}','CourseController@createActiveCourse')->name('course.create_active_course');
-            Route::any('/assign_active_course/{term}','CourseController@assignActiveCourse')->name('course.assign_active_course');
-
             
+            Route::any('/assign_active_course/{term}','CourseController@assignActiveCourse')->name('course.assign_active_course');            
             Route::any('/edit_assign_active_course/{term}/{program_id}','CourseController@editAssignActiveCourse')->name('course.edit_assign_active_course');
             Route::any('/discurd_active_course/{term}/{program_id}','CourseController@discurdActiveCourse')->name('course.discurd_active_course');
             Route::any('/create','CourseController@create')->name('course.create');
@@ -869,6 +867,10 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
             Route::any('/assign-students','CourseController@assignStudentCourse')->name('course.assignStudentCourse');
 
 
+        });
+
+        Route::prefix('course-enrollment')->group(function (){
+            Route::any('/programbyterm/{term_id?}','TermsController@program_by_term')->name('terms.program_by_term');
         });
 
         /* Course Structure */
