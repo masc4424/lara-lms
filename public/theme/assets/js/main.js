@@ -395,7 +395,12 @@ if (document.getElementById('layout-menu')) {
       }
     })
     basicTree.on("click","li.jstree-node a",function(){
+      if($(this).data('href')=='new_window') {
+        window.open($(this).attr("href"), "_blank"); // Open the link in a new window/tab
+      } 
+      else {
         document.location.href = this; 
+      }
     });
   }
 
