@@ -135,7 +135,7 @@
         Save
       </button>
     @endif
-    <a href="" class="btn btn-label-primary waves-effect me-2 mt-3 float-end">Cancel</a>
+    <a href="{{route('coursetemplate.index')}}" class="btn btn-label-primary waves-effect me-2 mt-3 float-end">Cancel</a>
   </div>
 </form>
 
