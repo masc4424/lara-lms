@@ -168,31 +168,46 @@ class AdminController extends Controller
             //dd($this->data['today_class']);
 
 
-            $this->data['upcoming_task_count'] = DB::table('adm_tran_examination as e')
+            $upcoming_task_count = DB::table('adm_tran_examination as e')
             ->join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','e.exam_configuration_id')
             ->join('adm_tran_assign_exam_teacher as aet','aet.examination_id','e.examination_id')
             ->join('adm_mst_examination_configuration_details as ecd','ecd.examination_configuration_id','ec.examination_configuration_id')
-            ->join('courses as c','c.id','ecd.course_id')
+            ->join('courses as c','c.id','ecd.course_id');
 
-            ->select('e.*','ec.configuration_name','ec.end_date')
+
+            $upcoming_task_count = $upcoming_task_count->join('adm_trn_term as t', function($join){
+              $join->on('t.term_id', 'c.term_id')
+              ->where('t.is_active','y');
+            });
+
+
+            $upcoming_task_count = $upcoming_task_count->select('e.*','ec.configuration_name','ec.end_date')
             ->selectRaw('GROUP_CONCAT( c.title, " ;") as title')
             ->where('aet.teacher_id',Auth::User()->id)
             ->where('e.is_active','y')
             //->whereDate('e.start_time', '=', now()->format('Y-m-d')) // Filter for today's date or later
            // ->where('e.start_time','>=',date('Y-m-d H:m:d'))
             ->groupBy('e.examination_id')
-
-    
             ->get()->count();
+
+
+            $this->data['upcoming_task_count'] = $upcoming_task_count;
 
 
             $upcoming_task = DB::table('adm_tran_examination as e')
             ->join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','e.exam_configuration_id')
             ->join('adm_tran_assign_exam_teacher as aet','aet.examination_id','e.examination_id')
             ->join('adm_mst_examination_configuration_details as ecd','ecd.examination_configuration_id','ec.examination_configuration_id')
-            ->join('courses as c','c.id','ecd.course_id')
+            ->join('courses as c','c.id','ecd.course_id');
 
-            ->select('e.*','ec.configuration_name','ec.end_date')
+
+            $upcoming_task = $upcoming_task->join('adm_trn_term as t', function($join){
+              $join->on('t.term_id', 'c.term_id')
+              ->where('t.is_active','y');
+            });
+
+
+            $upcoming_task = $upcoming_task->select('e.*','ec.configuration_name','ec.end_date')
             ->selectRaw('GROUP_CONCAT( c.title, " ;") as title')
             ->where('aet.teacher_id',Auth::User()->id)
             ->where('e.is_active','y')
@@ -320,13 +335,18 @@ class AdminController extends Controller
 
 
 
-            $this->data['upcoming_task_count'] = DB::table('adm_tran_examination as e')
+            $upcoming_task_count = DB::table('adm_tran_examination as e')
             ->join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','e.exam_configuration_id')
             ->join('adm_tran_assign_exam_student as aet','aet.examination_id','e.examination_id')
             ->join('adm_mst_examination_configuration_details as ecd','ecd.examination_configuration_id','ec.examination_configuration_id')
-            ->join('courses as c','c.id','ecd.course_id')
+            ->join('courses as c','c.id','ecd.course_id');
 
-            ->select('e.*','ec.configuration_name','ec.end_date')
+            $upcoming_task_count = $upcoming_task_count->join('adm_trn_term as t', function($join){
+              $join->on('t.term_id', 'c.term_id')
+              ->where('t.is_active','y');
+            });
+
+            $upcoming_task_count = $upcoming_task_count->select('e.*','ec.configuration_name','ec.end_date')
             ->selectRaw('GROUP_CONCAT( c.title, " ;") as title')
             ->where('aet.student_id',$userId)
             ->where('e.is_active','y')
@@ -336,13 +356,21 @@ class AdminController extends Controller
         
             ->get()->count();
 
+            $this->data['upcoming_task_count'] = $upcoming_task_count;
+
             $upcoming_task = DB::table('adm_tran_examination as e')
             ->join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','e.exam_configuration_id')
             ->join('adm_tran_assign_exam_student as aet','aet.examination_id','e.examination_id')
             ->join('adm_mst_examination_configuration_details as ecd','ecd.examination_configuration_id','ec.examination_configuration_id')
-            ->join('courses as c','c.id','ecd.course_id')
+            ->join('courses as c','c.id','ecd.course_id');
 
-            ->select('e.*','ec.configuration_name','ec.end_date')
+
+            $upcoming_task = $upcoming_task->join('adm_trn_term as t', function($join){
+              $join->on('t.term_id', 'c.term_id')
+              ->where('t.is_active','y');
+            });
+
+            $upcoming_task = $upcoming_task->select('e.*','ec.configuration_name','ec.end_date')
             ->selectRaw('GROUP_CONCAT( c.title, " ;") as title')
             ->where('aet.student_id',$userId)
             ->where('e.is_active','y')

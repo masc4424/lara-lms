@@ -174,7 +174,7 @@ class ExaminationContoller extends Controller
 
             $btn = '<a href="'.route("teacher.examination.student_summary",$row->examination_id).'">
 
-            <button type="button" class="btn rounded-pill btn-warning waves-effect waves-light">Resume</button>
+            <button type="button" class="btn rounded-pill btn-warning waves-effect waves-light">Check Paper</button>
 
             </a>';
           }
@@ -303,7 +303,7 @@ class ExaminationContoller extends Controller
 
           $btn = ' <a href="'.route("teacher.examination.student_summary",$row->examination_id).'">
 
-          <button type="button" class="btn rounded-pill btn-warning waves-effect waves-light">Resume</button>
+          <button type="button" class="btn rounded-pill btn-warning waves-effect waves-light">Check Paper</button>
 
           </a>';
 

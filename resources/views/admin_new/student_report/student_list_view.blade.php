@@ -28,10 +28,11 @@
       <thead>
         <tr>
           <th>Sl_No</th>
+          <th>ERP_Id</th>
           <th>Student_Name</th>
           <th>Email</th>
           <th>Date_of_birth (yyyy-mm-dd)</th>
-          <th>Reg_No</th>
+          <th>Class</th>
           <th>School_Type</th>
           <th>Section</th>
           <th>Stream</th>
@@ -46,10 +47,11 @@
         @foreach($student_list as $key=>$value)      
           <tr>
             <td> {{$key+1}}</td>
+            <td> {{$value->identification_number}}</td>
             <td> {{$value->full_name}}</td>
             <td> {{$value->email}}</td>
             <td> {{$value->dob}}</td>
-            <td> {{$value->identification_number}}</td>
+            <td> {{$value->class}}</td>
             <td> {{$value->school_type}}</td>
             <td> {{$value->section}}</td>
             <td> {{$value->stream}}</td>
