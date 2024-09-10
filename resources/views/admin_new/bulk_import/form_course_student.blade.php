@@ -89,8 +89,8 @@
                 <div class="form-group mb-2">
                   <select id="c7" name="c7" class="form-select select2" data-allow-clear="true" data-placeholder="Select a template" >
                     <option value="">Select a Allocate</option>
-                    <option value="y" {{(isset($row) && ('y'==$row->c7)) ? 'selected="selected"' : ''}}>Y</option>
-                    <option value="n" {{(isset($row) && ('n'==$row->c7)) ? 'selected="selected"' : ''}}>N</option>                    
+                    <option value="y" {{(isset($row) && ('y'==$row->c7)) ? 'selected="selected"' : ''}}>Yes</option>
+                    <option value="n" {{(isset($row) && ('n'==$row->c7)) ? 'selected="selected"' : ''}}>No</option>                    
                   </select>
                 </div>
               </div>
