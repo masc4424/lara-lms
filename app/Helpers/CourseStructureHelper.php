@@ -35,7 +35,7 @@ class CourseStructureHelper
                     CourseStructureHelper::$html .= '<ul>';
                     foreach($contents as $content) {
                       $content_route = ($content['code']=='link' && !in_array($user_type,['s','sv'])) ? $content['media_content'] : route($route_view_content,[$itemBranch["course_id"],$content['course_structure_content_session_id']]);
-                      $content_route_target = ($content['code']=='link') ? 'target="_blank"' : '';
+                      $content_route_target = ($content['code']=='link') ? 'data-href="new_window"' : '';
                       if(in_array($user_type,['s','sv']) && ($content['code'] =='quiz' || $content['code'] == 'assignment') && !getexaminationStateForStudent($content['media_content'])){
                         continue;
                       }
