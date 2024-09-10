@@ -1769,7 +1769,19 @@ class AjaxController extends Controller
         //dd($user);
         return response()->json($user);
     }
+    
 
+    public function getSemesterTypeSemListByProgram(Request $request)
+    {
+        $university_program_id = $request['university_program_id'];
+        $program = UniversityProgramModel::join('adm_mst_university_program_course as upc','upc.university_program_id','adm_mst_university_program.university_program_id')
+        ->join('adm_mst_university_program_course_semester as upcs','upcs.university_program_course_id','upc.university_program_course_id')
+        ->join('adm_mst_program as p','p.program_id','upcs.program_id')->where('upc.university_program_id', $university_program_id)->where('p.is_active','y');
+        $program = $program->pluck('p.name','p.program_id')->all();
+
+
+        return response()->json($program);
+    }
 
     
 } 

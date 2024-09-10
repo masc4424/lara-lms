@@ -246,7 +246,7 @@ class StudentRegistrationController extends Controller
         return redirect()->back()->withErrors(trans('flash.NoPermission'));
       }
       $this->data['university_programs'] = UniversityProgramModel::getClientProgram();
-      $this->data['programs'] = ProgramModel::getClientProgram();
+      //$this->data['programs'] = ProgramModel::getClientProgram();
       //$this->data['terms'] = Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->get(['term_id','term_name','is_admission']);
         
       $this->data['active_term'] = Terms::getActiveTerms();

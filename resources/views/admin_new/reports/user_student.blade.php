@@ -110,7 +110,7 @@
 </div>
 
 <div class="card">
-  <div class="card-datatable table-responsive" data-ajax-url="{{ route('reports.deptprogramstudent') }}" data-page="student">
+  <div class="card-datatable table-responsive" data-ajax-url="{{ route('reports.deptprogramstudent', $id) }}" data-page="student">
     <table class="datatables-ajax table display nowrap">
       <thead>
         <tr>

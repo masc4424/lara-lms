@@ -68,6 +68,9 @@ use App\AwardModel;
 use App\DegreeTypeModel;
 use App\SectionModel;
 
+use App\CommonModel;
+
+
  
 class BulkImportContoller extends Controller
 {
@@ -207,6 +210,10 @@ class BulkImportContoller extends Controller
       $this->data['examination_name_list'] = ExaminationNameModel::getClientExaminationName();
       $this->data['question_categories_list'] = QuestionCategoriesModel::getCategoriesName();
       $this->data['question_type_option'] = DB::table('adm_mst_question_type_label')->where('is_active','y')->whereNotIn('question_type_id',[3,4,8])->where('client_id',Auth::User()->client_id)->select('name','question_type_label_id as question_type_id')->get();
+
+
+      $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+      $this->data['university_programs'] = UniversityProgramModel::getClientProgram($parentChildAccount);
 
 
       $this->data['course_list'] = Course::getClientCourse(); //getInfo();
@@ -591,7 +598,7 @@ class BulkImportContoller extends Controller
             {
               $btn.= '<a href="'.route('bulkimport.bulkEdit_student_register', $row->bulk_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
             }
-            if($row->slug == 'course_criteria')
+            elseif($row->slug == 'course_criteria')
             {
               $btn.= '<a href="'.route('bulkimport.bulkEdit_course_criteria', $row->bulk_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
             }
@@ -1006,6 +1013,7 @@ class BulkImportContoller extends Controller
         'label-4'=>isset($label_array[4]) ? $label_array[4] :null,
         'label-5'=>isset($label_array[5]) ? $label_array[5] :null,
         
+        'university_program_id'=>$request->university_program_id,
         'question_categories_id'=>$request->question_categories_id,
         'question_difficulty_id'=>$request->question_difficulty_id,
         'courses_id'=>$request->course_id,
@@ -3981,6 +3989,37 @@ class BulkImportContoller extends Controller
       $formHtml = view(view_admin.'.bulk_import.import-question-course', $this->data)->render();
       return \Response::json(['html'=>$formHtml,'action' => route('bulkimport.blukImporStaff','question')]);
 
+    }
+
+    public function getCourseByProgramBulkImport(Request $request)
+    {
+        $university_program_id = $request['university_program_id'];
+        $term_id = $request['program_term_id'];
+
+
+        $sql = DB::table('adm_mst_university_program_course as upc');
+        $sql = $sql->Join('adm_mst_courses as mc', 'mc.mst_courses_id', 'upc.mst_courses_id');
+        $sql = $sql->Join('courses as c', 'c.mst_courses_id', 'upc.mst_courses_id');
+
+        $sql = $sql->Join('adm_trn_term as t', function($join){
+          $join->on('t.term_id', 'c.term_id')
+          ->where('t.is_active','y');
+        });
+        
+        $sql = $sql->where('upc.university_program_id', $university_program_id);
+        $sql = $sql->where('upc.client_id', Auth::User()->client_id);
+        //$sql = $sql->select('mc.course_name','c.id as course_id');
+       //return $result = $sql->get();
+
+        if($term_id)
+        {
+            $sql = $sql->where('c.term_id',$term_id);
+        }
+
+        $sql = $sql->pluck('mc.course_name','c.id as course_id');
+        $result = $sql->all();
+
+       return response()->json($result);
     }
 
 }
