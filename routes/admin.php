@@ -1160,6 +1160,9 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
 
             Route::any('/blukImportShowimportlogdata/{type}/{id}','BulkImportContoller@showimportlogdata')->name('bulkimport.showimportlogdata');
 
+
+            Route::any('/getCourseByProgramBulkImport','BulkImportContoller@getCourseByProgramBulkImport')->name('bulkimport.getCourseByProgramBulkImport');
+
         });
 
         Route::any('subcategory','SubcategoryController@index')->name('subcategory.index');
