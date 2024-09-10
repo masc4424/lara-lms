@@ -3948,9 +3948,9 @@ class CourseContainExamSetupController extends Controller
     echo 'Question Paper';
   }
 
-  public function assignStudentQuizAssignment(Request $request, $exam_id = null, $course_content_session = null)
-  {
-    $result = DB::select('call assignStudentQuizAssignment('.$exam_id.','.$course_content_session.')');
+  public function reAllocateStudentExam(Request $request, $examination_id, $cid, $lid){ //  Quiz & Assignment
+    $exam_course_exam = DB::select('call cour_exam_examascontain('.$examination_id.','.$cid.','.$lid.','.Auth::User()->id.')');
+    Session::flash('success',"Student Assigned Successfully");
     return redirect()->back();
   }
 

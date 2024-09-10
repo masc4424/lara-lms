@@ -1553,6 +1553,12 @@ class QuestionController extends Controller
       $sql = DB::table('adm_mst_university_program_course as upc');
       $sql = $sql->Join('adm_mst_courses as mc', 'mc.mst_courses_id', 'upc.mst_courses_id');
       $sql = $sql->Join('courses as c', 'c.mst_courses_id', 'upc.mst_courses_id');
+
+      $sql = $sql->Join('adm_trn_term as t', function($join){
+        $join->on('t.term_id', 'c.term_id')
+        ->where('t.is_active','y');
+      });
+      
       $sql = $sql->where('upc.university_program_id', $university_program_id);
       $sql = $sql->where('upc.client_id', Auth::User()->client_id);
       //$sql = $sql->select('mc.course_name','c.id as course_id');
@@ -1572,6 +1578,13 @@ class QuestionController extends Controller
       $sql = DB::table('adm_mst_university_program_course as upc');
       $sql = $sql->Join('adm_mst_courses as mc', 'mc.mst_courses_id', 'upc.mst_courses_id');
       $sql = $sql->Join('courses as c', 'c.mst_courses_id', 'upc.mst_courses_id');
+
+      $sql = $sql->Join('adm_trn_term as t', function($join){
+        $join->on('t.term_id', 'c.term_id')
+        ->where('t.is_active','y');
+      });
+
+
       $sql = $sql->where('upc.university_program_id', $university_program_id);
       $sql = $sql->where('upc.client_id', Auth::User()->client_id);
       //$sql = $sql->select('mc.course_name','c.id as course_id');
