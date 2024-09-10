@@ -96,7 +96,7 @@
               </select>
             </div> --}}
             <div class="col-md-3 mb-3">
-              <select id="university_program_id" name="university_program_id" class="form-select select2 filter_multi"  data-next-url="{{route('ajax.getProgramListByTerm')}}" data-next-value="{{$program_id}}" data-success-next-id="course_id" data-success-next-url="{{route('ajax.course_by_programterm_user')}}" data-success-next-value="{{$course_id}}"  data-allow-clear="true" data-placeholder="Select Term">
+              <select id="university_program_id" name="university_program_id" class="form-select select2 filter_data"  data-next-url="{{route('ajax.getSemesterTypeSemListByProgram')}}" data-next-id="semester_program_id" data-next-value="semester_program_id"  data-allow-clear="true" data-placeholder="Select Program">
                 <option value="">{{__('adminstaticword.select')}} {{__('adminstaticword.Programs')}}</option>
                 @foreach($university_programs as $program)
                 <option value="{{$program->university_program_id}}">{{$program->name}}</option>
@@ -106,9 +106,7 @@
             <div class="col-md-3 mb-3">
               <select id="semester_program_id" name="semester_program_id" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.select')}} {{__('adminstaticword.Semesters')}}">
                 <option value="">{{__('adminstaticword.select')}} {{__('adminstaticword.Semesters')}}</option>
-                @foreach($programs as $program)
-                <option value="{{$program->program_id}}">{{$program->name}}</option>
-                @endforeach
+                
               </select>
             </div>
             {{--<div class="col-md-3 mb-3">
