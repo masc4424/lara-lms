@@ -35,7 +35,7 @@ class CourseStructureHelper
                     CourseStructureHelper::$html .= '<ul>';
                     foreach($contents as $content) {
                       $content_route = ($content['code']=='link' && !in_array($user_type,['s','sv'])) ? $content['media_content'] : route($route_view_content,[$itemBranch["course_id"],$content['course_structure_content_session_id']]);
-                      $content_route_target = ($content['code']=='link') ? 'target="_blank"' : '';
+                      $content_route_target = ($content['code']=='link') ? 'data-href="new_window"' : '';
                       if(in_array($user_type,['s','sv']) && ($content['code'] =='quiz' || $content['code'] == 'assignment') && !getexaminationStateForStudent($content['media_content'])){
                         continue;
                       }
@@ -74,6 +74,7 @@ class CourseStructureHelper
       $route_delete_content = 'course.delete_content';
       $route_check_paper = 'teacher.examination.student_summary';
       $route_view_result = 'teacher.examination.student_summary';
+      $re_allocate_student = 'teacher.course_contain_exam_setup.reAllocateStudentExam';
     } 
     else if($user_type == 's') {
       $me_class = 'me-2';
@@ -119,6 +120,7 @@ class CourseStructureHelper
       $route_delete_content = 'course.delete_content';
       $route_check_paper = '';
       $route_view_result = 'myexams.adminResult';
+      $re_allocate_student = 'course_contain_exam_setup.reAllocateStudentExam';
   }
     try{
         if (empty($branch)) {
@@ -259,6 +261,15 @@ class CourseStructureHelper
                                                                 Edit
                                                             </a>
                                                             <div class="dropdown-divider"></div>';
+
+                                                            $reassign_url = route($re_allocate_student,[$content['media_content'], $course_id, $parentId]);
+                                                            CourseStructureHelper::$html .=  '<a href="'.$reassign_url.'" 
+                                                                class="dropdown-item" 
+                                                                >
+                                                                Re-Assign
+                                                            </a>
+                                                            <div class="dropdown-divider"></div>';
+
                                                             if($user_type == 't' && $content['code'] == 'assignment') {
                                                               $teacher_exam_status = getexaminationStateForTeacher($content['media_content']);
                                                               if(isset($teacher_exam_status[0]) && $teacher_exam_status[0]->is_active != 'c') {

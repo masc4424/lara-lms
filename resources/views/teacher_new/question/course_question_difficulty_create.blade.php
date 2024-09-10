@@ -102,7 +102,7 @@
               @endforeach
             </select>
           </div>
-          <div class="mb-3 col-lg-4 col-xl-4 col-12 mb-0">
+   {{--       <div class="mb-3 col-lg-4 col-xl-4 col-12 mb-0">
             <label class="form-label" for="form-repeater-1-1">{{ __('adminstaticword.Semester')}} :</label>
             <select class="form-select select2" name="program_term_id[1]" id="program_1" data-row="1">
               <option value="" selected >Select a {{ __('adminstaticword.Semester')}}</option>
@@ -110,7 +110,7 @@
               <option value="{{$value->program_id.'###'.$value->term_id }}">{{$value->name}} - {{$value->t_name}}</option>
               @endforeach
             </select>
-          </div>
+          </div> !--}}
           <div class="mb-3 col-lg-4 col-xl-4 col-12 mb-0 wizerd-input">
             <label class="form-label" for="form-repeater-1-1">{{ __('adminstaticword.Course')}} <span class="text-danger">*</span> :</label>
             <select class="form-select course_id hierarch_tagging select2" name="courses_id[1]" id="course_id_1" data-row="1">
