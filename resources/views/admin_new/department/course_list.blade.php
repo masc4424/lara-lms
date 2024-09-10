@@ -165,8 +165,8 @@
                   <td class="text-center">{{$course->course_name}}</td>
                   <td class="text-center">{{$course->is_elective_course=='y' ? 'Elective' : 'Core'}}</td>
                   <td class="text-center">{{ intval($course->l) }}</td>
-                  <td class="text-center">{{ intval($course->p) }}</td>
                   <td class="text-center">{{ intval($course->t) }}</td>
+                  <td class="text-center">{{ intval($course->p) }}</td>
 
                   @php
                   $t = $t+$course->l+$course->p+$course->t;

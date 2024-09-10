@@ -5706,7 +5706,7 @@ class ExamSetupController extends Controller
                                       ->where('ec.examination_schedule_id',null)
                                       ->where('ec.examination_schedule_details_id',null)
                                       ->where('adm_tran_examination.result_process_status','c')
-                                      ->where('adm_tran_examination.sms_gate_data_approve_status','!=','pr')
+                                    //  ->where('adm_tran_examination.sms_gate_data_approve_status','!=','pr')
 
                                       ->where('adm_tran_examination.client_id',Auth::User()->client_id);
 

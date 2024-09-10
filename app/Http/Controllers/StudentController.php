@@ -1407,7 +1407,7 @@ class StudentController extends Controller
     ->where('u.status', '=', 1)
     ->where('u.verified', '=', 1)
     ->groupBy('u.id')
-    ->select('u.*','sch.name as school_type','sec.name as section','str.name as stream')
+    ->select('u.*','sch.name as school_type','sec.name as section','str.name as stream','up.name as class')
     ->get();
 
     $this->data['student_list'] = $results;
