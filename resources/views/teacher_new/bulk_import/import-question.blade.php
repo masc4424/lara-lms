@@ -29,13 +29,25 @@
             </div>
           </div>
 
-          <div class="col-md-6 mb-2">
+    {{--      <div class="col-md-6 mb-2">
              <label class="form-label" for="formValidationName"> {{ __('adminstaticword.Examination') }} <span class="text-danger">*</span> </label>
             <div class="form-group">
               <select id="Program_id" name="program_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Semester') }}" required>
                 <option value="">Select {{ __('adminstaticword.Examination') }}</option>
                 @foreach($program_list as $row)
                   <option value="{{$row->program_id}}" >{{$row->name}}</option>
+                @endforeach
+              </select>
+            </div>
+          </div>  !--}}
+
+          <div class="col-md-6 mb-2">
+             <label class="form-label" for="formValidationName"> Term <span class="text-danger">*</span> </label>
+            <div class="form-group">
+              <select id="program_term_id" name="program_term_id" class="form-select select2 filter_multi " data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Term') }}" required >
+                <option value="">{{ __('adminstaticword.Term') }}</option>
+                @foreach($program_list as $row)
+                  <option value="{{$row->term_id}}" >{{$row->term_name}}</option>
                 @endforeach
               </select>
             </div>
@@ -66,6 +78,17 @@
           </div>
 
           <div class="col-md-6 mb-2">
+              <label class="form-label" for="form-repeater-1-1">{{__('adminstaticword.Programs')}} :</label>
+              <select id="university_program_id" data-id="university_program_id" data-row="1" name="university_program_id" class="form-select select2 select2-hidden-accessible filter_multi"  data-allow-clear="true" data-next-url="{{route('question.getCourseByProgramNew_for_question')}}" data-allow-clear="true" data-next-id="course_id">
+                <option value="">{{__('adminstaticword.Select')}} {{__('adminstaticword.Programs')}}</option>
+                @foreach($university_programs as $program)
+                <option value="{{$program->university_program_id}}" >{{$program->name}}</option>
+                @endforeach
+              </select>
+            </div>
+
+
+      {{--    <div class="col-md-6 mb-2">
             <label class="form-label" for="formValidationName"> {{ __('adminstaticword.Course') }} <span class="text-danger">*</span> </label>
             <div class="form-group">
               <select id="course_id" name="course_id" class="form-select hierarch_tagging select2" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Course') }}"  data-row="1"  next-url="{{route('ajax.getHierarchTagging')}}"  required>
@@ -80,7 +103,21 @@
           <div id="dynamic_course_Structure_1">
 
 
+          </div> !--}}
+
+          <div class="col-md-6 mb-2">
+            <label class="form-label" for="formValidationName"> Course <span class="text-danger">*</span> </label>
+            <div class="form-group">
+              <select id="course_id" name="course_id" class="form-select hierarch_tagging select2" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Course') }}"  data-row="1"  next-url="{{route('ajax.getHierarchTagging')}}"  required>
+              </select>
+            </div>
           </div>
+
+          <div id="dynamic_course_Structure_1">
+
+
+          </div>
+          
         </div>
         <hr>
         <div class="row">
@@ -115,7 +152,38 @@
 
 <script>
 
+/*get hierarch_tagging*/
+  $('.modal-body').on('change','.hierarch_tagging',function() {
+    var hierarch_tagging = $(this);
+    var row = $(this).attr('data-row');
 
+    $('#dynamic_course_Structure_'+row).html('');
+
+    var dataSet = '';
+
+    var course_id = $(this).val();
+   
+    //var urlLike = "{{route('ajax.getHierarchTagging')}}";
+    var urlLike = $(this).attr('next-url');
+
+    console.log(urlLike);
+    $.ajax({
+      headers: {
+        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+      },
+      type:"GET",
+      url: urlLike,
+      data: {course_id:course_id,row:row},
+      success:function(data) {
+        
+       $('#dynamic_course_Structure_'+row).append(data);
+        
+      },
+      error: function(XMLHttpRequest, textStatus, errorThrown) {
+        console.log(XMLHttpRequest);
+      }
+    });
+  });
 // $('#validation-form').validate({
 //     errorElement: "span",
 //     rules: {
