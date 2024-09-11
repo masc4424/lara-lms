@@ -367,6 +367,12 @@
       </li>
       @endif
 
+      <li class="menu-item {{ Nav::hasSegment('exam_template') }}">
+        <a href="{{route('exam_template')}}" class="menu-link">
+          <div data-i18n="TestGUARD Exam">TestGUARD Exam</div>
+        </a>
+      </li>
+
       @if(permissionCheck(['proctoring_list','proctoring_action_value','proctoring_response_value','All Permission']))
       <li class="menu-item {{ Nav::hasSegment(['proctoring_list','proctoring_action_value','proctoring_response_value'], 1, 'active open') }}">
         <a href="javascript:void(0);" class="menu-link menu-toggle">
