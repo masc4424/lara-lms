@@ -1440,4 +1440,7 @@ return [
     'Initial' => 'Initial',
     'testGuard' => 'TestGUARD Exam',
     'slots' => 'Slots',
+    'slot' => 'Slot',
+    'centre' => 'Centres',
+    'centres' => 'Centre',
 ];

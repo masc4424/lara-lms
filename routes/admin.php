@@ -534,9 +534,21 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
 
             Route::any('/demo_exam/{id}','TestGuardController@demoExam')->name('testGuard.demoExam');
 
-            Route::get('/slot','testGuardslotController@index')->name('testGuard.tabs.slot');
-            Route::get('/slot/create','testGuardslotController@create')->name('testGuard.tabs.slot.create');
+            // TestGuard Slot
+            Route::prefix('slot')->group(function (){
+                Route::get('/','testGuardslotController@index')->name('testGuard.tabs.slot');
+                Route::any('/create','testGuardslotController@create')->name('testGuard.tabs.slot.create');
+                Route::any('/update/{id}','testGuardslotController@update')->name('testGuard.tabs.slot.update');
+                Route::post('/delete','testGuardslotController@delete')->name('testGuard.tabs.slot.delete');
+            });
 
+            // TestGuard Centre
+            Route::prefix('centre')->group(function (){
+                Route::get('/','testGuardcentreController@index')->name('testGuard.tabs.centre');
+                Route::get('/create','testGuardcentreController@create')->name('testGuard.tabs.centre.create');
+                Route::any('/update/{id}','testGuardcentreController@update')->name('testGuard.tabs.centre.update');
+                Route::post('/delete','testGuardcentreController@delete')->name('testGuard.tabs.centre.delete');
+            });
         });
 
         Route::prefix('exam_setup')->group(function (){

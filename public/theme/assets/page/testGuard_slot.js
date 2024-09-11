@@ -11,11 +11,11 @@ $(function () {
         searchPlaceholder: "Search "+page.toLowerCase()+" here",
       },
       columns: [
-        {data: 'term_name', name: 'term_name', width: '15%'},
-        {data: 'expires_on', name: 'expires_on', width: '15%'},
-        {data: 'semester_type', name: 'semester_type', width: '15%'},
-        {data: 'is_admission', name: 'is_admission', width: '15%'},
-        {data: 'action', name: 'action', width: '15%', orderable: false, searchable: false, className: "text-center"}
+        {data: 'sr_no', name: 'sr_no', width: '15%'},
+        {data: 'name', name: 'name', width: '15%'},
+        {data: 'date', name: 'date', width: '15%'},
+        {data: 'time', name: 'time', width: '15%'},
+        {data: 'action', name: 'action', width: '10%', orderable: false, searchable: false, className: "text-center"}
       ],
       columnDefs: [
         { 

@@ -6,7 +6,9 @@
 
 
 @section('title', __('adminstaticword.testGuard'))
+@section('breadcrumbs')
 <li class="breadcrumb-item"> __('adminstaticword.slots')</li>
+@endsection
 @section('body')
 
 
@@ -145,21 +147,9 @@
           <th>{{ __('adminstaticword.Name') }}</th>
           <th>Date</th>
           <th>Time</th>
-          <th class="text-center">{{ __('adminstaticword.Action') }}</th>
+          <th>{{ __('adminstaticword.Action') }}</th>
         </tr>
       </thead>
-      <tbody>
-        <tr>
-          <td style="width: 15%;">1</td>
-          <td style="width: 15%;">Slot 1</td>
-          <td style="width: 15%;">24/05/2024</td>
-          <td style="width: 15%;">9AM-12PM</td>
-          <td class="text-center" style="width: 15%;">
-            <i class="text-primary ti ti-trash"></i>
-            <i class="text-primary ti ti-pencil"></i>
-          </td>
-        </tr>
-      </tbody>
     </table>
   </div>
 </div>
