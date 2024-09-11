@@ -1405,8 +1405,39 @@ class StudentController extends Controller
     ->leftJoin('adm_mst_section as sec', 'sec.section_id', '=', 'ps.section_id_2')
     ->leftJoin('adm_mst_section as str', 'str.section_id', '=', 'ps.section_id_3')
     ->where('u.status', '=', 1)
-    ->where('u.verified', '=', 1)
-    ->groupBy('u.id')
+    ->where('u.verified', '=', 1);
+    if($request->identification_number)
+    {
+      $results = $results->where('u.identification_number',$request->identification_number);
+    }
+    if($request->full_name)
+    {
+      $results = $results->where('u.full_name', 'LIKE','%'.$request->full_name.'%');
+    }
+    if($request->email)
+    {
+      $results = $results->where('u.email', $request->email);
+    }
+    if($request->class)
+    {
+      $results = $results->where('up.name', $request->class);
+    }
+    if($request->school_type)
+    {
+      $results = $results->where('sch.name', $request->school_type);
+    }
+    if($request->section)
+    {
+      $results = $results->where('sec.name', $request->section);
+    }
+    if($request->stream)
+    {
+      $results = $results->where('str.name', $request->stream);
+    }
+
+
+
+    $results = $results->groupBy('u.id')
     ->select('u.*','sch.name as school_type','sec.name as section','str.name as stream','up.name as class')
     ->get();
 
