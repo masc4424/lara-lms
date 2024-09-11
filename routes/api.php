@@ -94,6 +94,10 @@ Route::prefix('arivoo')->group(function (){
 		Route::get('getTeacherExam', 'Api\ExaminationController@getTeacherExam');
 
 
+		/* FAQ Teacher */
+		Route::get('getNotification', 'Api\NotificationController@getNotification');
+
+
 	});
 
 });
