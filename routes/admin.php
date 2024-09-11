@@ -536,6 +536,9 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
 
             Route::any('/demo_exam/{id}','TestGuardController@demoExam')->name('testGuard.demoExam');
 
+            Route::get('/slot','testGuardslotController@index')->name('testGuard.tabs.slot');
+            Route::get('/slot/create','testGuardslotController@create')->name('testGuard.tabs.slot.create');
+
         });
 
         Route::prefix('exam_setup')->group(function (){
