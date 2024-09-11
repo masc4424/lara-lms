@@ -1438,4 +1438,6 @@ return [
     'SMS_Gate_Data' => 'SMS Gate Data',
     'SMS_Gate_Data' => 'SMS Gate Data',
     'Initial' => 'Initial',
+    'okay' => 'Okay',
+    'close' => 'Close',
 ];

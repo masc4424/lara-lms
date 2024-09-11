@@ -1,0 +1,36 @@
+<?php 
+
+namespace App\Http\Controllers\TestGuardApi\Auth;
+
+use App\Http\Controllers\TestGuardApi\BaseController;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
+
+trait IssueTokenTrait{
+
+	public function issueToken(Request $request, $grantType, $scope = "*")
+	{
+		$params = [
+			'grant_type' => $grantType,
+			'client_id' => $this->client->id,
+			'client_secret' => $this->client->secret, 
+			'username' => $request->emailId, 		
+			'scope' => $scope
+		];
+		$request->request->add($params);
+		$proxy = Request::create('oauth/token', 'POST');
+		$response =  Route::dispatch($proxy);
+		$data = (array)json_decode($response->getContent());
+		if(array_key_exists('error', $data))
+		{
+			return $this->sendError('Invalid Password', 401);
+		}
+		else
+		{
+			$response = $data;
+      $response['user_details'] = $request->user_details;
+			return $this->sendResponse($response,'');
+		}
+	}
+
+}

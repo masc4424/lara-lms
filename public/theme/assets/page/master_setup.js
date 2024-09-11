@@ -98,8 +98,8 @@ $(function () {
       config.columns = [
         {data: 'name', name: 'name', className: 'text-wrap'},
         {data: 'category_name', name: 'category_name'},
-        {data: 'users_support', name: 'users_support'},
-        {data: 'platforms', name: 'platforms'},        
+        {data: 'users_support', name: 'users_support', orderable: false},
+        {data: 'platforms', name: 'platforms', orderable: false},        
         {data: 'is_active', name: 'is_active'},
         {data: 'action', name: 'action', orderable: false, searchable: false, className: "text-center"}
       ];
