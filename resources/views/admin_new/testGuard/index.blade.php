@@ -66,53 +66,7 @@
 @endif
 
 <div class="nav-align-top mb-2">
-	{{--<div class="card text-center">
-		<div class="card-header py-2">
-			<ul class="nav nav-pills nav-fill" role="tablist">
-				<li class="nav-item" role="presentation">
-					<button type="button" 
-						class="nav-link active" 
-						role="tab" 
-						data-bs-toggle="tab" 
-						data-bs-target="#examination_list" 
-						data-exam-type="e" 
-						aria-controls="examination_list" 
-						aria-selected="true">
-						{{ __('adminstaticword.Examinations') }}
-						<span class="badge rounded-pill badge-center h-px-20 w-px-20 bg-danger ms-1">12</span>
-					</button>
-				</li>
-				<li class="nav-item" role="presentation">
-					<button type="button" 
-						class="nav-link" 
-						role="tab" 
-						data-bs-toggle="tab" 
-						data-bs-target="#quiz_list" 
-						data-exam-type="q" 
-						aria-controls="quiz_list" 
-						aria-selected="false" 
-						tabindex="-1">
-						{{ __('adminstaticword.Quizzes') }}
-						<span class="badge rounded-pill badge-center h-px-20 w-px-20 bg-label-danger ms-1">1</span>
-					</button>
-				</li>
-				<li class="nav-item" role="presentation">
-					<button type="button" 
-						class="nav-link" 
-						role="tab" 
-						data-bs-toggle="tab" 
-						data-bs-target="#assignment_list" 
-						data-exam-type="a" 
-						aria-controls="assignment_list" 
-						aria-selected="false" 
-						tabindex="-1">
-						{{ __('adminstaticword.Assignments') }}
-						<span class="badge rounded-pill badge-center h-px-20 w-px-20 bg-label-danger ms-1">1</span>
-					</button>
-				</li>
-			</ul>
-		</div>
-	</div>--}}
+
 	<div class="tab-content px-0 bg-transparent shadow-none p-0">
 		<div class="tab-pane fade show active" id="examination_list" role="tabpanel">
 			<div class="row">
@@ -203,18 +157,17 @@
         </div>
       </div>
 			<div class="card">
-				<div class="card-datatable table-responsive" data-ajax-url="{{route('exam_setup')}}" data-exam-type="e" data-page="{{ __('adminstaticword.Exam') }}">
+				<div class="card-datatable table-responsive" data-ajax-url="{{route('testGuard')}}" data-page="">
 					<table class="datatables-ajax-e table display nowrap">
 						<thead>
 							<tr>
-								<!-- <th></th> -->
-								<th>{{ __('adminstaticword.Exam') }}</th>
-								<th>{{ __('adminstaticword.Students') }}</th>
-								<th>{{ __('adminstaticword.Schedule') }}</th>
-								<th>{{ __('adminstaticword.Teachers') }}</th>
-								<th>{{ __('adminstaticword.is_proctoring_exam') }}</th>
+								<th></th>
+								<th>Exam Name</th>
+								<th>Slots</th>
+								<th>Center</th>
+								<th>Students</th>
+								<th>Paper</th>
 								<th>{{ __('adminstaticword.Status') }}</th>
-								<th>{{ __('adminstaticword.offLinePaperTruck') }}</th>
 								<th >{{ __('adminstaticword.Action') }}</th>
 							</tr>
 						</thead>
