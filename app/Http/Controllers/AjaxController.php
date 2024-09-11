@@ -40,6 +40,7 @@ use App\Models\ExamScheduleModel;
 use App\Models\ExamScheduleDetailsModel;
 use App\UniversityProgramModel;
 use App\CommonModel;
+use App\AcademicStructureUserRoleModel;
 
 
 class AjaxController extends Controller
@@ -1781,6 +1782,34 @@ class AjaxController extends Controller
 
 
         return response()->json($program);
+    }
+
+    public function getFirstLoginAlert()
+    {
+      $data = array();
+      $results = AcademicStructureUserRoleModel::getMultipleRolesWithAccountStructure();
+      $success = false;
+      $user = DB::table('users')->where('id',Auth::User()->id)->first();
+      if($user->first_login=='n') {
+        $success = false;
+        $formHtml = '';
+      }
+      else if(isset($results))
+      {
+        DB::table('users')->where('id',Auth::User()->id)->where('first_login','y')->update(['first_login'=>'n']);
+        if(count($results)>1) {
+          $success = true;
+        }
+        foreach ($results as $item) {
+          if($item->unique_role_name == Auth::User()->last_login_role && $item->academic_struct_id == Auth::user()->last_login_auth_struct)
+          {
+            $data['role_name'] = $item->role_name;
+            $data['account_name'] = $item->account_name;
+          }
+        }
+        $formHtml = view('firstloginalert', $data)->render();
+      }
+			return \Response::json(['html'=>$formHtml,'success' => $success]);
     }
 
     

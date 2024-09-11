@@ -523,6 +523,8 @@ use App\Course;
 
         Route::get('/getSemesterTypeSemListByProgram','AjaxController@getSemesterTypeSemListByProgram')->name('ajax.getSemesterTypeSemListByProgram');
 
+        Route::get('/getFirstLoginAlert','AjaxController@getFirstLoginAlert')->name('ajax.getFirstLoginAlert');
+
 
         // Route::any('/get-course-by-academic_group_id','AjaxController@getCourseByAcademicGroupId')->name('ajax.getCourseByAcademicGroupId');
 

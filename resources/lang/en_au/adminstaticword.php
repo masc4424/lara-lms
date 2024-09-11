@@ -1366,4 +1366,6 @@ return [
     'nature' => 'Nature',
     'user_img_sync_with_ai' => 'Profile Image sync with AI',
     'user_attendance_with_ai' => 'User Attendance with AI',
+    'okay' => 'Okay',
+    'close' => 'Close',
 ];
