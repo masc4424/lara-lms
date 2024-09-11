@@ -21,6 +21,67 @@
     </div>
   </div>
 </div>
+{{Request::input('identification_number')}}
+<form class="row g-2" id="validation-form" method="get" action="{{route('reports.student_list')}}" enctype="multipart/form-data">  
+  <div class="accordion mt-2" id="accordionExample">
+    <div class="card accordion-item active">
+      <h2 class="accordion-header" id="headingTwo">
+        <button
+          type="button"
+          class="accordion-button"
+          data-bs-toggle="collapse"
+          data-bs-target="#accordionTwo"
+          aria-expanded="true"
+          aria-controls="accordionTwo">
+          Advance Search
+        </button>
+      </h2>
+      <div
+        id="accordionTwo"
+        class="accordion-collapse collapse show"
+        aria-labelledby="headingTwo"
+        data-bs-parent="#accordionExample">
+        <div class="accordion-body">
+          <div class="row justify-content-center1">
+            <div class="col-md-3 mb-2">
+              <input type="text" name="identification_number" class="form-control" id="identification_number" value="{{ isset($request->identification_number) ? $request->identification_number : '' }}" placeholder="ERP Id">
+            </div>
+            <div class="col-md-3 mb-2">
+              <input type="text" name="full_name" class="form-control" id="full_name" value="{{ isset($request->full_name) ? $request->full_name : '' }}" placeholder="Student Name">
+            </div>
+            <div class="col-md-3 mb-2">
+              <input type="text" name="email" class="form-control" id="email" value="{{ isset($request->email) ? $request->email : '' }}" placeholder="Email">
+            </div>
+
+
+            <div class="col-md-3 mb-3">
+               <input type="text" name="class" class="form-control" id="class" value="{{ isset($request->class) ? $request->class : '' }}" placeholder="Class">
+            </div>
+            <div class="col-md-3 mb-3">
+              <input type="text" name="school_type" class="form-control" id="school_type" value="{{ isset($request->school_type) ? $request->school_type : '' }}" placeholder="School Type">
+            </div>
+            <div class="col-md-3 mb-3">
+              <input type="text" name="section" class="form-control" id="section" value="{{ isset($request->section) ? $request->section : '' }}" placeholder="Section">
+            </div>
+            <div class="col-md-3 mb-3">
+              <input type="text" name="stream" class="form-control" id="stream" value="{{ isset($request->stream) ? $request->stream : '' }}" placeholder="Stream">
+            </div>
+
+
+
+
+          </div>
+          <div class="justify-content-center mt-3 text-center">
+            <a href="{{route('reports.student_list')}}" class="btn btn-label-primary waves-effect">
+              Reset
+            </a>
+            <button type="submit" class="btn btn-primary waves-effect waves-light m-1">Search</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</form>
 
 <div class="card mt-3">
   <div class="card-datatable table-responsive">
