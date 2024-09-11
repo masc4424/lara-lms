@@ -161,131 +161,51 @@
 					<table class="datatables-ajax-e table display nowrap">
 						<thead>
 							<tr>
-								<th></th>
-								<th>Exam Name</th>
-								<th>Slots</th>
-								<th>Center</th>
-								<th>Students</th>
-								<th>Paper</th>
-								<th>{{ __('adminstaticword.Status') }}</th>
-								<th >{{ __('adminstaticword.Action') }}</th>
+								<th style="width: 5%;"><input type="checkbox" class="form-check-input"></th>
+								<th style="width: 25%;">Exam Name</th>
+								<th style="width: 15%;">Slots</th>
+								<th style="width: 15%;">Center</th>
+								<th style="width: 15%;">Students</th>
+								<th style="width: 15%;">Paper</th>
+								<th style="width: 15%;">{{ __('adminstaticword.Status') }}</th>
+								<th style="width: 15%;">{{ __('adminstaticword.Action') }}</th>
 							</tr>
 						</thead>
+            <tbody>
+              <td style="width: 5%;"><input type="checkbox" class="form-check-input"></td>
+              <td style="width: 15%;">IBPS PO - Institute of Banking Personnel Selection Probationary Officer Exam</td>
+              <td style="width: 15%;">
+                <a href="{{route('testGuard.tabs.slot')}}" class="btn btn-primary waves-effect waves-light" data-action="{{route('testGuard.tabs.slot')}}" data-title="">
+                  Schedule
+                </a>
+              </td>
+              <td style="width: 15%;">
+                <a href="{{route('testGuard.tabs.centre')}}" class="btn btn-secondary waves-effect waves-light" data-action="{{route('testGuard.tabs.centre')}}" data-title="">
+                  Add
+                </a>
+              </td>
+              <td style="width: 15%;">
+                <a href="{{route('testGuard.assignStudentExam','1')}}" class="btn btn-secondary waves-effect waves-light" data-action="{{route('testGuard.assignStudentExam','1')}}" data-title="">
+                  Assign
+                </a>
+              </td>
+              <td style="width: 15%;">
+                <a href="" class="btn btn-secondary waves-effect waves-light" data-action="" data-title="">
+                  Assign
+                </a>
+              </td>
+              <td style="width: 15%;">
+                <span class='badge  bg-label-success'>Generated</span>
+              </td>
+              <td style="width: 5%;">
+                <a href="javascript:void(0);" class="dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-secondary ti ti-dots-vertical"></i></a>
+              </td>
+            </tbody>
 					</table>
 				</div>
 			</div>
 		</div>
-		<div class="tab-pane fade" id="quiz_list" role="tabpanel">
-			<div class="row">
-				<div class="col-12">
-					<div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
-						<div class="col-md-6">
-						
-						</div>
-
-						@if(permissionCheck(['exam_setup.quiz.create']))
-						<a href="{{route('exam_setup.create', 'quiz')}}" class="btn btn-primary waves-effect waves-light" data-action="{{route('exam_setup.create', 'exam')}}" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.Page') }}">
-							<i class="ti ti-plus me-1"></i>{{ __("adminstaticword.Quiz") }}
-						</a>
-						@endif
-
-					</div>
-				</div>
-			</div>
-
-       <div class="row g-2 mb-2">
-        <!-- <div class="col-md-2 mb-2">
-          <button class="btn btn-primary waves-effect waves-light" type="submit" id="showReport">
-            <i class="ti ti-eye me-1"></i>Show Report
-          </button>
-        </div> -->
-        <div class="accordion mt-2" id="accordionExample">
-          <div class="card accordion-item">
-            <h2 class="accordion-header" id="headingTwo">
-              <button
-                type="button"
-                class="accordion-button collapsed"
-                data-bs-toggle="collapse"
-                data-bs-target="#accordionTwo"
-                aria-expanded="true"
-                aria-controls="accordionTwo">
-                Advance Search
-              </button>
-            </h2>
-            <div
-              id="accordionTwo"
-              class="accordion-collapse collapse"
-              aria-labelledby="headingTwo"
-              data-bs-parent="#accordionExample">
-              <div class="accordion-body">
-                <div class="row justify-content-center1">
-
-
-                	<div class="col-md-3">
-			              <select id="sort_by" name="sort_by" class="form-select select2 announcement_search" data-allow-clear="true" data-placeholder="Sort By" style="width:100%">
-			                <option value="">Sort By</option>
-			                <option value="id_desc">Relevance</option>
-			                <option value="date_asc">Date (Old to Recent)</option>
-			                <option value="date_desc">Date (Recent to Old)</option>
-			              </select>
-			            </div>
-
-			            <div class="col-md-3">
-			              <select id="status" name="status" class="form-select select2 announcement_search" data-allow-clear="true" data-placeholder="All Statuses" style="width:100%">
-			              
-			                <option value="">All Statuses</option>
-			                <option value="on">Generate</option>
-			                <option value="off">In Progress</option>
-			              </select>
-			            </div>
-
-
-
-
-                  <div class="col-md-3 mb-3">
-                    <input type="text" name="exam_name" id="exam_name" value="" placeholder="Quiz Name" class="form-control">
-                  </div>
-
-                
-                
-
-              
-
-                
-                 
-               
-                 
-                </div>
-                <div class="justify-content-center mt-3 text-center">
-                  <a href="" class="btn btn-label-primary waves-effect">
-                    Reset
-                  </a>
-                  <button type="button" name="search" id="search" class="btn btn-primary waves-effect waves-light m-1">Search</button>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-			<div class="card">
-				<div class="card-datatable table-responsive" data-ajax-url="{{route('testGuard')}}" data-exam-type="" data-page="">
-					<table class="datatables-ajax-q table">
-						<thead>
-							<tr>
-								<th></th>
-								<th>Exam Name</th>
-								<th>Slots</th>
-								<th>Students</th>
-								<th>Paper</th>
-								<th>{{ __('adminstaticword.Status') }}</th>
-								<th >{{ __('adminstaticword.Action') }}</th>
-							</tr>
-						</thead>
-					</table>
-				</div>
-			</div>
-		</div>
+		
 	</div>
 </div>
 

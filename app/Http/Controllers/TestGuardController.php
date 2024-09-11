@@ -771,7 +771,7 @@ class TestGuardController extends Controller
               //Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.Assigned')]));
              // Session::flash('success_details',trans('flash.AddedSuccessfully',['title'=>$this->data['per_info']->name]));
               Session::flash('success',trans('flash.DeletedSuccessfully',['title'=>__('adminstaticword.ShowFilesstudent') .' from '. __('adminstaticword.Assign_student')]));
-              return redirect(Route('exam_setup'));
+              return redirect(Route('testGuard'));
               //return redirect(Route('exam_setup.assignQuestionSelection',$per_info->examination_id));
             }
             else
@@ -780,7 +780,7 @@ class TestGuardController extends Controller
               Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.ShowFilesstudent')]));
               Session::flash('success_details',trans('flash.AddedSuccessfully',['title'=>__('adminstaticword.ShowFilesstudent').' in '.$this->data['per_info']->name]));
               //return redirect(Route('exam_setup.assignStudentExam',$examination_id));
-              return redirect(Route('exam_setup'));
+              return redirect(Route('testGuard'));
             }
             
           }
@@ -789,7 +789,7 @@ class TestGuardController extends Controller
         else
         {
           Session::flash('error',trans('flash.AddErorr'));
-          return redirect(Route('exam_setup.assignStudentExam',$examination_id));
+          return redirect(Route('testGuard.assignStudentExam',$examination_id));
         }
 
       }
@@ -798,7 +798,7 @@ class TestGuardController extends Controller
         DB::rollback(); 
 
         Session::flash('error',trans('flash.AddErorr'));
-        return redirect(Route('exam_setup.assignStudentExam',$examination_id));
+        return redirect(Route('testGuard.assignStudentExam',$examination_id));
       }
     }
 
@@ -827,7 +827,7 @@ class TestGuardController extends Controller
     
     $this->data['section_list'] = SectionModel::getClientSection();
    
-    return view(view_admin.'.exam_setup.assign_student_exam',$this->data);
+    return view(view_admin.'.testGuard.assign_student_exam',$this->data);
   }
 
 
