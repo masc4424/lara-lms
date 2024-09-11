@@ -453,15 +453,13 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
 
 
 
-
-        /* Exam */
         Route::prefix('testGuard')->group(function (){
             Route::get('/','TestGuardController@index')->name('testGuard');
             Route::get('/getAjax','TestGuardController@getAjax')->name('testGuard.getAjax');
 
             Route::any('/create-online/{type}','TestGuardController@createOnline')->name('testGuard.create-online');
 
-            Route::any('/create/{type}','TestGuardController@create')->name('testGuard.create');
+            Route::any('/create','TestGuardController@create')->name('testGuard.create');
 
             Route::any('/change_offline_paper_status/{exam_id}/{status}/{approve_status}/{final_approval?}','TestGuardController@changeOfflinePaperStatus')->name('testGuard.change_offline_paper_status');
 
