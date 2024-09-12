@@ -553,6 +553,10 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
                 Route::any('/update/{id}','testGuardcentreController@update')->name('testGuard.tabs.centre.update');
                 Route::post('/delete','testGuardcentreController@delete')->name('testGuard.tabs.centre.delete');
             });
+
+            Route::prefix('exam-paper')->group(function (){
+                Route::get('/','testGuardExamPaperController@index')->name('testGuard.tabs.paper');
+            });
         });
 
         Route::prefix('exam_setup')->group(function (){

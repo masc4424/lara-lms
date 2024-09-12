@@ -1444,7 +1444,7 @@ return [
     'slot' => 'Slot',
     'centre' => 'Centres',
     'centres' => 'Centre',
-
+    'paper' => 'Paper',
     'okay' => 'Okay',
     'close' => 'Close',
 
