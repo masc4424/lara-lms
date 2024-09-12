@@ -14,11 +14,14 @@ use Cookie;
 use Validator;
 use DataTables;
 use App\CommonModel;
+use App\AcademicStructModel;
+use App\ExaminationModel;
+use App\TestGuardExamCentreModel;
 
 
 
 
-class testGuardcentreController extends Controller
+class TestGuardcentreController extends Controller
 {
   
 	/*
@@ -27,9 +30,10 @@ class testGuardcentreController extends Controller
 	* @return \Illuminate\Http\Response
 	*/
 
-	public function index(Request $request)
-  {
-      if ($request->ajax()) {
+	public function index(Request $request, $exam_config_id = null)
+    {
+        $this->data['exam_config_id'] = $exam_config_id;
+        if ($request->ajax()) {
           try {
               return DataTables::of(collect([1]))
                   ->addIndexColumn()
@@ -62,45 +66,57 @@ class testGuardcentreController extends Controller
               return null;
           }
       } else {
-          return view(view_admin.'.testGuard.tabs.centre_index');
+          return view(view_admin.'.testGuard.tabs.centre_index', $this->data);
       }
   }
 
-  public function create(Request $request)
+  public function create(Request $request, $exam_config_id = null)
   {
-      
-      if ($request->isMethod('post')) {
-          $rules = [
-              
-          ];
+      $this->data['exam_config_id'] = $exam_config_id;
+        if ($request->isMethod('post')) {
+            $validator = Validator::make($request->all(), [
+                'academic_struct_id' => 'required',
+            ]);
+          
+            if ($validator->fails()) {
+                return response()->json(['errors' => $validator->errors()]);
+            } else {
+                DB::beginTransaction();
+                try {  
+                        $centre_data = [];
+                        $examination_id = $request->examination_id;
+                        foreach($examination_id as $val){
+                            $centre_data[] = array(
+                                'academic_struct_id' => $request->academic_struct_id,
+                                'examination_id' => $val,
+                                'client_id' => Auth::user()->client_id,
+                                'created_by' => Auth::user()->id
+                            );
+                        }
 
-          $validator = Validator::make($request->all(), $rules);
-          if ($validator->fails()) {
-              return response()->json(['errors' => $validator->errors()]);
-          } else {
-              DB::beginTransaction();
-              try {
-                  
-                  
-                  DB::commit();
+                        if(!empty($centre_data)){
+                            TestGuardExamCentreModel::insert($centre_data);
+                            DB::commit();
+                        }                  
+                        
+                        return response()->json([
+                            'status' => 'true',
+                            'success' => trans('flash.Added', ['module' => __('adminstaticword.centres')]),
+                            'success_details' => trans('flash.AddedSuccessfully'),
+                        ]);
 
-                  return response()->json([
-                      'status' => 'true',
-                      'success' => trans('flash.Added', ['module' => __('adminstaticword.centres')]),
-                      'success_details' => trans('flash.AddedSuccessfully'),
-                  ]);
-
-              } catch (Exception $e) {
-                  dd($e);
+                } catch (Exception $e) {
                   DB::rollback();
                   \Log::error('Creation error: ' . $e->getMessage());
                   return response()->json(['error' => $e->getMessage()], 500);
               }
           }
       } else {
-          $formHtml = view(view_admin.'.testGuard.tabs.centre_form')->render();
-          return response()->json(['html' => $formHtml, 'action' => route('testGuard.tabs.centre.create')]);
-      }
+        $this->data['academic_structure'] = collect(AcademicStructModel::get_acccount_structure());
+        $this->data['slots'] = collect(ExaminationModel::getSlotList($exam_config_id));
+        $formHtml = view(view_admin.'.testGuard.tabs.centre_form', $this->data)->render();
+        return response()->json(['html' => $formHtml, 'action' => route('testGuard.tabs.centre.create')]);
+    }
   }
 
   public function update(Request $request, $id)

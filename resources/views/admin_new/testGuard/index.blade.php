@@ -175,17 +175,17 @@
               <td style="width: 5%;"><input type="checkbox" class="form-check-input"></td>
               <td style="width: 15%;">IBPS PO - Institute of Banking Personnel Selection Probationary Officer Exam</td>
               <td style="width: 15%;">
-                <a href="{{route('testGuard.tabs.slot')}}" class="btn btn-primary waves-effect waves-light" data-action="{{route('testGuard.tabs.slot')}}" data-title="">
+                <a href="{{route('testGuard.tabs.slot', [130])}}" class="btn btn-primary waves-effect waves-light" data-action="{{route('testGuard.tabs.slot')}}" data-title="">
                   Schedule
                 </a>
               </td>
               <td style="width: 15%;">
-                <a href="{{route('testGuard.tabs.centre')}}" class="btn btn-secondary waves-effect waves-light" data-action="{{route('testGuard.tabs.centre')}}" data-title="">
+                <a href="{{route('testGuard.tabs.centre',[130])}}" class="btn btn-secondary waves-effect waves-light" data-action="{{route('testGuard.tabs.centre')}}" data-title="">
                   Add
                 </a>
               </td>
               <td style="width: 15%;">
-                <a href="{{route('testGuard.assignStudentExam','1')}}" class="btn btn-secondary waves-effect waves-light" data-action="{{route('testGuard.assignStudentExam','1')}}" data-title="">
+                <a href="{{route('testGuard.assignStudentExam',[130])}}" class="btn btn-secondary waves-effect waves-light" data-action="{{route('testGuard.assignStudentExam','1')}}" data-title="">
                   Assign
                 </a>
               </td>

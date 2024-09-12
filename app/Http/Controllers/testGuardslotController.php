@@ -124,30 +124,52 @@ class TestGuardslotController extends Controller
   {
       
     if ($request->isMethod('post')) {
-        //dd($request->all());
-        $rules = [
-            
-        ];
+        
+        
+        $validator = Validator::make($request->all(), [
+          'start_time' => 'required',
+          'end_at' => 'required',
+        ]);         
 
-        $validator = Validator::make($request->all(), $rules);
+        
         if ($validator->fails()) {
-            // dd(123);
-            return response()->json(['errors' => $validator->errors()]);
+            return response()->json([
+            'errors' => $validator->errors()->all()
+          ]);
         } else {
             DB::beginTransaction();
             try {
-                
-                
-                DB::commit();
 
-                return response()->json([
-                    'status' => 'true',
-                    'success' => trans('flash.Added', ['module' => __('adminstaticword.slots')]),
-                    'success_details' => trans('flash.AddedSuccessfully'),
-                ]);
+              
+                
+                
+                $exam_config = ExaminationConfigurationModel::where('examination_configuration_id', $exam_config_id)->first();
+                $examData = [
+
+
+                  'examination_name_id'=>$exam_config->examination_name_id,
+                  'have_grace_time'=>$exam_config->have_grace_time,
+                  'grace_time'=> $exam_config->grace_time,
+                  'is_fixed_end_time'=>$exam_config->is_fixed_end_time,
+                  'duration'=>$exam_config->duration,
+
+                  'is_end_time_alert'=>$exam_config->is_end_time_alert,
+                  'endtimealert_duration'=>$exam_config->endtimealert_duration,
+
+                  'start_time' => $request->start_time ? Carbon::createFromFormat('d-m-Y H:i',$request->start_time)->format('Y-m-d H:i:0') : null,
+                  'end_at' => $request->end_at ? Carbon::createFromFormat('d-m-Y H:i',$request->end_at)->format('Y-m-d H:i:0') : null,
+                  'name' => $exam_config->configuration_name,
+                  'client_id'=>Auth::User()->client_id,
+                  'created_by'=>Auth::User()->id,
+                  'exam_configuration_id' => $exam_config_id
+              ];
+              
+              //Insert exam data and return insert id
+              $examId = ExaminationModel::insertGetId($examData);
+              DB::commit();
+              return \Response::json(['redirect_url' => Route('testGuard'), 'status' => 'true', 'success'=> trans('flash.Added',['module'=>'Slot']), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$exam_config->configuration_name])]);              
 
             } catch (Exception $e) {
-                dd($e);
                 DB::rollback();
                 \Log::error('Creation error: ' . $e->getMessage());
                 return response()->json(['error' => $e->getMessage()], 500);

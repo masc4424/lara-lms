@@ -1,6 +1,12 @@
 'use strict';
 //Datatable
 $(function () {
+
+  loadDateTimePicker();
+	loadDateTimePickerDisablePreviousDay();
+	loadDatePicker();
+
+
   var dt_ajax_table = '.datatables-ajax';
   if ($(dt_ajax_table).length>0) {
     var page = $('.card-datatable').data('page'),
@@ -263,6 +269,8 @@ $(function () {
           $('.modal[data-id="commonModal"] .modal-body').html(data.html);
           $('.modal[data-id="commonModal"]').modal('show');
           loadModalSelect2();
+          loadDateTimePicker();
+          loadDateTimePickerDisablePreviousDay();
           loadDatePicker();
         }
 
