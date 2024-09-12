@@ -19,7 +19,7 @@ $(function () {
         // {data: 'examination_id', width: '5%'},
         {data: 'name', name: 'name', width: '18%'},
         {data: 'schedule_exam', name: 'schedule_exam', width: '22%'},
-        {data: 'assign_teacher', name: 'assign_teacher', width: '10%'},
+        {data: 'centre_btn', name: 'centre_btn', width: '10%'},
         {data: 'assign_student', name: 'assign_student', width: '10%'},
         {data: 'is_proctoring_exam', name: 'is_proctoring_exam', width: '10%'},
         {data: 'examination_step_complete', name: 'examination_step_complete', width: '10%'},

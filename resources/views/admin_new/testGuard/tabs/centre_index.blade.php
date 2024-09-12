@@ -83,6 +83,7 @@
       <a href="" class="btn btn-primary waves-effect waves-light form-open" data-title="Add Centre" data-action="{{route('testGuard.tabs.centre.create', $exam_config_id)}}" data-bs-toggle="modal"> 
           <i class="ti ti-plus me-1"></i> Centre 
       </a>
+      @endif
   </div>
 </div>
 
@@ -94,6 +95,7 @@
       <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('testGuard.tabs.centre.create', $exam_config_id)}}" data-title="Add Centre">
         <i class="ti ti-plus me-1"></i>Centre
       </a>
+      @endif
     </div>
   </div>
 </div>

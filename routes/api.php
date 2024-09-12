@@ -118,6 +118,9 @@ Route::prefix('arivoo-testguard')->group(function (){
     
     /* Get assigned Students By Exam Id */
     Route::get('getAssignedStudents', 'TestGuardApi\ExaminationController@getAssignedStudents');
+
+    /* Get Question Paper By Exam Id */
+    Route::get('getQuestionPaper', 'TestGuardApi\ExaminationController@getQuestionPaper');
     
   });
 });

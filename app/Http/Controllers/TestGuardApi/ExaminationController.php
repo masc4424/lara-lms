@@ -76,7 +76,7 @@ class ExaminationController extends BaseController
 			{
         $this->data = array();
 				$exam_id = $request->get('exam_id');
-        $results = ExaminationModel::getAssignedStudentsByExamid(Auth::User(), $exam_id);
+        $results = ExaminationModel::getAssignedStudentsByTestGuardExamid(Auth::User(), $exam_id);
         foreach($results as $result)
         {
           $this->data['users'][] = array(
@@ -110,6 +110,117 @@ class ExaminationController extends BaseController
             'time_elapsed'                => (string)$result->time_elapsed,
             'total_time_elapsed'          => (string)$result->total_time_elapsed,
           );
+        }
+        return $this->sendResponse($this->data,'', 'array');
+			}
+		}   
+		catch(Exception $e) {
+			return $this->sendError('Forbidden', 403);
+		}
+  }
+
+  public function getQuestionPaper(Request $request)
+  {
+    if(!$this->validateClient($this->client))
+		{
+			return $this->sendError('Invalid Client ID or Secret', 401);
+		}
+		try {
+			$validator = Validator::make($request->all(), [
+				'exam_id' => 'required'
+			]);
+			if($validator->fails()) 
+			{
+				return $this->sendError('Invalid Input', 403);
+			}
+			else
+			{
+        $unique_lms_examination_configuration_details_id = [];
+        $unique_lms_question_id = [];
+        $unique_lms_question_option_id = [];
+				$exam_id = $request->get('exam_id');
+        $results = ExaminationModel::getQuestionPaperByTestGuardExamid(Auth::User(), $exam_id);
+        foreach($results as $result)
+        {
+          $this->data['examination'] = array(
+            'lms_exam_id'                   => (string)$result->lms_exam_id,
+            'lms_exam_configuration_id'     => (string)$result->lms_exam_configuration_id,
+            'name'                          => (string)$result->name,
+            'exam_type'                     => (string)$result->exam_type,
+            'exam_method'                   => (string)$result->exam_method,
+            'require_attendance_in_centre'  => (string)$result->require_attendance_in_centre,
+            'start_time'                    => (string)$result->start_time,
+            'have_grace_time'               => (string)$result->have_grace_time,
+            'grace_time'                    => (string)$result->grace_time,
+            'end_at'                        => (string)$result->end_at,
+            'is_fixed_end_time'             => (string)$result->is_fixed_end_time,
+            'remark'                        => (string)$result->remark,
+            'instruction'                   => (string)$result->instruction,
+            'created_by'                    => (string)Auth::User()->id,
+          );
+
+          $this->data['examination_configuration'] = array(
+            'lms_exam_configuration_id'     => (string)$result->lms_exam_configuration_id,
+            'configuration_name'            => (string)$result->configuration_name,
+            'exam_template_type'            => (string)$result->exam_template_type,
+            'schedule_type'                 => (string)$result->schedule_type,
+            'description'                   => (string)$result->description,
+            'question_navigation'           => (string)$result->question_navigation,
+            'shuffle_question'              => (string)$result->shuffle_question,
+            'shuffle_question_option'       => (string)$result->shuffle_question_option,
+            'total_marks'                   => (string)$result->total_marks,
+            'pass_marks'                    => (string)$result->pass_marks,
+            'have_grace_time'               => (string)$result->ec_have_grace_time,
+            'grace_time'                    => (string)$result->grace_time,
+            'is_fixed_end_time'             => (string)$result->is_fixed_end_time,
+            'duration'                      => (string)$result->duration,
+            'created_by'                    => (string)Auth::User()->id,
+          );
+
+          if (!in_array($result->lms_examination_configuration_details_id, $unique_lms_examination_configuration_details_id)) {
+            $unique_lms_examination_configuration_details_id[] = $result->lms_examination_configuration_details_id;
+            $this->data['examination_configuration_details'][] = array(
+              'lms_examination_configuration_id'          => (string)$result->lms_exam_configuration_id,
+              'lms_examination_configuration_details_id'  => (string)$result->lms_examination_configuration_details_id,
+              'group_name'                                => (string)$result->group_name,
+              'pass_marks'                                => (string)$result->pass_marks,
+              'question_marks'                            => (string)$result->question_marks,
+              'negative_marks'                            => (string)$result->negative_marks,
+              'partial_marks'                             => (string)$result->partial_marks,
+              'total_marks'                               => (string)$result->total_marks,
+              'max_attempt_question'                      => (string)$result->max_attempt_question,
+              'total_number_question'                     => (string)$result->total_number_question,
+              'duration_in_minutes'                       => (string)$result->duration_in_minutes,
+              'note'                                      => (string)$result->note,
+              'created_by'                                => (string)Auth::User()->id
+            );
+          }
+
+          if (!in_array($result->lms_question_id, $unique_lms_question_id)) {
+            $unique_lms_question_id[] = $result->lms_question_id;
+            $this->data['questions'][] = array(
+              'lms_question_id'           => (string)$result->lms_question_id,
+              'lms_question_type_id'      => (string)$result->lms_question_type_id,
+              'is_group_question'         => (string)$result->is_group_question,
+              'question_txt'              => (string)$result->question_txt,
+              'lms_paragraph_contain_id'  => (string)$result->lms_paragraph_contain_id,
+              'marks'                     => (string)$result->weightage,
+              'created_by'                => (string)Auth::User()->id
+            );
+          }
+
+          if (!in_array($result->lms_question_option_id, $unique_lms_question_option_id)) {
+            $unique_lms_question_option_id[] = $result->lms_question_option_id;
+            $this->data['question_options'][] = array(
+              'lms_question_id'           => (string)$result->lms_question_id,
+              'lms_question_option_id'    => (string)$result->lms_question_option_id,
+              'option_sequence'           => (string)$result->option_sequence,
+              'option_value'              => (string)$result->option_value,
+              'is_correct'                => (string)$result->is_correct,
+              'status'                    => (string)$result->status,
+              'created_by'                => (string)Auth::User()->id
+            );
+          }
         }
         return $this->sendResponse($this->data,'', 'array');
 			}

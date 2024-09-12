@@ -38,11 +38,11 @@ class TestGuardslotController extends Controller
                       return $row->end_at;
                   })
                   ->addColumn('action', function ($row) {
-                      $btn = '<form class="form-delete" id="form_delete_' . $row->exam_configuration_id . '" data-title="' . $row->name . '" action="' . route("testGuard.tabs.slot.delete", $row->exam_configuration_id) . '" method="post">
+                      $btn = '<form class="form-delete" id="form_delete_' . $row->examination_id . '" data-title="' . $row->name . '" action="' . route("testGuard.tabs.slot.delete", $row->examination_id) . '" method="post">
                           ' . csrf_field() . '
                           <button type="submit" class="btn btn-sm btn-icon"><i class="text-primary ti ti-trash"></i></button>
                           </form>';
-                      $editUrl = route('testGuard.tabs.slot.update', $row->exam_configuration_id);
+                      $editUrl = route('testGuard.tabs.slot.update', $row->examination_id);
                       $btn .= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="' . $editUrl . '" data-title="' . __('adminstaticword.Edit') . ' ' . __('adminstaticword.slot') . '"><i class="text-primary ti ti-pencil"></i></a>';
                       return $btn;
                   })
@@ -105,7 +105,7 @@ class TestGuardslotController extends Controller
       }
   }
 
-  public function update(Request $request, $exam_config_id = null)
+  public function update(Request $request, $slot_id = null)
   {
       if ($request->isMethod('post')) {
           $rules = [
@@ -125,7 +125,7 @@ class TestGuardslotController extends Controller
                       'end_at' => $request->end_at,
                   ];
 
-                  $updated = ExaminationModel::where('exam_configuration_id', $exam_config_id)->update($input);
+                  $updated = ExaminationModel::where('examination_id', $slot_id)->update($input);
 
                   DB::commit();
 
@@ -142,19 +142,19 @@ class TestGuardslotController extends Controller
               }
           }
       } else {
-          $this->data['row'] = ExaminationModel::where('exam_configuration_id', $exam_config_id)->first();
-          $this->data['exam_config_id'] = $exam_config_id;
+          $this->data['row'] = ExaminationModel::where('examination_id', $slot_id)->first();
+          $this->data['exam_config_id'] = $this->data['row']->exam_configuration_id;
           $formHtml = view(view_admin . '.testGuard.tabs.slot_form', $this->data)->render();
-          return response()->json(['html' => $formHtml, 'action' => route('testGuard.tabs.slot.update', $exam_config_id)]);
+          return response()->json(['html' => $formHtml, 'action' => route('testGuard.tabs.slot.update', $this->data['exam_config_id'])]);
       }
   }
 
-  public function delete(Request $request, $exam_config_id = null)
+  public function delete(Request $request, $slot_id = null)
   {
     if ($request->ajax()) {
         DB::beginTransaction();
         try {
-            $data = ExaminationModel::where('examination_id', $exam_config_id);
+            $data = ExaminationModel::where('examination_id', $slot_id);
             $old_data = $data;
             $data->delete();
             DB::commit();
