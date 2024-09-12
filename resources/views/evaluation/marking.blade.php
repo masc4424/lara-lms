@@ -45,6 +45,24 @@
     background: white;
     padding: 10px;
 }
+
+#pdf-container {
+  max-height: calc(100vh - 150px); 
+  overflow-y: auto;
+  padding: 10px;
+}
+
+.subjective-response{
+  max-height: calc(100vh - 150px); 
+  overflow-y: auto;
+  padding: 10px;
+}
+.marks-division-container {
+  position: sticky;
+  top: 20px; 
+  z-index: 999;
+}
+
 </style>
 @endsection
 @section('body')
@@ -194,7 +212,7 @@
                   <span class="switch-on"></span>
                   <span class="switch-off"></span>
                 </span>
-                <span class="switch-label">List</span>
+                <span class="switch-label">Grid</span>
               </label>
             </div>
           </div>
@@ -218,7 +236,7 @@
           </div>
         </div>
       </div>
-      <div class="grid-view">
+      <div class="grid-view d-none">
         <div class="accordion accordian-marking mt-2" id="accordionExample">
           @php $bc = 0; $qc = 0; @endphp
           @foreach($question_groups as $key => $value)
@@ -279,7 +297,7 @@
         <input type="hidden" name="exam_configuration_id" value="{{$exam_summary->exam_configuration_id}}">
         <input type="hidden" name="registration_no" value="{{$exam_summary->registration_no}}">
         <input type="hidden" name="examination_schedule_details_id" value="{{$exam_summary->examination_schedule_details_id}}">
-        <div class="list-view d-none">
+        <div class="list-view">
           <div class="card">
             <div class="card-body" style="overflow-y: auto; height: 300px">
               @php $qc = 0; @endphp
