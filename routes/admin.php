@@ -536,10 +536,11 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
 
             // TestGuard Slot
             Route::prefix('slot')->group(function (){
-                Route::get('/{exam_config_id}', 'TestGuardslotController@index')->name('testGuard.tabs.slot');
-                Route::any('/{exam_config_id}/create', 'TestGuardslotController@create')->name('testGuard.tabs.slot.create');
-                Route::any('/{exam_config_id}/update', 'TestGuardslotController@update')->name('testGuard.tabs.slot.update');
-                Route::post('/{exam_config_id}/delete', 'TestGuardslotController@delete')->name('testGuard.tabs.slot.delete');
+                Route::get('/{exam_xonfig_id?}','testGuardslotController@index')->name('testGuard.tabs.slot');
+                Route::any('/cerate/{exam_xonfig_id}','testGuardslotController@create')->name('testGuard.tabs.slot.create');
+                                
+                Route::any('/update/{slot_id?}', 'TestGuardslotController@update')->name('testGuard.tabs.slot.update');
+                Route::post('/delete/{slot_id?}', 'TestGuardslotController@delete')->name('testGuard.tabs.slot.delete');
             });
             
             // TestGuard Centre

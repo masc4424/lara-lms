@@ -89,79 +89,79 @@ class TestGuardController extends Controller
       $current_datetime = date('Y-m-d H:i:s');
       $examType = $request->exam_type;
       $examinations = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')
-                                      ->leftJoin('adm_tran_assign_exam_teacher as aet','aet.examination_id','adm_tran_examination.examination_id')
-                                      ->leftJoin('users','users.id','aet.teacher_id')
-                                      ->leftJoin('adm_tran_assign_exam_student as aes','aes.examination_id','adm_tran_examination.examination_id')
-                                      ->leftJoin('adm_tran_examination_question as eq','eq.examination_id','adm_tran_examination.examination_id')
-                                      ->leftJoin('adm_tran_assign_exam_student as aes1',function($join){
-                                      	$join->on('aes1.examination_id','adm_tran_examination.examination_id')
-                                      	->on('users.id','aes1.student_id')
-                                      	//->where('users.user_type','s')
-                                      	->whereNotNull('aes1.start_time');
-                                      })
-                                      ->leftJoin('adm_tran_question as q',function($join){
-                                        $join->on('q.question_id','eq.question_id')
-                                        ->where('q.question_type_id',6);
-                                      })
-                                      ->groupBy('adm_tran_examination.examination_id')
-                                      ->where('adm_tran_examination.exam_type',$examType)
+          ->leftJoin('adm_tran_assign_exam_teacher as aet','aet.examination_id','adm_tran_examination.examination_id')
+          ->leftJoin('users','users.id','aet.teacher_id')
+          ->leftJoin('adm_tran_assign_exam_student as aes','aes.examination_id','adm_tran_examination.examination_id')
+          ->leftJoin('adm_tran_examination_question as eq','eq.examination_id','adm_tran_examination.examination_id')
+          ->leftJoin('adm_tran_assign_exam_student as aes1',function($join){
+            $join->on('aes1.examination_id','adm_tran_examination.examination_id')
+            ->on('users.id','aes1.student_id')
+            //->where('users.user_type','s')
+            ->whereNotNull('aes1.start_time');
+          })
+          ->leftJoin('adm_tran_question as q',function($join){
+            $join->on('q.question_id','eq.question_id')
+            ->where('q.question_type_id',6);
+          })
+          ->groupBy('adm_tran_examination.examination_id')
+          ->where('adm_tran_examination.exam_type',$examType)
 
-                                      ->where('ec.examination_schedule_id',null)
-                                      ->where('ec.examination_schedule_details_id',null)
-                                      ->where('ec.is_testgurad','y')
+          ->where('ec.examination_schedule_id',null)
+          ->where('ec.examination_schedule_details_id',null)
+          ->where('ec.is_testgurad','y')
 
-                                      ->where('adm_tran_examination.client_id',Auth::User()->client_id);
+          ->where('adm_tran_examination.client_id',Auth::User()->client_id);
 
-                                      if(Auth::User()->user_type != 'c' &&  RoleModel::where('name',Auth::User()->last_login_role)->first()->show_partial_data == 'y')
-                                      {
-                                        $examinations = $examinations->where('adm_tran_examination.created_by',Auth::User()->id);
-                                      }
+          if(Auth::User()->user_type != 'c' &&  RoleModel::where('name',Auth::User()->last_login_role)->first()->show_partial_data == 'y')
+          {
+            $examinations = $examinations->where('adm_tran_examination.created_by',Auth::User()->id);
+          }
 
-                                      if($request->exam_name)
-                                      {
-                                      	$examinations = $examinations->where('adm_tran_examination.name','like','%'.$request->exam_name.'%')
-                                      	->whereNotNull('adm_tran_examination.name');
-                                      }
-
-
-
-																      if($request->status){
-																        if($request->status == 'on') {
-
-																          $examinations = $examinations->where('adm_tran_examination.examination_step_complete','on');
-																        } else {
-																          $examinations = $examinations->where('adm_tran_examination.examination_step_complete','off');
-																        }
-																      }
-
-																      if($request->sort_by){
-																        if($request->sort_by == 'date_asc') {
-																          $examinations = $examinations->orderBy('adm_tran_examination.start_time', 'asc');
-																        } else if($request->sort_by == 'date_dsc') {
-																          $examinations = $examinations->orderBy('adm_tran_examination.start_time', 'desc');
-																        } else {
-																          $examinations = $examinations->orderBy('adm_tran_examination.start_time', 'desc');
-																        }
-																      }
-                                      else
-                                      {
-                                        $examinations = $examinations->orderBy('adm_tran_examination.start_time', 'desc');
-                                        $examinations = $examinations->orderBy('adm_tran_examination.examination_id', 'desc');
-                                      }
+          if($request->exam_name)
+          {
+            $examinations = $examinations->where('adm_tran_examination.name','like','%'.$request->exam_name.'%')
+            ->whereNotNull('adm_tran_examination.name');
+          }
 
 
-                                      $examinations = $examinations->select('adm_tran_examination.*')
-                                      ->selectRaw('aes.start_time as assigned_start_time, 
-                                      aes.end_at as assigned_end_time, 
-                                      ec.is_nat_exam_format, 
-                                      CASE WHEN adm_tran_examination.end_at < NOW()
-                                       THEN "complete" else adm_tran_examination.examination_step_complete END AS examination_step_complete_, 
-                                       CASE WHEN adm_tran_examination.status = "on" THEN "Generated" else "In Progress" END AS examination_status, count(DISTINCT aet.teacher_id) as total_teacher,GROUP_CONCAT(DISTINCT users.full_name,",") AS teachers_name,count(DISTINCT aes.student_id) as total_student,count(DISTINCT aes1.student_id) as total_student_give_exam,sum(if(q.question_type_id=6,1,0)) as des_question')
-                                      ;
 
-                                      if($request->input('search.value')){
-                                        $examinations = $examinations->get();
-                                      }
+          if($request->status){
+            if($request->status == 'on') {
+
+              $examinations = $examinations->where('adm_tran_examination.examination_step_complete','on');
+            } else {
+              $examinations = $examinations->where('adm_tran_examination.examination_step_complete','off');
+            }
+          }
+
+          if($request->sort_by){
+            if($request->sort_by == 'date_asc') {
+              $examinations = $examinations->orderBy('adm_tran_examination.start_time', 'asc');
+            } else if($request->sort_by == 'date_dsc') {
+              $examinations = $examinations->orderBy('adm_tran_examination.start_time', 'desc');
+            } else {
+              $examinations = $examinations->orderBy('adm_tran_examination.start_time', 'desc');
+            }
+          }
+          else
+          {
+            $examinations = $examinations->orderBy('adm_tran_examination.start_time', 'desc');
+            $examinations = $examinations->orderBy('adm_tran_examination.examination_id', 'desc');
+          }
+
+
+          $examinations = $examinations->select('adm_tran_examination.*','ec.examination_configuration_id as exam_config_id')
+          ->selectRaw('aes.start_time as assigned_start_time, 
+          aes.end_at as assigned_end_time, 
+          ec.is_nat_exam_format, 
+          CASE WHEN adm_tran_examination.end_at < NOW()
+            THEN "complete" else adm_tran_examination.examination_step_complete END AS examination_step_complete_, 
+            CASE WHEN adm_tran_examination.status = "on" THEN "Generated" else "In Progress" END AS examination_status, count(DISTINCT aet.teacher_id) as total_teacher,GROUP_CONCAT(DISTINCT users.full_name,",") AS teachers_name,count(DISTINCT aes.student_id) as total_student,count(DISTINCT aes1.student_id) as total_student_give_exam,sum(if(q.question_type_id=6,1,0)) as des_question')
+          ;
+
+          if($request->input('search.value')){
+            $examinations = $examinations->get();
+          }
   
 
         return DataTables::of($examinations)
@@ -193,12 +193,19 @@ class TestGuardController extends Controller
                 return $btn;
               })
               ->addColumn('schedule_exam', function($row){
-                $btn = '<a class="btn btn-secondary btn-sm" href="javascript:void(0)">'. __('adminstaticword.Schedule').' '.__('adminstaticword.Now').'</a>';
+                $btn = '<a class="btn btn-primary btn-sm" href="'.route('testGuard.tabs.slot', $row->exam_config_id).'">'. __('adminstaticword.Schedule').' '.__('adminstaticword.Now').'</a>';
                 if($row->total_student) {
-                  $btn = (($row->start_time && $row->end_at) ? '<div>'.date("d-M-Y",strtotime($row->start_time)).' at '.date("h:i A",strtotime($row->start_time)).'</div><small class="text-muted">Ends on '. ((date("Y-m-d",strtotime($row->start_time)) == date("Y-m-d",strtotime($row->end_at))) ? 'same day' : date("d-M-Y",strtotime($row->end_at))).' at '.date("h:i A",strtotime($row->end_at)).'</small>' : '<a href="javascript:void(0);" class="btn btn-primary btn-sm form-open" data-id="'.$row->examination_id.'" data-action="'.route('testGuard.schedule_exam').'" data-title="'. __('adminstaticword.Schedule') .' '. __('adminstaticword.Now') .'">'. __('adminstaticword.Schedule') .' '. __('adminstaticword.Now') .'</a>');
+                  $btn = (($row->start_time && $row->end_at) ? '<div>'.date("d-M-Y",strtotime($row->start_time)).' at '.date("h:i A",strtotime($row->start_time)).'</div><small class="text-muted">Ends on '. ((date("Y-m-d",strtotime($row->start_time)) == date("Y-m-d",strtotime($row->end_at))) ? 'same day' : date("d-M-Y",strtotime($row->end_at))).' at '.date("h:i A",strtotime($row->end_at)).'</small>' : '<a href="javascript:void(0);" class="btn btn-primary btn-sm form-open" data-id="'.$row->examination_id.'" data-action="'.route('testGuard.tabs.slot', $row->exam_config_id).'" data-title="'. __('adminstaticword.Schedule') .' '. __('adminstaticword.Now') .'">'. __('adminstaticword.Schedule') .' '. __('adminstaticword.Now') .'</a>');
                 }
                 return $btn;
               })
+
+              ->addColumn('centre_btn', function($row){
+                $btn = '<a class="btn btn-secondary btn-sm" href="'.route('testGuard.tabs.centre', $row->exam_config_id).'">Centre</a>';                
+                return $btn;
+              })
+
+
               ->addColumn('assign_teacher', function($row){
 
               	$btn = '';
@@ -455,7 +462,7 @@ class TestGuardController extends Controller
 
 
               })
-              ->rawColumns(['name','assign_student','schedule_exam','assign_teacher','action'])
+              ->rawColumns(['name','assign_student','schedule_exam','centre_btn','assign_teacher','action'])
               ->make(true);
     } else {
       $this->data['order'] =  0;
