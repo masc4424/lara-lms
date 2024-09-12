@@ -37,7 +37,7 @@ class ReportsContoller extends Controller
         $this->data['status'] = isset($request->status) ? $request->status : NULL;
 
         $this->data['programs'] = ProgramModel::getClientProgram();
-        $this->data['terms'] = Terms::getUserTerms(Auth::User()->user_type);
+        $this->data['terms'] = Terms::getClientTerms(Auth::User()->user_type);
         $this->data['exam_types'] = ExaminationNameModel::where('is_active','y')->where('client_id',Auth::User()->client_id)->get(['examination_name_id','name']);
 
         /*Report data*/
@@ -330,7 +330,7 @@ class ReportsContoller extends Controller
             //dd($this->data['report_data']);
         }
         $this->data['programs'] = ProgramModel::getClientProgram();
-        $this->data['terms'] = Terms::getUserTerms(Auth::User()->user_type);
+        $this->data['terms'] = Terms::getClientTerms(Auth::User()->user_type);
 
         return view(view_admin.'.reports.student_activity_attandance', $this->data);
     }
@@ -395,7 +395,7 @@ class ReportsContoller extends Controller
             }
         }
         $this->data['programs'] = ProgramModel::getClientProgram();
-        $this->data['terms'] = Terms::getUserTerms(Auth::User()->user_type);
+        $this->data['terms'] = Terms::getClientTerms(Auth::User()->user_type);
         return view(view_admin.'.reports.student_activity_course_performance', $this->data);
     }
 
@@ -412,7 +412,7 @@ class ReportsContoller extends Controller
         $this->data['class_taken'] = 0;
         $this->data['low_attendance'] = 'N/A';
         $this->data['report_data'] = array();
-        $this->data['terms'] = Terms::getUserTerms(Auth::User()->user_type);
+        $this->data['terms'] = Terms::getClientTerms(Auth::User()->user_type);
         $this->data['teachers'] = User::getTeacher(Auth::User()->client_id);
 
         $this->data['reports_result'] = array();
@@ -481,7 +481,7 @@ class ReportsContoller extends Controller
         $this->data['class_taken'] = 0;
         $this->data['low_attendance'] = 'N/A';
         $this->data['report_data'] = array();
-        $this->data['terms'] = Terms::getUserTerms(Auth::User()->user_type);
+        $this->data['terms'] = Terms::getClientTerms(Auth::User()->user_type);
         $this->data['teachers'] = User::getTeacher(Auth::User()->client_id);
 
 
@@ -563,7 +563,7 @@ class ReportsContoller extends Controller
         ");
         } 
         $this->data['programs'] = ProgramModel::getClientProgram();
-        $this->data['terms'] = Terms::getUserTerms(Auth::User()->user_type);
+        $this->data['terms'] = Terms::getClientTerms(Auth::User()->user_type);
         return view(view_admin.'.reports.course_students', $this->data);
     }
 
@@ -625,7 +625,7 @@ class ReportsContoller extends Controller
                                                 ->get();
         }
         $this->data['programs'] = ProgramModel::getClientProgram();
-        $this->data['terms'] = Terms::getUserTerms(Auth::User()->user_type);
+        $this->data['terms'] = Terms::getClientTerms(Auth::User()->user_type);
         return view(view_admin.'.reports.course_teachers', $this->data);
     }
 
