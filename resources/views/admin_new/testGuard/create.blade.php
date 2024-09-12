@@ -311,5 +311,5 @@ function offlinehideShow()
 	
 }
 </script>
-<script src='{{asset(theme."assets/page/exam_configuration.js?v=".time())}}'></script>
+<script src='{{asset(theme."assets/page/testguard_exam_configuration.js?v=".time())}}'></script>
 @endsection  

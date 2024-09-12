@@ -13,18 +13,16 @@ use Validator;
 use Hash;
 
 use App\User;
-use App\Models\Api\AiAttendanceModel;
 
 class UserController extends BaseController
 {
-
 	protected $data;
 	private 	$client;
 
 	public function __construct()
 	{
 		$this->data = [];
-		$this->client = Client::find(2);
+		$this->client = Client::find(3);
 	}
 
 	public function updateProfileDetails(Request $request)
@@ -81,8 +79,6 @@ class UserController extends BaseController
 				$filename = time().'.'.$extension;
 				// File upload location
 				$location = AWS_PATH.'/profile_img/';
-        //Sync with AI
-        $response = AiAttendanceModel::syncProfileImageToAI(Auth::user()->id,$request->file('profile_image'));
 				// Upload file
 				$file->move($location,$filename);
 				// Remove if file exist
@@ -94,7 +90,6 @@ class UserController extends BaseController
 				//Update DB Data
 				$updateData = array(
 					'user_img' => $filename,
-          'user_img_sync_with_ai' => (isset($response['success']) && $response['success']) ? 'y' : 'n',
 					'updated_by' => Auth::user()->id
 				);
 				//Update Query
@@ -162,7 +157,7 @@ class UserController extends BaseController
 	}
 
 	public function getRoleList(Request $request)
-  	{
+  {
 	  try {
 	    $id = Auth::user()->id;
 	    $user_type = Auth::user()->user_type;
@@ -276,8 +271,8 @@ class UserController extends BaseController
 	  
 	}
 
-
-	public function submitRole(Request $request){
+	public function submitRole(Request $request)
+  {
 		$id = Auth::user()->id;
 	    $user_type = Auth::user()->user_type;
 	    $suppot_user_type = Auth::user()->suppot_user_type;
@@ -331,8 +326,5 @@ class UserController extends BaseController
       }
     
 	}
-
-
-
 
 }

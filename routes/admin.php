@@ -465,8 +465,8 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
 
             // TestGuard Slot
             Route::prefix('slot')->group(function (){
-                Route::get('/','testGuardslotController@index')->name('testGuard.tabs.slot');
-                Route::any('/create','testGuardslotController@create')->name('testGuard.tabs.slot.create');
+                Route::get('/{exam_xonfig_id}','testGuardslotController@index')->name('testGuard.tabs.slot');
+                Route::any('/{exam_xonfig_id}/create','testGuardslotController@create')->name('testGuard.tabs.slot.create');
                 Route::any('/update/{id}','testGuardslotController@update')->name('testGuard.tabs.slot.update');
                 Route::post('/delete','testGuardslotController@delete')->name('testGuard.tabs.slot.delete');
             });

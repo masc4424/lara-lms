@@ -1071,12 +1071,16 @@ class AjaxController extends Controller
 
     public function ckeditor_upload(Request $request)
     {
-        $base64image = $request->input('base64image');
+      $base64image = $request->input('base64image');
+      if(checkMailConfiguration('ckeditor_image_upload_as_base64') == 'y') {
+        $url = $base64image;
+      } else {
         $fileName = "cke-".time().".png";
         $path = public_path('ckeditor/' . $fileName);
         Image::make(file_get_contents($base64image))->save($path);
-        $url = asset('ckeditor/'.$fileName); 
-        return response()->json(['status'=>1, 'url'=> $url]);
+        $url = asset('ckeditor/'.$fileName);
+      }
+      return response()->json(['status'=>1, 'url'=> $url]);
     }
 
     
