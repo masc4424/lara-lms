@@ -75,6 +75,10 @@ Route::prefix('question')->group(function (){
     Route::any('/delete/{id}','QuestionController@delete')->name('question.delete');
 
     Route::post('/change-status','QuestionController@change_status')->name('question.change_status');
+
+
+    Route::any('/getCourseByProgramNew_for_question','QuestionController@getCourseByProgramNew_for_question')->name('question.getCourseByProgramNew_for_question');
+    
 });
 
 
@@ -549,6 +553,10 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
                 Route::get('/create','testGuardcentreController@create')->name('testGuard.tabs.centre.create');
                 Route::any('/update/{id}','testGuardcentreController@update')->name('testGuard.tabs.centre.update');
                 Route::post('/delete','testGuardcentreController@delete')->name('testGuard.tabs.centre.delete');
+            });
+
+            Route::prefix('exam-paper')->group(function (){
+                Route::get('/','testGuardExamPaperController@index')->name('testGuard.tabs.paper');
             });
         });
 
@@ -1253,6 +1261,9 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
 
             Route::any('/blukImportShowimportlogdata/{type}/{id}','BulkImportContoller@showimportlogdata')->name('bulkimport.showimportlogdata');
 
+
+            Route::any('/getCourseByProgramBulkImport','BulkImportContoller@getCourseByProgramBulkImport')->name('bulkimport.getCourseByProgramBulkImport');
+
         });
 
         Route::any('subcategory','SubcategoryController@index')->name('subcategory.index');
@@ -1405,6 +1416,7 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
         Route::any('/assign_exam_teacher_student/{id}','CourseContainExamSetupController@assignExamTeacherStudent')->name('course_contain_exam_setup.assignExamTeacherStudent');
 
         Route::any('/demo_exam/{id}','CourseContainExamSetupController@demoExam')->name('course_contain_exam_setup.demoExam');
+        Route::any('/re-allocate-student-exam/{id}/{cid}/{lid}','CourseContainExamSetupController@reAllocateStudentExam')->name('course_contain_exam_setup.reAllocateStudentExam');
     });
 
 

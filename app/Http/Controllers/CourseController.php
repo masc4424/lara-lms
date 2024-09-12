@@ -263,7 +263,7 @@ class CourseController extends Controller
       }
       $this->data['university_programs'] = UniversityProgramModel::getClientProgram($parentChildAccount);
       $this->data['programs'] = ProgramModel::getClientProgram();
-      $this->data['terms'] = Terms::getClientTerms();
+      $this->data['terms'] = Terms::getActiveCourseRelatedTerms();
       
       return view(view_admin.'.course.index',$this->data);
     }

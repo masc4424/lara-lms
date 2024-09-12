@@ -40,6 +40,7 @@ use App\Models\ExamScheduleModel;
 use App\Models\ExamScheduleDetailsModel;
 use App\UniversityProgramModel;
 use App\CommonModel;
+use App\AcademicStructureUserRoleModel;
 
 
 class AjaxController extends Controller
@@ -303,7 +304,8 @@ class AjaxController extends Controller
         $this->data['examination_name_list'] = ExaminationNameModel::getClientExaminationName();
         $this->data['question_categories_list'] = QuestionCategoriesModel::getCategoriesName();
 
-
+         $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+      $this->data['university_programs'] = UniversityProgramModel::getClientProgram($parentChildAccount);
 
         $this->data['program_list'] = ProgramModel::getActiveTermProgram();
 
@@ -1768,7 +1770,47 @@ class AjaxController extends Controller
         //dd($user);
         return response()->json($user);
     }
+    
 
+    public function getSemesterTypeSemListByProgram(Request $request)
+    {
+        $university_program_id = $request['university_program_id'];
+        $program = UniversityProgramModel::join('adm_mst_university_program_course as upc','upc.university_program_id','adm_mst_university_program.university_program_id')
+        ->join('adm_mst_university_program_course_semester as upcs','upcs.university_program_course_id','upc.university_program_course_id')
+        ->join('adm_mst_program as p','p.program_id','upcs.program_id')->where('upc.university_program_id', $university_program_id)->where('p.is_active','y');
+        $program = $program->pluck('p.name','p.program_id')->all();
+
+
+        return response()->json($program);
+    }
+
+    public function getFirstLoginAlert()
+    {
+      $data = array();
+      $results = AcademicStructureUserRoleModel::getMultipleRolesWithAccountStructure();
+      $success = false;
+      $user = DB::table('users')->where('id',Auth::User()->id)->first();
+      if($user->first_login=='n') {
+        $success = false;
+        $formHtml = '';
+      }
+      else if(isset($results))
+      {
+        DB::table('users')->where('id',Auth::User()->id)->where('first_login','y')->update(['first_login'=>'n']);
+        if(count($results)>1) {
+          $success = true;
+        }
+        foreach ($results as $item) {
+          if($item->unique_role_name == Auth::User()->last_login_role && $item->academic_struct_id == Auth::user()->last_login_auth_struct)
+          {
+            $data['role_name'] = $item->role_name;
+            $data['account_name'] = $item->account_name;
+          }
+        }
+        $formHtml = view('firstloginalert', $data)->render();
+      }
+			return \Response::json(['html'=>$formHtml,'success' => $success]);
+    }
 
     
 } 
