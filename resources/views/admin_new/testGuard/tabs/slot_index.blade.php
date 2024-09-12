@@ -1,14 +1,16 @@
 @extends(view_admin.'/layouts.master')
 
 
-@section('parent_title', __('adminstaticword.Examinations'))
-@section('parent_url', __('#'))
-
-
-@section('title', __('adminstaticword.testGuard'))
 @section('breadcrumbs')
-<li class="breadcrumb-item"> __('adminstaticword.slots')</li>
+<li class="breadcrumb-item">
+	<a href="javascript:void(0);">{{__('adminstaticword.Examinations')}}</a>
+</li>
+<li class="breadcrumb-item">
+	<a href={{route('testGuard')}}>{{'TestGUARD Exam'}}</a>
+</li>
 @endsection
+
+@section('title', __('adminstaticword.slot'))
 @section('body')
 
 
@@ -68,6 +70,9 @@
 </div>
 @endif
 
+<div class="chatify-d-flex chatify-justify-content-between chatify-align-items-center mb-2">
+  <a href="{{route('testGuard')}}" class="show-listView"><i class="fas fa-arrow-left"></i></a>
+</div>
 <div class="card text-center mb-3">
   <div class="card-body">
     <div class="d-flex flex-column align-items-center justify-content-center vh-50">
@@ -75,11 +80,9 @@
       <img src="{{ asset('images/default/no_slot.png') }}" alt="No Courses Assigned" class="img-fluid w-20 mb-4">
     </div>
     
-    @if(permissionCheck(['program_update','All Permission']))
-      <a href="" class="btn btn-primary waves-effect waves-light form-open" data-title="Add Slot" data-action="{{route('testGuard.tabs.slot.create', $exam_config_id)}}" data-bs-toggle="modal"> 
-          <i class="ti ti-plus me-1"></i> Slot 
-      </a>
-    @endif
+    <a href="" class="btn btn-primary waves-effect waves-light form-open" data-title="Add Slot" data-action="{{route('testGuard.tabs.slot.create', $exam_config_id)}}" data-bs-toggle="modal"> 
+        <i class="ti ti-plus me-1"></i> Slot 
+    </a>
   </div>
 </div>
 
@@ -87,11 +90,9 @@
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
       <h5 class="card-header">{{__('adminstaticword.slots')}}</h5>
-      @if(permissionCheck(['terms_create','All Permission']))
       <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('testGuard.tabs.slot.create', $exam_config_id)}}" data-title="Add Slot">
         <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.slots") }}
       </a>
-      @endif
     </div>
   </div>
 </div>
