@@ -28,6 +28,11 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 
 		Route::any('/containAjax','QuestionController@containAjax')->name('teacher.question.containAjax');
 
+		Route::get('/getCourseProgramNew/{university_program_id}','QuestionController@getCourseProgramNew')->name('teacher.question.getCourseProgramNew');
+
+
+		Route::any('/ajaxgetCourseByProgramNewforquestion','QuestionController@ajaxgetCourseByProgramNewforquestion')->name('teacher.question.ajaxgetCourseByProgramNewforquestion');
+
 
 
 		Route::any('/edit/{id}','QuestionController@edit')->name('teacher.question.edit');
@@ -309,6 +314,8 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 
 		Route::any('/assign_exam_teacher_student/{id}','CourseContainExamSetupController@assignExamTeacherStudent')->name('teacher.course_contain_exam_setup.assignExamTeacherStudent');
 		Route::any('/demo_exam/{id}','CourseContainExamSetupController@demoExam')->name('teacher.course_contain_exam_setup.demoExam');
+
+		Route::any('/re-allocate-student-exam/{id}/{cid}/{lid}','CourseContainExamSetupController@reAllocateStudentExam')->name('teacher.course_contain_exam_setup.reAllocateStudentExam');
 	});
 
 	/*//////////////////// Poll //////////////////////*/

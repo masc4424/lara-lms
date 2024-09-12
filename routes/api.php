@@ -94,12 +94,21 @@ Route::prefix('arivoo')->group(function (){
 		Route::get('getTeacherExam', 'Api\ExaminationController@getTeacherExam');
 
 
+		/* FAQ Teacher */
+		Route::get('getNotification', 'Api\NotificationController@getNotification');
+
+
 	});
 
 });
 
 Route::prefix('arivoo-ai')->group(function () {
 	Route::post('proctoringResponse', 'Api\Auth\ProctoringController@proctoringResponse');
+});
+
+Route::prefix('arivoo-testguard')->group(function (){
+  /* Authendication */
+	Route::post('login', 'TestGuardApi\Auth\LoginController@login');
 });
 
 

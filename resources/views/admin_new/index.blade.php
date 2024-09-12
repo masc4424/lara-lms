@@ -340,6 +340,21 @@ use Carbon\Carbon;
 
   // datatable (jquery)
   $(function () {
+    $.ajax({
+      headers: {
+        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+      },
+      url: "{{route('ajax.getFirstLoginAlert')}}",
+      type:"get",
+      dataType : "json",
+      success: function (data) {
+        if(data.success) {
+          $('.modal[data-id="firstLoginModal"] .modal-body').html(data.html);
+          $('.modal[data-id="firstLoginModal"]').modal('show');
+        }
+      }
+    });
+
     var dt_multilingual_table = $('.datatables-ajax');
 
     // Multilingual DataTable
