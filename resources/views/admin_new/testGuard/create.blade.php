@@ -31,7 +31,9 @@
     </ul>
 </div>
 @endif
-
+<div class="chatify-d-flex chatify-justify-content-between chatify-align-items-center">
+  <a href="{{route('testGuard')}}" class="show-listView"><i class="fas fa-arrow-left"></i></a>
+</div>
 <div class="row">
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mt-2 mb-4">
@@ -42,7 +44,7 @@
 <form id="validation-form" method="post" action="{{ route('testGuard.create') }}">
 	{{csrf_field()}} 	
 	<div id="wizard-validation" class="bs-stepper linear">
-		<div class="bs-stepper-header">
+		{{-- <div class="bs-stepper-header">
 			<div class="step active" data-target="#account-details-validation">
 				<button type="button" class="step-trigger" aria-selected="true">
 					<span class="bs-stepper-circle">1</span>
@@ -64,7 +66,7 @@
 					</span>
 				</button>
 			</div>
-		</div>
+		</div> --}}
 		<div class="bs-stepper-content">
 			<div class="row">
 				<div class="col-md-6 col-xs-12">

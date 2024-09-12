@@ -1,6 +1,12 @@
 'use strict';
 //Datatable
 $(function () {
+
+  loadDateTimePicker();
+	loadDateTimePickerDisablePreviousDay();
+	loadDatePicker();
+
+
   var dt_ajax_table = '.datatables-ajax';
   if ($(dt_ajax_table).length>0) {
     var page = $('.card-datatable').data('page'),
@@ -11,10 +17,17 @@ $(function () {
         searchPlaceholder: "Search "+page.toLowerCase()+" here",
       },
       columns: [
-        {data: 'sr_no', name: 'sr_no', width: '15%'},
+        {
+          data: 'sr_no',
+          name: 'sr_no',
+          width: '15%',
+          render: function (data, type, row, meta) {
+            return meta.row + meta.settings._iDisplayStart + 1;
+          }
+        },
         {data: 'name', name: 'name', width: '15%'},
-        {data: 'date', name: 'date', width: '15%'},
-        {data: 'time', name: 'time', width: '15%'},
+        {data: 'start_time', name: 'start_time', width: '15%'},
+        {data: 'end_at', name: 'end_at', width: '15%'},
         {data: 'action', name: 'action', width: '10%', orderable: false, searchable: false, className: "text-center"}
       ],
       columnDefs: [
@@ -42,95 +55,6 @@ $(function () {
     loadDT(dt_ajax_table, config);
   });
     
-
-  // Change Status
-  $(document).on('click', '.change-status', function() {
-    var id = $(this).data('id'),
-        status = $(this).data('inverse-status'),
-        ajaxUpdateStatusUrl = $(this).data('action');
-    if(id && status)
-    {
-      $.ajax({
-        headers: {
-        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-        },
-        type:"post",
-        url: ajaxUpdateStatusUrl,
-        dataType : "json",
-        data: {id:id,status:status},
-        success:function(response){
-          if(response.error) {
-            toastr.error(response.error);
-          } else { 
-            toastr.success(response.success);
-            loadDT(dt_ajax_table, config);
-          }
-        },
-        error: function(XMLHttpRequest, textStatus, errorThrown) {
-          toastr.error("Something went wrong! Please try again");
-        }
-      });
-    }   
-  })
-
-
-  $(document).on('click', '.change-admission', function() {
-    var id = $(this).data('id'),
-        status = $(this).data('inverse-status'),
-        ajaxUpdateStatusUrl_ad = $(this).data('action');
-    if(id && status)
-    {
-      $.ajax({
-        headers: {
-        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-        },
-        type:"post",
-        url: ajaxUpdateStatusUrl_ad,
-        dataType : "json",
-        data: {id:id,status:status},
-        success:function(response){
-          if(response.error) {
-            toastr.error(response.error);
-          } else { 
-            toastr.success(response.success);
-            loadDT(dt_ajax_table, config);
-          }
-        },
-        error: function(XMLHttpRequest, textStatus, errorThrown) {
-          toastr.error("Something went wrong! Please try again");
-        }
-      });
-    }   
-  });
-  
-  $(document).on('click', '.auto-assign-active-course', function() {
-    var id = $(this).data('id'),
-        ajaxUpdateStatusUrl = $(this).data('action');
-    if(id)
-    {
-      $.ajax({
-        headers: {
-        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-        },
-        type:"post",
-        url: ajaxUpdateStatusUrl,
-        dataType : "json",
-        data: {id:id},
-        success:function(response){
-          if(response.error) {
-            toastr.error(response.error);
-          } else { 
-            toastr.success(response.success);
-            loadDT(dt_ajax_table, config);
-          }
-        },
-        error: function(XMLHttpRequest, textStatus, errorThrown) {
-          toastr.error("Something went wrong! Please try again");
-        }
-      });
-    }   
-  });
-
   // on key up from input field
   $('input.dt-input').on('keyup', function () {
     filterColumn($(this).attr('data-column'), $(this).val());
@@ -184,42 +108,18 @@ $(function () {
   
   $('#validation-form').validate({
     rules: {
-      term_name: {
+      start_time: {
         required: true,
       },
-      semester_type_id: {
+      end_at: {
         required: true,
       },
-      academic_group_id: {
-        required: true,
-      },
-      academic_struct_id: {
-        required: true,
-      },
-      start_date: {
-        required: true,
-      },
-      end_date: {
-        required: true,
-      }
     },
-    messages: {
-      term_name: {
-        required: "Please enter a title for the term",
-      },
-      semester_type_id: {
-        required: "Select atleast one semester type",
-      },
-      academic_group_id: {
-        required: "Select atleast one group",
-      },
-      academic_struct_id: {
-        required: "Select atleast one level",
-      },
-      start_date: {
+    messages: {  
+      start_time: {
         required: "Choose term start date",
       },
-      end_date: {
+      end_at: {
         required: "Choose term end date",
       }
     },
@@ -263,6 +163,8 @@ $(function () {
           $('.modal[data-id="commonModal"] .modal-body').html(data.html);
           $('.modal[data-id="commonModal"]').modal('show');
           loadModalSelect2();
+          loadDateTimePicker();
+          loadDateTimePickerDisablePreviousDay();
           loadDatePicker();
         }
 

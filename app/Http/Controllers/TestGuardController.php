@@ -82,10 +82,394 @@ class TestGuardController extends Controller
       return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
     }
 
+    if ($request->ajax()) {
 
 
-    
-    return view(view_admin.'.testGuard.index');		
+      
+      $current_datetime = date('Y-m-d H:i:s');
+      $examType = $request->exam_type;
+      $examinations = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')
+                                      ->leftJoin('adm_tran_assign_exam_teacher as aet','aet.examination_id','adm_tran_examination.examination_id')
+                                      ->leftJoin('users','users.id','aet.teacher_id')
+                                      ->leftJoin('adm_tran_assign_exam_student as aes','aes.examination_id','adm_tran_examination.examination_id')
+                                      ->leftJoin('adm_tran_examination_question as eq','eq.examination_id','adm_tran_examination.examination_id')
+                                      ->leftJoin('adm_tran_assign_exam_student as aes1',function($join){
+                                      	$join->on('aes1.examination_id','adm_tran_examination.examination_id')
+                                      	->on('users.id','aes1.student_id')
+                                      	//->where('users.user_type','s')
+                                      	->whereNotNull('aes1.start_time');
+                                      })
+                                      ->leftJoin('adm_tran_question as q',function($join){
+                                        $join->on('q.question_id','eq.question_id')
+                                        ->where('q.question_type_id',6);
+                                      })
+                                      ->groupBy('adm_tran_examination.examination_id')
+                                      ->where('adm_tran_examination.exam_type',$examType)
+
+                                      ->where('ec.examination_schedule_id',null)
+                                      ->where('ec.examination_schedule_details_id',null)
+                                      ->where('ec.is_testgurad','y')
+
+                                      ->where('adm_tran_examination.client_id',Auth::User()->client_id);
+
+                                      if(Auth::User()->user_type != 'c' &&  RoleModel::where('name',Auth::User()->last_login_role)->first()->show_partial_data == 'y')
+                                      {
+                                        $examinations = $examinations->where('adm_tran_examination.created_by',Auth::User()->id);
+                                      }
+
+                                      if($request->exam_name)
+                                      {
+                                      	$examinations = $examinations->where('adm_tran_examination.name','like','%'.$request->exam_name.'%')
+                                      	->whereNotNull('adm_tran_examination.name');
+                                      }
+
+
+
+																      if($request->status){
+																        if($request->status == 'on') {
+
+																          $examinations = $examinations->where('adm_tran_examination.examination_step_complete','on');
+																        } else {
+																          $examinations = $examinations->where('adm_tran_examination.examination_step_complete','off');
+																        }
+																      }
+
+																      if($request->sort_by){
+																        if($request->sort_by == 'date_asc') {
+																          $examinations = $examinations->orderBy('adm_tran_examination.start_time', 'asc');
+																        } else if($request->sort_by == 'date_dsc') {
+																          $examinations = $examinations->orderBy('adm_tran_examination.start_time', 'desc');
+																        } else {
+																          $examinations = $examinations->orderBy('adm_tran_examination.start_time', 'desc');
+																        }
+																      }
+                                      else
+                                      {
+                                        $examinations = $examinations->orderBy('adm_tran_examination.start_time', 'desc');
+                                        $examinations = $examinations->orderBy('adm_tran_examination.examination_id', 'desc');
+                                      }
+
+
+                                      $examinations = $examinations->select('adm_tran_examination.*')
+                                      ->selectRaw('aes.start_time as assigned_start_time, 
+                                      aes.end_at as assigned_end_time, 
+                                      ec.is_nat_exam_format, 
+                                      CASE WHEN adm_tran_examination.end_at < NOW()
+                                       THEN "complete" else adm_tran_examination.examination_step_complete END AS examination_step_complete_, 
+                                       CASE WHEN adm_tran_examination.status = "on" THEN "Generated" else "In Progress" END AS examination_status, count(DISTINCT aet.teacher_id) as total_teacher,GROUP_CONCAT(DISTINCT users.full_name,",") AS teachers_name,count(DISTINCT aes.student_id) as total_student,count(DISTINCT aes1.student_id) as total_student_give_exam,sum(if(q.question_type_id=6,1,0)) as des_question')
+                                      ;
+
+                                      if($request->input('search.value')){
+                                        $examinations = $examinations->get();
+                                      }
+  
+
+        return DataTables::of($examinations)
+              ->addIndexColumn()
+              ->addColumn('name', function($row) {
+                $duration = !empty($row->duration) ? (int)$row->duration.' Mins' : '--';
+                $shortName = strlen($row->name) > 50 ? substr($row->name, 0, 50) . '...' : $row->name;
+                $btn = '<div>' . $shortName . '</div><small class="text-muted">' . __('adminstaticword.Duration') . ': ' . $duration . '</small>';
+                return $btn;
+              })
+              // ->addColumn('is_proctoring_exam', function($row){
+              //   $btn = '';
+              //   if($row->is_proctoring_exam == 'y')
+              //   {
+              //     $btn = "<span class='badge  bg-label-success'>YES</span>";
+              //   }
+              //   else
+              //   {
+              //     $btn = '<span class="badge  bg-label-danger">NO</span>';
+              //   }
+
+              //   return $btn;
+              // })
+              ->addColumn('assign_student', function($row){
+                $btn = '<a class="btn btn-secondary btn-sm" href="javascript:void(0)">'. __('adminstaticword.Assign').' '.__('adminstaticword.Now').'</a>';
+                if($row->is_examination_paper_generate == 'on') {
+                  $btn = ($row->total_student ? '<a href="'.route('testGuard.assignStudentExam',$row->examination_id).'"><i class="ti ti-point-filled text-success ti-sm"></i> '.$row->total_student.' '.__('adminstaticword.Assigned').'</a>' : '<a class="btn btn-primary btn-sm" href="'.route('testGuard.assignStudentExam',$row->examination_id).'">'. __('adminstaticword.Assign').' '.__('adminstaticword.Now').'</a>');
+                }
+                return $btn;
+              })
+              ->addColumn('schedule_exam', function($row){
+                $btn = '<a class="btn btn-secondary btn-sm" href="javascript:void(0)">'. __('adminstaticword.Schedule').' '.__('adminstaticword.Now').'</a>';
+                if($row->total_student) {
+                  $btn = (($row->start_time && $row->end_at) ? '<div>'.date("d-M-Y",strtotime($row->start_time)).' at '.date("h:i A",strtotime($row->start_time)).'</div><small class="text-muted">Ends on '. ((date("Y-m-d",strtotime($row->start_time)) == date("Y-m-d",strtotime($row->end_at))) ? 'same day' : date("d-M-Y",strtotime($row->end_at))).' at '.date("h:i A",strtotime($row->end_at)).'</small>' : '<a href="javascript:void(0);" class="btn btn-primary btn-sm form-open" data-id="'.$row->examination_id.'" data-action="'.route('testGuard.schedule_exam').'" data-title="'. __('adminstaticword.Schedule') .' '. __('adminstaticword.Now') .'">'. __('adminstaticword.Schedule') .' '. __('adminstaticword.Now') .'</a>');
+                }
+                return $btn;
+              })
+              ->addColumn('assign_teacher', function($row){
+
+              	$btn = '';
+              	if($row->des_question)
+              	{
+
+									$btn = '<a class="btn btn-secondary btn-sm" href="javascript:void(0)">'. __('adminstaticword.Assign').' '.__('adminstaticword.Now').'</a>';
+									if($row->total_student && $row->start_time && $row->end_at) {
+									$btn = ($row->total_teacher ? '<a href="'.route('testGuard.assignTeacherExam',$row->examination_id).'" title="'.$row->teachers_name.'"><i class="ti ti-point-filled text-success ti-sm"></i> '.$row->total_teacher.' '.__('adminstaticword.Assigned').'</a>' : '<a class="btn btn-primary btn-sm" href="'.route('testGuard.assignTeacherExam',$row->examination_id).'"  title="'.$row->teachers_name.'">'. __('adminstaticword.Assign') .' '.__('adminstaticword.Now') .'</a>');
+									}
+
+
+              	}
+          
+                return $btn;
+              })
+              ->addColumn('action', function($row){
+
+                if($row->exam_method == 'off')
+                {
+
+                  $btn = '<div class="d-inline-block">
+                  <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+                  <div class="dropdown-menu dropdown-menu-end m-0">
+                  ';
+
+                  if(permissionCheck(['exam_setup.off_line_paper_reviewer','All Permission']))
+                  {
+
+                    if($row->off_line_examination_paper_status == 'c')
+                    {
+                      $btn .=   '<div class="dropdown-divider"></div>
+                      <a href="'.route("testGuard.change_offline_paper_status",[$row->examination_id,'i']).'" class="text-primary dropdown-item">Re-Allocate Creater</a>'; 
+
+                      $btn .=   '<div class="dropdown-divider"></div>
+                      <a href="'.route("testGuard.change_offline_paper_status",[$row->examination_id,'rp']).'" class="text-primary dropdown-item">Select for Print Varification </a>'; 
+                    }
+                    else if($row->off_line_examination_paper_status == 'rp')
+                    {
+                      $btn .=   '<div class="dropdown-divider"></div>
+                      <a href="'.route("testGuard.change_offline_paper_status",[$row->examination_id,'wp']).'" class="text-primary dropdown-item">Complete To Print Varification</a>'; 
+
+                      $btn .=   '<div class="dropdown-divider"></div>
+                      <a href="'.route("testGuard.change_offline_paper_status",[$row->examination_id,'i']).'" class="text-primary dropdown-item">Re-Allocate Creater</a>'; 
+
+
+                      if($row->is_nat_exam_format == "y"){
+                        
+                        // PDF //
+                        $btn .=   '<div class="dropdown-divider"></div>
+                              <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'off',1]).'" class="text-primary dropdown-item">Download PDF Question Paper-1</a>';
+                        $btn .=   '<div class="dropdown-divider"></div>
+                        <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'off',2]).'" class="text-primary dropdown-item">Download PDF Question Paper-2</a>';  
+                        $btn .=   '<div class="dropdown-divider"></div>
+                        <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'off',3]).'" class="text-primary dropdown-item">Download PDF Question Paper-3</a>';  
+                        $btn .=   '<div class="dropdown-divider"></div>
+                        <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'off',4]).'" class="text-primary dropdown-item">Download PDF Question Paper-4</a>';  
+
+                        // DOC // 
+
+                        $btn .=   '<div class="dropdown-divider"></div>
+                              <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'doc_con_img',1]).'" class="text-primary dropdown-item">Download DOC Question Paper-1</a>';
+                        $btn .=   '<div class="dropdown-divider"></div>
+                        <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'doc_con_img',2]).'" class="text-primary dropdown-item">Download DOC Question Paper-2 </a>';
+                        $btn .=   '<div class="dropdown-divider"></div>
+                        <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'doc_con_img',3]).'" class="text-primary dropdown-item">Download DOC Question Paper-3</a>';
+                        $btn .=   '<div class="dropdown-divider"></div>
+                        <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'doc_con_img',4]).'" class="text-primary dropdown-item">Download DOC Question Paper-4</a>';
+
+                      }
+                      else
+                      {
+                        $btn .=   '<div class="dropdown-divider"></div>
+                        <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'off']).'" class="text-primary dropdown-item">Download PDF Question Paper</a>';  
+
+                        $btn .=   '<div class="dropdown-divider"></div>
+                        <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'doc']).'" class="text-primary dropdown-item">Download DOC Question Paper</a>';
+                      }
+
+                    }
+                    else if($row->off_line_examination_paper_status == 'wp')
+                    {
+
+                      $btn .=   '<div class="dropdown-divider"></div>
+                      <a href="'.route("testGuard.change_offline_paper_status",[$row->examination_id,'p']).'" class="text-primary dropdown-item">Print Complete</a>'; 
+
+                      $btn .=   '<div class="dropdown-divider"></div>
+                      <a href="'.route("testGuard.change_offline_paper_status",[$row->examination_id,'i']).'" class="text-primary dropdown-item">Re-Allocate Creater</a>'; 
+                    }
+
+                  }
+                  else
+                  {
+                     $btn .=   '<div class="dropdown-divider"></div>
+                      <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'off']).'" class="text-primary dropdown-item">View Question Paper</a>';
+                  }
+
+                  if(permissionCheck(['testGuard.off_line_paper_delete','All Permission']))
+                  {
+                    $btn .=   '<div class="dropdown-divider"></div>
+                    <form class="form-delete" id="form_delete_'.$row->examination_id.'" data-title="'.$row->name.'" action="'.route("testGuard.delete",$row->examination_id).'" method="post">
+                    '.csrf_field().'
+                    <button type="submit" class="dropdown-item text-danger">Delete</button>
+                    </form>';
+                  }
+
+                   $btn .=   '</div>
+                          </div>';
+
+                  if($row->off_line_examination_paper_status == 'i')
+                  {
+                    $btn.= '<a href="'.route("testGuard.edit",$row->examination_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+                  }
+                  else
+                  {
+                    if(permissionCheck(['exam_setup.off_line_paper_reviewer','All Permission']))
+                    {
+                      $btn.= '<a href="'.route("testGuard.edit",$row->examination_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+                    }
+                  }
+
+                  return $btn;
+                }
+                else
+                {
+
+
+
+                	$btn = '<div class="d-inline-block">
+                            <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+                            <div class="dropdown-menu dropdown-menu-end m-0">
+                              <form class="pre-process-examination" name="pre_process_examination" method="post" action="'.route("myexams.preprocessing",["slug" => str_slug($row->name),"id" => $row->examination_id]).'")">
+                                '.csrf_field().'
+                                <button type="submit" name="processed_examination" class="text-primary dropdown-item">Start Exam</button>
+                              </form>';
+
+                  if($row->assigned_start_time && $row->assigned_end_time==NULL)
+                  {
+                    $btn .= '<div class="dropdown-divider"></div><form class="pre-process-examination" name="pre_process_examination" method="post" action="'.Route("myexams.resume_exam",["slug" => str_slug($row->name),"id" => $row->examination_id]).'")">'.csrf_field().'<button type="submit" name="processed_examination" class="text-primary dropdown-item">Resume Exam</button></form>';
+                  }
+
+                  if($row->require_attendance_in_centre=='y')
+                  {
+                  //  $btn.= '<div class="dropdown-divider"></div><a href="javascript:void(0);" class="dropdown-item text-primary form-open" data-action="'.route('exam_setup.AttendanceInCenter',$row->examination_id).'" data-title="'. __("adminstaticword.Student").' '.__("adminstaticword.attendance_in_centre").'">'.__("adminstaticword.attendance_in_centre").'</a>';
+                  //  $btn.= '<div class="dropdown-divider"></div><a href="javascript:void(0);" class="dropdown-item text-primary form-open" data-action="'.route('exam_setup.RemoveAttendanceInCenter',$row->examination_id).'" data-title="'. __("adminstaticword.Student").' '.__("adminstaticword.Already").' '.__("adminstaticword.attended_in_centre").'">'.__("adminstaticword.Already").' '.__("adminstaticword.attended_in_centre").'</a>';
+
+
+
+                    $btn.= '<div class="dropdown-divider"></div><a class="dropdown-item text-primary" href="'.route('testGuard.AttendanceInCenterNew',$row->examination_id).'" data-title="'. __("adminstaticword.Student").' '.__("adminstaticword.attendance_in_centre").'">'.__("adminstaticword.attendance_in_centre").'</a>';
+
+
+                    $btn.= '<div class="dropdown-divider"></div><a class="dropdown-item text-primary" href="'.route('testGuard.RemoveAttendanceInCenterNew',$row->examination_id).'" data-title="'. __("adminstaticword.Student").' '.__("adminstaticword.Already").' '.__("adminstaticword.attended_in_centre").'">'.__("adminstaticword.Already").' '.__("adminstaticword.attended_in_centre").'</a>';
+
+
+                  }
+
+                  if($row->exam_method == 'on')
+                  {
+                    if(permissionCheck(['exam_setup.view_question_details','All Permission'])) {
+
+                    $btn .=   '<div class="dropdown-divider"></div>
+                              <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'woa']).'" class="text-primary dropdown-item">Questions Details</a>';
+                    }
+                    if(permissionCheck(['exam_setup.view_answer_details','All Permission'])) {
+
+                    $btn .=   '<div class="dropdown-divider"></div>
+                              <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'wa']).'" class="text-primary dropdown-item">Answer Paper</a>'; 
+                    }
+                  }
+                  else
+                  {
+                  
+                      if($row->is_nat_exam_format == "y"){
+                        
+                        // PDF //
+                        $btn .=   '<div class="dropdown-divider"></div>
+                              <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'off',1]).'" class="text-primary dropdown-item">Download PDF Question Paper-1</a>';
+                        $btn .=   '<div class="dropdown-divider"></div>
+                        <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'off',2]).'" class="text-primary dropdown-item">Download PDF Question Paper-2</a>';  
+                        $btn .=   '<div class="dropdown-divider"></div>
+                        <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'off',3]).'" class="text-primary dropdown-item">Download PDF Question Paper-3</a>';  
+                        $btn .=   '<div class="dropdown-divider"></div>
+                        <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'off',4]).'" class="text-primary dropdown-item">Download PDF Question Paper-4</a>';  
+
+                        // DOC // 
+
+                        $btn .=   '<div class="dropdown-divider"></div>
+                              <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'doc_con_img',1]).'" class="text-primary dropdown-item">Download DOC Question Paper-1</a>';
+                        $btn .=   '<div class="dropdown-divider"></div>
+                        <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'doc_con_img',2]).'" class="text-primary dropdown-item">Download DOC Question Paper-2</a>';
+                        $btn .=   '<div class="dropdown-divider"></div>
+                        <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'doc_con_img',3]).'" class="text-primary dropdown-item">Download DOC Question Paper-3</a>';
+                        $btn .=   '<div class="dropdown-divider"></div>
+                        <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'doc_con_img',4]).'" class="text-primary dropdown-item">Download DOC Question Paper-4</a>';
+
+                      } else {
+                        $btn .=   '<div class="dropdown-divider"></div>
+                              <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'off']).'" class="text-primary dropdown-item">Download PDF Question Paper</a>';  
+
+                        $btn .=   '<div class="dropdown-divider"></div>
+                              <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'doc']).'" class="text-primary dropdown-item">Download DOC Question Paper</a>';
+                      }
+
+                  }               
+
+                  if(permissionCheck(['exam_setup.view_student_result','All Permission'])) {
+
+                    $btn .=   '<div class="dropdown-divider"></div>
+                              <a href="'.route("myexams.adminResult",$row->examination_id).'" class="text-primary dropdown-item">Student Result</a>';                    
+                  
+                  }
+
+                           
+                  if(5 == 6)
+                  {
+                    $btn .=   '<div class="dropdown-divider"></div>
+                                <form class="form-delete" id="form_delete_'.$row->examination_id.'" data-title="'.$row->name.'" action="'.route("testGuard.delete",$row->examination_id).'" method="post">
+                                  '.csrf_field().'
+                                  <button type="submit" class="dropdown-item text-danger">Delete</button>
+                                </form>';
+                  }
+                  if($row->result_publish_type=='ba' && $row->result_process_status!='c')
+                  {
+                    $btn .=   '<div class="dropdown-divider"></div>
+                              <a href="'.route("testGuard.resultProcess",$row->examination_id).'" class="text-warning dropdown-item">Result Process</button></a>';
+                  }
+
+                  if(permissionCheck(['exam_setup.set_as_proctoring','All Permission'])) {
+
+                    $btn .= '<div class="dropdown-divider"></div>
+
+                    <a href="javascript:;" class="dropdown-item text-primary change-is_proctoring_exam" data-id="'.$row->examination_id.'" data-action="'.route('proctoring.change_is_proctoring_exam').'" data-inverse-status="'.($row->is_proctoring_exam=='n' ? "y" : "n").'">'.($row->is_proctoring_exam=='n' ? "Set as Proctoring Exam" : "Remove Proctoring Exam").'</a>';
+                  }
+
+
+
+                  $btn .=   '</div>
+                          </div>';
+                  if($row->total_student_give_exam == 0)
+                  {
+                    if(permissionCheck(['exam_setup.exam.edit','All Permission'])) {
+                      $btn.= '<a href="'.route("testGuard.edit",$row->examination_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+                    }
+                  }
+
+
+
+
+
+
+                  return $btn;
+
+                }
+
+
+              })
+              ->rawColumns(['name','assign_student','schedule_exam','assign_teacher','action'])
+              ->make(true);
+    } else {
+      $this->data['order'] =  0;
+      $this->data['dt_ajax_url'] = route('testGuard.getAjax');
+      $this->data['create_exam_btn'] = '<div class="create-btn"><a href="'.route('testGuard.create','exam').'" class="btn btn-primary" title="'.__('adminstaticword.create').' '.__('adminstaticword.Exam').'"><i class="fa fa-plus"></i> '. __('adminstaticword.create').' '. __('adminstaticword.Exam').'</a></div>';
+      $this->data['create_quiz_btn'] = '<div class="create-btn"><a href="'.route('testGuard.create','quiz').'" class="btn btn-primary" title="'.__('adminstaticword.create').' '.__('adminstaticword.Quiz').'"><i class="fa fa-plus"></i> '. __('adminstaticword.create').' '. __('adminstaticword.Quiz').'</a></div>';
+      $this->data['create_assignment_btn'] = '<div class="create-btn"><a href="'.route('testGuard.create','assignment').'" class="btn btn-primary" title="'.__('adminstaticword.create').' '.__('adminstaticword.Assignment').'"><i class="fa fa-plus"></i> '. __('adminstaticword.create').' '. __('adminstaticword.Assignment').'</a></div>';
+      $this->data['count_details'] = ExaminationModel::where('status','on')->select('exam_type',DB::raw('count(exam_type) as count_details'))->groupBy('exam_type')->orderByRaw( "FIELD(exam_type,'e','q','a')")->get();
+      $this->data['exam_schedule_ajax_url'] = route('testGuard.schedule_exam');
+      $this->data['exam_publish_ajax_url'] = route('testGuard.publishExam');
+
+      $this->data['courses'] = Course::getClientCourse();
+      return view(view_admin.'.testGuard.index',$this->data);
+    }
 	}
 
 	public function getAjax(Request $request)
@@ -306,7 +690,7 @@ class TestGuardController extends Controller
     }
     else
     {
-      $this->data['exam_config_ajax_url'] = route('exam_setup.examConfiguationAjax');
+      $this->data['exam_config_ajax_url'] = route('testGuard.examConfiguationAjax');
       $this->data['schedule_list'] = ExamScheduleModel::getScheduleList();
       return view(view_admin.'.exam_setup.template',$this->data);
     }
@@ -537,7 +921,7 @@ class TestGuardController extends Controller
             }
             else
             {
-              return \Response::json(['redirect_url' => Route('exam_setup.assignQuestionSelection',$examination_id), 'status' => 'true', 'success'=> trans('flash.Updated',['module'=>'Examination']), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>$request->input('name')])]);
+              return \Response::json(['redirect_url' => Route('testGuard'), 'status' => 'true', 'success'=> trans('flash.Updated',['module'=>'Examination']), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>$request->input('name')])]);
             }
 
           	
@@ -545,20 +929,20 @@ class TestGuardController extends Controller
           else
           {
             Session::flash('success',trans('flash.UpdatedSuccessfully'));
-            return redirect(Route('exam_setup.assignQuestionSelection',$examination_id));
+            return redirect(Route('testGuard'));
           }
         }
         else
         {
           Session::flash('error',trans('flash.AddErorr'));
-          return redirect(Route('exam_setup'));
+          return redirect(Route('testGuard'));
         }
       }
       catch(\Throwable  $e){ 
 
         DB::rollback(); 
         Session::flash('error',trans('flash.AddErorr'));
-        return redirect(Route('exam_setup'));
+        return redirect(Route('testGuard'));
       }
     }
 
@@ -583,12 +967,12 @@ class TestGuardController extends Controller
     } else if($this->data['per_info']->exam_type == 'a') {
       $this->data['exam_type_text'] = __('adminstaticword.Assignment');
     }
-    $this->data['exam_config_ajax_url'] = route('exam_setup.examConfiguationAjax');
+    $this->data['exam_config_ajax_url'] = route('testGuard.examConfiguationAjax');
     $this->data['schedule_list'] = ExamScheduleModel::getScheduleList();
 
     $this->data['schedule_details'] = ExamScheduleDetailsModel::getScheduleDetailsCourseBySchedule($this->data['per_info']->examination_schedule_id);
     //dd($this->data['schedule_details']);
-    return view(view_admin.'.exam_setup.edit',$this->data);
+    return view(view_admin.'.testGuard.edit',$this->data);
   }
 
   public function delete(Request $request,$examination_id)
@@ -683,7 +1067,7 @@ class TestGuardController extends Controller
 
     if($request->exam_config_type && $request->exam_template_type)
     {
-      $returnHTML = view(view_admin.'.exam_setup.exam_configuration', $this->data)->render();// or method that you prefere to return data + RENDER is the key here
+      $returnHTML = view(view_admin.'.testGuard.exam_configuration', $this->data)->render();
       return response()->json(array('success' => true, 'html'=>$returnHTML) );
     }
   	else
@@ -4873,14 +5257,14 @@ class TestGuardController extends Controller
 
             Session::flash('success',trans('flash.Deleted',['module'=>__('adminstaticword.attendance_in_centre')]));
             Session::flash('success_details',trans('flash.DeletedSuccessfully',['title'=>'Students']));
-            return redirect()->route('exam_setup.RemoveAttendanceInCenterNew',$examination_id);
+            return redirect()->route('testGuard.RemoveAttendanceInCenterNew',$examination_id);
 
 
         } else {
           //return \Response::json(['errors'=>'Please uncheck atleast one student']);
 
             Session::flash('error',trans('Please uncheck atleast one student'));
-            return redirect()->route('exam_setup.RemoveAttendanceInCenterNew',$examination_id);
+            return redirect()->route('testGuard.RemoveAttendanceInCenterNew',$examination_id);
 
 
         }
@@ -4964,9 +5348,9 @@ class TestGuardController extends Controller
         $this->data['examination_id'] = $examination_id;
         $this->data['title'] = __("adminstaticword.Student").' '.__("adminstaticword.Already").' '.__("adminstaticword.attended_in_centre");
 
-        $this->data['parent_url'] = route('exam_setup');
+        $this->data['parent_url'] = route('testGuard');
 
-        return view(view_admin.'.exam_setup.student_already_attendance_in_center_new',$this->data);
+        return view(view_admin.'.testGuard.student_already_attendance_in_center_new',$this->data);
     }    
   }
 
@@ -4988,7 +5372,7 @@ class TestGuardController extends Controller
 
             Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.attendance_in_centre')]));
             Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>'Students']));
-            return redirect()->route('exam_setup.AttendanceInCenterNew',$examination_id);
+            return redirect()->route('testGuard.AttendanceInCenterNew',$examination_id);
 
 
         }
@@ -4997,7 +5381,7 @@ class TestGuardController extends Controller
           //return \Response::json(['errors'=>'Please check atleast one student']);
 
           Session::flash('error',trans('Please check atleast one student'));
-          return redirect()->route('exam_setup.AttendanceInCenterNew',$examination_id);
+          return redirect()->route('testGuard.AttendanceInCenterNew',$examination_id);
         }
       }
       catch(Exception $e) {
@@ -5078,9 +5462,9 @@ class TestGuardController extends Controller
         $this->data['examination_id'] = $examination_id;
         $this->data['title'] = __("adminstaticword.Student").' '.__("adminstaticword.attendance_in_centre");
 
-        $this->data['parent_url'] = route('exam_setup');
+        $this->data['parent_url'] = route('testGuard');
 
-        return view(view_admin.'.exam_setup.student_attendance_in_centernew',$this->data);
+        return view(view_admin.'.testGuard.student_attendance_in_centernew',$this->data);
     }
     
   }

@@ -75,10 +75,6 @@ Route::prefix('question')->group(function (){
     Route::any('/delete/{id}','QuestionController@delete')->name('question.delete');
 
     Route::post('/change-status','QuestionController@change_status')->name('question.change_status');
-
-
-    Route::any('/getCourseByProgramNew_for_question','QuestionController@getCourseByProgramNew_for_question')->name('question.getCourseByProgramNew_for_question');
-    
 });
 
 
@@ -540,16 +536,16 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
 
             // TestGuard Slot
             Route::prefix('slot')->group(function (){
-                Route::get('/{exam_xonfig_id}','testGuardslotController@index')->name('testGuard.tabs.slot');
-                Route::any('/{exam_xonfig_id}/create','testGuardslotController@create')->name('testGuard.tabs.slot.create');
-                Route::any('/update/{id}','testGuardslotController@update')->name('testGuard.tabs.slot.update');
-                Route::post('/delete','testGuardslotController@delete')->name('testGuard.tabs.slot.delete');
+                Route::get('/{exam_config_id}', 'TestGuardslotController@index')->name('testGuard.tabs.slot');
+                Route::any('/{exam_config_id}/create', 'TestGuardslotController@create')->name('testGuard.tabs.slot.create');
+                Route::any('/{exam_config_id}/update', 'TestGuardslotController@update')->name('testGuard.tabs.slot.update');
+                Route::post('/{exam_config_id}/delete', 'TestGuardslotController@delete')->name('testGuard.tabs.slot.delete');
             });
-
+            
             // TestGuard Centre
             Route::prefix('centre')->group(function (){
-                Route::get('/','testGuardcentreController@index')->name('testGuard.tabs.centre');
-                Route::get('/create','testGuardcentreController@create')->name('testGuard.tabs.centre.create');
+                Route::get('/{exam_xonfig_id?}','testGuardcentreController@index')->name('testGuard.tabs.centre');
+                Route::any('/create/{exam_xonfig_id?}','testGuardcentreController@create')->name('testGuard.tabs.centre.create');
                 Route::any('/update/{id}','testGuardcentreController@update')->name('testGuard.tabs.centre.update');
                 Route::post('/delete','testGuardcentreController@delete')->name('testGuard.tabs.centre.delete');
             });
@@ -1256,9 +1252,6 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
 
             Route::any('/blukImportShowimportlogdata/{type}/{id}','BulkImportContoller@showimportlogdata')->name('bulkimport.showimportlogdata');
 
-
-            Route::any('/getCourseByProgramBulkImport','BulkImportContoller@getCourseByProgramBulkImport')->name('bulkimport.getCourseByProgramBulkImport');
-
         });
 
         Route::any('subcategory','SubcategoryController@index')->name('subcategory.index');
@@ -1411,7 +1404,6 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
         Route::any('/assign_exam_teacher_student/{id}','CourseContainExamSetupController@assignExamTeacherStudent')->name('course_contain_exam_setup.assignExamTeacherStudent');
 
         Route::any('/demo_exam/{id}','CourseContainExamSetupController@demoExam')->name('course_contain_exam_setup.demoExam');
-        Route::any('/re-allocate-student-exam/{id}/{cid}/{lid}','CourseContainExamSetupController@reAllocateStudentExam')->name('course_contain_exam_setup.reAllocateStudentExam');
     });
 
 

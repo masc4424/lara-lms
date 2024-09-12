@@ -1,7 +1,14 @@
 @extends(view_admin.'/layouts.master')
-@section('parent_url', route('exam_setup'))
-@section('parent_title', __('adminstaticword.Examination').' '. __('adminstaticword.Center'))
-@section('title',$per_info->name)
+@section('breadcrumbs')
+<li class="breadcrumb-item">
+	<a href="javascript:void(0);">{{__('adminstaticword.Examinations')}}</a>
+</li>
+<li class="breadcrumb-item">
+	<a href={{route('testGuard')}}>{{'TestGUARD Exam'}}</a>
+</li>
+@endsection
+
+@section('title','Assign Students')
 @section('body')
 
 
@@ -18,6 +25,9 @@
 </div>
 @endif
 
+<div class="chatify-d-flex chatify-justify-content-between chatify-align-items-center">
+  <a href="{{route('testGuard')}}" class="show-listView"><i class="fas fa-arrow-left"></i></a>
+</div>
 <div class="row">
   <div class="col-12">
     <div class="card">
