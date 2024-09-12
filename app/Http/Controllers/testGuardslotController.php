@@ -66,7 +66,7 @@ use App\CommonModel;
 
 
 
-class testGuardslotController extends Controller
+class TestGuardslotController extends Controller
 {
   
 	/*
@@ -75,7 +75,7 @@ class testGuardslotController extends Controller
 	* @return \Illuminate\Http\Response
 	*/
 
-  public function index(Request $request)
+  public function index(Request $request, $exam_config_id = null)
   {
     if($request->ajax()) {
       try {
@@ -115,46 +115,48 @@ class testGuardslotController extends Controller
           return null;
       }
     } else {
-      return view(view_admin.'.testGuard.tabs.slot_index');		
+      $this->data['exam_config_id'] = $exam_config_id;
+      return view(view_admin.'.testGuard.tabs.slot_index', $this->data);		
     }
   }
 
-  public function create(Request $request)
+  public function create(Request $request, $exam_config_id = null)
   {
       
-      if ($request->isMethod('post')) {
-          $rules = [
-              
-          ];
+    if ($request->isMethod('post')) {
+        //dd($request->all());
+        $rules = [
+            
+        ];
 
-          $validator = Validator::make($request->all(), $rules);
-          if ($validator->fails()) {
-              // dd(123);
-              return response()->json(['errors' => $validator->errors()]);
-          } else {
-              DB::beginTransaction();
-              try {
-                  
-                  
-                  DB::commit();
+        $validator = Validator::make($request->all(), $rules);
+        if ($validator->fails()) {
+            // dd(123);
+            return response()->json(['errors' => $validator->errors()]);
+        } else {
+            DB::beginTransaction();
+            try {
+                
+                
+                DB::commit();
 
-                  return response()->json([
-                      'status' => 'true',
-                      'success' => trans('flash.Added', ['module' => __('adminstaticword.slots')]),
-                      'success_details' => trans('flash.AddedSuccessfully'),
-                  ]);
+                return response()->json([
+                    'status' => 'true',
+                    'success' => trans('flash.Added', ['module' => __('adminstaticword.slots')]),
+                    'success_details' => trans('flash.AddedSuccessfully'),
+                ]);
 
-              } catch (Exception $e) {
-                  dd($e);
-                  DB::rollback();
-                  \Log::error('Creation error: ' . $e->getMessage());
-                  return response()->json(['error' => $e->getMessage()], 500);
-              }
-          }
-      } else {
-          $formHtml = view(view_admin.'.testGuard.tabs.slot_form')->render();
-          return response()->json(['html' => $formHtml, 'action' => route('testGuard.tabs.slot.create')]);
-      }
+            } catch (Exception $e) {
+                dd($e);
+                DB::rollback();
+                \Log::error('Creation error: ' . $e->getMessage());
+                return response()->json(['error' => $e->getMessage()], 500);
+            }
+        }
+    } else {
+        $formHtml = view(view_admin.'.testGuard.tabs.slot_form')->render();
+        return response()->json(['html' => $formHtml, 'action' => route('testGuard.tabs.slot.create', $exam_config_id)]);
+    }
   }
 
   public function update(Request $request, $id)
