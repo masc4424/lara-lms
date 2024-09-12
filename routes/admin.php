@@ -75,10 +75,6 @@ Route::prefix('question')->group(function (){
     Route::any('/delete/{id}','QuestionController@delete')->name('question.delete');
 
     Route::post('/change-status','QuestionController@change_status')->name('question.change_status');
-
-
-    Route::any('/getCourseByProgramNew_for_question','QuestionController@getCourseByProgramNew_for_question')->name('question.getCourseByProgramNew_for_question');
-    
 });
 
 
@@ -459,85 +455,13 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
 
         Route::prefix('testGuard')->group(function (){
             Route::get('/','TestGuardController@index')->name('testGuard');
+
             Route::any('/preview-exam-paper', 'TestGuardController@view_exam_paper')->name('testGuard.view_exam_paper');
-            Route::get('/getAjax','TestGuardController@getAjax')->name('testGuard.getAjax');
-
-            Route::any('/create-online/{type}','TestGuardController@createOnline')->name('testGuard.create-online');
-
+        
             Route::any('/create','TestGuardController@create')->name('testGuard.create');
 
-            Route::any('/change_offline_paper_status/{exam_id}/{status}/{approve_status}/{final_approval?}','TestGuardController@changeOfflinePaperStatus')->name('testGuard.change_offline_paper_status');
-
-            Route::any('/template','TestGuardController@template')->name('testGuard.template');
-            
-            Route::any('/edit/{id}','TestGuardController@edit')->name('testGuard.edit');
-            
-            Route::get('/exam-configuration','TestGuardController@examConfiguationAjax')->name('testGuard.examConfiguationAjax');
-
-            Route::any('/assign-questionSelection/{id}/{cofig_dtail_id?}/{type?}','TestGuardController@assignQuestionSelection')->name('testGuard.assignQuestionSelection');
-
-            Route::any('/QuestionLebelCreate','TestGuardController@QuestionLebelCreate')->name('testGuard.QuestionLebelCreate');
-            Route::any('/assignOfflineQuestion','TestGuardController@assignOfflineQuestion')->name('testGuard.assignOfflineQuestion');
-
-            Route::any('/create_offline_questionPaper','TestGuardController@create_offline_questionPaper')->name('testGuard.create_offline_questionPaper');
-
-            Route::any('/assign-questionSelection-offline/{id}/{cofig_dtail_id?}/{sl_id?}/{leble_id?}/{type?}','TestGuardController@assignQuestionSelectionOffline')->name('testGuard.assignQuestionSelectionOffline');
-
-            Route::any('/add-questionSelection/{id}','TestGuardController@addQuestionSelection')->name('testGuard.addQuestionSelection');
-
-            Route::any('/attendance-in-center/{id}','TestGuardController@attendance_in_centre')->name('testGuard.AttendanceInCenter');
-            Route::any('/remove-attendance-in-center/{id}','TestGuardController@remove_attendance_in_centre')->name('testGuard.RemoveAttendanceInCenter');
-
-            Route::any('/remove_attendance_in_center_new/{id}','TestGuardController@remove_attendance_in_centre_new')->name('testGuard.RemoveAttendanceInCenterNew');
-
-            Route::any('/attendance_in_center_new/{id}','TestGuardController@attendance_in_centre_new')->name('testGuard.AttendanceInCenterNew');
-
-            Route::get('/getAjaxQuestion/{id}','TestGuardController@getAjaxQuestion')->name('testGuard.getAjaxQuestion');
-
-            Route::any('/remove_exam_question/{id}','TestGuardController@removeExamQuestion')->name('testGuard.removeExamQuestion');
-
-            Route::any('/remove_exam_question_lebel/{id}','TestGuardController@removeExamQuestionLebel')->name('testGuard.removeExamQuestionLebel');
-
-            Route::any('/remove_exam_question_sl/{id}','TestGuardController@removeExamQuestionSl')->name('testGuard.removeExamQuestionSl');
-
-            Route::any('/delete/{id}','TestGuardController@delete')->name('testGuard.delete');
-            
             Route::any('/assign_student_exam/{id}','TestGuardController@assignStudentExam')->name('testGuard.assignStudentExam');
 
-            Route::any('/student_reset_exam/{assign_exam_student_id}','TestGuardController@student_reset_exam')->name('testGuard.student_reset_exam');
-
-            Route::any('/getSssignStudentExamAjax/{id}','TestGuardController@getSssignStudentExamAjax')->name('testGuard.getSssignStudentExamAjax');
-
-            Route::any('/newSssignStudentExamAjax/{id}','TestGuardController@newSssignStudentExamAjax')->name('testGuard.newSssignStudentExamAjax');
-
-            Route::any('/assign_teacher_exam/{id}','TestGuardController@assignTeacherExam')->name('testGuard.assignTeacherExam');
-
-            Route::any('/assign_teacher_exam_delete/{id}','TestGuardController@assignTeacherExamDelete')->name('testGuard.assignTeacherExamDelete');
-
-            Route::any('/assign_teacher_exam_delete_details/{id}','TestGuardController@assignTeacherExamDetails')->name('testGuard.assignTeacherExamDetails');
-
-            Route::any('/assignTeacherExamDetailsAjax/{id}','TestGuardController@assignTeacherExamDetailsAjax')->name('testGuard.assignTeacherExamDetailsAjax');
-            Route::any('/newassignTeacherExamDetailsAjax/{id}','TestGuardController@newassignTeacherExamDetailsAjax')->name('testGuard.newassignTeacherExamDetailsAjax');
-
-            Route::any('/getSssignTeacherExamAjax/{id}','TestGuardController@getSssignTeacherExamAjax')->name('testGuard.getSssignTeacherExamAjax');
-
-            Route::any('/newSssignTeacherExamAjax/{id}','TestGuardController@newSssignTeacherExamAjax')->name('testGuard.newSssignTeacherExamAjax');
-
-            Route::prefix('schedule-exam')->group(function (){
-                Route::any('/','TestGuardController@schedule_exam')->name('testGuard.schedule_exam');
-                Route::any('/update','TestGuardController@schedule_exam_update')->name('testGuard.schedule_exam.update');
-            });
-
-            Route::any('/result-process/{examination_id}','ExamSetupController@resultProcess')->name('testGuard.resultProcess');
-            
-            Route::prefix('publish-exam')->group(function (){
-                Route::any('/','TestGuardController@publish_exam')->name('testGuard.publish_exam');
-                Route::any('/update','TestGuardController@publishExamAjax')->name('testGuard.publishExam');
-            });
-
-            Route::any('/assign_exam_teacher_student/{id}','TestGuardController@assignExamTeacherStudent')->name('testGuard.assignExamTeacherStudent');
-
-            Route::any('/demo_exam/{id}','TestGuardController@demoExam')->name('testGuard.demoExam');
 
             // TestGuard Slot
             Route::prefix('slot')->group(function (){
@@ -555,9 +479,11 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
                 Route::post('/delete','testGuardcentreController@delete')->name('testGuard.tabs.centre.delete');
             });
 
+            //TestGuard Exam Paper
             Route::prefix('exam-paper')->group(function (){
                 Route::get('/','testGuardExamPaperController@index')->name('testGuard.tabs.paper');
             });
+
         });
 
         Route::prefix('exam_setup')->group(function (){
@@ -1261,9 +1187,6 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
 
             Route::any('/blukImportShowimportlogdata/{type}/{id}','BulkImportContoller@showimportlogdata')->name('bulkimport.showimportlogdata');
 
-
-            Route::any('/getCourseByProgramBulkImport','BulkImportContoller@getCourseByProgramBulkImport')->name('bulkimport.getCourseByProgramBulkImport');
-
         });
 
         Route::any('subcategory','SubcategoryController@index')->name('subcategory.index');
@@ -1416,7 +1339,6 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
         Route::any('/assign_exam_teacher_student/{id}','CourseContainExamSetupController@assignExamTeacherStudent')->name('course_contain_exam_setup.assignExamTeacherStudent');
 
         Route::any('/demo_exam/{id}','CourseContainExamSetupController@demoExam')->name('course_contain_exam_setup.demoExam');
-        Route::any('/re-allocate-student-exam/{id}/{cid}/{lid}','CourseContainExamSetupController@reAllocateStudentExam')->name('course_contain_exam_setup.reAllocateStudentExam');
     });
 
 
