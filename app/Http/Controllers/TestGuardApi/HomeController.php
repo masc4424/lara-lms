@@ -37,13 +37,13 @@ class HomeController extends BaseController
       foreach($results['schedules'] as $result)
       {
         $this->data['schedules'][] = array(
-          'exam_id'             => $result->examination_id,
-          'exam_name'           => $result->name,
-          'exam_type'           => $result->exam_type,
-          'start_datetime'      => $result->start_time,
-          'end_datetime'        => $result->end_at,
-          'duration'            => $result->duration,
-          'allocated_students'  => $result->allocated_students
+          'exam_id'             => (string)$result->examination_id,
+          'exam_name'           => (string)$result->name,
+          'exam_type'           => (string)$result->exam_type,
+          'start_datetime'      => (string)$result->start_time,
+          'end_datetime'        => (string)$result->end_at,
+          'duration'            => (string)$result->duration,
+          'allocated_students'  => (string)$result->allocated_students
         );
       }
       return $this->sendResponse($this->data,'', 'array');
