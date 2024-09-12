@@ -4,7 +4,7 @@
       <div class="form-group">
         <label class="form-label" for="start_time">Publish Date<span class="text-danger">*</span></label>
         <div class="input-group datetimepicker datetimepicker-disable-past" id="datepickerStart" data-enddatepicker=".end-datepicker">
-          <input type="text" id="start_time" name="start_time" class="form-control" placeholder="DD-MM-YYYY" autocomplete="off" data-input required="required">
+          <input type="text" id="start_time" name="start_time" class="form-control" placeholder="DD-MM-YYYY" autocomplete="off" data-input value="{{ isset($row) ? $row->start_time : '' }}">
           <span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span>
         </div>
       </div>
@@ -16,7 +16,7 @@
         <div class="form-group">
           <label class="form-label" for="end_at">End Date<span class="text-danger">*</span></label>
             <div class="input-group has-end-datetimepicker datetimepicker datetimepicker-disable-past" id="datepickerStart" data-enddatepicker=".end-datepicker">
-              <input type="text" id="end_at" name="end_at" class="form-control" placeholder="DD-MM-YYYY"  autocomplete="off" data-input required="required">
+              <input type="text" id="end_at" name="end_at" class="form-control" placeholder="DD-MM-YYYY"  autocomplete="off" data-input value="{{ isset($row) ? $row->end_at : '' }}">
               <span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span>
             </div>
         </div>
