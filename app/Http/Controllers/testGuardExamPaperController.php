@@ -92,7 +92,7 @@ class testGuardExamPaperController extends Controller
 
                   ->addColumn('action', function($row) {
                     $btn = '<a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open m-2" data-action="" data-title="">Add questions</a>';
-                    $btn .= '<a href="javascript:void(0);" class="btn btn-secondary waves-effect waves-light form-open m-2" data-action="" data-title="">Preview</a>';
+                    $btn .= '<a href="' . route('testGuard.view_exam_paper') . '" class="btn btn-secondary waves-effect waves-light form-open m-2" data-action="" data-title="">Preview</a>';
                     return $btn;
                   })
                   ->rawColumns(['action'])
