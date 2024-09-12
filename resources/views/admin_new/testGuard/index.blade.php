@@ -175,7 +175,7 @@
               <td style="width: 5%;"><input type="checkbox" class="form-check-input"></td>
               <td style="width: 15%;">IBPS PO - Institute of Banking Personnel Selection Probationary Officer Exam</td>
               <td style="width: 15%;">
-                <a href="{{route('testGuard.tabs.slot')}}" class="btn btn-primary waves-effect waves-light" data-action="{{route('testGuard.tabs.slot')}}" data-title="">
+                <a href="{{route('testGuard.tabs.slot','133')}}" class="btn btn-primary waves-effect waves-light" data-action="{{route('testGuard.tabs.slot','133')}}" data-title="">
                   Schedule
                 </a>
               </td>

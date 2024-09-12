@@ -448,7 +448,7 @@ class TestGuardController extends Controller
   }
 
   public function view_exam_paper(Request $request)
-    {
+  {
         return view(view_admin.'.testGuard.view_exam_paper');
   }
 
