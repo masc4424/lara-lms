@@ -21,7 +21,6 @@ $(function () {
 
       ],
       columnDefs  : [
-
         {
           targets: 0,
           searchable: false,
@@ -30,7 +29,7 @@ $(function () {
             return '<input type="checkbox" class="dt-checkboxes form-check-input" name="question_id["'+full.question_id+'"]" value="'+full.question_id+'">';
           },
           checkboxes: {
-            selectRow: true,
+            selectRow: false,
             selectAllRender: '<input type="checkbox" class="form-check-input">'
           }
         },
@@ -71,7 +70,7 @@ $(function () {
             return '<input type="checkbox" class="dt-checkboxes form-check-input" name="question_id['+full.question_id+']" value="'+full.question_id+'">';
           },
           checkboxes: {
-            selectRow: true,
+            selectRow: false,
             selectAllRender: '<input type="checkbox" class="form-check-input">'
           }
         },
