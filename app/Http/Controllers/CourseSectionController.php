@@ -142,7 +142,7 @@ class CourseSectionController extends Controller
                                           });
                                         }  
                                       })
-                                      ->leftJoin('users','users.id','cu.user_id')
+                                      ->leftJoin('adm_tran_academic_struct','users.id','cu.user_id')
                                       ->where('cu.client_id',Auth::user()->client_id)
                                       ->where('cu.course_id',$id)
                                       ->groupBy('cu.section_id')

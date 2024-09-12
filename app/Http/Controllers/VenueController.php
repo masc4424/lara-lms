@@ -45,9 +45,16 @@ class VenueController extends Controller
       try
       {
         sleep(1);
-          $venue = VenueModel::where('client_id','=',Auth::User()->client_id)->orderBy('venue_id', 'desc');
+          $venue = VenueModel::leftJoin('adm_tran_academic_struct as as','as.academic_struct_id','adm_tran_venue.account_struct_id')
+          ->where('adm_tran_venue.client_id','=',Auth::User()->client_id)
+          ->select(['adm_tran_venue.*','as.name as academic_struct'])
+          ->orderBy('adm_tran_venue.venue_id', 'desc');
           return DataTables::of($venue)
           ->addIndexColumn()
+          ->addColumn('center', function($row){
+                $name = ''.$row->academic_struct.'';
+                return $name;
+              })
           ->addColumn('action', function($row){
             $btn = '';
             if(permissionCheck(['venue_update','venue_delete','All Permission'])) {
@@ -69,7 +76,7 @@ class VenueController extends Controller
             }
             return $btn;
           })
-          ->rawColumns(['action'])
+          ->rawColumns(['action','center'])
           ->make(true);
 
       }
@@ -116,29 +123,26 @@ class VenueController extends Controller
     if(!permissionCheck(['venue_create', 'All Permission'])){
       return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
     }
-    if($request->isMethod('post')) {
+      if($request->isMethod('post'))
+      {
         $data = [
+          'account_struct_id' => 'required',
           'venue_name' => 'required',
-          'pin' => 'required|digits:6|regex:/^[0-9]{6}$/',
+          'code' => 'required',
           'total_capacity' => 'required|numeric|digits_between:1,6',
-          'phone' => 'required|regex:/^[0-9]{10}$/',
-          'email' => 'required|email',
-          'altenative_phone' => 'nullable|regex:/^[0-9]{10}$/',
-          'camera_id' => 'nullable',
-          'rfid_id' => 'nullable',
+        //  'pin' => 'required|digits:6|regex:/^[0-9]{6}$/',
+          
+       //   'phone' => 'required|regex:/^[0-9]{10}$/',
+       //   'email' => 'required|email',
+       //   'altenative_phone' => 'nullable|regex:/^[0-9]{10}$/',
+       //   'camera_id' => 'nullable',
+        //  'rfid_id' => 'nullable',
         ];
         $validator = Validator::make($request->all(),$data, [
           'pin.required' => 'The pin code is required.',
           'pin.digits' => 'The pin code must be exactly 6 digits.',
           'pin.regex' => 'The pin code must contain only numbers.',
         ]);
-        /*Check is name is quniue*/
-     /*   if(AcademicGroupModel::where('client_id',Auth::User()->client_id)->where('name',$request->name)->count())
-        {
-          $validator->after(function ($validator){
-            $validator->errors()->add('Already exist', 'Name already exist');
-          });
-        }*/
         if($validator->fails()) {
            return back()->withErrors($validator)->withInput();
         }
@@ -155,22 +159,25 @@ class VenueController extends Controller
             $data = new VenueModel();
             $data->name = $request['venue_name'];
             $data->code = $request['code'];
-            $data->code_numeric = $request['code_numeric'];
+            $data->code_numeric = isset($request['code_numeric']) ? $request['code_numeric'] : '';
             $data->total_capacity = $request['total_capacity'];
-            $data->contact_person = $request['contact_person'];
-            $data->phone = $request['phone'];
-            $data->altenative_phone = $request['altenative_phone'];
-            $data->email = $request['email'];
-            $data->alternative_email = $request['alternative_email'];
-            $data->country = $request['country_id'];
-            $data->state_id = $request['state_id'];
-            $data->city = $request['city_id'];
-            $data->pincode = $request['pin'];
-            $data->address_1 = $request['address'];
-            $data->is_active = $request['is_active'];
+            $data->contact_person = isset($request['contact_person']) ? $request['contact_person'] : '';
+            $data->phone = isset($request['phone']) ? $request['phone'] : '';
+            $data->altenative_phone = isset($request['altenative_phone']) ? $request['altenative_phone'] : '';
+            $data->email = isset($request['email']) ? $request['email'] : '';
+            $data->alternative_email = isset($request['alternative_email']) ? $request['alternative_email'] : '';
+            $data->country = isset($request['country_id']) ? $request['country_id'] : '';
+            $data->state_id = isset($request['state_id']) ? $request['state_id'] : '';
+            $data->city = isset($request['city_id']) ? $request['city_id'] : '';
+            $data->pincode = isset($request['pin']) ? $request['pin'] : '';
+            $data->address_1 = isset($request['address']) ? $request['address'] : '';
+            $data->is_active = isset($request['is_active']) ? $request['is_active'] : '';
 
-            $data->camera_id = $request['camera_id'];
-            $data->rfid_id = $request['rfid_id'];
+            $data->camera_id = isset($request['camera_id']) ? $request['camera_id'] : '';
+            $data->rfid_id = isset($request['rfid_id']) ? $request['rfid_id'] : '';
+
+            $data->account_struct_id = $request['account_struct_id'];
+
             $data->client_id = Auth::User()->client_id;
 
             $data->created_by = Auth::User()->id;
@@ -207,6 +214,8 @@ class VenueController extends Controller
       }
       else
       {
+          $this->data['school'] = AcademicStructModel::where(['academic_type_id' => 1, 'client_id' => Auth::user()->client_id, 'is_active' => 'y'])->select(['academic_type_id','name as school_name', 'code','academic_struct_id as school_id'])->get();
+        
           $this->data['camera_data'] = CameraModel::where('client_id',Auth::User()->client_id)->get();
           $this->data['rfid_data'] = RfidModel::where('client_id',Auth::User()->client_id)->get();
           $this->data['cities'] = City::all();
@@ -225,12 +234,16 @@ class VenueController extends Controller
     }
     if($request->isMethod('post')) {
       $data = [
-        'venue_name' => 'required',
+        'account_struct_id' => 'required',
+          'venue_name' => 'required',
+          'code' => 'required',
+          'total_capacity' => 'required|numeric|digits_between:1,6',
+      /*  'venue_name' => 'required',
         'pin' => 'required|digits:6|regex:/^[0-9]{6}$/',
         'total_capacity' => 'required|numeric|digits_between:1,6',
         'phone' => 'required|regex:/^[0-9]{10}$/',
         'email' => 'required|email',
-        'altenative_phone' => 'nullable|regex:/^[0-9]{10}$/',
+        'altenative_phone' => 'nullable|regex:/^[0-9]{10}$/',*/
       ];
       $validator = Validator::make($request->all(),$data, [
         'pin.required' => 'The pin code is required.',
@@ -249,10 +262,13 @@ class VenueController extends Controller
         try {
 
           $data = [
-            'venue_name' => 'required',
-            'phone' => 'required|regex:/^[0-9]{10}$/',
-            'altenative_phone' => 'nullable|regex:/^[0-9]{10}$/',
-            
+            // 'venue_name' => 'required',
+            // 'phone' => 'required|regex:/^[0-9]{10}$/',
+            // 'altenative_phone' => 'nullable|regex:/^[0-9]{10}$/',
+            'account_struct_id' => 'required',
+          'venue_name' => 'required',
+          'code' => 'required',
+          'total_capacity' => 'required|numeric|digits_between:1,6',
           ];
 
           $validator = Validator::make($request->all(), $data, []);
@@ -279,6 +295,8 @@ class VenueController extends Controller
           $insertData['address_1'] = $request->address;
           $insertData['is_active'] = $request->is_active;
           $insertData['updated_by'] = Auth::User()->id;
+
+          $insertData['account_struct_id'] = $request->account_struct_id;
 
           $insertData['camera_id'] = $request->camera_id;
           $insertData['rfid_id'] = $request->rfid_id;
@@ -318,6 +336,7 @@ class VenueController extends Controller
       } 
       else 
       {
+         $this->data['school'] = AcademicStructModel::where(['academic_type_id' => 1, 'client_id' => Auth::user()->client_id, 'is_active' => 'y'])->select(['academic_type_id','name as school_name', 'code','academic_struct_id as school_id'])->get();
 
         $this->data['row'] = DB::table('adm_tran_venue as ven')
         ->select('*')
