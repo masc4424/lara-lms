@@ -545,10 +545,10 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
             
             // TestGuard Centre
             Route::prefix('centre')->group(function (){
-                Route::get('/{exam_xonfig_id?}','testGuardcentreController@index')->name('testGuard.tabs.centre');
-                Route::any('/create/{exam_xonfig_id?}','testGuardcentreController@create')->name('testGuard.tabs.centre.create');
-                Route::any('/update/{id}','testGuardcentreController@update')->name('testGuard.tabs.centre.update');
-                Route::post('/delete','testGuardcentreController@delete')->name('testGuard.tabs.centre.delete');
+                Route::get('/{exam_xonfig_id?}','TestGuardcentreController@index')->name('testGuard.tabs.centre');
+                Route::any('/create/{exam_xonfig_id?}','TestGuardcentreController@create')->name('testGuard.tabs.centre.create');
+                Route::any('/update/{gurd_exam_center_id?}','TestGuardcentreController@update')->name('testGuard.tabs.centre.update');
+                Route::post('/delete/{exam_xonfig_id?}','TestGuardcentreController@delete')->name('testGuard.tabs.centre.delete');
             });
         });
 

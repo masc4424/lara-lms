@@ -11,7 +11,11 @@ $(function () {
         searchPlaceholder: "Search "+page.toLowerCase()+" here",
       },
       columns: [
-        {data: 'sr_no', name: 'sr_no', width: '15%'},
+        {data: 'sr_no', name: 'sr_no', width: '15%', render: function (data, type, row, meta) 
+          {
+            return meta.row + meta.settings._iDisplayStart + 1;
+          }
+        },
         {data: 'name', name: 'name', width: '15%'},
         {data: 'slot', name: 'slot', width: '15%'},
         {data: 'action', name: 'action', width: '15%', orderable: false, searchable: false, className: "text-center"}
@@ -183,43 +187,19 @@ $(function () {
   
   $('#validation-form').validate({
     rules: {
-      term_name: {
-        required: true,
-      },
-      semester_type_id: {
-        required: true,
-      },
-      academic_group_id: {
-        required: true,
-      },
       academic_struct_id: {
         required: true,
       },
-      start_date: {
-        required: true,
-      },
-      end_date: {
+      examination_id: {
         required: true,
       }
     },
     messages: {
-      term_name: {
+      academic_struct_id: {
         required: "Please enter a title for the term",
       },
-      semester_type_id: {
+      examination_id: {
         required: "Select atleast one semester type",
-      },
-      academic_group_id: {
-        required: "Select atleast one group",
-      },
-      academic_struct_id: {
-        required: "Select atleast one level",
-      },
-      start_date: {
-        required: "Choose term start date",
-      },
-      end_date: {
-        required: "Choose term end date",
       }
     },
     errorElement: 'span',
