@@ -108,7 +108,7 @@ class TestGuardController extends Controller
 
                                       ->where('ec.examination_schedule_id',null)
                                       ->where('ec.examination_schedule_details_id',null)
-                                      ->where('ec.is_template','n')
+                                      ->where('ec.is_testgurad','y')
 
                                       ->where('adm_tran_examination.client_id',Auth::User()->client_id);
 
@@ -188,14 +188,14 @@ class TestGuardController extends Controller
               ->addColumn('assign_student', function($row){
                 $btn = '<a class="btn btn-secondary btn-sm" href="javascript:void(0)">'. __('adminstaticword.Assign').' '.__('adminstaticword.Now').'</a>';
                 if($row->is_examination_paper_generate == 'on') {
-                  $btn = ($row->total_student ? '<a href="'.route('exam_setup.assignStudentExam',$row->examination_id).'"><i class="ti ti-point-filled text-success ti-sm"></i> '.$row->total_student.' '.__('adminstaticword.Assigned').'</a>' : '<a class="btn btn-primary btn-sm" href="'.route('exam_setup.assignStudentExam',$row->examination_id).'">'. __('adminstaticword.Assign').' '.__('adminstaticword.Now').'</a>');
+                  $btn = ($row->total_student ? '<a href="'.route('testGuard.assignStudentExam',$row->examination_id).'"><i class="ti ti-point-filled text-success ti-sm"></i> '.$row->total_student.' '.__('adminstaticword.Assigned').'</a>' : '<a class="btn btn-primary btn-sm" href="'.route('testGuard.assignStudentExam',$row->examination_id).'">'. __('adminstaticword.Assign').' '.__('adminstaticword.Now').'</a>');
                 }
                 return $btn;
               })
               ->addColumn('schedule_exam', function($row){
                 $btn = '<a class="btn btn-secondary btn-sm" href="javascript:void(0)">'. __('adminstaticword.Schedule').' '.__('adminstaticword.Now').'</a>';
                 if($row->total_student) {
-                  $btn = (($row->start_time && $row->end_at) ? '<div>'.date("d-M-Y",strtotime($row->start_time)).' at '.date("h:i A",strtotime($row->start_time)).'</div><small class="text-muted">Ends on '. ((date("Y-m-d",strtotime($row->start_time)) == date("Y-m-d",strtotime($row->end_at))) ? 'same day' : date("d-M-Y",strtotime($row->end_at))).' at '.date("h:i A",strtotime($row->end_at)).'</small>' : '<a href="javascript:void(0);" class="btn btn-primary btn-sm form-open" data-id="'.$row->examination_id.'" data-action="'.route('exam_setup.schedule_exam').'" data-title="'. __('adminstaticword.Schedule') .' '. __('adminstaticword.Now') .'">'. __('adminstaticword.Schedule') .' '. __('adminstaticword.Now') .'</a>');
+                  $btn = (($row->start_time && $row->end_at) ? '<div>'.date("d-M-Y",strtotime($row->start_time)).' at '.date("h:i A",strtotime($row->start_time)).'</div><small class="text-muted">Ends on '. ((date("Y-m-d",strtotime($row->start_time)) == date("Y-m-d",strtotime($row->end_at))) ? 'same day' : date("d-M-Y",strtotime($row->end_at))).' at '.date("h:i A",strtotime($row->end_at)).'</small>' : '<a href="javascript:void(0);" class="btn btn-primary btn-sm form-open" data-id="'.$row->examination_id.'" data-action="'.route('testGuard.schedule_exam').'" data-title="'. __('adminstaticword.Schedule') .' '. __('adminstaticword.Now') .'">'. __('adminstaticword.Schedule') .' '. __('adminstaticword.Now') .'</a>');
                 }
                 return $btn;
               })
@@ -207,7 +207,7 @@ class TestGuardController extends Controller
 
 									$btn = '<a class="btn btn-secondary btn-sm" href="javascript:void(0)">'. __('adminstaticword.Assign').' '.__('adminstaticword.Now').'</a>';
 									if($row->total_student && $row->start_time && $row->end_at) {
-									$btn = ($row->total_teacher ? '<a href="'.route('exam_setup.assignTeacherExam',$row->examination_id).'" title="'.$row->teachers_name.'"><i class="ti ti-point-filled text-success ti-sm"></i> '.$row->total_teacher.' '.__('adminstaticword.Assigned').'</a>' : '<a class="btn btn-primary btn-sm" href="'.route('exam_setup.assignTeacherExam',$row->examination_id).'"  title="'.$row->teachers_name.'">'. __('adminstaticword.Assign') .' '.__('adminstaticword.Now') .'</a>');
+									$btn = ($row->total_teacher ? '<a href="'.route('testGuard.assignTeacherExam',$row->examination_id).'" title="'.$row->teachers_name.'"><i class="ti ti-point-filled text-success ti-sm"></i> '.$row->total_teacher.' '.__('adminstaticword.Assigned').'</a>' : '<a class="btn btn-primary btn-sm" href="'.route('testGuard.assignTeacherExam',$row->examination_id).'"  title="'.$row->teachers_name.'">'. __('adminstaticword.Assign') .' '.__('adminstaticword.Now') .'</a>');
 									}
 
 
@@ -231,18 +231,18 @@ class TestGuardController extends Controller
                     if($row->off_line_examination_paper_status == 'c')
                     {
                       $btn .=   '<div class="dropdown-divider"></div>
-                      <a href="'.route("exam_setup.change_offline_paper_status",[$row->examination_id,'i']).'" class="text-primary dropdown-item">Re-Allocate Creater</a>'; 
+                      <a href="'.route("testGuard.change_offline_paper_status",[$row->examination_id,'i']).'" class="text-primary dropdown-item">Re-Allocate Creater</a>'; 
 
                       $btn .=   '<div class="dropdown-divider"></div>
-                      <a href="'.route("exam_setup.change_offline_paper_status",[$row->examination_id,'rp']).'" class="text-primary dropdown-item">Select for Print Varification </a>'; 
+                      <a href="'.route("testGuard.change_offline_paper_status",[$row->examination_id,'rp']).'" class="text-primary dropdown-item">Select for Print Varification </a>'; 
                     }
                     else if($row->off_line_examination_paper_status == 'rp')
                     {
                       $btn .=   '<div class="dropdown-divider"></div>
-                      <a href="'.route("exam_setup.change_offline_paper_status",[$row->examination_id,'wp']).'" class="text-primary dropdown-item">Complete To Print Varification</a>'; 
+                      <a href="'.route("testGuard.change_offline_paper_status",[$row->examination_id,'wp']).'" class="text-primary dropdown-item">Complete To Print Varification</a>'; 
 
                       $btn .=   '<div class="dropdown-divider"></div>
-                      <a href="'.route("exam_setup.change_offline_paper_status",[$row->examination_id,'i']).'" class="text-primary dropdown-item">Re-Allocate Creater</a>'; 
+                      <a href="'.route("testGuard.change_offline_paper_status",[$row->examination_id,'i']).'" class="text-primary dropdown-item">Re-Allocate Creater</a>'; 
 
 
                       if($row->is_nat_exam_format == "y"){
@@ -283,10 +283,10 @@ class TestGuardController extends Controller
                     {
 
                       $btn .=   '<div class="dropdown-divider"></div>
-                      <a href="'.route("exam_setup.change_offline_paper_status",[$row->examination_id,'p']).'" class="text-primary dropdown-item">Print Complete</a>'; 
+                      <a href="'.route("testGuard.change_offline_paper_status",[$row->examination_id,'p']).'" class="text-primary dropdown-item">Print Complete</a>'; 
 
                       $btn .=   '<div class="dropdown-divider"></div>
-                      <a href="'.route("exam_setup.change_offline_paper_status",[$row->examination_id,'i']).'" class="text-primary dropdown-item">Re-Allocate Creater</a>'; 
+                      <a href="'.route("testGuard.change_offline_paper_status",[$row->examination_id,'i']).'" class="text-primary dropdown-item">Re-Allocate Creater</a>'; 
                     }
 
                   }
@@ -296,10 +296,10 @@ class TestGuardController extends Controller
                       <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'off']).'" class="text-primary dropdown-item">View Question Paper</a>';
                   }
 
-                  if(permissionCheck(['exam_setup.off_line_paper_delete','All Permission']))
+                  if(permissionCheck(['testGuard.off_line_paper_delete','All Permission']))
                   {
                     $btn .=   '<div class="dropdown-divider"></div>
-                    <form class="form-delete" id="form_delete_'.$row->examination_id.'" data-title="'.$row->name.'" action="'.route("exam_setup.delete",$row->examination_id).'" method="post">
+                    <form class="form-delete" id="form_delete_'.$row->examination_id.'" data-title="'.$row->name.'" action="'.route("testGuard.delete",$row->examination_id).'" method="post">
                     '.csrf_field().'
                     <button type="submit" class="dropdown-item text-danger">Delete</button>
                     </form>';
@@ -310,13 +310,13 @@ class TestGuardController extends Controller
 
                   if($row->off_line_examination_paper_status == 'i')
                   {
-                    $btn.= '<a href="'.route("exam_setup.edit",$row->examination_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+                    $btn.= '<a href="'.route("testGuard.edit",$row->examination_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
                   }
                   else
                   {
                     if(permissionCheck(['exam_setup.off_line_paper_reviewer','All Permission']))
                     {
-                      $btn.= '<a href="'.route("exam_setup.edit",$row->examination_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+                      $btn.= '<a href="'.route("testGuard.edit",$row->examination_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
                     }
                   }
 
@@ -347,10 +347,10 @@ class TestGuardController extends Controller
 
 
 
-                    $btn.= '<div class="dropdown-divider"></div><a class="dropdown-item text-primary" href="'.route('exam_setup.AttendanceInCenterNew',$row->examination_id).'" data-title="'. __("adminstaticword.Student").' '.__("adminstaticword.attendance_in_centre").'">'.__("adminstaticword.attendance_in_centre").'</a>';
+                    $btn.= '<div class="dropdown-divider"></div><a class="dropdown-item text-primary" href="'.route('testGuard.AttendanceInCenterNew',$row->examination_id).'" data-title="'. __("adminstaticword.Student").' '.__("adminstaticword.attendance_in_centre").'">'.__("adminstaticword.attendance_in_centre").'</a>';
 
 
-                    $btn.= '<div class="dropdown-divider"></div><a class="dropdown-item text-primary" href="'.route('exam_setup.RemoveAttendanceInCenterNew',$row->examination_id).'" data-title="'. __("adminstaticword.Student").' '.__("adminstaticword.Already").' '.__("adminstaticword.attended_in_centre").'">'.__("adminstaticword.Already").' '.__("adminstaticword.attended_in_centre").'</a>';
+                    $btn.= '<div class="dropdown-divider"></div><a class="dropdown-item text-primary" href="'.route('testGuard.RemoveAttendanceInCenterNew',$row->examination_id).'" data-title="'. __("adminstaticword.Student").' '.__("adminstaticword.Already").' '.__("adminstaticword.attended_in_centre").'">'.__("adminstaticword.Already").' '.__("adminstaticword.attended_in_centre").'</a>';
 
 
                   }
@@ -415,7 +415,7 @@ class TestGuardController extends Controller
                   if(5 == 6)
                   {
                     $btn .=   '<div class="dropdown-divider"></div>
-                                <form class="form-delete" id="form_delete_'.$row->examination_id.'" data-title="'.$row->name.'" action="'.route("exam_setup.delete",$row->examination_id).'" method="post">
+                                <form class="form-delete" id="form_delete_'.$row->examination_id.'" data-title="'.$row->name.'" action="'.route("testGuard.delete",$row->examination_id).'" method="post">
                                   '.csrf_field().'
                                   <button type="submit" class="dropdown-item text-danger">Delete</button>
                                 </form>';
@@ -423,7 +423,7 @@ class TestGuardController extends Controller
                   if($row->result_publish_type=='ba' && $row->result_process_status!='c')
                   {
                     $btn .=   '<div class="dropdown-divider"></div>
-                              <a href="'.route("exam_setup.resultProcess",$row->examination_id).'" class="text-warning dropdown-item">Result Process</button></a>';
+                              <a href="'.route("testGuard.resultProcess",$row->examination_id).'" class="text-warning dropdown-item">Result Process</button></a>';
                   }
 
                   if(permissionCheck(['exam_setup.set_as_proctoring','All Permission'])) {
@@ -440,7 +440,7 @@ class TestGuardController extends Controller
                   if($row->total_student_give_exam == 0)
                   {
                     if(permissionCheck(['exam_setup.exam.edit','All Permission'])) {
-                      $btn.= '<a href="'.route("exam_setup.edit",$row->examination_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+                      $btn.= '<a href="'.route("testGuard.edit",$row->examination_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
                     }
                   }
 
@@ -459,13 +459,13 @@ class TestGuardController extends Controller
               ->make(true);
     } else {
       $this->data['order'] =  0;
-      $this->data['dt_ajax_url'] = route('exam_setup.getAjax');
-      $this->data['create_exam_btn'] = '<div class="create-btn"><a href="'.route('exam_setup.create','exam').'" class="btn btn-primary" title="'.__('adminstaticword.create').' '.__('adminstaticword.Exam').'"><i class="fa fa-plus"></i> '. __('adminstaticword.create').' '. __('adminstaticword.Exam').'</a></div>';
-      $this->data['create_quiz_btn'] = '<div class="create-btn"><a href="'.route('exam_setup.create','quiz').'" class="btn btn-primary" title="'.__('adminstaticword.create').' '.__('adminstaticword.Quiz').'"><i class="fa fa-plus"></i> '. __('adminstaticword.create').' '. __('adminstaticword.Quiz').'</a></div>';
-      $this->data['create_assignment_btn'] = '<div class="create-btn"><a href="'.route('exam_setup.create','assignment').'" class="btn btn-primary" title="'.__('adminstaticword.create').' '.__('adminstaticword.Assignment').'"><i class="fa fa-plus"></i> '. __('adminstaticword.create').' '. __('adminstaticword.Assignment').'</a></div>';
+      $this->data['dt_ajax_url'] = route('testGuard.getAjax');
+      $this->data['create_exam_btn'] = '<div class="create-btn"><a href="'.route('testGuard.create','exam').'" class="btn btn-primary" title="'.__('adminstaticword.create').' '.__('adminstaticword.Exam').'"><i class="fa fa-plus"></i> '. __('adminstaticword.create').' '. __('adminstaticword.Exam').'</a></div>';
+      $this->data['create_quiz_btn'] = '<div class="create-btn"><a href="'.route('testGuard.create','quiz').'" class="btn btn-primary" title="'.__('adminstaticword.create').' '.__('adminstaticword.Quiz').'"><i class="fa fa-plus"></i> '. __('adminstaticword.create').' '. __('adminstaticword.Quiz').'</a></div>';
+      $this->data['create_assignment_btn'] = '<div class="create-btn"><a href="'.route('testGuard.create','assignment').'" class="btn btn-primary" title="'.__('adminstaticword.create').' '.__('adminstaticword.Assignment').'"><i class="fa fa-plus"></i> '. __('adminstaticword.create').' '. __('adminstaticword.Assignment').'</a></div>';
       $this->data['count_details'] = ExaminationModel::where('status','on')->select('exam_type',DB::raw('count(exam_type) as count_details'))->groupBy('exam_type')->orderByRaw( "FIELD(exam_type,'e','q','a')")->get();
-      $this->data['exam_schedule_ajax_url'] = route('exam_setup.schedule_exam');
-      $this->data['exam_publish_ajax_url'] = route('exam_setup.publishExam');
+      $this->data['exam_schedule_ajax_url'] = route('testGuard.schedule_exam');
+      $this->data['exam_publish_ajax_url'] = route('testGuard.publishExam');
 
       $this->data['courses'] = Course::getClientCourse();
       return view(view_admin.'.testGuard.index',$this->data);
@@ -690,7 +690,7 @@ class TestGuardController extends Controller
     }
     else
     {
-      $this->data['exam_config_ajax_url'] = route('exam_setup.examConfiguationAjax');
+      $this->data['exam_config_ajax_url'] = route('testGuard.examConfiguationAjax');
       $this->data['schedule_list'] = ExamScheduleModel::getScheduleList();
       return view(view_admin.'.exam_setup.template',$this->data);
     }
@@ -921,7 +921,7 @@ class TestGuardController extends Controller
             }
             else
             {
-              return \Response::json(['redirect_url' => Route('exam_setup.assignQuestionSelection',$examination_id), 'status' => 'true', 'success'=> trans('flash.Updated',['module'=>'Examination']), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>$request->input('name')])]);
+              return \Response::json(['redirect_url' => Route('testGuard'), 'status' => 'true', 'success'=> trans('flash.Updated',['module'=>'Examination']), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>$request->input('name')])]);
             }
 
           	
@@ -929,20 +929,20 @@ class TestGuardController extends Controller
           else
           {
             Session::flash('success',trans('flash.UpdatedSuccessfully'));
-            return redirect(Route('exam_setup.assignQuestionSelection',$examination_id));
+            return redirect(Route('testGuard'));
           }
         }
         else
         {
           Session::flash('error',trans('flash.AddErorr'));
-          return redirect(Route('exam_setup'));
+          return redirect(Route('testGuard'));
         }
       }
       catch(\Throwable  $e){ 
 
         DB::rollback(); 
         Session::flash('error',trans('flash.AddErorr'));
-        return redirect(Route('exam_setup'));
+        return redirect(Route('testGuard'));
       }
     }
 
@@ -967,12 +967,12 @@ class TestGuardController extends Controller
     } else if($this->data['per_info']->exam_type == 'a') {
       $this->data['exam_type_text'] = __('adminstaticword.Assignment');
     }
-    $this->data['exam_config_ajax_url'] = route('exam_setup.examConfiguationAjax');
+    $this->data['exam_config_ajax_url'] = route('testGuard.examConfiguationAjax');
     $this->data['schedule_list'] = ExamScheduleModel::getScheduleList();
 
     $this->data['schedule_details'] = ExamScheduleDetailsModel::getScheduleDetailsCourseBySchedule($this->data['per_info']->examination_schedule_id);
     //dd($this->data['schedule_details']);
-    return view(view_admin.'.exam_setup.edit',$this->data);
+    return view(view_admin.'.testGuard.edit',$this->data);
   }
 
   public function delete(Request $request,$examination_id)
@@ -1067,7 +1067,7 @@ class TestGuardController extends Controller
 
     if($request->exam_config_type && $request->exam_template_type)
     {
-      $returnHTML = view(view_admin.'.exam_setup.exam_configuration', $this->data)->render();// or method that you prefere to return data + RENDER is the key here
+      $returnHTML = view(view_admin.'.testGuard.exam_configuration', $this->data)->render();
       return response()->json(array('success' => true, 'html'=>$returnHTML) );
     }
   	else
@@ -5257,14 +5257,14 @@ class TestGuardController extends Controller
 
             Session::flash('success',trans('flash.Deleted',['module'=>__('adminstaticword.attendance_in_centre')]));
             Session::flash('success_details',trans('flash.DeletedSuccessfully',['title'=>'Students']));
-            return redirect()->route('exam_setup.RemoveAttendanceInCenterNew',$examination_id);
+            return redirect()->route('testGuard.RemoveAttendanceInCenterNew',$examination_id);
 
 
         } else {
           //return \Response::json(['errors'=>'Please uncheck atleast one student']);
 
             Session::flash('error',trans('Please uncheck atleast one student'));
-            return redirect()->route('exam_setup.RemoveAttendanceInCenterNew',$examination_id);
+            return redirect()->route('testGuard.RemoveAttendanceInCenterNew',$examination_id);
 
 
         }
@@ -5348,9 +5348,9 @@ class TestGuardController extends Controller
         $this->data['examination_id'] = $examination_id;
         $this->data['title'] = __("adminstaticword.Student").' '.__("adminstaticword.Already").' '.__("adminstaticword.attended_in_centre");
 
-        $this->data['parent_url'] = route('exam_setup');
+        $this->data['parent_url'] = route('testGuard');
 
-        return view(view_admin.'.exam_setup.student_already_attendance_in_center_new',$this->data);
+        return view(view_admin.'.testGuard.student_already_attendance_in_center_new',$this->data);
     }    
   }
 
@@ -5372,7 +5372,7 @@ class TestGuardController extends Controller
 
             Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.attendance_in_centre')]));
             Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>'Students']));
-            return redirect()->route('exam_setup.AttendanceInCenterNew',$examination_id);
+            return redirect()->route('testGuard.AttendanceInCenterNew',$examination_id);
 
 
         }
@@ -5381,7 +5381,7 @@ class TestGuardController extends Controller
           //return \Response::json(['errors'=>'Please check atleast one student']);
 
           Session::flash('error',trans('Please check atleast one student'));
-          return redirect()->route('exam_setup.AttendanceInCenterNew',$examination_id);
+          return redirect()->route('testGuard.AttendanceInCenterNew',$examination_id);
         }
       }
       catch(Exception $e) {
@@ -5462,9 +5462,9 @@ class TestGuardController extends Controller
         $this->data['examination_id'] = $examination_id;
         $this->data['title'] = __("adminstaticword.Student").' '.__("adminstaticword.attendance_in_centre");
 
-        $this->data['parent_url'] = route('exam_setup');
+        $this->data['parent_url'] = route('testGuard');
 
-        return view(view_admin.'.exam_setup.student_attendance_in_centernew',$this->data);
+        return view(view_admin.'.testGuard.student_attendance_in_centernew',$this->data);
     }
     
   }
