@@ -12,12 +12,10 @@ $(function () {
       },
       columns: [
         {data: 'venue_id', width: '5%'},
+         {data: 'center', name: 'center', width: '20%'},
         {data: 'name', name: 'name', width: '20%'},
         {data: 'code', name: 'code', width: '20%'},
         {data: 'total_capacity', name: 'total_capacity', width: '20%'},
-        {data: 'contact_person', name: 'contact_person', width: '20%'},
-        {data: 'phone', name: 'phone', width: '20%'},
-        {data: 'email', name: 'email', width: '20%'},
         {data: 'action', name: 'action', width: '20%', orderable: false, searchable: false, className: "text-center"}
       ],
       columnDefs: [
@@ -156,10 +154,10 @@ $(function () {
       code: {
         required: true,
       },
-      code_numeric: {
-        required: true,
-      },
       total_capacity: {
+        required: true,
+      }/*,
+      code_numeric: {
         required: true,
       },
       phone: {
@@ -182,7 +180,7 @@ $(function () {
       },
       address: {
         required: true,
-      }
+      }*/
       
     },
     messages: {
@@ -191,7 +189,7 @@ $(function () {
       },
       code: {
         required: "Please enter code",
-      },
+      }/*,
       code_numeric: {
         required: "Please enter code numeric",
       },
@@ -219,7 +217,7 @@ $(function () {
       },
       address: {
         required: "Please enter address",
-      }
+      }*/
     },
     errorElement: 'span',
     errorPlacement: function (error, element) {
