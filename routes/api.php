@@ -109,6 +109,10 @@ Route::prefix('arivoo-ai')->group(function () {
 Route::prefix('arivoo-testguard')->group(function (){
   /* Authendication */
 	Route::post('login', 'TestGuardApi\Auth\LoginController@login');
+  Route::group(['middleware' => ['oauth:api']], function (){
+    /* Dashboard Schedules */
+    Route::get('getSchedules', 'TestGuardApi\HomeController@getSchedules');
+  });
 });
 
 
