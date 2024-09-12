@@ -34,7 +34,7 @@ class HomeController extends BaseController
       $limit = $request->has('limit') ? $request->get('limit') : 20;
       $results = ExaminationModel::getTestGuardSchedules(Auth::User(), $page, $limit);
       $this->data = array();
-      foreach($results as $result)
+      foreach($results['schedules'] as $result)
       {
         $this->data['schedules'][] = array(
           'exam_id'             => $result->examination_id,

@@ -81,43 +81,72 @@ class ExaminationModel extends Model
     }
 	}
 
-  public Static function getTestGuardSchedules($Auth)
+  public Static function getTestGuardSchedules($Auth, $page, $limit)
   {
-    $query = "
-        SELECT
-            e.examination_id,
-            e.name,
-            e.exam_type,
-            e.start_time,
-            e.end_at,
-            IFNULL(
-                e.duration,
-                TIMESTAMPDIFF(MINUTE, e.start_time, e.end_at)
-            ) AS duration,
-            COUNT(aes.assign_exam_student_id) AS allocated_students
-        FROM
-            adm_tran_examination AS e
-        JOIN adm_mst_examination_configuration AS ec
-            ON ec.examination_configuration_id = e.exam_configuration_id
-        JOIN adm_test_gurd_exam_center AS tgec
-            ON tgec.examination_id = e.examination_id
-        JOIN adm_tran_venue AS v
-            ON v.account_struct_id = tgec.academic_struct_id
-        LEFT JOIN adm_tran_assign_exam_student AS aes
-            ON aes.examination_id = e.examination_id AND v.venue_id = aes.venue_id
-        LEFT JOIN users AS u
-            ON u.id = aes.student_id AND u.user_type = 's'
-        WHERE
-            ec.is_testgurad = 'y' 
-            AND e.end_at >= NOW() 
-            AND tgec.academic_struct_id = ".$Auth->last_login_auth_struct."
-        GROUP BY
-            e.examination_id
-    ";
-    return DB::select(DB::raw($query));
+    $data = DB::table('adm_tran_examination AS e')
+    ->select(
+        'e.examination_id',
+        'e.name',
+        'e.exam_type',
+        'e.start_time',
+        'e.end_at',
+        DB::raw('IFNULL(e.duration, TIMESTAMPDIFF(MINUTE, e.start_time, e.end_at)) AS duration'),
+        DB::raw('COUNT(aes.assign_exam_student_id) AS allocated_students')
+    )
+    ->join('adm_mst_examination_configuration AS ec', 'ec.examination_configuration_id', '=', 'e.exam_configuration_id')
+    ->join('adm_test_gurd_exam_center AS tgec', 'tgec.examination_id', '=', 'e.examination_id')
+    ->join('adm_tran_venue AS v', 'v.account_struct_id', '=', 'tgec.academic_struct_id')
+    ->leftJoin('adm_tran_assign_exam_student AS aes', function($join) {
+        $join->on('aes.examination_id', '=', 'e.examination_id')
+             ->on('v.venue_id', '=', 'aes.venue_id');
+    })
+    ->leftJoin('users AS u', function($join) {
+        $join->on('u.id', '=', 'aes.student_id')
+             ->where('u.user_type', '=', 's');
+    })
+    ->where('ec.is_testgurad', 'y')
+    ->where('e.end_at', '>=', DB::raw('NOW()'))
+    ->where('tgec.academic_struct_id', $Auth->last_login_auth_struct)
+    ->groupBy('e.examination_id');
+    $result['total_record'] = $data->count();
+    $data = $data->limit($limit)->offset(($page - 1) * $limit);
+    $result['schedules'] = $data->get();
+    return $result;
   }
 
-	public Static  function init_student_exam($student_id,$examination_id)
+  public Static function getTestGuardSchedule($Auth, $exam_id)
+  {
+    $data = DB::table('adm_tran_examination AS e')
+    ->select(
+        'e.examination_id',
+        'e.name',
+        'e.exam_type',
+        'e.start_time',
+        'e.end_at',
+        DB::raw('IFNULL(e.duration, TIMESTAMPDIFF(MINUTE, e.start_time, e.end_at)) AS duration'),
+        DB::raw('COUNT(aes.assign_exam_student_id) AS allocated_students')
+    )
+    ->join('adm_mst_examination_configuration AS ec', 'ec.examination_configuration_id', '=', 'e.exam_configuration_id')
+    ->join('adm_test_gurd_exam_center AS tgec', 'tgec.examination_id', '=', 'e.examination_id')
+    ->join('adm_tran_venue AS v', 'v.account_struct_id', '=', 'tgec.academic_struct_id')
+    ->leftJoin('adm_tran_assign_exam_student AS aes', function($join) {
+        $join->on('aes.examination_id', '=', 'e.examination_id')
+             ->on('v.venue_id', '=', 'aes.venue_id');
+    })
+    ->leftJoin('users AS u', function($join) {
+        $join->on('u.id', '=', 'aes.student_id')
+             ->where('u.user_type', '=', 's');
+    })
+    ->where('ec.is_testgurad', 'y')
+    ->where('e.end_at', '>=', DB::raw('NOW()'))
+    ->where('tgec.academic_struct_id', $Auth->last_login_auth_struct)
+    ->where('e.examination_id',$exam_id)
+    ->groupBy('e.examination_id')
+    ->first();
+    return $data;
+  }
+
+	public Static function init_student_exam($student_id,$examination_id)
 	{
 		DB::statement("INSERT INTO adm_tran_student_examination(
 			assign_exam_student_id,

@@ -112,6 +112,10 @@ Route::prefix('arivoo-testguard')->group(function (){
   Route::group(['middleware' => ['oauth:api']], function (){
     /* Dashboard Schedules */
     Route::get('getSchedules', 'TestGuardApi\HomeController@getSchedules');
+
+    /* Get Schedule By Exam Id */
+    Route::get('getSchedule', 'TestGuardApi\ExaminationController@getSchedule');
+    
   });
 });
 
