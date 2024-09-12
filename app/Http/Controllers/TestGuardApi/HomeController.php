@@ -25,7 +25,7 @@ class HomeController extends BaseController
 
   public function getSchedules(Request $request)
   {
-    if(!$this->validateClient($this->client))
+    if(!$this->validateClient($this->client)) 
 		{
 			return $this->sendError('Invalid Client ID or Secret', 401);
 		}
@@ -36,7 +36,7 @@ class HomeController extends BaseController
       $this->data = array();
       foreach($results as $result)
       {
-        $this->data['schedules'] = array(
+        $this->data['schedules'][] = array(
           'exam_id'             => $result->examination_id,
           'exam_name'           => $result->name,
           'exam_type'           => $result->exam_type,
