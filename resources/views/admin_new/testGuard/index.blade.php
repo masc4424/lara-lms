@@ -161,17 +161,17 @@
 					<table class="datatables-ajax-e table display nowrap">
 						<thead>
 							<tr>
-								<th style="width: 5%;"><input type="checkbox" class="form-check-input"></th>
-								<th style="width: 25%;">Exam Name</th>
-								<th style="width: 15%;">Slots</th>
-								<th style="width: 15%;">Center</th>
-								<th style="width: 15%;">Students</th>
-								<th style="width: 15%;">Paper</th>
-								<th style="width: 15%;">{{ __('adminstaticword.Status') }}</th>
-								<th style="width: 15%;">{{ __('adminstaticword.Action') }}</th>
+								{{-- <th style="width: 5%;"><input type="checkbox" class="form-check-input"></th> --}}
+								<th>Exam Name</th>
+								<th>Slots</th>
+								<th>Center</th>
+								<th>Students</th>
+								<th>Paper</th>
+								<th>{{ __('adminstaticword.Status') }}</th>
+								<th>{{ __('adminstaticword.Action') }}</th>
 							</tr>
 						</thead>
-            <tbody>
+            {{-- <tbody>
               <td style="width: 5%;"><input type="checkbox" class="form-check-input"></td>
               <td style="width: 15%;">IBPS PO - Institute of Banking Personnel Selection Probationary Officer Exam</td>
               <td style="width: 15%;">
@@ -200,7 +200,7 @@
               <td style="width: 5%;">
                 <a href="javascript:void(0);" class="dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-secondary ti ti-dots-vertical"></i></a>
               </td>
-            </tbody>
+            </tbody> --}}
 					</table>
 				</div>
 			</div>
@@ -211,6 +211,6 @@
 
 
 @endsection
-{{-- @section('scripts')
+@section('scripts')
 <script src='{{asset(theme."assets/page/exam_center.js?v=".time())}}'></script>
-@endsection   --}}
+@endsection  
