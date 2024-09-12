@@ -81,6 +81,42 @@ class ExaminationModel extends Model
     }
 	}
 
+  public Static function getTestGuardSchedules($Auth)
+  {
+    $query = "
+        SELECT
+            e.examination_id,
+            e.name,
+            e.exam_type,
+            e.start_time,
+            e.end_at,
+            IFNULL(
+                e.duration,
+                TIMESTAMPDIFF(MINUTE, e.start_time, e.end_at)
+            ) AS duration,
+            COUNT(aes.assign_exam_student_id) AS allocated_students
+        FROM
+            adm_tran_examination AS e
+        JOIN adm_mst_examination_configuration AS ec
+            ON ec.examination_configuration_id = e.exam_configuration_id
+        JOIN adm_test_gurd_exam_center AS tgec
+            ON tgec.examination_id = e.examination_id
+        JOIN adm_tran_venue AS v
+            ON v.account_struct_id = tgec.academic_struct_id
+        LEFT JOIN adm_tran_assign_exam_student AS aes
+            ON aes.examination_id = e.examination_id AND v.venue_id = aes.venue_id
+        LEFT JOIN users AS u
+            ON u.id = aes.student_id AND u.user_type = 's'
+        WHERE
+            ec.is_testgurad = 'y' 
+            AND e.end_at >= NOW() 
+            AND tgec.academic_struct_id = ".$Auth->last_login_auth_struct."
+        GROUP BY
+            e.examination_id
+    ";
+    return DB::select(DB::raw($query));
+  }
+
 	public Static  function init_student_exam($student_id,$examination_id)
 	{
 		DB::statement("INSERT INTO adm_tran_student_examination(
