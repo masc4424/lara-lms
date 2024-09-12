@@ -190,7 +190,7 @@
                 </a>
               </td>
               <td style="width: 15%;">
-                <a href="" class="btn btn-secondary waves-effect waves-light" data-action="" data-title="">
+                <a href="{{route('testGuard.tabs.paper')}}" class="btn btn-secondary waves-effect waves-light" data-action="" data-title="">
                   Assign
                 </a>
               </td>

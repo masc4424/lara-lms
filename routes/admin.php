@@ -455,6 +455,7 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
 
         Route::prefix('testGuard')->group(function (){
             Route::get('/','TestGuardController@index')->name('testGuard');
+            Route::any('/preview-exam-paper', 'TestGuardController@view_exam_paper')->name('testGuard.view_exam_paper');
             Route::get('/getAjax','TestGuardController@getAjax')->name('testGuard.getAjax');
 
             Route::any('/create-online/{type}','TestGuardController@createOnline')->name('testGuard.create-online');

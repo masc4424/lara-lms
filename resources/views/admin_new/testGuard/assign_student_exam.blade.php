@@ -1,7 +1,7 @@
 @extends(view_admin.'/layouts.master')
-@section('parent_url', route('exam_setup'))
-@section('parent_title', __('adminstaticword.Examination').' '. __('adminstaticword.Center'))
-@section('title',$per_info->name)
+@section('parent_url', route('testGuard'))
+@section('parent_title','TestGUARD')
+@section('title','Assign Students')
 @section('body')
 
 
