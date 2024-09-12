@@ -1,23 +1,30 @@
 <div class="row">
   <div class="col-md-12">
     <div class="form-group mb-3">
-        <label for="organization_code" class="form-label">Centre</label>
+        <label for="academic_struct_id" class="form-label">Centre</label>
         <div class="form-group">
-            <select id="organization_code" name="organization_code" class="form-select select2" data-allow-clear="true" data-placeholder="Select Entity">
-                <option value="">Choose</option>
-                <option value="center_1">Centre 1</option>
-                <option value="center_2">Centre 2</option>
+            <select id="academic_struct_id" name="academic_struct_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select Centre" required>
+                <option value="">Choose Centre</option>
+                @if (isset($academic_structure) && $academic_structure->isNotEmpty())
+                  @foreach ($academic_structure as $val)
+                    <option value="{!! $val->academic_struct_id !!}">{!! $val->name !!}</option>
+                  @endforeach
+                @endif
+                
             </select>
         </div>
     </div>
   </div>
   <div class="col-md-12">
     <div class="form-group">
-        <label for="vertical_code" class="form-label">Slot(s)</label>
-        <select id="vertical_code" name="vertical_code" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} Vertical" required>
-            <option value="">Choose</option>
-            <option value="slot_1">Slot 1</option>
-            <option value="slot_2">Slot 2</option>
+        <label for="examination_id" class="form-label">Slot(s)</label>
+        <select id="examination_id" name="examination_id[]" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} Slot" required multiple>
+            <option value="">Choose Centre</option>
+            @if (isset($slots) && $slots->isNotEmpty())
+              @foreach ($slots as $val)
+                <option value="{!! $val->examination_id !!}">{!! $val->name !!} ( {!! $val->start_time_formatted  !!} - {!! $val->end_at_formatted  !!})</option>
+              @endforeach
+            @endif
         </select>
     </div>
   </div>

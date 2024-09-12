@@ -146,6 +146,63 @@ class ExaminationModel extends Model
     return $data;
   }
 
+  public Static function getAssignedStudentsByExamid($Auth, $exam_id)
+  {
+    $query = "SELECT
+        u.id as lms_id,
+        u.full_name,
+        u.email,
+        'Test@123' as password,
+        u.user_img as user_image,
+        IFNULL(gen.name,'Male') as gender,
+        u.dob,
+        IF(u.status=1,'y','n') AS is_active,
+        u.created_at,
+        u.client_id as created_by,
+        u.updated_at,
+        u.updated_by,
+        aes.assign_exam_student_id,
+        aes.attendence_status,
+        aes.attendence_status_in_centre,
+        aes.examination_id,
+        v.name as room_no,
+        aes.start_time,
+        aes.end_at,
+        aes.duration,
+        aes.is_result_publish,
+        aes.created_by as aes_created_by,
+        aes.created_at as aes_created_at,
+        aes.updated_by as aes_updated_by,
+        aes.updated_at as aes_updated_at,
+        aes.is_paused,
+        aes.time_elapsed,
+        aes.total_time_elapsed    
+      FROM
+        adm_tran_examination AS e
+      JOIN adm_mst_examination_configuration AS ec
+      ON
+        ec.examination_configuration_id = e.exam_configuration_id
+      JOIN adm_test_gurd_exam_center AS tgec
+      ON
+        tgec.examination_id = e.examination_id
+      JOIN adm_tran_venue AS v
+      ON
+        v.account_struct_id = tgec.academic_struct_id
+      JOIN adm_tran_assign_exam_student AS aes
+      ON
+        aes.examination_id = e.examination_id AND v.venue_id = aes.venue_id
+      JOIN users AS u
+      ON
+        u.id = aes.student_id AND u.user_type = 's'
+      LEFT JOIN adm_mst_gender AS gen
+      ON
+        gen.gender_id = u.gender_id
+      WHERE
+        tgec.academic_struct_id = ".$Auth->last_login_auth_struct." AND e.examination_id = ".$exam_id." AND  ec.is_testgurad = 'y'";
+
+      return $results = DB::select(DB::raw($query));
+  }
+
 	public Static function init_student_exam($student_id,$examination_id)
 	{
 		DB::statement("INSERT INTO adm_tran_student_examination(
