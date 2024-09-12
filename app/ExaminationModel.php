@@ -424,4 +424,15 @@ class ExaminationModel extends Model
     }
 
 
+		public static function getSlotList($exam_config_id){
+			$slots = DB::table('adm_tran_examination as e')->select(
+				'name',
+				'examination_id',
+				DB::raw("DATE_FORMAT(start_time, '%d-%m-%Y %h:%i %p') as start_time_formatted"),
+    		DB::raw("DATE_FORMAT(end_at, '%d-%m-%Y %h:%i %p') as end_at_formatted")
+			)->where(['exam_configuration_id' => $exam_config_id])->get();
+			return $slots;
+		}
+
+
 }
