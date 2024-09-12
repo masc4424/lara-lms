@@ -18,7 +18,7 @@ use App\CommonModel;
 
 
 
-class testGuardcentreController extends Controller
+class TestGuardcentreController extends Controller
 {
   
 	/*

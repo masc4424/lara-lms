@@ -66,7 +66,7 @@ use App\CommonModel;
 
 
 
-class testGuardExamPaperController extends Controller
+class TestGuardExamPaperController extends Controller
 {
   
 	/*
