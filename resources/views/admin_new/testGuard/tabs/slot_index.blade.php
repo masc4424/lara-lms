@@ -10,7 +10,7 @@
 </li>
 @endsection
 
-@section('title', __('adminstaticword.slots'))
+@section('title', __('adminstaticword.slot'))
 @section('body')
 
 
@@ -70,7 +70,7 @@
 </div>
 @endif
 
-<div class="chatify-d-flex chatify-justify-content-between chatify-align-items-center">
+<div class="chatify-d-flex chatify-justify-content-between chatify-align-items-center mb-2">
   <a href="{{route('testGuard')}}" class="show-listView"><i class="fas fa-arrow-left"></i></a>
 </div>
 <div class="card text-center mb-3">
@@ -80,11 +80,9 @@
       <img src="{{ asset('images/default/no_slot.png') }}" alt="No Courses Assigned" class="img-fluid w-20 mb-4">
     </div>
     
-    @if(permissionCheck(['slot_add','All Permission']))
-      <a href="" class="btn btn-primary waves-effect waves-light form-open" data-title="Add Slot" data-action="{{route('testGuard.tabs.slot.create')}}" data-bs-toggle="modal"> 
-          <i class="ti ti-plus me-1"></i> Slot 
+      <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-title="Add Slot" data-action="{{route('testGuard.tabs.slot.create')}}" data-bs-toggle="modal"> 
+          <i class="ti ti-plus me-1"></i> {{ __("adminstaticword.slot") }} 
       </a>
-    @endif
   </div>
 </div>
 
@@ -92,11 +90,9 @@
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
       <h5 class="card-header">{{__('adminstaticword.slots')}}</h5>
-      @if(permissionCheck(['slot_add','All Permission']))
       <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('testGuard.tabs.slot.create')}}" data-title="Add Slot">
-        <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.slots") }}
+        <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.slot") }}
       </a>
-      @endif
     </div>
   </div>
 </div>
