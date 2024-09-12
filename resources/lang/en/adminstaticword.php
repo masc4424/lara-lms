@@ -1438,6 +1438,15 @@ return [
     'SMS_Gate_Data' => 'SMS Gate Data',
     'SMS_Gate_Data' => 'SMS Gate Data',
     'Initial' => 'Initial',
+
+    'testGuard' => 'TestGUARD Exam',
+    'slots' => 'Slots',
+    'slot' => 'Slot',
+    'centre' => 'Centres',
+    'centres' => 'Centre',
+
     'okay' => 'Okay',
     'close' => 'Close',
+    'ckeditor_image_upload_as_base64' => 'Editor Image upload as base64',
+
 ];

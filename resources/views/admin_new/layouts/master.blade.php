@@ -486,7 +486,7 @@ $client_info = App\ClientModel::getPerInfo();
               <!-- Main content -->
                 @yield('body')
               <!-- Main content end-->
-              <div class="modal fade" data-id="commonModal" data-bs-backdrop="static" tabindex="-1" style="display: none;" aria-hidden="true">
+              <div class="modal fade" id="backDropModal" data-id="commonModal" data-bs-backdrop="static" tabindex="-1" style="display: none;" aria-hidden="true">
                 <div class="modal-dialog modal-lg modal-dialog-centered">
                   <form class="modal-content" id="validation-form" method="post" action="" enctype="multipart/form-data">
                     {{ csrf_field() }}
