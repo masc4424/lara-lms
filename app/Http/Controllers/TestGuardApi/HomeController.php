@@ -38,7 +38,7 @@ class HomeController extends BaseController
       {
         $this->data['schedules'] = array(
           'exam_id'             => $result->examination_id,
-          'exam_name'           => $result->examination_id,
+          'exam_name'           => $result->name,
           'exam_type'           => $result->exam_type,
           'start_datetime'      => $result->start_time,
           'end_datetime'        => $result->end_at,
