@@ -19,6 +19,23 @@ $(function () {
         { 
           targets: 2, 
           orderable:  false
+        },
+        {
+          targets: 1,
+          render: function (data, type, full, meta) {
+            var $status_number = full['examination_step_complete'];
+            var $status = {
+              'on': { title: 'Generated', class: ' bg-label-success' },
+              'off': { title: 'In Progress', class: ' bg-label-warning' },
+              'complete': { title: 'Completed', class: ' bg-label-success' },
+            };
+            if (typeof $status[$status_number] === 'undefined') {
+              return data;
+            }
+            return (
+              '<span class="badge ' + $status[$status_number].class + '">' + $status[$status_number].title + '</span>'
+            );
+          }
         }
       ],
       order: [],
