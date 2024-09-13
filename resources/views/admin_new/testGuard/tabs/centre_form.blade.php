@@ -24,7 +24,7 @@
             @if (isset($slots) && $slots->isNotEmpty())
               @foreach ($slots as $val)
                 <option value="{!! $val->examination_id !!}">
-                  {!! $val->name !!} ( {!! $val->start_time_formatted  !!} - {!! $val->end_at_formatted  !!})
+                  {!! $val->name !!} ( {!! $val->start_time_formatted  !!} to {!! $val->end_at_formatted  !!})
                 </option>
               @endforeach
             @endif
