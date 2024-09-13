@@ -206,7 +206,7 @@ $client_info = App\ClientModel::getPerInfo();
                 @if($roll)
                 <ul class="navbar-nav flex-row align-items-center roll-nav">
                     <a class="btn  btn-outline-primary waves-effect" href="javascript:void(0);" data-bs-toggle="dropdown">
-                      Select Account & Role
+                      {{session('current_role')}} <i class="fas fa-chevron-down" style="margin-left: 5px;"></i>
                     </a>
                     <ul class="dropdown-menu dropdown-menu-end roll-nav-dropdown">
                     @php
@@ -219,8 +219,8 @@ $client_info = App\ClientModel::getPerInfo();
                           <li>
                             <a class="dropdown-item" href="{{route('role.updateUserLastlogin',$roll_val->academic_structure_user_role_id)}}">
                               <span class="align-middle">
-                                {{ $roll_val->ac_name}} - {{ $roll_val->role_name}}
-                              </span>
+                                {{ \Illuminate\Support\Str::limit($roll_val->ac_name . ' - ' . $roll_val->role_name, 30, '...') }}
+                              </span>                            
                             </a>
                           </li>
                           @if(count($roll) > 1)
