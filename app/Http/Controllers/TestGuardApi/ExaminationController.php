@@ -41,16 +41,18 @@ class ExaminationController extends BaseController
 			{
 				$exam_id = $request->get('exam_id');
         $result = ExaminationModel::getTestGuardSchedule(Auth::User(), $exam_id);
-        $this->data = array(
-          'exam_id'             => (string)$result->examination_id,
-          'exam_name'           => (string)$result->name,
-          'exam_type'           => (string)$result->exam_type,
-          'start_datetime'      => (string)$result->start_time,
-          'end_datetime'        => (string)$result->end_at,
-          'duration'            => (string)$result->duration,
-          'allocated_students'  => (string)$result->allocated_students
-        );
-        return $this->sendResponse($this->data,'', 'array');
+        if($result) {
+          $this->data = array(
+            'exam_id'             => (string)$result->examination_id,
+            'exam_name'           => (string)$result->name,
+            'exam_type'           => (string)$result->exam_type,
+            'start_datetime'      => (string)$result->start_time,
+            'end_datetime'        => (string)$result->end_at,
+            'duration'            => (string)$result->duration,
+            'allocated_students'  => (string)$result->allocated_students
+          );
+        }
+        return $this->sendResponse($this->data,'', 'object');
 			}
 		}   
 		catch(Exception $e) {
@@ -74,7 +76,7 @@ class ExaminationController extends BaseController
 			}
 			else
 			{
-        $this->data = array();
+        $this->data['users'] = array();
 				$exam_id = $request->get('exam_id');
         $results = ExaminationModel::getAssignedStudentsByTestGuardExamid(Auth::User(), $exam_id);
         foreach($results as $result)
@@ -138,7 +140,16 @@ class ExaminationController extends BaseController
         $unique_lms_examination_configuration_details_id = [];
         $unique_lms_question_id = [];
         $unique_lms_question_option_id = [];
+        $unique_lms_exam_question_id = [];
 				$exam_id = $request->get('exam_id');
+        $this->data = array(
+          'examination' => (object)[],
+          'examination_configuration' => (object)[],
+          'examination_configuration_details' => [],
+          'questions' => [],
+          'question_options' => [],
+          'examination_questions' => [],
+        );
         $results = ExaminationModel::getQuestionPaperByTestGuardExamid(Auth::User(), $exam_id);
         foreach($results as $result)
         {
@@ -219,6 +230,20 @@ class ExaminationController extends BaseController
               'is_correct'                => (string)$result->is_correct,
               'status'                    => (string)$result->status,
               'created_by'                => (string)Auth::User()->id
+            );
+          }
+
+          if (!in_array($result->lms_question_id, $unique_lms_exam_question_id)) {
+            $unique_lms_exam_question_id[] = $result->lms_question_id;
+            $this->data['examination_questions'][] = array(
+              'lms_examination_configuration_details_id'  =>  (string)$result->lms_examination_configuration_details_id,
+              'lms_examination_id'                        =>  (string)$result->lms_exam_id,
+              'position_order'                            =>  (string)$result->position_order,
+              'lms_question_id'                           =>  (string)$result->lms_question_id,
+              'weightage'                                 =>  (string)$result->weightage,
+              'negative_marks'                            =>  (string)$result->negative_marks,
+              'partial_marks'                             =>  (string)$result->partial_marks,
+              'created_by'                                =>  (string)Auth::User()->id
             );
           }
         }
