@@ -146,7 +146,7 @@ class TestGuardslotController extends Controller
           $this->data['row'] = ExaminationModel::where('examination_id', $slot_id)->first();
           $this->data['exam_config_id'] = $this->data['row']->exam_configuration_id;
           $formHtml = view(view_admin . '.testGuard.tabs.slot_form', $this->data)->render();
-          return response()->json(['html' => $formHtml, 'action' => route('testGuard.tabs.slot.update', $this->data['exam_config_id'])]);
+          return response()->json(['html' => $formHtml, 'action' => route('testGuard.tabs.slot.update', $this->data['row']->examination_id)]);
       }
   }
 

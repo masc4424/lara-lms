@@ -181,6 +181,7 @@ class TestGuardcentreController extends Controller
             $this->data['slots'] = collect(ExaminationModel::getSlotList($gurd_exam_center_id));
             $formHtml = view(view_admin . '.testGuard.tabs.centre_form', $this->data)->render();
             return response()->json(['html' => $formHtml, 'action' => route('testGuard.tabs.centre.update', $gurd_exam_center_id)]);
+            
         }
     }
 
