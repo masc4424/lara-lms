@@ -7,6 +7,8 @@ use DataTables;
 use DB;
 use Illuminate\Http\Request;
 use Validator;
+use App\ExaminationConfigurationModel;
+use Auth;
 
 class TestGuardslotController extends Controller
 {
@@ -72,17 +74,33 @@ class TestGuardslotController extends Controller
 
           $validator = Validator::make($request->all(), $rules);
           if ($validator->fails()) {
-              // dd(123);
               return response()->json(['errors' => $validator->errors()]);
           } else {
               DB::beginTransaction();
               try {
+                    $exam_config_details = ExaminationConfigurationModel::where('examination_configuration_id', $exam_config_id)->first();
+                    $input = array(
+                        'exam_configuration_id' => $exam_config_id,
+                        'start_time' => date('Y-m-d H:i:s', strtotime($request->start_time)),
+                        'end_at' => date('Y-m-d H:i:s', strtotime($request->end_at)),
 
-                  $input = array(
-                      'exam_configuration_id' => $exam_config_id,
-                      'start_time' => date('Y-m-d H:i:s', strtotime($request->start_time)),
-                      'end_at' => date('Y-m-d H:i:s', strtotime($request->end_at)),
-                  );
+                        'examination_name_id'=> $exam_config_details->examination_name_id,
+                        'name'=> $exam_config_details->configuration_name,
+                        'have_grace_time'=>$exam_config_details->have_grace_time,
+                        'grace_time'=>$exam_config_details->grace_time,
+                        'is_fixed_end_time'=>$exam_config_details->is_fixed_end_time,
+                        'duration'=>$exam_config_details->duration,
+
+                        'is_end_time_alert'=>$exam_config_details->is_end_time_alert,
+                        'endtimealert_duration'=>$exam_config_details->endtimealert_duration,
+
+                        'instruction'=>$exam_config_details->description,
+                        'client_id'=>Auth::User()->client_id,
+                        'created_by'=>Auth::User()->id
+
+                    );
+
+                    
 
                   $data = ExaminationModel::insertGetId($input);
                   DB::commit();

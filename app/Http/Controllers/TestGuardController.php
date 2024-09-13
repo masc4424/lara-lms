@@ -94,7 +94,7 @@ class TestGuardController extends Controller
         $testguard = $testguard->where('adm_mst_examination_configuration.is_testgurad','y');
         if($request->exam_type)
         {
-          $testguard = $testguard->where('e.exam_type',$request->exam_type);
+          $testguard = $testguard->where('e.exam_type', $request->exam_type);
         }
         $testguard = $testguard->where('adm_mst_examination_configuration.client_id', Auth::User()->client_id);
         $testguard = $testguard->selectRaw("adm_mst_examination_configuration.configuration_name as name,
