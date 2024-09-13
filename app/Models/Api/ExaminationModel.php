@@ -146,7 +146,7 @@ class ExaminationModel extends Model
     return $data;
   }
 
-  public Static function getAssignedStudentsByExamid($Auth, $exam_id)
+  public Static function getAssignedStudentsByTestGuardExamid($Auth, $exam_id)
   {
     $query = "SELECT
         u.id as lms_id,
@@ -199,6 +199,77 @@ class ExaminationModel extends Model
         gen.gender_id = u.gender_id
       WHERE
         tgec.academic_struct_id = ".$Auth->last_login_auth_struct." AND e.examination_id = ".$exam_id." AND  ec.is_testgurad = 'y'";
+
+      return $results = DB::select(DB::raw($query));
+  }
+
+  public Static function getQuestionPaperByTestGuardExamid($Auth, $exam_id)
+  {
+    $query = "SELECT
+      e.examination_id as lms_exam_id,
+      e.exam_configuration_id as lms_exam_configuration_id,
+      e.name,
+      e.exam_type,
+      e.exam_method,
+      e.require_attendance_in_centre,
+      e.start_time,
+      e.have_grace_time,
+      e.grace_time,
+      e.end_at,
+      e.is_fixed_end_time,
+      e.duration,
+      e.remark,
+      e.instruction,
+      ec.examination_configuration_id as lms_exam_configuration_id,
+      ec.configuration_name,
+      ec.exam_template_type,
+      ec.schedule_type,
+      ec.description,
+      ec.question_navigation,
+      ec.shuffle_question,
+      ec.shuffle_question_option,
+      ec.total_marks,
+      ec.pass_marks,
+      ec.have_grace_time as ec_have_grace_time,
+      ecd.examination_configuration_details_id as lms_examination_configuration_details_id,
+      ecd.group_name,
+      ecd.pass_marks,
+      ecd.question_marks,
+      ecd.negative_marks,
+      ecd.partial_marks,
+      ecd.max_attempt_question,
+      ecd.total_number_question,
+      ecd.duration_in_minutes,
+      ecd.note,
+      eq.position_order,
+      eq.question_id as lms_question_id,
+      eq.weightage,
+      q.question_type_id as lms_question_type_id,
+      q.question_txt,
+      q.is_group_question,
+      q.paragraph_contain_id as lms_paragraph_contain_id,
+      qo.question_option_id as lms_question_option_id,
+      qo.option_sequence,
+      qo.option_value,
+      qo.is_correct,
+      qo.status
+      FROM
+          `adm_tran_examination` AS e
+      JOIN adm_mst_examination_configuration ec ON
+          e.exam_configuration_id = ec.examination_configuration_id
+      JOIN adm_mst_examination_configuration_details AS ecd
+      ON
+          ecd.examination_configuration_id = ec.examination_configuration_id
+      JOIN adm_tran_examination_question AS eq
+      ON
+          ecd.examination_configuration_details_id = eq.examination_configuration_details_id
+      JOIN adm_tran_question AS q
+      ON
+          q.question_id = eq.question_id
+      JOIN adm_tran_question_option qo ON
+          qo.question_id = q.question_id
+      WHERE
+          e.`examination_id` = ".$exam_id;
 
       return $results = DB::select(DB::raw($query));
   }
