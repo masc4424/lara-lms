@@ -273,63 +273,39 @@ class ExaminationController extends BaseController
 			}
 			else
 			{
-        $examination_id = $request->lms_exam_id;
+        $examination_id = (int)$request->lms_exam_id;
         $student_response = $request->student_response;
         $input_array = [];
-        $input_key = 0;
 				if(count($student_response)>0) {
           foreach($student_response as $key => $each_response)
           {
-            $examDetails = ExaminationModel::get_student_examination($each_response['lms_student_id'],$examination_id);
-            $student_response[$key]['assign_exam_student_id'] = $examDetails->assign_exam_student_id;
-            $student_response[$key]['result_publish_type'] = $examDetails->result_publish_type;
-            foreach($each_response['lms_student_answers'] as $lms_student_answers)
+            $student_id = (int)$each_response['lms_student_id'];
+            $assign_exam_student = DB::table('adm_tran_assign_exam_student')->where('examination_id',$examination_id)->where('student_id',$student_id)->first('assign_exam_student_id');
+            foreach($each_response['lms_student_examination_table_data'] as $lms_student_examination_table_data)
             {
-              $answers = $lms_student_answers['answer'] ? $lms_student_answers['answer'] : NULL;
-              $answer_options = !empty($lms_student_answers['answer']) ? explode(",",$lms_student_answers['answer']) : NULL;
-              $answer_fields =  ($lms_student_answers['lms_question_type_id'] == 6) ? 'desc_ans' : 'ans';
-              $total_fields =  ($lms_student_answers['lms_question_type_id'] == 6) ? 2 : 5;
-              $input_array[$input_key] = array(
-                'examination_configuration_details_id'  => (int)$lms_student_answers['lms_examination_configuration_details_id'],
-                'assign_exam_student_id'                => (int)$examDetails->assign_exam_student_id,
-                'student_id'                            => (int)$each_response['lms_student_id'],
-                'sequence_number'                       => (int)$lms_student_answers['sequence_number'],
-                'question_id'                           => (int)$lms_student_answers['lms_question_id'],
+              $input_array[] = array(
+                'examination_configuration_details_id'  => (int)$lms_student_examination_table_data['lms_examination_configuration_details_id'],
+                'assign_exam_student_id'                => (int)$assign_exam_student->assign_exam_student_id,
+                'student_id'                            => (int)$student_id,
+                'sequence_number'                       => (int)$lms_student_examination_table_data['sequence_number'],
+                'question_id'                           => (int)$lms_student_examination_table_data['lms_question_id'],
+                'ans1'                                  => $lms_student_examination_table_data['ans1'],
+                'ans2'                                  => $lms_student_examination_table_data['ans2'],
+                'ans3'                                  => $lms_student_examination_table_data['ans3'],
+                'ans4'                                  => $lms_student_examination_table_data['ans4'],
+                'ans5'                                  => $lms_student_examination_table_data['ans5'],
+                'desc_ans1'                             => $lms_student_examination_table_data['desc_ans1'],
+                'desc_ans2'                             => $lms_student_examination_table_data['desc_ans2'],
+                'doc_ans1'                              => $lms_student_examination_table_data['doc_ans1'],
+                'doc_ans2'                              => $lms_student_examination_table_data['doc_ans2'],
                 'created_by'                            => Auth::User()->id  
               );
-              if(!empty($answer_options)) {
-                $i=1;
-                foreach($answer_options as $answer_option)
-                {
-                  $field_ans = $answer_fields.$i;
-                  $input_array[$input_key][$field_ans] = $answer_option;
-                  $i++;
-                }
-                $input_array[$input_key]['is_student_answered'] = 'y';
-              } else {
-                $i=1;
-                for($i=1; $i<=$total_fields; $i++)
-                {
-                  $field_ans = $answer_fields.$i;
-                  $update_data[$field_ans] = NULL;
-                }
-                $input_array[$input_key]['is_student_answered'] = 'n';
-              }
-              $input_key++;
             }
           }
           if(count($input_array)>0)
           {
             DB::beginTransaction();
             DB::table('adm_tran_student_examination')->insert($input_array);
-            foreach($student_response as $each_response)
-            {
-              if($each_response['result_publish_type'] == 'i')
-              {
-                ExaminationModel::prepare_student_exam_result($each_response['assign_exam_student_id']);
-						    DB::table('adm_tran_assign_exam_student')->where('assign_exam_student_id', '=', $each_response['assign_exam_student_id'])->update(['is_result_publish'=>'y']);
-              }
-            }
             DB::commit();
             return $this->sendResponse([],'Answers Submitted Successfully', 'object');
           }
