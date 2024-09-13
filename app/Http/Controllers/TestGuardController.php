@@ -1197,8 +1197,13 @@ class TestGuardController extends Controller
   }
 
   /* Assign Student to Exam */
-  public function assignStudentExam(Request $request,$examination_id)
+  public function assignStudentExam(Request $request,$exam_configuration_id)
   {
+
+    $examination_details_new = ExaminationModel::where('exam_configuration_id',$exam_configuration_id)->first();
+
+    $examination_id = $examination_details_new->examination_id;
+    
     $this->data['per_info'] = ExaminationModel::getInfo($examination_id);
     $this->data['course_list'] = ExaminationModel::getExamCourse($examination_id);
     if($request->isMethod('post'))
@@ -2637,8 +2642,8 @@ class TestGuardController extends Controller
     $this->data['group_question'] = ExaminationConfigurationDetailsModel::getGroupQuestion($this->data['per_info']->exam_configuration_id,$examination_id);
 
     $this->data['active'] = count($this->data['group_question'][$this->data['examination_configuration_details_id']]) ? 'assing' : 'new';
-    $this->data['dt_ajax_url'] = route('testGuard.assignQuestionSelection',[$examination_id,$examination_configuration_details_id,'assing']);
-    $this->data['dt_ajax_url_new'] = route('testGuard.assignQuestionSelection',[$examination_id,$examination_configuration_details_id,'new']);
+    $this->data['dt_ajax_url'] = route('testGuard.assignQuestionSelection',[$exam_configuration_id,$examination_configuration_details_id,'assing']);
+    $this->data['dt_ajax_url_new'] = route('testGuard.assignQuestionSelection',[$exam_configuration_id,$examination_configuration_details_id,'new']);
     if($this->data['per_info']->exam_method == "off"){
       $this->data['examination_id'] = $examination_id;
       return view(view_admin.'.testGuard.offline_question_paper_create',$this->data);
@@ -2711,13 +2716,13 @@ class TestGuardController extends Controller
           else
           {
             Session::flash('success',"You have successfuly added question.");
-            return redirect(Route('testGuard.assignQuestionSelection',[$examination_id,$examination_configuration_details_id]));
+            return redirect(Route('testGuard.assignQuestionSelection',[$this->data['examination_configuration']->exam_configuration_id,$examination_configuration_details_id]));
           }
         }
         else
         {
           Session::flash('error',trans('flash.AddErorr'));
-          return redirect(Route('testGuard.assignQuestionSelection',[$examination_id,$examination_configuration_details_id]));
+          return redirect(Route('testGuard.assignQuestionSelection',[$this->data['examination_configuration']->exam_configuration_id,$examination_configuration_details_id]));
         }
       }
       catch(\Throwable  $e){
