@@ -161,7 +161,7 @@ class TestGuardController extends Controller
                 
 
                 if($row->total_slot > 0) {
-                  $btn = '<a class="btn btn-secondary btn-sm" href="'.route('testGuard.assignQuestionSelection', $row->examination_configuration_id).'">Paper</a>';
+                  $btn = '<a class="btn btn-secondary btn-sm" href="'.route('testGuard.exam_paper', $row->examination_configuration_id).'">Paper</a>';
                 } else {
                   $btn = '<a class="btn btn-secondary btn-sm" href="javascript:void(0)">Paper</a>';
                 }
@@ -2012,12 +2012,12 @@ class TestGuardController extends Controller
 
 
    /*End teacher Assign*/
-  public function assignQuestionSelection(Request $request,$exam_configuration_id,$examination_configuration_details_id=null,$type=null)
+  public function assignQuestionSelection(Request $request,$examination_id,$examination_configuration_details_id=null,$type=null)
   {
 
-    $examination_details_new = ExaminationModel::where('exam_configuration_id',$exam_configuration_id)->first();
+    // $examination_details_new = ExaminationModel::where('exam_configuration_id',$exam_configuration_id)->first();
 
-    $examination_id = $examination_details_new->examination_id;
+    // $examination_id = $examination_details_new->examination_id;
 
     $this->data['per_info'] = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')->find($examination_id);
     $examination_configuration_id = $this->data['per_info']->examination_configuration_id;
@@ -2332,8 +2332,8 @@ class TestGuardController extends Controller
     $this->data['group_question'] = ExaminationConfigurationDetailsModel::getGroupQuestion($this->data['per_info']->exam_configuration_id,$examination_id);
 
     $this->data['active'] = count($this->data['group_question'][$this->data['examination_configuration_details_id']]) ? 'assing' : 'new';
-    $this->data['dt_ajax_url'] = route('testGuard.assignQuestionSelection',[$exam_configuration_id,$examination_configuration_details_id,'assing']);
-    $this->data['dt_ajax_url_new'] = route('testGuard.assignQuestionSelection',[$exam_configuration_id,$examination_configuration_details_id,'new']);
+    $this->data['dt_ajax_url'] = route('testGuard.assignQuestionSelection',[$examination_id,$examination_configuration_details_id,'assing']);
+    $this->data['dt_ajax_url_new'] = route('testGuard.assignQuestionSelection',[$examination_id,$examination_configuration_details_id,'new']);
     if($this->data['per_info']->exam_method == "off"){
       $this->data['examination_id'] = $examination_id;
       return view(view_admin.'.testGuard.offline_question_paper_create',$this->data);
@@ -2406,13 +2406,13 @@ class TestGuardController extends Controller
           else
           {
             Session::flash('success',"You have successfuly added question.");
-            return redirect(Route('testGuard.assignQuestionSelection',[$this->data['examination_configuration']->exam_configuration_id,$examination_configuration_details_id]));
+            return redirect(Route('testGuard.assignQuestionSelection',[$examination_id,$examination_configuration_details_id]));
           }
         }
         else
         {
           Session::flash('error',trans('flash.AddErorr'));
-          return redirect(Route('testGuard.assignQuestionSelection',[$this->data['examination_configuration']->exam_configuration_id,$examination_configuration_details_id]));
+          return redirect(Route('testGuard.assignQuestionSelection',[$examination_id,$examination_configuration_details_id]));
         }
       }
       catch(\Throwable  $e){
