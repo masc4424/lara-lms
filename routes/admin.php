@@ -536,8 +536,8 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
 
             // TestGuard Slot
             Route::prefix('slot')->group(function (){
-                Route::get('/{exam_xonfig_id?}','testGuardslotController@index')->name('testGuard.tabs.slot');
-                Route::any('/cerate/{exam_xonfig_id}','testGuardslotController@create')->name('testGuard.tabs.slot.create');
+                Route::get('/{exam_xonfig_id?}','TestGuardslotController@index')->name('testGuard.tabs.slot');
+                Route::any('/cerate/{exam_xonfig_id}','TestGuardslotController@create')->name('testGuard.tabs.slot.create');
                                 
                 Route::any('/update/{slot_id?}', 'TestGuardslotController@update')->name('testGuard.tabs.slot.update');
                 Route::post('/delete/{slot_id?}', 'TestGuardslotController@delete')->name('testGuard.tabs.slot.delete');
@@ -545,11 +545,14 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
             
             // TestGuard Centre
             Route::prefix('centre')->group(function (){
-                Route::get('/{exam_xonfig_id?}','testGuardcentreController@index')->name('testGuard.tabs.centre');
-                Route::any('/create/{exam_xonfig_id?}','testGuardcentreController@create')->name('testGuard.tabs.centre.create');
-                Route::any('/update/{id}','testGuardcentreController@update')->name('testGuard.tabs.centre.update');
-                Route::post('/delete','testGuardcentreController@delete')->name('testGuard.tabs.centre.delete');
+                Route::get('/{exam_xonfig_id?}','TestGuardcentreController@index')->name('testGuard.tabs.centre');
+                Route::any('/create/{exam_xonfig_id?}','TestGuardcentreController@create')->name('testGuard.tabs.centre.create');
+                Route::any('/update/{gurd_exam_center_id?}','TestGuardcentreController@update')->name('testGuard.tabs.centre.update');
+                Route::post('/delete/{exam_xonfig_id?}','TestGuardcentreController@delete')->name('testGuard.tabs.centre.delete');
             });
+
+            Route::get('/exam-paper','TestGuardExamPaperController@index')->name('testGuard.tabs.centre');
+
         });
 
         Route::prefix('exam_setup')->group(function (){

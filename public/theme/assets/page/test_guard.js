@@ -18,50 +18,22 @@ $(function () {
       columns: [
         // {data: 'examination_id', width: '5%'},
         {data: 'name', name: 'name', width: '18%'},
-        {data: 'schedule_exam', name: 'schedule_exam', width: '22%'},
+        {data: 'schedule_exam', name: 'schedule_exam', width: '15%'},
         {data: 'centre_btn', name: 'centre_btn', width: '10%'},
         {data: 'assign_student', name: 'assign_student', width: '10%'},
-        {data: 'is_proctoring_exam', name: 'is_proctoring_exam', width: '10%'},
-        {data: 'examination_step_complete', name: 'examination_step_complete', width: '10%'},
+        {data: 'paper_btn', name: 'paper_btn', width: '10%'},
+        {data: 'examination_status', name: 'examination_status', width: '10%'},
         {data: 'action', name: 'action', width: '17%', orderable: false, searchable: false, className: "text-center"}
       ],
       columnDefs: [
-        // {
-        //   targets: 0,
-        //   searchable: false,
-        //   orderable: false,
-        //   render: function (data, type, full, meta) {
-        //     return '<input type="checkbox" class="dt-checkboxes form-check-input" name="user_id[]" value="'+full.examination_id+'">';
-        //   },
-        //   checkboxes: {
-        //     selectRow: true,
-        //     selectAllRender: '<input type="checkbox" class="form-check-input">'
-        //   }
-        // },
-        {
-          targets: 4,
-          render: function (data, type, full, meta) {
-            var $status_number = full['is_proctoring_exam'];
-            var $status = {
-              'y': { title: 'YES', class: ' bg-label-success' },
-              'n': { title: 'No', class: ' bg-label-warning' }
-            };
-            if (typeof $status[$status_number] === 'undefined') {
-              return data;
-            }
-            return (
-              '<span class="badge ' + $status[$status_number].class + '">' + $status[$status_number].title + '</span>'
-            );
-          }
-        },
+        
         {
           targets: 5,
           render: function (data, type, full, meta) {
-            var $status_number = full['examination_step_complete'];
+            var $status_number = full['examination_status'];
             var $status = {
-              'on': { title: 'Generated', class: ' bg-label-success' },
-              'off': { title: 'In Progress', class: ' bg-label-warning' },
-              'complete': { title: 'Completed', class: ' bg-label-success' },
+              'Generated': { title: 'Generated', class: ' bg-label-success' },
+              'InProgress': { title: 'In Progress', class: ' bg-label-warning' }
             };
             if (typeof $status[$status_number] === 'undefined') {
               return data;
@@ -70,7 +42,7 @@ $(function () {
               '<span class="badge ' + $status[$status_number].class + '">' + $status[$status_number].title + '</span>'
             );
           }
-        },
+        },       
  
         { 
           targets: 6, 

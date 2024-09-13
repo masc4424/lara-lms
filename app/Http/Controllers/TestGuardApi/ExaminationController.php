@@ -164,6 +164,7 @@ class ExaminationController extends BaseController
             'have_grace_time'               => (string)$result->have_grace_time,
             'grace_time'                    => (string)$result->grace_time,
             'end_at'                        => (string)$result->end_at,
+            'duration'                      => (string)$result->duration,
             'is_fixed_end_time'             => (string)$result->is_fixed_end_time,
             'remark'                        => (string)$result->remark,
             'instruction'                   => (string)$result->instruction,
@@ -254,5 +255,92 @@ class ExaminationController extends BaseController
 			return $this->sendError('Forbidden', 403);
 		}
   }
+
+  public function saveExamAnswered(Request $request)
+	{
+		if(!$this->validateClient($this->client))
+		{
+			return $this->sendError('Invalid Client ID or Secret', 401);
+		}
+		try {
+			$validator = Validator::make($request->all(), [
+				'lms_exam_id' => 'required',
+				'student_response' => 'required',
+			]);
+			if($validator->fails()) 
+			{
+				return $this->sendError('Invalid Input', 403);
+			}
+			else
+			{
+        $examination_id = $request->lms_exam_id;
+        $student_response = $request->student_response;
+        $input_array = [];
+        $input_key = 0;
+				if(count($student_response)>0) {
+          foreach($student_response as $key => $each_response)
+          {
+            $examDetails = ExaminationModel::get_student_examination($each_response['lms_student_id'],$examination_id);
+            $student_response[$key]['assign_exam_student_id'] = $examDetails->assign_exam_student_id;
+            $student_response[$key]['result_publish_type'] = $examDetails->result_publish_type;
+            foreach($each_response['lms_student_answers'] as $lms_student_answers)
+            {
+              $answers = $lms_student_answers['answer'] ? $lms_student_answers['answer'] : NULL;
+              $answer_options = !empty($lms_student_answers['answer']) ? explode(",",$lms_student_answers['answer']) : NULL;
+              $answer_fields =  ($lms_student_answers['lms_question_type_id'] == 6) ? 'desc_ans' : 'ans';
+              $total_fields =  ($lms_student_answers['lms_question_type_id'] == 6) ? 2 : 5;
+              $input_array[$input_key] = array(
+                'examination_configuration_details_id'  => (int)$lms_student_answers['lms_examination_configuration_details_id'],
+                'assign_exam_student_id'                => (int)$examDetails->assign_exam_student_id,
+                'student_id'                            => (int)$each_response['lms_student_id'],
+                'sequence_number'                       => (int)$lms_student_answers['sequence_number'],
+                'question_id'                           => (int)$lms_student_answers['lms_question_id'],
+                'created_by'                            => Auth::User()->id  
+              );
+              if(!empty($answer_options)) {
+                $i=1;
+                foreach($answer_options as $answer_option)
+                {
+                  $field_ans = $answer_fields.$i;
+                  $input_array[$input_key][$field_ans] = $answer_option;
+                  $i++;
+                }
+                $input_array[$input_key]['is_student_answered'] = 'y';
+              } else {
+                $i=1;
+                for($i=1; $i<=$total_fields; $i++)
+                {
+                  $field_ans = $answer_fields.$i;
+                  $update_data[$field_ans] = NULL;
+                }
+                $input_array[$input_key]['is_student_answered'] = 'n';
+              }
+              $input_key++;
+            }
+          }
+          if(count($input_array)>0)
+          {
+            DB::beginTransaction();
+            DB::table('adm_tran_student_examination')->insert($input_array);
+            foreach($student_response as $each_response)
+            {
+              if($each_response['result_publish_type'] == 'i')
+              {
+                ExaminationModel::prepare_student_exam_result($each_response['assign_exam_student_id']);
+						    DB::table('adm_tran_assign_exam_student')->where('assign_exam_student_id', '=', $each_response['assign_exam_student_id'])->update(['is_result_publish'=>'y']);
+              }
+            }
+            DB::commit();
+            return $this->sendResponse([],'Answers Submitted Successfully', 'object');
+          }
+        } else {
+          return $this->sendError('No Student Response Found', 404);
+        }
+			}
+		}
+		catch(Exception $e) {   
+			return $this->sendError('Forbidden', 403);
+		}
+	}
 
 }
