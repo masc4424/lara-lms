@@ -2317,8 +2317,13 @@ class TestGuardController extends Controller
 
 
    /*End teacher Assign*/
-  public function assignQuestionSelection(Request $request,$examination_id,$examination_configuration_details_id=null,$type=null)
+  public function assignQuestionSelection(Request $request,$exam_configuration_id,$examination_configuration_details_id=null,$type=null)
   {
+
+    $examination_details_new = ExaminationModel::where('exam_configuration_id',$exam_configuration_id)->first();
+
+    $examination_id = $examination_details_new->examination_id;
+
     $this->data['per_info'] = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')->find($examination_id);
     $examination_configuration_id = $this->data['per_info']->examination_configuration_id;
     $this->data['remark_search_key_list'] = RemarkSearchKeyModel::where('client_id',Auth::user()->client_id)->get();
@@ -3581,7 +3586,7 @@ class TestGuardController extends Controller
 
   public function assignQuestionSelectionOffline(Request $request,$examination_id,$examination_configuration_details_id=null,$sl_id,$lable_id=null,$type=null){
 
-     
+      
 
       $this->data['per_info'] = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')->find($examination_id);
       $examination_configuration_id = $this->data['per_info']->examination_configuration_id;
