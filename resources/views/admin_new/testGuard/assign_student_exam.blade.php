@@ -73,7 +73,7 @@
           </ul>
           <div class="tab-content px-0">
             <div class="tab-pane fade {{$is_new == 'assing' ? 'show active' : ''}}" id="nav-assigned-student" role="tabpanel">
-
+{{--
               <div class="row">
                 <div class="col-12">
                   <div class="d-flex  gap-2 mb-3">
@@ -128,7 +128,7 @@
                    
                   </div>
                 </div>
-              </div>
+              </div>  !--}}
 
 
               <form id="exam_configuration_form" method="post" action="{{route('testGuard.assignStudentExam',$per_info->exam_configuration_id)}}">

@@ -83,10 +83,12 @@ class TestGuardExamPaperController extends Controller
                 DB::raw("DATE_FORMAT(start_time, '%d-%m-%Y %h:%i %p') as start_time_formatted"),
                 DB::raw("DATE_FORMAT(end_at, '%d-%m-%Y %h:%i %p') as end_at_formatted"),
                 'name',
-                'examination_id'
-
-              )->selectRaw('CASE WHEN adm_tran_examination.end_at < NOW()
-                                       THEN "complete" else adm_tran_examination.examination_step_complete END AS examination_step_complete')->where('exam_configuration_id', $exam_config_id)->get();
+                'examination_id',
+                'is_examination_paper_generate'
+              )
+             /* ->selectRaw('CASE WHEN adm_tran_examination.end_at < NOW()
+                                       THEN "complete" else adm_tran_examination.examination_step_complete END AS examination_step_complete')*/
+              ->where('exam_configuration_id', $exam_config_id)->get();
               return DataTables::of($testguard_slot)
                   ->addIndexColumn()
                   ->addColumn('slot', function($row) {

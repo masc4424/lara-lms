@@ -23,7 +23,7 @@ $(function () {
         {
           targets: 1,
           render: function (data, type, full, meta) {
-            var $status_number = full['examination_step_complete'];
+            var $status_number = full['is_examination_paper_generate'];
             var $status = {
               'on': { title: 'Generated', class: ' bg-label-success' },
               'off': { title: 'In Progress', class: ' bg-label-warning' },
