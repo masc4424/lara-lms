@@ -32,10 +32,11 @@ class TestGuardslotController extends Controller
                       return $row->name;
                   })
                   ->addColumn('start_time', function ($row) {
-                      return $row->start_time;
+                      return date("d-M-Y",strtotime($row->start_time)).' '.date("h:i A",strtotime($row->start_time));
+
                   })
                   ->addColumn('end_at', function ($row) {
-                      return $row->end_at;
+                    return date("d-M-Y",strtotime($row->end_at)).' '.date("h:i A",strtotime($row->end_at));
                   })
                   ->addColumn('action', function ($row) {
                       $btn = '<form class="form-delete" id="form_delete_' . $row->examination_id . '" data-title="' . $row->name . '" action="' . route("testGuard.tabs.slot.delete", $row->examination_id) . '" method="post">
@@ -79,8 +80,8 @@ class TestGuardslotController extends Controller
 
                   $input = array(
                       'exam_configuration_id' => $exam_config_id,
-                      'start_time' => date('Y-m-d', strtotime($request->start_time)),
-                      'end_at' => date('Y-m-d', strtotime($request->end_at)),
+                      'start_time' => date('Y-m-d H:i:s', strtotime($request->start_time)),
+                      'end_at' => date('Y-m-d H:i:s', strtotime($request->end_at)),
                   );
 
                   $data = ExaminationModel::insertGetId($input);
@@ -121,8 +122,8 @@ class TestGuardslotController extends Controller
               DB::beginTransaction();
               try {
                   $input = [
-                      'start_time' => $request->start_time,
-                      'end_at' => $request->end_at,
+                    'start_time' => date('Y-m-d H:i:s', strtotime(str_replace('/', '-', $request->start_time))),
+                    'end_at' => date('Y-m-d H:i:s', strtotime(str_replace('/', '-', $request->end_at))),
                   ];
 
                   $updated = ExaminationModel::where('examination_id', $slot_id)->update($input);
@@ -145,7 +146,7 @@ class TestGuardslotController extends Controller
           $this->data['row'] = ExaminationModel::where('examination_id', $slot_id)->first();
           $this->data['exam_config_id'] = $this->data['row']->exam_configuration_id;
           $formHtml = view(view_admin . '.testGuard.tabs.slot_form', $this->data)->render();
-          return response()->json(['html' => $formHtml, 'action' => route('testGuard.tabs.slot.update', $this->data['exam_config_id'])]);
+          return response()->json(['html' => $formHtml, 'action' => route('testGuard.tabs.slot.update', $this->data['row']->examination_id)]);
       }
   }
 
