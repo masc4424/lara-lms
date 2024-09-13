@@ -4,7 +4,7 @@
 	<a href="javascript:void(0);">{{__('adminstaticword.Examinations')}}</a>
 </li>
 <li class="breadcrumb-item">
-	<a href={{route('testGuard')}}>{{'TestGUARD Exam'}}</a>
+	<a href="{{route('testGuard')}}">{{'TestGUARD Exam'}}</a>
 </li>
 @endsection
 
@@ -25,13 +25,23 @@
 </div>
 @endif
 
-<div class="chatify-d-flex chatify-justify-content-between chatify-align-items-center">
-  <a href="{{route('testGuard')}}" class="show-listView"><i class="fas fa-arrow-left"></i></a>
-</div>
+
 <div class="row">
   <div class="col-12">
     <div class="card">
       <div class="card-body">
+
+<div class="chatify-d-flex chatify-justify-content-between chatify-align-items-center mb-4">  
+
+  <a class="nav-link" href="{{route('testGuard')}}"><i class="fa-solid fa-chevron-left mr-4"></i>  {{ __('adminstaticword.Back')}} {{ __('adminstaticword.to')}} {{'TestGUARD Exam'}}</a>
+
+</div>
+
+<div class="mt-2 mb-4">
+  <h4>{{$per_info->name}}</h4>  
+</div>
+
+
         <div class="nav-align-top mb-4">
           <ul class="nav nav-tabs nav-fill me-0 ms-0" role="tablist">
             <li class="nav-item">
@@ -83,8 +93,8 @@
                     </div>
                     @if(permissionCheck(['assign_student_school_type','All Permission']))
                       <div class="col-md-2">
-                        <select id="assign_student_section_id" name="assign_student_section_id" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.All')}} School {{__('adminstaticword.Type')}}">
-                        <option value="">Select Section</option>
+                        <select id="assign_student_section_id" name="assign_student_section_id" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.All')}} {{__('adminstaticword.School')}} {{__('adminstaticword.Type')}}">
+                        <option value="">Select {{__('adminstaticword.School')}}</option>
                             @foreach($sections as $section)
                             <option value="{{$section->section_id}}" >{{$section->name}}</option>
                             @endforeach
@@ -121,7 +131,7 @@
               </div>
 
 
-              <form id="exam_configuration_form" method="post" action="{{route('exam_setup.assignStudentExam',$per_info->examination_id)}}">
+              <form id="exam_configuration_form" method="post" action="{{route('testGuard.assignStudentExam',$per_info->exam_configuration_id)}}">
 
                 {{csrf_field()}}
 
@@ -136,9 +146,10 @@
                     <thead>
                       <tr>
                         <th></th>
-                        <th>{{ __('adminstaticword.Name') }}</th>
-                        <th>{{ __('adminstaticword.EmailId') }} </th>
-                        <th>{{ __('adminstaticword.Mobile') }}</th>
+                        <th>{{ __('adminstaticword.Student') }} {{ __('adminstaticword.Name') }}</th>
+                        <th>{{ __('adminstaticword.Center') }} </th>
+                        <th>{{ __('adminstaticword.slot') }}</th>
+                        <th>{{ __('adminstaticword.Room') }} {{ __('adminstaticword.No') }}.</th>
                         <th>{{ __('adminstaticword.Action') }}</th>
                       </tr>
                     </thead>
@@ -165,8 +176,8 @@
                       </select>
                     </div>
                     <div class="col-md-2">
-                      <select id="section_id" name="section_id" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.All')}} School {{__('adminstaticword.Type')}}">
-                        <option value="">Select Section</option>
+                      <select id="section_id" name="section_id" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.All')}} {{__('adminstaticword.School')}} {{__('adminstaticword.Type')}}">
+                        <option value="">Select {{__('adminstaticword.School')}}</option>
                           @foreach($sections as $section)
                           <option value="{{$section->section_id}}" >{{$section->name}}</option>
                           @endforeach
@@ -200,7 +211,7 @@
                   </div>
                 </div>
               </div>
-              <form id="exam_configuration_form" method="post" action="{{route('exam_setup.assignStudentExam',$per_info->examination_id)}}">
+              <form id="exam_configuration_form" method="post" action="{{route('testGuard.assignStudentExam',$per_info->exam_configuration_id)}}">
                 {{csrf_field()}}
 
                 <div class="card-datatable table-responsive border">
@@ -208,16 +219,16 @@
                     <thead>
                       <tr>
                         <th></th>
-                        <th>{{ __('adminstaticword.Name') }}</th>
+                        <th>{{ __('adminstaticword.Student') }} {{ __('adminstaticword.Name') }}</th>
                         <th>{{ __('adminstaticword.EmailId') }} </th>
-                        <th>{{ __('adminstaticword.Mobile') }}</th>
+                        <th>{{ __('adminstaticword.Unique') }} {{ __('adminstaticword.ID') }}</th>
                       </tr>
                     </thead>
                   </table>
                 </div>
 
                 <div class="mt-2 mb-3 float-end">
-                  <a href="{{route('exam_setup.assignStudentExam',$per_info->examination_id)}}"  class="btn btn-outline-primary waves-effect">
+                  <a href="{{route('testGuard.assignStudentExam',$per_info->exam_configuration_id)}}"  class="btn btn-outline-primary waves-effect">
                     Clear All
                   </a>
                   <button type="submit" id="assignStudent" name="submit" value="submit" class="btn btn-secondary waves-effect" disabled>Assign</button>
@@ -244,7 +255,7 @@ var page = "{{__('adminstaticword.Student')}}",
     ajaxUpdateStatusUrl = "";
     
 </script>
-<script src='{{asset(theme."assets/page/assign_student_exam.js")}}'></script>
+<script src='{{asset(theme."assets/page/guard_assign_student_exam.js")}}'></script>
 @endsection  
 
 

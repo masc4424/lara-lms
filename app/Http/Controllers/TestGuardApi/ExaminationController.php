@@ -41,16 +41,18 @@ class ExaminationController extends BaseController
 			{
 				$exam_id = $request->get('exam_id');
         $result = ExaminationModel::getTestGuardSchedule(Auth::User(), $exam_id);
-        $this->data = array(
-          'exam_id'             => (string)$result->examination_id,
-          'exam_name'           => (string)$result->name,
-          'exam_type'           => (string)$result->exam_type,
-          'start_datetime'      => (string)$result->start_time,
-          'end_datetime'        => (string)$result->end_at,
-          'duration'            => (string)$result->duration,
-          'allocated_students'  => (string)$result->allocated_students
-        );
-        return $this->sendResponse($this->data,'', 'array');
+        if($result) {
+          $this->data = array(
+            'exam_id'             => (string)$result->examination_id,
+            'exam_name'           => (string)$result->name,
+            'exam_type'           => (string)$result->exam_type,
+            'start_datetime'      => (string)$result->start_time,
+            'end_datetime'        => (string)$result->end_at,
+            'duration'            => (string)$result->duration,
+            'allocated_students'  => (string)$result->allocated_students
+          );
+        }
+        return $this->sendResponse($this->data,'', 'object');
 			}
 		}   
 		catch(Exception $e) {
@@ -74,7 +76,7 @@ class ExaminationController extends BaseController
 			}
 			else
 			{
-        $this->data = array();
+        $this->data['users'] = array();
 				$exam_id = $request->get('exam_id');
         $results = ExaminationModel::getAssignedStudentsByTestGuardExamid(Auth::User(), $exam_id);
         foreach($results as $result)
@@ -138,7 +140,16 @@ class ExaminationController extends BaseController
         $unique_lms_examination_configuration_details_id = [];
         $unique_lms_question_id = [];
         $unique_lms_question_option_id = [];
+        $unique_lms_exam_question_id = [];
 				$exam_id = $request->get('exam_id');
+        $this->data = array(
+          'examination' => (object)[],
+          'examination_configuration' => (object)[],
+          'examination_configuration_details' => [],
+          'questions' => [],
+          'question_options' => [],
+          'examination_questions' => [],
+        );
         $results = ExaminationModel::getQuestionPaperByTestGuardExamid(Auth::User(), $exam_id);
         foreach($results as $result)
         {
@@ -153,6 +164,7 @@ class ExaminationController extends BaseController
             'have_grace_time'               => (string)$result->have_grace_time,
             'grace_time'                    => (string)$result->grace_time,
             'end_at'                        => (string)$result->end_at,
+            'duration'                      => (string)$result->duration,
             'is_fixed_end_time'             => (string)$result->is_fixed_end_time,
             'remark'                        => (string)$result->remark,
             'instruction'                   => (string)$result->instruction,
@@ -221,6 +233,20 @@ class ExaminationController extends BaseController
               'created_by'                => (string)Auth::User()->id
             );
           }
+
+          if (!in_array($result->lms_question_id, $unique_lms_exam_question_id)) {
+            $unique_lms_exam_question_id[] = $result->lms_question_id;
+            $this->data['examination_questions'][] = array(
+              'lms_examination_configuration_details_id'  =>  (string)$result->lms_examination_configuration_details_id,
+              'lms_examination_id'                        =>  (string)$result->lms_exam_id,
+              'position_order'                            =>  (string)$result->position_order,
+              'lms_question_id'                           =>  (string)$result->lms_question_id,
+              'weightage'                                 =>  (string)$result->weightage,
+              'negative_marks'                            =>  (string)$result->negative_marks,
+              'partial_marks'                             =>  (string)$result->partial_marks,
+              'created_by'                                =>  (string)Auth::User()->id
+            );
+          }
         }
         return $this->sendResponse($this->data,'', 'array');
 			}
@@ -229,5 +255,68 @@ class ExaminationController extends BaseController
 			return $this->sendError('Forbidden', 403);
 		}
   }
+
+  public function saveExamAnswered(Request $request)
+	{
+		if(!$this->validateClient($this->client))
+		{
+			return $this->sendError('Invalid Client ID or Secret', 401);
+		}
+		try {
+			$validator = Validator::make($request->all(), [
+				'lms_exam_id' => 'required',
+				'student_response' => 'required',
+			]);
+			if($validator->fails()) 
+			{
+				return $this->sendError('Invalid Input', 403);
+			}
+			else
+			{
+        $examination_id = (int)$request->lms_exam_id;
+        $student_response = $request->student_response;
+        $input_array = [];
+				if(count($student_response)>0) {
+          foreach($student_response as $key => $each_response)
+          {
+            $student_id = (int)$each_response['lms_student_id'];
+            $assign_exam_student = DB::table('adm_tran_assign_exam_student')->where('examination_id',$examination_id)->where('student_id',$student_id)->first('assign_exam_student_id');
+            foreach($each_response['lms_student_examination_table_data'] as $lms_student_examination_table_data)
+            {
+              $input_array[] = array(
+                'examination_configuration_details_id'  => (int)$lms_student_examination_table_data['lms_examination_configuration_details_id'],
+                'assign_exam_student_id'                => (int)$assign_exam_student->assign_exam_student_id,
+                'student_id'                            => (int)$student_id,
+                'sequence_number'                       => (int)$lms_student_examination_table_data['sequence_number'],
+                'question_id'                           => (int)$lms_student_examination_table_data['lms_question_id'],
+                'ans1'                                  => $lms_student_examination_table_data['ans1'],
+                'ans2'                                  => $lms_student_examination_table_data['ans2'],
+                'ans3'                                  => $lms_student_examination_table_data['ans3'],
+                'ans4'                                  => $lms_student_examination_table_data['ans4'],
+                'ans5'                                  => $lms_student_examination_table_data['ans5'],
+                'desc_ans1'                             => $lms_student_examination_table_data['desc_ans1'],
+                'desc_ans2'                             => $lms_student_examination_table_data['desc_ans2'],
+                'doc_ans1'                              => $lms_student_examination_table_data['doc_ans1'],
+                'doc_ans2'                              => $lms_student_examination_table_data['doc_ans2'],
+                'created_by'                            => Auth::User()->id  
+              );
+            }
+          }
+          if(count($input_array)>0)
+          {
+            DB::beginTransaction();
+            DB::table('adm_tran_student_examination')->insert($input_array);
+            DB::commit();
+            return $this->sendResponse([],'Answers Submitted Successfully', 'object');
+          }
+        } else {
+          return $this->sendError('No Student Response Found', 404);
+        }
+			}
+		}
+		catch(Exception $e) {   
+			return $this->sendError('Forbidden', 403);
+		}
+	}
 
 }

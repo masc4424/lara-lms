@@ -551,8 +551,6 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
                 Route::post('/delete/{exam_xonfig_id?}','TestGuardcentreController@delete')->name('testGuard.tabs.centre.delete');
             });
 
-            Route::get('/exam-paper','TestGuardExamPaperController@index')->name('testGuard.tabs.centre');
-
         });
 
         Route::prefix('exam_setup')->group(function (){

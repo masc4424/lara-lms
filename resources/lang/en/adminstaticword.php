@@ -738,7 +738,7 @@ return [
     'Examination_FORM'=>'Examination Form',
     'Examination_SCHEDULE'=>'Examination Schedule',
     'Examination_ENROLMENT'=>'Exam Enrolment',
-    'assign'=>'Assigned',
+    'assign'=>'Assign',
     'Assign'=>'Assigned',
     'Assigned'=>'Assigned',
 

@@ -137,9 +137,6 @@ class ExaminationModel extends Model
         $join->on('u.id', '=', 'aes.student_id')
              ->where('u.user_type', '=', 's');
     })
-    ->where('ec.is_testgurad', 'y')
-    ->where('e.end_at', '>=', DB::raw('NOW()'))
-    ->where('tgec.academic_struct_id', $Auth->last_login_auth_struct)
     ->where('e.examination_id',$exam_id)
     ->groupBy('e.examination_id')
     ->first();
