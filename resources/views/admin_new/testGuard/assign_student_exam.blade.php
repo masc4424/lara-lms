@@ -131,7 +131,7 @@
               </div>
 
 
-              <form id="exam_configuration_form" method="post" action="{{route('testGuard.assignStudentExam',$per_info->examination_id)}}">
+              <form id="exam_configuration_form" method="post" action="{{route('testGuard.assignStudentExam',$per_info->exam_configuration_id)}}">
 
                 {{csrf_field()}}
 
@@ -211,7 +211,7 @@
                   </div>
                 </div>
               </div>
-              <form id="exam_configuration_form" method="post" action="{{route('testGuard.assignStudentExam',$per_info->examination_id)}}">
+              <form id="exam_configuration_form" method="post" action="{{route('testGuard.assignStudentExam',$per_info->exam_configuration_id)}}">
                 {{csrf_field()}}
 
                 <div class="card-datatable table-responsive border">
@@ -228,7 +228,7 @@
                 </div>
 
                 <div class="mt-2 mb-3 float-end">
-                  <a href="{{route('testGuard.assignStudentExam',$per_info->examination_id)}}"  class="btn btn-outline-primary waves-effect">
+                  <a href="{{route('testGuard.assignStudentExam',$per_info->exam_configuration_id)}}"  class="btn btn-outline-primary waves-effect">
                     Clear All
                   </a>
                   <button type="submit" id="assignStudent" name="submit" value="submit" class="btn btn-secondary waves-effect" disabled>Assign</button>
