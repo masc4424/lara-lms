@@ -147,8 +147,8 @@
         <tr>
           <th>SR. NO.</th>
           <th>{{ __('adminstaticword.Name') }}</th>
-          <th>Date</th>
-          <th>Time</th>
+          <th>Start Date & Time</th>
+          <th>End Date & Time</th>
           <th>{{ __('adminstaticword.Action') }}</th>
         </tr>
       </thead>
