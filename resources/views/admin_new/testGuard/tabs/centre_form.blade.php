@@ -7,10 +7,11 @@
                 <option value="">Choose Centre</option>
                 @if (isset($academic_structure) && $academic_structure->isNotEmpty())
                   @foreach ($academic_structure as $val)
-                    <option value="{!! $val->academic_struct_id !!}">{!! $val->name !!}</option>
+                    <option value="{!! $val->academic_struct_id !!}" {{ isset($row) && $row->academic_struct_id == $val->academic_struct_id ? 'selected' : '' }}>
+                      {!! $val->name !!}
+                    </option>
                   @endforeach
                 @endif
-                
             </select>
         </div>
     </div>
@@ -19,10 +20,12 @@
     <div class="form-group">
         <label for="examination_id" class="form-label">Slot(s)</label>
         <select id="examination_id" name="examination_id[]" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} Slot" required multiple>
-            <option value="">Choose Centre</option>
+            <option value="">Choose Slot</option>
             @if (isset($slots) && $slots->isNotEmpty())
               @foreach ($slots as $val)
-                <option value="{!! $val->examination_id !!}">{!! $val->name !!} ( {!! $val->start_time_formatted  !!} - {!! $val->end_at_formatted  !!})</option>
+                <option value="{!! $val->examination_id !!}">
+                  {!! $val->name !!} ( {!! $val->start_time_formatted  !!} - {!! $val->end_at_formatted  !!})
+                </option>
               @endforeach
             @endif
         </select>
