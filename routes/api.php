@@ -121,6 +121,9 @@ Route::prefix('arivoo-testguard')->group(function (){
 
     /* Get Question Paper By Exam Id */
     Route::get('getQuestionPaper', 'TestGuardApi\ExaminationController@getQuestionPaper');
+
+    /* Submit Result and Save */
+    Route::post('saveExamAnswered','TestGuardApi\ExaminationController@saveExamAnswered');
     
   });
 });
