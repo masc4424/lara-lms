@@ -39,10 +39,10 @@
   </div>
 </div>
 
-<form id="validation-form" method="post" action="{{ route('testGuard.edit',$per_info->examination_id) }}">
+<form id="validation-form" method="post" action="{{ route('testGuard.edit',$per_info->examination_configuration_id) }}">
 	{{csrf_field()}}
 	<input type="hidden" id="examination_configuration_id" name="examination_configuration_id" value="{{$per_info->examination_configuration_id}}"> 
-	<input type="hidden" name="exam_type" value="{{$exam_type_arr[$exam_type]}}">
+	<input type="hidden" name="exam_type" value="e">
 	<div id="wizard-validation" class="bs-stepper linear">
 		<div class="bs-stepper-content">
 			<div class="row">
@@ -75,7 +75,7 @@
 						<div class="col-md-12">
 							<div class="form-group mb-3">
 								<label class="form-label" for="name">{{ __('adminstaticword.Title') }} <span class="text-danger">*</span></label>
-								<input type="text" name="name" value="{{$per_info->name}}" class="form-control" placeholder="{{ __('adminstaticword.exam_title_placeholder')}} {{$exam_type_text}}">
+								<input type="text" name="name" value="{{$per_info->configuration_name}}" class="form-control" placeholder="{{ __('adminstaticword.exam_title_placeholder')}} {{$exam_type_text}}">
 							</div>
 						</div>
 
@@ -180,7 +180,7 @@
 						</div>
 
 						<div class="row">
-							<div class="col-md-6">
+							<div class="col-md-12">
 								<div class="form-group mb-2" id="exam_template_type_container">
 									<label class="form-label" for="exam_template_type">{{ __('adminstaticword.Configuration') }} {{ __('adminstaticword.Type') }} <span class="text-danger">*</span></label>
 									<select id="exam_template_type" name="exam_template_type" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Configuration') }} {{ __('adminstaticword.Type') }}">
@@ -230,7 +230,7 @@
 							</div>
 						</div>
 
-						<div class="col-md-12">
+						<div class="col-md-12 d-none">
 							<div class="form-group mb-3 {{$per_info->result_publish_type == 'i' || $per_info->result_publish_type == 'ba' ? 'd-none' : ''}}" id="publish_time">
 								<label class="form-label" for="publish_time">{{__('adminstaticword.Publish')}} Date & Time <span class="text-danger">*</span></label>
 								<input type="text" name="publish_time" id="publish_time_val" class="form-control datetimepicker" placeholder="">
@@ -243,7 +243,7 @@
 			<div class="col-md-6 col-xs-12">
 				<h6>{{ __('adminstaticword.Exam') }} {{ __('adminstaticword.Instruction') }}</h6>
 				<div class="form-group mb-3">
-					<textarea id="instruction" rows="8" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Description') }}"  name="instruction">{{$per_info->instruction}}</textarea>
+					<textarea id="instruction" rows="8" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Description') }}"  name="instruction">{{$per_info->description}}</textarea>
 				</div>
 			</div>
 			</div>
@@ -302,5 +302,5 @@ function offlinehideShow()
 
 
 </script>
-<script src='{{asset(theme."assets/page/exam_configuration.js?v=".time())}}'></script>
+<script src='{{asset(theme."assets/page/testguard_exam_configuration.js?v=".time())}}'></script>
 @endsection  
