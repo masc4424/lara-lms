@@ -164,6 +164,7 @@ class ExaminationController extends BaseController
             'have_grace_time'               => (string)$result->have_grace_time,
             'grace_time'                    => (string)$result->grace_time,
             'end_at'                        => (string)$result->end_at,
+            'duration'                      => (string)$result->duration,
             'is_fixed_end_time'             => (string)$result->is_fixed_end_time,
             'remark'                        => (string)$result->remark,
             'instruction'                   => (string)$result->instruction,
