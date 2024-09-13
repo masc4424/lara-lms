@@ -72,6 +72,7 @@
 <div class="chatify-d-flex chatify-justify-content-between chatify-align-items-center mb-2">
   <a href="{{route('testGuard')}}" class="show-listView"><i class="fas fa-arrow-left"></i></a>
 </div>
+{{-- 
 <div class="card text-center mb-3">
   <div class="card-body">
     <div class="d-flex flex-column align-items-center justify-content-center vh-50">
@@ -85,7 +86,7 @@
       </a>
       @endif
   </div>
-</div>
+</div>--}}
 
 <div class="row">
   <div class="col-12">
