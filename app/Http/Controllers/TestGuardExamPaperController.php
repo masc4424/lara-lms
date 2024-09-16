@@ -105,7 +105,9 @@ class TestGuardExamPaperController extends Controller
                     // $btn .= '<a href='. route('myexams.questionPaperTemplate', $row->examination_id).' class="btn btn-secondary waves-effect waves-light form-open m-2" data-action="" data-title="">Preview</a>';
 
 
-                    $btn .=   '<a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'woa']).'" class="btn btn-secondary waves-effect waves-light form-open m-2">Preview</a>';
+                    //$btn .=   '<a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'woa']).'" class="btn btn-secondary waves-effect waves-light form-open m-2">Preview</a>';
+
+                     $btn .=   '<a href="'.route("myexams.preprocessing",["slug" => str_slug($row->name),"id" => $row->examination_id]).'")" class="btn btn-secondary waves-effect waves-light form-open m-2">Preview</a>';
 
                     return $btn;
                   })
