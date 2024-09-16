@@ -948,6 +948,7 @@ class TestGuardController extends Controller
         }
         else
         {
+          /* gurd_exam_center_id and venue_id - These two ids are static for demo . We will be change after demo. */
           foreach($student_array as $key => $value)
           {
             $saveData[] = [
@@ -985,13 +986,13 @@ class TestGuardController extends Controller
             if($is_delete==1)
             {
               Session::flash('success',trans('flash.DeletedSuccessfully',['title'=>__('adminstaticword.ShowFilesstudent') .' from '. __('adminstaticword.Assign_student')]));
-              return redirect(Route('testGuard'));
+              return redirect(Route('testGuard.assignStudentExam',$exam_configuration_id));
             }
             else
             {
               Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.ShowFilesstudent')]));
               Session::flash('success_details',trans('flash.AddedSuccessfully',['title'=>__('adminstaticword.ShowFilesstudent').' in '.$this->data['per_info']->name]));
-              return redirect(Route('testGuard'));
+              return redirect(Route('testGuard.assignStudentExam',$exam_configuration_id));
             }            
           }
         }     
