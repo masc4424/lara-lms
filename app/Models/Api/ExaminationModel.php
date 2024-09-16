@@ -105,7 +105,8 @@ class ExaminationModel extends Model
              ->where('u.user_type', '=', 's');
     })
     ->where('ec.is_testgurad', 'y')
-    ->where('e.end_at', '>=', DB::raw('NOW()'))
+    //->where('e.end_at', '>=', DB::raw('NOW()'))
+    ->where('e.end_at', '>=', DB::raw('CURRENT_DATE()'))
     ->where('tgec.academic_struct_id', $Auth->last_login_auth_struct)
     ->groupBy('e.examination_id');
     $result['total_record'] = $data->count();
