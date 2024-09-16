@@ -92,21 +92,21 @@ class TestGuardController extends Controller
         $testguard = $testguard->leftjoin('adm_test_gurd_exam_center as gec', 'e.examination_id', 'gec.examination_id');
 
         $testguard = $testguard->where('adm_mst_examination_configuration.is_testgurad','y');
-        if($request->exam_type)
-        {
-          $testguard = $testguard->where('e.exam_type', $request->exam_type);
-        }
+        // if($request->exam_type)
+        // {
+        //   $testguard = $testguard->where('e.exam_type', $request->exam_type);
+        // }
         $testguard = $testguard->where('adm_mst_examination_configuration.client_id', Auth::User()->client_id);
-        $testguard = $testguard->selectRaw("adm_mst_examination_configuration.configuration_name as name,
-        adm_mst_examination_configuration.examination_configuration_id,
-        adm_mst_examination_configuration.is_active,
-        count(DISTINCT aes.student_id) as total_student,
-        count(DISTINCT e.examination_id) as total_slot,
-        count(DISTINCT gec.gurd_exam_center_id) as total_centre,
+        $testguard = $testguard->select('adm_mst_examination_configuration.configuration_name as name',
+        'adm_mst_examination_configuration.examination_configuration_id',
+        'adm_mst_examination_configuration.is_active',
+        DB::raw("SUM(if(aes.student_id,1,0)) AS total_student"),
+        DB::raw("SUM(IF(e.examination_id,1,0)) AS total_slot"),
+        DB::raw("SUM(IF(gec.gurd_exam_center_id,1,0)) AS total_centre"),
 
-        CASE WHEN e.status = 'on' THEN 'Generated' else 'InProgress' END AS examination_status
+        DB::raw("CASE WHEN e.status = 'on' THEN 'Generated' else 'InProgress' END AS examination_status")
 
-        "); //->get();
+        )->groupBy('e.examination_id')->get();
 
         //dd($testguard);        
         //$testguard = $testguard->groupBy('adm_mst_examination_configuration.examination_configuration_id');
