@@ -98,6 +98,10 @@ class UniversityProgramController extends Controller
                             <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                             <div class="dropdown-menu dropdown-menu-end m-0">';
                               
+                              // if(permissionCheck(['course_master_co','All Permission'])) {
+                              $btn.= '<a href="'.route('program.po',$row->university_program_id).'" class="dropdown-item" data-id="'.$row->id.'">Program Outcomes</a>
+                              <div class="dropdown-divider"></div>';
+                              // }
                               if(permissionCheck(['program_update','All Permission'])){
                               $btn .= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->university_program_id.'" data-action="'.route('universityprogram.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Activate" : "Inactivate").'</a>
                               <div class="dropdown-divider"></div>';
@@ -757,6 +761,35 @@ class UniversityProgramController extends Controller
             return \Response::json(['error' => $e->getMessage()]);
         }
     }
+  }
+
+  public function po(Request $request)
+  {
+    if ($request->ajax()) {
+      try {
+
+          return DataTables::of(collect([1]))
+              ->addIndexColumn()
+              
+
+              
+              ->make(true);
+
+      } catch (Exception $e) {
+          return null;
+      }
+    } else { 
+      $this->data['university_program_name'] = UniversityProgramModel::where('university_program_id')->value('name');
+      return view(view_admin.'.university_program.program_outcomes', $this->data);
+    }
+
+  }
+
+  public function po_create(Request $request)
+  {
+    $this->data['university_program_name'] = UniversityProgramModel::where('university_program_id')->value('name');
+    $formHtml = view(view_admin . '.university_program.program_outcomes_form')->render();
+    return response()->json(['html' => $formHtml, 'action' => route('program.po.create')]);
   }
 
 

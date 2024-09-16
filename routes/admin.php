@@ -262,6 +262,11 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
 
                 Route::any('/course/assign_course_delete/{university_program_course_id}','UniversityProgramController@AssignCourseDelete')->name('universityprogram.AssignCourseDelete');
 
+                Route::prefix('program-outcomes')->group(function (){
+                    Route::any('/','UniversityProgramController@po')->name('program.po');
+                    Route::any('/create','UniversityProgramController@po_create')->name('program.po.create');
+
+                });
             });
         });
 
