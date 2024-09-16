@@ -127,27 +127,27 @@ class TestGuardController extends Controller
               ->addColumn('assign_student', function($row){
                 
                 if($row->total_centre > 0) {
-                  $btn = ($row->total_student ? '<a href="'.route('testGuard.assignStudentExam',$row->examination_configuration_id).'"><i class="ti ti-point-filled text-success ti-sm"></i> '.$row->total_student.' '.__('adminstaticword.Assigned').'</a>' : '<a class="btn btn-primary btn-sm" href="'.route('testGuard.assignStudentExam',$row->examination_configuration_id).'">'. __('adminstaticword.assign').' '.__('adminstaticword.Now').'</a>');
+                  //$btn = ($row->total_student ? '<a href="'.route('testGuard.assignStudentExam',$row->examination_configuration_id).'"><i class="ti ti-point-filled text-success ti-sm"></i> '.$row->total_student.' '.__('adminstaticword.Assigned').'</a>' : '<a class="btn btn-primary btn-sm" href="'.route('testGuard.assignStudentExam',$row->examination_configuration_id).'">'. __('adminstaticword.assign').' '.__('adminstaticword.Now').'</a>');
+
+                  $btn = '<a class="btn btn-primary btn-sm" href="'.route('testGuard.assignStudentExam',$row->examination_configuration_id).'">'. __('adminstaticword.assign').' '.__('adminstaticword.Now').'</a>';
+
                 } else {
                   $btn = '<a class="btn btn-secondary btn-sm" href="javascript:void(0)">'. __('adminstaticword.assign').' '.__('adminstaticword.Now').'</a>';
                 }
                 return $btn;
               })
-              ->addColumn('schedule_exam', function($row){
-
+              ->addColumn('schedule_exam', function($row){               
                 
-                if($row->total_slot > 0) {
-                  $btn = ($row->total_slot ? '<a href="'.route('testGuard.tabs.slot',$row->examination_configuration_id).'"><i class="ti ti-point-filled text-success ti-sm"></i> '.$row->total_slot.' '.__('adminstaticword.slot').'</a>' : '<a class="btn btn-primary btn-sm" href="'.route('testGuard.tabs.slot',$row->examination_configuration_id).'">'. __('adminstaticword.slot').' '.__('adminstaticword.Add').'</a>');
-                } else {
-                  $btn = '<a class="btn btn-secondary btn-sm" href="'.route('testGuard.tabs.slot',$row->examination_configuration_id).'">'. __('adminstaticword.slot').' '.__('adminstaticword.Add').'</a>';
-                }
-
-                return $btn;
+                  $btn = '<a class="btn btn-primary btn-sm" href="'.route('testGuard.tabs.slot',$row->examination_configuration_id).'">'. __('adminstaticword.slot').' '.__('adminstaticword.Add').'</a>';
+                  return $btn;
               })
 
               ->addColumn('centre_btn', function($row){
                 if($row->total_slot > 0) {
-                  $btn = ($row->total_centre ? '<a href="'.route('testGuard.tabs.centre',$row->examination_configuration_id).'"><i class="ti ti-point-filled text-success ti-sm"></i> '.$row->total_centre.' '.__('adminstaticword.centre').'</a>' : '<a class="btn btn-primary btn-sm" href="'.route('testGuard.tabs.centre',$row->examination_configuration_id).'">'.__('adminstaticword.Add').'</a>');
+                  //$btn = ($row->total_centre ? '<a href="'.route('testGuard.tabs.centre',$row->examination_configuration_id).'"><i class="ti ti-point-filled text-success ti-sm"></i> '.$row->total_centre.' '.__('adminstaticword.centre').'</a>' : '<a class="btn btn-primary btn-sm" href="'.route('testGuard.tabs.centre',$row->examination_configuration_id).'">'.__('adminstaticword.Add').'</a>');
+
+                  $btn = '<a class="btn btn-primary btn-sm" href="'.route('testGuard.tabs.centre',$row->examination_configuration_id).'">'.__('adminstaticword.Add').'</a>';
+
                 } else {
                   $btn = '<a class="btn btn-secondary btn-sm" href="javascript:void(0)">'.__('adminstaticword.Add').'</a>';
                 }
@@ -161,7 +161,7 @@ class TestGuardController extends Controller
                 
 
                 if($row->total_slot > 0) {
-                  $btn = '<a class="btn btn-secondary btn-sm" href="'.route('testGuard.assignQuestionSelection', $row->examination_configuration_id).'">Paper</a>';
+                  $btn = '<a class="btn btn-primary btn-sm" href="'.route('testGuard.assignQuestionSelection', $row->examination_configuration_id).'">Paper</a>';
                 } else {
                   $btn = '<a class="btn btn-secondary btn-sm" href="javascript:void(0)">Paper</a>';
                 }
