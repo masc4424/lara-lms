@@ -370,4 +370,190 @@ class FaqController extends Controller
      return $html;
      }
 
+     public function change_sequence()
+     {
+        $faqCategories = FaqCategoryModel::select([
+             'adm_mst_faq_categories.faq_categories_id',
+             'adm_mst_faq_categories.name AS category_name',
+             DB::raw("GROUP_CONCAT(CONCAT(faqs.faq_id, '::', faqs.question) ORDER BY faqs.ordering ASC SEPARATOR '||') AS questions")
+          ])
+          ->Join('adm_tran_faq AS faqs', 'adm_mst_faq_categories.faq_categories_id', '=', 'faqs.faq_categories_id')
+          ->groupBy('adm_mst_faq_categories.name')
+          ->orderBy('adm_mst_faq_categories.faq_categories_id')
+          //->orderBy('faqs.ordering','asc')
+          ->where('faqs.platforms_website','y')
+
+          ->when(Auth::user()->user_type === 'op', function ($query) {
+                // Only include faq entries where users_support_staff is 'y'
+                return $query->where('faqs.users_support_staff', 'y');
+            });
+
+          if(Auth::user()->client_id != "1")
+          {
+               $faqCategories = $faqCategories->where( function($con) {
+                   $con->where('faqs.client_id', Auth::user()->client_id)
+                    ->orWhere('faqs.client_id', '1');
+               });
+          }
+
+         // $faqCategories = $faqCategories->where('faqs.client_id', Auth::User()->client_id)
+          $faqCategories = $faqCategories->where('faqs.is_active','y')
+
+          ->get();
+          //dd($faqCategories);
+          $this->data['category_html'] = $this->makeHtmlForSortable($faqCategories);
+
+          $this->data['title'] = 'Drag and Drop to change the sequence of FAQs';
+          //$this->data['parent_title'] = __('adminstaticword.Staff');
+          $this->data['route_list'] = route('master_setup.index').'?code=master_setup_faq';
+          return view(view_admin.'.faq.faq_change_sequence',$this->data);
+     }
+
+    public function makeHtmlForSortable($faqCategories)
+     {
+
+     $html = '';
+     $html .= '<div class="question-tab">
+            <ul class="nav nav-tabs mx-0" role="tablist">';
+          if(isset($faqCategories))
+          {
+               foreach($faqCategories as $key => $cat_val)
+               {
+                    if($key == 0)
+                    {
+                         $active = 'active';
+                    }
+                    else
+                    {
+                         $active = '';
+                    }
+          $html .= '<li class="nav-item">
+                <button
+                  type="button"
+                  class="nav-link '.$active.'"
+                  role="tab"
+                  data-bs-toggle="tab"
+                  data-bs-target="#navs-top-'.$cat_val->faq_categories_id.'"
+                  aria-controls="navs-top-'.$cat_val->faq_categories_id.'"
+                  aria-selected="true">
+                  '.$cat_val->category_name.'
+                </button>
+              </li>';
+               }
+          }
+     $html .= '</ul>
+            <div class="tab-content px-0">';
+               if(isset($faqCategories))
+               {
+                    foreach($faqCategories as $key => $cat_val)
+                    {
+                         if($key == 0)
+                         {
+                              $active = 'active';
+                         }
+                         else
+                         {
+                              $active = '';
+                         }
+                         $faqPairs = explode('||', $cat_val->questions);
+                         
+                              $html .= '<div class="tab-pane fade show table-container '.$active.'" id="navs-top-'.$cat_val->faq_categories_id.'" role="tabpanel">
+                               <table class="table table-view">                          
+                                 <tbody class="table-border-bottom-0 table-sort">';
+
+                                   foreach ($faqPairs as $pair)
+                                   {
+                                        list($faq_id, $question) = explode('::', $pair);
+
+                              $html .= '<tr data-faq-id="'.$faq_id.'" data-cat-id="'.$cat_val->faq_categories_id.'">
+                                     <td class="pl-1 border-bottom-0 table-td-faq">
+                                        
+                                            <div  class="card p-1 mb-1">
+
+                                             <div class="accordion-header align-items-center d-flex justify-content-between m-2 row">
+                                               <div class="col-11 truncate-faq">
+                                               <i class="ti ti-grip-vertical ti-sm ms-0 mr-4 drag-handle cursor-move"></i>&nbsp;&nbsp;&nbsp;&nbsp;<a href="'.route('faq.update_history', $faq_id).'">
+                                               '.$question.'</a></div>
+                                               <div class="col-1 text-end"> 
+                                                 <a href="'.route('faq.update_history', $faq_id).'"><i class="ti ti-chevron-right me-1"></i></a>
+                                               </div>
+                                             </div>                                        
+                                            </div>
+                                         
+                                     </td>
+                                   </tr>';
+                                  
+                                   }
+
+                              $html .= '</tbody>
+                               </table>
+                             </div>';
+                         
+                    }
+               }
+      $html .= '</div>
+          </div>';
+
+     return $html;
+     }
+
+    public function updateFaqOrder(Request $request)
+    {
+
+       // dd($request);
+        // Validate and get data from request
+        // $validated = $request->validate([
+        //     'new_order' => 'required|array',
+        //     'new_order.*' => 'integer',
+        //     'sorting_type' => 'required|string|in:structure,content',
+        // ]);
+
+        $newOrder = $request->input('new_order'); // Array of IDs in new order
+     //   $sortingType = $request->input('sorting_type'); // Determine whether it's structure or content
+
+        // Determine the table to update based on sorting_type
+        // if ($sortingType === 'structure') {
+        //     $tableName = 'adm_tran_course_structure';
+        //     $idColumn = 'course_structure_id';
+        // } elseif ($sortingType === 'content') {
+        //     $tableName = 'adm_tran_course_structure_content_session';
+        //     $idColumn = 'course_structure_content_session_id';
+        // }
+
+        // Fetch existing order
+        $existingOrder = DB::table('adm_tran_faq')
+            ->orderBy('ordering')
+            ->pluck('faq_id')
+            ->toArray();
+        $existingOrderSubset = array_values(array_intersect($existingOrder, $newOrder));
+
+        // Check if the new order is different from the existing order
+        if ($newOrder === $existingOrderSubset) {
+            return response()->json([
+                'success' => false,
+                'message' => 'No changes to the sorting order.',
+            ]);
+        }
+        //dd($existingOrderSubset);
+        // Update the ordering column based on the new order
+        try {
+            foreach ($newOrder as $index => $id) {
+                DB::table('adm_tran_faq')
+                    ->where('faq_id', $id)
+                    ->update(['ordering' => $index + 1]); // Index starts from 0, so add 1
+            }
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Order updated successfully.',
+                'new_order' => $newOrder, // Optional: return the new order of IDs
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to update the order.',
+            ], 500); // 500 Internal Server Error
+        }
+    } 
+
 }

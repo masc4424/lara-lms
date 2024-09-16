@@ -897,7 +897,7 @@ class TestGuardController extends Controller
     $this->data['per_info'] = ExaminationModel::getInfo($examination_id);
     $this->data['course_list'] = ExaminationModel::getExamCourse($examination_id);
     if($request->isMethod('post'))
-    {
+    { 
       if($request->input('is_submit') == 'delete')
       {
         $validator = Validator::make($request->all(), [    
