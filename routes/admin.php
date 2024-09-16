@@ -834,6 +834,11 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
             Route::any('/destroy/{id}','CourseMasterController@destroy')->name('course-mst.destroy');
             Route::any('/settings/{id}','CourseMasterController@settings')->name('course.settings');
 
+            Route::prefix('course-outcomes')->group(function (){
+                Route::any('/','CourseMasterController@co')->name('course.co');
+                Route::any('/create','CourseMasterController@co_create')->name('course.co.create');
+                Route::any('/edit/{id}','CourseMasterController@edit')->name('course.co.edit');
+            });
 
             Route::any('/student-auto-assign/{module?}/{id?}/{id2?}/{id3?}','CourseMasterController@autoStudentCourseAssign')->name('course.autoStudentCourseAssign');
 
