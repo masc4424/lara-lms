@@ -145,7 +145,7 @@ class SheetMatrixController extends Controller
         }
       } else {
         $this->data['title'] = __('adminstaticword.Add').' '.__('adminstaticword.Sheet').' '.__('adminstaticword.Matrix');
-        $this->data['parent_title'] = __('adminstaticword.Sheet').' '.__('adminstaticword.Sheet');
+        $this->data['parent_title'] = __('adminstaticword.Sheet');
         $this->data['route_list'] = route('sheet_matrix.index');     
         return view(view_admin.'.sheet_matrix.form',$this->data);
       }
