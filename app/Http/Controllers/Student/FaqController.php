@@ -31,12 +31,12 @@ class FaqController extends Controller
           $faqCategories = FaqCategoryModel::select([
              'adm_mst_faq_categories.faq_categories_id',
              'adm_mst_faq_categories.name AS category_name',
-             DB::raw("GROUP_CONCAT(CONCAT(faqs.faq_id, '::', faqs.question) ORDER BY faqs.faq_id DESC SEPARATOR '||') AS questions")
+             DB::raw("GROUP_CONCAT(CONCAT(faqs.faq_id, '::', faqs.question) ORDER BY faqs.ordering ASC SEPARATOR '||') AS questions")
           ])
           ->Join('adm_tran_faq AS faqs', 'adm_mst_faq_categories.faq_categories_id', '=', 'faqs.faq_categories_id')
           ->groupBy('adm_mst_faq_categories.name')
           ->orderBy('adm_mst_faq_categories.faq_categories_id')
-          ->orderBy('faqs.faq_id')
+          //->orderBy('faqs.faq_id')
           ->where('faqs.platforms_website','y')
 
           ->when(Auth::user()->user_type === 's', function ($query) {
