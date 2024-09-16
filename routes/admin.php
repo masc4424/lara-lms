@@ -1595,7 +1595,8 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
             Route::any('/faq_search','FaqController@faq_search')->name('faq.faq_search');
 
 
-            
+            Route::any('/change_sequence','FaqController@change_sequence')->name('faq.change_sequence');
+            Route::post('/update_faq_order','FaqController@updateFaqOrder')->name('faq.update_faq_order');
         });
 
         
