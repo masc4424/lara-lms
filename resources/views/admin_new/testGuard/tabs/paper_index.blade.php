@@ -70,24 +70,19 @@
 </div>
 @endif
 
-<div class="chatify-d-flex chatify-justify-content-between chatify-align-items-center">
+{{--<div class="chatify-d-flex chatify-justify-content-between chatify-align-items-center">
   <a href="{{route('testGuard')}}" class="show-listView"><i class="fas fa-arrow-left"></i></a>
 </div>
 <div class="row">
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
-      <h5 class="card-header">IBPS PO - Institute of Banking Personnel Selection Probationary Officer Exam</h5>
+      <h5 class="card-header">{{$exam_details->name}}</h5>
       <a href="javascript:void(0);" class="btn btn-secondary waves-effect waves-light form-open" data-action="" data-title=""> Publish Paper</a>
     </div>
   </div>
-</div>
+</div>!--}}
 
-<div class="row g-2 mb-2">
-  <!-- <div class="col-md-2 mb-2">
-    <button class="btn btn-primary waves-effect waves-light" type="submit" id="showReport">
-      <i class="ti ti-eye me-1"></i>Show Report
-    </button>
-  </div> -->
+{{--<div class="row g-2 mb-2">
   <div class="accordion mt-2" id="accordionExample">
     <div class="card accordion-item">
       <div id="accordionTwo" aria-labelledby="headingTwo" data-bs-parent="#accordionExample">
@@ -101,7 +96,7 @@
       </div>
     </div>
   </div>
-</div>
+</div>!--}}
 
 <div class="card">
   <div class="card-datatable table-responsive" data-ajax-url="" data-page="exam paper">

@@ -75,34 +75,49 @@ class TestGuardExamPaperController extends Controller
 	* @return \Illuminate\Http\Response
 	*/
 
-  public function index(Request $request)
+  public function index(Request $request,$exam_config_id)
   {
     if($request->ajax()) {
       try {
-          if ($request->ajax()) {
-              return DataTables::of(collect([1]))
+              $testguard_slot = ExaminationModel::select(
+                DB::raw("DATE_FORMAT(start_time, '%d-%m-%Y %h:%i %p') as start_time_formatted"),
+                DB::raw("DATE_FORMAT(end_at, '%d-%m-%Y %h:%i %p') as end_at_formatted"),
+                'name',
+                'examination_id',
+                'is_examination_paper_generate'
+              )
+             /* ->selectRaw('CASE WHEN adm_tran_examination.end_at < NOW()
+                                       THEN "complete" else adm_tran_examination.examination_step_complete END AS examination_step_complete')*/
+              ->where('exam_configuration_id', $exam_config_id)->get();
+              return DataTables::of($testguard_slot)
                   ->addIndexColumn()
                   ->addColumn('slot', function($row) {
-                    return 'Slot 1 (24/05/2024, 9AM-12PM)';
+                    $name = $row->start_time_formatted .' To '.$row->end_at_formatted;
+                    return $name;
                   })
 
-                  ->addColumn('status', function($row) {
-                    return '32/32';
-                  })
+                  // ->addColumn('status', function($row) {
+                  //   return '32/32';
+                  // })
 
                   ->addColumn('action', function($row) {
-                    $btn = '<a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open m-2" data-action="" data-title="">Add questions</a>';
-                    $btn .= '<a href="' . route('testGuard.view_exam_paper') . '" class="btn btn-secondary waves-effect waves-light form-open m-2" data-action="" data-title="">Preview</a>';
+                    $btn = '<a href='. route('testGuard.assignQuestionSelection', $row->examination_id).' class="btn btn-primary waves-effect waves-light form-open m-2" data-action="" data-title="">Add questions</a>';
+                    // $btn .= '<a href='. route('myexams.questionPaperTemplate', $row->examination_id).' class="btn btn-secondary waves-effect waves-light form-open m-2" data-action="" data-title="">Preview</a>';
+
+
+                    $btn .=   '<a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'woa']).'" class="btn btn-secondary waves-effect waves-light form-open m-2">Preview</a>';
+
                     return $btn;
                   })
                   ->rawColumns(['action'])
                   ->make(true);
-          }
+
       } catch (Exception $e) {
           return null;
       }
     } else {
-      return view(view_admin.'.testGuard.tabs.paper_index');		
+      $this->data['exam_details'] = ExaminationModel::where('exam_configuration_id', $exam_config_id)->first();
+      return view(view_admin.'.testGuard.tabs.paper_index', $this->data);		
     }
   }
 }

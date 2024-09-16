@@ -17,7 +17,7 @@ $(function () {
         {data: 'center', name: 'center', width: '20%'},
         {data: 'slot', name: 'slot', width: '25%'},
         {data: 'room_no', name: 'room_no', width: '20%'},
-        {data: 'action', name: 'action', width: '10%'},
+        {data: 'action', name: 'action', width: '10%',visible:false},
       ],
       columnDefs  : [
         {
