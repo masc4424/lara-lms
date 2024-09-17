@@ -75,6 +75,10 @@ Route::prefix('question')->group(function (){
     Route::any('/delete/{id}','QuestionController@delete')->name('question.delete');
 
     Route::post('/change-status','QuestionController@change_status')->name('question.change_status');
+
+
+    Route::get('/getCourseByProgramNew_for_question','QuestionController@getCourseByProgramNew_for_question')->name('question.getCourseByProgramNew_for_question');
+
 });
 
 
