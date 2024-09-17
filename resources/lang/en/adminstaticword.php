@@ -1451,5 +1451,5 @@ return [
     'Room' => 'Room',
     'CourseOutcomes' => 'Course Outcomes', 
     'ProgramOutcomes' => 'Program Outcomes',
-
+    'copo' => 'CO-PO',
 ];
