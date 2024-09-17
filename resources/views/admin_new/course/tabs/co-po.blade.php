@@ -7,31 +7,28 @@
   <div class="accordion mt-3 accordion-bordered" id="accordionStyle<?=$i?>">      
     <div class="accordion-item card active accordion-inner">
       <div class="accordion-header d-flex align-items-center flex-grow-1 text-truncate">
-        <button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#accordionStyle" aria-expanded="false"> 
+        <button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#accordionStyle<?=$i?>-<?=$i?>" aria-expanded="false"> 
           Program 01
-          <i class="ti ti-pencil me-1" style="margin-left: 89%;"></i>
-          
+          <i class="ti ti-pencil me-2 mt-1" style="margin-left: 77%;"></i>
+            <a  
+                class="btn btn-label-primary text-primary me-2 btn-sm d-inline-flex px-4"
+                data-action=""
+                data-program=""
+                data-semester=""
+                data-title="cancel">
+                Cancel
+              </a>
+              <a
+                
+                class="btn btn-primary text-white btn-sm me-3 d-inline-flex px-4"
+                data-action=""
+                data-program=""
+                data-semester=""
+                data-title="save">
+                Save
+              </a>
         </button>
-        <div>
-          <button
-              type="button"
-              class="btn btn-label-primary btn-sm d-inline-flex px-4"
-              data-action=""
-              data-program=""
-              data-semester=""
-              data-title="cancel">
-              Cancel
-            </button>
-            <button
-              type="button"
-              class="btn btn-primary btn-sm me-3 d-inline-flex px-4"
-              data-action=""
-              data-program=""
-              data-semester=""
-              data-title="save">
-              Save
-            </button>
-        </div>
+        
       <div>
       </div>
         
@@ -43,18 +40,18 @@
           <table class="table table-bordered mb-2" border="0" cellpadding="0" cellspacing="0">
             <thead>
                 <th  class="text-center" rowspan="2"><b>CO/PO</b></th>
-                <th  class="text-center" rowspan="2"><b>PO1</b></th>
-                <th  class="text-center" rowspan="2"><b>PO2</b></th>
-                <th  class="text-center" rowspan="2"><b>PO3</b></th>
-                <th  class="text-center" rowspan="2"><b>PO4</b></th>
-                <th  class="text-center" rowspan="2"><b>PSO1</b></th>
-                <th  class="text-center" rowspan="2"><b>PSO2</b></th>
+                <th  class="text-center" rowspan="2">PO1 <i class="ti ti-info-circle" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="Graduates will have the ability to apply the knowledge of mathematics, science, and fundamental engineering principles to solve complex real-world problems." data-bs-original-title="Graduates will have the ability to apply the knowledge of mathematics, science, and fundamental engineering principles to solve complex real-world problems."></i></th>
+                <th  class="text-center" rowspan="2">PO2 <i class="ti ti-info-circle" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="Graduates will have the ability to apply the knowledge of mathematics, science, and fundamental engineering principles to solve complex real-world problems." data-bs-original-title="Graduates will have the ability to apply the knowledge of mathematics, science, and fundamental engineering principles to solve complex real-world problems."></i></th>
+                <th  class="text-center" rowspan="2">PO3 <i class="ti ti-info-circle" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="Graduates will have the ability to apply the knowledge of mathematics, science, and fundamental engineering principles to solve complex real-world problems." data-bs-original-title="Graduates will have the ability to apply the knowledge of mathematics, science, and fundamental engineering principles to solve complex real-world problems."></i></th>
+                <th  class="text-center" rowspan="2">PO4 <i class="ti ti-info-circle" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="Graduates will have the ability to apply the knowledge of mathematics, science, and fundamental engineering principles to solve complex real-world problems." data-bs-original-title="Graduates will have the ability to apply the knowledge of mathematics, science, and fundamental engineering principles to solve complex real-world problems."></i></th>
+                <th  class="text-center" rowspan="2">PSO1 <i class="ti ti-info-circle" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="Graduates will have the ability to apply the knowledge of mathematics, science, and fundamental engineering principles to solve complex real-world problems." data-bs-original-title="Graduates will have the ability to apply the knowledge of mathematics, science, and fundamental engineering principles to solve complex real-world problems."></i></th>
+                <th  class="text-center" rowspan="2">PSO2 <i class="ti ti-info-circle" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="Graduates will have the ability to apply the knowledge of mathematics, science, and fundamental engineering principles to solve complex real-world problems." data-bs-original-title="Graduates will have the ability to apply the knowledge of mathematics, science, and fundamental engineering principles to solve complex real-world problems."></i></th>
             </thead>
             <tbody>
               <tr>
-                <td width="10%" class="text-center">CO1</td>
+                <td width="10%" class="text-center">CO1 <i class="ti ti-info-circle" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="Graduates will have the ability to apply the knowledge of mathematics, science, and fundamental engineering principles to solve complex real-world problems." data-bs-original-title="Graduates will have the ability to apply the knowledge of mathematics, science, and fundamental engineering principles to solve complex real-world problems."></i></td>
                 <td width="10%">
-                  <select id="section_id" name="section_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select" style="width:100%" required>
+                  <select id="" name="" class="form-select select2" data-allow-clear="true" data-placeholder="Select" style="width:100%" required>
 
                       <option value="">Select</option>
                       <option value="1">1</option>
@@ -63,7 +60,7 @@
                   </select>
                 </td>
                 <td width="10%">
-                  <select id="section_id" name="section_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select" style="width:100%" required>
+                  <select id="" name="" class="form-select select2" data-allow-clear="true" data-placeholder="Select" style="width:100%" required>
 
                       <option value="">Select</option>
                       <option value="1">1</option>
@@ -72,7 +69,7 @@
                   </select>
                 </td>              
                 <td width="10%">
-                  <select id="section_id" name="section_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select" style="width:100%" required>
+                  <select id="" name="" class="form-select select2" data-allow-clear="true" data-placeholder="Select" style="width:100%" required>
 
                       <option value="">Select</option>
                       <option value="1">1</option>
@@ -81,7 +78,7 @@
                   </select>
                 </td>              
                 <td width="10%">
-                  <select id="section_id" name="section_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select" style="width:100%" required>
+                  <select id="" name="" class="form-select select2" data-allow-clear="true" data-placeholder="Select" style="width:100%" required>
 
                       <option value="">Select</option>
                       <option value="1">1</option>
@@ -90,7 +87,7 @@
                   </select>
                 </td>              
                 <td width="10%">
-                  <select id="section_id" name="section_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select" style="width:100%" required>
+                  <select id="" name="" class="form-select select2" data-allow-clear="true" data-placeholder="Select" style="width:100%" required>
 
                       <option value="">Select</option>
                       <option value="1">1</option>
@@ -99,7 +96,7 @@
                   </select>
                 </td>              
                 <td width="10%">
-                  <select id="section_id" name="section_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select" style="width:100%" required>
+                  <select id="" name="" class="form-select select2" data-allow-clear="true" data-placeholder="Select" style="width:100%" required>
 
                       <option value="">Select</option>
                       <option value="1">1</option>
@@ -109,7 +106,7 @@
                 </td>
               </tr>
 
-              <tr>
+              <tr class="bg-label-primary">
                 <td width="10%" class="text-center">Average</td>
                 <td width="10%" class="text-center">-</td>
                 <td width="10%" class="text-center">-</td>
