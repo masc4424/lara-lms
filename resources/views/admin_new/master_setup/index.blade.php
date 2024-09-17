@@ -52,7 +52,7 @@
             @elseif($header->code == 'master_setup_faq')
 
               <a href="{{route('faq.change_sequence')}}" class="btn btn-primary waves-effect waves-light" data-title="{{ __('adminstaticword.Change') }} {{ __('adminstaticword.Sequence') }}">
-                <i class="ti ti-plus me-1"></i>Change Sequence
+                <i class="ti ti-arrows-down-up me-1"></i>Change Sequence
               </a>
 
               <a href="{{route('faq.faq_create')}}" class="btn btn-primary waves-effect waves-light" data-title="{{ __('adminstaticword.New') }} {{$header->name}}">
