@@ -76,7 +76,7 @@
 	            </select>
 	          </div>
 
-						@if(isset($course_program) && $course_program->isNotEmpty())	
+						@if(isset($course_program['course_array']) && $course_program['course_array']->isNotEmpty())	
 						<div class="mb-3 col-lg-4 col-xl-4 col-12 mb-0 wizerd-input">
 								<label class="form-label" for="form-repeater-1-1">{{ __('adminstaticword.Course')}} <span class="text-danger">*</span> :</label>
 								<select class="form-select course_id hierarch_tagging select2" name="courses_id[{{$course_difficulty_key+1}}]" id="course_id_{{$course_difficulty_key+1}}" data-row="{{$course_difficulty_key+1}}" data-placeholder="Select a {{ __('adminstaticword.Course')}}">
@@ -98,29 +98,14 @@
 
 						@else
 						
-						<div class="mb-3 col-lg-4 col-xl-4 col-12 mb-0 wizerd-input">
+							<div class="mb-3 col-lg-4 col-xl-4 col-12 mb-0 wizerd-input">
 								<label class="form-label" for="form-repeater-1-1">{{ __('adminstaticword.Course')}} <span class="text-danger">*</span> :</label>
 								<select class="form-select course_id hierarch_tagging select2" name="courses_id[{{$course_difficulty_key+1}}]" id="course_id_{{$course_difficulty_key+1}}" data-row="{{$course_difficulty_key+1}}" data-placeholder="Select a {{ __('adminstaticword.Course')}}">
-								<option value="">Select a {{ __('adminstaticword.Course')}} </option>
-								@if(isset($course_list))
-								
-								@if(isset($course_list))
-									@foreach($course_list as $key => $value)
-									<option value="{{$value->id }}">{{$value->title}}</option>
-									@endforeach
-								@endif
-
-
-									@foreach($course_list as $key => $value_course)									
-										@if($course_difficulty_value->university_program_id == $value_course['university_program_id'])										
-											@if((isset($value_course['course_array'])) && (count($value_course['course_array']) > 0))											
-													@foreach($value_course['course_array'] as $course)
-														@endphp
-														<option value="{{$course->course_id}}" @if($course_difficulty_value->courses_id == $course->course_id) selected @endif>{{$course->course_name}}</option>
-													@endforeach
-											@endif
-										@endif
-									@endforeach
+								<option value="">Select a {{ __('adminstaticword.Course')}} </option>								
+									@if(isset($course_list))
+										@foreach($course_list as $key => $value)
+										<option value="{{$value->id }}" @if($course_difficulty_value->courses_id == $value->id) selected @endif>{{$value->title}}</option>
+										@endforeach
 									@endif
 								</select>
 							</div>

@@ -46,6 +46,7 @@ class Course extends Model
     public Static function getClientCourse()
     {
         $client_id = Auth::User()->client_id;
+        $user_id = Auth::User()->id;
 
         $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
 
@@ -55,10 +56,19 @@ class Course extends Model
                 
                 ->join('adm_mst_university_program as up','up.university_program_id','upc.university_program_id')
                 ->leftJoin('adm_trn_course_user as cu','cu.course_id','courses.id')
-                ->leftJoin('adm_mst_program as p','p.program_id','courses.program_id')
-                ->leftJoin('users as u','cu.user_id','u.id')
-                ->where('courses.client_id', '=' , Auth::User()->client_id)
+                ->leftJoin('adm_mst_program as p','p.program_id','courses.program_id');
+
+                if(Auth::User()->user_type == 't'){
+                    $result = $result->join('users as u','cu.user_id','u.id');
+                    $result = $result->where('cu.user_id', $user_id);
+                } else {
+                    $result = $result->leftJoin('users as u','cu.user_id','u.id');
+                }
+                
+                $result->where('courses.client_id', '=' , $client_id)
                 ->where('adm_trn_term.is_active','y');
+
+                
 
         if(!empty($parentChildAccount))
         {
@@ -475,6 +485,7 @@ class Course extends Model
     public Static function getCourseByTermOrUniversityProgram($university_program_id = null,$term_id = null)
     {
         $client_id = Auth::User()->client_id;
+        $user_id = Auth::User()->id;
 
         $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
 
@@ -484,9 +495,14 @@ class Course extends Model
             
             ->join('adm_mst_university_program as up','up.university_program_id','upc.university_program_id')
             ->leftJoin('adm_trn_course_user as cu','cu.course_id','courses.id')
-            ->leftJoin('adm_mst_program as p','p.program_id','courses.program_id')
-            ->leftJoin('users as u','cu.user_id','u.id')
-            ->where('courses.client_id', '=' , Auth::User()->client_id);
+            ->leftJoin('adm_mst_program as p','p.program_id','courses.program_id');
+            if(Auth::User()->user_type == 't'){
+                $result = $result->join('users as u','cu.user_id','u.id');
+                $result = $result->where('cu.user_id', $user_id);
+            } else {
+                $result = $result->leftJoin('users as u','cu.user_id','u.id');
+            }
+            $result = $result->where('courses.client_id', '=' , Auth::User()->client_id);
             
 
             if(!empty($university_program_id)){
@@ -497,6 +513,8 @@ class Course extends Model
             } else {
                 $result = $result->where('adm_trn_term.is_active','y');
             }
+
+            
 
             if(!empty($parentChildAccount))
             {
