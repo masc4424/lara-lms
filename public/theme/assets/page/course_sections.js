@@ -8,6 +8,9 @@ $(function () {
   }
 });
 
+
+
+
 $(document).on('click', '.form-section', function() {
   sectionRow = sectionRow+1;
   $.ajax({
@@ -33,12 +36,18 @@ $(document).on('click', '.form-section', function() {
   });
 })
 
+
+
+
+
 $(document).on('click', '.item-edit', function() {
   var row = $(this).data('row');
   $('#teacher_id'+row).prop('disabled',false);
+  $('#program_id'+row).prop('disabled',false);
   $('#action'+row).removeClass('d-none');
   
   // Add the class to the form-group div
+  $('#program_id' + row).closest('.form-group').addClass('select2-primary');
   $('#teacher_id' + row).closest('.form-group').addClass('select2-primary');
 })
 

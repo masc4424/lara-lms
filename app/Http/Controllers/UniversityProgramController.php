@@ -47,16 +47,6 @@ class UniversityProgramController extends Controller
 
     $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
 
-    //$parentAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
-
-    //$childAccount = CommonModel::parentAccountStructure(Auth::User()->last_login_auth_struct);
-
-
-
-
-
-
-
     if ($request->ajax()) {
       try
       {
@@ -78,8 +68,6 @@ class UniversityProgramController extends Controller
           }
           $programs = $programs->select(['adm_mst_university_program.university_program_id','adm_mst_university_program.name', 'as.name as department', 'adm_mst_university_program.is_active','a.name as award_name','amp.name as duration']);
 
-                  //dd($programs->get());
-
           if ($request->input('search.value')) {              
             $programs = $programs->get();
           }
@@ -87,7 +75,6 @@ class UniversityProgramController extends Controller
         return DataTables::of($programs)
               ->addIndexColumn()
               ->addColumn('name', function($row){
-                //$name = '<a href="'.route('universityprogram.courseList',$row->university_program_id).'" class=""  data-title="'. __("adminstaticword.View") .' '. __('adminstaticword.Details').'">'.$row->name.'</a>';
                 $name = $row->name;
                 return $name;
               })
@@ -103,9 +90,6 @@ class UniversityProgramController extends Controller
                               <div class="dropdown-divider"></div>';
                               }
 
-                              // $btn.= '<a href="'.route('universityprogram.assignStudent',$row->university_program_id).'" class="dropdown-item change-status"  data-action="'.route('universityprogram.assignStudent',$row->university_program_id).'" data-title="'. __("adminstaticword.Update") .' '. __('adminstaticword.Semester').'">Assign Student</a>
-                              // <div class="dropdown-divider"></div>';
-
                               
                               if(permissionCheck(['student_enroll','All Permission'])) {
                                 $btn.= '<a href="'.route('course.autoStudentCourseAssign', ['program',$row->university_program_id]).'" class="dropdown-item change-status">Auto Assign Student to Course </a>';
@@ -115,9 +99,6 @@ class UniversityProgramController extends Controller
                                 $btn.= '<div class="dropdown-divider"></div>';
                               }
 
-
-                              // $btn.= '<a href="'.route('universityprogram.courseList',$row->university_program_id).'" class="dropdown-item change-status"  data-action="'.route('universityprogram.courseList',$row->university_program_id).'" data-title="'. __("adminstaticword.Update") .' '. __('adminstaticword.Course').'">Edit Course</a>
-                              // <div class="dropdown-divider"></div>';
                               if(permissionCheck(['courseList_view','All Permission'])){
                               $btn.= '<a href="'.route('department.courseList',$row->university_program_id).'" class="dropdown-item change-status"  data-action="'.route('department.courseList',$row->university_program_id).'" data-title="'. __("adminstaticword.View") .' '. __('adminstaticword.Course').'">View Course</a>
                               <div class="dropdown-divider"></div>';
