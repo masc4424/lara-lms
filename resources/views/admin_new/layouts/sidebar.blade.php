@@ -492,7 +492,7 @@
               @if(permissionCheck(['print_attendance_sheet','All Permission']))
               <li class="menu-item {{ Nav::hasSegment('attendance_sheet_print') }}">
                 <a href="{{route('attendance_sheet_print.index')}}" class="menu-link">
-                  <div data-i18n="{{ __('adminstaticword.Attendance') }} {{ __('adminstaticword.Sheet') }} {{ __('adminstaticword.Print') }}">{{ __('adminstaticword.Attendance') }} {{ __('adminstaticword.Sheet') }} {{ __('adminstaticword.Print') }}</div>
+                  <div data-i18n="{{ __('adminstaticword.Attendance') }} Sheet {{ __('adminstaticword.Print') }}">{{ __('adminstaticword.Attendance') }} Sheet {{ __('adminstaticword.Print') }}</div>
                 </a>
               </li>
               @endif
@@ -523,7 +523,7 @@
           @if(permissionCheck(['attendance_sheet_entry','All Permission']))
           <li class="menu-item {{ Nav::hasSegment(['schedule-exam-setup-attendance'],1) }}">
             <a href=" {{route('schedule_exam_setup.attendance')}} " class="menu-link">
-              <div data-i18n="{{ __('adminstaticword.Attandance') }} {{ __('adminstaticword.Attandance') }} {{ __('adminstaticword.Sheet') }}">{{ __('adminstaticword.Attandance') }} {{ __('adminstaticword.Sheet') }} {{ __('adminstaticword.Entry') }} </div>
+              <div data-i18n="{{ __('adminstaticword.Attandance') }} {{ __('adminstaticword.Attandance') }} {{ __('adminstaticword.Sheet') }}">{{ __('adminstaticword.Attandance') }} Sheet {{ __('adminstaticword.Entry') }} </div>
             </a>
           </li>
           @endif
@@ -531,7 +531,7 @@
           @if(permissionCheck(['upload_answer_sheet','All Permission']))
           <li class="menu-item {{ Nav::hasSegment(['exam-foil-list','present-student'],2) }}">
             <a href="{{route('schedule_exam_setup.examFoilList')}}" class="menu-link">
-              <div data-i18n="{{ __('adminstaticword.Upload') }} {{ __('adminstaticword.Answer') }} {{ __('adminstaticword.Sheet') }}">{{ __('adminstaticword.Upload') }} {{ __('adminstaticword.Answer') }} {{ __('adminstaticword.Sheet') }}</div>
+              <div data-i18n="{{ __('adminstaticword.Upload') }} {{ __('adminstaticword.Answer') }} {{ __('adminstaticword.Sheet') }}">{{ __('adminstaticword.Upload') }} {{ __('adminstaticword.Answer') }} Sheet</div>
             </a>
           </li>
           @endif
