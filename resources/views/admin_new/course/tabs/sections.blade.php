@@ -30,11 +30,11 @@
                   <div class="dropdown-menu dropdown-menu-end m-0">
                     <button type="button" class="dropdown-item text-danger delete-section" data-title="section" data-key="{{$row_key}}">Delete</button>
                   
-                    <div class="dropdown-divider"></div>
+                {{--    <div class="dropdown-divider"></div>
 
                     <a href="javascript:void(0);" class="dropdown-item text-primary form-open" data-action="{{route('course-mst.edit',1)}}" data-title="Tag with Program">Tag with Program</a>
 
-                 
+                 !--}}
                   
                   </div>
                 @endif
