@@ -31,21 +31,29 @@ class FaqController extends Controller
           $faqCategories = FaqCategoryModel::select([
              'adm_mst_faq_categories.faq_categories_id',
              'adm_mst_faq_categories.name AS category_name',
-             DB::raw("GROUP_CONCAT(CONCAT(faqs.faq_id, '::', faqs.question) ORDER BY faqs.faq_id DESC SEPARATOR '||') AS questions")
+             DB::raw("GROUP_CONCAT(CONCAT(faqs.faq_id, '::', faqs.question) ORDER BY faqs.client_id,faqs.ordering ASC SEPARATOR '||') AS questions")
           ])
           ->Join('adm_tran_faq AS faqs', 'adm_mst_faq_categories.faq_categories_id', '=', 'faqs.faq_categories_id')
           ->groupBy('adm_mst_faq_categories.name')
           ->orderBy('adm_mst_faq_categories.faq_categories_id')
-          ->orderBy('faqs.faq_id')
+          //->orderBy('faqs.faq_id')
           ->where('faqs.platforms_website','y')
 
           ->when(Auth::user()->user_type === 's', function ($query) {
                 // Only include faq entries where users_support_students is 'y'
                 return $query->where('faqs.users_support_students', 'y');
-            })
-          ->where('faqs.is_active','y');
-          $faqCategories = $faqCategories->where('faqs.client_id', Auth::User()->client_id)
-          ->orwhere('faqs.client_id', '1')        
+            });
+
+          if(Auth::user()->client_id != "1")
+          {
+               $faqCategories = $faqCategories->where( function($con) {
+                   $con->where('faqs.client_id', Auth::user()->client_id)
+                    ->orWhere('faqs.client_id', '1');
+               });
+          }
+
+
+          $faqCategories = $faqCategories->where('faqs.is_active','y')       
           ->get();
           
           //dd($faqCategories);
@@ -60,17 +68,27 @@ class FaqController extends Controller
     public function faq_search()
     {
 
-        $contents = FaqModel::where('client_id',Auth::User()->client_id)->where('adm_tran_faq.platforms_website','y')
+        $contents = FaqModel::where('adm_tran_faq.platforms_website','y')
+        ->orderBy('adm_tran_faq.faq_id')
 
         ->when(Auth::user()->user_type === 's', function ($query) {
                 // Only include faq entries where users_support_students is 'y'
                 return $query->where('adm_tran_faq.users_support_students', 'y');
-            })
-        ->where('adm_tran_faq.client_id', Auth::User()->client_id)
-        ->orwhere('adm_tran_faq.client_id', '1')
-        ->where('adm_tran_faq.is_active','y')
+            });
+        //->where('adm_tran_faq.client_id', Auth::User()->client_id)
+        //->orwhere('adm_tran_faq.client_id', '1')
 
-        ->orderBy('adm_tran_faq.faq_id')->get();
+        if(Auth::user()->client_id != "1")
+          {
+               $contents = $contents->where( function($con) {
+                   $con->where('adm_tran_faq.client_id', Auth::user()->client_id)
+                    ->orWhere('adm_tran_faq.client_id', '1');
+               });
+          }
+
+
+
+        $contents = $contents->where('adm_tran_faq.is_active','y')->get();
         
         $content_array = [];
         foreach($contents as $content) {

@@ -16,6 +16,18 @@
             </div>
           </div>
         </div>
+
+        <div class="col mb-3">
+          <label for="course_code" class="form-label">{{ __('adminstaticword.Assign') }} {{ __('adminstaticword.Teachers') }}</label>
+          <div class="form-group select2-primary">
+            <select id="program_id{{$row}}" name="program_id[]" class="form-select select2" data-allow-clear="true" multiple>
+              @foreach($programs_list as $program)
+              <option value="{{$program->university_program_id}}">{{$program->name}}</option>
+              @endforeach
+            </select>
+          </div>
+        </div>
+
         <div class="col mb-3">
           <label for="course_code" class="form-label">{{ __('adminstaticword.Assign') }} {{ __('adminstaticword.Teachers') }}</label>
           <div class="form-group select2-primary">

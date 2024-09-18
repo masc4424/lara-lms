@@ -170,6 +170,8 @@ class OnlineExaminationController extends Controller
     $exam_settings = ExaminationModel::where('examination_id',$exam_session['examination_id'])
                                      ->join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')
                                      ->join('adm_mst_examination_configuration_details as ecd','ec.examination_configuration_id','ecd.examination_configuration_id')->first();
+
+                                     
     $examination_question_groups = StudentExaminationModel::get_examination_question_group($exam_session['assign_exam_student_id']);
     $examination_questions = StudentExaminationModel::prepare_examination_questions($student_id,$exam_session['assign_exam_student_id']);
     if(empty($examination_questions)) {

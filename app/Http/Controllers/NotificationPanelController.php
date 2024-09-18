@@ -642,7 +642,7 @@ class NotificationPanelController extends Controller
                 $btn = '<div class="d-inline-block">
                         <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                         <div class="dropdown-menu dropdown-menu-end m-0">';                            
-                        if (permissionCheck(['student_notification_delete_button','All Permission'])) {
+                        if (permissionCheck(['admin_notification_delete_button','All Permission'])) {
                             $btn.= '<form class="form-delete" id="form_delete_'.$row->notification_message_id.'" data-title="'.$row->title.'" action="" method="post">
                             '.csrf_field().'
                             <button type="submit" class="dropdown-item text-danger">Delete</button>
@@ -655,7 +655,7 @@ class NotificationPanelController extends Controller
                     if($row->attachment != null){
                         $file_path = AWS_PATH_SHOW.'/notification_file/'.$row->attachment;
                     }
-                    if (permissionCheck(['student_notification_attachment_button','All Permission'])) {
+                    if (permissionCheck(['admin_notification_attachment_button','All Permission'])) {
 
                         $btn.= '<a href="'.$file_path.'" target="_blank" class="btn btn-sm btn-icon" data-title="'. __("adminstaticword.Download") .' '. __('adminstaticword.Attachment').'">
                         <i class="text-primary fa-solid fa-paperclip"></i></a>';

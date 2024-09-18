@@ -81,7 +81,198 @@ class ExaminationModel extends Model
     }
 	}
 
-	public Static  function init_student_exam($student_id,$examination_id)
+  public Static function getTestGuardSchedules($Auth, $page, $limit)
+  {
+    $data = DB::table('adm_tran_examination AS e')
+    ->select(
+        'e.examination_id',
+        'e.name',
+        'e.exam_type',
+        'e.start_time',
+        'e.end_at',
+        DB::raw('IFNULL(e.duration, TIMESTAMPDIFF(MINUTE, e.start_time, e.end_at)) AS duration'),
+        DB::raw('COUNT(aes.assign_exam_student_id) AS allocated_students')
+    )
+    ->join('adm_mst_examination_configuration AS ec', 'ec.examination_configuration_id', '=', 'e.exam_configuration_id')
+    ->join('adm_test_gurd_exam_center AS tgec', 'tgec.examination_id', '=', 'e.examination_id')
+    ->join('adm_tran_venue AS v', 'v.account_struct_id', '=', 'tgec.academic_struct_id')
+    ->leftJoin('adm_tran_assign_exam_student AS aes', function($join) {
+        $join->on('aes.examination_id', '=', 'e.examination_id')
+             ->on('v.venue_id', '=', 'aes.venue_id');
+    })
+    ->leftJoin('users AS u', function($join) {
+        $join->on('u.id', '=', 'aes.student_id')
+             ->where('u.user_type', '=', 's');
+    })
+    ->where('ec.is_testgurad', 'y')
+    //->where('e.end_at', '>=', DB::raw('NOW()'))
+    ->where('e.end_at', '>=', DB::raw('CURRENT_DATE()'))
+    ->where('tgec.academic_struct_id', $Auth->last_login_auth_struct)
+    ->groupBy('e.examination_id');
+    $result['total_record'] = $data->count();
+    $data = $data->limit($limit)->offset(($page - 1) * $limit);
+    $result['schedules'] = $data->get();
+    return $result;
+  }
+
+  public Static function getTestGuardSchedule($Auth, $exam_id)
+  {
+    $data = DB::table('adm_tran_examination AS e')
+    ->select(
+        'e.examination_id',
+        'e.name',
+        'e.exam_type',
+        'e.start_time',
+        'e.end_at',
+        DB::raw('IFNULL(e.duration, TIMESTAMPDIFF(MINUTE, e.start_time, e.end_at)) AS duration'),
+        DB::raw('COUNT(aes.assign_exam_student_id) AS allocated_students')
+    )
+    ->join('adm_mst_examination_configuration AS ec', 'ec.examination_configuration_id', '=', 'e.exam_configuration_id')
+    ->join('adm_test_gurd_exam_center AS tgec', 'tgec.examination_id', '=', 'e.examination_id')
+    ->join('adm_tran_venue AS v', 'v.account_struct_id', '=', 'tgec.academic_struct_id')
+    ->leftJoin('adm_tran_assign_exam_student AS aes', function($join) {
+        $join->on('aes.examination_id', '=', 'e.examination_id')
+             ->on('v.venue_id', '=', 'aes.venue_id');
+    })
+    ->leftJoin('users AS u', function($join) {
+        $join->on('u.id', '=', 'aes.student_id')
+             ->where('u.user_type', '=', 's');
+    })
+    ->where('e.examination_id',$exam_id)
+    ->groupBy('e.examination_id')
+    ->first();
+    return $data;
+  }
+
+  public Static function getAssignedStudentsByTestGuardExamid($Auth, $exam_id)
+  {
+    $query = "SELECT
+        u.id as lms_id,
+        u.full_name,
+        u.email,
+        'Test@123' as password,
+        u.user_img as user_image,
+        IFNULL(gen.name,'Male') as gender,
+        u.dob,
+        IF(u.status=1,'y','n') AS is_active,
+        u.created_at,
+        u.client_id as created_by,
+        u.updated_at,
+        u.updated_by,
+        aes.assign_exam_student_id,
+        aes.attendence_status,
+        aes.attendence_status_in_centre,
+        aes.examination_id,
+        v.name as room_no,
+        aes.start_time,
+        aes.end_at,
+        aes.duration,
+        aes.is_result_publish,
+        aes.created_by as aes_created_by,
+        aes.created_at as aes_created_at,
+        aes.updated_by as aes_updated_by,
+        aes.updated_at as aes_updated_at,
+        aes.is_paused,
+        aes.time_elapsed,
+        aes.total_time_elapsed    
+      FROM
+        adm_tran_examination AS e
+      JOIN adm_mst_examination_configuration AS ec
+      ON
+        ec.examination_configuration_id = e.exam_configuration_id
+      JOIN adm_test_gurd_exam_center AS tgec
+      ON
+        tgec.examination_id = e.examination_id
+      JOIN adm_tran_venue AS v
+      ON
+        v.account_struct_id = tgec.academic_struct_id
+      JOIN adm_tran_assign_exam_student AS aes
+      ON
+        aes.examination_id = e.examination_id AND v.venue_id = aes.venue_id
+      JOIN users AS u
+      ON
+        u.id = aes.student_id AND u.user_type = 's'
+      LEFT JOIN adm_mst_gender AS gen
+      ON
+        gen.gender_id = u.gender_id
+      WHERE
+        tgec.academic_struct_id = ".$Auth->last_login_auth_struct." AND e.examination_id = ".$exam_id." AND  ec.is_testgurad = 'y'";
+
+      return $results = DB::select(DB::raw($query));
+  }
+
+  public Static function getQuestionPaperByTestGuardExamid($Auth, $exam_id)
+  {
+    $query = "SELECT
+      e.examination_id as lms_exam_id,
+      e.exam_configuration_id as lms_exam_configuration_id,
+      e.name,
+      e.exam_type,
+      e.exam_method,
+      e.require_attendance_in_centre,
+      e.start_time,
+      e.have_grace_time,
+      e.grace_time,
+      e.end_at,
+      e.is_fixed_end_time,
+      e.duration,
+      e.remark,
+      e.instruction,
+      ec.examination_configuration_id as lms_exam_configuration_id,
+      ec.configuration_name,
+      ec.exam_template_type,
+      ec.schedule_type,
+      ec.description,
+      ec.question_navigation,
+      ec.shuffle_question,
+      ec.shuffle_question_option,
+      ec.total_marks,
+      ec.pass_marks,
+      ec.have_grace_time as ec_have_grace_time,
+      ecd.examination_configuration_details_id as lms_examination_configuration_details_id,
+      ecd.group_name,
+      ecd.pass_marks,
+      ecd.question_marks,
+      ecd.negative_marks,
+      ecd.partial_marks,
+      ecd.max_attempt_question,
+      ecd.total_number_question,
+      ecd.duration_in_minutes,
+      ecd.note,
+      eq.position_order,
+      eq.question_id as lms_question_id,
+      eq.weightage,
+      q.question_type_id as lms_question_type_id,
+      q.question_txt,
+      q.is_group_question,
+      q.paragraph_contain_id as lms_paragraph_contain_id,
+      qo.question_option_id as lms_question_option_id,
+      qo.option_sequence,
+      qo.option_value,
+      qo.is_correct,
+      qo.status
+      FROM
+          `adm_tran_examination` AS e
+      JOIN adm_mst_examination_configuration ec ON
+          e.exam_configuration_id = ec.examination_configuration_id
+      JOIN adm_mst_examination_configuration_details AS ecd
+      ON
+          ecd.examination_configuration_id = ec.examination_configuration_id
+      JOIN adm_tran_examination_question AS eq
+      ON
+          ecd.examination_configuration_details_id = eq.examination_configuration_details_id
+      JOIN adm_tran_question AS q
+      ON
+          q.question_id = eq.question_id
+      JOIN adm_tran_question_option qo ON
+          qo.question_id = q.question_id
+      WHERE
+          e.`examination_id` = ".$exam_id;
+
+      return $results = DB::select(DB::raw($query));
+  }
+
+	public Static function init_student_exam($student_id,$examination_id)
 	{
 		DB::statement("INSERT INTO adm_tran_student_examination(
 			assign_exam_student_id,

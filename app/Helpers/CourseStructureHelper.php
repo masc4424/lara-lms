@@ -9,7 +9,7 @@ class CourseStructureHelper
 {
   static $html = '';
   static $array = [];
-  public static function get_structure_tree($templateHeaderId, array $structures, array $branch, array $contents, $structure_hierarchy, $cid, $user_type, $parentId=0, $templateId=0) 
+  public static function get_structure_tree_old($templateHeaderId, array $structures, array $branch, array $contents, $structure_hierarchy, $cid, $user_type, $parentId=0, $templateId=0) 
   {
       $route_view_content = 'course.view_content';
       if($user_type == 't') $route_view_content = 'teacher.course.view_content';
@@ -47,7 +47,7 @@ class CourseStructureHelper
                     }
                     CourseStructureHelper::$html .= '</ul>';
                 }
-                CourseStructureHelper::get_structure_tree($templateHeaderId,$structures, $branch, $contents, $structure_hierarchy, $cid, $user_type, $itemBranch["course_structure_id"], $itemBranch['course_template_id']);
+                CourseStructureHelper::get_structure_tree_old($templateHeaderId,$structures, $branch, $contents, $structure_hierarchy, $cid, $user_type, $itemBranch["course_structure_id"], $itemBranch['course_template_id']);
                 CourseStructureHelper::$html .= '</li>';
               }
               CourseStructureHelper::$html .= '</ul>';
@@ -56,6 +56,110 @@ class CourseStructureHelper
       }catch(\Exception $e){
 
       }
+  }
+
+  public Static function get_structure_tree($courseId, array $structures, array $branch, array $contents, $structure_hierarchy, $cid, $user_type, $parentId=0, $templateId=0, $is_leaf_node='n')
+  {
+    $route_view_content = 'course.view_content';
+    if($user_type == 't') $route_view_content = 'teacher.course.view_content';
+    else if($user_type == 's') $route_view_content = 'student.course.view_content';
+    else if($user_type == 'sv') $route_view_content = 'teacher_student_view.course.view_content';
+    try{
+        if (empty($branch)) {
+            $branch = array();
+            foreach ($structures as $structure) {
+                $branch[$structure["parent_course_structure_id"]][$structure["course_structure_id"]] = $structure;
+            }
+        }
+        if($is_leaf_node=='y')
+        {
+          foreach($contents as $content) {
+            if(in_array($user_type,['s','sv']) && ($content['code'] =='quiz' || $content['code'] == 'assignment') && !getexaminationStateForStudent($content['media_content'])){
+              continue;
+            }
+            if($content['course_structure_id'] == $parentId)
+            {
+              $content_route = ($content['code']=='link' && !in_array($user_type,['s','sv'])) ? $content['media_content'] : route($route_view_content,[$courseId,$content['course_structure_content_session_id']]);
+              $content_route_target = ($content['code']=='link') ? 'target="_blank"' : '';
+              $activeContent = ($content['course_structure_content_session_id']==$cid) ? 'text-primary' : 'text-black';
+              $activebackground = ($content['course_structure_content_session_id']==$cid) ? 'style="background-color:#F8F6FF;"' : '';
+              $activebackgroundBorderHeight = !in_array($user_type,['s','sv']) ? '51' : '57';
+              $activebackgroundBorderClass = ($content['course_structure_content_session_id']==$cid) ? 'content-navigation-border' : '';
+              $activebackgroundBorder = ($content['course_structure_content_session_id']==$cid) ? 'style="height:'.$activebackgroundBorderHeight.'px"' : '';
+              CourseStructureHelper::$html .= '<a href="'.$content_route.'" '.$content_route_target.'>
+                                                <div class="position-absolute '.$activebackgroundBorderClass.'" '.$activebackgroundBorder.'></div>
+                                                <div class="d-flex align-items-center paddd-left py-3 " '.$activebackground.'>';
+                                                  if(in_array($user_type,['s','sv']))
+                                                  {
+                                                    if($content['course_student_performance_id']) {
+                                                      CourseStructureHelper::$html .= '<div class="me-3 border-end">
+                                                                                        <div class="badge p-1 bg-label-success rounded-circle me-3">
+                                                                                          <i class="ti ti-check ti-xs"></i>
+                                                                                        </div>
+                                                                                      </div>';
+                                                    } else {
+                                                      CourseStructureHelper::$html .= '<div class="me-3 border-end">
+                                                                                        <div class="badge p-1 bg-label-warning rounded-circle me-3">
+                                                                                          <i class="ti ti-exclamation-mark ti-xs"></i>
+                                                                                        </div>
+                                                                                      </div>';
+                                                    }
+                                                  }
+              CourseStructureHelper::$html .= '   <span class="ti ti-'.$content['icon'].' me-2 '.$activeContent.'"></span>
+                                                  <div class="mb-0 h6 '.$activeContent.'" style="width: 99%;white-space: nowrap;overflow: hidden;text-overflow: ellipsis;"> '.$content['media_title'].'</div>
+                                                </div>
+                                              </a>';
+            }
+          }
+        }
+        if (isset($branch[$parentId])) {
+            CourseStructureHelper::$html .= '<div class="accordion">';
+            foreach ($branch[$parentId] as $keyBranch => $itemBranch) {
+                $accordion_item_class = $parentId ? 'border-0 ' : '';
+                $accordion_body_class = ($itemBranch['is_leaf_node']=='y') ? 'py-0' : 'px-0 py-0';
+                $collapsed = in_array($itemBranch["course_structure_id"],$structure_hierarchy) ? '' : 'collapsed';
+                $collapsed_show = in_array($itemBranch["course_structure_id"],$structure_hierarchy) ? 'show' : '';
+                $accordion_item_class .= in_array($itemBranch["course_structure_id"],$structure_hierarchy) ? 'active' : '';
+                $total_red_performance_percentage = 0;
+                if(in_array($user_type,['s','sv']))
+                {
+                  $per_formance = DB::select('call test_student_course_performance('.$itemBranch['course_structure_id'].','.Auth::User()->id.')');
+                  if(!empty($per_formance)) {
+                    $total_red_performance_percentage = $per_formance[0]->total_red_performance_percentage;
+                  }
+                }
+                CourseStructureHelper::$html .= '<div class="accordion-item mb-0 '.$accordion_item_class.'">
+                                                    <div class="accordion-header" id="headingOne">
+                                                      <button type="button" class="accordion-button bg-lighter rounded-0 '.$collapsed.'" data-bs-toggle="collapse" data-bs-target="#collapse'.$itemBranch['course_structure_id'].'" aria-expanded="false" aria-controls="#collapse'.$itemBranch['course_structure_id'].'">
+                                                        <span class="d-flex flex-column padd-left">
+                                                          <span class="h5 mb-1">'.$itemBranch['title'].'</span>';
+                                                          if(in_array($user_type,['s','sv']))
+                                                          {
+                                                            if($total_red_performance_percentage)
+                                                            {
+                                                              CourseStructureHelper::$html .= '<span class="fw-normal">'.round($total_red_performance_percentage).'% completed</span>';
+                                                            }
+                                                            else
+                                                            {
+                                                              CourseStructureHelper::$html .= '<span class="fw-normal">'.round($total_red_performance_percentage).'% completed</span>';
+                                                            }
+                                                          }
+                CourseStructureHelper::$html .= '       </span>
+                                                      </button>
+                                                    </div>
+                                                    <div id="collapse'.$itemBranch['course_structure_id'].'" class="accordion-collapse collapse '.$collapsed_show.'" data-bs-parent="#collapse'.$itemBranch['parent_course_structure_id'].'" style="">
+                                                    <div class="accordion-body1 border-top '.$accordion_body_class.'" id="course_structure'.$itemBranch['course_structure_id'].'">';
+                CourseStructureHelper::get_structure_tree($courseId,$structures, $branch, $contents, $structure_hierarchy, $cid, $user_type, $itemBranch["course_structure_id"], $itemBranch['course_template_id'], $itemBranch['is_leaf_node']);
+                CourseStructureHelper::$html .= '</div></div></div>';
+            }
+            CourseStructureHelper::$html .= '</div>';  
+        }
+        return CourseStructureHelper::$html;
+    }catch(\Exception $e){
+
+    }
+      
+      return CourseStructureHelper::$html;
   }
 
   public static function get_structure_hierarchy($course_id, $templateHeaderId, array $structures, array $branch, array $contents, $user_type, $parentId=0, $templateId=0, $is_leaf_node='n') 
@@ -121,7 +225,7 @@ class CourseStructureHelper
       $route_check_paper = '';
       $route_view_result = 'myexams.adminResult';
       $re_allocate_student = 'course_contain_exam_setup.reAllocateStudentExam';
-  }
+    }
     try{
         if (empty($branch)) {
             $branch = array();
@@ -245,15 +349,15 @@ class CourseStructureHelper
                                                         CourseStructureHelper::$html .= '<button type="button" class="btn btn-label-danger waves-effect btn-sm me-1 change-status" data-id="'.$content['course_structure_content_session_id'].'" data-action="'.route('teacher.course.content_change_status').'" data-inverse-status="y" data-parent-structure="'.$parentId.'" data-parent-template-id="'.$templateId.'"><i class="ti ti-ban"></i></button>';
                                                       }
                                                       CourseStructureHelper::$html .= '<div class="d-inline-block me-3">
-                                                        <a href="javascript:void(0);" class="dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots"></i></a>
-                                                        <div class="dropdown-menu dropdown-menu-end m-0">';
-                                                        CourseStructureHelper::$html .=  '<form class="form-copy" id="form_copy_'.$content['course_structure_content_session_id'].'" action="'.route($route_copy_content).'" method="post">
-                                                        <input type="hidden" name="content_id[]" value="'.$content['course_structure_content_session_id'].'"/>
-                                                        '.csrf_field().'
-                                                        <button type="submit" class="dropdown-item">Copy to</button>
-                                                        </form>
-                                                        <div class="dropdown-divider"></div>';
-                                                        if($content['code'] =='quiz' || $content['code'] == 'assignment'){
+                                                                                        <a href="javascript:void(0);" class="dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots"></i></a>
+                                                                                        <div class="dropdown-menu dropdown-menu-end m-0">
+                                                                                          <form class="form-copy" id="form_copy_'.$content['course_structure_content_session_id'].'" action="'.route($route_copy_content).'" method="post">
+                                                                                          <input type="hidden" name="content_id[]" value="'.$content['course_structure_content_session_id'].'"/>
+                                                                                          '.csrf_field().'
+                                                                                          <button type="submit" class="dropdown-item">Copy to</button>
+                                                                                          </form>
+                                                                                          <div class="dropdown-divider"></div>';
+                                                          if($content['code'] =='quiz' || $content['code'] == 'assignment'){
                                                             $edit_url = route($route_exam_edit,[$content['media_content'], $course_id, $parentId]);
                                                             CourseStructureHelper::$html .=  '<a href="'.$edit_url.'" 
                                                                 class="dropdown-item" 
@@ -261,15 +365,13 @@ class CourseStructureHelper
                                                                 Edit
                                                             </a>
                                                             <div class="dropdown-divider"></div>';
-
-                                                            $reassign_url = route($re_allocate_student,[$content['media_content'], $course_id, $parentId]);
-                                                            CourseStructureHelper::$html .=  '<a href="'.$reassign_url.'" 
-                                                                class="dropdown-item" 
-                                                                >
-                                                                Re-Assign
-                                                            </a>
-                                                            <div class="dropdown-divider"></div>';
-
+                                                            // $reassign_url = route($re_allocate_student,[$content['media_content'], $course_id, $parentId]);
+                                                            // CourseStructureHelper::$html .=  '<a href="'.$reassign_url.'" 
+                                                            //     class="dropdown-item" 
+                                                            //     >
+                                                            //     Re-Assign
+                                                            // </a>
+                                                            // <div class="dropdown-divider"></div>';
                                                             if($user_type == 't' && $content['code'] == 'assignment') {
                                                               $teacher_exam_status = getexaminationStateForTeacher($content['media_content']);
                                                               if(isset($teacher_exam_status[0]) && $teacher_exam_status[0]->is_active != 'c') {
@@ -280,15 +382,15 @@ class CourseStructureHelper
                                                                 <div class="dropdown-divider"></div>';
                                                               }
                                                             }
-                                                        } else if($content['code'] =='poll') {
-                                                            $edit_url = route($route_poll_edit,[$content['media_content'], $course_id, $parentId, $content['course_structure_content_session_id']]);
-                                                            CourseStructureHelper::$html .=  '<a href="'.$edit_url.'" 
-                                                                class="dropdown-item" 
-                                                                >
-                                                                Edit
-                                                            </a>
-                                                            <div class="dropdown-divider"></div>';
-                                                        } else {
+                                                          } else if($content['code'] =='poll') {
+                                                              $edit_url = route($route_poll_edit,[$content['media_content'], $course_id, $parentId, $content['course_structure_content_session_id']]);
+                                                              CourseStructureHelper::$html .=  '<a href="'.$edit_url.'" 
+                                                                  class="dropdown-item" 
+                                                                  >
+                                                                  Edit
+                                                              </a>
+                                                              <div class="dropdown-divider"></div>';
+                                                          } else {
                                                             CourseStructureHelper::$html .= '<a href="javascript:void(0);" 
                                                             class="form-open dropdown-item" 
                                                             data-action="'.route($route_add_content,[$course_id,$parentId,$content['course_structure_content_session_id']]).'"
@@ -301,13 +403,13 @@ class CourseStructureHelper
                                                             Edit
                                                             </a>
                                                             <div class="dropdown-divider"></div>'; 
-                                                        }
+                                                          }
                                                         CourseStructureHelper::$html .= '<form class="form-delete submit-no-disable" id="form_delete_'.$content['course_structure_content_session_id'].'" data-title="'.$content['name'].'" data-template-id="'.$templateId.'" data-parent-structure="'.$parentId.'" data-parent-template-id="'.$templateId.'" data-course-structure="'.$parentId.'" data-type="'.$content['code'].'" action="'.route($route_delete_content,[$course_id,$content['course_structure_content_session_id']]).'" method="post">
                                                         '.csrf_field().'
                                                         <button type="submit" class="dropdown-item text-danger">Delete</button>
                                                         </form></div></div>';
                                                     }
-                                                    CourseStructureHelper::$html .= '</div>';
+                CourseStructureHelper::$html .= '   </div>';
                 CourseStructureHelper::$html .= '</div></div>';
               }
             }
@@ -352,7 +454,7 @@ class CourseStructureHelper
                                                             <div class="align-items-center gap-2 user-progress">
                                                               <h6 class="mb-0">'.round($total_red_performance_percentage).'% done</h6>
                                                             </div>
-                                                              <div class="chart-progress align-items-center" data-color="'.$data_color.'" data-series="'.round($total_red_performance_percentage).'"></div>
+                                                            <div class="chart-progress align-items-center" data-color="'.$data_color.'" data-series="'.round($total_red_performance_percentage).'"></div>
                                                             </div>';
                                                           }
                                                         }
