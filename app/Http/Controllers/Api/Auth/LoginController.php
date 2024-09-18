@@ -75,7 +75,7 @@ class LoginController extends BaseController
                   'user_type_mobile' => $authUser->user_type_mobile != NULL ? $authUser->user_type_mobile : 's',
                   'role'  => $role
                 ]);
-								Token::where('user_id', $authUser->id)->delete();
+								Token::where('user_id', $authUser->id)->where('client_id', $this->client->id)->delete();
 								RefreshToken::whereNotIn('access_token_id',function($query) {
 										$query->select('id as access_token_id')->from('oauth_access_tokens');
 								})->delete();

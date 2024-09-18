@@ -361,7 +361,7 @@ class CourseContentController extends Controller
     $this->data['title'] = __('adminstaticword.Contents');
     $this->data['course'] = Course::find($structure->course_id);
     $this->data['course_structure_content_session'] = $course_structure_content_session;
-    $this->data['structure_hierarchy'] = CourseStructureHelper::get_structure_tree($this->data['row']->course_template_header_id, $structures->toArray(), array(), $contents->toArray(), $structure_hierarchy, $cid, 's');
+    $this->data['structure_hierarchy'] = CourseStructureHelper::get_structure_tree($id, $structures->toArray(), array(), $contents->toArray(), $structure_hierarchy, $cid, 's');
     if($get_media_title->code == 'poll')
     {
       $this->data['total_students_by_course'] = CourseStudentModel::where('client_id',$clientId)->where('course_id',$id)->count();

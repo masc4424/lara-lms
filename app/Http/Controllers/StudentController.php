@@ -1405,12 +1405,63 @@ class StudentController extends Controller
     ->leftJoin('adm_mst_section as sec', 'sec.section_id', '=', 'ps.section_id_2')
     ->leftJoin('adm_mst_section as str', 'str.section_id', '=', 'ps.section_id_3')
     ->where('u.status', '=', 1)
-    ->where('u.verified', '=', 1)
-    ->groupBy('u.id')
+    ->where('u.verified', '=', 1);
+    if($request->identification_number)
+    {
+      $results = $results->where('u.identification_number',$request->identification_number);
+    }
+    if($request->full_name)
+    {
+      $searchTerm = preg_replace('/\s+/', ' ', trim($request->full_name));
+      $results = $results->whereRaw('REPLACE(REPLACE(u.full_name, "  ", " "), "  ", " ") LIKE ?', ['%' . $searchTerm . '%']);
+    }
+    if($request->email)
+    {
+      $results = $results->where('u.email', $request->email);
+    }
+    if($request->class)
+    {
+      $results = $results->where('up.university_program_id', $request->class);
+    }
+    if($request->school_type)
+    {
+      $results = $results->where('sch.section_id', $request->school_type);
+    }
+    if($request->section)
+    {
+      $results = $results->where('sec.section_id', $request->section);
+    }
+    if($request->stream)
+    {
+      $results = $results->where('str.section_id', $request->stream);
+    }
+
+
+
+    $results = $results->groupBy('u.id')
     ->select('u.*','sch.name as school_type','sec.name as section','str.name as stream','up.name as class')
     ->get();
 
+
+     $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+
+      $section_list = SectionModel::where('client_id',Auth::user()->client_id)->where('is_active','y');
+      if(!empty($parentChildAccount))
+      {
+        $section_list = $section_list->where(function($con) use($parentChildAccount){
+        $con->whereIn('academic_struct_id',$parentChildAccount)
+        ->orWhereNull('academic_struct_id');
+        });
+      }
+      $section_list = $section_list->get();
+      $this->data['sections'] = $section_list;
+
     $this->data['student_list'] = $results;
+
+    $this->data['search_request'] = $request;
+
+    $this->data['university_program'] = UniversityProgramModel::getClientProgram();
+
     return view(view_admin.'.student_report.student_list_view',$this->data);
   }
 
