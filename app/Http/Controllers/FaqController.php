@@ -109,7 +109,7 @@ class FaqController extends Controller
                          'platforms_mobile' => $platforms_mobile,
 
                         // 'client_id' => Auth::User()->client_id,
-                         'created_by' => Auth::User()->id
+                        // 'created_by' => Auth::User()->id
                     );
                     
                     $data->update($input);
@@ -375,18 +375,28 @@ class FaqController extends Controller
         $faqCategories = FaqCategoryModel::select([
              'adm_mst_faq_categories.faq_categories_id',
              'adm_mst_faq_categories.name AS category_name',
-             DB::raw("GROUP_CONCAT(CONCAT(faqs.faq_id, '::', faqs.question) ORDER BY faqs.ordering ASC SEPARATOR '||') AS questions")
+             DB::raw("
+                    GROUP_CONCAT(
+                        CONCAT(
+                            faqs.client_id, '::',
+                            faqs.faq_id, '::', 
+                            faqs.question
+                        ) 
+                        ORDER BY faqs.client_id,faqs.ordering ASC 
+                        SEPARATOR '||'
+                    ) AS questions
+                    ")
           ])
           ->Join('adm_tran_faq AS faqs', 'adm_mst_faq_categories.faq_categories_id', '=', 'faqs.faq_categories_id')
           ->groupBy('adm_mst_faq_categories.name')
           ->orderBy('adm_mst_faq_categories.faq_categories_id')
           //->orderBy('faqs.ordering','asc')
-          ->where('faqs.platforms_website','y')
+          ->where('faqs.platforms_website','y');
 
-          ->when(Auth::user()->user_type === 'op', function ($query) {
-                // Only include faq entries where users_support_staff is 'y'
-                return $query->where('faqs.users_support_staff', 'y');
-            });
+          // ->when(Auth::user()->user_type === 'op', function ($query) {
+          //       // Only include faq entries where users_support_staff is 'y'
+          //       return $query->where('faqs.users_support_staff', 'y');
+          //   });
 
           if(Auth::user()->client_id != "1")
           {
@@ -395,8 +405,12 @@ class FaqController extends Controller
                     ->orWhere('faqs.client_id', '1');
                });
           }
+          else
+          {
+            $faqCategories = $faqCategories->where('faqs.client_id', Auth::User()->client_id);
+          }
 
-         // $faqCategories = $faqCategories->where('faqs.client_id', Auth::User()->client_id)
+          
           $faqCategories = $faqCategories->where('faqs.is_active','y')
 
           ->get();
@@ -456,38 +470,63 @@ class FaqController extends Controller
                               $active = '';
                          }
                          $faqPairs = explode('||', $cat_val->questions);
+
+                         $nosorting = '';
                          
-                              $html .= '<div class="tab-pane fade show table-container '.$active.'" id="navs-top-'.$cat_val->faq_categories_id.'" role="tabpanel">
+                            $html .= '<div class="tab-pane fade show table-container '.$active.'" id="navs-top-'.$cat_val->faq_categories_id.'" role="tabpanel">
                                <table class="table table-view">                          
                                  <tbody class="table-border-bottom-0 table-sort">';
 
                                    foreach ($faqPairs as $pair)
                                    {
-                                        list($faq_id, $question) = explode('::', $pair);
+                                        list($client_id, $faq_id, $question) = explode('::', $pair);
 
-                              $html .= '<tr data-faq-id="'.$faq_id.'" data-cat-id="'.$cat_val->faq_categories_id.'">
-                                     <td class="pl-1 border-bottom-0 table-td-faq">
-                                        
-                                            <div  class="card p-1 mb-1">
+                                        if(Auth::user()->client_id == $client_id)
+                                        {
 
-                                             <div class="accordion-header align-items-center d-flex justify-content-between m-2 row">
-                                               <div class="col-11 truncate-faq">
-                                               <i class="ti ti-grip-vertical ti-sm ms-0 mr-4 drag-handle cursor-move"></i>&nbsp;&nbsp;&nbsp;&nbsp;<a href="'.route('faq.update_history', $faq_id).'">
-                                               '.$question.'</a></div>
-                                               <div class="col-1 text-end"> 
-                                                 <a href="'.route('faq.update_history', $faq_id).'"><i class="ti ti-chevron-right me-1"></i></a>
-                                               </div>
-                                             </div>                                        
-                                            </div>
-                                         
-                                     </td>
-                                   </tr>';
+                                            $html .= '<tr data-faq-id="'.$faq_id.'" data-cat-id="'.$cat_val->faq_categories_id.'">
+                                                <td class="pl-1 border-bottom-0 table-td-faq">
+                                                    
+                                                        <div  class="card p-1 mb-1">
+
+                                                         <div class="accordion-header align-items-center d-flex justify-content-between m-2 row">
+                                                           <div class="col-11 truncate-faq">
+                                                           <i class="ti ti-grip-vertical ti-sm ms-0 mr-4 drag-handle cursor-move"></i>&nbsp;&nbsp;&nbsp;&nbsp;<a href="'.route('faq.update_history', $faq_id).'">
+                                                           '.$question.'</a></div>
+                                                           <div class="col-1 text-end"> 
+                                                             <a href="'.route('faq.update_history', $faq_id).'"><i class="ti ti-chevron-right me-1"></i></a>
+                                                           </div>
+                                                         </div>                                        
+                                                        </div>
+                                                     
+                                                 </td>
+                                            </tr>';
+                                        }
+                                        else
+                                        {
+                                            $nosorting .= '<tr><td class="pl-1 border-bottom-0 table-td-faq"><div  class="card p-1 mb-1"><div class="accordion-header align-items-center d-flex justify-content-between m-2 row">
+                                                <div class="col-11 truncate-faq">
+
+                                                <i class="ti ti-grip-vertical ti-sm ms-0 mr-4" style="color: #00000036;"></i>
+
+                                                &nbsp;&nbsp;&nbsp;&nbsp;<a href="'.route('faq.update_history', $faq_id).'">
+                                                       '.$question.'</a></div>
+                                                       <div class="col-1 text-end"> 
+                                                         <a href="'.route('faq.update_history', $faq_id).'"><i class="ti ti-chevron-right me-1"></i></a>
+                                            </div></div></div></td></tr>';
+                                        }
+
                                   
                                    }
 
                               $html .= '</tbody>
-                               </table>
-                             </div>';
+                               </table>';
+                                if(Auth::user()->client_id != 1)
+                                {
+                                $html .= '<table class="table table-view"><tbody class="table-border-bottom-0">'.$nosorting.'</table>';
+                                }
+
+                             $html .= '</div>';
                          
                     }
                }
