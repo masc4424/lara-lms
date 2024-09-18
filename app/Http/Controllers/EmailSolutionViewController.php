@@ -42,14 +42,12 @@ class EmailSolutionViewController extends Controller
     {
         //return $this->middleware('auth');
     }
-    public function index(Request $request,$assign_exam_student_id,$type)
+    public function index(Request $request,$assign_exam_student_id)
     {
+        $assign_exam_student_details = AssignExamStudentModel::where('assign_exam_student_id',$assign_exam_student_id)->first();
+        
 
-        $examination_id = $assign_exam_student_id;
-
-        $examination_id = 
-
-
+        $examination_id = $assign_exam_student_details->examination_id;
 
         $examination_info = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')
             ->join('adm_mst_examination_name as en','en.examination_name_id','ec.examination_name_id')
@@ -98,12 +96,12 @@ class EmailSolutionViewController extends Controller
                 $examination_question_groups[$key]->examination_questions = ''; // Commented error code
             }*/
             
-            
+            dd($examination_question_groups);
             if ($examination_question_groups->isEmpty()) {
                 Session::flash('error', "Question Not found");
                 return redirect()->route('exam_setup');
             }
         
-            return view('front.question_paper_template.email_solution_view',compact('exam_session','examination_question_groups','examination_info','type'));
+            return view('front.question_paper_template.email_solution_view',compact('exam_session','examination_question_groups','examination_info'));
     }
 }

@@ -1645,7 +1645,7 @@ Route::any('/about_us','PrivacyController@about_us')->name('about_us');
 Route::any('/autoAssignActiveCourse/{term_id}','TermsController@autoAssignActiveCourse')->name('terms.autoAssignActiveCourse');
 
 
-Route::any('/paper_view/{assign_exam_student_id}/{type}','EmailSolutionViewController@index')->name('emailsolutionview.paper_view');
+Route::any('/paper_view/{assign_exam_student_id}','EmailSolutionViewController@index')->name('emailsolutionview.paper_view');
 
 
 });

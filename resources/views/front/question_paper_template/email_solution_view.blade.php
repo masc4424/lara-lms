@@ -33,6 +33,16 @@ body {
 #print_button{
 	margin-bottom: 10px;
 }
+@media print {
+
+    .col-md-6 {
+        -webkit-box-flex: 0;
+        -ms-flex: 0 0 50%;
+        flex: 0 0 50%;
+        max-width: 50%;
+    }
+
+}
 </style>
 
 
@@ -58,7 +68,7 @@ body {
 					@php
 					$setting = App\Setting::first();
 					@endphp
-					<a href="{{ route('myexams.show') }}">
+					<a href="#">
 					<img src="{{ asset('images/logo/'.$setting->logo) }}" class="img-fluid" alt="logo">
 					</a>
 				</div>
@@ -97,16 +107,12 @@ body {
 						<div class="question-container">
 
 
-							@if($type == 'woa')
-										
-								@include('front.question_paper_template.questions_without_ans', [$question])
-
-							@else
+							
 
 
-								@include('front.question_paper_template.questions', [$question])	
+								@include('front.question_paper_template.questions_with_ans_email_solution_view', [$question])	
 
-							@endif
+						
 							<hr/>
 						</div>
 					@endforeach
