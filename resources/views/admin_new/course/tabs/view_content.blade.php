@@ -56,13 +56,8 @@
     </div>
   </div>
   <div class="col-4">
-    <div class="card mb-4">
-      <h5 class="card-header">Course Content</h5>
-      <div class="card-body">
-        <div id="jstree-basic">
-          {!!$structure_hierarchy!!}
-        </div>
-      </div>
+    <div class="accordion stick-top accordion-bordered course-content-fixed" id="collapse0">
+      {!!$structure_hierarchy!!}      
     </div>
   </div>
 </div>
