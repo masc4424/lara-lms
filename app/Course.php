@@ -505,10 +505,10 @@ class Course extends Model
             $result = $result->where('courses.client_id', '=' , Auth::User()->client_id);
             
 
-            if(!empty($university_program_id)){
+            if($university_program_id){
                 $result = $result->where('up.university_program_id',$university_program_id);
             }
-            if(!empty($term_id)){
+            if($term_id){
                 $result = $result->where('courses.term_id',$term_id);
             } else {
                 $result = $result->where('adm_trn_term.is_active','y');
