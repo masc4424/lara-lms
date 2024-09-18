@@ -87,46 +87,58 @@
             </fieldset>  
           </div>
           <div class="row g-4 mb-3">  
-          <div class="col-md-6 col-xs-12">
-            <h6>Mail Sent Configuration</h6>
-            <hr class="mt-0">
-            <div class="demo-inline-spacing mt-1">
-              <div class="list-group">
-                <label class="list-group-item">
-                  <input class="form-check-input me-1" type="checkbox" name="single_user_onboarding_mail" value="1" @if(isset($settings->single_user_onboarding_mail) && ($settings->single_user_onboarding_mail =='y')) checked @endif>
-                  {{__('adminstaticword.single_user_onboarding_mail')}}
-                </label>
-                <label class="list-group-item">
-                  <input class="form-check-input me-1" type="checkbox" name="bulk_user_onboarding_mail" value="1" @if(isset($settings->bulk_user_onboarding_mail) && ($settings->bulk_user_onboarding_mail =='y')) checked @endif>
-                  {{__('adminstaticword.bulk_user_onboarding_mail')}}
-                </label>
-                <label class="list-group-item">
-                  <input class="form-check-input me-1" type="checkbox" name="course_activation_mail" value="1" @if(isset($settings->course_activation_mail) && ($settings->course_activation_mail =='y')) checked @endif>
-                  {{__('adminstaticword.course_activation_mail')}}
-                </label>
-                <label class="list-group-item">
-                  <input class="form-check-input me-1" type="checkbox" name="notification_mail" value="1" @if(isset($settings->notification_mail) && ($settings->notification_mail =='y')) checked @endif>
-                  {{__('adminstaticword.notification_mail')}}
-                </label>
+            <div class="col-md-6 col-xs-12">
+              <h6>Mail Sent Configuration</h6>
+              <hr class="mt-0">
+              <div class="demo-inline-spacing mt-1">
+                <div class="list-group">
+                  <label class="list-group-item">
+                    <input class="form-check-input me-1" type="checkbox" name="single_user_onboarding_mail" value="1" @if(isset($settings->single_user_onboarding_mail) && ($settings->single_user_onboarding_mail =='y')) checked @endif>
+                    {{__('adminstaticword.single_user_onboarding_mail')}}
+                  </label>
+                  <label class="list-group-item">
+                    <input class="form-check-input me-1" type="checkbox" name="bulk_user_onboarding_mail" value="1" @if(isset($settings->bulk_user_onboarding_mail) && ($settings->bulk_user_onboarding_mail =='y')) checked @endif>
+                    {{__('adminstaticword.bulk_user_onboarding_mail')}}
+                  </label>
+                  <label class="list-group-item">
+                    <input class="form-check-input me-1" type="checkbox" name="course_activation_mail" value="1" @if(isset($settings->course_activation_mail) && ($settings->course_activation_mail =='y')) checked @endif>
+                    {{__('adminstaticword.course_activation_mail')}}
+                  </label>
+                  <label class="list-group-item">
+                    <input class="form-check-input me-1" type="checkbox" name="notification_mail" value="1" @if(isset($settings->notification_mail) && ($settings->notification_mail =='y')) checked @endif>
+                    {{__('adminstaticword.notification_mail')}}
+                  </label>
+                </div>
               </div>
             </div>
-          </div>
-          <div class="col-md-6 col-xs-12">
-            <h6>AI Synchronization</h6>
-            <hr class="mt-0">
-            <div class="demo-inline-spacing mt-1">
-              <div class="list-group">
-                <label class="list-group-item">
-                  <input class="form-check-input me-1" type="checkbox" name="user_img_sync_with_ai" value="1" @if(isset($settings->user_img_sync_with_ai) && ($settings->user_img_sync_with_ai =='y')) checked @endif>
-                  {{__('adminstaticword.user_img_sync_with_ai')}}
-                </label>
-                <label class="list-group-item">
-                  <input class="form-check-input me-1" type="checkbox" name="user_attendance_with_ai" value="1" @if(isset($settings->user_attendance_with_ai) && ($settings->user_attendance_with_ai =='y')) checked @endif>
-                  {{__('adminstaticword.user_attendance_with_ai')}}
-                </label>
+            <div class="col-md-6 col-xs-12">
+              <h6>AI Synchronization</h6>
+              <hr class="mt-0">
+              <div class="demo-inline-spacing mt-1">
+                <div class="list-group">
+                  <label class="list-group-item">
+                    <input class="form-check-input me-1" type="checkbox" name="user_img_sync_with_ai" value="1" @if(isset($settings->user_img_sync_with_ai) && ($settings->user_img_sync_with_ai =='y')) checked @endif>
+                    {{__('adminstaticword.user_img_sync_with_ai')}}
+                  </label>
+                  <label class="list-group-item">
+                    <input class="form-check-input me-1" type="checkbox" name="user_attendance_with_ai" value="1" @if(isset($settings->user_attendance_with_ai) && ($settings->user_attendance_with_ai =='y')) checked @endif>
+                    {{__('adminstaticword.user_attendance_with_ai')}}
+                  </label>
+                </div>
               </div>
             </div>
-          </div>
+            <div class="col-md-6 col-xs-12">
+              <h6>Text Editor Configuration</h6>
+              <hr class="mt-0">
+              <div class="demo-inline-spacing mt-1">
+                <div class="list-group">
+                  <label class="list-group-item">
+                    <input class="form-check-input me-1" type="checkbox" name="ckeditor_image_upload_as_base64" value="1" @if(isset($settings->ckeditor_image_upload_as_base64) && ($settings->ckeditor_image_upload_as_base64 =='y')) checked @endif>
+                    {{__('adminstaticword.ckeditor_image_upload_as_base64')}}
+                  </label>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>

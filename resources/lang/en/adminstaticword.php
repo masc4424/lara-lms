@@ -738,7 +738,7 @@ return [
     'Examination_FORM'=>'Examination Form',
     'Examination_SCHEDULE'=>'Examination Schedule',
     'Examination_ENROLMENT'=>'Exam Enrolment',
-    'assign'=>'Assigned',
+    'assign'=>'Assign',
     'Assign'=>'Assigned',
     'Assigned'=>'Assigned',
 
@@ -1113,7 +1113,7 @@ return [
     'Selective_exam_paper' => "Selective Exam Paper",
     'Approver_status' => "Approver Status",
 
-    'Sheet'=>'Sheet',
+    'Sheet'=>'Seat',
     'Entry'=>'Entry',
     'Number'=>'Number',
     'Of'=>'Of',
@@ -1438,4 +1438,17 @@ return [
     'SMS_Gate_Data' => 'SMS Gate Data',
     'SMS_Gate_Data' => 'SMS Gate Data',
     'Initial' => 'Initial',
+
+    'testGuard' => 'TestGUARD Exam',
+    'slots' => 'Slots',
+    'slot' => 'Slot',
+    'centre' => 'Centres',
+    'centres' => 'Centre',
+    'paper' => 'Paper',
+    'okay' => 'Okay',
+    'close' => 'Close',
+    'ckeditor_image_upload_as_base64' => 'Editor Image upload as base64',
+    'Room' => 'Room',
+    'Sequence' => 'Sequence',
+
 ];

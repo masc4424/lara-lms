@@ -1110,7 +1110,7 @@ return [
     'Selective_exam_paper' => "Selective Exam Paper",
     'Approver_status' => "Approver Status",
 
-    'Sheet'=>'Sheet',
+    'Sheet'=>'Seat',
     'Entry'=>'Entry',
     'Number'=>'Number',
     'Of'=>'Of',
@@ -1174,6 +1174,9 @@ return [
     'nature' => 'Nature',
     'user_img_sync_with_ai' => 'Profile Image sync with AI',
     'user_attendance_with_ai' => 'User Attendance with AI',
+    'okay' => 'Okay',
+    'close' => 'Close',
+    'ckeditor_image_upload_as_base64' => 'Editor Image upload as base64',
 
 
 ];

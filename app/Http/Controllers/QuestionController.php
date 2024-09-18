@@ -753,8 +753,9 @@ class QuestionController extends Controller
           $libraryIntegrateInsertId = LibraryIntegrateQuestionModel::insertGetId($saveData);
         }
         DB::commit();
-
-        Utils::question_base64_imageconvert($insertId);
+        if(checkMailConfiguration('ckeditor_image_upload_as_base64') == 'n') {
+          Utils::question_base64_imageconvert($insertId);
+        }
 
 
         
@@ -1172,8 +1173,9 @@ class QuestionController extends Controller
 
         DB::commit();
         //dd($question_id);
-
-        Utils::question_base64_imageconvert($question_id);
+        if(checkMailConfiguration('ckeditor_image_upload_as_base64') == 'n') {
+          Utils::question_base64_imageconvert($question_id);
+        }
 
 
         

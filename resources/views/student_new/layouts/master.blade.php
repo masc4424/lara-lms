@@ -63,7 +63,7 @@ $client_info = App\ClientModel::getPerInfo();
     <!-- Page CSS -->
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/css/pages/cards-advance.css")}}' />
 
-    <link rel="stylesheet" href='{{asset(theme."assets/css/demo.css")}}' />
+    <link rel="stylesheet" href='{{asset(theme."assets/css/demo.css?v=".time())}}'>
 
     <!-- Helpers -->
     <script src='{{asset(theme."assets/vendor/js/helpers.js")}}'></script>

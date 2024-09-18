@@ -79,7 +79,7 @@
         @endif
 
         @if(!empty($course_list))
-          @if(permissionCheck(['program_update','All Permission']))
+          @if(permissionCheck(['assign_course_to_program','All Permission']))
             <a href="{{route('department.AssignNewCourse', $program_id)}}" class="btn btn-primary waves-effect waves-light"     
               data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.course') }} {{ __('adminstaticword.Assign') }}"> 
               <i class="ti ti-plus me-1"></i> {{ __('adminstaticword.assigned') }} {{ __('adminstaticword.New') }} {{ __('adminstaticword.course') }} 
@@ -175,7 +175,7 @@
                   <td class="text-center">{{ intval($course->l+$course->p+$course->t) }}</td>
                   <td class="text-center">{{ intval($course->course_credits) }}</td>
                   <td class="text-center">
-                    @if(permissionCheck(['program_update','All Permission']))
+                    @if(permissionCheck(['delete_course_from_program','All Permission']))
                       <form class="form-delete-assign-course" id="form_delete_{{$course->university_program_course_id}}" data-title="{{$course->course_name}}" action="{{route('universityprogram.AssignCourseDelete', $course->university_program_course_id)}}" method="post">
                           {!! csrf_field() !!}
                         <small>

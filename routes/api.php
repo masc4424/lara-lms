@@ -94,12 +94,38 @@ Route::prefix('arivoo')->group(function (){
 		Route::get('getTeacherExam', 'Api\ExaminationController@getTeacherExam');
 
 
+		/* FAQ Teacher */
+		Route::get('getNotification', 'Api\NotificationController@getNotification');
+
+
 	});
 
 });
 
 Route::prefix('arivoo-ai')->group(function () {
 	Route::post('proctoringResponse', 'Api\Auth\ProctoringController@proctoringResponse');
+});
+
+Route::prefix('arivoo-testguard')->group(function (){
+  /* Authendication */
+	Route::post('login', 'TestGuardApi\Auth\LoginController@login');
+  Route::group(['middleware' => ['oauth:api']], function (){
+    /* Dashboard Schedules */
+    Route::get('getSchedules', 'TestGuardApi\HomeController@getSchedules');
+
+    /* Get Schedule By Exam Id */
+    Route::get('getSchedule', 'TestGuardApi\ExaminationController@getSchedule');
+    
+    /* Get assigned Students By Exam Id */
+    Route::get('getAssignedStudents', 'TestGuardApi\ExaminationController@getAssignedStudents');
+
+    /* Get Question Paper By Exam Id */
+    Route::get('getQuestionPaper', 'TestGuardApi\ExaminationController@getQuestionPaper');
+
+    /* Submit Result and Save */
+    Route::post('saveExamAnswered','TestGuardApi\ExaminationController@saveExamAnswered');
+    
+  });
 });
 
 
