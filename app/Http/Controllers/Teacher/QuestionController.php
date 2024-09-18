@@ -922,7 +922,7 @@ class QuestionController extends Controller
         $examination_array = $request->input('examination');
         $question_categories_array = $request->input('question_categories');
        
-
+        //dd($examination_array);
         $saveoptData = array();
         $is_difficalty_level = 0;
         foreach ($courses_id_array as $key => $value) {
@@ -1004,7 +1004,7 @@ class QuestionController extends Controller
         //return true;
       }
       catch(\Throwable  $e){ 
-      
+        //dd($e);
         DB::rollback(); 
         return back();
       }
