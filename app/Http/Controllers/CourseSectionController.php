@@ -23,17 +23,22 @@ use App\Course;
 use App\SectionModel;
 use App\CourseUser;
 use App\CommonModel;
+use App\UniversityProgramModel;
+use App\CourseSectionUnprogramModel;
 
 
 class CourseSectionController extends Controller
 {
   public function section(Request $request, $id)
   {
+
+
     if($request->isMethod('post')) {
       $rule  =  array(
         'section_id' => 'required',
         'teacher_id' => 'required|array',
       );
+
       $validator = Validator::make($request->all(),$rule);
       if($validator->fails()) {
         return back()->withErrors($validator)->withInput();
@@ -43,9 +48,15 @@ class CourseSectionController extends Controller
           $course = Course::find($id); //Get Course Details
           $term_id = $course->term_id;
           $data = SectionModel::findOrFail($request->section_id); //Get Section Details
+          
           $course_section =  CourseUser::where('client_id', Auth::user()->client_id)
                                         ->where('course_id',$id)
                                         ->where('section_id',$request->section_id);
+
+          $program_section =  CourseSectionUnprogramModel::join('adm_mst_university_program as up','up.university_program_id','adm_trn_course_section_unprogram.university_program_id')
+                                        ->where('adm_trn_course_section_unprogram.client_id', Auth::user()->client_id)
+                                        ->where('adm_trn_course_section_unprogram.course_id',$id)
+                                        ->where('adm_trn_course_section_unprogram.section_id',$request->section_id);                              
 
           if(isset($request->mode) && $request->mode=='edit')
           {
@@ -59,24 +70,54 @@ class CourseSectionController extends Controller
               {
                 CourseUser::where('client_id', Auth::user()->client_id)->where('course_id',$id)->where('section_id',$request->section_id)->where('user_id', $availableTeacher)->delete();
               }
-            }  
+            }
+
+           
+
+       
+            //Get All Available Teacher ID to an array
+            $availablePrograms = $program_section->pluck('adm_trn_course_section_unprogram.university_program_id')->toArray();
+
+            //Delete Teachers who are removed while editing
+          
+
+              foreach($availablePrograms as $availableProgram)
+              {
+                
+                if(!empty($request->program_id))
+                {
+                  if(!in_array($availableProgram, $request->program_id)) 
+                  {
+                    
+                  }
+                }
+                else
+                {
+                  CourseSectionUnprogramModel::where('client_id', Auth::user()->client_id)->where('course_id',$id)->where('section_id',$request->section_id)->where('university_program_id', $availableProgram)->delete();
+                }
+              }
+
+            
+           
+
           }
           else
           {
-            if($course_section->exists())
+            if($course_section->exists() || $program_section->exists())
             {
               //Duplicate Section Restriction for same course
               return redirect()->back()->withErrors('Section ('.$data->name.') already exists in this course');
             }
           }
           $input = [];
-          foreach($request->teacher_id as $teacher_id)
-          {
-            //Get All Available Teacher ID to an array
+          //Get All Available Teacher ID to an array
             $availableTeachers = CourseUser::where('client_id', Auth::user()->client_id)
                                            ->where('course_id',$id)
                                             ->where('section_id',$request->section_id)
                                             ->pluck('user_id')->toArray();
+          foreach($request->teacher_id as $teacher_id)
+          {
+            
 
             //Check Teacher are avaialable into section or not
             if(!in_array($teacher_id, $availableTeachers))
@@ -91,7 +132,43 @@ class CourseSectionController extends Controller
               );
             }
           }
+
           if($input) CourseUser::insert($input);
+
+          //Get All Available university program ID to an array
+          $availableTeachers = CourseSectionUnprogramModel::join('adm_mst_university_program as up','up.university_program_id','adm_trn_course_section_unprogram.university_program_id')->where('adm_trn_course_section_unprogram.client_id', Auth::user()->client_id)
+                                           ->where('adm_trn_course_section_unprogram.course_id',$id)
+                                            ->where('adm_trn_course_section_unprogram.section_id',$request->section_id)
+                                            ->pluck('adm_trn_course_section_unprogram.university_program_id')->toArray();
+          //dd($availableTeachers);                                  
+          if(!empty($request->program_id))
+          {
+
+                                        
+            foreach($request->program_id as $program_id)
+            {
+              
+
+              //Check Teacher are avaialable into section or not
+              if(!in_array($program_id, $availableTeachers))
+              {
+                $pinput[] = array(
+                  'course_id'   => $id,
+                  'section_id'  => $request->section_id,
+                  'term_id'     => $term_id,
+                  'university_program_id'     => $program_id,
+                  'created_by'  => Auth::User()->id,
+                  'client_id'   => Auth::User()->client_id
+                );
+              }
+            }
+            ////dd($pinput);
+            
+            if($pinput) CourseSectionUnprogramModel::insert($pinput);
+            //DB::commit();
+          }
+
+          //dd(123);
           if(isset($request->mode) && $request->mode=='edit')
           {
             Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Section')]));
@@ -112,6 +189,8 @@ class CourseSectionController extends Controller
       }
     } else {
       $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+
+
       $this->data['row'] = Course::find($id);
       if(Auth::User()->client_id == 29)
       {
@@ -121,7 +200,22 @@ class CourseSectionController extends Controller
       {
         $this->data['teachers'] = User::getTeacher(Auth::User()->client_id);
       }
+
+
+      /*university program*/
+         $programs = UniversityProgramModel::where('adm_mst_university_program.client_id', '=' , Auth::User()->client_id);
+          if(!empty($parentChildAccount))
+          {
+            $programs = $programs->whereIn('adm_mst_university_program.academic_struct_id',$parentChildAccount);
+          }
+         
+          $this->data['programs_list'] = $programs->select(['adm_mst_university_program.university_program_id','adm_mst_university_program.name'])->get();
+
+       
+
       $section_list = SectionModel::where('client_id',Auth::user()->client_id)->where('is_active','y');
+
+
       if(!empty($parentChildAccount))
       {
         $section_list = $section_list->where(function($con) use($parentChildAccount){
@@ -131,23 +225,51 @@ class CourseSectionController extends Controller
       }
       $section_list = $section_list->get();
       $this->data['sections'] = $section_list;
-      $this->data['course_users'] = DB::table('adm_trn_course_user as cu')
-                                      ->join('adm_mst_section as sec',function($join) use($parentChildAccount){
-                                      $join->on('cu.section_id','sec.section_id');
-                                        if(!empty($parentChildAccount))
-                                        {
-                                          $join->where(function($con) use($parentChildAccount){
-                                          $con->whereIn('sec.academic_struct_id',$parentChildAccount)
-                                          ->orWhereNull('sec.academic_struct_id');
-                                          });
-                                        }  
-                                      })
-                                      ->leftJoin('adm_tran_academic_struct','users.id','cu.user_id')
-                                      ->where('cu.client_id',Auth::user()->client_id)
-                                      ->where('cu.course_id',$id)
-                                      ->groupBy('cu.section_id')
-                                      ->select(['cu.course_user_id','cu.section_id'])
-                                      ->selectRaw("GROUP_CONCAT(cu.user_id SEPARATOR ',') as teacher_id")->get();
+
+
+      $subQuery = DB::table('adm_trn_course_section_unprogram as csu')
+    ->select('csu.section_id', 'csu.university_program_id')
+    ->join('adm_mst_university_program as up', 'up.university_program_id', '=', 'csu.university_program_id')
+    ->where('csu.course_id', $id);
+
+    if(!empty($parentChildAccount))
+    {
+
+      $subQuery = $subQuery->where(function($query) use($parentChildAccount) {
+          $query->whereIn('up.academic_struct_id', $parentChildAccount)
+                ->orWhereNull('up.academic_struct_id');
+      });
+    }
+
+
+    $this->data['course_users'] = DB::table('adm_trn_course_user as cu')
+    ->select(
+        'cu.course_user_id',
+        'cu.section_id',
+        DB::raw('GROUP_CONCAT(DISTINCT cu.user_id SEPARATOR ",") AS teacher_id'),
+        DB::raw('GROUP_CONCAT(DISTINCT t1.university_program_id SEPARATOR ",") AS university_program_id')
+    )
+    ->join('adm_mst_section as sec', function($join) use($parentChildAccount) {
+        $join->on('cu.section_id', '=', 'sec.section_id');
+              if(!empty($parentChildAccount))
+              {
+               $join->where(function($query) use($parentChildAccount) {
+                   $query->whereIn('sec.academic_struct_id', $parentChildAccount)
+                         ->orWhereNull('sec.academic_struct_id');
+               });
+              }
+    })
+    ->leftJoinSub($subQuery, 't1', function($join) {
+        $join->on('t1.section_id', '=', 'sec.section_id');
+    })
+
+    ->where('cu.course_id',$id)
+    ->groupBy('cu.section_id')
+    ->get();
+
+                                
+
+
       $this->data['title'] = __('adminstaticword.Sections');
       $this->data['custom_js'] = 'course_sections.js';
       $this->data['tab_content'] = view(view_admin.'.course.tabs.sections', $this->data)->render();
@@ -169,6 +291,15 @@ class CourseSectionController extends Controller
     {
       $this->data['teachers'] = User::getTeacher(Auth::User()->client_id);
     }
+
+    /*university program*/
+     $programs = UniversityProgramModel::where('adm_mst_university_program.client_id', '=' , Auth::User()->client_id);
+      if(!empty($parentChildAccount))
+      {
+        $programs = $programs->whereIn('adm_mst_university_program.academic_struct_id',$parentChildAccount);
+      }
+     
+      $this->data['programs_list'] = $programs->select(['adm_mst_university_program.university_program_id','adm_mst_university_program.name'])->get();
     
     $section_list = SectionModel::where('client_id',Auth::user()->client_id)->where('is_active','y');
 

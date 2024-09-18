@@ -26,10 +26,21 @@
                 @endif
                 @if(permissionCheck(['course_section_delete','All Permission'])) 
                   <a href="javascript:void(0);" class="btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+
                   <div class="dropdown-menu dropdown-menu-end m-0">
                     <button type="button" class="dropdown-item text-danger delete-section" data-title="section" data-key="{{$row_key}}">Delete</button>
+                  
+                    <div class="dropdown-divider"></div>
+
+                    <a href="javascript:void(0);" class="dropdown-item text-primary form-open" data-action="{{route('course-mst.edit',1)}}" data-title="Tag with Program">Tag with Program</a>
+
+                 
+                  
                   </div>
                 @endif
+
+             
+
               </div>
             </div>
           </form>
@@ -52,6 +63,21 @@
                   </div>
                 </div>
               </div>
+
+
+
+              <div class="col mb-3">
+                <label for="course_code" class="form-label"> {{ __('adminstaticword.Program') }}</label>
+                <div class="form-group">
+                  <select id="program_id{{$row_key}}" name="program_id[]" class="form-select select2" data-allow-clear="true" multiple disabled>
+                    @foreach($programs_list as $program)
+                    <option value="{{$program->university_program_id}}" @if(in_array($program->university_program_id, explode(',', $course_user->university_program_id))) selected @endif>{{$program->name}}</option>
+                    @endforeach
+                  </select>
+                </div>
+              </div>
+
+
               <div class="col mb-3">
                 <label for="course_code" class="form-label">{{ __('adminstaticword.Assign') }} {{ __('adminstaticword.Teachers') }}</label>
                 <div class="form-group">
