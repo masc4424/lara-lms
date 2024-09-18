@@ -209,7 +209,8 @@ $client_info = App\ClientModel::getPerInfo();
                       {{ \Illuminate\Support\Str::limit(session('current_academic_struct'), 10) }} 
                       &bull; 
                       {{ \Illuminate\Support\Str::limit(session('current_role'), 10) }} 
-                      <i class="fas fa-chevron-down" style="margin-left: 5px;"></i>                    </a>
+                      <i class="fas fa-chevron-down" style="margin-left: 5px;"></i>                    
+                    </a>
                     <ul class="dropdown-menu dropdown-menu-end roll-nav-dropdown">
                     @php
                     $cou = 0;
