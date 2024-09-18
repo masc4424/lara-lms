@@ -88,41 +88,57 @@
           </div>
           @endif
           <div class="row">
+            <div class="col-md-6">
+              <div class="form-group mb-3">
+                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Center') }} <span class="text-danger">*</span></label>
+                 <select id="account_struct_id" name="account_struct_id" class="form-select select2" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Center') }}" required>
+                  <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Center') }}</option>
+                  @foreach ($school as $val)
+                  <option value="{{ $val->school_id }}">{{ $val->school_name }}</option>
+                  @endforeach
+                </select>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="form-group mb-3">
+                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Room') }} {{ __('adminstaticword.No') }}  <span class="text-danger">*</span></label>
+                <input type="text" id="venue_name" class="form-control" placeholder="{{ __('adminstaticword.Room') }} {{ __('adminstaticword.No') }}" name="venue_name" required />
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="form-group mb-3">
+                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Room') }} {{ __('adminstaticword.Code') }}  <span class="text-danger">*</span></label>
+                <input type="text" id="code" class="form-control" placeholder="{{ __('adminstaticword.Room') }} {{ __('adminstaticword.Code') }}" name="code" required />
+              </div>
+            </div>
 
+            
+
+            @if(permissionCheck(['non_mandatory_venue_information','All Permission']))
             <div class="col-md-6">
               <div class="form-group mb-3">
-                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Venue') }} {{ __('adminstaticword.Name') }}  <span class="text-danger">*</span></label>
-                <input type="text" id="venue_name" class="form-control" placeholder="{{ __('adminstaticword.Venue') }} {{ __('adminstaticword.Name') }}" name="venue_name" required />
+                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Code') }} {{ __('adminstaticword.Numeric') }} </label>
+                <input type="text" id="code_numeric" class="form-control" placeholder="{{ __('adminstaticword.Code') }} {{ __('adminstaticword.Numeric') }}" name="code_numeric"  />
               </div>
             </div>
-            <div class="col-md-6">
-              <div class="form-group mb-3">
-                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Venue') }} {{ __('adminstaticword.Code') }}  <span class="text-danger">*</span></label>
-                <input type="text" id="code" class="form-control" placeholder="{{ __('adminstaticword.Venue') }} {{ __('adminstaticword.Code') }}" name="code" required />
-              </div>
-            </div>
-            <div class="col-md-6">
-              <div class="form-group mb-3">
-                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Code') }} {{ __('adminstaticword.Numeric') }}  <span class="text-danger">*</span></label>
-                <input type="text" id="code_numeric" class="form-control" placeholder="{{ __('adminstaticword.Code') }} {{ __('adminstaticword.Numeric') }}" name="code_numeric" required />
-              </div>
-            </div>
+            @endif
             <div class="col-md-6">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.Total') }} {{ __('adminstaticword.Capacity') }}  <span class="text-danger">*</span></label>
-                <input type="text" pattern="[0-9]*" oninput="this.value = this.value.replace(/\D/g, '').substring(0, 6)" maxlength="6" id="total_capacity" class="form-control" placeholder="{{ __('adminstaticword.Total') }} {{ __('adminstaticword.Capacity') }}" name="total_capacity" required />
+                <input type="text" pattern="[0-9]*" oninput="this.value = this.value.replace(/\D/g, '').substring(0, 6)" maxlength="6" id="total_capacity" class="form-control" placeholder="{{ __('adminstaticword.Total') }} {{ __('adminstaticword.Capacity') }}" name="total_capacity"  required />
+              </div>
+            </div>
+            @if(permissionCheck(['non_mandatory_venue_information','All Permission']))
+            <div class="col-md-6">
+              <div class="form-group mb-3">
+                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Contact') }} {{ __('adminstaticword.Person') }}</label>
+                <input type="text" id="contact_person" class="form-control" placeholder="{{ __('adminstaticword.Contact') }} {{ __('adminstaticword.Person') }}" name="contact_person"  />
               </div>
             </div>
             <div class="col-md-6">
               <div class="form-group mb-3">
-                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Contact') }} {{ __('adminstaticword.Person') }}  <span class="text-danger">*</span></label>
-                <input type="text" id="contact_person" class="form-control" placeholder="{{ __('adminstaticword.Contact') }} {{ __('adminstaticword.Person') }}" name="contact_person" required />
-              </div>
-            </div>
-            <div class="col-md-6">
-              <div class="form-group mb-3">
-                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Phone') }} <span class="text-danger">*</span></label>
-                <input type="text" id="phone" class="form-control" placeholder="{{ __('adminstaticword.Phone') }}" pattern="[0-9]*" oninput="this.value = this.value.replace(/\D/g, '').substring(0, 10)" maxlength="10" name="phone" required />
+                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Phone') }}</label>
+                <input type="text" id="phone" class="form-control" placeholder="{{ __('adminstaticword.Phone') }}" pattern="[0-9]*" oninput="this.value = this.value.replace(/\D/g, '').substring(0, 10)" maxlength="10" name="phone"  />
               </div>
             </div>
             <div class="col-md-6">
@@ -133,8 +149,8 @@
             </div>
             <div class="col-md-6">
               <div class="form-group mb-3">
-                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Email') }} <span class="text-danger">*</span></label>
-                <input type="email" id="email" class="form-control" placeholder="{{ __('adminstaticword.Email') }} " name="email" required />
+                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Email') }}</label>
+                <input type="email" id="email" class="form-control" placeholder="{{ __('adminstaticword.Email') }} " name="email"  />
               </div>
             </div>
             <div class="col-md-6">
@@ -179,8 +195,8 @@
 
             <div class="col-md-6">
               <div class="form-group mb-3">
-                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Country') }} <span class="text-danger">*</span></label>
-                <select id="country_id" name="country_id" class="form-select select2 copy-same country-state-city" data-next-url="{{ url('country/dropdown') }}" data-next-id="state_id" data-copy-id="#rcountry_id" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Country') }}" required>
+                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Country') }}</label>
+                <select id="country_id" name="country_id" class="form-select select2 copy-same country-state-city" data-next-url="{{ url('country/dropdown') }}" data-next-id="state_id" data-copy-id="#rcountry_id" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Country') }}" >
                   <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Country') }}</option>
                   @foreach ($countries as $coun)
                   <option value="{{ $coun->country_id }}" {{(isset($row) && ($row->country_id==$coun->country_id)) ? 'selected="selected"' : ''}}>{{ $coun->nicename }}</option>
@@ -191,8 +207,8 @@
 
             <div class="col-md-6">
               <div class="form-group mb-3">
-                <label class="form-label" for="formValidationName">{{ __('adminstaticword.State') }} <span class="text-danger">*</span></label>
-                <select id="state_id" name="state_id" class="form-select select2 copy-same country-state-city" data-next-url="{{ url('country/gcity') }}" data-next-id="city_id" data-copy-id="#rstate_id" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.State') }}" required>
+                <label class="form-label" for="formValidationName">{{ __('adminstaticword.State') }}</label>
+                <select id="state_id" name="state_id" class="form-select select2 copy-same country-state-city" data-next-url="{{ url('country/gcity') }}" data-next-id="city_id" data-copy-id="#rstate_id" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.State') }}" >
                   <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.State') }}</option>
                   @if(isset($row))
                   @foreach ($states as $s)
@@ -205,8 +221,8 @@
 
             <div class="col-md-6">
               <div class="form-group mb-3">
-                <label class="form-label" for="formValidationName">{{ __('adminstaticword.City') }} <span class="text-danger">*</span> </label>
-                <select id="city_id" name="city_id" class="form-select select2 copy-same" data-copy-id="#rcity_id" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.City') }}" required>
+                <label class="form-label" for="formValidationName">{{ __('adminstaticword.City') }}</label>
+                <select id="city_id" name="city_id" class="form-select select2 copy-same" data-copy-id="#rcity_id" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.City') }}" >
                   <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.City') }}</option>
                   @if(isset($row))
                   @foreach ($cities as $c)
@@ -219,20 +235,20 @@
 
             <div class="col-md-6">
               <div class="form-group mb-3">
-                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Pincode') }}<span class="text-danger">*</span></label>
+                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Pincode') }}</label>
                 <!-- <input type="text" id="pin" class="form-control" placeholder="{{ __('adminstaticword.Pin') }}" name="pin" required /> -->
-                <input type="text" pattern="[0-9]*" oninput="this.value = this.value.replace(/\D/g, '').substring(0, 6)" maxlength="6" id="pin" class="form-control" placeholder="{{ __('adminstaticword.Pin') }}" name="pin" required />
+                <input type="text" pattern="[0-9]*" oninput="this.value = this.value.replace(/\D/g, '').substring(0, 6)" maxlength="6" id="pin" class="form-control" placeholder="{{ __('adminstaticword.Pin') }}" name="pin"  />
               </div>
             </div>
 
             <div class="col-md-12">
               <div class="form-group mb-3">
-                <label class="form-label" for="Address">{{ __('adminstaticword.Address') }} <span class="text-danger">*</span></label>
-              <textarea rows="3" class="form-control copy-same" data-copy-id="#raddress" placeholder="Please provide a address" id="address" name="address" maxlength="255" required>@if(!empty($row->address)) {{$row->address}} @endif</textarea>
+                <label class="form-label" for="Address">{{ __('adminstaticword.Address') }}</label>
+              <textarea rows="3" class="form-control copy-same" data-copy-id="#raddress" placeholder="Please provide a address" id="address" name="address" maxlength="255" >@if(!empty($row->address)) {{$row->address}} @endif</textarea>
               </div>
             </div>
 
-            
+             @endif
             <label class="form-check-label">Is Active</label>
 
             <div class="col mt-2">
@@ -247,6 +263,7 @@
                 </label>
               </div>
             </div>
+           
 
           </div>            
         </div>

@@ -40,6 +40,7 @@ use App\Models\ExamScheduleModel;
 use App\Models\ExamScheduleDetailsModel;
 use App\UniversityProgramModel;
 use App\CommonModel;
+use App\AcademicStructureUserRoleModel;
 
 
 class AjaxController extends Controller
@@ -1070,12 +1071,16 @@ class AjaxController extends Controller
 
     public function ckeditor_upload(Request $request)
     {
-        $base64image = $request->input('base64image');
+      $base64image = $request->input('base64image');
+      if(checkMailConfiguration('ckeditor_image_upload_as_base64') == 'y') {
+        $url = $base64image;
+      } else {
         $fileName = "cke-".time().".png";
         $path = public_path('ckeditor/' . $fileName);
         Image::make(file_get_contents($base64image))->save($path);
-        $url = asset('ckeditor/'.$fileName); 
-        return response()->json(['status'=>1, 'url'=> $url]);
+        $url = asset('ckeditor/'.$fileName);
+      }
+      return response()->json(['status'=>1, 'url'=> $url]);
     }
 
     
@@ -1781,6 +1786,34 @@ class AjaxController extends Controller
 
 
         return response()->json($program);
+    }
+
+    public function getFirstLoginAlert()
+    {
+      $data = array();
+      $results = AcademicStructureUserRoleModel::getMultipleRolesWithAccountStructure();
+      $success = false;
+      $user = DB::table('users')->where('id',Auth::User()->id)->first();
+      if($user->first_login=='n') {
+        $success = false;
+        $formHtml = '';
+      }
+      else if(isset($results))
+      {
+        DB::table('users')->where('id',Auth::User()->id)->where('first_login','y')->update(['first_login'=>'n']);
+        if(count($results)>1) {
+          $success = true;
+        }
+        foreach ($results as $item) {
+          if($item->unique_role_name == Auth::User()->last_login_role && $item->academic_struct_id == Auth::user()->last_login_auth_struct)
+          {
+            $data['role_name'] = $item->role_name;
+            $data['account_name'] = $item->account_name;
+          }
+        }
+        $formHtml = view('firstloginalert', $data)->render();
+      }
+			return \Response::json(['html'=>$formHtml,'success' => $success]);
     }
 
     

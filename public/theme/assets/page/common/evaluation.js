@@ -78,11 +78,11 @@ $(document).ready(function() {
 
 $('input[name="view_type"]').on('change', function() {
   if($(this).is(':checked')) {
-    $('.grid-view').addClass('d-none');
-    $('.list-view').removeClass('d-none');
-  } else {
     $('.list-view').addClass('d-none');
     $('.grid-view').removeClass('d-none');
+  } else {
+    $('.grid-view').addClass('d-none');
+    $('.list-view').removeClass('d-none');
   }
 })
 

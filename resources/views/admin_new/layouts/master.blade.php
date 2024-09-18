@@ -245,7 +245,7 @@ $client_info = App\ClientModel::getPerInfo();
                 @if($roll)
                 <ul class="navbar-nav flex-row align-items-center roll-nav">
                     <a class="btn  btn-outline-primary waves-effect" href="javascript:void(0);" data-bs-toggle="dropdown">
-                      Select Account & Role
+                      {{session('current_role')}} <i class="fas fa-chevron-down" style="margin-left: 5px;"></i>
                     </a>
                     <ul class="dropdown-menu dropdown-menu-end roll-nav-dropdown">
                     @php
@@ -258,7 +258,7 @@ $client_info = App\ClientModel::getPerInfo();
                           <li>
                             <a class="dropdown-item" href="{{route('role.updateUserLastlogin',$roll_val->academic_structure_user_role_id)}}">
                               <span class="align-middle">
-                                {{ $roll_val->ac_name}} - {{ $roll_val->role_name}}
+                                {{ \Illuminate\Support\Str::limit($roll_val->ac_name . ' - ' . $roll_val->role_name, 30, '...') }}
                               </span>
                             </a>
                           </li>
@@ -504,6 +504,23 @@ $client_info = App\ClientModel::getPerInfo();
                       </button>
                     </div>
                   </form>
+                </div>
+              </div>
+              <div class="modal fade" data-id="firstLoginModal" data-bs-backdrop="static" tabindex="-1" style="display: none;" aria-hidden="true">
+                <div class="modal-dialog modal-lg modal-dialog-centered">
+                  <div class="modal-content">
+                    <div class="modal-header justify-content-center">
+                      <h5 class="modal-title text-center" id="backDropModalTitle"></h5>
+                      <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                      
+                    </div>
+                    <div class="modal-footer justify-content-center">
+                      <a href="{{route('user.switchRoleAccount')}}" class="btn btn-primary waves-effect waves-light">{{ __('adminstaticword.okay') }}</a>
+                      <button type="button" class="btn btn-label-primary waves-effect" data-bs-dismiss="modal">{{ __('adminstaticword.close') }}</button>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>

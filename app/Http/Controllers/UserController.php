@@ -1689,7 +1689,7 @@ class UserController extends Controller
             ->where('users.id', Auth::User()->id);
             if($result->count() > 0)
             {
-              Session::put('current_role', $result->first()->role_name);            
+              Session::put('current_role', $result->first()->role_name);              
             }
             else
             {

@@ -166,7 +166,7 @@ class CourseContentController extends Controller
     //Get All Course Content By Course ID and Section ID (When course.contain_seperation = 'n')
     $contents = CourseStructureContentSessionModel::getCourseContents('t', $id, $section_id);
 
-    $this->data['structure_hierarchy'] = CourseStructureHelper::get_structure_tree($this->data['row']->course_template_header_id, $structures->toArray(), array(), $contents->toArray(), $structure_hierarchy, $cid, 't');
+    $this->data['structure_hierarchy'] = CourseStructureHelper::get_structure_tree($id, $structures->toArray(), array(), $contents->toArray(), $structure_hierarchy, $cid, 't');
     if($course_structure_content_session->code == 'poll')
     {
       $this->data['total_students_by_course'] = CourseStudentModel::where('client_id',$clientId)->where('course_id',$id)->count();
