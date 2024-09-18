@@ -206,8 +206,10 @@ $client_info = App\ClientModel::getPerInfo();
                 @if($roll)
                 <ul class="navbar-nav flex-row align-items-center roll-nav">
                     <a class="btn  btn-outline-primary waves-effect" href="javascript:void(0);" data-bs-toggle="dropdown">
-                      {{session('current_role')}} <i class="fas fa-chevron-down" style="margin-left: 5px;"></i>
-                    </a>
+                      {{ \Illuminate\Support\Str::limit(session('current_academic_struct'), 10) }} 
+                      &bull; 
+                      {{ \Illuminate\Support\Str::limit(session('current_role'), 10) }} 
+                      <i class="fas fa-chevron-down" style="margin-left: 5px;"></i>                    </a>
                     <ul class="dropdown-menu dropdown-menu-end roll-nav-dropdown">
                     @php
                     $cou = 0;
