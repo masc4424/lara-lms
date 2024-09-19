@@ -96,7 +96,7 @@ class EmailSolutionViewController extends Controller
                 $examination_question_groups[$key]->examination_questions = ''; // Commented error code
             }*/
             
-            dd($examination_question_groups);
+            //dd($examination_question_groups);
             if ($examination_question_groups->isEmpty()) {
                 Session::flash('error', "Question Not found");
                 return redirect()->route('exam_setup');
