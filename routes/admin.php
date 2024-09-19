@@ -1635,6 +1635,12 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
 
     // ================== Application Course For Student Panel ================
 
+
+    Route::prefix('terms_details')->group(function (){
+        Route::any('/','TermsDetailsController@index')->name('terms_details.index');
+        Route::any('/terms_wise_program_details/{id}','TermsDetailsController@terms_wise_program_details')->name('terms_details.terms_wise_program_details');
+    });
+
     Route::get('/application_course','ApplyCourseController@index')->name('application_course.index');
     Route::get('/application_course/courselist','ApplyCourseController@courselist')->name('application_course.courselist');
 
@@ -1649,6 +1655,8 @@ Route::any('/about_us','PrivacyController@about_us')->name('about_us');
 
 
 Route::any('/autoAssignActiveCourse/{term_id}','TermsController@autoAssignActiveCourse')->name('terms.autoAssignActiveCourse');
+
+Route::any('aisPasswordChange','StudentController@aisPasswordChange')->name('student.aisPasswordChange');
 
 
 });
