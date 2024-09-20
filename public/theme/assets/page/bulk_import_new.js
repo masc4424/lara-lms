@@ -165,6 +165,7 @@ $(function () {
           $('.modal[data-id="commonModal"]').modal('show');
           loadModalSelect2();
           loadDatePicker();
+          loadTooltip();
         }
 
       },
@@ -385,22 +386,24 @@ $(function () {
     var urlLike = $(this).attr('next-url');
 
     console.log(urlLike);
-    $.ajax({
-      headers: {
-        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-      },
-      type:"GET",
-      url: urlLike,
-      data: {course_id:course_id,row:row},
-      success:function(data) {
-        
-       $('#dynamic_course_Structure_'+row).append(data);
-        
-      },
-      error: function(XMLHttpRequest, textStatus, errorThrown) {
-        console.log(XMLHttpRequest);
-      }
-    });
+    if(course_id){
+      $.ajax({
+        headers: {
+          'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+        },
+        type:"GET",
+        url: urlLike,
+        data: {course_id:course_id,row:row},
+        success:function(data) {
+          
+        $('#dynamic_course_Structure_'+row).append(data);
+          
+        },
+        error: function(XMLHttpRequest, textStatus, errorThrown) {
+          console.log(XMLHttpRequest);
+        }
+      });
+    }
   });
 
 
