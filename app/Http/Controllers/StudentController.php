@@ -52,6 +52,8 @@ use App\CommonModel;
 use App\SectionModel;
 use App\Models\Api\AiAttendanceModel;
 
+use App\Helpers\ImageHelper;
+
 class StudentController extends Controller
 {
   public function __construct()
@@ -652,19 +654,22 @@ class StudentController extends Controller
             // File extension
             $extension = $file->getClientOriginalExtension();
             // File Name
-            $filename = time().'.'.$extension;
+            //$filename = time().'.'.$extension;
             // File upload location
             $location = AWS_PATH.'/profile_img/';
             //Sync with AI
             $response = AiAttendanceModel::syncProfileImageToAI($id,$request->file('user_img'));
+
+            $filename = ImageHelper::file_upload($file,'profile_img',$user->user_img);
+
             // Upload file
-            $file->move($location,$filename);
-            // Remove if file exist
-            if(!empty($user->user_img)){
-              if(file_exists(AWS_PATH.'/profile_img/'.$user->user_img)){
-                  unlink(AWS_PATH.'/profile_img/'.$user->user_img);
-              }
-            }
+            // $file->move($location,$filename);
+            // // Remove if file exist
+            // if(!empty($user->user_img)){
+            //   if(file_exists(AWS_PATH.'/profile_img/'.$user->user_img)){
+            //       unlink(AWS_PATH.'/profile_img/'.$user->user_img);
+            //   }
+            // }
             //Update DB Data
             $update_data = array(
               'user_img' => $filename,

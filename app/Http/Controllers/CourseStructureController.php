@@ -20,6 +20,8 @@ use App\SessionModel;
 use App\CourseStructureContentSessionModel;
 use App\MediaTypeModel;
 
+use App\Helpers\ImageHelper;
+
 class CourseStructureController extends Controller
 {
   public function view($type,$id)
@@ -319,19 +321,22 @@ class CourseStructureController extends Controller
       if($request->file('media_path')) {
         $file = $request->file('media_path');
         // File extension
-        $extension = $file->getClientOriginalExtension();
-        // File Name
-        $filename = time().'.'.$extension;
-        // File upload location
-        $location = AWS_PATH.'/course_content/';
-        // Upload file
-        $file->move($location,$filename);
-        // Remove if file exist
-        if(!empty($course_content->media_path)){
-            if(file_exists(AWS_PATH.'/'.$course_content->media_path)){
-                unlink(AWS_PATH.'/'.$course_content->media_path);
-            }
-        }
+        // $extension = $file->getClientOriginalExtension();
+        // // File Name
+        // $filename = time().'.'.$extension;
+        // // File upload location
+        // $location = AWS_PATH.'/course_content/';
+        // // Upload file
+        // $file->move($location,$filename);
+        // // Remove if file exist
+        // if(!empty($course_content->media_path)){
+        //     if(file_exists(AWS_PATH.'/'.$course_content->media_path)){
+        //         unlink(AWS_PATH.'/'.$course_content->media_path);
+        //     }
+        // }
+
+        $filename = ImageHelper::file_upload($file,'course_content',$course_content->media_path);
+
         //Update DB Data
         $update_data = array(
             'media_path' => 'course_content/'.$filename,
@@ -354,13 +359,16 @@ class CourseStructureController extends Controller
       if($request->file('media_path')) {
         $file = $request->file('media_path');
         // File extension
-        $extension = $file->getClientOriginalExtension();
-        // File Name
-        $filename = time().'.'.$extension;
-        // File upload location
-        $location = AWS_PATH.'/course_content/';
-        // Upload file
-        $file->move($location,$filename);
+        // $extension = $file->getClientOriginalExtension();
+        // // File Name
+        // $filename = time().'.'.$extension;
+        // // File upload location
+        // $location = AWS_PATH.'/course_content/';
+        // // Upload file
+        // $file->move($location,$filename);
+
+        $filename = ImageHelper::file_upload($file,'course_content',$media_content);
+
         //Update DB Data
         $update_data = array(
             'media_path' => 'course_content/'.$filename,

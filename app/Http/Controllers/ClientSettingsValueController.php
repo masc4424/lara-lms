@@ -9,10 +9,14 @@ use Validator;
 use DB;
 use Session;
 
+use App\Helpers\ImageHelper;
+
 class ClientSettingsValueController extends Controller
 {
   public function index(Request $request)
   {
+    $settings = ClientSettingsValueModel::where('client_id',Auth::user()->client_id)->first();
+
     if($request->isMethod('post'))
     {
       $rules = [
@@ -32,26 +36,16 @@ class ClientSettingsValueController extends Controller
         $filename2 = '';
         if($request->file('course_default_image')){
             $file1 = $request->file('course_default_image');
-            // File extension
-            $extension1 = $file1->getClientOriginalExtension();
-            // File Name
-            $filename1 = time().rand(1,99).'.'.$extension1;
-            // File upload location
-            $location1 = AWS_PATH.'/course_default_image/';
-            // Upload file
-
-            $file1->move($location1,$filename1);
+            
+            //Upload image
+            $filename1 = ImageHelper::file_upload($file1,'course_default_image',$settings->course_default_image);
         }
         if($request->file('user_profile_default_image')){
             $file2 = $request->file('user_profile_default_image');
-            // File extension
-            $extension2 = $file2->getClientOriginalExtension();
+            
             // File Name
-            $filename2 = time().rand(1,99).'.'.$extension2;
-            // File upload location
-            $location2 = AWS_PATH.'/user_profile_default_image/';
-            // Upload file
-            $file2->move($location2,$filename2);
+            $filename2 = ImageHelper::file_upload($file2,'user_profile_default_image',$settings->user_profile_default_image);
+            
         }
 
         $saveData = [
