@@ -1,171 +1,241 @@
 BEGIN
-
-INSERT INTO adm_tran_student_examination(
-            assign_exam_student_id,
-            student_id,
-            sequence_number,
-            examination_configuration_details_id,
-            question_id,
-            created_by
-        )
+INSERT INTO `adm_tran_course_student`
+(`course_id`
+    ,`section_id`
+    ,`user_id`
+    ,`term_id`
+    ,`client_id`
+    ,`created_by`
+)
+SELECT t2.id,t2.section_id,t2.user_id
+    ,t2.term_id,t2.client_id,t2.client_id as created_by
+from
+(
+/*single section course*/
+/*SELECT
+    t.term_id
+    ,t.client_id
+    
+    ,upc.university_program_id
+    ,upc.university_program_course_id
+    
+    
+    ,ps.program_id
+    ,c.mst_courses_id
+    ,mc.mst_courses_id as mst_mst_courses_id
+    ,c.id
+    ,c.is_elective_course
+    ,c.title
+    ,cu.section_id
+    ,s.is_default
+    ,s.is_program_section
+    ,ps.program_student_id
+    ,ps.user_id
+    -- ,ps.section_id
+    
+FROM
+   `adm_trn_term` AS t
+    JOIN courses as c on t.term_id=c.term_id and c.is_elective_course = 'n'
+    left JOIN adm_mst_courses as mc on mc.mst_courses_id = c.mst_courses_id
+    JOIN adm_mst_university_program_course as upc on upc.mst_courses_id = mc.mst_courses_id 
+    JOIN adm_mst_university_program_course_semester as upcs on 
+    upcs.university_program_course_id = upc.university_program_course_id
+    -- and c.program_id = upcs.program_id
+    JOIN adm_trn_course_user as cu on cu.course_id = c.id
+    JOIN adm_mst_section as s on s.section_id = cu.section_id
+    JOIN(
+        SELECT cu1.section_id,cu1.course_id,count(DISTINCT cu1.section_id) as number_section 
+        from adm_trn_course_user as cu1 where cu1.term_id = var_term_id 
+        GROUP by cu1.course_id HAVING number_section = 1
+        )as t1 on t1.section_id = cu.section_id and t1.course_id = c.id
+        
+    JOIN adm_tran_program_student as ps 
+        on ps.university_program_id=upc.university_program_id 
+     and ps.term_id = t.term_id and ps.program_id = upcs.program_id
+    where t.term_id =var_term_id 
+    and if(var_program_id > 0 , upc.university_program_id = var_program_id,1=1)
+    and if(var_course_id > 0 , c.id = var_course_id,1=1)
+    and if(var_student_id > 0 , ps.user_id = var_student_id,1=1)
+    and if(var_semester_id > 0 , ps.program_id = var_semester_id,1=1)
+   
+    union*/
+    /*program section*/
+    SELECT
+    t.term_id
+    ,t.client_id
+    
+    ,upc.university_program_id
+    ,upc.university_program_course_id
+    
+    
+    ,ps.program_id
+    ,c.mst_courses_id
+    ,mc.mst_courses_id as mst_mst_courses_id
+    ,c.id
+    ,c.is_elective_course
+    ,c.title
+    ,cu.section_id
+    ,s.is_default
+    ,s.is_program_section
+    ,ps.program_student_id
+    ,ps.user_id
+    -- ,ps.section_id
+    
+FROM
+    `adm_trn_term` AS t
+    JOIN courses as c on t.term_id=c.term_id and c.is_elective_course = 'n'
+    left JOIN adm_mst_courses as mc on mc.mst_courses_id = c.mst_courses_id
+    JOIN adm_mst_university_program_course as upc on upc.mst_courses_id = mc.mst_courses_id 
+    JOIN adm_mst_university_program_course_semester as upcs 
+        on upcs.university_program_course_id = upc.university_program_course_id
+    -- and c.program_id = upcs.program_id
+    JOIN adm_mst_university_program as up 
+        on up.university_program_id = upc.university_program_id 
+   
+        JOIN(
         SELECT
-            t1.assign_exam_student_id AS assign_exam_id,
-            t1.student_id,
-            t1.sequence_number,
-            t1.examination_configuration_details_id,
-            t1.question_id,
-            '1' AS created_by
+        cu_in.course_user_id,
+        cu_in.course_id,
+        cu_in.section_id,
+        cu_in.term_id
         FROM
-            (
-            SELECT
-                assign_exam_student_id,
-                student_id,
-                IF(@st = student_id, @sl := @sl +1, @sl := 1) AS sequence_number,
-                examination_configuration_details_id,
-                question_id,
-                @st := student_id
-            FROM
-                (
-                    SELECT
-                        t1.assign_exam_student_id,
-                        u.user_id as student_id,
-                        ecd.examination_configuration_details_id,
-                        q.question_id,
-                        FLOOR(15 + RAND() *(100 -15)) AS rnd
-                FROM
-                        `adm_tran_assign_exam_student` AS t1
-                JOIN users as u on u.lms_id = t1.lms_student_id        
-                JOIN adm_tran_examination AS t2
-                ON
-                        t1.lms_examination_id = t2.lms_exam_id
-                JOIN adm_mst_examination_configuration as ec
-                ON 
-                        ec.lms_exam_configuration_id = t2.lms_exam_configuration_id      
-                JOIN adm_tran_examination_question AS t3
-                ON
-                        t3.lms_examination_id = t2.lms_exam_id
-                JOIN adm_mst_examination_configuration_details as ecd on ecd.lms_examination_configuration_details_id = t3.lms_examination_configuration_details_id        
-                JOIN adm_tran_question as q on q.lms_question_id = t3.lms_question_id         
-                JOIN(
-                SELECT
-                        @sl := 0,
-                        @st := 0
-                ) AS v
-            WHERE
-                t1.lms_examination_id = var_examination_id
-                and t1.lms_student_id = var_student_id   
-            ORDER BY
-                    t1.lms_student_id, t3.lms_examination_configuration_details_id,
-                    case when ec.shuffle_question = 'y' then 
-                    rnd else t3.lms_question_id end
-                    ) AS t1
-            ) AS t1
-        LEFT JOIN adm_tran_student_examination AS t2
+        adm_trn_course_user AS cu_in
+        GROUP BY
+        cu_in.section_id,
+        cu_in.course_id,
+        cu_in.term_id
+        ) AS cu
         ON
-            t1.assign_exam_student_id = t2.assign_exam_student_id AND t1.student_id = t2.student_id
-        WHERE
-            t2.student_examination_id IS NULL;
-            
-            
-            
-            
-INSERT INTO adm_tran_student_examination_option(
-                        assign_exam_student_id,
-                        student_id,
-                        sequence_number,
-                        question_id,
-                        question_option_id,
-                        created_by
-                )
-                SELECT
-                        r.assign_exam_student_id,
-                        r.student_id,
-                        r.sequence_number,
-                        r.question_id,
-                        r.question_option_id,
-                        r.created_by
-                FROM
-                (
-                        SELECT
-                        v.assign_exam_student_id,
-                        v.student_id,
-                        /*IF(
-                            @st = v.question_id,
-                            @sl := @sl +1,
-                            @sl := 1
-                        ) AS sequence_number,*/
-                        v.rnd as sequence_number,
-                        v.question_id,
-                        v.question_option_id,
-                        1 AS created_by,
-                        @st := v.question_id
-                        FROM
-                        (
-                                SELECT
-                                    se.question_id,
-                                    se.assign_exam_student_id,
-                                    se.student_id,
-                                    qp.question_option_id,
-                                    -- FLOOR(15 + RAND() *(100 -15)) AS rnd
-                                    qp.option_sequence as rnd
-                                FROM
-                                    
-                                 adm_tran_student_examination AS se
+        cu.course_id = c.id
+    JOIN adm_mst_section as s on s.section_id = cu.section_id
+    and s.name = up.name
+    and s.is_program_section = 'y' 
 
-                                JOIN adm_tran_question as q 
-                                ON
-                                    se.question_id = q.question_id
+     
+    JOIN adm_tran_program_student as ps 
+        on ps.university_program_id=upc.university_program_id 
+    and ps.term_id = t.term_id and upcs.program_id = ps.program_id
 
+    LEFT JOIN adm_trn_course_section_unprogram as csp on cu.course_id = csp.course_id
+    and cu.term_id = csp.term_id and cu.section_id = csp.section_id
+    -- and ps.program_id = c.program_id 
+    where csp.course_section_unprogram_id is  null and t.term_id =var_term_id 
 
+    and if(var_program_id > 0 , upc.university_program_id = var_program_id,1=1)
+    and if(var_course_id > 0 , c.id = var_course_id,1=1)
+    and if(var_student_id > 0 , cu.user_id = var_student_id,1=1)
+    and if(var_semester_id > 0 , ps.program_id = var_semester_id,1=1)
+   
+    union
 
-                                JOIN adm_tran_question_option AS qp
-                                ON
-                                    q.lms_question_id = qp.lms_question_id
+    /* Multi program section*/
+    SELECT
+    t.term_id
+    ,t.client_id
+    
+    ,upc.university_program_id
+    ,upc.university_program_course_id
+    
+    
+    ,ps.program_id
+    ,c.mst_courses_id
+    ,mc.mst_courses_id as mst_mst_courses_id
+    ,c.id
+    ,c.is_elective_course
+    ,c.title
+    ,cu.section_id
+    ,s.is_default
+    ,s.is_program_section
+    ,ps.program_student_id
+    ,ps.user_id
+    -- ,ps.section_id
+    
+FROM
+    `adm_trn_term` AS t
+    JOIN courses as c on t.term_id=c.term_id and c.is_elective_course = 'n'
+    left JOIN adm_mst_courses as mc on mc.mst_courses_id = c.mst_courses_id
+    JOIN adm_mst_university_program_course as upc on upc.mst_courses_id = mc.mst_courses_id 
+    JOIN adm_mst_university_program_course_semester as upcs 
+        on upcs.university_program_course_id = upc.university_program_course_id
+    -- and c.program_id = upcs.program_id
+    JOIN adm_mst_university_program as up 
+        on up.university_program_id = upc.university_program_id 
+   
+    JOIN adm_trn_course_user as cu on cu.course_id = c.id
 
-                                JOIN adm_tran_assign_exam_student AS aes
-                                ON
-                                    aes.assign_exam_student_id = se.assign_exam_student_id
-                                JOIN adm_tran_examination AS exa 
-                                        ON exa.lms_exam_id  =  aes.lms_examination_id
-
-                                JOIN adm_mst_examination_configuration as ec
-                                ON 
-                                                ec.lms_exam_configuration_id = exa.lms_exam_configuration_id
-
-                                JOIN(
-                                SELECT
-                                    @sl := 0,
-                                    @st := 0
-                        ) AS t
-                        WHERE
-
-                        aes.lms_examination_id = var_examination_id 
-                        AND aes.lms_student_id = var_student_id
-
-                        -- ORDER BY
-                        -- se.question_id,
-                
-                        /*case when ec.shuffle_question_option = 'y' then 
-                                        rnd else qp.question_option_id end ASC*/
-                                        
-                                         -- qp.question_option_id  ASC
-
-                                        ) AS v
-                        LEFT JOIN adm_tran_student_examination_option AS seo
-                        ON
-                            seo.assign_exam_student_id = v.assign_exam_student_id AND seo.student_id = v.student_id AND seo.question_id = v.question_id AND seo.question_option_id = v.question_option_id
-                        WHERE
-                            seo.assign_exam_student_id IS NULL
-                ) AS r ORDER BY r.question_option_id;            
+    JOIN adm_trn_course_section_unprogram as csp on cu.course_id = csp.course_id
+    and cu.term_id = csp.term_id and cu.section_id = csp.section_id 
+    and upc.university_program_id =csp.university_program_id
 
 
+    JOIN adm_mst_section as s on s.section_id = csp.section_id
+ 
+
+     
+    JOIN adm_tran_program_student as ps 
+        on ps.university_program_id=upc.university_program_id 
+    and ps.term_id = t.term_id and upcs.program_id = ps.program_id
 
 
-            
-            
+    -- and ps.program_id = c.program_id 
+    where csp.course_section_unprogram_id is not null and t.term_id =var_term_id 
+
+    and if(var_program_id > 0 , upc.university_program_id = var_program_id,1=1)
+    and if(var_course_id > 0 , c.id = var_course_id,1=1)
+    and if(var_student_id > 0 , cu.user_id = var_student_id,1=1)
+    and if(var_semester_id > 0 , ps.program_id = var_semester_id,1=1)
+   
 
 
-
-
-
-END
+    union
+    /*admission user with choose section*/
+SELECT
+    t.term_id
+    ,t.client_id
+    
+    ,upc.university_program_id
+    ,upc.university_program_course_id
+    
+    
+    ,ps.program_id
+    ,c.mst_courses_id
+    ,mc.mst_courses_id as mst_mst_courses_id
+    ,c.id
+    ,c.is_elective_course
+    ,c.title
+    ,cu.section_id
+    ,s.is_default
+    ,s.is_program_section
+    ,ps.program_student_id
+    ,ps.user_id
+    -- ,ps.section_id
+    
+FROM
+    `adm_trn_term` AS t
+    JOIN courses as c on t.term_id=c.term_id and c.is_elective_course = 'n'
+    JOIN adm_mst_courses as mc on mc.mst_courses_id = c.mst_courses_id
+    JOIN adm_mst_university_program_course as upc on upc.mst_courses_id = mc.mst_courses_id 
+    JOIN adm_mst_university_program_course_semester as upcs on upcs.university_program_course_id = upc.university_program_course_id
+    -- and c.program_id = upcs.program_id
+    JOIN adm_mst_university_program as up on up.university_program_id =           upc.university_program_id 
+   
+    JOIN adm_trn_course_user as cu on cu.course_id = c.id
+    JOIN adm_mst_section as s on s.section_id = cu.section_id
+   
+     
+    JOIN adm_tran_program_student as ps 
+        on ps.university_program_id=upc.university_program_id 
+        and ps.term_id = t.term_id 
+        and ps.program_id = upcs.program_id  and ps.section_id = s.section_id
+    where t.term_id =var_term_id 
+    and if(var_program_id > 0 , upc.university_program_id = var_program_id,1=1)
+    and if(var_course_id > 0 , c.id = var_course_id,1=1)
+    and if(var_student_id > 0 , cu.user_id = var_student_id,1=1)
+    and if(var_semester_id > 0 , ps.program_id = var_semester_id,1=1)
+   
+) as t2
+left join adm_tran_course_student as cs on t2.id = cs.course_id 
+    and t2.section_id= cs.section_id
+    and t2.user_id =cs.user_id and t2.term_id = cs.term_id
+where cs.course_student_id is null;
+    END
