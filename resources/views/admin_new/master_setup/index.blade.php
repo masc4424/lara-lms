@@ -51,9 +51,11 @@
               </a>--}}
             @elseif($header->code == 'master_setup_faq')
 
-              <a href="{{route('faq.change_sequence')}}" class="btn btn-primary waves-effect waves-light" data-title="{{ __('adminstaticword.Change') }} {{ __('adminstaticword.Sequence') }}">
-                <i class="ti ti-arrows-down-up me-1"></i>Change Sequence
-              </a>
+              @if(permissionCheck(['faq_change_sequence_button','All Permission'])) 
+                <a href="{{route('faq.change_sequence')}}" class="btn btn-primary waves-effect waves-light" data-title="{{ __('adminstaticword.Change') }} {{ __('adminstaticword.Sequence') }}">
+                  <i class="ti ti-arrows-down-up me-1"></i>Change Sequence
+                </a>
+              @endif
 
               <a href="{{route('faq.faq_create')}}" class="btn btn-primary waves-effect waves-light" data-title="{{ __('adminstaticword.New') }} {{$header->name}}">
                 <i class="ti ti-plus me-1"></i>Question

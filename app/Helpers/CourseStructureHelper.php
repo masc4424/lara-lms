@@ -79,14 +79,13 @@ class CourseStructureHelper
             }
             if($content['course_structure_id'] == $parentId)
             {
-              $content_route = ($content['code']=='link' && !in_array($user_type,['s','sv'])) ? $content['media_content'] : route($route_view_content,[$courseId,$content['course_structure_content_session_id']]);
-              $content_route_target = ($content['code']=='link') ? 'target="_blank"' : '';
+              $content_route = route($route_view_content,[$courseId,$content['course_structure_content_session_id']]);
               $activeContent = ($content['course_structure_content_session_id']==$cid) ? 'text-primary' : 'text-black';
               $activebackground = ($content['course_structure_content_session_id']==$cid) ? 'style="background-color:#F8F6FF;"' : '';
               $activebackgroundBorderHeight = !in_array($user_type,['s','sv']) ? '51' : '57';
               $activebackgroundBorderClass = ($content['course_structure_content_session_id']==$cid) ? 'content-navigation-border' : '';
               $activebackgroundBorder = ($content['course_structure_content_session_id']==$cid) ? 'style="height:'.$activebackgroundBorderHeight.'px"' : '';
-              CourseStructureHelper::$html .= '<a href="'.$content_route.'" '.$content_route_target.'>
+              CourseStructureHelper::$html .= '<a href="'.$content_route.'">
                                                 <div class="position-absolute '.$activebackgroundBorderClass.'" '.$activebackgroundBorder.'></div>
                                                 <div class="d-flex align-items-center paddd-left py-3 " '.$activebackground.'>';
                                                   if(in_array($user_type,['s','sv']))
@@ -106,7 +105,7 @@ class CourseStructureHelper
                                                     }
                                                   }
               CourseStructureHelper::$html .= '   <span class="ti ti-'.$content['icon'].' me-2 '.$activeContent.'"></span>
-                                                  <div class="mb-0 h6 '.$activeContent.'" style="width: 99%;white-space: nowrap;overflow: hidden;text-overflow: ellipsis;"> '.$content['media_title'].'</div>
+                                                  <div class="mb-0 h6 '.$activeContent.'" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-original-title="'.$content['media_title'].'" style="width: 99%;white-space: nowrap;overflow: hidden;text-overflow: ellipsis;"> '.$content['media_title'].'</div>
                                                 </div>
                                               </a>';
             }
@@ -131,7 +130,7 @@ class CourseStructureHelper
                 CourseStructureHelper::$html .= '<div class="accordion-item mb-0 '.$accordion_item_class.'">
                                                     <div class="accordion-header" id="headingOne">
                                                       <button type="button" class="accordion-button bg-lighter rounded-0 '.$collapsed.'" data-bs-toggle="collapse" data-bs-target="#collapse'.$itemBranch['course_structure_id'].'" aria-expanded="false" aria-controls="#collapse'.$itemBranch['course_structure_id'].'">
-                                                        <span class="d-flex flex-column padd-left">
+                                                        <span class="d-flex flex-column padd-left" style="white-space: nowrap;overflow: hidden;text-overflow: ellipsis;width: 90%;">
                                                           <span class="h5 mb-1">'.$itemBranch['title'].'</span>';
                                                           if(in_array($user_type,['s','sv']))
                                                           {
@@ -243,8 +242,7 @@ class CourseStructureHelper
               }
               if($content['course_structure_id'] == $parentId)
               {
-                $content_route = ($content['code']=='link' && !in_array($user_type,['s','sv'])) ? $content['media_content'] : route($route_view_content,[$course_id,$content['course_structure_content_session_id']]);
-                $content_route_target = ($content['code']=='link') ? 'target="_blank"' : '';
+                $content_route = route($route_view_content,[$course_id,$content['course_structure_content_session_id']]);
                 CourseStructureHelper::$html .= '<div class="card accordion-item border" data-course-id="' . $course_id . '" data-sorting-type="content" data-parent-id="' . $content['course_structure_id'] . '" data-session-id="' . $content['course_structure_content_session_id'] . '">
                                                   <div class="accordion-header d-flex align-items-center justify-content-between text-truncate">
                                                     <div class="d-flex align-items-center">
@@ -255,7 +253,7 @@ class CourseStructureHelper
                                                           <input class="form-check-input content-checkbox" type="checkbox" name="multi_content_id[]" value="'.$content['course_structure_content_session_id'].'" id="content_checkbox_'.$content['course_structure_content_session_id'].'">
                                                       </div>';
                                                       }
-                                                      CourseStructureHelper::$html .= '<a class="accordion-button px-2 collapsed text-primary" href="'.$content_route.'" '.$content_route_target.'>
+                                                      CourseStructureHelper::$html .= '<a class="accordion-button px-2 collapsed text-primary" href="'.$content_route.'">
                                                       <i class="ti ti-'.$content['icon'].' ti-sm me-1"></i>
                                                       '.$content['media_title'].'
                                                       </a>
@@ -712,6 +710,47 @@ class CourseStructureHelper
       }catch(\Exception $e){
 
       }
+  }
+
+  public static function get_content_navigation($course_id, array $contents, $content_id, $user_type)
+  {
+    try{
+      $html = '';
+      $route_view_content = 'course.view_content';
+      if($user_type == 't') $route_view_content = 'teacher.course.view_content';
+      else if($user_type == 's') $route_view_content = 'student.course.view_content';
+      else if($user_type == 'sv') $route_view_content = 'teacher_student_view.course.view_content';
+      $prevRoute = $nextRoute = 'javascript:void(0);';
+      $prevClass = $nextClass = 'btn-outline-secondary';
+
+      foreach($contents as $key => $content) {
+        if(in_array($user_type,['s','sv']) && ($content->code =='quiz' || $content->code == 'assignment') && !getexaminationStateForStudent($content->media_content)){
+          continue;
+        }
+        if($content->course_structure_content_session_id==$content_id)
+        {
+          // Get previous ID if available
+          if ($key > 0) {
+            $prevId = $contents[$key - 1]->course_structure_content_session_id;
+            $prevRoute = route($route_view_content,[$course_id,$prevId]);
+            $prevClass = 'btn-outline-primary';
+          }
+          // Get next ID if available
+          if ($key < count($contents) - 1) {
+              $nextId = $contents[$key + 1]->course_structure_content_session_id;
+              $nextRoute = route($route_view_content,[$course_id,$nextId]);
+              $nextClass = 'btn-outline-primary';
+          }
+          break;
+        }
+      }
+      $html .= '<a href="'.$prevRoute.'" class="btn rounded-pill btn-icon me-3 '.$prevClass.' d-inline-flex"><span class="ti ti-chevron-left"></span></a>';
+      $html .= '<a href="'.$nextRoute.'" class="btn rounded-pill btn-icon '.$nextClass.' d-inline-flex"><span class="ti ti-chevron-right"></span></a>';
+      return  $html;
+    }
+    catch(\Exception $e){
+
+    }
   }
 
     
