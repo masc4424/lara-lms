@@ -312,6 +312,7 @@ class CourseStructureController extends Controller
     if(isset($request->course_structure_content_session_id)) {
       $course_structure_content_session = CourseStructureContentSessionModel::findOrFail($request->course_structure_content_session_id);
       $course_content = CourseContentModel::findOrFail($course_structure_content_session->course_content_id);
+      $media_file = $course_content->media_path;
       $input_content = [
         'media_title' => $request->media_title,
         'media_content' => $media_content,
@@ -320,6 +321,8 @@ class CourseStructureController extends Controller
       $course_content->update($input_content);
       if($request->file('media_path')) {
         $file = $request->file('media_path');
+
+        $old_filename = basename($media_file);
         // File extension
         // $extension = $file->getClientOriginalExtension();
         // // File Name
@@ -335,7 +338,7 @@ class CourseStructureController extends Controller
         //     }
         // }
 
-        $filename = ImageHelper::file_upload($file,'course_content',$course_content->media_path);
+        $filename = ImageHelper::file_upload($file,'course_content',$old_filename);
 
         //Update DB Data
         $update_data = array(

@@ -28,6 +28,7 @@ use App\Course;
 use App\Terms;
 use App\CommonModel;
 
+use App\Helpers\ImageHelper;
 
 class CourseAnnouncementController extends Controller
 {
@@ -265,20 +266,23 @@ class CourseAnnouncementController extends Controller
           $data->save();
           if($request->file('announcement_file')) {
             $file = $request->file('announcement_file');
+
+            $filename = ImageHelper::file_upload($file,'announcements');
+
             // File extension
-            $extension = $file->getClientOriginalExtension();
-            // File Name
-            $filename = time().'.'.$extension;
-            // File upload location
-            $location = AWS_PATH.'/announcements/';
-            // Upload file
-            $file->move($location,$filename);
-            // Remove if file exist
-            if(!empty($data->announcement_file)){
-              if(file_exists(AWS_PATH.'/announcements/'.$data->announcement_file)){
-                  unlink(AWS_PATH.'/announcements/'.$data->announcement_file);
-              }
-            }
+            // $extension = $file->getClientOriginalExtension();
+            // // File Name
+            // $filename = time().'.'.$extension;
+            // // File upload location
+            // $location = AWS_PATH.'/announcements/';
+            // // Upload file
+            // $file->move($location,$filename);
+            // // Remove if file exist
+            // if(!empty($data->announcement_file)){
+            //   if(file_exists(AWS_PATH.'/announcements/'.$data->announcement_file)){
+            //       unlink(AWS_PATH.'/announcements/'.$data->announcement_file);
+            //   }
+            // }
             //Update DB Data
             $update_data = array(
               'announcement_file' => $filename,
@@ -329,20 +333,23 @@ class CourseAnnouncementController extends Controller
           $data->update($input);
           if($request->file('announcement_file')) {
             $file = $request->file('announcement_file');
+
+            $filename = ImageHelper::file_upload($file,'announcements',$announcement_file);
+
             // File extension
-            $extension = $file->getClientOriginalExtension();
-            // File Name
-            $filename = time().'.'.$extension;
-            // File upload location
-            $location = AWS_PATH.'/announcements/';
-            // Upload file
-            $file->move($location,$filename);
-            // Remove if file exist
-            if(!empty($announcement_file)){
-              if(file_exists(AWS_PATH.'/announcements/'.$announcement_file)){
-                  unlink(AWS_PATH.'/announcements/'.$announcement_file);
-              }
-            }
+            // $extension = $file->getClientOriginalExtension();
+            // // File Name
+            // $filename = time().'.'.$extension;
+            // // File upload location
+            // $location = AWS_PATH.'/announcements/';
+            // // Upload file
+            // $file->move($location,$filename);
+            // // Remove if file exist
+            // if(!empty($announcement_file)){
+            //   if(file_exists(AWS_PATH.'/announcements/'.$announcement_file)){
+            //       unlink(AWS_PATH.'/announcements/'.$announcement_file);
+            //   }
+            // }
             //Update DB Data
             $update_data = array(
               'announcement_file' => $filename,

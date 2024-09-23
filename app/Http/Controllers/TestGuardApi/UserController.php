@@ -11,6 +11,7 @@ use App\RoleModel;
 use DB;
 use Validator;
 use Hash;
+use App\Helpers\ImageHelper;
 
 use App\User;
 
@@ -73,20 +74,23 @@ class UserController extends BaseController
 			$user = User::whereId(Auth::user()->id)->first();
 			if($request->file('profile_image')) {
 				$file = $request->file('profile_image');
+
+				$filename = ImageHelper::file_upload($file,'profile_img',$user->user_img);
+
 				// File extension
-				$extension = $file->getClientOriginalExtension();
-				// File Name
-				$filename = time().'.'.$extension;
-				// File upload location
-				$location = AWS_PATH.'/profile_img/';
-				// Upload file
-				$file->move($location,$filename);
-				// Remove if file exist
-				if(!empty($user->user_img)){
-					if(file_exists(AWS_PATH.'/profile_img/'.$user->user_img)){
-						unlink(AWS_PATH.'/profile_img/'.$user->user_img);
-					}
-				}
+				// $extension = $file->getClientOriginalExtension();
+				// // File Name
+				// $filename = time().'.'.$extension;
+				// // File upload location
+				// $location = AWS_PATH.'/profile_img/';
+				// // Upload file
+				// $file->move($location,$filename);
+				// // Remove if file exist
+				// if(!empty($user->user_img)){
+				// 	if(file_exists(AWS_PATH.'/profile_img/'.$user->user_img)){
+				// 		unlink(AWS_PATH.'/profile_img/'.$user->user_img);
+				// 	}
+				// }
 				//Update DB Data
 				$updateData = array(
 					'user_img' => $filename,
