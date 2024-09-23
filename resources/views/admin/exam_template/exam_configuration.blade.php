@@ -179,7 +179,7 @@ $is_fixed_end_time = $exam_info ? $exam_info->is_fixed_end_time : '';
 					<div class="col-md-6  same-marks-container">
 						<div class="form-group mb-3">
 							<label for="exampleInputDetails">Have Same {{__('adminstaticword.Marks')}} ?  <span class="text-danger">*</span> </label>
-								<select class="form-control js-example-basic-single have-same-marks effect" name="have_same_marks[{{$i}}]" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)" required>
+								<select class="form-control js-example-basic-single have-same-marks effect" name="have_same_marks[{{$i}}]" required>
 								<option value="on" {{$have_same_marks == 'on' ? 'selected' : ''}}>Yes</option>
 								<option value="off" {{$have_same_marks == 'off' ? 'selected' : ''}}>No</option>
 								</select>
@@ -195,7 +195,7 @@ $is_fixed_end_time = $exam_info ? $exam_info->is_fixed_end_time : '';
 					<div class="col-md-6  negative-marks-container">
 						<div class="form-group mb-3">
 							<label for="exampleInputDetails">Have Negative Marks ?  <span class="text-danger">*</span> </label>
-								<select class="form-control js-example-basic-single have-negative-marks effect" name="have_negative_marks[{{$i}}]" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)" required>
+								<select class="form-control js-example-basic-single have-negative-marks effect" name="have_negative_marks[{{$i}}]" required>
 								<option value="on" {{$have_negative_marks == 'on' ? 'selected' : ''}}>Yes</option>
 								<option value="off" {{$have_negative_marks == 'off' ? 'selected' : ''}}>No</option>
 								</select>
@@ -208,7 +208,7 @@ $is_fixed_end_time = $exam_info ? $exam_info->is_fixed_end_time : '';
 					<div class="col-md-6  partial-marks-container">
 						<div class="form-group mb-3">
 							<label for="exampleInputDetails">Have Partial Marks ?  <span class="text-danger">*</span> </label>
-								<select class="form-control js-example-basic-single have-partial-marks effect" name="have_partial_marks[{{$i}}]" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)" required>
+								<select class="form-control js-example-basic-single have-partial-marks effect" name="have_partial_marks[{{$i}}]" required>
 								<option value="on" {{$have_partial_marks == 'on' ? 'selected' : ''}}>Yes</option>
 								<option value="off" {{$have_partial_marks == 'off' ? 'selected' : ''}}>No</option>
 								</select>
