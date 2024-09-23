@@ -37,8 +37,7 @@
 
     function getUserRolll(){
 
-        $user_id = Auth::User()->id;
-
+        $user_id = Auth::User()->id;        
 
         $programs = RoleModel::join('model_has_roles',function($join) use($user_id){
             $join->on('model_has_roles.role_id','roles.id')
