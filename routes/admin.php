@@ -1639,6 +1639,9 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
     Route::prefix('terms_details')->group(function (){
         Route::any('/','TermsDetailsController@index')->name('terms_details.index');
         Route::any('/terms_wise_program_details/{id}','TermsDetailsController@terms_wise_program_details')->name('terms_details.terms_wise_program_details');
+        Route::any('/course_view_by_program/{program_id}/{term_id}','TermsDetailsController@course_view_by_program')->name('terms_details.course_view_by_program');
+
+         Route::any('/section_list_by_course/{course_id}','TermsDetailsController@section_list_by_course')->name('terms_details.section_list_by_course');
     });
 
     Route::get('/application_course','ApplyCourseController@index')->name('application_course.index');

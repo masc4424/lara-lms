@@ -44,63 +44,52 @@
 <div class="row">
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
-      <h5 class="card-header">{{__('adminstaticword.Terms')}}  {{ __("adminstaticword.wise") }}  {{ __("adminstaticword.program") }}  {{ __("adminstaticword.details") }}</h5>      
+      <h5 class="card-header">{{__('adminstaticword.Terms')}}  {{ __("adminstaticword.wise") }}  {{ __("adminstaticword.program") }}  {{ __("adminstaticword.list") }}</h5>      
     </div>
   </div>
 </div>
-<div class="row g-2 mb-2">
-  <div class="accordion mt-2" id="accordionExample">
-    <div class="card accordion-item">
-      <h2 class="accordion-header" id="headingTwo">
-        <button
-          type="button"
-          class="accordion-button collapsed"
-          data-bs-toggle="collapse"
-          data-bs-target="#accordionTwo"
-          aria-expanded="true"
-          aria-controls="accordionTwo">
-          Advance Search
-        </button>
-      </h2>
-      <div
-        id="accordionTwo"
-        class="accordion-collapse collapse"
-        aria-labelledby="headingTwo"
-        data-bs-parent="#accordionExample">
-        <div class="accordion-body">
-          <div class="row justify-content-center1">
-            <div class="col-md-4 mb-4">
-              <input type="text" name="term_name" id="term_name" value="" placeholder="Name" class="form-control" maxlength="15">
-            </div>
-          </div>
-          <div class="justify-content-center mt-3 text-center">
-            <a href="" class="btn btn-label-primary waves-effect">
-              Reset
-            </a>
-            <button type="button" name="search" id="search" class="btn btn-primary waves-effect waves-light m-1">Search</button>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
+
 <div class="card">
-  <div class="card-datatable table-responsive" data-ajax-url="" data-page="{{__('adminstaticword.Term')}}">
-    <table class="datatables-ajax table">
-      <thead>
+  <div class="card-datatable table-responsive">
+    <table class="datatables-basic table">
+      <thead class="bg-body bg-label-primary btn-gray">
         <tr>
           <!-- <th></th> -->
           <th>{{ __('adminstaticword.program') }} {{ __('adminstaticword.name') }}</th>
           <th>{{ __('adminstaticword.Department') }}</th>
           <th>{{ __('adminstaticword.Course') }}</th>
-          <th>{{ __('adminstaticword.un') }} {{ __('adminstaticword.Allocated') }} {{ __('adminstaticword.Student') }}</th>
-          <th class="text-center">{{ __('adminstaticword.Action') }}</th>
+          <th>Un {{ __('adminstaticword.allocated') }} {{ __('adminstaticword.Student') }}</th>
+          
         </tr>
       </thead>
+      <tbody>
+
+        @foreach($programs_list as $key => $value)
+        <tr>
+          <td>{{$value->name}}</td>
+          <td>{{$value->department}}</td>
+          <td>
+            <a href="{{ route('terms_details.course_view_by_program',[$value->university_program_id,$value->term_id]) }}" class="btn-info"><i class="ti ti-eye me-1"></i></a>
+          </td>
+          <td>
+            
+          </td>
+          
+
+
+     
+        </tr>
+       @endforeach 
+       
+      </tbody>
     </table>
   </div>
 </div>
 @endsection
 @section('scripts')
-<script src='{{asset(theme."assets/page/terms_wise_program_details.js?v=".time())}}'></script>
+<script>
+  var title = "{{ __('adminstaticword.Terms') . ' ' . __('adminstaticword.details') }}";
+  var columns = [0,1];
+</script>
+<script src='{{asset(theme."assets/page/reports.js?v=".time())}}'></script>
 @endsection

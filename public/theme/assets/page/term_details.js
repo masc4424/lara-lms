@@ -10,6 +10,54 @@ $(function () {
       language: {
         searchPlaceholder: "Search "+page.toLowerCase()+" here",
       },
+        buttons: [
+            {
+                extend: 'collection',
+                className: 'btn btn-label-primary dropdown-toggle',
+                text: '<i class="ti ti-file-export me-sm-1"></i> <span class="d-none d-sm-inline-block">Export</span>',
+                buttons: [
+                    {
+                        extend: 'csv',
+                        text: '<i class="ti ti-file-text me-1"></i>Csv',
+                        className: 'dropdown-item',
+                        exportOptions: {
+                            columns: columns,
+                            format: {
+                                body: function (inner, coldex, rowdex) {
+                                    return formatExportData(inner);
+                                }
+                            }
+                        }
+                    },
+                    {
+                        extend: 'excel',
+                        text: '<i class="ti ti-file-spreadsheet me-1"></i>Excel',
+                        className: 'dropdown-item',
+                        exportOptions: {
+                            columns: columns,
+                            format: {
+                                body: function (inner, coldex, rowdex) {
+                                    return formatExportData(inner);
+                                }
+                            }
+                        }
+                    },
+                    {
+                        extend: 'pdf',
+                        text: '<i class="ti ti-file-description me-1"></i>Pdf',
+                        className: 'dropdown-item',
+                        exportOptions: {
+                            columns: columns,
+                            format: {
+                                body: function (inner, coldex, rowdex) {
+                                    return formatExportData(inner);
+                                }
+                            }
+                        }
+                    },
+                ]
+            },
+        ],
       columns: [
         // {data: 'term_id', name: 'term_id', width: '5%'},
         {data: 'term_serial_id', name: 'term_serial_id', width: '13%'},
