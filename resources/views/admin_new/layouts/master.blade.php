@@ -261,7 +261,7 @@ $client_info = App\ClientModel::getPerInfo();
                           <li>
                             <a class="dropdown-item" href="{{route('role.updateUserLastlogin',$roll_val->academic_structure_user_role_id)}}">
                               <span class="align-middle">
-                                {{ \Illuminate\Support\Str::limit($roll_val->ac_name . ' - ' . $roll_val->role_name, 30, '...') }}
+                                {{ \Illuminate\Support\Str::limit($roll_val->ac_name, 30, '...') . ' - ' . \Illuminate\Support\Str::limit($roll_val->role_name, 30, '...') }}
                               </span>
                             </a>
                           </li>
