@@ -388,12 +388,14 @@ $client_info = App\ClientModel::getPerInfo();
               <nav aria-label="breadcrumb" class="dashboard-hide">
                 <ol class="breadcrumb">
                   <li class="breadcrumb-item">
-                    <a href="{{route('admin.index')}}">{{ __('adminstaticword.Home') }}</a>
+                    <a href="{{route('admin.index')}}">Home</a>
                   </li>
                   @if(View::hasSection('parent_title'))
                   <li class="breadcrumb-item">
                     <a href="@yield('parent_url')">@yield('parent_title')</a>
                   </li>
+                  @elseif(View::hasSection('breadcrumbs'))
+                    @yield('breadcrumbs')
                   @endif
                   <li class="breadcrumb-item active">@yield('title')</li>
                 </ol>
