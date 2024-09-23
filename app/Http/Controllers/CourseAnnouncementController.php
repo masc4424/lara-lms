@@ -237,7 +237,7 @@ class CourseAnnouncementController extends Controller
           if($request->file('announcement_file')) {
             $file = $request->file('announcement_file');
 
-            $filename = ImageHelper::file_upload($file,'announcements',$data->announcement_file);
+            $filename = ImageHelper::file_upload($file,'announcements',$announcement_file);
 
             // File extension
             // $extension = $file->getClientOriginalExtension();

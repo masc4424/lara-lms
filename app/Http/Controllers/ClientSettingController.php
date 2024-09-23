@@ -13,6 +13,8 @@ use Validator;
 use DataTables;
 Use App\ClientSetting;
 
+use App\Helpers\ImageHelper;
+
 class ClientSettingController extends Controller
 {
     /**
@@ -165,20 +167,22 @@ class ClientSettingController extends Controller
 
                         if($propkey=='logo' && $request->file('prop_val')) {
                             $file = $request->file('prop_val');
+                            $filename = ImageHelper::file_upload($file,'client_logo',$data->prop_value);
+
                             // File extension
-                            $extension = $file->getClientOriginalExtension();
-                            // File Name
-                            $filename = time().'.'.$extension;
-                            // File upload location
-                            $location = AWS_PATH.'/client_logo/';
-                            // Upload file
-                            $file->move($location,$filename);
-                            // Remove if file exist
-                            if(!empty($data->prop_value)){
-                              if(file_exists(AWS_PATH.'/client_logo/'.$data->prop_value)){
-                                  unlink(AWS_PATH.'/client_logo/'.$data->prop_value);
-                              }
-                            }
+                            // $extension = $file->getClientOriginalExtension();
+                            // // File Name
+                            // $filename = time().'.'.$extension;
+                            // // File upload location
+                            // $location = AWS_PATH.'/client_logo/';
+                            // // Upload file
+                            // $file->move($location,$filename);
+                            // // Remove if file exist
+                            // if(!empty($data->prop_value)){
+                            //   if(file_exists(AWS_PATH.'/client_logo/'.$data->prop_value)){
+                            //       unlink(AWS_PATH.'/client_logo/'.$data->prop_value);
+                            //   }
+                            // }
                             $input = array(
                                 'prop_value'        		    => $filename,
                                 'updated_by'					=> Auth::User()->id	
