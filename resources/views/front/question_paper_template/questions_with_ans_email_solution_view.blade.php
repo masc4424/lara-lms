@@ -24,7 +24,19 @@
 				@if($question->$option_id)
 				<div class="col-md-6">
 
-					<label class="form-check-label d-flex" for="answer_option{{$question->sequence_number}}{{$i}}">{!! $question->$is_correct == 'on' ? '<i class="fa fa-check" style="color: #1da30e;" aria-hidden="true"></i>' : '' !!}   <b>{{NUMTOALPHACAP[$i]}})</b> <span class="answer ml-2">{!! $question->$option_value !!} </span></label>
+					<label class="form-check-label d-flex" for="answer_option{{$question->sequence_number}}{{$i}}">
+						{!! $question->$is_correct == 'on' ? '<i class="fa fa-check" style="color: #1da30e;" aria-hidden="true"></i>' : '' !!}  
+
+
+									@if($question->$option_id==$question->ans1)
+									@if($question->student_give_ans_status == 'c')
+									<span class="col-sm-1 response-msg text-success" title="{{ __('adminstaticword.YourAnswerCorrect') }}"><i class="fa fa-check-circle"></i> </span>
+									@else
+									<span class="col-sm-1 response-msg text-danger" title="{{ __('adminstaticword.YourAnswerIncorrect') }}"><i class="fa fa-times-circle"></i> </span>
+									@endif
+									@endif
+
+						<b>{{NUMTOALPHACAP[$i]}})</b> <span class="answer ml-2">{!! $question->$option_value !!} </span></label>
 				</div>
 				@endif
 			@endfor
@@ -37,7 +49,24 @@
 			@if($question->$option_id)
 
 				<div class="col-md-6">
-					<label class="form-check-label d-flex" for="answer_option{{$question->sequence_number}}{{$i}}"><b>{{NUMTOALPHACAP[$i]}}.</b> <span class="answer">{!! $question->$option_value !!}</span></label>
+					<label class="form-check-label d-flex" for="answer_option{{$question->sequence_number}}{{$i}}">
+
+									@if($question->$is_correct == 'on')
+									
+									<span class="col-sm-1 response-msg text-success">
+										<i class="fa fa-check-circle"></i> {{ __('adminstaticword.YourAnswerCorrect') }}
+									</span class="col-sm-1 response-msg text-success">
+										>
+
+									@elseif($question->$is_correct == 'off' && in_array($question->$option_id,$ans_id_array))
+
+									<span class="col-sm-1 response-msg text-danger" title="{{ __('adminstaticword.YourAnswerIncorrect') }}"><i class="fa fa-times-circle"></i> </span>
+									
+
+									@endif
+
+
+						<b>{{NUMTOALPHACAP[$i]}}.</b> <span class="answer">{!! $question->$option_value !!}</span></label>
 				</div>
 			@endif
 			@endfor
@@ -95,7 +124,18 @@
 				@if($question->$option_id)
 				<div class="col-md-6">
 
-					<label class="form-check-label d-flex" for="answer_option{{$question->sequence_number}}{{$i}}">{!! $question->$is_correct == 'on' ? '<i class="fa fa-check" style="color: #1da30e;" aria-hidden="true"></i>' : '' !!}    <span class="answer ml-2">{!! $question->$option_value !!} </span></label>
+					<label class="form-check-label d-flex" for="answer_option{{$question->sequence_number}}{{$i}}">{!! $question->$is_correct == 'on' ? '<i class="fa fa-check" style="color: #1da30e;" aria-hidden="true"></i>' : '' !!}   
+
+						@if($question->$option_id==$question->ans1)
+						@if($question->student_give_ans_status == 'c')
+						<span class="col-sm-1 response-msg text-success" title="{{ __('adminstaticword.YourAnswerCorrect') }}"><i class="fa fa-check-circle"></i> </span>
+						@else
+						<span class="col-sm-1 response-msg text-danger" title="{{ __('adminstaticword.YourAnswerIncorrect') }}"><i class="fa fa-times-circle"></i> </span>
+						@endif
+						@endif
+
+
+					 <span class="answer ml-2">{!! $question->$option_value !!} </span></label>
 
 				
 				</div>
@@ -115,12 +155,22 @@
 							<input type="radio" class="answer-option form-check-input" id="answer_option{{$question->sequence_number}}1" name="answer_option[{{$question->sequence_number}}]" value="True" @if($question->option_1 == 'True') checked @endif>
 							<label class="form-check-label" for="answer_option{{$question->sequence_number}}1"> <span class="answer"><p>True</p></span></label>
 						</div>
+						@if($question->is_student_answered == 'y') 
+											 	@if($question->ans1 == 'True') 
+											 		<span class="col-sm-1 response-msg text-success"><i class="fa fa-check-circle" title="{{ __('adminstaticword.YourAnswerCorrect') }}"></i> </span>
+											 	@endif
+											@endif
 					</div>
 					<div class="form-group col-md-4 float-right">
 						<div class="form-check answer-option-block">
 							<input type="radio" class="answer-option form-check-input" id="answer_option{{$question->sequence_number}}2" name="answer_option[{{$question->sequence_number}}]" value="False" @if($question->option_1 == 'False') checked @endif>
 							<label class="form-check-label" for="answer_option{{$question->sequence_number}}2"> <span class="answer"><p>False</p></span></label>
 						</div>
+						@if($question->is_student_answered == 'y') 
+											 	@if($question->ans1 == 'False')
+											 		<span class="col-sm-1 response-msg text-danger" title="{{ __('adminstaticword.YourAnswerIncorrect') }}"><i class="fa fa-times-circle"></i> </span>
+											 	@endif
+											@endif
 					</div>
 				</div>
 			</div>

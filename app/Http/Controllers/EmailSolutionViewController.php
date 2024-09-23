@@ -8,7 +8,6 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Response;
-use Carbon;
 use Session;
 use DB;
 use Auth;
@@ -33,6 +32,8 @@ Use App\OfflineQuestionSerial;
 use PhpOffice\PhpWord\PhpWord;
 use PhpOffice\PhpWord\IOFactory;
 use App\RoleModel;
+use App\User;
+use Carbon\Carbon;
 
 
 
@@ -71,26 +72,22 @@ class EmailSolutionViewController extends Controller
             'full_marks' => $examination_info->total_marks
             ];
 
-            $examination_question_groups = StudentExaminationModel::get_examination_question_group_admin($examination_info->examination_id);
+            $student_assign_exam = AssignExamStudentModel::find($assign_exam_student_id);
+
+           $examination_question_groups = StudentExaminationModel::get_examination_question_group($assign_exam_student_id);
+        $examination_questions = StudentExaminationModel::prepare_examination_questions($student_assign_exam->student_id,$assign_exam_student_id);
 
 
-           // $examination_questions = array();
-            if(isset($examination_question_groups) && (count($examination_question_groups) > 0))
-            {
-
-                foreach($examination_question_groups as $key => $examination_question_groups_val)
+           $exam_session['total_marks'] = 0;
+        foreach($examination_question_groups as $group_key => $examination_question_group) {
+            foreach($examination_questions as $examination_question) {
+                if($examination_question_group->examination_configuration_details_id == $examination_question->examination_configuration_details_id)
                 {
-                    if(isset($examination_question_groups_val->examination_configuration_details_id))
-                    {
-                        $examination_configuration_details_id = $examination_question_groups_val->examination_configuration_details_id;
-                        $examination_question_groups[$key]->examination_questions = StudentExaminationModel::prepare_examination_questions_paper_admin($examination_info->examination_id,$examination_configuration_details_id);
-                    }
-                    else
-                    {
-                        $examination_question_groups[$key]->examination_questions = '';
-                    }              
+                    $exam_session['total_marks'] = $exam_session['total_marks'] + (int)$examination_question->weightage;
+                    $examination_question_groups[$group_key]->examination_questions[] = $examination_question;
                 }
             }
+        }
             /*else
             {
                 $examination_question_groups[$key]->examination_questions = ''; // Commented error code
@@ -103,5 +100,66 @@ class EmailSolutionViewController extends Controller
             }
         
             return view('front.question_paper_template.email_solution_view',compact('exam_session','examination_question_groups','examination_info'));
+    }
+
+    public function user_check(Request $request,$exam_id)
+    {
+        $exam_id = base64_decode($exam_id);
+        if($request->isMethod('post')) {
+                $rule  =  array(
+                    'email' => 'required',
+                    'dob' => 'required'
+                  );
+                $validator = Validator::make($request->all(),$rule);
+                  if($validator->fails()) {                               
+                    return redirect()->back()->withErrors($validator->errors()->all())->withInput();   
+                  } else {
+                    DB::beginTransaction();
+                    try {
+
+                        $dob = Carbon::createFromFormat('d-m-Y',$request->dob)->format('Y-m-d');
+                        $checkuser = User::where('email',$request->email)->where('dob',$dob)->first();
+
+                        if(isset($checkuser))
+                        {
+                            if(isset($exam_id))
+                            {
+                                $assign_exam_details1 = AssignExamStudentModel::where('examination_id',$exam_id)
+                                ->where('student_id',$checkuser['id'])
+                                ->first();
+                                $assign_exam_details1_array = $assign_exam_details1 ? $assign_exam_details1->toArray() : [];
+
+
+                                if(($assign_exam_details1_array))
+                                {
+                                    
+                                    //dd($assign_exam_details1_array['assign_exam_student_id']);
+
+                                    return redirect()->route('emailsolutionview.paper_view', ['assign_exam_student_id' => $assign_exam_details1_array['assign_exam_student_id']]);
+                                }
+                                else {
+                                    return redirect('admin.index')->withErrors('Data does not match.')->withInput();
+                                }
+                            }
+                            else {
+                                return redirect('admin.index')->withErrors('Examination ID not correct.')->withInput();
+                            }
+                            
+                        } else {
+                           return redirect()->back()->withErrors('Data does not match. Please check your credentials.')->withInput();
+                        }
+
+                    }
+                    catch(Exception $e) {
+                      DB::rollback(); 
+                      return back();
+                    }
+                  }
+        }
+        else
+        {
+            $this->data['newexam_id'] = base64_encode($exam_id); 
+            return view(view_admin.'.email_solution_view.front_page',$this->data);
+        }
     }
 }
