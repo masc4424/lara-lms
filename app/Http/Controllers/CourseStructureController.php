@@ -367,7 +367,7 @@ class CourseStructureController extends Controller
         // // Upload file
         // $file->move($location,$filename);
 
-        $filename = ImageHelper::file_upload($file,'course_content',$media_content);
+        $filename = ImageHelper::file_upload($file,'course_content');
 
         //Update DB Data
         $update_data = array(

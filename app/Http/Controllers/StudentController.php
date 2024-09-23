@@ -652,11 +652,11 @@ class StudentController extends Controller
           if($request->file('user_img')) {
             $file = $request->file('user_img');
             // File extension
-            $extension = $file->getClientOriginalExtension();
+            // $extension = $file->getClientOriginalExtension();
             // File Name
             //$filename = time().'.'.$extension;
             // File upload location
-            $location = AWS_PATH.'/profile_img/';
+            // $location = AWS_PATH.'/profile_img/';
             //Sync with AI
             $response = AiAttendanceModel::syncProfileImageToAI($id,$request->file('user_img'));
 

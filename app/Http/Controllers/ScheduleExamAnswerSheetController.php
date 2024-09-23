@@ -28,7 +28,7 @@ use App\Models\ExamScheduleFoilModel;
 use App\AssignExamStudentModel;
 use App\Models\FoilRegistrationQuestionPapperModel;
 
-
+use App\Helpers\ImageHelper;
 
 class ScheduleExamAnswerSheetController extends Controller
 {
@@ -231,19 +231,21 @@ class ScheduleExamAnswerSheetController extends Controller
               $all_question_one_file_upload = AssignExamStudentModel::where('assign_exam_student_id', '=', $assign_exam_student_id)->first(['all_question_one_file_upload'])->all_question_one_file_upload;
               $file = $request->file('file');
               // File extension
-              $extension = $file->getClientOriginalExtension();
-              // File Name
-              $filename = 'S'.$user_id.time().'.'.$extension;
-              // File upload location
-              $location = AWS_PATH.'/'.AWS_PATH_FOLDER.'/';
-              // Upload file
-              $file->move($location,$filename);
-              // Remove if file exist
-              if(!empty($all_question_one_file_upload)){
-                  if(file_exists(AWS_PATH.'/'.$all_question_one_file_upload)){
-                      unlink(AWS_PATH.'/'.$all_question_one_file_upload);
-                  }
-              }
+              // $extension = $file->getClientOriginalExtension();
+              // // File Name
+              // $filename = 'S'.$user_id.time().'.'.$extension;
+              // // File upload location
+              // $location = AWS_PATH.'/'.AWS_PATH_FOLDER.'/';
+              // // Upload file
+              // $file->move($location,$filename);
+              // // Remove if file exist
+              // if(!empty($all_question_one_file_upload)){
+              //     if(file_exists(AWS_PATH.'/'.$all_question_one_file_upload)){
+              //         unlink(AWS_PATH.'/'.$all_question_one_file_upload);
+              //     }
+              // }
+              $filename = ImageHelper::file_upload($file,'student_ans_files',$all_question_one_file_upload);
+
               //Update DB Data
               $update_data = array(
                   'all_question_one_file_upload' => AWS_PATH_FOLDER.'/'.$filename,

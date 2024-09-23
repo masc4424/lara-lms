@@ -24,6 +24,8 @@ use DateTime;
 use DataTables;
 use Mail;
 
+use App\Helpers\ImageHelper;
+
 class NotificationPanelController extends Controller
 {
     public function inbox(Request $request)
@@ -197,18 +199,20 @@ class NotificationPanelController extends Controller
                             {
                                 $extension = $value->getClientOriginalExtension();
                                 // File Name
-                                $filename = Str::uuid().time().'.'.$extension;
+                                // $filename = Str::uuid().time().'.'.$extension;
+                                $filename = ImageHelper::file_upload($file,'course_default_image');
+
                                 
-                                // File upload location
-                                $location = AWS_PATH.'/notification_file/';
-                                // Upload file
-                                $value->move($location,$filename);
-                                // Remove if file exist
-                                if(!empty($request->attachment)){
-                                    if(file_exists(AWS_PATH.'/notification_file/'.$value)){
-                                        unlink(AWS_PATH.'/notification_file/'.$value);
-                                    }
-                                }
+                                // // File upload location
+                                // $location = AWS_PATH.'/notification_file/';
+                                // // Upload file
+                                // $value->move($location,$filename);
+                                // // Remove if file exist
+                                // if(!empty($request->attachment)){
+                                //     if(file_exists(AWS_PATH.'/notification_file/'.$value)){
+                                //         unlink(AWS_PATH.'/notification_file/'.$value);
+                                //     }
+                                // }
                                 $attachment_data[] = array(
                                     'notification_message_id' => $msg_id,
                                     'attachemnt_type' => $extension,
