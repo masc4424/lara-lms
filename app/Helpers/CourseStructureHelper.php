@@ -105,7 +105,7 @@ class CourseStructureHelper
                                                     }
                                                   }
               CourseStructureHelper::$html .= '   <span class="ti ti-'.$content['icon'].' me-2 '.$activeContent.'"></span>
-                                                  <div class="mb-0 h6 '.$activeContent.'" style="width: 99%;white-space: nowrap;overflow: hidden;text-overflow: ellipsis;"> '.$content['media_title'].'</div>
+                                                  <div class="mb-0 h6 '.$activeContent.'" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-original-title="'.$content['media_title'].'" style="width: 99%;white-space: nowrap;overflow: hidden;text-overflow: ellipsis;"> '.$content['media_title'].'</div>
                                                 </div>
                                               </a>';
             }
