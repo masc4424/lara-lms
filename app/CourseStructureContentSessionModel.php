@@ -118,7 +118,7 @@ class CourseStructureContentSessionModel extends Model
   public Static function getCourseContentsByParentChildStructure($user_type = 'op', $course_id, $section_id=NULL)
   {
     $client_id = Auth::User()->client_id;
-    if($user_type == 's') {
+    if($user_type == 's' || $user_type == 'sv') {
       $query = "WITH RECURSIVE hierarchy AS (
                 SELECT 
                     cs.course_structure_id, 

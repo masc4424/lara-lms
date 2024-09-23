@@ -69,7 +69,7 @@
             </form>
           @endif
         </div>
-        @elseif($course_structure_content_session->code=='link')
+          @elseif($course_structure_content_session->code=='link')
           <div class="mt-5 text-center">
             <h5>Click on the button below. The link will open in a new tab.</h5>
             <a class="btn btn-primary" href="{!!$course_structure_content_session->media_content!!}" target="_blank">Open URL <i class="ti ti-arrow-up-right"></i></a>
