@@ -35,10 +35,10 @@
     <div class="info-container">
       <small class="d-block pt-4 border-top fw-normal text-uppercase text-muted my-3">DETAILS</small>
       <ul class="list-unstyled">
-        <li class="mb-3">
+        <!-- <li class="mb-3">
           <span class="fw-medium me-2">{{ __('adminstaticword.Name') }}:</span>
           <span>{{$row->full_name}}</span>
-        </li>
+        </li> -->
         <li class="mb-3">
           <span class="fw-medium me-2">{{ __('adminstaticword.Email') }}:</span>
           <span>{{$row->email}}</span>
