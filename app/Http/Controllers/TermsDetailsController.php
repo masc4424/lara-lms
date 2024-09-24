@@ -24,6 +24,7 @@ use Session;
 use App\UniversityProgramModel;
 use App\TermUpProgramSemesterModel;
 use App\CommonModel;
+use App\Course;
 
 class TermsDetailsController extends Controller
 {
@@ -43,7 +44,7 @@ class TermsDetailsController extends Controller
 		        $terms =$terms->where('adm_trn_term.term_name','like','%'.$request->term_name.'%');
 		      }
 					$terms =$terms->select(['adm_trn_term.term_id','adm_trn_term.term_serial_id','adm_trn_term.term_name','adm_trn_term.end_date','adm_trn_term.is_active','adm_trn_term.is_admission','st.name as semester_type']);
-					
+					$terms =$terms->orderBy('adm_trn_term.term_serial_id','ASC');
           //if($request->input('search.value')){
             $terms = $terms->get();
          // }
@@ -107,7 +108,7 @@ class TermsDetailsController extends Controller
         $term = Terms::where(['client_id' => Auth::user()->client_id])->orderBy('term_id','desc')->first('term_id');
       }
         
-
+      $program_name = UniversityProgramModel::find($program_id);
 
       $subQueryCourses = DB::table('courses as c')
       ->leftJoin('adm_tran_course_student as cs', 'c.id', '=', 'cs.course_id')
@@ -151,10 +152,14 @@ class TermsDetailsController extends Controller
 
       $this->data['course_list'] = $query;
       $this->data['program_id'] = $program_id;
+      $this->data['program_name'] = $program_name;
+      $this->data['term_id'] = $term_id;
       return view(view_admin.'.terms_details.course_list_program_wise', $this->data);
 	}
-	public function section_list_by_course(Request $request,$course_id)
+	public function section_list_by_course(Request $request,$program_id,$course_id)
 	{
+      $course_name = Course::find($course_id);
+
         $section = DB::table('adm_trn_course_user as cu');
         $section = $section->join('adm_mst_section','cu.section_id','adm_mst_section.section_id');
         $section = $section->where('cu.course_id', $course_id);
@@ -164,6 +169,9 @@ class TermsDetailsController extends Controller
 
         $this->data['section_list'] = $section;
         $this->data['course_id'] = $course_id;
+
+        $this->data['course_name'] = $course_name;
+
         return view(view_admin.'.terms_details.section_list_course_wise', $this->data);
 
 	}
@@ -228,5 +236,37 @@ class TermsDetailsController extends Controller
     ->get();
 //dd($this->data['course_users']);
     return view(view_admin.'.terms_details.teacher_list_section_wise', $this->data);
+  }
+  public function getStudentsByCourse(Request $request, $course_id)
+  {
+        $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+        $students = DB::table('adm_tran_course_student as cs')
+              ->join('courses as c', 'c.id', 'cs.course_id')
+              ->join('users as u', 'u.id', 'cs.user_id')
+              ->join('adm_mst_section as sec',function($join) use($parentChildAccount){
+                $join->on('cs.section_id','sec.section_id');
+                if(!empty($parentChildAccount))
+                {
+                  $join->where(function($con) use($parentChildAccount){
+                    $con->whereIn('sec.academic_struct_id',$parentChildAccount)
+                        ->orWhereNull('sec.academic_struct_id');
+                  });
+                }  
+              })
+              ->leftJoin('adm_tran_program_student as ps', function($join) {
+                  $join->on('ps.user_id', 'cs.user_id')
+                       ->on('c.term_id', 'ps.term_id');
+              })
+              ->where('cs.client_id', Auth::User()->client_id)
+              ->where('cs.course_id', $course_id)
+              ->groupBy('cs.user_id')
+              ->select(['cs.course_student_id', 'cs.course_id', 'cs.section_id', 'u.email', 'u.identification_number'])
+              ->selectRaw("u.full_name AS student_name")->get();
+
+
+        $this->data['students_list'] = $students;
+        
+        return view(view_admin.'.terms_details.student_list_course_wise', $this->data);
+   
   }
 }

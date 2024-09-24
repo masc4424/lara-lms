@@ -58,7 +58,7 @@
           <th>{{ __('adminstaticword.program') }} {{ __('adminstaticword.name') }}</th>
           <th>{{ __('adminstaticword.Department') }}</th>
           <th>{{ __('adminstaticword.Course') }}</th>
-          <th>Un {{ __('adminstaticword.allocated') }} {{ __('adminstaticword.Student') }}</th>
+        {{--  <th>Un {{ __('adminstaticword.allocated') }} {{ __('adminstaticword.Student') }}</th> !--}}
           
         </tr>
       </thead>
@@ -71,9 +71,9 @@
           <td>
             <a href="{{ route('terms_details.course_view_by_program',[$value->university_program_id,$value->term_id]) }}" class="btn-info"><i class="ti ti-eye me-1"></i></a>
           </td>
-          <td>
+          {{--<td>
             
-          </td>
+          </td>!--}}
           
 
 
