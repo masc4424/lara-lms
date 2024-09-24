@@ -4,7 +4,7 @@
   <a href="javascript:void(0);">Report & Analytics</a>
 </li>
 <li class="breadcrumb-item">
-  <a href="javascript:void(0);">Department Program Report</a>
+  <a href="{{route('reports.dept_program')}}">Department Program Report</a>
 </li>
 @endsection
 @section('title', $title)
