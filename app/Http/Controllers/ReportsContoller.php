@@ -2113,7 +2113,7 @@ class ReportsContoller extends Controller
     }
 
 
-
+    //dd(Auth::User()->client_id);
 
     $this->data['running_exam_list'] = DB::Select("SELECT c.id ,
     se.section_id 
@@ -2123,7 +2123,7 @@ class ReportsContoller extends Controller
     ,count(sa.student_id) as number_student 
     FROM `adm_trn_student_attendence` as sa 
     JOIN adm_tran_routine as r on r.routine_id = sa.routine_id 
-    JOIN courses as c on c.id = r.course_id and c.program_id = r.program_id 
+    JOIN courses as c on c.id = r.course_id -- and c.program_id = r.program_id 
     JOIN adm_mst_section as se on se.section_id = r.section_id 
     JOIN adm_mst_program as p on p.program_id = c.program_id 
     WHERE sa.client_id = ".Auth::User()->client_id." " .$costom_condition. " GROUP BY c.id,c.program_id,se.section_id");
@@ -2173,7 +2173,22 @@ class ReportsContoller extends Controller
     }
 
 
-        $this->data['running_exam_list'] = DB::Select("SELECT c.id ,se.section_id ,c.title ,se.name as section ,p.name as program ,count(sa.student_id) as number_student ,r.date ,r.start_time ,r.end_time,r.routine_id FROM `adm_trn_student_attendence` as sa JOIN adm_tran_routine as r on r.routine_id = sa.routine_id JOIN courses as c on c.id = r.course_id and c.program_id = r.program_id JOIN adm_mst_section as se on se.section_id = r.section_id JOIN adm_mst_program as p on p.program_id = c.program_id WHERE sa.client_id = ".Auth::User()->client_id." ". $costom_condition." and c.id=".$course_id." GROUP BY c.id,c.program_id,se.section_id,r.routine_id;");
+        $this->data['running_exam_list'] = DB::Select("SELECT c.id 
+        ,se.section_id 
+        ,c.title 
+        ,se.name as section 
+        ,p.name as program 
+        ,count(sa.student_id) as number_student 
+        ,r.date 
+        ,r.start_time 
+        ,r.end_time
+        ,r.routine_id 
+        FROM `adm_trn_student_attendence` as sa 
+        JOIN adm_tran_routine as r on r.routine_id = sa.routine_id 
+        JOIN courses as c on c.id = r.course_id -- and c.program_id = r.program_id 
+        JOIN adm_mst_section as se on se.section_id = r.section_id 
+        JOIN adm_mst_program as p on p.program_id = c.program_id 
+        WHERE sa.client_id = ".Auth::User()->client_id." ". $costom_condition." and c.id=".$course_id." GROUP BY c.id,c.program_id,se.section_id,r.routine_id;");
 
     
     $this->data['program_list'] = ProgramModel::getClientProgram();
@@ -2407,6 +2422,7 @@ class ReportsContoller extends Controller
                      ->join('adm_tran_program_student as ps',function($join) {
                         $join->on('ps.user_id','users.id')
                              ->where('ps.is_active','y');
+                             //->where('ps.term_id',30);
                       })
                       ->join('adm_mst_university_program as up','up.university_program_id','ps.university_program_id')
                       ->leftJoin('adm_trn_client_role as cr','cr.client_role_id','r.client_role_id')
