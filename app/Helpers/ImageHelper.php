@@ -3,6 +3,7 @@ namespace App\Helpers;
 
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\File;
 
 class ImageHelper
 {
@@ -34,6 +35,65 @@ class ImageHelper
       $file->move($location,$filename);
     }
     return $filename;
+  }
+
+  public static function file_upload_with_prefix($file, $directory, $prefix,$unlink_filename=NULL)
+    {
+        $use_s3 = env('USE_S3');
+
+      if(!empty($unlink_filename))
+      {
+        if($use_s3) {
+          if(Storage::disk('s3')->exists($directory.'/'.$unlink_filename)) {
+            Storage::disk('s3')->delete($directory.'/'.$unlink_filename);
+          }
+        } else {
+          if (file_exists($directory . '/' . $unlink_filename)) {
+            unlink($directory . '/' . $unlink_filename);
+          }
+        }
+      }
+        // File extension
+        $extension = $file->getClientOriginalExtension();
+        // File Name
+        $filename = time() . $prefix . rand(1, 99) . '.' . $extension;
+        // File upload location
+        if($use_s3) {
+          Storage::disk('s3')->put($directory.'/'.$filename, file_get_contents($file));
+        } else {
+          $location = public_path($directory) . '/';          
+          $file->move($location,$filename);
+        }
+
+        return $filename;
+  }
+
+  public static function copyDefaultFile($defaultFile, $directory, $prefix,$unlink_filename=NULL)
+  {
+    $use_s3 = env('USE_S3');
+    if(!empty($unlink_filename))
+    {
+      if($use_s3) {
+        if(Storage::disk('s3')->exists($directory.'/'.$unlink_filename)) {
+          Storage::disk('s3')->delete($directory.'/'.$unlink_filename);
+        }
+      } else {
+        if (file_exists($directory . '/' . $unlink_filename)) {
+          unlink($directory . '/' . $unlink_filename);
+        }
+      }
+    }
+      $filename = time() . $prefix . rand(1, 99) . '.png';
+      if($use_s3) {
+        Storage::disk('s3')->put($directory.'/'.$filename, file_get_contents($defaultFile));
+      } else {
+        $location = public_path($directory) . '/';          
+        File::copy($defaultFile, $location . $filename);
+      }
+      // $location = AWS_PATH . '/client_logo/';
+      // File::copy($defaultFile, $location . $filename);
+
+      return $filename;
   }
 
   public static function ckeditorfile_upload($base64_string, $folder,$unlink_filename=NULL)//for base64 upload in s3 bucket //Sampurna 24-09-24
