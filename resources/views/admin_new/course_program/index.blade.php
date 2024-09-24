@@ -1,7 +1,7 @@
 @extends(view_admin.'/layouts.master')
 @section('breadcrumbs')
 <li class="breadcrumb-item">
-  <a href="javascript:void(0);">Batch</a>
+  <a href="javascript:void(0);">Setup</a>
 </li>
 
 @endsection
