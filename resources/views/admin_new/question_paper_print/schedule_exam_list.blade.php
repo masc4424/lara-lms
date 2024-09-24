@@ -2,13 +2,13 @@
 
 @section('breadcrumbs')
 <li class="breadcrumb-item">
-  <a href="javascript:void(0);">{{__('adminstaticword.Examinations')}}</a>
+  <a href="javascript:void(0);" class="text-black">{{__('adminstaticword.Examinations')}}</a>
 </li>
 <li class="breadcrumb-item">
-  <a href="javascript:void(0);">Pre-Examination</a>
+  <a href="javascript:void(0);" class="text-black">Pre-Examination</a>
 </li>
 <li class="breadcrumb-item">
-  <a href="javascript:void(0);">Print</a>
+  <a href="javascript:void(0);" class="text-black">Print</a>
 </li>
 @endsection
 @section('title', __('adminstaticword.Question').' '.__('adminstaticword.Paper').' '.__('adminstaticword.Print'))

@@ -1,7 +1,10 @@
 @extends(view_admin.'/layouts.master')
 @section('title', 'Examinations Report')
-@section('parent_url', route('reports.examinations'))
-@section('parent_title', 'Reports & Analytics')
+@section('breadcrumbs')
+<li class="breadcrumb-item">
+  <a href="{{route('reports.examinations')}}">Reports & Analytics</a>
+</li>
+@endsection
 @section('body')
 
 
