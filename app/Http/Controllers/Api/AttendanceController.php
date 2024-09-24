@@ -150,8 +150,12 @@ class AttendanceController extends BaseController
                 ];
               }
             }
+            return $this->sendResponse($this->data,'', 'array');
           }
-          return $this->sendResponse($this->data,'', 'array');
+          else
+          {
+            return $this->sendError('Not detected. Internal Server Error', 500);
+          }
         }
       }
 		}   
