@@ -70,7 +70,7 @@
               aria-selected="true" 
               tabindex="-1">
               <i class="tf-icons ti ti-circle ti-xs me-1"></i>
-              {{ __('adminstaticword.Program') }} {{ __('adminstaticword.Details') }}
+              {{ __('adminstaticword.Program') }} {{ __('adminstaticword.Detail') }}
             </a>
           </li>
           @endif
@@ -82,7 +82,7 @@
               aria-selected="true" 
               tabindex="-1">
               <i class="tf-icons ti ti-book ti-xs me-1"></i>
-              {{ __('adminstaticword.Course') }} {{ __('adminstaticword.Details') }}
+              {{ __('adminstaticword.Course') }} {{ __('adminstaticword.Detail') }}
             </a>
           </li>
           @endif
