@@ -79,7 +79,7 @@
                 @endif
 
                 <div class="col-md-3">
-                  <select id="assign_student_section_id" name="assign_student_section_id" class="form-select select2 " data-allow-clear="true" data-placeholder="All Section" style="width:100%">
+                  <select id="assign_student_section_id2" name="assign_student_section_id2" class="form-select select2 " data-allow-clear="true" data-placeholder="All Section" style="width:100%">
                     <option value="">Select Section</option>
                       @foreach($sections as $section)
                       <option value="{{$section->section_id}}" >{{$section->name}}</option>
