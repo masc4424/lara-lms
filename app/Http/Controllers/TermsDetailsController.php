@@ -163,7 +163,70 @@ class TermsDetailsController extends Controller
         $section = $section->get();
 
         $this->data['section_list'] = $section;
+        $this->data['course_id'] = $course_id;
         return view(view_admin.'.terms_details.section_list_course_wise', $this->data);
 
 	}
+
+  public function getStudentsBySection(Request $request, $id, $sid)
+  {
+        $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+        $students = DB::table('adm_tran_course_student as cs')
+              ->join('courses as c', 'c.id', 'cs.course_id')
+              ->join('users as u', 'u.id', 'cs.user_id')
+              ->join('adm_mst_section as sec',function($join) use($parentChildAccount){
+                $join->on('cs.section_id','sec.section_id');
+                if(!empty($parentChildAccount))
+                {
+                  $join->where(function($con) use($parentChildAccount){
+                    $con->whereIn('sec.academic_struct_id',$parentChildAccount)
+                        ->orWhereNull('sec.academic_struct_id');
+                  });
+                }  
+              })
+              ->leftJoin('adm_tran_program_student as ps', function($join) {
+                  $join->on('ps.user_id', 'cs.user_id')
+                       ->on('c.term_id', 'ps.term_id');
+              })
+              ->where('cs.client_id', Auth::User()->client_id)
+              ->where('cs.course_id', $id)
+              ->where('cs.section_id', $sid)
+              ->groupBy('cs.user_id')
+              ->select(['cs.course_student_id', 'cs.course_id', 'cs.section_id', 'u.email', 'u.identification_number'])
+              ->selectRaw("u.full_name AS student_name")->get();
+
+
+        $this->data['students_list'] = $students;
+        
+        return view(view_admin.'.terms_details.student_list_section_wise', $this->data);
+   
+  }
+  public function getTeacherBySection(Request $request, $id, $sid)
+  {
+    $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+    $this->data['teacher_list'] = DB::table('adm_trn_course_user as cu')->join('users as u', 'u.id', 'cu.user_id')
+    ->select(
+        'cu.course_user_id',
+        'cu.section_id',
+        'u.full_name AS teacher_name', 'u.email'
+       // DB::raw('GROUP_CONCAT(DISTINCT cu.user_id SEPARATOR ",") AS teacher_id')
+    )
+    ->join('adm_mst_section as sec', function($join) use($parentChildAccount) {
+        $join->on('cu.section_id', '=', 'sec.section_id');
+              if(!empty($parentChildAccount))
+              {
+               $join->where(function($query) use($parentChildAccount) {
+                   $query->whereIn('sec.academic_struct_id', $parentChildAccount)
+                         ->orWhereNull('sec.academic_struct_id');
+               });
+              }
+    })
+    
+    ->where('cu.course_id',$id)
+    ->where('cu.section_id',$sid)
+    //->groupBy('cu.section_id')
+    ->get();
+//dd($this->data['course_users']);
+    return view(view_admin.'.terms_details.teacher_list_section_wise', $this->data);
+  }
 }

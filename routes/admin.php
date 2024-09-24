@@ -1642,6 +1642,12 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
         Route::any('/course_view_by_program/{program_id}/{term_id}','TermsDetailsController@course_view_by_program')->name('terms_details.course_view_by_program');
 
          Route::any('/section_list_by_course/{course_id}','TermsDetailsController@section_list_by_course')->name('terms_details.section_list_by_course');
+
+
+         Route::any('/getStudentsBySection/{id}/{sid}','TermsDetailsController@getStudentsBySection')->name('terms_details.getStudentsBySection');
+
+         Route::any('/getTeacherBySection/{id}/{sid}','TermsDetailsController@getTeacherBySection')->name('terms_details.getTeacherBySection');
+
     });
 
     Route::get('/application_course','ApplyCourseController@index')->name('application_course.index');

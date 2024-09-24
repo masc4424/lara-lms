@@ -65,9 +65,15 @@
         @foreach($section_list as $key => $value)
         <tr>
           <td>{{$value->name}}</td>
-          <td></td>
           <td>
-            <a href="" class="btn-info"><i class="ti ti-eye me-1"></i></a>
+            <a href="{{route('terms_details.getStudentsBySection',[$course_id,$value->section_id])}}" class="btn-info form-open">
+              <i class="ti ti-eye me-1"></i>
+            </a>
+          </td>
+          <td>
+            <a href="{{route('terms_details.getTeacherBySection',[$course_id,$value->section_id])}}" class="btn-info form-open">
+              <i class="ti ti-eye me-1"></i>
+            </a>
           </td>
         </tr>
        @endforeach 
