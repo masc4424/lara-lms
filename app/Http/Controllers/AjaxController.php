@@ -42,6 +42,7 @@ use App\UniversityProgramModel;
 use App\CommonModel;
 use App\AcademicStructureUserRoleModel;
 
+use App\Helpers\ImageHelper;
 
 class AjaxController extends Controller
 {
@@ -1072,14 +1073,23 @@ class AjaxController extends Controller
     public function ckeditor_upload(Request $request)
     {
       $base64image = $request->input('base64image');
-      if(checkMailConfiguration('ckeditor_image_upload_as_base64') == 'y') {
-        $url = $base64image;
-      } else {
-        $fileName = "cke-".time().".png";
-        $path = public_path('ckeditor/' . $fileName);
-        Image::make(file_get_contents($base64image))->save($path);
-        $url = asset('ckeditor/'.$fileName);
-      }
+    //   if(checkMailConfiguration('ckeditor_image_upload_as_base64') == 'y') {
+    //     $url = $base64image;
+    //   } else {
+    //     $fileName = "cke-".time().".png";
+    //     $path = public_path('ckeditor/' . $fileName);
+    //     Image::make(file_get_contents($base64image))->save($path);
+    //     $url = asset('ckeditor/'.$fileName);
+    //   }
+    $folder = 'ckeditor';    
+
+    $filename = ImageHelper::ckeditorfile_upload($base64image, $folder,);
+    $use_s3 = env('USE_S3');
+    if ($use_s3) {
+        $url = env('AWS_URL') . '/' . $folder . '/' . $filename; 
+    } else {
+        $url = asset($folder . '/' . $filename); 
+    }
       return response()->json(['status'=>1, 'url'=> $url]);
     }
 

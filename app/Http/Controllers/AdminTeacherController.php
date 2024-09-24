@@ -737,12 +737,12 @@ class AdminTeacherController extends Controller
     DB::beginTransaction();
     try {
       $data = User::findOrFail($request->id);
-      if ($data->user_img != null)
-      { 
-        if(file_exists(AWS_PATH.'/profile_img/'.$data->user_img)){
-          unlink(AWS_PATH.'/profile_img/'.$data->user_img);
-        }
-      }
+      // if ($data->user_img != null)
+      // { 
+      //   if(file_exists(AWS_PATH.'/profile_img/'.$data->user_img)){
+      //     unlink(AWS_PATH.'/profile_img/'.$data->user_img);
+      //   }
+      // }
       $data->user_img = NULL;
       $data->is_deleted = 'y';
       $data->save();

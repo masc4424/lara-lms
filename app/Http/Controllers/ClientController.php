@@ -320,17 +320,25 @@ class ClientController extends Controller
         $defaultFile = public_path('images/logo/Frame_15.png');
 
         // Process logomark
-        $filename1 = $request->file('logomark') ? $this->processFile($request->file('logomark'), 'l1') : $this->copyDefaultFile($defaultFile, 'l1');
+        $filename1 = $request->file('logomark')
+        ? ImageHelper::file_upload_with_prefix($request->file('logomark'), 'client_logo', 'l1')
+        : ImageHelper::copyDefaultFile($defaultFile, 'client_logo','l1');
 
         // Process logo_2
-        $filename2 = $request->file('logo_2') ? $this->processFile($request->file('logo_2'), 'l2') : $this->copyDefaultFile($defaultFile, 'l2');
+        $filename2 = $request->file('logo_2')
+            ? ImageHelper::file_upload_with_prefix($request->file('logo_2'), 'client_logo', 'l2')
+            : ImageHelper::copyDefaultFile($defaultFile, 'client_logo','l2');
 
         // Process full_logo
-        $filename3 = $request->file('full_logo') ? $this->processFile($request->file('full_logo'), 'l3') : $this->copyDefaultFile($defaultFile, 'l3');
+        $filename3 = $request->file('full_logo')
+            ? ImageHelper::file_upload_with_prefix($request->file('full_logo'), 'client_logo', 'l3')
+            : ImageHelper::copyDefaultFile($defaultFile, 'client_logo','l3');
 
         // Process fav_icon
-        $filename4 = $request->file('fav_icon') ? $this->processFile($request->file('fav_icon'), 'l4') : $this->copyDefaultFile($defaultFile, 'l4');
- 
+        $filename4 = $request->file('fav_icon')
+            ? ImageHelper::file_upload_with_prefix($request->file('fav_icon'), 'client_logo', 'l4')
+            : ImageHelper::copyDefaultFile($defaultFile, 'client_logo','l4');
+    
         // $filename1 = $filename2 = $filename3 = $filename4 = '';
         // if($request->file('logomark')){
         //     $file = $request->file('logomark');
@@ -469,13 +477,13 @@ class ClientController extends Controller
 //     return $filename;
 // }
 
-private function processFile($file, $prefix)
-{
-    // Generate filename using ImageHelper
-    $filename = ImageHelper::file_upload($file, 'client_logo');
+// private function processFile($file, $prefix)
+// {
+//     // Generate filename using ImageHelper
+//     $filename = ImageHelper::file_upload($file, 'client_logo');
 
-    return $filename;
-}
+//     return $filename;
+// }
 
 
 // private function copyDefaultFile($defaultFile, $prefix)
@@ -487,13 +495,13 @@ private function processFile($file, $prefix)
 //     return $filename;
 // }
 
-private function copyDefaultFile($defaultFile, $prefix)
-{
-  $filename = ImageHelper::file_upload($defaultFile, 'client_logo');
-  // File::copy($defaultFile,  $filename);
+// private function copyDefaultFile($defaultFile, $prefix)
+// {
+//   $filename = ImageHelper::file_upload($defaultFile, 'client_logo');
+//   // File::copy($defaultFile,  $filename);
 
-  return $filename;
-}
+//   return $filename;
+// }
 
 
   public function edit(Request $request, $client_id)
@@ -558,7 +566,7 @@ private function copyDefaultFile($defaultFile, $prefix)
         $filename1 = $filename2 = $filename3 = $filename4 = '';
         if($request->file('logomark')){
             $file = $request->file('logomark');
-            $filename1 = ImageHelper::file_upload($file,'client_logo',$clientdata->logomark);
+            $filename1 = ImageHelper::file_upload_with_prefix($file,'client_logo','l1',$clientdata->logomark);
 
             // File extension
             // $extension = $file->getClientOriginalExtension();
@@ -572,7 +580,7 @@ private function copyDefaultFile($defaultFile, $prefix)
 
         if($request->file('logo_2')){
           $file = $request->file('logo_2');
-          $filename1 = ImageHelper::file_upload($file,'client_logo',$clientdata->logo_2);
+          $filename2 = ImageHelper::file_upload_with_prefix($file,'client_logo','l2',$clientdata->logo_2);
 
           // File extension
           // $extension = $file->getClientOriginalExtension();
@@ -586,7 +594,7 @@ private function copyDefaultFile($defaultFile, $prefix)
 
         if($request->file('full_logo')){
           $file = $request->file('full_logo');
-          $filename1 = ImageHelper::file_upload($file,'client_logo',$clientdata->full_logo);
+          $filename3 = ImageHelper::file_upload_with_prefix($file,'client_logo','l3',$clientdata->full_logo);
 
           // File extension
           // $extension = $file->getClientOriginalExtension();
@@ -600,7 +608,7 @@ private function copyDefaultFile($defaultFile, $prefix)
 
         if($request->file('fav_icon')){
           $file = $request->file('fav_icon');
-          $filename1 = ImageHelper::file_upload($file,'client_logo',$clientdata->fav_icon);
+          $filename4 = ImageHelper::file_upload_with_prefix($file,'client_logo','l4',$clientdata->fav_icon);
 
           // File extension
           // $extension = $file->getClientOriginalExtension();

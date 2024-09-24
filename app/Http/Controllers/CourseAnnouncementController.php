@@ -237,7 +237,7 @@ class CourseAnnouncementController extends Controller
           if($request->file('announcement_file')) {
             $file = $request->file('announcement_file');
 
-            $filename = ImageHelper::file_upload($file,'announcements',$data->announcement_file);
+            $filename = ImageHelper::file_upload($file,'announcements',$announcement_file);
 
             // File extension
             // $extension = $file->getClientOriginalExtension();
@@ -346,7 +346,7 @@ class CourseAnnouncementController extends Controller
     $row = AnnouncementModel::findOrFail($id);
     $this->data['row'] = $row;
 
-    if(ImageHelper::file_exists_check('/announcements/'.$row->announcement_file)){
+    if(ImageHelper::file_exists_check('announcements/'.$row->announcement_file)){
       $filepath = AWS_PATH.'/announcements/'.$row->announcement_file;
 
     

@@ -1113,11 +1113,12 @@ class CourseController extends Controller
 
   public function student(Request $request, $id)
   {
+
+
     $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
     $this->data['row'] = Course::find($id);
     $course_sections = DB::table('adm_trn_course_user as cu')
-                         ->join('users','users.id','cu.user_id')
-                         ->join('adm_mst_section as sec',function($join) use($parentChildAccount){
+                          ->join('adm_mst_section as sec',function($join) use($parentChildAccount){
                             $join->on('cu.section_id','sec.section_id');
                             if(!empty($parentChildAccount))
                             {
@@ -1127,14 +1128,21 @@ class CourseController extends Controller
                               });
                             }  
                           })
+                         ->leftJoin('users','users.id','cu.user_id')
+                    
                           ->where('cu.client_id',Auth::user()->client_id)
                           ->where('cu.course_id',$id)
-                          ->where('users.verified',1)
-                          ->where('users.status',1)
+                        
+                          ->where(function($con){
+                            $con->where('users.status',1)
+                            ->orWhereNull('cu.user_id');
+                          })
                           ->groupBy('cu.section_id')
                           ->select(['cu.course_user_id','cu.section_id','sec.name','users.role'])
                           ->selectRaw("GROUP_CONCAT(CONCAT(users.fname, ' ',users.lname) SEPARATOR ', ') as teachers, (SELECT COUNT(cs.user_id) FROM adm_tran_course_student as cs JOIN users ON users.id = cs.user_id WHERE cs.course_id=cu.course_id AND cs.section_id=cu.section_id GROUP BY cs.section_id) as total_student");
     $section_count = $course_sections->count();
+
+    //dd($section_count);
     $this->data['course_sections'] = $course_sections->get();
     $this->data['active_section'] = [];
     if($section_count) {
@@ -1310,7 +1318,7 @@ class CourseController extends Controller
                       ->where('c.id',$id)
                       ->where('users.client_id', Auth::User()->client_id)
                       ->where('users.status','1')                  
-                      ->where('users.verified','1')                  
+                    //  ->where('users.verified','1')                  
                       ->where('users.is_deleted','n');
                       //->where(['ps.term_id' => $course_details->term_id]);
 

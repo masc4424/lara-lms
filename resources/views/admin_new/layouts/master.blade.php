@@ -10,7 +10,7 @@ $client_info = App\ClientModel::getPerInfo();
 
 @endphp
 
-<html lang="en" class="light-style layout-navbar-fixed layout-menu-fixed" @if (in_array($language,$rtl)) dir="rtl" @endif data-theme="1" data-assets-path='{{asset(theme)}}' data-template="vertical-menu-template-no-customizer">
+<html lang="en" class="light-style layout-navbar-fixed layout-menu-collapsed layout-menu-fixed" @if (in_array($language,$rtl)) dir="rtl" @endif data-theme="1" data-assets-path='{{asset(theme)}}' data-template="vertical-menu-template-no-customizer">
   <head>
     <meta name="csrf-token" content="{{csrf_token()}}">
     <meta charset="utf-8" />
@@ -22,7 +22,9 @@ $client_info = App\ClientModel::getPerInfo();
     <meta name="keywords" content="{{ $met->meta_data_keyword }}">
 
     <!-- Favicon -->
-    <link rel="icon" type="image/icon" href="@if($client_info->fav_icon) {{ url('lms_media/client_logo/'.$client_info->fav_icon) }} @else {{ url('images/logo/'.$gsetting->favicon) }} @endif"> <!-- favicon-icon -->
+    {{-- <link rel="icon" type="image/icon" href="@if($client_info->fav_icon) {{ url('client_logo/'.$client_info->fav_icon) }} @else {{ url('images/logo/'.$gsetting->favicon) }} @endif"> <!-- favicon-icon --> --}}
+    <link rel="icon" type="image/icon" href="@if($client_info->fav_icon && App\Helpers\ImageHelper::file_exists_check('client_logo/'.$client_info->fav_icon)) {{ AWS_PATH_SHOW }}/client_logo/{{$client_info->fav_icon}} @else {{ url('images/logo/'.$gsetting->favicon) }} @endif"> <!-- favicon-icon -->
+
 
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -195,9 +197,9 @@ $client_info = App\ClientModel::getPerInfo();
           <div class="app-brand demo mt-4 mb-4">
             <a href="{{ route('admin.index') }}" class="app-brand-link">
               <span class="app-brand-logo demo">
-                <img title="{{ $project_title }}" src="@if($client_info->logomark) {{ url('lms_media/client_logo/'.$client_info->logomark) }} @else {{ url('images/logo/'.$gsetting->logo) }} @endif" alt="{{ $project_title }}"/>
+                <img title="{{ $project_title }}" src="@if($client_info->logomark && App\Helpers\ImageHelper::file_exists_check('client_logo/'.$client_info->logomark)) {{ AWS_PATH_SHOW }}/client_logo/{{$client_info->logomark }} @else {{ url('images/logo/'.$gsetting->logomark) }} @endif" alt="{{ $project_title }}"/>
               </span>
-              <span class="app-brand-img demo menu-text fw-bold logo-img-container"><img title="{{ $project_title }}" src="@if($client_info->logo_2) {{ url('lms_media/client_logo/'.$client_info->logo_2) }} @else {{ url('images/logo/'.$gsetting->logo) }} @endif" alt="{{ $project_title }}" /></span>
+              <span class="app-brand-img demo menu-text fw-bold logo-img-container"><img title="{{ $project_title }}" src="@if($client_info->logo_2  && App\Helpers\ImageHelper::file_exists_check('client_logo/'.$client_info->logo_2)) {{ AWS_PATH_SHOW }}/client_logo/{{$client_info->logo_2 }} @else {{ url('images/logo/'.$gsetting->logo_2) }} @endif" alt="{{ $project_title }}" /></span>
             </a>
 
             <a href="javascript:void(0);" class="layout-menu-toggle menu-link text-large ms-auto">
@@ -245,7 +247,10 @@ $client_info = App\ClientModel::getPerInfo();
                 @if($roll)
                 <ul class="navbar-nav flex-row align-items-center roll-nav">
                     <a class="btn  btn-outline-primary waves-effect" href="javascript:void(0);" data-bs-toggle="dropdown">
-                      {{session('current_role')}} <i class="fas fa-chevron-down" style="margin-left: 5px;"></i>
+                      {{ \Illuminate\Support\Str::limit(session('current_academic_struct'), 10) }} 
+                      &bull; 
+                      {{ \Illuminate\Support\Str::limit(session('current_role'), 10) }} 
+                      <i class="fas fa-chevron-down" style="margin-left: 5px;"></i>
                     </a>
                     <ul class="dropdown-menu dropdown-menu-end roll-nav-dropdown">
                     @php
