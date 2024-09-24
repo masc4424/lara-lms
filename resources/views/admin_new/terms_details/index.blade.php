@@ -54,7 +54,7 @@
           <th>{{ __('adminstaticword.Term') }} {{ __('adminstaticword.Title') }}</th>
           <th>{{ __('adminstaticword.ExpiresOn') }}</th>
           <th>{{ __('adminstaticword.Type') }}</th>
-          <th class="text-center">{{ __('adminstaticword.Action') }}</th>
+          <th class="text-center">{{ __('adminstaticword.Program') }}</th>
         </tr>
       </thead>
        <tbody>
