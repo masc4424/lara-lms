@@ -1,13 +1,13 @@
 @extends(view_admin.'/layouts.master')
 @section('breadcrumbs')
 <li class="breadcrumb-item">
-  <a href="javascript:void(0);">Account Management</a>
+  <a href="javascript:void(0);" class="text-black">Account Management</a>
 </li>
 <li class="breadcrumb-item">
   <a href="{{route('department.index')}}">Department</a>
 </li>
 <li class="breadcrumb-item">
-  <a href="javascript:void(0);">{{$department_name}}</a>
+  <a href="javascript:void(0);" class="text-black">{{$department_name}}</a>
 </li>
 @endsection
 {{-- @section('parent_title', 'Department')

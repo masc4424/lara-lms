@@ -1,6 +1,9 @@
 @extends(view_admin.'/layouts.master')
-@section('parent_url', route('coursetemplate.index'))
-@section('parent_title', __('adminstaticword.Course').' '.__('adminstaticword.Plan').' '.__('adminstaticword.Templates'))
+@section('breadcrumbs')
+<li class="breadcrumb-item">
+  <a href="{{route('coursetemplate.index')}}"> {{__('adminstaticword.Course').' '.__('adminstaticword.Plan').' '.__('adminstaticword.Templates')}}</a>
+</li>
+@endsection
 @section('title', $title)
 @section('stylesheets')
 <style>

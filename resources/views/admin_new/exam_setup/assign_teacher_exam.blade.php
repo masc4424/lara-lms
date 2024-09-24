@@ -1,6 +1,9 @@
 @extends(view_admin.'/layouts.master')
-@section('parent_url', route('exam_setup'))
-@section('parent_title', __('adminstaticword.Examination').' '. __('adminstaticword.Center'))
+@section('breadcrumbs')
+<li class="breadcrumb-item">
+  <a href="{{route('exam_setup')}}"> {{ __('adminstaticword.Examination').' '. __('adminstaticword.Center')}}</a>
+</li>
+@endsection
 @section('title',$per_info->name)
 @section('body')
 

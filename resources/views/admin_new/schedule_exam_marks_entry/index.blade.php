@@ -5,10 +5,10 @@
 @section('parent_url', __('#')) --}}
 @section('breadcrumbs')
 <li class="breadcrumb-item">
-  <a href="javascript:void(0);">{{__('adminstaticword.Examinations')}}</a>
+  <a href="javascript:void(0);" class="text-black">{{__('adminstaticword.Examinations')}}</a>
 </li>
 <li class="breadcrumb-item">
-  <a href="javascript:void(0);">Post-Examination</a>
+  <a href="javascript:void(0);" class="text-black">Post-Examination</a>
 </li>
 
 @endsection

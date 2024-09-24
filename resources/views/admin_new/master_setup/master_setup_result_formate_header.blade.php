@@ -4,10 +4,10 @@
   <a href="{{route('master_setup.index')}}">{{__('adminstaticword.master_setup')}}</a>
 </li>
 <li class="breadcrumb-item">
-  <a href="javascript:void(0);">{{$master_setup->name}}</a>
+  <a href="javascript:void(0);" class="text-black">{{$master_setup->name}}</a>
 </li>
 <li class="breadcrumb-item">
-  <a href="javascript:void(0);">{{$master_setup_details->name}}</a>
+  <a href="javascript:void(0);" class="text-black">{{$master_setup_details->name}}</a>
 </li>
 @endsection
 @section('title', __('adminstaticword.marks_division'))
