@@ -455,45 +455,45 @@ class ClientController extends Controller
       return view('admin_new.client.add');
   } 
 
-// private function processFile($file, $prefix)
-// {
-//     // File extension
-//     $extension = $file->getClientOriginalExtension();
-//     // File Name
-//     $filename = time() . $prefix . rand(1, 99) . '.' . $extension;
-//     // File upload location
-//     $location = AWS_PATH . '/client_logo/';
-//     // Upload file
-//     $file->move($location, $filename);
-
-//     return $filename;
-// }
-
 private function processFile($file, $prefix)
 {
-    // Generate filename using ImageHelper
-    $filename = ImageHelper::file_upload($file, 'client_logo');
+    // File extension
+    $extension = $file->getClientOriginalExtension();
+    // File Name
+    $filename = time() . $prefix . rand(1, 99) . '.' . $extension;
+    // File upload location
+    $location = AWS_PATH . '/client_logo/';
+    // Upload file
+    $file->move($location, $filename);
 
     return $filename;
 }
 
-
-// private function copyDefaultFile($defaultFile, $prefix)
+// private function processFile($file, $prefix)
 // {
-//     $filename = time() . $prefix . rand(1, 99) . '.png';
-//     $location = AWS_PATH . '/client_logo/';
-//     File::copy($defaultFile, $location . $filename);
+//     // Generate filename using ImageHelper
+//     $filename = ImageHelper::file_upload($file, 'client_logo');
 
 //     return $filename;
 // }
 
+
 private function copyDefaultFile($defaultFile, $prefix)
 {
-  $filename = ImageHelper::file_upload($defaultFile, 'client_logo');
-  // File::copy($defaultFile,  $filename);
+    $filename = time() . $prefix . rand(1, 99) . '.png';
+    $location = AWS_PATH . '/client_logo/';
+    File::copy($defaultFile, $location . $filename);
 
-  return $filename;
+    return $filename;
 }
+
+// private function copyDefaultFile($defaultFile, $prefix)
+// {
+//   $filename = ImageHelper::file_upload($defaultFile, 'client_logo');
+//   // File::copy($defaultFile,  $filename);
+
+//   return $filename;
+// }
 
 
   public function edit(Request $request, $client_id)

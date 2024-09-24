@@ -36,6 +36,37 @@ class ImageHelper
     return $filename;
   }
 
+  public static function ckeditorfile_upload($base64_string, $folder,$unlink_filename=NULL)//for base64 upload in s3 bucket //Sampurna 24-09-24
+  {
+      $use_s3 = env('USE_S3');
+
+      if(!empty($unlink_filename))
+    {
+      if($use_s3) {
+        if(Storage::disk('s3')->exists($folder.'/'.$unlink_filename)) {
+          Storage::disk('s3')->delete($folder.'/'.$unlink_filename);
+        }
+      } else {
+        if (file_exists(public_path('ckeditor') . '/' . $unlink_filename)) {
+          unlink(public_path('ckeditor') . '/' . $unlink_filename);
+        }
+      }
+    }
+      $extension = explode('/', mime_content_type($base64_string))[1]; 
+      $filename = "cke-".time() . '.' . $extension;
+
+      $fileData = base64_decode(preg_replace('#^data:image/\w+;base64,#i', '', $base64_string));
+
+      if ($use_s3) {
+          Storage::disk('s3')->put($folder . '/' . $filename, $fileData);
+      } else {
+        $location = public_path('ckeditor') . '/';          
+        file_put_contents($location . $filename, $fileData);      
+      }
+
+      return $filename;
+  }
+
   public static function file_remove($folder,$unlink_filename=NULL) 
   {
     $use_s3 = env('USE_S3');
@@ -71,5 +102,6 @@ class ImageHelper
       }
     }
   }
+    
 }
 ?>

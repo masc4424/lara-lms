@@ -224,7 +224,7 @@ class ExaminationMarkingController extends Controller
     }
     else if(!empty($exam_summary->all_question_one_file_upload)){
       if(ImageHelper::file_exists_check('student_ans_files/'.$exam_summary->all_question_one_file_upload)){
-        $this->data['pdf_file'] = URL::to('/').AWS_PATH_SHOW.'/'.'student_ans_files'.'/'.$exam_summary->all_question_one_file_upload;
+        $this->data['pdf_file'] = AWS_PATH_SHOW.'/'.'student_ans_files'.'/'.$exam_summary->all_question_one_file_upload;
       // if(file_exists(filename: AWS_PATH.'/'.$exam_summary->all_question_one_file_upload)){
         // $this->data['pdf_file'] = URL::to('/').AWS_PATH_SHOW.'/'.$exam_summary->all_question_one_file_upload;
       }
