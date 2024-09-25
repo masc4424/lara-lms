@@ -15,5 +15,12 @@
   </div>
 </div>
 
+<div class="col-md-12">
+  <div class="form-group mb-3">
+    <label class="form-label" for="formValidationName">Number of Option Columns</label>
+    <input type="number" id="option_columns_no" class="form-control" min="1" max="4" step="1" placeholder="4" name="option_columns_no"  value="{{$row->option_columns_no}}" />
+  </div>
+</div>
+
 
 
