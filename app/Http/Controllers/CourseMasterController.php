@@ -144,6 +144,10 @@ class CourseMasterController extends Controller
                       <div class="dropdown-divider"></div>';
                       
                       }
+                      // if(permissionCheck(['course_master_co','All Permission'])) {
+                      $btn.= '<a href="'.route('course.co',$row->mst_courses_id).'" class="dropdown-item" data-id="'.$row->id.'">Course Outcomes</a>
+                      <div class="dropdown-divider"></div>';
+                      // }
                       if(permissionCheck(['course_master_delete','All Permission'])) {
                       $btn.= '<form class="form-delete" id="form_delete_'.$row->mst_courses_id.'" data-title="'.$row->title.'" action="'.route("course-mst.destroy",$row->mst_courses_id).'" method="post">
                       '.csrf_field().'
@@ -668,5 +672,48 @@ class CourseMasterController extends Controller
           }
   }
 
+  public function co(Request $request)
+  {
+    if ($request->ajax()) {
+        try {
+
+            return DataTables::of(collect([1]))
+                ->addIndexColumn()
+                ->addColumn('co_id', function ($row) {
+                  return '';
+                })
+                ->addColumn('co_number', function ($row) {
+                    return 'CO1';
+                })
+                ->addColumn('detail', function ($row) {
+                    return 'Graduates will have the ability to apply the knowledge of mathematics, science...';
+                })
+                
+                ->addColumn('action', function($row) {
+                  $btn = '<div class="d-inline-block">
+                          <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+                          <div class="dropdown-menu dropdown-menu-end m-0"></div></div>';
+
+                  $btn.= '<a href="" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+
+                  return $btn;
+                })
+
+                ->rawColumns(['action'])
+                ->make(true);
+
+        } catch (Exception $e) {
+            return null;
+        }
+    } else {
+        return view(view_admin.'.course.tabs.course_outcomes');
+      }
+  }
+
+  public function co_create(Request $request)
+  {
+    $formHtml = view(view_admin . '.course.tabs.course_outcomes_form')->render();
+    return response()->json(['html' => $formHtml, 'action' => route('course.co.create')]);
+  }
 
 }

@@ -266,6 +266,11 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
 
                 Route::any('/course/assign_course_delete/{university_program_course_id}','UniversityProgramController@AssignCourseDelete')->name('universityprogram.AssignCourseDelete');
 
+                Route::prefix('program-outcomes')->group(function (){
+                    Route::any('/','UniversityProgramController@po')->name('program.po');
+                    Route::any('/create','UniversityProgramController@po_create')->name('program.po.create');
+
+                });
             });
         });
 
@@ -841,6 +846,11 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
             Route::any('/destroy/{id}','CourseMasterController@destroy')->name('course-mst.destroy');
             Route::any('/settings/{id}','CourseMasterController@settings')->name('course.settings');
 
+            Route::prefix('course-outcomes')->group(function (){
+                Route::any('/','CourseMasterController@co')->name('course.co');
+                Route::any('/create','CourseMasterController@co_create')->name('course.co.create');
+                Route::any('/edit/{id}','CourseMasterController@edit')->name('course.co.edit');
+            });
 
             Route::any('/student-auto-assign/{module?}/{id?}/{id2?}/{id3?}','CourseMasterController@autoStudentCourseAssign')->name('course.autoStudentCourseAssign');
 
@@ -937,6 +947,10 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
                 Route::any('/{id}','CourseSectionController@section')->name('course.section');
                 Route::any('/create/{id}','CourseSectionController@create_section')->name('course.create_section');
                 Route::any('/delete/{id}','CourseSectionController@delete_section')->name('course.delete_section');
+            });
+
+            Route::prefix('co-po')->group(function (){
+                Route::any('/{id}','CourseCoPoController@index')->name('course.copo')->where('id', '[0-9]+');
             });
 
             Route::prefix('examination')->group(function (){
