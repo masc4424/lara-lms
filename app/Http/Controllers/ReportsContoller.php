@@ -161,10 +161,9 @@ class ReportsContoller extends Controller
 
     public function dept_program(Request $request)
     {
+
         if ($request->ajax()) {
             try {
-
-                
                 $programs = UniversityProgramModel::getClientProgram();
 
                 return DataTables::of($programs)
@@ -181,9 +180,6 @@ class ReportsContoller extends Controller
                         $btn = '<div class="d-inline-block">
                             <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                             <div class="dropdown-menu dropdown-menu-end m-0">';
-
-                            // $btn .= '<a href="' . route('reports.deptprogramstaff') . '" class="dropdown-item" data-id="" data-action="" >Show Staff</a>
-                            //   <div class="dropdown-divider"></div>';
 
                             $btn .= '<a href="' . route('reports.deptprogramstudent',$row->university_program_id) . '" class="dropdown-item" data-id="" data-action="" >Show Students</a>
                             <div class="dropdown-divider"></div>';
@@ -203,8 +199,12 @@ class ReportsContoller extends Controller
 
 
         $childAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+
+
         
         $department = AcademicStructModel::where(['academic_type_id' => 2, 'client_id' => Auth::user()->client_id, 'is_active' => 'y']);
+
+
 
         if(!empty($childAccount))
         {
@@ -542,6 +542,8 @@ class ReportsContoller extends Controller
 
     public function course_students(Request $request)
     {
+
+   
         $this->data['term_id'] = isset($request->term_id) ? $request->term_id : NULL;
         $this->data['program_id'] = isset($request->program_id) ? $request->program_id : NULL;
         $this->data['report_data'] = array();
