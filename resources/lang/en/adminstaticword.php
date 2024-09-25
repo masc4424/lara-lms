@@ -1449,12 +1449,8 @@ return [
     'close' => 'Close',
     'ckeditor_image_upload_as_base64' => 'Editor Image upload as base64',
     'Room' => 'Room',
-<<<<<<< HEAD
     'Sequence' => 'Sequence',
-
-=======
     'CourseOutcomes' => 'Course Outcomes', 
     'ProgramOutcomes' => 'Program Outcomes',
-    'copo' => 'CO-PO',
->>>>>>> arivioo-co-po
+    'copo' => 'CO-PO'
 ];
