@@ -399,14 +399,14 @@ $client_info = App\ClientModel::getPerInfo();
                   </li>
                   @if(View::hasSection('parent_title'))
                   <li class="breadcrumb-item">
-                    <a href="@yield('parent_url')">@yield('parent_title')</a>
+                    <a href="@yield('parent_url')" class="text-black">@yield('parent_title')</a>
                   </li>
                   @elseif(View::hasSection('breadcrumbs'))
                     @yield('breadcrumbs')
                   @endif
                   @if(View::hasSection('child_title'))
                   <li class="breadcrumb-item">
-                    <a href="@yield('child_url')">@yield('child_title')</a>
+                    <a href="@yield('child_url')" class="text-black">@yield('child_title')</a>
                   </li>
                   @endif
                   <li class="breadcrumb-item active">@yield('title')</li>

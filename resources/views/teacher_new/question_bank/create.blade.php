@@ -1,8 +1,14 @@
 
 
 @extends(view_teacher.'/layouts.master')
-@section('parent_title', __('adminstaticword.Examinations'))
-@section('parent_url',route('teacher.question.index'))
+@section('breadcrumbs')
+<li class="breadcrumb-item">
+  <a href="javascript:void(0);" class="text-black">{{ __('adminstaticword.Examinations')}}</a>
+</li>
+<li class="breadcrumb-item">
+  <a href="{{route('teacher.question.index')}}">{{ __('adminstaticword.Question') . ' ' . __('adminstaticword.Bank') }}</a>
+</li>
+@endsection
 
 @section('title',  __('adminstaticword.Add').' '. __('adminstaticword.Question'))
 
