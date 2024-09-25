@@ -31,6 +31,16 @@ $(function () {
     loadDT(dt_ajax_table, config);
   }
 
+  $(document).on('click', '#search', function() {
+    config.data = {
+      holiday_name: $('#holiday_name').val(),
+      sort_by : $('#sort_by').val(),
+      datatable:true
+    };
+    loadDT(dt_ajax_table, config);
+  });
+  
+
   // Change Status
   $(document).on('click', '.change-status', function() {
     var id = $(this).data('id');
