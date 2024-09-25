@@ -3,6 +3,9 @@
 <li class="breadcrumb-item">
   <a href="{{route('terms_details.index')}}">{{__('adminstaticword.Terms')}} {{ __("adminstaticword.details") }}</a>
 </li>
+<li class="breadcrumb-item">
+  <a href="#">{{$course_name->title}}</a>
+</li>
 @endsection
 @section('title', __('adminstaticword.Student') . ' ' . __('adminstaticword.list') )
 @section('body')

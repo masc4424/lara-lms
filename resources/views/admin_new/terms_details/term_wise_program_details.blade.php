@@ -3,8 +3,11 @@
 <li class="breadcrumb-item">
   <a href="{{route('terms_details.index')}}">{{__('adminstaticword.Terms')}} {{ __("adminstaticword.details") }}</a>
 </li>
+<li class="breadcrumb-item">
+  <a href="#">{{$term_details->term_name}}</a>
+</li>
 @endsection
-@section('title', __('adminstaticword.Terms') . ' ' . __('adminstaticword.wise') . ' ' . __('adminstaticword.program') . ' ' . __('adminstaticword.details'))
+@section('title', __('adminstaticword.Program') . ' ' . __('adminstaticword.list'))
 @section('body')
 
 @if(Session::has('success'))
@@ -44,7 +47,7 @@
 <div class="row">
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
-      <h5 class="card-header">{{__('adminstaticword.Terms')}}  {{ __("adminstaticword.wise") }}  {{ __("adminstaticword.program") }}  {{ __("adminstaticword.list") }}</h5>      
+      <h5 class="card-header">{{__('adminstaticword.Program')}}  {{ __("adminstaticword.list") }}</h5>      
     </div>
   </div>
 </div>
@@ -88,7 +91,7 @@
 @endsection
 @section('scripts')
 <script>
-  var title = "{{ __('adminstaticword.Terms') . ' ' . __('adminstaticword.details') }}";
+  var title = "{{ __('adminstaticword.Program') . ' ' . __('adminstaticword.list') }}";
   var columns = [0,1];
 </script>
 <script src='{{asset(theme."assets/page/reports.js?v=".time())}}'></script>

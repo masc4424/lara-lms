@@ -7,7 +7,7 @@
   <a href="#">{{$program_name->name}}</a>
 </li>
 @endsection
-@section('title', __('adminstaticword.program') . ' ' . __('adminstaticword.wise') . ' ' . __('adminstaticword.course') . ' ' . __('adminstaticword.list') )
+@section('title', __('adminstaticword.course') . ' ' . __('adminstaticword.list') )
 @section('body')
 
 @if(Session::has('success'))
@@ -47,7 +47,7 @@
 <div class="row">
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
-      <h5 class="card-header">{{__('adminstaticword.program')}}  {{ __("adminstaticword.wise") }}  {{ __("adminstaticword.course") }}  {{ __("adminstaticword.list") }}</h5>      
+      <h5 class="card-header">{{__('adminstaticword.course')}} {{ __("adminstaticword.list") }}</h5>      
     </div>
   </div>
 </div>
@@ -86,7 +86,7 @@
 @endsection
 @section('scripts')
 <script>
-  var title = "{{__('adminstaticword.program') . ' ' . __('adminstaticword.wise') . ' ' . __('adminstaticword.course') . ' ' . __('adminstaticword.list') }}";
+  var title = "{{__('adminstaticword.course'). ' ' . __('adminstaticword.list') }}";
   var columns = [0];
 </script>
 <script src='{{asset(theme."assets/page/reports.js?v=".time())}}'></script>

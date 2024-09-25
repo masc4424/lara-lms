@@ -56,6 +56,8 @@ class TermsDetailsController extends Controller
 	}
 	public function terms_wise_program_details(Request $request,$term_id)
 	{
+    $term_details = Terms::where(['term_id' => $term_id])->first();
+
 		$programs = UniversityProgramModel::Join('adm_tran_academic_struct as as','as.academic_struct_id','adm_mst_university_program.academic_struct_id')
         ->join('adm_mst_university_program_course as upc', 'upc.university_program_id', 'adm_mst_university_program.university_program_id')
         ->join('courses as c', 'c.mst_courses_id', 'upc.mst_courses_id')
@@ -97,6 +99,7 @@ class TermsDetailsController extends Controller
                   $programs = $programs->get();
              //   }
          $this->data['programs_list'] = $programs;
+         $this->data['term_details'] = $term_details;
 				return view(view_admin.'.terms_details.term_wise_program_details', $this->data);
 		 
 	}
@@ -163,6 +166,7 @@ class TermsDetailsController extends Controller
         $section = DB::table('adm_trn_course_user as cu');
         $section = $section->join('adm_mst_section','cu.section_id','adm_mst_section.section_id');
         $section = $section->where('cu.course_id', $course_id);
+        $section = $section->where('cu.client_id', '=' , Auth::User()->client_id);
         $section = $section->groupBy('adm_mst_section.section_id');
         $section = $section->select('adm_mst_section.name','adm_mst_section.section_id');
         $section = $section->get();
@@ -231,6 +235,7 @@ class TermsDetailsController extends Controller
     })
     
     ->where('cu.course_id',$id)
+    ->where('cu.client_id', '=' , Auth::User()->client_id)
     ->where('cu.section_id',$sid)
     //->groupBy('cu.section_id')
     ->get();
@@ -239,6 +244,7 @@ class TermsDetailsController extends Controller
   }
   public function getStudentsByCourse(Request $request, $course_id)
   {
+    $course_name = Course::find($course_id);
         $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
         $students = DB::table('adm_tran_course_student as cs')
               ->join('courses as c', 'c.id', 'cs.course_id')
@@ -265,6 +271,7 @@ class TermsDetailsController extends Controller
 
 
         $this->data['students_list'] = $students;
+        $this->data['course_name'] = $course_name;
         
         return view(view_admin.'.terms_details.student_list_course_wise', $this->data);
    
