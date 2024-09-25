@@ -80,6 +80,7 @@ body {
 		<div class="col-md-3">
 			<div class="my-1">Date : {{$exam_session['exam_date']}}</strong></div>
 			<h6 class="my-1">Full Marks : {{round($examination_info->total_marks)}}</h6>
+			<h6 class="my-1">Score : {{round($marks->get_marks)}}</h6>
 		</div>
 	</div>
 
@@ -122,7 +123,7 @@ body {
 		</div>
 	</div>
 	<button class="btn btn-primary mt-3 waves-effect waves-light float-right" id="print_button">
-		Print Question
+		Download PDF
 	</button>
 </div>
     <script src="{{ asset('theme/assets/vendor/libs/jquery/jquery.js') }}"></script>
