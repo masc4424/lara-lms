@@ -353,7 +353,7 @@ class CourseSectionController extends Controller
         DB::beginTransaction();
         try {
           $data = SectionModel::findOrFail($request->section_id);
-          if(CourseUser::where('client_id',Auth::user()->client_id)->where('section_id',$request->section_id)->exists())
+          if(CourseUser::where('client_id',Auth::user()->client_id)->where('section_id',$request->section_id)->where('course_id',$id)->exists()) // deleted code (by sabir) revert back from previous pushed by satyajit - AMIT
           {
             if(DB::table('adm_tran_course_student')->where('client_id',Auth::user()->client_id)->where('course_id',$id)->where('section_id',$request->section_id)->exists())
             {
@@ -368,7 +368,11 @@ class CourseSectionController extends Controller
               return redirect()->back()->withErrors('You cannot delete this section. Classes are already mapped');
             }
             DB::table('adm_tran_announcements')->where('client_id',Auth::user()->client_id)->where('course_id',$id)->where('section_id',$request->section_id)->delete();
-            CourseUser::where('client_id',Auth::user()->client_id)->where('section_id',$request->section_id)->delete();
+            
+            //CourseUser::where('client_id',Auth::user()->client_id)->where('section_id',$request->section_id)->delete();
+
+            CourseUser::where('client_id',Auth::user()->client_id)->where('course_id',$id)->where('section_id',$request->section_id)->delete(); // deleted code (by sabir) revert back from previous pushed by satyajit - AMIT
+
           }
           Session::flash('success',trans('flash.Deleted',['module'=>__('adminstaticword.Course').' '.__('adminstaticword.Section')]));
           Session::flash('success_details',trans('flash.DeletedSuccessfully',['title'=>$data->name]));
