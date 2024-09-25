@@ -47,6 +47,7 @@ class EmailSolutionViewController extends Controller
     {
         $assign_exam_student_details = AssignExamStudentModel::where('assign_exam_student_id',$assign_exam_student_id)->first();
         
+        $marks = $this->getmarks($assign_exam_student_details->examination_id,$assign_exam_student_details->student_id);
 
         $examination_id = $assign_exam_student_details->examination_id;
 
@@ -99,7 +100,7 @@ class EmailSolutionViewController extends Controller
                 return redirect()->route('exam_setup');
             }
         
-            return view('front.question_paper_template.email_solution_view',compact('exam_session','examination_question_groups','examination_info'));
+            return view('front.question_paper_template.email_solution_view',compact('exam_session','examination_question_groups','examination_info','marks'));
     }
 
     public function user_check(Request $request,$exam_id)
@@ -161,5 +162,64 @@ class EmailSolutionViewController extends Controller
             $this->data['newexam_id'] = base64_encode($exam_id); 
             return view(view_admin.'.email_solution_view.front_page',$this->data);
         }
+    }
+
+    public function getmarks($exam_id,$student_id)
+    {
+        $my_rank_sql = DB::Select("
+                  select t2.* from(
+                  select t1.*,
+                  ROW_NUMBER() OVER(ORDER BY t1.get_marks desc) student_rank
+                   from(
+
+
+
+                    SELECT
+                    u.id ,u.fname ,u.mname ,u.lname ,u.email ,
+                    ecd.group_name,
+                    ec.configuration_name,
+
+                    sum(COALESCE(rd.weightage)) as get_marks_,
+                    sum(COALESCE(rd.negative_marks)) as negative_marks,
+
+                    sum(COALESCE(rd.weightage)) - sum(COALESCE(rd.negative_marks)) as get_marks,
+
+                    if(ecd.question_marks,ecd.question_marks * ecd.max_attempt_question ,sum(COALESCE(eq.weightage))) as total_marks,
+                    sum(if(rd.answer_status='c',1,0)) as get_correct,
+                    sum(if(rd.answer_status='p',1,0)) as get_pertial_correct,
+                    sum(if(rd.answer_status in('c','p','i'),1,0)) as attempted,
+                    ecd.max_attempt_question as total_question,
+
+                    sum(if(rd.answer_status='i',1,0))  as get_incorrect,
+                    ecd.pass_marks,
+                    rd.examination_configuration_details_id
+                    ,rd.examination_id
+
+                    FROM
+                        `adm_tran_result_details` AS rd
+                    JOIN adm_mst_examination_configuration_details AS ecd
+                    ON
+                        ecd.examination_configuration_details_id = rd.examination_configuration_details_id
+                    JOIN adm_mst_examination_configuration ec ON
+                        ec.examination_configuration_id = ecd.examination_configuration_id
+                    JOIN adm_tran_examination_question AS eq
+                    ON
+                        eq.examination_id = rd.examination_id AND eq.question_id = rd.question_id
+                    JOIN adm_tran_student_examination AS se
+                    ON
+                        se.examination_configuration_details_id = rd.examination_configuration_details_id AND se.assign_exam_student_id = rd.assign_exam_student_id AND se.question_id = rd.question_id
+                    JOIN users as u on u.id=rd.student_id    
+                    WHERE
+                        rd.examination_id = ".$exam_id."
+                    GROUP BY
+                        rd.student_id
+
+                    ORDER BY get_marks DESC) as t1) as t2 where t2.id =".$student_id
+
+                    );
+
+                    $my_rank = $my_rank = !empty($my_rank_sql) ? $my_rank_sql[0] : (object) ['total_marks' => 0, 'get_marks' => 0, 'attempted' => 0, 'get_correct' => 0, 'get_incorrect' => 0, 'student_rank' => 0];
+
+                   return $my_rank;
     }
 }
