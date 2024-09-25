@@ -250,7 +250,6 @@ class ExaminationMarkingController extends Controller
     }
     else
     {
-     
       return view('evaluation.marking',$this->data);
     }
   }
