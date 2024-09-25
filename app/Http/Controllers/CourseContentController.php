@@ -553,7 +553,8 @@ class CourseContentController extends Controller
     }
     $userId = Auth::user()->id;
     $clientId = Auth::user()->client_id;
-    $course = Course::find($id);
+    // $course = Course::find($id);
+    $course = Course::where('id', $id)->where('client_id', $clientId)->firstOrFail();    
     $parentChildAccountwithnull = CommonModel::parentChildAccountStructureWithNull(Auth::User()->last_login_auth_struct);
     $sections_list = SectionModel::courseSection($id,null,$parentChildAccountwithnull);
     $parent_id = 0;
