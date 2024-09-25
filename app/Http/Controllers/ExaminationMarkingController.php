@@ -214,21 +214,32 @@ class ExaminationMarkingController extends Controller
       }
     }
     if(!empty($exam_summary->annoted_file)){
-      if(ImageHelper::file_exists_check('student_ans_files/'.$exam_summary->annoted_file)){
+      if(ImageHelper::file_exists_check($exam_summary->annoted_file)){
+
+        $filePath =  $exam_summary->annoted_file;
 
       //if(file_exists(AWS_PATH.'/'.$exam_summary->annoted_file)){
-        $this->data['pdf_file'] = URL::to('/').AWS_PATH_SHOW.'/'.'student_ans_files'.$exam_summary->annoted_file;
+        $this->data['pdf_file'] = AWS_PATH_SHOW . '/' . $filePath;
 
         //$this->data['pdf_file'] = URL::to('/').AWS_PATH_SHOW.'/'.$exam_summary->annoted_file;
       }
     }
-    else if(!empty($exam_summary->all_question_one_file_upload)){
-      if(ImageHelper::file_exists_check('student_ans_files/'.$exam_summary->all_question_one_file_upload)){
-        $this->data['pdf_file'] = AWS_PATH_SHOW.'/'.'student_ans_files'.'/'.$exam_summary->all_question_one_file_upload;
-      // if(file_exists(filename: AWS_PATH.'/'.$exam_summary->all_question_one_file_upload)){
-        // $this->data['pdf_file'] = URL::to('/').AWS_PATH_SHOW.'/'.$exam_summary->all_question_one_file_upload;
+    // else if(!empty($exam_summary->all_question_one_file_upload)){
+    //   if(file_exists('lms_media'.'/'.'student_ans_files/'.$exam_summary->all_question_one_file_upload)){
+    //     //$this->data['pdf_file'] = AWS_PATH_SHOW.'/'.'student_ans_files'.'/'.$exam_summary->all_question_one_file_upload;
+    //   // if(file_exists(filename: AWS_PATH.'/'.$exam_summary->all_question_one_file_upload)){
+    //     $this->data['pdf_file'] = env('AWS_URL').'/'.$exam_summary->all_question_one_file_upload;
+    //   }
+    // }
+      else if (!empty($exam_summary->all_question_one_file_upload)) {
+        if(ImageHelper::file_exists_check($exam_summary->all_question_one_file_upload)){
+
+        $filePath =  $exam_summary->all_question_one_file_upload;
+        
+        $this->data['pdf_file'] = AWS_PATH_SHOW . '/' . $filePath;
+        }
+        //dd(        $this->data['pdf_file']);
       }
-    }
     $this->data['question_groups'] = $question_groups;
     $this->data['questions'] = $serial_questions;
     $this->data['assignExamStudentId'] = $assignExamStudentId;
