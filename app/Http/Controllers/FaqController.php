@@ -172,7 +172,7 @@ class FaqController extends Controller
 
           $this->data['category_html'] = $this->makeHtml($faqCategories);
 
-          $this->data['title'] = 'New List';
+          $this->data['title'] = 'Support & FAQs';
           //$this->data['parent_title'] = __('adminstaticword.Staff');
           $this->data['route_list'] = route('user.index');
           return view(view_admin.'.faq.faq_list',$this->data);
