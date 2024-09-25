@@ -98,6 +98,7 @@ class AttendanceController extends BaseController
           //Call AI API to Sync with AI
           $response = AiAttendanceModel::detectUserImageFromAI($files);
           $classStudents = RoutineModel::getClassStudents($classId);
+
           $classStudentsIds = $classStudents->pluck('user_id')->toArray();
           if(isset($response['success']) && $response['success'])
           {
@@ -119,6 +120,8 @@ class AttendanceController extends BaseController
 								$user_img = NULL;
 							}
               $this->data['recognized'][] = [
+                "semester_name" => $student->semester_name,
+                "section_name"=>$student->section_name,
                 "student_id" => (int)$student->user_id,
                 "student_uid" => (string)$student->identification_number,
                 "student_name" => (string)$student->full_name,
@@ -142,6 +145,8 @@ class AttendanceController extends BaseController
                 }
                 $attendance_type = ($student['present']) ? 'Present' : 'Absent';
                 $this->data['unrecognized'][] = [
+                  "semester_name"=>null,
+                  "section_name"=>null,
                   "student_id" => (int)$student['ext_img_id'],
                   "student_uid" => (string)$identification_number,
                   "student_name" => (string)$full_name,

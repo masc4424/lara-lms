@@ -146,6 +146,7 @@ class RoutineModel extends Model
                       ->on('r.section_id','adm_tran_course_student.section_id')
                       ->where('r.routine_id',$routine_id);
                 })
+                ->join('adm_mst_section as s','s.section_id','adm_tran_course_student.section_id')
                 ->leftJoin('adm_trn_student_attendence as sa',function($join) use($routine_id) {
                   $join->on('sa.student_id','adm_tran_course_student.user_id')
                        ->where('sa.routine_id',$routine_id);
@@ -156,9 +157,12 @@ class RoutineModel extends Model
                   $join->on('ps.user_id','adm_tran_course_student.user_id')
                     ->on('ps.term_id','c.term_id');
                 })
+                ->leftjoin('adm_mst_program as p','p.program_id','ps.program_id')
                 ->groupBy('adm_tran_course_student.user_id')
                 ->orderBy('adm_tran_course_student.user_id')
                 ->select(
+                  'p.name as semester_name',
+                  's.name as section_name',
                   'adm_tran_course_student.user_id',
                   'u.full_name',
                   'u.user_img',
