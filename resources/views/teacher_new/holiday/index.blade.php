@@ -1,5 +1,5 @@
 @extends(view_teacher.'/layouts.master')
-
+@section('title', __('adminstaticword.Holiday'))
 @section('body')
 
 @if(Session::has('success'))
