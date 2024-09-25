@@ -1,7 +1,10 @@
 @extends(view_teacher.'/layouts.master')
 
-@section('parent_title', __('adminstaticword.Examination'))
-@section('parent_url', __('#'))
+@section('breadcrumbs')
+<li class="breadcrumb-item">
+  <a href="javascript:void(0);" class="text-black">{{ __('adminstaticword.Examinations')}}</a>
+</li>
+@endsection
 
 @section('title', 'Examination Center')
 

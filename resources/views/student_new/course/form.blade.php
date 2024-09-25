@@ -1,7 +1,10 @@
 @extends(view_student.'/layouts.master')
+@section('breadcrumbs')
+<li class="breadcrumb-item">
+  <a href="{{route('student.course.index')}}">{{__('adminstaticword.Course')}}</a>
+</li>
+@endsection
 @section('title', $title)
-@section('parent_url', route('student.course.index'))
-@section('parent_title', __('adminstaticword.Course'))
 @section('body')
 
 @if(Session::has('success'))
