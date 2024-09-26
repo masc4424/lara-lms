@@ -1,7 +1,7 @@
 @extends(view_teacher.'/layouts.master')
 @section('breadcrumbs')
 <li class="breadcrumb-item">
-  <a href="javascript:void(0);">Notification</a>
+  <a href="javascript:void(0);" class="text-black">Notification</a>
 </li>
 <li class="breadcrumb-item">
   <a href="{{route('notification.sent')}}">Sent</a>
@@ -31,12 +31,14 @@
         <h6>Select User</h6>
         <div class="card h-100">
             <div class="card-header d-flex align-items-center gap-3">
+                @if(permissionCheck(['notification.notification_send_all_students','All Permission'])) 
+                    <div class="form-check">
+                        <input name="user_type" class="form-check-input" type="radio" value="a" id="all_users">
+                        <label class="form-check-label" for="all_users"> All Students </label>
+                    </div>
+                @endif
                 <div class="form-check">
-                    <input name="user_type" class="form-check-input" type="radio" value="a" id="all_users" checked>
-                    <label class="form-check-label" for="all_users"> All Students </label>
-                </div>
-                <div class="form-check">
-                    <input name="user_type" class="form-check-input" type="radio" value="s" id="specific_user">
+                    <input name="user_type" class="form-check-input" type="radio" value="s" id="specific_user" checked>
                     <label class="form-check-label" for="specific_user"> Specific Students </label>
                 </div>
             </div>
@@ -54,7 +56,7 @@
                     <label class="form-check-label" for="chk_student"> Student </label>
                 </div>
             </div>--}}
-            <div class="card-body d-flex align-items-center gap-3 d-none pt-0 mt-0" id="usertypeDropdown">
+            <div class="card-body d-flex align-items-center gap-3 pt-0 mt-0" id="usertypeDropdown">
                 <div class="col-md-3">
                     <label class="form-label" for="userselectType">Filter Students By</label>
                     <select name="module" id="userselectType" class="form-select color-dropdown select2">

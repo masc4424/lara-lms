@@ -56,7 +56,14 @@ class CourseSectionController extends Controller
           $program_section =  CourseSectionUnprogramModel::join('adm_mst_university_program as up','up.university_program_id','adm_trn_course_section_unprogram.university_program_id')
                                         ->where('adm_trn_course_section_unprogram.client_id', Auth::user()->client_id)
                                         ->where('adm_trn_course_section_unprogram.course_id',$id)
-                                        ->where('adm_trn_course_section_unprogram.section_id',$request->section_id);                              
+                                        ->where('adm_trn_course_section_unprogram.section_id',$request->section_id); 
+          if(!empty($parentChildAccount))
+          {
+            $program_section = $program_section->where(function($con) use($parentChildAccount){
+                              $con->whereIn('up.academic_struct_id',$parentChildAccount)
+                              ->orWhereNull('up.academic_struct_id');
+                            });
+          }                             
 
           if(isset($request->mode) && $request->mode=='edit')
           {
@@ -88,7 +95,7 @@ class CourseSectionController extends Controller
                 {
                   if(!in_array($availableProgram, $request->program_id)) 
                   {
-                    
+                    CourseSectionUnprogramModel::where('client_id', Auth::user()->client_id)->where('course_id',$id)->where('section_id',$request->section_id)->where('university_program_id', $availableProgram)->delete();
                   }
                 }
                 else
@@ -138,8 +145,20 @@ class CourseSectionController extends Controller
           //Get All Available university program ID to an array
           $availableTeachers = CourseSectionUnprogramModel::join('adm_mst_university_program as up','up.university_program_id','adm_trn_course_section_unprogram.university_program_id')->where('adm_trn_course_section_unprogram.client_id', Auth::user()->client_id)
                                            ->where('adm_trn_course_section_unprogram.course_id',$id)
-                                            ->where('adm_trn_course_section_unprogram.section_id',$request->section_id)
-                                            ->pluck('adm_trn_course_section_unprogram.university_program_id')->toArray();
+                                            ->where('adm_trn_course_section_unprogram.section_id',$request->section_id);
+                                            
+
+          if(!empty($parentChildAccount))
+          {
+            $availableTeachers = $availableTeachers->where(function($con) use($parentChildAccount){
+                              $con->whereIn('up.academic_struct_id',$parentChildAccount)
+                              ->orWhereNull('up.academic_struct_id');
+                            });
+          }
+
+          $availableTeachers = $availableTeachers->pluck('adm_trn_course_section_unprogram.university_program_id')->toArray();
+
+          $pinput = array();
           //dd($availableTeachers);                                  
           if(!empty($request->program_id))
           {
@@ -334,12 +353,8 @@ class CourseSectionController extends Controller
         DB::beginTransaction();
         try {
           $data = SectionModel::findOrFail($request->section_id);
-          if(CourseUser::where('client_id',Auth::user()->client_id)->where('section_id',$request->section_id)->where('course_id',$id)->exists())
+          if(CourseUser::where('client_id',Auth::user()->client_id)->where('section_id',$request->section_id)->where('course_id',$id)->exists()) // deleted code (by sabir) revert back from previous pushed by satyajit - AMIT
           {
-            if(DB::table('adm_trn_course_section_unprogram')->where('client_id',Auth::user()->client_id)->where('course_id',$id)->where('section_id',$request->section_id)->exists())
-            {
-              return redirect()->back()->withErrors('You cannot delete this section. program are already assigned');
-            }
             if(DB::table('adm_tran_course_student')->where('client_id',Auth::user()->client_id)->where('course_id',$id)->where('section_id',$request->section_id)->exists())
             {
               return redirect()->back()->withErrors('You cannot delete this section. Students are already assigned');
@@ -353,7 +368,11 @@ class CourseSectionController extends Controller
               return redirect()->back()->withErrors('You cannot delete this section. Classes are already mapped');
             }
             DB::table('adm_tran_announcements')->where('client_id',Auth::user()->client_id)->where('course_id',$id)->where('section_id',$request->section_id)->delete();
-            CourseUser::where('client_id',Auth::user()->client_id)->where('course_id',$id)->where('section_id',$request->section_id)->delete();
+            
+            //CourseUser::where('client_id',Auth::user()->client_id)->where('section_id',$request->section_id)->delete();
+
+            CourseUser::where('client_id',Auth::user()->client_id)->where('course_id',$id)->where('section_id',$request->section_id)->delete(); // deleted code (by sabir) revert back from previous pushed by satyajit - AMIT
+
           }
           Session::flash('success',trans('flash.Deleted',['module'=>__('adminstaticword.Course').' '.__('adminstaticword.Section')]));
           Session::flash('success_details',trans('flash.DeletedSuccessfully',['title'=>$data->name]));

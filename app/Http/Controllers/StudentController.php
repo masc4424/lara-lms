@@ -1271,7 +1271,7 @@ class StudentController extends Controller
         if($account_role) {
           $this->data['roles'] = implode(', ', $account_role->toArray());
         }
-        $this->data['title'] = __('adminstaticword.Program').' '.__('adminstaticword.Details');
+        $this->data['title'] = __('adminstaticword.Program').' '.__('adminstaticword.Detail');
         $this->data['parent_title'] = __('adminstaticword.Student');
         $this->data['parent_url'] = route('student.index');
         $this->data['route_list'] = route('student.program_details', $id);

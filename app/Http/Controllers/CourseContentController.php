@@ -553,7 +553,8 @@ class CourseContentController extends Controller
     }
     $userId = Auth::user()->id;
     $clientId = Auth::user()->client_id;
-    $course = Course::find($id);
+    // $course = Course::find($id);
+    $course = Course::where('id', $id)->where('client_id', $clientId)->firstOrFail();    
     $parentChildAccountwithnull = CommonModel::parentChildAccountStructureWithNull(Auth::User()->last_login_auth_struct);
     $sections_list = SectionModel::courseSection($id,null,$parentChildAccountwithnull);
     $parent_id = 0;
@@ -582,15 +583,17 @@ class CourseContentController extends Controller
     $this->data['course'] = Course::find($structure->course_id);
     //$this->data['breadcrumbs'] = array_reverse($structure_hierarchy);
     $this->data['course_structure_content_session'] = $course_structure_content_session;
-    $this->data['custom_js'] = 'course_contents1.js';
 
     //Get All Course Structure By Course ID and Section ID (When course.contain_seperation = 'n')
     $structures = CourseStructureModel::getCourseStructures('op', $id, $section_id);
 
     //Get All Course Content By Course ID and Section ID (When course.contain_seperation = 'n')
     $contents = CourseStructureContentSessionModel::getCourseContents('op', $id, $section_id);
-
+    
     $this->data['structure_hierarchy'] = CourseStructureHelper::get_structure_tree($id, $structures->toArray(), array(), $contents->toArray(), $structure_hierarchy, $cid, 'op');
+
+    $navigation_contents = CourseStructureContentSessionModel::getCourseContentsByParentChildStructure('op', $id, $section_id);
+    $this->data['content_navigation'] = CourseStructureHelper::get_content_navigation($id, $navigation_contents, $cid, 'op');
     if($course_structure_content_session->code == 'poll')
     {
       $this->data['total_students_by_course'] = CourseStudentModel::where('client_id',$clientId)->where('course_id',$id)->count();
@@ -599,14 +602,12 @@ class CourseContentController extends Controller
       //dd($this->data['pollQuestions']);
       $this->data['pollTotalQuestions'] = count($this->data['pollQuestions']);
       $this->data['custom_js'] = 'poll_response.js';
-      $this->data['tab_content'] = view(view_admin.'.course.tabs.view_poll', $this->data)->render();
+      return view(view_admin.'.course.view_poll', $this->data);
     }
     else
     {
-      $this->data['custom_js'] = 'course_contents1.js';
-      $this->data['tab_content'] = view(view_admin.'.course.tabs.view_content', $this->data)->render();
+      return view(view_admin.'.course.view_content', $this->data);
     }
-    return view(view_admin.'.course.form', $this->data);
   }
 
   public function delete_content(Request $request, $id, $cid)

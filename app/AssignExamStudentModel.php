@@ -11,7 +11,7 @@ class AssignExamStudentModel extends Model
 {
 	use HasTranslations;
 
-	public $translatable = ['title', 'short_detail', 'detail', 'requirement']; 
+	public $translatable = ['title', 'short_detail', 'detail', 'requirement','assign_exam_student_id']; 
 
 	
     protected $table = 'adm_tran_assign_exam_student';

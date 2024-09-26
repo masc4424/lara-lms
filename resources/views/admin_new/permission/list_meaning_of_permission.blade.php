@@ -1,7 +1,7 @@
 @extends(view_admin.'/layouts.master')
 @section('breadcrumbs')
 <li class="breadcrumb-item">
-  <a href="javascript:void(0);">Reports & Analytics</a>
+  <a href="javascript:void(0);" class="text-black">Reports & Analytics</a>
 </li>
 @endsection
 @section('title', __('adminstaticword.meaning_of_permission'))

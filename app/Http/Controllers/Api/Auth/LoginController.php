@@ -58,7 +58,7 @@ class LoginController extends BaseController
 
 							if($authUser->email_verified_at != NULL)
 							{
-                $role = [];
+                $role = null;
                 $userRole = User::select('users.last_login_role_mobile', 'cr.role_name','r.id as role_id','users.last_login_auth_struct_mobile')
                               ->join('roles as r', DB::raw('BINARY r.name'), '=', DB::raw('BINARY users.last_login_role_mobile'))
                               ->join('adm_trn_client_role as cr', 'cr.client_role_id', '=', 'r.client_role_id')

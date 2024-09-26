@@ -2,7 +2,7 @@
 
 @section('breadcrumbs')
 <li class="breadcrumb-item">
-  <a href="javascript:void(0);">{{ __("adminstaticword.Users") }}</a>
+  <a href="javascript:void(0);" class="text-black">{{ __("adminstaticword.Users") }}</a>
 </li>
 @endsection
 @section('title', $title)

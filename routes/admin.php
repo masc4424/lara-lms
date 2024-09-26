@@ -665,7 +665,8 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
 
 
 
-
+            Route::any('/send_mail_for_view_solution/{examination_id}','ExamSetupController@send_mail_for_view_solution')->name('exam_setup.send_mail_for_view_solution');
+            Route::any('/getStudentExamAjaxForViewSolution/{id}','ExamSetupController@getStudentExamAjaxForViewSolution')->name('exam_setup.getStudentExamAjaxForViewSolution');
 
 
         });
@@ -1649,6 +1650,17 @@ Route::any('/about_us','PrivacyController@about_us')->name('about_us');
 
 
 Route::any('/autoAssignActiveCourse/{term_id}','TermsController@autoAssignActiveCourse')->name('terms.autoAssignActiveCourse');
+
+//Route::any('/aisPasswordChange','StudentPasswordChangeController@aisPasswordChange')->name('aisPasswordChange');
+
+
+Route::any('/paper_view/{assign_exam_student_id}','EmailSolutionViewController@index')->name('emailsolutionview.paper_view');
+
+Route::any('/user_check/{exam_id}','EmailSolutionViewController@user_check')->name('emailsolutionview.user_check');
+
+Route::any('/user_check_submit/{exam_id}','EmailSolutionViewController@user_check_submit')->name('emailsolutionview.user_check_submit');
+
+Route::any('/showMailView/{exam_id}','ExamSetupController@showMailView')->name('emailsolutionview.showMailView');
 
 
 });

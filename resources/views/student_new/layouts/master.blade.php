@@ -8,7 +8,7 @@ $met = App\Setting::first();
 $client_info = App\ClientModel::getPerInfo();
 @endphp
 
-<html lang="en" class="light-style layout-navbar-fixed layout-menu-fixed" @if (in_array($language,$rtl)) dir="rtl" @endif data-theme="1" data-assets-path='{{asset(theme)}}' data-template="vertical-menu-template-no-customizer">
+<html lang="en" class="light-style layout-navbar-fixed layout-menu-collapsed layout-menu-fixed" @if (in_array($language,$rtl)) dir="rtl" @endif data-theme="1" data-assets-path='{{asset(theme)}}' data-template="vertical-menu-template-no-customizer">
   <head>
     <meta name="csrf-token" content="{{csrf_token()}}">
     <meta charset="utf-8" />
@@ -388,12 +388,14 @@ $client_info = App\ClientModel::getPerInfo();
               <nav aria-label="breadcrumb" class="dashboard-hide">
                 <ol class="breadcrumb">
                   <li class="breadcrumb-item">
-                    <a href="{{route('admin.index')}}">{{ __('adminstaticword.Home') }}</a>
+                    <a href="{{route('admin.index')}}">Home</a>
                   </li>
                   @if(View::hasSection('parent_title'))
                   <li class="breadcrumb-item">
-                    <a href="@yield('parent_url')">@yield('parent_title')</a>
+                    <a href="@yield('parent_url')" class="text-black">@yield('parent_title')</a>
                   </li>
+                  @elseif(View::hasSection('breadcrumbs'))
+                    @yield('breadcrumbs')
                   @endif
                   <li class="breadcrumb-item active">@yield('title')</li>
                 </ol>
