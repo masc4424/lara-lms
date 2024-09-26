@@ -135,6 +135,19 @@
           </a>
         @endif
       </li>
+
+      <li class="nav-item">
+        <a href="{{route('course.quizzes',$row->id)}}" class="nav-link {{ Nav::isResource('course-mgt/quizzes') }}" role="tab">
+          {{__('adminstaticword.Quizzes')}}
+        </a>
+      </li>
+
+       <li class="nav-item">
+        <a href="{{route('course.assignment',$row->id)}}" class="nav-link {{ Nav::isResource('course-mgt/assignment') }}" role="tab">
+          {{__('adminstaticword.Assignment')}}
+        </a>
+      </li>
+
     </ul>
   </div>
 </div>
