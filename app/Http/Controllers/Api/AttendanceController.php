@@ -123,13 +123,14 @@ class AttendanceController extends BaseController
                 );
               }
               if(isset($ins_dataset) && !empty($ins_dataset)){
-                //$insert = AIfaceAttendanceModel::insert($ins_dataset);
+                $insert = AIfaceAttendanceModel::insert($ins_dataset);
               }          
             }
 
             $recognizedStudents = AIfaceAttendanceModel::getClassRecognizedStudents($classId);
             $recognizedStudentsIds = $recognizedStudents->pluck('user_id')->toArray();
             $unrecognizedStudents = AIfaceAttendanceModel::getClassUnRecognizedStudents($classId, $recognizedStudentsIds);
+            AIfaceAttendanceModel::where('class_id',$classId)->delete();
             foreach($recognizedStudents as $student)
             {
               if(file_exists(AWS_PATH.'/profile_img/'.$student->user_img)) {
