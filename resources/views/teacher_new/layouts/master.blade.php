@@ -524,6 +524,7 @@ $client_info = App\ClientModel::getPerInfo();
       var APP_ROUTES = {
         'accountLevel': '{{ route("academic_structure.level.index","id") }}',
       };
+      var maxFileUploadSize = {{MAX_FILE_UPLOAD_SIZE}};
     </script>
     <script src='{{asset(theme."assets/js/main.js?v=".time())}}'></script>
     <script src='{{asset(theme."assets/vendor/libs/tagify/tagify.js")}}'></script>
