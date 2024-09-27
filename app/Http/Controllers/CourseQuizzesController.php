@@ -34,6 +34,33 @@ class CourseQuizzesController extends Controller
   public function index(Request $request, $id)
   {
     if ($request->ajax()) {
+
+      // $examinations = DB::select("
+      //   SELECT
+      //   ec.examination_configuration_id,
+      //   adm_tran_examination.examination_id,
+      //   `adm_tran_examination`.`name`,
+      //   adm_tran_examination.start_time AS schedule,
+       
+      //   SUM(ec.total_marks) AS marks,
+      //   SUM(ec.duration) AS duration
+      //   FROM
+      //       `adm_tran_examination`
+      //   JOIN adm_mst_examination_configuration AS ec
+      //   ON
+      //       ec.examination_configuration_id = adm_tran_examination.exam_configuration_id
+      //   JOIN adm_mst_examination_configuration_details AS ecd
+      //   ON
+      //     ecd.examination_configuration_id = ec.examination_configuration_id
+                
+      //   ");
+
+      //   dd($examinations);
+
+
+
+
+
       $pages = DB::table('adm_trn_course_page as cp')
                       ->join('users as u','u.id','cp.created_by')
                       ->where('cp.client_id', Auth::User()->client_id)
