@@ -123,60 +123,48 @@ class AttendanceController extends BaseController
                 );
               }
               if(isset($ins_dataset) && !empty($ins_dataset)){
-                //dd($ins_dataset);
-                $insert = AIfaceAttendanceModel::insert($ins_dataset);
+                //$insert = AIfaceAttendanceModel::insert($ins_dataset);
               }          
             }
 
-
-            foreach($classStudents as $student)
+            $recognizedStudents = AIfaceAttendanceModel::getClassRecognizedStudents($classId);
+            $recognizedStudentsIds = $recognizedStudents->pluck('user_id')->toArray();
+            $unrecognizedStudents = AIfaceAttendanceModel::getClassUnRecognizedStudents($classId, $recognizedStudentsIds);
+            foreach($recognizedStudents as $student)
             {
-              $key = array_search($student->user_id, array_column($detectedUsers, 'ext_img_id'));
-              if($key === false) {
-                $attendance_type = 'Absent';
-              } else {
-                $attendance_type = ($detectedUsers[$key]['present']) ? 'Present' : 'Absent';
-              }
               if(file_exists(AWS_PATH.'/profile_img/'.$student->user_img)) {
 								$user_img = URL::to('').AWS_PATH_SHOW.'/profile_img/'.$student->user_img;
 							} else {
 								$user_img = NULL;
 							}
               $this->data['recognized'][] = [
-                "semester_name" => $student->semester_name,
-                "section_name"=>$student->section_name,
                 "student_id" => (int)$student->user_id,
                 "student_uid" => (string)$student->identification_number,
                 "student_name" => (string)$student->full_name,
                 "student_image" => $user_img,
-                "present" => (string)$attendance_type
+                "semester_name" => $student->semester_name,
+                "section_name"=>$student->section_name,
+                "present" => (string)$student->attendence_type
               ]; 
             }
-            foreach($detectedUsers as $student)
+            foreach($unrecognizedStudents as $student)
             {
-              if(!in_array($student['ext_img_id'],$classStudentsIds))
-              {
-                $identification_number = "";
-                $full_name = "";
-                if((int)$student['ext_img_id']) {
-                  $user = DB::table('users')->where('id',$student['ext_img_id']);
-                  if($user->exists()) {
-                    $user = $user->first(['identification_number','full_name']);
-                    $identification_number = $user->identification_number;
-                    $full_name = $user->full_name;
-                  }
-                }
-                $attendance_type = ($student['present']) ? 'Present' : 'Absent';
-                $this->data['unrecognized'][] = [
-                  "semester_name"=>null,
-                  "section_name"=>null,
-                  "student_id" => (int)$student['ext_img_id'],
-                  "student_uid" => (string)$identification_number,
-                  "student_name" => (string)$full_name,
-                  "student_image" => $student['recognized'] ? $student['recognized'] : $student['unrecognized'],
-                  "present" => 'Absent'
-                ];
+              if($student->user_img && file_exists(AWS_PATH.'/profile_img/'.$student->user_img)) {
+								$user_img = URL::to('').AWS_PATH_SHOW.'/profile_img/'.$student->user_img;
+							} else if($student->recognized) {
+								$user_img = $student->recognized;
+							} else {
+                $user_img = $student->unrecognized;
               }
+              $this->data['unrecognized'][] = [
+                "student_id" => (int)$student->user_id,
+                "student_uid" => (string)$student->identification_number,
+                "student_name" => (string)$student->full_name,
+                "student_image" => $user_img,
+                "semester_name" => $student->semester_name,
+                "section_name"=>$student->section_name,
+                "present" => (string)$student->attendence_type
+              ]; 
             }
             return $this->sendResponse($this->data,'', 'array');
           }
