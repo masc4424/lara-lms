@@ -73,6 +73,8 @@ class RoutineModel extends Model
       $classes = self::whereParams($classes, $termId, $semesterId, $programId, $isComplete, $keyword, $isForToday);
       $classes = $classes->selectRaw("
                       routine.routine_id,
+                      t.term_name,
+                      t.term_id,
                       CASE WHEN routine_head.routine_type = 'on' THEN 'Online' ELSE 'Offline' END as class_mode,
                       CONCAT(routine.date, 'T', routine_head.start_time) as date,
                       CASE
