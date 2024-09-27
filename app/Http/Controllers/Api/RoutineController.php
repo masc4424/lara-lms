@@ -98,7 +98,7 @@ class RoutineController extends BaseController
         $this->data = array();
         foreach($result as $student)
         {
-          if(file_exists(AWS_PATH.'/profile_img/'.$student->user_img)) {
+          if($student->user_img && file_exists(AWS_PATH.'/profile_img/'.$student->user_img)) {
             $user_img = URL::to('').AWS_PATH_SHOW.'/profile_img/'.$student->user_img;
           } else {
             $user_img = NULL;
