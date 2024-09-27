@@ -155,10 +155,10 @@ $(function () {
           $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled',false);
           $('.modal[data-id="commonModal"] .modal-body').html(data.html);
           $('.modal[data-id="commonModal"]').modal('show');
-          loadModalSelect2();
-          loadDateTimePicker();
-          loadDateTimePickerDisablePreviousDay();
-          loadDatePicker();
+          // loadModalSelect2();
+          // loadDateTimePicker();
+          // loadDateTimePickerDisablePreviousDay();
+          // loadDatePicker();
         }
 
       },

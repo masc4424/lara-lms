@@ -38,31 +38,31 @@
   <a href="{{route('course-mst.index')}}" class="show-listView"><i class="fas fa-arrow-left"></i></a>
 </div>
 
-<div class="card text-center mb-3">
+{{--<div class="card text-center mb-3">
   <div class="card-body">
     <div class="d-flex flex-column align-items-center justify-content-center vh-50">
       <img src="{{ asset('images/default/no_co.png') }}" alt="No Courses Assigned" class="img-fluid w-20 mb-4">
       <h5 class="card-text mb-3">Looks like no course outcomes have been added yet! <br> Ready to add some now?</h5>
     </div>
     
-    <a href="" class="btn btn-primary waves-effect waves-light form-open" data-title="New CO" data-action="{{route('course.co.create')}}" data-bs-toggle="modal"> 
+    <a href="" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('course.co.co_create',$course_id)}}" data-bs-toggle="modal"> 
       <i class="ti ti-plus me-1"></i> CO 
     </a>
   </div>
-</div> 
+</div>!--}} 
 
 <div class="row">
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
       <h5 class="card-header">{{__('adminstaticword.CourseOutcomes')}} (CO)</h5>
-      <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('course.co.create')}}" data-title="New CO" data-bs-toggle="modal">
+      <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('course.co.co_create',$course_id)}}"  data-bs-toggle="modal">
         <i class="ti ti-plus me-1"></i> CO
       </a>
     </div>
   </div>
 </div>
 
-<div class="row g-2 mb-2">
+{{--<div class="row g-2 mb-2">
   <!-- <div class="col-md-2 mb-2">
     <button class="btn btn-primary waves-effect waves-light" type="submit" id="showReport">
       <i class="ti ti-eye me-1"></i>Show Report
@@ -102,7 +102,7 @@
       </div>
     </div>
   </div>
-</div>
+</div>!--}}
 
 <div class="card">
   <div class="card-datatable table-responsive" data-ajax-url="" data-page="Course Outcomes (CO)">
@@ -122,5 +122,8 @@
 
 @endsection
 @section('scripts')
+<script>
+var ajaxUpdateStatusUrl = "{{route('course.co.change_status_co')}}";
+</script>
 <script src='{{asset(theme."assets/page/course_outcomes.js?v=".time())}}'></script>
 @endsection

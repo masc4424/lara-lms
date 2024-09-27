@@ -69,6 +69,7 @@ use App\CourseTypeModel;
 use App\AwardModel;
 use Exception;
 use App\CommonModel;
+use App\CoModel;
 
 
 class CourseMasterController extends Controller
@@ -672,30 +673,51 @@ class CourseMasterController extends Controller
           }
   }
 
-  public function co(Request $request)
+  public function co(Request $request,$course_id)
   {
     if ($request->ajax()) {
         try {
+            sleep(1);
+            $co = CoModel::where('adm_mst_co.client_id', Auth::User()->client_id)
 
-            return DataTables::of(collect([1]))
+              ->where('adm_mst_co.mst_courses_id', $course_id);
+
+             
+            if($request->name)
+            {
+              $co =$co->where('title','like','%'.$request->name.'%');
+            }
+            $co =$co->orderBy('adm_mst_co.co_order','asc');
+                                         
+          
+            return DataTables::of($co)
                 ->addIndexColumn()
                 ->addColumn('co_id', function ($row) {
                   return '';
                 })
                 ->addColumn('co_number', function ($row) {
-                    return 'CO1';
+                    return $row->name;
                 })
                 ->addColumn('detail', function ($row) {
-                    return 'Graduates will have the ability to apply the knowledge of mathematics, science...';
+                    return $row->description;
                 })
                 
                 ->addColumn('action', function($row) {
                   $btn = '<div class="d-inline-block">
                           <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
-                          <div class="dropdown-menu dropdown-menu-end m-0"></div></div>';
+                          <div class="dropdown-menu dropdown-menu-end m-0">';
 
-                  $btn.= '<a href="" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+                        //  $btn .='<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->co_id.'" data-action="'.route('course.co.change_status_co').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>';
 
+                          $btn.= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->co_id.'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Publish" : "Unpublish").'</a>';
+
+
+                        $btn .='</div>';
+
+                  $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route('course.co.edit_co',$row->co_id).'" ><i class="text-primary ti ti-pencil"></i></a>';
+
+
+                  $btn .='</div>';
                   return $btn;
                 })
 
@@ -706,14 +728,157 @@ class CourseMasterController extends Controller
             return null;
         }
     } else {
-        return view(view_admin.'.course.tabs.course_outcomes');
+        $this->data['course_id'] = $course_id;
+        return view(view_admin.'.course.tabs.course_outcomes',$this->data);
       }
   }
 
-  public function co_create(Request $request)
+  public function co_create(Request $request,$course_id)
   {
-    $formHtml = view(view_admin . '.course.tabs.course_outcomes_form')->render();
-    return response()->json(['html' => $formHtml, 'action' => route('course.co.create')]);
+    if($request->isMethod('post')) {
+      $rule  =  array(
+        'name' => 'required',
+        'description' => 'required'
+      );
+      $validator = Validator::make($request->all(),$rule);
+      if($validator->fails()) {
+        return \Response::json(['errors'=>$validator->errors()]);
+      }
+      else
+      {
+        DB::beginTransaction();
+        try {
+
+          //dd($request->academic_struct_id);
+
+          $input = array(
+            'name'                => $request->name,
+            'co_order'            => $request->co_order,
+            'description'         => $request->description,
+            'mst_courses_id'      => $request->course_id,
+            'client_id'           => Auth::User()->client_id,
+            'created_by'          => Auth::User()->id 
+          );
+          $data = CoModel::create($input);
+
+          
+         // $data->save();
+          DB::commit();
+
+          
+
+          return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>$request->name]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'CO'])]);
+        }
+        catch(Exception $e) {
+          DB::rollback(); 
+          return back();
+        }
+      }
+    }
+    else
+    {
+      $results = DB::table('adm_mst_co AS amco')       
+        ->where('amco.client_id', '=' , Auth::User()->client_id)
+        ->orderBy('amco.co_order','desc')->limit(1)->first();
+
+      if((isset($results->co_order)) && ($results->co_order > 0))
+      {
+        $ore = $results->co_order;
+      }
+      else
+      {
+        $ore = 0;
+      }
+      $po_new_order = ($ore + 1);
+      $new_name = 'CO' . $po_new_order;
+      $this->data['name'] = $new_name;
+      $this->data['co_order'] = $po_new_order;
+      $this->data['course_id'] = $course_id;
+
+      $formHtml = view(view_admin . '.course.tabs.course_outcomes_form',$this->data)->render();
+      return response()->json(['html' => $formHtml, 'action' => route('course.co.co_create',$course_id)]);
+    }
   }
+
+  public function change_status_co(Request $request)
+  {
+      if($request->ajax()) {
+        $validator = Validator::make($request->all(), [
+            'id' => 'required',
+            'status' => 'required'
+        ]);
+        if($validator->fails()) {
+            return response()->json(['error' => trans('flash.UpdateError')]);
+        } else {
+            DB::beginTransaction();
+            try {
+
+                $data = CoModel::findOrFail($request->id);
+                $data->is_active = $request->status;
+                $data->save();
+                DB::commit();
+                              $status_change = ['module'=>'CO','title'=>$data->name];
+                return response()->json(['success' => ($data->is_active == 'y') ? trans('flash.StatusActive', $status_change) : trans('flash.StatusInactive', $status_change)]);
+            }   
+            catch(Exception $e) {   
+                DB::rollback(); 
+                return back();
+            }
+        }
+      }
+  }
+
+  public function edit_co(Request $request, $co_id)
+  {
+    if($request->isMethod('post')) {
+      $rule  =  array(
+        //'name' => 'required',
+        //'academic_struct_id' => 'required'
+      );
+      $validator = Validator::make($request->all(),$rule);
+      if($validator->fails()) {
+        return \Response::json(['errors'=>$validator->errors()]);
+      } else {
+        DB::beginTransaction();
+        try {
+
+          //dd($request->academic_struct_id);
+          $poRecord = CoModel::find($request->co_id);
+          if($poRecord) {
+          $input = array(
+            'description'         => $request->description,
+            'created_by'          => Auth::User()->id 
+          );
+          
+          //$data = PoModel::create($input);
+          $poRecord->update($input);
+
+        }
+
+
+          DB::commit();
+
+
+          return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated',['module'=>'Course Outcomes (CO)']), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>$request->name])]);
+        }
+        catch(Exception $e) {
+          DB::rollback(); 
+          return back();
+        }
+      }
+    } else {
+
+      $results = DB::table('adm_mst_co')       
+        ->where('client_id', '=' , Auth::User()->client_id)
+        ->where('co_id', $co_id)->first();
+
+      
+
+      $this->data['results'] = $results;
+      $this->data['co_id'] = $co_id;
+      $formHtml = view(view_admin.'.course_master.edit_co_form', $this->data)->render();
+      return \Response::json(['html'=>$formHtml, 'action'=>route('course.co.edit_co',$co_id)]);
+    }
+  } 
 
 }

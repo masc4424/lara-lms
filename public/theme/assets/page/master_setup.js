@@ -158,6 +158,36 @@ $(function () {
           orderable:  false
         }
       ]
+    }
+    else if(header_code=='master_setup_po'){
+      config.columns = [
+        {data: 'name', name: 'name', className: 'text-wrap'},
+        {data: 'is_active', name: 'is_active'},
+        {data: 'academic_struct_name', name: 'academic_struct_name', orderable: false}, 
+        {data: 'action', name: 'action', orderable: false, searchable: false, className: "text-center"}
+      ];
+      config.columnDefs= [
+        {
+          targets: 1,
+          render: function (data, type, full, meta) {
+            var $status_number = full['is_active'];
+            var $status = {
+              'y': { title: 'Active', class: ' bg-label-success' },
+              'n': { title: 'Inactive', class: ' bg-label-danger' },
+            };
+            if (typeof $status[$status_number] === 'undefined') {
+              return data;
+            }
+            return (
+              '<span class="badge ' + $status[$status_number].class + '">' + $status[$status_number].title + '</span>'
+            );
+          }
+        },
+        { 
+          targets: 1, 
+          orderable:  false
+        }
+      ]
     }    
     else{
       config.columns = [

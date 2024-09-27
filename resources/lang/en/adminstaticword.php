@@ -1452,5 +1452,6 @@ return [
     'Sequence' => 'Sequence',
     'CourseOutcomes' => 'Course Outcomes', 
     'ProgramOutcomes' => 'Program Outcomes',
-    'copo' => 'CO-PO'
+    'copo' => 'CO-PO',
+    'Po' => 'Po'
 ];
