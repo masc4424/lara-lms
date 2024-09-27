@@ -183,10 +183,13 @@ class CourseSectionController extends Controller
 
                 $allreadyDataExisitothersection = CourseSectionUnprogramModel::where('course_id',$id)->where('university_program_id',$program_id);
 
+                $section_id = $request->section_id;
+
                 $allreadyDatasectionprogram = DB::table('adm_mst_section as s')
                 ->join('adm_mst_university_program as up', 'up.name', 'LIKE', DB::raw('s.name'))
-                ->join('adm_trn_course_user as cu', function ($join) use($id) {
+                ->join('adm_trn_course_user as cu', function ($join) use($id,$section_id) {
                 $join->on('cu.section_id', '=', 's.section_id')
+                ->where('cu.section_id','!=',$section_id)
                 ->where('cu.course_id', '=', $id);
                 })
                 ->where('up.university_program_id', $program_id)
