@@ -13,6 +13,7 @@ use Validator;
 use App\Models\Api\AiAttendanceModel;
 use App\Models\Api\RoutineModel;
 use App\StudentAttendenceModel;
+use App\Models\Api\AIfaceAttendanceModel;
 
 class AttendanceController extends BaseController
 {
@@ -92,20 +93,42 @@ class AttendanceController extends BaseController
 			}
       else
       {
+        $client_id = Auth::user()->client_id;
+        $userid = Auth::user()->id;
         $classId = $request->class_id;
         if($request->file('face')) {
           $files = $request->file('face');
           //Call AI API to Sync with AI
           $response = AiAttendanceModel::detectUserImageFromAI($files);
           $classStudents = RoutineModel::getClassStudents($classId);
-
+          //dd($response);
           $classStudentsIds = $classStudents->pluck('user_id')->toArray();
           if(isset($response['success']) && $response['success'])
           {
             $detectedUsers = $response['msg'];
             if(!$detectedUsers) {
               return $this->sendError('Incorrect Pictures', 403);
+            } else {
+              foreach($detectedUsers as $val){
+                $ins_dataset[] = array(
+                  'class_id' => $classId,
+                  'box_area' => $val['box_area'],
+                  'conf_score' => $val['conf_score'],
+                  'ext_img_id' => $val['ext_img_id'],
+                  'is_present' => $val['present'],
+                  'recognized' => $val['recognized'],
+                  'unrecognized' => $val['unrecognized'],
+                  'client_id' => $client_id,
+                  'created_by' => $userid
+                );
+              }
+              if(isset($ins_dataset) && !empty($ins_dataset)){
+                //dd($ins_dataset);
+                $insert = AIfaceAttendanceModel::insert($ins_dataset);
+              }          
             }
+
+
             foreach($classStudents as $student)
             {
               $key = array_search($student->user_id, array_column($detectedUsers, 'ext_img_id'));
