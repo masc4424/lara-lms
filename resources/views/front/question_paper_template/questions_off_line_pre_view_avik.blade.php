@@ -11,7 +11,7 @@ use App\common\Utils;
       </a>
     </div>
     <div class="ms-3 question-preview-text">
-      {!! $question->question_txt !!}
+      {!! Utils::removeSpanTagsFromParagraphs($question->question_txt) !!}
     </div>
   </div>
   <div class="d-flex">
@@ -58,6 +58,31 @@ use App\common\Utils;
             @endif
           @endfor
         @break
+        @case(5)
+          @if($question->question_type_label_id != 124)
+            @for($i=1;$i<=$question->maxoption;$i++)
+              @php $option_id = 'option_id_'.$i; $option_value = 'option_'.$i; $ans = 'ans'.$i @endphp
+              @if($question->$option_id)
+                @if($question->$option_value != '<p>.</p>')
+                  <div class="col-md-{{$option_columns_no}} mb-2">
+                  @if($question->question_type_label_id == 217)
+                    {{NUMTOALPHACAP[$i]}})
+                  @endif
+                  {!! strip_tags($question->$option_value,'<img>') !!}
+                  </div>
+                @endif
+              @endif
+            @endfor
+          @endif
+        @break
+        @case(7)
+        <div class="col-md-{{$option_columns_no}} mb-2">
+        {{NUMTOALPHACAP[1]}}) True
+        </div>
+        <div class="col-md-{{$option_columns_no}} mb-2">
+        {{NUMTOALPHACAP[2]}}) False
+        </div>
+        @break
         @endswitch
       </div>
     </div>
@@ -69,228 +94,220 @@ use App\common\Utils;
   </div>
 </div>
 
-
-
-
-
-<table width="100%">
+<!-- <table width="100%">
 	<tr>
 		<td width="5%" style="vertical-align:top; text-align:left">
 		</td>
 		<td width="95%" style="vertical-align:top; text-align:left">
+      @switch($question->question_type_id)
+        @case(1)
+          @for($i=1;$i<=$question->maxoption;$i++)
+            @php $option_id = 'option_id_'.$i; $option_value = 'option_'.$i; $ans = 'ans'.$i @endphp
+            @if($question->$option_id)
+
+              
+              <span class="answer ml-2">{{NUMTOALPHACAP[$i]}}) {!! Utils::lastRemovePTag(str_replace(["<ol>","</ol>","<ul>","</ul>","<li>","</li>"],["","","","","",""],$question->$option_value)) !!} </span>
+
+              &nbsp;&nbsp;&nbsp;
+
+            
+              
+              
+            @endif
+          @endfor
+        @break
+        @case(2)
+          
+          
+
+          @for($i=1;$i<=$question->maxoption;$i++)
+            @php $option_id = 'option_id_'.$i; $option_value = 'option_'.$i; $ans = 'ans'.$i @endphp
+            @if($question->$option_id)
+              
+              
+
+              <span class="answer ml-2">{{NUMTOALPHACAP[$i]}}) {!! Utils::lastRemovePTag(str_replace(["<ol>","</ol>","<ul>","</ul>","<li>","</li>"],["","","","","",""],$question->$option_value)) !!} </span>
+              &nbsp;&nbsp;&nbsp;
+              
+              
+              
+            @endif
+          @endfor
+            
+        @break
+        @case(3)
+          
+            <table width="100%"  border="1" cellpadding="2">
+              <thead>
+                <tr>
+                  <th style="width:5%"></th>
+                  <th style="width:45%" align="center">Left Column</th>
+                  <th style="width:5%"></th>
+                  <th style="width:45%" align="center">Right Column</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for($i=1;$i<=$question->maxmatching;$i++)
+                @php $left_matching = 'left_matching_'.$i; $right_matching = 'right_matching_'.$i; @endphp
+                @if($question->$left_matching && $question->$right_matching)
+                <tr>
+                  <td>{{$i}}.</td>
+                  <td>
+                    {!! $question->$left_matching !!}
+                  </td>
+                  <td>{{NUMTOALPHACAP[$i]}}.</td>
+                  <td>
+                    {!! $question->$right_matching !!}
+                  </td>
+                </tr>
+                @endif
+                @endfor
+              </tbody>
+            </table>
+            
+            @for($i=1;$i<=$question->maxoption;$i++)
+            @php $option_id = 'option_id_'.$i; $option_value = 'option_'.$i; $ans = 'ans'.$i @endphp
+            @if($question->$option_id)
+              
+              <span class="answer ml-2">{!! Utils::lastRemovePTag(str_replace(["<ol>","</ol>","<ul>","</ul>","<li>","</li>"],["","","","","",""],$question->$option_value)) !!} </span>
+
+              &nbsp;&nbsp;&nbsp;
+              
+              
+            @endif
+            @endfor
+            
+          @break
+        @case(4)
+          @for($i=1;$i<=$question->maxoption;$i++)
+            @php $option_id = 'option_id_'.$i; $option_value = 'option_'.$i; $ans = 'ans'.$i @endphp
+            @if($question->$option_id)
+              
+              <span class="answer ml-2">{!! Utils::lastRemovePTag(str_replace(["<ol>","</ol>","<ul>","</ul>","<li>","</li>"],["","","","","",""],$question->$option_value)) !!} </span>
+
+              &nbsp;&nbsp;&nbsp;
+              
+              
+            @endif
+          @endfor
+        @break
+          
+        @case(5)
+          @if($question->question_type_label_id != 124)
+          @for($i=1;$i<=$question->maxoption;$i++)
+            @php $option_id = 'option_id_'.$i; $option_value = 'option_'.$i; $ans = 'ans'.$i @endphp
+            @if($question->$option_id)
+
+              @if($question->$option_value != '<p>.</p>')
+
+              @if($question->question_type_label_id == 217)
+              {{NUMTOALPHACAP[$i]}})
+              @endif
+              
+              {!! strip_tags($question->$option_value,'<img>') !!}
+
+              &nbsp;&nbsp;&nbsp;
+
+              @endif
+              
+              
+            @endif
+          @endfor
+          @endif
+        @break
+
+        @case(6)
+          @for($i=1;$i<=$question->maxoption;$i++)
+            @php $option_id = 'option_id_'.$i; $option_value = 'option_'.$i; $ans = 'ans'.$i @endphp
+            @if($question->$option_id)
+
+              @if($question->$option_value != '<p>.</p>')
+              
+              <span class="answer ml-2">{!! Utils::lastRemovePTag(str_replace(["<ol>","</ol>","<ul>","</ul>","<li>","</li>"],["","","","","",""],$question->$option_value)) !!} </span>
+
+              &nbsp;&nbsp;&nbsp;
+
+              @endif
+              
+              
+            @endif
+          @endfor
+        @break
+
+        @case(7)
+          @for($i=1;$i<=$question->maxoption;$i++)
+            @php $option_id = 'option_id_'.$i; $option_value = 'option_'.$i; $ans = 'ans'.$i @endphp
+            @if($question->$option_id)
+
+              @if($question->$option_value != '<p>.</p>')
+              
+              <span class="answer ml-2">{!! Utils::lastRemovePTag(str_replace(["<ol>","</ol>","<ul>","</ul>","<li>","</li>"],["","","","","",""],$question->$option_value)) !!} </span>
+
+              &nbsp;&nbsp;&nbsp;
+
+              @endif
+              
+              
+            @endif
+          @endfor
+        @break
+
+        @case(8)
+          @for($i=1;$i<=$question->maxoption;$i++)
+            @php $option_id = 'option_id_'.$i; $option_value = 'option_'.$i; $ans = 'ans'.$i @endphp
+            @if($question->$option_id)
+              
+
+              @if($question->$option_value != '<p>.</p>')
+
+              <span class="answer ml-2">{!! Utils::lastRemovePTag(str_replace(["<ol>","</ol>","<ul>","</ul>","<li>","</li>"],["","","","","",""],$question->$option_value)) !!} </span>
+
+              &nbsp;&nbsp;&nbsp;
+
+              @endif
+              
+              
+            @endif
+          @endfor
+        @break
+
+        @case(9)
+          @for($i=1;$i<=$question->maxoption;$i++)
+            @php $option_id = 'option_id_'.$i; $option_value = 'option_'.$i; $ans = 'ans'.$i @endphp
+            @if($question->$option_id)
+
+              @if($question->$option_value != '<p>.</p>')
+              
+              <span class="answer ml-2">{!! Utils::lastRemovePTag(str_replace(["<ol>","</ol>","<ul>","</ul>","<li>","</li>"],["","","","","",""],$question->$option_value)) !!} </span>
+
+              &nbsp;&nbsp;&nbsp;
+
+              @endif
+              
+              
+            @endif
+          @endfor
+        @break
+
+        @case(10)
+          @for($i=1;$i<=$question->maxoption;$i++)
+            @php $option_id = 'option_id_'.$i; $option_value = 'option_'.$i; $ans = 'ans'.$i @endphp
+            @if($question->$option_id)
 
 
-@php $question->question_type_id = 100; @endphp			
-		
-@switch($question->question_type_id)
-	@case(1)
-		@for($i=1;$i<=$question->maxoption;$i++)
-			@php $option_id = 'option_id_'.$i; $option_value = 'option_'.$i; $ans = 'ans'.$i @endphp
-			@if($question->$option_id)
+              @if($question->$option_value != '<p>.</p>')
+              
+              <span class="answer ml-2">{!! Utils::lastRemovePTag(str_replace(["<ol>","</ol>","<ul>","</ul>","<li>","</li>"],["","","","","",""],$question->$option_value)) !!} </span>
 
-				
-				<span class="answer ml-2">{{NUMTOALPHACAP[$i]}}) {!! Utils::lastRemovePTag(str_replace(["<ol>","</ol>","<ul>","</ul>","<li>","</li>"],["","","","","",""],$question->$option_value)) !!} </span>
+              &nbsp;&nbsp;&nbsp;
 
-				&nbsp;&nbsp;&nbsp;
-
-			
-				
-				
-			@endif
-		@endfor
-	@break
-	@case(2)
-		
-		
-
-		@for($i=1;$i<=$question->maxoption;$i++)
-			@php $option_id = 'option_id_'.$i; $option_value = 'option_'.$i; $ans = 'ans'.$i @endphp
-			@if($question->$option_id)
-				
-				
-
-				<span class="answer ml-2">{{NUMTOALPHACAP[$i]}}) {!! Utils::lastRemovePTag(str_replace(["<ol>","</ol>","<ul>","</ul>","<li>","</li>"],["","","","","",""],$question->$option_value)) !!} </span>
-				&nbsp;&nbsp;&nbsp;
-				
-				
-				
-			@endif
-		@endfor
-			
-	@break
-	@case(3)
-		
-			<table width="100%"  border="1" cellpadding="2">
-				<thead>
-					<tr>
-						<th style="width:5%"></th>
-						<th style="width:45%" align="center">Left Column</th>
-						<th style="width:5%"></th>
-						<th style="width:45%" align="center">Right Column</th>
-					</tr>
-				</thead>
-				<tbody>
-					@for($i=1;$i<=$question->maxmatching;$i++)
-					@php $left_matching = 'left_matching_'.$i; $right_matching = 'right_matching_'.$i; @endphp
-					@if($question->$left_matching && $question->$right_matching)
-					<tr>
-						<td>{{$i}}.</td>
-						<td>
-							{!! $question->$left_matching !!}
-						</td>
-						<td>{{NUMTOALPHACAP[$i]}}.</td>
-						<td>
-							{!! $question->$right_matching !!}
-						</td>
-					</tr>
-					@endif
-					@endfor
-				</tbody>
-			</table>
-			
-			@for($i=1;$i<=$question->maxoption;$i++)
-			@php $option_id = 'option_id_'.$i; $option_value = 'option_'.$i; $ans = 'ans'.$i @endphp
-			@if($question->$option_id)
-				
-				<span class="answer ml-2">{!! Utils::lastRemovePTag(str_replace(["<ol>","</ol>","<ul>","</ul>","<li>","</li>"],["","","","","",""],$question->$option_value)) !!} </span>
-
-				&nbsp;&nbsp;&nbsp;
-				
-				
-			@endif
-			@endfor
-			
-		@break
-	@case(4)
-		@for($i=1;$i<=$question->maxoption;$i++)
-			@php $option_id = 'option_id_'.$i; $option_value = 'option_'.$i; $ans = 'ans'.$i @endphp
-			@if($question->$option_id)
-				
-				<span class="answer ml-2">{!! Utils::lastRemovePTag(str_replace(["<ol>","</ol>","<ul>","</ul>","<li>","</li>"],["","","","","",""],$question->$option_value)) !!} </span>
-
-				&nbsp;&nbsp;&nbsp;
-				
-				
-			@endif
-		@endfor
-	@break
-		
-	@case(5)
-		@if($question->question_type_label_id != 124)
-		@for($i=1;$i<=$question->maxoption;$i++)
-			@php $option_id = 'option_id_'.$i; $option_value = 'option_'.$i; $ans = 'ans'.$i @endphp
-			@if($question->$option_id)
-
-				@if($question->$option_value != '<p>.</p>')
-
-				@if($question->question_type_label_id == 217)
-				{{NUMTOALPHACAP[$i]}})
-				@endif
-				
-				{!! strip_tags($question->$option_value,'<img>') !!}
-
-				&nbsp;&nbsp;&nbsp;
-
-				@endif
-				
-				
-			@endif
-		@endfor
-		@endif
-	@break
-
-	@case(6)
-		@for($i=1;$i<=$question->maxoption;$i++)
-			@php $option_id = 'option_id_'.$i; $option_value = 'option_'.$i; $ans = 'ans'.$i @endphp
-			@if($question->$option_id)
-
-				@if($question->$option_value != '<p>.</p>')
-				
-				<span class="answer ml-2">{!! Utils::lastRemovePTag(str_replace(["<ol>","</ol>","<ul>","</ul>","<li>","</li>"],["","","","","",""],$question->$option_value)) !!} </span>
-
-				&nbsp;&nbsp;&nbsp;
-
-				@endif
-				
-				
-			@endif
-		@endfor
-	@break
-
-	@case(7)
-		@for($i=1;$i<=$question->maxoption;$i++)
-			@php $option_id = 'option_id_'.$i; $option_value = 'option_'.$i; $ans = 'ans'.$i @endphp
-			@if($question->$option_id)
-
-				@if($question->$option_value != '<p>.</p>')
-				
-				<span class="answer ml-2">{!! Utils::lastRemovePTag(str_replace(["<ol>","</ol>","<ul>","</ul>","<li>","</li>"],["","","","","",""],$question->$option_value)) !!} </span>
-
-				&nbsp;&nbsp;&nbsp;
-
-				@endif
-				
-				
-			@endif
-		@endfor
-	@break
-
-	@case(8)
-		@for($i=1;$i<=$question->maxoption;$i++)
-			@php $option_id = 'option_id_'.$i; $option_value = 'option_'.$i; $ans = 'ans'.$i @endphp
-			@if($question->$option_id)
-				
-
-				@if($question->$option_value != '<p>.</p>')
-
-				<span class="answer ml-2">{!! Utils::lastRemovePTag(str_replace(["<ol>","</ol>","<ul>","</ul>","<li>","</li>"],["","","","","",""],$question->$option_value)) !!} </span>
-
-				&nbsp;&nbsp;&nbsp;
-
-				@endif
-				
-				
-			@endif
-		@endfor
-	@break
-
-	@case(9)
-		@for($i=1;$i<=$question->maxoption;$i++)
-			@php $option_id = 'option_id_'.$i; $option_value = 'option_'.$i; $ans = 'ans'.$i @endphp
-			@if($question->$option_id)
-
-				@if($question->$option_value != '<p>.</p>')
-				
-				<span class="answer ml-2">{!! Utils::lastRemovePTag(str_replace(["<ol>","</ol>","<ul>","</ul>","<li>","</li>"],["","","","","",""],$question->$option_value)) !!} </span>
-
-				&nbsp;&nbsp;&nbsp;
-
-				@endif
-				
-				
-			@endif
-		@endfor
-	@break
-
-	@case(10)
-		@for($i=1;$i<=$question->maxoption;$i++)
-			@php $option_id = 'option_id_'.$i; $option_value = 'option_'.$i; $ans = 'ans'.$i @endphp
-			@if($question->$option_id)
-
-
-				@if($question->$option_value != '<p>.</p>')
-				
-				<span class="answer ml-2">{!! Utils::lastRemovePTag(str_replace(["<ol>","</ol>","<ul>","</ul>","<li>","</li>"],["","","","","",""],$question->$option_value)) !!} </span>
-
-				&nbsp;&nbsp;&nbsp;
-
-				@endif
-				
-				
-			@endif
-		@endfor
-	@break
-@endswitch
-</td>
+              @endif
+              
+              
+            @endif
+          @endfor
+        @break
+      @endswitch
+  </td>
 	</tr>
-</table>
+</table> -->

@@ -97,6 +97,7 @@ class AttendanceController extends BaseController
           $files = $request->file('face');
           //Call AI API to Sync with AI
           $response = AiAttendanceModel::detectUserImageFromAI($files);
+          return $this->sendResponse($response,'', 'array');
           $classStudents = RoutineModel::getClassStudents($classId);
           $classStudentsIds = $classStudents->pluck('user_id')->toArray();
           if(isset($response['success']) && $response['success'])

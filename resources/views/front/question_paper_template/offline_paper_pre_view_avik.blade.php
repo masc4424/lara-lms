@@ -32,6 +32,8 @@ $met = App\Setting::first();
 <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/toastr/toastr.css")}}' /> 	
 <link rel="stylesheet" href='{{asset(theme."assets/vendor/css/pages/cards-advance.css")}}' />
 <link rel="stylesheet" href='{{asset(theme."assets/css/demo.css?v=".time())}}'>
+<link rel="stylesheet" href='{{asset(theme."assets/css/question_paper.css?v=".time())}}'>
+
 
 <!-- Helpers -->
 <script src='{{asset(theme."assets/vendor/js/helpers.js")}}'></script>
@@ -40,6 +42,13 @@ $met = App\Setting::first();
 
 <div class="container">
 	<div id="exportContent">
+    
+
+
+
+
+
+
     {!! $examination_info->instruction !!}
     <div class="row">
       <div class="col-md-12">
@@ -150,87 +159,50 @@ $met = App\Setting::first();
                       @include('front.question_paper_template.questions_off_line_pre_view_avik', [$question])
                     </div>
                   @endforeach
-                <label>
 
-                <a href="{{route('schedule_exam_setup.assignQuestionSelectionOffline',[$examination_info->examination_id,$examination_question_groups_val->examination_configuration_details_id,$question_new_val['off_line_question_sl_id'],$off_line_question_lebel_id_val['off_line_question_lebel_id']])}}" class="float-end text-danger m-5"><i class="fa fa-link"></i> Add  New Question In This Position  </a>
+                  <div class="mt-3">
+                    <a href="{{route('schedule_exam_setup.assignQuestionSelectionOffline',[$examination_info->examination_id,$examination_question_groups_val->examination_configuration_details_id,$question_new_val['off_line_question_sl_id'],$off_line_question_lebel_id_val['off_line_question_lebel_id']])}}" class="fw-bold">
+                      <i class="fa fa-plus me-2"></i> Add New Question Here 
+                    </a>
+                  </div>
+                  <hr/>
 
-                </label>
+                @endforeach
               @endforeach
-
-            @endforeach
-
-
             @endif
-          
           @endforeach
-          
         </div>
       </div>
     </div>
 	</div>
-	<div class="p-1">
-		
-
+	<div class="d-flex justify-content-between mb-1">
+    <div>
+    <a href="{{route('exam_setup.assignQuestionSelection',$examination_info->examination_id)}}" class="btn btn-primary"><i class="fa fa-add me-2"></i> Add Other Group/New Label of Question </a>
 		@if($next_action_role)
-
 			@if($loginrole->dependent_role_id != null)
-
 				@if($loginrole->id != $examination_info->approver_id)
 				<a href="{{route('exam_setup.change_offline_paper_status',[$examination_info->examination_id,'i','y'])}}" class="btn btn-primary"><i class="fa fa-file" aria-hidden="true"></i>Send to {{$next_action_role->detail}} </a>
-
-				
-
 				<a href="{{route('exam_setup.change_offline_paper_status',[$examination_info->examination_id,'i','n'])}}" class="btn btn-primary"><i class="fa fa-file" aria-hidden="true"></i> Re-allocate to {{$next_action_role->detail}} </a>
-
 				@endif
-
 			@else
-
 				@if($loginrole->id != $examination_info->approver_id)
 					<a href="{{route('exam_setup.change_offline_paper_status',[$examination_info->examination_id,'i','y'])}}" class="btn btn-primary"><i class="fa fa-file" aria-hidden="true"></i> Send to {{$next_action_role->detail}} </a>
 				@endif
-
 			@endif
-
 		@else
-
-	
-
-
-
-			<a href="{{route('exam_setup.change_offline_paper_status',[$examination_info->examination_id,'c','y','fp'])}}" class="btn btn-primary"><i class="fa fa-file" aria-hidden="true"></i> Paper Reviewd & Approved </a>
-		
-
-			<a href="{{route('exam_setup.change_offline_paper_status',[$examination_info->examination_id,'i','n'])}}" class="btn btn-primary"><i class="fa fa-file" aria-hidden="true"></i> Re-arllocate </a>
-
-	
-
-
+			<a href="{{route('exam_setup.change_offline_paper_status',[$examination_info->examination_id,'c','y','fp'])}}" class="btn btn-primary"><i class="fa fa-file me-2" aria-hidden="true"></i> Paper Reviewed & Approved </a>
+			<a href="{{route('exam_setup.change_offline_paper_status',[$examination_info->examination_id,'i','n'])}}" class="btn btn-primary"><i class="ti ti-location text-white me-2" aria-hidden="true"></i> Re-allocate </a>
 		@endif
 
-
-
-		
-		
-		
-		
-		
 		{{-- @if($examination_info->off_line_examination_paper_status == 'i')
 		<a href="{{route('exam_setup.change_offline_paper_status',[$examination_info->examination_id,'c'])}}" class="btn btn-primary"><i class="fa fa-file" aria-hidden="true"></i> Paper Complete & Send to Admin</a>
 		@else
-
 			<a href="{{route('exam_setup.change_offline_paper_status',[$examination_info->examination_id,'i'])}}" class="btn btn-primary"><i class="fa fa-file" aria-hidden="true"></i> Re-arllocate to teacher </a>
-
 		@endif	--}}
-
-		<div class="float-end">	
-
-			<a href="{{route('myexams.questionPaperTemplate',[$examination_info->examination_id,'off'])}}" class="btn btn-primary"><i class="fa fa-file" aria-hidden="true"></i> Preview In PDF</a>
-
-			<a href="{{route('myexams.questionPaperTemplate',[$examination_info->examination_id,'doc'])}}" class="btn btn-info" ><i class="fa fa-file-word" aria-hidden="true"></i> Preview in DOC</a>
-
-			<a href="{{route('exam_setup.assignQuestionSelection',$examination_info->examination_id)}}" class="text-danger"><i class="fa fa-link"></i> Add Other Group/New Label of Question </a>
-
+    </div>
+		<div class="d-flex justify-content-between">	
+			<a href="{{route('myexams.questionPaperTemplate',[$examination_info->examination_id,'off'])}}" class="btn btn-danger"><i class="fa fa-file-pdf me-2" aria-hidden="true"></i> Preview In PDF</a>
+			<a href="{{route('myexams.questionPaperTemplate',[$examination_info->examination_id,'doc'])}}" class="btn btn-info ms-1" ><i class="fa fa-file-word me-2" aria-hidden="true"></i> Preview in DOC</a>
 		</div>
 	</div>
 </div>

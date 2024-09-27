@@ -684,7 +684,7 @@ class StudentExaminationController extends Controller
             if($this->data['examination_info']->is_nat_exam_format == "y"){
                 return view('front.question_paper_template.offline_paper_amit',$this->data);
             } else {
-                return view('front.question_paper_template.offline_paper',$this->data);
+                return view('front.question_paper_template.offline_paper_avik',$this->data);
             }
             
             
@@ -790,7 +790,7 @@ class StudentExaminationController extends Controller
                 
             } else {
                 
-                return view('front.question_paper_template.offline_paper_word',$this->data);
+                return view('front.question_paper_template.offline_paper_word_avik',$this->data);
             }
 
             //return view('front.question_paper_template.offline_paper_word_satyajit_test',$this->data);
