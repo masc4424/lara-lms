@@ -131,6 +131,8 @@ class AttendanceController extends BaseController
             $recognizedStudentsIds = $recognizedStudents->pluck('user_id')->toArray();
             $unrecognizedStudents = AIfaceAttendanceModel::getClassUnRecognizedStudents($classId, $recognizedStudentsIds);
             AIfaceAttendanceModel::where('class_id',$classId)->delete();
+            $this->data['recognized'] = [];
+            $this->data['unrecognized'] = [];
             foreach($recognizedStudents as $student)
             {
               if(file_exists(AWS_PATH.'/profile_img/'.$student->user_img)) {

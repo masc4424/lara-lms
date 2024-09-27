@@ -51,11 +51,10 @@ class AIfaceAttendanceModel extends Model
   public static function getClassUnRecognizedStudents($routine_id,$recognizedStudentsIds)
   {
     return  DB::table('adm_tran_temp_ai_face_attendances as aifa')
-              ->leftJoin('adm_tran_routine as r','r.routine_id','aifa.class_id')
               ->leftJoin('adm_tran_course_student as cs','cs.user_id','aifa.ext_img_id')
               ->leftJoin('users as u','u.id','aifa.ext_img_id')
               ->leftJoin('adm_mst_section as s','s.section_id','cs.section_id')
-              ->leftJoin('courses as c','c.id','r.course_id')
+              ->leftJoin('courses as c','c.id','cs.course_id')
               ->leftJoin('adm_tran_program_student as ps',function($join){
                 $join->on('ps.user_id','aifa.ext_img_id')
                   ->on('ps.term_id','c.term_id');
