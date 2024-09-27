@@ -79,10 +79,20 @@
             </div>
         !--}}
 
-            <div class="col-md-4 col-sm-12 mb-3">
+          <div class="col-md-4 col-sm-12 mb-3">
+            <label class="form-label" for="have_grace_time">{{__('adminstaticword.Term')}} <i class="ti ti-help text-muted ti-xs" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="Searching Parameter Only" data-bs-original-title="Searching Parameter Only" aria-describedby="tooltip587254"></i></label>
+            <select id="term_id" data-id="term_id" name="term_id" class="form-select filter_multi select2" data-allow-clear="true" data-placeholder="All {{ __('adminstaticword.Term') }}" data-next-url="{{route('ajax.getCourseByTermOrUniversityProgram')}}" data-allow-clear="true" data-next-id="course_id">
+              <option value="">{{__('adminstaticword.Select')}} {{__('adminstaticword.Term')}}</option>
+              @foreach($terms as $term)
+              <option value="{{$term->term_id}}">{{$term->term_name}}</option>
+              @endforeach
+            </select>
+				  </div>		
+
+            <div class="col-md-4 col-sm-12 mb-3"> {{-- data-next-url="{{route('announcement.getCourseByProgramNew')}}" --}}
               <div class="form-group">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.Program') }} </label>
-                <select id="university_program_id" name="university_program_id" class="form-select filter_multi select2 select2-hidden-accessible" data-next-url="{{route('announcement.getCourseByProgramNew')}}" data-allow-clear="true" data-next-id="course_id" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Program') }}" >
+                <select id="university_program_id" name="university_program_id" class="form-select filter_multi select2 select2-hidden-accessible" data-next-url="{{route('ajax.getCourseByTermOrUniversityProgram')}}" data-allow-clear="true" data-next-id="course_id" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Program') }}" >
                   <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Program') }}</option>
                   @if(isset($row) && $row->university_program_id)
                   @foreach($university_program as $prog)
@@ -93,19 +103,39 @@
               </div>
             </div>
 
+
+
+
             <div class="col-md-4 col-sm-12 mb-3">
               <div class="form-group">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.Course') }} </label>
                 <select id="course_id" name="course_id" class="form-select filter_multi select2 select2-hidden-accessible" data-next-url="{{route('ajax.getSectionListByCourse')}}" data-allow-clear="true" data-next-id="section_id" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Course') }}" data-next-value="{{isset($row) ? $row->section_id : ''}}">
                   <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Course') }}</option>
                   @if(isset($row) && $row->course_id)
-                  @foreach($university_program_course as $uni_prog)
-                    <option value="{{$uni_prog->course_id}}" {{ (!empty($row->course_id) && $uni_prog->course_id==$row->course_id) ? 'selected' : ''}}>{{$uni_prog->course_name}}</option>
-                  @endforeach
+
+                    @if(isset($university_program_course) && $university_program_course->isNotEmpty())
+                      @foreach($university_program_course as $uni_prog)
+                        <option value="{{$uni_prog->course_id}}" {{ (!empty($row->course_id) && $uni_prog->course_id==$row->course_id) ? 'selected' : ''}}>{{$uni_prog->course_name}}</option>
+                      @endforeach
+
+                    @else
+                      @foreach($course_list as $crs)
+
+                        <option value="{{$crs->id}}" {{ (!empty($row->course_id) && $crs->id==$row->course_id) ? 'selected' : ''}}>{{$crs->title}}</option>
+
+                      @endforeach
+
+                    @endif
+
+
                   @endif
                 </select>
               </div>
             </div>
+
+
+
+
             <div class="col-md-4 col-sm-12 mb-3">
               <div class="form-group">
                 <label for="course_code" class="form-label">{{ __('adminstaticword.Section') }} </label>

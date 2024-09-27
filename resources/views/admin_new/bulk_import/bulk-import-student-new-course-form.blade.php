@@ -8,9 +8,23 @@
           <input type="hidden" name="section_id" id="section_id">
 
           <div class="col-md-6 mb-2">
+            <label class="form-label" for="formValidationName"> Term <span class="text-danger">*</span> 
+            <i class="ti ti-help text-muted ti-xs" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="Searching Parameter Only" data-bs-original-title="Searching Parameter Only" aria-describedby="tooltip587254"></i>
+            </label>
+            <div class="form-group">
+              <select id="term_id" data-id="term_id" name="term_id" class="form-select filter_multi select2" data-allow-clear="true" data-placeholder="All {{ __('adminstaticword.Term') }}" data-next-url="{{route('ajax.getCourseByTermOrUniversityProgram')}}" data-allow-clear="true" data-next-id="program_course_id">
+              <option value="">{{__('adminstaticword.Select')}} {{__('adminstaticword.Term')}}</option>
+              @foreach($terms as $term)
+              <option value="{{$term->term_id}}">{{$term->term_name}}</option>
+              @endforeach
+            </select>
+            </div>
+          </div>
+
+          <div class="col-md-6 mb-2">
             <label class="form-label" for="formValidationName"> Program <span class="text-danger">*</span> </label>
             <div class="form-group">
-              <select id="university_program_id" data-url="{{route('ajax.getCourseByProgram')}}" name="university_program_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Program') }}"  data-row="1"  required>
+              <select id="university_program_id" name="university_program_id" class="form-select filter_multi select2" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Program') }}"  data-row="1" data-next-url="{{route('ajax.getCourseByTermOrUniversityProgram')}}" data-next-id="program_course_id"   required>
                 <option value="">Select {{ __('adminstaticword.Program') }}</option>
                 @foreach($programs as $row)
                   <option value="{{$row->university_program_id}}" >{{$row->name}}</option>
@@ -27,7 +41,7 @@
             </div>
           </div>
 
-          <div class="col-md-12 mb-2">
+          <div class="col-md-6 mb-2">
             <label class="form-label" for="formValidationName"> Section <span class="text-danger">*</span> </label>
             <div class="form-group">
               <select id="course_section_id" name="course_section_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Section') }}"  data-row="1">

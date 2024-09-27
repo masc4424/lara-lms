@@ -46,20 +46,29 @@ class Course extends Model
     public Static function getClientCourse()
     {
         $client_id = Auth::User()->client_id;
+        $user_id = Auth::User()->id;
 
         $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
 
 
         $result = Course::join('adm_trn_term','adm_trn_term.term_id','courses.term_id')
+                ->join('adm_mst_university_program_course as upc','upc.mst_courses_id','courses.mst_courses_id')
+                
+                ->join('adm_mst_university_program as up','up.university_program_id','upc.university_program_id')
+                ->leftJoin('adm_trn_course_user as cu','cu.course_id','courses.id')
+                ->leftJoin('adm_mst_program as p','p.program_id','courses.program_id');
 
-                          ->join('adm_mst_university_program_course as upc','upc.mst_courses_id','courses.mst_courses_id')
-                          
-                          ->join('adm_mst_university_program as up','up.university_program_id','upc.university_program_id')
-                          ->leftJoin('adm_trn_course_user as cu','cu.course_id','courses.id')
-                          ->leftJoin('adm_mst_program as p','p.program_id','courses.program_id')
-                          ->leftJoin('users as u','cu.user_id','u.id')
-                          ->where('courses.client_id', '=' , Auth::User()->client_id)
-                          ->where('adm_trn_term.is_active','y');
+                if(Auth::User()->user_type == 't'){
+                    $result = $result->join('users as u','cu.user_id','u.id');
+                    $result = $result->where('cu.user_id', $user_id);
+                } else {
+                    $result = $result->leftJoin('users as u','cu.user_id','u.id');
+                }
+                
+                $result->where('courses.client_id', '=' , $client_id)
+                ->where('adm_trn_term.is_active','y');
+
+                
 
         if(!empty($parentChildAccount))
         {
@@ -471,6 +480,52 @@ class Course extends Model
         ->select('courses.title','courses.id')->get();
         return $courses;
     }
+
+
+    public Static function getCourseByTermOrUniversityProgram($university_program_id = null,$term_id = null)
+    {
+        $client_id = Auth::User()->client_id;
+        $user_id = Auth::User()->id;
+
+        $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+
+
+        $result = Course::join('adm_trn_term','adm_trn_term.term_id','courses.term_id')
+            ->join('adm_mst_university_program_course as upc','upc.mst_courses_id','courses.mst_courses_id')
+            
+            ->join('adm_mst_university_program as up','up.university_program_id','upc.university_program_id')
+            ->leftJoin('adm_trn_course_user as cu','cu.course_id','courses.id')
+            ->leftJoin('adm_mst_program as p','p.program_id','courses.program_id');
+            if(Auth::User()->user_type == 't'){
+                $result = $result->join('users as u','cu.user_id','u.id');
+                $result = $result->where('cu.user_id', $user_id);
+            } else {
+                $result = $result->leftJoin('users as u','cu.user_id','u.id');
+            }
+            $result = $result->where('courses.client_id', '=' , Auth::User()->client_id);
+            
+
+            if($university_program_id){
+                $result = $result->where('up.university_program_id',$university_program_id);
+            }
+            if($term_id){
+                $result = $result->where('courses.term_id',$term_id);
+            } else {
+                $result = $result->where('adm_trn_term.is_active','y');
+            }
+
+            
+
+            if(!empty($parentChildAccount))
+            {
+            $result = $result->whereIn('up.academic_struct_id',$parentChildAccount);
+            }
+            $result = $result->groupBy('courses.id')->pluck('courses.title','courses.id')->all();
+
+        return $result;
+
+    }
+
 
 
 
