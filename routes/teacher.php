@@ -119,6 +119,10 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 
 		});
 
+		Route::prefix('co_po')->group(function (){
+			Route::any('/{id}','CourseCoPoController@index')->name('teacher.course.copo');
+			Route::any('/co_po_edit/{id}','CourseCoPoController@co_po_edit')->name('teacher.course.co_po_edit');
+		});
 
 
 

@@ -974,9 +974,9 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
                 Route::any('/delete/{id}','CourseSectionController@delete_section')->name('course.delete_section');
             });
 
-            Route::prefix('co-po')->group(function (){
-                Route::any('/{id}','CourseCoPoController@index')->name('course.copo')->where('id', '[0-9]+');
-            });
+            
+            Route::any('/co_po/{id}','CourseCoPoController@index')->name('course.copo')->where('id', '[0-9]+');
+            Route::any('/co_po_edit/{id}','CourseCoPoController@co_po_edit')->name('course.co_po_edit');
 
             Route::prefix('examination')->group(function (){
                 Route::any('/{id}','CourseExaminationController@index')->name('course.examination');

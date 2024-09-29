@@ -326,7 +326,7 @@ function btnEnableDisable(currentTab)
           if(response.error) {
             toastr.error(response.error);
           } else {
-            loadDT(dt_ajax_table, config);
+            //loadDT(dt_ajax_table1, config1);
             Swal.fire({
               title: response.success,
               text:  response.success_details,
@@ -338,7 +338,8 @@ function btnEnableDisable(currentTab)
             }).then(function() {
               if(response.success)
               {
-                // window.location = response.redirect_url;
+                //loadDT(dt_ajax_table1, config1);
+                 window.location = response.redirect_url;
               }
               
             });

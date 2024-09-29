@@ -750,7 +750,8 @@ class UniversityProgramController extends Controller
 
   public function po(Request $request,$university_program_id)
   {
-    $this->data['is_new'] = 'new';
+    //$this->data['is_new'] = 'new';
+    $this->data['is_new'] = PoProgramModel::where('university_program_id',$university_program_id)->count() ? 'assing' : 'new';
 
     $this->data['dt_ajax_url'] = route('program.pso.getPSOExamAjax',$university_program_id);
     $this->data['dt_ajax_url_new'] = route('program.pso.newPOExamAjax',$university_program_id);
@@ -820,7 +821,14 @@ class UniversityProgramController extends Controller
               $data_pro = PoProgramModel::create($input);
           }
 
-          return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>'PSO']), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$request->name])]);
+          return \Response::json(
+            [
+              'status' => 'true', 
+              'success'=> trans('flash.Added',['module'=>'PSO']), 
+              'success_details'=> trans('flash.AddedSuccessfully',['title'=>$request->name]),
+              'redirect_url' => route('program.po',$university_program_id)
+            ]
+          );
         }
         catch(Exception $e) {
           DB::rollback(); 
