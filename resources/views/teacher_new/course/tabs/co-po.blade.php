@@ -40,13 +40,26 @@
               </tr>
               @endforeach
  
-            {{--<tr class="bg-label-primary">
+                <tr class="bg-label-primary">
                   <td width="10%" class="text-center">Average</td>
-                  <td width="10%" class="text-center">-</td>
-                </tr>!--}}
+                  @foreach($value['po'] as $key_avg=>$po_avg)
+                  <td width="10%" class="text-center">
+                    @if(array_key_exists($po_avg, $result[$key]['evarage']) && !empty($result[$key]['evarage']))
+                      {{round($result[$key]['evarage'][$po_avg]/$result[$key]['total_row'][$po_avg],2)}}
+                    @else
+                      --
+                    @endif
+                  </td>
+                  @endforeach
+                </tr>
               
             </tbody>
           </table>
+
+          <div class="col-12"> 
+            <a href="{{route('teacher.course.co_po_edit',[$id,$key])}}" class="btn btn-primary mt-2 mb-3 waves-effect waves-light float-end" data-title="Edit">Edit
+            </a>
+          </div>
 
         </div>
       </div>
@@ -56,10 +69,6 @@
   @endforeach
 </div>
 @if(count($result1) > 0)
-<div class="col-12">
-<a href="{{route('teacher.course.co_po_edit',$id)}}" class="btn btn-primary mt-3 waves-effect waves-light float-end" data-title="Edit">Edit
-</a>
-</div>
 @endif
 @section('scripts')
 @endsection

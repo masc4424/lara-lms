@@ -36,6 +36,9 @@ class CourseOutcomesController extends Controller
                 ->where('upc.is_active', '=', 'y');
         })
         ->join('adm_mst_university_program as up', 'up.university_program_id', '=', 'upc.university_program_id')
+
+        ->join('adm_tran_program_student as ps', 'ps.university_program_id', '=', 'up.university_program_id')
+
         ->join('adm_mst_po_account as poa', 'poa.academic_struct_id', '=', 'up.academic_struct_id')
         ->join('adm_mst_po as po', function ($join) {
             $join->on('po.po_id', '=', 'poa.po_id')
@@ -62,6 +65,8 @@ class CourseOutcomesController extends Controller
         ->where('poa.client_id', '=', Auth::User()->client_id)
 
         ->where('poa.client_id', '=', Auth::User()->client_id)
+
+        ->where('ps.user_id',Auth::User()->id)
 
         ->where('c.id', '=', $id)
         ->select(
@@ -92,6 +97,11 @@ class CourseOutcomesController extends Controller
           $result[$value->university_program_id]['po'][]=$value->po_name;
           $result[$value->university_program_id]['co'][]=$value->co_name;
           $result[$value->university_program_id]['co_po'][$value->co_name][$value->po_name]=$value->points;
+
+          $result[$value->university_program_id]['evarage'][$value->po_name]= isset($result[$value->university_program_id]['evarage'][$value->po_name]) ? $result[$value->university_program_id]['evarage'][$value->po_name] + $value->points : 0 + $value->points;
+
+          $result[$value->university_program_id]['total_row'][$value->po_name]= isset($result[$value->university_program_id]['total_row'][$value->po_name]) ? $result[$value->university_program_id]['total_row'][$value->po_name] + 1 : 0 + 1;
+
           $result[$value->university_program_id]['co_description'][]=$value->co_description;
           $result[$value->university_program_id]['po_description'][]=$value->po_description;
         }
@@ -101,6 +111,11 @@ class CourseOutcomesController extends Controller
           $result1[$key]['program'] = array_unique($result[$key]['program']);
           $result1[$key]['po'] = array_unique($result[$key]['po']);
           $result1[$key]['co'] = array_unique($result[$key]['co']);
+
+          $result1[$key]['evarage'] = $result[$key]['evarage'];
+
+          $result1[$key]['total_row'] = $result[$key]['total_row'];
+
           $result1[$key]['co_description'] = array_unique($result[$key]['co_description']);
           $result1[$key]['po_description'] = array_unique($result[$key]['po_description']);
 

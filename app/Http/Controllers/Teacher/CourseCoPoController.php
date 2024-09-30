@@ -92,6 +92,12 @@ class CourseCoPoController extends Controller
           $result[$value->university_program_id]['po'][]=$value->po_name;
           $result[$value->university_program_id]['co'][]=$value->co_name;
           $result[$value->university_program_id]['co_po'][$value->co_name][$value->po_name]=$value->points;
+
+
+          $result[$value->university_program_id]['evarage'][$value->po_name]= isset($result[$value->university_program_id]['evarage'][$value->po_name]) ? $result[$value->university_program_id]['evarage'][$value->po_name] + $value->points : 0 + $value->points;
+
+          $result[$value->university_program_id]['total_row'][$value->po_name]= isset($result[$value->university_program_id]['total_row'][$value->po_name]) ? $result[$value->university_program_id]['total_row'][$value->po_name] + 1 : 0 + 1;
+
           $result[$value->university_program_id]['co_description'][]=$value->co_description;
           $result[$value->university_program_id]['po_description'][]=$value->po_description;
         }
@@ -101,6 +107,11 @@ class CourseCoPoController extends Controller
           $result1[$key]['program'] = array_unique($result[$key]['program']);
           $result1[$key]['po'] = array_unique($result[$key]['po']);
           $result1[$key]['co'] = array_unique($result[$key]['co']);
+
+          $result1[$key]['evarage'] = $result[$key]['evarage'];
+
+          $result1[$key]['total_row'] = $result[$key]['total_row'];
+
           $result1[$key]['co_description'] = array_unique($result[$key]['co_description']);
           $result1[$key]['po_description'] = array_unique($result[$key]['po_description']);
 
@@ -116,7 +127,7 @@ class CourseCoPoController extends Controller
         return view(view_teacher.'.course.form', $this->data);
     }
 
-    public function co_po_edit(Request $request, $id)
+    public function co_po_edit(Request $request, $id, $university_program_id)
     {
 
         $this->data['row'] = Course::find($id);
@@ -234,6 +245,7 @@ class CourseCoPoController extends Controller
             $join->on('co_po.co_id', '=', 'co.co_id')
                 ->on('co_po.po_program_id', '=', 'pop.po_program_id');
         })
+        ->where('pop.university_program_id', $university_program_id)
         ->where('c.client_id', '=', Auth::User()->client_id)
 
         ->where('po.client_id', '=', Auth::User()->client_id)
@@ -291,6 +303,8 @@ class CourseCoPoController extends Controller
         $this->data['result1']=$result1;
         //dd($this->data['result1']);
         $this->data['result']=$result;
+
+        $this->data['university_program_id'] = $university_program_id;
 
         $this->data['title'] = __('adminstaticword.copo');
         $this->data['custom_js'] = 'course_pages.js';

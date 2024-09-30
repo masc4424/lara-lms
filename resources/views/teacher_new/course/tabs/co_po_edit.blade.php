@@ -2,7 +2,7 @@
   <div class="col-md">
     @php $i = 1; @endphp
     @foreach($result1 as $key=>$value)
-    <form method="post" action="{{route('teacher.course.co_po_edit',$id)}}" enctype="multipart/form-data">
+    <form method="post" action="{{route('teacher.course.co_po_edit',[$id,$university_program_id])}}" enctype="multipart/form-data">
     {{ csrf_field() }}  
       <div class="accordion stick-top mt-3" id="accordionStyle{{$key}}">      
         <div class="accordion-item card active ">

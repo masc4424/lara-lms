@@ -43,10 +43,18 @@
               </tr>
               @endforeach
  
-            {{--<tr class="bg-label-primary">
+                <tr class="bg-label-primary">
                   <td width="10%" class="text-center">Average</td>
-                  <td width="10%" class="text-center">-</td>
-                </tr>!--}}
+                  @foreach($value['po'] as $key_avg=>$po_avg)
+                  <td width="10%" class="text-center">
+                    @if(array_key_exists($po_avg, $result[$key]['evarage']) && !empty($result[$key]['evarage']))
+                      {{round($result[$key]['evarage'][$po_avg]/$result[$key]['total_row'][$po_avg],2)}}
+                    @else
+                      --
+                    @endif
+                  </td>
+                  @endforeach
+                </tr>
               
             </tbody>
           </table>
