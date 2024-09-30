@@ -130,7 +130,7 @@ class CourseCoPoController extends Controller
         return view(view_admin.'.course.form', $this->data);
     }
 
-    public function co_po_edit(Request $request, $id)
+    public function co_po_edit(Request $request, $id, $university_program_id)
     {
 
         $this->data['row'] = Course::find($id);
@@ -249,6 +249,7 @@ class CourseCoPoController extends Controller
             $join->on('co_po.co_id', '=', 'co.co_id')
                 ->on('co_po.po_program_id', '=', 'pop.po_program_id');
         })
+        ->where('pop.university_program_id', $university_program_id)
         ->where('c.client_id', '=', Auth::User()->client_id)
 
         ->where('po.client_id', '=', Auth::User()->client_id)
@@ -306,6 +307,8 @@ class CourseCoPoController extends Controller
         $this->data['result1']=$result1;
         //dd($this->data['result1']);
         $this->data['result']=$result;
+
+        $this->data['university_program_id'] = $university_program_id;
 
         $this->data['title'] = __('adminstaticword.copo');
         $this->data['custom_js'] = 'course_pages.js';
