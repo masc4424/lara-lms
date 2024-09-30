@@ -250,7 +250,7 @@
     function checkMailConfiguration($key)
     {
       $response = "n";
-      $settingsVariable = DB::table('adm_client_settings_value')->where('client_id',Auth::user()->client_id);
+      $settingsVariable = DB::table('adm_client_settings_value')->where('client_id', Auth::user()->client_id);
       if($settingsVariable->exists()) {
         $response = (string)$settingsVariable->first()->{$key};
       }
