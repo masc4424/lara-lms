@@ -56,6 +56,10 @@ class ClientSettingsValueController extends Controller
           'user_img_sync_with_ai' => isset($request->user_img_sync_with_ai) ? 'y' : 'n',
           'user_attendance_with_ai' => isset($request->user_attendance_with_ai) ? 'y' : 'n',
           'ckeditor_image_upload_as_base64' => isset($request->ckeditor_image_upload_as_base64) ? 'y' : 'n',
+          'enable_s3_configuration' => isset($request->enable_s3_configuration) ? 'y' : 'n',
+          's3_bucket_name' => $request->s3_bucket_name,
+          's3_url' => $request->s3_url,
+
           'client_id'=>Auth::User()->client_id,
           'is_active'=>'y',
           'created_by'=>Auth::User()->id          
