@@ -54,6 +54,8 @@ class CourseQuizzesController extends Controller
         'cs.course_structure_id',
         'e.duration',
         'cscs.course_structure_content_session_id',
+        'cc.media_title',
+        'cc.media_content',
 
         DB::raw("
             CASE 
@@ -82,16 +84,13 @@ class CourseQuizzesController extends Controller
         ->addColumn('action', function($row){
             $btn = '<div class="d-inline-block">
                     <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
-                    <div class="dropdown-menu dropdown-menu-end m-0">    
-
+                    <div class="dropdown-menu dropdown-menu-end m-0">'; 
+                      
+                      $btn .= '<a href="'.Route("myexams.preprocessing",["slug" => str_slug($row->media_title),"id" => $row->media_content]).'" class="dropdown-item">Start Exam</a>
                       <div class="dropdown-divider"></div>
-
-                      <a href="'.route('course_contain_exam_setup.edit', [$row->examination_id,$row->course_id,$row->course_structure_id]).'" class="dropdown-item btn btn-primary">Start Exam</a>
-
-
-
-                      <div class="dropdown-divider"></div>
-                      <form class="form-delete" id="form_delete_'.$row->examination_id.'" data-title="'.$row->exam_name.'" action="'.route("course.delete_content",[$row->course_id, $row->course_structure_content_session_id]).'" method="post">
+                      ';
+                    
+                      $btn .= '<form class="form-delete" id="form_delete_'.$row->examination_id.'" data-title="'.$row->exam_name.'" action="'.route("course.delete_content",[$row->course_id, $row->course_structure_content_session_id]).'" method="post">
                       '.csrf_field().'
                       <button type="submit" class="dropdown-item text-danger">Delete</button>
                       </form>

@@ -21,7 +21,7 @@
     <table class="datatables-ajax table">
       <thead>
         <tr>
-          <th>{{ __('adminstaticword.Exam') }}</th>          
+          <th>{{ __('adminstaticword.Quiz') }}</th>          
           <th>{{ __('adminstaticword.Status') }}</th>
           <th class="text-center">{{ __('adminstaticword.Action') }}</th>
         </tr>

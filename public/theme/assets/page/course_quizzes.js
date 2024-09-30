@@ -8,7 +8,7 @@ $(function () {
     var config = {
       url: ajaxQuizsUrl,
       language: {
-        searchPlaceholder: "Search page here",
+        searchPlaceholder: "Search quiz here",
       },
       columns: [
         {data: 'exam_name', name: 'exam_name', width: '40%'},
@@ -16,10 +16,30 @@ $(function () {
         {data: 'action', name: 'action', width: '20%', orderable: false, searchable: false, className: "text-center"}
       ],
       columnDefs: [
+        {
+          targets: 1,
+          render: function (data, type, full, meta) {
+            var $status_number = full['exam_scheduled_status'];
+            var $status = {
+              'yet_to_start': { title: 'Yet to Start', class: ' bg-label-warning' },
+              'resume_exam': { title: 'Resume', class: ' bg-label-warning' },
+              'upcoming': { title: 'Upcoming', class: ' bg-label-primary' },
+              'completed': { title: 'Completed', class: ' bg-label-success' },
+              'expired': { title: 'Expired', class: ' bg-label-danger' },
+              'upcoming': { title: 'Upcoming', class: ' bg-label-warning' },
+            };
+            if (typeof $status[$status_number] === 'undefined') {
+              return data;
+            }
+            return (
+              '<span class="badge ' + $status[$status_number].class + '">' + $status[$status_number].title + '</span>'
+            );
+          }
+        },
         { 
           targets: 2, 
           orderable:  false
-        }
+        },
       ],
       order: []
     };
