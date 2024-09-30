@@ -164,6 +164,7 @@ var ajaxAnnouncementUrl = "{{route('course.announcement',$row->id)}}";
 var ajaxUpdateStatusUrl = "{{route('course.change_status')}}";
 var ajaxCreateSectionUrl = "{{route('course.create_section',$row->id)}}";
 var sectionRow = {!!isset($course_users) ? count($course_users) : 0!!};
+var ajaxQuizsUrl = "{{route('course.quizzes',$row->id)}}";
 
 
 $(document).on('click', '.img-upload', function() {
