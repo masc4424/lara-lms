@@ -1687,9 +1687,10 @@ class UserController extends Controller
             ->join('roles as r', DB::raw('BINARY r.name'), '=', DB::raw('BINARY users.last_login_role')) // Modified by AMIT
             ->join('adm_trn_client_role as cr', 'cr.client_role_id', '=', 'r.client_role_id')
             ->join('adm_tran_academic_struct as ats', 'ats.academic_struct_id', '=', 'users.last_login_auth_struct')
-            ->where('users.id', Auth::User()->id)->first();
+            ->where('users.id', Auth::User()->id);
             if($result->count() > 0)
             {
+              $result = $result->first();
               Session::put('current_role', $result->role_name);
               Session::put('current_academic_struct', $result->name);                           
             }
