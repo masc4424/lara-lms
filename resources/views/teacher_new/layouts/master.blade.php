@@ -8,7 +8,7 @@ $met = App\Setting::first();
 $client_info = App\ClientModel::getPerInfo();
 @endphp
 
-<html lang="en" class="light-style layout-navbar-fixed layout-menu-collapsed layout-menu-fixed" @if (in_array($language,$rtl)) dir="rtl" @endif data-theme="1" data-assets-path='{{asset(theme)}}' data-template="vertical-menu-template-no-customizer">
+<html lang="en" class="light-style layout-navbar-fixed @if(View::hasSection('hasCollapsedMenu')) @yield('hasCollapsedMenu') @endif layout-menu-fixed" @if (in_array($language,$rtl)) dir="rtl" @endif data-theme="1" data-assets-path='{{asset(theme)}}' data-template="vertical-menu-template-no-customizer">
   <head>
     <meta name="csrf-token" content="{{csrf_token()}}">
     <meta charset="utf-8" />
@@ -524,6 +524,7 @@ $client_info = App\ClientModel::getPerInfo();
       var APP_ROUTES = {
         'accountLevel': '{{ route("academic_structure.level.index","id") }}',
       };
+      var maxFileUploadSize = {{MAX_FILE_UPLOAD_SIZE}};
     </script>
     <script src='{{asset(theme."assets/js/main.js?v=".time())}}'></script>
     <script src='{{asset(theme."assets/vendor/libs/tagify/tagify.js")}}'></script>
