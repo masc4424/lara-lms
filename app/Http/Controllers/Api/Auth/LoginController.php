@@ -44,7 +44,7 @@ class LoginController extends BaseController
 			try {
 				if($this->client->id == $request->client_id && $this->client->secret == $request->client_secret)
 				{
-					$authUser = User::where('email', $request->emailId)->where('is_deleted', 'n')->first(['id','fname','mname','lname','mobile','dob','email','user_img','created_at','status','user_type_mobile','email_verified_at']);
+					$authUser = User::where('email', $request->emailId)->where('is_deleted', 'n')->first(['id','fname','mname','lname','mobile','dob','email','user_img','created_at','status','user_type_mobile','email_verified_at','client_id']);
 					//dd($authUser);
 					if(isset($authUser) && $authUser->status == 0)
 					{
@@ -58,6 +58,9 @@ class LoginController extends BaseController
 
 							if($authUser->email_verified_at != NULL)
 							{
+
+								$ai_attendance = DB::table('adm_client_settings_value')->where('client_id', $authUser->client_id)->first()->user_attendance_with_ai;
+
                 $role = null;
                 $userRole = User::select('users.last_login_role_mobile', 'cr.role_name','r.id as role_id','users.last_login_auth_struct_mobile')
                               ->join('roles as r', DB::raw('BINARY r.name'), '=', DB::raw('BINARY users.last_login_role_mobile'))
@@ -73,7 +76,8 @@ class LoginController extends BaseController
                 }
 								$request->request->add([
                   'user_type_mobile' => $authUser->user_type_mobile != NULL ? $authUser->user_type_mobile : 's',
-                  'role'  => $role
+                  'role'  => $role,
+                  'AIFaceAttendance' => $ai_attendance
                 ]);
 								Token::where('user_id', $authUser->id)->where('client_id', $this->client->id)->delete();
 								RefreshToken::whereNotIn('access_token_id',function($query) {
