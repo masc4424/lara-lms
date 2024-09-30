@@ -146,18 +146,8 @@
                 <div class="list-group">
                   <label class="list-group-item">
                     <input class="form-check-input me-1" type="checkbox" name="enable_s3_configuration" value="1" @if(isset($settings->enable_s3_configuration) && ($settings->enable_s3_configuration =='y')) checked @endif>
-                    Enable S3 Configuration
+                    Enable S3 Configuration for Filesystem
                   </label>
-                  <div class="list-group-item d-flex align-items-center">
-                    <label class="me-2 mb-0" style="min-width: 150px;">S3 Bucket Name</label>
-                    <input class="form-control rounded border-secondary" type="text" name="s3_bucket_name" 
-                      value="{{ isset($settings->s3_bucket_name) ? $settings->s3_bucket_name : '' }}" placeholder="Enter S3 Bucket Name">
-                  </div>
-                  <div class="list-group-item d-flex align-items-center">
-                    <label class="me-2 mb-0" style="min-width: 150px;">S3 URL</label>
-                    <input class="form-control rounded border-secondary" type="text" name="s3_url" 
-                      value="{{ isset($settings->s3_url) ? $settings->s3_url : '' }}" placeholder="Enter S3 URL">
-                  </div>
                 </div>
               </div>
             </div>
