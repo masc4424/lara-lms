@@ -976,7 +976,7 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
 
             
             Route::any('/co_po/{id}','CourseCoPoController@index')->name('course.copo')->where('id', '[0-9]+');
-            Route::any('/co_po_edit/{id}','CourseCoPoController@co_po_edit')->name('course.co_po_edit');
+            Route::any('/co_po_edit/{id}/{university_program_id}','CourseCoPoController@co_po_edit')->name('course.co_po_edit');
 
             Route::prefix('examination')->group(function (){
                 Route::any('/{id}','CourseExaminationController@index')->name('course.examination');

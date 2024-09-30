@@ -51,6 +51,11 @@
             </tbody>
           </table>
 
+           <div class="col-12"> 
+            <a href="{{route('course.co_po_edit',[$id,$key])}}" class="btn btn-primary mt-2 mb-3 waves-effect waves-light float-end" data-title="Edit">Edit
+            </a>
+          </div>
+
         </div>
       </div>
     </div>
@@ -58,7 +63,5 @@
   @php $i++ @endphp
   @endforeach
 </div>
-<a href="{{route('course.co_po_edit',$id)}}" class="btn btn-primary waves-effect waves-light mt-3 float-end" data-title="Edit">Edit
-</a>
 @section('scripts')
 @endsection
