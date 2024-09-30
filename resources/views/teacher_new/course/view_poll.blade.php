@@ -16,15 +16,15 @@
       <div class="card">
         <div class="card-header">
           <div class="d-flex justify-content-between">
-            <div><a href="{{route('teacher.course.content',$row->id)}}"><i class="ti ti-arrow-left ti-sm me-2"></i></a></div>
-            <div class="d-flex justify-content-center">
-              <a class="prev-poll" href="jvascript:void(0);"><i class="ti ti-chevron-left ti-sm"></i></a>
-              <div class="current-poll px-3">{{$key+1}}/{{$pollTotalQuestions}}</div>
-              <a class="next-poll" href="jvascript:void(0);"><i class="ti ti-chevron-right ti-sm"></i></a>
-            </div>
+            <div><a href="{{route('teacher.course.content',$row->id)}}"><i class="ti ti-arrow-left ti-sm me-2"></i></a></div>           
             <div>
               {!!$content_navigation!!}
             </div>
+          </div>
+          <div class="d-flex justify-content-center">
+            <a class="prev-poll" href="jvascript:void(0);"><i class="ti ti-chevron-left ti-sm"></i></a>
+            <div class="current-poll px-3">{{$key+1}}/{{$pollTotalQuestions}}</div>
+            <a class="next-poll" href="jvascript:void(0);"><i class="ti ti-chevron-right ti-sm"></i></a>
           </div>
         </div>
         <div class="card-body">
