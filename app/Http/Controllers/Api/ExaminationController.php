@@ -514,4 +514,26 @@ class ExaminationController extends BaseController
 
 	 	dd($result);
 	}*/
+
+	public function getExamLeaderboard(Request $request){
+		if(!$this->validateClient($this->client))
+		{
+			return $this->sendError('Invalid Client ID or Secret', 401);
+		}
+		try {
+			$examId = $request->examId;
+			$exam_data = ExaminationModel::getAdminResult($examId);
+
+			$this->data = $exam_data; 
+			return $this->sendResponse($this->data,'', 'array');
+
+		} catch(Exception $e) {
+			return $this->sendError('Forbidden', 403);
+		} 
+
+		
+	}
+
+
+
 }
