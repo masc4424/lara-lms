@@ -704,15 +704,15 @@ class CourseMasterController extends Controller
                 
                 ->addColumn('action', function($row) {
                   $btn = '<div class="d-inline-block">
-                          <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
-                          <div class="dropdown-menu dropdown-menu-end m-0">';
+                          <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>';
+                      //     $btn .='<div class="dropdown-menu dropdown-menu-end m-0">';
 
                         //  $btn .='<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->co_id.'" data-action="'.route('course.co.change_status_co').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>';
 
-                          $btn.= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->co_id.'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Publish" : "Unpublish").'</a>';
+                     //     $btn.= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->co_id.'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Publish" : "Unpublish").'</a>';
 
 
-                        $btn .='</div>';
+                    //    $btn .='</div>';
 
                   $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route('course.co.edit_co',$row->co_id).'" ><i class="text-primary ti ti-pencil"></i></a>';
 
