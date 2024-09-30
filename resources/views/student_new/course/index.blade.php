@@ -25,6 +25,9 @@
 
 
 <div class="row g-2 mb-2">
+    <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
+      <h5 class="card-header">Course</h5>   
+    </div>
   <div class="accordion mt-2" id="accordionExample">
     <div class="card accordion-item">
       <h2 class="accordion-header" id="headingTwo">
