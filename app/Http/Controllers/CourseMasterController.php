@@ -699,7 +699,7 @@ class CourseMasterController extends Controller
                     return $row->name;
                 })
                 ->addColumn('detail', function ($row) {
-                    return $row->description;
+                    return '<div class="truncate_co_details">'.$row->description.'</div>';
                 })
                 
                 ->addColumn('action', function($row) {
@@ -721,13 +721,15 @@ class CourseMasterController extends Controller
                   return $btn;
                 })
 
-                ->rawColumns(['action'])
+                ->rawColumns(['action','detail'])
                 ->make(true);
 
         } catch (Exception $e) {
             return null;
         }
     } else {
+        $course = MstCourse::findOrFail($course_id);
+        $this->data['course'] = $course;
         $this->data['course_id'] = $course_id;
         return view(view_admin.'.course.tabs.course_outcomes',$this->data);
       }

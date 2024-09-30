@@ -12,9 +12,9 @@ $(function () {
       },
       columns: [
         {data: 'co_id', name: 'co_id', width: '5%'},
-        {data: 'co_number', name: 'co_number', width: '5%'},
-        {data: 'detail', name: 'detail', width: '15%'},
-        {data: 'action', name: 'action', width: '10%', orderable: false, searchable: false, className: "text-center"}
+        {data: 'co_number', name: 'co_number', width: '15%'},
+        {data: 'detail', name: 'detail', width: '60%'},
+        {data: 'action', name: 'action', width: '20%', orderable: false, searchable: false, className: "text-center"}
       ],
       columnDefs: [
         {
