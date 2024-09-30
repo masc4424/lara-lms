@@ -75,7 +75,9 @@ class CourseCoPoController extends Controller
             'co.name as co_name',
             'co.co_id',
             'pop.po_program_id',
-            'co_po.points'
+            'co_po.points',
+            'co.description as co_description',
+            'po.description as po_description'
         )
         ->get();
 
@@ -90,6 +92,8 @@ class CourseCoPoController extends Controller
           $result[$value->university_program_id]['po'][]=$value->po_name;
           $result[$value->university_program_id]['co'][]=$value->co_name;
           $result[$value->university_program_id]['co_po'][$value->co_name][$value->po_name]=$value->points;
+          $result[$value->university_program_id]['co_description'][]=$value->co_description;
+          $result[$value->university_program_id]['po_description'][]=$value->po_description;
         }
         foreach($result as $key=>$value)
         {
@@ -97,7 +101,8 @@ class CourseCoPoController extends Controller
           $result1[$key]['program'] = array_unique($result[$key]['program']);
           $result1[$key]['po'] = array_unique($result[$key]['po']);
           $result1[$key]['co'] = array_unique($result[$key]['co']);
-
+          $result1[$key]['co_description'] = array_unique($result[$key]['co_description']);
+          $result1[$key]['po_description'] = array_unique($result[$key]['po_description']);
 
         }
         $this->data['result1']=$result1;
@@ -251,7 +256,9 @@ class CourseCoPoController extends Controller
             'co.name as co_name',
             'co.co_id',
             'pop.po_program_id',
-            'co_po.points'
+            'co_po.points',
+            'co.description as co_description',
+            'po.description as po_description'
         )
         ->get();
 
@@ -266,6 +273,8 @@ class CourseCoPoController extends Controller
           $result[$value->university_program_id]['po'][]=$value->po_name;
           $result[$value->university_program_id]['co'][]=$value->co_name;
           $result[$value->university_program_id]['co_po'][$value->co_name][$value->po_name]=$value->points;
+          $result[$value->university_program_id]['co_description'][]=$value->co_description;
+          $result[$value->university_program_id]['po_description'][]=$value->po_description;
         }
         foreach($result as $key=>$value)
         {
@@ -273,7 +282,8 @@ class CourseCoPoController extends Controller
           $result1[$key]['program'] = array_unique($result[$key]['program']);
           $result1[$key]['po'] = array_unique($result[$key]['po']);
           $result1[$key]['co'] = array_unique($result[$key]['co']);
-
+          $result1[$key]['co_description'] = array_unique($result[$key]['co_description']);
+          $result1[$key]['po_description'] = array_unique($result[$key]['po_description']);
           
         }
 
