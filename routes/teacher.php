@@ -119,9 +119,15 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 
 		});
 
+		Route::prefix('quizzes')->group(function (){
+	        Route::any('/{id}','CourseQuizzesController@index')->name('teacher.course.quizzes');
+	        
+	    });
 
-
-
+	    Route::prefix('assignment')->group(function (){
+	        Route::any('/{id}','CourseAssignmentController@index')->name('teacher.course.assignment');
+	        
+	    });
 		
 		Route::prefix('sections')->group(function (){
 				Route::any('/{id}','CourseController@section')->name('teacher.course.section');
