@@ -9,11 +9,11 @@ class ImageHelper
 {
   public static function file_upload($file,$folder,$unlink_filename=NULL) 
   {
-    $use_s3 = env('USE_S3');
+    $use_s3 = checkMailConfiguration('enable_s3_configuration');
 
     if(!empty($unlink_filename))
     {
-      if($use_s3) {
+      if($use_s3=='y') {
         if(Storage::disk('s3')->exists($folder.'/'.$unlink_filename)) {
           Storage::disk('s3')->delete($folder.'/'.$unlink_filename);
         }
@@ -28,7 +28,7 @@ class ImageHelper
     // File Name
     $filename = time().'.'.$extension;
     // Upload file
-    if($use_s3) {
+    if($use_s3=='y') {
       Storage::disk('s3')->put($folder.'/'.$filename, file_get_contents($file));
     } else {
       $location = public_path('lms_media').'/'.$folder.'/';
@@ -38,42 +38,42 @@ class ImageHelper
   }
 
   public static function file_upload_with_prefix($file, $directory, $prefix,$unlink_filename=NULL)
+  {
+    $use_s3 = checkMailConfiguration('enable_s3_configuration');
+
+    if(!empty($unlink_filename))
     {
-        $use_s3 = env('USE_S3');
-
-      if(!empty($unlink_filename))
-      {
-        if($use_s3) {
-          if(Storage::disk('s3')->exists($directory.'/'.$unlink_filename)) {
-            Storage::disk('s3')->delete($directory.'/'.$unlink_filename);
-          }
-        } else {
-          if (file_exists($directory . '/' . $unlink_filename)) {
-            unlink($directory . '/' . $unlink_filename);
-          }
-        }
+    if($use_s3=='y') {
+      if(Storage::disk('s3')->exists($directory.'/'.$unlink_filename)) {
+        Storage::disk('s3')->delete($directory.'/'.$unlink_filename);
       }
-        // File extension
-        $extension = $file->getClientOriginalExtension();
-        // File Name
-        $filename = time() . $prefix . rand(1, 99) . '.' . $extension;
-        // File upload location
-        if($use_s3) {
-          Storage::disk('s3')->put($directory.'/'.$filename, file_get_contents($file));
-        } else {
-          $location = public_path($directory) . '/';          
-          $file->move($location,$filename);
-        }
+    } else {
+      if (file_exists($directory . '/' . $unlink_filename)) {
+        unlink($directory . '/' . $unlink_filename);
+      }
+    }
+    }
+    // File extension
+    $extension = $file->getClientOriginalExtension();
+    // File Name
+    $filename = time() . $prefix . rand(1, 99) . '.' . $extension;
+    // File upload location
+    if($use_s3=='y') {
+      Storage::disk('s3')->put($directory.'/'.$filename, file_get_contents($file));
+    } else {
+      $location = public_path($directory) . '/';          
+      $file->move($location,$filename);
+    }
 
-        return $filename;
+    return $filename;
   }
 
   public static function copyDefaultFile($defaultFile, $directory, $prefix,$unlink_filename=NULL)
   {
-    $use_s3 = env('USE_S3');
+    $use_s3 = checkMailConfiguration('enable_s3_configuration');
     if(!empty($unlink_filename))
     {
-      if($use_s3) {
+      if($use_s3=='y') {
         if(Storage::disk('s3')->exists($directory.'/'.$unlink_filename)) {
           Storage::disk('s3')->delete($directory.'/'.$unlink_filename);
         }
@@ -84,7 +84,7 @@ class ImageHelper
       }
     }
       $filename = time() . $prefix . rand(1, 99) . '.png';
-      if($use_s3) {
+      if($use_s3=='y') {
         Storage::disk('s3')->put($directory.'/'.$filename, file_get_contents($defaultFile));
       } else {
         $location = public_path($directory) . '/';          
@@ -98,11 +98,11 @@ class ImageHelper
 
   public static function ckeditorfile_upload($base64_string, $folder,$unlink_filename=NULL)//for base64 upload in s3 bucket //Sampurna 24-09-24
   {
-      $use_s3 = env('USE_S3');
+      $use_s3 = checkMailConfiguration('enable_s3_configuration');
 
       if(!empty($unlink_filename))
     {
-      if($use_s3) {
+      if($use_s3=='y') {
         if(Storage::disk('s3')->exists($folder.'/'.$unlink_filename)) {
           Storage::disk('s3')->delete($folder.'/'.$unlink_filename);
         }
@@ -129,11 +129,11 @@ class ImageHelper
 
   public static function file_remove($folder,$unlink_filename=NULL) 
   {
-    $use_s3 = env('USE_S3');
+    $use_s3 = checkMailConfiguration('enable_s3_configuration');
 
     if(!empty($unlink_filename))
     {
-      if($use_s3) {
+      if($use_s3=='y') {
         if(Storage::disk('s3')->exists($folder.'/'.$unlink_filename)) {
           Storage::disk('s3')->delete($folder.'/'.$unlink_filename);
         }
@@ -148,14 +148,14 @@ class ImageHelper
 
   public static function file_exists_check($filepath) 
   {
-    $use_s3 = env('USE_S3');
+    $use_s3 = checkMailConfiguration('enable_s3_configuration');
     if(!$filepath)
     {
       return 0;
     }
     else
     {
-      if($use_s3) {
+      if($use_s3=='y') {
         return Storage::disk('s3')->exists($filepath);
       } else {
         return file_exists(public_path('lms_media').'/'.$filepath);
