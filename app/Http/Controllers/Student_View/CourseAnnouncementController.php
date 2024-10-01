@@ -92,8 +92,7 @@ class CourseAnnouncementController extends Controller
     $this->data['row'] = $row;
   
     if(ImageHelper::file_exists_check('announcements/'.$row->announcement_file)){
-    //if(file_exists(AWS_PATH.'/announcements/'.$row->announcement_file)){
-      $filepath = AWS_PATH.'/announcements/'.$row->announcement_file;
+      $filepath = 'announcements/'.$row->announcement_file;
 
     
       //return \Response::download($filepath,$row->announcement_file,$headers);

@@ -248,8 +248,7 @@ class OmpController extends Controller
           $announcement_file = $data->announcement_file;
           if(!empty($announcement_file)){
             if(ImageHelper::file_exists_check('announcements/'.$announcement_file)){
-                unlink(AWS_PATH.'/announcements/'.$announcement_file);
-            }
+              ImageHelper::file_remove('announcements',$announcement_file);            }
           }
 					$old_data = $data;
 					$data->delete();

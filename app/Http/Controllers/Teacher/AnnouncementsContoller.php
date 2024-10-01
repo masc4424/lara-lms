@@ -259,7 +259,6 @@ class AnnouncementsContoller extends Controller
       $row = AnnouncementModel::findOrFail($id);
       if(ImageHelper::file_exists_check('announcements/'.$row->announcement_file)){
 
-      // if(file_exists(AWS_PATH.'/announcements/'.$row->announcement_file)){
         $filepath = url("/lms_media/announcements/".$row->announcement_file);
         $headers = array(
           'Content-Type: image/jpeg',

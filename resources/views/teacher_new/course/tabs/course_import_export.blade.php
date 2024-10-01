@@ -150,7 +150,7 @@
   <div class="col-md-4">
 
     <div class="d-flex align-items-start gap-5">
-      @if(!empty($row->preview_image)  && file_exists(AWS_PATH.'/course/'.$row->preview_image))
+      @if(!empty($row->preview_image)  && App\Helpers\ImageHelper::file_exists_check('course/'.$row->preview_image))
         <img src="{{AWS_PATH_SHOW}}/course/{{$row->preview_image}}" alt="user-avatar" class="d-block setting-cover-image rounded" id="uploadedAvatar">
       @else
       {{--<img src="{{ Avatar::create($row->title)->toBase64() }}" alt="user-avatar" class="d-block w-px-100 h-px-100 rounded" id="uploadedAvatar">

@@ -725,8 +725,8 @@ class AdminTeacherController extends Controller
       $data = User::findOrFail($request->id);
       if ($data->user_img != null)
       { 
-        if(file_exists(AWS_PATH.'/profile_img/'.$data->user_img)){
-          unlink(AWS_PATH.'/profile_img/'.$data->user_img);
+        if(ImageHelper::file_exists_check('profile_img/'.$data->user_img)){
+          ImageHelper::file_remove('profile_img',$data->user_img);
         }
       }
       $data->user_img = NULL;

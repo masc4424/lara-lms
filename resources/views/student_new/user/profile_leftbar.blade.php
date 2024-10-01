@@ -2,7 +2,7 @@
   <div class="card-body">
     <div class="customer-avatar-section">
       <div class="d-flex align-items-center flex-column">
-        @if(!empty($row->user_img) && file_exists(AWS_PATH.'/profile_img/'.$row->user_img))
+        @if(!empty($row->user_img) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$row->user_img))
           <img src="{{AWS_PATH_SHOW}}/profile_img/{{$row->user_img}}" alt="user-avatar" class="d-block w-px-100 h-px-100 rounded my-3">
         @else
         @if($row->short_name)

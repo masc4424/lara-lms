@@ -276,7 +276,7 @@ class AnnouncementsContoller extends Controller
     $this->data['row'] = $row;
   
       if(ImageHelper::file_exists_check('announcements/'.$row->announcement_file)){
-        $filepath = AWS_PATH.'/announcements/'.$row->announcement_file;
+        $filepath = 'announcements/'.$row->announcement_file;
 
       // Get the file extension
         $extension = pathinfo($filepath, PATHINFO_EXTENSION);

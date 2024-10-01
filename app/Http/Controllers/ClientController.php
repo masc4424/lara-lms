@@ -310,9 +310,6 @@ class ClientController extends Controller
  
         // dd($request->input());
  
-        if(!File::exists(AWS_PATH.'/client_logo/')){
-          File::makeDirectory(AWS_PATH.'/client_logo/', 0777, true, true);
-        }
  
         $getCode = $this->getCode(Auth::User()->client_id);
 
