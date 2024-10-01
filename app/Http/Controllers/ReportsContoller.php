@@ -589,7 +589,7 @@ class ReportsContoller extends Controller
                                       ->select(['cu.section_id','sec.name'])
                                       ->get();
         $report_query = "SELECT
-            CONCAT(u.fname, ' ', u.lname) AS student_name,
+            CONCAT(u.fname, ' ', IFNULL(u.mname, ''), ' ', u.lname) AS student_name,
             CONCAT(
                 SUBSTRING(u.fname, 1, 1),
                 SUBSTRING(u.lname, 1, 1)
