@@ -51,7 +51,7 @@ class ExaminationController extends BaseController
 					$examTypeName = 'Assignment';
 				}
 
-				if($result->exam_scheduled_status == 'completed')
+				if($result->exam_status == 'completed')
 				{
 					$resultStatus = "inprogress";
 					if(($result->result_publish_type == 'ba' && $result->result_process_status == 'c') || ($result->result_publish_type != 'ba'))
