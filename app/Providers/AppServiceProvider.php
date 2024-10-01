@@ -76,6 +76,8 @@ class AppServiceProvider extends ServiceProvider
               'isetting' => $isetting ?? '',
               'zoom_enable' => $zoom_enable ?? '',
             );
+            Config::set('filesystems.disks.s3.bucket', $gsetting->aws_bucket);
+            Config::set('filesystems.disks.s3.url', $gsetting->aws_url);
             view()->composer('*', function ($view) use ($data){
               try {
                 if(\DB::connection()->getDatabaseName()){
@@ -90,27 +92,10 @@ class AppServiceProvider extends ServiceProvider
                     ]);
                   }
                 }
-                if (Auth::check()) {
-                  if (Schema::hasTable('adm_client_settings_value')) {
-                    $client_settings = ClientSettingsValueModel::where('client_id',Auth::User()->client_id)->first();
-                  }
-                  if(Schema::hasTable('settings')) {
-                    $gsetting = Setting::first();
-                  }
-                  $USE_S3 = $client_settings->enable_s3_configuration;
-                  define('AWS_PATH', ($USE_S3 == 'y') ? $gsetting->aws_url : public_path('lms_media'));
-                  define('AWS_PATH_SHOW', ($USE_S3 == 'y') ? $gsetting->aws_url : URL::to('lms_media'));
-                  
-                } else {
-                  define('AWS_PATH', public_path('lms_media'));
-                  define('AWS_PATH_SHOW', URL::to('lms_media'));
-                }
               } catch (\Exception $e) {
 
               }
             });
-            Config::set('filesystems.disks.s3.bucket', $gsetting->aws_bucket);
-            Config::set('filesystems.disks.s3.url', $gsetting->aws_url);
           }
         }
       } catch(\Exception $ex){
