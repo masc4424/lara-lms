@@ -1613,7 +1613,7 @@ class ReportsContoller extends Controller
   public function exam_report(Request $request,$examination_id,$student_id)
   {
 
-
+    
     $this->data['student_id'] = AssignExamStudentModel::where('examination_id',$examination_id)->where('student_id',$student_id)->count() ? AssignExamStudentModel::where('examination_id',$examination_id)->where('student_id',$student_id)->first()->assign_exam_student_id : 0;
     $this->data['user_info'] = User::find($student_id);
 
