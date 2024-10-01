@@ -991,7 +991,7 @@ class ExaminationModel extends Model
     ROW_NUMBER() OVER(ORDER BY sum(t1.get_marks) DESC) as rank_,
     -- ROW_NUMBER() OVER(ORDER BY sum(t1.get_marks) DESC) as rank
 
-    CONCAT('".URL::to('').AWS_PATH_SHOW."/profile_img/',users.user_img) AS attachment_path
+    CONCAT('".URL::to('').AWS_PATH_SHOW."/profile_img/',users.user_img) AS img_path
 
     
     
