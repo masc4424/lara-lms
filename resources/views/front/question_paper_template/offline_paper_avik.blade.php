@@ -90,7 +90,7 @@ $met = App\Setting::first();
 
                   @foreach($question_details[$key][$key1][$key2] as $key3=>$question)
                     <div class="question-container mb-4">
-                      @include('front.question_paper_template.questions_off_line_word_avik', [$question])
+                      @include('front.question_paper_template.questions_offline_paper_avik', [$question])
                     </div>
                   @endforeach
 
