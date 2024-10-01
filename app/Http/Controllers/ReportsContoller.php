@@ -23,13 +23,14 @@ use App\User;
 use App\RoleModel;
 
 use App\CommonModel;
+use App\ProgramStudentModel;
 
 class ReportsContoller extends Controller
 {
     public function examinations(Request $request)
     {
 
-     
+       
         $this->data['term_id'] = isset($request->term_id) ? $request->term_id : NULL;
         $this->data['program_id'] = isset($request->program_id) ? $request->program_id : NULL;
         $this->data['course_id'] = isset($request->course_id) ? $request->course_id : NULL;
@@ -141,7 +142,7 @@ class ReportsContoller extends Controller
 
         ) as t1
 
-        LEFT JOIN adm_tran_assign_exam_student as es on es.examination_id = t1.examination_id
+        LEFT JOIN (select aes.* from adm_tran_assign_exam_student as aes join users as u on u.id = aes.student_id and u.user_type='s') as es on es.examination_id = t1.examination_id
         GROUP by t1.examination_id
 
 
@@ -2354,22 +2355,22 @@ class ReportsContoller extends Controller
         $this->data['terms'] = Terms::getUniversityProgramTerms($id);
         $leatest_term = count($this->data['terms']) ? $this->data['terms'][0]->term_id : NULL;
 
-        
         $this->data['id'] = $id;
         if ($request->ajax()) {
             try {
-                $users = User::join('model_has_roles as mhr','mhr.model_id','users.id')
-                ->join('roles as r',function($join){
-                $join->on('r.id','mhr.role_id')
-                ->where('is_teacher_spacific','y');
+                $users = DB::table('adm_trn_course_user as cu')
+                ->join('users as u', 'u.id', '=', 'cu.user_id')
+                ->join('courses as c', 'c.id', '=', 'cu.course_id')
+                ->join('adm_trn_term as t', function($join) {
+                $join->on('t.term_id', '=', 'c.term_id')
+                ->where('t.is_active', 'y');
                 })
-                ->join('adm_trn_academic_structure_user_role as asur',function($join){
-                $join->on('asur.user_id','users.id')
-                ->on('r.id','asur.role_id');
-                })
-                    ->leftJoin('adm_trn_client_role as cr','cr.client_role_id','r.client_role_id')
-                   
-                    ->where('users.is_deleted','n');
+                ->join('adm_mst_courses as mc', 'mc.mst_courses_id', '=', 'c.mst_courses_id')
+                ->join('adm_mst_university_program_course as upc', 'upc.mst_courses_id', '=', 'mc.mst_courses_id')
+                ->where('upc.university_program_id', $id)
+                ->groupBy('u.id')
+                ->select('u.*');
+          
 
                 return DataTables::of($users)
                     ->addIndexColumn()
@@ -2419,31 +2420,33 @@ class ReportsContoller extends Controller
         $this->data['id'] = $id;
         if ($request->ajax()) {
             try {
-                $users = User::join('model_has_roles as mhr','mhr.model_id','users.id')
-                     ->join('roles as r','r.id','mhr.role_id')
-                     ->join('adm_tran_program_student as ps',function($join) {
-                        $join->on('ps.user_id','users.id')
-                             ->where('ps.is_active','y');
-                             //->where('ps.term_id',30);
-                      })
-                      ->join('adm_mst_university_program as up','up.university_program_id','ps.university_program_id')
-                      ->leftJoin('adm_trn_client_role as cr','cr.client_role_id','r.client_role_id')
-                      ->where('users.is_deleted','n')
-                      ->where('users.client_id',Auth::User()->client_id);
+                $users = ProgramStudentModel::join('adm_trn_term as t',function($join){
+                    $join->on('t.term_id','adm_tran_program_student.term_id')
+                    ->where('t.is_active','y');
+                })
+                ->join('users',function($join){
+                    $join->on('users.id','adm_tran_program_student.user_id')
+                    ->where('users.status','1');
+                }) 
+                ->join('adm_mst_program as p','p.program_id','adm_tran_program_student.program_id')
+              ->where('users.is_deleted','n')
+              ->where('adm_tran_program_student.client_id',Auth::User()->client_id)
+              ->where('adm_tran_program_student.university_program_id',$id)
+              ->where('adm_tran_program_student.is_active','y')
+              ->select('users.*','p.name as program_name','adm_tran_program_student.program_student_id');
+
 
                 return DataTables::of($users)
                     ->addIndexColumn()
                     ->addColumn('full_name', function($row){
-                        return '<a href="'.route('user.profile',$row->id).'">'.$row->full_name.'</a>';
+                        return '<a href="'.route('student.profile',$row->id).'">'.$row->full_name.'</a>';
                     })
                     ->addColumn('email', function($row){
-                    return '<a href="'.route('user.profile',$row->id).'">'.$row->email.'</a>';
+                    return '<a href="'.route('student.profile',$row->id).'">'.$row->email.'</a>';
                     })
-                    ->addColumn('role_name', function($row){
-                    return $row->role_name;
-                    })
+                   
                     ->addColumn('semester', function($row){
-                        return 'Semester-I';
+                        return $row->program_name;
                     })
 
                     ->addColumn('action', function($row){
@@ -2452,7 +2455,7 @@ class ReportsContoller extends Controller
                                     <i class="text-primary ti ti-dots-vertical"></i>
                                   </a>
                                   <div class="dropdown-menu dropdown-menu-end m-0">
-                                    <a href="' . route('errors.featurelaunchsoon') . '" class="dropdown-item">View course details</a>
+                                    <a href="' . route('student.course_details',$row->id) . '" class="dropdown-item">View course details</a>
                                   </div>
                                 </div>';
                         return $btn;

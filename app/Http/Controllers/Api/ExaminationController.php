@@ -556,6 +556,7 @@ class ExaminationController extends BaseController
     $this->data['user_info'] = DB::table('users')->find($student_id);
 
     $this->data['exam_id'] = $examination_id;
+    $highestMarks = 0;
 
       
       $chartData = array();
@@ -758,6 +759,9 @@ class ExaminationController extends BaseController
         /*percentile cal*/
         $percentile_cal = round((((count($this->data['Rank_list'])-$my_rank->student_rank)+1)/count($this->data['Rank_list']))*100,2);
         //dd($percentile_cal);
+
+        $collection = collect($this->data['Rank_list']);
+        $highestMarks = $collection->max('get_marks');
           
 
         $chartData = array(
@@ -766,6 +770,7 @@ class ExaminationController extends BaseController
             'not_atm_persentage' => $not_atm_persentage,
             'accuracy' => $get_accuracy,
             'percentile' => $percentile_cal,
+            'highestMarks' => $highestMarks
         );
 
 
