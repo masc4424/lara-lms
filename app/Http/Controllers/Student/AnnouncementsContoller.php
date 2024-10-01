@@ -275,7 +275,6 @@ class AnnouncementsContoller extends Controller
     $row = AnnouncementModel::findOrFail($id);
     $this->data['row'] = $row;
   
-    // if(file_exists(AWS_PATH.'/announcements/'.$row->announcement_file)){
       if(ImageHelper::file_exists_check('announcements/'.$row->announcement_file)){
         $filepath = AWS_PATH.'/announcements/'.$row->announcement_file;
 

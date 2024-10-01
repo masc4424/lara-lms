@@ -638,20 +638,6 @@ class CourseMasterController extends Controller
 
             $filename = ImageHelper::file_upload($file,'course',$data->preview_image);
 
-            // File extension
-            // $extension = $file->getClientOriginalExtension();
-            // // File Name
-            // $filename = time().'.'.$extension;
-            // // File upload location
-            // $location = AWS_PATH.'/course/';
-            // // Upload file
-            // $file->move($location,$filename);
-            // // Remove if file exist
-            // if(!empty($data->preview_image)){
-            //   if(file_exists(AWS_PATH.'/course/'.$data->preview_image)){
-            //       unlink(AWS_PATH.'/course/'.$data->preview_image);
-            //   }
-            // }
             $input['preview_image'] = $filename;
           }
           // End Preview images //

@@ -14,6 +14,7 @@ use App\Models\Api\AiAttendanceModel;
 use App\Models\Api\RoutineModel;
 use App\StudentAttendenceModel;
 
+use App\Helpers\ImageHelper;
 class AttendanceController extends BaseController
 {
 
@@ -113,7 +114,7 @@ class AttendanceController extends BaseController
               } else {
                 $attendance_type = ($detectedUsers[$key]['present']) ? 'Present' : 'Absent';
               }
-              if(file_exists(AWS_PATH.'/profile_img/'.$student->user_img)) {
+              if(ImageHelper::file_exists_check('profile_img/'.$student->user_img)) {
 								$user_img = URL::to('').AWS_PATH_SHOW.'/profile_img/'.$student->user_img;
 							} else {
 								$user_img = NULL;

@@ -163,12 +163,6 @@ class ExamScheduleController extends Controller
 
             $filename = ImageHelper::file_upload($file,'exam_schedules');
 
-            // File Name
-            // $filename = time().'.'.$extension;
-            // // File upload location
-            // $location = AWS_PATH.'/exam_schedules/';
-            // // Upload file
-            // $file->move($location,$filename);
             //Update DB Data
             $update_data = array(
               'schedule_pdf' => $filename,

@@ -165,20 +165,7 @@ class AnnouncementsContoller extends Controller
             $file = $request->file('announcement_file');
 
             $filename = ImageHelper::file_upload($file,'announcements');
-            // File extension
-            // $extension = $file->getClientOriginalExtension();
-            // File Name
-            //$filename = time().'.'.$extension;
-            // File upload location
-            //$location = AWS_PATH.'/announcements/';
-            // Upload file
-            //$file->move($location,$filename);
-            // Remove if file exist
-            // if(!empty($data->announcement_file)){
-            //   if(file_exists(AWS_PATH.'/announcements/'.$data->announcement_file)){
-            //       unlink(AWS_PATH.'/announcements/'.$data->announcement_file);
-            //   }
-            // }
+            
             //Update DB Data
             $update_data = array(
               'announcement_file' => $filename,
@@ -252,20 +239,7 @@ class AnnouncementsContoller extends Controller
 
             $filename = ImageHelper::file_upload($file,'announcements',$announcement_file);
 
-            // File extension
-            // $extension = $file->getClientOriginalExtension();
-            // // File Name
-            // $filename = time().'.'.$extension;
-            // // File upload location
-            // $location = AWS_PATH.'/announcements/';
-            // // Upload file
-            // $file->move($location,$filename);
-            // // Remove if file exist
-            // if(!empty($announcement_file)){
-            //   if(file_exists(AWS_PATH.'/announcements/'.$announcement_file)){
-            //       unlink(AWS_PATH.'/announcements/'.$announcement_file);
-            //   }
-            // }
+            
             //Update DB Data
             $update_data = array(
               'announcement_file' => $filename,
@@ -379,7 +353,7 @@ class AnnouncementsContoller extends Controller
       return redirect()->back()->withErrors(trans('flash.NoPermission'));
     }
     $row = AnnouncementModel::findOrFail($id);
-    if(file_exists(AWS_PATH.'/announcements/'.$row->announcement_file)){
+    if(ImageHelper::file_exists_check('announcements/'.$row->announcement_file)){
       $filepath = url("/lms_media/announcements/".$row->announcement_file);
       $headers = array(
         'Content-Type: image/jpeg',

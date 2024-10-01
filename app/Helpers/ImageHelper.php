@@ -90,8 +90,6 @@ class ImageHelper
         $location = public_path($directory) . '/';          
         File::copy($defaultFile, $location . $filename);
       }
-      // $location = AWS_PATH . '/client_logo/';
-      // File::copy($defaultFile, $location . $filename);
 
       return $filename;
   }
@@ -127,7 +125,7 @@ class ImageHelper
       return $filename;
   }
 
-  public static function file_remove($folder,$unlink_filename=NULL) 
+  public static function file_remove($folder,$unlink_filename) 
   {
     $use_s3 = checkMailConfiguration('enable_s3_configuration');
 

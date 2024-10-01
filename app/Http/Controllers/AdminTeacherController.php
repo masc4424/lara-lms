@@ -458,26 +458,12 @@ class AdminTeacherController extends Controller
  
           if($request->file('user_img')) {
             $file = $request->file('user_img');
-            // File extension
-            //$extension = $file->getClientOriginalExtension();
-            // File Name
-            //$filename = time().'.'.$extension;
-            // File upload location
-            //$location = AWS_PATH.'/profile_img/';
+            
             //Sync with AI
             $response = AiAttendanceModel::syncProfileImageToAI($id,$request->file('user_img'));
 
             //Upload image
             $filename = ImageHelper::file_upload($file,'profile_img',$user->user_img);
-
-            // Upload file  
-            // $file->move($location,$filename);
-            // // Remove if file exist
-            // if(!empty($user->user_img)){
-            //   if(file_exists(AWS_PATH.'/profile_img/'.$user->user_img)){
-            //       unlink(AWS_PATH.'/profile_img/'.$user->user_img);
-            //   }
-            // }
 
             //Update DB Data
             $update_data = array(
@@ -737,12 +723,12 @@ class AdminTeacherController extends Controller
     DB::beginTransaction();
     try {
       $data = User::findOrFail($request->id);
-      // if ($data->user_img != null)
-      // { 
-      //   if(file_exists(AWS_PATH.'/profile_img/'.$data->user_img)){
-      //     unlink(AWS_PATH.'/profile_img/'.$data->user_img);
-      //   }
-      // }
+      if ($data->user_img != null)
+      { 
+        if(file_exists(AWS_PATH.'/profile_img/'.$data->user_img)){
+          unlink(AWS_PATH.'/profile_img/'.$data->user_img);
+        }
+      }
       $data->user_img = NULL;
       $data->is_deleted = 'y';
       $data->save();

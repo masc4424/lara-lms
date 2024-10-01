@@ -209,7 +209,7 @@ class ExaminationMarkingController extends Controller
     $this->data['question_file'] = '';
     $this->data['pdf_file'] = '';
     if(!empty($exam_summary->question_paper_uploaded_file)){
-      if(file_exists(AWS_PATH.'/'.$exam_summary->question_paper_uploaded_file)){
+      if(ImageHelper::file_exists_check($exam_summary->question_paper_uploaded_file)){
         $this->data['question_file'] = URL::to('/').AWS_PATH_SHOW.'/'.$exam_summary->question_paper_uploaded_file;
       }
     }
@@ -218,19 +218,12 @@ class ExaminationMarkingController extends Controller
 
         $filePath =  $exam_summary->annoted_file;
 
-      //if(file_exists(AWS_PATH.'/'.$exam_summary->annoted_file)){
         $this->data['pdf_file'] = AWS_PATH_SHOW . '/' . $filePath;
 
         //$this->data['pdf_file'] = URL::to('/').AWS_PATH_SHOW.'/'.$exam_summary->annoted_file;
       }
     }
-    // else if(!empty($exam_summary->all_question_one_file_upload)){
-    //   if(file_exists('lms_media'.'/'.'student_ans_files/'.$exam_summary->all_question_one_file_upload)){
-    //     //$this->data['pdf_file'] = AWS_PATH_SHOW.'/'.'student_ans_files'.'/'.$exam_summary->all_question_one_file_upload;
-    //   // if(file_exists(filename: AWS_PATH.'/'.$exam_summary->all_question_one_file_upload)){
-    //     $this->data['pdf_file'] = env('AWS_URL').'/'.$exam_summary->all_question_one_file_upload;
-    //   }
-    // }
+    
       else if (!empty($exam_summary->all_question_one_file_upload)) {
         if(ImageHelper::file_exists_check($exam_summary->all_question_one_file_upload)){
 
@@ -353,23 +346,10 @@ class ExaminationMarkingController extends Controller
       $file = $request->file('pdfFile');
       $filename = ImageHelper::file_upload($file,'student_ans_files',$annoted_file);
 
-      // File extension
-      // $extension = $file->getClientOriginalExtension();
-      // // File Name
-      // $filename = $newFileName.'.'.$extension;
-      // // File upload location
-      // $location = AWS_PATH.'/student_ans_files/';
-      // // Upload file
-      // $file->move($location,$filename);
-      // // Remove if file exist
-      // if(!empty($annoted_file)){
-      //   if(file_exists(AWS_PATH.'/'.$annoted_file)){
-      //       unlink(AWS_PATH.'/'.$annoted_file);
-      //   }
-      // }
+      
       //Update DB Data
       $update_data = array(
-        'annoted_file' => 'student_ans_files/'.$filename,
+        'annoted_file' => $filename,
         'question_paper_checker_id' => $userRoleId,
         'updated_by' => $teacherId
       );

@@ -181,7 +181,7 @@ class OnlineExaminationController extends Controller
     if(Auth::user()->user_type && $exam_session['is_proctoring_exam']=='y') {
       $client = Client::find(2);
       $user_image = Auth::User()->user_img;
-      if(!empty($user_image) && file_exists(AWS_PATH.'/profile_img/'.$user_image))
+      if(!empty($user_image) && ImageHelper::file_exists_check('profile_img/'.$user_image))
       {
         $path = AWS_PATH.'/profile_img/'.$user_image;
         $type = pathinfo($path, PATHINFO_EXTENSION);
@@ -427,23 +427,9 @@ class OnlineExaminationController extends Controller
 
           $filename = ImageHelper::file_upload($file,'student_ans_files',$all_question_one_file_upload);
 
-          // File extension
-          // $extension = $file->getClientOriginalExtension();
-          // // File Name
-          // $filename = 'S'.$student_id.time().'.'.$extension;
-          // // File upload location
-          // $location = AWS_PATH.'/'.AWS_PATH_FOLDER.'/';
-          // // Upload file
-          // $file->move($location,$filename);
-          // // Remove if file exist
-          // if(!empty($all_question_one_file_upload)){
-          //     if(file_exists(AWS_PATH.'/'.$all_question_one_file_upload)){
-          //         unlink(AWS_PATH.'/'.$all_question_one_file_upload);
-          //     }
-          // }
           //Update DB Data
           $update_data = array(
-              'all_question_one_file_upload' => AWS_PATH_FOLDER.'/'.$filename,
+              'all_question_one_file_upload' => $filename,
               'updated_by' => $student_id
           );
           //Update Query
