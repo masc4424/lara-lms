@@ -83,15 +83,14 @@ class ImageHelper
         }
       }
     }
-      $filename = time() . $prefix . rand(1, 99) . '.png';
-      if($use_s3=='y') {
-        Storage::disk('s3')->put($directory.'/'.$filename, file_get_contents($defaultFile));
-      } else {
-        $location = public_path($directory) . '/';          
-        File::copy($defaultFile, $location . $filename);
-      }
-
-      return $filename;
+    $filename = time() . $prefix . rand(1, 99) . '.png';
+    if($use_s3=='y') {
+      Storage::disk('s3')->put($directory.'/'.$filename, file_get_contents($defaultFile));
+    } else {
+      $location = public_path($directory) . '/';          
+      File::copy($defaultFile, $location . $filename);
+    }
+    return $filename;
   }
 
   public static function ckeditorfile_upload($base64_string, $folder,$unlink_filename=NULL)//for base64 upload in s3 bucket //Sampurna 24-09-24
