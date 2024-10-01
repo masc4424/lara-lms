@@ -73,6 +73,17 @@ Route::group(['namespace' => 'Student', 'prefix' => 'student'], function()
         Route::prefix('announcement')->group(function (){
             Route::any('/{id}','CourseAnnouncementController@index')->name('student.course.announcement')->where('id', '[0-9]+');
         });
+
+        Route::prefix('quizzes')->group(function (){
+	        Route::any('/{id}','CourseQuizzesController@index')->name('student.course.quizzes');
+	        
+	    });
+
+        Route::prefix('assignment')->group(function (){
+	        Route::any('/{id}','CourseAssignmentController@index')->name('student.course.assignment');
+	        
+	    });
+		
       });
 
       Route::any('/examination','StudentExaminationController@index')->name('myexams.show');
