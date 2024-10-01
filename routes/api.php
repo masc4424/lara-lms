@@ -97,6 +97,7 @@ Route::prefix('arivoo')->group(function (){
 		/* FAQ Teacher */
 		Route::get('getNotification', 'Api\NotificationController@getNotification');
 		Route::any('getExamLeaderboard', 'Api\ExaminationController@getExamLeaderboard');
+		Route::any('getStudentPerformance', 'Api\ExaminationController@getStudentPerformance');
 
 
 	});
