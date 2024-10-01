@@ -60,6 +60,10 @@
               <a href="{{route('faq.faq_create')}}" class="btn btn-primary waves-effect waves-light" data-title="{{ __('adminstaticword.New') }} {{$header->name}}">
                 <i class="ti ti-plus me-1"></i>Question
               </a>
+            @elseif($header->code == 'master_setup_po')
+            <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open pl-3 ps-3" data-action="{{route('master_setup.create_po')}}" >
+                <i class="ti ti-plus me-1"></i>PO
+            </a>
             @else
               <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('master_setup.create')}}" data-title="{{ __('adminstaticword.New') }} {{$header->name}}">
                 <i class="ti ti-plus me-1"></i>{{$header->name}}
@@ -92,6 +96,19 @@
                   <th>{{ __('adminstaticword.Persona') }}</th>
                   <th>{{ __('adminstaticword.Platform') }}</th>
                   <th>{{ __('adminstaticword.Status') }}</th>
+                  <th class="text-center">{{ __('adminstaticword.Action') }}</th>
+                </tr>
+              </thead>
+            </table>
+          </div>
+        @elseif($header->code == 'master_setup_po')
+          <div class="card-datatable table-responsive @if($key==0) active @endif" data-ajax-url="{{route('master_setup.index')}}" data-header="{{$header->code}}" data-page="{{$header->name}}">
+            <table class="datatables-{{$header->code}} table">
+              <thead>
+                <tr>
+                  <th>{{ __('adminstaticword.Po') }} {{ __('adminstaticword.Number') }}</th>
+                  <th>{{ __('adminstaticword.Status') }}</th>
+                  <th>{{ __('adminstaticword.Accounts') }}</th>
                   <th class="text-center">{{ __('adminstaticword.Action') }}</th>
                 </tr>
               </thead>

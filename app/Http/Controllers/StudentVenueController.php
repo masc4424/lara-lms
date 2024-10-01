@@ -152,7 +152,7 @@ class StudentVenueController extends Controller
 
 
 
-        $this->data['title'] = __('adminstaticword.Assign').' '.__('adminstaticword.Students');
+        $this->data['title'] = __('adminstaticword.Students').' '.__('adminstaticword.Venue');
         
         return view(view_admin.'.student_venue.assign_student_form', $this->data);
       }
