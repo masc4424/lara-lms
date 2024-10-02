@@ -6,9 +6,6 @@
 <li class="breadcrumb-item">
 	<a href="javascript:void(0);">{{'Program'}}</a>
 </li>
-<li class="breadcrumb-item">  
-  <a href="{{route('universityprogram.index')}}">{{$university_program_name}}</a>
-</li>
 @endsection
 
 @section('title', __('adminstaticword.ProgramOutcomes'))
@@ -41,11 +38,14 @@
 <div class="row">
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
-      <h5 class="card-header">{{__('adminstaticword.ProgramOutcomes')}} (PO) <br> <p class="fs-6 mt-1">{{$university_program_name}}</p>
+      <h5 class="card-header">{{__('adminstaticword.ProgramOutcomes')}} (PO) <br> <span class="form-label">{{$university_program_name->name}}</span>
       </h5>
       <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('program.pso.pso_create',$university_program_id)}}"  data-bs-toggle="modal">
         <i class="ti ti-plus me-1"></i> PSO
       </a>
+
+
+
     </div>
   </div>
 </div>
@@ -252,7 +252,7 @@
 <script src='{{asset(theme."assets/page/program_outcomes_new.js?v=".time())}}'></script>
 
 <script>
-var page = "{{__('adminstaticword.Po')}}",
+var page = "PO & PSO",
     //ajaxUrl = "{{route('courseprogram.index')}}",
     ajaxUrl = "{!! $dt_ajax_url !!}",
     ajaxUrl2 = "{!! $dt_ajax_url_new !!}",

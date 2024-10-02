@@ -781,6 +781,7 @@ class CourseMasterController extends Controller
     {
       $results = DB::table('adm_mst_co AS amco')       
         ->where('amco.client_id', '=' , Auth::User()->client_id)
+        ->where('amco.mst_courses_id', '=' , $course_id)
         ->orderBy('amco.co_order','desc')->limit(1)->first();
 
       if((isset($results->co_order)) && ($results->co_order > 0))

@@ -756,7 +756,7 @@ class UniversityProgramController extends Controller
     $this->data['dt_ajax_url'] = route('program.pso.getPSOExamAjax',$university_program_id);
     $this->data['dt_ajax_url_new'] = route('program.pso.newPOExamAjax',$university_program_id);
 
-      $this->data['university_program_name'] = UniversityProgramModel::where('university_program_id')->value('name');
+      $this->data['university_program_name'] = UniversityProgramModel::where('university_program_id',$university_program_id)->first('name');
       $this->data['university_program_id'] = $university_program_id;
       return view(view_admin.'.university_program.program_outcomes', $this->data);
 
@@ -839,8 +839,10 @@ class UniversityProgramController extends Controller
     else
     {
 
-      $results = DB::table('adm_mst_po AS ampo')       
+      $results = DB::table('adm_mst_po AS ampo')
+        ->join('adm_mst_po_program as  pop','pop.po_id','ampo.po_id')       
         ->where('ampo.client_id', '=' , Auth::User()->client_id)
+        ->where('pop.university_program_id', '=' , $university_program_id)
         ->where('ampo.is_pso', 'y')
         ->orderBy('ampo.po_order','desc')->limit(1)->first();
 
@@ -887,10 +889,17 @@ WHERE po.is_active = 'y' AND ((po.is_pso = 'n' AND  pop.po_program_id IS null) O
 
     $academic_struct_id = $university_program->academic_struct_id;
 
+
+    $parent_academic_structure_id = CommonModel::parentAccountStructure($academic_struct_id);
+
       $results = DB::table('adm_mst_po as po')
-    ->join('adm_mst_po_account as poa', function ($join) use ($academic_struct_id) {
-        $join->on('po.po_id', '=', 'poa.po_id')
-             ->where('poa.academic_struct_id', '=', $academic_struct_id);
+    ->join('adm_mst_po_account as poa', function ($join) use ($parent_academic_structure_id) {
+        $join->on('po.po_id', '=', 'poa.po_id');
+        if(!empty($parent_academic_structure_id))
+        {
+          $join = $join->whereIn('poa.academic_struct_id',$parent_academic_structure_id);
+        } 
+         //    ->where('poa.academic_struct_id', '=', $academic_struct_id);
     })
     ->leftJoin('adm_mst_po_program as pop', function ($join) use ($university_program_id) {
         $join->on('pop.po_id', '=', 'po.po_id')
@@ -957,11 +966,17 @@ WHERE po.is_active = 'y' AND ((po.is_pso = 'n' AND  pop.po_program_id IS null) O
 
       $academic_struct_id = $university_program->academic_struct_id;
 
-      $results = DB::table('adm_mst_po AS po')
-    ->join('adm_mst_po_account AS poa', function ($join) use ($academic_struct_id) {
+      $parent_academic_structure_id = CommonModel::parentAccountStructure($academic_struct_id);
 
-        $join->on('po.po_id', '=', 'poa.po_id')
-             ->where('poa.academic_struct_id', $academic_struct_id);
+      $results = DB::table('adm_mst_po AS po')
+    ->join('adm_mst_po_account AS poa', function ($join) use ($parent_academic_structure_id) {
+
+        $join->on('po.po_id', '=', 'poa.po_id');
+        if(!empty($parent_academic_structure_id))
+        {
+          $join = $join->whereIn('poa.academic_struct_id',$parent_academic_structure_id);
+        }
+            // ->where('poa.academic_struct_id', $academic_struct_id);
     })
     ->join('adm_mst_po_program AS pop', function ($join) use ($university_program_id) {
         $join->on('pop.po_id', '=', 'po.po_id')
@@ -1067,6 +1082,7 @@ WHERE po.is_active = 'y' AND ((po.is_pso = 'n' AND  pop.po_program_id IS null) O
         $insertId = 0;
         $is_delete = 0;
         $is_insert = 0;
+        $is_update = 0;
 
         $po_id_array = $request->input('po_id');
         $university_program_id = $university_program_id;
@@ -1123,6 +1139,7 @@ WHERE po.is_active = 'y' AND ((po.is_pso = 'n' AND  pop.po_program_id IS null) O
                 'is_deleted' => 'n'
               );
               $data->update($input);
+              $is_update = 1;
             }
             else
             {
@@ -1134,6 +1151,7 @@ WHERE po.is_active = 'y' AND ((po.is_pso = 'n' AND  pop.po_program_id IS null) O
               'updated_by'          => Auth::User()->id
               );
               $data_pro = PoProgramModel::create($input);
+              $is_update = 1;
             }
 
 
@@ -1145,7 +1163,7 @@ WHERE po.is_active = 'y' AND ((po.is_pso = 'n' AND  pop.po_program_id IS null) O
  DB::commit();
 
 
-        if($insertId||$is_delete)
+        if($insertId||$is_delete||$is_update)
         {
 
 
@@ -1163,11 +1181,18 @@ WHERE po.is_active = 'y' AND ((po.is_pso = 'n' AND  pop.po_program_id IS null) O
               Session::flash('success',trans('flash.DeletedSuccessfully',['title'=>'Data form POs']));
               return redirect(Route('program.po',$university_program_id));
             }
-            else
-            {
-              //dd('not deleted');
-              Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.ShowFilesstudent')]));
-              Session::flash('success_details',trans('flash.AddedSuccessfully',['title'=>__('adminstaticword.ShowFilesstudent').' in '.$this->data['per_info']->name]));
+            // else
+            // {
+            //   //dd('not deleted');
+            //   Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.ShowFilesstudent')]));
+            //   Session::flash('success_details',trans('flash.AddedSuccessfully',['title'=>__('adminstaticword.ShowFilesstudent').' in '.$this->data['per_info']->name]));
+            //   return redirect(Route('program.po',$university_program_id));
+            // }
+
+            if($is_update==1)
+            {//dd('not deleted');
+              Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.POs')]));
+              Session::flash('success_details',trans('flash.AddedSuccessfully',['title'=>__('adminstaticword.POs')]));
               return redirect(Route('program.po',$university_program_id));
             }
             

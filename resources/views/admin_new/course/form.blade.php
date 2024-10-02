@@ -74,7 +74,7 @@
         @endif
       </li>
       <li class="nav-item">
-        <a href="{{route('course.copo',$row->id)}}" class="nav-link {{ Nav::isResource('course-mgt/copo') }}" role="tab">
+        <a href="{{route('course.copo',$row->id)}}" class="nav-link {{ Nav::isResource('course-mgt/co_po') }}" role="tab">
           CO-PO
         </a>
       </li>
