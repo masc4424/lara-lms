@@ -26,7 +26,7 @@ if (dt_ajax_table.length>0) {
               'upcoming': { title: 'Upcoming', class: ' bg-label-primary' },
               'completed': { title: 'Completed', class: ' bg-label-success' },
               'expired': { title: 'Expired', class: ' bg-label-danger' },
-              'upcoming': { title: 'Upcoming', class: ' bg-label-warning' },
+              'result_not_yet_published': { title: 'Result Not Yet Published', class: ' bg-label-warning' },
             };
             if (typeof $status[$status_number] === 'undefined') {
               return data;

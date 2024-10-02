@@ -33,6 +33,7 @@ class CourseAssignmentController extends Controller
 
   public function index(Request $request, $id)
   {
+    $user_id = Auth::id();
     if ($request->ajax()) {
        $query = DB::table('adm_tran_examination as e')
         ->join('adm_tran_assign_exam_student as asgn_exm', 'asgn_exm.examination_id', '=', 'e.examination_id')
@@ -43,6 +44,14 @@ class CourseAssignmentController extends Controller
                 ->where('cs.course_id', '=', $id);
         })
         ->where('e.exam_type', '=', 'a')
+        ->where(function ($query) use ($user_id) {
+          // Apply the condition based on `created_by`
+          $query->where('cscs.created_by', $user_id)
+                ->orWhere(function ($query) use ($user_id) {
+                    $query->where('cscs.created_by', '!=', $user_id)
+                          ->where('cscs.is_active', 'y');
+                });
+      })
         ->select(
             'e.exam_type',
             'e.examination_id',

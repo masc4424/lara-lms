@@ -34,6 +34,7 @@ class CourseAssignmentController extends Controller
 
   public function index(Request $request, $id)
   {
+    $current_datetime = date('Y-m-d H:i:s');
     if ($request->ajax()) {
        $query = DB::table('adm_tran_examination as e')
         ->join('adm_tran_assign_exam_student as asgn_exm', 'asgn_exm.examination_id', '=', 'e.examination_id')
@@ -44,6 +45,8 @@ class CourseAssignmentController extends Controller
                 ->where('cs.course_id', '=', $id);
         })
         ->where('e.exam_type', '=', 'a')
+        ->where('cscs.is_active', '=', 'y')
+
         ->select(
             'e.exam_type',
             'e.examination_id',
@@ -58,22 +61,14 @@ class CourseAssignmentController extends Controller
             'cc.media_content',
 
           DB::raw("
-              CASE 
-                  WHEN (asgn_exm.start_time IS NULL AND asgn_exm.end_at IS NULL AND e.grace_time IS NULL AND CURRENT_TIMESTAMP BETWEEN e.start_time AND e.end_at) 
-                      THEN 'yet_to_start'
-                  WHEN (asgn_exm.start_time IS NOT NULL AND asgn_exm.end_at IS NULL AND e.grace_time IS NULL AND CURRENT_TIMESTAMP BETWEEN e.start_time AND e.end_at) 
-                      THEN 'resume_exam'
-                  WHEN (asgn_exm.start_time IS NULL AND asgn_exm.end_at IS NULL AND e.grace_time IS NOT NULL AND CURRENT_TIMESTAMP BETWEEN e.start_time AND DATE_ADD(e.start_time, INTERVAL e.grace_time MINUTE)) 
-                      THEN 'yet_to_start'
-                  WHEN (e.start_time > CURRENT_TIMESTAMP) 
-                      THEN 'upcoming'
-                  WHEN (e.start_time < CURRENT_TIMESTAMP) 
-                      THEN 'completed'
-                  WHEN (asgn_exm.start_time IS NULL AND e.grace_time IS NULL AND e.end_at < CURRENT_TIMESTAMP) 
-                      THEN 'expired'
-                  WHEN (asgn_exm.start_time IS NULL AND e.grace_time IS NOT NULL AND DATE_ADD(e.start_time, INTERVAL e.grace_time MINUTE) < CURRENT_TIMESTAMP) 
-                      THEN 'expired'
-              END as exam_scheduled_status
+              CASE WHEN(asgn_exm.start_time IS NULL AND asgn_exm.end_at IS NULL AND e.grace_time IS NULL AND '".$current_datetime."' BETWEEN e.start_time AND e.end_at) THEN 'yet_to_start'
+		WHEN(asgn_exm.start_time IS NOT NULL AND asgn_exm.end_at IS NULL AND e.grace_time IS NULL AND '".$current_datetime."' BETWEEN e.start_time AND e.end_at) THEN 'resume_exam'
+				WHEN(asgn_exm.start_time IS NULL AND asgn_exm.end_at IS NULL AND e.grace_time IS NOT NULL AND '".$current_datetime."' BETWEEN e.start_time AND DATE_ADD(e.start_time,INTERVAL e.grace_time MINUTE)) THEN 'yet_to_start' 
+				WHEN(e.start_time > '".$current_datetime."') THEN 'upcoming' 
+				WHEN(e.start_time < '".$current_datetime."' AND asgn_exm.end_at IS NOT NULL) THEN 'completed' 
+				WHEN(asgn_exm.start_time IS NULL AND e.grace_time IS NULL AND e.end_at < '".$current_datetime."') THEN 'expired' 
+				WHEN(asgn_exm.start_time IS NULL AND e.grace_time IS NOT NULL AND DATE_ADD(e.start_time,INTERVAL e.grace_time MINUTE) < '".$current_datetime."') THEN 'expired'
+		END AS exam_scheduled_status
           ")
       )
     ->groupBy('e.examination_id')
