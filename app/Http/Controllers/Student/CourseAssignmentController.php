@@ -76,13 +76,19 @@ class CourseAssignmentController extends Controller
       return DataTables::of($query)
         ->addIndexColumn()
         ->addColumn('action', function($row){
-            $btn = '<div class="d-inline-block">
-                    <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
-                    <div class="dropdown-menu dropdown-menu-end m-0">';
-                      
-                        $btn .= '<a href="'.Route("myexams.preprocessing",["slug" => str_slug($row->media_title),"id" => $row->media_content]).'" class="dropdown-item">Start Exam</a>
-                        ';
-            return $btn;
+            // Check if the exam status is 'yet_to_start' or 'resume_exam'
+            if (in_array($row->exam_scheduled_status, ['yet_to_start', 'resume_exam'])) {
+                $btn = '<div class="d-inline-block">
+                        <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+                        <div class="dropdown-menu dropdown-menu-end m-0">';
+                          
+                $btn .= '<a href="'.Route("myexams.preprocessing",["slug" => str_slug($row->media_title),"id" => $row->media_content]).'" class="dropdown-item">Start Exam</a>
+                            </div>
+                        </div>';
+                return $btn;
+            }
+    
+            return '';
         })
         ->rawColumns(['action'])
         ->make(true);
