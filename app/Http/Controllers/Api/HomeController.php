@@ -166,7 +166,7 @@ class HomeController extends BaseController
 			$this->data = array();
 			foreach($result['classes'] as $class)
 			{
-				$teacher_image = (!empty($class->teacher_image) && file_exists(AWS_PATH.'/profile_img/'.$class->teacher_image)) ? URL::to('').AWS_PATH_SHOW.'/profile_img/'.$class->teacher_image : NULL;
+				$teacher_image = (!empty($class->teacher_image) && ImageHelper::file_exists_check('profile_img/'.$class->teacher_image)) ? AWS_PATH_SHOW.'/profile_img/'.$class->teacher_image : NULL;
 				$this->data[] = array(
 					"class_id" => (int)$class->routine_id,
           "class_status" => $class->class_status,
@@ -275,8 +275,8 @@ class HomeController extends BaseController
 					foreach($teacher_ids as $tid){
 						$teacherDetails[$i]['name'] = $teacher_names[$i];
 						if(isset($instructor_images[$i]) && !empty($instructor_images[$i])){
-							if(file_exists(AWS_PATH.'/profile_img/'.$instructor_images[$i])) {
-								$user_img = URL::to('').AWS_PATH_SHOW.'/profile_img/'.$instructor_images[$i];
+							if(ImageHelper::file_exists_check('profile_img/'.$instructor_images[$i])) {
+								$user_img = AWS_PATH_SHOW.'/profile_img/'.$instructor_images[$i];
 							} else {
 								$user_img = NULL;
 							}
@@ -290,8 +290,8 @@ class HomeController extends BaseController
 					if(is_null($val->preview_image)){
 						$preview_image = NULL;
 					} else {
-						if(file_exists(AWS_PATH.'/course/'.$val->preview_image)) {
-							$preview_image = URL::to('').AWS_PATH_SHOW.'/course/'.$val->preview_image;
+						if(ImageHelper::file_exists_check('course/'.$val->preview_image)) {
+							$preview_image = AWS_PATH_SHOW.'/course/'.$val->preview_image;
 						} else {
 							$preview_image = NULL;
 						}
