@@ -59,7 +59,12 @@ class LoginController extends BaseController
 							if($authUser->email_verified_at != NULL)
 							{
 
-								$ai_attendance = DB::table('adm_client_settings_value')->where('client_id', $authUser->client_id)->first()->user_attendance_with_ai;
+								$ai_attendance = DB::table('adm_client_settings_value')->where('client_id', $authUser->client_id)->first('user_attendance_with_ai');
+								if(isset($ai_attendance) && !empty($ai_attendance) && $ai_attendance->user_attendance_with_ai == 'y'){
+									$ai_attendance_status = 'y';
+								} else {
+									$ai_attendance_status = 'n';
+								}
 
                 $role = null;
                 $userRole = User::select('users.last_login_role_mobile', 'cr.role_name','r.id as role_id','users.last_login_auth_struct_mobile')
@@ -77,7 +82,7 @@ class LoginController extends BaseController
 								$request->request->add([
                   'user_type_mobile' => $authUser->user_type_mobile != NULL ? $authUser->user_type_mobile : 's',
                   'role'  => $role,
-                  'AIFaceAttendance' => $ai_attendance
+                  'AIFaceAttendance' => $ai_attendance_status
                 ]);
 								Token::where('user_id', $authUser->id)->where('client_id', $this->client->id)->delete();
 								RefreshToken::whereNotIn('access_token_id',function($query) {
