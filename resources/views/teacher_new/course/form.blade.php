@@ -28,6 +28,9 @@
     width: 96%;
     margin-left: 15px;
 }
+.copo-dd .select2-container {
+        min-width: 150px !important;
+  }
 </style>
 
 <div class="row">
