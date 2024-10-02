@@ -124,11 +124,11 @@ class SheetMatrixController extends Controller
         try {
           $input = $request->all();
           unset($input['_token']);
-          $data = ResultTemplateModel::insertGetId($input);
+          // $data = ResultTemplateModel::insertGetId($input);
           if($data)
           {
             DB::commit();
-            Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.Staff')]));
+            Session::flash('success',trans('flash.Added',['module'=>'Seat']));
             Session::flash('success_details',trans('flash.AddedSuccessfully',['title'=>$input['name']]));
             return redirect()->route('sheet_matrix.index');
           }
