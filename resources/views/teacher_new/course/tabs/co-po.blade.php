@@ -58,8 +58,11 @@
             </table>
 
             <div class="col-12"> 
-              <a href="{{route('teacher.course.co_po_edit',[$id,$key])}}" class="btn btn-primary mt-2 mb-3 waves-effect waves-light float-end" data-title="Edit">Edit
-              </a>
+              @if(permissionCheck(['co_po_edit','All Permission']))
+
+                <a href="{{route('teacher.course.co_po_edit',[$id,$key])}}" class="btn btn-primary mt-2 mb-3 waves-effect waves-light float-end" data-title="Edit">Edit
+                </a>
+              @endif
             </div>
 
           </div>

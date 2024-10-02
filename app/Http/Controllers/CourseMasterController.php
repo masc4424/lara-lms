@@ -135,7 +135,7 @@ class CourseMasterController extends Controller
           {
 
 
-          if(permissionCheck(['course_master_update','course_master_delete','All Permission'])) {
+          if(permissionCheck(['course_master_update','course_master_delete','co_view','All Permission'])) {
           $btn = '<div class="d-inline-block">
                   <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                   <div class="dropdown-menu dropdown-menu-end m-0">';
@@ -145,10 +145,10 @@ class CourseMasterController extends Controller
                       <div class="dropdown-divider"></div>';
                       
                       }
-                      // if(permissionCheck(['course_master_co','All Permission'])) {
+                      if(permissionCheck(['co_view','All Permission'])) {
                       $btn.= '<a href="'.route('course.co',$row->mst_courses_id).'" class="dropdown-item" data-id="'.$row->id.'">Course Outcomes</a>
                       <div class="dropdown-divider"></div>';
-                      // }
+                      }
                       if(permissionCheck(['course_master_delete','All Permission'])) {
                       $btn.= '<form class="form-delete" id="form_delete_'.$row->mst_courses_id.'" data-title="'.$row->title.'" action="'.route("course-mst.destroy",$row->mst_courses_id).'" method="post">
                       '.csrf_field().'
@@ -714,8 +714,9 @@ class CourseMasterController extends Controller
 
                     //    $btn .='</div>';
 
+                if(permissionCheck(['co_update','All Permission'])) {
                   $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route('course.co.edit_co',$row->co_id).'" ><i class="text-primary ti ti-pencil"></i></a>';
-
+                }
 
                   $btn .='</div>';
                   return $btn;

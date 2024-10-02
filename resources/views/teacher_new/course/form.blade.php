@@ -65,11 +65,13 @@
           Quizzes & Assignments
         </button>
       </li> -->
-      <li class="nav-item">
-        <a href="{{route('teacher.course.copo',$row->id)}}" class="nav-link {{ Nav::isResource('teacher/course-mgt/co_po') }}" role="tab">
-          {{__('adminstaticword.copo')}}
-        </a>
-      </li>
+      @if(permissionCheck(['course_co_po_view','All Permission']))
+        <li class="nav-item">
+          <a href="{{route('teacher.course.copo',$row->id)}}" class="nav-link {{ Nav::isResource('teacher/course-mgt/co_po') }}" role="tab">
+            {{__('adminstaticword.copo')}}
+          </a>
+        </li>
+      @endif
       <li class="nav-item">
         <a href="{{route('teacher.course.announcement',$row->id)}}" class="nav-link {{ Nav::isResource('teacher/course-mgt/announcement') }}" role="tab">
           {{__('adminstaticword.Announcements')}}
