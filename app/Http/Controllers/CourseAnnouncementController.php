@@ -267,9 +267,8 @@ class CourseAnnouncementController extends Controller
           // Remove if file exist
           $announcement_file = $data->announcement_file;
           if(!empty($announcement_file)){
-            if(file_exists(AWS_PATH.'/announcements/'.$announcement_file)){
-                unlink(AWS_PATH.'/announcements/'.$announcement_file);
-            }
+            if(ImageHelper::file_exists_check('announcements/'.$announcement_file)){
+              ImageHelper::file_remove('announcements',$announcement_file);            }
           }
 					$old_data = $data;
 					$data->delete();
@@ -320,7 +319,7 @@ class CourseAnnouncementController extends Controller
     $this->data['row'] = $row;
 
     if(ImageHelper::file_exists_check('announcements/'.$row->announcement_file)){
-      $filepath = AWS_PATH.'/announcements/'.$row->announcement_file;
+      $filepath = 'announcements/'.$row->announcement_file;
 
     
       //return \Response::download($filepath,$row->announcement_file,$headers);

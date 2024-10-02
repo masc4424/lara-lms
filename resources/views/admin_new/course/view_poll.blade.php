@@ -60,7 +60,7 @@
                           @php
                           $counter++;
                           $user = explode('|',$value);
-                          if(!empty($user[1]) && file_exists(AWS_PATH.'/profile_img/'.$user[1])) {
+                          if(!empty($user[1]) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$user[1])) {
                             $image_path = AWS_PATH_SHOW.'/profile_img/'.$user[1];
                           } else {
                             $shortname = strtoupper(substr($user[0], 0, 1));
@@ -103,7 +103,7 @@
                       @php
                       $counter++;
                       $user = explode('|',$value);
-                      if(!empty($user[1]) && file_exists(AWS_PATH.'/profile_img/'.$user[1])) {
+                      if(!empty($user[1]) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$user[1])) {
                         $image_path = AWS_PATH_SHOW.'/profile_img/'.$user[1];
                       } else {
                         $shortname = strtoupper(substr($user[0], 0, 1));

@@ -905,8 +905,7 @@ class StudentController extends Controller
         if ($data->user_img != null)
         { 
           if(ImageHelper::file_exists_check('profile_img/'.$data->user_img)){
-            unlink(AWS_PATH.'/profile_img/'.$data->user_img);
-          }
+            ImageHelper::file_remove('profile_img',$data->user_img);          }
         }
         $data->user_img = NULL;
         $data->is_deleted = 'y';

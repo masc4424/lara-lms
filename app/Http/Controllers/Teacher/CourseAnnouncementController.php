@@ -38,12 +38,12 @@ class CourseAnnouncementController extends Controller
    * @param  $id
    * @return \Illuminate\Http\Response
   */
-  public function __construct()
-  {
-    if(!file_exists(AWS_PATH.'/announcements')){
-      File::makeDirectory(AWS_PATH.'/announcements');
-    }
-  }
+  // public function __construct()
+  // {
+  //   if(!file_exists(AWS_PATH.'/announcements')){
+  //     File::makeDirectory(AWS_PATH.'/announcements');
+  //   }
+  // }
 
   public function index(Request $request, $id)
   {
@@ -269,20 +269,6 @@ class CourseAnnouncementController extends Controller
 
             $filename = ImageHelper::file_upload($file,'announcements');
 
-            // File extension
-            // $extension = $file->getClientOriginalExtension();
-            // // File Name
-            // $filename = time().'.'.$extension;
-            // // File upload location
-            // $location = AWS_PATH.'/announcements/';
-            // // Upload file
-            // $file->move($location,$filename);
-            // // Remove if file exist
-            // if(!empty($data->announcement_file)){
-            //   if(file_exists(AWS_PATH.'/announcements/'.$data->announcement_file)){
-            //       unlink(AWS_PATH.'/announcements/'.$data->announcement_file);
-            //   }
-            // }
             //Update DB Data
             $update_data = array(
               'announcement_file' => $filename,
@@ -336,20 +322,6 @@ class CourseAnnouncementController extends Controller
 
             $filename = ImageHelper::file_upload($file,'announcements',$announcement_file);
 
-            // File extension
-            // $extension = $file->getClientOriginalExtension();
-            // // File Name
-            // $filename = time().'.'.$extension;
-            // // File upload location
-            // $location = AWS_PATH.'/announcements/';
-            // // Upload file
-            // $file->move($location,$filename);
-            // // Remove if file exist
-            // if(!empty($announcement_file)){
-            //   if(file_exists(AWS_PATH.'/announcements/'.$announcement_file)){
-            //       unlink(AWS_PATH.'/announcements/'.$announcement_file);
-            //   }
-            // }
             //Update DB Data
             $update_data = array(
               'announcement_file' => $filename,
@@ -396,9 +368,9 @@ class CourseAnnouncementController extends Controller
               // Remove the file if it exists
               $announcement_file = $data->announcement_file;
               if (!empty($announcement_file)) {
-                  if (file_exists(AWS_PATH . '/announcements/' . $announcement_file)) {
-                      unlink(AWS_PATH . '/announcements/' . $announcement_file);
-                  }
+                if(ImageHelper::file_exists_check('announcements/'.$announcement_file)){
+                  ImageHelper::file_remove('announcements',$announcement_file);
+                }
               }
   
               $old_data = $data;
