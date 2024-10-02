@@ -17,6 +17,8 @@ use App\Models\Api\ExaminationModel;
 use App\Models\Api\UniversityProgramModel;
 use App\Terms;
 
+use App\Helpers\ImageHelper;
+
 class HomeController extends BaseController
 {
 
@@ -41,7 +43,7 @@ class HomeController extends BaseController
 			$this->data = [
 				'projectTitle' => $defaultSettings->project_title,
 				'copyRightText' => $defaultSettings->cpy_txt,
-				'clientLogo' => (!empty($clientInfo->logo_2) && file_exists(AWS_PATH.'/client_logo/'.$clientInfo->logo_2)) ? URL::to('').AWS_PATH_SHOW.'/client_logo/'.$clientInfo->logo_2 : NULL,
+				'clientLogo' => (!empty($clientInfo->logo_2) && ImageHelper::file_exists_check('client_logo/'.$clientInfo->logo_2)) ? AWS_PATH_SHOW.'/client_logo/'.$clientInfo->logo_2 : NULL,
 				'defaultLogo' => (!empty($defaultSettings->logo) && file_exists(public_path().'/images/logo/'.$defaultSettings->logo)) ? URL::to('').'/images/logo/'.$defaultSettings->logo : NULL
 			];
 			return $this->sendResponse($this->data,'', 'array');
@@ -59,7 +61,7 @@ class HomeController extends BaseController
 		}
 		try {
 			$user = Auth::user();
-			$user_img = (!empty($user->user_img) && file_exists(AWS_PATH.'/profile_img/'.$user->user_img)) ? URL::to('').AWS_PATH_SHOW.'/profile_img/'.$user->user_img : NULL;
+			$user_img = (!empty($user->user_img) && ImageHelper::file_exists_check('profile_img/'.$user->user_img)) ? AWS_PATH_SHOW.'/profile_img/'.$user->user_img : NULL;
 			$this->data = [
 				'user_id' => $user->id,
 				'fname' => $user->fname,
