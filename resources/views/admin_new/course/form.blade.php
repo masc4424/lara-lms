@@ -140,6 +140,19 @@
           </a>
         @endif
       </li>
+
+      <li class="nav-item">
+        <a href="{{route('course.quizzes',$row->id)}}" class="nav-link {{ Nav::isResource('course-mgt/quizzes') }}" role="tab">
+          {{__('adminstaticword.Quizzes')}}
+        </a>
+      </li>
+
+       <li class="nav-item">
+        <a href="{{route('course.assignment',$row->id)}}" class="nav-link {{ Nav::isResource('course-mgt/assignment') }}" role="tab">
+          {{__('adminstaticword.Assignment')}}
+        </a>
+      </li>
+
     </ul>
   </div>
 </div>
@@ -156,6 +169,8 @@ var ajaxAnnouncementUrl = "{{route('course.announcement',$row->id)}}";
 var ajaxUpdateStatusUrl = "{{route('course.change_status')}}";
 var ajaxCreateSectionUrl = "{{route('course.create_section',$row->id)}}";
 var sectionRow = {!!isset($course_users) ? count($course_users) : 0!!};
+var ajaxQuizsUrl = "{{route('course.quizzes',$row->id)}}";
+var ajaxAssigmnentUrl = "{{route('course.assignment',$row->id)}}";
 
 
 $(document).on('click', '.img-upload', function() {
