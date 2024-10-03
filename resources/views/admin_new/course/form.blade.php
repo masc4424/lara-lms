@@ -69,9 +69,14 @@
       <li class="nav-item">
         @if(permissionCheck(['course_student_view','All Permission']))
           <a href="{{route('course.student',$row->id)}}" class="nav-link {{ Nav::isResource('course-mgt/students') }}" role="tab">
-            Students
+            Studnts
           </a>
         @endif
+      </li>
+      <li class="nav-item">
+        <a href="{{route('course.copo',$row->id)}}" class="nav-link {{ Nav::isResource('course-mgt/copo') }}" role="tab">
+          CO-PO
+        </a>
       </li>
       <!-- <li class="nav-item">
         <button type="button" class="nav-link" role="tab" data-bs-toggle="tab" data-bs-target="#navs-justified-examination" aria-controls="navs-justified-home" aria-selected="true">

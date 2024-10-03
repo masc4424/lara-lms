@@ -188,6 +188,18 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
                 Route::any('/delete/{id}','MasterSetupController@delete')->name('master_setup.delete');
                 Route::any('/details/{hid}/{id}','MasterSetupController@details')->name('master_setup.details');
                 Route::post('/change-status','MasterSetupController@change_status')->name('master_setup.change_status');
+
+                Route::any('/create_po','MasterSetupController@create_po')->name('master_setup.create_po');
+                Route::post('/change-status','MasterSetupController@change_status')->name('master_setup.change_status');
+
+                Route::post('/change-status-po','MasterSetupController@change_status_po')->name('master_setup.change_status_po');
+
+                Route::any('/delete_po/{id}','MasterSetupController@delete_po')->name('master_setup.delete_po');
+                Route::any('/edit_po/{po_id}','MasterSetupController@edit_po')->name('master_setup.edit_po');
+
+
+
+
             });
 
             Route::prefix('client_settings')->group(function (){
@@ -266,6 +278,19 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
 
                 Route::any('/course/assign_course_delete/{university_program_course_id}','UniversityProgramController@AssignCourseDelete')->name('universityprogram.AssignCourseDelete');
 
+                Route::prefix('program-outcomes')->group(function (){
+                    Route::any('/{university_program_id}','UniversityProgramController@po')->name('program.po');
+                    Route::any('/pso_create/{university_program_id}','UniversityProgramController@pso_create')->name('program.pso.pso_create');
+
+
+                    Route::any('/getPSOExamAjax/{id}','UniversityProgramController@getPSOExamAjax')->name('program.pso.getPSOExamAjax');
+
+                    Route::any('/newPOExamAjax/{id}','UniversityProgramController@newPOExamAjax')->name('program.pso.newPOExamAjax');
+
+                    Route::any('/assignProgramOutcomes/{university_program_id}','UniversityProgramController@assignProgramOutcomes')->name('program.pso.assignProgramOutcomes');
+
+
+                });
             });
         });
 
@@ -841,6 +866,16 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
             Route::any('/destroy/{id}','CourseMasterController@destroy')->name('course-mst.destroy');
             Route::any('/settings/{id}','CourseMasterController@settings')->name('course.settings');
 
+            Route::prefix('course-outcomes')->group(function (){
+                Route::any('/{course_id}','CourseMasterController@co')->name('course.co');
+                Route::any('/co_create/{course_id}','CourseMasterController@co_create')->name('course.co.co_create');
+                Route::any('/edit/{id}','CourseMasterController@edit')->name('course.co.edit');
+
+                Route::post('/change_status_co','CourseMasterController@change_status_co')->name('course.co.change_status_co');
+
+                Route::any('/edit_co/{co_id}','CourseMasterController@edit_co')->name('course.co.edit_co');
+
+            });
 
             Route::any('/student-auto-assign/{module?}/{id?}/{id2?}/{id3?}','CourseMasterController@autoStudentCourseAssign')->name('course.autoStudentCourseAssign');
 
@@ -938,6 +973,10 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
                 Route::any('/create/{id}','CourseSectionController@create_section')->name('course.create_section');
                 Route::any('/delete/{id}','CourseSectionController@delete_section')->name('course.delete_section');
             });
+
+            
+            Route::any('/co_po/{id}','CourseCoPoController@index')->name('course.copo')->where('id', '[0-9]+');
+            Route::any('/co_po_edit/{id}/{university_program_id}','CourseCoPoController@co_po_edit')->name('course.co_po_edit');
 
             Route::prefix('examination')->group(function (){
                 Route::any('/{id}','CourseExaminationController@index')->name('course.examination');

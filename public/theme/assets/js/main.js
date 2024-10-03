@@ -771,7 +771,9 @@ if (document.getElementById('layout-menu')) {
   })
 
   $('body').on('click', function (e) {
-    $("[data-bs-toggle='popover']").popover('hide'); 
+    if($("[data-bs-toggle='popover']").length>0) {
+      $("[data-bs-toggle='popover']").popover('hide');
+    }
   });
   $(document).on('shown.bs.modal','#backDropModal', function () {
     $(this).find('.modal-footer').removeClass('d-none');

@@ -7,6 +7,7 @@
   <a href="{{route('teacher.course.content',$row->id)}}">{{$row->title}}</a>
 </li>
 @endsection
+@section('hasCollapsedMenu', 'layout-menu-collapsed')
 @section('title', $title)
 @section('body')
 <div class="row invoice-preview mt-3 poll-container" data-total-questions="{{$pollTotalQuestions}}">
