@@ -1,7 +1,7 @@
 @extends(view_student.'/layouts.master')
 @section('breadcrumbs')
 <li class="breadcrumb-item">
-  <a href="javascript:void(0);">{{ __('adminstaticword.Notification') }}</a>
+  <a href="javascript:void(0);" class="text-black">{{ __('adminstaticword.Notification') }}</a>
 </li>
 <li class="breadcrumb-item">
   <a href="{{route('student.notification.inbox')}}">{{ __('adminstaticword.Inbox') }}</a>

@@ -167,6 +167,8 @@ class CourseContentController extends Controller
     $contents = CourseStructureContentSessionModel::getCourseContents('t', $id, $section_id);
 
     $this->data['structure_hierarchy'] = CourseStructureHelper::get_structure_tree($id, $structures->toArray(), array(), $contents->toArray(), $structure_hierarchy, $cid, 't');
+    $navigation_contents = CourseStructureContentSessionModel::getCourseContentsByParentChildStructure('t', $id, $section_id);
+    $this->data['content_navigation'] = CourseStructureHelper::get_content_navigation($id, $navigation_contents, $cid, 't');
     if($course_structure_content_session->code == 'poll')
     {
       $this->data['total_students_by_course'] = CourseStudentModel::where('client_id',$clientId)->where('course_id',$id)->count();
@@ -175,14 +177,12 @@ class CourseContentController extends Controller
       //dd($this->data['pollQuestions']);
       $this->data['pollTotalQuestions'] = count($this->data['pollQuestions']);
       $this->data['custom_js'] = 'poll_response.js';
-      $this->data['tab_content'] = view(view_teacher.'.course.tabs.view_poll', $this->data)->render();
+      return view(view_teacher.'.course.view_poll', $this->data);
     }
     else
     {
-      $this->data['custom_js'] = 'course_contents1.js';
-      $this->data['tab_content'] = view(view_teacher.'.course.tabs.view_content', $this->data)->render();
+      return view(view_teacher.'.course.view_content', $this->data);
     }
-    return view(view_teacher.'.course.form', $this->data);
   }
 
   public function delete_structure(Request $request, $id, $sid)

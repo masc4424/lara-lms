@@ -3,13 +3,13 @@
 @section('parent_title', __('adminstaticword.Venue')) --}}
 @section('breadcrumbs')
 <li class="breadcrumb-item">
-  <a href="javascript:void(0);">{{__('adminstaticword.Examinations')}}</a>
+  <a href="javascript:void(0);" class="text-black">{{__('adminstaticword.Examinations')}}</a>
 </li>
 <li class="breadcrumb-item">
-  <a href="javascript:void(0);">Pre-Examination</a>
+  <a href="javascript:void(0);" class="text-black">Pre-Examination</a>
 </li>
 <li class="breadcrumb-item">
-  <a href={{route('venue.index')}}>{{__('adminstaticword.Venue')}}</a>
+  <a href="{{route('venue.index')}}">{{__('adminstaticword.Venue')}}</a>
 </li>
 @endsection
 @section('title', $title)
@@ -101,8 +101,8 @@
             </div>
             <div class="col-md-6">
               <div class="form-group mb-3">
-                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Room') }} {{ __('adminstaticword.No') }}  <span class="text-danger">*</span></label>
-                <input type="text" id="venue_name" class="form-control" placeholder="{{ __('adminstaticword.Room') }} {{ __('adminstaticword.No') }}" name="venue_name"
+                <label class="form-label" for="formValidationName">Venue {{ __('adminstaticword.Name') }} <span class="text-danger">*</span></label>
+                <input type="text" id="venue_name" class="form-control" placeholder="Venue {{ __('adminstaticword.Name') }}" name="venue_name"
 
                 @if(!empty($row->name)) value="{{$row->name}}" @else value="{{old('venue_name')}}" @endif
                  required />

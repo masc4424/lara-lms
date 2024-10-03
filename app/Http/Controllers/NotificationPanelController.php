@@ -21,6 +21,7 @@ use App\common\Utils;
 use DateTime;
 use DataTables;
 use Mail;
+use App\CommonModel;
 
 class NotificationPanelController extends Controller
 {
@@ -550,7 +551,7 @@ class NotificationPanelController extends Controller
         $chkAccTeacherId = 'chk_acc_teacher_' . $counter;
         $chkAccStudentId = 'chk_acc_student_' . $counter;
 
-        $academic_structure = AcademicStructModel::get_acccount_structure();
+        $academic_structure = CommonModel::childAccountStructureWithName(Auth::user()->last_login_auth_struct);
 
         $account_html = '<option value="">Select Account</option>';
         foreach($academic_structure as $key=> $value){

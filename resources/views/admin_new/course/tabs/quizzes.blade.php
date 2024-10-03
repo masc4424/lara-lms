@@ -1,4 +1,4 @@
-<div class="row">
+{{-- <div class="row">
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mt-3 mb-3">
       <div class="col-md-2">
@@ -14,15 +14,14 @@
       </a>
     </div>
   </div>
-</div>
+</div> --}}
 
 <div class="card">
   <div class="card-datatable table-responsive">
     <table class="datatables-ajax table">
       <thead>
         <tr>
-          <th>{{ __('adminstaticword.PageTitle') }}</th>
-          <th>{{ __('adminstaticword.CreatedBy') }}</th>
+          <th>{{ __('adminstaticword.Quiz') }}</th>          
           <th>{{ __('adminstaticword.Status') }}</th>
           <th class="text-center">{{ __('adminstaticword.Action') }}</th>
         </tr>

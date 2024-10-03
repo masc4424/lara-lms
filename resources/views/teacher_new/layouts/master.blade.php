@@ -8,7 +8,7 @@ $met = App\Setting::first();
 $client_info = App\ClientModel::getPerInfo();
 @endphp
 
-<html lang="en" class="light-style layout-navbar-fixed layout-menu-fixed" @if (in_array($language,$rtl)) dir="rtl" @endif data-theme="1" data-assets-path='{{asset(theme)}}' data-template="vertical-menu-template-no-customizer">
+<html lang="en" class="light-style layout-navbar-fixed @if(View::hasSection('hasCollapsedMenu')) @yield('hasCollapsedMenu') @endif layout-menu-fixed" @if (in_array($language,$rtl)) dir="rtl" @endif data-theme="1" data-assets-path='{{asset(theme)}}' data-template="vertical-menu-template-no-customizer">
   <head>
     <meta name="csrf-token" content="{{csrf_token()}}">
     <meta charset="utf-8" />
@@ -188,7 +188,44 @@ $client_info = App\ClientModel::getPerInfo();
                 </li>
                 @endif
                 <!-- Master Setup -->
-
+                @php
+                $roll = getUserRolll();
+                @endphp
+                @if($roll)
+                <ul class="navbar-nav flex-row align-items-center roll-nav">
+                    <a class="btn  btn-outline-primary waves-effect" href="javascript:void(0);" data-bs-toggle="dropdown">
+                      {{ \Illuminate\Support\Str::limit(session('current_academic_struct'), 10) }} 
+                      &bull; 
+                      {{ \Illuminate\Support\Str::limit(session('current_role'), 10) }} 
+                      <i class="fas fa-chevron-down" style="margin-left: 5px;"></i>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end roll-nav-dropdown">
+                    @php
+                    $cou = 0;
+                    @endphp               
+                        @foreach($roll as $roll_val)
+                        @php
+                        $cou++;
+                        @endphp                     
+                          <li>
+                            <a class="dropdown-item" href="{{route('role.updateUserLastlogin',$roll_val->academic_structure_user_role_id)}}">
+                              <span class="align-middle">
+                                {{ \Illuminate\Support\Str::limit($roll_val->ac_name, 30, '...') . ' - ' . \Illuminate\Support\Str::limit($roll_val->role_name, 30, '...') }}
+                              </span>
+                            </a>
+                          </li>
+                          @if(count($roll) > 1)
+                            @if($cou < count($roll))
+                              <li>
+                                <div class="dropdown-divider"></div>
+                              </li>
+                              @endif
+                          @endif
+                        @endforeach
+                    </ul>
+                </ul>
+                @endif               
+                <ul class="navbar-nav flex-row align-items-center">
                  <!-- Notification -->
 
                   @php 
@@ -399,14 +436,14 @@ $client_info = App\ClientModel::getPerInfo();
                   </li>
                   @if(View::hasSection('parent_title'))
                   <li class="breadcrumb-item">
-                    <a href="@yield('parent_url')">@yield('parent_title')</a>
+                    <a href="@yield('parent_url')" class="text-black">@yield('parent_title')</a>
                   </li>
                   @elseif(View::hasSection('breadcrumbs'))
                     @yield('breadcrumbs')
                   @endif
                   @if(View::hasSection('child_title'))
                   <li class="breadcrumb-item">
-                    <a href="@yield('child_url')">@yield('child_title')</a>
+                    <a href="@yield('child_url')" class="text-black">@yield('child_title')</a>
                   </li>
                   @endif
                   <li class="breadcrumb-item active">@yield('title')</li>
@@ -524,6 +561,7 @@ $client_info = App\ClientModel::getPerInfo();
       var APP_ROUTES = {
         'accountLevel': '{{ route("academic_structure.level.index","id") }}',
       };
+      var maxFileUploadSize = {{MAX_FILE_UPLOAD_SIZE}};
     </script>
     <script src='{{asset(theme."assets/js/main.js?v=".time())}}'></script>
     <script src='{{asset(theme."assets/vendor/libs/tagify/tagify.js")}}'></script>

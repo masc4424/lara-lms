@@ -1,7 +1,7 @@
 @extends(view_admin.'/layouts.master')
 @section('breadcrumbs')
 <li class="breadcrumb-item">
-  <a href="javascript:void(0);">{{ __("adminstaticword.Users") }}</a>
+  <a href="javascript:void(0);" class="text-black">{{ __("adminstaticword.Users") }}</a>
 </li>
 <li class="breadcrumb-item">
   <a href={{$route_list}}>{{$parent_title}}</a>
@@ -70,7 +70,7 @@
               aria-selected="true" 
               tabindex="-1">
               <i class="tf-icons ti ti-circle ti-xs me-1"></i>
-              {{ __('adminstaticword.Program') }} {{ __('adminstaticword.Details') }}
+              {{ __('adminstaticword.Program') }} {{ __('adminstaticword.Detail') }}
             </a>
           </li>
           @endif
@@ -82,7 +82,7 @@
               aria-selected="true" 
               tabindex="-1">
               <i class="tf-icons ti ti-book ti-xs me-1"></i>
-              {{ __('adminstaticword.Course') }} {{ __('adminstaticword.Details') }}
+              {{ __('adminstaticword.Course') }} {{ __('adminstaticword.Detail') }}
             </a>
           </li>
           @endif
@@ -136,7 +136,7 @@
           {{ csrf_field() }}
           <div class="form-group mb-4">
             <input class="form-check-input" type="checkbox" name="accountActivation" id="accountActivation">
-            <label class="form-check-label" for="accountActivation">I confirm my account deactivation</label>
+            <label class="form-check-label" for="accountActivation">I confirm this account to be deactivated</label>
             <div class="fv-plugins-message-container fv-plugins-message-container--enabled invalid-feedback"></div>
           </div>
           <button type="submit" class="btn btn-danger deactivate-account waves-effect waves-light">Deactivate {{ __("adminstaticword.Account") }}</button>

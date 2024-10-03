@@ -1,10 +1,10 @@
 @extends(view_admin.'/layouts.master')
 @section('breadcrumbs')
 <li class="breadcrumb-item">
-  <a href="javascript:void(0);">Report & Analytics</a>
+  <a href="javascript:void(0);" class="text-black">Report & Analytics</a>
 </li>
 <li class="breadcrumb-item">
-  <a href="javascript:void(0);">Course</a>
+  <a href="javascript:void(0);" class="text-black">Course</a>
 </li>
 @endsection
 @section('title', $title)
@@ -82,7 +82,7 @@
         <tr>
           <th>Course Name</th>
           <th>Section</th>
-          <th>Program</th>
+          <th>Semester</th>
           <th>Number of Attendance</th>
           <th>Details</th>
 

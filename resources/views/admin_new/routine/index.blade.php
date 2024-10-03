@@ -1,7 +1,7 @@
 @extends(view_admin.'/layouts.master')
 @section('breadcrumbs')
 <li class="breadcrumb-item">
-  <a href="javascript:void(0);">Routine Management</a>
+  <a href="javascript:void(0);" class="text-black">Routine Management</a>
 </li>
 @endsection
 @section('title', __('adminstaticword.Routine'))

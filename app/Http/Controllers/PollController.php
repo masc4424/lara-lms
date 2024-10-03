@@ -164,7 +164,7 @@ class PollController extends Controller
       {
         Session::flash('success',trans('flash.Updated',['module'=>'Poll Settings']));
         Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$pollSettingsData->name]));
-        return redirect()->route('poll.settings',[$poll_settings_id,$slug[3],$slug[4]]);
+        return redirect()->route('course.content',[$poll_settings_id,$slug[3],$slug[4]]);
       }
     } else {
       if($this->data['cid']) {
