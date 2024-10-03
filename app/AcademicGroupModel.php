@@ -5,8 +5,6 @@ namespace App;
 use Illuminate\Database\Eloquent\Model;
 
 
-
-
 class AcademicGroupModel extends Model
 {
     protected $table = 'adm_tran_academic_group';
