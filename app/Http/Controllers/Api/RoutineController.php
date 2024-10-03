@@ -38,7 +38,7 @@ class RoutineController extends BaseController
 			$limit = $request->has('limit') ? $request->get('limit') : 20;
 			$keyword = $request->has('keyword') ? $request->get('keyword') : NULL;
 			$isComplete = $request->has('isComplete') ? $request->get('isComplete') : 'no';
-      $isForToday = 'yes'; //$request->has('isForToday') ? $request->get('isForToday') : 'no'; As discussed with Abir. code is commented
+      $isForToday = $request->has('isForToday') ? $request->get('isForToday') : 'no';
 			$result = RoutineModel::getClassDetails(Auth::user()->id, Auth::user()->user_type, $termId, $semesterId, $programId, $page, $limit, $keyword, $isComplete, $isForToday);
 			$this->data = array();
 			$this->data['numberOfPages'] =  ceil($result['total_record']/$limit);
