@@ -968,11 +968,14 @@ class UserController extends Controller
         return back();
       }
     } else {
-      $this->data['cities'] = City::all();
-      $this->data['states'] = State::all();
-      $this->data['countries'] = Country::all();
+      $this->data['countries'] = Allcountry::getAll();
       $this->data['role'] = RoleModel::getClientRole(Auth::User()->client_id, $id);
       $this->data['row'] = User::findorfail($id);
+      $this->data['states'] = Allstate::getAll($this->data['row']->country_id);
+      $this->data['cities'] = Allcity::getAll($this->data['row']->state_id);
+      $this->data['rstates'] = Allstate::getAll($this->data['row']->rcountry_id);
+      $this->data['rcities'] = Allcity::getAll($this->data['row']->rstate_id);
+
       $this->data['programs'] = ProgramModel::where('client_id', '=' , Auth::User()->client_id)->orderBy("name")->get();
       $this->data['program_students'] = ProgramStudentModel::where('client_id', '=' , Auth::User()->client_id)->where('user_id', '=' , $id)->count() ? ProgramStudentModel::where('client_id', '=' , Auth::User()->client_id)->where('user_id', '=' , $id)->first() : '';
       //dd($this->data['row']->toArray());
@@ -1682,14 +1685,17 @@ class UserController extends Controller
 
           if(Auth::User())
           {
-            $result = User::select('users.last_login_role', 'cr.role_name')
+            $result = User::select('users.last_login_role', 'cr.role_name','ats.name')
             //->join('roles as r', 'r.name', '=', 'users.last_login_role')
             ->join('roles as r', DB::raw('BINARY r.name'), '=', DB::raw('BINARY users.last_login_role')) // Modified by AMIT
             ->join('adm_trn_client_role as cr', 'cr.client_role_id', '=', 'r.client_role_id')
+            ->join('adm_tran_academic_struct as ats', 'ats.academic_struct_id', '=', 'users.last_login_auth_struct')
             ->where('users.id', Auth::User()->id);
             if($result->count() > 0)
             {
-              Session::put('current_role', $result->first()->role_name);              
+              $result = $result->first();
+              Session::put('current_role', $result->role_name);
+              Session::put('current_academic_struct', $result->name);                           
             }
             else
             {

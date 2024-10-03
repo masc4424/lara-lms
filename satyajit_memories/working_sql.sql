@@ -1,171 +1,157 @@
 BEGIN
 
-INSERT INTO adm_tran_student_examination(
-            assign_exam_student_id,
-            student_id,
-            sequence_number,
-            examination_configuration_details_id,
-            question_id,
-            created_by
-        )
-        SELECT
-            t1.assign_exam_student_id AS assign_exam_id,
-            t1.student_id,
-            t1.sequence_number,
-            t1.examination_configuration_details_id,
-            t1.question_id,
-            '1' AS created_by
-        FROM
-            (
-            SELECT
-                assign_exam_student_id,
-                student_id,
-                IF(@st = student_id, @sl := @sl +1, @sl := 1) AS sequence_number,
-                examination_configuration_details_id,
-                question_id,
-                @st := student_id
-            FROM
-                (
-                    SELECT
-                        t1.assign_exam_student_id,
-                        u.user_id as student_id,
-                        ecd.examination_configuration_details_id,
-                        q.question_id,
-                        FLOOR(15 + RAND() *(100 -15)) AS rnd
-                FROM
-                        `adm_tran_assign_exam_student` AS t1
-                JOIN users as u on u.lms_id = t1.lms_student_id        
-                JOIN adm_tran_examination AS t2
-                ON
-                        t1.lms_examination_id = t2.lms_exam_id
-                JOIN adm_mst_examination_configuration as ec
-                ON 
-                        ec.lms_exam_configuration_id = t2.lms_exam_configuration_id      
-                JOIN adm_tran_examination_question AS t3
-                ON
-                        t3.lms_examination_id = t2.lms_exam_id
-                JOIN adm_mst_examination_configuration_details as ecd on ecd.lms_examination_configuration_details_id = t3.lms_examination_configuration_details_id        
-                JOIN adm_tran_question as q on q.lms_question_id = t3.lms_question_id         
-                JOIN(
+SELECT client_id into @var_client_id  FROM `adm_tran_examination_schedule` WHERE examination_schedule_id =var_schedule_id;
+  
+  drop table if exists temp_foil_raw_data ;
+
+    create temporary table if not exists temp_foil_raw_data 
+
+    as
+SELECT t3.examination_schedule_id,t3.examination_schedule_details_id,t3.exam_schedule_venue_id,t3.registration_no,t3.sequence_number as gen_tem_foil_no,pre_foil.pre_foil_number,pre_foil_.pre_foil_no
+FROM
+(
+SELECT t2.* 
+, IF(@st = t2.exam_schedule_venue_id,IF(@foil < var_number_of_student ,@sl,@sl := @sl +1),@sl:=1) AS sequence_number
+
+, IF(@st = t2.exam_schedule_venue_id,IF(@foil < var_number_of_student ,@foil := @foil +1,@foil :=1),@foil :=1) AS sequence_number_
+
+,@st := t2.exam_schedule_venue_id
+FROM
+(
+SELECT
+    es.examination_schedule_id
+    ,esd.examination_schedule_details_id
+    ,esv.exam_schedule_venue_id
+
+    ,vs.registration_no
+    ,t1.foil_no
+FROM
+    `adm_tran_examination_schedule` as es
+    JOIN adm_tran_examination_schedule_details as esd on esd.examination_schedule_id = es.examination_schedule_id
+    JOIN adm_tran_exam_schedule_venue as esv on esv.examination_schedule_details_id = esd.examination_schedule_details_id
+    JOIN adm_mst_venue_selection as vs on vs.examination_schedule_details_id = esv.examination_schedule_details_id and vs.venue_id = esv.venue_id
+    LEFT JOIN  
+    (
+        select esf.exam_schedule_foil_id,esf.examination_schedule_details_id
+        ,esf.venue_id,esf.foil_no,frqp.registration_no
+        from adm_tran_exam_schedule_foil as esf
+        JOIN adm_tran_foil_registration_question_papper as frqp on frqp.exam_schedule_foil_id = esf.exam_schedule_foil_id
+        ) as t1 on t1.examination_schedule_details_id =vs.examination_schedule_details_id 
+         and t1.venue_id = esv.venue_id and t1.registration_no =vs.registration_no 
+        
+WHERE
+    es.examination_schedule_id =var_schedule_id and t1.exam_schedule_foil_id is null
+    ) as t2
+    JOIN(
                 SELECT
                         @sl := 0,
-                        @st := 0
+                        @st := 0,
+                        @foil := 0
                 ) AS v
-            WHERE
-                t1.lms_examination_id = var_examination_id
-                and t1.lms_student_id = var_student_id   
-            ORDER BY
-                    t1.lms_student_id, t3.lms_examination_configuration_details_id,
-                    case when ec.shuffle_question = 'y' then 
-                    rnd else t3.lms_question_id end
-                    ) AS t1
-            ) AS t1
-        LEFT JOIN adm_tran_student_examination AS t2
-        ON
-            t1.assign_exam_student_id = t2.assign_exam_student_id AND t1.student_id = t2.student_id
-        WHERE
-            t2.student_examination_id IS NULL;
-            
-            
-            
-            
-INSERT INTO adm_tran_student_examination_option(
-                        assign_exam_student_id,
-                        student_id,
-                        sequence_number,
-                        question_id,
-                        question_option_id,
-                        created_by
-                )
-                SELECT
-                        r.assign_exam_student_id,
-                        r.student_id,
-                        r.sequence_number,
-                        r.question_id,
-                        r.question_option_id,
-                        r.created_by
-                FROM
-                (
-                        SELECT
-                        v.assign_exam_student_id,
-                        v.student_id,
-                        /*IF(
-                            @st = v.question_id,
-                            @sl := @sl +1,
-                            @sl := 1
-                        ) AS sequence_number,*/
-                        v.rnd as sequence_number,
-                        v.question_id,
-                        v.question_option_id,
-                        1 AS created_by,
-                        @st := v.question_id
-                        FROM
-                        (
-                                SELECT
-                                    se.question_id,
-                                    se.assign_exam_student_id,
-                                    se.student_id,
-                                    qp.question_option_id,
-                                    -- FLOOR(15 + RAND() *(100 -15)) AS rnd
-                                    qp.option_sequence as rnd
-                                FROM
-                                    
-                                 adm_tran_student_examination AS se
-
-                                JOIN adm_tran_question as q 
-                                ON
-                                    se.question_id = q.question_id
-
-
-
-                                JOIN adm_tran_question_option AS qp
-                                ON
-                                    q.lms_question_id = qp.lms_question_id
-
-                                JOIN adm_tran_assign_exam_student AS aes
-                                ON
-                                    aes.assign_exam_student_id = se.assign_exam_student_id
-                                JOIN adm_tran_examination AS exa 
-                                        ON exa.lms_exam_id  =  aes.lms_examination_id
-
-                                JOIN adm_mst_examination_configuration as ec
-                                ON 
-                                                ec.lms_exam_configuration_id = exa.lms_exam_configuration_id
-
-                                JOIN(
-                                SELECT
-                                    @sl := 0,
-                                    @st := 0
-                        ) AS t
-                        WHERE
-
-                        aes.lms_examination_id = var_examination_id 
-                        AND aes.lms_student_id = var_student_id
-
-                        -- ORDER BY
-                        -- se.question_id,
-                
-                        /*case when ec.shuffle_question_option = 'y' then 
-                                        rnd else qp.question_option_id end ASC*/
-                                        
-                                         -- qp.question_option_id  ASC
-
-                                        ) AS v
-                        LEFT JOIN adm_tran_student_examination_option AS seo
-                        ON
-                            seo.assign_exam_student_id = v.assign_exam_student_id AND seo.student_id = v.student_id AND seo.question_id = v.question_id AND seo.question_option_id = v.question_option_id
-                        WHERE
-                            seo.assign_exam_student_id IS NULL
-                ) AS r ORDER BY r.question_option_id;            
+    order by   t2.exam_schedule_venue_id
+    ) as t3
+    LEFT JOIN(
+        
+        SELECT
+    esv.exam_schedule_venue_id
+    ,max(esf.`foil_number`) as pre_foil_number
+    
+FROM
+    `adm_tran_exam_schedule_foil` AS esf
+    JOIN adm_tran_examination_schedule_details as esd on esd.examination_schedule_details_id = esf.examination_schedule_details_id
+    JOIN adm_tran_examination_schedule as es on es.examination_schedule_id = esd.examination_schedule_id
+    JOIN adm_tran_exam_schedule_venue as esv on esv.examination_schedule_details_id = esf.examination_schedule_details_id and esv.venue_id = esf.venue_id
+    where es.client_id = @var_client_id
+        
+        ) as pre_foil on pre_foil.exam_schedule_venue_id = t3.exam_schedule_venue_id
+    
+    
+    LEFT JOIN(
+         SELECT
+    esv.exam_schedule_venue_id
+    ,max(esf.foil_no) as pre_foil_no
+    
+FROM
+    `adm_tran_exam_schedule_foil` AS esf
+    JOIN adm_tran_examination_schedule_details as esd on esd.examination_schedule_details_id = esf.examination_schedule_details_id
+    JOIN adm_tran_examination_schedule as es on es.examination_schedule_id = esd.examination_schedule_id
+    JOIN adm_tran_exam_schedule_venue as esv on esv.examination_schedule_details_id = esf.examination_schedule_details_id and esv.venue_id = esf.venue_id
+    where es.examination_schedule_id = var_schedule_id
+    GROUP by esv.exam_schedule_venue_id
+        ) AS pre_foil_ on pre_foil_.exam_schedule_venue_id = t3.exam_schedule_venue_id;
 
 
 
 
-            
-            
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+drop table if exists temp_foil_final_data ;
+
+create temporary table if not exists temp_foil_final_data 
+
+as
+
+select
+
+t1.examination_schedule_id,t1.examination_schedule_details_id,t1.exam_schedule_venue_id,t1.registration_no,t1.gen_tem_foil_no,t1.final_foil_number,t1.final_foil_no
+
+from
+(   
+        
+select
+t1.*
+,(t1.pre_foilnumber+@fn_sl) as final_foil_number
+,@fn_sl:=@fn_sl+1
+,(t1.gen_tem_foil_no+pre_foil_no) as final_foil_no
+from
+(   
+SELECT examination_schedule_id,examination_schedule_details_id,exam_schedule_venue_id,registration_no,gen_tem_foil_no,coalesce(tus.pre_foil_number,0) as pre_foilnumber,coalesce(tus.pre_foil_no,0) as pre_foil_no from temp_foil_raw_data as tus group by tus.exam_schedule_venue_id,tus.gen_tem_foil_no) as t1 
+JOIN(
+SELECT
+    @fn_sl := 1
+        
+) AS v) as t1;
+
+
+
+
+
+
+INSERT INTO `adm_tran_exam_schedule_foil`(`examination_schedule_details_id`, `venue_id`, `foil_number`, `foil_no`, `foil_code`, `created_by`)
+
+select ffd.`examination_schedule_details_id` 
+,esv.`venue_id`
+,ffd.`final_foil_number`
+,ffd.`final_foil_no`
+,'xxx' as `foil_code`
+,@var_client_id as `created_by` 
+from temp_foil_final_data as ffd 
+join adm_tran_exam_schedule_venue as esv on esv.exam_schedule_venue_id = ffd.exam_schedule_venue_id;
+
+
+
+
+
+
+INSERT INTO `adm_tran_foil_registration_question_papper`(`exam_schedule_foil_id`, `registration_no`, `created_by`) 
+
+select esf.exam_schedule_foil_id,tfrd.registration_no ,@var_client_id as created_by from adm_tran_exam_schedule_foil as esf
+join temp_foil_final_data as ffd on ffd.final_foil_number = esf.foil_number
+join  temp_foil_raw_data as tfrd on tfrd.gen_tem_foil_no = ffd.gen_tem_foil_no and tfrd.exam_schedule_venue_id=ffd.exam_schedule_venue_id;
 
 
 END

@@ -108,7 +108,13 @@
             </div>
           </td>
           <td><div class="d-flex justify-content-start align-items-center">{{$r_data->attendance}} <sub>/{{$class_taken}}</sub></div></td>
-          <td><div class="chart-progress me-3" data-color="success" data-series="{{(($r_data->attendance*100)/$class_taken)}}" data-progress_variant="true"></div></td>
+          <td>
+
+           
+            @php $attendance_percentage = (int)(($r_data->attendance*100)/$class_taken); @endphp
+            <div class="chart-progress me-3" data-color="{{($attendance_percentage>75) ? 'success' : 'danger'}}" data-series="{{$attendance_percentage}}" data-progress_variant="true"></div>
+
+          </td>
         </tr>
         @endforeach
       </tbody>

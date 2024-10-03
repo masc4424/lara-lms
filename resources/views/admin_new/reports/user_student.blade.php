@@ -1,10 +1,10 @@
 @extends(view_admin.'/layouts.master')
 @section('breadcrumbs')
 <li class="breadcrumb-item">
-  <a href="javascript:void(0);">Report & Analytics</a>
+  <a href="javascript:void(0);" class="text-black">Report & Analytics</a>
 </li>
 <li class="breadcrumb-item">
-  <a href="javascript:void(0);">Department Program Report</a>
+  <a href="{{route('reports.dept_program')}}">Department Program</a>
 </li>
 @endsection
 @section('title', $title)
@@ -88,14 +88,7 @@
               </select>
             </div>
 
-            <div class="col-md-3 mb-4">
-              <select id="role" name="role" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Role') }}">
-                <option value="">{{ __('adminstaticword.Role') }}</option>
-                @foreach($role as $key=>$value)
-                <option value="{{$value->id}}">{{$value->name}}</option>
-                @endforeach
-              </select>
-            </div>
+            
           </div>
           <div class="justify-content-center mt-3 text-center">
             <a href="" class="btn btn-label-primary waves-effect">
@@ -117,7 +110,7 @@
           <th>{{ __('adminstaticword.Name') }}</th>
           <th>{{ __('adminstaticword.Email') }}</th>
           <th>Semester</th>
-          <th>{{ __('adminstaticword.Role') }}</th>
+   
           <th>{{ __('adminstaticword.Action') }}</th>
         </tr>
       </thead>

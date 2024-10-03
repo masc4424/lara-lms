@@ -90,9 +90,16 @@ class CourseAnnouncementController extends Controller
                 $btn = '<div class="d-inline-block">
                         <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                         <div class="dropdown-menu dropdown-menu-end m-0">';
-                        if(permissionCheck(['admin_announcement_inactivate','All Permission'])) {
-                          $btn.= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->announcements_id.'" data-action="'.route('course.announcement_change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Activate" : "Inactivate").'</a>';
+                        if(permissionCheck(['admin_announcement_view'])){ 
+
+                          $btn.= '<a href="'.route('announcement.view', $row->announcements_id).'" class="dropdown-item">'.__('adminstaticword.View').' </a>';
                         }
+                        if(permissionCheck(['admin_announcement_inactivate','All Permission'])) {
+                             $btn.= '<div class="dropdown-divider"></div>
+
+                          <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->announcements_id.'" data-action="'.route('course.announcement_change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Activate" : "Inactivate").'</a>';
+                        }
+
                         if(permissionCheck(['announcement_delete','All Permission'])) {
                           $btn.= '<div class="dropdown-divider"></div>
                                 <form class="form-delete" id="form_delete_'.$row->announcements_id.'" data-title="'.$row->title.'" action="'.route("course.delete_announcement",[$row->course_id,$row->announcements_id]).'" method="post">

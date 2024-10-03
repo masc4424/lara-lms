@@ -15,7 +15,7 @@ $(function () {
         {data: 'full_name', name: 'full_name', width: '25%'},
         {data: 'email', name: 'email', width: '15%'},
         {data: 'semester', name: 'semester', width: '15%'},
-        {data: 'role_name', name: 'role_name', width: '15%'},
+        
         {data: 'action', name: 'action', width: '25%', orderable: false, searchable: false, className: "text-center"}
       ],
       columnDefs  : [

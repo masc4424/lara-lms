@@ -2,7 +2,7 @@
 
 @section('breadcrumbs')
 <li class="breadcrumb-item">
-  <a href="javascript:void(0);">Curriculum</a>
+  <a href="javascript:void(0);" class="text-black">Curriculum</a>
 </li>
 <li class="breadcrumb-item">
   <a href="{{route('course.index')}}">Active Course</a>

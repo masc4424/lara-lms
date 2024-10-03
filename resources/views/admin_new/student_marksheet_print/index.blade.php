@@ -1,13 +1,13 @@
 @extends(view_admin.'/layouts.master')
 @section('breadcrumbs')
 <li class="breadcrumb-item">
-  <a href="javascript:void(0);">{{__('adminstaticword.Examinations')}}</a>
+  <a href="javascript:void(0);" class="text-black">{{__('adminstaticword.Examinations')}}</a>
 </li>
 <li class="breadcrumb-item">
-  <a href="javascript:void(0);">Post-Examination</a>
+  <a href="javascript:void(0);" class="text-black">Post-Examination</a>
 </li>
 <li class="breadcrumb-item">
-  <a href="javascript:void(0);">Print</a>
+  <a href="javascript:void(0);" class="text-black">Print</a>
 </li>
 @endsection
 @section('title', 'Marks')
@@ -38,6 +38,8 @@
 			<div class="row">
 				<div class="col-12">
 					<div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
+						<h5 class="card-header">Print Marks</h5>
+
 						<div class="col-md-6">
 						
 						</div>

@@ -1,10 +1,10 @@
 @extends(view_admin.'/layouts.master')
 @section('breadcrumbs')
 <li class="breadcrumb-item">
-  <a href="javascript:void(0);">{{__('adminstaticword.Examinations')}}</a>
+  <a href="javascript:void(0);" class="text-black">{{__('adminstaticword.Examinations')}}</a>
 </li>
 <li class="breadcrumb-item">
-  <a href="javascript:void(0);">Post-Examination</a>
+  <a href="javascript:void(0);" class="text-black">Post-Examination</a>
 </li>
 @endsection
 @section('title', __('adminstaticword.schedule').' '.__('adminstaticword.Result').' '.__('adminstaticword.Template'))
@@ -28,6 +28,15 @@
 </div>
 @php Session::forget('success'); @endphp
 @endif
+
+<div class="row">
+  <div class="col-12">
+    <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
+      <h5 class="card-header">{{ __('adminstaticword.schedule').' '.__('adminstaticword.Result').' '.__('adminstaticword.Template') }}</h5>
+      
+    </div>
+  </div>
+</div>
 
 <div class="row g-2 mb-2">
   <div class="accordion mt-2" id="accordionExample">

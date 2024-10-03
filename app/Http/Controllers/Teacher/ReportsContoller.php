@@ -466,6 +466,9 @@ class ReportsContoller extends Controller
                             adm_trn_student_attendence sa
                         INNER JOIN adm_tran_routine r ON
                             r.routine_id = sa.routine_id
+
+                        INNER JOIN users u ON
+                                    u.id = sa.student_id and u.user_type = 's'
                         WHERE
                             sa.teacher_id = ".Auth::User()->id." AND r.course_id = ".$request->course_id;
 
@@ -474,7 +477,8 @@ class ReportsContoller extends Controller
                         $low_attendance_query .= " AND r.section_id = ".$request->section_id;
                     }
 
-                    $low_attendance_query .= " GROUP BY sa.student_id HAVING total < 75) as t1";
+                    $low_attendance_query .= " GROUP BY sa.student_id HAVING total < 75) as t1 INNER JOIN adm_tran_program_student ps ON
+                                    ps.user_id = t1.student_id";
 
 
                     $low_attendance = DB::select($low_attendance_query);
