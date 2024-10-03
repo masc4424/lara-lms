@@ -37,6 +37,10 @@ use App\EmployeeDetailsModel;
 use App\AcademicStructureUserRoleModel;
 use App\AcademicStructModel;
 use App\GenderModel;
+use App\Terms;
+use App\ProgramModel;
+use App\UniversityProgramModel;
+use App\Models\Api\AiAttendanceModel;
 use Carbon\Carbon;
 use DataTables;
 use App\CommonModel;
@@ -55,6 +59,7 @@ class AdminTeacherController extends Controller
 
   public function index(Request $request)
   {
+    $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
     if ($request->ajax()) {
 
       try
@@ -64,24 +69,26 @@ class AdminTeacherController extends Controller
 
       $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);  
 
-      $users = User::join('model_has_roles as mhr','mhr.model_id','users.id')
-                ->join('roles as r',function($join){
-                $join->on('r.id','mhr.role_id')
-                ->where('is_teacher_spacific','y');
-                })
-                ->join('adm_trn_academic_structure_user_role as asur',function($join){
-                $join->on('asur.user_id','users.id')
-                ->on('r.id','asur.role_id');
-                })
+      $users =  User::join('model_has_roles as mhr','mhr.model_id','users.id')
+                    ->join('roles as r',function($join){
+                    $join->on('r.id','mhr.role_id')
+                    ->where('is_teacher_spacific','y');
+                    })
+                    ->join('adm_trn_academic_structure_user_role as asur',function($join){
+                    $join->on('asur.user_id','users.id')
+                    ->on('r.id','asur.role_id');
+                    })
                     ->leftJoin('adm_trn_client_role as cr','cr.client_role_id','r.client_role_id')
-                    ->where('users.user_type','t')->where('users.client_id',Auth::User()->client_id)
+                    ->where('users.client_id',Auth::User()->client_id)
                     ->where('users.is_deleted','n');
-
                     if(!empty($parentChildAccount))
-                    {
+                    { 
                       $users = $users->whereIn('asur.academic_struct_id',$parentChildAccount);
-                    }    
-
+                    } 
+                    if($request->account)
+                    {
+                      $users = $users->where('asur.academic_struct_id',$request->account);
+                    }   
                     if($request->mobile_no)
                     {
                     $users =$users->where('users.mobile','like','%'.$request->mobile_no.'%');
@@ -98,7 +105,6 @@ class AdminTeacherController extends Controller
                     {
                       $users =$users->where('users.status',$request->status);
                     }   
-
                     $users = $users->select('users.*')
                     //->selectRaw("r.name as role_name")
                     ->groupBy('users.id')
@@ -124,7 +130,7 @@ class AdminTeacherController extends Controller
 
               ->addColumn('action', function($row){
                 $btn = '';
-                if(permissionCheck(['teacher_update','teacher_delete','All Permission'])) {
+                if(permissionCheck(['teacher_update','teacher_delete','send_onboarding_mail','All Permission'])) {
                   $btn = '<div class="d-inline-block">
                             <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                             <div class="dropdown-menu dropdown-menu-end m-0">';
@@ -134,6 +140,7 @@ class AdminTeacherController extends Controller
                             if(permissionCheck(['teacher_update','All Permission']) && permissionCheck(['teacher_delete','All Permission'])) {
                               $btn.= '<div class="dropdown-divider"></div>';
                             }
+                            if(permissionCheck(['send_onboarding_mail','All Permission'])) {
                             $btn.= '<form class="form-send-onboarding-mail" id="form_send_onboarding_mail_'.$row->id.'" data-title="'.$row->name.'" action="'.route("user.send_onboarding_mail").'" method="post">
                               '.csrf_field().'
                               <input type="hidden" name="email[]" value="'.$row->email.'"/>
@@ -142,6 +149,7 @@ class AdminTeacherController extends Controller
                               <button type="submit" class="dropdown-item">Send Activation Email</button>
                             </form>
                             <div class="dropdown-divider"></div>';
+                            }
                             if(permissionCheck(['teacher_delete','All Permission'])) {
                             $btn.= '<form class="form-delete" id="form_delete_'.$row->id.'" data-title="'.$row->name.'" action="'.route("adminteacher.delete",$row->id).'" method="post">
                                 '.csrf_field().'
@@ -195,7 +203,7 @@ class AdminTeacherController extends Controller
         $this->data['bulk_import'] = false;
       }
 
-      if(permissionCheck(['teacher_update','teacher_delete','All Permission'])){
+      if(permissionCheck(['teacher_update','teacher_delete','send_onboarding_mail','All Permission'])){
         $this->data['action_column'] = true;
       } else{
         $this->data['action_column'] = false;
@@ -203,8 +211,18 @@ class AdminTeacherController extends Controller
 
       $this->data['route_change_status'] = route('adminteacher.change_status');
       $this->data['is_student'] = false;
+      $this->data['is_teacher'] = true;
+      $this->data['is_staff'] = false;
       $this->data['required_role'] = false;
       $this->data['role'] = RoleModel::getClientRole(Auth::User()->client_id);
+      //$this->data['terms'] = Terms::getUserTerms(Auth::User()->user_type);
+      $this->data['terms'] = Terms::getClientTerms();
+      $program_id = ProgramModel::getClientProgram();
+      $this->data['program_id'] = $program_id;
+      $this->data['university_programs'] = UniversityProgramModel::getClientProgram($parentChildAccount);
+      $this->data['accounts'] = AcademicStructModel::get_structures(Auth::user()->client_id);
+
+
       return view(view_admin.'.user.index',$this->data);
     }
   }
@@ -284,6 +302,8 @@ class AdminTeacherController extends Controller
        $insertData['last_login_auth_struct'] = $request->academic_struct_id;
        $insertData['academic_group_id'] = $request->academic_group_id;
        $insertData['academic_struct_id'] = $request->academic_struct_id;
+       $insertData['last_login_auth_struct_mobile'] = $request->academic_struct_id;
+       $insertData['user_type_mobile'] = 't';
        $insertData['availability'] = $request->availability;
        $data = User::create($insertData);
        $data->save();
@@ -386,35 +406,32 @@ class AdminTeacherController extends Controller
        }
        DB::beginTransaction();
        try {
-         $input = $request->all();
-         $insertData['fname'] = $request->fname;
-         $insertData['mname'] = $request->mname;
-         $insertData['lname'] = $request->lname;
- 
-         $insertData['full_name'] =  trim($request->fname.($request->mname ? ' '.$request->mname : '').($request->lname ? ' '.$request->lname : ''));
- 
- 
-         //$insertData['email'] = $request->email;
-         $insertData['mobile'] = $request->mobile;
-         $insertData['dob'] = Carbon::createFromFormat('d-m-Y',$request->dob)->format('Y-m-d');
-         $insertData['employee_id'] = $request->employee_id;
-         $insertData['gender_id'] = $request->gender;
-         $insertData['address'] = $request->address;
-         $insertData['country_id'] = $request->country_id;
-         $insertData['state_id'] = $request->state_id;
-         $insertData['city_id'] = $request->city_id;
-         $insertData['pin_code'] = $request->pin_code;
-         $insertData['raddress'] = $request->raddress;
-         $insertData['rcountry_id'] = $request->rcountry_id;
-         $insertData['rstate_id'] = $request->rstate_id;
-         $insertData['rcity_id'] = $request->rcity_id;
-         $insertData['rpin_code'] = $request->rpin_code;
-         $insertData['email_verified_at'] = \Carbon\Carbon::now()->toDateTimeString();
-         $insertData['client_id'] = Auth::user()->client_id;
-         $insertData['status'] = $user->status;
-         $insertData['verified'] = $user->verified;
-         $insertData['detail'] = $request->detail;
-         $insertData['availability'] = $request->availability;
+          $input = $request->all();
+          $insertData['fname'] = $request->fname;
+          $insertData['mname'] = $request->mname;
+          $insertData['lname'] = $request->lname;
+          $insertData['full_name'] =  trim($request->fname.($request->mname ? ' '.$request->mname : '').($request->lname ? ' '.$request->lname : ''));
+          //$insertData['email'] = $request->email;
+          $insertData['mobile'] = $request->mobile;
+          $insertData['dob'] = Carbon::createFromFormat('d-m-Y',$request->dob)->format('Y-m-d');
+          $insertData['employee_id'] = $request->employee_id;
+          $insertData['gender_id'] = $request->gender;
+          $insertData['address'] = $request->address;
+          $insertData['country_id'] = $request->country_id;
+          $insertData['state_id'] = $request->state_id;
+          $insertData['city_id'] = $request->city_id;
+          $insertData['pin_code'] = $request->pin_code;
+          $insertData['raddress'] = $request->raddress;
+          $insertData['rcountry_id'] = $request->rcountry_id;
+          $insertData['rstate_id'] = $request->rstate_id;
+          $insertData['rcity_id'] = $request->rcity_id;
+          $insertData['rpin_code'] = $request->rpin_code;
+          $insertData['email_verified_at'] = \Carbon\Carbon::now()->toDateTimeString();
+          $insertData['client_id'] = Auth::user()->client_id;
+          $insertData['status'] = isset($request->status) ? 1 : 0;
+          $insertData['verified'] = isset($request->verified) ? 1 : 0;
+          $insertData['detail'] = $request->detail;
+          $insertData['availability'] = $request->availability;
  
          /*$insertData['last_login_auth_struct'] = $request->academic_struct_id;
          $insertData['academic_group_id'] = $request->academic_group_id;
@@ -422,8 +439,8 @@ class AdminTeacherController extends Controller
  
          $insertData['role']=$request->role ? $request->role : DB::table('roles')->where('client_id',Auth::User()->client_id)->where('is_teacher_spacific','y')->orderBy('id','asc')->first()->id;*/
          
-         $isUpdate = $user->where('id',$id)->update($insertData);
-         $insertId = $id;
+          $isUpdate = $user->where('id',$id)->update($insertData);
+          $insertId = $id;
  
          /* Employee Details */
          // $employeeData['employee_id']=$request->employee_id;
@@ -437,30 +454,33 @@ class AdminTeacherController extends Controller
  
          $isRoleInitialize = ModelHasRolesModel::insertGetId(['role_id'=>$insertData['role'],'model_type'=>'App\User','model_id'=>$insertId]);*/
  
-         if($request->file('user_img')) {
-           $file = $request->file('user_img');
-           // File extension
-           $extension = $file->getClientOriginalExtension();
-           // File Name
-           $filename = time().'.'.$extension;
-           // File upload location
-           $location = AWS_PATH.'/profile_img/';
-           // Upload file
-           $file->move($location,$filename);
-           // Remove if file exist
-           if(!empty($user->user_img)){
-             if(file_exists(AWS_PATH.'/profile_img/'.$user->user_img)){
-                 unlink(AWS_PATH.'/profile_img/'.$user->user_img);
-             }
-           }
-           //Update DB Data
-           $update_data = array(
-             'user_img' => $filename,
-             'updated_by' => Auth::user()->id
-           );
-           //Update Query
-           $user->where('id',$id)->update($update_data);
-         }
+          if($request->file('user_img')) {
+            $file = $request->file('user_img');
+            // File extension
+            $extension = $file->getClientOriginalExtension();
+            // File Name
+            $filename = time().'.'.$extension;
+            // File upload location
+            $location = AWS_PATH.'/profile_img/';
+            //Sync with AI
+            $response = AiAttendanceModel::syncProfileImageToAI($id,$request->file('user_img'));
+            // Upload file  
+            $file->move($location,$filename);
+            // Remove if file exist
+            if(!empty($user->user_img)){
+              if(file_exists(AWS_PATH.'/profile_img/'.$user->user_img)){
+                  unlink(AWS_PATH.'/profile_img/'.$user->user_img);
+              }
+            }
+            //Update DB Data
+            $update_data = array(
+              'user_img' => $filename,
+              'user_img_sync_with_ai' => (isset($response['success']) && $response['success']) ? 'y' : 'n',
+              'updated_by' => Auth::user()->id
+            );
+            //Update Query
+            $user->where('id',$id)->update($update_data);
+          }
          if($isUpdate)
          {
            
@@ -531,7 +551,7 @@ class AdminTeacherController extends Controller
    */
   public function profile(Request $request, $id)
   {
-    $user = User::leftJoin('countries as conloc','conloc.id','users.country_id')
+    $user = User::leftJoin('allcountry as conloc','conloc.id','users.country_id')
             ->leftJoin('adm_tran_academic_struct as as','as.academic_struct_id','users.academic_struct_id')
             ->leftJoin('adm_tran_program_student as ps','ps.user_id','users.id')
             ->leftJoin('adm_mst_university_program as up','up.university_program_id','ps.university_program_id')
@@ -616,7 +636,7 @@ class AdminTeacherController extends Controller
         return back();
       }
     } else {
-      $user = User::leftJoin('countries as conloc','conloc.id','users.country_id')
+      $user = User::leftJoin('allcountry as conloc','conloc.id','users.country_id')
               ->leftJoin('adm_tran_academic_struct as as','as.academic_struct_id','users.academic_struct_id')
               ->leftJoin('adm_tran_program_student as ps','ps.user_id','users.id')
               ->leftJoin('adm_mst_university_program as up','up.university_program_id','ps.university_program_id')

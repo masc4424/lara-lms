@@ -86,8 +86,10 @@ class ScheduleExamAttendanceController extends Controller
       ->addIndexColumn()
 
       ->addColumn('action', function($row){
+          if(permissionCheck(['studentAttendance', 'All Permission'])){
               $btn = '<a href="'.route('schedule_exam_setup.studentAttendance',[$row->exam_schedule_foil_id]).'" class="btn btn-sm btn-icon " data-title="Student Attendance"><i class="text-primary ti ti-eye"></i></a>';
           return $btn;
+          }
         })
 
         ->addColumn('student', function($row){

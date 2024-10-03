@@ -316,3 +316,40 @@ input[disabled], textarea[disabled], select[disabled], button[disabled] {
 .fc-day-holiday .fc-day-holiday-name {
   display: none;
 }
+
+.responsive-img img
+{
+  height: auto !important;
+  max-width: 100%;
+}
+
+/* View Content navigation css */
+.accordion .accordion-item .padd-left {
+  padding-left: 0;
+}
+
+.accordion .accordion-item .paddd-left {
+  padding-left: 15px;
+}
+
+.accordion .accordion-item .accordion .padd-left {
+  padding-left: 10px;
+}
+
+.accordion .accordion-item .accordion .paddd-left {
+  padding-left: 20px;
+}
+
+.accordion .accordion-item .accordion .accordion .padd-left {
+  padding-left: 20px;
+}
+
+.accordion .accordion-item .accordion .accordion .paddd-left {
+  padding-left: 30px;
+}
+
+.content-navigation-border {
+  border: 3px solid;
+  border-top-right-radius: 5px;
+  border-bottom-right-radius: 5px;
+}

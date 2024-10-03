@@ -80,9 +80,13 @@ class SheetMatrixController extends Controller
       ->addIndexColumn()
 
       ->addColumn('action', function($row){
-              $btn = '<a href="'.route('sheet_matrix.view',[$row->exam_schedule_foil_id]).'" class="btn btn-sm btn-icon " data-title="Student Attendance"><i class="text-primary ti ti-eye"></i></a>';
-
+        $btn = '';
+        if(permissionCheck(['view_sheet_matrix','All Permission'])) {
+            $btn = '<a href="'.route('sheet_matrix.view',[$row->exam_schedule_foil_id]).'" class="btn btn-sm btn-icon " data-title="Student Attendance"><i class="text-primary ti ti-eye"></i></a>';
+        }
+        if(permissionCheck(['create_sheet_matrix','All Permission'])) {
             $btn .= '<a href="'.route('sheet_matrix.create',[$row->exam_schedule_foil_id]).'" class="btn btn-sm btn-icon " data-title="Student Attendance"><i class="text-primary ti ti-plus"></i></a>';
+          }
           return $btn;
         })
        
@@ -120,11 +124,11 @@ class SheetMatrixController extends Controller
         try {
           $input = $request->all();
           unset($input['_token']);
-          $data = ResultTemplateModel::insertGetId($input);
+          // $data = ResultTemplateModel::insertGetId($input);
           if($data)
           {
             DB::commit();
-            Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.Staff')]));
+            Session::flash('success',trans('flash.Added',['module'=>'Seat']));
             Session::flash('success_details',trans('flash.AddedSuccessfully',['title'=>$input['name']]));
             return redirect()->route('sheet_matrix.index');
           }
@@ -141,7 +145,7 @@ class SheetMatrixController extends Controller
         }
       } else {
         $this->data['title'] = __('adminstaticword.Add').' '.__('adminstaticword.Sheet').' '.__('adminstaticword.Matrix');
-        $this->data['parent_title'] = __('adminstaticword.Sheet').' '.__('adminstaticword.Sheet');
+        $this->data['parent_title'] = __('adminstaticword.Sheet');
         $this->data['route_list'] = route('sheet_matrix.index');     
         return view(view_admin.'.sheet_matrix.form',$this->data);
       }

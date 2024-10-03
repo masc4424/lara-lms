@@ -41,7 +41,12 @@ class HolidayController extends Controller
           $pages =$pages->where('ca.name','like','%'.$request->name.'%');
         }
         $pages = $pages->where('ca.client_id', Auth::User()->client_id)
-                       ->select('ca.*','u.name as type')->get();
+                       ->select('ca.*','u.name as type');
+
+        if ($request->input('search.value')) {              
+          $pages = $pages->get();
+        }
+
         return DataTables::of($pages)
             ->addIndexColumn()
             ->addColumn('action', function($row){

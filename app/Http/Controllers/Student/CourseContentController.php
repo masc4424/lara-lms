@@ -306,7 +306,7 @@ class CourseContentController extends Controller
   {
     $userId = Auth::user()->id;
     $clientId = Auth::user()->client_id;
-    $course = Course::find($id);
+    $course = Course::where('id', $id)->where('client_id', $clientId)->firstOrFail();
     $section_id = NULL;
     if($course->contain_seperation == 'n' && DB::table('adm_tran_course_student')->where('course_id', $id)->where('user_id', $userId)->exists())
     {
@@ -321,47 +321,38 @@ class CourseContentController extends Controller
     //Add Performance Data to CourseStudentPerformance Table
     CourseStudentPerformanceModel::addCourseContentPerformanceData($id, $cid);
 
-    if($get_media_title->code == 'link')
-    {
-      $this->data['row'] = $course;
-      $this->data['id']=$id;
-      $this->data['media_content_url'] = $get_media_title->media_content;
-      $this->data['title'] = __('adminstaticword.Contents');
-      return view(view_student.'.course.form_viewlink', $this->data);
+    //View Content
+    $course_structure_content_session = CourseStructureContentSessionModel::join('adm_tran_course_content', 'adm_tran_course_structure_content_session.course_content_id', '=', 'adm_tran_course_content.course_content_id')
+    ->join('adm_mst_media_type', 'adm_tran_course_content.media_type_id', '=', 'adm_mst_media_type.media_type_id')
+    ->where('course_structure_content_session_id', '=' ,$cid)
+    ->first(['course_structure_content_session_id','course_structure_id','media_title','media_content','media_path','code']);
+
+    if(($course_structure_content_session->code=='quiz' || $course_structure_content_session->code=='assignment') && !getexaminationStateForStudent($course_structure_content_session->media_content,Auth::User()->id)) {
+      return redirect()->route('admin.index')->withErrors(trans('flash.NoPermission'));
     }
-    else
-    {
-      //View Content
-      $course_structure_content_session = CourseStructureContentSessionModel::join('adm_tran_course_content', 'adm_tran_course_structure_content_session.course_content_id', '=', 'adm_tran_course_content.course_content_id')
-      ->join('adm_mst_media_type', 'adm_tran_course_content.media_type_id', '=', 'adm_mst_media_type.media_type_id')
-      ->where('course_structure_content_session_id', '=' ,$cid)
-      ->first(['course_structure_content_session_id','course_structure_id','media_title','media_content','media_path','code']);
 
-      if(($course_structure_content_session->code=='quiz' || $course_structure_content_session->code=='assignment') && !getexaminationStateForStudent($course_structure_content_session->media_content,Auth::User()->id)) {
-        return redirect()->route('admin.index')->withErrors(trans('flash.NoPermission'));
-      }
+    $structure = CourseStructureModel::find($course_structure_content_session->course_structure_id);
 
-      $structure = CourseStructureModel::find($course_structure_content_session->course_structure_id);
+    $parent_course_structure_id = $structure->parent_course_structure_id;
+    $structure_hierarchy[] = $structure->course_structure_id;
+    while($parent_course_structure_id>0) {
+      $temp_structure = CourseStructureModel::find($parent_course_structure_id);
+      $parent_course_structure_id = $temp_structure->parent_course_structure_id;
+      $structure_hierarchy[] = $temp_structure->course_structure_id;
+    }
 
-      $parent_course_structure_id = $structure->parent_course_structure_id;
-      $structure_hierarchy[] = $structure->course_structure_id;
-      while($parent_course_structure_id>0) {
-        $temp_structure = CourseStructureModel::find($parent_course_structure_id);
-        $parent_course_structure_id = $temp_structure->parent_course_structure_id;
-        $structure_hierarchy[] = $temp_structure->course_structure_id;
-      }
+    //Get All Course Structure By Course ID and Section ID (When course.contain_seperation = 'n')
+    $structures = CourseStructureModel::getCourseStructures('s', $id, $section_id);
 
-      //Get All Course Structure By Course ID and Section ID (When course.contain_seperation = 'n')
-      $structures = CourseStructureModel::getCourseStructures('s', $id, $section_id);
-
-      //Get All Course Content By Course ID and Section ID (When course.contain_seperation = 'n')
-      $contents = CourseStructureContentSessionModel::getCourseContents('s', $id, $section_id, $userId);
-    }    
+    //Get All Course Content By Course ID and Section ID (When course.contain_seperation = 'n')
+    $contents = CourseStructureContentSessionModel::getCourseContents('s', $id, $section_id, $userId);   
     $this->data['row'] = $course;
     $this->data['title'] = __('adminstaticword.Contents');
     $this->data['course'] = Course::find($structure->course_id);
     $this->data['course_structure_content_session'] = $course_structure_content_session;
-    $this->data['structure_hierarchy'] = CourseStructureHelper::get_structure_tree($this->data['row']->course_template_header_id, $structures->toArray(), array(), $contents->toArray(), $structure_hierarchy, $cid, 's');
+    $this->data['structure_hierarchy'] = CourseStructureHelper::get_structure_tree($id, $structures->toArray(), array(), $contents->toArray(), $structure_hierarchy, $cid, 's');
+    $navigation_contents = CourseStructureContentSessionModel::getCourseContentsByParentChildStructure('s', $id, $section_id);
+    $this->data['content_navigation'] = CourseStructureHelper::get_content_navigation($id, $navigation_contents, $cid, 's');
     if($get_media_title->code == 'poll')
     {
       $this->data['total_students_by_course'] = CourseStudentModel::where('client_id',$clientId)->where('course_id',$id)->count();
@@ -371,13 +362,11 @@ class CourseContentController extends Controller
       $this->data['pollTotalQuestions'] = count($this->data['pollQuestions']);
       $this->data['peer_response'] = $pollSettings->peer_response;
       $this->data['custom_js'] = 'poll_response.js';
-      $this->data['tab_content'] = view(view_student.'.course.tabs.view_poll', $this->data)->render();
+      return view(view_student.'.course.view_poll', $this->data);
     }
     else
     {
-      $this->data['custom_js'] = 'course_contents1.js';
-      $this->data['tab_content'] = view(view_student.'.course.tabs.view_content', $this->data)->render();
+      return view(view_student.'.course.view_content', $this->data);
     }
-    return view(view_student.'.course.form', $this->data);
   }
 }

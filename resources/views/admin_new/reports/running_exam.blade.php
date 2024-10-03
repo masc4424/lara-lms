@@ -1,10 +1,10 @@
 @extends(view_admin.'/layouts.master')
 @section('breadcrumbs')
 <li class="breadcrumb-item">
-  <a href="javascript:void(0);">Report & Analytics</a>
+  <a href="javascript:void(0);" class="text-black">Report & Analytics</a>
 </li>
 <li class="breadcrumb-item">
-  <a href="javascript:void(0);">Exam</a>
+  <a href="javascript:void(0);" class="text-black">Exam</a>
 </li>
 @endsection
 @section('title', $title)
@@ -123,7 +123,9 @@
           <td>{{$value->complted_student}}</td>
 
           <td>
-            <a href="{{route('reports.exam.attendence',$value->examination_id)}}" class="btn-info"><i class="ti ti-eye me-1"></i></a>
+            @if(permissionCheck(['admin_exam_attendance', 'All Permission']))
+              <a href="{{route('reports.exam.attendence',$value->examination_id)}}" class="btn-info"><i class="ti ti-eye me-1"></i></a>
+            @endif
           </td>
 
         </tr>

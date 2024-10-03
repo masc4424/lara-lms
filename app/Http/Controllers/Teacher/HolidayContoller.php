@@ -40,13 +40,21 @@ class HolidayContoller extends Controller
         ->where('ca.client_id', Auth::User()->client_id)
         ->where('ca.is_active', 'y');
         
+        if ($request->sort_by) {
+          if ($request->sort_by == 'date_asc') {
+            $pages = $pages->orderBy('ca.start_day', 'asc');
+          } else {
+            $pages = $pages->orderBy('ca.start_day', 'desc');
+          }
+        }
 
          if(isset($request->holiday_name) && !empty($request->holiday_name)) {
           $pages->where('ca.name', 'like', $request->holiday_name.'%');
         }
                      
-
-      $pages = $pages->get();
+        if ($request->input('search.value')) {
+          $pages = $pages->get();
+        }
 
       //dd($pages);
       return DataTables::of($pages)

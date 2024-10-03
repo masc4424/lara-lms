@@ -45,8 +45,13 @@ class TermsController extends Controller
 					if($request->term_name) {
 		        $terms =$terms->where('adm_trn_term.term_name','like','%'.$request->term_name.'%');
 		      }
-					$terms =$terms->get(['adm_trn_term.term_id','adm_trn_term.term_serial_id','adm_trn_term.term_name','adm_trn_term.end_date','adm_trn_term.is_active','adm_trn_term.is_admission','st.name as semester_type']);
-					return DataTables::of($terms)
+					$terms =$terms->select(['adm_trn_term.term_id','adm_trn_term.term_serial_id','adm_trn_term.term_name','adm_trn_term.end_date','adm_trn_term.is_active','adm_trn_term.is_admission','st.name as semester_type']);
+					
+          if($request->input('search.value')){
+            $terms = $terms->get();
+          }
+
+          return DataTables::of($terms)
 						->addIndexColumn()
 						->addColumn('term_name', function($row){
 							//$title = '<a href="'.route('course.create_active_course',$row->term_id).'" class=""  data-title="'. __("adminstaticword.Active") .' '. __('adminstaticword.Course').'">'.$row->term_name.'</a>';
@@ -56,17 +61,17 @@ class TermsController extends Controller
 						})
 						->addColumn('action', function($row){
 							$btn = '';
-							if(permissionCheck(['terms_update','terms_delete','All Permission'])) {
+							if(permissionCheck(['terms_update','terms_delete','student_enroll','active_course_create','All Permission'])) {
 								$btn = '<div class="d-inline-block">
 													<a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
 													<div class="dropdown-menu dropdown-menu-end m-0">';
 													
 
 
-                         
-													$btn .= '<a href="'.route('terms.createTermActiveCourse',$row->term_id).'" class="dropdown-item auto-assign-active-course1" data-id="'.$row->term_id.'" data-action="'.route('terms.createTermActiveCourse',$row->term_id).'">Create Active Course</a>';
-													$btn .= '<div class="dropdown-divider"></div>';
-
+                          if(permissionCheck(['active_course_create','All Permission'])){
+                            $btn .= '<a href="'.route('terms.createTermActiveCourse',$row->term_id).'" class="dropdown-item auto-assign-active-course1" data-id="'.$row->term_id.'" data-action="'.route('terms.createTermActiveCourse',$row->term_id).'">Create Active Course</a>';
+                            $btn .= '<div class="dropdown-divider"></div>';
+                          }
 
 													if(permissionCheck(['terms_update','All Permission'])){
 														$btn .= '<a href="javascript:;" class="dropdown-item change-admission" data-id="'.$row->term_id.'" data-action="'.route('terms.change_admission').'" data-inverse-status="'.($row->is_admission=='n' ? "y" : "n").'">'.($row->is_admission=='n' ? "Set for Admission" : "Inactive for Admission").'</a>';
@@ -78,10 +83,11 @@ class TermsController extends Controller
 													// $btn .= '<a href="'.route('terms.autoAssignActiveCourse',$row->term_id).'" class="dropdown-item auto-assign-active-course1" data-id="'.$row->term_id.'" data-action="'.route('terms.autoAssignActiveCourse',$row->term_id).'">Auto Assign Active Course</a>';
 													//$btn .= '<div class="dropdown-divider"></div>';
 
+                          // if(permissionCheck(['student_enroll','All Permission'])) {
+                          //   $btn.= '<div class="dropdown-divider"></div>';
+                          // }
                           if(permissionCheck(['student_enroll','All Permission'])) {
                             $btn.= '<div class="dropdown-divider"></div>';
-                          }
-                          if(permissionCheck(['student_enroll','All Permission'])) {
                             $btn.= '<a href="'.route('course.autoStudentCourseAssign', ['term',$row->term_id]).'" class="dropdown-item change-status">Auto Assign Student to Course </a>';
                           }
                           
@@ -528,7 +534,7 @@ class TermsController extends Controller
 
     $this->data['terms'] = Terms::where('term_id',$term_id)->first();
   	
-
+   
     if(!permissionCheck(['program_list', 'All Permission'])){
       return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
     }
@@ -574,6 +580,11 @@ class TermsController extends Controller
           //->select(['adm_mst_university_program.university_program_id','adm_mst_university_program.name', 'as.name as department', 'adm_mst_university_program.is_active','a.name as award_name','amp.name as duration,DB::raw(count("ps.user_id") as number_student)']);
 
                 //  dd($programs->get());
+
+                if($request->input('search.value')){
+                  $programs = $programs->get();
+                }
+        
         return DataTables::of($programs)
               ->addIndexColumn()
               ->addColumn('name', function($row){
@@ -599,12 +610,17 @@ class TermsController extends Controller
                                 $btn.= '<div class="dropdown-divider"></div>';
                               }
 
+                              if(permissionCheck(['programbytermSemester','All Permission'])) {
                               $btn.= '<a href="'.route('terms.programbytermSemester',[$row->university_program_id,$row->term_id]).'" class="dropdown-item change-status">Semester wise students</a>'; 
+                              }
 
+                              if(permissionCheck(['programbytermSemester','All Permission'])) {
+                                $btn.= '<div class="dropdown-divider"></div>';
+                              }
 
-                              $btn.= '<a href="'.route('terms.course_wise_students',[$row->university_program_id,$row->term_id]).'" class="dropdown-item change-status">Course wise students</a>';
-
-                              
+                              if(permissionCheck(['course_wise_students','All Permission'])) {
+                                $btn.= '<a href="'.route('terms.course_wise_students',[$row->university_program_id,$row->term_id]).'" class="dropdown-item change-status">Course wise students</a>';
+                              }
 
 
                             $btn.= '</div>
@@ -706,13 +722,13 @@ class TermsController extends Controller
                               }
 
 
+                              if(permissionCheck(['student_enroll','All Permission'])) {
+                                $btn.= '<div class="dropdown-divider"></div>';
+                              }
 
-
-
-                              $btn.= '<a href="'.route('terms.course_wise_students',[$row->university_program_id,$row->term_id,$row->program_id]).'" class="dropdown-item change-status">Course wise student</a>';
-
-                              
-
+                              if(permissionCheck(['course_wise_students','All Permission'])) {
+                                $btn.= '<a href="'.route('terms.course_wise_students',[$row->university_program_id,$row->term_id,$row->program_id]).'" class="dropdown-item change-status">Course wise student</a>';
+                              }
 
                             $btn.= '</div>
                           </div>';

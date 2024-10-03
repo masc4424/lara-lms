@@ -42,6 +42,7 @@ use App\ProgramStudentModel;
 use App\AcademicStructureUserRoleModel;
 use App\AcademicStructModel;
 use App\GenderModel;
+use App\Models\Api\AiAttendanceModel;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Log;
 use DataTables;
@@ -59,7 +60,7 @@ class UserController extends Controller
   */
   public function index(Request $request)
   {
-    $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+    $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
     if ($request->ajax()) {
       try {
         sleep(1);
@@ -85,6 +86,10 @@ class UserController extends Controller
         
         if(!empty($parentChildAccount)){
           $users = $users->whereIn('asur.academic_struct_id',$parentChildAccount);
+        }
+        if($request->account)
+        {
+          $users = $users->where('asur.academic_struct_id',$request->account);
         }
                  
         if($request->mobile_no)
@@ -127,7 +132,7 @@ class UserController extends Controller
           })
           ->addColumn('action', function($row){
             $btn = '';
-            if(permissionCheck(['staff_update','staff_delete','All Permission'])) {
+            if(permissionCheck(['staff_update','staff_delete','send_onboarding_mail','All Permission'])) {
               $btn = '<div class="d-inline-block">
                         <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                         <div class="dropdown-menu dropdown-menu-end m-0">';
@@ -137,6 +142,7 @@ class UserController extends Controller
                         if(permissionCheck(['staff_update','All Permission']) && permissionCheck(['staff_delete','All Permission'])) {
                           $btn.= '<div class="dropdown-divider"></div>';
                         }
+                        if(permissionCheck(['send_onboarding_mail','All Permission'])) {
                         $btn.= '<form class="form-send-onboarding-mail" id="form_send_onboarding_mail_'.$row->id.'" data-title="'.$row->name.'" action="'.route("user.send_onboarding_mail").'" method="post">
                             '.csrf_field().'
                             <input type="hidden" name="email[]" value="'.$row->email.'"/>
@@ -145,6 +151,7 @@ class UserController extends Controller
                             <button type="submit" class="dropdown-item">Send Activation Email</button>
                           </form>
                           <div class="dropdown-divider"></div>';
+                        }
                         if(permissionCheck(['staff_delete','All Permission'])) {
                         $btn.= '<form class="form-delete" id="form_delete_'.$row->id.'" data-title="'.$row->name.'" action="'.route("user.delete",$row->id).'" method="post">
                             '.csrf_field().'
@@ -194,7 +201,7 @@ class UserController extends Controller
         $this->data['bulk_import'] = false;
       }
       
-      if(permissionCheck(['staff_update','staff_delete','All Permission'])){
+      if(permissionCheck(['staff_update','staff_delete','send_onboarding_mail','All Permission'])){
         $this->data['action_column'] = true;
       } else{
         $this->data['action_column'] = false;
@@ -202,9 +209,13 @@ class UserController extends Controller
 
       $this->data['route_change_status'] = route('user.change_status');
       $this->data['is_student'] = false;
+      $this->data['is_teacher'] = false;
+      $this->data['is_staff'] = true;
       $this->data['required_role'] = true;
       $this->data['role'] = RoleModel::getClientRole(Auth::User()->client_id);
       $this->data['ajaxUrlAccountRole'] = "";
+      $this->data['accounts'] = AcademicStructModel::get_structures(Auth::user()->client_id);
+
       return view(view_admin.'.user.index',$this->data);
     }
   }
@@ -347,6 +358,8 @@ class UserController extends Controller
         $insertData['user_type'] = 'op'; 
         $insertData['role']=null;
         $insertData['last_login_auth_struct'] = $request->academic_struct_id;
+        $insertData['last_login_auth_struct_mobile'] = $request->academic_struct_id;
+        $insertData['user_type_mobile'] = 'op';
         $insertData['academic_struct_id'] = $request->academic_struct_id;
         $insertData['status'] = 1; 
         $insertData['verified'] = 0;
@@ -484,8 +497,8 @@ class UserController extends Controller
         $insertData['academic_struct_id'] = $request->academic_struct_id;
         $insertData['academic_group_id'] = $request->academic_group_id;*/
 
-        $insertData['status'] = $user->status;
-        $insertData['verified'] = $user->verified;
+        $insertData['status'] = isset($request->status) ? 1 : 0;
+        $insertData['verified'] = isset($request->verified) ? 1 : 0;
         $insertData['detail'] = $request->detail;
         $insertData['updated_at'] = date('Y-m-d H:i:s');
         $insertData['availability'] = $request->availability;
@@ -514,6 +527,8 @@ class UserController extends Controller
           $filename = time().'.'.$extension;
           // File upload location
           $location = AWS_PATH.'/profile_img/';
+          //Sync with AI
+          $response = AiAttendanceModel::syncProfileImageToAI($id,$request->file('user_img'));
           // Upload file
           $file->move($location,$filename);
           // Remove if file exist
@@ -525,7 +540,9 @@ class UserController extends Controller
           //Update DB Data
           $update_data = array(
             'user_img' => $filename,
-            'updated_by' => Auth::user()->id
+            'user_img_sync_with_ai' => (isset($response['success']) && $response['success']) ? 'y' : 'n',
+            'updated_by' => Auth::user()->id,
+            
           );
           //Update Query
           $user->where('id',$id)->update($update_data);
@@ -626,7 +643,7 @@ class UserController extends Controller
      */
     public function profile(Request $request, $id)
     {
-      $user = User::leftJoin('countries as conloc','conloc.id','users.country_id')
+      $user = User::leftJoin('allcountry as conloc','conloc.id','users.country_id')
               ->leftJoin('adm_tran_academic_struct as as','as.academic_struct_id','users.academic_struct_id')
               ->leftJoin('adm_tran_program_student as ps','ps.user_id','users.id')
               ->leftJoin('adm_mst_university_program as up','up.university_program_id','ps.university_program_id')
@@ -710,7 +727,7 @@ class UserController extends Controller
           return back();
         }
       } else {
-        $user = User::leftJoin('countries as conloc','conloc.id','users.country_id')
+        $user = User::leftJoin('allcountry as conloc','conloc.id','users.country_id')
               ->leftJoin('adm_tran_academic_struct as as','as.academic_struct_id','users.academic_struct_id')
               ->leftJoin('adm_tran_program_student as ps','ps.user_id','users.id')
               ->leftJoin('adm_mst_university_program as up','up.university_program_id','ps.university_program_id')
@@ -914,6 +931,8 @@ class UserController extends Controller
           $filename = time().'.'.$extension;
           // File upload location
           $location = AWS_PATH.'/profile_img/';
+          //Sync with AI
+          $response = AiAttendanceModel::syncProfileImageToAI($id,$request->file('user_img'));
           // Upload file
           $file->move($location,$filename);
           // Remove if file exist
@@ -925,6 +944,7 @@ class UserController extends Controller
           //Update DB Data
           $update_data = array(
             'user_img' => $filename,
+            'user_img_sync_with_ai' => (isset($response['success']) && $response['success']) ? 'y' : 'n',
             'updated_by' => Auth::user()->id
           );
           //Update Query
@@ -948,11 +968,14 @@ class UserController extends Controller
         return back();
       }
     } else {
-      $this->data['cities'] = City::all();
-      $this->data['states'] = State::all();
-      $this->data['countries'] = Country::all();
+      $this->data['countries'] = Allcountry::getAll();
       $this->data['role'] = RoleModel::getClientRole(Auth::User()->client_id, $id);
       $this->data['row'] = User::findorfail($id);
+      $this->data['states'] = Allstate::getAll($this->data['row']->country_id);
+      $this->data['cities'] = Allcity::getAll($this->data['row']->state_id);
+      $this->data['rstates'] = Allstate::getAll($this->data['row']->rcountry_id);
+      $this->data['rcities'] = Allcity::getAll($this->data['row']->rstate_id);
+
       $this->data['programs'] = ProgramModel::where('client_id', '=' , Auth::User()->client_id)->orderBy("name")->get();
       $this->data['program_students'] = ProgramStudentModel::where('client_id', '=' , Auth::User()->client_id)->where('user_id', '=' , $id)->count() ? ProgramStudentModel::where('client_id', '=' , Auth::User()->client_id)->where('user_id', '=' , $id)->first() : '';
       //dd($this->data['row']->toArray());
@@ -993,7 +1016,7 @@ class UserController extends Controller
   {
     $id = Auth::user()->id;
     $this->data['user_type'] = Auth::User()->user_type;
-    $user = User::leftJoin('countries as conloc','conloc.id','users.country_id')
+    $user = User::leftJoin('allcountry as conloc','conloc.id','users.country_id')
                 ->leftJoin('adm_tran_academic_struct as as','as.academic_struct_id','users.academic_struct_id')
                 ->leftJoin('adm_tran_program_student as ps','ps.user_id','users.id')
                 ->leftJoin('adm_mst_university_program as up','up.university_program_id','ps.university_program_id')
@@ -1111,7 +1134,7 @@ class UserController extends Controller
 
           $this->data['account_role'] = $nestedArray;
           //dd($this->data['account_role']);
-          $user = User::leftJoin('countries as conloc','conloc.id','users.country_id')
+          $user = User::leftJoin('allcountry as conloc','conloc.id','users.country_id')
                       ->leftJoin('adm_tran_academic_struct as as','as.academic_struct_id','users.academic_struct_id')
                       ->leftJoin('adm_tran_program_student as ps','ps.user_id','users.id')
                       ->leftJoin('adm_mst_university_program as up','up.university_program_id','ps.university_program_id')
@@ -1211,7 +1234,7 @@ class UserController extends Controller
         return back();
       }
     } else {
-      $user = User::leftJoin('countries as conloc','conloc.id','users.country_id')
+      $user = User::leftJoin('allcountry as conloc','conloc.id','users.country_id')
                   ->leftJoin('adm_tran_academic_struct as as','as.academic_struct_id','users.academic_struct_id')
                   ->leftJoin('adm_tran_program_student as ps','ps.user_id','users.id')
                   ->leftJoin('adm_mst_university_program as up','up.university_program_id','ps.university_program_id')
@@ -1643,14 +1666,10 @@ class UserController extends Controller
           }
           else
           {
-
             
-            $input['user_type'] = 'op';
-           
+            $input['user_type'] = 'op';           
           
           }
-
-
 
         }
         //print_r($input);
@@ -1664,7 +1683,25 @@ class UserController extends Controller
 
           DB::select('call parent_to_child_account_structure('.Auth::User()->id.')');
 
-
+          if(Auth::User())
+          {
+            $result = User::select('users.last_login_role', 'cr.role_name','ats.name')
+            //->join('roles as r', 'r.name', '=', 'users.last_login_role')
+            ->join('roles as r', DB::raw('BINARY r.name'), '=', DB::raw('BINARY users.last_login_role')) // Modified by AMIT
+            ->join('adm_trn_client_role as cr', 'cr.client_role_id', '=', 'r.client_role_id')
+            ->join('adm_tran_academic_struct as ats', 'ats.academic_struct_id', '=', 'users.last_login_auth_struct')
+            ->where('users.id', Auth::User()->id);
+            if($result->count() > 0)
+            {
+              $result = $result->first();
+              Session::put('current_role', $result->role_name);
+              Session::put('current_academic_struct', $result->name);                           
+            }
+            else
+            {
+              session(['current_role' => 'Client']); 
+            }
+          }
 
           return response()->json(['success' => trans('flash.Updated',['module'=> "Account & Role"]), 'success_details' => trans('flash.DeletedSuccessfully',['title'=>"Role"])]);
         }
@@ -1747,7 +1784,7 @@ class UserController extends Controller
 
       $this->data['account_role'] = $nestedArray;
       //dd($this->data['account_role']);
-      $user = User::leftJoin('countries as conloc','conloc.id','users.country_id')
+      $user = User::leftJoin('allcountry as conloc','conloc.id','users.country_id')
                   ->leftJoin('adm_tran_academic_struct as as','as.academic_struct_id','users.academic_struct_id')
                   ->leftJoin('adm_tran_program_student as ps','ps.user_id','users.id')
                   ->leftJoin('adm_mst_university_program as up','up.university_program_id','ps.university_program_id')
@@ -1854,7 +1891,7 @@ class UserController extends Controller
       {
       $id = Auth::user()->id;
       $this->data['user_type'] = Auth::User()->user_type;
-      $user = User::leftJoin('countries as conloc','conloc.id','users.country_id')
+      $user = User::leftJoin('allcountry as conloc','conloc.id','users.country_id')
                   ->leftJoin('adm_tran_academic_struct as as','as.academic_struct_id','users.academic_struct_id')
                   ->leftJoin('adm_tran_program_student as ps','ps.user_id','users.id')
                   ->leftJoin('adm_mst_university_program as up','up.university_program_id','ps.university_program_id')

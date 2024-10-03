@@ -17,5 +17,7 @@ return [
   'account_activation_btn' => 'Account Activation',
   'generate_password_btn' => 'Generate password',
   'reset_password_btn' => 'Reset password',
-  'activate_btn' => 'Activate'
+  'activate_btn' => 'Activate',
+  'view_solution_text' => 'Dear student, please click the link below to access the answer paper for the exam you just completed.',
+  'view_solution_btn' => 'View Solution'
 ];

@@ -1,12 +1,13 @@
 @extends(view_admin.'/layouts.master')
 @section('breadcrumbs')
 <li class="breadcrumb-item">
-  <a href="javascript:void(0);">Notification</a>
+  <a href="javascript:void(0);" class="text-black">Notification</a>
 </li>
 @endsection
 @section('title', 'Inbox')
 
 @section('body')
+
 
 <div class="row">
   <div class="col-12">
@@ -16,7 +17,7 @@
   </div>
 </div>  
 
-@if ($inbox_list == 0)
+@if ($notification_count == 0)
 <div class="card d-flex align-items-center justify-content-center">
     <div class="text-center">
         <img class="w-75" src="{{ asset('images/notificationpanel/Inbox (zero).png') }}" alt="No Message Inbox">
@@ -27,44 +28,35 @@
     <p class="text-center">
         No new notification as of now
     </p>
-</div>
+</div> 
 @else
+
 
 <div class="row g-2 mb-2">
     <div class="col">
-        <div class="accordion" id="advsearch">
+        <div class="accordion" id="accordionExample">
             <div class="card accordion-item">
                 <h2 class="accordion-header" id="headingTwo">
                     <button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#accordionTwo" aria-expanded="true" aria-controls="accordionTwo">
                         Advance Search
                     </button>
                 </h2>
-                <div id="accordionTwo" class="accordion-collapse collapse" aria-labelledby="headingTwo" data-bs-parent="#advsearch">
+                <div id="accordionTwo" class="accordion-collapse collapse" aria-labelledby="headingTwo" data-bs-parent="#accordionExample">
                     <div class="accordion-body">
                         <div class="row">
+                            
                             <div class="col-md-2">
-                                <label class="form-label" for="sort_type">Sort</label>
-                                <select id="sort_type" name="sort_type" data-allow-clear="true" data-placeholder="Sort_by" class="select2 form-select">
-                                    <option>Select</option> <!-- For the placeholder -->
-                                    <option value="relevance">Sort by: Relevance</option>
-                                </select>
-                            </div>
-                            <div class="col-md-2">
-                                <label class="form-label" for="type">Type</label>
-                                <select id="type" name="type" data-allow-clear="true" data-placeholder="Type" class="select2 form-select">
-                                    <option>Select</option>
-                                </select>
-                            </div>
-                            <div class="col-md-2">
-                                <label class="form-label" for="status">Status</label>
-                                <select id="status" name="status" data-allow-clear="true" data-placeholder="Status" class="select2 form-select">
-                                    <option>Select</option>
+                                <label class="form-label" for="type">status</label>
+                                <select id="is_sent" name="is_sent" data-allow-clear="true" data-placeholder="Status" class="select2 form-select">
+                                    <option value="">Select status</option>
+                                    <option value="y">Sent</option>
+                                    <option value="n">Pending</option>
                                 </select>
                             </div>
                             <div class="col-md-3">
                                 <div class="form-group mb-2">
                                     <label class="form-label" for="start_date">From</label>
-                                    <div class="input-group datepicker-disable-past datepicker has-end-datepicker" id="datepickerStart" data-enddatepicker=".end-datepicker">
+                                    <div class="input-group datepicker has-end-datepicker" id="datepickerStart" data-enddatepicker=".end-datepicker">
                                         <input type="text" id="start_date" name="start_date" class="form-control" placeholder="DD-MM-YYYY" autocomplete="off" data-input>
                                         <span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span>
                                     </div>
@@ -73,7 +65,7 @@
                             <div class="col-md-3">
                                 <div class="form-group mb-2">
                                     <label class="form-label" for="end_date">Till</label>
-                                    <div class="input-group datepicker datepicker-disable-past has-end-datepicker" id="datepickerEnd" data-enddatepicker=".end-datepicker">
+                                    <div class="input-group datepicker end-datepicker" id="datepickerEnd" data-enddatepicker=".end-datepicker">
                                         <input type="text" id="end_date" name="end_date" class="form-control" placeholder="DD-MM-YYYY" autocomplete="off" data-input>
                                         <span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span>
                                     </div>
@@ -83,7 +75,7 @@
 
                         <div class="row justify-content-center mt-3 text-center">
                             <div class="col-md-6">
-                                <a href="#" class="btn btn-label-primary waves-effect">
+                                <a href="" class="btn btn-label-primary waves-effect">
                                     Reset
                                 </a>
                                 <button type="button" name="search" id="search" class="btn btn-primary waves-effect waves-light m-1">Search</button>
@@ -96,25 +88,34 @@
     </div>
 </div>
 
-<div>
-    <div class="card">
-    <div class="card-datatable table-responsive">
-        <table class="datatables-static table display nowrap">
-        <thead>
-            <tr>
-            <th>SENDER</th>
-            <th>SUBJECT</th>
-            <th>STATUS</th>
-            <th>ACTION</th>
-            </tr>
-        </thead>
-        </table>
-    </div>
-    </div>
+
+<div class="card">
+  <div class="card-datatable table-responsive">
+    <table class="datatables-ajax table">
+      <thead>
+        <tr>
+          <th></th>
+          <th>{{ __('adminstaticword.title') }}</th>  
+          <th>{{ __('adminstaticword.subject') }}</th>        
+          <th>{{ __('adminstaticword.Status') }}</th>
+          <th class="text-center">{{ __('adminstaticword.Action') }}</th>
+        </tr>
+      </thead>
+    </table>
+  </div>
 </div>
+
+
 @endif
 
 @endsection
 @section('scripts')
-<script src='{{asset(theme."assets/page/notificationpanel.js")}}'></script>
+
+<script>
+var page = "{{__('adminstaticword.Notification')}}",
+    ajaxUpdateStatusUrl = "{{ route('notification.change_status') }}";
+    ajaxUrl = "{{route('notification.inbox')}}";
+</script>
+
+<script src='{{asset(theme."assets/page/notification_inbox.js")}}'></script>
 @endsection

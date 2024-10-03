@@ -3,6 +3,7 @@
     use Spatie\Permission\Models\Role;
     use App\RoleModel;
     use App\ExaminationModel;
+    use App\Models\NotificationUser;
 
 
     use App\ClientSettingsValueModel;
@@ -36,8 +37,7 @@
 
     function getUserRolll(){
 
-        $user_id = Auth::User()->id;
-
+        $user_id = Auth::User()->id;        
 
         $programs = RoleModel::join('model_has_roles',function($join) use($user_id){
             $join->on('model_has_roles.role_id','roles.id')
@@ -185,13 +185,13 @@
             }
             else
             {
-                // $img = Avatar::create($short_name)->toBase64();
-                // $html .= '<img src="'.$img.'" alt="user-avatar" class="d-block '.$external_class.' rounded" id="uploadedAvatar">';
+                 $img = Avatar::create($short_name)->toBase64();
+                 $html .= '<img src="'.$img.'" alt="user-avatar" class="d-block '.$external_class.' rounded" id="uploadedAvatar">';
                // $img = AWS_PATH_SHOW . '/default_image/user.png';
 
-                $img = url('images/default/user.png');
+               // $img = url('images/default/user.png');
 
-                $html .= '<img src="'.$img.'" alt="user-avatar" class="d-block '.$external_class.' rounded" id="'.$id.'">';
+               // $html .= '<img src="'.$img.'" alt="user-avatar" class="d-block '.$external_class.' rounded" id="'.$id.'">';
             }
             return $html;
         }catch(\Exception $e){
@@ -250,10 +250,29 @@
     function checkMailConfiguration($key)
     {
       $response = "n";
-      $settingsVariable = DB::table('adm_client_settings_value')->where('client_id',Auth::user()->client_id);
+      $settingsVariable = DB::table('adm_client_settings_value')->where('client_id', Auth::user()->client_id);
       if($settingsVariable->exists()) {
         $response = (string)$settingsVariable->first()->{$key};
       }
       return $response;
     }
 
+
+    function notificationTray(){
+        $notification = NotificationUser::join('adm_trn_notification_headers as nh', 'nh.notification_header_id', '=', 'adm_trn_notification_users.notification_header_id')
+        ->join('adm_trn_notification_messages as nm', 'nm.notification_header_id', '=', 'nh.notification_header_id')
+        ->join('users as u', 'u.id', '=', 'adm_trn_notification_users.user_id')
+        ->where('adm_trn_notification_users.is_seen', 'n')
+        ->where('adm_trn_notification_users.is_sent', 'y')
+        ->where('nh.platform', 's')
+        ->where('adm_trn_notification_users.client_id', Auth::user()->client_id)
+        ->where('adm_trn_notification_users.user_id', Auth::user()->id)
+        ->select('adm_trn_notification_users.is_seen', 'nm.msg_title', 'nm.msg_body', 'adm_trn_notification_users.notification_user_id', 'nm.notification_message_id','u.user_img', 'u.full_name', 'adm_trn_notification_users.created_at')
+        ->orderBy('nh.created_at', 'desc');
+
+        
+        $data['total_new_notification'] = $notification->count();
+        $data['new_notification'] = $notification->take(5)->get();
+        
+        return $data;
+    }

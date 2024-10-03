@@ -46,7 +46,8 @@ Route::prefix('arivoo')->group(function (){
 		Route::get('courseList','Api\HomeController@courseList');
 
 		/* My Class */
-		Route::get('getClassDetails','Api\RoutineController@getClassDetails');
+		Route::get('getClassDetails','Api\RoutineController@getClassDetails'); // For Teacher & Student Both
+    	Route::get('getStudentListByClass','Api\RoutineController@getStudentListByClass'); // For Teacher Only
 
 		/* My Course Details */
 		Route::get('getCourseContentDetails','Api\CourseController@getCourseContentDetails');
@@ -72,12 +73,61 @@ Route::prefix('arivoo')->group(function (){
 		Route::post('getTermReport','Api\ReportController@getTermReport');
 		Route::post('getAttendanceReport','Api\ReportController@getAttendanceReport');
 
+		/* FAQ Teacher/Student */
+		Route::get('faqcategory', 'Api\FaqController@faqCategory');
+		Route::get('getFaqs', 'Api\FaqController@getFaqs');
+
+		/* Support Teacher/Student */
+		Route::get('getSupportData', 'Api\HomeController@getSupportData');
+
+	    /* Attendance (For Teacher Only) */
+	    Route::post('markAttendance', 'Api\AttendanceController@markAttendance');
+	    Route::post('getAttendaceByFace', 'Api\AttendanceController@getAttendaceByFace');	    
+
+		/*Teacher */
+		Route::get('getRoleList', 'Api\UserController@getRoleList');
+		Route::post('submitRole', 'Api\UserController@submitRole');
+
+
+		/*Teacher Porgrams & Semester*/
+		Route::get('getAcademicsList', 'Api\HomeController@getAcademicsList');
+		Route::get('getTeacherExam', 'Api\ExaminationController@getTeacherExam');
+
+
+		/* FAQ Teacher */
+		Route::get('getNotification', 'Api\NotificationController@getNotification');
+		Route::any('getExamLeaderboard', 'Api\ExaminationController@getExamLeaderboard');
+		Route::any('getStudentPerformance', 'Api\ExaminationController@getStudentPerformance');
+
+
 	});
 
 });
 
 Route::prefix('arivoo-ai')->group(function () {
 	Route::post('proctoringResponse', 'Api\Auth\ProctoringController@proctoringResponse');
+});
+
+Route::prefix('arivoo-testguard')->group(function (){
+  /* Authendication */
+	Route::post('login', 'TestGuardApi\Auth\LoginController@login');
+  Route::group(['middleware' => ['oauth:api']], function (){
+    /* Dashboard Schedules */
+    Route::get('getSchedules', 'TestGuardApi\HomeController@getSchedules');
+
+    /* Get Schedule By Exam Id */
+    Route::get('getSchedule', 'TestGuardApi\ExaminationController@getSchedule');
+    
+    /* Get assigned Students By Exam Id */
+    Route::get('getAssignedStudents', 'TestGuardApi\ExaminationController@getAssignedStudents');
+
+    /* Get Question Paper By Exam Id */
+    Route::get('getQuestionPaper', 'TestGuardApi\ExaminationController@getQuestionPaper');
+
+    /* Submit Result and Save */
+    Route::post('saveExamAnswered','TestGuardApi\ExaminationController@saveExamAnswered');
+    
+  });
 });
 
 

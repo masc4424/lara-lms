@@ -20,18 +20,30 @@ class ExaminationModel extends Model
 	'name'
 	];
 
-	public Static function getExamCourse($examination_id){
-        $sql = ExaminationModel::join('adm_mst_examination_configuration_details as ecd','ecd.examination_configuration_id','adm_tran_examination.exam_configuration_id') 
-        ->leftJoin('courses as c',function($join){
-        	$join->on('c.id','ecd.course_id')
-        	->orWhereNull('ecd.course_id');
-
-        })
-        ->where('adm_tran_examination.examination_id',$examination_id)
-        ->groupBy('c.id')
-        ->select('c.*','c.title as course_name')
-        ->get();
-        return $sql;
+	public Static function getExamCourse($examination_id)
+  {
+    $client_id = Auth::User()->client_id;
+    $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+    $results = DB::table('courses as c')
+                ->select('c.*', 'c.title as course_name')
+                ->join('adm_trn_term as t','t.term_id','c.term_id')
+                ->join('adm_mst_university_program_course as upc','upc.mst_courses_id','c.mst_courses_id')
+                ->join('adm_mst_university_program as up','up.university_program_id','upc.university_program_id')
+                ->join('adm_mst_examination_configuration_details as ecd', function ($join) {
+                    $join->on('ecd.course_id', '=', 'c.id')
+                        ->orWhereRaw('ecd.course_id IS NULL');
+                })
+                ->join('adm_mst_examination_configuration as ec', 'ec.examination_configuration_id', '=', 'ecd.examination_configuration_id')
+                ->join('adm_tran_examination as e', 'e.exam_configuration_id', '=', 'ec.examination_configuration_id')
+                ->where('t.is_active','y')
+                ->where('e.examination_id', '=', $examination_id)
+                ->where('c.client_id', '=' , $client_id)
+                ->when($parentChildAccount, function ($query, $parentChildAccount) {
+                  return $query->whereIn('up.academic_struct_id',$parentChildAccount);
+                })
+                ->groupBy('c.id')
+                ->get();
+      return $results;
     } 
 
 
@@ -390,6 +402,36 @@ class ExaminationModel extends Model
 								->whereNull('ec.examination_schedule_id')
 								->whereNull('ec.examination_schedule_details_id')
 								->count();
+		}
+
+    public Static function countExaminationPaperCheck($examination_id)
+    {
+      return DB::table('adm_tran_assign_exam_teacher_student as aets')
+                  ->join('adm_tran_assign_exam_student as aes', 'aes.assign_exam_student_id','aets.assign_exam_student_id')
+                  ->join('users as u','u.id','aes.student_id')
+                  ->where('aets.paper_checking_status','c')
+                  ->where('aets.examination_id',$examination_id)
+                  ->count();
+    }
+
+    public Static function countStudentExamGiven($examination_id)
+    {
+      return DB::table('adm_tran_assign_exam_student as aes')
+      ->join('users as u','u.id','aes.student_id')
+      ->where('aes.examination_id',$examination_id)
+      ->whereNotNull('aes.start_time')
+      ->count();
+    }
+
+
+		public static function getSlotList($exam_config_id){
+			$slots = DB::table('adm_tran_examination as e')->select(
+				'name',
+				'examination_id',
+				DB::raw("DATE_FORMAT(start_time, '%d-%m-%Y %h:%i %p') as start_time_formatted"),
+    		DB::raw("DATE_FORMAT(end_at, '%d-%m-%Y %h:%i %p') as end_at_formatted")
+			)->where(['exam_configuration_id' => $exam_config_id])->get();
+			return $slots;
 		}
 
 

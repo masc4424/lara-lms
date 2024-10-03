@@ -5,7 +5,7 @@
       <div class="row">
         <div class="col mb-3">
           <div class="form-group">
-            <label for="course_code" class="form-label">{{ __('adminstaticword.Section') }}<span class="text-danger">*</span></label>
+            <label for="course_code" class="form-label">{{ __('adminstaticword.Section') }} {{ __('adminstaticword.Name') }}<span class="text-danger">*</span></label>
             <div class="form-group">
               <select id="section_id{{$row}}" name="section_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select a section">
                 <option value="">Select a section</option>
@@ -16,6 +16,18 @@
             </div>
           </div>
         </div>
+
+        <div class="col mb-3">
+          <label for="course_code" class="form-label">{{ __('adminstaticword.Program') }} Tagging</label>
+          <div class="form-group select2-primary">
+            <select id="program_id{{$row}}" name="program_id[]" class="form-select select2" data-allow-clear="true" multiple>
+              @foreach($programs_list as $program)
+              <option value="{{$program->university_program_id}}">{{$program->name}}</option>
+              @endforeach
+            </select>
+          </div>
+        </div>
+
         <div class="col mb-3">
           <label for="course_code" class="form-label">{{ __('adminstaticword.Assign') }} {{ __('adminstaticword.Teachers') }}</label>
           <div class="form-group select2-primary">

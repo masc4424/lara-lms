@@ -1,8 +1,8 @@
 <?php
 
 namespace App;
-
 use Illuminate\Database\Eloquent\Model;
+use DB;
 
 class Allstate extends Model
 {
@@ -18,5 +18,13 @@ class Allstate extends Model
 
     public function city(){
     	return $this->hasMany('App\Allcity','state_id');
+    }
+
+    public Static function getAll($country_id=NULL) {
+      if($country_id) {
+        return DB::table('allstates')->whereCountryId($country_id)->get();
+      } else {
+        return [];
+      }
     }
 }

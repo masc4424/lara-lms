@@ -12,12 +12,12 @@ $(function () {
         searchPlaceholder: "Search "+page.toLowerCase()+" here",
       },
       columns: [
-        {data: 'university_program_id', width: '5%'},
+        {data: 'university_program_id', width: '10%'},
         {data: 'name', name: 'name', width: '25%'},
-        {data: 'award_name', name: 'award_name', width: '25%'},
-        {data: 'duration', name: 'duration', width: '25%'},      
-        {data: 'is_active', name: 'is_active', width: '20%'},
-        {data: 'action', name: 'action', width: '25%', orderable: false, searchable: false, className: "text-center"}
+        {data: 'award_name', name: 'award_name', width: '15%'},
+        {data: 'duration', name: 'duration', width: '20%'},      
+        {data: 'is_active', name: 'is_active', width: '10%'},
+        {data: 'action', name: 'action', width: '20%', orderable: false, searchable: false, className: "text-center"}
       ],
       columnDefs  : [
         // {
@@ -48,10 +48,6 @@ $(function () {
             );
           }
         },
-        { 
-          targets: 1 , 
-          orderable:  false,
-        }
       ],
       order: [],
       select: false
@@ -388,8 +384,6 @@ var urlLike = $(this).data('ajax');
       console.log(XMLHttpRequest);
     }
   });
-
-
 });
 
 
@@ -445,3 +439,40 @@ var urlLike = $(this).data('ajax');
       }
     });    
   });
+
+  // Get Form
+  $(document).on('click', '.form-open', function() {
+    var title = $(this).data('title'),
+        ajaxFormUrl = $(this).data('action');
+    $.ajax({
+      headers: {
+      'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+      },
+      type:"get",
+      url: ajaxFormUrl,
+      dataType : "json",
+      beforeSend:function(){ 
+        $('.modal[data-id="commonModal"] .modal-title').html(title);
+        $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled',true);
+        $('.modal[data-id="commonModal"] .modal-body').html(modal_ajax_loader);
+        $('.modal[data-id="commonModal"]').modal('show');
+      },
+      success:function(data){
+        if(data.error) {
+          toastr.error(data.error);
+          $('.modal[data-id="commonModal"]').modal('hide');
+        } else {
+          $('.modal[data-id="commonModal"] form').attr('action',data.action)
+          $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled',false);
+          $('.modal[data-id="commonModal"] .modal-body').html(data.html);
+          $('.modal[data-id="commonModal"]').modal('show');
+          loadModalSelect2();
+          loadDatePicker();
+        }
+
+      },
+      error: function(XMLHttpRequest, textStatus, errorThrown) {
+        toastr.error("Something went wrong! Please try again");
+      }
+    });   
+  })

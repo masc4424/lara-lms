@@ -395,7 +395,12 @@ if (document.getElementById('layout-menu')) {
       }
     })
     basicTree.on("click","li.jstree-node a",function(){
+      if($(this).data('href')=='new_window') {
+        window.open($(this).attr("href"), "_blank"); // Open the link in a new window/tab
+      } 
+      else {
         document.location.href = this; 
+      }
     });
   }
 
@@ -601,10 +606,15 @@ if (document.getElementById('layout-menu')) {
 
   $(document).on('change', 'select.filter_data', function() {
     var data = {};
+    console.log($(this).data('next-value'));
     var nextElement = $('select#'+$(this).data('next-id')),
-        nextElementId = $(this).data('next-value'),
+        nextElementId = $(this).attr('data-next-value'),
         ajaxUrl = $(this).data('next-url');
-        $(this).data("id")?data[$(this).data("id")]=$(this).val():data[$(this).attr("id")]=$(this).val();
+        if($(this).attr('data-id')) {
+          data[$(this).attr('data-id')] = $(this).val();
+        } else {
+          data[$(this).attr('id')] = $(this).val();
+        }
     if(nextElement.length>0 && $(this).val()) 
     {
       $.ajax({
@@ -648,7 +658,11 @@ if (document.getElementById('layout-menu')) {
     {
       var data = {};
       $('.filter_multi').each(function() {
-        $(this).data("id")?data[$(this).data("id")]=$(this).val():data[$(this).attr("id")]=$(this).val();
+        if($(this).attr('data-id')) {
+          data[$(this).attr('data-id')] = $(this).val();
+        } else {
+          data[$(this).attr('id')] = $(this).val();
+        }
       })
       $.ajax({
         headers: {
@@ -672,7 +686,11 @@ if (document.getElementById('layout-menu')) {
           {
             var data = {};
             $('.filter_multi').each(function() {
-              $(this).data("id")?data[$(this).data("id")]=$(this).val():data[$(this).attr("id")]=$(this).val();
+              if($(this).attr('data-id')) {
+                data[$(this).attr('data-id')] = $(this).val();
+              } else {
+                data[$(this).attr('id')] = $(this).val();
+              }
             })
             $.ajax({
               headers: {
@@ -735,6 +753,12 @@ if (document.getElementById('layout-menu')) {
     }
   });
 
+  $(document).on('change', '.copy-next', function(e) {
+    var thisObj = $(this);
+    var copyNext = $(this).data('next-value-id');
+    $(copyNext).attr('data-next-value',thisObj.val());
+  })
+
   $(document).on('change', '#copy_element', function(e) {
     if(e.target.checked && $('.copy-same').length>0)
     {
@@ -754,7 +778,9 @@ if (document.getElementById('layout-menu')) {
   })
 
   $('body').on('click', function (e) {
-    $("[data-bs-toggle='popover']").popover('hide'); 
+    if($("[data-bs-toggle='popover']").length>0) {
+      $("[data-bs-toggle='popover']").popover('hide');
+    }
   });
   $(document).on('shown.bs.modal','#backDropModal', function () {
     $(this).find('.modal-footer').removeClass('d-none');

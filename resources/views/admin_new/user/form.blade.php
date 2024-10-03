@@ -1,7 +1,7 @@
 @extends(view_admin.'/layouts.master')
 @section('breadcrumbs')
 <li class="breadcrumb-item">
-  <a href="javascript:void(0);">{{ __("adminstaticword.Users") }}</a>
+  <a href="javascript:void(0);" class="text-black">{{ __("adminstaticword.Users") }}</a>
 </li>
 <li class="breadcrumb-item">
   <a href={{$route_list}}>{{$parent_title}}</a>
@@ -46,9 +46,7 @@
             @if(!empty($row->user_img) && file_exists(AWS_PATH.'/profile_img/'.$row->user_img))
               <img src="{{AWS_PATH_SHOW}}/profile_img/{{$row->user_img}}" alt="user-avatar" class="d-block w-px-100 h-px-100 rounded" id="uploadedAvatar">
             @else
-
-            {!! default_user_profile_image($row->short_name,'w-px-100 h-px-100') !!}
-
+            {!! default_user_profile_image($row->short_name,'w-px-100 h-px-100','uploadedAvatar') !!}
             @endif
             <div class="button-wrapper">
               <label for="upload" class="btn btn-primary me-2 mb-3 waves-effect waves-light" tabindex="0">
@@ -161,6 +159,30 @@
               <textarea rows="3" class="form-control" placeholder="Please provide a description (if any)"  name="detail" maxlength="150">@if(!empty($row->detail)) {{$row->detail}} @endif</textarea>
             </div>
           </div>
+          @if($is_edit == 'y')
+          <div class="row">
+            <div class="col-md-2">
+              <label class="switch">
+                <input type="checkbox" class="switch-input" name="status" value="1"  {{ !empty($row->status) && $row->status == '1' ? 'checked' : ''}}>
+                <span class="switch-label px-0">{{ __('adminstaticword.Status') }}</span>
+                <span class="switch-toggle-slider mx-1">
+                  <span class="switch-on"></span>
+                  <span class="switch-off"></span>
+                </span>
+              </label>
+            </div>
+            <div class="col-md-2">
+              <label class="switch">
+                <input type="checkbox" class="switch-input" name="verified" value="1" {{ !empty($row->verified) && $row->verified == '1' ? 'checked' : ''}}>
+                <span class="switch-label px-0">{{ __('adminstaticword.Verified') }}</span>
+                <span class="switch-toggle-slider mx-1">
+                  <span class="switch-on"></span>
+                  <span class="switch-off"></span>
+                </span>
+              </label>
+            </div>
+          </div>
+          @endif
         </div>
       </div>
       @if(isset($is_edit) && $is_edit != "y")

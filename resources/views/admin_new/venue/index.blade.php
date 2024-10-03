@@ -1,7 +1,7 @@
 @extends(view_admin.'/layouts.master')
 @section('breadcrumbs')
 <li class="breadcrumb-item">
-  <a href="javascript:void(0);">{{__('adminstaticword.Examinations')}}</a>
+  <a href="javascript:void(0);" class="text-black">Setup</a>
 </li>
 @endsection
 @section('title', __('adminstaticword.Venue'))
@@ -98,18 +98,13 @@
     <table class="datatables-ajax table">
       <thead>
         <tr>
-          <th></th>          
-          <th>{{ __('adminstaticword.Venue') }} {{ __('adminstaticword.Name') }}</th>
+          <th></th>
+          <th>{{ __('adminstaticword.Center') }}</th>          
+          <th>Venue {{ __('adminstaticword.Name') }}</th>
           
-          <th>{{ __('adminstaticword.Venue') }} {{ __('adminstaticword.Code') }}</th>
+          <th>{{ __('adminstaticword.Room') }} {{ __('adminstaticword.Code') }}</th>
 
           <th>{{ __('adminstaticword.Total') }} {{ __('adminstaticword.Capacity') }}</th>
-
-          <th>{{ __('adminstaticword.Contact') }} {{ __('adminstaticword.Person') }}</th>
-
-          <th>{{ __('adminstaticword.Phone') }}</th>
-
-          <th>{{ __('adminstaticword.Email') }}</th>
 
           <th class="text-center">{{ __('adminstaticword.Action') }}</th>
         </tr>

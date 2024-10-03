@@ -87,12 +87,18 @@ class ScheduleExamAnswerSheetController extends Controller
       ->addIndexColumn()
 
       ->addColumn('action', function($row){
-              $btn = '<a href="'.route('schedule_exam_setup.presentStudent',[$row->exam_schedule_foil_id]).'" class="btn btn-sm btn-icon " data-title="Present Attendance"><i class="text-primary ti ti-eye"></i></a>';
+          $btn = '';
+          if(permissionCheck(['admin_upload_answer_sheet_presentStudent_button', 'All Permission'])){
+            $btn = '<a href="'.route('schedule_exam_setup.presentStudent',[$row->exam_schedule_foil_id]).'" class="btn btn-sm btn-icon " data-title="Present Attendance"><i class="text-primary ti ti-eye"></i></a>';
+          }
           return $btn;
         })
 
         ->addColumn('student', function($row){
+            $btn = '';
+            if(permissionCheck(['admin_upload_answer_sheet_total_foil_student_button', 'All Permission'])){
               $btn = $row->total_foil_student.'/'.$row->present_student;
+            }
           return $btn;
         })
       
@@ -166,25 +172,31 @@ class ScheduleExamAnswerSheetController extends Controller
     return DataTables::of($result)
       ->addIndexColumn()
 
-      ->addColumn('action', function($row){       
+      ->addColumn('action', function($row){ 
+        $btn = '';
+        // if(permissionCheck(['admin_upload_answer_sheet_media_button', 'All Permission'])){
           if($row->all_question_one_file_upload != null){
             $file_path = asset('public/lms_media/'.$row->all_question_one_file_upload);
             $btn = '<a href="'.$file_path.'" target="_blank"><button type="button" class="btn btn-outline-primary waves-effect"><i class="fa-solid fa-file-arrow-down"></i></button></a>';
-          } else {          
-            $btn = '<form method="post" action="'.route('schedule_exam_setup.uploadStudentAnswersheet').'" enctype="multipart/form-data" name="AnserSheetFrm" id="AnserSheetFrm'.$row->assign_exam_student_id.'"><div class="input-group">
-                      '.csrf_field().'
-                      <input type="hidden" name="assign_exam_student_id" id="assign_exam_student_id'.$row->assign_exam_student_id.'" value="'.$row->assign_exam_student_id.'">
-                      <input type="file" class="form-control" name="file" id="inputGroupFile04'.$row->assign_exam_student_id.'" aria-describedby="inputGroupFileAddon04" aria-label="Upload" required>
-                      <button class="btn btn-outline-primary waves-effect ans_uploadBtn" type="submit" data-id="'.$row->assign_exam_student_id.'" id="inputGroupFileAddon04">Upload</button>
-                      </form>
-                    </div>';
-
-          }
+          // }
+        } else { 
+            // if(permissionCheck(['admin_upload_answer_sheet_media_upload_button', 'All Permission'])){         
+              $btn = '<form method="post" action="'.route('schedule_exam_setup.uploadStudentAnswersheet').'" enctype="multipart/form-data" name="AnserSheetFrm" id="AnserSheetFrm'.$row->assign_exam_student_id.'"><div class="input-group">
+                        '.csrf_field().'
+                        <input type="hidden" name="assign_exam_student_id" id="assign_exam_student_id'.$row->assign_exam_student_id.'" value="'.$row->assign_exam_student_id.'">
+                        <input type="file" class="form-control" name="file" id="inputGroupFile04'.$row->assign_exam_student_id.'" aria-describedby="inputGroupFileAddon04" aria-label="Upload" required>
+                        <button class="btn btn-outline-primary waves-effect ans_uploadBtn" type="submit" data-id="'.$row->assign_exam_student_id.'" id="inputGroupFileAddon04">Upload</button>
+                        </form>
+                      </div>';
+            }
+          // }
           return $btn;
         })
 
         ->addColumn('exam_paper', function($row){
-            $btn = $row->exam_paper. ' | '.$row->paper_set;
+            if(permissionCheck(['admin_upload_answer_sheet_exam_paper_button', 'All Permission'])){         
+              $btn = $row->exam_paper. ' | '.$row->paper_set;
+            }
             return $btn;
         })
       

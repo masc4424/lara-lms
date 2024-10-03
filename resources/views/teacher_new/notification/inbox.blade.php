@@ -1,15 +1,23 @@
-@extends(view_admin.'/layouts.master')
-
+@extends(view_teacher.'/layouts.master')
 @section('breadcrumbs')
 <li class="breadcrumb-item">
-  <a href="javascript:void(0);">Notification</a>
+  <a href="javascript:void(0);" class="text-black">Notification</a>
 </li>
-
 @endsection
 @section('title', 'Inbox')
 
 @section('body')
-@if ($inbox_list == 0)
+
+
+<div class="row">
+  <div class="col-12">
+      <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
+          <h4 class="card-header">Inbox</h4>
+      </div>
+  </div>
+</div>  
+
+@if ($notification_count == 0)
 <div class="card d-flex align-items-center justify-content-center">
     <div class="text-center">
         <img class="w-75" src="{{ asset('images/notificationpanel/Inbox (zero).png') }}" alt="No Message Inbox">
@@ -20,8 +28,10 @@
     <p class="text-center">
         No new notification as of now
     </p>
-</div>
+</div> 
 @else
+
+
 <div class="row g-2 mb-2">
     <div class="col">
         <div class="accordion" id="accordionExample">
@@ -34,34 +44,19 @@
                 <div id="accordionTwo" class="accordion-collapse collapse" aria-labelledby="headingTwo" data-bs-parent="#accordionExample">
                     <div class="accordion-body">
                         <div class="row">
+                            
                             <div class="col-md-2">
-                                <label class="form-label" for="course_type1">Short</label>
-                                <select id="course_type1" name="course_type1" data-allow-clear="true" data-placeholder="All Course Types" class="form-select select2">
-                                    <option value="">All Course Types</option>
-                                    <option value="y">Elective Course</option>
-                                    <option value="n">Major Course</option>
-                                </select>
-                            </div>
-                            <div class="col-md-2">
-                                <label class="form-label" for="course_type2">Type</label>
-                                <select id="course_type2" name="course_type2" data-allow-clear="true" data-placeholder="All Course Types" class="form-select select2">
-                                    <option value="">All Course Types</option>
-                                    <option value="y">Elective Course</option>
-                                    <option value="n">Major Course</option>
-                                </select>
-                            </div>
-                            <div class="col-md-2">
-                                <label class="form-label" for="course_type3">Status</label>
-                                <select id="course_type3" name="course_type3" data-allow-clear="true" data-placeholder="All Course Types" class="form-select select2">
-                                    <option value="">All Course Types</option>
-                                    <option value="y">Elective Course</option>
-                                    <option value="n">Major Course</option>
+                                <label class="form-label" for="type">status</label>
+                                <select id="is_seen" name="is_seen" data-allow-clear="true" data-placeholder="Status" class="select2 form-select">
+                                    <option value="">Select status</option>
+                                    <option value="y">Read</option>
+                                    <option value="n">Unread</option>
                                 </select>
                             </div>
                             <div class="col-md-3">
                                 <div class="form-group mb-2">
                                     <label class="form-label" for="start_date">From</label>
-                                    <div class="input-group datepicker-disable-past datepicker has-end-datepicker" id="datepickerStart" data-enddatepicker=".end-datepicker">
+                                    <div class="input-group datepicker has-end-datepicker" id="datepickerStart" data-enddatepicker=".end-datepicker">
                                         <input type="text" id="start_date" name="start_date" class="form-control" placeholder="DD-MM-YYYY" autocomplete="off" data-input>
                                         <span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span>
                                     </div>
@@ -70,7 +65,7 @@
                             <div class="col-md-3">
                                 <div class="form-group mb-2">
                                     <label class="form-label" for="end_date">Till</label>
-                                    <div class="input-group datepicker datepicker-disable-past has-end-datepicker" id="datepickerEnd" data-enddatepicker=".end-datepicker">
+                                    <div class="input-group datepicker end-datepicker" id="datepickerEnd" data-enddatepicker=".end-datepicker">
                                         <input type="text" id="end_date" name="end_date" class="form-control" placeholder="DD-MM-YYYY" autocomplete="off" data-input>
                                         <span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span>
                                     </div>
@@ -80,7 +75,7 @@
 
                         <div class="row justify-content-center mt-3 text-center">
                             <div class="col-md-6">
-                                <a href="#" class="btn btn-label-primary waves-effect">
+                                <a href="" class="btn btn-label-primary waves-effect">
                                     Reset
                                 </a>
                                 <button type="button" name="search" id="search" class="btn btn-primary waves-effect waves-light m-1">Search</button>
@@ -93,27 +88,34 @@
     </div>
 </div>
 
-<div>
-    <div class="card">
-    <div class="card-datatable table-responsive">
-        <table class="datatables-static table display nowrap">
-        <thead>
-            <tr>
-            <th></th>
-            <th>SENDER</th>
-            <th>SUBJECT</th>
-            <th>STATUS</th>
-            <th>ACTIONS</th>
-            </tr>
-        </thead>
-        </table>
-    </div>
-    </div>
+
+<div class="card">
+  <div class="card-datatable table-responsive">
+    <table class="datatables-ajax table">
+      <thead>
+        <tr>
+          <th></th>
+          <th>{{ __('adminstaticword.title') }}</th>  
+          <th>{{ __('adminstaticword.subject') }}</th>        
+          <th>{{ __('adminstaticword.Status') }}</th>
+          <th class="text-center">{{ __('adminstaticword.Action') }}</th>
+        </tr>
+      </thead>
+    </table>
+  </div>
 </div>
+
+
 @endif
 
 @endsection
-
 @section('scripts')
-<script src='{{asset(theme."assets/page/teacher/notificationpanel.js")}}'></script>
+
+<script>
+var page = "{{__('adminstaticword.Notification')}}",
+    ajaxUpdateStatusUrl = "{{ route('teacher.notification.change_status') }}";
+    ajaxUrl = "{{route('teacher.notification.inbox')}}";
+</script>
+
+<script src='{{asset(theme."assets/page/teacher/notification_inbox.js")}}'></script>
 @endsection

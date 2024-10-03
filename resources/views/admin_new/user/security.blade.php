@@ -1,7 +1,7 @@
 @extends(view_admin.'/layouts.master')
 @section('breadcrumbs')
 <li class="breadcrumb-item">
-  <a href="javascript:void(0);">{{ __("adminstaticword.Users") }}</a>
+  <a href="javascript:void(0);" class="text-black">{{ __("adminstaticword.Users") }}</a>
 </li>
 <li class="breadcrumb-item">
   <a href={{$route_list}}>{{$parent_title}}</a>
@@ -69,7 +69,7 @@
               aria-selected="true" 
               tabindex="-1">
               <i class="tf-icons ti ti-circle ti-xs me-1"></i>
-              {{ __('adminstaticword.Program') }} {{ __('adminstaticword.Details') }}
+              {{ __('adminstaticword.Program') }} {{ __('adminstaticword.Detail') }}
             </a>
           </li>
           @endif
@@ -80,7 +80,7 @@
               aria-selected="true" 
               tabindex="-1">
               <i class="tf-icons ti ti-book ti-xs me-1"></i>
-              {{ __('adminstaticword.Course') }} {{ __('adminstaticword.Details') }}
+              {{ __('adminstaticword.Course') }} {{ __('adminstaticword.Detail') }}
             </a>
           </li>
           @endif

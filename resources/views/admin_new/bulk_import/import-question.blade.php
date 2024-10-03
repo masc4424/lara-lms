@@ -32,7 +32,7 @@
           <div class="col-md-6 mb-2">
              <label class="form-label" for="formValidationName"> Term <span class="text-danger">*</span> </label>
             <div class="form-group">
-              <select id="program_term_id" name="program_term_id" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Term') }}" data-next-id="course_id" data-next-url="{{route('ajax.getCourseListByTerm')}}" data-next-value="course_id" required >
+              <select id="program_term_id" name="program_term_id" class="form-select select2 filter_multi " data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Term') }}" required >
                 <option value="">{{ __('adminstaticword.Term') }}</option>
                 @foreach($program_list as $row)
                   <option value="{{$row->term_id}}" >{{$row->term_name}}</option>
@@ -65,6 +65,19 @@
             </div>
           </div>
 
+
+          <div class="col-md-6 mb-2">
+              <label class="form-label" for="form-repeater-1-1">{{__('adminstaticword.Programs')}} :</label>
+              <select id="university_program_id" data-id="university_program_id" data-row="1" name="university_program_id" class="form-select select2 select2-hidden-accessible filter_multi"  data-allow-clear="true" data-next-url="{{route('question.getCourseByProgramNew_for_question')}}" data-allow-clear="true" data-next-id="course_id">
+                <option value="">{{__('adminstaticword.Select')}} {{__('adminstaticword.Programs')}}</option>
+                @foreach($university_programs as $program)
+                <option value="{{$program->university_program_id}}" >{{$program->name}}</option>
+                @endforeach
+              </select>
+            </div>
+
+
+
           <div class="col-md-6 mb-2">
             <label class="form-label" for="formValidationName"> Course <span class="text-danger">*</span> </label>
             <div class="form-group">
@@ -85,7 +98,7 @@
             <div class="form-group">
               <div class="col-md-12 mb-2">             
                 <div class="mb-3">
-                  <label for="formFile" class="form-label">{{ __('adminstaticword.DownloadTemplate') }}</label>
+                  <label class="form-label">{{ __('adminstaticword.DownloadTemplate') }}</label>
                   <a id="exporttemplate" class="form-control btn btn-outline-success waves-effect disablehref" data-ajax-url="{{route('blukexport.getexporturl')}}" href="{{route('blukexport.export',['question','question'])}}"><i class="fa-solid fa-download"></i>&nbsp;&nbsp; {{ __('adminstaticword.DownloadTemplate') }}</a>
                 </div>
               </div>

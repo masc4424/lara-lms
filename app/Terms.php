@@ -29,6 +29,21 @@ class Terms extends Model
     return $sql->get();      
   }
 
+  public static function getActiveCourseRelatedTerms()
+  {
+    $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+    $sql = new Terms(); 
+    $sql = $sql->join('courses','courses.term_id','adm_trn_term.term_id')
+              ->where('adm_trn_term.client_id',Auth::User()->client_id)
+              ->where('adm_trn_term.is_active','y');
+    if(!empty($parentChildAccount))
+    {
+      $sql = $sql->whereIn('adm_trn_term.academic_struct_id',$parentChildAccount);
+    }
+    $sql = $sql->groupBy('courses.term_id');
+    return $sql->get();      
+  }
+
   public static function getClientTermsCount($client_id=null)
   {
     $sql = new Terms();
@@ -106,6 +121,8 @@ class Terms extends Model
     $sql->join('adm_trn_term', 'adm_trn_term.term_id','courses.term_id');
     $sql = $sql->where('courses.client_id',Auth::User()->client_id);
     $sql = $sql->where('up.university_program_id',$university_program_id);
+    $sql=$sql->orderBy('courses.term_id','DESC');
+
     $sql = $sql->groupBy('courses.term_id');
     $result = $sql->get();
     return $result;

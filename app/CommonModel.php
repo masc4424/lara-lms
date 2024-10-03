@@ -118,5 +118,24 @@ class CommonModel extends Model
 		} else {
 			return [];
 		}
-	}	
+	}
+
+
+	public static function childAccountStructureWithName($academic_struct_id=null)
+	{		
+		$uniqueValues = [];
+		if($academic_struct_id)
+		{
+			$child_account = DB::select('call parent_to_child_account_structure_name_by_id('.$academic_struct_id.')');			
+		}
+
+		if(isset($child_account) && !empty($child_account)) {
+			return $child_account;
+		} else {
+			return [];
+		}
+	}
+
+
+
 }

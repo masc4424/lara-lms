@@ -77,8 +77,12 @@ class ExamTemplateController extends Controller
       $exam_templates = $exam_templates->where('exam_template_type',$request->exam_template_type);
     }
     $exam_templates = $exam_templates->where('client_id',Auth::User()->client_id);
-    $programs = $exam_templates->selectRaw("adm_mst_examination_configuration.configuration_name as name,adm_mst_examination_configuration.examination_configuration_id,adm_mst_examination_configuration.is_active")->groupBy('adm_mst_examination_configuration.examination_configuration_id')->get();
-                          
+    $programs = $exam_templates->selectRaw("adm_mst_examination_configuration.configuration_name as name,adm_mst_examination_configuration.examination_configuration_id,adm_mst_examination_configuration.is_active")->groupBy('adm_mst_examination_configuration.examination_configuration_id');
+        
+    if ($request->input('search.value')) {
+      $programs = $programs->get();
+    }
+    
       return DataTables::of($programs)
               ->addIndexColumn()
               ->addColumn('checkbox', function($row){
@@ -91,9 +95,9 @@ class ExamTemplateController extends Controller
                             <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                             <div class="dropdown-menu dropdown-menu-end m-0">';
                             
-                          //if(permissionCheck(['update.exam_template'])){ 
+                          if(permissionCheck(['update.exam_template'])){ 
                               $btn .= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->examination_configuration_id.'" data-action="'.route('exam_template.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Activate" : "Inactivate").'</a>';
-                          //}
+                          }
                           if(permissionCheck(['delete.exam_template'])){     
                             $btn .='<div class="dropdown-divider"></div>
                               <form class="form-delete" id="form_delete_'.$row->examination_configuration_id.'" data-title="'.$row->name.'" action="'.route("exam_template.delete",$row->examination_configuration_id).'" method="post">
@@ -104,9 +108,9 @@ class ExamTemplateController extends Controller
 
                             $btn .='</div>
                           </div>';
-                      //if(permissionCheck(['update.exam_template'])){       
+                      if(permissionCheck(['update.exam_template'])){       
                         $btn.= '<a href="'.route('exam_template.edit',$row->examination_configuration_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
-                      //}
+                      }
 
                   return $btn;
               })

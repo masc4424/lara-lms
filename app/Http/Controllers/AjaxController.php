@@ -40,6 +40,7 @@ use App\Models\ExamScheduleModel;
 use App\Models\ExamScheduleDetailsModel;
 use App\UniversityProgramModel;
 use App\CommonModel;
+use App\AcademicStructureUserRoleModel;
 
 
 class AjaxController extends Controller
@@ -303,7 +304,8 @@ class AjaxController extends Controller
         $this->data['examination_name_list'] = ExaminationNameModel::getClientExaminationName();
         $this->data['question_categories_list'] = QuestionCategoriesModel::getCategoriesName();
 
-
+         $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+      $this->data['university_programs'] = UniversityProgramModel::getClientProgram($parentChildAccount);
 
         $this->data['program_list'] = ProgramModel::getActiveTermProgram();
 
@@ -867,14 +869,13 @@ class AjaxController extends Controller
 
        if(CourseTemplateModel::where('course_template_header_id', '=' ,$course->course_template_header_id)->where('parent_course_template_id',0)->count())
        {
-        
         $this->data['first_lavel_option'] = CourseStructureModel::where('course_id',$course_id)->where('course_template_id',$first_templates_row->course_template_id)->get();
        }
        
-
+       $this->data['blooms_taxonomy_levels'] = DB::table('adm_mst_blooms_taxonomy_level')->where('client_id',Auth::User()->client_id)->get(['blooms_taxonomy_level_id','name']);
+       $this->data['co_list'] = DB::table('adm_mst_co')->where('mst_courses_id',$course->mst_courses_id)->where('client_id',Auth::User()->client_id)->get(['co_id','name']);
 
         
-
         $new_qua = view('admin.course.course_stucture_opt', $this->data)->render();
         
        echo $new_qua;
@@ -1069,12 +1070,16 @@ class AjaxController extends Controller
 
     public function ckeditor_upload(Request $request)
     {
-        $base64image = $request->input('base64image');
+      $base64image = $request->input('base64image');
+      if(checkMailConfiguration('ckeditor_image_upload_as_base64') == 'y') {
+        $url = $base64image;
+      } else {
         $fileName = "cke-".time().".png";
         $path = public_path('ckeditor/' . $fileName);
         Image::make(file_get_contents($base64image))->save($path);
-        $url = asset('ckeditor/'.$fileName); 
-        return response()->json(['status'=>1, 'url'=> $url]);
+        $url = asset('ckeditor/'.$fileName);
+      }
+      return response()->json(['status'=>1, 'url'=> $url]);
     }
 
     
@@ -1243,7 +1248,7 @@ class AjaxController extends Controller
 
             if($program_id) {
                 $course = $course->where('upcs.program_id', $program_id);
-                $course = $course->where('courses.term_id', $term_id);
+                //$course = $course->where('courses.term_id', $term_id);
             }
             if($term_id) {
                 //$course = $course->where('courses.program_id', $program_id);
@@ -1671,6 +1676,28 @@ class AjaxController extends Controller
         
     }
 
+
+    public function getUniversityProgramByTerm(Request $request){
+        $term_id = $request->input('term_id');
+        $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+
+        $programs = UniversityProgramModel::Join('adm_tran_academic_struct as as','as.academic_struct_id','adm_mst_university_program.academic_struct_id')
+        ->join('adm_mst_university_program_course as upc', 'upc.university_program_id', 'adm_mst_university_program.university_program_id')
+        ->join('courses as c', 'c.mst_courses_id', 'upc.mst_courses_id')        
+        ->where('adm_mst_university_program.client_id', '=' , Auth::User()->client_id)
+        ->where('c.term_id', '=' , $term_id);
+
+        if(!empty($parentChildAccount))
+        {
+        $programs = $programs->whereIn('adm_mst_university_program.academic_struct_id',$parentChildAccount);
+        }
+
+
+        $programs = $programs->groupBy('adm_mst_university_program.university_program_id')
+        ->pluck('adm_mst_university_program.name','adm_mst_university_program.university_program_id')->all();
+        return response()->json($programs);
+    }
+
     public function getCoursesByProgram(Request $request)
     {
         $program_id = $request->input('Program_id');
@@ -1741,6 +1768,61 @@ class AjaxController extends Controller
         return response()->json($course);
     }
 
+
+    public function getUserByRole(Request $request){
+        $role = $request->input('role_id');
+        $user = User::join('adm_trn_academic_structure_user_role as sur', 'sur.user_id', '=', 'users.id')
+        ->where('users.client_id', Auth::user()->client_id);
+        if($role){
+            $user = $user->where('sur.role_id', $role);
+        }
+        
+        
+        $user = $user->pluck('users.email', 'users.email as email1')->all();
+        //dd($user);
+        return response()->json($user);
+    }
+    
+
+    public function getSemesterTypeSemListByProgram(Request $request)
+    {
+        $university_program_id = $request['university_program_id'];
+        $program = UniversityProgramModel::join('adm_mst_university_program_course as upc','upc.university_program_id','adm_mst_university_program.university_program_id')
+        ->join('adm_mst_university_program_course_semester as upcs','upcs.university_program_course_id','upc.university_program_course_id')
+        ->join('adm_mst_program as p','p.program_id','upcs.program_id')->where('upc.university_program_id', $university_program_id)->where('p.is_active','y');
+        $program = $program->pluck('p.name','p.program_id')->all();
+
+
+        return response()->json($program);
+    }
+
+    public function getFirstLoginAlert()
+    {
+      $data = array();
+      $results = AcademicStructureUserRoleModel::getMultipleRolesWithAccountStructure();
+      $success = false;
+      $user = DB::table('users')->where('id',Auth::User()->id)->first();
+      if($user->first_login=='n') {
+        $success = false;
+        $formHtml = '';
+      }
+      else if(isset($results))
+      {
+        DB::table('users')->where('id',Auth::User()->id)->where('first_login','y')->update(['first_login'=>'n']);
+        if(count($results)>1) {
+          $success = true;
+        }
+        foreach ($results as $item) {
+          if($item->unique_role_name == Auth::User()->last_login_role && $item->academic_struct_id == Auth::user()->last_login_auth_struct)
+          {
+            $data['role_name'] = $item->role_name;
+            $data['account_name'] = $item->account_name;
+          }
+        }
+        $formHtml = view('firstloginalert', $data)->render();
+      }
+			return \Response::json(['html'=>$formHtml,'success' => $success]);
+    }
 
     
 } 

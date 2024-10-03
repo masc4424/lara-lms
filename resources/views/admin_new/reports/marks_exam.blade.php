@@ -96,7 +96,9 @@
           <td>{{$value->get_marks}}</td>
 
           <td>
-            <a href="{{route('reports.exam.exam_report',[$examination_id,$value->id])}}" class="btn-info"><i class="ti ti-eye me-1"></i></a>
+            @if(permissionCheck(['admin_exam_attendance', 'All Permission']))
+              <a href="{{route('reports.exam.exam_report',[$examination_id,$value->id])}}" class="btn-info"><i class="ti ti-eye me-1"></i></a>
+            @endif
           </td>       
 
      

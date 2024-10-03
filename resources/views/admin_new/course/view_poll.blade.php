@@ -1,14 +1,36 @@
+@extends(view_admin.'/layouts.master')
+@section('breadcrumbs')
+<li class="breadcrumb-item">
+  <a href="javascript:void(0);" class="text-black">Curriculum</a>
+</li>
+<li class="breadcrumb-item">
+  <a href="{{route('course.index')}}">Active Course</a>
+</li>
+<li class="breadcrumb-item">
+  <a href="{{route('course.content',$row->id)}}">{{$row->title}}</a>
+</li>
+@endsection
+@section('hasCollapsedMenu', 'layout-menu-collapsed')
+@section('title', $title)
+@section('body')
 <div class="row invoice-preview mt-3 poll-container" data-total-questions="{{$pollTotalQuestions}}">
-  <div class="col-8 mb-md-0 mb-4">
+  <div class="col-9 mb-md-0 mb-4">
     @foreach($pollQuestions as $key => $question)
     <div class="poll-question @if($key==0) active @endif" data-question-number="{{$key+1}}" data-poll-content-id="{{$question->poll_content_id}}">
       <div class="card">
         <div class="card-header">
-          <div class="d-flex justify-content-center">
-            <a class="prev-poll" href="jvascript:void(0);"><i class="ti ti-chevron-left ti-sm"></i></a>
-            <div class="current-poll px-3">{{$key+1}}/{{$pollTotalQuestions}}</div>
-            <a class="next-poll" href="jvascript:void(0);"><i class="ti ti-chevron-right ti-sm"></i></a>
+          <div class="d-flex justify-content-between">
+            <div><a href="{{route('course.content',$row->id)}}"><i class="ti ti-arrow-left ti-sm me-2"></i></a></div>
+            
+            <div>
+              {!!$content_navigation!!}
+            </div>
           </div>
+          <div class="d-flex justify-content-center">
+              <a class="prev-poll" href="jvascript:void(0);"><i class="ti ti-chevron-left ti-sm"></i></a>
+              <div class="current-poll px-3">{{$key+1}}/{{$pollTotalQuestions}}</div>
+              <a class="next-poll" href="jvascript:void(0);"><i class="ti ti-chevron-right ti-sm"></i></a>
+            </div>
         </div>
         <div class="card-body">
           <div class="mb-2 gap-1">
@@ -113,14 +135,13 @@
     </div>
     @endforeach
   </div>
-  <div class="col-4">
-    <div class="card mb-4">
-      <h5 class="card-header">Course Content</h5>
-      <div class="card-body">
-        <div id="jstree-basic">
-          {!!$structure_hierarchy!!}
-        </div>
-      </div>
+  <div class="col-3">
+    <div class="accordion stick-top accordion-bordered course-content-fixed" id="collapse0">
+      {!!$structure_hierarchy!!}      
     </div>
   </div>
 </div>
+@endsection
+@section('scripts')
+<script src='{{asset(theme."assets/page/".$custom_js."?v=".time())}}'></script>
+@endsection

@@ -44,7 +44,8 @@ class LoginController extends BaseController
 			try {
 				if($this->client->id == $request->client_id && $this->client->secret == $request->client_secret)
 				{
-					$authUser = User::where('email', $request->emailId)->where('is_deleted', 'n')->first(['id','fname','mname','lname','mobile','dob','email','user_img','created_at','status','email_verified_at']);
+					$authUser = User::where('email', $request->emailId)->where('is_deleted', 'n')->first(['id','fname','mname','lname','mobile','dob','email','user_img','created_at','status','user_type_mobile','email_verified_at','client_id']);
+					//dd($authUser);
 					if(isset($authUser) && $authUser->status == 0)
 					{
 						return $this->sendError('Blocked User', 401);
@@ -53,14 +54,41 @@ class LoginController extends BaseController
 					{
 						if(isset($authUser))
 						{
+							DB::select('call parent_to_child_account_structure_mobile('.$authUser->id.')');
+
 							if($authUser->email_verified_at != NULL)
 							{
-								$request->request->add(['user' => $authUser->toArray()]);
-								Token::where('user_id', $authUser->id)->delete();
+
+								$ai_attendance = DB::table('adm_client_settings_value')->where('client_id', $authUser->client_id)->first('user_attendance_with_ai');
+								if(isset($ai_attendance) && !empty($ai_attendance) && $ai_attendance->user_attendance_with_ai == 'y'){
+									$ai_attendance_status = 'y';
+								} else {
+									$ai_attendance_status = 'n';
+								}
+
+                $role = null;
+                $userRole = User::select('users.last_login_role_mobile', 'cr.role_name','r.id as role_id','users.last_login_auth_struct_mobile')
+                              ->join('roles as r', DB::raw('BINARY r.name'), '=', DB::raw('BINARY users.last_login_role_mobile'))
+                              ->join('adm_trn_client_role as cr', 'cr.client_role_id', '=', 'r.client_role_id')
+                              ->where('users.id', $authUser->id);
+                if($userRole->exists()) {
+                  $userRole = $userRole->first();
+                  $role = array(
+                  	'academic_struct_id' => $userRole->last_login_auth_struct_mobile,
+                    'role_id' => $userRole->role_id,
+                    'role_name' => $userRole->role_name
+                  );
+                }
+								$request->request->add([
+                  'user_type_mobile' => $authUser->user_type_mobile != NULL ? $authUser->user_type_mobile : 's',
+                  'role'  => $role,
+                  'AIFaceAttendance' => $ai_attendance_status
+                ]);
+								Token::where('user_id', $authUser->id)->where('client_id', $this->client->id)->delete();
 								RefreshToken::whereNotIn('access_token_id',function($query) {
 										$query->select('id as access_token_id')->from('oauth_access_tokens');
 								})->delete();
-								return $this->issueToken($request, 'password');  
+								return $this->issueToken($request, 'password'); 
 							}
 							else
 							{

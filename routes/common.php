@@ -362,7 +362,7 @@ use App\Course;
 
             Route::any('/','CourseController@index')->name('teacher_student_view.course.index');
             Route::prefix('contents')->group(function (){
-                Route::any('/{id}','CourseContentController@content')->name('teacher_student_view.course.content')->where('id', '[0-9]+');
+                Route::any('/{id}/{section_id?}','CourseContentController@content')->name('teacher_student_view.course.content')->where('id', '[0-9]+');
                 Route::any('view/{id}/{content_session_id}','CourseContentController@view_content')->name('teacher_student_view.course.view_content');
             });
 
@@ -511,10 +511,19 @@ use App\Course;
         Route::any('/get-courses-by-program','AjaxController@getCoursesByProgram')->name('ajax.getCoursesByProgram');
         Route::any('/get-teacher-by-course','AjaxController@getTeacherByCourse')->name('ajax.getTeacherByCourse');
 
+        Route::any('/getUniversityProgramByTerm','AjaxController@getUniversityProgramByTerm')->name('ajax.getUniversityProgramByTerm');
+        Route::any('/getUserByRole','AjaxController@getUserByRole')->name('ajax.getUserByRole');
+
 
 
 
         Route::get('/get-section-by-course_for_search_student','AjaxController@getSectionByCourse_for_search_student')->name('ajax.section_by_course_for_search_student');
+
+        Route::get('/get-semester-by-uprogram-and-term','AjaxController@getSemesterByUprogramAndTerm')->name('ajax.get-semester-by-uprogram-and-term');
+
+        Route::get('/getSemesterTypeSemListByProgram','AjaxController@getSemesterTypeSemListByProgram')->name('ajax.getSemesterTypeSemListByProgram');
+
+        Route::get('/getFirstLoginAlert','AjaxController@getFirstLoginAlert')->name('ajax.getFirstLoginAlert');
 
 
         // Route::any('/get-course-by-academic_group_id','AjaxController@getCourseByAcademicGroupId')->name('ajax.getCourseByAcademicGroupId');

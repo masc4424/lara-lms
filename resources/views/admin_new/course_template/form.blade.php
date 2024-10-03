@@ -1,6 +1,9 @@
 @extends(view_admin.'/layouts.master')
-@section('parent_url', route('coursetemplate.index'))
-@section('parent_title', __('adminstaticword.Course').' '.__('adminstaticword.Plan').' '.__('adminstaticword.Templates'))
+@section('breadcrumbs')
+<li class="breadcrumb-item">
+  <a href="{{route('coursetemplate.index')}}"> {{__('adminstaticword.Course').' '.__('adminstaticword.Plan').' '.__('adminstaticword.Templates')}}</a>
+</li>
+@endsection
 @section('title', $title)
 @section('stylesheets')
 <style>
@@ -54,10 +57,12 @@
   <div class="col-9">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mt-2 mb-4">
       <h5 class="card-header">{{__('adminstaticword.Hiearchy')}}</h5>
-      <button type="button" class="btn btn-primary btn-sm float-end" data-repeater-create>
-        <i class="ti ti-plus me-1"></i>
-        <span class="align-middle">{{ __("adminstaticword.Hiearchy") }}</span>
-      </button>
+      @if(permissionCheck(['course_template_create_hierarchy','All Permission']))
+        <button type="button" class="btn btn-primary btn-sm float-end" data-repeater-create>
+          <i class="ti ti-plus me-1"></i>
+          <span class="align-middle">{{ __("adminstaticword.Hiearchy") }}</span>
+        </button>
+      @endif
     </div>
   </div>
   {{ csrf_field() }}
@@ -93,10 +98,12 @@
                 <input type="text" id="form-repeater-{{$key+1}}" name="level" class="form-control" placeholder="{{ __('adminstaticword.Level') }} {{ __('adminstaticword.Title') }}" value="{{$level->name}}">
               </div>
               <div class="mb-1 col-sm-3 align-items-center mb-0">
-                <button class="btn btn-label-danger mt-4 waves-effect float-end" type="button" data-repeater-delete="">
-                  <i class="ti ti-x ti-xs me-1"></i>
-                  <span class="align-middle">Remove</span>
-                </button>
+                @if(permissionCheck(['course_template_remove','All Permission']))
+                  <button class="btn btn-label-danger mt-4 waves-effect float-end" type="button" data-repeater-delete="">
+                    <i class="ti ti-x ti-xs me-1"></i>
+                    <span class="align-middle">Remove</span>
+                  </button>
+                @endif
               </div>
             </div>
             <hr>
@@ -110,10 +117,12 @@
                 <input type="text" id="form-repeater-1" name="level" class="form-control" placeholder="{{ __('adminstaticword.Level') }} {{ __('adminstaticword.Title') }}" required>
               </div>
               <div class="mb-1 col-sm-3 align-items-center mb-0">
-                <button class="btn btn-label-danger mt-4 waves-effect float-end" type="button" data-repeater-delete="">
-                  <i class="ti ti-x ti-xs me-1"></i>
-                  <span class="align-middle">Remove</span>
-                </button>
+                @if(permissionCheck(['course_template_remove','All Permission']))
+                  <button class="btn btn-label-danger mt-4 waves-effect float-end" type="button" data-repeater-delete="">
+                    <i class="ti ti-x ti-xs me-1"></i>
+                    <span class="align-middle">Remove</span>
+                  </button>
+                @endif
               </div>
             </div>
             <hr>
@@ -124,10 +133,12 @@
     </div>
   </div>
   <div class="col-12">
-    <button class="btn btn-primary mt-3 waves-effect waves-light float-end" data-bs-toggle="modal" data-bs-target="#pricingModal">
-      Save
-    </button>
-    <a href="" class="btn btn-label-primary waves-effect me-2 mt-3 float-end">Cancel</a>
+    @if(permissionCheck(['course_template_save','All Permission']))
+      <button class="btn btn-primary mt-3 waves-effect waves-light float-end" data-bs-toggle="modal" data-bs-target="#pricingModal">
+        Save
+      </button>
+    @endif
+    <a href="{{route('coursetemplate.index')}}" class="btn btn-label-primary waves-effect me-2 mt-3 float-end">Cancel</a>
   </div>
 </form>
 

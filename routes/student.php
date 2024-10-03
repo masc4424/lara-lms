@@ -73,6 +73,22 @@ Route::group(['namespace' => 'Student', 'prefix' => 'student'], function()
         Route::prefix('announcement')->group(function (){
             Route::any('/{id}','CourseAnnouncementController@index')->name('student.course.announcement')->where('id', '[0-9]+');
         });
+
+        Route::prefix('outcomes')->group(function (){
+            Route::any('/{id}','CourseOutcomesController@course_outcomes')->name('student.course.outcomes');
+
+            Route::any('/outcomes_details/{id}','CourseOutcomesController@course_outcomes_details')->name('student.course.outcomes_details');
+        });
+        Route::prefix('quizzes')->group(function (){
+	        Route::any('/{id}','CourseQuizzesController@index')->name('student.course.quizzes');
+	        
+	    });
+
+        Route::prefix('assignment')->group(function (){
+	        Route::any('/{id}','CourseAssignmentController@index')->name('student.course.assignment');
+	        
+	    });
+		
       });
 
       Route::any('/examination','StudentExaminationController@index')->name('myexams.show');
@@ -82,13 +98,14 @@ Route::group(['namespace' => 'Student', 'prefix' => 'student'], function()
       Route::any('/examination-enrolment-form/{id?}','ExamEnrolmentController@examEnrolmentForm')->name('examenrolment.examEnrolmentForm');
 
       
-	// Notification
-	Route::prefix('notification')->group(function (){
+    // =========Notification Panel=================
+    Route::prefix('notification')->group(function () {
+        Route::any('/inbox', 'NotificationPanelController@inbox')->name('student.notification.inbox');
+        Route::get('/inbox_view/{id}', 'NotificationPanelController@inbox_view')->name('student.notification.inbox_view');
+        Route::post('/change-status','NotificationPanelController@change_status')->name('student.notification.change_status');
 
-		Route::get('/inbox','NotificationPanelController@inbox')->name('student.NotificationPanelController.inbox');
-		Route::get('/inbox_view','NotificationPanelController@inbox_view')->name('student.NotificationPanelController.inbox_view');
 
-	});
+    }); 
 
      
 
@@ -120,7 +137,7 @@ Route::group(['namespace' => 'Student', 'prefix' => 'student'], function()
     });
 
 
-    
+    Route::get('/apply_course','ApplyCourseController@courseList')->name('student.apply_course.index');
 
 
 });

@@ -31,7 +31,7 @@
 
       <div class="card mt-2">
         <!-- <h5 class="card-header">FormValidation</h5> -->
-        <div class="card-body">
+        <div class="card-body responsive-img">
           <div class="col-12">
             <h4 class="mt-0 mb-4">
               {!! $faq_details->question !!}

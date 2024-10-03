@@ -34,7 +34,7 @@ class AnnouncementsContoller extends Controller
     if ($request->ajax()) {
 
 
-      $user_id = Auth::user()->id;
+          $user_id = Auth::user()->id;
           $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
           // Subquery for section
           $sectionSubquery = DB::table('adm_tran_announcements as a')
@@ -123,11 +123,13 @@ class AnnouncementsContoller extends Controller
                 }
               }
 
-              $results = $results->select(['a.announcements_id', 'a.course_id', 'a.name as title', 'a.description', 'a.is_active', 's.name as section_name','a.publish_on','a.expires_on','c.title as course_title','u.full_name as created_by'])
+              
+              $results = $results->select(['a.announcements_id', 'a.course_id', 'a.name as title', 'a.description', 'a.is_active', 's.name as section_name','a.publish_on','a.expires_on','c.title as course_title','u.full_name as created_by']);
 
-                        
-              ->get();
-
+              if($request->input('search.value')){
+                $results = $results->get();
+              }
+       
 
 
     /*$userId = Auth::User()->is_student_view == 'y' ? Auth::User()->student_view_id : Auth::User()->id;
@@ -232,8 +234,11 @@ class AnnouncementsContoller extends Controller
               return date('d-M-Y',strtotime($row->expires_on));
             })
           ->addColumn('action', function($row){
+            $btn ='';
+            if (permissionCheck(['student_announcement_action_button','All Permission'])) {
               $btn = '<a href="'.route('student.announcement.view', $row->announcements_id).'" class="btn btn-label-primary">'.__('adminstaticword.view_announcement').'</a>
                     </div>';
+            }
                    
               
               return $btn;

@@ -51,6 +51,9 @@ use App\QuestionCategoriesModel;
 use App\QuestionTypeModel;
 use App\Course;
 
+use App\CommonModel;
+use App\UniversityProgramModel;
+
 
 
 class BulkImportContoller extends Controller
@@ -175,10 +178,14 @@ class BulkImportContoller extends Controller
       $this->data['question_categories_list'] = QuestionCategoriesModel::getCategoriesName();
       $this->data['question_type_option'] = DB::table('adm_mst_question_type_label')->where('is_active','y')->whereNotIn('question_type_id',[3,4,8])->where('client_id',Auth::User()->client_id)->select('name','question_type_label_id as question_type_id')->get();
 
+      $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+      $this->data['university_programs'] = UniversityProgramModel::getClientProgram($parentChildAccount);
+
 
       $this->data['course_list'] = Course::getAssignedTeacherCourse();
       //dd($this->data['course_list']);
-      $this->data['program_list'] = ProgramModel::getClientProgram();
+      //$this->data['program_list'] = ProgramModel::getClientProgram();
+      $this->data['program_list'] = Terms::getClientTerms();
 
       
       $this->data['slug'] = 'question';
@@ -369,6 +376,7 @@ class BulkImportContoller extends Controller
         'label-4'=>isset($label_array[4]) ? $label_array[4] :null,
         'label-5'=>isset($label_array[5]) ? $label_array[5] :null,
         
+        'university_program_id'=>$request->university_program_id,
         'question_categories_id'=>$request->question_categories_id,
         'question_difficulty_id'=>$request->question_difficulty_id,
         'courses_id'=>$request->course_id,
@@ -519,9 +527,13 @@ class BulkImportContoller extends Controller
                               <div class="dropdown-menu dropdown-menu-end m-0">';
                                 if(($row->total_recode > 0) && ($row->total_upload > 0) && ($row->total_upload == $row->total_recode))
                                 {
-                                  $btn .= '<a href="'.route('teacher.bulkimport.showimportlogdata',[$slug,$row->bulk_import_header_id]).'" class="dropdown-item change-status" data-id="'.$row->bulk_import_header_id.'">View logs</a>';
-                                }else{    
-                                $btn .= '<a href="'.route('teacher.bulkimport.showimportdata',[$slug,$row->bulk_import_header_id]).'" class="dropdown-item change-status" data-id="'.$row->bulk_import_header_id.'">View logs</a>';
+                                  if (permissionCheck(['teacher_bulkimport_showimportlogdata_button','All Permission'])) {
+                                    $btn .= '<a href="'.route('teacher.bulkimport.showimportlogdata',[$slug,$row->bulk_import_header_id]).'" class="dropdown-item change-status" data-id="'.$row->bulk_import_header_id.'">View logs</a>';
+                                  }
+                                }else{   
+                                  if (permissionCheck(['teacher_bulkimport_showimportdata_button','All Permission'])) {
+                                    $btn .= '<a href="'.route('teacher.bulkimport.showimportdata',[$slug,$row->bulk_import_header_id]).'" class="dropdown-item change-status" data-id="'.$row->bulk_import_header_id.'">View logs</a>';
+                                  }
                                 }
                                                               
                               $btn .= '</div>

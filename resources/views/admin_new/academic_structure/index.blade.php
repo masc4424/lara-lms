@@ -1,7 +1,7 @@
 @extends(view_admin.'/layouts.master')
 @section('breadcrumbs')
 <li class="breadcrumb-item">
-  <a href="javascript:void(0);">Account Management</a>
+  <a href="javascript:void(0);" class="text-black">Account Management</a>
 </li>
 @endsection
 @section('title', __('adminstaticword.Accounts'))
@@ -29,6 +29,9 @@
 .accordion.accordion-without-arrow .accordion-button::before {
   background-image: none !important;
   width: 0px;
+}
+.accordion-body {
+    padding-left: 47px !important;
 }
 </style>
 <div class="row">

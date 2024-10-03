@@ -14,6 +14,7 @@ class CourseStructureContentSessionModel extends Model
 
   public Static function getCourseContents($user_type = 'op', $course_id, $section_id=NULL, $userId = NULL)
   {
+    $user_id = Auth::User()->id;
     if($user_type == 's')
     {
       return  CourseStructureContentSessionModel::join('adm_tran_course_structure as cs','cs.course_structure_id','adm_tran_course_structure_content_session.course_structure_id')
@@ -33,6 +34,7 @@ class CourseStructureContentSessionModel extends Model
                             $query->where('cs.section_id', $section_id);
                         });
                 })
+                ->orderBy('adm_tran_course_structure_content_session.ordering', 'asc')
                 ->get([
                     'adm_tran_course_structure_content_session.*',
                     'cc.media_type_id',
@@ -47,18 +49,29 @@ class CourseStructureContentSessionModel extends Model
     }
     else
     {
-      return  CourseStructureContentSessionModel::join('adm_tran_course_structure as cs','cs.course_structure_id','adm_tran_course_structure_content_session.course_structure_id')
+      $result =  CourseStructureContentSessionModel::join('adm_tran_course_structure as cs','cs.course_structure_id','adm_tran_course_structure_content_session.course_structure_id')
                 ->join('courses as c','c.id','cs.course_id')
                 ->join('adm_tran_course_content as cc', 'cc.course_content_id', '=', 'adm_tran_course_structure_content_session.course_content_id')
                 ->join('adm_mst_media_type as mt', 'mt.media_type_id', '=', 'cc.media_type_id')
-                ->where('c.client_id', Auth::User()->client_id)
-                ->where('cs.course_id', $course_id)
+                ->where('c.client_id', Auth::User()->client_id);
+                $result = $result->where('cs.course_id', $course_id)
                 ->where(function($query) use ($section_id) {
                   $query->where('c.contain_seperation', 'y')
                         ->orWhere(function($query) use ($section_id) {
                             $query->where('cs.section_id', $section_id);
                         });
                 })
+
+                ->where(function ($query) use ($user_id) {
+                    // Apply the condition based on `created_by`
+                    $query->where('adm_tran_course_structure_content_session.created_by', $user_id)
+                          ->orWhere(function ($query) use ($user_id) {
+                              $query->where('adm_tran_course_structure_content_session.created_by', '!=', $user_id)
+                                    ->where('adm_tran_course_structure_content_session.is_active', 'y');
+                          });
+                })
+
+                ->orderBy('adm_tran_course_structure_content_session.ordering', 'asc')
                 ->get([
                     'adm_tran_course_structure_content_session.*',
                     'cc.media_type_id',
@@ -69,6 +82,7 @@ class CourseStructureContentSessionModel extends Model
                     'mt.code',
                     'mt.icon'
                 ]);
+      return $result;
     }
   }
 
@@ -100,6 +114,98 @@ class CourseStructureContentSessionModel extends Model
                 'cs.section_id'
               ]);
   }
-}
 
+  public Static function getCourseContentsByParentChildStructure($user_type = 'op', $course_id, $section_id=NULL)
+  {
+    $client_id = Auth::User()->client_id;
+    if($user_type == 's' || $user_type == 'sv') {
+      $query = "WITH RECURSIVE hierarchy AS (
+                SELECT 
+                    cs.course_structure_id, 
+                    cs.parent_course_structure_id, 
+                    cs.course_structure_id AS root_structure_id,
+                  cs.course_id,
+                    1 AS depth
+                FROM adm_tran_course_structure cs
+                JOIN courses as c ON c.id = cs.course_id
+                WHERE c.client_id = ".$client_id." AND cs.course_id = ".$course_id." AND cs.is_active='y' AND (c.contain_seperation='y' OR cs.section_id = '".$section_id."')
+                
+                AND cs.course_structure_id IN (SELECT course_structure_id FROM adm_tran_course_structure_content_session)
+
+                UNION ALL
+
+                SELECT 
+                    cs.course_structure_id, 
+                    cs.parent_course_structure_id, 
+                    h.root_structure_id,
+                  cs.course_id,
+                    h.depth + 1 AS depth
+                FROM adm_tran_course_structure cs
+                JOIN courses as c ON c.id = cs.course_id
+                JOIN hierarchy h ON cs.course_structure_id = h.parent_course_structure_id
+                WHERE c.client_id = ".$client_id." AND cs.course_id = ".$course_id." AND cs.is_active='y' AND (c.contain_seperation='y' OR cs.section_id = '".$section_id."')
+              )
+              SELECT 
+                cscs.*, 
+                cc.media_type_id,
+                cc.media_title,
+                cc.media_content,
+                cc.media_path,
+                mt.name,
+                mt.code, 
+                mt.icon
+              FROM adm_tran_course_structure_content_session as cscs
+              JOIN hierarchy as h ON cscs.course_structure_id = h.course_structure_id
+              JOIN adm_tran_course_content as cc ON cc.course_content_id = cscs.course_content_id
+              JOIN adm_mst_media_type as mt ON mt.media_type_id = cc.media_type_id
+              WHERE h.course_id = ".$course_id." AND cscs.is_active='y'
+              ORDER BY h.root_structure_id, h.depth, cscs.ordering;";
+    }
+    else
+    {
+      $query = "WITH RECURSIVE hierarchy AS (
+                  SELECT 
+                      cs.course_structure_id, 
+                      cs.parent_course_structure_id, 
+                      cs.course_structure_id AS root_structure_id,
+                    cs.course_id,
+                      1 AS depth
+                  FROM adm_tran_course_structure cs
+                  JOIN courses as c ON c.id = cs.course_id
+                  WHERE c.client_id = ".$client_id." AND cs.course_id = ".$course_id." AND (c.contain_seperation='y' OR cs.section_id = '".$section_id."')
+                  
+                  AND cs.course_structure_id IN (SELECT course_structure_id FROM adm_tran_course_structure_content_session)
+
+                  UNION ALL
+
+                  SELECT 
+                      cs.course_structure_id, 
+                      cs.parent_course_structure_id, 
+                      h.root_structure_id,
+                    cs.course_id,
+                      h.depth + 1 AS depth
+                  FROM adm_tran_course_structure cs
+                  JOIN courses as c ON c.id = cs.course_id
+                  JOIN hierarchy h ON cs.course_structure_id = h.parent_course_structure_id
+                  WHERE c.client_id = ".$client_id." AND cs.course_id = ".$course_id." AND (c.contain_seperation='y' OR cs.section_id = '".$section_id."')
+                )
+                SELECT 
+                  cscs.*, 
+                  cc.media_type_id,
+                  cc.media_title,
+                  cc.media_content,
+                  cc.media_path,
+                  mt.name, 
+                  mt.code,
+                  mt.icon
+                FROM adm_tran_course_structure_content_session cscs
+                JOIN hierarchy as h ON cscs.course_structure_id = h.course_structure_id
+                JOIN adm_tran_course_content as cc ON cc.course_content_id = cscs.course_content_id
+                JOIN adm_mst_media_type as mt ON mt.media_type_id = cc.media_type_id
+                WHERE h.course_id = ".$course_id."
+                ORDER BY h.root_structure_id, h.depth, cscs.ordering;";
+    }
+    return DB::select($query);
+  }
+}
 

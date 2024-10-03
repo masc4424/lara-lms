@@ -57,8 +57,9 @@ class RoutineContoller extends Controller
                             ->leftJoin('courses','routine.course_id','courses.id')
                             ->leftJoin('adm_mst_section as section','routine.section_id','section.section_id')
                             ->join('users as u', 'u.id', 'routine_head.user_id')
-                            ->leftJoin('adm_tran_venue as v', 'v.venue_id', 'routine.location');
-
+                            ->leftJoin('adm_tran_venue as v', 'v.venue_id', 'routine.location')
+                            ->where('routine_head.is_deleted','n')
+                            ->where('routine.is_active','y');
                             if($request->teacher)
                             {
   

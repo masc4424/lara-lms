@@ -47,6 +47,7 @@ use App\CourseTemplateModel;
 use App\CourseStructureModel;
 use App\RemarkSearchKeyModel;
 use App\CommonModel;
+use App\UniversityProgramModel;
 
 
 
@@ -155,8 +156,13 @@ class QuestionController extends Controller
              
              
 
-            $programs = $programs->Where('adm_tran_question.question_txt', 'like', '%' . $request->search['value'] . '%')->get();
+            $programs = $programs->Where('adm_tran_question.question_txt', 'like', '%' . $request->search['value'] . '%');
           }
+
+          if ($request->input('search.value')) {
+            $programs = $programs->get();
+          }
+
           return DataTables::of($programs)
                 ->addIndexColumn()
                 ->addColumn('action', function($row){
@@ -164,21 +170,22 @@ class QuestionController extends Controller
                   <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                   <div class="dropdown-menu dropdown-menu-end m-0">';
 
-                  // if(permissionCheck(['question.edit'])){
-                    $btn .= '<a href="javascript:void(0);" class="dropdown-item form-open_question_show" data-action="'.route("ajax.viewQuestion",$row->question_id).'" data-title="'.__('adminstaticword.View').' '.__('adminstaticword.Question').'"><i class="text-primary ti ti-eye"></i> view</a>';
-                 
-
-
+                  if(permissionCheck(['question.view'])){
+                    $btn .= '<a href="javascript:void(0);" class="dropdown-item form-open_question_show" data-action="'.route("ajax.viewQuestion",$row->question_id).'" data-title="'.__('adminstaticword.View').' '.__('adminstaticword.Question').'"><i class="text-primary ti ti-eye"></i> view</a>
+                    <div class="dropdown-divider"></div>';
+                  }
+              
+                if(permissionCheck(['question.edit'])){
                   $btn .= '<a href="javascript:;" class="dropdown-item change-status" data-action="'.route('question.change_status').'" data-id="'.$row->question_id.'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Activate" : "Inactivate").'</a>
                   <div class="dropdown-divider"></div>';
 
-                  // }
-                //if(permissionCheck(['question.delete'])){
+                }
+                if(permissionCheck(['question.delete'])){
                   $btn .= '<form class="form-delete" id="form_delete_'.$row->question_id.'" data-title="'.$row->name.'" action="'.route("question.delete",$row->question_id).'" method="post">
                   '.csrf_field().'
                   <button type="submit" class="dropdown-item text-danger">Delete</button>
                   </form>';
-                //}
+                }
 
                   $btn .= '</div>
                   </div>';
@@ -243,7 +250,8 @@ class QuestionController extends Controller
       $this->data['remark_search_key_list'] = RemarkSearchKeyModel::where('client_id',Auth::user()->client_id)->get();
       //dd($this->data['remark_search_key_list']);
 
-       
+       $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+      $this->data['university_programs'] = UniversityProgramModel::getClientProgram($parentChildAccount);
 
       $this->data['course_list'] = Course::getClientCourse();
   
@@ -268,6 +276,8 @@ class QuestionController extends Controller
         //dd($this->data['contain_info']->contain);
         
       }
+
+
       
       
       $this->data['question_type_option'] = QuestionTypeModel::getSelectOption();
@@ -691,42 +701,68 @@ class QuestionController extends Controller
 
         /* Insert difficalty level*/
         $courses_id_array = $request->input('courses_id');
+        $university_program_id_array = $request->input('university_program_id');
         $question_difficulty_id_array = $request->input('question_difficulty_id');
        
         $marks_array = $request->input('marks');
         $examination_array = $request->input('examination');
         $question_categories_array = $request->input('question_categories');
         $saveoptData = array();
+        $saveBtlData = array();
+        $saveCOData = array();
         $is_difficalty_level = 0;
         foreach ($courses_id_array as $key => $value) {
-
           $label_array = isset($request->input('label')[$key]) ? $request->input('label')[$key] : [];
-         
-
-
           $saveoptData[] = [
-          'question_difficulty_id'=>$question_difficulty_id_array[$key],
-
-          'label-0'=>isset($label_array[0]) ? $label_array[0] :null,
-          'label-1'=>isset($label_array[1]) ? $label_array[1] :null,
-          'label-2'=>isset($label_array[2]) ? $label_array[2] :null,
-          'label-3'=>isset($label_array[3]) ? $label_array[3] :null,
-          'label-4'=>isset($label_array[4]) ? $label_array[4] :null,
-          'label-5'=>isset($label_array[5]) ? $label_array[5] :null,
-          'label-6'=>isset($label_array[6]) ? $label_array[6] :null,
-          'label-7'=>isset($label_array[7]) ? $label_array[7] :null,
-          
-          'marks'=>$marks_array[$key],
-          'examination_name_id'=>$examination_array[$key],
-          'question_categories_id'=>$question_categories_array[$key],
-          'courses_id'=>$value,
-          'question_id'=>$insertId,
-          'created_by'=>Auth::User()->id,
+            'question_difficulty_id'=>$question_difficulty_id_array[$key],
+            'label-0'=>isset($label_array[0]) ? $label_array[0] :null,
+            'label-1'=>isset($label_array[1]) ? $label_array[1] :null,
+            'label-2'=>isset($label_array[2]) ? $label_array[2] :null,
+            'label-3'=>isset($label_array[3]) ? $label_array[3] :null,
+            'label-4'=>isset($label_array[4]) ? $label_array[4] :null,
+            'label-5'=>isset($label_array[5]) ? $label_array[5] :null,
+            'label-6'=>isset($label_array[6]) ? $label_array[6] :null,
+            'label-7'=>isset($label_array[7]) ? $label_array[7] :null,
+            'marks'=>$marks_array[$key],
+            'examination_name_id'=>$examination_array[$key],
+            'university_program_id'=>$university_program_id_array[$key],
+            'question_categories_id'=>$question_categories_array[$key],
+            'courses_id'=>$value,
+            'question_id'=>$insertId,
+            'created_by'=>Auth::User()->id,
           ];
+          $btl_array = isset($request->input('btl')[$key]) ? $request->input('btl')[$key] : [];
+          $co_array = isset($request->input('co')[$key]) ? $request->input('co')[$key] : [];
+          foreach($btl_array as $btl)
+          {
+            $saveBtlData[] = array(
+              'blooms_taxonomy_level_id' => $btl,
+              'courses_id' => $value,
+              'question_id' => $insertId,
+              'created_by'=>Auth::User()->id
+            );
+          }
+          foreach($co_array as $co)
+          {
+            $saveCOData[] = array(
+              'co_id' => $co,
+              'courses_id' => $value,
+              'question_id' => $insertId,
+              'created_by'=>Auth::User()->id
+            );
+          } 
         }
         if(!empty($saveoptData))
         {
           $is_difficalty_level = QuestionTaggingModel::insert($saveoptData);
+        }
+        if(!empty($saveBtlData))
+        {
+          $is_btl_data = DB::table('adm_tran_question_btl_tagging')->insert($saveBtlData);
+        }
+        if(!empty($saveCOData))
+        {
+          $is_co_data = DB::table('adm_tran_question_co_tagging')->insert($saveCOData);
         }
         if($request->input('library_id'))
         {
@@ -739,8 +775,9 @@ class QuestionController extends Controller
           $libraryIntegrateInsertId = LibraryIntegrateQuestionModel::insertGetId($saveData);
         }
         DB::commit();
-
-        Utils::question_base64_imageconvert($insertId);
+        if(checkMailConfiguration('ckeditor_image_upload_as_base64') == 'n') {
+          Utils::question_base64_imageconvert($insertId);
+        }
 
 
         
@@ -800,11 +837,12 @@ class QuestionController extends Controller
       $this->data['program_list'] = ProgramModel::getActiveTermProgram();
 
 
-
+      $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+      $this->data['university_programs'] = UniversityProgramModel::getClientProgram($parentChildAccount);
 
 
       $this->data['question_difficulty_option'] = QuestionDifficultyModel::getInfo();
-      $this->data['course_list'] = Course::getInfo();
+      //$this->data['course_list'] = Course::getInfo();
       $this->data['course_difficulty_count'] = QuestionTaggingModel::where('question_id',$question_id)->count();
 
       $this->data['remark_search_key_list'] = RemarkSearchKeyModel::where('client_id',Auth::user()->client_id)->get();
@@ -812,13 +850,16 @@ class QuestionController extends Controller
 
       $this->data['course_difficulty'] = QuestionTaggingModel::join('courses as c','c.id','adm_tran_question_tagging.courses_id')->where('question_id',$question_id)->select('c.program_id','adm_tran_question_tagging.*')->get();
 
-
       /*course structure data*/
-      
+      $course_array = array();
 
       foreach ($this->data['course_difficulty'] as $key => $value)
       {
-
+          if(isset($value->program_id) && ($value->program_id != ""))
+          {
+            $course_array[$key]['course_array'] = $this->coursebyProgramNew($value->university_program_id);
+            $course_array[$key]['university_program_id'] =$value->university_program_id;
+          }
 
           $course = Course::find($value->courses_id);
           //dd($course);
@@ -850,12 +891,28 @@ class QuestionController extends Controller
 
               $this->data['course_structure_opt'][$key][$key1] = $lavel_option;
           }
+          $courses_id = $value->courses_id;
+          $this->data['btl_array'][$key] = DB::table('adm_mst_blooms_taxonomy_level as btl')
+                          ->leftJoin('adm_tran_question_btl_tagging as qbt',function($join) use ($question_id,$courses_id){
+                            $join->on('btl.blooms_taxonomy_level_id','qbt.blooms_taxonomy_level_id')
+                              ->where('qbt.courses_id',$courses_id)
+                              ->where('qbt.question_id',$question_id);
+                          })
+                          ->orderBy('btl.blooms_taxonomy_level_id')
+                          ->select(['qbt.question_btl_tagging_id','btl.blooms_taxonomy_level_id','btl.name'])->get();
+
+          $this->data['co_array'][$key] = DB::table('adm_mst_co as co')
+                          ->leftJoin('adm_tran_question_co_tagging as qct',function($join) use ($question_id,$courses_id){
+                            $join->on('qct.co_id','co.co_id')
+                              ->where('qct.courses_id',$courses_id)
+                              ->where('qct.question_id',$question_id);
+                          })
+                          ->where('co.mst_courses_id',$course->mst_courses_id)
+                          ->orderBy('co.co_id')
+                          ->select(['qct.question_co_tagging_id','co.co_id','co.name'])->get();
       }
 
-
-  
-
-      
+      $this->data['course_program'] = $course_array;
       $position_pf_correct_ans = '';
 
       $this->data['examination_name_list'] = ExaminationNameModel::getClientExaminationName();
@@ -1094,14 +1151,17 @@ class QuestionController extends Controller
 
         /* Insert difficalty level*/
         $courses_id_array = $request->input('courses_id');
+
+        $university_program_id_array = $request->input('university_program_id');
+
         $question_difficulty_id_array = $request->input('question_difficulty_id');
        
         $marks_array = $request->input('marks');
         $examination_array = $request->input('examination');
         $question_categories_array = $request->input('question_categories');
-       
-
         $saveoptData = array();
+        $saveBtlData = array();
+        $saveCOData = array();
         $is_difficalty_level = 0;
         foreach ($courses_id_array as $key => $value) {
 
@@ -1123,15 +1183,54 @@ class QuestionController extends Controller
           
           'marks'=>$marks_array[$key],
           'examination_name_id'=>$examination_array[$key],
+
+          'university_program_id'=>$university_program_id_array[$key],
+          
           'question_categories_id'=>$question_categories_array[$key],
           'courses_id'=>$value,
           'question_id'=>$question_id,
           'created_by'=>Auth::User()->id,
           ];
+
+          /* Trancate all previous entered question blooms_taxonomy_level */
+          DB::table('adm_tran_question_btl_tagging')->where('question_id',$question_id)->delete();
+          /* Trancate all previous entered Co */
+          DB::table('adm_tran_question_co_tagging')->where('question_id',$question_id)->delete();
+
+
+
+          $btl_array = isset($request->input('btl')[$key]) ? $request->input('btl')[$key] : [];
+          $co_array = isset($request->input('co')[$key]) ? $request->input('co')[$key] : [];
+          foreach($btl_array as $btl)
+          {
+            $saveBtlData[] = array(
+              'blooms_taxonomy_level_id' => $btl,
+              'courses_id' => $value,
+              'question_id' => $question_id,
+              'created_by'=>Auth::User()->id
+            );
+          }
+          foreach($co_array as $co)
+          {
+            $saveCOData[] = array(
+              'co_id' => $co,
+              'courses_id' => $value,
+              'question_id' => $question_id,
+              'created_by'=>Auth::User()->id
+            );
+          }
         }
         if(!empty($saveoptData))
         {
           $is_difficalty_level = QuestionTaggingModel::insert($saveoptData);
+        }
+        if(!empty($saveBtlData))
+        {
+          $is_btl_data = DB::table('adm_tran_question_btl_tagging')->insert($saveBtlData);
+        }
+        if(!empty($saveCOData))
+        {
+          $is_co_data = DB::table('adm_tran_question_co_tagging')->insert($saveCOData);
         }
         if($request->input('library_id'))
         {
@@ -1147,8 +1246,9 @@ class QuestionController extends Controller
 
         DB::commit();
         //dd($question_id);
-
-        Utils::question_base64_imageconvert($question_id);
+        if(checkMailConfiguration('ckeditor_image_upload_as_base64') == 'n') {
+          Utils::question_base64_imageconvert($question_id);
+        }
 
 
         
@@ -1518,5 +1618,57 @@ class QuestionController extends Controller
         }
       }
     }
+
+
+  public function getCourseByProgramNew_for_question(Request $request)
+  {
+      $university_program_id = $request['university_program_id'];
+
+
+      $sql = DB::table('adm_mst_university_program_course as upc');
+      $sql = $sql->Join('adm_mst_courses as mc', 'mc.mst_courses_id', 'upc.mst_courses_id');
+      $sql = $sql->Join('courses as c', 'c.mst_courses_id', 'upc.mst_courses_id');
+
+      $sql = $sql->Join('adm_trn_term as t', function($join){
+        $join->on('t.term_id', 'c.term_id')
+        ->where('t.is_active','y');
+      });
+      
+      $sql = $sql->where('upc.university_program_id', $university_program_id);
+      $sql = $sql->where('upc.client_id', Auth::User()->client_id);
+      //$sql = $sql->select('mc.course_name','c.id as course_id');
+     //return $result = $sql->get();
+
+      $sql = $sql->pluck('mc.course_name','c.id as course_id');
+      $result = $sql->all();
+
+     return response()->json($result);
+  }
+
+  public function coursebyProgramNew($university_program_id)
+    {
+      //$university_program_id = $request['university_program_id'];
+
+
+      $sql = DB::table('adm_mst_university_program_course as upc');
+      $sql = $sql->Join('adm_mst_courses as mc', 'mc.mst_courses_id', 'upc.mst_courses_id');
+      $sql = $sql->Join('courses as c', 'c.mst_courses_id', 'upc.mst_courses_id');
+
+      $sql = $sql->Join('adm_trn_term as t', function($join){
+        $join->on('t.term_id', 'c.term_id')
+        ->where('t.is_active','y');
+      });
+
+
+      $sql = $sql->where('upc.university_program_id', $university_program_id);
+      $sql = $sql->where('upc.client_id', Auth::User()->client_id);
+      //$sql = $sql->select('mc.course_name','c.id as course_id');
+     //return $result = $sql->get();
+
+      $sql = $sql->select('mc.course_name','c.id as course_id');
+      $result = $sql->get();
+
+     return $result;
+  }
        
 }

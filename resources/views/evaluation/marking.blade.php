@@ -45,6 +45,24 @@
     background: white;
     padding: 10px;
 }
+
+#pdf-container {
+  max-height: calc(100vh - 150px); 
+  overflow-y: auto;
+  padding: 10px;
+}
+
+.subjective-response{
+  max-height: calc(100vh - 150px); 
+  overflow-y: auto;
+  padding: 10px;
+}
+.marks-division-container {
+  position: sticky;
+  top: 20px; 
+  z-index: 999;
+}
+
 </style>
 @endsection
 @section('body')
@@ -75,14 +93,17 @@
             <i class="tf-icons ti ti-file-description ti-xs me-1"></i> Answer Sheet
           </button>
         </li>
+        @if($exam_summary->question_paper_uploaded_file)
         <li class="nav-item" role="presentation">
           <button type="button" class="nav-link" role="tab" data-bs-toggle="tab" data-bs-target="#navs-pills-justified-profile" aria-controls="navs-pills-justified-profile" aria-selected="false" tabindex="-1">
             <i class="tf-icons ti ti-file-code ti-xs me-1"></i> Question Paper
           </button>
         </li>
+        @endif
       </ul>
       <div class="tab-content p-0">
         <div class="tab-pane fade active show" id="navs-pills-justified-home" role="tabpanel">
+          @if($pdf_file)
           <div id="annotationContainer">
             <input type="hidden" id="assignExamStudentId" name="assignExamStudentId" value="{{$assignExamStudentId}}"/>
             <div class="annotation-header bg-label-success px-2 py-2 d-flex">
@@ -150,6 +171,16 @@
               </div>
             </div>
           </div>
+          @else
+          <div class="subjective-response p-4">
+            @foreach($questions as $key=>$value)
+            <div class="scroll-sec">
+              <h5>Answer of Question {!! $value->label_text !!} :</h5>
+              <p>{!! $value->desc_ans1 !!}</p>
+            </div>
+            @endforeach                      
+          </div>
+          @endif
         </div>
         <div class="tab-pane fade py-5" id="navs-pills-justified-profile" role="tabpanel">
           <p class="text-center">
@@ -181,7 +212,7 @@
                   <span class="switch-on"></span>
                   <span class="switch-off"></span>
                 </span>
-                <span class="switch-label">List</span>
+                <span class="switch-label">Grid</span>
               </label>
             </div>
           </div>
@@ -205,7 +236,7 @@
           </div>
         </div>
       </div>
-      <div class="grid-view">
+      <div class="grid-view d-none">
         <div class="accordion accordian-marking mt-2" id="accordionExample">
           @php $bc = 0; $qc = 0; @endphp
           @foreach($question_groups as $key => $value)
@@ -254,23 +285,19 @@
               </div>
             </div>
           </div>
-
           @endif
-
-
           @endforeach
-
-        
         </div>
       </div>
       <form class="" id="validation-form" method="post" action="{{route('examination.save_evaluation')}}" enctype="multipart/form-data">
         {{ csrf_field() }}
+        <input type="hidden" name="action_type" value="p">
         <input type="hidden" name="assign_exam_student_id" value="{{$exam_summary->assign_exam_student_id}}">
         <input type="hidden" name="examination_id" value="{{$exam_summary->examination_id}}">
         <input type="hidden" name="exam_configuration_id" value="{{$exam_summary->exam_configuration_id}}">
         <input type="hidden" name="registration_no" value="{{$exam_summary->registration_no}}">
         <input type="hidden" name="examination_schedule_details_id" value="{{$exam_summary->examination_schedule_details_id}}">
-        <div class="list-view d-none">
+        <div class="list-view">
           <div class="card">
             <div class="card-body" style="overflow-y: auto; height: 300px">
               @php $qc = 0; @endphp
@@ -309,11 +336,13 @@
 </div>
 @endsection
 @section('scripts')
+@if($pdf_file)
 <script>
   var pdfurl = '{{$pdf_file}}';
 </script>
 <script src='{{asset(theme."assets/page/common/annotation/js/fabric.min.js?v=".time())}}'></script>
 <script src='{{asset(theme."assets/page/common/annotation/js/app.js?v=".time())}}'></script>
 <script src='{{asset(theme."assets/page/common/annotation/js/main.js?v=".time())}}'></script>
+@endif
 <script src='{{asset(theme."assets/page/common/evaluation.js?v=".time())}}'></script>
 @endsection

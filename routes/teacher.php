@@ -28,6 +28,11 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 
 		Route::any('/containAjax','QuestionController@containAjax')->name('teacher.question.containAjax');
 
+		Route::get('/getCourseProgramNew/{university_program_id}','QuestionController@getCourseProgramNew')->name('teacher.question.getCourseProgramNew');
+
+
+		Route::any('/ajaxgetCourseByProgramNewforquestion','QuestionController@ajaxgetCourseByProgramNewforquestion')->name('teacher.question.ajaxgetCourseByProgramNewforquestion');
+
 
 
 		Route::any('/edit/{id}','QuestionController@edit')->name('teacher.question.edit');
@@ -110,13 +115,23 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 				Route::any('/delete/{id}/{pid}','CourseAnnouncementController@delete_page')->name('teacher.course.delete_page3');
 				Route::post('/change-status','CourseAnnouncementController@page_change_status')->name('teacher.course.page_change_status4');
 				Route::post('/change_status_active','CourseAnnouncementController@change_status_active')->name('teacher.course.change_status_active');
-				Route::post('/delete/{id}/{pid}', 'CourseAnnouncementController@delete')->name('teacher.course.delete');
+				Route::post('/delete/{id}/{pid}', 'CourseAnnouncementController@delete')->name('teacher.course.delete_announcement');
 
 		});
 
+		Route::prefix('co_po')->group(function (){
+			Route::any('/{id}','CourseCoPoController@index')->name('teacher.course.copo');
+			Route::any('/co_po_edit/{id}/{university_program_id}','CourseCoPoController@co_po_edit')->name('teacher.course.co_po_edit');
+		});
+		Route::prefix('quizzes')->group(function (){
+	        Route::any('/{id}','CourseQuizzesController@index')->name('teacher.course.quizzes');
+	        
+	    });
 
-
-
+	    Route::prefix('assignment')->group(function (){
+	        Route::any('/{id}','CourseAssignmentController@index')->name('teacher.course.assignment');
+	        
+	    });
 		
 		Route::prefix('sections')->group(function (){
 				Route::any('/{id}','CourseController@section')->name('teacher.course.section');
@@ -155,6 +170,8 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 		Route::get('/','ExaminationContoller@index')->name('teacher.examination.index');
 		Route::get('/evaluation','ExaminationEvaluationController@index')->name('teacher.examination.evaluation');
 		Route::get('/evaluation-details/{id}','ExaminationEvaluationController@evaluation_details')->name('teacher.examination.evaluation_details');
+    Route::get('/confirm-paper-checked/{id}','ExaminationContoller@confirm_paper_checked')->name('teacher.examination.confirm_paper_checked');
+    Route::post('/result-process/{id}','ExaminationContoller@result_process')->name('teacher.examination.result_process');
 	});
 
 	Route::get('/student_summary/{id}','ExaminationContoller@studentSummary')->name('teacher.examination.student_summary');
@@ -307,6 +324,8 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 
 		Route::any('/assign_exam_teacher_student/{id}','CourseContainExamSetupController@assignExamTeacherStudent')->name('teacher.course_contain_exam_setup.assignExamTeacherStudent');
 		Route::any('/demo_exam/{id}','CourseContainExamSetupController@demoExam')->name('teacher.course_contain_exam_setup.demoExam');
+
+		Route::any('/re-allocate-student-exam/{id}/{cid}/{lid}','CourseContainExamSetupController@reAllocateStudentExam')->name('teacher.course_contain_exam_setup.reAllocateStudentExam');
 	});
 
 	/*//////////////////// Poll //////////////////////*/
@@ -380,17 +399,29 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 
 
 	// Notification
-	Route::prefix('notification')->group(function (){
-
+	/*Route::prefix('notification')->group(function (){
 		Route::get('/inbox','NotificationPanelController@inbox')->name('teacher.NotificationPanelController.inbox');
 		Route::get('/inbox_view','NotificationPanelController@inbox_view')->name('teacher.NotificationPanelController.inbox_view');
-
 		Route::get('/sent','NotificationPanelController@sent')->name('teacher.NotificationPanelController.sent');
 		Route::get('/create_notification','NotificationPanelController@create_notification')->name('teacher.NotificationPanelController.create_notification');
 		Route::get('/addCourse', 'NotificationPanelController@addCourse')->name('notification.addCourse');
+	});   */
+
+	// =========Notification Panel=================
+    Route::prefix('notification')->group(function () {
+        Route::any('/inbox', 'NotificationPanelController@inbox')->name('teacher.notification.inbox');
+        Route::get('/inbox_view/{id}', 'NotificationPanelController@inbox_view')->name('teacher.notification.inbox_view');
+        Route::any('/create_notification', 'NotificationPanelController@create_notification')->name('teacher.notification.create_notification');
+        Route::any('/sent', 'NotificationPanelController@sent')->name('teacher.notification.sent');
+        Route::get('/default', 'NotificationPanelController@default')->name('teacher.notification.default');
+        Route::get('/getCourseForm', 'NotificationPanelController@getCourseForm')->name('teacher.notification.getCourseForm');
+        Route::get('/getProgramForm', 'NotificationPanelController@getProgramForm')->name('teacher.notification.getProgramForm');
+        Route::get('/getAccountForm', 'NotificationPanelController@getAccountForm')->name('teacher.notification.getAccountForm');
+
+        Route::post('/change-status','NotificationPanelController@change_status')->name('teacher.notification.change_status');
 
 
-	});    
+    }); 
 
 });
 Route::get('teacher/dashboard', 'TeacherController@index')->name('teacher.dashboard');

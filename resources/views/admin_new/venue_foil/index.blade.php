@@ -1,10 +1,10 @@
 @extends(view_admin.'/layouts.master')
 @section('breadcrumbs')
 <li class="breadcrumb-item">
-  <a href="javascript:void(0);">{{__('adminstaticword.Examinations')}}</a>
+  <a href="javascript:void(0);" class="text-black">{{__('adminstaticword.Examinations')}}</a>
 </li>
 <li class="breadcrumb-item">
-  <a href="javascript:void(0);">Pre-Examination</a>
+  <a href="javascript:void(0);" class="text-black">Pre-Examination</a>
 </li>
 @endsection
 @section('title', __('adminstaticword.Venue').' '.__('adminstaticword.Foil'))
@@ -123,14 +123,16 @@
           <td>{{$value->foil_no}}</td>
           <td>{{$value->count_foil_no}}</td>
           <td>
-            <div class="d-inline-block">
-              <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+            @if(permissionCheck(['venue_foil_view','All Permission']))
+              <div class="d-inline-block">
+                <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
 
-              <div class="dropdown-menu dropdown-menu-end m-0">
-                <a href="{{route('venue_foil.venue_foil_assign_student',$value->exam_schedule_foil_id)}}" class="dropdown-item change-status">{{ __('adminstaticword.View') }}</a>                
+                <div class="dropdown-menu dropdown-menu-end m-0">
+                  <a href="{{route('venue_foil.venue_foil_assign_student',$value->exam_schedule_foil_id)}}" class="dropdown-item change-status">{{ __('adminstaticword.View') }}</a>                
 
+                </div>
               </div>
-            </div>
+            @endif
           </td>
           
         </tr>

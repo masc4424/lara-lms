@@ -225,7 +225,7 @@ use Carbon\Carbon;
               </div>
 
               <div class="mb-0">
-                <a href="{{route('student.course.index')}}" class="btn btn-primary mt-0 mb-2 waves-effect">
+                <a href="{{route('teacher.course.index')}}" class="btn btn-primary mt-0 mb-2 waves-effect">
                     Go to courses
                 </a>
               </div>

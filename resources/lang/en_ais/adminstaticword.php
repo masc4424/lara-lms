@@ -1110,7 +1110,7 @@ return [
     'Selective_exam_paper' => "Selective Exam Paper",
     'Approver_status' => "Approver Status",
 
-    'Sheet'=>'Sheet',
+    'Sheet'=>'Seat',
     'Entry'=>'Entry',
     'Number'=>'Number',
     'Of'=>'Of',
@@ -1291,7 +1291,7 @@ return [
     'Finished' => 'Finished',
     'NoStarted' => 'No Started',
     'Joinhere' => 'Join here',
-    'NoMark' => 'NoMark',
+    'NoMark' => 'No Mark',
     'JoinNow' => 'Join Now',
     'Noclassesscheduledtoday' => 'No classes scheduled today',
     'Check' => 'Check',
@@ -1320,4 +1320,9 @@ return [
     'notification_mail' => 'Notification Mail',
     'has_manual_submit' => 'Manual Submit Required in Exam Center',
     'nature' => 'Nature',
+    'user_img_sync_with_ai' => 'Profile Image sync with AI',
+    'user_attendance_with_ai' => 'User Attendance with AI',
+    'okay' => 'Okay',
+    'close' => 'Close',
+    'ckeditor_image_upload_as_base64' => 'Editor Image upload as base64',
 ];

@@ -1,7 +1,7 @@
 @extends(view_admin.'/layouts.master')
 @section('breadcrumbs')
 <li class="breadcrumb-item">
-  <a href="javascript:void(0);">Account Management</a>
+  <a href="javascript:void(0);" class="text-black">Account Management</a>
 </li>
 @endsection
 @section('title', __('adminstaticword.university_program'))
@@ -52,7 +52,9 @@
         </a>
         @endif
         @if($bulk_import)
-        <a href="{{route('bulkimport.index')}}" class="btn btn-label-primary waves-effect waves-light"><i class="ti ti-upload me-1"></i> {{ __('adminstaticword.Bulk') }} {{ __('adminstaticword.Upload') }}</a>
+          @if(permissionCheck(['bulkimport','All Permission']))
+            <a href="{{route('bulkimport.index')}}" class="btn btn-label-primary waves-effect waves-light"><i class="ti ti-upload me-1"></i> {{ __('adminstaticword.Bulk') }} {{ __('adminstaticword.Upload') }}</a>
+          @endif
         @endif
       </div>
     </div>

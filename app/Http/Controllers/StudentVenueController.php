@@ -115,8 +115,8 @@ class StudentVenueController extends Controller
                             ->on('esa.examination_schedule_application_id', '=', 'esac.examination_schedule_application_id');
                     })
                     ->select('esa.*')
-                    ->where('esd.examination_schedule_details_id', '=', 1)
-                    ->get();
+                    ->where('esd.examination_schedule_details_id', '=', 1);
+                    
             return DataTables::of($result)
             ->addIndexColumn()
             ->addColumn('action', function($row){
@@ -152,7 +152,7 @@ class StudentVenueController extends Controller
 
 
 
-        $this->data['title'] = __('adminstaticword.Assign').' '.__('adminstaticword.Students');
+        $this->data['title'] = __('adminstaticword.Students').' '.__('adminstaticword.Venue');
         
         return view(view_admin.'.student_venue.assign_student_form', $this->data);
       }
@@ -211,7 +211,8 @@ class StudentVenueController extends Controller
                     })
                     ->where('esa.examination_schedule_id','=', $examination_schedule_id)
                     ->whereNull('vs.venue_selection_id')
-                    ->select(['esa.*','ess.full_name','ess.district_id','ess.pincode','ess.registration_no','esac.examination_schedule_applicnt_course_id']);
+                    ->groupBy('esa.registration_no')
+                    ->select(['esa.*','ess.full_name','ess.district_id','ess.pincode','ess.registration_no','esac.examination_schedule_applicnt_course_id'])->get();
         return DataTables::of($result)
         ->addIndexColumn()
         ->make(true);

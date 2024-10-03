@@ -63,6 +63,11 @@ use App\ProctoringActionValueModel;
 use App\ProctoringResponseValueModel;
 use App\CommonModel;
 
+use App\Mail\StudentViewSolutionOnboard;
+use Illuminate\Support\Facades\Mail;
+
+use App\ClientModel;
+
 
 
 
@@ -150,9 +155,17 @@ class ExamSetupController extends Controller
 
 
                                       $examinations = $examinations->select('adm_tran_examination.*')
-                                      ->selectRaw('aes.start_time as assigned_start_time, aes.end_at as assigned_end_time, ec.is_nat_exam_format, CASE WHEN adm_tran_examination.end_at < NOW() THEN "complete" else adm_tran_examination.examination_step_complete END AS examination_step_complete, CASE WHEN adm_tran_examination.status = "on" THEN "Generated" else "In Progress" END AS examination_status, count(DISTINCT aet.teacher_id) as total_teacher,GROUP_CONCAT(DISTINCT users.full_name,",") AS teachers_name,count(DISTINCT aes.student_id) as total_student,count(DISTINCT aes1.student_id) as total_student_give_exam,sum(if(q.question_type_id=6,1,0)) as des_question')
-                                      ->get();
+                                      ->selectRaw('aes.start_time as assigned_start_time, 
+                                      aes.end_at as assigned_end_time, 
+                                      ec.is_nat_exam_format, 
+                                      CASE WHEN adm_tran_examination.end_at < NOW()
+                                       THEN "complete" else adm_tran_examination.examination_step_complete END AS examination_step_complete_, 
+                                       CASE WHEN adm_tran_examination.status = "on" THEN "Generated" else "In Progress" END AS examination_status, count(DISTINCT aet.teacher_id) as total_teacher,GROUP_CONCAT(DISTINCT users.full_name,",") AS teachers_name,count(DISTINCT aes.student_id) as total_student,count(DISTINCT aes1.student_id) as total_student_give_exam,sum(if(q.question_type_id=6,1,0)) as des_question')
+                                      ;
 
+                                      if($request->input('search.value')){
+                                        $examinations = $examinations->get();
+                                      }
   
 
         return DataTables::of($examinations)
@@ -348,13 +361,16 @@ class ExamSetupController extends Controller
 
                   if($row->exam_method == 'on')
                   {
+                    if(permissionCheck(['exam_setup.view_question_details','All Permission'])) {
 
                     $btn .=   '<div class="dropdown-divider"></div>
                               <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'woa']).'" class="text-primary dropdown-item">Questions Details</a>';
+                    }
+                    if(permissionCheck(['exam_setup.view_answer_details','All Permission'])) {
 
                     $btn .=   '<div class="dropdown-divider"></div>
                               <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'wa']).'" class="text-primary dropdown-item">Answer Paper</a>'; 
-
+                    }
                   }
                   else
                   {
@@ -392,11 +408,12 @@ class ExamSetupController extends Controller
 
                   }               
 
-   
+                  if(permissionCheck(['exam_setup.view_student_result','All Permission'])) {
+
                     $btn .=   '<div class="dropdown-divider"></div>
                               <a href="'.route("myexams.adminResult",$row->examination_id).'" class="text-primary dropdown-item">Student Result</a>';                    
                   
-
+                  }
 
                            
                   if(5 == 6)
@@ -413,10 +430,18 @@ class ExamSetupController extends Controller
                               <a href="'.route("exam_setup.resultProcess",$row->examination_id).'" class="text-warning dropdown-item">Result Process</button></a>';
                   }
 
-                  $btn .= '<div class="dropdown-divider"></div>
+                  if($row->result_process_status=='c')
+                  {
+                    $btn .=   '<div class="dropdown-divider"></div>
+                              <a href="'.route("exam_setup.send_mail_for_view_solution",$row->examination_id).'" class="text-primary dropdown-item">Send mail for view solution</a>';
+                  }
 
-                  <a href="javascript:;" class="dropdown-item text-primary change-is_proctoring_exam" data-id="'.$row->examination_id.'" data-action="'.route('proctoring.change_is_proctoring_exam').'" data-inverse-status="'.($row->is_proctoring_exam=='n' ? "y" : "n").'">'.($row->is_proctoring_exam=='n' ? "Set as Proctoring Exam" : "Remove Proctoring Exam").'</a>';
+                  if(permissionCheck(['exam_setup.set_as_proctoring','All Permission'])) {
 
+                    $btn .= '<div class="dropdown-divider"></div>
+
+                    <a href="javascript:;" class="dropdown-item text-primary change-is_proctoring_exam" data-id="'.$row->examination_id.'" data-action="'.route('proctoring.change_is_proctoring_exam').'" data-inverse-status="'.($row->is_proctoring_exam=='n' ? "y" : "n").'">'.($row->is_proctoring_exam=='n' ? "Set as Proctoring Exam" : "Remove Proctoring Exam").'</a>';
+                  }
 
 
 
@@ -424,7 +449,9 @@ class ExamSetupController extends Controller
                           </div>';
                   if($row->total_student_give_exam == 0)
                   {
-                    $btn.= '<a href="'.route("exam_setup.edit",$row->examination_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+                    if(permissionCheck(['exam_setup.exam.edit','All Permission'])) {
+                      $btn.= '<a href="'.route("exam_setup.edit",$row->examination_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+                    }
                   }
 
 
@@ -672,6 +699,11 @@ class ExamSetupController extends Controller
           'is_fixed_end_time'=>!empty($request->input('is_fixed_end_time'))?$request->input('is_fixed_end_time'):'off',
           //'is_template'=>'y',
           'duration'=>$sum_of_duration,
+
+          'is_end_time_alert'=>!empty($request->input('is_end_time_alert'))?$request->input('is_end_time_alert'):'off',
+          'endtimealert_duration'=>!empty($request->input('endtimealert_duration'))?$request->input('endtimealert_duration'):'',
+
+
           'map_template_id'=>$request->input('template_name'),
 
           'total_marks'=>$request->input('total_marks'),
@@ -708,6 +740,12 @@ class ExamSetupController extends Controller
     			'grace_time'=>(!empty($request->input('have_grace_time')) && $request->input('have_grace_time')=='on')?$request->input('grace_time'):null,
     			'is_fixed_end_time'=>!empty($request->input('is_fixed_end_time'))?$request->input('is_fixed_end_time'):'off',
     			'duration'=>$sum_of_duration,
+
+
+          'is_end_time_alert'=>!empty($request->input('is_end_time_alert'))?$request->input('is_end_time_alert'):'off',
+          'endtimealert_duration'=>!empty($request->input('endtimealert_duration'))?$request->input('endtimealert_duration'):'',
+
+
     			'instruction'=>$request->input('instruction'),
           'result_publish_type'=>$request->input('result_publish_type'),
 
@@ -733,10 +771,14 @@ class ExamSetupController extends Controller
           if($request->input('exam_template_type') != 'st')
           {
             $duration_in_minutes=!empty($request->input('duration')[0])?$request->input('duration')[0]:NULL;
+
+            //$endtimealert_duration=!empty($request->input('endtimealert_duration')[0])?$request->input('endtimealert_duration')[0]:NULL;
           }
           else
           {
             $duration_in_minutes=!empty($request->input('duration')[$i])?$request->input('duration')[$i]:NULL;
+
+            //$endtimealert_duration=!empty($request->input('endtimealert_duration')[$i])?$request->input('endtimealert_duration')[$i]:NULL;
           }
 
 
@@ -754,6 +796,8 @@ class ExamSetupController extends Controller
     				'partial_marks'=>!empty($request->input('partial_marks')[$i])?$request->input('partial_marks')[$i]:NULL,
 
             'duration_in_minutes'=>$duration_in_minutes,
+
+         //   'endtimealert_duration'=>!empty($request->input('endtimealert_duration')[$i])?$request->input('endtimealert_duration')[$i]:NULL,
 
             'max_attempt_question'=>!empty($request->input('max_attempt_question')[$i])?$request->input('max_attempt_question')[$i]:NULL,
 
@@ -870,6 +914,8 @@ class ExamSetupController extends Controller
 
     $this->data['per_info'] = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')->select('adm_tran_examination.*','ec.examination_configuration_id','ec.exam_template_type','ec.map_template_id','ec.schedule_type','ec.total_marks','ec.examination_schedule_id','ec.examination_schedule_details_id','ec.number_of_set','ec.number_of_suffle_set')->find($examination_id);
     $sum_of_duration = $request->input('duration') ? array_sum($request->input('duration')) : null;
+
+
     if($request->ajax()) {
       $validator = Validator::make($request->all(), [
         'examination_name_id' => 'required',
@@ -948,6 +994,12 @@ class ExamSetupController extends Controller
           
           //'map_template_id'=>$request->input('template_name'),
           'duration' =>$sum_of_duration,
+
+          'is_end_time_alert'=>!empty($request->input('is_end_time_alert'))?$request->input('is_end_time_alert'):'off',
+          'endtimealert_duration'=>!empty($request->input('endtimealert_duration'))?$request->input('endtimealert_duration'):null,
+
+
+
           'client_id'=>Auth::User()->client_id,
           //'created_by'=>Auth::User()->id
 
@@ -984,6 +1036,13 @@ class ExamSetupController extends Controller
 
           'is_fixed_end_time'=>!empty($request->input('is_fixed_end_time'))?$request->input('is_fixed_end_time'):'off',
           'duration'=>$sum_of_duration,
+
+
+          'is_end_time_alert'=>!empty($request->input('is_end_time_alert'))?$request->input('is_end_time_alert'):'off',
+          'endtimealert_duration'=>!empty($request->input('endtimealert_duration'))?$request->input('endtimealert_duration'):null,
+
+
+
           'instruction'=>$request->input('instruction'),
           'result_publish_type'=>$request->input('result_publish_type'),
 
@@ -1009,10 +1068,14 @@ class ExamSetupController extends Controller
           if($request->input('exam_template_type') != 'st')
           {
             $duration_in_minutes=!empty($request->input('duration')[0])?$request->input('duration')[0]:NULL;
+
+            //$endtimealert_duration=!empty($request->input('endtimealert_duration')[0])?$request->input('endtimealert_duration')[0]:NULL;
           }
           else
           {
             $duration_in_minutes=!empty($request->input('duration')[$i])?$request->input('duration')[$i]:NULL;
+
+            //$endtimealert_duration=!empty($request->input('endtimealert_duration')[$i])?$request->input('endtimealert_duration')[$i]:NULL;
           }
 
           //Set exam configuration details data
@@ -1026,6 +1089,8 @@ class ExamSetupController extends Controller
             'partial_marks'=>!empty($request->input('partial_marks')[$i])?$request->input('partial_marks')[$i]:NULL,
 
             'duration_in_minutes'=>$duration_in_minutes,
+
+           // 'endtimealert_duration'=>!empty($request->input('endtimealert_duration')[$i])?$request->input('endtimealert_duration')[$i]:NULL,
 
             'max_attempt_question'=>!empty($request->input('max_attempt_question')[$i])?$request->input('max_attempt_question')[$i]:NULL,
 
@@ -2671,7 +2736,7 @@ class ExamSetupController extends Controller
 				{
 				  $questions =$questions->where('tqt.label-7',$request->input('label7'));
 				}
-				$programs = $questions->selectRaw('adm_tran_question.question_txt as question_db,qutype.name as type,adm_tran_question.question_id,if('.$marks.' <> 100,'.$marks.',tqt.marks) as marks')->get();
+				$programs = $questions->selectRaw('adm_tran_question.question_txt as question_db,qutype.name as type,adm_tran_question.question_id,if('.$marks.' <> 100,'.$marks.',tqt.marks) as marks');
 	      return DataTables::of($programs)
 	              	->addColumn('marks', function($row){
 	                    $btn = '<input type="text" class="form-control" name="weightage['.$row->question_id.']" value="'.$row->marks.'">';
@@ -2806,7 +2871,7 @@ class ExamSetupController extends Controller
 			}
 
 
-			$programs = $questions->selectRaw('adm_tran_question.question_txt as question_db,qutype.name as type,adm_tran_question.question_id,if(eq.weightage,eq.weightage,tqt.marks) as marks,eq.examination_question_id')->get();
+			$programs = $questions->selectRaw('adm_tran_question.question_txt as question_db,qutype.name as type,adm_tran_question.question_id,if(eq.weightage,eq.weightage,tqt.marks) as marks,eq.examination_question_id');
 
 
 
@@ -4248,7 +4313,10 @@ class ExamSetupController extends Controller
         } 
         return response()->json($records);
       }      
-    
+
+      $this->data['examination_configuration'] = ExaminationConfigurationModel::where('examination_configuration_id',$this->data['per_info']->examination_configuration_id)->first();
+
+
       $this->data['question_type_option'] = QuestionTypeModel::getSelectOption();
       $this->data['question_difficulty_option'] = QuestionDifficultyModel::getSelectOptionQBank();
       $this->data['course_list'] = Course::getInfo();
@@ -4807,6 +4875,10 @@ class ExamSetupController extends Controller
                     $btn .=   '<div class="dropdown-divider"></div>
                               <a href="'.route("exam_setup.resultProcess",$row->examination_id).'" class="btn btn-sm btn-icon item-edit"><button type="submit" class="dropdown-item text-warning">Result Process</button></a>';
                   }
+
+
+
+
                   $btn .=   '</div>
                           </div>';
                   if($row->total_student_give_exam == 0)
@@ -5613,6 +5685,650 @@ class ExamSetupController extends Controller
     
   }
 
+
+
+  public function exam_export_list(Request $request)
+  {
+
+    // if(!permissionCheck(['exam_setup','All Permission'])){
+    //   return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
+    // }
+
+    if ($request->ajax()) {
+
+
+      
+      $current_datetime = date('Y-m-d H:i:s');
+      $examType = $request->exam_type;
+      $examinations = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')
+                                      ->leftJoin('adm_tran_assign_exam_teacher as aet','aet.examination_id','adm_tran_examination.examination_id')
+                                      ->leftJoin('users','users.id','aet.teacher_id')
+                                      ->leftJoin('adm_tran_assign_exam_student as aes','aes.examination_id','adm_tran_examination.examination_id')
+                                      ->leftJoin('adm_tran_examination_question as eq','eq.examination_id','adm_tran_examination.examination_id')
+                                      ->leftJoin('adm_tran_assign_exam_student as aes1',function($join){
+                                        $join->on('aes1.examination_id','adm_tran_examination.examination_id')
+                                        ->on('users.id','aes1.student_id')
+                                        //->where('users.user_type','s')
+                                        ->whereNotNull('aes1.start_time');
+                                      })
+                                      ->leftJoin('adm_tran_question as q',function($join){
+                                        $join->on('q.question_id','eq.question_id')
+                                        ->where('q.question_type_id',6);
+                                      })
+                                      ->groupBy('adm_tran_examination.examination_id')
+                                      ->where('adm_tran_examination.exam_type',$examType)
+
+                                      ->where('ec.examination_schedule_id',null)
+                                      ->where('ec.examination_schedule_details_id',null)
+                                      ->where('adm_tran_examination.result_process_status','c')
+                                    //  ->where('adm_tran_examination.sms_gate_data_approve_status','!=','pr')
+
+                                      ->where('adm_tran_examination.client_id',Auth::User()->client_id);
+
+                                      if(Auth::User()->user_type != 'c' &&  RoleModel::where('name',Auth::User()->last_login_role)->first()->show_partial_data == 'y')
+                                      {
+                                        $examinations = $examinations->where('adm_tran_examination.created_by',Auth::User()->id);
+                                      }
+
+                                      if($request->exam_name)
+                                      {
+                                        $examinations = $examinations->where('adm_tran_examination.name','like','%'.$request->exam_name.'%')
+                                        ->whereNotNull('adm_tran_examination.name');
+                                      }
+
+
+
+                                      if($request->status){
+                                        if($request->status == 'on') {
+
+                                          $examinations = $examinations->where('adm_tran_examination.examination_step_complete','on');
+                                        } else {
+                                          $examinations = $examinations->where('adm_tran_examination.examination_step_complete','off');
+                                        }
+                                      }
+
+                                      if($request->sort_by){
+                                        if($request->sort_by == 'date_asc') {
+                                          $examinations = $examinations->orderBy('adm_tran_examination.start_time', 'asc');
+                                        } else if($request->sort_by == 'date_dsc') {
+                                          $examinations = $examinations->orderBy('adm_tran_examination.start_time', 'desc');
+                                        } else {
+                                          $examinations = $examinations->orderBy('adm_tran_examination.start_time', 'desc');
+                                        }
+                                      }
+                                      else
+                                      {
+                                        $examinations = $examinations->orderBy('adm_tran_examination.examination_id', 'desc');
+                                        $examinations = $examinations->orderBy('adm_tran_examination.examination_id', 'desc');
+                                      }
+
+
+                                      $examinations = $examinations->select('adm_tran_examination.*')
+                                      ->selectRaw('aes.start_time as assigned_start_time, 
+                                      aes.end_at as assigned_end_time, 
+                                      ec.is_nat_exam_format, 
+                                      CASE WHEN adm_tran_examination.end_at < NOW()
+                                       THEN "complete" else adm_tran_examination.examination_step_complete END AS examination_step_complete_, 
+                                       CASE WHEN adm_tran_examination.status = "on" THEN "Generated" else "In Progress" END AS examination_status, count(DISTINCT aet.teacher_id) as total_teacher,GROUP_CONCAT(DISTINCT users.full_name,",") AS teachers_name,count(DISTINCT aes.student_id) as total_student,count(DISTINCT aes1.student_id) as total_student_give_exam,sum(if(q.question_type_id=6,1,0)) as des_question')
+                                      ;
+
+                                      if($request->input('search.value')){
+                                        $examinations = $examinations->get();
+                                      }
+  
+
+        return DataTables::of($examinations)
+              ->addIndexColumn()
+              ->addColumn('name', function($row) {
+                $duration = !empty($row->duration) ? (int)$row->duration.' Mins' : '--';
+                $shortName = strlen($row->name) > 50 ? substr($row->name, 0, 50) . '...' : $row->name;
+                $btn = '<div>' . $shortName . '</div><small class="text-muted">' . __('adminstaticword.Duration') . ': ' . $duration . '</small>';
+                return $btn;
+              })
+              ->addColumn('assign_student', function($row){
+                $btn = '<a class="btn btn-secondary btn-sm" href="javascript:void(0)">'. __('adminstaticword.Assign').' '.__('adminstaticword.Now').'</a>';
+                if($row->is_examination_paper_generate == 'on') {
+                  $btn = ($row->total_student ? ''.$row->total_student.' '.__('adminstaticword.Assigned').'' : '0 Student');
+                }
+                return $btn;
+              })
+              ->addColumn('sms_gate_data_approve_status', function($row){                
+                if($row->sms_gate_data_approve_status == 'i') {
+                  $btn = '<span class="badge  bg-label-success">'.__('adminstaticword.Initial').'</span>';
+                }
+                elseif($row->sms_gate_data_approve_status == 'gd')
+                {
+                  $btn = '<span class="badge  bg-label-success">'.__('adminstaticword.SMS_Gate_Data').'</span>';
+                }
+                elseif($row->sms_gate_data_approve_status == 'pd')
+                {
+                  $btn = '<span class="badge  bg-label-success">'.__('adminstaticword.SMS_Process_Data').'</span>';
+                }
+                elseif($row->sms_gate_data_approve_status == 'pr')
+                {
+                  $btn = '<span class="badge  bg-label-danger">'.__('adminstaticword.SMS_Publish_Result').'</span>';
+                }
+                else
+                {
+                  $btn = '<span class="badge  bg-label-success">'.__('adminstaticword.Initial').'</span>';
+                }
+                return $btn;
+              })
+              ->addColumn('schedule_exam', function($row){
+                $btn = '<a class="btn btn-secondary btn-sm" href="javascript:void(0)">'. __('adminstaticword.Schedule').' '.__('adminstaticword.Now').'</a>';
+                if($row->total_student) {
+                  $btn = (($row->start_time && $row->end_at) ? '<div>'.date("d-M-Y",strtotime($row->start_time)).' at '.date("h:i A",strtotime($row->start_time)).'</div><small class="text-muted">Ends on '. ((date("Y-m-d",strtotime($row->start_time)) == date("Y-m-d",strtotime($row->end_at))) ? 'same day' : date("d-M-Y",strtotime($row->end_at))).' at '.date("h:i A",strtotime($row->end_at)).'</small>' : '<a href="javascript:void(0);" class="btn btn-primary btn-sm form-open" data-id="'.$row->examination_id.'" data-action="'.route('exam_setup.schedule_exam').'" data-title="'. __('adminstaticword.Schedule') .' '. __('adminstaticword.Now') .'">'. __('adminstaticword.Schedule') .' '. __('adminstaticword.Now') .'</a>');
+                }
+                return $btn;
+              })
+              ->addColumn('action', function($row){
+
+                    $btn = '<div class="d-inline-block">
+                              <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+                            <div class="dropdown-menu dropdown-menu-end m-0">';
+
+                    $btn.= '<a href="javascript:;" data-action="'.route("reports.change_sms_gate_data_approve_status").'" class="dropdown-item change-sms_gate_data_approve_status" data-id="'.$row->examination_id.'" data-inverse-status="'.($row->sms_gate_data_approve_status == 'i' ? "gd" :
+               ($row->sms_gate_data_approve_status == 'gd' ? "pd" :
+               ($row->sms_gate_data_approve_status == 'pd' ? "pr" :
+               ($row->sms_gate_data_approve_status == 'pr' ? "prc" : "")))).'">'.($row->sms_gate_data_approve_status == 'i' ? __('adminstaticword.SMS_Gate_Data') :
+                       ($row->sms_gate_data_approve_status == 'gd' ? __('adminstaticword.SMS_Process_Data') :
+                       ($row->sms_gate_data_approve_status == 'pd' ? __('adminstaticword.SMS_Publish_Result') :
+                       ($row->sms_gate_data_approve_status == 'pr' ? __('adminstaticword.SMS_Exchange_Process_Completed') : "")))).'</a>';
+
+                     $btn.= '</div>
+                        </div>';
+
+
+
+                    $btn .= '<a href="'.route("reports.exam_export_list.exam_export_view",$row->examination_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-eye"></i></a>';
+                  
+                  return $btn;
+
+                
+
+
+              })
+              ->rawColumns(['name','assign_student','schedule_exam','assign_teacher','action','sms_gate_data_approve_status'])
+              ->make(true);
+    } else {
+      $this->data['order'] =  0;
+      $this->data['dt_ajax_url'] = route('exam_setup.getAjax');
+      $this->data['create_exam_btn'] = '<div class="create-btn"><a href="'.route('exam_setup.create','exam').'" class="btn btn-primary" title="'.__('adminstaticword.create').' '.__('adminstaticword.Exam').'"><i class="fa fa-plus"></i> '. __('adminstaticword.create').' '. __('adminstaticword.Exam').'</a></div>';
+      $this->data['create_quiz_btn'] = '<div class="create-btn"><a href="'.route('exam_setup.create','quiz').'" class="btn btn-primary" title="'.__('adminstaticword.create').' '.__('adminstaticword.Quiz').'"><i class="fa fa-plus"></i> '. __('adminstaticword.create').' '. __('adminstaticword.Quiz').'</a></div>';
+      $this->data['create_assignment_btn'] = '<div class="create-btn"><a href="'.route('exam_setup.create','assignment').'" class="btn btn-primary" title="'.__('adminstaticword.create').' '.__('adminstaticword.Assignment').'"><i class="fa fa-plus"></i> '. __('adminstaticword.create').' '. __('adminstaticword.Assignment').'</a></div>';
+      $this->data['count_details'] = ExaminationModel::where('status','on')->select('exam_type',DB::raw('count(exam_type) as count_details'))->groupBy('exam_type')->orderByRaw( "FIELD(exam_type,'e','q','a')")->get();
+      $this->data['exam_schedule_ajax_url'] = route('exam_setup.schedule_exam');
+      $this->data['exam_publish_ajax_url'] = route('exam_setup.publishExam');
+
+      $this->data['courses'] = Course::getClientCourse();
+      return view(view_admin.'.exam_export.exam_export_list',$this->data);
+    }
+    
+  }
+
+  public function exam_export_view(Request $request,$examination_id,$type=null)
+  {
+
+
+    /*
+
+      $this->data['examination_info'] = DB::select("SELECT
+    s.name AS group_name,
+    s2.name AS section,
+    s3.name AS stream,
+    u.full_name,
+    u.email,
+    t1.*
+FROM
+    (
+    SELECT
+        rd.`assign_exam_student_id`,
+        ec.configuration_name AS exam_name,
+        ecd.group_name AS exam_subject,
+        IF(
+            ecd.question_marks,
+            ecd.question_marks * ecd.max_attempt_question,
+            SUM(COALESCE(eq.weightage))
+        ) AS full_mask,
+        SUM(COALESCE(rd.weightage)) - SUM(COALESCE(rd.negative_marks)) AS score,
+        SUM(COALESCE(rd.weightage)) AS get_marks_gross,
+        SUM(COALESCE(rd.negative_marks)) AS negative_marks,
+        SUM(IF(rd.answer_status = 'c', 1, 0)) AS get_correct,
+        ecd.max_attempt_question - SUM(
+            IF(
+                rd.answer_status IN('c', 'p', 'i'),
+                1,
+                0
+            )
+        ) AS not_attempted,
+        ecd.max_attempt_question AS total_question,
+        SUM(IF(rd.answer_status = 'i', 1, 0)) AS get_incorrect
+    FROM
+        `adm_tran_result_details` AS rd
+    JOIN adm_mst_examination_configuration_details AS ecd
+    ON
+        ecd.examination_configuration_details_id = rd.examination_configuration_details_id
+    JOIN adm_mst_examination_configuration ec ON
+        ec.examination_configuration_id = ecd.examination_configuration_id
+    JOIN adm_tran_examination_question AS eq
+    ON
+        eq.examination_id = rd.examination_id AND eq.question_id = rd.question_id
+    JOIN adm_tran_student_examination AS se
+    ON
+        se.examination_configuration_details_id = rd.examination_configuration_details_id AND se.assign_exam_student_id = rd.assign_exam_student_id AND se.question_id = rd.question_id
+    WHERE
+        rd.examination_id = 317
+    GROUP BY
+        rd.examination_configuration_details_id,
+        rd.assign_exam_student_id
+    ORDER BY
+        rd.`assign_exam_student_id`
+) AS t1
+JOIN adm_tran_assign_exam_student AS aes
+ON
+    aes.assign_exam_student_id = t1.assign_exam_student_id
+JOIN users AS u
+ON
+    u.id = aes.student_id
+JOIN adm_tran_program_student AS ps
+ON
+    ps.user_id = u.id
+JOIN adm_mst_section AS s
+ON
+    s.section_id = ps.section_id
+LEFT JOIN adm_mst_section AS s2
+ON
+    s2.section_id = ps.section_id_2
+LEFT JOIN adm_mst_section AS s3
+ON
+    s2.section_id = ps.section_id_3");
+*/
+
+      $subquery = DB::table('adm_tran_result_details AS rd')
+    ->join('adm_mst_examination_configuration_details AS ecd', 'ecd.examination_configuration_details_id', '=', 'rd.examination_configuration_details_id')
+    ->join('adm_mst_examination_configuration AS ec', 'ec.examination_configuration_id', '=', 'ecd.examination_configuration_id')
+    ->join('adm_tran_examination_question AS eq', function ($join) {
+        $join->on('eq.examination_id', '=', 'rd.examination_id')
+            ->on('eq.question_id', '=', 'rd.question_id');
+    })
+    ->join('adm_tran_student_examination AS se', function ($join) {
+        $join->on('se.examination_configuration_details_id', '=', 'rd.examination_configuration_details_id')
+            ->on('se.assign_exam_student_id', '=', 'rd.assign_exam_student_id')
+            ->on('se.question_id', '=', 'rd.question_id');
+    })
+    ->selectRaw("
+        rd.assign_exam_student_id,
+        ec.configuration_name AS exam_name,
+        ecd.group_name AS exam_subject,
+        IF(
+            ecd.question_marks,
+            ecd.question_marks * ecd.max_attempt_question,
+            SUM(COALESCE(eq.weightage))
+        ) AS full_mask,
+        SUM(COALESCE(rd.weightage)) - SUM(COALESCE(rd.negative_marks)) AS score,
+        SUM(COALESCE(rd.weightage)) AS get_marks_gross,
+        SUM(COALESCE(rd.negative_marks)) AS negative_marks,
+        SUM(IF(rd.answer_status = 'c', 1, 0)) AS get_correct,
+        ecd.max_attempt_question - SUM(
+            IF(rd.answer_status IN('c', 'p', 'i'), 1, 0)
+        ) AS not_attempted,
+        ecd.max_attempt_question AS total_question,
+        SUM(IF(rd.answer_status = 'i', 1, 0)) AS get_incorrect
+    ")
+    ->where('rd.examination_id', $examination_id)
+    ->groupBy('rd.examination_configuration_details_id', 'rd.assign_exam_student_id')
+    ->orderBy('rd.assign_exam_student_id');
+
+
+    $this->data['examination_info'] = DB::table(DB::raw("({$subquery->toSql()}) AS t1"))
+    ->mergeBindings($subquery) // Merge the bindings from the subquery
+    ->join('adm_tran_assign_exam_student AS aes', 'aes.assign_exam_student_id', '=', 't1.assign_exam_student_id')
+    ->join('users AS u', 'u.id', '=', 'aes.student_id')
+    ->join('adm_tran_program_student AS ps', 'ps.user_id', '=', 'u.id')
+    ->join('adm_mst_section AS s', 's.section_id', '=', 'ps.section_id')
+    ->leftJoin('adm_mst_section AS s2', 's2.section_id', '=', 'ps.section_id_2')
+    ->leftJoin('adm_mst_section AS s3', 's3.section_id', '=', 'ps.section_id_3')
+    ->select('s.name AS group_name', 's2.name AS section', 's3.name AS stream', 'u.full_name', 'u.email', 't1.*')
+    ->get();
+
+
+
+    //  dd($this->data['examination_info']);
+      
+         
+          return view(view_admin.'.exam_export.exam_export_view',$this->data);
+       
+  }
+  public function export_absent_list(Request $request)
+  {
+      $current_datetime = date('Y-m-d H:i:s');
+      $examType = 'e';
+      $examinations = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')
+                                      ->leftJoin('adm_tran_assign_exam_teacher as aet','aet.examination_id','adm_tran_examination.examination_id')
+                                      ->leftJoin('users','users.id','aet.teacher_id')
+                                      ->leftJoin('adm_tran_assign_exam_student as aes','aes.examination_id','adm_tran_examination.examination_id')
+                                      ->leftJoin('adm_tran_examination_question as eq','eq.examination_id','adm_tran_examination.examination_id')
+                                      ->leftJoin('adm_tran_assign_exam_student as aes1',function($join){
+                                        $join->on('aes1.examination_id','adm_tran_examination.examination_id')
+                                        ->on('users.id','aes1.student_id')
+                                        //->where('users.user_type','s')
+                                        ->whereNotNull('aes1.start_time');
+                                      })
+                                      ->leftJoin('adm_tran_question as q',function($join){
+                                        $join->on('q.question_id','eq.question_id')
+                                        ->where('q.question_type_id',6);
+                                      })
+                                      ->groupBy('adm_tran_examination.examination_id')
+                                      ->where('adm_tran_examination.exam_type',$examType)
+
+                                      ->where('ec.examination_schedule_id',null)
+                                      ->where('ec.examination_schedule_details_id',null)
+                                      ->where('adm_tran_examination.result_process_status','c')
+
+                                      ->where('adm_tran_examination.client_id',Auth::User()->client_id);
+
+                                      if(Auth::User()->user_type != 'c' &&  RoleModel::where('name',Auth::User()->last_login_role)->first()->show_partial_data == 'y')
+                                      {
+                                        $examinations = $examinations->where('adm_tran_examination.created_by',Auth::User()->id);
+                                      }
+
+                                      
+                                      
+                                        $examinations = $examinations->orderBy('adm_tran_examination.examination_id', 'desc');
+                                        $examinations = $examinations->orderBy('adm_tran_examination.examination_id', 'desc');
+                                      
+
+                                      $examinations = $examinations->select('adm_tran_examination.*')
+                                      ->selectRaw('aes.start_time as assigned_start_time, 
+                                      aes.end_at as assigned_end_time, 
+                                      ec.is_nat_exam_format, 
+                                      CASE WHEN adm_tran_examination.end_at < NOW()
+                                       THEN "complete" else adm_tran_examination.examination_step_complete END AS examination_step_complete_, 
+                                       CASE WHEN adm_tran_examination.status = "on" THEN "Generated" else "In Progress" END AS examination_status, count(DISTINCT aet.teacher_id) as total_teacher,GROUP_CONCAT(DISTINCT users.full_name,",") AS teachers_name,count(DISTINCT aes.student_id) as total_student,count(DISTINCT aes1.student_id) as total_student_give_exam,sum(if(q.question_type_id=6,1,0)) as des_question')
+                                      ;
+
+                                      
+                                        $examinations = $examinations->get();
+
+
+                                       // dd($examinations);
+    $this->data['examinations'] = $examinations;                               
+    return view(view_admin.'.exam_export.export_absent_list',$this->data);
+  }
+  public function exam_export_absent_view(Request $request)
+  {
+    //$examination_array = implode(',', $request->examination_id);dd($examination_array);
+    $examination_ids = $request->examination_id; 
+    $results = DB::table('adm_tran_program_student AS ps')
+    ->join('users AS u', 'u.id', '=', 'ps.user_id')
+    ->join('adm_mst_university_program AS up', 'ps.university_program_id', '=', 'up.university_program_id')
+    ->join('adm_mst_section AS s', 'ps.section_id', '=', 's.section_id')
+    ->join('adm_tran_assign_exam_student AS aes', function ($join) use ($examination_ids) {
+        $join->on('ps.user_id', '=', 'aes.student_id')
+            ->whereIn('aes.examination_id', $examination_ids);
+    })
+    ->leftJoin('adm_tran_examination AS ate','ate.examination_id','=','aes.examination_id')
+    ->whereNull('aes.start_time')
+    ->select(
+        'ps.user_id',
+        'u.email',
+        'u.full_name',
+        'up.name AS class_name',
+        's.name AS section_name',
+        'ate.name AS exam_name'
+    )
+    ->get();
+
+    $this->data['student'] = $results;
+
+    //  dd($this->data['student']);
+      
+         
+          return view(view_admin.'.exam_export.exam_export_absent_view',$this->data);
+  }
+
+  public function change_sms_gate_data_approve_status(Request $request)
+  {
+  
+    if($request->ajax()) {
+      $validator = Validator::make($request->all(), [
+          'examination_id' => 'required',
+          'status' => 'required',
+      ]);
+      if($validator->fails()) {
+          return response()->json(['error' => trans('flash.UpdateError')]);
+      } else {
+          DB::beginTransaction();
+          try {
+              $data = ExaminationModel::findOrFail($request->examination_id);
+              $data->sms_gate_data_approve_status = $request->status;
+              $data->save();
+              DB::commit();
+              $status_change = ['module'=>__('adminstaticword.Examination'),'title'=>$data->title];
+              return response()->json(['success' => ($data->sms_gate_data_approve_status == 'i' ? __('adminstaticword.Status').' '.__('adminstaticword.Change').'-'.__('adminstaticword.Initial') :
+                       ($data->sms_gate_data_approve_status == 'gd' ? __('adminstaticword.Status').' '.__('adminstaticword.Change').'-'.__('adminstaticword.SMS_Gate_Data') :
+                       ($data->sms_gate_data_approve_status == 'pd' ? __('adminstaticword.Status').' '.__('adminstaticword.Change').'-'.__('adminstaticword.SMS_Process_Data') :
+                       ($data->sms_gate_data_approve_status == 'pr' ? __('adminstaticword.Status').' '.__('adminstaticword.Change').'-'.__('adminstaticword.SMS_Publish_Result') : ""))))]);
+          }   
+          catch(Exception $e) {   
+              DB::rollback(); 
+              return back();
+          }
+      }
+    }
+  }
+
+  public function send_mail_for_view_solution(Request $request, $examination_id)
+  {
+    $this->data['per_info'] = ExaminationModel::getInfo($examination_id);
+    $this->data['course_list'] = ExaminationModel::getExamCourse($examination_id);
+    if($request->isMethod('post')) {     
+      try{
+            $selected_exam_student_id_array = $request->input('assign_exam_student_id');
+            $selectedStudent = array();
+            $user_type = 'student';
+
+            foreach ($selected_exam_student_id_array as $key => $value)
+            {
+                $user = User::join('adm_tran_assign_exam_student AS aes', 'users.id', '=', 'aes.student_id')->where('aes.assign_exam_student_id',$value)->first();
+                  $selectedStudent[$key] = $user->email;                  
+            }
+
+        
+            if(count($selectedStudent) > 1) {
+              $mail_status = $this->viewSolutionSendBulkOnboardEmail($selectedStudent,$user_type,$examination_id);
+            } else {
+              $mail_status = $this->viewSolutionSendSingleOnboardEmail($selectedStudent,$user_type,$examination_id);
+            }
+            $mail_status = 1;
+            if($mail_status==1) {
+              Session::flash('success','Email sent successfully');
+              if(count($selectedStudent) > 1) {
+                Session::flash('success_details','Email sent successfully to '.count($selectedStudent).' user(s)');
+              } else {
+                Session::flash('success_details','Email sent successfully to '.$user->full_name);
+              }
+              return redirect()->back();
+            } else {
+              return redirect()->back()->withErrors('Email has not sent due to wrong configuration. Please contact to the Administrator');
+            }
+      }
+      catch(\Throwable  $e){ 
+
+        DB::rollback();
+        return redirect(Route('exam_setup.send_mail_for_view_solution',$examination_id));
+      }
+    }
+
+    $this->data['is_new'] = AssignExamStudentModel::where('examination_id',$examination_id)->count() ? 'assing' : 'new';
+
+      $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+
+      $section_list = SectionModel::where('client_id',Auth::user()->client_id)->where('is_active','y');
+      if(!empty($parentChildAccount))
+      {
+        $section_list = $section_list->where(function($con) use($parentChildAccount){
+        $con->whereIn('academic_struct_id',$parentChildAccount)
+        ->orWhereNull('academic_struct_id');
+        });
+      }
+      $section_list = $section_list->get();
+      $this->data['sections'] = $section_list;
+   
+    $this->data['dt_ajax_url'] = route('exam_setup.getStudentExamAjaxForViewSolution',$examination_id);
+    
+    $this->data['section_list'] = SectionModel::getClientSection();
+   
+    return view(view_admin.'.exam_setup.send_mail_for_view_solution',$this->data);
+  }
+  public function viewSolutionSendSingleOnboardEmail($mail_users, $user_type='Student',$examination_id)
+  {
+      try{
+
+        $client_details = ClientModel::where('client_id', Auth::User()->client_id)->first();
+        
+        $user = User::where('email', $mail_users[0])->where('is_deleted', 'n')->first();
+        $user_type = 'student';
+        $fname = 'Student';
+        $resetUrl = route('emailsolutionview.user_check',base64_encode($examination_id));
+        $mail_data = [
+          'fname' => $user->fname,
+          'user_type' => $user_type,
+          'client_name'=> $client_details->name,
+          'action' => 'single',
+          'resetUrl' => $resetUrl
+        ];
+
+        //dd($mail_data);
+        $mail_status = Mail::to($mail_users[0])->send(new StudentViewSolutionOnboard($mail_data));
+        return 1;
+      }
+      catch(\Swift_TransportException $e){
+        return 2;
+      }
+  }
+
+  public function viewSolutionSendBulkOnboardEmail($mail_users, $user_type='Student',$examination_id)
+  {
+      try{
+
+        $client_details = ClientModel::where('client_id', Auth::User()->client_id)->first();
+
+        $user_type = 'student';
+        $fname = 'Student';
+        $resetUrl = route('emailsolutionview.user_check',base64_encode($examination_id));
+        $mail_data = [
+          'fname' => $fname,
+          'user_type' => $user_type,
+          'client_name'=> $client_details->name,
+          'action' => 'bulk',
+          'resetUrl' => $resetUrl
+        ];
+        //dd($mail_data);
+        $mail_status = Mail::bcc($mail_users)->send(new StudentViewSolutionOnboard($mail_data));
+        return 1;
+      }
+      catch(\Swift_TransportException $e){
+        return 2;
+      }
+  }
+  public function getStudentExamAjaxForViewSolution(Request $request,$examination_id)
+  {
+    if($request->ajax()) {
+
+
+      $questions = new ExaminationModel;
+
+      $questions = $questions->Join('adm_tran_assign_exam_student as aes','aes.examination_id','adm_tran_examination.examination_id');
+      $questions = $questions->Join('users as u','u.id','aes.student_id');
+
+      if(Auth::user()->client_id=='29')
+      {
+        $questions = $questions->Join('adm_tran_program_student as ps',function($join)
+
+          {
+            $join->on('aes.student_id','ps.user_id')
+            ->where('ps.is_active','y');
+          });
+
+
+          if($request->input('section_id'))
+          {
+            $questions = $questions->where('ps.section_id',$request->input('section_id'));
+          }
+          if($request->input('section_id2'))
+          {
+              $questions =  $questions->where('ps.section_id_2',$request->input('section_id2'));
+          }
+          if($request->input('section_id3'))
+          {
+              $questions =  $questions->where('ps.section_id_3',$request->input('section_id3'));
+          } 
+      }
+      
+
+      $questions = $questions->where('adm_tran_examination.examination_id',$examination_id);
+      $questions = $questions->where('u.user_type','s');
+
+      $programs = $questions->selectRaw("u.id as user_id,concat(u.fname,' ',if(u.mname,u.mname,' '),' ',u.lname) as name,u.email,aes.assign_exam_student_id,u.mobile")->get();
+
+
+      
+
+      return DataTables::of($programs)
+              ->addIndexColumn()
+              ->addColumn('checkbox', function($row){
+                    $btn = '<input type="checkbox" class="form-check-input all_select" name="assign_exam_student_id[]" value="'.$row->assign_exam_student_id.'">';
+
+
+                    
+                    return $btn;
+                })
+              ->addColumn('action', function($row){
+
+                      $btn = '<div class="d-inline-block">
+                            <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+                            <div class="dropdown-menu dropdown-menu-end m-0">
+     
+                              <a href="'.route('exam_setup.student_reset_exam',['assign_exam_student_id'=>$row->assign_exam_student_id]).'" class="dropdown-item change-status" >Reset Exam</a>
+
+                            </div>
+                          </div>';
+                  
+                  return $btn;
+              })
+              ->rawColumns(['action','checkbox'])
+              ->make(true);
+
+      
+
+      
+
+     return response()->json($records);
+    }
+  }
+
+
+  public function showMailView(Request $request,$examination_id)
+{
+  $user_type = 'student';
+        $fname = 'Student';
+        $resetUrl = route('emailsolutionview.user_check',$examination_id);
+        $mail_data = [
+          'fname' => $fname,
+          'user_type' => $user_type,
+          'client_name'=> "AIS",
+          'action' => 'bulk',
+          'resetUrl' => $resetUrl
+        ];
+    // Create an instance of the Mailable
+    $mailable = new StudentViewSolutionOnboard($mail_data);
+
+    // Render the view and return it as a response
+    return response($mailable->render());
+}
+
+  
 
 }
 

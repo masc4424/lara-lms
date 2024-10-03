@@ -15,10 +15,10 @@ $(function () {
       },
       columns: [
         {data: 'course_student_id', width: '5%'},
-        {data: 'student_name', name: 'student_name', width: '25%'},
-        {data: 'email', name: 'email', width: '30%'},
+        {data: 'student_name', name: 'student_name', width: '35%'},
+        {data: 'email', name: 'email', width: '40%'},
         {data: 'roll_no', name: 'roll_no', width: '20%'},
-        {data: 'action', name: 'action', width: '20%', orderable: false, searchable: false, className: "text-center"}
+        // {data: 'action', name: 'action', width: '20%', orderable: false, searchable: false, className: "text-center"}
       ],
       columnDefs: [
         {
@@ -26,6 +26,7 @@ $(function () {
           targets: 0,
           searchable: false,
           orderable: false,
+          visible:false, 
           render: function (data, type, full, meta) {
             return '<input type="checkbox" class="dt-checkboxes form-check-input" name="course_student_id[]" value="'+data+'">';
           },
@@ -42,10 +43,6 @@ $(function () {
               '<a href="mailto:'+email+'">' + email + '</a>'
             );
           }
-        },
-        { 
-          targets: 3, 
-          orderable:  false
         }
       ],
       dom: '<"row"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6 d-flex justify-content-center justify-content-md-end"f>><"table-responsive"t><"row"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',

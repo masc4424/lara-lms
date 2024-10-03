@@ -46,6 +46,7 @@ use App\LibraryModel;
 use App\ExaminationNameModel;
 use Carbon\Carbon;
 use App\SectionModel;
+use App\CourseContentModel;
 
 
 
@@ -947,6 +948,8 @@ class CourseContainExamSetupController extends Controller
         //Insert exam data and return insert id
         $examId = ExaminationModel::where('examination_id',$this->data['per_info']->examination_id)->update($examData);
 
+        $updateCourseContent = CourseContentModel::where('media_content', $this->data['per_info']->examination_id)->update(['media_title' => $request->input('name')]);
+
 
         $totalSection = $request->input('exam_template_type')=='ns' ? 1 : $request->input('number_of_section');
         $examConfigurationDetailsId = [];
@@ -1224,6 +1227,8 @@ class CourseContainExamSetupController extends Controller
       
         //Insert exam data and return insert id
         $examId = ExaminationModel::where('examination_id',$this->data['per_info']->examination_id)->update($examData);
+
+        $updateCourseContent = CourseContentModel::where('media_content', $this->data['per_info']->examination_id)->update(['media_title' => $request->input('name')]);
 
 
         $totalSection = $request->input('exam_template_type')=='ns' ? 1 : $request->input('number_of_section');
@@ -3943,9 +3948,9 @@ class CourseContainExamSetupController extends Controller
     echo 'Question Paper';
   }
 
-  public function assignStudentQuizAssignment(Request $request, $exam_id = null, $course_content_session = null)
-  {
-    $result = DB::select('call assignStudentQuizAssignment('.$exam_id.','.$course_content_session.')');
+  public function reAllocateStudentExam(Request $request, $examination_id, $cid, $lid){ //  Quiz & Assignment
+    $exam_course_exam = DB::select('call cour_exam_examascontain('.$examination_id.','.$cid.','.$lid.','.Auth::User()->id.')');
+    Session::flash('success',"Student Assigned Successfully");
     return redirect()->back();
   }
 

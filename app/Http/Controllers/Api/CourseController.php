@@ -10,6 +10,7 @@ use Laravel\Passport\Client;
 
 use DB;
 use Validator;
+use App\SectionModel;
 use App\Models\Api\CourseModel;
 use App\Helpers\CourseStructureHelper;
 
@@ -32,21 +33,37 @@ class CourseController extends BaseController
 			return $this->sendError('Invalid Client ID or Secret', 401);
 		}
 		try {
+      $userId = Auth::User()->id;
+      $userType = Auth::user()->user_type;
 			$courseId = $request->courseId;
+      $course = CourseModel::find($courseId);
+      $sectionId = NULL;
+      if($course->contain_seperation == 'n')
+      {
+        if($userType == 't') {
+          $sectionId = $request->has('sectionId') ? $request->get('sectionId') : NULL;
+        } else {
+          if(DB::table('adm_tran_course_student')->where('course_id', $courseId)->where('user_id', $userId)->exists())
+          {
+            $sectionId = DB::table('adm_tran_course_student')->where('course_id', $courseId)->where('user_id', $userId)->first()->section_id;
+          }
+        }
+      }
+      
 			$templates = CourseModel::getCourseTemplates($courseId);
-			$structures = CourseModel::getCourseStructures($courseId);
-			foreach($structures as $key => $structure)
-			{
-				$per_formance = DB::select('call test_student_course_performance('.$structure->course_structure_id.','.Auth::User()->id.')');
-				$completion_percentage = "0.0";
-				if(!empty($per_formance) && $per_formance[0]->total_red_performance_percentage)
-				{
-					$completion_percentage = (string)$per_formance[0]->total_red_performance_percentage;
-				}
-				$structures[$key]->completion_percentage = $completion_percentage;
-			}
-			$contents = CourseModel::getCourseContents($courseId, Auth::User()->id);
-			$this->data['labels'] = CourseStructureHelper::get_structure_tree_api($templates, $structures, $contents);
+			$structures = CourseModel::getCourseStructures($courseId,$userType,$sectionId);
+      foreach($structures as $key => $structure)
+      {
+        $per_formance = DB::select('call test_student_course_performance('.$structure->course_structure_id.','.$userId.')');
+        $completion_percentage = "0.0";
+        if(!empty($per_formance) && $per_formance[0]->total_red_performance_percentage)
+        {
+          $completion_percentage = (string)$per_formance[0]->total_red_performance_percentage;
+        }
+        $structures[$key]->completion_percentage = $completion_percentage;
+      }
+			$contents = CourseModel::getCourseContents($courseId, $userId, $userType, $sectionId);
+			$this->data['labels'] = CourseStructureHelper::get_structure_tree_api($templates, $structures, $contents, $userId, $userType);
 			return $this->sendResponse($this->data,'', 'array');
 		}
 		catch(Exception $e) {   
@@ -61,10 +78,11 @@ class CourseController extends BaseController
 			return $this->sendError('Invalid Client ID or Secret', 401);
 		}
 		try {
+      $userType = Auth::user()->user_type;
 			$courseId = $request->courseId;
 			$contentId = $request->contentId;
 			$studentId = Auth::User()->id;
-			$content = CourseModel::getCourseContent($courseId, $contentId, Auth::User()->id);
+			$content = CourseModel::getCourseContent($courseId, $contentId, Auth::User()->id, $userType);
 			if(!empty($content))
 			{
 				$examStudentAssignedId = NULL;
@@ -180,7 +198,7 @@ class CourseController extends BaseController
 			$courseId = $request->courseId;
 			$page = $request->has('pageNo') ? $request->get('pageNo') : 1;
 			$limit = $request->has('limit') ? $request->get('limit') : 10;
-			$results = CourseModel::getCoursePages(Auth::user()->id, $courseId, $page, $limit);
+			$results = CourseModel::getCoursePages(Auth::user()->id, Auth::user()->type, $courseId, $page, $limit);
 			$this->data = array();
 			$this->data['numberOfPages'] =  ceil($results['total_record']/$limit);
 			foreach($results['pages'] as $result)
