@@ -85,7 +85,7 @@
 							</div>
 							<div class="col-md-12">
 								<div class="form-group mb-2 d-none" id="from_template">
-									<label class="form-label" for="template_name">Select Template</label>
+									<label class="form-label" for="template_name">Select Template <span class="text-danger">*</span></label>
 									<select id="select_template" name="template_name" class="form-select select2" data-allow-clear="true" data-placeholder="Select Template">
 										<option value="">Select Template</option>
 										@foreach($template_list as $key=>$value)

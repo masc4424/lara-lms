@@ -35,13 +35,13 @@
             <div class="col-md-6">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">Number Of Room<span class="text-danger">*</span></label>
-                <input type="text" id="name" class="form-control only-text" placeholder="{{ __('adminstaticword.Enter') }} Number Of Room" name="name"  />
+                <input type="number" id="name" class="form-control" min="0" placeholder="{{ __('adminstaticword.Enter') }} Number Of Room" name="name"  />
               </div>
             </div>
             <div class="col-md-6">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">Number Of Seat  <span class="text-danger">*</span></label>
-                <input type="text" id="name" class="form-control only-text" placeholder="{{ __('adminstaticword.Enter') }} Number Of Seat" name="name"  />
+                <input type="number" id="name" class="form-control" min="0" placeholder="{{ __('adminstaticword.Enter') }} Number Of Seat" name="name"  />
               </div>
             </div>
 

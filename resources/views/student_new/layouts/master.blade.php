@@ -171,10 +171,49 @@ $client_info = App\ClientModel::getPerInfo();
                 </div>
               </div>
               <!-- /Search -->
-
               <ul class="navbar-nav flex-row align-items-center ms-auto">
+
+                @php
+                $roll = getUserRolll();
+                @endphp
+                @if($roll)
+                <ul class="navbar-nav flex-row align-items-center roll-nav">
+                    <a class="btn  btn-outline-primary waves-effect" href="javascript:void(0);" data-bs-toggle="dropdown">
+                      {{ \Illuminate\Support\Str::limit(session('current_academic_struct'), 10) }} 
+                      &bull; 
+                      {{ \Illuminate\Support\Str::limit(session('current_role'), 10) }} 
+                      <i class="fas fa-chevron-down" style="margin-left: 5px;"></i>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end roll-nav-dropdown">
+                      @php
+                      $cou = 0;
+                      @endphp               
+                        @foreach($roll as $roll_val)
+                        @php
+                        $cou++;
+                        @endphp                     
+                          <li>
+                            <a class="dropdown-item" href="{{route('role.updateUserLastlogin',$roll_val->academic_structure_user_role_id)}}">
+                              <span class="align-middle">
+                                {{ \Illuminate\Support\Str::limit($roll_val->ac_name, 30, '...') . ' - ' . \Illuminate\Support\Str::limit($roll_val->role_name, 30, '...') }}
+                              </span>
+                            </a>
+                          </li>
+                          @if(count($roll) > 1)
+                            @if($cou < count($roll))
+                              <li>
+                                <div class="dropdown-divider"></div>
+                              </li>
+                              @endif
+                          @endif
+                        @endforeach
+                    </ul>
+                </ul>
+                @endif  
+
+                <ul class="navbar-nav flex-row align-items-center ms-auto">
                 <!-- Notification -->
-                @php 
+                  @php 
 
                   $notifications = notificationTray();
 

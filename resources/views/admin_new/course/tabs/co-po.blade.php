@@ -1,6 +1,7 @@
 <div class="col-md">
   <!-- <small class="text-light fw-medium">Accordion With Border</small> -->
   @php $i = 1; @endphp
+  @if(count($result1) > 0)
   @foreach($result1 as $key=>$value)  
   <div class="accordion stick-top mt-3" id="accordionStyle{{$key}}">      
     <div class="accordion-item card active ">
@@ -60,8 +61,10 @@
           </table>
 
            <div class="col-12"> 
-            <a href="{{route('course.co_po_edit',[$id,$key])}}" class="btn btn-primary mt-2 mb-3 waves-effect waves-light float-end" data-title="Edit">Edit
-            </a>
+            @if(permissionCheck(['co_po_edit','All Permission']))
+              <a href="{{route('course.co_po_edit',[$id,$key])}}" class="btn btn-primary mt-2 mb-3 waves-effect waves-light float-end" data-title="Edit">Edit
+              </a>
+            @endif
           </div>
 
         </div>
@@ -70,6 +73,19 @@
   </div>
   @php $i++ @endphp
   @endforeach
+  @else
+  <div class="row mt-3">
+
+    <!-- Projects table -->
+    <div class="col-12 col-xl-12 mb-12">
+
+      <div class="card">
+            <h5 class="card-header text-center">No data available</h5>
+      </div>
+    </div>
+  </div>
+    
+  @endif
 </div>
 @section('scripts')
 @endsection

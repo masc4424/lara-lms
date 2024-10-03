@@ -187,7 +187,7 @@ class VenueAdmitCardPrintController extends Controller
                         <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
 
                         <div class="dropdown-menu dropdown-menu-end m-0">
-                          <a href="'.route("admit_card_print.all_card_print").'" class="dropdown-item change-status" data-action=>'."Print".'</a>                
+                          <a href="'.route("admit_card_print.individual_card_print").'" class="dropdown-item change-status" data-action=>'."Print".'</a>                
 
                         </div>
                       </div>';
@@ -212,6 +212,14 @@ class VenueAdmitCardPrintController extends Controller
         $this->data['title'] = __('adminstaticword.Print').' '.__('adminstaticword.Admin').' '.__('adminstaticword.Card');
         return view(view_admin.'.admit_card_print.individual_admin_card_print', $this->data);
       }
+  }
+
+  public function individual_card_print(Request $request)
+  { 
+   // if($request->isMethod('post')) {     
+        $this->data['title'] = __('adminstaticword.Admit').' '.__('adminstaticword.Card').' '.__('adminstaticword.Print');
+        return view(view_admin.'.admit_card_print.individual_card_print', $this->data);
+    //}
   }
   
 }

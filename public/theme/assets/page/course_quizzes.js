@@ -6,24 +6,27 @@ $(function () {
 
   if (dt_ajax_table.length>0) {
     var config = {
-      url: ajaxPageUrl,
+      url: ajaxQuizsUrl,
       language: {
-        searchPlaceholder: "Search page here",
+        searchPlaceholder: "Search quiz here",
       },
       columns: [
-        {data: 'title', name: 'title', width: '40%'},
-        {data: 'created_by', name: 'created_by', width: '20%'},
-        {data: 'is_active', name: 'is_active', width: '20%'},
+        {data: 'exam_name', name: 'exam_name', width: '40%'},
+        {data: 'exam_scheduled_status', name: 'exam_scheduled_status', width: '20%'},
         {data: 'action', name: 'action', width: '20%', orderable: false, searchable: false, className: "text-center"}
       ],
       columnDefs: [
         {
-          targets: 2,
+          targets: 1,
           render: function (data, type, full, meta) {
-            var $status_number = full['is_active'];
+            var $status_number = full['exam_scheduled_status'];
             var $status = {
-              'y': { title: 'Active', class: ' bg-label-success' },
-              'n': { title: 'Inactive', class: ' bg-label-danger' },
+              'yet_to_start': { title: 'Yet to Start', class: ' bg-label-warning' },
+              'resume_exam': { title: 'Resume', class: ' bg-label-warning' },
+              'upcoming': { title: 'Upcoming', class: ' bg-label-primary' },
+              'completed': { title: 'Completed', class: ' bg-label-success' },
+              'expired': { title: 'Expired', class: ' bg-label-danger' },
+              'upcoming': { title: 'Upcoming', class: ' bg-label-warning' },
             };
             if (typeof $status[$status_number] === 'undefined') {
               return data;
@@ -34,9 +37,9 @@ $(function () {
           }
         },
         { 
-          targets: 3, 
+          targets: 2, 
           orderable:  false
-        }
+        },
       ],
       order: []
     };

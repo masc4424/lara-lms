@@ -362,7 +362,7 @@ use App\Course;
 
             Route::any('/','CourseController@index')->name('teacher_student_view.course.index');
             Route::prefix('contents')->group(function (){
-                Route::any('/{id}','CourseContentController@content')->name('teacher_student_view.course.content')->where('id', '[0-9]+');
+                Route::any('/{id}/{section_id?}','CourseContentController@content')->name('teacher_student_view.course.content')->where('id', '[0-9]+');
                 Route::any('view/{id}/{content_session_id}','CourseContentController@view_content')->name('teacher_student_view.course.view_content');
             });
 
