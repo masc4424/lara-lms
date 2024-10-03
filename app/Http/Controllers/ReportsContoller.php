@@ -589,7 +589,7 @@ class ReportsContoller extends Controller
                                       ->select(['cu.section_id','sec.name'])
                                       ->get();
         $report_query = "SELECT
-            CONCAT(u.fname, ' ', u.lname) AS student_name,
+            CONCAT(u.fname, ' ', IFNULL(u.mname, ''), ' ', u.lname) AS student_name,
             CONCAT(
                 SUBSTRING(u.fname, 1, 1),
                 SUBSTRING(u.lname, 1, 1)
@@ -1614,7 +1614,7 @@ class ReportsContoller extends Controller
   public function exam_report(Request $request,$examination_id,$student_id)
   {
 
-
+    
     $this->data['student_id'] = AssignExamStudentModel::where('examination_id',$examination_id)->where('student_id',$student_id)->count() ? AssignExamStudentModel::where('examination_id',$examination_id)->where('student_id',$student_id)->first()->assign_exam_student_id : 0;
     $this->data['user_info'] = User::find($student_id);
 

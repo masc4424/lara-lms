@@ -263,7 +263,14 @@ class UserController extends BaseController
       	);
       	
     	}
-	    return $this->sendResponse($data_set,'', 'object');
+
+    	if(isset($data_set) && !empty($data_set)){
+    			$this->data['role_list'] = $data_set;
+    	} else {
+    		$this->data = null;
+    	}
+    	
+	    return $this->sendResponse($this->data,'', 'object');
 		}
 		catch(Exception $e) {   
 			return $this->sendError('Forbidden', 403);

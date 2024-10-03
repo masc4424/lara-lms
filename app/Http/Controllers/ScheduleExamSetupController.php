@@ -4448,7 +4448,9 @@ class ScheduleExamSetupController extends Controller
         ->where('users.user_type', '!=', 'c')
         ->where(function ($query) {
             $query->where('cr.role_name', 'HOD')
-                  ->orWhere('cr.role_name', 'hod');
+                  ->orWhere('cr.role_name', 'hod')
+                  ->orWhere('cr.role_name', 'Paper Creator')
+                  ->orWhere('cr.role_name', 'Head of Department');
         })
         ->groupBy('users.id')
         ->orderBy('users.fname', 'ASC')

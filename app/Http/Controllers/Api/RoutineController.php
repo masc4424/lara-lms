@@ -46,6 +46,8 @@ class RoutineController extends BaseController
 			{
 				$teacher_image = (!empty($class->teacher_image) && file_exists(AWS_PATH.'/profile_img/'.$class->teacher_image)) ? URL::to('').AWS_PATH_SHOW.'/profile_img/'.$class->teacher_image : NULL;
 				$this->data['classList'][] = array(
+					"termId" => (int)$class->term_id,
+					"termName" => $class->term_name,
           "class_id" => (int)$class->routine_id,
           "class_status" => $class->class_status,
 					"date" => $class->date,
@@ -93,15 +95,15 @@ class RoutineController extends BaseController
 			{
         $classId = $request->class_id;
         $result = RoutineModel::getClassStudents($classId);
-        $this->data = array();
+        $result_data = array();
         foreach($result as $student)
         {
-          if(file_exists(AWS_PATH.'/profile_img/'.$student->user_img)) {
+          if($student->user_img && file_exists(AWS_PATH.'/profile_img/'.$student->user_img)) {
             $user_img = URL::to('').AWS_PATH_SHOW.'/profile_img/'.$student->user_img;
           } else {
             $user_img = NULL;
           }
-          $this->data[] = array(
+          $result_data[] = array(
             "student_id" => (int)$student->user_id,
             "student_uid" => (string)$student->identification_number,
             "student_name" => (string)$student->full_name,
@@ -109,7 +111,15 @@ class RoutineController extends BaseController
             "present" => (string)$student->attendence_type
           );
         }
-        return $this->sendResponse($this->data,'', 'array');
+
+        if(isset($result_data) && !empty($result_data)){
+        	$this->data['student_list'] = $result_data;
+        } else {
+        	$this->data['student_list'] = null;
+        }
+
+
+        return $this->sendResponse($this->data, '', 'array');
       }
 		}
 		catch(Exception $e) {   

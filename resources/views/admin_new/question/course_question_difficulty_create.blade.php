@@ -4,7 +4,7 @@
     <i class="ti ti-plus me-1"></i>
     <span class="align-middle">{{__('adminstaticword.Add')}} {{__('adminstaticword.More')}}</span>
   </button>
-  <button type="button" name="btn_rem_dificalty" title="{{__('adminstaticword.remove')}}" id="rem_qua_difficulty" class="btn btn-warning btn-sm waves-effect waves-light" data-repeater-create>
+  <button type="button" name="btn_rem_dificalty" title="{{__('adminstaticword.remove')}}" id="rem_qua_difficulty" class="btn btn-warning btn-sm waves-effect waves-light" data-repeater-create disabled>
     <i class="ti ti-x me-1"></i>
     <span class="align-middle">{{__('adminstaticword.remove')}}</span>
   </button>
@@ -42,7 +42,7 @@
 
 
           <div class="mb-3 col-lg-4 col-xl-4 col-12 mb-0">
-            <label class="form-label" for="form-repeater-1-1">{{__('adminstaticword.Programs')}} :</label>
+            <label class="form-label" for="form-repeater-1-1">{{__('adminstaticword.Programs')}} <span class="text-danger">*</span> :</label>
             <select id="university_program_id_1" data-id="university_program_id" data-row="1" name="university_program_id[1]" class="form-select filter_data select2 select2-hidden-accessible"  data-allow-clear="true" data-next-url="{{route('question.getCourseByProgramNew_for_question')}}" data-allow-clear="true" data-next-id="course_id_1">
               <option value="">{{__('adminstaticword.Select')}} {{__('adminstaticword.Programs')}}</option>
               @foreach($university_programs as $program)

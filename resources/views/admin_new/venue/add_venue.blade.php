@@ -101,8 +101,8 @@
             </div>
             <div class="col-md-6">
               <div class="form-group mb-3">
-                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Room') }} {{ __('adminstaticword.No') }}  <span class="text-danger">*</span></label>
-                <input type="text" id="venue_name" class="form-control" placeholder="{{ __('adminstaticword.Room') }} {{ __('adminstaticword.No') }}" name="venue_name" required />
+                <label class="form-label" for="formValidationName">Venue {{ __('adminstaticword.Name') }} <span class="text-danger">*</span></label>
+                <input type="text" id="venue_name" class="form-control" placeholder="Venue {{ __('adminstaticword.Name') }}" name="venue_name" required />
               </div>
             </div>
             <div class="col-md-6">
