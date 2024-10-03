@@ -1151,7 +1151,7 @@ class CourseController extends Controller
     $this->data['program_list'] = UniversityProgramModel::getClientProgram();
     $this->data['section_list'] = SectionModel::getClientSection();
 
-    $this->data['title'] = __('adminstaticword.Students');
+    $this->data['title'] = 'Students';
     $this->data['custom_js'] = 'course_students.js';
     $this->data['tab_content'] = view(view_admin.'.course.tabs.students', $this->data)->render();
     return view(view_admin.'.course.form', $this->data);
