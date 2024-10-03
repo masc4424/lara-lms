@@ -52,6 +52,11 @@
           Students
         </a>
       </li>
+      <li class="nav-item">
+        <a href="{{route('course.copo',$row->id)}}" class="nav-link {{ Nav::isResource('course-mgt/copo') }}" role="tab">
+          CO-PO
+        </a>
+      </li>
       <!-- <li class="nav-item">
         <button type="button" class="nav-link" role="tab" data-bs-toggle="tab" data-bs-target="#navs-justified-examination" aria-controls="navs-justified-home" aria-selected="true">
           Examinations

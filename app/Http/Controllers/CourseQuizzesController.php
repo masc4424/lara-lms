@@ -32,45 +32,90 @@ class CourseQuizzesController extends Controller
   */
 
   public function index(Request $request, $id)
-  {
+  {$user_id = Auth::id();
     if ($request->ajax()) {
-      $pages = DB::table('adm_trn_course_page as cp')
-                      ->join('users as u','u.id','cp.created_by')
-                      ->where('cp.client_id', Auth::User()->client_id)
-                      ->where('cp.course_id', $id)
-                      ->select(['course_page_id', 'course_id', 'title', 'content', 'is_active'])
-                      ->selectRaw("CONCAT(u.fname, ' ', u.lname) AS created_by");
-      if(isset($request->sortby) && $request->sortby) {
-        if($request->sortby == 'id_desc') {
-          $pages = $pages->orderBy('cp.course_page_id', 'desc');
-        } else if($request->sortby == 'date_asc') {
-          $pages = $pages->orderBy('cp.publish_on', 'asc');
-        } else {
-          $pages = $pages->orderBy('cp.publish_on', 'desc');
-        }
-      }
-      $pages = $pages->get();
-      return DataTables::of($pages)
-            ->addIndexColumn()
-            ->addColumn('action', function($row){
-                $btn = '<div class="d-inline-block">
-                        <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
-                        <div class="dropdown-menu dropdown-menu-end m-0">
-                            <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->course_page_id.'" data-action="'.route('course.page_change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Activate" : "Inactivate").'</a>
-                            <div class="dropdown-divider"></div>
-                            <form class="form-delete" id="form_delete_'.$row->course_page_id.'" data-title="'.$row->title.'" action="'.route("course.destroy",$row->course_page_id).'" method="post">
-                            '.csrf_field().'
-                            <button type="submit" class="dropdown-item text-danger">Delete</button>
-                            </form>
-                        </div>
-                        </div>';
-                $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route('course.update_page', [$row->course_id,$row->course_page_id]).'" data-title="'.__('adminstaticword.Edit').' '.__('adminstaticword.Page').'"><i class="text-primary ti ti-pencil"></i></a>';
-                return $btn;
-            })
-            ->rawColumns(['action'])
-            ->make(true);
+
+    
+    $query = DB::table('adm_tran_examination as e')
+    ->join('adm_tran_assign_exam_student as asgn_exm', 'asgn_exm.examination_id', '=', 'e.examination_id')
+    ->join('adm_tran_course_content as cc', 'e.examination_id', '=', 'cc.media_content')
+    ->join('adm_tran_course_structure_content_session as cscs', 'cc.course_content_id', '=', 'cscs.course_content_id')
+    ->join('adm_tran_course_structure as cs', function($join) use($id) {
+        $join->on('cs.course_structure_id', '=', 'cscs.course_structure_id')
+             ->where('cs.course_id', '=', $id);
+    })
+    ->where('e.exam_type', '=', 'q')
+    ->where(function ($query) use ($user_id) {
+        // Apply the condition based on `created_by`
+        $query->where('cscs.created_by', $user_id)
+              ->orWhere(function ($query) use ($user_id) {
+                  $query->where('cscs.created_by', '!=', $user_id)
+                        ->where('cscs.is_active', 'y');
+              });
+    })
+    ->select(
+        'e.exam_type',
+        'e.examination_id',
+        'e.start_time',
+        'e.end_at',
+        'e.name as exam_name',
+        'cs.course_id',
+        'cs.course_structure_id',
+        'e.duration',
+        'cscs.course_structure_content_session_id',
+        'cc.media_title',
+        'cc.media_content',
+
+        DB::raw("
+            CASE 
+                WHEN (asgn_exm.start_time IS NULL AND asgn_exm.end_at IS NULL AND e.grace_time IS NULL AND CURRENT_TIMESTAMP BETWEEN e.start_time AND e.end_at) 
+                    THEN 'yet_to_start'
+                WHEN (asgn_exm.start_time IS NOT NULL AND asgn_exm.end_at IS NULL AND e.grace_time IS NULL AND CURRENT_TIMESTAMP BETWEEN e.start_time AND e.end_at) 
+                    THEN 'resume_exam'
+                WHEN (asgn_exm.start_time IS NULL AND asgn_exm.end_at IS NULL AND e.grace_time IS NOT NULL AND CURRENT_TIMESTAMP BETWEEN e.start_time AND DATE_ADD(e.start_time, INTERVAL e.grace_time MINUTE)) 
+                    THEN 'yet_to_start'
+                WHEN (e.start_time > CURRENT_TIMESTAMP) 
+                    THEN 'upcoming'
+                WHEN (e.start_time < CURRENT_TIMESTAMP) 
+                    THEN 'completed'
+                WHEN (asgn_exm.start_time IS NULL AND e.grace_time IS NULL AND e.end_at < CURRENT_TIMESTAMP) 
+                    THEN 'expired'
+                WHEN (asgn_exm.start_time IS NULL AND e.grace_time IS NOT NULL AND DATE_ADD(e.start_time, INTERVAL e.grace_time MINUTE) < CURRENT_TIMESTAMP) 
+                    THEN 'expired'
+            END as exam_scheduled_status
+        ")
+    )
+    ->groupBy('e.examination_id')
+    ->get();    
+      
+      return DataTables::of($query)
+        ->addIndexColumn()
+        ->addColumn('action', function($row){
+            $btn = '<div class="d-inline-block">
+                    <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+                    <div class="dropdown-menu dropdown-menu-end m-0">'; 
+                      
+                      $btn .= '<a href="'.Route("myexams.preprocessing",["slug" => str_slug($row->media_title),"id" => $row->media_content]).'" class="dropdown-item">Start Exam</a>
+                      <div class="dropdown-divider"></div>
+                      ';
+                    
+                      $btn .= '<form class="form-delete" id="form_delete_'.$row->examination_id.'" data-title="'.$row->exam_name.'" action="'.route("course.delete_content",[$row->course_id, $row->course_structure_content_session_id]).'" method="post">
+                      '.csrf_field().'
+                      <button type="submit" class="dropdown-item text-danger">Delete</button>
+                      </form>
+
+
+                    </div>
+                    </div>';
+            $btn.= '<a href="'.route('course_contain_exam_setup.edit', [$row->examination_id,$row->course_id,$row->course_structure_id]).'" class="btn btn-sm btn-icon item-edit" ><i class="text-primary ti ti-pencil"></i></a>';
+
+            return $btn;
+        })
+        ->rawColumns(['action'])
+        ->make(true);
     } else {
       $this->data['row'] = Course::find($id);
+      $this->data['id'] = $id;
       $this->data['title'] = __('adminstaticword.Quizzes');
       $this->data['custom_js'] = 'course_quizzes.js';
       $this->data['tab_content'] = view(view_admin.'.course.tabs.quizzes', $this->data)->render();
