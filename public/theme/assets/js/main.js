@@ -606,8 +606,9 @@ if (document.getElementById('layout-menu')) {
 
   $(document).on('change', 'select.filter_data', function() {
     var data = {};
+    console.log($(this).data('next-value'));
     var nextElement = $('select#'+$(this).data('next-id')),
-        nextElementId = $(this).data('next-value'),
+        nextElementId = $(this).attr('data-next-value'),
         ajaxUrl = $(this).data('next-url');
         if($(this).attr('data-id')) {
           data[$(this).attr('data-id')] = $(this).val();
@@ -751,6 +752,12 @@ if (document.getElementById('layout-menu')) {
       nextElement.empty();
     }
   });
+
+  $(document).on('change', '.copy-next', function(e) {
+    var thisObj = $(this);
+    var copyNext = $(this).data('next-value-id');
+    $(copyNext).attr('data-next-value',thisObj.val());
+  })
 
   $(document).on('change', '#copy_element', function(e) {
     if(e.target.checked && $('.copy-same').length>0)
