@@ -172,14 +172,15 @@ class ScheduleExamAnswerSheetController extends Controller
     return DataTables::of($result)
       ->addIndexColumn()
 
-      ->addColumn('action', function($row){    
-        if(permissionCheck(['admin_upload_answer_sheet_media_button', 'All Permission'])){
+      ->addColumn('action', function($row){ 
+        $btn = '';
+        // if(permissionCheck(['admin_upload_answer_sheet_media_button', 'All Permission'])){
           if($row->all_question_one_file_upload != null){
             $file_path = asset('public/lms_media/'.$row->all_question_one_file_upload);
             $btn = '<a href="'.$file_path.'" target="_blank"><button type="button" class="btn btn-outline-primary waves-effect"><i class="fa-solid fa-file-arrow-down"></i></button></a>';
-          }
+          // }
         } else { 
-            if(permissionCheck(['admin_upload_answer_sheet_media_upload_button', 'All Permission'])){         
+            // if(permissionCheck(['admin_upload_answer_sheet_media_upload_button', 'All Permission'])){         
               $btn = '<form method="post" action="'.route('schedule_exam_setup.uploadStudentAnswersheet').'" enctype="multipart/form-data" name="AnserSheetFrm" id="AnserSheetFrm'.$row->assign_exam_student_id.'"><div class="input-group">
                         '.csrf_field().'
                         <input type="hidden" name="assign_exam_student_id" id="assign_exam_student_id'.$row->assign_exam_student_id.'" value="'.$row->assign_exam_student_id.'">
@@ -188,7 +189,7 @@ class ScheduleExamAnswerSheetController extends Controller
                         </form>
                       </div>';
             }
-          }
+          // }
           return $btn;
         })
 

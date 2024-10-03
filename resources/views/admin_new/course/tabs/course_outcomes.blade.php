@@ -52,9 +52,11 @@
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
       <h5 class="card-header">{{__('adminstaticword.CourseOutcomes')}} (CO)<br /><span class="form-label">{{$course->course_name}}</span></h5>
-      <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('course.co.co_create',$course_id)}}"  data-bs-toggle="modal">
-        <i class="ti ti-plus me-1"></i> CO
-      </a>
+      @if(permissionCheck(['co_create','All Permission']))
+        <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('course.co.co_create',$course_id)}}"  data-bs-toggle="modal">
+          <i class="ti ti-plus me-1"></i> CO
+        </a>
+      @endif
     </div>
   </div>
 </div>

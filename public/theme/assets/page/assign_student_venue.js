@@ -14,8 +14,8 @@ $(function () {
       language: {
         searchPlaceholder: "Search "+page1.toLowerCase()+" here",
       },
-      searching: false,
-      lengthChange: false,
+      // searching: false,
+      // lengthChange: false,
       columns: [
         {data: 'examination_schedule_application_id', width: '2%'},
         {data: 'registration_no', name: 'registration_no', width: '18%'},
@@ -50,8 +50,8 @@ $(function () {
       language: {
         searchPlaceholder: "Search "+page2.toLowerCase()+" here",
       },
-      searching: false,
-      lengthChange: false,
+      // searching: false,
+      // lengthChange: false,
       columns: [
         {data: 'examination_schedule_application_id', width: '2%'},
         {data: 'registration_no', name: 'registration_no', width: '18%'},

@@ -6,9 +6,6 @@
 <li class="breadcrumb-item">
 	<a href="javascript:void(0);">{{'Program'}}</a>
 </li>
-<li class="breadcrumb-item">  
-  <a href="{{route('universityprogram.index')}}">{{$university_program_name}}</a>
-</li>
 @endsection
 
 @section('title', __('adminstaticword.ProgramOutcomes'))
@@ -41,11 +38,16 @@
 <div class="row">
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
-      <h5 class="card-header">{{__('adminstaticword.ProgramOutcomes')}} (PO) <br> <p class="fs-6 mt-1">{{$university_program_name}}</p>
+      <h5 class="card-header">{{__('adminstaticword.ProgramOutcomes')}} (PO) <br> <span class="form-label">{{$university_program_name->name}}</span>
       </h5>
+      @if(permissionCheck(['po_create','All Permission']))
       <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('program.pso.pso_create',$university_program_id)}}"  data-bs-toggle="modal">
         <i class="ti ti-plus me-1"></i> PSO
       </a>
+      @endif
+
+
+
     </div>
   </div>
 </div>
@@ -196,9 +198,12 @@
 
                 <input type="hidden" name="is_submit" value="delete">
                 <div class="d-flex justify-content-end mb-2">
-                  <button type="submit" name="submit" value="delete" class="btn btn-label-danger waves-effect waves-light float-end remove-student" disabled>
-                    {{ __("adminstaticword.remove") }}
-                  </button>
+                  @if(permissionCheck(['po_update','All Permission']))
+
+                    <button type="submit" name="submit" value="delete" class="btn btn-label-danger waves-effect waves-light float-end remove-student" disabled>
+                      {{ __("adminstaticword.remove") }}
+                    </button>
+                  @endif
                 </div>
                 <div class="card-datatable table-responsive border">
                   <table class="datatables-ajax-1 table">
@@ -230,12 +235,15 @@
                   </table>
                 </div>
 
-                <div class="mt-2 mb-3 float-end">
-                  <a href=""  class="btn btn-outline-primary waves-effect">
-                    Clear All
-                  </a>
-                  <button type="submit" id="assignStudent" name="submit" value="submit" class="btn btn-secondary waves-effect" disabled>Assign</button>
-                </div>
+                @if(permissionCheck(['po_update','All Permission']))
+
+                  <div class="mt-2 mb-3 float-end">
+                    <a href=""  class="btn btn-outline-primary waves-effect">
+                      Clear All
+                    </a>
+                    <button type="submit" id="assignStudent" name="submit" value="submit" class="btn btn-secondary waves-effect" disabled>Assign</button>
+                  </div>
+                @endif
               </form>
             </div>
           </div>
@@ -252,7 +260,7 @@
 <script src='{{asset(theme."assets/page/program_outcomes_new.js?v=".time())}}'></script>
 
 <script>
-var page = "{{__('adminstaticword.Po')}}",
+var page = "PO & PSO",
     //ajaxUrl = "{{route('courseprogram.index')}}",
     ajaxUrl = "{!! $dt_ajax_url !!}",
     ajaxUrl2 = "{!! $dt_ajax_url_new !!}",
