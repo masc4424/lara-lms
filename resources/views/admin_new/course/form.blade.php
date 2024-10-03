@@ -228,5 +228,16 @@ $(document).on('click', '.img-upload', function() {
 })
 
 </script>
+<script type="text/javascript">
+var studentViewUrl = "{{route('teacher_student_view.course.content',$row->id)}}";
+$(document).on('click', '.student_view', function() {
+  var section_id = $("#section_id").val();
+  if(section_id != "")
+  {
+    var newurl = studentViewUrl + '/' + section_id;
+    window.location.href = newurl;
+  }
+});
+</script>
 <script src='{{asset(theme."assets/page/".$custom_js."?v=".time())}}'></script>
 @endsection
