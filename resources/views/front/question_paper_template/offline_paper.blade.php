@@ -10023,8 +10023,44 @@ hr.top-divider {
 
 
 </head>
+@php
+$client_info = App\ClientModel::getPerInfo();
+
+
+//dd($client_info);
+
+@endphp
 <body>
-	
+
+<div class=" row light-style">
+        <div class="col-md-2 text-center">          
+        </div>
+        <div class="col-md-8">
+          <div class="app-academy-md-1 d-flex  flex-column ">
+           <div class="flex-grow-1">
+              <div class="">
+                <div class="user-profile-info text-center">
+
+									<div class="flex-shrink-0 mb-2 mx-sm-0 mx-auto mt-5">
+								<!-- <img src="{{ asset('images/logo/aliah_university.jpg') }}" class="w-px-150" alt="Bulb in hand" data-app-light-img="{{ asset('images/logo/aliah_university.jpg') }}" data-app-dark-img="{{ asset('images/logo/aliah_university.jpg') }}" style="border-radius: 38%;"> -->
+										<img src="@if($client_info->full_logo) {{ url('lms_media/client_logo/'.$client_info->full_logo) }} @else {{ url('images/logo/'.$gsetting->full_logo) }} @endif" class="w-px-150" alt="Bulb in hand" data-app-light-img="@if($client_info->full_logo) {{ url('lms_media/client_logo/'.$client_info->full_logo) }} @else {{ url('images/logo/'.$gsetting->full_logo) }} @endif" data-app-dark-img="@if($client_info->full_logo) {{ url('lms_media/client_logo/'.$client_info->full_logo) }} @else {{ url('images/logo/'.$gsetting->full_logo) }} @endif" style="border-radius: 38%;">
+                  </div>
+                  <h4 class="text-center mb-1">University Name</h4>
+                  <h4 class="text-center mb-1">Subject name of this paper</h4>
+                  <span class="text-center">Term End Examination 2024</span>
+                  
+                  
+
+                  
+                </div>
+                
+              </div>
+            </div>
+            
+          </div>
+        </div>
+        <div class="col-md-2"></div>
+      </div>
 
 <div class="container">
 	<div id="exportContent">
