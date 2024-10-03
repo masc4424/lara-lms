@@ -1454,5 +1454,6 @@ return [
     'ProgramOutcomes' => 'Program Outcomes',
     'copo' => 'CO-PO',
     'Po' => 'Po',
+    'POs' => 'POs',
     'Outcomes' => 'Outcomes'
 ];
