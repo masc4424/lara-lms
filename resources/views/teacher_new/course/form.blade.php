@@ -28,6 +28,9 @@
     width: 96%;
     margin-left: 15px;
 }
+.copo-dd .select2-container {
+        min-width: 150px !important;
+  }
 </style>
 
 <div class="row">
@@ -53,11 +56,24 @@
         </a>
       </li>
       
-      <li class="nav-item">
-        <a href="{{route('teacher.course.copo',$row->id)}}" class="nav-link {{ Nav::isResource('teacher/course-mgt/co_po') }}" role="tab">
-          {{__('adminstaticword.copo')}}
-        </a>
+      
+      <!-- <li class="nav-item">
+        <button type="button" class="nav-link" role="tab" data-bs-toggle="tab" data-bs-target="#navs-justified-examination" aria-controls="navs-justified-home" aria-selected="true">
+          Examinations
+        </button>
       </li>
+      <li class="nav-item">
+        <button type="button" class="nav-link" role="tab" data-bs-toggle="tab" data-bs-target="#navs-justified-quiz" aria-controls="navs-justified-home" aria-selected="true">
+          Quizzes & Assignments
+        </button>
+      </li> -->
+      @if(permissionCheck(['course_co_po_view','All Permission']))
+        <li class="nav-item">
+          <a href="{{route('teacher.course.copo',$row->id)}}" class="nav-link {{ Nav::isResource('teacher/course-mgt/co_po') }}" role="tab">
+            {{__('adminstaticword.copo')}}
+          </a>
+        </li>
+      @endif
       <li class="nav-item">
         <a href="{{route('teacher.course.announcement',$row->id)}}" class="nav-link {{ Nav::isResource('teacher/course-mgt/announcement') }}" role="tab">
           {{__('adminstaticword.Announcements')}}

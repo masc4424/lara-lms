@@ -220,6 +220,10 @@ class CourseController extends Controller
                             $btn.= '<div class="dropdown-divider"></div><a href="'.route('course.student', $row->id).'" class="dropdown-item change-status" data-id="'.$row->id.'">Assign Students</a>';
                           }
 
+                       //   if(permissionCheck(['view_co_po','All Permission'])) {
+                          $btn.= '<div class="dropdown-divider"></div><a href="'.route('course.copo', $row->id).'" class="dropdown-item change-status" data-id="'.$row->id.'">View CO-PO</a>';
+                       //   }
+
                           if(permissionCheck(['active_course_delete','All Permission'])) {
 
                             if(in_array($row->academic_struct_id,$ChildAccount) || empty($ParentAccount))

@@ -99,6 +99,9 @@ class MasterSetupController extends Controller
 
       /////////////////////////////// Start For CO PO Section ///////////////////////
       else if($header_code=='master_setup_po'){
+
+        $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+
         $results = DB::table('adm_mst_po AS ampo')
         ->join('adm_mst_po_account as ampa','ampa.po_id','ampo.po_id')
         ->join('adm_tran_academic_struct as atas','atas.academic_struct_id','ampa.academic_struct_id')
@@ -110,8 +113,16 @@ class MasterSetupController extends Controller
           ,DB::raw("GROUP_CONCAT(atas.name SEPARATOR ',') as `academic_struct_name`")
         )
         ->where('ampo.client_id', '=' , Auth::User()->client_id)
-        ->where('ampo.is_pso', 'n')
-        ->groupBy('ampo.po_id')
+        ->where('ampo.is_pso', 'n');
+
+        if(!empty($parentChildAccount))
+        {
+          $results = $results->where(function($con) use($parentChildAccount){
+            $con->whereIn('atas.academic_struct_id',$parentChildAccount)->orWhereNull('atas.academic_struct_id');
+          });
+        }
+        
+        $results = $results->groupBy('ampo.po_id')
         ->orderBy('ampo.po_order', 'asc');
       }
       /////////////////////////////// End For CO PO Section ///////////////////////

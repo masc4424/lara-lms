@@ -137,7 +137,7 @@ class CourseCoPoController extends Controller
 
         //dd($this->data['result']);
 
-        $this->data['title'] = __('adminstaticword.copo');
+        $this->data['title'] = __('adminstaticword.copo'). ' Mapping Program wise';
         $this->data['custom_js'] = 'course_pages.js';
         $this->data['tab_content'] = view(view_admin.'.course.tabs.co-po', $this->data)->render();
 
@@ -324,7 +324,7 @@ class CourseCoPoController extends Controller
 
         $this->data['university_program_id'] = $university_program_id;
 
-        $this->data['title'] = __('adminstaticword.copo');
+        $this->data['title'] = __('adminstaticword.copo'). ' Mapping Program wise';
         $this->data['custom_js'] = 'course_pages.js';
         $this->data['tab_content'] = view(view_admin.'.course.tabs.co_po_edit', $this->data)->render();
 

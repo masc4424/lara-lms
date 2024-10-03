@@ -63,13 +63,13 @@
           {{__('adminstaticword.Pages')}}
         </a>
       </li>
+      @if(permissionCheck(['course_co_po_view','All Permission']))
       <li class="nav-item">
         <a href="{{route('student.course.outcomes',$row->id)}}" class="nav-link {{ Nav::isResource('student/course/outcomes') }}" role="tab">
           {{__('adminstaticword.Outcomes')}}
-          </a>
-        
+        </a>
       </li>
-
+      @endif
       <li class="nav-item">
         <a href="{{route('student.course.quizzes',$row->id)}}" class="nav-link {{ Nav::isResource('student/course/quizzes') }}" role="tab">
           {{__('adminstaticword.Quizzes')}}
@@ -81,6 +81,7 @@
           {{__('adminstaticword.Assignment')}}
         </a>
       </li>
+      
     </ul>
   </div>
 </div>

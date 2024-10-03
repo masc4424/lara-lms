@@ -1,4 +1,3 @@
-
   <div class="col-md">
     @php $i = 1; @endphp
     @foreach($result1 as $key=>$value)
@@ -28,7 +27,7 @@
                     @foreach($value['po'] as $key_co_po=>$co_po)
                     <td>
                       <div class="d-flex justify-content-center">
-                        <div class="col-4">
+                        <div class="copo-dd">
 
                           <select id="" name="co_po[{{$key}}][{{$co}}][{{$co_po}}]" class="form-select select2" data-allow-clear="true" data-placeholder="Select">
                             <option value="">Select</option>
