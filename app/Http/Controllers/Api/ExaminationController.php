@@ -78,7 +78,7 @@ class ExaminationController extends BaseController
             'examDuration' => $result->duration,
             'examFullMarks' => $result->total_marks,
             'examAttendanceStatus' => ($result->exam_start_time ? 'true' : 'false'),
-            'examStatus' => $result->exam_scheduled_status,
+            'examStatus' => $result->exam_status,
             'resultStatus' => $resultStatus
           );
         }

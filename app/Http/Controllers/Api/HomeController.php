@@ -331,7 +331,8 @@ class HomeController extends BaseController
             "total_read_performance_percentage" => (($val->total_read_performance_percentage) ? (string)$val->total_read_performance_percentage : NULL),
             "preview_image" => $preview_image,
             "teacherDetails" => $teacherDetails,
-            "sectionDetails" => $sectionDetails
+            "sectionDetails" => $sectionDetails,
+            "totalStudent" => isset($val->total_student) && !empty($val->total_student) ? (int)$val->total_student : null
 					];		
 				}
 			}			
