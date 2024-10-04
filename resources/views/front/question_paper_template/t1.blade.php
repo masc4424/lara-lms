@@ -55,16 +55,16 @@ body {
 		<div class="col-md-6 mx-auto">
 			<div class="text-center">
 				<div class="logo">
-					@php
+					<!-- @php
 					$setting = App\Setting::first();
 					@endphp
 					@if(Auth::user()->role=='admin')
 					<a href="{{ route('exam_setup') }}">
 					@else
 					<a href="{{ route('myexams.show') }}">
-					@endif
+					@endif -->
 					<img src="{{ asset('images/logo/'.$setting->logo) }}" class="img-fluid" alt="logo">
-					</a>
+					<!-- </a> -->
 				</div>
 				<div class="my-1"><strong>{{$examination_info->name}}</strong></div>
 				{{--<div class="my-1">Subject : English Literature (Paper-I)</div>
