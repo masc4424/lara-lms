@@ -1,7 +1,7 @@
 @extends(view_admin.'/layouts.master')
 @section('breadcrumbs')
 <li class="breadcrumb-item">
-  <a href="javascript:void(0);">Notification</a>
+  <a href="javascript:void(0);" class="text-black">Notification</a>
 </li>
 <li class="breadcrumb-item">
   <a href="{{route('notification.sent')}}">Sent</a>
@@ -31,16 +31,18 @@
         <h6>Select User</h6>
         <div class="card h-100">
             <div class="card-header d-flex align-items-center gap-3">
+                @if(permissionCheck(['notification.notification_send_all_users','All Permission'])) 
+                    <div class="form-check">
+                        <input name="user_type" class="form-check-input" type="radio" value="a" id="all_users">
+                        <label class="form-check-label" for="all_users"> All Users </label>
+                    </div>
+                @endif
                 <div class="form-check">
-                    <input name="user_type" class="form-check-input" type="radio" value="a" id="all_users" checked>
-                    <label class="form-check-label" for="all_users"> All Users </label>
-                </div>
-                <div class="form-check">
-                    <input name="user_type" class="form-check-input" type="radio" value="s" id="specific_user">
+                    <input name="user_type" class="form-check-input" type="radio" value="s" id="specific_user" checked>
                     <label class="form-check-label" for="specific_user"> Specific Users </label>
                 </div>
             </div>
-            <div class="card-body d-flex align-items-center gap-3" id="userCheckboxes">
+            <div class="card-body d-flex align-items-center gap-3 d-none" id="userCheckboxes">
                 <div class="form-check">
                     <input class="form-check-input" type="checkbox" value="y" name="is_staff" id="chk_staff" checked>
                     <label class="form-check-label" for="chk_staff"> Staff </label>
@@ -54,9 +56,9 @@
                     <label class="form-check-label" for="chk_student"> Student </label>
                 </div>
             </div>
-            <div class="card-body d-flex align-items-center gap-3 d-none pt-0 mt-0" id="usertypeDropdown">
+            <div class="card-body d-flex align-items-center gap-3 pt-0 mt-0" id="usertypeDropdown">
                 <div class="col-md-3">
-                    <label class="form-label" for="userselectType">Filter Users By</label>
+                    <label class="form-label" for="userselectType">Filter Users By <span class="text-danger">*</span></label>
                     <select name="module" id="userselectType" class="form-select color-dropdown select2">
                         <option value="text-primary" selected>Select Type</option>
                         <option value="course">Course</option>
@@ -188,11 +190,11 @@
                     <div class="tab-content">
                         <div class="tab-pane fade show active" id="navs-top-home" role="tabpanel">
                             <div class="mb-3">
-                                <label class="form-label" for="basic-default-subject">Subject</label>
+                                <label class="form-label" for="basic-default-subject">Subject <span class="text-danger">*</span></label>
                                 <input type="text" class="form-control" id="basic-default-subject" name="msg_title" placeholder="Subject" />
                             </div>
                             <div class="mb-3">
-                                <label class="form-label" for="basic-default-message">Message</label>
+                                <label class="form-label" for="basic-default-message">Message <span class="text-danger">*</span></label>
                                 <textarea name="msg_body" class="form-control" id="basic-default-message" rows="10" placeholder="Message"></textarea>
                             </div>
                         </div>
@@ -243,7 +245,7 @@
         <button class="btn btn-primary mt-3 waves-effect waves-light float-end" id="publish-button" type="submit">
             Publish
         </button>
-        <a href="#" class="btn btn-outline-primary waves-effect cancel-subscription me-2 mt-3 waves-effect float-end">Cancel</a>
+        <a href="{{route('notification.inbox')}}" class="btn btn-outline-primary waves-effect cancel-subscription me-2 mt-3 waves-effect float-end">Cancel</a>
     </div>
 </form>
 

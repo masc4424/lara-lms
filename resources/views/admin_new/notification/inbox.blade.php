@@ -1,7 +1,7 @@
 @extends(view_admin.'/layouts.master')
 @section('breadcrumbs')
 <li class="breadcrumb-item">
-  <a href="javascript:void(0);">Notification</a>
+  <a href="javascript:void(0);" class="text-black">Notification</a>
 </li>
 @endsection
 @section('title', 'Inbox')
@@ -75,7 +75,7 @@
 
                         <div class="row justify-content-center mt-3 text-center">
                             <div class="col-md-6">
-                                <a href="#" class="btn btn-label-primary waves-effect">
+                                <a href="" class="btn btn-label-primary waves-effect">
                                     Reset
                                 </a>
                                 <button type="button" name="search" id="search" class="btn btn-primary waves-effect waves-light m-1">Search</button>

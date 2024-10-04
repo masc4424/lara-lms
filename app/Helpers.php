@@ -37,8 +37,7 @@
 
     function getUserRolll(){
 
-        $user_id = Auth::User()->id;
-
+        $user_id = Auth::User()->id;        
 
         $programs = RoleModel::join('model_has_roles',function($join) use($user_id){
             $join->on('model_has_roles.role_id','roles.id')
@@ -251,7 +250,7 @@
     function checkMailConfiguration($key)
     {
       $response = "n";
-      $settingsVariable = DB::table('adm_client_settings_value')->where('client_id',Auth::user()->client_id);
+      $settingsVariable = DB::table('adm_client_settings_value')->where('client_id', Auth::user()->client_id);
       if($settingsVariable->exists()) {
         $response = (string)$settingsVariable->first()->{$key};
       }

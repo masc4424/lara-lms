@@ -2,7 +2,7 @@
 @section('breadcrumbs')
 @if(isset($course_title))
 <li class="breadcrumb-item">
-  <a href="javascript:void(0);">Curriculum</a>
+  <a href="javascript:void(0);" class="text-black">Curriculum</a>
 </li>
 <li class="breadcrumb-item">
   <a href="{{route('course.index')}}">Active Course</a>
@@ -100,12 +100,11 @@
     </div>
   </div>
   <div class="col-12">
-      <button class="btn btn-primary mt-3 waves-effect waves-light float-end" data-bs-toggle="modal" data-bs-target="#pricingModal">
-        Save
-      </button>
-      {{-- <button class="btn btn-label-primary waves-effect me-2 mt-3 float-end">Cancel</button> --}}
-      <a href="{{ route('course.content', ['id' => $cid]) }}" class="btn btn-label-primary waves-effect me-2 mt-3 float-end">Cancel</a>
-    </div>
+    <button class="btn btn-primary mt-3 waves-effect waves-light float-end" type="submit">
+      Save
+    </button>
+    <a href="{{ route('course.content', ['id' => $cid]) }}" class="btn btn-label-primary waves-effect me-2 mt-3 float-end">Cancel</a>
+  </div>
 </form>
 
 </div>

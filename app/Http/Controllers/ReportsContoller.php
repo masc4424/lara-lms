@@ -23,13 +23,14 @@ use App\User;
 use App\RoleModel;
 
 use App\CommonModel;
+use App\ProgramStudentModel;
 
 class ReportsContoller extends Controller
 {
     public function examinations(Request $request)
     {
 
-     
+       
         $this->data['term_id'] = isset($request->term_id) ? $request->term_id : NULL;
         $this->data['program_id'] = isset($request->program_id) ? $request->program_id : NULL;
         $this->data['course_id'] = isset($request->course_id) ? $request->course_id : NULL;
@@ -141,7 +142,7 @@ class ReportsContoller extends Controller
 
         ) as t1
 
-        LEFT JOIN adm_tran_assign_exam_student as es on es.examination_id = t1.examination_id
+        LEFT JOIN (select aes.* from adm_tran_assign_exam_student as aes join users as u on u.id = aes.student_id and u.user_type='s') as es on es.examination_id = t1.examination_id
         GROUP by t1.examination_id
 
 
@@ -161,10 +162,9 @@ class ReportsContoller extends Controller
 
     public function dept_program(Request $request)
     {
+
         if ($request->ajax()) {
             try {
-
-                
                 $programs = UniversityProgramModel::getClientProgram();
 
                 return DataTables::of($programs)
@@ -181,9 +181,6 @@ class ReportsContoller extends Controller
                         $btn = '<div class="d-inline-block">
                             <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                             <div class="dropdown-menu dropdown-menu-end m-0">';
-
-                            // $btn .= '<a href="' . route('reports.deptprogramstaff') . '" class="dropdown-item" data-id="" data-action="" >Show Staff</a>
-                            //   <div class="dropdown-divider"></div>';
 
                             $btn .= '<a href="' . route('reports.deptprogramstudent',$row->university_program_id) . '" class="dropdown-item" data-id="" data-action="" >Show Students</a>
                             <div class="dropdown-divider"></div>';
@@ -203,8 +200,12 @@ class ReportsContoller extends Controller
 
 
         $childAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+
+
         
         $department = AcademicStructModel::where(['academic_type_id' => 2, 'client_id' => Auth::user()->client_id, 'is_active' => 'y']);
+
+
 
         if(!empty($childAccount))
         {
@@ -267,14 +268,18 @@ class ReportsContoller extends Controller
                 $total_class_taken = $class_taken[0]->total_class_taken;
                 $this->data['class_taken'] = $class_taken[0]->total_class_taken;
                 if($total_class_taken>0) {
-                    $low_attendance_query = "SELECT COUNT(*) as low_attendance FROM (
+                    $low_attendance_query = "SELECT count(*) as low_attendance FROM (
                         SELECT
                             sa.student_id,
                             ROUND((SUM(IF(sa.attendence_type = '1', 1, 0))*100)/$total_class_taken) AS total
+                            -- ROUND((SUM(IF(sa.attendence_type IN ('1', '0'), 1, 0))*100)/$total_class_taken) AS total
                         FROM
                             adm_trn_student_attendence sa
                         INNER JOIN adm_tran_routine r ON
                             r.routine_id = sa.routine_id
+
+                        INNER JOIN users u ON
+                            u.id = sa.student_id and u.user_type = 's'
                         WHERE
                             r.course_id = ".$request->course_id;
 
@@ -283,7 +288,9 @@ class ReportsContoller extends Controller
                         $low_attendance_query .= " AND r.section_id = ".$request->section_id;
                     }
 
-                    $low_attendance_query .= " GROUP BY sa.student_id HAVING total < 75) as t1";
+                    //$low_attendance_query .= " GROUP BY sa.student_id HAVING total < 75) as t1";
+                    $low_attendance_query .= " GROUP BY sa.student_id HAVING total < 75) as t1 INNER JOIN adm_tran_program_student ps ON
+                                    ps.user_id = t1.student_id" ;
 
 
                     $low_attendance = DB::select($low_attendance_query);
@@ -331,7 +338,7 @@ class ReportsContoller extends Controller
         }
         $this->data['programs'] = ProgramModel::getClientProgram();
         $this->data['terms'] = Terms::getClientTerms(Auth::User()->user_type);
-
+        //dd($this->data);
         return view(view_admin.'.reports.student_activity_attandance', $this->data);
     }
 
@@ -536,6 +543,8 @@ class ReportsContoller extends Controller
 
     public function course_students(Request $request)
     {
+
+   
         $this->data['term_id'] = isset($request->term_id) ? $request->term_id : NULL;
         $this->data['program_id'] = isset($request->program_id) ? $request->program_id : NULL;
         $this->data['report_data'] = array();
@@ -580,7 +589,7 @@ class ReportsContoller extends Controller
                                       ->select(['cu.section_id','sec.name'])
                                       ->get();
         $report_query = "SELECT
-            CONCAT(u.fname, ' ', u.lname) AS student_name,
+            CONCAT(u.fname, ' ', IFNULL(u.mname, ''), ' ', u.lname) AS student_name,
             CONCAT(
                 SUBSTRING(u.fname, 1, 1),
                 SUBSTRING(u.lname, 1, 1)
@@ -1605,7 +1614,7 @@ class ReportsContoller extends Controller
   public function exam_report(Request $request,$examination_id,$student_id)
   {
 
-
+    
     $this->data['student_id'] = AssignExamStudentModel::where('examination_id',$examination_id)->where('student_id',$student_id)->count() ? AssignExamStudentModel::where('examination_id',$examination_id)->where('student_id',$student_id)->first()->assign_exam_student_id : 0;
     $this->data['user_info'] = User::find($student_id);
 
@@ -2107,9 +2116,20 @@ class ReportsContoller extends Controller
     }
 
 
+    //dd(Auth::User()->client_id);
 
-
-    $this->data['running_exam_list'] = DB::Select("SELECT c.id ,se.section_id ,c.title ,se.name as section ,p.name as program ,count(sa.student_id) as number_student FROM `adm_trn_student_attendence` as sa JOIN adm_tran_routine as r on r.routine_id = sa.routine_id JOIN courses as c on c.id = r.course_id and c.program_id = r.program_id JOIN adm_mst_section as se on se.section_id = r.section_id JOIN adm_mst_program as p on p.program_id = c.program_id WHERE sa.client_id = ".Auth::User()->client_id." ".$costom_condition." GROUP BY c.id,c.program_id,se.section_id");
+    $this->data['running_exam_list'] = DB::Select("SELECT c.id ,
+    se.section_id 
+    ,c.title 
+    ,se.name as section 
+    ,p.name as program 
+    ,count(sa.student_id) as number_student 
+    FROM `adm_trn_student_attendence` as sa 
+    JOIN adm_tran_routine as r on r.routine_id = sa.routine_id 
+    JOIN courses as c on c.id = r.course_id -- and c.program_id = r.program_id 
+    JOIN adm_mst_section as se on se.section_id = r.section_id 
+    JOIN adm_mst_program as p on p.program_id = c.program_id 
+    WHERE sa.client_id = ".Auth::User()->client_id." " .$costom_condition. " GROUP BY c.id,c.program_id,se.section_id");
 
     //dd($this->data['running_exam_list']);
 
@@ -2156,7 +2176,22 @@ class ReportsContoller extends Controller
     }
 
 
-        $this->data['running_exam_list'] = DB::Select("SELECT c.id ,se.section_id ,c.title ,se.name as section ,p.name as program ,count(sa.student_id) as number_student ,r.date ,r.start_time ,r.end_time,r.routine_id FROM `adm_trn_student_attendence` as sa JOIN adm_tran_routine as r on r.routine_id = sa.routine_id JOIN courses as c on c.id = r.course_id and c.program_id = r.program_id JOIN adm_mst_section as se on se.section_id = r.section_id JOIN adm_mst_program as p on p.program_id = c.program_id WHERE sa.client_id = ".Auth::User()->client_id." ". $costom_condition." and c.id=".$course_id." GROUP BY c.id,c.program_id,se.section_id,r.routine_id;");
+        $this->data['running_exam_list'] = DB::Select("SELECT c.id 
+        ,se.section_id 
+        ,c.title 
+        ,se.name as section 
+        ,p.name as program 
+        ,count(sa.student_id) as number_student 
+        ,r.date 
+        ,r.start_time 
+        ,r.end_time
+        ,r.routine_id 
+        FROM `adm_trn_student_attendence` as sa 
+        JOIN adm_tran_routine as r on r.routine_id = sa.routine_id 
+        JOIN courses as c on c.id = r.course_id -- and c.program_id = r.program_id 
+        JOIN adm_mst_section as se on se.section_id = r.section_id 
+        JOIN adm_mst_program as p on p.program_id = c.program_id 
+        WHERE sa.client_id = ".Auth::User()->client_id." ". $costom_condition." and c.id=".$course_id." GROUP BY c.id,c.program_id,se.section_id,r.routine_id;");
 
     
     $this->data['program_list'] = ProgramModel::getClientProgram();
@@ -2320,22 +2355,22 @@ class ReportsContoller extends Controller
         $this->data['terms'] = Terms::getUniversityProgramTerms($id);
         $leatest_term = count($this->data['terms']) ? $this->data['terms'][0]->term_id : NULL;
 
-        
         $this->data['id'] = $id;
         if ($request->ajax()) {
             try {
-                $users = User::join('model_has_roles as mhr','mhr.model_id','users.id')
-                ->join('roles as r',function($join){
-                $join->on('r.id','mhr.role_id')
-                ->where('is_teacher_spacific','y');
+                $users = DB::table('adm_trn_course_user as cu')
+                ->join('users as u', 'u.id', '=', 'cu.user_id')
+                ->join('courses as c', 'c.id', '=', 'cu.course_id')
+                ->join('adm_trn_term as t', function($join) {
+                $join->on('t.term_id', '=', 'c.term_id')
+                ->where('t.is_active', 'y');
                 })
-                ->join('adm_trn_academic_structure_user_role as asur',function($join){
-                $join->on('asur.user_id','users.id')
-                ->on('r.id','asur.role_id');
-                })
-                    ->leftJoin('adm_trn_client_role as cr','cr.client_role_id','r.client_role_id')
-                   
-                    ->where('users.is_deleted','n');
+                ->join('adm_mst_courses as mc', 'mc.mst_courses_id', '=', 'c.mst_courses_id')
+                ->join('adm_mst_university_program_course as upc', 'upc.mst_courses_id', '=', 'mc.mst_courses_id')
+                ->where('upc.university_program_id', $id)
+                ->groupBy('u.id')
+                ->select('u.*');
+          
 
                 return DataTables::of($users)
                     ->addIndexColumn()
@@ -2385,30 +2420,33 @@ class ReportsContoller extends Controller
         $this->data['id'] = $id;
         if ($request->ajax()) {
             try {
-                $users = User::join('model_has_roles as mhr','mhr.model_id','users.id')
-                     ->join('roles as r','r.id','mhr.role_id')
-                     ->join('adm_tran_program_student as ps',function($join) {
-                        $join->on('ps.user_id','users.id')
-                             ->where('ps.is_active','y');
-                      })
-                      ->join('adm_mst_university_program as up','up.university_program_id','ps.university_program_id')
-                      ->leftJoin('adm_trn_client_role as cr','cr.client_role_id','r.client_role_id')
-                      ->where('users.is_deleted','n')
-                      ->where('users.client_id',Auth::User()->client_id);
+                $users = ProgramStudentModel::join('adm_trn_term as t',function($join){
+                    $join->on('t.term_id','adm_tran_program_student.term_id')
+                    ->where('t.is_active','y');
+                })
+                ->join('users',function($join){
+                    $join->on('users.id','adm_tran_program_student.user_id')
+                    ->where('users.status','1');
+                }) 
+                ->join('adm_mst_program as p','p.program_id','adm_tran_program_student.program_id')
+              ->where('users.is_deleted','n')
+              ->where('adm_tran_program_student.client_id',Auth::User()->client_id)
+              ->where('adm_tran_program_student.university_program_id',$id)
+              ->where('adm_tran_program_student.is_active','y')
+              ->select('users.*','p.name as program_name','adm_tran_program_student.program_student_id');
+
 
                 return DataTables::of($users)
                     ->addIndexColumn()
                     ->addColumn('full_name', function($row){
-                        return '<a href="'.route('user.profile',$row->id).'">'.$row->full_name.'</a>';
+                        return '<a href="'.route('student.profile',$row->id).'">'.$row->full_name.'</a>';
                     })
                     ->addColumn('email', function($row){
-                    return '<a href="'.route('user.profile',$row->id).'">'.$row->email.'</a>';
+                    return '<a href="'.route('student.profile',$row->id).'">'.$row->email.'</a>';
                     })
-                    ->addColumn('role_name', function($row){
-                    return $row->role_name;
-                    })
+                   
                     ->addColumn('semester', function($row){
-                        return 'Semester-I';
+                        return $row->program_name;
                     })
 
                     ->addColumn('action', function($row){
@@ -2417,7 +2455,7 @@ class ReportsContoller extends Controller
                                     <i class="text-primary ti ti-dots-vertical"></i>
                                   </a>
                                   <div class="dropdown-menu dropdown-menu-end m-0">
-                                    <a href="' . route('errors.featurelaunchsoon') . '" class="dropdown-item">View course details</a>
+                                    <a href="' . route('student.course_details',$row->id) . '" class="dropdown-item">View course details</a>
                                   </div>
                                 </div>';
                         return $btn;

@@ -1,6 +1,9 @@
 @extends(view_admin.'/layouts.master')
-@section('parent_url', $bulk_action_url)
-@section('parent_title', 'Bulk Action')
+@section('breadcrumbs')
+<li class="breadcrumb-item">
+  <a href="{{route('bulkimport.index')}}">Bulk Action</a>
+</li>
+@endsection
 @section('title',"$title")
 @section('body')
 

@@ -869,14 +869,13 @@ class AjaxController extends Controller
 
        if(CourseTemplateModel::where('course_template_header_id', '=' ,$course->course_template_header_id)->where('parent_course_template_id',0)->count())
        {
-        
         $this->data['first_lavel_option'] = CourseStructureModel::where('course_id',$course_id)->where('course_template_id',$first_templates_row->course_template_id)->get();
        }
        
-
+       $this->data['blooms_taxonomy_levels'] = DB::table('adm_mst_blooms_taxonomy_level')->where('client_id',Auth::User()->client_id)->get(['blooms_taxonomy_level_id','name']);
+       $this->data['co_list'] = DB::table('adm_mst_co')->where('mst_courses_id',$course->mst_courses_id)->where('client_id',Auth::User()->client_id)->get(['co_id','name']);
 
         
-
         $new_qua = view('admin.course.course_stucture_opt', $this->data)->render();
         
        echo $new_qua;
@@ -1249,7 +1248,7 @@ class AjaxController extends Controller
 
             if($program_id) {
                 $course = $course->where('upcs.program_id', $program_id);
-                $course = $course->where('courses.term_id', $term_id);
+                //$course = $course->where('courses.term_id', $term_id);
             }
             if($term_id) {
                 //$course = $course->where('courses.program_id', $program_id);
@@ -1680,12 +1679,21 @@ class AjaxController extends Controller
 
     public function getUniversityProgramByTerm(Request $request){
         $term_id = $request->input('term_id');
-         $programs = UniversityProgramModel::Join('adm_tran_academic_struct as as','as.academic_struct_id','adm_mst_university_program.academic_struct_id')
+        $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+
+        $programs = UniversityProgramModel::Join('adm_tran_academic_struct as as','as.academic_struct_id','adm_mst_university_program.academic_struct_id')
         ->join('adm_mst_university_program_course as upc', 'upc.university_program_id', 'adm_mst_university_program.university_program_id')
         ->join('courses as c', 'c.mst_courses_id', 'upc.mst_courses_id')        
         ->where('adm_mst_university_program.client_id', '=' , Auth::User()->client_id)
-        ->where('c.term_id', '=' , $term_id)
-        ->groupBy('adm_mst_university_program.university_program_id')
+        ->where('c.term_id', '=' , $term_id);
+
+        if(!empty($parentChildAccount))
+        {
+        $programs = $programs->whereIn('adm_mst_university_program.academic_struct_id',$parentChildAccount);
+        }
+
+
+        $programs = $programs->groupBy('adm_mst_university_program.university_program_id')
         ->pluck('adm_mst_university_program.name','adm_mst_university_program.university_program_id')->all();
         return response()->json($programs);
     }

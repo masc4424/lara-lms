@@ -63,6 +63,11 @@ use App\ProctoringActionValueModel;
 use App\ProctoringResponseValueModel;
 use App\CommonModel;
 
+use App\Mail\StudentViewSolutionOnboard;
+use Illuminate\Support\Facades\Mail;
+
+use App\ClientModel;
+
 
 
 
@@ -423,6 +428,12 @@ class ExamSetupController extends Controller
                   {
                     $btn .=   '<div class="dropdown-divider"></div>
                               <a href="'.route("exam_setup.resultProcess",$row->examination_id).'" class="text-warning dropdown-item">Result Process</button></a>';
+                  }
+
+                  if($row->result_process_status=='c')
+                  {
+                    $btn .=   '<div class="dropdown-divider"></div>
+                              <a href="'.route("exam_setup.send_mail_for_view_solution",$row->examination_id).'" class="text-primary dropdown-item">Send mail for view solution</a>';
                   }
 
                   if(permissionCheck(['exam_setup.set_as_proctoring','All Permission'])) {
@@ -4864,6 +4875,10 @@ class ExamSetupController extends Controller
                     $btn .=   '<div class="dropdown-divider"></div>
                               <a href="'.route("exam_setup.resultProcess",$row->examination_id).'" class="btn btn-sm btn-icon item-edit"><button type="submit" class="dropdown-item text-warning">Result Process</button></a>';
                   }
+
+
+
+
                   $btn .=   '</div>
                           </div>';
                   if($row->total_student_give_exam == 0)
@@ -6102,6 +6117,218 @@ ON
       }
     }
   }
+
+  public function send_mail_for_view_solution(Request $request, $examination_id)
+  {
+    $this->data['per_info'] = ExaminationModel::getInfo($examination_id);
+    $this->data['course_list'] = ExaminationModel::getExamCourse($examination_id);
+    if($request->isMethod('post')) {     
+      try{
+            $selected_exam_student_id_array = $request->input('assign_exam_student_id');
+            $selectedStudent = array();
+            $user_type = 'student';
+
+            foreach ($selected_exam_student_id_array as $key => $value)
+            {
+                $user = User::join('adm_tran_assign_exam_student AS aes', 'users.id', '=', 'aes.student_id')->where('aes.assign_exam_student_id',$value)->first();
+                  $selectedStudent[$key] = $user->email;                  
+            }
+
+        
+            if(count($selectedStudent) > 1) {
+              $mail_status = $this->viewSolutionSendBulkOnboardEmail($selectedStudent,$user_type,$examination_id);
+            } else {
+              $mail_status = $this->viewSolutionSendSingleOnboardEmail($selectedStudent,$user_type,$examination_id);
+            }
+            $mail_status = 1;
+            if($mail_status==1) {
+              Session::flash('success','Email sent successfully');
+              if(count($selectedStudent) > 1) {
+                Session::flash('success_details','Email sent successfully to '.count($selectedStudent).' user(s)');
+              } else {
+                Session::flash('success_details','Email sent successfully to '.$user->full_name);
+              }
+              return redirect()->back();
+            } else {
+              return redirect()->back()->withErrors('Email has not sent due to wrong configuration. Please contact to the Administrator');
+            }
+      }
+      catch(\Throwable  $e){ 
+
+        DB::rollback();
+        return redirect(Route('exam_setup.send_mail_for_view_solution',$examination_id));
+      }
+    }
+
+    $this->data['is_new'] = AssignExamStudentModel::where('examination_id',$examination_id)->count() ? 'assing' : 'new';
+
+      $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+
+      $section_list = SectionModel::where('client_id',Auth::user()->client_id)->where('is_active','y');
+      if(!empty($parentChildAccount))
+      {
+        $section_list = $section_list->where(function($con) use($parentChildAccount){
+        $con->whereIn('academic_struct_id',$parentChildAccount)
+        ->orWhereNull('academic_struct_id');
+        });
+      }
+      $section_list = $section_list->get();
+      $this->data['sections'] = $section_list;
+   
+    $this->data['dt_ajax_url'] = route('exam_setup.getStudentExamAjaxForViewSolution',$examination_id);
+    
+    $this->data['section_list'] = SectionModel::getClientSection();
+   
+    return view(view_admin.'.exam_setup.send_mail_for_view_solution',$this->data);
+  }
+  public function viewSolutionSendSingleOnboardEmail($mail_users, $user_type='Student',$examination_id)
+  {
+      try{
+
+        $client_details = ClientModel::where('client_id', Auth::User()->client_id)->first();
+        
+        $user = User::where('email', $mail_users[0])->where('is_deleted', 'n')->first();
+        $user_type = 'student';
+        $fname = 'Student';
+        $resetUrl = route('emailsolutionview.user_check',base64_encode($examination_id));
+        $mail_data = [
+          'fname' => $user->fname,
+          'user_type' => $user_type,
+          'client_name'=> $client_details->name,
+          'action' => 'single',
+          'resetUrl' => $resetUrl
+        ];
+
+        //dd($mail_data);
+        $mail_status = Mail::to($mail_users[0])->send(new StudentViewSolutionOnboard($mail_data));
+        return 1;
+      }
+      catch(\Swift_TransportException $e){
+        return 2;
+      }
+  }
+
+  public function viewSolutionSendBulkOnboardEmail($mail_users, $user_type='Student',$examination_id)
+  {
+      try{
+
+        $client_details = ClientModel::where('client_id', Auth::User()->client_id)->first();
+
+        $user_type = 'student';
+        $fname = 'Student';
+        $resetUrl = route('emailsolutionview.user_check',base64_encode($examination_id));
+        $mail_data = [
+          'fname' => $fname,
+          'user_type' => $user_type,
+          'client_name'=> $client_details->name,
+          'action' => 'bulk',
+          'resetUrl' => $resetUrl
+        ];
+        //dd($mail_data);
+        $mail_status = Mail::bcc($mail_users)->send(new StudentViewSolutionOnboard($mail_data));
+        return 1;
+      }
+      catch(\Swift_TransportException $e){
+        return 2;
+      }
+  }
+  public function getStudentExamAjaxForViewSolution(Request $request,$examination_id)
+  {
+    if($request->ajax()) {
+
+
+      $questions = new ExaminationModel;
+
+      $questions = $questions->Join('adm_tran_assign_exam_student as aes','aes.examination_id','adm_tran_examination.examination_id');
+      $questions = $questions->Join('users as u','u.id','aes.student_id');
+
+      if(Auth::user()->client_id=='29')
+      {
+        $questions = $questions->Join('adm_tran_program_student as ps',function($join)
+
+          {
+            $join->on('aes.student_id','ps.user_id')
+            ->where('ps.is_active','y');
+          });
+
+
+          if($request->input('section_id'))
+          {
+            $questions = $questions->where('ps.section_id',$request->input('section_id'));
+          }
+          if($request->input('section_id2'))
+          {
+              $questions =  $questions->where('ps.section_id_2',$request->input('section_id2'));
+          }
+          if($request->input('section_id3'))
+          {
+              $questions =  $questions->where('ps.section_id_3',$request->input('section_id3'));
+          } 
+      }
+      
+
+      $questions = $questions->where('adm_tran_examination.examination_id',$examination_id);
+      $questions = $questions->where('u.user_type','s');
+
+      $programs = $questions->selectRaw("u.id as user_id,concat(u.fname,' ',if(u.mname,u.mname,' '),' ',u.lname) as name,u.email,aes.assign_exam_student_id,u.mobile")->get();
+
+
+      
+
+      return DataTables::of($programs)
+              ->addIndexColumn()
+              ->addColumn('checkbox', function($row){
+                    $btn = '<input type="checkbox" class="form-check-input all_select" name="assign_exam_student_id[]" value="'.$row->assign_exam_student_id.'">';
+
+
+                    
+                    return $btn;
+                })
+              ->addColumn('action', function($row){
+
+                      $btn = '<div class="d-inline-block">
+                            <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+                            <div class="dropdown-menu dropdown-menu-end m-0">
+     
+                              <a href="'.route('exam_setup.student_reset_exam',['assign_exam_student_id'=>$row->assign_exam_student_id]).'" class="dropdown-item change-status" >Reset Exam</a>
+
+                            </div>
+                          </div>';
+                  
+                  return $btn;
+              })
+              ->rawColumns(['action','checkbox'])
+              ->make(true);
+
+      
+
+      
+
+     return response()->json($records);
+    }
+  }
+
+
+  public function showMailView(Request $request,$examination_id)
+{
+  $user_type = 'student';
+        $fname = 'Student';
+        $resetUrl = route('emailsolutionview.user_check',$examination_id);
+        $mail_data = [
+          'fname' => $fname,
+          'user_type' => $user_type,
+          'client_name'=> "AIS",
+          'action' => 'bulk',
+          'resetUrl' => $resetUrl
+        ];
+    // Create an instance of the Mailable
+    $mailable = new StudentViewSolutionOnboard($mail_data);
+
+    // Render the view and return it as a response
+    return response($mailable->render());
+}
+
+  
 
 }
 

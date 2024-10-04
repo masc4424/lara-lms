@@ -2,7 +2,7 @@
 	
     <div class="col-md-6">
     	<div class="pull-right">
-        	 <a data-toggle="modal" data-target="#myModalJ" href="#" id="today_add_qustion" class="btn btn-info btn-sm"><i class="fa fa-eye" aria-hidden="true"></i> View Added Question</a>
+        	 <a data-toggle="modal" data-target="#myModalJ" href="#" id="today_add_qustion" class="btn btn-info btn-sm"><i class="fa fa-eye" aria-hidden="true"></i>  Added Question</a>
     	</div>
     </div>
 </div>

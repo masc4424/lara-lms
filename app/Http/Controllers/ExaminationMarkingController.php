@@ -27,7 +27,7 @@ class ExaminationMarkingController extends Controller
     }
     $teacherId = Auth::User()->id;
     $assignExamStudentId = $id;
-    $exam_method = AssignExamStudentModel::join('adm_tran_examination as e', 'e.examination_id', '=', 'adm_tran_assign_exam_student.examination_id')->first('e.exam_method')->exam_method;
+    $exam_method = AssignExamStudentModel::join('adm_tran_examination as e', 'e.examination_id', '=', 'adm_tran_assign_exam_student.examination_id')->where('adm_tran_assign_exam_student.assign_exam_student_id',$assignExamStudentId)->first('e.exam_method')->exam_method;
     if($exam_method == 'on') {
       $exam_summary = DB::table(function ($query) use($assignExamStudentId) {
         $query->select(

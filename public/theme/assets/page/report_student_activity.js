@@ -4,6 +4,22 @@ $(function () {
   var dt_basic_table = $('.datatables-basic'),
     dt_basic;
 
+
+     // Radial bar chart functions
+    let cardColor, headingColor, legendColor, labelColor;
+    if (isDarkStyle) {
+      cardColor = config.colors_dark.cardColor;
+      labelColor = config.colors_dark.textMuted;
+      legendColor = config.colors_dark.bodyColor;
+      headingColor = config.colors_dark.headingColor;
+    } else {
+      cardColor = config.colors.cardColor;
+      labelColor = config.colors.textMuted;
+      legendColor = config.colors.bodyColor;
+      headingColor = config.colors.headingColor;
+    }
+    // Progress Chart
+    
   // DataTable with buttons
   // --------------------------------------------------------------------
 
@@ -98,10 +114,19 @@ $(function () {
             },
           ]
         },
-      ],
-    });
+      ],      
+
+      fnDrawCallback: function (settings) {
+        applyDTChartStyles();
+      }
+    }  
+    
+    
+    );
     //$('div.head-label').html('<h5 class="card-title mb-0">View your score</h5>');
   }
+
+  //chartProgressList();
 
   // Delete Record
   $('.datatables-basic tbody').on('click', '.delete-record', function () {
@@ -165,35 +190,29 @@ $(function () {
     $('#term_id').change()
   }
 
-   // Radial bar chart functions
-  let cardColor, headingColor, legendColor, labelColor;
-  if (isDarkStyle) {
-    cardColor = config.colors_dark.cardColor;
-    labelColor = config.colors_dark.textMuted;
-    legendColor = config.colors_dark.bodyColor;
-    headingColor = config.colors_dark.headingColor;
-  } else {
-    cardColor = config.colors.cardColor;
-    labelColor = config.colors.textMuted;
-    legendColor = config.colors.bodyColor;
-    headingColor = config.colors.headingColor;
-  }
-   // Progress Chart
+  
   // --------------------------------------------------------------------
   // All progress chart
-  const chartProgressList = document.querySelectorAll('.chart-progress');
-  if (chartProgressList) {
-    chartProgressList.forEach(function (chartProgressEl) {
-      const color = config.colors[chartProgressEl.dataset.color],
-        series = chartProgressEl.dataset.series;
-      const progress_variant = chartProgressEl.dataset.progress_variant
-        ? chartProgressEl.dataset.progress_variant
-        : 'false';
-      const optionsBundle = radialBarChart(color, series, progress_variant);
-      const chart = new ApexCharts(chartProgressEl, optionsBundle);
-      chart.render();
-    });
+
+  function applyDTChartStyles() {
+      const chartProgressList = document.querySelectorAll('.chart-progress');
+      if (chartProgressList) {
+        chartProgressList.forEach(function (chartProgressEl) {
+          const color = config.colors[chartProgressEl.dataset.color],
+            series = chartProgressEl.dataset.series;
+          const progress_variant = chartProgressEl.dataset.progress_variant
+            ? chartProgressEl.dataset.progress_variant
+            : 'false';
+          const optionsBundle = radialBarChart(color, series, progress_variant);
+          const chart = new ApexCharts(chartProgressEl, optionsBundle);
+          chart.render();
+        });
+      }
   }
+    
+  
+
+
   function radialBarChart(color, value, show) {
     const radialBarChartOpt = {
       chart: {

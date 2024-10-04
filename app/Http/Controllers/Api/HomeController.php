@@ -159,13 +159,15 @@ class HomeController extends BaseController
 			$limit = $request->has('limit') ? $request->get('limit') : 5;
 			$keyword = NULL;
 			$isComplete = $request->has('isComplete') ? $request->get('isComplete') : 'no';
-      $isForToday = $request->has('isForToday') ? $request->get('isForToday') : 'no';
+      $isForToday = 'yes'; //$request->has('isForToday') ? $request->get('isForToday') : 'no'; As discussed with Abir. code is commented
 			$result = RoutineModel::getClassDetails(Auth::user()->id, Auth::user()->user_type, $termId, $semesterId, $programId, $page, $limit, $keyword, $isComplete, $isForToday);
 			$this->data = array();
 			foreach($result['classes'] as $class)
 			{
 				$teacher_image = (!empty($class->teacher_image) && file_exists(AWS_PATH.'/profile_img/'.$class->teacher_image)) ? URL::to('').AWS_PATH_SHOW.'/profile_img/'.$class->teacher_image : NULL;
 				$this->data[] = array(
+					"termId" => (int)$class->term_id,
+					"termName" => $class->term_name,
 					"class_id" => (int)$class->routine_id,
           "class_status" => $class->class_status,
 					"date" => $class->date,
@@ -329,7 +331,8 @@ class HomeController extends BaseController
             "total_read_performance_percentage" => (($val->total_read_performance_percentage) ? (string)$val->total_read_performance_percentage : NULL),
             "preview_image" => $preview_image,
             "teacherDetails" => $teacherDetails,
-            "sectionDetails" => $sectionDetails
+            "sectionDetails" => $sectionDetails,
+            "totalStudent" => isset($val->total_student) && !empty($val->total_student) ? (int)$val->total_student : null
 					];		
 				}
 			}			

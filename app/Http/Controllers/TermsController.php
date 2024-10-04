@@ -534,7 +534,7 @@ class TermsController extends Controller
 
     $this->data['terms'] = Terms::where('term_id',$term_id)->first();
   	
-
+   
     if(!permissionCheck(['program_list', 'All Permission'])){
       return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
     }

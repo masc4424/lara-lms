@@ -1,8 +1,8 @@
 @extends(view_admin.'/layouts.master')
 @section('breadcrumbs')
-<li class="breadcrumb-item">
+<!-- <li class="breadcrumb-item">
   <a href="javascript:void(0);">Batch</a>
-</li>
+</li> -->
 {{-- <li class="breadcrumb-item">
   <a href={{route('department.index')}}>Department</a>
 </li> --}}

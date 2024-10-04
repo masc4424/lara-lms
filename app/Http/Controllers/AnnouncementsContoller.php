@@ -212,7 +212,7 @@ class AnnouncementsContoller extends Controller
                         ->select(['cu.course_user_id','cu.section_id','sec.name']);
       $this->data['course_sections'] = $course_sections->get();
       
-      $this->data['title'] = __('adminstaticword.Add').' '.__('adminstaticword.Announcements');
+      $this->data['title'] = __('adminstaticword.New').' '.__('adminstaticword.Announcement');
       $this->data['parent_title'] = __('adminstaticword.Announcements');
       $this->data['route_list'] = route('announcement.index');
       return view(view_admin.'.announcements.form',$this->data);

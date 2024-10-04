@@ -2,7 +2,7 @@
 
 @section('breadcrumbs')
 <li class="breadcrumb-item">
-  <a href="javascript:void(0);">Setup</a>
+  <a href="javascript:void(0);" class="text-black">Setup</a>
 </li>
 <li class="breadcrumb-item">
   <a href="{{route('master_setup.index')}}">Master Setup</a>
