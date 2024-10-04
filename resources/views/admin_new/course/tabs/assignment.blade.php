@@ -11,9 +11,9 @@
       </div>
   
 
-        <a href="{{route('exam_setup.create','assignment')}}" class="btn btn-primary waves-effect waves-light" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.Examination') }}">
+        {{-- <a href="{{route('exam_setup.create','assignment')}}" class="btn btn-primary waves-effect waves-light" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.Examination') }}">
         <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.Assignment") }}
-      </a>
+      </a> --}}
     </div>
   </div>
 </div>
