@@ -332,7 +332,7 @@ class HomeController extends BaseController
             "preview_image" => $preview_image,
             "teacherDetails" => $teacherDetails,
             "sectionDetails" => $sectionDetails,
-            "totalStudent" => (int)$val->total_student
+            "totalStudent" => isset($val->total_student) && !empty($val->total_student) ? (int)$val->total_student : null
 					];		
 				}
 			}			
