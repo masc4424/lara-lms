@@ -190,11 +190,11 @@
                     <div class="tab-content">
                         <div class="tab-pane fade show active" id="navs-top-home" role="tabpanel">
                             <div class="mb-3">
-                                <label class="form-label" for="basic-default-subject">Subject</label>
+                                <label class="form-label" for="basic-default-subject">Subject <span class="text-danger">*</span></label>
                                 <input type="text" class="form-control" id="basic-default-subject" name="msg_title" placeholder="Subject" />
                             </div>
                             <div class="mb-3">
-                                <label class="form-label" for="basic-default-message">Message</label>
+                                <label class="form-label" for="basic-default-message">Message <span class="text-danger">*</span></label>
                                 <textarea name="msg_body" class="form-control" id="basic-default-message" rows="10" placeholder="Message"></textarea>
                             </div>
                         </div>
