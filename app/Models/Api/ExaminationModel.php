@@ -43,6 +43,7 @@ class ExaminationModel extends Model
       $result['total_record'] = $data->count();
       $data = $data->limit($limit)->offset(($page - 1) * $limit);
       $result['examLists'] = $data->get();
+      //dd($result['examLists']);
       return $result;
     }
 		else
