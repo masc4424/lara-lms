@@ -516,30 +516,31 @@ class AdminTeacherController extends Controller
          return back();
        }
      } else {
-       $this->data['cities'] = City::all();
-       $this->data['states'] = State::all();
-       $this->data['countries'] = Country::all();
-       $this->data['role'] = RoleModel::getClientRole(Auth::User()->client_id,null,null,'y');
-       $this->data['row'] = User::findorfail($id);
-       $this->data['user_roles'] = array();
-       
-       $user_role = ModelHasRolesModel::where('model_type','App\User')->where('model_id',$id)->get();
-       if($user_role)
-       {
-         $this->data['user_roles'] = $user_role->pluck('role_id')->toArray();
-       }        
-       $this->data['employeeDetails'] = EmployeeDetailsModel::where('user_id',$id)->first();
-       $this->data['title'] = __('adminstaticword.Edit').' '.__('adminstaticword.Teacher');
-       $this->data['parent_title'] = __('adminstaticword.Teacher');
-       $this->data['route_list'] = route('adminteacher.index');
-       $this->data['is_student'] = false;
-       $this->data['required_role'] = false;
-       $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
-       $this->data['academic_structure'] = AcademicStructModel::where('academic_group_id',$this->data['row']->academic_group_id)->where('is_active','y')->get();
-       $this->data['availability'] = ['Permanent','Contractual','Remuneration'];
-       $this->data['is_edit'] = "y";
-       $this->data['gender_list'] = GenderModel::getClientGender();
-       return view(view_admin.'.user.form',$this->data);
+      $this->data['countries'] = Allcountry::getAll();
+      $this->data['role'] = RoleModel::getClientRole(Auth::User()->client_id,null,null,'y');
+      $this->data['row'] = User::findorfail($id);
+      $this->data['states'] = Allstate::getAll($this->data['row']->country_id);
+      $this->data['cities'] = Allcity::getAll($this->data['row']->state_id);
+      $this->data['rstates'] = Allstate::getAll($this->data['row']->rcountry_id);
+      $this->data['rcities'] = Allcity::getAll($this->data['row']->rstate_id);
+      $this->data['user_roles'] = array();
+      $user_role = ModelHasRolesModel::where('model_type','App\User')->where('model_id',$id)->get();
+      if($user_role)
+      {
+        $this->data['user_roles'] = $user_role->pluck('role_id')->toArray();
+      }        
+      $this->data['employeeDetails'] = EmployeeDetailsModel::where('user_id',$id)->first();
+      $this->data['title'] = __('adminstaticword.Edit').' '.__('adminstaticword.Teacher');
+      $this->data['parent_title'] = __('adminstaticword.Teacher');
+      $this->data['route_list'] = route('adminteacher.index');
+      $this->data['is_student'] = false;
+      $this->data['required_role'] = false;
+      $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+      $this->data['academic_structure'] = AcademicStructModel::where('academic_group_id',$this->data['row']->academic_group_id)->where('is_active','y')->get();
+      $this->data['availability'] = ['Permanent','Contractual','Remuneration'];
+      $this->data['is_edit'] = "y";
+      $this->data['gender_list'] = GenderModel::getClientGender();
+      return view(view_admin.'.user.form',$this->data);
      }
    }
  

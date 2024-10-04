@@ -694,10 +694,12 @@ class StudentController extends Controller
           return back();
         }
       } else {
-        $this->data['cities'] = City::all();
-        $this->data['states'] = State::all();
-        $this->data['countries'] = Country::all();
+        $this->data['countries'] = Allcountry::getAll();
         $this->data['row'] = $this->data['user'] = User::findorfail($id); 
+        $this->data['states'] = Allstate::getAll($this->data['row']->country_id);
+        $this->data['cities'] = Allcity::getAll($this->data['row']->state_id);
+        $this->data['rstates'] = Allstate::getAll($this->data['row']->rcountry_id);
+        $this->data['rcities'] = Allcity::getAll($this->data['row']->rstate_id);
         $this->data['title'] = $this->data['row']->full_name;
         $this->data['parent_title'] = __('adminstaticword.Student');
         $this->data['route_list'] = route('student.index');
