@@ -553,6 +553,11 @@ class ExaminationController extends BaseController
 			//dd($student_id);
     
     $this->data['student_id'] = DB::table('adm_tran_assign_exam_student')->where('examination_id',$examination_id)->where('student_id',$student_id)->count() ? DB::table('adm_tran_assign_exam_student')->where('examination_id',$examination_id)->where('student_id',$student_id)->first()->assign_exam_student_id : 0;
+
+    $this->data['result_summary_details'] = ExaminationModel::getResultSummaryDetails($this->data['student_id']);
+
+   // dd($this->data['result_summary_details']);
+
     $this->data['user_info'] = DB::table('users')->find($student_id);
 
     $this->data['exam_id'] = $examination_id;

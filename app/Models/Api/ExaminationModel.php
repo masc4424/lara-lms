@@ -1356,5 +1356,48 @@ class ExaminationModel extends Model
   }
 
 
+  public Static function getResultSummaryDetails($assign_exam_student_id)
+  {
+
+
+
+
+
+    $sql = "SELECT
+    ecd.group_name,
+    ec.configuration_name,
+    sum(COALESCE(rd.weightage)) as get_marks_,
+    sum(COALESCE(rd.negative_marks)) as negative_marks,
+
+    sum(COALESCE(rd.weightage)) - sum(COALESCE(rd.negative_marks)) as get_marks,
+
+    if(ecd.question_marks,ecd.question_marks * ecd.max_attempt_question ,sum(COALESCE(eq.weightage))) as total_marks,
+    sum(if(rd.answer_status='c',1,0)) as get_correct,
+    sum(if(rd.answer_status='p',1,0)) as get_pertial_correct,
+    ecd.max_attempt_question - sum(if(rd.answer_status in('c','p','i'),1,0)) as not_attempted,
+    ecd.max_attempt_question as total_question,
+
+    sum(if(rd.answer_status='i',1,0))  as get_incorrect,
+
+    ecd.pass_marks,
+
+    rd.examination_configuration_details_id
+    FROM
+    `adm_tran_result_details` as rd
+
+    JOIN adm_mst_examination_configuration_details as ecd on ecd.examination_configuration_details_id =rd.examination_configuration_details_id
+    JOIN adm_mst_examination_configuration ec on ec.examination_configuration_id = ecd.examination_configuration_id
+    JOIN adm_tran_examination_question as eq on eq.examination_id = rd.examination_id and eq.question_id = rd.question_id
+    JOIN adm_tran_student_examination as se on se.examination_configuration_details_id = rd.examination_configuration_details_id and se.assign_exam_student_id = rd.assign_exam_student_id and se.question_id = rd.question_id
+    WHERE
+    rd.`assign_exam_student_id` = ".$assign_exam_student_id."
+    GROUP BY rd.examination_configuration_details_id";
+    $result = DB::select($sql);
+    return $result;
+
+  } 
+
+
+
 
 }
