@@ -143,7 +143,7 @@
               <div class="form-group">
                 <label for="announcement_file" class="form-label">{{ __('adminstaticword.Section') }} {{ __('adminstaticword.File') }}</label>
 
-                  @if(isset($row) && $row->announcement_file!="")
+                  @if(isset($row) && $row->announcement_file!="" && App\Helpers\ImageHelper::file_exists_check('announcements/'.$row->announcement_file))
                   @php
                       // Get the base name of the file
                       $filename = basename($row->announcement_file);
@@ -159,7 +159,10 @@
                       // Combine truncated name with the extension
                       $truncatedFilename = $name . '.' . $extension;
                   @endphp
-                  <a href="{{route('course.announcement_download_pdf_file',$row->announcements_id)}}" class="btn btn-xs btn-primary waves-effect waves-light float-end mb-1" title="Download Attachment" target="_blank">
+                  {{-- <a href="{{route('course.announcement_download_pdf_file',$row->announcements_id)}}" class="btn btn-xs btn-primary waves-effect waves-light float-end mb-1" title="Download Attachment" target="_blank">
+                    <i class="ti ti-download"></i>
+                  </a> --}}
+                  <a href="{{AWS_PATH_SHOW}}/announcements/{{$row->announcement_file}}" id="downloadLink"  class="btn btn-xs btn-primary waves-effect waves-light float-end mb-1" title="Download Attachment" target="_blank">
                     <i class="ti ti-download"></i>
                   </a>
                   <p class = "float-end me-2 mb-0">{{ $truncatedFilename }}</p>
@@ -198,4 +201,37 @@
 
 @section('scripts')
 <script src='{{asset(theme."assets/page/announcements.js?v=".time())}}'></script>
+
+<script type="text/javascript">
+  $(document).ready(function() {
+    
+    $('#downloadLink').click(function() {
+      var fileUrl = $(this).attr('url'); // Replace this with your file URL
+
+        // Create a temporary link element
+        var link = document.createElement('a');
+        link.href = fileUrl;
+
+        // Set the download attribute and filename
+        link.download = fileUrl.split('/').pop();
+
+        // Override the download attribute with the desired filename
+        link.download = "announcement";
+
+        // Append the link to the document body
+        document.body.appendChild(link);
+
+        // Trigger a click on the link
+        link.click();
+
+        // Remove the link from the document body
+        document.body.removeChild(link);
+
+        // Prevent the default anchor behavior
+        return false;
+    });
+});
+
+</script>
+
 @endsection

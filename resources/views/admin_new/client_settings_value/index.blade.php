@@ -61,17 +61,17 @@
               <div class="row mb-3 g-3">
                 <div class="col-6 col-md-6">
                   <label class="form-label mb-1" for="logomark">Course default image:</label><br>
-                    @if(isset($settings->course_default_image) && ($settings->course_default_image !='') && file_exists(AWS_PATH.'/course_default_image/'.$settings->course_default_image))
+                  @if(isset($settings->course_default_image) && ($settings->course_default_image !='') && App\Helpers\ImageHelper::file_exists_check('course_default_image/'.$settings->course_default_image))
                     <img src="{{AWS_PATH_SHOW}}/course_default_image/{{$settings->course_default_image}}" style="max-height:100px;" alt="logo" class="mb-2"><br>
-                    @endif
+                  @endif
                   <input value="{{ old('course_default_image')}}"  name="course_default_image" type="file" class="form-control" placeholder="" />
                 </div>
                 <div class="col-6 col-md-6">
                   <label class="form-label mb-1" for="user_profile_default_image">User profile default image:</label><br>
 
-                  @if(isset($settings->user_profile_default_image) && ($settings->user_profile_default_image !='') && file_exists(AWS_PATH.'/user_profile_default_image/'.$settings->user_profile_default_image))
+                  @if(isset($settings->user_profile_default_image) && ($settings->user_profile_default_image !='') && App\Helpers\ImageHelper::file_exists_check('user_profile_default_image/'.$settings->user_profile_default_image))
                     <img src="{{AWS_PATH_SHOW}}/user_profile_default_image/{{$settings->user_profile_default_image}}" style="max-height:100px;" alt="logo" class="mb-2"><br>
-                    @endif
+                  @endif
                   <input value=""  name="user_profile_default_image" type="file" class="form-control" placeholder="" />
                 </div>
 
@@ -135,6 +135,18 @@
                   <label class="list-group-item">
                     <input class="form-check-input me-1" type="checkbox" name="ckeditor_image_upload_as_base64" value="1" @if(isset($settings->ckeditor_image_upload_as_base64) && ($settings->ckeditor_image_upload_as_base64 =='y')) checked @endif>
                     {{__('adminstaticword.ckeditor_image_upload_as_base64')}}
+                  </label>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6 col-xs-12">
+              <h6>S3 Configuration</h6>
+              <hr class="mt-0">
+              <div class="demo-inline-spacing mt-1">
+                <div class="list-group">
+                  <label class="list-group-item">
+                    <input class="form-check-input me-1" type="checkbox" name="enable_s3_configuration" value="1" @if(isset($settings->enable_s3_configuration) && ($settings->enable_s3_configuration =='y')) checked @endif>
+                    Enable S3 Configuration for Filesystem
                   </label>
                 </div>
               </div>
