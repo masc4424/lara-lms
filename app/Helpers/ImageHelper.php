@@ -95,7 +95,7 @@ class ImageHelper
     if($use_s3=='y') {
       Storage::disk('s3')->put($aws_sub_bucket.'/'.$directory.'/'.$filename, file_get_contents($defaultFile));
     } else {
-      $location = public_path($directory) . '/';          
+      $location = public_path('lms_media') . '/'.$directory;          
       File::copy($defaultFile, $location . $filename);
     }
     return $filename;
