@@ -22,11 +22,12 @@ class ExaminationModel extends Model
                           ->join("adm_mst_examination_configuration as exm_config", "exm_config.examination_configuration_id", "=", "exm.exam_configuration_id")
                            ->join('adm_mst_examination_configuration_details as ecd', 'ecd.examination_configuration_id', '=', 'exm_config.examination_configuration_id')
                           ->leftjoin('courses as c', 'c.id', 'ecd.course_id')
+                          ->leftjoin('adm_trn_term as t', 't.term_id', 'c.term_id')
                           ->leftJoin('adm_mst_university_program_course as pc','pc.mst_courses_id', 'c.mst_courses_id')
                           ->leftJoin('adm_mst_university_program as up', 'up.university_program_id','pc.university_program_id')
                           ->where('exm.exam_type', 'e')
                           ->where('asgn_exm.student_id', $user_id);
-      $data = $data->selectRaw("exm.examination_id, exm.exam_configuration_id, exm.name as exam_name, exm.start_time, exm.have_grace_time, exm.grace_time, exm.end_at, exm.is_fixed_end_time, exm.instruction, exm.result_publish_type, exm.publish_time,c.title as course_name, up.name as program_name, asgn_exm.assign_exam_student_id,asgn_exm.start_time as exam_start_time, asgn_exm.is_paused, COALESCE(asgn_exm.time_elapsed,0) as time_elapsed, asgn_exm.end_at as exam_end_at,
+      $data = $data->selectRaw("exm.examination_id, exm.exam_method,t.term_name, exm.exam_configuration_id, exm.name as exam_name, exm.start_time, exm.have_grace_time, exm.grace_time, exm.end_at, exm.is_fixed_end_time, exm.instruction, exm.result_publish_type, exm.publish_time,c.title as course_name, up.name as program_name, asgn_exm.assign_exam_student_id,asgn_exm.start_time as exam_start_time, asgn_exm.is_paused, COALESCE(asgn_exm.time_elapsed,0) as time_elapsed, asgn_exm.end_at as exam_end_at,
       IFNULL(exm.duration,TIMESTAMPDIFF(minute, exm.start_time, exm.end_at)) as duration,
       IF(exm.duration, least((exm.duration-COALESCE(asgn_exm.total_time_elapsed,0)), TIMESTAMPDIFF(minute, '".$current_datetime."', exm.end_at)), (TIMESTAMPDIFF(minute, '".$current_datetime."', exm.end_at) - COALESCE(asgn_exm.total_time_elapsed,0))) as duration_pending,
       adm_mst_examination_name.name,exm.exam_type,exm_config.total_marks,exm.result_process_status");
@@ -104,6 +105,7 @@ class ExaminationModel extends Model
           GROUP BY tc_al.examination_id
       ) as t_s_status'), 't_s_status.examination_id', '=', 'adm_tran_examination.examination_id')
       ->leftJoin('courses as c', 'c.id', '=', 'ecd.course_id')
+       ->leftjoin('adm_trn_term as t', 't.term_id', 'c.term_id')
       ->leftJoin('adm_mst_university_program_course as pc', 'pc.mst_courses_id', '=', 'c.mst_courses_id')
       ->leftJoin('adm_mst_university_program as up', 'up.university_program_id', '=', 'pc.university_program_id')
       ->leftJoin(DB::raw('(
@@ -124,6 +126,8 @@ class ExaminationModel extends Model
           'adm_tran_examination.start_time',
           'adm_tran_examination.end_at',
           'adm_tran_examination.exam_type',
+          'adm_tran_examination.exam_method',
+          't.term_name',
           'ec.pass_marks',
           'c.title as course_name',
           'up.name as program_name',

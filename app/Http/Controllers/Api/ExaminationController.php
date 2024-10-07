@@ -79,7 +79,9 @@ class ExaminationController extends BaseController
             'examFullMarks' => $result->total_marks,
             'examAttendanceStatus' => ($result->exam_start_time ? 'true' : 'false'),
             'examStatus' => $result->exam_status,
-            'resultStatus' => $resultStatus
+            'resultStatus' => $resultStatus,
+            'exam_method' =>$result->exam_method,
+            'termName' => $result->term_name
           );
         }
         else
@@ -98,6 +100,8 @@ class ExaminationController extends BaseController
             'examFullMarks' => $result->total_marks,
             'examPassMarks' => $result->pass_marks,
             'examStatus' => $result->exam_status,
+            'exam_method' =>$result->exam_method,
+            'termName' => $result->term_name
           );
         }
 				
