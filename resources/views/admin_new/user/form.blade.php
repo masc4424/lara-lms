@@ -309,10 +309,10 @@
             <div class="col-md-3">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.Country') }} </label>
-                <select id="country_id" name="country_id" class="form-select select2 copy-same country-state-city" data-next-url="{{ url('country/dropdown') }}" data-next-id="state_id" data-copy-id="#rcountry_id" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Country') }}">
+                <select id="country_id" data-id="catId" name="country_id" class="form-select select2 copy-same filter_data" data-next-url="{{ url('country/dropdown') }}" data-next-id="state_id" data-copy-id="#rcountry_id" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Country') }}">
                   <option value="">{{ __('adminstaticword.Select') }}</option>
                   @foreach ($countries as $coun)
-                  <option value="{{ $coun->country_id }}" {{(isset($row) && ($row->country_id==$coun->country_id)) ? 'selected="selected"' : ''}}>{{ $coun->nicename }}</option>
+                  <option value="{{ $coun->id }}" {{(isset($row) && ($row->country_id==$coun->id)) ? 'selected="selected"' : ''}}>{{ $coun->nicename }}</option>
                   @endforeach
                 </select>
               </div>  
@@ -320,11 +320,11 @@
             <div class="col-md-3">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.State') }} </label>
-                <select id="state_id" name="state_id" class="form-select select2 copy-same country-state-city" data-next-url="{{ url('country/gcity') }}" data-next-id="city_id" data-copy-id="#rstate_id" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.State') }}">
+                <select id="state_id" data-id="catId" name="state_id" class="form-select select2 copy-next filter_data" data-next-url="{{ url('country/gcity') }}" data-next-id="city_id" data-next-value-id="#rcountry_id" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.State') }}">
                   <option value="">{{ __('adminstaticword.Select') }}</option>
                   @if(isset($row))
                   @foreach ($states as $s)
-                  <option value="{{ $s->state_id}}" {{(isset($row) && ($row->state_id==$s->state_id)) ? 'selected="selected"' : ''}}>{{ $s->name}}</option>
+                  <option value="{{ $s->id}}" {{(isset($row) && ($row->state_id==$s->id)) ? 'selected="selected"' : ''}}>{{ $s->name}}</option>
                   @endforeach
                   @endif
                 </select>
@@ -333,7 +333,7 @@
             <div class="col-md-3">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.City') }} </label>
-                <select id="city_id" name="city_id" class="form-select select2 copy-same" data-copy-id="#rcity_id" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.City') }}">
+                <select id="city_id" name="city_id" class="form-select select2 copy-next" data-next-value-id="#rstate_id" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.City') }}">
                   <option value="">{{ __('adminstaticword.Select') }}</option>
                   @if(isset($row))
                   @foreach ($cities as $c)
@@ -346,7 +346,7 @@
             <div class="col-md-3">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.Pincode') }} </label>
-                <input type="text" id="pin_code" class="form-control only-number copy-same" data-copy-id="#rpin_code" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Pincode') }}" name="pin_code" maxlength="6" @if(!empty($row->pin_code)) value="{{$row->pin_code}}" @endif />
+                <input type="text" id="pin_code" class="form-control copy-same" data-copy-id="#rpin_code" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Pincode') }}" name="pin_code" @if(!empty($row->pin_code)) value="{{$row->pin_code}}" @endif />
               </div>
             </div>
           </div>
@@ -377,10 +377,10 @@
             <div class="col-md-3">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.Country') }} </label>
-                <select id="rcountry_id" name="rcountry_id" class="form-select select2 country-state-city" data-next-url="{{ url('country/dropdown') }}" data-next-id="rstate_id" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Country') }}">
+                <select id="rcountry_id" data-id="catId" name="rcountry_id" class="form-select select2 filter_data" data-next-url="{{ url('country/dropdown') }}" data-next-id="rstate_id" data-next-value="{{$row->state_id}}" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Country') }}">
                   <option value="">{{ __('adminstaticword.Select') }}</option>
                   @foreach ($countries as $coun)
-                  <option value="{{ $coun->country_id }}" {{(isset($row) && ($row->rcountry_id==$coun->country_id)) ? 'selected="selected"' : ''}}>{{ $coun->nicename }}</option>
+                  <option value="{{ $coun->id }}" {{(isset($row) && ($row->rcountry_id==$coun->id)) ? 'selected="selected"' : ''}}>{{ $coun->nicename }}</option>
                   @endforeach
                 </select>
               </div>  
@@ -388,11 +388,11 @@
             <div class="col-md-3">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.State') }} </label>
-                <select id="rstate_id" name="rstate_id" class="form-select select2 country-state-city" data-next-url="{{ url('country/gcity') }}" data-next-id="rcity_id" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.State') }}">
+                <select id="rstate_id" data-id="catId" name="rstate_id" class="form-select select2 filter_data" data-next-url="{{ url('country/gcity') }}" data-next-id="rcity_id"  data-next-value="{{$row->city_id}}" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.State') }}">
                   <option value="">{{ __('adminstaticword.Select') }}</option>
                   @if(isset($row))
-                  @foreach ($states as $s)
-                  <option value="{{ $s->state_id}}" {{(isset($row) && ($row->rstate_id==$s->state_id)) ? 'selected="selected"' : ''}}>{{ $s->name}}</option>
+                  @foreach ($rstates as $s)
+                  <option value="{{ $s->id}}" {{(isset($row) && ($row->rstate_id==$s->id)) ? 'selected="selected"' : ''}}>{{ $s->name}}</option>
                   @endforeach
                   @endif
                 </select>
@@ -404,7 +404,7 @@
                 <select id="rcity_id" name="rcity_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.City') }}">
                   <option value="">{{ __('adminstaticword.Select') }}</option>
                   @if(isset($row))
-                  @foreach ($cities as $c)
+                  @foreach ($rcities as $c)
                     <option value="{{ $c->id }}" {{(isset($row) && ($row->rcity_id==$c->id)) ? 'selected="selected"' : ''}}>{{ $c->name }}</option>
                   @endforeach
                   @endif
@@ -414,7 +414,7 @@
             <div class="col-md-3">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.Pincode') }} </label>
-                <input type="text" id="rpin_code" class="form-control only-number" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Pincode') }}" name="rpin_code" maxlength="6" @if(!empty($row->rpin_code)) value="{{$row->rpin_code}}" @endif />
+                <input type="text" id="rpin_code" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Pincode') }}" name="rpin_code" @if(!empty($row->rpin_code)) value="{{$row->rpin_code}}" @endif />
               </div>
             </div>
           </div>

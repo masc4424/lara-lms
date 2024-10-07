@@ -72,14 +72,14 @@
       <div class="row g-3 mt-2">
         <div class="col-sm-6 ">
           <label class="form-label" for="username">Poll Publish Date & Time</label>
-            <div class="input-group datetimepicker has-end-datetimepicker" id="datetimepickerStart" data-enddatepicker=".end-datetimepicker">
-              <input type="text" id="publish_on" name="publish_on" class="form-control flatpickr-input" placeholder="" value="{{($pollSettingsData->publish_on) ? date('d-m-Y H:i',strtotime($pollSettingsData->publish_on)) : ''}}" autocomplete="off" data-input="" readonly="readonly">
+            <div class="input-group datetimepicker-disable-past has-end-datetimepicker" id="datetimepickerStart" data-enddatetimepicker=".end-datetimepicker">
+              <input type="text" id="publish_on" name="publish_on" class="form-control flatpickr-input {{($pollSettingsData->publish_on) ? 'old' : 'new'}}" placeholder="" value="{{($pollSettingsData->publish_on) ? date('d-m-Y H:i',strtotime($pollSettingsData->publish_on)) : date('d-m-Y H:i')}}" autocomplete="off" data-input="" readonly="readonly">
               <span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span>
             </div>
         </div>
         <div class="col-sm-6">
           <label class="form-label" for="email">Poll Expiry Date & Time</label>
-            <div class="input-group datetimepicker end-datetimepicker" id="datetimepickerEnd">
+            <div class="input-group datetimepicker-disable-past end-datetimepicker" id="datetimepickerEnd">
               <input type="text" id="expires_at" name="expires_at" class="form-control flatpickr-input active" placeholder="" value="{{($pollSettingsData->expires_at) ? date('d-m-Y H:i',strtotime($pollSettingsData->expires_at)) : ''}}" autocomplete="off" data-input="" required="" readonly="readonly">
               <span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span>
             </div>
