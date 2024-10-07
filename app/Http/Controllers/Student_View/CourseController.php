@@ -13,6 +13,7 @@ use App\CoursePageModel;
 use Avatar;
 
 
+use App\Helpers\ImageHelper;
 
 
 class CourseController extends Controller
@@ -109,7 +110,7 @@ class CourseController extends Controller
                   {
                     $instructor = explode('-',$value);
 
-                    if(!empty($instructor[2]) && file_exists(AWS_PATH.'/profile_img/'.$instructor[2]))
+                    if(!empty($instructor[2]) && ImageHelper::file_exists_check('profile_img/'.$instructor[2]))
                     {
                       $image_path = AWS_PATH_SHOW.'/profile_img/'.$instructor[2];
                     }

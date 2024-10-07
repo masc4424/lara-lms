@@ -24,6 +24,7 @@ use App\Terms;
 use App\CommonModel;
 use App\UniversityProgramModel;
 
+use App\Helpers\ImageHelper;
 
 class AnnouncementsContoller extends Controller
 {
@@ -162,22 +163,9 @@ class AnnouncementsContoller extends Controller
           $data->save();
           if($request->file('announcement_file')) {
             $file = $request->file('announcement_file');
-            // Get original file name without extension
-            $originalFilename = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);
-            // File extension
-            $extension = $file->getClientOriginalExtension();
-            // File Name
-            $filename = $originalFilename . '_' . time() . '.' . $extension;
-            // File upload location
-            $location = AWS_PATH.'/announcements/';
-            // Upload file
-            $file->move($location,$filename);
-            // Remove if file exist
-            if(!empty($data->announcement_file)){
-              if(file_exists(AWS_PATH.'/announcements/'.$data->announcement_file)){
-                  unlink(AWS_PATH.'/announcements/'.$data->announcement_file);
-              }
-            }
+
+            $filename = ImageHelper::file_upload($file,'announcements');
+            
             //Update DB Data
             $update_data = array(
               'announcement_file' => $filename,
@@ -186,6 +174,7 @@ class AnnouncementsContoller extends Controller
             //Update Query
             $data->update($update_data);
           }
+          
           DB::commit();
           Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.Announcement')]));
           Session::flash('success_details',trans('flash.AddedSuccessfully',['title'=>$data->name]));
@@ -247,20 +236,10 @@ class AnnouncementsContoller extends Controller
           $data->update($input);
           if($request->file('announcement_file')) {
             $file = $request->file('announcement_file');
-            // File extension
-            $extension = $file->getClientOriginalExtension();
-            // File Name
-            $filename = time().'.'.$extension;
-            // File upload location
-            $location = AWS_PATH.'/announcements/';
-            // Upload file
-            $file->move($location,$filename);
-            // Remove if file exist
-            if(!empty($announcement_file)){
-              if(file_exists(AWS_PATH.'/announcements/'.$announcement_file)){
-                  unlink(AWS_PATH.'/announcements/'.$announcement_file);
-              }
-            }
+
+            $filename = ImageHelper::file_upload($file,'announcements',$announcement_file);
+
+            
             //Update DB Data
             $update_data = array(
               'announcement_file' => $filename,
@@ -374,7 +353,7 @@ class AnnouncementsContoller extends Controller
       return redirect()->back()->withErrors(trans('flash.NoPermission'));
     }
     $row = AnnouncementModel::findOrFail($id);
-    if(file_exists(AWS_PATH.'/announcements/'.$row->announcement_file)){
+    if(ImageHelper::file_exists_check('announcements/'.$row->announcement_file)){
       $filepath = url("/lms_media/announcements/".$row->announcement_file);
       $headers = array(
         'Content-Type: image/jpeg',
@@ -396,8 +375,8 @@ class AnnouncementsContoller extends Controller
           // Remove if file exist
           $announcement_file = $data->announcement_file;
           if(!empty($announcement_file)){
-            if(file_exists(AWS_PATH.'/announcements/'.$announcement_file)){
-                unlink(AWS_PATH.'/announcements/'.$announcement_file);
+            if(ImageHelper::file_exists_check('announcements/'.$announcement_file)){
+                ImageHelper::file_remove('announcements',$announcement_file);
             }
           }
 					$old_data = $data;

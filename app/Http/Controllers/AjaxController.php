@@ -12,6 +12,8 @@ use Redirect;
 use Session;
 use Cookie;
 use Avatar;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\File;
 
 use App\User;
 use App\QuestionModel;
@@ -42,6 +44,7 @@ use App\UniversityProgramModel;
 use App\CommonModel;
 use App\AcademicStructureUserRoleModel;
 
+use App\Helpers\ImageHelper;
 
 class AjaxController extends Controller
 {
@@ -316,12 +319,63 @@ class AjaxController extends Controller
     }
 
 
+    // public function imgConvertWord(Request $request)
+    // {
+    //     // Base64 encoded image data string
+    //     $base64_string = $_REQUEST['imgageData'];
+
+
+    //     $base64_image_size = preg_replace('#^data:image/\w+;base64,#i', '', $base64_string);
+
+    //     // Decode the base64 string
+    //     $image_data = base64_decode($base64_image_size);
+
+    //     // Get image size
+    //     $size_info = getimagesizefromstring($image_data);
+
+    //     if ($size_info !== false) {
+    //     $width = $size_info[0]; // Width of the image
+    //     $height = $size_info[1]; // Height of the image
+
+
+    //     } else {
+    //     $width = 200; // Width of the image
+    //     $height =300; // Height of the image
+    //     }
+
+
+
+
+    //     // Extract base64 image data
+    //     $data = explode(',', $base64_string);
+    //     //print_r($data);
+    //     // Extract file extension
+    //     $extension = pathinfo($data[0], PATHINFO_EXTENSION);
+    //     // Decode base64 image data
+    //     $img_data = base64_decode($data[1]);
+    //     //echo $img_data;
+    //     // Save image to file
+    //     $img_name = 'con_'.rand();
+    //     $location = AWS_PATH.'/equation_save/';
+    //     file_put_contents($location.''.$img_name.'.png', $img_data);
+
+    //     //AWS_PATH_SHOW.'/profile_img/'.$row->user_img
+
+    //     //echo url().'/profile_img/'.$img_name.'.png';
+
+    //     echo '<img src="'.url("/lms_media/equation_save/").'/'.$img_name.'.png' .'" width="'.$width.'" height="'.$height.'">';
+
+      
+    //     die;
+
+    // }
+
     public function imgConvertWord(Request $request)
     {
         // Base64 encoded image data string
         $base64_string = $_REQUEST['imgageData'];
 
-
+        // Remove data:image prefix to extract base64 string
         $base64_image_size = preg_replace('#^data:image/\w+;base64,#i', '', $base64_string);
 
         // Decode the base64 string
@@ -331,40 +385,43 @@ class AjaxController extends Controller
         $size_info = getimagesizefromstring($image_data);
 
         if ($size_info !== false) {
-        $width = $size_info[0]; // Width of the image
-        $height = $size_info[1]; // Height of the image
-
-
+            $width = $size_info[0]; // Width of the image
+            $height = $size_info[1]; // Height of the image
         } else {
-        $width = 200; // Width of the image
-        $height =300; // Height of the image
+            $width = 200; // Default width
+            $height = 300; // Default height
         }
 
-
-
-
         // Extract base64 image data
-        $data = explode(',', $base64_string);
-        //print_r($data);
-        // Extract file extension
-        $extension = pathinfo($data[0], PATHINFO_EXTENSION);
-        // Decode base64 image data
-        $img_data = base64_decode($data[1]);
-        //echo $img_data;
-        // Save image to file
-        $img_name = 'con_'.rand();
-        $location = AWS_PATH.'/equation_save/';
-        file_put_contents($location.''.$img_name.'.png', $img_data);
+        // $data = explode(',', $base64_string);
+        
+        // // Decode base64 image data
+        // $img_data = base64_decode($data[1]);
 
-        //AWS_PATH_SHOW.'/profile_img/'.$row->user_img
+        // // Generate image name
+        // $img_name = 'con_'.time().'.png';
+        $folder = 'equation_save';
+        $img_name = ImageHelper::ckeditorfile_upload($base64_string, $folder);
+        $img_url = AWS_PATH_SHOW . '/' . $folder . '/' . $img_name;
 
-        //echo url().'/profile_img/'.$img_name.'.png';
+        // Check if S3 is enabled
+        // $use_s3 = checkMailConfiguration('enable_s3_configuration');
 
-        echo '<img src="'.url("/lms_media/equation_save/").'/'.$img_name.'.png' .'" width="'.$width.'" height="'.$height.'">';
+        // if ($use_s3 == 'y') {
+        //     // Store in S3
+        //     Storage::disk('s3')->put('equation_save/'.$img_name, $img_data);
+        //     $img_url = Storage::disk('s3')->url('equation_save/'.$img_name);
+        // } else {
+        //     // Store locally
+        //     $location = public_path('lms_media/equation_save/');
+        //     file_put_contents($location.$img_name, $img_data);
+        //     $img_url = url('/lms_media/equation_save/'.$img_name);
+        // }
 
-      
+        // Output image
+        echo '<img src="'.$img_url.'" width="'.$width.'" height="'.$height.'">';
+
         die;
-
     }
 
 
@@ -1068,23 +1125,47 @@ class AjaxController extends Controller
         return view('media.index',compact('CKEditor','CKEditorFuncNum'));
     }
 
-    public function ckeditor_upload(Request $request)
-    {
-      $base64image = $request->input('base64image');
-      if(checkMailConfiguration('ckeditor_image_upload_as_base64') == 'y') {
-        $url = $base64image;
-      } else {
-        $fileName = "cke-".time().".png";
-        $path = public_path('ckeditor/' . $fileName);
-        Image::make(file_get_contents($base64image))->save($path);
-        $url = asset('ckeditor/'.$fileName);
-      }
-      return response()->json(['status'=>1, 'url'=> $url]);
-    }
+    // public function ckeditor_upload(Request $request)
+    // {
+    //   $base64image = $request->input('base64image');
+    // //   if(checkMailConfiguration('ckeditor_image_upload_as_base64') == 'y') {
+    // //     $url = $base64image;
+    // //   } else {
+    // //     $fileName = "cke-".time().".png";
+    // //     $path = public_path('ckeditor/' . $fileName);
+    // //     Image::make(file_get_contents($base64image))->save($path);
+    // //     $url = asset('ckeditor/'.$fileName);
+    // //   }
+    // $folder = 'ckeditor';    
 
+    // $filename = ImageHelper::ckeditorfile_upload($base64image, $folder,);
+    // $use_s3 = env('USE_S3');
+    // if ($use_s3) {
+    //     $url = env('AWS_URL') . '/' . $folder . '/' . $filename; 
+    // } else {
+    //     $url = asset($folder . '/' . $filename); 
+    // }
+    //   return response()->json(['status'=>1, 'url'=> $url]);
+    // }
+
+    public function ckeditor_upload(Request $request)
+{
+    $base64image = $request->input('base64image');
+    if(checkMailConfiguration('ckeditor_image_upload_as_base64') == 'y') {
+        $url = $base64image;
+    }
+    else {
+        $folder = 'ckeditor';
+        $filename = ImageHelper::ckeditorfile_upload($base64image, $folder);
+        $url = AWS_PATH_SHOW . '/' . $folder . '/' . $filename;
+    }
     
 
+    return response()->json(['status' => 1, 'url' => $url]);
+}
 
+
+    
     public function programTearmCourse(Request $request)
     {
         if($request->program_term_id)
@@ -1427,7 +1508,7 @@ class AjaxController extends Controller
                 $courses[] = array(
                     'name' => $each_course->title,
                     'subtitle' => $each_course->course_code,
-                    'src' => ($each_course->preview_image && file_exists(AWS_PATH.'/course/'.$each_course->preview_image)) ? AWS_PATH_SHOW."/course/".$each_course->preview_image : Avatar::create($shortname)->toBase64(),
+                    'src' => ($each_course->preview_image && ImageHelper::file_exists_check('course/'.$each_course->preview_image)) ? AWS_PATH_SHOW."/course/".$each_course->preview_image : Avatar::create($shortname)->toBase64(),
                     'url'  => route('teacher.course.content',$each_course->id)
                 ); 
             }
@@ -1476,7 +1557,7 @@ class AjaxController extends Controller
                 $courses[] = array(
                     'name' => $each_course->title,
                     'subtitle' => $each_course->course_code,
-                    'src' => ($each_course->preview_image && file_exists(AWS_PATH.'/course/'.$each_course->preview_image)) ? AWS_PATH_SHOW."/course/".$each_course->preview_image : Avatar::create($shortname)->toBase64(),
+                    'src' => ($each_course->preview_image && ImageHelper::file_exists_check('course/'.$each_course->preview_image)) ? AWS_PATH_SHOW."/course/".$each_course->preview_image : Avatar::create($shortname)->toBase64(),
                     'url'  => route('teacher.course.content',$each_course->id)
                 ); 
             }
@@ -1518,7 +1599,7 @@ class AjaxController extends Controller
                 $users[] = array(
                     'name' => $each_user->fname.' '.$each_user->lname,
                     'subtitle' => $subtitle,
-                    'src' => ($each_user->user_img && file_exists(AWS_PATH.'/profile_img/'.$each_user->user_img)) ? AWS_PATH_SHOW."/profile_img/".$each_user->user_img : Avatar::create($each_user->short_name)->toBase64(),
+                    'src' => ($each_user->user_img && ImageHelper::file_exists_check('profile_img/'.$each_user->user_img)) ? AWS_PATH_SHOW."/profile_img/".$each_user->user_img : Avatar::create($each_user->short_name)->toBase64(),
                     'url'  => route($route_profile,$each_user->id)
                 ); 
             }
@@ -1533,7 +1614,7 @@ class AjaxController extends Controller
                 $courses[] = array(
                     'name' => $each_course->title,
                     'subtitle' => $each_course->course_code,
-                    'src' => ($each_course->preview_image && file_exists(AWS_PATH.'/course/'.$each_course->preview_image)) ? AWS_PATH_SHOW."/course/".$each_course->preview_image : Avatar::create($shortname)->toBase64(),
+                    'src' => ($each_course->preview_image && ImageHelper::file_exists_check('course/'.$each_course->preview_image)) ? AWS_PATH_SHOW."/course/".$each_course->preview_image : Avatar::create($shortname)->toBase64(),
                     'url'  => route('course.content',$each_course->id)
                 ); 
             }

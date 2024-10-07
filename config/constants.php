@@ -33,7 +33,6 @@ if(!defined('lable')) define('lable', [
   'p'=>'Present'
 ]);
 if(!defined('AWS_PATH')) define('AWS_PATH',public_path().'/lms_media');
-if(!defined('AWS_PATH_SHOW')) define('AWS_PATH_SHOW','/lms_media');
 if(!defined('AWS_PATH_FOLDER')) define('AWS_PATH_FOLDER','student_ans_files');
 if(!defined('theme')) define('theme','theme/');
 if(!defined('view_admin')) define('view_admin','admin_new');

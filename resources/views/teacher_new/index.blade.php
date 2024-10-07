@@ -346,7 +346,7 @@ use Carbon\Carbon;
         <div class="card h-100 shadow">
           <div class="rounded-2 text-center mb-3 h-px-180 course-img-height">
             <a href="{{route('teacher.course.content',$value->id)}}">
-              @if(!empty($value->preview_image)  && file_exists(AWS_PATH.'/course/'.$value->preview_image))
+              @if(!empty($value->preview_image)  && App\Helpers\ImageHelper::file_exists_check('course/'.$value->preview_image))
               <img class="img-fluid h-100  rounded-top" src="{{AWS_PATH_SHOW}}/course/{{$value->preview_image}}" alt="{{$value->title}}"/>
               @else
 

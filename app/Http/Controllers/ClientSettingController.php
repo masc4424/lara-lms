@@ -13,6 +13,8 @@ use Validator;
 use DataTables;
 Use App\ClientSetting;
 
+use App\Helpers\ImageHelper;
+
 class ClientSettingController extends Controller
 {
     /**
@@ -69,66 +71,7 @@ class ClientSettingController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    // public function create(Request $request)
-    // {
-    //     $header_code = $request->header_code;
-	// 	if($request->isMethod('post')) {
-	// 		$rule  =  array(
-	// 			'logo'=> 'required|image|mimes:jpeg,jpg,png,gif|max:2000'
-	// 		);
-	// 		$validator = Validator::make($request->all(),$rule);
-	// 		if($validator->fails()) {
-	// 			return \Response::json(['errors'=>$validator->errors()]);
-	// 		} else {
-	// 			DB::beginTransaction();
-	// 			try {
-    //                 if($request->file('logo')) {
-    //                     $file = $request->file('logo');
-    //                     // File extension
-    //                     $extension = $file->getClientOriginalExtension();
-    //                     // File Name
-    //                     $filename = time().'.'.$extension;
-    //                     // File upload location
-    //                     $location = AWS_PATH.'/client_logo/';
-    //                     // Upload file
-    //                     $file->move($location,$filename);
-    //                     // Remove if file exist
-    //                     // if(!empty($user->user_img)){
-    //                     //   if(file_exists(AWS_PATH.'/profile_img/'.$user->user_img)){
-    //                     //       unlink(AWS_PATH.'/profile_img/'.$user->user_img);
-    //                     //   }
-    //                     // }
-    //                     $input = array(
-    //                     	'logo'        		            => $filename,
-    //                     	'client_id'						=> Auth::User()->client_id,
-    //                     	'created_by'					=> Auth::User()->id	
-    //                     );
-    //                     $master_setup = DB::table('master_setup_header')->where('code',$header_code)->first();
-    //                     $model_name = $master_setup->model_name;
-    //                     $data = app("App\\".$model_name)::create($input);
-    //                     $data->save();
-
-    //                     DB::commit();
-	// 				    return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>$master_setup->name]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$data->name])]);
-    //                   }
-
-					
-					
-	// 			}
-	// 			catch(Exception $e) {
-	// 				DB::rollback(); 
-	// 				return back();
-	// 			}
-	// 		}
-	// 	} else {
-	// 		$this->data['header_code'] = $header_code;
-	// 		$formHtml = view(view_admin.'.client_setting.form', $this->data)->render();
-	// 		return \Response::json(['html'=>$formHtml, 'action'=>route('client_setting.create')]);
-	// 	}
-    // }
-
     
-
     /**
      * Update the specified resource in storage.
      *
@@ -175,7 +118,7 @@ class ClientSettingController extends Controller
                             $file->move($location,$filename);
                             // Remove if file exist
                             if(!empty($data->prop_value)){
-                              if(file_exists(AWS_PATH.'/client_logo/'.$data->prop_value)){
+                              if(ImageHelper::file_exists_check('client_logo/'.$data->prop_value)){
                                   unlink(AWS_PATH.'/client_logo/'.$data->prop_value);
                               }
                             }
