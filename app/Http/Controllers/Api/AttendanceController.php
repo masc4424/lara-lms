@@ -15,6 +15,7 @@ use App\Models\Api\RoutineModel;
 use App\StudentAttendenceModel;
 use App\Models\Api\AIfaceAttendanceModel;
 
+use App\Helpers\ImageHelper;
 class AttendanceController extends BaseController
 {
 
@@ -135,8 +136,8 @@ class AttendanceController extends BaseController
             $this->data['unrecognized'] = [];
             foreach($recognizedStudents as $student)
             {
-              if(file_exists(AWS_PATH.'/profile_img/'.$student->user_img)) {
-								$user_img = URL::to('').AWS_PATH_SHOW.'/profile_img/'.$student->user_img;
+              if($student->user_img && ImageHelper::file_exists_check('profile_img/'.$student->user_img)) {
+								$user_img = AWS_PATH_SHOW.'/profile_img/'.$student->user_img;
 							} else {
 								$user_img = NULL;
 							}
@@ -152,8 +153,8 @@ class AttendanceController extends BaseController
             }
             foreach($unrecognizedStudents as $student)
             {
-              if($student->user_img && file_exists(AWS_PATH.'/profile_img/'.$student->user_img)) {
-								$user_img = URL::to('').AWS_PATH_SHOW.'/profile_img/'.$student->user_img;
+              if($student->user_img && ImageHelper::file_exists_check('profile_img/'.$student->user_img)) {
+								$user_img = AWS_PATH_SHOW.'/profile_img/'.$student->user_img;
 							} else if($student->recognized) {
 								$user_img = $student->recognized;
 							} else {
