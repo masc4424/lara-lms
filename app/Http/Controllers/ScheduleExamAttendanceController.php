@@ -93,7 +93,7 @@ class ScheduleExamAttendanceController extends Controller
         })
 
         ->addColumn('student', function($row){
-              $btn = $row->total_foil_student.'/'.$row->present_student;
+              $btn = $row->present_student.'/'.$row->total_foil_student;
           return $btn;
         })
       

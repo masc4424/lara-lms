@@ -48,6 +48,7 @@ class ScheduleExamAnswerSheetController extends Controller
     adm_tran_exam_schedule_foil.exam_schedule_foil_id
     ,count(adm_tran_exam_schedule_foil.exam_schedule_foil_id) as total_foil_student
     ,count(aes.assign_exam_student_id) as present_student
+    ,count(aes.all_question_one_file_upload) as unm_ans_paper
     ,v.name as venue_name
     ,c.title as course_name
     ,adm_tran_exam_schedule_foil.foil_no
@@ -97,7 +98,7 @@ class ScheduleExamAnswerSheetController extends Controller
         ->addColumn('student', function($row){
             $btn = '';
             if(permissionCheck(['admin_upload_answer_sheet_total_foil_student_button', 'All Permission'])){
-              $btn = $row->total_foil_student.'/'.$row->present_student;
+              $btn = $row->unm_ans_paper.'/'.$row->present_student.'/'.$row->total_foil_student;
             }
           return $btn;
         })
