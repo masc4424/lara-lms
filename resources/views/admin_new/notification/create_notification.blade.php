@@ -189,7 +189,7 @@
                     </ul>
                     <div class="tab-content">
                         <div class="tab-pane fade show active" id="navs-top-home" role="tabpanel">
-                            <div class="mb-3">
+                            <div class="form-group mb-3">
                                 <label class="form-label" for="basic-default-subject">Subject <span class="text-danger">*</span></label>
                                 <input type="text" class="form-control" id="basic-default-subject" name="msg_title" placeholder="Subject" />
                             </div>
@@ -234,7 +234,7 @@
                     <label class="btn btn-outline-primary waves-effect" for="now">Now</label>
                 </div>
             </div>
-            <div class="form-check mt-2 pb-4 pe-4 col-md-6">
+            <div class="form-group form-check mt-2 pb-4 pe-4 col-md-6">
                 <label class="form-check-label" for="schedule_date_time"> Schedule Date & Time </label>
                 <input class="form-control" type="datetime-local" name="send_date_time" id="schedule_date_time" required="required">
             </div>

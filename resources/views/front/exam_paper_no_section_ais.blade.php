@@ -20,9 +20,9 @@
 							@php
 							$setting = App\Setting::first();
 							@endphp
-							<a href="{{ $exam_session['route_exam'] }}">
+							<!-- <a href="{{ $exam_session['route_exam'] }}"> -->
 							<img src="{{ asset('images/logo/'.$setting->logo) }}" class="img-fluid" alt="logo">
-							</a>
+							<!-- </a> -->
 						</div>
 					</div>
 					<div class="col-md-6 mt-2">
