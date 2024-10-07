@@ -1393,7 +1393,7 @@ function loadDateTimePickerEnd(startDateTime,enddatetimepicker)
     enable: [
       {
         //from: startDate,
-        from: "07-02-2024 14:00",
+        from: startDateTime,
         to: "01-01-2070 11:59" // 7 days from now
       }
     ],

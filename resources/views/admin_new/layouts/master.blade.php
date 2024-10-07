@@ -166,9 +166,17 @@ $client_info = App\ClientModel::getPerInfo();
         @media (max-width: 480px) {
             .truncate-faq {
                 max-width: 50px; /* Adjust width for mobile devices */
+            }            
+        }
+        @media (max-width: 400px) {
+          .header-master-search {
+                width: 200px !important; 
             }
         }
-.table-container {
+        .header-master-search {
+            width: 300px; 
+        }
+        .table-container {
             width: 100%; /* Container takes full width of viewport */
             overflow-x: auto; /* Horizontal scroll if needed */
         }
@@ -184,6 +192,8 @@ $client_info = App\ClientModel::getPerInfo();
           padding-left: 3px !important;
           padding-right: 3px !important;
         }
+
+
     </style>
     @yield('stylesheets')
   </head>
@@ -232,7 +242,7 @@ $client_info = App\ClientModel::getPerInfo();
               <!-- Search -->
               <div class="navbar-nav align-items-center">
                 <div class="nav-item navbar-search-wrapper mb-0">
-                  <a class="nav-item nav-link search-toggler d-flex align-items-center px-0" href="javascript:void(0);">
+                  <a class="nav-item nav-link search-toggler d-flex align-items-center px-0 header-master-search" href="javascript:void(0);">
                     <i class="ti ti-search ti-md me-2"></i>
                     <span class="d-none d-md-inline-block text-muted">Search ...</span>
                   </a>
