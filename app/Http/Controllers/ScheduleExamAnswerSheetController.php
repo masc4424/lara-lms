@@ -97,7 +97,7 @@ class ScheduleExamAnswerSheetController extends Controller
         ->addColumn('student', function($row){
             $btn = '';
             if(permissionCheck(['admin_upload_answer_sheet_total_foil_student_button', 'All Permission'])){
-              $btn = $row->total_foil_student.'/'.$row->present_student;
+              $btn = $row->present_student.'/'.$row->total_foil_student;
             }
           return $btn;
         })

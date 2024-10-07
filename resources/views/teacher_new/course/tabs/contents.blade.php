@@ -25,9 +25,11 @@
 
 <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column mt-3">
   <div class="left-button-groups">
-    <a href="{{route('teacher_student_view.course.content',$row->id)}}" class="btn btn-label-primary waves-effect waves-light">
-      <i class="ti ti-eyeglass me-1"></i>Student View
-    </a>
+    @if(permissionCheck(['teacher_course_contents_studentsview_button','All Permission']))
+      <a href="{{route('teacher_student_view.course.content',$row->id)}}" class="btn btn-label-primary waves-effect waves-light">
+        <i class="ti ti-eyeglass me-1"></i>Student View
+      </a>
+    @endif
     <button type="button" class="btn btn-label-primary waves-effect waves-light copy_move_multiple_content" data-action="{{route('teacher.course.copy_content')}}"><i class="ti ti-copy me-1"></i>Copy</button>
     <!-- <button type="button" class="btn btn-label-primary waves-effect waves-light copy_move_multiple_content" data-action="{{route('teacher.course.move_content')}}"><i class="ti ti-arrow-right me-1"></i>Move</button> -->
   </div>
