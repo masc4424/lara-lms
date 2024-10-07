@@ -116,6 +116,14 @@ $client_info = App\ClientModel::getPerInfo();
       max-width: 100%;
       max-height: 100%;
     }
+    @media (max-width: 400px) {
+          .header-master-search {
+                width: 200px !important; 
+            }
+        }
+        .header-master-search {
+            width: 300px; 
+        }
     </style>
   </head>
 
@@ -164,7 +172,7 @@ $client_info = App\ClientModel::getPerInfo();
               <!-- Search -->
               <div class="navbar-nav align-items-center">
                 <div class="nav-item navbar-search-wrapper mb-0">
-                  <a class="nav-item nav-link search-toggler d-flex align-items-center px-0" href="javascript:void(0);">
+                  <a class="nav-item nav-link search-toggler d-flex align-items-center px-0 header-master-search" href="javascript:void(0);">
                     <i class="ti ti-search ti-md me-2"></i>
                     <span class="d-none d-md-inline-block text-muted">{{ __('adminstaticword.search') }}</span>
                   </a>
