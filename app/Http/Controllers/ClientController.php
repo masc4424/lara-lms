@@ -33,6 +33,7 @@ use App\ModuleModel;
 use Carbon\Carbon;
 use App\RoleModel;
 use App\AcademicGroupModel;
+use App\ClientSettingsValueModel;
 use DataTables;
 
 
@@ -316,25 +317,7 @@ class ClientController extends Controller
         // Default file path
         $defaultFile = public_path('images/logo/Frame_15.png');
 
-        // Process logomark
-        $filename1 = $request->file('logomark')
-        ? ImageHelper::file_upload_with_prefix($request->file('logomark'), 'client_logo', 'l1')
-        : ImageHelper::copyDefaultFile($defaultFile, 'client_logo','l1');
-
-        // Process logo_2
-        $filename2 = $request->file('logo_2')
-            ? ImageHelper::file_upload_with_prefix($request->file('logo_2'), 'client_logo', 'l2')
-            : ImageHelper::copyDefaultFile($defaultFile, 'client_logo','l2');
-
-        // Process full_logo
-        $filename3 = $request->file('full_logo')
-            ? ImageHelper::file_upload_with_prefix($request->file('full_logo'), 'client_logo', 'l3')
-            : ImageHelper::copyDefaultFile($defaultFile, 'client_logo','l3');
-
-        // Process fav_icon
-        $filename4 = $request->file('fav_icon')
-            ? ImageHelper::file_upload_with_prefix($request->file('fav_icon'), 'client_logo', 'l4')
-            : ImageHelper::copyDefaultFile($defaultFile, 'client_logo','l4');
+        
     
         $saveData = [
           'parent_client_id'=>Auth::User()->client_id,
@@ -351,10 +334,10 @@ class ClientController extends Controller
  
           // 'primary_color'=>$request->input('primary_color'),
           // 'secondary_color'=>$request->input('secondary_color'),
-          'logomark'=>$filename1,
-          'logo_2'=>$filename2,
-          'full_logo'=>$filename3,
-          'fav_icon'=>$filename4,
+          // 'logomark'=>$filename1,
+          // 'logo_2'=>$filename2,
+          // 'full_logo'=>$filename3,
+          // 'fav_icon'=>$filename4,
           'copyright'=>$request->input('copyright'),
           'completed_step' =>1,
           'created_by'=>Auth::User()->id
@@ -372,8 +355,45 @@ class ClientController extends Controller
             'created_by'  =>  Auth::User()->id,
           ];
           AcademicGroupModel::insertGetId($input);
+
+          $settinginput = [
+            'client_id'   =>  $insertId,
+            'created_by'  =>  Auth::User()->id,
+          ];
+
+          ClientSettingsValueModel::insertGetId($settinginput);
  
           DB::commit();
+
+          // Process logomark
+          $filename1 = $request->file('logomark')
+          ? ImageHelper::file_upload_with_prefix($request->file('logomark'), 'client_logo', 'l1')
+          : ImageHelper::copyDefaultFile($defaultFile, 'client_logo','l1');
+
+          // Process logo_2
+          $filename2 = $request->file('logo_2')
+              ? ImageHelper::file_upload_with_prefix($request->file('logo_2'), 'client_logo', 'l2')
+              : ImageHelper::copyDefaultFile($defaultFile, 'client_logo','l2');
+
+          // Process full_logo
+          $filename3 = $request->file('full_logo')
+              ? ImageHelper::file_upload_with_prefix($request->file('full_logo'), 'client_logo', 'l3')
+              : ImageHelper::copyDefaultFile($defaultFile, 'client_logo','l3');
+
+          // Process fav_icon
+          $filename4 = $request->file('fav_icon')
+            ? ImageHelper::file_upload_with_prefix($request->file('fav_icon'), 'client_logo', 'l4')
+            : ImageHelper::copyDefaultFile($defaultFile, 'client_logo','l4');
+
+            $saveInput =[
+          'logomark' => $filename1,
+          'logo_2' => $filename2,
+          'full_logo'=>$filename3,
+          'fav_icon'=>$filename4,
+        ];
+
+        $insertclientlogo = ClientModel::where('client_id',$insertId)->update($saveInput);
+
           if($request->ajax())
           {
             return true;

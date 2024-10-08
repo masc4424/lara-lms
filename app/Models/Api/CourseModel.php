@@ -344,4 +344,56 @@ class CourseModel extends Model
         $result['pages'] = $data->get();
         return $result;
     }
+
+    public static function getCourseSections($client_id, $user_id, $user_type='s', $course_id)
+    {
+      $results = array();
+      if($user_type=='t')
+      {
+        $results = DB::table('adm_trn_course_user as cu')
+                    ->join('adm_mst_section as sec', 'sec.section_id', '=', 'cu.section_id')
+                    ->join('users as u', 'u.id', '=', 'cu.user_id')
+                    ->leftJoin('adm_tran_course_student as cs', function ($join) {
+                        $join->on('cs.course_id', '=', 'cu.course_id')
+                            ->on('cs.section_id', '=', 'cu.section_id');
+                    })
+                    ->select(
+                        'cu.section_id',
+                        'sec.name as section_name',
+                        DB::raw('COUNT(cs.user_id) as total_students')
+                    )
+                    ->where('cu.client_id',$client_id)
+                    ->where('cu.course_id', $course_id)
+                    ->where('cu.user_id', $user_id)
+                    ->groupBy('cu.section_id', 'cu.course_id', 'sec.name')
+                    ->orderBy('cu.course_user_id','asc')
+                    ->get();
+      }
+      return $results;
+    }
+
+    public static function getCourseStudents($client_id, $user_id, $user_type='s', $course_id)
+    {
+      $results = array();
+      if($user_type=='t')
+      {
+        $results = DB::table('adm_tran_course_student as cs')
+                      ->join('courses as c', 'c.id', 'cs.course_id')
+                      ->join('users as u', 'u.id', 'cs.user_id')
+                      ->join('adm_trn_course_user as cu', 'cu.course_id', 'cs.course_id')
+                      ->join('adm_mst_section as s','s.section_id','cs.section_id')
+                      ->join('adm_tran_program_student as ps', function($join) {
+                            $join->on('ps.user_id', 'cs.user_id')
+                            ->on('c.term_id', 'ps.term_id');
+                          })
+                      ->where('cs.client_id',$client_id)
+                      ->where('cu.course_id', $course_id)
+                      ->where('cu.user_id', $user_id)
+                      ->groupBy('cs.user_id')
+                      ->orderBy('cu.course_user_id','asc')
+                      ->selectRaw("cs.section_id, CONCAT(u.fname, ' ', u.lname) AS student_name,u.email")
+                      ->get();
+      }
+      return $results;
+    }
 }
