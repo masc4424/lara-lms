@@ -72,7 +72,7 @@
       @if(permissionCheck(['course_student_view','All Permission']))
         <li class="nav-item">
             <a href="{{route('course.student',$row->id)}}" class="nav-link {{ Nav::isResource('course-mgt/students') }}" role="tab">
-              Studnts
+              Students
             </a>
         </li>
       @endif

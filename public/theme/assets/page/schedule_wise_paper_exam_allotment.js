@@ -19,8 +19,7 @@ $(function () {
         {data: 'name', name: 'name', width: '15%'},
         {data: 'set_name', name: 'set_name', width: '15%'},
         {data: 'duration', name: 'duration', width: '10%'},
-        {data: 'assign_student', name: 'assign_student', width: '15%'},
-        {data: 'schedule_exam', name: 'schedule_exam', width: '18%'},
+        
         {data: 'assign_teacher', name: 'assign_teacher', width: '15%'},
         {data: 'examination_step_complete', name: 'examination_step_complete', width: '10%'},
         {data: 'is_scheduled_selective_exam_paper', name: 'is_scheduled_selective_exam_paper', width: '10%'},
@@ -57,7 +56,7 @@ $(function () {
           }
         },
         {
-          targets: 7,
+          targets: 5,
           render: function (data, type, full, meta) {
             var $status_number = full['examination_step_complete'];
             var $status = {
@@ -75,7 +74,7 @@ $(function () {
         },
 
         {
-          targets: 8,
+          targets: 6,
           render: function (data, type, full, meta) {
             var $status_number = full['is_scheduled_selective_exam_paper'];
             var $status = {
@@ -91,7 +90,7 @@ $(function () {
           }
         },
         {
-          targets: 9,
+          targets: 7,
           render: function (data, type, full, meta) {
             var $status_number = full['approver_status'];
             var $status = {
@@ -109,7 +108,7 @@ $(function () {
         },
 
         {
-          targets: 10,
+          targets: 8,
           render: function (data, type, full, meta) {
             var $status_number = full['off_line_examination_paper_status'];
             var $status = {
@@ -129,7 +128,7 @@ $(function () {
         },
 
         { 
-          targets: 10, 
+          targets: 8, 
           orderable:  false
         }
       ],

@@ -16,6 +16,7 @@ use App\AcademicStructModel;
 use App\Course;
 use App\CommonModel;
 use App\SectionModel;
+use App\Helpers\ImageHelper;
 
 class AnnouncementsContoller extends Controller
 {
@@ -256,7 +257,8 @@ class AnnouncementsContoller extends Controller
     public function download(Request $request, $id)
     {
       $row = AnnouncementModel::findOrFail($id);
-      if(file_exists(AWS_PATH.'/announcements/'.$row->announcement_file)){
+      if(ImageHelper::file_exists_check('announcements/'.$row->announcement_file)){
+
         $filepath = url("/lms_media/announcements/".$row->announcement_file);
         $headers = array(
           'Content-Type: image/jpeg',

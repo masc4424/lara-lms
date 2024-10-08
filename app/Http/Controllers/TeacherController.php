@@ -18,7 +18,7 @@ use App\AssignExamTeacherStudentMarksModel;
 use App\StudentExaminationModel;
 use App\AssignExamTeacherStudentFeedbackModel;
 
-
+use App\Helpers\ImageHelper;
 
 use DB;
 
@@ -211,12 +211,12 @@ class TeacherController extends Controller
                                                 ->first();
     $this->data['pdf_file'] = '';
     if(!empty($this->data['per_info']->annoted_file)){
-      if(file_exists(AWS_PATH.'/'.$this->data['per_info']->annoted_file)){
+      if(ImageHelper::file_exists_check('/'.$this->data['per_info']->annoted_file)){
         $this->data['pdf_file'] = URL::to('/').AWS_PATH_SHOW.'/'.$this->data['per_info']->annoted_file;
       }
     }
     else if(!empty($this->data['per_info']->all_question_one_file_upload)){
-      if(file_exists(AWS_PATH.'/'.$this->data['per_info']->all_question_one_file_upload)){
+      if(ImageHelper::file_exists_check('/'.$this->data['per_info']->all_question_one_file_upload)){
         $this->data['pdf_file'] = URL::to('/').AWS_PATH_SHOW.'/'.$this->data['per_info']->all_question_one_file_upload;
       }
     }

@@ -91,8 +91,8 @@ class SheetMatrixController extends Controller
         })
        
         ->addColumn('student', function($row){
-              // $btn = $row->total_foil_student.'/'.$row->present_student;
-              $btn = $row->present_student;
+              //$btn = $row->total_foil_student.'/'.$row->present_student;
+              $btn = $row->total_foil_student;
           return $btn;
         })
       

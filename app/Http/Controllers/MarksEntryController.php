@@ -49,6 +49,7 @@ class MarksEntryController extends Controller
     adm_tran_exam_schedule_foil.exam_schedule_foil_id
     ,count(adm_tran_exam_schedule_foil.exam_schedule_foil_id) as total_foil_student
     ,count(aes.assign_exam_student_id) as present_student
+    ,count(aes.all_question_one_file_upload) as num_ans_paper
     ,v.name as venue_name
     ,c.title as course_name
     ,adm_tran_exam_schedule_foil.foil_no
@@ -98,7 +99,7 @@ class MarksEntryController extends Controller
         ->addColumn('student', function($row){
             $btn = '';
             if(permissionCheck(['admin_result_entry_total_foil_student_button', 'All Permission'])){
-              $btn = $row->present_student.'/'.$row->total_foil_student;
+              $btn = $row->num_ans_paper.'/'.$row->present_student.'/'.$row->total_foil_student;
             }
           return $btn;
         })
@@ -167,7 +168,7 @@ class MarksEntryController extends Controller
         ess.registration_no = frqp.registration_no AND es.examination_schedule_id = ess.examination_schedule_id
     JOIN adm_tran_assign_exam_student AS aes
     ON
-        aes.foil_registration_question_papper_id = frqp.foil_registration_question_papper_id
+        aes.foil_registration_question_papper_id = frqp.foil_registration_question_papper_id and aes.all_question_one_file_upload is not null
     JOIN courses AS c
     ON
         c.id = esd.courses_id

@@ -25,6 +25,7 @@ use App\AnnouncementModel;
 use App\Course;
 use App\Terms;
 
+use App\Helpers\ImageHelper;
 
 class CourseAnnouncementController extends Controller
 {
@@ -90,8 +91,8 @@ class CourseAnnouncementController extends Controller
     $row = AnnouncementModel::findOrFail($id);
     $this->data['row'] = $row;
   
-    if(file_exists(AWS_PATH.'/announcements/'.$row->announcement_file)){
-      $filepath = AWS_PATH.'/announcements/'.$row->announcement_file;
+    if(ImageHelper::file_exists_check('announcements/'.$row->announcement_file)){
+      $filepath = 'announcements/'.$row->announcement_file;
 
     
       //return \Response::download($filepath,$row->announcement_file,$headers);
