@@ -44,10 +44,11 @@ class MessagesController extends Controller
     public function index( $id = null)
     {
         $messenger_color = Auth::user()->messenger_color;
-        return view('Chatify::pages.app', [
+        return view(view_admin.'.chat.app', [
             'id' => $id ?? 0,
             'messengerColor' => $messenger_color ? $messenger_color : Chatify::getFallbackColor(),
             'dark_mode' => Auth::user()->dark_mode < 1 ? 'light' : 'dark',
+            'title' => 'Chat',
         ]);
     }
 
@@ -313,7 +314,7 @@ class MessagesController extends Controller
         foreach ($favorites->get() as $favorite) {
             // get user data
             $user = User::where('id', $favorite->favorite_id)->first();
-            $favoritesList .= view('Chatify::layouts.favorite', [
+            $favoritesList .= view(view_admin.'.chat.layouts.favorite', [
                 'user' => $user,
             ]);
         }
@@ -340,7 +341,7 @@ class MessagesController extends Controller
                     ->where('full_name', 'LIKE', "%{$input}%")
                     ->paginate($request->per_page ?? $this->perPage);
         foreach ($records->items() as $record) {
-            $getRecords .= view('Chatify::layouts.listItem', [
+            $getRecords .= view(view_admin.'.chat.layouts.listItem', [
                 'get' => 'search_item',
                 'user' => Chatify::getUserWithAvatar($record),
             ])->render();
@@ -369,7 +370,7 @@ class MessagesController extends Controller
 
         // shared with its template
         for ($i = 0; $i < count($shared); $i++) {
-            $sharedPhotos .= view('Chatify::layouts.listItem', [
+            $sharedPhotos .= view(view_admin.'.chat.layouts.listItem', [
                 'get' => 'sharedPhoto',
                 'image' => Chatify::getAttachmentUrl($shared[$i]),
             ])->render();

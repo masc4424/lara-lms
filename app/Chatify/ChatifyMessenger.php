@@ -184,7 +184,7 @@ class ChatifyMessenger
         if($renderDefaultCard) {
             $data['isSender'] =  false;
         }
-        return view('Chatify::layouts.messageCard', $data)->render();
+        return view(view_admin.'.chat.layouts.messageCard', $data)->render();
     }
 
     /**
@@ -273,7 +273,7 @@ class ChatifyMessenger
                 $lastMessage->created_at = $lastMessage->created_at->toIso8601String();
                 $lastMessage->timeAgo = $lastMessage->created_at->diffForHumans();
             }
-            return view('Chatify::layouts.listItem', [
+            return view(view_admin.'.chat.layouts.listItem', [
                 'get' => 'users',
                 'user' => $this->getUserWithAvatar($user),
                 'lastMessage' => $lastMessage,

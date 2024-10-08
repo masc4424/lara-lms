@@ -3,6 +3,7 @@
  * Global variables
  *-------------------------------------------------------------
  */
+
 var messenger,
   typingTimeout,
   typingNow = 0,
@@ -72,12 +73,12 @@ function routerPush(title, url) {
   return window.history.pushState({}, title || document.title, url);
 }
 function updateSelectedContact(user_id) {
-  $(document).find(".messenger-list-item").removeClass("m-list-active");
+  $(document).find(".messenger-list-item").removeClass("m-list-active active");
   $(document)
     .find(
       ".messenger-list-item[data-contact=" + (user_id || getMessengerId()) + "]"
     )
-    .addClass("m-list-active");
+    .addClass("m-list-active active");
 }
 /**
  *-------------------------------------------------------------
@@ -1329,8 +1330,8 @@ $(document).ready(function () {
 
   // set item active on click
   $("body").on("click", ".messenger-list-item", function () {
-    $(".messenger-list-item").removeClass("m-list-active");
-    $(this).addClass("m-list-active");
+    $(".messenger-list-item").removeClass("m-list-active active");
+    $(this).addClass("m-list-active active");
     const userID = $(this).attr("data-contact");
     routerPush(document.title, `${url}/${userID}`);
     updateSelectedContact(userID);
@@ -1656,10 +1657,10 @@ const observer = new MutationObserver(function (mutations) {
     initClientChannel();
   }
 });
-const config = { subtree: true, childList: true };
+const config_chat = { subtree: true, childList: true };
 
 // start listening to changes
-observer.observe(document, config);
+observer.observe(document, config_chat);
 
 // stop listening to changes
 // observer.disconnect();
