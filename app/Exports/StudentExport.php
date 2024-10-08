@@ -96,7 +96,7 @@ class StudentExport implements FromCollection,WithHeadings,WithEvents
        
 
         $this->selects=$selects;
-        $this->row_count=100;//number of rows that will have the dropdown
+        $this->row_count=1000;//number of rows that will have the dropdown
         $this->column_count=11;//number of columns to be auto sized
     }
 

@@ -8,7 +8,7 @@ use Carbon\Carbon;
 
 class RoutineModel extends Model
 {
-    public static function getClassDetails($user_id, $user_type, $termId=NULL, $semesterId=NULL, $programId=NULL, $page, $limit, $keyword = NULL, $isComplete='no', $isForToday = 'no')
+    public static function getClassDetails($user_id, $user_type, $termId=NULL, $semesterId=NULL, $programId=NULL, $page, $limit, $keyword = NULL, $isComplete=null, $isForToday = null)
     {
       // Get the current date and time
       $currentDate = Carbon::now()->toDateString();

@@ -28,28 +28,41 @@ class CourseCoPoController extends Controller
     public function index(Request $request, $id)
     {
 
+
+
         $this->data['row'] = Course::find($id);
         $this->data['id'] = $id;
          
 
-          $sql_result = DB::table('courses as c')
+        $sql_result = DB::table('courses as c')
         ->join('adm_mst_courses as mc', 'c.mst_courses_id', '=', 'mc.mst_courses_id')
         ->join('adm_mst_university_program_course as upc', function ($join) {
             $join->on('upc.mst_courses_id', '=', 'mc.mst_courses_id')
                 ->where('upc.is_active', '=', 'y');
         })
         ->join('adm_mst_university_program as up', 'up.university_program_id', '=', 'upc.university_program_id')
-        ->join('adm_mst_po_account as poa', 'poa.academic_struct_id', '=', 'up.academic_struct_id')
-        ->join('adm_mst_po as po', function ($join) {
-            $join->on('po.po_id', '=', 'poa.po_id')
-                ->where('po.is_active', '=', 'y');
-        })
+
+
         ->join('adm_mst_po_program as pop', function ($join) {
-            $join->on('pop.po_id', '=', 'po.po_id')
-                ->on('pop.university_program_id', '=', 'up.university_program_id')
+            $join->on('pop.university_program_id', '=', 'up.university_program_id')
                 ->where('pop.is_deleted', '=', 'n');
         })
-        ->join('adm_mst_co as co', function ($join) {
+
+        ->join('adm_mst_po as po', function ($join) {
+            $join->on('po.po_id', '=', 'pop.po_id')
+                ->where('po.is_active', '=', 'y');
+        })
+
+
+        ->Join('adm_mst_po_account as poa', function($join){
+            $join->on('poa.po_id','po.po_id');
+        })
+
+
+
+       
+      
+        ->join('adm_mst_co as co', function ($join){
             $join->on('co.mst_courses_id', '=', 'c.mst_courses_id')
                 ->where('co.is_active', '=', 'y');
         })
@@ -62,9 +75,7 @@ class CourseCoPoController extends Controller
 
         ->where('po.client_id', '=', Auth::User()->client_id)
 
-        ->where('poa.client_id', '=', Auth::User()->client_id)
 
-        ->where('poa.client_id', '=', Auth::User()->client_id)
 
         ->where('c.id', '=', $id)
         ->select(
@@ -154,6 +165,8 @@ class CourseCoPoController extends Controller
 
         if($request->isMethod('post'))
         {
+
+            //dd($request->input());
             $co_po_array = $request->co_po;
             if(isset($co_po_array))
             {
@@ -165,17 +178,33 @@ class CourseCoPoController extends Controller
 
                     foreach ($cos as $co_name => $pos)
                     {
-                        $co = DB::table('adm_mst_co')->where('name', $co_name)->where('client_id', Auth::User()->client_id)->first();
+                        $co = DB::table('adm_mst_co as co')->join('adm_mst_courses as mc','mc.mst_courses_id','co.mst_courses_id')
+                        ->join('courses as c',function($join) use($id){
+                            $join->on('c.mst_courses_id','mc.mst_courses_id')
+                            ->where('c.id',$id);
+                        })
+                        ->where('co.name', $co_name)->where('co.client_id', Auth::User()->client_id)->select('co.*')->first();
                         $co_id = $co->co_id;
 
                         foreach($pos as $po_name => $points)
                         {
-                           $po = DB::table('adm_mst_po')->where('name', $po_name)->where('client_id', Auth::User()->client_id)->first();
+                           $po = DB::table('adm_mst_po')
+                           ->join('adm_mst_po_program as pop',function($join) use($university_program_id){
+                            $join->on('adm_mst_po.po_id','pop.po_id')
+                            ->where('pop.university_program_id',$university_program_id);
+
+                           })
+                           ->where('adm_mst_po.name', $po_name)->where('adm_mst_po.client_id', Auth::User()->client_id)->select('adm_mst_po.*','pop.po_program_id')->first();
                            $po_id = $po->po_id;
 
-                           $po_program = DB::table('adm_mst_po_program')->where('university_program_id', $university_program_id)->where('client_id', Auth::User()->client_id)
-                                        ->where('po_id', $po_id)->first();
-                            $po_program_id = $po_program->po_program_id;
+                           
+
+                           /*$po_program = DB::table('adm_mst_po_program')->where('university_program_id', $university_program_id)->where('client_id', Auth::User()->client_id)
+                                        ->where('po_id', $po_id)->first();*/
+                                     
+
+
+                            $po_program_id = $po->po_program_id;
 
                            $coPo = DB::table('adm_mst_co_po')->where('co_id', $co_id)
                                      ->where('po_program_id', $po_program_id)
@@ -238,24 +267,35 @@ class CourseCoPoController extends Controller
 
          
 
-          $sql_result = DB::table('courses as c')
+        $sql_result = DB::table('courses as c')
         ->join('adm_mst_courses as mc', 'c.mst_courses_id', '=', 'mc.mst_courses_id')
         ->join('adm_mst_university_program_course as upc', function ($join) {
             $join->on('upc.mst_courses_id', '=', 'mc.mst_courses_id')
                 ->where('upc.is_active', '=', 'y');
         })
         ->join('adm_mst_university_program as up', 'up.university_program_id', '=', 'upc.university_program_id')
-        ->join('adm_mst_po_account as poa', 'poa.academic_struct_id', '=', 'up.academic_struct_id')
-        ->join('adm_mst_po as po', function ($join) {
-            $join->on('po.po_id', '=', 'poa.po_id')
-                ->where('po.is_active', '=', 'y');
-        })
+
+
         ->join('adm_mst_po_program as pop', function ($join) {
-            $join->on('pop.po_id', '=', 'po.po_id')
-                ->on('pop.university_program_id', '=', 'up.university_program_id')
+            $join->on('pop.university_program_id', '=', 'up.university_program_id')
                 ->where('pop.is_deleted', '=', 'n');
         })
-        ->join('adm_mst_co as co', function ($join) {
+
+        ->join('adm_mst_po as po', function ($join) {
+            $join->on('po.po_id', '=', 'pop.po_id')
+                ->where('po.is_active', '=', 'y');
+        })
+
+
+        ->Join('adm_mst_po_account as poa', function($join){
+            $join->on('poa.po_id','po.po_id');
+        })
+
+
+
+       
+      
+        ->join('adm_mst_co as co', function ($join){
             $join->on('co.mst_courses_id', '=', 'c.mst_courses_id')
                 ->where('co.is_active', '=', 'y');
         })
@@ -268,10 +308,7 @@ class CourseCoPoController extends Controller
 
         ->where('po.client_id', '=', Auth::User()->client_id)
 
-        ->where('poa.client_id', '=', Auth::User()->client_id)
-
-        ->where('poa.client_id', '=', Auth::User()->client_id)
-
+        
         ->where('c.id', '=', $id)
 
 

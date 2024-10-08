@@ -745,7 +745,7 @@ class QuestionController extends Controller
           foreach($co_array as $co)
           {
             $saveCOData[] = array(
-              'co_id' => $btl,
+              'co_id' => $co,
               'courses_id' => $value,
               'question_id' => $insertId,
               'created_by'=>Auth::User()->id
@@ -1213,7 +1213,7 @@ class QuestionController extends Controller
           foreach($co_array as $co)
           {
             $saveCOData[] = array(
-              'co_id' => $btl,
+              'co_id' => $co,
               'courses_id' => $value,
               'question_id' => $question_id,
               'created_by'=>Auth::User()->id
