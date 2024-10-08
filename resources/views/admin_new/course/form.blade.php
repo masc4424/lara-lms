@@ -241,9 +241,14 @@ $(document).on('click', '.img-upload', function() {
 var studentViewUrl = "{{route('teacher_student_view.course.content',$row->id)}}";
 $(document).on('click', '.student_view', function() {
   var section_id = $("#section_id").val();
-  if(section_id != "")
+  if(typeof section_id !== 'undefined' && section_id !== "")
   {
     var newurl = studentViewUrl + '/' + section_id;
+    window.location.href = newurl;
+  }
+  else
+  {
+    var newurl = studentViewUrl;
     window.location.href = newurl;
   }
 });
