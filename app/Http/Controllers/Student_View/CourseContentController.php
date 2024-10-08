@@ -23,7 +23,7 @@ use App\Models\PollContentModel;
 class CourseContentController extends Controller
 {
 
-  public function content(Request $request, $id, $sec_id)
+  public function content(Request $request, $id, $sec_id = null)
   {
     $userId = Course::randCourseStudent($id);
     $course = Course::find($id);
