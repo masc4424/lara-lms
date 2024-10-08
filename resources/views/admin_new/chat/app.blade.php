@@ -50,17 +50,27 @@
         <div class="m-body contacts-container sidebar-body">
            {{-- Lists [Users/Group] --}}
            {{-- ---------------- [ User Tab ] ---------------- --}}
+
+           <hr class="container-m-nx m-0">
+           <div class="chat-contact-list-item-title">
+                        <h5 class="text-primary mb-0 px-4 pt-3 pb-2">Chats</h5>
+                      </div>
            <div class="show messenger-tab users-tab app-scroll" data-view="users">
                {{-- Favorites --}}
-               <div class="favorites-section">
+               <div class="favorites-section" style="display:none;">
                 <p class="messenger-title"><span>Favorites</span></p>
                 <div class="messenger-favorites app-scroll-hidden"></div>
                </div>
+               
                {{-- Saved Messages --}}
-               <p class="messenger-title"><span>Your Space</span></p>
-               {!! view(view_admin.'.chat.layouts.listItem', ['get' => 'saved']) !!}
+           {{--    <p class="messenger-title"><span>Your Space</span></p>
+               {!! view(view_admin.'.chat.layouts.listItem', ['get' => 'saved']) !!}  !--}}
                {{-- Contact --}}
-               <p class="messenger-title"><span>All Messages</span></p>
+              {{-- <p class="messenger-title"><span>All Messages</span></p>  !--}}
+
+               
+
+
                <div class="listOfContacts" style="width: 100%;position: relative;"></div>
            </div>
              {{-- ---------------- [ Search Tab ] ---------------- --}}
@@ -68,7 +78,7 @@
                 {{-- items --}}
                 <p class="messenger-title"><span>Search</span></p>
                 <div class="search-records">
-                    <p class="message-hint center-el"><span>Type to search..</span></p>
+                    <p class="message-hint center-el search-left-msg"><span>No more chats found. Please search a person to start a new conversation.</span></p>
                 </div>
              </div>
         </div>
@@ -88,8 +98,8 @@
                 </div>
                 {{-- header buttons --}}
                 <nav class="m-header-right">
-                    <a href="#" class="add-to-favorite"><i class="fas fa-star"></i></a>
-                    <a href="{{ route('admin.index') }}"><i class="fas fa-home"></i></a>
+                 {{--   <a href="#" class="add-to-favorite"><i class="fas fa-star"></i></a>
+                    <a href="{{ route('admin.index') }}"><i class="fas fa-home"></i></a> !--}}
                     <a href="#" class="show-infoSide"><i class="fas fa-info-circle"></i></a>
                 </nav>
             </nav>
@@ -104,7 +114,7 @@
         {{-- Messaging area --}}
         <div class="m-body messages-container app-scroll">
             <div class="messages">
-                <p class="message-hint center-el"><span>Please select a chat to start messaging</span></p>
+                <p class="message-hint center-el search-middle-msg"><span>Kickstart your conversations by searching the  person in the left panel !</span></p>
             </div>
             {{-- Typing indicator --}}
             <div class="typing-indicator">
@@ -124,7 +134,7 @@
         @include(view_admin.'.chat.layouts.sendForm')
     </div>
     {{-- ---------------------- Info side ---------------------- --}}
-    <div class="messenger-infoView app-scroll">
+    <div class="messenger-infoView app-scroll" style="display: none;">
         {{-- nav actions --}}
         <nav>
             <p>User Details</p>

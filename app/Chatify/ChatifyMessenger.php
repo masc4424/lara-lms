@@ -178,13 +178,14 @@ class ChatifyMessenger
      */
     public function messageCard($data, $renderDefaultCard = false)
     {
+        $view_folder = $this->chat_view_folder();
         if (!$data) {
             return '';
         }
         if($renderDefaultCard) {
             $data['isSender'] =  false;
         }
-        return view(view_admin.'.chat.layouts.messageCard', $data)->render();
+        return view($view_folder.'.chat.layouts.messageCard', $data)->render();
     }
 
     /**
@@ -264,6 +265,7 @@ class ChatifyMessenger
      */
     public function getContactItem($user)
     {
+        $view_folder = $this->chat_view_folder();
         try {
             // get last message
             $lastMessage = $this->getLastMessageQuery($user->id);
@@ -273,7 +275,7 @@ class ChatifyMessenger
                 $lastMessage->created_at = $lastMessage->created_at->toIso8601String();
                 $lastMessage->timeAgo = $lastMessage->created_at->diffForHumans();
             }
-            return view(view_admin.'.chat.layouts.listItem', [
+            return view($view_folder.'.chat.layouts.listItem', [
                 'get' => 'users',
                 'user' => $this->getUserWithAvatar($user),
                 'lastMessage' => $lastMessage,
@@ -441,5 +443,22 @@ class ChatifyMessenger
     public function getAttachmentUrl($attachment_name)
     {
         return self::storage()->url(config('chatify.attachments.folder') . '/' . $attachment_name);
+    }
+
+    public function chat_view_folder()
+    {
+        if(Auth::user()->user_type == 't')
+        {
+            $chat_view = 'teacher_new';
+        }
+        else if(Auth::user()->user_type == 's')
+        {
+            $chat_view = 'student_new';
+        }
+        else
+        {
+            $chat_view = 'admin_new';
+        }
+        return $chat_view;
     }
 }

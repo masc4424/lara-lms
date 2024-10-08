@@ -119,11 +119,9 @@ body {
   min-width: 200px;
   overflow: auto;
 }
-.messenger-listView .m-header {
-  height: var(--listView-header-height);
-}
+
 .messenger-listView .m-header > nav {
-  padding: var(--headers-padding);
+  padding: 9px;
 }
 .messenger-messagingView {
   display: flex;
@@ -155,7 +153,7 @@ body {
 .m-header-messaging {
   position: relative;
   background: #fff;
-  box-shadow: 0px 5px 6px rgba(0, 0, 0, 0.06);
+/*  box-shadow: 0px 5px 6px rgba(0, 0, 0, 0.06);*/
 }
 .m-header svg {
   color: var(--primary-color);
@@ -198,7 +196,7 @@ body {
 }
 .messenger-tab {
   overflow: auto;
-  height: calc(100vh - var(--listView-header-height) - 2px);
+/*  height: calc(100vh - var(--listView-header-height) - 2px);*/
   display: none;
   position: relative;
 }
@@ -244,15 +242,15 @@ body {
   border-color: var(--primary-color) !important;
 }
 .messenger-list-item td {
-  padding: 10px;
+  padding: 1px;
 }
 .messenger-list-item tr > td:first-child {
   padding-right: 0;
   width: 55px;
 }
 .messenger-list-item td p {
-  margin-bottom: 4px;
-  font-size: 14px;
+  margin-bottom: 0px;
+  font-size: 12px;
 }
 .messenger-list-item td p span {
   float: right;
@@ -340,7 +338,7 @@ body {
 .messenger-title {
   position: relative;
   margin: 0;
-  padding: 10px !important;
+  padding: 0px !important;
   text-transform: capitalize;
   font-size: 12px;
   text-align: center;
@@ -522,7 +520,7 @@ body {
   color: #ff0000 !important;
 }
 .messenger-sendCard .send-button svg {
-  color: var(--primary-color);
+  color: #ffffff;
 }
 .listView-x,
 .show-listView {
@@ -535,6 +533,7 @@ body {
   border-radius: 8px;
   padding-left: 8px;
   padding-right: 8px;
+  width: 97%;
 }
 .messenger-sendCard form {
   width: 100%;
@@ -1167,4 +1166,100 @@ div.loadingPlaceholder-date {
 .emoji-picker__emojis::-webkit-scrollbar-thumb {
   border-radius: 4px;
   background: transparent;
+}
+/*
+*****************************************
+* new css
+*****************************************
+*/
+.app-chat .app-chat-contacts .sidebar-body .chat-contact-list-item {
+    /*display: flex;
+    justify-content: space-between;*/
+    margin: 0.25rem 0.30rem;
+    border-radius: 0.375rem;
+    cursor: pointer; 
+    }
+    .messenger-list-item {
+     width: 96% !important; 
+}
+.input-group > .chat-search-input {
+    position: relative;
+    flex: 1 1 auto;
+    width: 1%;
+    min-width: 0;
+}
+.chat-search-input {
+    display: block;
+    width: 100%;
+    padding: 0.422rem 0.875rem;
+    font-size: 0.9375rem;
+    font-weight: 400;
+    line-height: 1.5;
+    color: #6f6b7d;
+    background-color: #fff;
+    background-clip: padding-box;
+    border: 1px solid #dbdade;
+    appearance: none;
+    border-radius: 0.375rem;
+    transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+}
+.input-group.rounded-pill .input-group-text, .input-group.rounded-pill .form-control .chat-search-input {
+    border-radius: 50rem;
+}
+
+.messenger-list-item .avatar-initial {
+    width: 35px !important;
+    height: 35px !important;
+    margin-left: 5px;
+}
+.messenger-list-item td {
+    padding: 1px;
+}
+.messenger-list-item td p {
+    margin-top: 5px;
+}
+span.contact-item-time {
+    margin-right: 4px;
+}
+.listOfContacts {
+    max-height: 259px;
+}
+button.send-button.rounded-pill {
+    color: #fff !important;
+    background-color: #685dd8 !important;
+    border-color: #685dd8 !important;
+}
+.av-m {
+    width: 35px;
+    height: 35px;
+    margin-left: 5px;
+}
+.search-tab
+{
+   height: calc(100vh - var(--listView-header-height) - 2px);
+}
+
+.center-el.search-left-msg {
+    position: absolute;
+    left: 8%;
+    top: 20%;
+    transform: translate(-5%, -5%);
+}
+
+.center-el.search-left-msg span{
+    background: #ffffff;
+}
+.center-el.search-middle-msg span{
+    background: none;
+}
+
+.center-el.empty-contact-list {
+    position: relative;
+    left: 0;
+    top: 0;
+    transform: none;
+    margin-top: 32px;
+}
+.center-el.empty-contact-list span{
+    background: none;
 }

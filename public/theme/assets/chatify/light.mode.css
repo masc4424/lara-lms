@@ -14,10 +14,7 @@
 .messenger {
     background: var(--primary-bg-color);
 }
-.messenger-listView {
-    background: var(--primary-bg-color);
-    border: 1px solid var(--border-color);
-}
+
 .messenger-listView-tabs {
     border-bottom: 1px solid var(--border-color);
 }

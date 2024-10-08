@@ -15,4 +15,4 @@
     window.chatify.allAllowedExtensions = chatify.allowedImages.concat(chatify.allowedFiles);
 </script>
 <script src="{{ asset('js/chatify/utils.js') }}"></script>
-<script src="{{ asset('js/chatify/code.js') }}"></script>
+<script src="{{ asset(theme.'assets/chatify/code.js') }}"></script>

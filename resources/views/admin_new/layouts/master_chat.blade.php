@@ -185,41 +185,7 @@ $client_info = App\ClientModel::getPerInfo();
 
 
 
-    .app-chat .app-chat-contacts .sidebar-body .chat-contact-list-item {
-    display: flex;
-    justify-content: space-between;
-    padding: 0.5rem 0.75rem;
-    margin: 0.25rem 0.75rem;
-    border-radius: 0.375rem;
-    cursor: pointer;
-    }
-    .messenger-list-item {
-     width: auto !important; 
-}
-.input-group > .chat-search-input {
-    position: relative;
-    flex: 1 1 auto;
-    width: 1%;
-    min-width: 0;
-}
-.chat-search-input {
-    display: block;
-    width: 100%;
-    padding: 0.422rem 0.875rem;
-    font-size: 0.9375rem;
-    font-weight: 400;
-    line-height: 1.5;
-    color: #6f6b7d;
-    background-color: #fff;
-    background-clip: padding-box;
-    border: 1px solid #dbdade;
-    appearance: none;
-    border-radius: 0.375rem;
-    transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
-}
-.input-group.rounded-pill .input-group-text, .input-group.rounded-pill .form-control .chat-search-input {
-    border-radius: 50rem;
-}
+    
     </style>
     @yield('stylesheets')
   </head>
@@ -508,7 +474,7 @@ $client_info = App\ClientModel::getPerInfo();
             <div class="container-xxl flex-grow-1 container-p-y">
 
 
-              <!-- Main content -->
+              
                 <div class="row">
                   <div class="col-12">
                     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
@@ -517,7 +483,7 @@ $client_info = App\ClientModel::getPerInfo();
                   </div>
                 </div>
 
-
+                <!-- Main content -->
                 @yield('body')
 
             </div>
