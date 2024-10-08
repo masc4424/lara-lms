@@ -31,7 +31,7 @@ class SetAwsPath
                 $client_settings = DB::table('adm_client_settings_value')
                     ->where('client_id', auth()->guard('api')->user()->client_id)
                     ->first();
-                $USE_S3 = $client_settings->enable_s3_configuration;
+                    $USE_S3 = isset($client_settings->enable_s3_configuration) ? $client_settings->enable_s3_configuration : 'n';
                 define('AWS_PATH_SHOW', ($USE_S3 == 'y') ? $gsetting->aws_url.'/'.$gsetting->aws_sub_bucket : URL::to('lms_media'));
             } else {
                 define('AWS_PATH_SHOW', URL::to('lms_media'));
@@ -42,7 +42,7 @@ class SetAwsPath
                 $client_settings = DB::table('adm_client_settings_value')
                     ->where('client_id', Auth::user()->client_id)
                     ->first();
-                $USE_S3 = $client_settings->enable_s3_configuration;
+                    $USE_S3 = isset($client_settings->enable_s3_configuration) ? $client_settings->enable_s3_configuration : 'n';
                 define('AWS_PATH_SHOW', ($USE_S3 == 'y') ? $gsetting->aws_url.'/'.$gsetting->aws_sub_bucket : URL::to('lms_media'));
             } else {
                 define('AWS_PATH_SHOW', URL::to('lms_media'));

@@ -155,7 +155,7 @@
 
           <div class="col-md-4">
             <div class="form-group mb-3">
-              <label class="form-label">bloom's Taxonomy Level :</label>
+              <label class="form-label">Bloom's Taxonomy Level :</label>
               <select class="form-select select2" id="btl_{{$course_difficulty_key+1}}" name="btl[{{$course_difficulty_key+1}}][]" data-row="{{$course_difficulty_key+1}}" multiple data-placeholder="No Data Selected">
                 @foreach($btl_array[$course_difficulty_key] as $value)
                 <option value="{{$value->blooms_taxonomy_level_id}}" @if(!empty($value->question_btl_tagging_id)) selected @endif>{{$value->name}}</option>
