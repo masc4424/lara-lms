@@ -111,9 +111,13 @@ class CourseModel extends Model
         ->join('adm_mst_courses as mc','mc.mst_courses_id','t1.mst_courses_id')
         ->join('adm_mst_university_program_course as upc','upc.mst_courses_id','mc.mst_courses_id')
         ->join('adm_mst_university_program as up','up.university_program_id','upc.university_program_id')
+        ->join('adm_tran_course_student as cs','cs.course_id','t1.id')
         ->where('t1.user_id', $userId)
         ->groupBy('t1.id')
-        ->select('t1.*', 'up.university_program_id','up.name as university_program_name','t.term_name');
+
+        ->select('t1.*', 'up.university_program_id','up.name as university_program_name','t.term_name',
+          DB::raw('count(cs.course_student_id) AS total_student')
+        );
         if($termId) {
             $results = $results->where('t1.term_id',$termId);
         }

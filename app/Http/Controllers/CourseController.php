@@ -74,6 +74,7 @@ use App\AwardModel;
 use App\CommonModel;
 use App\Models\UniversityProgramCourseModel;
 
+use App\Helpers\ImageHelper;
 
 class CourseController extends Controller
 {
@@ -178,7 +179,8 @@ class CourseController extends Controller
                 foreach($instructors as $value)
                 {
                   $instructor = explode('-',$value);
-                  if(!empty($instructor[2]) && file_exists(AWS_PATH.'/profile_img/'.$instructor[2]))
+
+                  if(!empty($instructor[2]) && ImageHelper::file_exists_check('profile_img/'.$instructor[2]))
                   {
                     $image_path = AWS_PATH_SHOW.'/profile_img/'.$instructor[2];
                     $btn .= '<div class="avatar avatar-sm" data-bs-toggle="tooltip" data-popup="tooltip-custom" data-bs-placement="top" class="avatar pull-up" aria-label="'.$instructor[1].'" data-bs-original-title="'.$instructor[1].'"><img src="'.$image_path.'" alt="Avatar" class="rounded-circle pull-up"></div>';
@@ -914,20 +916,9 @@ class CourseController extends Controller
             // Start Preview limages//
             if($request->hasFile('preview_image')) {
             $file = $request->file('preview_image');
-            // File extension
-            $extension = $file->getClientOriginalExtension();
-            // File Name
-            $filename = time().'.'.$extension;
-            // File upload location
-            $location = AWS_PATH.'/course/';
-            // Upload file
-            $file->move($location,$filename);
-            // Remove if file exist
-            if(!empty($data->preview_image)){
-              if(file_exists(AWS_PATH.'/course/'.$data->preview_image)){
-                  unlink(AWS_PATH.'/course/'.$data->preview_image);
-              }
-            }
+
+            $filename = ImageHelper::file_upload($file,'course',$data->preview_image);
+
             $input['preview_image'] = $filename;
           }
           // End Preview images //
@@ -1151,7 +1142,7 @@ class CourseController extends Controller
     $this->data['program_list'] = UniversityProgramModel::getClientProgram();
     $this->data['section_list'] = SectionModel::getClientSection();
 
-    $this->data['title'] = 'Students';
+    $this->data['title'] = __('adminstaticword.Students');
     $this->data['custom_js'] = 'course_students.js';
     $this->data['tab_content'] = view(view_admin.'.course.tabs.students', $this->data)->render();
     return view(view_admin.'.course.form', $this->data);

@@ -29,6 +29,7 @@ use App\Models\VenueModel;
 use App\CommonModel;
 use App\HolyDayCalendar;
 
+use App\Helpers\ImageHelper;
 
 class RoutineController extends Controller
 {
@@ -430,6 +431,9 @@ class RoutineController extends Controller
   }
 
 
+  
+
+
 
 
 
@@ -566,7 +570,6 @@ class RoutineController extends Controller
     $AWS_PATH_SHOW = AWS_PATH_SHOW;
     // dd($AWS_PATH_SHOW);
     $AWS_PATH = AWS_PATH;
-    // dd($AWS_PATH);
 
     if(!permissionCheck(['routine_schedule','All Permission'])){
       return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
@@ -631,7 +634,7 @@ class RoutineController extends Controller
       return DataTables::of($shedule_list)
             ->addIndexColumn()
             ->addColumn('teacher', function($row){
-              if((isset($row->teacher_image)) && ($row->teacher_image != "") && (file_exists(AWS_PATH.'/profile_img/'.$row->teacher_image))) {
+              if((isset($row->teacher_image)) && ($row->teacher_image != "") && (ImageHelper::file_exists_check('profile_img/'.$row->teacher_image))) {
                 $image_path = '<img src="'.AWS_PATH_SHOW.'/profile_img/'.$row->teacher_image.'" alt="Avatar" class="rounded-circle">';
               } else {
                 $shortname = strtoupper(substr($row->teacher, 0, 1));

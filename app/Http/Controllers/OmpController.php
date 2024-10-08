@@ -24,7 +24,7 @@ Use App\OMPModel;
 use App\Course;
 use App\Terms;
 
-
+use App\Helpers\ImageHelper;
 class OmpController extends Controller
 {
   public function __construct()
@@ -247,9 +247,8 @@ class OmpController extends Controller
           // Remove if file exist
           $announcement_file = $data->announcement_file;
           if(!empty($announcement_file)){
-            if(file_exists(AWS_PATH.'/announcements/'.$announcement_file)){
-                unlink(AWS_PATH.'/announcements/'.$announcement_file);
-            }
+            if(ImageHelper::file_exists_check('announcements/'.$announcement_file)){
+              ImageHelper::file_remove('announcements',$announcement_file);            }
           }
 					$old_data = $data;
 					$data->delete();

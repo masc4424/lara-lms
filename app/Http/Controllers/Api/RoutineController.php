@@ -12,6 +12,9 @@ use DB;
 use Validator;
 use App\Models\Api\RoutineModel;
 
+use App\Helpers\ImageHelper;
+
+
 class RoutineController extends BaseController
 {
 
@@ -44,7 +47,7 @@ class RoutineController extends BaseController
 			$this->data['numberOfPages'] =  ceil($result['total_record']/$limit);
 			foreach($result['classes'] as $class)
 			{
-				$teacher_image = (!empty($class->teacher_image) && file_exists(AWS_PATH.'/profile_img/'.$class->teacher_image)) ? URL::to('').AWS_PATH_SHOW.'/profile_img/'.$class->teacher_image : NULL;
+				$teacher_image = (!empty($class->teacher_image) && ImageHelper::file_exists_check('profile_img/'.$class->teacher_image)) ? AWS_PATH_SHOW.'/profile_img/'.$class->teacher_image : NULL;
 				$this->data['classList'][] = array(
 					"termId" => (int)$class->term_id,
 					"termName" => $class->term_name,
@@ -98,8 +101,8 @@ class RoutineController extends BaseController
         $result_data = array();
         foreach($result as $student)
         {
-          if($student->user_img && file_exists(AWS_PATH.'/profile_img/'.$student->user_img)) {
-            $user_img = URL::to('').AWS_PATH_SHOW.'/profile_img/'.$student->user_img;
+          if($student->user_img && ImageHelper::file_exists_check('profile_img/'.$student->user_img)) {
+            $user_img = AWS_PATH_SHOW.'/profile_img/'.$student->user_img;
           } else {
             $user_img = NULL;
           }

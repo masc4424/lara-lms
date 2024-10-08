@@ -17,6 +17,8 @@ use App\Models\Api\ExaminationModel;
 use App\Models\Api\UniversityProgramModel;
 use App\Terms;
 
+use App\Helpers\ImageHelper;
+
 class HomeController extends BaseController
 {
 
@@ -41,7 +43,7 @@ class HomeController extends BaseController
 			$this->data = [
 				'projectTitle' => $defaultSettings->project_title,
 				'copyRightText' => $defaultSettings->cpy_txt,
-				'clientLogo' => (!empty($clientInfo->logo_2) && file_exists(AWS_PATH.'/client_logo/'.$clientInfo->logo_2)) ? URL::to('').AWS_PATH_SHOW.'/client_logo/'.$clientInfo->logo_2 : NULL,
+				'clientLogo' => (!empty($clientInfo->logo_2) && ImageHelper::file_exists_check('client_logo/'.$clientInfo->logo_2)) ? AWS_PATH_SHOW.'/client_logo/'.$clientInfo->logo_2 : NULL,
 				'defaultLogo' => (!empty($defaultSettings->logo) && file_exists(public_path().'/images/logo/'.$defaultSettings->logo)) ? URL::to('').'/images/logo/'.$defaultSettings->logo : NULL
 			];
 			return $this->sendResponse($this->data,'', 'array');
@@ -59,7 +61,7 @@ class HomeController extends BaseController
 		}
 		try {
 			$user = Auth::user();
-			$user_img = (!empty($user->user_img) && file_exists(AWS_PATH.'/profile_img/'.$user->user_img)) ? URL::to('').AWS_PATH_SHOW.'/profile_img/'.$user->user_img : NULL;
+			$user_img = (!empty($user->user_img) && ImageHelper::file_exists_check('profile_img/'.$user->user_img)) ? AWS_PATH_SHOW.'/profile_img/'.$user->user_img : NULL;
 			$this->data = [
 				'user_id' => $user->id,
 				'fname' => $user->fname,
@@ -159,12 +161,12 @@ class HomeController extends BaseController
 			$limit = $request->has('limit') ? $request->get('limit') : 5;
 			$keyword = NULL;
 			$isComplete = $request->has('isComplete') ? $request->get('isComplete') : 'no';
-      $isForToday = $request->has('isForToday') ? $request->get('isForToday') : 'no';
+      $isForToday = 'yes'; //$request->has('isForToday') ? $request->get('isForToday') : 'no'; As discussed with Abir. code is commented
 			$result = RoutineModel::getClassDetails(Auth::user()->id, Auth::user()->user_type, $termId, $semesterId, $programId, $page, $limit, $keyword, $isComplete, $isForToday);
 			$this->data = array();
 			foreach($result['classes'] as $class)
 			{
-				$teacher_image = (!empty($class->teacher_image) && file_exists(AWS_PATH.'/profile_img/'.$class->teacher_image)) ? URL::to('').AWS_PATH_SHOW.'/profile_img/'.$class->teacher_image : NULL;
+				$teacher_image = (!empty($class->teacher_image) && ImageHelper::file_exists_check('profile_img/'.$class->teacher_image)) ? AWS_PATH_SHOW.'/profile_img/'.$class->teacher_image : NULL;
 				$this->data[] = array(
 					"termId" => (int)$class->term_id,
 					"termName" => $class->term_name,
@@ -275,8 +277,8 @@ class HomeController extends BaseController
 					foreach($teacher_ids as $tid){
 						$teacherDetails[$i]['name'] = $teacher_names[$i];
 						if(isset($instructor_images[$i]) && !empty($instructor_images[$i])){
-							if(file_exists(AWS_PATH.'/profile_img/'.$instructor_images[$i])) {
-								$user_img = URL::to('').AWS_PATH_SHOW.'/profile_img/'.$instructor_images[$i];
+							if(ImageHelper::file_exists_check('profile_img/'.$instructor_images[$i])) {
+								$user_img = AWS_PATH_SHOW.'/profile_img/'.$instructor_images[$i];
 							} else {
 								$user_img = NULL;
 							}
@@ -290,8 +292,8 @@ class HomeController extends BaseController
 					if(is_null($val->preview_image)){
 						$preview_image = NULL;
 					} else {
-						if(file_exists(AWS_PATH.'/course/'.$val->preview_image)) {
-							$preview_image = URL::to('').AWS_PATH_SHOW.'/course/'.$val->preview_image;
+						if(ImageHelper::file_exists_check('course/'.$val->preview_image)) {
+							$preview_image = AWS_PATH_SHOW.'/course/'.$val->preview_image;
 						} else {
 							$preview_image = NULL;
 						}
@@ -331,7 +333,8 @@ class HomeController extends BaseController
             "total_read_performance_percentage" => (($val->total_read_performance_percentage) ? (string)$val->total_read_performance_percentage : NULL),
             "preview_image" => $preview_image,
             "teacherDetails" => $teacherDetails,
-            "sectionDetails" => $sectionDetails
+            "sectionDetails" => $sectionDetails,
+            "totalStudent" => isset($val->total_student) && !empty($val->total_student) ? (int)$val->total_student : null
 					];		
 				}
 			}			

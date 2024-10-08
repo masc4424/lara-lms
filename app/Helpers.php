@@ -178,7 +178,7 @@
         {
             $html = '';
             $settings = ClientSettingsValueModel::where('client_id',Auth::user()->client_id)->first();
-            if(!empty($settings) && !empty($settings->user_profile_default_image) && file_exists(AWS_PATH . '/user_profile_default_image/' . $settings->user_profile_default_image))
+            if(!empty($settings) && !empty($settings->user_profile_default_image) && App\Helpers\ImageHelper::file_exists_check( 'user_profile_default_image/' . $settings->user_profile_default_image))
             {
                 $img = AWS_PATH_SHOW . '/user_profile_default_image/' . $settings->user_profile_default_image;
                 $html .= '<img src="'.$img.'" alt="user-avatar" class="d-block '.$external_class.' rounded" id="'.$id.'">';
@@ -187,11 +187,7 @@
             {
                  $img = Avatar::create($short_name)->toBase64();
                  $html .= '<img src="'.$img.'" alt="user-avatar" class="d-block '.$external_class.' rounded" id="uploadedAvatar">';
-               // $img = AWS_PATH_SHOW . '/default_image/user.png';
-
-               // $img = url('images/default/user.png');
-
-               // $html .= '<img src="'.$img.'" alt="user-avatar" class="d-block '.$external_class.' rounded" id="'.$id.'">';
+               
             }
             return $html;
         }catch(\Exception $e){
@@ -206,7 +202,7 @@
         {
             $html = '';
             $settings = ClientSettingsValueModel::where('client_id',Auth::user()->client_id)->first();
-            if(!empty($settings) && !empty($settings->course_default_image) && file_exists(AWS_PATH . '/course_default_image/' . $settings->course_default_image))
+            if(!empty($settings) && !empty($settings->course_default_image) && App\Helpers\ImageHelper::file_exists_check( 'course_default_image/' . $settings->course_default_image))
             {
                 $img = AWS_PATH_SHOW . '/course_default_image/' . $settings->course_default_image;
                 $html .= '<img src="'.$img.'" alt="course-avatar" class="'.$external_class.' rounded" id="'.$id.'">';

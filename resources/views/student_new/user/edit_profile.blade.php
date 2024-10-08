@@ -47,7 +47,7 @@
             <h6>{{__('adminstaticword.Profile')}} {{__('adminstaticword.details')}}</h6>
           </div>
           <div class="d-flex align-items-start align-items-sm-center gap-4">
-            @if(!empty($row->user_img) && file_exists(AWS_PATH.'/profile_img/'.$row->user_img))
+            @if(!empty($row->user_img) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$row->user_img))
               <img src="{{AWS_PATH_SHOW}}/profile_img/{{$row->user_img}}" alt="user-avatar" class="d-block w-px-100 h-px-100 rounded" id="uploadedAvatar">
             @else
           {{-- <img src="{{ Avatar::create($row->short_name)->toBase64() }}" alt="user-avatar" class="d-block w-px-100 h-px-100 rounded" id="uploadedAvatar"> !--}}

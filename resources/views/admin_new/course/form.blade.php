@@ -72,7 +72,7 @@
       @if(permissionCheck(['course_student_view','All Permission']))
         <li class="nav-item">
             <a href="{{route('course.student',$row->id)}}" class="nav-link {{ Nav::isResource('course-mgt/students') }}" role="tab">
-              Studnts
+              Students
             </a>
         </li>
       @endif
@@ -241,9 +241,14 @@ $(document).on('click', '.img-upload', function() {
 var studentViewUrl = "{{route('teacher_student_view.course.content',$row->id)}}";
 $(document).on('click', '.student_view', function() {
   var section_id = $("#section_id").val();
-  if(section_id != "")
+  if(typeof section_id !== 'undefined' && section_id !== "")
   {
     var newurl = studentViewUrl + '/' + section_id;
+    window.location.href = newurl;
+  }
+  else
+  {
+    var newurl = studentViewUrl;
     window.location.href = newurl;
   }
 });

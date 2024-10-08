@@ -71,6 +71,7 @@ use Exception;
 use App\CommonModel;
 use App\CoModel;
 
+use App\Helpers\ImageHelper;
 
 class CourseMasterController extends Controller
 {
@@ -639,20 +640,9 @@ class CourseMasterController extends Controller
             // Start Preview limages//
             if($request->file('preview_image')) {
             $file = $request->file('preview_image');
-            // File extension
-            $extension = $file->getClientOriginalExtension();
-            // File Name
-            $filename = time().'.'.$extension;
-            // File upload location
-            $location = AWS_PATH.'/course/';
-            // Upload file
-            $file->move($location,$filename);
-            // Remove if file exist
-            if(!empty($data->preview_image)){
-              if(file_exists(AWS_PATH.'/course/'.$data->preview_image)){
-                  unlink(AWS_PATH.'/course/'.$data->preview_image);
-              }
-            }
+
+            $filename = ImageHelper::file_upload($file,'course',$data->preview_image);
+
             $input['preview_image'] = $filename;
           }
           // End Preview images //
