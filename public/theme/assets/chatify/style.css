@@ -725,7 +725,7 @@ body {
   border-radius: 20px;
   position: absolute;
   bottom: 12%;
-  right: 6%;
+  right: 21%;
   transition: border 0.1s;
 }
 .lastMessageIndicator {
@@ -1262,4 +1262,16 @@ button.send-button.rounded-pill {
 }
 .center-el.empty-contact-list span{
     background: none;
+}
+.app-modal-card {
+    background: #dcdcdd !important;
+}
+.nav-item.dropdown-user .avatar{
+  overflow: inherit !important;
+}
+.m-header nav .avatar{
+  overflow: inherit !important;
+}
+.listOfContacts .avatar{
+  position: unset;
 }

@@ -538,6 +538,9 @@ function sendMessage() {
           scrollToBottom(messagesContainer);
           // send contact item updates
           sendContactItemUpdates(true);
+
+          disableOnLoad(false);
+
         }
       },
       error: () => {
@@ -550,6 +553,7 @@ function sendMessage() {
       },
     });
   }
+  disableOnLoad(false);
   return false;
 }
 

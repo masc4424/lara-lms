@@ -57,7 +57,6 @@
     background-color: #c9c8ce;
     width: 31px;
     height: 31px;
-    border-radius: 0% !important;
 }
 .messenger-infoView .avatar-initial {
     text-transform: uppercase;
