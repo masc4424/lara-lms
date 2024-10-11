@@ -162,7 +162,7 @@ class HomeController extends BaseController
 			$keyword = NULL;
 			$isComplete = $request->has('isComplete') ? $request->get('isComplete') : 'no';
       $isForToday = 'yes'; //$request->has('isForToday') ? $request->get('isForToday') : 'no'; As discussed with Abir. code is commented
-			$result = RoutineModel::getClassDetails(Auth::user()->id, Auth::user()->user_type, $termId, $semesterId, $programId, $page, $limit, $keyword, $isComplete, $isForToday);
+			$result = RoutineModel::getClassDetails(Auth::user()->id, Auth::user()->user_type_mobile, $termId, $semesterId, $programId, $page, $limit, $keyword, $isComplete, $isForToday);
 			$this->data = array();
 			foreach($result['classes'] as $class)
 			{
