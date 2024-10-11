@@ -266,6 +266,8 @@ class HomeController extends BaseController
 			$termId = $request->has('termId') ? $request->get('termId') : NULL;
 			$page = $request->has('pageNo') ? $request->get('pageNo') : 1;
 			$limit = $request->has('limit') ? $request->get('limit') : 20;
+      $default_course_img = default_course_image_api();
+      $default_profile_img = default_user_profile_image_api();
 			$results = CourseModel::getCourseList($clientId, $userId, $userType, $termId, $programId, $semesterId, $page, $limit);
       $this->data['numberOfPages'] =  ceil($results['total_record']/$limit);
 			if($results['courses'] && !empty($results['courses'])){
@@ -280,11 +282,11 @@ class HomeController extends BaseController
 							if(ImageHelper::file_exists_check('profile_img/'.$instructor_images[$i])) {
 								$user_img = AWS_PATH_SHOW.'/profile_img/'.$instructor_images[$i];
 							} else {
-								$user_img = NULL;
+								$user_img = $default_profile_img;
 							}
 							$teacherDetails[$i]['profileImage'] = $user_img;
 						} else {
-							$teacherDetails[$i]['profileImage'] = null;
+							$teacherDetails[$i]['profileImage'] = $default_profile_img;
 						}
 						$i++;
 					}
@@ -295,7 +297,7 @@ class HomeController extends BaseController
 						if(ImageHelper::file_exists_check('course/'.$val->preview_image)) {
 							$preview_image = AWS_PATH_SHOW.'/course/'.$val->preview_image;
 						} else {
-							$preview_image = NULL;
+							$preview_image = $default_course_img;
 						}
 					}
 
