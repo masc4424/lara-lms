@@ -55,13 +55,11 @@ $(function () {
     config.url = $('.card-datatable[data-header="'+header_code+'"]').data('ajax-url')
     config.language = {
       searchPlaceholder: "Search "+page.toLowerCase()+" here",
-    };    
-
+    };
     config.data = {
       datatable:true,
       header_code:header_code,
     };
-
     //Aivie Ladge-webel 26.12.23
     if(header_code=='client_setting'){
       config.columns = [
@@ -70,7 +68,6 @@ $(function () {
         {data: 'is_active', name: 'is_active'},
         {data: 'action', name: 'action', orderable: false, searchable: false, className: "text-center"}
       ];
-
       config.columnDefs= [
         {
           targets: 2,
@@ -219,7 +216,12 @@ $(function () {
         }
       ]
     }
-    
+    // Get the current URL
+    var currentUrl = new URL(window.location.href);
+    // Modify the query parameters
+    currentUrl.searchParams.set('code', header_code);
+    // Update the browser's URL without reloading the page
+    window.history.pushState({}, '', currentUrl);
     loadDT(dt_ajax_table, config);      
   });
 

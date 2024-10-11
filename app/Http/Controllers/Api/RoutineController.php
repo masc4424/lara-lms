@@ -42,7 +42,7 @@ class RoutineController extends BaseController
 			$keyword = $request->has('keyword') ? $request->get('keyword') : NULL;
 			$isComplete = $request->has('isComplete') ? $request->get('isComplete') : 'no';
       $isForToday = $request->has('isForToday') ? $request->get('isForToday') : 'no';
-			$result = RoutineModel::getClassDetails(Auth::user()->id, Auth::user()->user_type, $termId, $semesterId, $programId, $page, $limit, $keyword, $isComplete, $isForToday);
+			$result = RoutineModel::getClassDetails(Auth::user()->id, Auth::user()->user_type_mobile, $termId, $semesterId, $programId, $page, $limit, $keyword, $isComplete, $isForToday);
 			$this->data = array();
 			$this->data['numberOfPages'] =  ceil($result['total_record']/$limit);
 			foreach($result['classes'] as $class)
