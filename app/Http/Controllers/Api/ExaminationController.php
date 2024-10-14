@@ -81,7 +81,9 @@ class ExaminationController extends BaseController
             'examFullMarks' => $result->total_marks,
             'examAttendanceStatus' => ($result->exam_start_time ? 'true' : 'false'),
             'examStatus' => $result->exam_status,
-            'resultStatus' => $resultStatus
+            'resultStatus' => $resultStatus,
+            'exam_method' =>$result->exam_method,
+            'termName' => $result->term_name
           );
         }
         else
@@ -100,6 +102,8 @@ class ExaminationController extends BaseController
             'examFullMarks' => $result->total_marks,
             'examPassMarks' => $result->pass_marks,
             'examStatus' => $result->exam_status,
+            'exam_method' =>$result->exam_method,
+            'termName' => $result->term_name
           );
         }
 				
@@ -546,6 +550,11 @@ class ExaminationController extends BaseController
 			//dd($student_id);
     
     $this->data['student_id'] = DB::table('adm_tran_assign_exam_student')->where('examination_id',$examination_id)->where('student_id',$student_id)->count() ? DB::table('adm_tran_assign_exam_student')->where('examination_id',$examination_id)->where('student_id',$student_id)->first()->assign_exam_student_id : 0;
+
+    $this->data['result_summary_details'] = ExaminationModel::getResultSummaryDetails($this->data['student_id']);
+
+   // dd($this->data['result_summary_details']);
+
     $this->data['user_info'] = DB::table('users')->find($student_id);
 
     $this->data['exam_id'] = $examination_id;

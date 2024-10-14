@@ -66,10 +66,10 @@ class ReportController extends BaseController
 						{
 							$user_img = (!empty($rankList->user_img) && ImageHelper::file_exists_check('profile_img/'.$rankList->user_img)) ? URL::to('').AWS_PATH_SHOW.'/profile_img/'.$rankList->user_img : NULL;
 							$rankLists[] = [
-								'rank' => ($key+1),
-								'studentName' => $rankList->full_name,
+								'rank' => (int)($key+1),
+								'studentName' => (string)$rankList->full_name,
 								'studentImage' => $user_img,
-								'score' => $rankList->get_marks
+								'score' => (string)$rankList->get_marks
 							];
 						}
 					}
@@ -78,15 +78,15 @@ class ReportController extends BaseController
 						'totalDuration' => !empty($reportData['examInfo']) ? (string)(int)$reportData['examInfo']->total_duration : "0",
 						'myDuration' => !empty($reportData['myRank']) ? (string)(int)$reportData['myRank']->my_duration : "0",
 						'myRank' => !empty($reportData['myRank']) ? (int)$reportData['myRank']->student_rank : 0,
-						'myScore' => !empty($reportData['myRank']) ? (float) $reportData['myRank']->get_marks : "0",
-						'highestScore' => !empty($reportData['highestRank']) ? (float) $reportData['highestRank']->get_marks : "0",
-						'totalScore' => !empty($reportData['myRank']) ? $reportData['myRank']->total_marks : "0",
-						'maxAttemptQuestions' => !empty($reportData['examInfo']) ? $reportData['examInfo']->max_attempt_question : "0",
-						'passMarks' => !empty($reportData['examInfo']) ? $reportData['examInfo']->pass_marks : "0",
-						'attempted' => !empty($reportData['myRank']) ? $reportData['myRank']->attempted : "0",
-						'correct' => !empty($reportData['myRank']) ? $reportData['myRank']->get_correct : "0",
-						'partiallyCorrect' => !empty($reportData['myRank']) ? $reportData['myRank']->get_pertial_correct : "0",
-						'incorrect' => !empty($reportData['myRank']) ? $reportData['myRank']->get_incorrect : "0",
+						'myScore' => !empty($reportData['myRank']) ? (string) $reportData['myRank']->get_marks : "0.00",
+						'highestScore' => !empty($reportData['highestRank']) ? (string) $reportData['highestRank']->get_marks : "0.00",
+						'totalScore' => !empty($reportData['myRank']) ? (string)$reportData['myRank']->total_marks : "0.00",
+						'maxAttemptQuestions' => !empty($reportData['examInfo']) ? (string)$reportData['examInfo']->max_attempt_question : "0",
+						'passMarks' => !empty($reportData['examInfo']) ? (string)$reportData['examInfo']->pass_marks : "0",
+						'attempted' => !empty($reportData['myRank']) ? (string)$reportData['myRank']->attempted : "0",
+						'correct' => !empty($reportData['myRank']) ? (string)$reportData['myRank']->get_correct : "0",
+						'partiallyCorrect' => !empty($reportData['myRank']) ? (string)$reportData['myRank']->get_pertial_correct : "0",
+						'incorrect' => !empty($reportData['myRank']) ? (string)$reportData['myRank']->get_incorrect : "0",
 						'notAttempted' => (!empty($reportData['examInfo']) && !empty($reportData['myRank'])) ? (string)($reportData['examInfo']->max_attempt_question - $reportData['myRank']->attempted) : "0",
 						'correctPercentage' => (!empty($reportData['examInfo']) && !empty($reportData['myRank']) && $reportData['examInfo']->max_attempt_question) ? (string)(round(round(($reportData['myRank']->get_correct*100)/$reportData['examInfo']->max_attempt_question))) : "0",
 						'incorrectPercentage' => (!empty($reportData['examInfo']) && !empty($reportData['myRank']) && $reportData['examInfo']->max_attempt_question) ? (string)(round(round(($reportData['myRank']->get_incorrect*100)/$reportData['examInfo']->max_attempt_question))) : "0",

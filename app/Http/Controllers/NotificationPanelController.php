@@ -638,7 +638,7 @@ class NotificationPanelController extends Controller
                         <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                         <div class="dropdown-menu dropdown-menu-end m-0">';                            
                         if (permissionCheck(['admin_notification_delete_button','All Permission'])) {
-                            $btn.= '<form class="form-delete" id="form_delete_'.$row->notification_message_id.'" data-title="'.$row->title.'" action="" method="post">
+                            $btn.= '<form class="form-delete" id="form_delete_'.$row->notification_message_id.'" data-title="'.$row->title.'" action="'.route('notification.notification_delete',$row->notification_message_id).'" method="post">
                             '.csrf_field().'
                             <button type="submit" class="dropdown-item text-danger">Delete</button>
                             </form>';
@@ -714,6 +714,26 @@ class NotificationPanelController extends Controller
               return back();
           }
       }
+    }
+  }
+
+  public function notification_delete(Request $request, $notification_message_id)
+  {
+    if($request->ajax())
+    {
+        DB::beginTransaction();
+        try{
+            $data = NotificationMessages::findOrFail($notification_message_id);
+            $data->is_deleted = 'y';
+            $data->save();
+            DB::commit();
+
+            return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>__('Notification')]), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>$data->msg_title])]);
+        }
+        catch(Exception $e) {
+            DB::rollback();
+            return back();
+        }
     }
   }
 

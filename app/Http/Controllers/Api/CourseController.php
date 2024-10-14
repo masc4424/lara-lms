@@ -215,4 +215,20 @@ class CourseController extends BaseController
 		}
 	}
 
+  public function getCourseStudents(Request $request)
+  {
+    try {
+			$courseId = $request->courseId;
+      $page = $request->has('pageNo') ? $request->get('pageNo') : 1;
+			$limit = $request->has('limit') ? $request->get('limit') : 10;
+      $this->data = array();
+      $this->data['section_list'] = CourseModel::getCourseSections(Auth::User()->client_id, Auth::user()->id, Auth::user()->user_type, $courseId);
+      $this->data['student_list'] = CourseModel::getCourseStudents(Auth::User()->client_id, Auth::user()->id, Auth::user()->user_type, $courseId);
+      return $this->sendResponse($this->data,'', 'array');
+    }
+    catch(Exception $e) {   
+      return $this->sendError('Forbidden', 403);
+    }
+  }
+
 }
