@@ -13,6 +13,7 @@ use Validator;
 use App\SectionModel;
 use App\Models\Api\CourseModel;
 use App\Helpers\CourseStructureHelper;
+use App\Helpers\ImageHelper;
 
 class CourseController extends BaseController
 {
