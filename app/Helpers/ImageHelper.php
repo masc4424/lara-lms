@@ -11,8 +11,7 @@ class ImageHelper
   public static function file_upload($file,$folder,$unlink_filename=NULL) 
   {
     $use_s3 = checkMailConfiguration('enable_s3_configuration');
-    $gsetting = Setting::first();
-    $aws_sub_bucket = $gsetting->aws_sub_bucket;
+    $aws_sub_bucket = checkMailConfiguration('s3_sub_bucket');
 
     if(!empty($unlink_filename))
     {
@@ -43,8 +42,7 @@ class ImageHelper
   public static function file_upload_with_prefix($file, $directory, $prefix,$unlink_filename=NULL)
   {
     $use_s3 = checkMailConfiguration('enable_s3_configuration');
-    $gsetting = Setting::first();
-    $aws_sub_bucket = $gsetting->aws_sub_bucket;
+    $aws_sub_bucket = checkMailConfiguration('s3_sub_bucket');
 
     if(!empty($unlink_filename))
     {
@@ -76,8 +74,7 @@ class ImageHelper
   public static function copyDefaultFile($defaultFile, $directory, $prefix,$unlink_filename=NULL)
   {
     $use_s3 = checkMailConfiguration('enable_s3_configuration');
-    $gsetting = Setting::first();
-    $aws_sub_bucket = $gsetting->aws_sub_bucket;
+    $aws_sub_bucket = checkMailConfiguration('s3_sub_bucket');
 
     if(!empty($unlink_filename))
     {
@@ -104,8 +101,7 @@ class ImageHelper
   public static function ckeditorfile_upload($base64_string, $folder,$unlink_filename=NULL)//for base64 upload in s3 bucket //Sampurna 24-09-24
   {
       $use_s3 = checkMailConfiguration('enable_s3_configuration');
-      $gsetting = Setting::first();
-      $aws_sub_bucket = $gsetting->aws_sub_bucket;
+      $aws_sub_bucket = checkMailConfiguration('s3_sub_bucket');
 
       if(!empty($unlink_filename))
       {
@@ -174,8 +170,7 @@ class ImageHelper
   public static function file_remove($folder,$unlink_filename) 
   {
     $use_s3 = checkMailConfiguration('enable_s3_configuration');
-    $gsetting = Setting::first();
-    $aws_sub_bucket = $gsetting->aws_sub_bucket;
+    $aws_sub_bucket = checkMailConfiguration('s3_sub_bucket');
 
     if(!empty($unlink_filename))
     {
@@ -195,8 +190,7 @@ class ImageHelper
   public static function file_exists_check($filepath) 
   {
     $use_s3 = checkMailConfiguration('enable_s3_configuration');
-    $gsetting = Setting::first();
-    $aws_sub_bucket = $gsetting->aws_sub_bucket;
+    $aws_sub_bucket = checkMailConfiguration('s3_sub_bucket');
     if(!$filepath)
     {
       return 0;
