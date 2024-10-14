@@ -103,12 +103,12 @@ class CourseController extends BaseController
 						$mimeType = $content->code;
 					}
 				}
-        $content = (!empty($content->media_content) && ImageHelper::file_exists_check('course_content/'.$content->media_content)) ? AWS_PATH_SHOW.'/course_content/'.$content->media_content : NULL;
+        $media_content = (!empty($content->media_content) && ImageHelper::file_exists_check('course_content/'.$content->media_content)) ? AWS_PATH_SHOW.'/course_content/'.$content->media_content : NULL;
 				$this->data = array(
 					'contentName' => $content->media_title,
 					'contentType'	=> $content->code,
 					'mimeType' => $mimeType,
-					'content' => $content,
+					'content' => $media_content,
 					'examStudentAssignedId' => (int)$examStudentAssignedId,
 					'contentCompletionStatus' => ($content->performance_percentage=='100.00') ? true : false,
 					'contentRemaining' => (int)$content->remaining_time
