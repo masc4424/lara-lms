@@ -26,7 +26,7 @@
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
       <h5 class="card-header">{{__('adminstaticword.programadmission')}}</h5>
       @if(permissionCheck(['student_program_admission_create','All Permission']))
-      <a href="{{route('student.programadmission.create')}}" class="btn btn-primary waves-effect waves-light" data-action="{{route('student.programadmission.create')}}">
+      <a href="{{route('student.programadmission.create')}}" class="btn btn-primary waves-effect waves-light">
         <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.programadmission") }}
       </a> 
       @endif

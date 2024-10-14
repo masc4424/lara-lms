@@ -113,9 +113,9 @@
   </li>
 
   @if(permissionCheck(['student_program_admission_list','All Permission']))
-    <li class="menu-item {{ Nav::isRoute('student.programadmission.index') }}">
-      <a href="{{route('student.programadmission.index')}}" class="menu-link">
-        <i class="menu-icon tf-icons ti ti-speakerphone" aria-hidden="true"></i>
+  <li class="menu-item {{ Nav::isRoute('student.programadmission.index') || Nav::isRoute('student.programadmission.create') || Nav::isRoute('student.programadmission.edit') ? 'active' : '' }}">      
+    <a href="{{route('student.programadmission.index')}}" class="menu-link">
+        <i class="menu-icon tf-icons ti ti-school" aria-hidden="true"></i>
         <div data-i18n="Admission for Program">Admission for Program</div>
       </a>
     </li>
