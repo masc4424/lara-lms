@@ -48,6 +48,13 @@ Route::group(['namespace' => 'Student', 'prefix' => 'student'], function()
         Route::any('/download-file/{id}','AnnouncementsContoller@download_file')->name('student.announcement.download');
     });
 
+    Route::prefix('admission_for_program')->group(function (){
+        Route::any('/','AdmissionProgramController@index')->name('student.admission_for_program.index');
+        Route::any('/create','AdmissionProgramController@create')->name('student.admission_for_program.create');
+        Route::any('/edit/{id}','AdmissionProgramController@edit')->name('student.admission_for_program.edit');
+
+    });
+
     Route::prefix('reports')->group(function (){
         Route::any('/exam','ReportsContoller@exam_report')->name('student.reports.exam');
         Route::any('/course','ReportsContoller@course_report')->name('student.reports.course');
