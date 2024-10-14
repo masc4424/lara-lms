@@ -68,7 +68,7 @@ class MessagesController extends Controller
     public function idFetchData(Request $request)
     {
         $favorite = Chatify::inFavorite($request['id']);
-        $fetch = User::where('id', $request['id'])->first();
+        $fetch = User::where('id', $request['id'])->where('client_id', Auth::user()->client_id)->first();
         if($fetch){
             //$userAvatar = Chatify::getUserWithAvatar($fetch)->avatar;
             $userAvatar = $fetch->user_img;
@@ -242,6 +242,7 @@ class MessagesController extends Controller
             ->orWhere('ch_messages.to_id', Auth::user()->id);
         })
         ->where('users.id','!=',Auth::user()->id)
+        ->where('ch_messages.client_id', Auth::user()->client_id)
         ->select('users.*',DB::raw('MAX(ch_messages.created_at) max_created_at'))
         ->orderBy('max_created_at', 'desc')
         ->groupBy('users.id')
@@ -274,7 +275,7 @@ class MessagesController extends Controller
     public function updateContactItem(Request $request)
     {
         // Get user data
-        $user = User::where('id', $request['user_id'])->first();
+        $user = User::where('id', $request['user_id'])->where('client_id', Auth::user()->client_id)->first();
         if(!$user){
             return Response::json([
                 'message' => 'User not found!',
@@ -346,6 +347,7 @@ class MessagesController extends Controller
         $getRecords = null;
         $input = trim(filter_var($request['input']));
         $records = User::where('id','!=',Auth::user()->id)
+                    ->where('client_id', Auth::user()->client_id)
                     ->where('full_name', 'LIKE', "%{$input}%")
                     ->paginate($request->per_page ?? $this->perPage);
         foreach ($records->items() as $record) {
@@ -432,8 +434,8 @@ class MessagesController extends Controller
         // dark mode
         if ($request['dark_mode']) {
             $request['dark_mode'] == "dark"
-                ? User::where('id', Auth::user()->id)->update(['dark_mode' => 1])  // Make Dark
-                : User::where('id', Auth::user()->id)->update(['dark_mode' => 0]); // Make Light
+                ? User::where('id', Auth::user()->id)->where('client_id', Auth::user()->client_id)->update(['dark_mode' => 1])  // Make Dark
+                : User::where('id', Auth::user()->id)->where('client_id', Auth::user()->client_id)->update(['dark_mode' => 0]); // Make Light
         }
 
         // If messenger color selected
@@ -490,7 +492,7 @@ class MessagesController extends Controller
     public function setActiveStatus(Request $request)
     {
         $activeStatus = $request['status'] > 0 ? 1 : 0;
-        $status = User::where('id', Auth::user()->id)->update(['active_status' => $activeStatus]);
+        $status = User::where('id', Auth::user()->id)->where('client_id', Auth::user()->client_id)->update(['active_status' => $activeStatus]);
         return Response::json([
             'status' => $status,
         ], 200);

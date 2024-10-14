@@ -21,7 +21,7 @@
 @if($get == 'users' && !!$lastMessage)
 <?php
 $lastMessageBody = mb_convert_encoding($lastMessage->body, 'UTF-8', 'UTF-8');
-$lastMessageBody = strlen($lastMessageBody) > 30 ? mb_substr($lastMessageBody, 0, 30, 'UTF-8').'..' : $lastMessageBody;
+$lastMessageBody = strlen($lastMessageBody) > 15 ? mb_substr($lastMessageBody, 0, 15, 'UTF-8').'..' : $lastMessageBody;
 ?>
 <table class="messenger-list-item chat-contact-list-item" data-contact="{{ $user->id }}">
     <tr data-action="0">
@@ -101,7 +101,7 @@ $lastMessageBody = strlen($lastMessageBody) > 30 ? mb_substr($lastMessageBody, 0
 
 {{-- -------------------- Shared photos Item -------------------- --}}
 @if($get == 'sharedPhoto')
-<div class="shared-photo chat-image" style="background-image: url('{{AWS_PATH_SHOW}}/profile_img/{{ $image }}')"></div>
+<div class="shared-photo chat-image" style="background-image: url('{{ $image }}')"></div>
 @endif
 
 

@@ -196,8 +196,7 @@ class ChatifyMessenger
      */
     public function fetchMessagesQuery($user_id)
     {
-        return Message::where('from_id', Auth::user()->id)->where('to_id', $user_id)
-                    ->orWhere('from_id', $user_id)->where('to_id', Auth::user()->id);
+        return Message::where('from_id', Auth::user()->id)->where('to_id', $user_id)->where('client_id', Auth::user()->client_id)->orWhere('from_id', $user_id)->where('to_id', Auth::user()->id);
     }
 
     /**
@@ -213,6 +212,8 @@ class ChatifyMessenger
         $message->to_id = $data['to_id'];
         $message->body = $data['body'];
         $message->attachment = $data['attachment'];
+        $message->client_id = Auth::User()->client_id;
+        $message->created_by = Auth::User()->id;
         $message->save();
         return $message;
     }
@@ -228,6 +229,7 @@ class ChatifyMessenger
     {
         Message::Where('from_id', $user_id)
                 ->where('to_id', Auth::user()->id)
+                ->where('client_id', Auth::user()->client_id)
                 ->where('seen', 0)
                 ->update(['seen' => 1]);
         return 1;
@@ -252,7 +254,7 @@ class ChatifyMessenger
      */
     public function countUnseenMessages($user_id)
     {
-        return Message::where('from_id', $user_id)->where('to_id', Auth::user()->id)->where('seen', 0)->count();
+        return Message::where('from_id', $user_id)->where('to_id', Auth::user()->id)->where('client_id', Auth::user()->client_id)->where('seen', 0)->count();
     }
 
     /**
@@ -400,7 +402,7 @@ class ChatifyMessenger
     public function deleteMessage($id)
     {
         try {
-            $msg = Message::where('from_id', auth()->id())->where('id', $id)->firstOrFail();
+            $msg = Message::where('from_id', auth()->id())->where('id', $id)->where('client_id', Auth::user()->client_id)->firstOrFail();
             if (isset($msg->attachment)) {
                 $path = config('chatify.attachments.folder') . '/' . json_decode($msg->attachment)->new_name;
                 if (self::storage()->exists($path)) {

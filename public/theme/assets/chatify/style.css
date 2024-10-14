@@ -626,9 +626,6 @@ body {
   top: 10px;
   color: #fff;
 }
-#message-form > button {
-  height: 40px;
-}
 .file-download {
   font-size: 12px;
   display: block;
@@ -1274,4 +1271,23 @@ button.send-button.rounded-pill {
 }
 .listOfContacts .avatar{
   position: unset;
+}
+.imageModal {
+    z-index: 1110 !important;
+}
+span.avatar-initial.rounded-circle.bg-label-success {
+    color: #37d526 !important;
+    font-weight: 900;
+}
+.app-chat .app-chat-contacts .sidebar-body .chat-contact-list-item.active {
+    background: linear-gradient(72.47deg, #7367f0 22.16%, rgba(115, 103, 240, 0.7) 76.47%) !important;
+}
+.app-chat .app-chat-contacts .sidebar-body .chat-contact-list-item.active .avatar-initial {
+    border: 2px solid #ffffff;
+    border-radius: 50%;
+}
+.message-card.mc-sender .message {
+    direction: ltr;
+    color: #fff !important;
+    background-color: #7367f0 !important;
 }
