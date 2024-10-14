@@ -1298,6 +1298,8 @@ class CourseController extends Controller
         ->rawColumns(['action'])
         ->make(true); 
       } else {
+
+
    
     $students =  DB::table('users')
     ->select('users.*')
@@ -1357,6 +1359,7 @@ class CourseController extends Controller
           }
           $students = $students->select(['users.id as student_id','email','adm_student.system_generte_id as roll_no','up.name as program_name','s.name as section'])
           ->selectRaw("CONCAT(users.fname, ' ', users.lname) AS student_name");
+          $students = $students->groupBy('student_id');
           if($request->input('search.value'))
           {
             $students = $students->get();
