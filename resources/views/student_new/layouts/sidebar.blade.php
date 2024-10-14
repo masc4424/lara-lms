@@ -112,11 +112,14 @@
     </ul>
   </li>
 
-  <li class="menu-item {{ Nav::isRoute('student.admission_for_program.index') }}">
-    <a href="{{route('student.admission_for_program.index')}}" class="menu-link">
-      <i class="menu-icon tf-icons ti ti-speakerphone" aria-hidden="true"></i>
-      <div data-i18n="Admission for Program">Admission for Program</div>
-    </a>
-  </li>
+  @if(permissionCheck(['student_program_admission_list','All Permission']))
+    <li class="menu-item {{ Nav::isRoute('student.programadmission.index') }}">
+      <a href="{{route('student.programadmission.index')}}" class="menu-link">
+        <i class="menu-icon tf-icons ti ti-speakerphone" aria-hidden="true"></i>
+        <div data-i18n="Admission for Program">Admission for Program</div>
+      </a>
+    </li>
+  @endif
+
 
 </ul>
