@@ -27,7 +27,7 @@
   <div class="col mb-0">
     <label for="start_date" class="form-label"> {{ __('adminstaticword.StartsOn') }} <span class="text-danger">*</span></label>
     <div class="form-group">
-      <div class="input-group datepicker has-end-datepicker" id="datepickerStart" data-enddatepicker=".end-datepicker">
+      <div class="input-group datepicker has-end-datepicker datepicker-disable-past" id="datepickerStart" data-enddatepicker=".end-datepicker">
         <input type="text" id="start_date" name="start_date" class="form-control" placeholder="DD-MM-YYYY" value="{{isset($row) ? date('d-m-Y', strtotime($row->start_day)) : ''}}" autocomplete="off" data-input>
         <span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span>
       </div>
@@ -36,7 +36,7 @@
   <div class="col mb-0">
     <label for="end_date" class="form-label">{{ __('adminstaticword.EndsOn') }} <span class="text-danger">*</span></label>
     <div class="form-group">
-      <div class="input-group datepicker end-datepicker" id="datepickerEnd">
+      <div class="input-group datepicker end-datepicker datepicker-disable-past" id="datepickerEnd">
         <input type="text" id="end_date" name="end_date" class="form-control datepicker" placeholder="DD-MM-YYYY" value="{{isset($row) ? date('d-m-Y', strtotime($row->end_day)) : ''}}" autocomplete="off" data-input>
         <span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span>
       </div>
