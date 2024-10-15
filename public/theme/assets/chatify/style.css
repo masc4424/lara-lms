@@ -241,7 +241,8 @@ body {
   border-color: var(--primary-color) !important;
 }
 .messenger-list-item td {
-  padding: 1px;
+  padding: 8px;
+  margin-bottom: 8px;
 }
 .messenger-list-item tr > td:first-child {
   padding-right: 0;
@@ -727,8 +728,8 @@ body {
   background: #4caf50;
   border-radius: 20px;
   position: absolute;
-  bottom: 12%;
-  right: 21%;
+  bottom: 21%;
+  right: 14%;
   transition: border 0.1s;
 }
 .lastMessageIndicator {
@@ -1215,14 +1216,12 @@ div.loadingPlaceholder-date {
     height: 35px !important;
     margin-left: 5px;
 }
-.messenger-list-item td {
-    padding: 1px;
-}
+
 .messenger-list-item td p {
-    margin-top: 5px;
+    margin-top: 8px;
 }
 span.contact-item-time {
-    margin-right: 4px;
+    margin-right: 8px;
 }
 .listOfContacts {
     max-height: 259px;
@@ -1310,7 +1309,7 @@ span.avatar-initial.rounded-circle.bg-label-success {
 }
 .search-middle-img
 {
-  width: 200px;
+  width: 250px;
   margin-top: 20px;
 }
 .messenger-infoView .avatar-initial {
@@ -1334,4 +1333,7 @@ span.avatar-initial.rounded-circle.bg-label-success {
 }
 .btn-icon.btn-sm, .btn-group-sm > .btn-icon.btn {
     height: calc(1.2325rem + 2px);
+}
+.messenger-sendCard svg {
+    color: #6f6b7dc9 !important;
 }
