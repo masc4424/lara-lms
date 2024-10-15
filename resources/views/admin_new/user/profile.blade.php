@@ -158,5 +158,5 @@ var page = "{{ $title }}",
     isStudent = "{{ $is_student }}",
     requiredRole = "{{ $required_role }}";
 </script>
-<script src='{{asset(theme."assets/page/user.js?v=".time())}}'></script>
+<script src='{{asset(theme."assets/page/my-profile.js?v=".time())}}'></script>
 @endsection

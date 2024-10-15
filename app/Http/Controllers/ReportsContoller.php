@@ -2372,6 +2372,22 @@ class ReportsContoller extends Controller
                 ->groupBy('u.id')
                 ->select('u.*');
           
+                if($request->mobile_no)
+                {
+                    $users =$users->where('u.mobile','like','%'.$request->mobile_no.'%');
+                }
+                
+                if($request->email)
+                {
+                    $users =$users->where('u.email','like','%'.$request->email.'%');
+                }
+
+                if($request->program_id)
+                {
+                    $users = $users->where('ps.program_id',$request->program_id);
+                }
+
+                
 
                 return DataTables::of($users)
                     ->addIndexColumn()
@@ -2430,12 +2446,30 @@ class ReportsContoller extends Controller
                     ->where('users.status','1');
                 }) 
                 ->join('adm_mst_program as p','p.program_id','adm_tran_program_student.program_id')
+                ->join('adm_tran_program_student as ps',function($join) {
+                    $join->on('ps.user_id','users.id')
+                         ->where('ps.is_active','y');
+                  })
               ->where('users.is_deleted','n')
               ->where('adm_tran_program_student.client_id',Auth::User()->client_id)
               ->where('adm_tran_program_student.university_program_id',$id)
               ->where('adm_tran_program_student.is_active','y')
               ->select('users.*','p.name as program_name','adm_tran_program_student.program_student_id');
 
+                if($request->mobile_no)
+                {
+                    $users =$users->where('users.mobile','like','%'.$request->mobile_no.'%');
+                }
+
+                if($request->email)
+                {
+                    $users =$users->where('users.email','like','%'.$request->email.'%');
+                }
+
+                if($request->program_id)
+                {
+                    $users = $users->where('ps.program_id',$request->program_id);
+                }
 
                 return DataTables::of($users)
                     ->addIndexColumn()
