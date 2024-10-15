@@ -124,7 +124,7 @@ class RoutineModel extends Model
       }
       if($isComplete == 'yes') {
         $classes = $classes->whereRaw("TIMESTAMP(routine.date,routine.end_time) < Now()");
-      } else {
+      } else if($isComplete == 'no') {
         $classes = $classes->whereRaw("TIMESTAMP(routine.date,routine.end_time) >= Now()");
       }
       if($isForToday == 'yes') {
