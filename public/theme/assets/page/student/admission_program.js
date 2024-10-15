@@ -8,7 +8,7 @@ $(function () {
             ajaxUrl = $('.card-datatable').data('ajax-url');
 
         var config = {
-            ajax: ajaxUrl, // Corrected ajax configuration
+            ajax: ajaxUrl,
             language: {
                 searchPlaceholder: "Search " + page.toLowerCase() + " here",
             },
@@ -35,21 +35,19 @@ $(function () {
             //         }
             //     }
             {
-                targets: 3, // Assuming the application_status is in the 4th column (0-based index)
+                targets: 3,
                 render: function (data, type, full, meta) {
-                    var $status_number = full['application_status']; // Fetch the status value
+                    var $status_number = full['application_status'];
                     var $status = {
-                        'i': { title: 'In Progress', class: 'bg-label-warning' }, // Use 'warning' for in progress
-                        'c': { title: 'Complete', class: 'bg-label-success' },     // Use 'success' for complete
-                        'r': { title: 'Reject', class: 'bg-label-danger' }         // Use 'danger' for reject
+                        'i': { title: 'In Progress', class: 'bg-label-warning' },
+                        'c': { title: 'Complete', class: 'bg-label-success' },  
+                        'r': { title: 'Reject', class: 'bg-label-danger' }
                     };
             
-                    // Check if the status is defined
                     if (typeof $status[$status_number] === 'undefined') {
-                        return data; // Return raw data if no matching status found
+                        return data;
                     }
             
-                    // Return a badge with appropriate styling
                     return (
                         '<span class="badge ' + $status[$status_number].class + '">' + $status[$status_number].title + '</span>'
                     );
@@ -65,19 +63,9 @@ $(function () {
             }
         };
 
-        loadDT(dt_ajax_table, config); // Ensure loadDT is defined elsewhere
+        loadDT(dt_ajax_table, config);
     }
     
-    $(document).on('click', '#search', function () {
-      config.data = {
-        entity_name: $('#entity_name').val(),
-        vertical_name: $('#vertical_name').val(),
-        vertical_code: $('#vertical_code').val(),
-        datatable: true
-      };
-      loadDT(dt_ajax_table, config);
-    });
-
     // Validation
     $.validator.setDefaults({
         submitHandler: function (form) {
@@ -116,25 +104,25 @@ $(function () {
 
     $('#validation-form').validate({
         rules: {
-            vertical_name: {
+            term_id: {
                 required: true,
             },
-            vertical_code: {
+            university_program_id: {
                 required: true,
             },
-            organization_code: {
+            program_id: {
                 required: true,
             },
         },
         messages: {
-            vertical_name: {
-                required: "Please enter vertical name",
+            term_id: {
+                required: "Please select a term",
             },
-            vertical_code: {
-                required: "Please enter vertical code",
+            university_program_id: {
+                required: "Please select a program",
             },
-            organization_code: {
-                required: "Select at least one entity",
+            program_id: {
+                required: "Select select a semester",
             },
         },
         errorElement: 'span',

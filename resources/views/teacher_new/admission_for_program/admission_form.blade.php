@@ -349,6 +349,6 @@
 
 @section('scripts')
 
-<script src='{{asset(theme."assets/page/user.js?v=".time())}}'></script>
+<script src='{{asset(theme."assets/page/teacher/admission_program.js?v=".time())}}'></script>
 
 @endsection
