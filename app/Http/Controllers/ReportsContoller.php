@@ -2042,6 +2042,7 @@ class ReportsContoller extends Controller
 
   public function instractor_course(Request $request)
   {
+
     $this->data['title'] = "Assigned Teachers";
     $this->data['term_id'] = isset($request->term_id) ? $request->term_id : NULL;
     $this->data['program_id'] = isset($request->program_id) ? $request->program_id : NULL;

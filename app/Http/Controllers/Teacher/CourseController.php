@@ -86,7 +86,7 @@ class CourseController extends Controller
  
       if ($request->ajax()) {
 
-        $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+        $parentChildAccount = NULL;
 
 
         $courses = Course::where('courses.client_id', '=' , Auth::User()->client_id)

@@ -84,9 +84,9 @@ class CourseModel extends Model
         "0" AS content_read_count,
         "0" AS total_read_performance,
         "0" AS total_read_performance_percentage,
-        GROUP_CONCAT(DISTINCT IFNULL(users.user_img, "0") ORDER BY users.id ASC) AS instructor_images,
+        GROUP_CONCAT(DISTINCT COALESCE(users.user_img, "default.jpg") ORDER BY users.id ASC) AS instructor_images,
         GROUP_CONCAT(DISTINCT users.id ORDER BY users.id ASC) AS teacher_ids,
-        GROUP_CONCAT(DISTINCT CONCAT(users.full_name) ORDER BY users.id ASC) AS teacher_name,
+        GROUP_CONCAT(DISTINCT CONCAT(users.fname," ",u.lname) ORDER BY users.id ASC) AS teacher_name,
         GROUP_CONCAT(DISTINCT CONCAT(s.section_id) ORDER BY s.section_id ASC) AS section_id,
         GROUP_CONCAT(DISTINCT CONCAT(s.name) ORDER BY s.section_id ASC) AS section_name,
         "" AS last_updated_at
@@ -98,7 +98,7 @@ class CourseModel extends Model
         INNER JOIN `adm_tran_course_structure` AS `course_structures` ON `course_structures`.`course_id` = `courses`.`id`
         LEFT JOIN `adm_tran_course_structure_content_session` AS `course_structure_content_sessions` ON `course_structure_content_sessions`.`course_structure_id` = `course_structures`.`course_structure_id` AND `course_structure_content_sessions`.`course_content_id` IS NOT NULL
         LEFT JOIN `adm_tran_course_content` AS `course_contents` ON `course_contents`.`course_content_id` = `course_structure_content_sessions`.`course_content_id`
-        LEFT JOIN `adm_trn_course_user` AS `cu` ON `cu`.`course_id` = `course_teachers`.`course_id`
+        LEFT JOIN `adm_trn_course_user` AS `cu` ON `cu`.`course_id` = `course_teachers`.`course_id` AND `cu`.`user_id` IS NOT NULL
         LEFT JOIN `users` ON `cu`.`user_id` = `users`.`id`
         LEFT JOIN `adm_trn_course_user` AS `cu2` ON `cu2`.`course_id` = `course_teachers`.`course_id` AND `cu2`.`course_id` = `courses`.`id` AND `cu2`.`user_id` = '.$userId.'
         LEFT JOIN `adm_mst_section` AS s ON `s`.`section_id` = `cu2`.`section_id`

@@ -195,6 +195,22 @@
         }
     }
 
+    function default_user_profile_image_api()
+    {
+      try
+      {
+        $url = '';
+        $settings = ClientSettingsValueModel::where('client_id',Auth::user()->client_id)->first();
+        if(!empty($settings) && !empty($settings->user_profile_default_image) && App\Helpers\ImageHelper::file_exists_check( 'user_profile_default_image/' . $settings->user_profile_default_image))
+        {
+          $url = AWS_PATH_SHOW . '/user_profile_default_image/' . $settings->user_profile_default_image;
+        }
+        return $url;
+      } catch(\Exception $e){
+
+      }
+    }
+
 
     function default_course_image($external_class = 'w-px-100 h-px-100 rounded', $id="uploadedAvatar2")
     {
@@ -217,6 +233,22 @@
         }catch(\Exception $e){
 
         }
+    }
+
+    function default_course_image_api()
+    {
+      try
+      {
+          $url = NULL;
+          $settings = ClientSettingsValueModel::where('client_id',Auth::user()->client_id)->first();
+          if(!empty($settings) && !empty($settings->course_default_image) && App\Helpers\ImageHelper::file_exists_check( 'course_default_image/' . $settings->course_default_image))
+          {
+            $url = AWS_PATH_SHOW . '/course_default_image/' . $settings->course_default_image;
+          }
+          return $url;
+      }catch(\Exception $e){
+
+      }
     }
 
     function examStatusForUpdate($examination_id = null)

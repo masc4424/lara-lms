@@ -13,6 +13,7 @@ use Validator;
 use App\SectionModel;
 use App\Models\Api\CourseModel;
 use App\Helpers\CourseStructureHelper;
+use App\Helpers\ImageHelper;
 
 class CourseController extends BaseController
 {
@@ -103,11 +104,12 @@ class CourseController extends BaseController
 						$mimeType = $content->code;
 					}
 				}
+        $content->media_path = (!empty($content->media_path) && ImageHelper::file_exists_check('course_content/'.$content->media_path)) ? AWS_PATH_SHOW.'/course_content/'.$content->media_path : NULL;
 				$this->data = array(
 					'contentName' => $content->media_title,
 					'contentType'	=> $content->code,
 					'mimeType' => $mimeType,
-					'content' => ($content->media_content ? $content->media_content : URL::to('/').AWS_PATH_SHOW.'/'.$content->media_path),
+					'content' => ($content->media_content ? $content->media_content : $content->media_path),
 					'examStudentAssignedId' => (int)$examStudentAssignedId,
 					'contentCompletionStatus' => ($content->performance_percentage=='100.00') ? true : false,
 					'contentRemaining' => (int)$content->remaining_time
