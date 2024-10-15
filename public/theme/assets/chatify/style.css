@@ -126,16 +126,15 @@ body {
 .messenger-messagingView {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 0px;
   overflow: hidden;
   width: 100%;
 }
 .messenger-messagingView .m-header {
-  padding: var(--headers-padding);
+  padding: 17px;
 }
 .messenger-messagingView .m-body {
   position: relative;
-  padding-top: 15px;
   overflow-x: hidden;
   overflow-y: auto;
   height: 100%;
@@ -282,8 +281,8 @@ body {
   background-position: center center;
 }
 .av-l {
-  width: 100px;
-  height: 100px;
+  width: 80px;
+  height: 80px;
 }
 .av-m {
   width: 45px;
@@ -376,17 +375,18 @@ body {
   color: var(--primary-color);
   text-decoration: none;
   font-size: var(--icon-size);
+  margin-top: -19px;
 }
 .messenger-infoView > div {
   margin: auto;
-  margin-top: 8%;
+  margin-top: 0%;
   text-align: center;
 }
 .messenger-infoView > p {
   text-align: center;
   margin: auto;
-  margin-top: 15px;
-  font-size: 18px;
+  margin-top: 6px;
+  font-size: 12px;
   font-weight: 600;
 }
 .messenger-infoView-btns a {
@@ -406,6 +406,7 @@ body {
 }
 .messenger-infoView-btns a.danger {
   color: #ff5555;
+  font-size: 12px;
 }
 .messenger-infoView-btns a.danger:hover {
   background: rgba(255, 85, 85, 0.11);
@@ -413,11 +414,11 @@ body {
 .shared-photo {
   border-radius: 3px;
   background: #f7f7f7;
-  height: 120px;
+  height: 60px;
   overflow: hidden;
   display: inline-block;
   margin: 0px 1px;
-  width: calc(50% - 12px);
+  width: calc(30% - 12px);
   background-position: center center;
   background-size: cover;
   background-repeat: no-repeat;
@@ -485,9 +486,14 @@ body {
   padding-bottom: 5px;
   width: fit-content;
   width: -webkit-fit-content;
-  border-radius: 20px;
+  border-radius: 0.375rem;
   word-break: break-word;
   display: table-cell;
+  box-shadow: 0 0.125rem 0.25rem rgba(165, 163, 174, 0.3);
+}
+.message-card-content .message {
+  border-radius: 0.375rem;
+  box-shadow: 0 0.125rem 0.25rem rgba(165, 163, 174, 0.3) !important;
 }
 .message-card .message-time {
   display: inline-block;
@@ -545,9 +551,9 @@ body {
 .messenger-sendCard input[type="file"] {
   display: none;
 }
-.messenger-sendCard button,
-.messenger-sendCard button:active,
-.messenger-sendCard button:focus {
+.messenger-sendCard button.emoji-button,
+.messenger-sendCard button.emoji-button:active,
+.messenger-sendCard button.emoji-button:focus {
   border: none;
   outline: none;
   background: none;
@@ -817,7 +823,7 @@ body {
   right: 0;
   left: 0;
   background: rgba(0, 0, 0, 0.53);
-  z-index: 50;
+  z-index: 2000;
 }
 .app-modal-container {
   position: absolute;
@@ -1277,7 +1283,7 @@ button.send-button.rounded-pill {
 }
 span.avatar-initial.rounded-circle.bg-label-success {
     color: #37d526 !important;
-    font-weight: 900;
+    font-weight: 600;
 }
 .app-chat .app-chat-contacts .sidebar-body .chat-contact-list-item.active {
     background: linear-gradient(72.47deg, #7367f0 22.16%, rgba(115, 103, 240, 0.7) 76.47%) !important;
@@ -1290,4 +1296,42 @@ span.avatar-initial.rounded-circle.bg-label-success {
     direction: ltr;
     color: #fff !important;
     background-color: #7367f0 !important;
+}
+.list-profile_type li {
+    list-style-type: auto;
+    font-size: 11px;
+}
+.list-profile_type ul {
+    padding-left: 20px;
+    text-align: left;
+}
+.list-profile_type span {
+    font-weight: bold;
+}
+.search-middle-img
+{
+  width: 200px;
+  margin-top: 20px;
+}
+.messenger-infoView .avatar-initial {
+    width: 80px !important;
+    height: 80px !important;
+}
+.list-profile_type {
+    margin-top: 5px;
+    color: black;
+}
+.d-inline-block a {
+    box-shadow: none !important;
+}
+.messenger-infoView-profile_type
+{
+  margin-top: 2px;
+}
+.empty-content-color
+{
+  background-color: #ffffff;
+}
+.btn-icon.btn-sm, .btn-group-sm > .btn-icon.btn {
+    height: calc(1.2325rem + 2px);
 }

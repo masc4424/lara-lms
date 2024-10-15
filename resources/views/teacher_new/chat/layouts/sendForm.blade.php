@@ -1,9 +1,10 @@
 <div class="messenger-sendCard form-control">
     <form id="message-form" method="POST" action="{{ route('send.message') }}" enctype="multipart/form-data">
         @csrf
-        <label style="display: block;"><span class="fas fa-plus-circle"></span><input disabled='disabled' type="file" class="upload-attachment" name="file" accept=".{{implode(', .',config('chatify.attachments.allowed_images'))}}, .{{implode(', .',config('chatify.attachments.allowed_files'))}}" /></label>
-        <button class="emoji-button"></span><span class="fas fa-smile"></button>
-        <textarea readonly='readonly' name="message" class="m-send app-scroll" placeholder="Type your message here."></textarea>
-        <button disabled='disabled' class="send-button rounded-pill"><span class="fas fa-paper-plane"></span></button>
+        <textarea readonly='readonly' name="message" class="m-send app-scroll" placeholder="Type your message here.."></textarea>
+        <label><i class="ti ti-photo ti-sm cursor-pointer"></i><input disabled='disabled' type="file" class="upload-attachment" name="file" accept=".{{implode(', .',config('chatify.attachments.allowed_images'))}}, .{{implode(', .',config('chatify.attachments.allowed_files'))}}" /></label>
+        <button class="emoji-button  mt-1"></span><span class="fas fa-smile"></button>
+        
+        <button disabled='disabled' class="btn btn-primary d-flex send-msg-btn waves-effect waves-light send-button"><i class="ti ti-send me-md-1 me-0"></i> <span class="align-middle d-md-inline-block d-none">Send</span></button>
     </form>
 </div>

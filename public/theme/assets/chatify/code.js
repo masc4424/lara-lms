@@ -374,6 +374,7 @@ function errorMessageCard(id) {
  *-------------------------------------------------------------
  */
 function IDinfo(id) {
+  $(".messenger-infoView-profile_type").hide();
   // clear temporary message id
   temporaryMsgId = 0;
   // clear typing now
@@ -398,6 +399,26 @@ function IDinfo(id) {
           return;
         }
         // avatar photo
+
+
+        
+
+        if((data.prifile_type != ''))
+        {
+          var profile_type = data.prifile_type;
+          var $ul = $('<ul></ul>');
+          profile_type.forEach(profile => {
+              const $li = '<li>' + profile.account_name + '<span> ( ' + profile.role_name + ' )</span>' + '</li>';
+              $ul.append($li);
+          });
+          $(".messenger-infoView-profile_type").show();
+          $('.list-profile_type').html($ul);
+        }
+        else
+        {
+          $(".messenger-infoView-profile_type").hide();
+        }
+
         if((data.user_avatar != ''))
         {
           $(".messenger-infoView")
@@ -584,6 +605,8 @@ function fetchMessages(id, newFetch = false) {
   }
   if (messenger != 0 && !noMoreMessages && !messagesLoading) {
     const messagesElement = messagesContainer.find(".messages");
+    $('.messages-container').removeClass("empty-content-color");
+    $('.m-header-right').show();
     setMessagesLoading(true);
     $.ajax({
       url: url + "/fetchMessages",
@@ -1520,6 +1543,11 @@ $(document).ready(function () {
       name: "delete",
     });
   });
+  $(".delete-conversation-dd").on("click", function () {
+    app_modal({
+      name: "delete",
+    });
+  });
   // Delete Message Button
   $("body").on("click", ".message-card .actions .delete-btn", function () {
     app_modal({
@@ -1681,11 +1709,18 @@ var resizeTimeout;
 window.visualViewport.addEventListener("resize", (e) => {
   clearTimeout(resizeTimeout);
   resizeTimeout = setTimeout(function () {
-    const h = e.target.height;
+    //const h = e.target.height;
+    const h = $(window).height() - 110;
     if (h) {
       $(".messenger-messagingView").css({ height: h + "px" });
     }
   }, 100);
+});
+
+// Optionally, set the initial height when the page loads
+$(document).ready(function() {
+  const h = $(window).height() - 110;
+  $(".messenger-messagingView").css({ height: h + "px" });
 });
 
 /**

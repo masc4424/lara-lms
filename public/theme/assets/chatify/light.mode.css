@@ -30,9 +30,8 @@
     background: var(--secondary-bg-color);
 }
 .messenger-messagingView {
-    border-top: 1px solid var(--secondary-bg-color);
     border-bottom: 1px solid var(--secondary-bg-color);
-    background: var(--messagingView-bg-color);
+    background: #F8F7FA;
 }
 .m-header-messaging {
     background: var(--primary-bg-color);

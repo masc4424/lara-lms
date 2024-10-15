@@ -97,10 +97,28 @@
                     <a href="#" class="user-name">{{ config('chatify.name') }}</a>
                 </div>
                 {{-- header buttons --}}
-                <nav class="m-header-right">
+                <nav class="m-header-right" style="display:none;">
                  {{--   <a href="#" class="add-to-favorite"><i class="fas fa-star"></i></a>
-                    <a href="{{ route('admin.index') }}"><i class="fas fa-home"></i></a> !--}}
-                    <a href="#" class="show-infoSide"><i class="fas fa-info-circle"></i></a>
+                    <a href="{{ route('admin.index') }}"><i class="fas fa-home"></i></a>
+                    <a href="#" class="show-infoSide"><i class="fas fa-info-circle"></i></a> !--}}
+
+
+                    <div class="d-inline-block">
+                        <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow show" data-bs-toggle="dropdown" aria-expanded="true">
+                            <i class="text-primary ti ti-dots-vertical"></i>
+                        </a>
+                        <div class="dropdown-menu dropdown-menu-end m-0" data-popper-placement="bottom-end">
+
+                            <a href="javascript:;" class="dropdown-item show-infoSide">View Profile</a>
+
+                            <div class="dropdown-divider"></div>
+
+                            <a href="javascript:;" class="dropdown-item delete-conversation-dd">Clear Chat</a>
+
+                            
+                        </div>
+                    </div>
+
                 </nav>
             </nav>
             {{-- Internet connection --}}
@@ -111,10 +129,17 @@
             </div>
         </div>
 
+        <hr class="container-m-nx m-0">
+
         {{-- Messaging area --}}
-        <div class="m-body messages-container app-scroll">
+        <div class="m-body messages-container app-scroll empty-content-color">
             <div class="messages">
-                <p class="message-hint center-el search-middle-msg"><span>Kickstart your conversations by searching the  person in the left panel !</span></p>
+                <p class="message-hint center-el search-middle-msg"><span>Kickstart your conversations by searching the  person in the left panel !</span>
+
+                    <img class="search-middle-img" src="../theme/assets/img/chat/empty_img.png">
+
+                </p>
+
             </div>
             {{-- Typing indicator --}}
             <div class="typing-indicator">

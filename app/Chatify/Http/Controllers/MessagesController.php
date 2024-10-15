@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Request as FacadesRequest;
 use Illuminate\Support\Str;
+use App\AcademicStructureUserRoleModel;
 class MessagesController extends Controller
 {
     protected $perPage = 30;
@@ -67,6 +68,14 @@ class MessagesController extends Controller
      */
     public function idFetchData(Request $request)
     {
+
+        $account_role = AcademicStructureUserRoleModel::join('roles','roles.id','adm_trn_academic_structure_user_role.role_id');
+          $account_role = $account_role ->join('adm_tran_academic_struct as as', 'as.academic_struct_id', 'adm_trn_academic_structure_user_role.academic_struct_id');
+          $account_role = $account_role->leftJoin('adm_trn_client_role as cr', 'cr.client_role_id', '=', 'roles.client_role_id');
+          $account_role = $account_role->select('cr.role_name','as.name as account_name','adm_trn_academic_structure_user_role.academic_structure_user_role_id as id','adm_trn_academic_structure_user_role.user_id')->where('adm_trn_academic_structure_user_role.user_id', $request['id'])->get();
+
+          //dd($account_role);
+
         $favorite = Chatify::inFavorite($request['id']);
         $fetch = User::where('id', $request['id'])->where('client_id', Auth::user()->client_id)->first();
         if($fetch){
@@ -80,6 +89,7 @@ class MessagesController extends Controller
             'fetch' => $fetch ?? null,
             'user_avatar' => $userAvatar ?? '',
             'full_name' => $fetch->full_name,
+            'prifile_type' => $account_role
         ]);
     }
 
