@@ -245,7 +245,7 @@
         <button class="btn btn-primary mt-3 waves-effect waves-light float-end" id="publish-button" type="submit">
             Publish
         </button>
-        <a href="{{route('notification.inbox')}}" class="btn btn-outline-primary waves-effect cancel-subscription me-2 mt-3 waves-effect float-end">Cancel</a>
+        <a href="{{route('notification.sent')}}" class="btn btn-outline-primary waves-effect cancel-subscription me-2 mt-3 waves-effect float-end">Cancel</a>
     </div>
 </form>
 
@@ -269,4 +269,14 @@
 <script src='{{asset(theme."assets/page/notificationpanel.js")}}'></script>
 {{--<script src='{{asset(theme."assets/js/forms-file-upload.js")}}'></script>--}}
 <script src='{{asset(theme."assets/js/forms-tagify.js")}}'></script>
+<script>
+  // Get today's date and time
+  const today = new Date();
+  
+  // Format the date and time to match the input's expected format (YYYY-MM-DDTHH:MM)
+  const formattedDate = today.toISOString().slice(0, 16);
+
+  // Set the min attribute to the formatted date
+  document.getElementById('schedule_date_time').setAttribute('min', formattedDate);
+</script>
 @endsection

@@ -1994,7 +1994,7 @@ ON
     p.program_id = c.program_id
 JOIN users AS u
 ON
-    u.id = cs.user_id and u.user_type = 's'
+    u.id = cs.user_id 
 WHERE
  c.client_id = ".Auth::User()->client_id." ".$costom_condition." GROUP by c.id,c.term_id,c.program_id,se.section_id;");
 
