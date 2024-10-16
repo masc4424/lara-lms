@@ -122,10 +122,7 @@ class AdminController extends Controller
                 ->where('cu.user_id', Auth::User()->id);
 
 
-                if(!empty($parentChildAccount))
-                {
-                  $teacher_course = $teacher_course->whereIn('courses.academic_struct_id',$parentChildAccount);
-                }
+               
                 
                 $teacher_course = $teacher_course->groupBy('cu.course_id');
 

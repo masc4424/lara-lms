@@ -33,10 +33,11 @@ use App\ModuleModel;
 use Carbon\Carbon;
 use App\RoleModel;
 use App\AcademicGroupModel;
+use App\ClientSettingsValueModel;
 use DataTables;
 
 
-
+use App\Helpers\ImageHelper;
 
 
 class ClientController extends Controller
@@ -310,76 +311,14 @@ class ClientController extends Controller
  
         // dd($request->input());
  
-        if(!File::exists(AWS_PATH.'/client_logo/')){
-          File::makeDirectory(AWS_PATH.'/client_logo/', 0777, true, true);
-        }
  
         $getCode = $this->getCode(Auth::User()->client_id);
 
         // Default file path
         $defaultFile = public_path('images/logo/Frame_15.png');
 
-        // Process logomark
-        $filename1 = $request->file('logomark') ? $this->processFile($request->file('logomark'), 'l1') : $this->copyDefaultFile($defaultFile, 'l1');
-
-        // Process logo_2
-        $filename2 = $request->file('logo_2') ? $this->processFile($request->file('logo_2'), 'l2') : $this->copyDefaultFile($defaultFile, 'l2');
-
-        // Process full_logo
-        $filename3 = $request->file('full_logo') ? $this->processFile($request->file('full_logo'), 'l3') : $this->copyDefaultFile($defaultFile, 'l3');
-
-        // Process fav_icon
-        $filename4 = $request->file('fav_icon') ? $this->processFile($request->file('fav_icon'), 'l4') : $this->copyDefaultFile($defaultFile, 'l4');
- 
-        // $filename1 = $filename2 = $filename3 = $filename4 = '';
-        // if($request->file('logomark')){
-        //     $file = $request->file('logomark');
-        //     // File extension
-        //     $extension = $file->getClientOriginalExtension();
-        //     // File Name
-        //     $filename1 = time().'l1'.rand(1,99).'.'.$extension;
-        //     // File upload location
-        //     $location = AWS_PATH.'/client_logo/';
-        //     // Upload file
-        //     $file->move($location,$filename1);
-        // }
- 
-        // if($request->file('logo_2')){
-        //   $file = $request->file('logo_2');
-        //   // File extension
-        //   $extension = $file->getClientOriginalExtension();
-        //   // File Name
-        //   $filename2 = time().'l2'.rand(1,99).'.'.$extension;
-        //   // File upload location
-        //   $location = AWS_PATH.'/client_logo/';
-        //   // Upload file
-        //   $file->move($location,$filename2);
-        // }
- 
-        // if($request->file('full_logo')){
-        //   $file = $request->file('full_logo');
-        //   // File extension
-        //   $extension = $file->getClientOriginalExtension();
-        //   // File Name
-        //   $filename3 = time().'l3'.rand(1,99).'.'.$extension;
-        //   // File upload location
-        //   $location = AWS_PATH.'/client_logo/';
-        //   // Upload file
-        //   $file->move($location,$filename3);
-        // }
- 
-        // if($request->file('fav_icon')){
-        //   $file = $request->file('fav_icon');
-        //   // File extension
-        //   $extension = $file->getClientOriginalExtension();
-        //   // File Name
-        //   $filename4 = time().'l4'.rand(1,99).'.'.$extension;
-        //   // File upload location
-        //   $location = AWS_PATH.'/client_logo/';
-        //   // Upload file
-        //   $file->move($location,$filename4);
-        // }
- 
+        
+    
         $saveData = [
           'parent_client_id'=>Auth::User()->client_id,
           'code'=>$getCode,
@@ -395,10 +334,10 @@ class ClientController extends Controller
  
           // 'primary_color'=>$request->input('primary_color'),
           // 'secondary_color'=>$request->input('secondary_color'),
-          'logomark'=>$filename1,
-          'logo_2'=>$filename2,
-          'full_logo'=>$filename3,
-          'fav_icon'=>$filename4,
+          // 'logomark'=>$filename1,
+          // 'logo_2'=>$filename2,
+          // 'full_logo'=>$filename3,
+          // 'fav_icon'=>$filename4,
           'copyright'=>$request->input('copyright'),
           'completed_step' =>1,
           'created_by'=>Auth::User()->id
@@ -416,8 +355,45 @@ class ClientController extends Controller
             'created_by'  =>  Auth::User()->id,
           ];
           AcademicGroupModel::insertGetId($input);
+
+          $settinginput = [
+            'client_id'   =>  $insertId,
+            'created_by'  =>  Auth::User()->id,
+          ];
+
+          ClientSettingsValueModel::insertGetId($settinginput);
  
           DB::commit();
+
+          // Process logomark
+          $filename1 = $request->file('logomark')
+          ? ImageHelper::file_upload_with_prefix($request->file('logomark'), 'client_logo', 'l1')
+          : ImageHelper::copyDefaultFile($defaultFile, 'client_logo','l1');
+
+          // Process logo_2
+          $filename2 = $request->file('logo_2')
+              ? ImageHelper::file_upload_with_prefix($request->file('logo_2'), 'client_logo', 'l2')
+              : ImageHelper::copyDefaultFile($defaultFile, 'client_logo','l2');
+
+          // Process full_logo
+          $filename3 = $request->file('full_logo')
+              ? ImageHelper::file_upload_with_prefix($request->file('full_logo'), 'client_logo', 'l3')
+              : ImageHelper::copyDefaultFile($defaultFile, 'client_logo','l3');
+
+          // Process fav_icon
+          $filename4 = $request->file('fav_icon')
+            ? ImageHelper::file_upload_with_prefix($request->file('fav_icon'), 'client_logo', 'l4')
+            : ImageHelper::copyDefaultFile($defaultFile, 'client_logo','l4');
+
+            $saveInput =[
+          'logomark' => $filename1,
+          'logo_2' => $filename2,
+          'full_logo'=>$filename3,
+          'fav_icon'=>$filename4,
+        ];
+
+        $insertclientlogo = ClientModel::where('client_id',$insertId)->update($saveInput);
+
           if($request->ajax())
           {
             return true;
@@ -455,30 +431,6 @@ class ClientController extends Controller
       return view('admin_new.client.add');
   } 
 
-private function processFile($file, $prefix)
-{
-    // File extension
-    $extension = $file->getClientOriginalExtension();
-    // File Name
-    $filename = time() . $prefix . rand(1, 99) . '.' . $extension;
-    // File upload location
-    $location = AWS_PATH . '/client_logo/';
-    // Upload file
-    $file->move($location, $filename);
-
-    return $filename;
-}
-
-private function copyDefaultFile($defaultFile, $prefix)
-{
-    $filename = time() . $prefix . rand(1, 99) . '.png';
-    $location = AWS_PATH . '/client_logo/';
-    File::copy($defaultFile, $location . $filename);
-
-    return $filename;
-}
-
-
   public function edit(Request $request, $client_id)
   {
         $this->data['cities'] = Allcity::all();
@@ -487,6 +439,7 @@ private function copyDefaultFile($defaultFile, $prefix)
 
         $this->data['client_per_info'] = ClientModel::find($client_id);
         $this->data['active_tab'] = 1;
+        $clientdata = ClientModel::find($client_id);
 
         if ($request->isMethod('post')) {
           $rules = [
@@ -540,50 +493,26 @@ private function copyDefaultFile($defaultFile, $prefix)
         $filename1 = $filename2 = $filename3 = $filename4 = '';
         if($request->file('logomark')){
             $file = $request->file('logomark');
-            // File extension
-            $extension = $file->getClientOriginalExtension();
-            // File Name
-            $filename1 = time().'l1'.$client_id.'.'.$extension;
-            // File upload location
-            $location = AWS_PATH.'/client_logo/';
-            // Upload file
-            $file->move($location,$filename1);
+            $filename1 = ImageHelper::file_upload_with_prefix($file,'client_logo','l1',$clientdata->logomark);
+
         }
 
         if($request->file('logo_2')){
           $file = $request->file('logo_2');
-          // File extension
-          $extension = $file->getClientOriginalExtension();
-          // File Name
-          $filename2 = time().'l2'.$client_id.'.'.$extension;
-          // File upload location
-          $location = AWS_PATH.'/client_logo/';
-          // Upload file
-          $file->move($location,$filename2);
+          $filename2 = ImageHelper::file_upload_with_prefix($file,'client_logo','l2',$clientdata->logo_2);
+
         }
 
         if($request->file('full_logo')){
           $file = $request->file('full_logo');
-          // File extension
-          $extension = $file->getClientOriginalExtension();
-          // File Name
-          $filename3 = time().'l3'.$client_id.'.'.$extension;
-          // File upload location
-          $location = AWS_PATH.'/client_logo/';
-          // Upload file
-          $file->move($location,$filename3);
+          $filename3 = ImageHelper::file_upload_with_prefix($file,'client_logo','l3',$clientdata->full_logo);
+
         }
 
         if($request->file('fav_icon')){
           $file = $request->file('fav_icon');
-          // File extension
-          $extension = $file->getClientOriginalExtension();
-          // File Name
-          $filename4 = time().'l4'.$client_id.'.'.$extension;
-          // File upload location
-          $location = AWS_PATH.'/client_logo/';
-          // Upload file
-          $file->move($location,$filename4);
+          $filename4 = ImageHelper::file_upload_with_prefix($file,'client_logo','l4',$clientdata->fav_icon);
+
         }
 
 

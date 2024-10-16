@@ -12,6 +12,8 @@ use DB;
 use Validator;
 use App\Models\Api\ExaminationModel;
 
+use App\Helpers\ImageHelper;
+
 class ExaminationController extends BaseController
 {
 
@@ -78,8 +80,10 @@ class ExaminationController extends BaseController
             'examDuration' => $result->duration,
             'examFullMarks' => $result->total_marks,
             'examAttendanceStatus' => ($result->exam_start_time ? 'true' : 'false'),
-            'examStatus' => $result->exam_scheduled_status,
-            'resultStatus' => $resultStatus
+            'examStatus' => $result->exam_status,
+            'resultStatus' => $resultStatus,
+            'exam_method' =>$result->exam_method,
+            'termName' => $result->term_name
           );
         }
         else
@@ -98,6 +102,8 @@ class ExaminationController extends BaseController
             'examFullMarks' => $result->total_marks,
             'examPassMarks' => $result->pass_marks,
             'examStatus' => $result->exam_status,
+            'exam_method' =>$result->exam_method,
+            'termName' => $result->term_name
           );
         }
 				
@@ -384,22 +390,13 @@ class ExaminationController extends BaseController
 																					->first(['all_question_one_file_upload'])->all_question_one_file_upload;
 				$file = $request->file('answerFile');
 				// File extension
-				$extension = $file->getClientOriginalExtension();
+				//$extension = $file->getClientOriginalExtension();
 				// File Name
-				$filename = 'S'.$student_id.time().'.'.$extension;
-				// File upload location
-				$location = AWS_PATH.'/'.AWS_PATH_FOLDER.'/';
-				// Upload file
-				$file->move($location,$filename);
-				// Remove if file exist
-				if(!empty($all_question_one_file_upload)){
-						if(file_exists(AWS_PATH.'/'.$all_question_one_file_upload)){
-								unlink(AWS_PATH.'/'.$all_question_one_file_upload);
-						}
-				}
+				$filename = ImageHelper::file_upload($file,'student_ans_files');
+
 				//Update DB Data
 				$update_data = array(
-						'all_question_one_file_upload' => AWS_PATH_FOLDER.'/'.$filename,
+						'all_question_one_file_upload' => $filename,
 						'all_question_one_comment' => $answerComments,
 						'updated_by' => $student_id
 				);
@@ -553,6 +550,11 @@ class ExaminationController extends BaseController
 			//dd($student_id);
     
     $this->data['student_id'] = DB::table('adm_tran_assign_exam_student')->where('examination_id',$examination_id)->where('student_id',$student_id)->count() ? DB::table('adm_tran_assign_exam_student')->where('examination_id',$examination_id)->where('student_id',$student_id)->first()->assign_exam_student_id : 0;
+
+    $this->data['result_summary_details'] = ExaminationModel::getResultSummaryDetails($this->data['student_id']);
+
+   // dd($this->data['result_summary_details']);
+
     $this->data['user_info'] = DB::table('users')->find($student_id);
 
     $this->data['exam_id'] = $examination_id;

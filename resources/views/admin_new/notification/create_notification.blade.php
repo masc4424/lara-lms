@@ -189,12 +189,12 @@
                     </ul>
                     <div class="tab-content">
                         <div class="tab-pane fade show active" id="navs-top-home" role="tabpanel">
-                            <div class="mb-3">
-                                <label class="form-label" for="basic-default-subject">Subject</label>
+                            <div class="form-group mb-3">
+                                <label class="form-label" for="basic-default-subject">Subject <span class="text-danger">*</span></label>
                                 <input type="text" class="form-control" id="basic-default-subject" name="msg_title" placeholder="Subject" />
                             </div>
                             <div class="mb-3">
-                                <label class="form-label" for="basic-default-message">Message</label>
+                                <label class="form-label" for="basic-default-message">Message <span class="text-danger">*</span></label>
                                 <textarea name="msg_body" class="form-control" id="basic-default-message" rows="10" placeholder="Message"></textarea>
                             </div>
                         </div>
@@ -234,7 +234,7 @@
                     <label class="btn btn-outline-primary waves-effect" for="now">Now</label>
                 </div>
             </div>
-            <div class="form-check mt-2 pb-4 pe-4 col-md-6">
+            <div class="form-group form-check mt-2 pb-4 pe-4 col-md-6">
                 <label class="form-check-label" for="schedule_date_time"> Schedule Date & Time </label>
                 <input class="form-control" type="datetime-local" name="send_date_time" id="schedule_date_time" required="required">
             </div>
@@ -245,7 +245,7 @@
         <button class="btn btn-primary mt-3 waves-effect waves-light float-end" id="publish-button" type="submit">
             Publish
         </button>
-        <a href="{{route('notification.inbox')}}" class="btn btn-outline-primary waves-effect cancel-subscription me-2 mt-3 waves-effect float-end">Cancel</a>
+        <a href="{{route('notification.sent')}}" class="btn btn-outline-primary waves-effect cancel-subscription me-2 mt-3 waves-effect float-end">Cancel</a>
     </div>
 </form>
 
@@ -269,4 +269,14 @@
 <script src='{{asset(theme."assets/page/notificationpanel.js")}}'></script>
 {{--<script src='{{asset(theme."assets/js/forms-file-upload.js")}}'></script>--}}
 <script src='{{asset(theme."assets/js/forms-tagify.js")}}'></script>
+<script>
+  // Get today's date and time
+  const today = new Date();
+  
+  // Format the date and time to match the input's expected format (YYYY-MM-DDTHH:MM)
+  const formattedDate = today.toISOString().slice(0, 16);
+
+  // Set the min attribute to the formatted date
+  document.getElementById('schedule_date_time').setAttribute('min', formattedDate);
+</script>
 @endsection

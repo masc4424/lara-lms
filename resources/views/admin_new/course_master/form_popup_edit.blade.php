@@ -119,7 +119,7 @@
   <div class="col mb-3">
     <div class="form-group">
       <label for="course_credits" class="form-label">{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Credits') }} <span class="text-danger">*</span></label>
-      <input type="number"  step="1" id="course_credits" name="course_credits" class="form-control" placeholder="Enter course credits" value="{{ intval($per_info->course_credits) }}">
+      <input type="number"  step="1" min="0" id="course_credits" name="course_credits" class="form-control" placeholder="Enter course credits" value="{{ intval($per_info->course_credits) }}">
     </div>
   </div>
 </div>

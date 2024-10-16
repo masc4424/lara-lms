@@ -81,7 +81,7 @@
             </div>
 
 
-            <div class="col-md-3 mb-4">
+            <!-- <div class="col-md-3 mb-4">
               <select id="term_id" name="term_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Terms') }}">
                 <option value="">{{ __('adminstaticword.Terms') }}</option>
                 @foreach($terms as $key=>$value)
@@ -99,7 +99,7 @@
                 <option value="{{$program->program_id}}">{{$program->name}}</option>
                 @endforeach
               </select>
-            </div>
+            </div> -->
 
           </div>
           <div class="justify-content-center mt-3 text-center">

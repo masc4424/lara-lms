@@ -213,11 +213,14 @@
             </a>
           </li>
 
+          {{-- 
+
           <li class="menu-item {{ Nav::isRoute('teacher.reports.course.attendance_list') }}">
             <a href="{{route('teacher.reports.course.attendance_list')}}" class="menu-link">
               <div data-i18n="Student Attendance">Student Attendance</div>
             </a>
           </li>
+          !--}}
 
           
 

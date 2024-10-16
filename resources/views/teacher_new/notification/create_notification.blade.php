@@ -244,7 +244,7 @@
         <button class="btn btn-primary mt-3 waves-effect waves-light float-end" id="publish-button" type="submit">
             Publish
         </button>
-        <a href="{{route('teacher.notification.inbox')}}" class="btn btn-outline-primary waves-effect cancel-subscription me-2 mt-3 waves-effect float-end">Cancel</a>
+        <a href="{{route('teacher.notification.sent')}}" class="btn btn-outline-primary waves-effect cancel-subscription me-2 mt-3 waves-effect float-end">Cancel</a>
     </div>
 </form>
 
