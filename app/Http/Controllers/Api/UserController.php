@@ -252,9 +252,9 @@ class UserController extends BaseController
 	      	}
 
 	      	$roles_arr[] = array(
-		      	"role_id" => $role['role_id'],
-		      	"academic_struct_id" => $account[$i]['academic_struct_id'],
-		      	"academic_group_id" => $account[$i]['academic_group_id'],
+		      	"role_id" => (string)$role['role_id'],
+		      	"academic_struct_id" => (string)$account[$i]['academic_struct_id'],
+		      	"academic_group_id" => ($account[$i]['academic_group_id']) ? (string)$account[$i]['academic_struct_id'] : null,
 	          "role_name" => $role['role_name'],
 	          "is_selected" => $checked
 	      	);
