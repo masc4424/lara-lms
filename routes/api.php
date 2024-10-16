@@ -55,6 +55,7 @@ Route::prefix('arivoo')->group(function (){
 		Route::post('markCourseMaterialStatus','Api\CourseController@markCourseMaterialStatus');
 		Route::post('updateCourseMaterialProgress','Api\CourseController@updateCourseMaterialProgress');
 		Route::get('getCoursePages','Api\CourseController@getCoursePages');
+    Route::get('getCourseStudents','Api\CourseController@getCourseStudents');
 
 		/* My Announcement */
 		Route::get('getAnnouncements','Api\AnnouncementController@getAnnouncements');

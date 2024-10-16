@@ -47,7 +47,7 @@
       </li>
       <li class="nav-item">
         <a href="{{route('course.elective')}}" class="nav-link <?=$segment == "elective" ? "active" : "" ?>" role="tab">
-          Elective's
+          Elective
         </a>
       </li>
 

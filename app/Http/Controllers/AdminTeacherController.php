@@ -45,6 +45,8 @@ use Carbon\Carbon;
 use DataTables;
 use App\CommonModel;
 
+use App\Helpers\ImageHelper;
+
 class AdminTeacherController extends Controller
 {
   public function __construct()
@@ -456,22 +458,13 @@ class AdminTeacherController extends Controller
  
           if($request->file('user_img')) {
             $file = $request->file('user_img');
-            // File extension
-            $extension = $file->getClientOriginalExtension();
-            // File Name
-            $filename = time().'.'.$extension;
-            // File upload location
-            $location = AWS_PATH.'/profile_img/';
+            
             //Sync with AI
             $response = AiAttendanceModel::syncProfileImageToAI($id,$request->file('user_img'));
-            // Upload file  
-            $file->move($location,$filename);
-            // Remove if file exist
-            if(!empty($user->user_img)){
-              if(file_exists(AWS_PATH.'/profile_img/'.$user->user_img)){
-                  unlink(AWS_PATH.'/profile_img/'.$user->user_img);
-              }
-            }
+
+            //Upload image
+            $filename = ImageHelper::file_upload($file,'profile_img',$user->user_img);
+
             //Update DB Data
             $update_data = array(
               'user_img' => $filename,
@@ -516,30 +509,31 @@ class AdminTeacherController extends Controller
          return back();
        }
      } else {
-       $this->data['cities'] = City::all();
-       $this->data['states'] = State::all();
-       $this->data['countries'] = Country::all();
-       $this->data['role'] = RoleModel::getClientRole(Auth::User()->client_id,null,null,'y');
-       $this->data['row'] = User::findorfail($id);
-       $this->data['user_roles'] = array();
-       
-       $user_role = ModelHasRolesModel::where('model_type','App\User')->where('model_id',$id)->get();
-       if($user_role)
-       {
-         $this->data['user_roles'] = $user_role->pluck('role_id')->toArray();
-       }        
-       $this->data['employeeDetails'] = EmployeeDetailsModel::where('user_id',$id)->first();
-       $this->data['title'] = __('adminstaticword.Edit').' '.__('adminstaticword.Teacher');
-       $this->data['parent_title'] = __('adminstaticword.Teacher');
-       $this->data['route_list'] = route('adminteacher.index');
-       $this->data['is_student'] = false;
-       $this->data['required_role'] = false;
-       $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
-       $this->data['academic_structure'] = AcademicStructModel::where('academic_group_id',$this->data['row']->academic_group_id)->where('is_active','y')->get();
-       $this->data['availability'] = ['Permanent','Contractual','Remuneration'];
-       $this->data['is_edit'] = "y";
-       $this->data['gender_list'] = GenderModel::getClientGender();
-       return view(view_admin.'.user.form',$this->data);
+      $this->data['countries'] = Allcountry::getAll();
+      $this->data['role'] = RoleModel::getClientRole(Auth::User()->client_id,null,null,'y');
+      $this->data['row'] = User::findorfail($id);
+      $this->data['states'] = Allstate::getAll($this->data['row']->country_id);
+      $this->data['cities'] = Allcity::getAll($this->data['row']->state_id);
+      $this->data['rstates'] = Allstate::getAll($this->data['row']->rcountry_id);
+      $this->data['rcities'] = Allcity::getAll($this->data['row']->rstate_id);
+      $this->data['user_roles'] = array();
+      $user_role = ModelHasRolesModel::where('model_type','App\User')->where('model_id',$id)->get();
+      if($user_role)
+      {
+        $this->data['user_roles'] = $user_role->pluck('role_id')->toArray();
+      }        
+      $this->data['employeeDetails'] = EmployeeDetailsModel::where('user_id',$id)->first();
+      $this->data['title'] = __('adminstaticword.Edit').' '.__('adminstaticword.Teacher');
+      $this->data['parent_title'] = __('adminstaticword.Teacher');
+      $this->data['route_list'] = route('adminteacher.index');
+      $this->data['is_student'] = false;
+      $this->data['required_role'] = false;
+      $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+      $this->data['academic_structure'] = AcademicStructModel::where('academic_group_id',$this->data['row']->academic_group_id)->where('is_active','y')->get();
+      $this->data['availability'] = ['Permanent','Contractual','Remuneration'];
+      $this->data['is_edit'] = "y";
+      $this->data['gender_list'] = GenderModel::getClientGender();
+      return view(view_admin.'.user.form',$this->data);
      }
    }
  
@@ -732,8 +726,8 @@ class AdminTeacherController extends Controller
       $data = User::findOrFail($request->id);
       if ($data->user_img != null)
       { 
-        if(file_exists(AWS_PATH.'/profile_img/'.$data->user_img)){
-          unlink(AWS_PATH.'/profile_img/'.$data->user_img);
+        if(ImageHelper::file_exists_check('profile_img/'.$data->user_img)){
+          ImageHelper::file_remove('profile_img',$data->user_img);
         }
       }
       $data->user_img = NULL;

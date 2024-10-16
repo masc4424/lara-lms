@@ -18,6 +18,7 @@ use App\ProgramModel;
 use App\Terms;
 use App\CommonModel;
 
+use App\Helpers\ImageHelper;
 
 class AnnouncementsContoller extends Controller
 {
@@ -274,18 +275,18 @@ class AnnouncementsContoller extends Controller
     $row = AnnouncementModel::findOrFail($id);
     $this->data['row'] = $row;
   
-    if(file_exists(AWS_PATH.'/announcements/'.$row->announcement_file)){
-      $filepath = AWS_PATH.'/announcements/'.$row->announcement_file;
+      if(ImageHelper::file_exists_check('announcements/'.$row->announcement_file)){
+        $filepath = 'announcements/'.$row->announcement_file;
 
       // Get the file extension
-      $extension = pathinfo($filepath, PATHINFO_EXTENSION);
+        $extension = pathinfo($filepath, PATHINFO_EXTENSION);
 
-      // Set the new filename
-      $newFileName = 'announcement.' . $extension;
+        // Set the new filename
+        $newFileName = 'announcement.' . $extension;
 
-    
-      //return \Response::download($filepath,$row->announcement_file,$headers);
-      return \Response::download($filepath,$newFileName);
+      
+        //return \Response::download($filepath,$row->announcement_file,$headers);
+        return \Response::download($filepath,$newFileName);
     }
   }
 

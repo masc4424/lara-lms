@@ -116,6 +116,14 @@ $client_info = App\ClientModel::getPerInfo();
       max-width: 100%;
       max-height: 100%;
     }
+    @media (max-width: 400px) {
+          .header-master-search {
+                width: 200px !important; 
+            }
+        }
+        .header-master-search {
+            width: 300px; 
+        }
     </style>
   </head>
 
@@ -164,7 +172,7 @@ $client_info = App\ClientModel::getPerInfo();
               <!-- Search -->
               <div class="navbar-nav align-items-center">
                 <div class="nav-item navbar-search-wrapper mb-0">
-                  <a class="nav-item nav-link search-toggler d-flex align-items-center px-0" href="javascript:void(0);">
+                  <a class="nav-item nav-link search-toggler d-flex align-items-center px-0 header-master-search" href="javascript:void(0);">
                     <i class="ti ti-search ti-md me-2"></i>
                     <span class="d-none d-md-inline-block text-muted">{{ __('adminstaticword.search') }}</span>
                   </a>
@@ -218,7 +226,11 @@ $client_info = App\ClientModel::getPerInfo();
                   $notifications = notificationTray();
 
                   @endphp
-                  
+                  <li class="nav-item ">
+                    <a class="nav-link" href="{{route('faq.list')}}" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Help">
+                      <i class="ti ti-help ti-md"></i>
+                    </a>
+                  </li>
                   <li class="nav-item dropdown-notifications navbar-dropdown dropdown me-3 me-xl-1">
                     <a
                       class="nav-link dropdown-toggle hide-arrow"
@@ -273,7 +285,7 @@ $client_info = App\ClientModel::getPerInfo();
                             <div class="d-flex">
                               <div class="flex-shrink-0 me-3">
                                 <div class="avatar">
-                                  @if($notification->user_img != null && $notification->user_img !='' && file_exists(AWS_PATH.'/profile_img/'.$notification->user_img))
+                                  @if($notification->user_img != null && $notification->user_img !='' && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$notification->user_img))
                                   <img src='{{AWS_PATH_SHOW}}/profile_img/{{$notification->user_img}}' alt class="h-auto rounded-circle" />
                                   @else
                                   <img src='{{ Avatar::create($notification->full_name)->toBase64() }}' alt class="rounded-circle" />
@@ -323,7 +335,7 @@ $client_info = App\ClientModel::getPerInfo();
                   </a> -->
                   <a class="nav-link dropdown-toggle hide-arrow" href="javascript:void(0);" data-bs-toggle="dropdown">
                     <div class="avatar avatar-online">
-                      @if(Auth::User()['user_img'] != null && Auth::User()['user_img'] !='' && file_exists(AWS_PATH.'/profile_img/'.Auth::user()['user_img']))
+                      @if(Auth::User()['user_img'] != null && Auth::User()['user_img'] !='' && App\Helpers\ImageHelper::file_exists_check('profile_img/'.Auth::user()['user_img']))
                       <img src='{{AWS_PATH_SHOW}}/profile_img/{{Auth::User()["user_img"]}}' alt class="rounded-circle" />
                       @else
                       <img src='{{ Avatar::create(Auth::User()["short_name"])->toBase64() }}' alt class="rounded-circle" />
@@ -346,7 +358,7 @@ $client_info = App\ClientModel::getPerInfo();
                               @endif
                             </div> -->
                             <div class="avatar avatar-online">
-                                @if(Auth::User()['user_img'] != null && Auth::User()['user_img'] !='' && file_exists(AWS_PATH.'/profile_img/'.Auth::user()['user_img']))
+                                @if(Auth::User()['user_img'] != null && Auth::User()['user_img'] !='' && App\Helpers\ImageHelper::file_exists_check('profile_img/'.Auth::user()['user_img']))
                                 <img src='{{AWS_PATH_SHOW}}/profile_img/{{Auth::User()["user_img"]}}' alt class="rounded-circle" />
                                 @else
                                 <img src='{{ Avatar::create(Auth::User()["short_name"])->toBase64() }}' alt class="rounded-circle" />

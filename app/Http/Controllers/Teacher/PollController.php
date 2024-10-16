@@ -128,7 +128,7 @@ class PollController extends Controller
         $this->updateCourseContent($slug[3],$slug[4],$updatePollSettingsData['name'],$poll_settings_id);
         Session::flash('success',trans('flash.Updated',['module'=>'Poll']));
         Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$updatePollSettingsData['name']]));
-        return redirect()->route('teacher.poll.update',[$poll_settings_id,$slug[3],$slug[4]]);
+        return redirect()->route('teacher.poll.settings',[$poll_settings_id,$slug[3],$slug[4]]);
       }
     }
     else
@@ -165,7 +165,7 @@ class PollController extends Controller
       {
         Session::flash('success',trans('flash.Updated',['module'=>'Poll Settings']));
         Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$pollSettingsData->name]));
-        return redirect()->route('teacher.poll.settings',[$poll_settings_id,$slug[4],$slug[5]]);
+        return redirect()->route('teacher.course.content',$slug[4]);
       }
     } else {
       if($this->data['cid']) {

@@ -443,5 +443,11 @@ $exam_method = $exam_method;
 	<button type="submit" class="btn btn-primary mt-3 waves-effect waves-light float-end" data-bs-toggle="modal" data-bs-target="#pricingModal">
 		Proceed to add questions
 	</button>
-	<button type="reset" class="btn btn-label-secondary cancel-subscription me-2 mt-3 waves-effect float-end">Clear All</button>
+	{{-- <a href="{{ route('exam_setup.create', ['type' => 'exam']) }}">
+    <button type="button" class="btn btn-label-secondary cancel-subscription me-2 mt-3 waves-effect float-end">
+        Clear All
+    </button>
+	</a> --}}
+
+	<button type="reset" class="btn btn-label-secondary cancel-subscription me-2 mt-3 waves-effect float-end" onclick="location.reload();">Clear All</button>
 </div>

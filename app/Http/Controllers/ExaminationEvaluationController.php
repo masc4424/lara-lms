@@ -232,7 +232,8 @@ class ExaminationEvaluationController extends Controller
       ->join('adm_mst_question_paper_set as qps', 'e.set_name_id', '=', 'qps.question_paper_set_id')
       ->where('es.client_id', Auth::user()->client_id)
       ->where('frqp.exam_schedule_foil_id', $foilId)
-      ->where('aes.attendence_status', 'p');
+      ->where('aes.attendence_status', 'p')
+      ->whereNotNull('aes.all_question_one_file_upload');
 
       $loginrole = RoleModel::where('name',Auth::user()->last_login_role)->first();
       

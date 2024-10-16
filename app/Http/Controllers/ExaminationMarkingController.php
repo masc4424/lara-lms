@@ -17,6 +17,7 @@ use App\StudentExaminationModel;
 use App\ExaminationConfigurationDetailsModel;
 use App\AssignExamStudentModel;
 use App\AssignExamTeacherStudentModel;
+use App\Helpers\ImageHelper;
 
 class ExaminationMarkingController extends Controller
 {
@@ -208,20 +209,30 @@ class ExaminationMarkingController extends Controller
     $this->data['question_file'] = '';
     $this->data['pdf_file'] = '';
     if(!empty($exam_summary->question_paper_uploaded_file)){
-      if(file_exists(AWS_PATH.'/'.$exam_summary->question_paper_uploaded_file)){
+      if(ImageHelper::file_exists_check($exam_summary->question_paper_uploaded_file)){
         $this->data['question_file'] = URL::to('/').AWS_PATH_SHOW.'/'.$exam_summary->question_paper_uploaded_file;
       }
     }
     if(!empty($exam_summary->annoted_file)){
-      if(file_exists(AWS_PATH.'/'.$exam_summary->annoted_file)){
-        $this->data['pdf_file'] = URL::to('/').AWS_PATH_SHOW.'/'.$exam_summary->annoted_file;
+      if(ImageHelper::file_exists_check($exam_summary->annoted_file)){
+
+        $filePath =  $exam_summary->annoted_file;
+
+        $this->data['pdf_file'] = AWS_PATH_SHOW . '/' . $filePath;
+
+        //$this->data['pdf_file'] = URL::to('/').AWS_PATH_SHOW.'/'.$exam_summary->annoted_file;
       }
     }
-    else if(!empty($exam_summary->all_question_one_file_upload)){
-      if(file_exists(AWS_PATH.'/'.$exam_summary->all_question_one_file_upload)){
-        $this->data['pdf_file'] = URL::to('/').AWS_PATH_SHOW.'/'.$exam_summary->all_question_one_file_upload;
+    
+      else if (!empty($exam_summary->all_question_one_file_upload)) {
+        if(ImageHelper::file_exists_check($exam_summary->all_question_one_file_upload)){
+
+        $filePath =  $exam_summary->all_question_one_file_upload;
+        
+        $this->data['pdf_file'] = AWS_PATH_SHOW . '/' . $filePath;
+        }
+        //dd(        $this->data['pdf_file']);
       }
-    }
     $this->data['question_groups'] = $question_groups;
     $this->data['questions'] = $serial_questions;
     $this->data['assignExamStudentId'] = $assignExamStudentId;
@@ -232,7 +243,6 @@ class ExaminationMarkingController extends Controller
     }
     else
     {
-     
       return view('evaluation.marking',$this->data);
     }
   }
@@ -334,23 +344,12 @@ class ExaminationMarkingController extends Controller
     $newFileName = 'annotation_S'.$teacherId.time();
     if($request->file('pdfFile')) {
       $file = $request->file('pdfFile');
-      // File extension
-      $extension = $file->getClientOriginalExtension();
-      // File Name
-      $filename = $newFileName.'.'.$extension;
-      // File upload location
-      $location = AWS_PATH.'/student_ans_files/';
-      // Upload file
-      $file->move($location,$filename);
-      // Remove if file exist
-      if(!empty($annoted_file)){
-        if(file_exists(AWS_PATH.'/'.$annoted_file)){
-            unlink(AWS_PATH.'/'.$annoted_file);
-        }
-      }
+      $filename = ImageHelper::file_upload($file,'student_ans_files',$annoted_file);
+
+      
       //Update DB Data
       $update_data = array(
-        'annoted_file' => 'student_ans_files/'.$filename,
+        'annoted_file' => $filename,
         'question_paper_checker_id' => $userRoleId,
         'updated_by' => $teacherId
       );
