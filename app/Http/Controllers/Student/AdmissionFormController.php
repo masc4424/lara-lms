@@ -25,50 +25,74 @@ class AdmissionFormController extends Controller
     public function index(Request $request)
     {
         if ($request->ajax()) {
-            $query = ProgramExistingStudentModel::with('program', 'universityProgram', 'term')
-                ->where('client_id', Auth::user()->client_id)
-                ->where('user_id', Auth::id()); // Filter based on user_id
 
-            if ($request->status != '') {
-                $query = $query->where('application_status', $request->status);
+            try {
+                $query = DB::table('adm_tran_program_existing_student as ps')
+                        ->leftJoin('users as u', 'u.id', 'ps.user_id')
+                        ->leftJoin('adm_mst_university_program as up', 'up.university_program_id', 'ps.university_program_id')
+                        ->leftJoin("adm_trn_term as t", 't.term_id', 'ps.term_id')
+                        ->leftJoin("adm_mst_program as p", 'p.program_id', 'ps.program_id')
+                        ->where('ps.client_id', Auth::User()->client_id)
+                        ->where('ps.user_id', Auth::id()); 
+
+
+                // Apply status filter if available
+                if ($request->status != '') {
+                    $query->where('ps.application_status', $request->status);
+                }
+
+                // Fetch data
+                $data = $query->select([
+                        'ps.program_existing_student_id',   
+                        't.term_name', 
+                        'up.name as university_program_name', 
+                        'p.name as program_name', 
+                        'ps.application_status'
+                    ])
+                    ->get();
+
+                // Return DataTables response
+                return DataTables::of($data)
+                    ->addIndexColumn()
+                    ->addColumn('term', function ($row) {
+                        return $row->term_name;
+                    })
+                    ->addColumn('university_program', function ($row) {
+                        return $row->university_program_name;
+                    })
+                    ->addColumn('program_name', function ($row) {
+                        return $row->program_name;
+                    })
+                    ->addColumn('application_status', function ($row) {
+                        return $row->application_status ;
+                    })
+                    ->addColumn('action', function ($row) {
+                        $btn = '<div class="d-inline-block">
+                                  <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false">
+                                      <i class="text-primary ti ti-dots-vertical"></i>
+                                  </a>
+                                  <div class="dropdown-menu dropdown-menu-end m-0 position-fixed">';
+    
+                        if(permissionCheck(['student_program_admission_delete'])){ 
+                          $btn .= '<form class="form-delete" id="form_delete_' . $row->program_existing_student_id . '"  action="' . route("student.programadmission.delete", $row->program_existing_student_id) . '" method="post">
+                                  ' . csrf_field() . '
+                                  <button type="submit" class="dropdown-item text-danger">Delete</button>
+                                </form>';
+    
+                          $btn .= '</div></div>';
+                        }
+                        if(permissionCheck(['student_program_admission_edit'])){ 
+                          $btn .= '<a href="' . route('student.programadmission.edit', $row->program_existing_student_id) . '" class="btn btn-sm btn-icon item-edit">
+                                    <i class="text-primary ti ti-pencil"></i>
+                                </a>';
+                        }
+                        return $btn;
+                    })
+                    ->rawColumns(['action'])
+                    ->make(true);
+            } catch (Exception $e) {
+                return response()->json(['error' => $e->getMessage()], 500);
             }
-
-            $data = $query->get();
-
-            return DataTables::of($data)
-                ->addColumn('term', function ($row) {
-                    return $row->term->term_name;
-                })
-                ->addColumn('university_program', function ($row) {
-                    return $row->universityProgram->name;
-                })
-                ->addColumn('program_name', function ($row) {
-                    return $row->program->name;
-                })
-                ->addColumn('action', function ($row) {
-                    $btn = '<div class="d-inline-block">
-                              <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false">
-                                  <i class="text-primary ti ti-dots-vertical"></i>
-                              </a>
-                              <div class="dropdown-menu dropdown-menu-end m-0 position-fixed">';
-
-                    if(permissionCheck(['student_program_admission_delete'])){ 
-                      $btn .= '<form class="form-delete" id="form_delete_' . $row->program_existing_student_id . '" data-title="' . $row->title . '" action="' . route("student.programadmission.delete", $row->program_existing_student_id) . '" method="post">
-                              ' . csrf_field() . '
-                              <button type="submit" class="dropdown-item text-danger">Delete</button>
-                            </form>';
-
-                      $btn .= '</div></div>';
-                    }
-                    if(permissionCheck(['student_program_admission_edit'])){ 
-                      $btn .= '<a href="' . route('student.programadmission.edit', $row->program_existing_student_id) . '" class="btn btn-sm btn-icon item-edit">
-                                <i class="text-primary ti ti-pencil"></i>
-                            </a>';
-                    }
-                    return $btn;
-                })
-                ->rawColumns(['action'])
-                ->make(true);
         }
 
         return view(view_student . '.admission_for_program.index');

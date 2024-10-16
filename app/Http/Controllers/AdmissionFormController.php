@@ -104,89 +104,88 @@ class AdmissionFormController extends Controller
     // }
 
     public function index(Request $request)
-{
-    if ($request->ajax()) {
-        try {
-            // Build the base query
-            $query = DB::table('adm_tran_program_existing_student as ps')
-                      ->leftJoin('users as u', 'u.id', 'ps.user_id')
-                      ->leftJoin('adm_mst_university_program as up', 'up.university_program_id', 'ps.university_program_id')
-                      ->leftJoin("adm_trn_term as t", 't.term_id', 'ps.term_id')
-                      ->leftJoin("adm_mst_program as p", 'p.program_id', 'ps.program_id')
-                      ->where('ps.client_id', Auth::User()->client_id);
+    {
+        if ($request->ajax()) {
+            try {
+                // Build the base query
+                $query = DB::table('adm_tran_program_existing_student as ps')
+                        ->leftJoin('users as u', 'u.id', 'ps.user_id')
+                        ->leftJoin('adm_mst_university_program as up', 'up.university_program_id', 'ps.university_program_id')
+                        ->leftJoin("adm_trn_term as t", 't.term_id', 'ps.term_id')
+                        ->leftJoin("adm_mst_program as p", 'p.program_id', 'ps.program_id')
+                        ->where('ps.client_id', Auth::User()->client_id);
 
-            // Apply status filter if available
-            if ($request->status != '') {
-                $query->where('ps.application_status', $request->status);
+                // Apply status filter if available
+                if ($request->status != '') {
+                    $query->where('ps.application_status', $request->status);
+                }
+
+                // Fetch data
+                $data = $query->select([
+                        'ps.program_existing_student_id', 
+                        DB::raw("CONCAT(u.fname, ' ', u.lname) AS full_name"), 
+                        'u.email', 
+                        'ps.is_teacher', 
+                        't.term_name', 
+                        'up.name as university_program_name', 
+                        'p.name as program_name', 
+                        'ps.application_status'
+                    ])
+                    ->get();
+
+                // Return DataTables response
+                return DataTables::of($data)
+                    ->addIndexColumn()
+                    ->addColumn('name', function ($row) {
+                        return $row->full_name;
+                    })
+                    ->addColumn('is_teacher', function ($row) {
+                        return $row->is_teacher === 'y' ? 'Teacher' : 'Student';
+                    })
+                    ->addColumn('email', function ($row) {
+                        return $row->email;
+                    })
+                    ->addColumn('term', function ($row) {
+                        return $row->term_name;
+                    })
+                    ->addColumn('university_program', function ($row) {
+                        return $row->university_program_name;
+                    })
+                    ->addColumn('program_name', function ($row) {
+                        return $row->program_name;
+                    })
+                    ->addColumn('application_status', function ($row) {
+                        return $row->application_status ;
+                    })
+                    ->addColumn('action', function ($row) {
+                        $btn = '<div class="d-inline-block">
+                                <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <i class="text-primary ti ti-dots-vertical"></i>
+                                </a>
+                                <div class="dropdown-menu dropdown-menu-end m-0 position-fixed">';
+                        
+                        $btn .= '
+                                <button type="button" class="dropdown-item text-success approve-student" data-id="'.$row->program_existing_student_id.'">
+                                    Approve
+                                </button>';
+                        
+                        $btn .= '</div></div>';
+                        
+                        $btn .= '<a href="' . route('programadmission.view', $row->program_existing_student_id) . '" class="btn btn-sm btn-icon item-view">
+                                    <i class="text-primary ti ti-eye"></i>
+                                </a>';
+                        
+                        return $btn;
+                    })
+                    ->rawColumns(['action'])
+                    ->make(true);
+            } catch (Exception $e) {
+                return response()->json(['error' => $e->getMessage()], 500);
             }
-
-            // Fetch data
-            $data = $query->select([
-                    'ps.program_existing_student_id', 
-                    DB::raw("CONCAT(u.fname, ' ', u.lname) AS full_name"), 
-                    'u.email', 
-                    'ps.is_teacher', 
-                    't.term_name', 
-                    'up.name as university_program_name', 
-                    'p.name as program_name', 
-                    'ps.application_status'
-                ])
-                ->get();
-
-            // Return DataTables response
-            return DataTables::of($data)
-                ->addIndexColumn()
-                ->addColumn('name', function ($row) {
-                    return $row->full_name;
-                })
-                ->addColumn('is_teacher', function ($row) {
-                    return $row->is_teacher === 'y' ? 'Teacher' : 'Student';
-                })
-                ->addColumn('email', function ($row) {
-                    return $row->email;
-                })
-                ->addColumn('term', function ($row) {
-                    return $row->term_name;
-                })
-                ->addColumn('university_program', function ($row) {
-                    return $row->university_program_name;
-                })
-                ->addColumn('program_name', function ($row) {
-                    return $row->program_name;
-                })
-                ->addColumn('application_status', function ($row) {
-                    return $row->application_status ;
-                })
-                ->addColumn('action', function ($row) {
-                    $btn = '<div class="d-inline-block">
-                              <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false">
-                                  <i class="text-primary ti ti-dots-vertical"></i>
-                              </a>
-                              <div class="dropdown-menu dropdown-menu-end m-0 position-fixed">';
-                    
-                    $btn .= '
-                            <button type="button" class="dropdown-item text-success approve-student" data-id="'.$row->program_existing_student_id.'">
-                                Approve
-                            </button>';
-                    
-                    $btn .= '</div></div>';
-                    
-                    $btn .= '<a href="' . route('programadmission.view', $row->program_existing_student_id) . '" class="btn btn-sm btn-icon item-view">
-                                <i class="text-primary ti ti-eye"></i>
-                            </a>';
-                    
-                    return $btn;
-                })
-                ->rawColumns(['action'])
-                ->make(true);
-        } catch (Exception $e) {
-            return response()->json(['error' => $e->getMessage()], 500);
         }
-    }
 
-    // Return view for non-AJAX requests
-    return view(view_admin . '.admission_for_program.index');
-}
+        return view(view_admin . '.admission_for_program.index');
+    }
 
 
     public function admissionprogram(Request $request)
