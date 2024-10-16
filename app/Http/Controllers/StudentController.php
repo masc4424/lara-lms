@@ -326,12 +326,13 @@ class StudentController extends Controller
           ModelHasRolesModel::insert(['role_id'=>$insertData['role'],'model_type'=>'App\User','model_id'=>$insertId]);
           /*Get Active term*/
           //dd(Auth::User()->client_id);
-          $term_id = Terms::where('is_active','y')->where('client_id',Auth::User()->client_id)->where('is_admission','y')->first()->term_id;
+          // $term_id = Terms::where('is_active','y')->where('client_id',Auth::User()->client_id)->where('is_admission','y')->first()->term_id;
           /*insert data to student program*/
+          // dd($request->input());
           $subinput = array(
             'university_program_id' =>  $request->university_program_id,
             'user_id'               =>  $data->id,
-            'term_id'               =>  $term_id,
+            'term_id'               =>  $request->input('term_id'),
             'program_id'            =>  $request->program_id,
             'roll_no'               =>  $request->roll_no,
             'academic_struct_id'    =>  $request->academic_struct_id,
@@ -542,7 +543,7 @@ class StudentController extends Controller
               $subinput = array(
                 'university_program_id'  => $request->university_program_id,
                 'user_id'     => $data->id,
-                'term_id'=>$trans_id,
+                'term_id'=>$request->input('term_id'),
                 'roll_no'=>$request->roll_no,
                 'client_id'   => Auth::User()->client_id,
                 'is_active'   => 'y',
