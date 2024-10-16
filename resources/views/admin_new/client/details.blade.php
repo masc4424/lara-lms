@@ -171,7 +171,7 @@ $details = old('details') ? old('details') : ($client_per_info ? $client_per_inf
           
             <div class="col-12 col-md-6">
               <label class="form-label mb-0" for="logomark">{{ __('adminstaticword.Logomark') }}:</label><br>
-              @if(!empty($client_per_info->logomark) && file_exists(AWS_PATH.'/client_logo/'.$client_per_info->logomark))
+              @if(!empty($client_per_info->logomark) && App\Helpers\ImageHelper::file_exists_check('client_logo/'.$client_per_info->logomark))
                   <img src="{{ AWS_PATH_SHOW }}/client_logo/{{ $client_per_info->logomark }}" style="max-height:100px;" alt="logomark" class="w-100">
               @else
                   <p class="text-dark">{{ __('adminstaticword.nofile') }}</p>
@@ -180,7 +180,7 @@ $details = old('details') ? old('details') : ($client_per_info ? $client_per_inf
           
             <div class="col-12 col-md-6">
               <label class="form-label mb-0" for="logo2">{{ __('adminstaticword.logo2') }}:</label><br>
-              @if(!empty($client_per_info->logo_2) && file_exists(AWS_PATH.'/client_logo/'.$client_per_info->logo_2))
+              @if(!empty($client_per_info->logo_2) && App\Helpers\ImageHelper::file_exists_check('/client_logo/'.$client_per_info->logo_2))
                   <img src="{{ AWS_PATH_SHOW }}/client_logo/{{ $client_per_info->logo_2 }}" style="max-height:100px;" alt="logo2" class="w-100">
               @else
                   <p class="text-dark">{{ __('adminstaticword.nofile') }}</p>
@@ -189,7 +189,7 @@ $details = old('details') ? old('details') : ($client_per_info ? $client_per_inf
 
             <div class="col-12 col-md-6">
               <label class="form-label mb-0" for="full_logo">{{ __('adminstaticword.Full_Logo') }}:</label><br>
-              @if(!empty($client_per_info->full_logo) && file_exists(AWS_PATH.'/client_logo/'.$client_per_info->full_logo))
+              @if(!empty($client_per_info->full_logo) && App\Helpers\ImageHelper::file_exists_check('/client_logo/'.$client_per_info->full_logo))
                   <img src="{{ AWS_PATH_SHOW }}/client_logo/{{ $client_per_info->full_logo }}" style="max-height:100px;" alt="full_logo" class="w-100">
               @else
                   <p class="text-dark">{{ __('adminstaticword.nofile') }}</p>
@@ -198,7 +198,7 @@ $details = old('details') ? old('details') : ($client_per_info ? $client_per_inf
 
             <div class="col-12 col-md-6">
               <label class="form-label mb-0" for="fav_icon">{{ __('adminstaticword.Fav_Icon') }}:</label><br>
-              @if(!empty($client_per_info->fav_icon) && file_exists(AWS_PATH.'/client_logo/'.$client_per_info->fav_icon))
+              @if(!empty($client_per_info->fav_icon) && App\Helpers\ImageHelper::file_exists_check('/client_logo/'.$client_per_info->fav_icon))
                   <img src="{{ AWS_PATH_SHOW }}/client_logo/{{ $client_per_info->fav_icon }}" style="max-height:100px;" alt="fav_icon" class="w-100">
               @else
                   <p class="text-dark">{{ __('adminstaticword.nofile') }}</p>

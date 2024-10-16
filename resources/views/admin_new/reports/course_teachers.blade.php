@@ -73,7 +73,7 @@
             if(isset($instructor_data[1])) {
             $assign_teachers .= '<div class="avatar avatar-sm" data-bs-toggle="tooltip" data-popup="tooltip-custom" data-bs-placement="top" aria-label="'.$instructor_data[0].'" data-bs-original-title="'.$instructor_data[0].'">';
 
-              if(!empty($instructor_data[1]) && file_exists(AWS_PATH.'/profile_img/'.$instructor_data[1]))
+              if(!empty($instructor_data[1]) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$instructor_data[1]))
               {
                 $assign_teachers .= '<img src="'.AWS_PATH_SHOW.'/profile_img/'.$instructor_data[1].'" alt="'.$instructor_data[0].'" class="rounded-circle pull-up">';
               }

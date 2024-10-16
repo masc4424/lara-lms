@@ -418,7 +418,7 @@
       @if(permissionCheck(['exam_setup','All Permission']))
       <li class="menu-item {{ Nav::hasSegment('exam_setup') }}">
         <a href="{{route('exam_setup')}}" class="menu-link">
-          <div data-i18n="{{__('adminstaticword.Online') }} {{ __('adminstaticword.Examination') }} {{__('adminstaticword.Centre') }}">{{__('adminstaticword.Online') }}  {{ __('adminstaticword.Examination') }} {{__('adminstaticword.Centre') }}</div>
+          <div data-i18n="{{__('adminstaticword.Online') }} {{ __('adminstaticword.Examination') }} {{__('adminstaticword.Centre') }}">{{__('adminstaticword.Online') }}  {{ __('adminstaticword.Examination') }}</div>
         </a>
       </li>
       @endif

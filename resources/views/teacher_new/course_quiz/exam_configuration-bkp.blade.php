@@ -339,5 +339,5 @@ $is_fixed_end_time = $exam_info ? $exam_info->is_fixed_end_time : '';
 	<button class="btn btn-primary mt-3 waves-effect waves-light float-end" data-bs-toggle="modal" data-bs-target="#pricingModal">
 		Proceed to add questions
 	</button>
-	<button class="btn btn-label-secondary cancel-subscription me-2 mt-3 waves-effect float-end">Clear All</button>
+	<button type = "reset" class="btn btn-label-secondary cancel-subscription me-2 mt-3 waves-effect float-end">Clear All</button>
 </div>

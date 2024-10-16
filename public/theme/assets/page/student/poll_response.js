@@ -82,6 +82,7 @@ poll.htmlElement.answerOption.on('change',function() {
     function(res) {
       if(res.status) {
         toastr.success(res.success);
+        location.reload();
       }
     }
   );

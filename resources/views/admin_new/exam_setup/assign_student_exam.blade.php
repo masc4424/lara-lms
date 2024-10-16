@@ -189,9 +189,9 @@
                 </div>
 
                 <div class="mt-2 mb-3 float-end">
-                  <a href="{{route('exam_setup.assignStudentExam',$per_info->examination_id)}}"  class="btn btn-outline-primary waves-effect">
+                  <button type="reset" class="btn btn-outline-primary waves-effect">
                     Clear All
-                  </a>
+                  </button>
                   <button type="submit" id="assignStudent" name="submit" value="submit" class="btn btn-secondary waves-effect" disabled>Assign</button>
                 </div>
               </form>

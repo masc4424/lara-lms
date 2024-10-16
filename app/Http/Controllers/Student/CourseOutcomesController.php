@@ -39,17 +39,26 @@ class CourseOutcomesController extends Controller
 
         ->join('adm_tran_program_student as ps', 'ps.university_program_id', '=', 'up.university_program_id')
 
-        ->join('adm_mst_po_account as poa', 'poa.academic_struct_id', '=', 'up.academic_struct_id')
-        ->join('adm_mst_po as po', function ($join) {
-            $join->on('po.po_id', '=', 'poa.po_id')
-                ->where('po.is_active', '=', 'y');
-        })
         ->join('adm_mst_po_program as pop', function ($join) {
-            $join->on('pop.po_id', '=', 'po.po_id')
-                ->on('pop.university_program_id', '=', 'up.university_program_id')
+            $join->on('pop.university_program_id', '=', 'up.university_program_id')
                 ->where('pop.is_deleted', '=', 'n');
         })
-        ->join('adm_mst_co as co', function ($join) {
+
+        ->join('adm_mst_po as po', function ($join) {
+            $join->on('po.po_id', '=', 'pop.po_id')
+                ->where('po.is_active', '=', 'y');
+        })
+
+
+        ->Join('adm_mst_po_account as poa', function($join){
+            $join->on('poa.po_id','po.po_id');
+        })
+
+
+
+       
+      
+        ->join('adm_mst_co as co', function ($join){
             $join->on('co.mst_courses_id', '=', 'c.mst_courses_id')
                 ->where('co.is_active', '=', 'y');
         })
@@ -62,9 +71,9 @@ class CourseOutcomesController extends Controller
 
         ->where('po.client_id', '=', Auth::User()->client_id)
 
-        ->where('poa.client_id', '=', Auth::User()->client_id)
+        //->where('poa.client_id', '=', Auth::User()->client_id)
 
-        ->where('poa.client_id', '=', Auth::User()->client_id)
+        //->where('poa.client_id', '=', Auth::User()->client_id)
 
         ->where('ps.user_id',Auth::User()->id)
 

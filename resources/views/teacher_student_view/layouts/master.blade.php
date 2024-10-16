@@ -244,7 +244,7 @@ $client_info = App\ClientModel::getPerInfo();
                   <li class="nav-item navbar-dropdown dropdown-user dropdown">
                     <a class="nav-link dropdown-toggle hide-arrow" href="javascript:void(0);" data-bs-toggle="dropdown">
                       <div class="avatar avatar-online">
-                        @if(Auth::User()['user_img'] != null && Auth::User()['user_img'] !='' && file_exists(AWS_PATH.'/profile_img/'.Auth::user()['user_img']))
+                        @if(Auth::User()['user_img'] != null && Auth::User()['user_img'] !='' && App\Helpers\ImageHelper::file_exists_check('profile_img/'.Auth::user()['user_img']))
                         <img src='{{AWS_PATH_SHOW}}/profile_img/{{Auth::User()["user_img"]}}' alt class="h-auto rounded-circle" />
                         @else
                         <img src='{{ Avatar::create(Auth::User()["short_name"])->toBase64() }}' alt class="rounded-circle" />
@@ -257,7 +257,7 @@ $client_info = App\ClientModel::getPerInfo();
                           <div class="d-flex">
                             <div class="flex-shrink-0 me-3">
                               <div class="avatar avatar-online">
-                                @if(Auth::User()['user_img'] != null && Auth::User()['user_img'] !='' && file_exists(AWS_PATH.'/profile_img/'.Auth::user()['user_img']))
+                                @if(Auth::User()['user_img'] != null && Auth::User()['user_img'] !='' && App\Helpers\ImageHelper::file_exists_check('profile_img/'.Auth::user()['user_img']))
                                 <img src='{{AWS_PATH_SHOW}}/profile_img/{{Auth::User()["user_img"]}}' alt class="h-auto rounded-circle" />
                                 @else
                                 <img src='{{ Avatar::create(Auth::User()["short_name"])->toBase64() }}' alt class="rounded-circle" />

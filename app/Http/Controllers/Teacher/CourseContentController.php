@@ -20,6 +20,7 @@ use App\Models\PollSettingsModel;
 use App\Models\PollContentModel;
 use App\SectionModel;
 
+use App\Helpers\ImageHelper;
 
 class CourseContentController extends Controller
 {
@@ -230,8 +231,8 @@ class CourseContentController extends Controller
           // Remove if file exist
           $media_path = $data->media_path;
           if(!empty($media_path)){
-            if(file_exists(AWS_PATH.'/'.$media_path)){
-                unlink(AWS_PATH.'/'.$media_path);
+            if(ImageHelper::file_exists_check($media_path)){
+              ImageHelper::file_remove('course_content',$media_path);
             }
           }
 					$old_data = $data;

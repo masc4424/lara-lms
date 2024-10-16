@@ -621,13 +621,7 @@ class CourseContentController extends Controller
                                                     ->where('course_structure_content_session_id', '=' ,$cid)
                                                     ->first(['course_structure_content_session_id','adm_tran_course_content.course_content_id','media_title','media_path']);
           $content_data = DB::table('adm_tran_course_content')->where('course_content_id', $data->course_content_id);
-          // Remove if file exist
-          /*$media_path = $data->media_path;
-          if(!empty($media_path)){
-            if(file_exists(AWS_PATH.'/'.$media_path)){
-                unlink(AWS_PATH.'/'.$media_path);
-            }
-          }*/
+         
 					$old_data = $data;
 					$data->delete();
           //$content_data->delete();

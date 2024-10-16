@@ -192,7 +192,7 @@ class ExamSetupController extends Controller
               ->addColumn('assign_student', function($row){
                 $btn = '<a class="btn btn-secondary btn-sm" href="javascript:void(0)">'. __('adminstaticword.Assign').' '.__('adminstaticword.Now').'</a>';
                 if($row->is_examination_paper_generate == 'on') {
-                  $btn = ($row->total_student ? '<a href="'.route('exam_setup.assignStudentExam',$row->examination_id).'"><i class="ti ti-point-filled text-success ti-sm"></i> '.$row->total_student.' '.__('adminstaticword.Assigned').'</a>' : '<a class="btn btn-primary btn-sm" href="'.route('exam_setup.assignStudentExam',$row->examination_id).'">'. __('adminstaticword.Assign').' '.__('adminstaticword.Now').'</a>');
+                  $btn = ($row->total_student ? '<a href="'.route('exam_setup.assignStudentExam',$row->examination_id).'"><i class="ti ti-point-filled text-success ti-sm"></i> '.$row->total_student.' '.__('adminstaticword.Assigned').'</a>' : '<a class="btn btn-primary btn-sm" href="'.route('exam_setup.assignStudentExam',$row->examination_id).'">'. __('adminstaticword.assign').' '.__('adminstaticword.Now').'</a>');
                 }
                 return $btn;
               })
@@ -3095,68 +3095,49 @@ class ExamSetupController extends Controller
 
   public function addQuestionSelection(Request $request,$examination_configuration_details_id)
   {
-
-
-
     $this->data['examination_configuration_details'] = ExaminationConfigurationDetailsModel::where('examination_configuration_details_id',$examination_configuration_details_id)->first();
-
-
-
     $this->data['course_list'] = Course::getSelectOptionQBank($this->data['examination_configuration_details']->course_id);
-
-
-    
-
     $this->data['examination_configuration'] = ExaminationConfigurationModel::join('adm_tran_examination as exa','exa.exam_configuration_id','adm_mst_examination_configuration.examination_configuration_id')
     ->where('examination_configuration_id', $this->data['examination_configuration_details']->examination_configuration_id)
     ->first();
-
-
-  
-
-
-
     if($request->isMethod('post')) {
-
-
-
-
-      
+      //dd($request->all());
       $validator = Validator::make($request->all(), [
         'examination_configuration_details_id' => 'required',
+        'question_id' => 'required|array|min:1',
+        'weightage' => 'required|array',
+        'weightage.*' => 'nullable|numeric',
       ]);
-      if ($validator->fails()) {
 
+      $questionIds = $request->question_id ?? [];
+      $weightages = $request->weightage ?? [];
+
+      // Add custom validation logic after the initial validation
+      $validator->after(function ($validator) use ($questionIds, $weightages) {
+        foreach ($questionIds as $key => $questionId) {
+            // Check if the weightage for the given question_id key is null
+            if (!isset($weightages[$key]) || $weightages[$key] === null) {
+                // Add a custom error to the validator
+                $validator->errors()->add("weightage.{$key}", "Weightage is required for question ID {$questionId}.");
+            }
+        }
+      });
+
+      if ($validator->fails()) {
         if($request->ajax())
         {
-          return response()->json([
-
-            'error' => $validator->errors()->all()
-
-          ]);
+          return response()->json(['error' => $validator->errors()->all()]);
         }
         else
         {
-
-          // Session::flash('error',trans('flash.AddErorr'));
-          // return redirect(Route('library'));
-
-          
-          return redirect()
-          ->back()
-          ->withErrors($validator)
-          ->withInput();
-          
+          return redirect()->back()->withErrors($validator)->withInput();
         }
       }
-
       DB::beginTransaction();
       try {
-
         $examination_id =$this->data['examination_configuration']->examination_id; 
         $weightage_array = $request->input('weightage');
         $question_id_array = $request->input('question_id');
-
         foreach ($question_id_array as $key => $value) {
           $courseSubject[]=[
             'examination_configuration_details_id'=>$request->input('examination_configuration_details_id'),
@@ -3164,45 +3145,34 @@ class ExamSetupController extends Controller
             'question_id'=>$value,
             'weightage'=>$weightage_array[$key],
             'client_id'=>Auth::User()->client_id,
-             'created_by'=>Auth::User()->id
+            'created_by'=>Auth::User()->id
           ];
         }
-
         $ExaminationQuestionId = ExaminationQuestionModel::insert($courseSubject);
-
-
-
-
         if($ExaminationQuestionId)
         {
           DB::commit();
-
-          if($request->ajax())
-          {
+          if($request->ajax()) {
             return true;
           }
-          else
-          {
-            //Session::flash('success',trans('flash.AddedSuccessfully'));
-            Session::flash('success',"You have successfuly added question.");
+          else {
+            $text_question = count($question_id_array)>1 ? __('adminstaticword.Questions') : __('adminstaticword.Question');
+            Session::flash('success',trans('flash.Assigned',['module'=>__('adminstaticword.Question')]));
+            Session::flash('success_details',trans('flash.AddedSuccessfully',['title'=>count($question_id_array).' '.$text_question]));
             return redirect(Route('exam_setup.assignQuestionSelection',[$examination_id,$examination_configuration_details_id]));
           }
-         
         }
         else
         {
           Session::flash('error',trans('flash.AddErorr'));
           return redirect(Route('exam_setup.assignQuestionSelection',[$examination_id,$examination_configuration_details_id]));
         }
-
       }
       catch(\Throwable  $e){ 
-     
         DB::rollback(); 
         Session::flash('error',trans('flash.AddErorr'));
         return redirect(Route('exam_setup'));
       }
-
     }
     else
     {

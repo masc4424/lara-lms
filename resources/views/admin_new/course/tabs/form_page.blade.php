@@ -8,7 +8,7 @@
   <div class="col mb-3">
     <div class="form-group">
       <label for="publish_on" class="form-label">Publish on <span class="text-danger">*</span></label>
-      <div class="input-group datepicker end-datepicker" id="datepickerEnd">
+      <div class="input-group datepicker end-datepicker datepicker-disable-past" id="datepickerEnd">
         <input type="text" id="publish_on" name="publish_on" class="form-control datepicker" placeholder="DD-MM-YYYY" value="{{isset($row) ? date('d-m-Y', strtotime($row->publish_on)) : ''}}" autocomplete="off" data-input>
         <span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span>
       </div>

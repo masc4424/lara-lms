@@ -68,7 +68,11 @@
           @if(permissionCheck(['step_of_lms_action','All Permission'])) 
           <td class="text-center"> <a href="{{route('master_setup.index')}}"><i class="btn btn-primary btn-xs waves-effect waves-light menu-icon tf-icons ti ti-chevron-right"></i></a> </td>        
 
-
+          {{-- <td class="text-center">
+            <a href="{{ route('master_setup.index', ['code' => 'master_setup_question_categories']) }}">
+                <i class="btn btn-primary btn-xs waves-effect waves-light menu-icon tf-icons ti ti-chevron-right"></i>
+            </a>
+          </td> --}}
           @endif
         </tr>
         <tr>
@@ -83,8 +87,11 @@
             @endif
           </td>
           @if(permissionCheck(['step_of_lms_action','All Permission'])) 
-          <td class="text-center"> <a href="{{route('master_setup.index')}}"><i class="btn btn-primary btn-xs waves-effect waves-light menu-icon tf-icons ti ti-chevron-right"></i></a> </td>        
-
+          <td class="text-center">
+            <a href="{{ route('master_setup.index', ['code' => 'master_setup_question_difficulty']) }}">
+                <i class="btn btn-primary btn-xs waves-effect waves-light menu-icon tf-icons ti ti-chevron-right"></i>
+            </a>
+          </td>
 
           @endif
         </tr>
@@ -101,8 +108,11 @@
             @endif
           </td>
           @if(permissionCheck(['step_of_lms_action','All Permission'])) 
-          <td class="text-center"> <a href="{{route('master_setup.index')}}"><i class="btn btn-primary btn-xs waves-effect waves-light menu-icon tf-icons ti ti-chevron-right"></i></a> </td>        
-
+          <td class="text-center">
+            <a href="{{ route('master_setup.index', ['code' => 'master_setup_question_categories']) }}">
+                <i class="btn btn-primary btn-xs waves-effect waves-light menu-icon tf-icons ti ti-chevron-right"></i>
+            </a>
+          </td>
 
           @endif
         </tr>
@@ -119,8 +129,12 @@
             @endif
           </td>
           @if(permissionCheck(['step_of_lms_action','All Permission'])) 
-          <td class="text-center"> <a href="{{route('master_setup.index')}}"><i class="btn btn-primary btn-xs waves-effect waves-light menu-icon tf-icons ti ti-chevron-right"></i></a> </td>        
-
+          {{-- <td class="text-center"> <a href="{{route('master_setup.index')}}"><i class="btn btn-primary btn-xs waves-effect waves-light menu-icon tf-icons ti ti-chevron-right"></i></a> </td>         --}}
+          <td class="text-center">
+            <a href="{{ route('master_setup.index', ['code' => 'master_setup_gender']) }}">
+                <i class="btn btn-primary btn-xs waves-effect waves-light menu-icon tf-icons ti ti-chevron-right"></i>
+            </a>
+          </td>
 
           @endif
         </tr>
@@ -137,8 +151,12 @@
             @endif
           </td>
           @if(permissionCheck(['step_of_lms_action','All Permission'])) 
-          <td class="text-center"> <a href="{{route('master_setup.index')}}"><i class="btn btn-primary btn-xs waves-effect waves-light menu-icon tf-icons ti ti-chevron-right"></i></a> </td>        
-
+          {{-- <td class="text-center"> <a href="{{route('master_setup.index')}}"><i class="btn btn-primary btn-xs waves-effect waves-light menu-icon tf-icons ti ti-chevron-right"></i></a> </td>         --}}
+          <td class="text-center">
+            <a href="{{ route('master_setup.index', ['code' => 'master_setup_section']) }}">
+                <i class="btn btn-primary btn-xs waves-effect waves-light menu-icon tf-icons ti ti-chevron-right"></i>
+            </a>
+          </td>
 
           @endif
         </tr>

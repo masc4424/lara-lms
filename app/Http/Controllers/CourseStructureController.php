@@ -20,6 +20,8 @@ use App\SessionModel;
 use App\CourseStructureContentSessionModel;
 use App\MediaTypeModel;
 
+use App\Helpers\ImageHelper;
+
 class CourseStructureController extends Controller
 {
   public function view($type,$id)
@@ -310,6 +312,7 @@ class CourseStructureController extends Controller
     if(isset($request->course_structure_content_session_id)) {
       $course_structure_content_session = CourseStructureContentSessionModel::findOrFail($request->course_structure_content_session_id);
       $course_content = CourseContentModel::findOrFail($course_structure_content_session->course_content_id);
+      $media_file = $course_content->media_path;
       $input_content = [
         'media_title' => $request->media_title,
         'media_content' => $media_content,
@@ -318,23 +321,14 @@ class CourseStructureController extends Controller
       $course_content->update($input_content);
       if($request->file('media_path')) {
         $file = $request->file('media_path');
-        // File extension
-        $extension = $file->getClientOriginalExtension();
-        // File Name
-        $filename = time().'.'.$extension;
-        // File upload location
-        $location = AWS_PATH.'/course_content/';
-        // Upload file
-        $file->move($location,$filename);
-        // Remove if file exist
-        if(!empty($course_content->media_path)){
-            if(file_exists(AWS_PATH.'/'.$course_content->media_path)){
-                unlink(AWS_PATH.'/'.$course_content->media_path);
-            }
-        }
+
+        $old_filename = basename($media_file);
+      
+        $filename = ImageHelper::file_upload($file,'course_content',$old_filename);
+
         //Update DB Data
         $update_data = array(
-            'media_path' => 'course_content/'.$filename,
+            'media_path' => $filename,
             'updated_by' => Auth::user()->id
         );
         //Update Query
@@ -353,17 +347,12 @@ class CourseStructureController extends Controller
       $course_content_id = CourseContentModel::insertGetId($input_content);
       if($request->file('media_path')) {
         $file = $request->file('media_path');
-        // File extension
-        $extension = $file->getClientOriginalExtension();
-        // File Name
-        $filename = time().'.'.$extension;
-        // File upload location
-        $location = AWS_PATH.'/course_content/';
-        // Upload file
-        $file->move($location,$filename);
+        
+        $filename = ImageHelper::file_upload($file,'course_content');
+
         //Update DB Data
         $update_data = array(
-            'media_path' => 'course_content/'.$filename,
+            'media_path' => $filename,
             'updated_by' => Auth::user()->id
         );
         //Update Query

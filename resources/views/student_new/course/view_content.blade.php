@@ -91,22 +91,22 @@
             @endphp
             @if(in_array($ext,['jpg','png','jpeg','jfif']))
               <div class="mt-4 card academy-content shadow-none border p-2">
-                <img src="{{AWS_PATH_SHOW}}/{{$course_structure_content_session->media_path}}" style="width:100%; height:auto;">
+                <img src="{{AWS_PATH_SHOW}}/course_content/{{$course_structure_content_session->media_path}}" style="width:100%; height:auto;">
               </div>
             @elseif(in_array($ext,['pdf','txt']))
               <div class="mt-4 mb-2 float-end">
-                <a class="btn btn-label-primary" href="#" onclick="window.open('{{AWS_PATH_SHOW}}/{{$course_structure_content_session->media_path}}', '_blank', 'fullscreen=yes'); return false;">View <i class="menu-icon tf-icons ti ti-search" aria-hidden="true"></i></a>
+                <a class="btn btn-label-primary" href="#" onclick="window.open('{{AWS_PATH_SHOW}}/course_content/{{$course_structure_content_session->media_path}}', '_blank', 'fullscreen=yes'); return false;">View <i class="menu-icon tf-icons ti ti-search" aria-hidden="true"></i></a>
               </div>
               <div class="clearfix"></div>
               <div class="card academy-content shadow-none border p-1">
-                <object data="{{ AWS_PATH_SHOW }}/{{ $course_structure_content_session->media_path }}" type="application/{{$ext}}" width="100%" height="800px">
+                <object data="{{ AWS_PATH_SHOW }}/course_content/{{ $course_structure_content_session->media_path }}" type="application/{{$ext}}" width="100%" height="800px">
                   <img src="{{ asset('images/errors/obj404error.png') }}" alt="Login Limit Reached Illustration" class="d-block m-auto"><br>
                   <p class="text-center fs-4">File not found</p>
                 </object>
               </div>
             @elseif(in_array($ext,['mp3']))
             <audio class="w-100 mt-4" id="plyr-audio-player" controls>
-              <source src="{{AWS_PATH_SHOW}}/{{$course_structure_content_session->media_path}}" type="audio/mp3">
+              <source src="{{AWS_PATH_SHOW}}/course_content/{{$course_structure_content_session->media_path}}" type="audio/mp3">
               Your browser does not support the video tag.
             </audio>
             @elseif(in_array($ext,['mp4']))
@@ -117,7 +117,7 @@
               playsinline
               controls>
               <source
-                src="{{AWS_PATH_SHOW}}/{{$course_structure_content_session->media_path}}"
+                src="{{AWS_PATH_SHOW}}/course_content/{{$course_structure_content_session->media_path}}"
                 type="video/mp4" />
                 Your browser does not support the video tag.
             </video>

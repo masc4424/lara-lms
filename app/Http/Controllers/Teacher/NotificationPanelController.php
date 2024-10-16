@@ -24,6 +24,8 @@ use DateTime;
 use DataTables;
 use Mail;
 
+use App\Helpers\ImageHelper;
+
 class NotificationPanelController extends Controller
 {
     public function inbox(Request $request)
@@ -197,18 +199,9 @@ class NotificationPanelController extends Controller
                             {
                                 $extension = $value->getClientOriginalExtension();
                                 // File Name
-                                $filename = Str::uuid().time().'.'.$extension;
+                                $filename = ImageHelper::file_upload($value,'notification_file');
+
                                 
-                                // File upload location
-                                $location = AWS_PATH.'/notification_file/';
-                                // Upload file
-                                $value->move($location,$filename);
-                                // Remove if file exist
-                                if(!empty($request->attachment)){
-                                    if(file_exists(AWS_PATH.'/notification_file/'.$value)){
-                                        unlink(AWS_PATH.'/notification_file/'.$value);
-                                    }
-                                }
                                 $attachment_data[] = array(
                                     'notification_message_id' => $msg_id,
                                     'attachemnt_type' => $extension,
@@ -252,7 +245,7 @@ class NotificationPanelController extends Controller
 
                         $email_data['msg_title'] = $request->msg_title;
                         $email_data['msg_body'] = $request->msg_body;
-                        $email_data['filename'] = $filename != '' ? AWS_PATH.'/notification_file/'.$filename : '';
+                        $email_data['filename'] = $filename != '' ? 'notification_file/'.$filename : '';
                         $email_data['email_list'] = $email_list;
 
                         $notify_email = Utils::sendNotificationEmail($email_data);
@@ -327,7 +320,7 @@ class NotificationPanelController extends Controller
                             // Send email notification here //
                             $email_info['msg_title'] = $request->msg_title;
                             $email_info['msg_body'] = $request->msg_body;
-                            $email_info['filename'] = $filename != '' ? AWS_PATH.'/notification_file/'.$filename : '';
+                            $email_info['filename'] = $filename != '' ? 'notification_file/'.$filename : '';
                             $email_info['email_list'] = $email_list;
 
                             $notify_email = Utils::sendNotificationEmail($email_info);
@@ -390,7 +383,7 @@ class NotificationPanelController extends Controller
                                 // Send email notification here //
                                 $email_data['msg_title'] = $request->msg_title;
                                 $email_data['msg_body'] = $request->msg_body;
-                                $email_data['filename'] = $filename != '' ? AWS_PATH.'/notification_file/'.$filename : '';
+                                $email_data['filename'] = $filename != '' ? 'notification_file/'.$filename : '';
                                 $email_data['email_list'] = $email_list;
 
                                 $notify_email = Utils::sendNotificationEmail($email_data);
