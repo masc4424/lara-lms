@@ -2072,7 +2072,8 @@ class ReportsContoller extends Controller
     }
 
 
-    $this->data['running_exam_list'] = DB::Select("SELECT c.title ,se.name as section ,p.name as program ,count(cs.user_id) as teacher ,GROUP_CONCAT(CONCAT(u.fname,' ',u.lname)) as teacher_name FROM `courses` as c JOIN adm_trn_course_user as cs on cs.course_id = c.id JOIN adm_mst_section as se on se.section_id = cs.section_id JOIN adm_mst_program as p on p.program_id = c.program_id JOIN users as u on u.id = cs.user_id and u.user_type = 's' WHERE c.client_id = ".Auth::User()->client_id." ".$costom_condition." GROUP by c.id,c.term_id,c.program_id,se.section_id;");
+    $this->data['running_exam_list'] = DB::Select("SELECT c.title ,se.name as section ,p.name as program ,count(cs.user_id) as teacher ,GROUP_CONCAT(CONCAT(u.fname,' ',u.lname)) as teacher_name FROM `courses` as c JOIN adm_trn_course_user as cs on cs.course_id = c.id JOIN adm_mst_section as se on se.section_id = cs.section_id JOIN adm_mst_program 
+        as p on p.program_id = c.program_id JOIN users as u on u.id = cs.user_id WHERE c.client_id = ".Auth::User()->client_id." ".$costom_condition." GROUP by c.id,c.term_id,c.program_id,se.section_id;");
 
     //dd($this->data['running_exam_list']);
 
@@ -2204,6 +2205,8 @@ class ReportsContoller extends Controller
 
   public function attendence_routine_course_back(Request $request,$routine_id)
   {
+
+
     $this->data['per_info']=$per_info = RoutineModel::join('courses as c','c.id','adm_tran_routine.course_id')->select('c.*','adm_tran_routine.date','routine_id')->find($routine_id);
 
 
@@ -2231,6 +2234,7 @@ class ReportsContoller extends Controller
 
   public function attendence_routine_course(Request $request,$routine_id)
   {
+
 
     $this->data['per_info']=$per_info = RoutineModel::join('courses as c','c.id','adm_tran_routine.course_id')->select('c.*','adm_tran_routine.date','routine_id')->find($routine_id);
 
@@ -2260,7 +2264,7 @@ class ReportsContoller extends Controller
             u.email,
             IF(
                 sa.student_attendence_id,
-                if(sa.attendence_type,'p','a'),
+                if(sa.attendence_type='1','p','a'),
                 'N_start'
             ) AS status
         FROM
@@ -2270,7 +2274,7 @@ class ReportsContoller extends Controller
             c.id = r.course_id
         JOIN adm_tran_course_student AS cs
         ON
-            cs.course_id = c.id
+            cs.course_id = c.id and cs.section_id = r.section_id
         JOIN users AS u
         ON
             u.id = cs.user_id and u.user_type = 's'
@@ -2279,6 +2283,8 @@ class ReportsContoller extends Controller
             sa.routine_id = r.routine_id AND u.id = sa.student_id
         WHERE
             r.routine_id = ".$routine_id." ".$costom_condition);
+
+        //dd($this->data['running_exam_list']);
 
     return view(view_admin.'.reports.attendence_course_log', $this->data);
   }
