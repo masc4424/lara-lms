@@ -23,6 +23,8 @@ use DataTables;
 use Mail;
 use App\CommonModel;
 
+use App\Helpers\ImageHelper;
+
 class NotificationPanelController extends Controller
 {
     public function inbox(Request $request)
@@ -192,19 +194,11 @@ class NotificationPanelController extends Controller
                             foreach ($file as $key => $value) 
                             {
                                 $extension = $value->getClientOriginalExtension();
-                                // File Name
-                                $filename = Str::uuid().time().'.'.$extension;
                                 
-                                // File upload location
-                                $location = AWS_PATH.'/notification_file/';
-                                // Upload file
-                                $value->move($location,$filename);
-                                // Remove if file exist
-                                if(!empty($request->attachment)){
-                                    if(file_exists(AWS_PATH.'/notification_file/'.$value)){
-                                        unlink(AWS_PATH.'/notification_file/'.$value);
-                                    }
-                                }
+                                // File Name
+                                $filename = ImageHelper::file_upload($value,'notification_file');
+                                
+                               
                                 $attachment_data[] = array(
                                     'notification_message_id' => $msg_id,
                                     'attachemnt_type' => $extension,
@@ -251,7 +245,7 @@ class NotificationPanelController extends Controller
 
                         $email_data['msg_title'] = $request->msg_title;
                         $email_data['msg_body'] = $request->msg_body;
-                        $email_data['filename'] = $filename != '' ? AWS_PATH.'/notification_file/'.$filename : '';
+                        $email_data['filename'] = $filename != '' ? 'notification_file/'.$filename : '';
                         $email_data['email_list'] = $email_list;
 
                         $notify_email = Utils::sendNotificationEmail($email_data);
@@ -321,7 +315,7 @@ class NotificationPanelController extends Controller
                             // Send email notification here //
                             $email_data['msg_title'] = $request->msg_title;
                             $email_data['msg_body'] = $request->msg_body;
-                            $email_data['filename'] = $filename != '' ? AWS_PATH.'/notification_file/'.$filename : '';
+                            $email_data['filename'] = $filename != '' ? 'notification_file/'.$filename : '';
                             $email_data['email_list'] = $email_list;
 
                             $notify_email = Utils::sendNotificationEmail($email_data);
@@ -385,7 +379,7 @@ class NotificationPanelController extends Controller
                                 // Send email notification here //
                                 $email_data['msg_title'] = $request->msg_title;
                                 $email_data['msg_body'] = $request->msg_body;
-                                $email_data['filename'] = $filename != '' ? AWS_PATH.'/notification_file/'.$filename : '';
+                                $email_data['filename'] = $filename != '' ? 'notification_file/'.$filename : '';
                                 $email_data['email_list'] = $email_list;
 
                                 $notify_email = Utils::sendNotificationEmail($email_data);
@@ -644,7 +638,7 @@ class NotificationPanelController extends Controller
                         <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                         <div class="dropdown-menu dropdown-menu-end m-0">';                            
                         if (permissionCheck(['admin_notification_delete_button','All Permission'])) {
-                            $btn.= '<form class="form-delete" id="form_delete_'.$row->notification_message_id.'" data-title="'.$row->title.'" action="" method="post">
+                            $btn.= '<form class="form-delete" id="form_delete_'.$row->notification_message_id.'" data-title="'.$row->title.'" action="'.route('notification.notification_delete',$row->notification_message_id).'" method="post">
                             '.csrf_field().'
                             <button type="submit" class="dropdown-item text-danger">Delete</button>
                             </form>';
@@ -720,6 +714,26 @@ class NotificationPanelController extends Controller
               return back();
           }
       }
+    }
+  }
+
+  public function notification_delete(Request $request, $notification_message_id)
+  {
+    if($request->ajax())
+    {
+        DB::beginTransaction();
+        try{
+            $data = NotificationMessages::findOrFail($notification_message_id);
+            $data->is_deleted = 'y';
+            $data->save();
+            DB::commit();
+
+            return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>__('Notification')]), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>$data->msg_title])]);
+        }
+        catch(Exception $e) {
+            DB::rollback();
+            return back();
+        }
     }
   }
 

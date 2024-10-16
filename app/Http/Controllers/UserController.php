@@ -47,6 +47,8 @@ use Carbon\Carbon;
 use Illuminate\Support\Facades\Log;
 use DataTables;
 
+use App\Helpers\ImageHelper;
+
 class UserController extends Controller
 {
   public function __construct()
@@ -521,28 +523,18 @@ class UserController extends Controller
         
         if($request->file('user_img')) {
           $file = $request->file('user_img');
-          // File extension
-          $extension = $file->getClientOriginalExtension();
-          // File Name
-          $filename = time().'.'.$extension;
-          // File upload location
-          $location = AWS_PATH.'/profile_img/';
+
           //Sync with AI
-          $response = AiAttendanceModel::syncProfileImageToAI($id,$request->file('user_img'));
-          // Upload file
-          $file->move($location,$filename);
-          // Remove if file exist
-          if(!empty($user->user_img)){
-            if(file_exists(AWS_PATH.'/profile_img/'.$user->user_img)){
-                unlink(AWS_PATH.'/profile_img/'.$user->user_img);
-            }
-          }
+          $response = AiAttendanceModel::syncProfileImageToAI($id,$file);
+
+          //Upload image
+          $filename = ImageHelper::file_upload($file,'profile_img',$user->user_img);
+
           //Update DB Data
           $update_data = array(
             'user_img' => $filename,
             'user_img_sync_with_ai' => (isset($response['success']) && $response['success']) ? 'y' : 'n',
             'updated_by' => Auth::user()->id,
-            
           );
           //Update Query
           $user->where('id',$id)->update($update_data);
@@ -816,8 +808,8 @@ class UserController extends Controller
         $data = User::findOrFail($request->id);
         if ($data->user_img != null)
         { 
-          if(file_exists(AWS_PATH.'/profile_img/'.$data->user_img)){
-            unlink(AWS_PATH.'/profile_img/'.$data->user_img);
+          if(ImageHelper::file_exists_check('profile_img/'.$data->user_img)){
+            ImageHelper::file_remove('profile_img',$data->user_img);
           }
         }
         $data->user_img = NULL;
@@ -854,8 +846,8 @@ class UserController extends Controller
             $data = User::findOrFail($user);
             if ($data->user_img != null)
             { 
-              if(file_exists(AWS_PATH.'/profile_img/'.$data->user_img)){
-                unlink(AWS_PATH.'/profile_img/'.$data->user_img);
+              if(ImageHelper::file_exists_check('profile_img/'.$data->user_img)){
+                ImageHelper::file_remove('profile_img',$data->user_img);
               }
             }
             $data->user_img = NULL;
@@ -922,22 +914,13 @@ class UserController extends Controller
         $insertId = $id;
         if($request->file('user_img')) {
           $file = $request->file('user_img');
-          // File extension
-          $extension = $file->getClientOriginalExtension();
-          // File Name
-          $filename = time().'.'.$extension;
-          // File upload location
-          $location = AWS_PATH.'/profile_img/';
+          
           //Sync with AI
           $response = AiAttendanceModel::syncProfileImageToAI($id,$request->file('user_img'));
-          // Upload file
-          $file->move($location,$filename);
-          // Remove if file exist
-          if(!empty($user->user_img)){
-            if(file_exists(AWS_PATH.'/profile_img/'.$user->user_img)){
-                unlink(AWS_PATH.'/profile_img/'.$user->user_img);
-            }
-          }
+          
+          //Upload image
+          $filename = ImageHelper::file_upload($file,'profile_img',$user->user_img);
+          
           //Update DB Data
           $update_data = array(
             'user_img' => $filename,

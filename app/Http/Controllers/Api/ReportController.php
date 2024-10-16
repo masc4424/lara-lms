@@ -12,6 +12,8 @@ use DB;
 use Validator;
 use App\Models\Api\ReportModel;
 
+use App\Helpers\ImageHelper;
+
 class ReportController extends BaseController
 {
 
@@ -62,7 +64,7 @@ class ReportController extends BaseController
 					{
 						foreach($reportData['rankLists'] as $key => $rankList)
 						{
-							$user_img = (!empty($rankList->user_img) && file_exists(AWS_PATH.'/profile_img/'.$rankList->user_img)) ? URL::to('').AWS_PATH_SHOW.'/profile_img/'.$rankList->user_img : NULL;
+							$user_img = (!empty($rankList->user_img) && ImageHelper::file_exists_check('profile_img/'.$rankList->user_img)) ? URL::to('').AWS_PATH_SHOW.'/profile_img/'.$rankList->user_img : NULL;
 							$rankLists[] = [
 								'rank' => (int)($key+1),
 								'studentName' => (string)$rankList->full_name,

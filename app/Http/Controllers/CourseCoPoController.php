@@ -267,24 +267,35 @@ class CourseCoPoController extends Controller
 
          
 
-          $sql_result = DB::table('courses as c')
+        $sql_result = DB::table('courses as c')
         ->join('adm_mst_courses as mc', 'c.mst_courses_id', '=', 'mc.mst_courses_id')
         ->join('adm_mst_university_program_course as upc', function ($join) {
             $join->on('upc.mst_courses_id', '=', 'mc.mst_courses_id')
                 ->where('upc.is_active', '=', 'y');
         })
         ->join('adm_mst_university_program as up', 'up.university_program_id', '=', 'upc.university_program_id')
-        ->join('adm_mst_po_account as poa', 'poa.academic_struct_id', '=', 'up.academic_struct_id')
-        ->join('adm_mst_po as po', function ($join) {
-            $join->on('po.po_id', '=', 'poa.po_id')
-                ->where('po.is_active', '=', 'y');
-        })
+
+
         ->join('adm_mst_po_program as pop', function ($join) {
-            $join->on('pop.po_id', '=', 'po.po_id')
-                ->on('pop.university_program_id', '=', 'up.university_program_id')
+            $join->on('pop.university_program_id', '=', 'up.university_program_id')
                 ->where('pop.is_deleted', '=', 'n');
         })
-        ->join('adm_mst_co as co', function ($join) {
+
+        ->join('adm_mst_po as po', function ($join) {
+            $join->on('po.po_id', '=', 'pop.po_id')
+                ->where('po.is_active', '=', 'y');
+        })
+
+
+        ->Join('adm_mst_po_account as poa', function($join){
+            $join->on('poa.po_id','po.po_id');
+        })
+
+
+
+       
+      
+        ->join('adm_mst_co as co', function ($join){
             $join->on('co.mst_courses_id', '=', 'c.mst_courses_id')
                 ->where('co.is_active', '=', 'y');
         })
@@ -297,10 +308,7 @@ class CourseCoPoController extends Controller
 
         ->where('po.client_id', '=', Auth::User()->client_id)
 
-        ->where('poa.client_id', '=', Auth::User()->client_id)
-
-        ->where('poa.client_id', '=', Auth::User()->client_id)
-
+        
         ->where('c.id', '=', $id)
 
 

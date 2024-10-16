@@ -63,9 +63,9 @@ $(function () {
           if(response.errors) {
             $('#publish-button').prop('disabled', false);
             Swal.fire({
-              title: 'Error',
+              title: 'Warning',
               html:  ajaxError(response.errors),
-              icon: 'error',
+              icon: 'warning',
               customClass: {
                 confirmButton: 'btn btn-primary'
               },

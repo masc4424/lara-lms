@@ -203,6 +203,6 @@ var page = "{{ $title }}",
     switch_account_url  = "{{ isset($switch_account_url) && $switch_account_url != '' ? $switch_account_url : '';  }}",
     requiredRole = "{{ $required_role }}";
 </script>
-<script src='{{asset(theme."assets/page/user.js?v=".time())}}'></script>
+<script src='{{asset(theme."assets/page/my-profile.js?v=".time())}}'></script>
 @endsection
 <!--/ End Code for SWITH ROLE ACCOUNT -->

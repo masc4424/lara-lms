@@ -43,13 +43,14 @@ $(function () {
   }
 
   $(document).on('click', '#search', function() {
-  config.data = {
-    name: $('#name').val(),
-    status : $('#status').val(),
-    datatable:true
-  };
-  loadDT(dt_ajax_table, config);
-});
+    config.data = {
+      email: $('#email').val(),
+      program_id : $('#program_id').val(),
+      mobile_no : $('#mobile_no').val(),
+      datatable:true
+    };
+    loadDT(dt_ajax_table, config);
+  });
 
   // Change Status
   $(document).on('click', '.change-status', function() {

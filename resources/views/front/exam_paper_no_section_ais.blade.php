@@ -20,9 +20,9 @@
 							@php
 							$setting = App\Setting::first();
 							@endphp
-							<a href="{{ $exam_session['route_exam'] }}">
+							<!-- <a href="{{ $exam_session['route_exam'] }}"> -->
 							<img src="{{ asset('images/logo/'.$setting->logo) }}" class="img-fluid" alt="logo">
-							</a>
+							<!-- </a> -->
 						</div>
 					</div>
 					<div class="col-md-6 mt-2">
@@ -64,7 +64,7 @@
 											<i class="fa fa-upload"></i> Upload a file
 											@endif	
 											</button>
-											<div class="text-center" id="uploaded_file">{{str_replace('student_ans_files/', ' ', $all_question_one_file_upload)}}</div>
+											<div class="text-center" id="uploaded_file">{{$all_question_one_file_upload}}</div>
 											<input class="exam-upload-file" name="all_question_one_file_upload" type="file">
 										</form>
 									</div>
