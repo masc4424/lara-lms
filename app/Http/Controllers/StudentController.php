@@ -543,7 +543,7 @@ class StudentController extends Controller
               $subinput = array(
                 'university_program_id'  => $request->university_program_id,
                 'user_id'     => $data->id,
-                'term_id'=>$trans_id,
+                'term_id'=>$request->input('term_id'),
                 'roll_no'=>$request->roll_no,
                 'client_id'   => Auth::User()->client_id,
                 'is_active'   => 'y',
