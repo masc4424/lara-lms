@@ -74,8 +74,8 @@ class LoginController extends BaseController
                 if($userRole->exists()) {
                   $userRole = $userRole->first();
                   $role = array(
-                  	'academic_struct_id' => $userRole->last_login_auth_struct_mobile,
-                    'role_id' => $userRole->role_id,
+                  	'academic_struct_id' => (string)$userRole->last_login_auth_struct_mobile,
+                    'role_id' => (string)$userRole->role_id,
                     'role_name' => $userRole->role_name
                   );
                 }
