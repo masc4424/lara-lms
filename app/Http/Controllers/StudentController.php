@@ -52,6 +52,8 @@ use App\CommonModel;
 use App\SectionModel;
 use App\Models\Api\AiAttendanceModel;
 
+use App\Helpers\ImageHelper;
+
 class StudentController extends Controller
 {
   public function __construct()
@@ -649,22 +651,12 @@ class StudentController extends Controller
           $insertId = $id;
           if($request->file('user_img')) {
             $file = $request->file('user_img');
-            // File extension
-            $extension = $file->getClientOriginalExtension();
-            // File Name
-            $filename = time().'.'.$extension;
-            // File upload location
-            $location = AWS_PATH.'/profile_img/';
+            
             //Sync with AI
             $response = AiAttendanceModel::syncProfileImageToAI($id,$request->file('user_img'));
-            // Upload file
-            $file->move($location,$filename);
-            // Remove if file exist
-            if(!empty($user->user_img)){
-              if(file_exists(AWS_PATH.'/profile_img/'.$user->user_img)){
-                  unlink(AWS_PATH.'/profile_img/'.$user->user_img);
-              }
-            }
+
+            $filename = ImageHelper::file_upload($file,'profile_img',$user->user_img);
+
             //Update DB Data
             $update_data = array(
               'user_img' => $filename,
@@ -694,10 +686,12 @@ class StudentController extends Controller
           return back();
         }
       } else {
-        $this->data['cities'] = City::all();
-        $this->data['states'] = State::all();
-        $this->data['countries'] = Country::all();
+        $this->data['countries'] = Allcountry::getAll();
         $this->data['row'] = $this->data['user'] = User::findorfail($id); 
+        $this->data['states'] = Allstate::getAll($this->data['row']->country_id);
+        $this->data['cities'] = Allcity::getAll($this->data['row']->state_id);
+        $this->data['rstates'] = Allstate::getAll($this->data['row']->rcountry_id);
+        $this->data['rcities'] = Allcity::getAll($this->data['row']->rstate_id);
         $this->data['title'] = $this->data['row']->full_name;
         $this->data['parent_title'] = __('adminstaticword.Student');
         $this->data['route_list'] = route('student.index');
@@ -912,9 +906,8 @@ class StudentController extends Controller
         $data = User::findOrFail($request->id);
         if ($data->user_img != null)
         { 
-          if(file_exists(AWS_PATH.'/profile_img/'.$data->user_img)){
-            unlink(AWS_PATH.'/profile_img/'.$data->user_img);
-          }
+          if(ImageHelper::file_exists_check('profile_img/'.$data->user_img)){
+            ImageHelper::file_remove('profile_img',$data->user_img);          }
         }
         $data->user_img = NULL;
         $data->is_deleted = 'y';

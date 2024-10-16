@@ -537,7 +537,7 @@ class CourseContainExamSetupController extends Controller
       }
       catch(\Throwable  $e){ 
       	
-
+        //dd($e);
         DB::rollback(); 
         Session::flash('error',trans('flash.AddErorr'));
         return redirect(Route('course.content',$slug[3]));
@@ -3095,7 +3095,7 @@ class CourseContainExamSetupController extends Controller
       }
       catch(\Throwable  $e){ 
 
-      	dd($e);
+      	//dd($e);
         DB::rollback(); 
 
 

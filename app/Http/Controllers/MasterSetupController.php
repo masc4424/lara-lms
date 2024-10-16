@@ -387,7 +387,7 @@ class MasterSetupController extends Controller
           $this->data['headers'][] = $header;
         }
       }
-      $this->data['code'] = request('code');
+      $this->data['code'] = $request->has('code') ? $request->get('code') : $this->data['headers'][0]->code;
       return view(view_admin.'.master_setup.index',$this->data);
     }
   }

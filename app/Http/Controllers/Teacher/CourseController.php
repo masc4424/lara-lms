@@ -70,6 +70,7 @@ use App\Terms;
 use App\Models\UniversityProgramCourseModel;
 use App\CommonModel;
 
+use App\Helpers\ImageHelper;
 
 class CourseController extends Controller
 {
@@ -85,7 +86,7 @@ class CourseController extends Controller
  
       if ($request->ajax()) {
 
-        $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+        $parentChildAccount = NULL;
 
 
         $courses = Course::where('courses.client_id', '=' , Auth::User()->client_id)
@@ -836,8 +837,8 @@ class CourseController extends Controller
           // Remove if file exist
           $media_path = $data->media_path;
           if(!empty($media_path)){
-            if(file_exists(AWS_PATH.'/'.$media_path)){
-                unlink(AWS_PATH.'/'.$media_path);
+            if(ImageHelper::file_exists_check($media_path)){
+              ImageHelper::file_remove('course_content',$media_path);
             }
           }
 					$old_data = $data;
@@ -1790,20 +1791,8 @@ class CourseController extends Controller
             // Start Preview limages//
             if($request->file('preview_image')) {
             $file = $request->file('preview_image');
-            // File extension
-            $extension = $file->getClientOriginalExtension();
-            // File Name
-            $filename = time().'.'.$extension;
-            // File upload location
-            $location = AWS_PATH.'/course/';
-            // Upload file
-            $file->move($location,$filename);
-            // Remove if file exist
-            if(!empty($data->preview_image)){
-              if(file_exists(AWS_PATH.'/course/'.$data->preview_image)){
-                  unlink(AWS_PATH.'/course/'.$data->preview_image);
-              }
-            }
+            $filename = ImageHelper::file_upload($file,'course',$data->preview_image);
+
             $input['preview_image'] = $filename;
           }
           // End Preview images //
