@@ -402,7 +402,7 @@ class CourseModel extends Model
                       ->where('cu.user_id', $user_id)
                       ->groupBy('cs.user_id')
                       ->orderBy('cu.course_user_id','asc')
-                      ->selectRaw(" CONCAT(u.fname, ' ', u.lname) AS student_name,DB::raw('CAST(cu.section_id AS CHAR) AS section_id'),u.email")
+                      ->selectRaw(" CONCAT(u.fname, ' ', u.lname) AS student_name,'CAST(cu.section_id AS CHAR) AS section_id',u.email")
                       ->get();
       }
       return $results;
