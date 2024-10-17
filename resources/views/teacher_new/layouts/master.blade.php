@@ -242,7 +242,7 @@ $client_info = App\ClientModel::getPerInfo();
 
                   @endphp
                   <li class="nav-item ">
-                    <a class="nav-link" href="{{route('faq.list')}}" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Help">
+                    <a class="nav-link" href="{{route('teacher.faq.list')}}" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Help & FAQ">
                       <i class="ti ti-help ti-md"></i>
                     </a>
                   </li>
