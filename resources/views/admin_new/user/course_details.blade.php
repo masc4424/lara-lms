@@ -116,12 +116,12 @@
                 <div class="col-12 mb-4 scroll-y-course-details">
 
 
-                    <table class="table newtab">
+                    <table class="table">
                         <thead>
                             <tr>
-                                <th class="text-truncate">{{ __('adminstaticword.Terms') }}</th>
-                                <th class="text-truncate">{{ __('adminstaticword.Programs') }}</th>
-                                <th class="text-truncate">{{ __('adminstaticword.Courses') }}</th>
+                                <th>{{ __('adminstaticword.Terms') }}</th>
+                                <th>{{ __('adminstaticword.Programs') }}</th>
+                                <th>{{ __('adminstaticword.Courses') }}</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -130,21 +130,11 @@
 
                                 @foreach($row as $key1=>$value1)
 
-                                  
-
                                     @foreach($value1 as $key2=>$value2)
-                                    
-
-
-                                    <tr class="examsem_2">
-                                    
-                                        <td class="text-truncate" rowspan="">{{$key}}
-                                            
-                                        </td>
-                            
-                                        <td class="text-truncate prog_class">{{$key1}}</td>
-                                        
-                                        <td class="text-truncate">{{$value2}}</td>
+                                    <tr>
+                                        <td valign="top">{{$key}}</td>                            
+                                        <td valign="top">{{$key1}}</td>                     
+                                        <td valign="top">{{$value2}}</td>
                                     </tr>
                                     @endforeach
 
