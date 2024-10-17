@@ -153,6 +153,7 @@
 
 					@endforeach
 
+					@if(permissionCheck(['add_blooms_taxonomy','All Permission']))
           <div class="col-md-4">
             <div class="form-group mb-3">
               <label class="form-label">Bloom's Taxonomy Level :</label>
@@ -163,7 +164,10 @@
               </select>
             </div>	
           </div>
+					@endif
 
+
+					@if(permissionCheck(['add_co','All Permission']))
           <div class="col-md-4">
             <div class="form-group mb-3">
               <label class="form-label">CO :</label>
@@ -174,6 +178,7 @@
               </select>
             </div>	
           </div>
+					@endif
 
 				</div>
 

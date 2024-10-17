@@ -14,7 +14,7 @@
 		</div>	
 	</div>
 	@endforeach
-	@if(permissionCheck(['course_student_view','All Permission']))
+	@if(permissionCheck(['add_blooms_taxonomy','All Permission']))
   <div class="col-md-4">
 		<div class="form-group mb-3">
 			<label class="form-label">Bloom's Taxonomy Level :</label>
