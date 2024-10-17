@@ -79,7 +79,7 @@ class CourseModel extends Model
 
         // Create temporary table with a subquery
         DB::statement('
-        DROP TEMPORARY TABLE IF EXISTS temp_op_table;
+        
 
         CREATE TEMPORARY TABLE temp_op_table AS
         SELECT

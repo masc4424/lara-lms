@@ -15,6 +15,8 @@ class RoutineModel extends Model
       $currentTime = Carbon::now()->toTimeString();
       $data['total_record'] = 0;
       $data['classDetails'] = array();
+
+        
       if($user_type=='s') 
       {
         $classes =  DB::table('adm_tran_routine as routine')
