@@ -279,7 +279,7 @@ class HomeController extends BaseController
       $this->data['numberOfPages'] =  $results['total_record'] ? ceil($results['total_record']/$limit) : 0;
 
 			if($results['courses'] && !empty($results['courses'])){
-				dd($results['courses']);
+				
 				foreach($results['courses'] as $val){						
 					$teacherDetails= [];
 					$instructor_images = explode(',',$val->instructor_images);
