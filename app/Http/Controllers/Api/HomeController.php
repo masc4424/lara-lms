@@ -274,17 +274,23 @@ class HomeController extends BaseController
       $default_profile_img = default_user_profile_image_api();
 
 			$results = CourseModel::getCourseList($clientId, $userId, $userType, $termId, $programId, $semesterId, $page, $limit);
-		
+
 
       $this->data['numberOfPages'] =  $results['total_record'] ? ceil($results['total_record']/$limit) : 0;
+
 			if($results['courses'] && !empty($results['courses'])){
+				dd($results['courses']);
 				foreach($results['courses'] as $val){						
 					$teacherDetails= [];
 					$instructor_images = explode(',',$val->instructor_images);
 					$teacher_names = explode(',',$val->teacher_name);
 					$teacher_ids = explode(',',$val->teacher_ids); $i = 0;
 					foreach($teacher_ids as $tid){
+
+
 						$teacherDetails[$i]['name'] = $teacher_names[$i];
+
+
 						if(isset($instructor_images[$i]) && !empty($instructor_images[$i])){
 							if(ImageHelper::file_exists_check('profile_img/'.$instructor_images[$i])) {
 								$user_img = AWS_PATH_SHOW.'/profile_img/'.$instructor_images[$i];
