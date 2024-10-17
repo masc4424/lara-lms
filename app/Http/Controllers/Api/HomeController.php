@@ -365,7 +365,7 @@ class HomeController extends BaseController
 		try 
 		{
 			$this->data['terms'] = DB::table('adm_trn_term')
-									 ->where(['is_active' => 'y', 'client_id' => 76])
+									 ->where(['is_active' => 'y', 'client_id' => Auth::user()->client_id])
 									 ->orderBy('term_id','desc')
 									->select('term_name', DB::raw('CAST(term_id AS CHAR) AS converted_value'))
 									 ->get();
