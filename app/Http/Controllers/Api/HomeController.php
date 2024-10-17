@@ -278,17 +278,24 @@ class HomeController extends BaseController
 
       $this->data['numberOfPages'] =  $results['total_record'] ? ceil($results['total_record']/$limit) : 0;
 
+
+
 			if($results['courses'] && !empty($results['courses'])){
-				
+
 				foreach($results['courses'] as $val){						
-					$teacherDetails= [];
+					$teacherDetails= array();
+
 					$instructor_images = explode(',',$val->instructor_images);
 					$teacher_names = explode(',',$val->teacher_name);
 					$teacher_ids = explode(',',$val->teacher_ids); $i = 0;
+
+					//dd($teacher_names);
+
 					foreach($teacher_ids as $tid){
 
+						$teacherDetails[$i]['name'] = isset($teacher_names[$i]) ? $teacher_names[$i] : '';
 
-						$teacherDetails[$i]['name'] = $teacher_names[$i];
+
 
 
 						if(isset($instructor_images[$i]) && !empty($instructor_images[$i])){
@@ -301,6 +308,8 @@ class HomeController extends BaseController
 						} else {
 							$teacherDetails[$i]['profileImage'] = $default_profile_img;
 						}
+
+
 						$i++;
 					}
 
@@ -327,6 +336,8 @@ class HomeController extends BaseController
               }
             }
           }
+
+
 
 					$this->data['courseList'][] = [
             "courses_id" => (int)$val->id,
