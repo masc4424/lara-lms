@@ -376,10 +376,24 @@
       @endif
 
       @if(permissionCheck(['testGuard','All Permission']))
-        <li class="menu-item {{ Nav::hasSegment('testGuard') }}">
-          <a href="{{route('testGuard')}}" class="menu-link">
-            <div data-i18n="TestGUARD Exam">TestGUARD Exam</div>
+        <li class="menu-item {{ Nav::hasSegment(['testGuard','exam_series'], 1, 'active open') }}">
+          <a href="javascript:void(0);" class="menu-link menu-toggle">
+            <div data-i18n="TestGUARD">TestGUARD</div>
           </a>
+          <ul class="menu-sub">
+            <li class="menu-item {{ Nav::hasSegment('testGuard') }}">
+              <a href="{{route('testGuard')}}" class="menu-link">
+                <div data-i18n="TestGUARD Exam">TestGUARD Exam</div>
+              </a>
+            </li>
+          </ul>
+          <ul class="menu-sub">
+            <li class="menu-item {{ Nav::hasSegment('exam_series') }}">
+              <a href="{{route('testGuard.exam_series')}}" class="menu-link">
+                <div data-i18n="{{ __('adminstaticword.examseries') }}">{{ __('adminstaticword.examseries') }}</div>
+              </a>
+            </li>
+          </ul>
         </li>
       @endif
 

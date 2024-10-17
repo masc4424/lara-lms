@@ -347,7 +347,7 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
         /*Student*/
         Route::prefix('user-student')->group(function (){
           Route::get('/','StudentController@index')->name('student.index');
-          Route::any('/create','StudentController@create')->name('student.create');
+          Route::any('/create','StudentConassign-questionSelectiontroller@create')->name('student.create');
           Route::post('/insertstudent','StudentController@store')->name('student.store');
           Route::any('edit/{id}','StudentController@edit')->name('student.edit');
           Route::any('procedurePasswordChange/{lock_id}','StudentController@procedurePasswordChange')->name('student.procedurePasswordChange'); 
@@ -582,6 +582,23 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
                 Route::post('/delete/{exam_xonfig_id?}','TestGuardcentreController@delete')->name('testGuard.tabs.centre.delete');
             });
              Route::get('/exam-paper/{exam_xonfig_id?}','TestGuardExamPaperController@index')->name('testGuard.exam_paper');
+
+             Route::prefix('exam_series')->group(function (){
+                Route::get('/','ExamSeriesController@index')->name('testGuard.exam_series');
+                Route::any('/create','ExamSeriesController@create')->name('testGuard.exam_series.create');
+                Route::get('/assessment','ExamSeriesController@assessment')->name('testGuard.exam_series.assessment');
+                Route::get('/assessment/create','ExamSeriesController@assessment_create')->name('testGuard.exam_series.assessment.create');
+                Route::get('/exam-configuration','ExamSeriesController@examConfiguationAjax')->name('testGuard.exam_series.examConfiguationAjax');
+                Route::any('/exam-configuration/assign-questionSelection/{id}/{cofig_dtail_id?}/{type?}','TestGuardController@assignQuestionSelection')->name('testGuard.exam_series.assignQuestionSelection');
+                Route::get('/student_list','ExamSeriesController@student_list')->name('testGuard.exam_series.student_list');
+                Route::get('/slots','ExamSeriesController@slot_index')->name('testGuard.exam_series.slots');
+                Route::any('/slots/create','ExamSeriesController@slot_create')->name('testGuard.exam_series.slots.create');
+                Route::get('/paper','ExamSeriesController@paper_index')->name('testGuard.exam_series.paper');
+                Route::get('/invigilator','ExamSeriesController@invigilator_list')->name('testGuard.exam_series.invigilator');
+                Route::get('/assign_students','ExamSeriesController@assignStudentExam')->name('testGuard.exam_series.assign_students');
+                Route::any('/auto_assign_students','ExamSeriesController@autoassignStudentExam')->name('testGuard.exam_series.auto_assign_students');
+                Route::get('/assign_invigilator','ExamSeriesController@invigilator_create')->name('testGuard.exam_series.assign_invigilator');
+            });
         });
 
         Route::prefix('exam_setup')->group(function (){
