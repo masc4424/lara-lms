@@ -183,11 +183,40 @@
                   <td><a href="{{ route('testGuard.exam_series.slots') }}" class="btn btn-secondary waves-effect waves-light" data-title="Add"> Add </a></td>
                   <td><a href="{{ route('testGuard.exam_series.paper') }}" class="btn btn-secondary waves-effect waves-light" data-title="Add"> Add </a></td>
                   <td><a href="{{ route('testGuard.exam_series.invigilator') }}" class="btn btn-secondary waves-effect waves-light" data-title="Add"> Add </a></td>
-                  <td><a class="btn btn-label-success waves-effect waves-light" data-title="Add"> Generated </a></td>
+                  <td><button class="btn btn-label-success waves-effect waves-light" data-title="Add"> Generated </button></td>
                 </tbody>
               </table>
             </div>
           </div>
+
+          <div class="card border mb-3">
+            <div class="card-body">
+              <div class="d-flex align-items-center">
+                <button class="btn btn-label-primary waves-effect waves-light mb-2">PI</button>
+                <button class="btn btn-label-primary waves-effect waves-light ms-2 mb-2">Online</button>
+                <i class="ti ti-dots ms-auto"></i>
+              </div>
+            <h5>PI (Personal Interview)</h5>
+              <table class="datatables-ajax-e table display nowrap">
+                <thead>
+                  <tr>
+                    <th>Students</th>
+                    <th></th>
+                    <th>Panels</th>
+                    <th></th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <td><a href="{{ route('testGuard.exam_series.student_list') }}" class="btn btn-primary waves-effect waves-light"  data-title="Assign"> Assign</a></td>
+                  <td></td>
+                  <td><a href="{{ route('testGuard.exam_series.paper') }}" class="btn btn-secondary waves-effect waves-light" data-title="Add"> Add </a></td>
+                  <td></td>
+                  <td><button class="btn btn-label-success waves-effect waves-light" data-title="Add"> Generated </button></td>
+                </tbody>
+              </table>
+            </div>
+          </div> 
 
           <div class="card border mb-3">
             <div class="card-body">
@@ -209,7 +238,7 @@
                   <td></td>
                   <td><a href="{{ route('testGuard.exam_series.paper') }}" class="btn btn-secondary waves-effect waves-light" data-title="Add"> Add </a></td>
                   <td></td>
-                  <td><a class="btn btn-label-success waves-effect waves-light" data-title="Add"> Generated </a></td>
+                  <td><button class="btn btn-label-success waves-effect waves-light" data-title="Add"> Generated </button></td>
                 </tbody>
               </table>
             </div>

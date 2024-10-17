@@ -599,6 +599,10 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
                 Route::any('/auto_assign_students','ExamSeriesController@autoassignStudentExam')->name('testGuard.exam_series.auto_assign_students');
                 Route::get('/assign_invigilator','ExamSeriesController@invigilator_create')->name('testGuard.exam_series.assign_invigilator');
             });
+
+            Route::prefix('personal_interview')->group(function (){
+                Route::any('/create','PersonalInterviewController@create')->name('testGuard.personal_interview.create');
+            });
         });
 
         Route::prefix('exam_setup')->group(function (){
