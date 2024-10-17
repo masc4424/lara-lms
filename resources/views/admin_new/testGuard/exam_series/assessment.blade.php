@@ -166,6 +166,8 @@
             <button class="btn btn-label-primary waves-effect waves-light mb-2">Exam</button>
             <button class="btn btn-label-primary waves-effect waves-light ms-2 mb-2">Centre-Proctored</button>
             <h5>Aptitute</h5>
+            <i class="ti ti-dots ms-auto"></i>
+
               <table class="datatables-ajax-e table display nowrap">
                 <thead>
                   <tr>
@@ -185,7 +187,33 @@
                 </tbody>
               </table>
             </div>
-          </div>     
+          </div>
+
+          <div class="card border mb-3">
+            <div class="card-body">
+            <button class="btn btn-label-primary waves-effect waves-light mb-2">GD</button>
+            <button class="btn btn-label-primary waves-effect waves-light ms-2 mb-2">Online</button>
+            <h5>Half Yearly Examinations 2023</h5>
+              <table class="datatables-ajax-e table display nowrap">
+                <thead>
+                  <tr>
+                    <th>Students</th>
+                    <th></th>
+                    <th>Panels</th>
+                    <th></th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <td><a href="{{ route('testGuard.exam_series.student_list') }}" data-title=""> <i class="text-success ti ti-point-filled ti-sm"></i>Assign</a></td>
+                  <td></td>
+                  <td><a href="{{ route('testGuard.exam_series.paper') }}" class="btn btn-secondary waves-effect waves-light" data-title="Add"> Add </a></td>
+                  <td></td>
+                  <td><a class="btn btn-label-success waves-effect waves-light" data-title="Add"> Generated </a></td>
+                </tbody>
+              </table>
+            </div>
+          </div> 
         </div>
     </div>
 

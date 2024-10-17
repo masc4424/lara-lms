@@ -130,5 +130,5 @@
 
 
 </script>
-<script src='{{asset(theme."assets/page/exam_series_assign_student_exam.js")}}'></script>
+<script src='{{asset(theme."assets/page/exam_series_assign_invigilator.js")}}'></script>
 @endsection
