@@ -1455,5 +1455,10 @@ return [
     'copo' => 'CO-PO',
     'Po' => 'Po',
     'POs' => 'POs',
-    'Outcomes' => 'Outcomes'
+    'Outcomes' => 'Outcomes',
+    'examseries' => 'Exam Series',
+    'assessment' => 'Assessment',
+    'Invigilator' => 'Invigilator',
+    'Invigilators' => 'Invigilators',
+
 ];
