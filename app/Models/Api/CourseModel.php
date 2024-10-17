@@ -367,8 +367,7 @@ class CourseModel extends Model
                             ->on('cs.section_id', '=', 'cu.section_id');
                     })
                     ->select(
-                        
-                        DB::raw('CAST(cu.section_id AS CHAR) AS section_id')
+                        'cu.section_id',
                         'sec.name as section_name',
                         DB::raw('COUNT(cs.user_id) as total_students')
                     )
