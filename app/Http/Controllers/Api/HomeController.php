@@ -268,10 +268,13 @@ class HomeController extends BaseController
 			$termId = $request->has('termId') ? $request->get('termId') : NULL;
 			$page = $request->has('pageNo') ? $request->get('pageNo') : 1;
 			$limit = $request->has('limit') ? $request->get('limit') : 20;
-			
+
       $default_course_img = default_course_image_api();
+
       $default_profile_img = default_user_profile_image_api();
+
 			$results = CourseModel::getCourseList($clientId, $userId, $userType, $termId, $programId, $semesterId, $page, $limit);
+		
 
       $this->data['numberOfPages'] =  $results['total_record'] ? ceil($results['total_record']/$limit) : 0;
 			if($results['courses'] && !empty($results['courses'])){
