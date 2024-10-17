@@ -23,6 +23,10 @@
 .remov_buttom_line {
     border-bottom: 1px;
 }
+.scroll-y-course-details
+{
+  overflow-x: auto;
+}
 </style>
 
 @if(Session::has('success'))
@@ -109,7 +113,7 @@
                 <hr class="mt-2" />
               </div>
               <div class="row">
-                <div class="col-12 mb-4">
+                <div class="col-12 mb-4 scroll-y-course-details">
 
 
                     <table class="table newtab">
