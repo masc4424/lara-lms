@@ -84,11 +84,11 @@ class NotificationController extends BaseController
 
       $notification = NotificationUser::join('adm_trn_notification_headers as nh', 'nh.notification_header_id', '=', 'adm_trn_notification_users.notification_header_id')
                 ->join('adm_trn_notification_messages as nm', 'nm.notification_header_id', '=', 'nh.notification_header_id')
-                ->leftJoin('adm_trn_notification_attachments as na', 'na.notification_message_id', '=', 'nm.notification_message_id');
-                // ->where('adm_trn_notification_users.client_id', $client_id)
-                // ->where('adm_trn_notification_users.is_sent', 'y')
-                // ->where('nh.platform', 's')                
-                // ->where('adm_trn_notification_users.user_id', $user_id);                            
+                ->leftJoin('adm_trn_notification_attachments as na', 'na.notification_message_id', '=', 'nm.notification_message_id')
+                ->where('adm_trn_notification_users.client_id', $client_id)
+                ->where('adm_trn_notification_users.is_sent', 'y')
+                ->where('nh.platform', 's')                
+                ->where('adm_trn_notification_users.user_id', $user_id);                            
 
 
                 $notification = $notification->select('adm_trn_notification_users.is_seen', 'nm.msg_title', 'nm.msg_body', DB::raw("CAST(adm_trn_notification_users.notification_user_id AS UNSIGNED) AS notification_user_id"), 'na.attachment',DB::raw("CAST(nm.notification_message_id AS CHAR) AS notification_message_id"), 
