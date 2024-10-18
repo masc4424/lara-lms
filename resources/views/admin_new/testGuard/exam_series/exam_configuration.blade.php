@@ -1,20 +1,14 @@
 @php
-
 $question_navigation = $exam_info ? $exam_info->question_navigation : 'y';
 $shuffle_question = $exam_info ? $exam_info->shuffle_question : 'n';
 $exam_review_by_student = $exam_info ? $exam_info->exam_review_by_student : 'n';
 $have_grace_time = $exam_info ? $exam_info->have_grace_time : 'off';
-
 $grace_time = $have_grace_time == 'off' ? 'off' : ($exam_info ? $exam_info->grace_time : 'off');
 $is_fixed_end_time = $exam_info ? $exam_info->is_fixed_end_time : 'off';
-
 $is_end_time_alert = $exam_info ? $exam_info->is_end_time_alert : 'off';
-
 $endtimealert_duration = $exam_info ? $exam_info->endtimealert_duration : '';
-
 $exam_method = $exam_method;
 @endphp
-
 <div class="card mt-3 py-2 px-2 online_off_line">
 	<div class="row g-1">
 		<div class="col-md-4 col-xs-12">
@@ -85,7 +79,7 @@ $exam_method = $exam_method;
 				<div class="card m-1">
 					<div class="card-body px-2 py-2">
 						<div class="d-flex align-items-md-center justify-content-md-between justify-content-start flex-md-row flex-column">
-							<label class="form-label" for="have_grace_time">{{ __('adminstaticword.HaveGraceTime') }} <span class="text-danger">*</span></label>
+							<label class="form-label" for="have_grace_time">Grace Time <span class="text-danger">*</span></label>
 							<div class="btn-group" role="group" aria-label="Basic radio toggle button group">
 								<input type="radio" class="btn-check" name="have_grace_time" id="have_grace_time1" value="on" {{$have_grace_time == 'on' ? 'checked' : ''}}>
 								<label class="btn btn-outline-primary btn-sm waves-effect" for="have_grace_time1">{{ __('adminstaticword.Yes') }}</label>
@@ -103,7 +97,7 @@ $exam_method = $exam_method;
 				<div class="card m-1">
 					<div class="card- px-2 py-2">
 						<div class="d-flex align-items-md-center justify-content-md-between justify-content-start flex-md-row flex-column">
-							<label class="form-label" for="template_name">{{__('adminstaticword.Is')}} {{__('adminstaticword.Fixed')}} {{__('adminstaticword.EndTime')}} <span class="text-danger">*</span></label>
+							<label class="form-label" for="template_name">{{__('adminstaticword.Fixed')}} {{__('adminstaticword.EndTime')}} <span class="text-danger">*</span></label>
 							<div class="btn-group" role="group" aria-label="Basic radio toggle button group">
 								<input type="radio" class="btn-check" name="is_fixed_end_time" id="is_fixed_end_time1" value="on" {{$is_fixed_end_time == 'on' ? 'checked' : ''}}>
 								<label class="btn btn-outline-primary btn-sm waves-effect" for="is_fixed_end_time1">{{ __('adminstaticword.Yes') }}</label>
@@ -119,73 +113,11 @@ $exam_method = $exam_method;
 			</div>
 		</div>
 	</div>
-
-	<div class="card mt-3 py-2 px-3 online_off_line">
-		<div class="row">
-			<div class="col-md-6 col-xs-12">
-				<div class="card m-1">
-					<div class="card- px-2 py-2">
-						<div class="d-flex align-items-md-center justify-content-md-between justify-content-start flex-md-row flex-column">
-							<label class="form-label" for="template_name">
-							{{__('adminstaticword.Exam')}}
-							{{__('adminstaticword.EndTime')}} 
-							{{__('adminstaticword.Alert')}} <span class="text-danger">*</span></label>
-							<div class="btn-group" role="group" aria-label="Basic radio toggle button group">
-
-								<input type="radio" class="btn-check" name="is_end_time_alert" id="is_end_time_alert1" value="on" {{$is_end_time_alert == 'on' ? 'checked' : ''}}>
-								<label class="btn btn-outline-primary btn-sm waves-effect" for="is_end_time_alert1">{{ __('adminstaticword.Yes') }}</label>
-								<input type="radio" class="btn-check" name="is_end_time_alert" id="is_end_time_alert2"  value="off" {{$is_end_time_alert != 'on' ? 'checked' : ''}}>
-								<label class="btn btn-outline-primary btn-sm waves-effect" for="is_end_time_alert2">{{ __('adminstaticword.No') }}</label>
-
-
-							</div>
-						</div>
-					</div>
-				</div>
-				<div class="form-group mt-2 px-1">
-
-					<input type="number" step="1" min="1" name="endtimealert_duration" value="{{$endtimealert_duration}}" id="endtimealert_duration" class="form-control" placeholder="Exam end time alert in mins"  {{$is_end_time_alert == 'on' ? 'required' : 'disabled'}} >
-
-				</div>
-			</div>
-		</div>
-	</div>
+	
 	@endif
 @elseif($exam_template_type == 'st')
-	@if($schedule_type == 'npt')
-	<div class="card mt-3 py-2 px-3 online_off_line">
-		<div class="row">
-			<div class="col-md-6 col-xs-12">
-				<div class="card m-1">
-					<div class="card- px-2 py-2">
-						<div class="d-flex align-items-md-center justify-content-md-between justify-content-start flex-md-row flex-column">
-							<label class="form-label" for="template_name">
-							{{__('adminstaticword.Exam')}}
-							{{__('adminstaticword.EndTime')}} 
-							{{__('adminstaticword.Alert')}} <span class="text-danger">*</span></label>
-							<div class="btn-group" role="group" aria-label="Basic radio toggle button group">
-
-								<input type="radio" class="btn-check" name="is_end_time_alert" id="is_end_time_alert1" value="on" {{$is_end_time_alert == 'on' ? 'checked' : ''}}>
-								<label class="btn btn-outline-primary btn-sm waves-effect" for="is_end_time_alert1">{{ __('adminstaticword.Yes') }}</label>
-								<input type="radio" class="btn-check" name="is_end_time_alert" id="is_end_time_alert2"  value="off" {{$is_end_time_alert != 'on' ? 'checked' : ''}}>
-								<label class="btn btn-outline-primary btn-sm waves-effect" for="is_end_time_alert2">{{ __('adminstaticword.No') }}</label>
-
-
-							</div>
-						</div>
-					</div>
-				</div>
-				<div class="form-group mt-2 px-1">
-
-					<input type="number" step="1" min="1" name="endtimealert_duration" value="{{$endtimealert_duration}}" id="endtimealert_duration" class="form-control" placeholder="Exam end time alert in mins"  {{$is_end_time_alert == 'on' ? 'required' : 'disabled'}} >
-
-				</div>
-			</div>
-		</div>
-	</div>
-	@endif
+	
 @endif
-
 @if($exam_template_type == 'ns')
 	@php
 	$examination_configuration_details_id  = isset($examination_configuration_details) ? $examination_configuration_details->examination_configuration_details_id  : '';
@@ -207,80 +139,10 @@ $exam_method = $exam_method;
 	<div class="card mt-3">
 		<div class="card-body">
 			<div class="row px-1">
-				<div class="col-md-3 col-xs-12">
-					<label class="form-label" for="have_grace_time">{{__('adminstaticword.Course')}} {{--<span class="text-danger">*</span>!--}}</label>
-					<select id="course_id_0" name="course_id[0]" class="form-select select2" data-allow-clear="true" data-placeholder="All {{ __('adminstaticword.Course') }}">
-						<option value="">{{__('adminstaticword.All')}} {{__('adminstaticword.Course')}}</option>
-						@foreach($client_course as $course)
-						<option value="{{$course->id}}" {{$course_id == $course->id ? 'selected' : ''}}>{{$course->title}}</option>
-						@endforeach
-					</select>
-				</div>
-				<div class="col-md-3 col-xs-12">
+				<div class="col-md-6">
 					<label class="form-label" for="total_number_question">{{__('adminstaticword.Total')}} {{__('adminstaticword.question')}} <span class="text-danger">*</span></label>
 					<input  required name="total_number_question[{{$i}}]" type="number" value="{{$total_number_question}}" data-index="{{$i}}" class="form-control total-number-question clear_txt" placeholder="" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)"/>
 				</div>
-				<div class="col-md-3 col-xs-12">
-					<label class="form-label" for="total_number_question">{{__('adminstaticword.Pass')}} {{__('adminstaticword.Marks')}} <span class="text-danger">*</span></label>
-					<input value="{{$pass_marks}}" name="pass_marks[{{$i}}]" type="number" step="0.01" class="form-control" placeholder="" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)" required />
-				</div>
-				<div class="col-md-3 col-xs-12">
-					<label class="form-label" for="total_number_question">{{__('adminstaticword.MaxAttemptQuestion')}} <span class="text-danger">*</span></label>
-					<input value="{{$max_attempt_question}}" name="max_attempt_question[{{$i}}]" type="number" class="form-control effect_on" id="max_attempt_question{{$i}}" placeholder="" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)" required />
-				</div>
-			</div>
-			<div class="row mt-4">
-				<div class="col-md-6 col-xs-12 negative-marks-container">
-					<div class="card m-1">
-						<div class="card-body px-2 py-2">
-							<div class="d-flex align-items-md-center justify-content-md-between justify-content-start flex-md-row flex-column">
-								<label class="form-label" for="have_negative_marks">Negetive Marking (by %)
-									<i
-                                    class="ti ti-help text-muted ti-xs"
-                                    data-bs-toggle="tooltip"
-                                    data-bs-placement="top"
-                                    title="Enter 0-100 as percentage of marks per question."></i>
-								</label>
-								<div class="btn-group have-negative-marks" role="group" aria-label="Basic radio toggle button group">
-									<input type="radio" class="btn-check" name="have_negative_marks[{{$i}}]" id="have_negative_marks0{{$i}}" value="on" {{$have_negative_marks == 'on' ? 'checked' : ''}}>
-									<label class="btn btn-outline-primary btn-sm waves-effect" for="have_negative_marks0{{$i}}">{{ __('adminstaticword.Yes') }}</label>
-									<input type="radio" class="btn-check" name="have_negative_marks[{{$i}}]" id="have_negative_marks1{{$i}}"  value="off" {{$have_negative_marks != 'on' ? 'checked' : ''}}>
-									<label class="btn btn-outline-primary btn-sm waves-effect" for="have_negative_marks1{{$i}}">{{ __('adminstaticword.No') }}</label>
-								</div>
-							</div>
-						</div>
-					</div>
-					<div class="form-group mt-2 px-1">
-						<input value="{{$negative_marks}}" name="negative_marks[{{$i}}]" step="0.01" type="number" class="form-control effect_on negative-marks" placeholder="Enter a negetive mark %" @if($have_negative_marks == 'off') disabled="disabled" @endif pattern="[0-9.]+" />
-					</div>
-				</div>
-				<div class="col-md-6 col-xs-12 partial-marks-container">
-					<div class="card m-1">
-						<div class="card-body px-2 py-2">
-							<div class="d-flex align-items-md-center justify-content-md-between justify-content-start flex-md-row flex-column">
-								<label class="form-label" for="have_partial_marks">Partial Marking (by %)
-									<i
-                                    class="ti ti-help text-muted ti-xs"
-                                    data-bs-toggle="tooltip"
-                                    data-bs-placement="top"
-                                    title="Marks given to response when not all the correct options are chosen.">
-									</i>
-								</label>
-								<div class="btn-group have-partial-marks" role="group" aria-label="Basic radio toggle button group">
-									<input type="radio" class="btn-check" name="have_partial_marks[{{$i}}]" id="have_partial_marks0{{$i}}" value="on" {{$is_fixed_end_time == 'on' ? 'checked' : ''}}>
-									<label class="btn btn-outline-primary btn-sm waves-effect" for="have_partial_marks0{{$i}}">{{ __('adminstaticword.Yes') }}</label>
-									<input type="radio" class="btn-check" name="have_partial_marks[{{$i}}]" id="have_partial_marks1{{$i}}" value="off" {{$is_fixed_end_time != 'on' ? 'checked' : ''}}>
-									<label class="btn btn-outline-primary btn-sm waves-effect" for="have_partial_marks1{{$i}}">{{ __('adminstaticword.No') }}</label>
-								</div>
-							</div>
-						</div>
-					</div>
-					<div class="form-group mt-2 px-1">
-						<input value="{{$partial_marks}}" name="partial_marks[{{$i}}]" type="number" step="0.01" class="form-control partial-marks effect_on" placeholder="Enter a partial mark %" @if($have_partial_marks == 'off') disabled="disabled" @endif />
-					</div>
-				</div>
-			</div>
-			<div class="row mt-4">
 				<div class="col-md-6 col-xs-12 same-marks-container">
 					<div class="card m-1">
 						<div class="card-body px-2 py-2">
@@ -300,6 +162,54 @@ $exam_method = $exam_method;
 					</div>
 				</div>
 			</div>
+			<div class="row mt-4">
+				<div class="col-md-6 col-xs-12 negative-marks-container">
+					<div class="card m-1">
+						<div class="card-body px-2 py-2">
+							<div class="d-flex align-items-md-center justify-content-md-between justify-content-start flex-md-row flex-column">
+								<label class="form-label" for="have_negative_marks">
+								<i class="ti ti-info-circle text-muted ti-xs" data-bs-toggle="tooltip" data-bs-placement="top" title="Enter 0-100 as percentage of marks per question."></i>
+									Negetive Marking (by %)	
+								</label>
+								<div class="btn-group have-negative-marks" role="group" aria-label="Basic radio toggle button group">
+									<input type="radio" class="btn-check" name="have_negative_marks[{{$i}}]" id="have_negative_marks0{{$i}}" value="on" {{$have_negative_marks == 'on' ? 'checked' : ''}}>
+									<label class="btn btn-outline-primary btn-sm waves-effect" for="have_negative_marks0{{$i}}">{{ __('adminstaticword.Yes') }}</label>
+									<input type="radio" class="btn-check" name="have_negative_marks[{{$i}}]" id="have_negative_marks1{{$i}}"  value="off" {{$have_negative_marks != 'on' ? 'checked' : ''}}>
+									<label class="btn btn-outline-primary btn-sm waves-effect" for="have_negative_marks1{{$i}}">{{ __('adminstaticword.No') }}</label>
+								</div>
+							</div>
+						</div>
+					</div>
+					<div class="form-group mt-2 px-1">
+						<input value="{{$negative_marks}}" name="negative_marks[{{$i}}]" step="0.01" type="number" class="form-control effect_on negative-marks" placeholder="Enter a negetive mark %" @if($have_negative_marks == 'off') disabled="disabled" @endif pattern="[0-9.]+" />
+					</div>
+				</div>
+				<div class="col-md-6 col-xs-12 partial-marks-container">
+					<div class="card m-1">
+						<div class="card-body px-2 py-2">
+							<div class="d-flex align-items-md-center justify-content-md-between justify-content-start flex-md-row flex-column">
+								<label class="form-label" for="have_partial_marks">
+									<i
+                                    class="ti ti-info-circle text-muted ti-xs"
+                                    data-bs-toggle="tooltip"
+                                    data-bs-placement="top"
+                                    title="Marks given to response when not all the correct options are chosen.">
+									</i> Partial Marking (by %)
+								</label>
+								<div class="btn-group have-partial-marks" role="group" aria-label="Basic radio toggle button group">
+									<input type="radio" class="btn-check" name="have_partial_marks[{{$i}}]" id="have_partial_marks0{{$i}}" value="on" {{$is_fixed_end_time == 'on' ? 'checked' : ''}}>
+									<label class="btn btn-outline-primary btn-sm waves-effect" for="have_partial_marks0{{$i}}">{{ __('adminstaticword.Yes') }}</label>
+									<input type="radio" class="btn-check" name="have_partial_marks[{{$i}}]" id="have_partial_marks1{{$i}}" value="off" {{$is_fixed_end_time != 'on' ? 'checked' : ''}}>
+									<label class="btn btn-outline-primary btn-sm waves-effect" for="have_partial_marks1{{$i}}">{{ __('adminstaticword.No') }}</label>
+								</div>
+							</div>
+						</div>
+					</div>
+					<div class="form-group mt-2 px-1">
+						<input value="{{$partial_marks}}" name="partial_marks[{{$i}}]" type="number" step="0.01" class="form-control partial-marks effect_on" placeholder="Enter a partial mark %" @if($have_partial_marks == 'off') disabled="disabled" @endif />
+					</div>
+				</div>
+			</div>
 		</div>
 	</div>
 @else
@@ -307,7 +217,6 @@ $exam_method = $exam_method;
 	@php
 	$examination_configuration_details_id  = isset($examination_configuration_details[$i]) ? $examination_configuration_details[$i]->examination_configuration_details_id  : '';
 	$course_id = isset($examination_configuration_details[$i]) ? $examination_configuration_details[$i]->course_id : '';
-
 	$total_number_question = isset($examination_configuration_details[$i]) ? $examination_configuration_details[$i]->total_number_question : '';
 	$pass_marks = isset($examination_configuration_details[$i]) ? $examination_configuration_details[$i]->pass_marks : '';
 	$have_same_marks = isset($examination_configuration_details[$i]) ? ($examination_configuration_details[$i]->question_marks ? 'on' : 'off') : '';
@@ -317,9 +226,7 @@ $exam_method = $exam_method;
 	$have_partial_marks = isset($examination_configuration_details[$i]) ? ($examination_configuration_details[$i]->partial_marks ? 'on' : 'off') : 'off';
 	$partial_marks = isset($examination_configuration_details[$i]) ? $examination_configuration_details[$i]->partial_marks : '';
 	$duration = isset($examination_configuration_details[$i]) ? $examination_configuration_details[$i]->duration_in_minutes : '';
-
 	$endtimealert_duration = isset($examination_configuration_details[$i]) ? $examination_configuration_details[$i]->endtimealert_duration : '';
-
 	$group_name = isset($examination_configuration_details[$i]) ? $examination_configuration_details[$i]->group_name : '';
 	$max_attempt_question = isset($examination_configuration_details[$i]) ? $examination_configuration_details[$i]->max_attempt_question : '';
 	$note = isset($examination_configuration_details[$i]) ? $examination_configuration_details[$i]->note : '';
@@ -334,28 +241,12 @@ $exam_method = $exam_method;
 				<hr class="mt-3" />
 			</div>
 			<div class="row px-1">
-				<div class="{{($exam_template_type != 'snt') ? 'col-md-4' : 'col-md-3'}} col-xs-12">
-					<label class="form-label" for="have_grace_time">{{__('adminstaticword.Course')}} {{--<span class="text-danger">*</span>!--}}</label>
-					<select id="course_id_{{$i}}" name="course_id[{{$i}}]" class="form-select select2" data-allow-clear="true" data-placeholder="{{__('adminstaticword.All')}} {{__('adminstaticword.Course')}}">
-						<option value="">{{__('adminstaticword.All')}} {{__('adminstaticword.Course')}}</option>
-						@foreach($client_course as $course)
-						<option value="{{$course->id}}" {{$course_id == $course->id ? 'selected' : ''}}>{{$course->title}}</option>
-						@endforeach
-					</select>
-				</div>
 				
-				<div class="{{$class}} col-xs-12 online_off_line">
+				<div class="{{$class}} col-md-12 online_off_line">
 					<label class="form-label" for="total_number_question">{{__('adminstaticword.Total')}} {{__('adminstaticword.question')}} <span class="text-danger">*</span></label>
 					<input  required name="total_number_question[{{$i}}]" type="number" value="{{$total_number_question}}" data-index="{{$i}}" class="form-control total-number-question clear_txt" placeholder=""/>
 				</div>
-				<div class="{{$class}} col-xs-12 online_off_line">
-					<label class="form-label" for="total_number_question">{{__('adminstaticword.Pass')}} {{__('adminstaticword.Marks')}} <span class="text-danger">*</span></label>
-					<input value="{{$pass_marks}}" name="pass_marks[{{$i}}]" type="number" step="0.01" class="form-control" placeholder="" required />
-				</div>
-				<div class="{{$class}} col-xs-12 online_off_line">
-					<label class="form-label" for="total_number_question">{{__('adminstaticword.MaxAttemptQuestion')}} <span class="text-danger">*</span></label>
-					<input value="{{$max_attempt_question}}" name="max_attempt_question[{{$i}}]" type="number" class="form-control effect_on" id="max_attempt_question{{$i}}" placeholder="" required />
-				</div>
+				
 				@if($exam_template_type != 'snt')
 				<div class="col-md-2 col-xs-12 online_off_line">
 					<label class="form-label" for="total_number_question">{{__('adminstaticword.Duration')}} {{__('adminstaticword.InMinutes')}} <span class="text-danger">*</span></label>
@@ -440,8 +331,8 @@ $exam_method = $exam_method;
 	@endfor
 @endif
 <div class="col-12">
-	<button type="submit" class="btn btn-primary mt-3 waves-effect waves-light float-end" onclick="window.location='{{ route('testGuard.exam_series.assessment.question.create') }}'">
+	<button type="submit" class="btn btn-primary mt-3 waves-effect waves-light float-end">
 		Proceed to add questions
 	</button>
-	<button type="reset" class="btn btn-label-secondary cancel-subscription me-2 mt-3 waves-effect float-end">Clear All</button>
+	<button type="reset" class="btn btn-label-primary border-primary bg-transparent cancel-subscription me-2 mt-3 waves-effect float-end">Clear All</button>
 </div>
