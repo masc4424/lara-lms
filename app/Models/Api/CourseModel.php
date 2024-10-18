@@ -25,9 +25,7 @@ class CourseModel extends Model
         COUNT(course_student_performances.course_student_performance_id) AS content_read_count,
         SUM(course_student_performances.performance_percentage) AS total_read_performance,
         (SUM(course_student_performances.performance_percentage) / COUNT(course_contents.course_content_id)) AS total_read_performance_percentage,
-        GROUP_CONCAT(DISTINCT u.user_img) AS instructor_images,
-        GROUP_CONCAT(DISTINCT u.id) AS teacher_ids,
-        GROUP_CONCAT(DISTINCT CONCAT(u.fname, " ", u.lname)) AS teacher_name,
+        GROUP_CONCAT(DISTINCT CONCAT(u.id, "|", u.full_name, "|", COALESCE(u.user_img, "default123.jpg")) ORDER BY users.id ASC) AS teacher_details,
         MAX(course_student_performances.updated_at) AS last_updated_at
         FROM
             `adm_tran_course_student` AS `course_students`
@@ -91,9 +89,7 @@ class CourseModel extends Model
         "0" AS content_read_count,
         "0" AS total_read_performance,
         "0" AS total_read_performance_percentage,
-        GROUP_CONCAT(DISTINCT COALESCE(users.user_img, "default.jpg") ORDER BY users.id ASC) AS instructor_images,
-        GROUP_CONCAT(DISTINCT users.id ORDER BY users.id ASC) AS teacher_ids,
-        GROUP_CONCAT(DISTINCT CONCAT(users.fname," ",u.lname) ORDER BY users.id ASC) AS teacher_name,
+        GROUP_CONCAT(DISTINCT CONCAT(users.id, "|", users.full_name, "|", COALESCE(users.user_img, "default123.jpg")) ORDER BY users.id ASC) AS teacher_details,
         GROUP_CONCAT(DISTINCT CONCAT(s.section_id) ORDER BY s.section_id ASC) AS section_id,
         GROUP_CONCAT(DISTINCT CONCAT(s.name) ORDER BY s.section_id ASC) AS section_name,
         "" AS last_updated_at
