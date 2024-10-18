@@ -268,39 +268,26 @@ class HomeController extends BaseController
 			$termId = $request->has('termId') ? $request->get('termId') : NULL;
 			$page = $request->has('pageNo') ? $request->get('pageNo') : 1;
 			$limit = $request->has('limit') ? $request->get('limit') : 20;
-
       $default_course_img = default_course_image_api();
-
+      $default_course_img = $default_course_img ? $default_course_img : NULL;
       $default_profile_img = default_user_profile_image_api();
-
+      $default_profile_img = $default_profile_img ? $default_profile_img : NULL;
 			$results = CourseModel::getCourseList($clientId, $userId, $userType, $termId, $programId, $semesterId, $page, $limit);
-
-
       $this->data['numberOfPages'] =  $results['total_record'] ? ceil($results['total_record']/$limit) : 0;
-
-
-
 			if($results['courses'] && !empty($results['courses'])){
-
 				foreach($results['courses'] as $val){						
 					$teacherDetails= array();
-
-					$instructor_images = explode(',',$val->instructor_images);
-					$teacher_names = explode(',',$val->teacher_name);
-					$teacher_ids = explode(',',$val->teacher_ids); $i = 0;
-
-					//dd($teacher_names);
-
-					foreach($teacher_ids as $tid){
-
-						$teacherDetails[$i]['name'] = isset($teacher_names[$i]) ? $teacher_names[$i] : '';
-
-
-
-
-						if(isset($instructor_images[$i]) && !empty($instructor_images[$i])){
-							if(ImageHelper::file_exists_check('profile_img/'.$instructor_images[$i])) {
-								$user_img = AWS_PATH_SHOW.'/profile_img/'.$instructor_images[$i];
+					$arr_teachers = explode(',',$val->teacher_details);
+			    $i = 0;
+					foreach($arr_teachers as $each_teacher){
+            $ind_teacher_arr = explode('|',$each_teacher);
+            $teacher_id = isset($ind_teacher_arr[0]) ? $ind_teacher_arr[0] : NULL;
+            $teacher_name = isset($ind_teacher_arr[1]) ? $ind_teacher_arr[1] : NULL;
+            $teacher_image = isset($ind_teacher_arr[2]) ? $ind_teacher_arr[2] : NULL;
+						$teacherDetails[$i]['name'] = $teacher_name;
+						if($teacher_image){
+							if(ImageHelper::file_exists_check('profile_img/'.$teacher_image)) {
+								$user_img = AWS_PATH_SHOW.'/profile_img/'.$teacher_image;
 							} else {
 								$user_img = $default_profile_img;
 							}
@@ -308,8 +295,6 @@ class HomeController extends BaseController
 						} else {
 							$teacherDetails[$i]['profileImage'] = $default_profile_img;
 						}
-
-
 						$i++;
 					}
 
