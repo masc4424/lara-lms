@@ -608,11 +608,14 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
                 Route::get('/student_list','GDController@student_list')->name('testGuard.gd.student_list');
                 Route::get('/panel','GDController@panel')->name('testGuard.gd.panel');
                 Route::any('/student','GDController@student')->name('testGuard.gd.student');
-                Route::get('/paper','ExamSeriesController@paper_index')->name('testGuard.exam_series.paper');
-                Route::get('/invigilator','ExamSeriesController@invigilator_list')->name('testGuard.exam_series.invigilator');
-                Route::get('/assign_students','ExamSeriesController@assignStudentExam')->name('testGuard.exam_series.assign_students');
-                Route::any('/auto_assign_students','ExamSeriesController@autoassignStudentExam')->name('testGuard.exam_series.auto_assign_students');
-                Route::get('/assign_invigilator','ExamSeriesController@invigilator_create')->name('testGuard.exam_series.assign_invigilator');
+            });
+
+            Route::prefix('personal_interview')->group(function (){
+                Route::any('/create','PersonalInterviewController@create')->name('testGuard.personal_interview.create');
+                Route::any('/create_rubrics','PersonalInterviewController@create_rubrics')->name('testGuard.personal_interview.create_rubrics');
+                Route::get('/assign_student','PersonalInterviewController@assign_student')->name('testGuard.personal_interview.assign_student');
+                Route::get('/panel','PersonalInterviewController@panel')->name('testGuard.personal_interview.panel');
+
             });
         });
 

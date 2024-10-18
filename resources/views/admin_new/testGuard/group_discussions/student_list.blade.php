@@ -64,8 +64,8 @@
         <h5 class="mb-1">Assign Students</h5>
         <h6>GD (Group Discussion) - RPA, Centre Proctored</h6>
       </div>
-      <button class="btn btn-label-danger waves-effect waves-light ms-auto">0/300 Students Assigned</button>
-      <a href="" class="btn btn-primary waves-effect waves-light form-open" data-title="Bulk Assign Students" data-action="{{route('testGuard.exam_series.auto_assign_students')}}" data-bs-toggle="modal"> <i class="ti ti-upload ti-sm"></i> Bulk Upload Students </a>
+      <button class="btn btn-label-danger waves-effect waves-light">0/300 Students Assigned</button>
+      <a href="" class="btn btn-primary waves-effect waves-light form-open ms-auto" data-title="Bulk Assign Students" data-action="{{route('testGuard.exam_series.auto_assign_students')}}" data-bs-toggle="modal"> <i class="ti ti-upload ti-sm"></i> Bulk Upload Students </a>
     </div>
   </div>
 </div>
