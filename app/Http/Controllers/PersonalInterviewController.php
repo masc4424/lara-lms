@@ -429,6 +429,43 @@ class PersonalInterviewController extends Controller
     }
     
   }
+
+  public function assign_student(Request $request)
+  {
+    if ($request->ajax()) {
+      try {
+        $students = User::all();
+
+        return DataTables::of($students)
+        ->addIndexColumn()
+
+        ->addColumn('name', function($row) {
+            return 'Aisha Singh Rajput';
+        })
+
+        ->addColumn('email', function($row) {
+            return 'kabir.sahani@organization.com';
+        })
+
+        ->addColumn('unique_id', function($row) {
+            return '9999999999';
+        })
+
+        ->make(true);
+      } catch (Exception $e) {
+          return response()->json(['error' => $e->getMessage()], 500);
+      }
+    } else {
+      return view(view_admin . '.testGuard.personal_interviews.pi_assign_student');
+    }
+  }
+
+  public function panel(Request $request)
+  {
+    
+      return view(view_admin . '.testGuard.personal_interviews.pi_panel');
+    
+  }
   public function template(Request $request)
   {
 

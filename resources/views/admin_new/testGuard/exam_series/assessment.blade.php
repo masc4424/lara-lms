@@ -205,9 +205,9 @@
                   </tr>
                 </thead>
                 <tbody>
-                  <td><a href="{{ route('testGuard.exam_series.student_list') }}" class="btn btn-primary waves-effect waves-light"  data-title="Assign"> Assign</a></td>
+                  <td><a href="{{ route('testGuard.personal_interview.assign_student') }}" class="btn btn-primary waves-effect waves-light"  data-title="Assign"> Assign</a></td>
                   <td></td>
-                  <td><a href="{{ route('testGuard.exam_series.paper') }}" class="btn btn-secondary waves-effect waves-light" data-title="Add"> Add </a></td>
+                  <td><a href="{{ route('testGuard.personal_interview.panel') }}" class="btn btn-secondary waves-effect waves-light" data-title="Add"> Add </a></td>
                   <td></td>
                   <td><button class="btn btn-label-success waves-effect waves-light" data-title="Add"> Generated </button></td>
                 </tbody>

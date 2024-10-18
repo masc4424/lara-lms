@@ -603,6 +603,8 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
             Route::prefix('personal_interview')->group(function (){
                 Route::any('/create','PersonalInterviewController@create')->name('testGuard.personal_interview.create');
                 Route::any('/create_rubrics','PersonalInterviewController@create_rubrics')->name('testGuard.personal_interview.create_rubrics');
+                Route::get('/assign_student','PersonalInterviewController@assign_student')->name('testGuard.personal_interview.assign_student');
+                Route::get('/panel','PersonalInterviewController@panel')->name('testGuard.personal_interview.panel');
 
             });
         });
