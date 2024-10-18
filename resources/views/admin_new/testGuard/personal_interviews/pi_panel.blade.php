@@ -34,6 +34,8 @@
 
 <div class="accordion mt-2" id="accordionExample">
   <div class="card accordion-item">
+    {{-- <h2 class="accordion-header d-flex align-items-sm-start align-items-center justify-content-between" id="headingOne"> --}}
+
     <h2 class="accordion-header d-flex align-items-sm-start align-items-center justify-content-start flex-md-row flex-column gap-4" id="headingOne">
       <button
         type="button"
@@ -44,7 +46,7 @@
         aria-controls="accordionOne">
         <!-- Your Panel Header -->
         <h5>Panel 1</h5>
-        <div class="ms-auto align-items-right">
+        <div class=" align-items-sm-end">
           <a href="#" class="btn btn-label-primary waves-effect waves-light btn-sm me-1">View Students (1000)</a>
           <a href="#" class="btn-sm"><i class="text-dark ti ti-pencil"></i></a>
           <a href="#" class="btn-sm"><i class="text-dark ti ti-trash"></i></a>
@@ -65,10 +67,28 @@
             <div class="">
               <div class="row">
                 <div class="col-md-12 col-xs-12">
-                  <div class="">
+                  <div class="mb-3">
                     <div class="col-md-12">
                       <div class="form-group mb-3">
                         <label class="form-label" for="name">MEMBERS </label>
+                      </div>
+                      <div class="row">
+                        <div class="col-sm-3">
+                          <div class="card">
+                            <div class="card-header d-flex align-items-center">
+                              <img src="{{ asset('images/instructor/Ellipse20.jpg') }}" alt="Teacher Image" class="rounded-circle me-2" width="30" height="30">
+                              <p class="card-text">Teacher Name 01</p>
+                            </div>
+                          </div>
+                        </div>
+                        <div class="col-sm-3">
+                          <div class="card">
+                            <div class="card-header d-flex align-items-center">
+                              <img src="{{ asset('images/instructor/Ellipse19.jpg') }}" alt="Teacher Image" class="rounded-circle me-2" width="30" height="30">
+                              <p class="card-text mb-0">Teacher Name 02</p>
+                            </div>
+                          </div>
+                        </div> 
                       </div>
                     </div>
                   </div>
@@ -77,6 +97,57 @@
                     <div class="col-md-12">
                       <div class="form-group mb-3">
                         <label class="form-label" for="name">SCHEDULES </label>
+                      </div>
+                      <div class="row">
+                        <div class="col-sm-2">
+                          <div class="card">
+                            <div class="card-header ">
+                              <h5 class="card-title">24/03/2025</h5>
+                              <p class="card-text mb-0">9:00AM - 12:00PM</p>
+                            </div>
+                          </div>
+                        </div>
+                        <div class="col-sm-2">
+                          <div class="card">
+                            <div class="card-header ">
+                              <h5 class="card-title">24/03/2025</h5>
+                              <p class="card-text mb-0">9:00AM - 12:00PM</p>
+                            </div>
+                          </div>
+                        </div> 
+                        <div class="col-sm-2">
+                          <div class="card">
+                            <div class="card-header ">
+                              <h5 class="card-title">24/03/2025</h5>
+                              <p class="card-text mb-0">9:00AM - 12:00PM</p>
+                            </div>
+                          </div>
+                        </div> 
+                        <div class="col-sm-2">
+                          <div class="card">
+                            <div class="card-header ">
+                              <h5 class="card-title">24/03/2025</h5>
+                              <p class="card-text mb-0">9:00AM - 12:00PM</p>
+                            </div>
+                          </div>
+                        </div> 
+                        <div class="col-sm-2">
+                          <div class="card">
+                            <div class="card-header ">
+                              <h5 class="card-title">24/03/2025</h5>
+                              <p class="card-text mb-0">9:00AM - 12:00PM</p>
+                            </div>
+                          </div>
+                        </div> 
+                        <div class="col-sm-2">
+                          <div class="card">
+                            <div class="card-header ">
+                              <h5 class="card-title">24/03/2025</h5>
+                              <p class="card-text mb-0">9:00AM - 12:00PM</p>
+                            </div>
+                          </div>
+                        </div> 
+                        
                       </div>
                     </div>
                   </div>
