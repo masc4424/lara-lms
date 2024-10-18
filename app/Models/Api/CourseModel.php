@@ -363,9 +363,8 @@ class CourseModel extends Model
                             ->on('cs.section_id', '=', 'cu.section_id');
                     })
                     ->select(
-                        
                         'sec.name as section_name',
-                        DB::raw('COUNT(cs.user_id) as total_students'),
+                        DB::raw('CAST(COUNT(cs.user_id) AS CHAR) as total_students'),
                         DB::raw('CAST(cu.section_id AS CHAR) AS section_id')
 
                     )
@@ -398,7 +397,7 @@ class CourseModel extends Model
                       ->where('cu.user_id', $user_id)
                       ->groupBy('cs.user_id')
                       ->orderBy('cu.course_user_id','asc')
-                      ->selectRaw(" CONCAT(u.fname, ' ', u.lname) AS student_name,CAST(cu.section_id AS CHAR) AS section_id,u.email")
+                      ->selectRaw("CONCAT(u.fname, ' ', u.lname) AS student_name,CAST(cu.section_id AS CHAR) AS section_id,u.email")
                       ->get();
       }
       return $results;
