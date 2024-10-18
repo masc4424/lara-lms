@@ -25,9 +25,7 @@ class CourseModel extends Model
         COUNT(course_student_performances.course_student_performance_id) AS content_read_count,
         SUM(course_student_performances.performance_percentage) AS total_read_performance,
         (SUM(course_student_performances.performance_percentage) / COUNT(course_contents.course_content_id)) AS total_read_performance_percentage,
-        GROUP_CONCAT(DISTINCT u.user_img) AS instructor_images,
-        GROUP_CONCAT(DISTINCT u.id) AS teacher_ids,
-        GROUP_CONCAT(DISTINCT CONCAT(u.fname, " ", u.lname)) AS teacher_name,
+        GROUP_CONCAT(DISTINCT CONCAT(u.id, "|", u.full_name, "|", COALESCE(u.user_img, "default123.jpg")) ORDER BY users.id ASC) AS teacher_details,
         MAX(course_student_performances.updated_at) AS last_updated_at
         FROM
             `adm_tran_course_student` AS `course_students`
@@ -75,43 +73,49 @@ class CourseModel extends Model
       }
       else
       {
-        $results = DB::table(DB::raw('(SELECT
-        `courses`.*,
-        `course_teachers`.`user_id` AS user_id,
+
+
+        // Create temporary table with a subquery
+        DB::statement('
+        
+
+        CREATE TEMPORARY TABLE temp_op_table AS
+        SELECT
+        courses.*,
+        course_teachers.user_id AS user_id,
         p.name AS program_name,
         COUNT(course_contents.course_content_id) AS total_content,
         "0" AS total_percentage,
         "0" AS content_read_count,
         "0" AS total_read_performance,
         "0" AS total_read_performance_percentage,
-        GROUP_CONCAT(DISTINCT COALESCE(users.user_img, "default.jpg") ORDER BY users.id ASC) AS instructor_images,
-        GROUP_CONCAT(DISTINCT users.id ORDER BY users.id ASC) AS teacher_ids,
-        GROUP_CONCAT(DISTINCT CONCAT(users.fname," ",u.lname) ORDER BY users.id ASC) AS teacher_name,
+        GROUP_CONCAT(DISTINCT CONCAT(users.id, "|", users.full_name, "|", COALESCE(users.user_img, "default123.jpg")) ORDER BY users.id ASC) AS teacher_details,
         GROUP_CONCAT(DISTINCT CONCAT(s.section_id) ORDER BY s.section_id ASC) AS section_id,
         GROUP_CONCAT(DISTINCT CONCAT(s.name) ORDER BY s.section_id ASC) AS section_name,
         "" AS last_updated_at
-        FROM
-            `adm_trn_course_user` AS `course_teachers`
-        INNER JOIN `users` AS `u` ON `course_teachers`.`user_id` = `u`.`id` 
-        INNER JOIN `courses` ON `course_teachers`.`course_id` = `courses`.`id`
-        INNER JOIN `adm_mst_program` AS `p` ON `p`.`program_id` = `courses`.`program_id`
-        INNER JOIN `adm_tran_course_structure` AS `course_structures` ON `course_structures`.`course_id` = `courses`.`id`
-        LEFT JOIN `adm_tran_course_structure_content_session` AS `course_structure_content_sessions` ON `course_structure_content_sessions`.`course_structure_id` = `course_structures`.`course_structure_id` AND `course_structure_content_sessions`.`course_content_id` IS NOT NULL
-        LEFT JOIN `adm_tran_course_content` AS `course_contents` ON `course_contents`.`course_content_id` = `course_structure_content_sessions`.`course_content_id`
-        LEFT JOIN `adm_trn_course_user` AS `cu` ON `cu`.`course_id` = `course_teachers`.`course_id` AND `cu`.`user_id` IS NOT NULL
-        LEFT JOIN `users` ON `cu`.`user_id` = `users`.`id`
-        LEFT JOIN `adm_trn_course_user` AS `cu2` ON `cu2`.`course_id` = `course_teachers`.`course_id` AND `cu2`.`course_id` = `courses`.`id` AND `cu2`.`user_id` = '.$userId.'
-        LEFT JOIN `adm_mst_section` AS s ON `s`.`section_id` = `cu2`.`section_id`
-        WHERE
-            `course_contents`.`course_content_id` IS NOT NULL AND `courses`.`is_active` = "y" AND `course_teachers`.`user_id` = '.$userId.' AND `courses`.`client_id` = '.$clientId.'
-        GROUP BY
-            `course_teachers`.`course_user_id`
-        ) AS t1'))
-        ->join('adm_trn_term as t','t.term_id','t1.term_id')
-        ->join('adm_mst_courses as mc','mc.mst_courses_id','t1.mst_courses_id')
-        ->join('adm_mst_university_program_course as upc','upc.mst_courses_id','mc.mst_courses_id')
+        FROM adm_trn_course_user AS course_teachers
+        INNER JOIN users AS u ON course_teachers.user_id = u.id
+        INNER JOIN courses ON course_teachers.course_id = courses.id
+        INNER JOIN adm_mst_program AS p ON p.program_id = courses.program_id
+        INNER JOIN adm_tran_course_structure AS course_structures ON course_structures.course_id = courses.id
+        LEFT JOIN adm_tran_course_structure_content_session AS course_structure_content_sessions ON course_structure_content_sessions.course_structure_id = course_structures.course_structure_id AND course_structure_content_sessions.course_content_id IS NOT NULL
+        LEFT JOIN adm_tran_course_content AS course_contents ON course_contents.course_content_id = course_structure_content_sessions.course_content_id
+        LEFT JOIN adm_trn_course_user AS cu ON cu.course_id = course_teachers.course_id AND cu.user_id IS NOT NULL
+        LEFT JOIN users ON cu.user_id = users.id
+        LEFT JOIN adm_trn_course_user AS cu2 ON cu2.course_id = course_teachers.course_id AND cu2.course_id = courses.id AND cu2.user_id = '.$userId.'
+        LEFT JOIN adm_mst_section AS s ON s.section_id = cu2.section_id
+        WHERE course_contents.course_content_id IS NOT NULL AND courses.is_active = "y" AND course_teachers.user_id = '.$userId.' AND courses.client_id = '.$clientId.' 
+        GROUP BY course_teachers.course_user_id
+        ');
+
+
+
+        $results = DB::table('adm_tran_course_student as cs')
+        ->join('temp_op_table as t1', 'cs.course_id', '=', 't1.id')
+        ->join('adm_trn_term as t', 't.term_id', '=', 't1.term_id')
+        ->join('adm_mst_courses as mc', 'mc.mst_courses_id', '=', 't1.mst_courses_id')
+        ->join('adm_mst_university_program_course as upc', 'upc.mst_courses_id', '=', 'mc.mst_courses_id')
         ->join('adm_mst_university_program as up','up.university_program_id','upc.university_program_id')
-        ->join('adm_tran_course_student as cs','cs.course_id','t1.id')
         ->where('t1.user_id', $userId)
         ->groupBy('t1.id')
 
@@ -131,6 +135,7 @@ class CourseModel extends Model
         $data = $results->limit($limit)->offset(($page - 1) * $limit);
         $result['courses'] = $data->get();
         return $result;
+
       }
     }
 
@@ -358,9 +363,10 @@ class CourseModel extends Model
                             ->on('cs.section_id', '=', 'cu.section_id');
                     })
                     ->select(
-                        'cu.section_id',
                         'sec.name as section_name',
-                        DB::raw('COUNT(cs.user_id) as total_students')
+                        DB::raw('CAST(COUNT(cs.user_id) AS CHAR) as total_students'),
+                        DB::raw('CAST(cu.section_id AS CHAR) AS section_id')
+
                     )
                     ->where('cu.client_id',$client_id)
                     ->where('cu.course_id', $course_id)
@@ -391,7 +397,7 @@ class CourseModel extends Model
                       ->where('cu.user_id', $user_id)
                       ->groupBy('cs.user_id')
                       ->orderBy('cu.course_user_id','asc')
-                      ->selectRaw("cs.section_id, CONCAT(u.fname, ' ', u.lname) AS student_name,u.email")
+                      ->selectRaw("CONCAT(u.fname, ' ', u.lname) AS student_name,CAST(cu.section_id AS CHAR) AS section_id,u.email")
                       ->get();
       }
       return $results;
