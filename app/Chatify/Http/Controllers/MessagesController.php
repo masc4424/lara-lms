@@ -16,6 +16,9 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Request as FacadesRequest;
 use Illuminate\Support\Str;
 use App\AcademicStructureUserRoleModel;
+use Illuminate\Support\Facades\Storage;
+
+
 class MessagesController extends Controller
 {
     protected $perPage = 30;
@@ -140,6 +143,15 @@ class MessagesController extends Controller
                     $attachment_title = $file->getClientOriginalName();
                     // upload attachment and store the new name
                     $attachment = Str::uuid() . "." . $file->extension();
+
+                    $folder = config('chatify.attachments.folder');
+                    $disk = config('chatify.storage_disk_name');
+
+                    if (!Storage::disk($disk)->exists($folder)) {
+                        Storage::disk($disk)->makeDirectory($folder);
+                    }
+
+
                     $file->storeAs(config('chatify.attachments.folder'), $attachment, config('chatify.storage_disk_name'));
                 } else {
                     $error->status = 1;
