@@ -602,6 +602,8 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
 
             Route::prefix('personal_interview')->group(function (){
                 Route::any('/create','PersonalInterviewController@create')->name('testGuard.personal_interview.create');
+                Route::any('/create_rubrics','PersonalInterviewController@create_rubrics')->name('testGuard.personal_interview.create_rubrics');
+
             });
         });
 
