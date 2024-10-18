@@ -78,13 +78,13 @@
         <div class="d-flex align-items-center h-px-40">
           <h5 class="card-text">Portfolio</h5>
           <p class="mt-1" style="margin-left: 80px;">From</p>
-          <a href="" class="btn btn-primary waves-effect waves-light form-open mb-2" data-title="New {{__('adminstaticword.examseries')}}" data-action="{{route('testGuard.exam_series.create')}}" data-bs-toggle="modal" style="margin-left: 14px;"> 
+          <button class="btn btn-primary waves-effect waves-light mb-2" style="margin-left: 14px;"> 
             <i class="ti ti-calendar me-1"></i> Start Date
-          </a>
+          </button>
           <p class="mt-1" style="margin-left: 14px;">till</p>
-          <a href="" class="btn btn-primary waves-effect waves-light form-open mb-2" data-title="New {{__('adminstaticword.examseries')}}" data-action="{{route('testGuard.exam_series.create')}}" data-bs-toggle="modal" style="margin-left: 14px;"> 
+          <button class="btn btn-primary waves-effect waves-light mb-2" style="margin-left: 14px;"> 
             <i class="ti ti-calendar me-1"></i> End Date
-          </a>
+          </button>
         </div>  
       </div>
     </div>
@@ -93,13 +93,13 @@
         <div class="d-flex align-items-center h-px-40">
           <h5 class="card-text">SOP</h5>
           <p class="mt-1" style="margin-left: 80px;">From</p>
-          <a href="" class="btn btn-primary waves-effect waves-light form-open mb-2" data-title="New {{__('adminstaticword.examseries')}}" data-action="{{route('testGuard.exam_series.create')}}" data-bs-toggle="modal" style="margin-left: 14px;"> 
+          <button class="btn btn-primary waves-effect waves-light mb-2" style="margin-left: 14px;"> 
             <i class="ti ti-calendar me-1"></i> Start Date
-          </a>
+          </button>
           <p class="mt-1" style="margin-left: 14px;">till</p>
-          <a href="" class="btn btn-primary waves-effect waves-light form-open mb-2" data-title="New {{__('adminstaticword.examseries')}}" data-action="{{route('testGuard.exam_series.create')}}" data-bs-toggle="modal" style="margin-left: 14px;"> 
+          <button class="btn btn-primary waves-effect waves-light mb-2" style="margin-left: 14px;"> 
             <i class="ti ti-calendar me-1"></i> End Date
-          </a>
+          </button>
         </div>  
       </div>
     </div>
@@ -144,8 +144,8 @@
             <img src="{{ asset('images/default/no_slot.png') }}" alt="No exam series assigned" class="img-fluid w-20 mb-4">
           </div>
           
-          <a href="" class="btn btn-primary waves-effect waves-light" data-title="New {{__('adminstaticword.assessment')}}" data-action="{{route('testGuard.exam_series.assessment.create')}}" data-bs-toggle="modal" data-bs-target="#typeModal"> 
-              <i class="ti ti-plus me-1"></i> {{__('adminstaticword.assessment')}} 
+          <a href="#" class="btn btn-primary waves-effect waves-light" data-title="New {{__('adminstaticword.assessment')}}" data-bs-toggle="modal" data-bs-target="#typeModal"> 
+            <i class="ti ti-plus me-1"></i> {{__('adminstaticword.assessment')}} 
           </a>
         </div>
       </div>
@@ -156,17 +156,20 @@
         <div class="col-12">
 					<div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
             <h5>Remote Proctored Assessment</h5>
-						<a href="" class="btn btn-primary waves-effect waves-light" data-title="New {{__('adminstaticword.assessment')}}" data-action="{{route('testGuard.exam_series.assessment.create')}}" data-bs-toggle="modal" data-bs-target="#typeModal"> 
+						<a href="#" class="btn btn-primary waves-effect waves-light" data-title="New {{__('adminstaticword.assessment')}}" data-bs-toggle="modal" data-bs-target="#typeModal"> 
               <i class="ti ti-plus me-1"></i> {{__('adminstaticword.assessment')}} 
             </a>					
 					</div>
           
           <div class="card border mb-3">
             <div class="card-body">
-            <button class="btn btn-label-primary waves-effect waves-light mb-2">Exam</button>
-            <button class="btn btn-label-primary waves-effect waves-light ms-2 mb-2">Centre-Proctored</button>
-            <h5>Aptitute</h5>
-            <i class="ti ti-dots ms-auto"></i>
+              <div class="d-flex align-items-center">
+                <button class="btn btn-label-primary waves-effect waves-light mb-2">Exam</button>
+                <button class="btn btn-label-primary waves-effect waves-light ms-2 mb-2">Centre-Proctored</button>
+                <i class="ti ti-dots ms-auto"></i>
+              </div>
+
+              <h5>Aptitude</h5>
 
               <table class="datatables-ajax-e table display nowrap">
                 <thead>
@@ -191,9 +194,12 @@
 
           <div class="card border mb-3">
             <div class="card-body">
-            <button class="btn btn-label-primary waves-effect waves-light mb-2">PI</button>
-            <button class="btn btn-label-primary waves-effect waves-light ms-2 mb-2">Online</button>
-            <h5>PI (Personal Interview)</h5>
+              <div class="d-flex align-items-center">
+                <button class="btn btn-label-primary waves-effect waves-light mb-2">PI</button>
+                <button class="btn btn-label-primary waves-effect waves-light ms-2 mb-2">Online</button>
+                <i class="ti ti-dots ms-auto"></i>
+              </div>
+              <h5>PI (Personal Interview)</h5>
               <table class="datatables-ajax-e table display nowrap">
                 <thead>
                   <tr>
@@ -217,9 +223,12 @@
 
           <div class="card border mb-3">
             <div class="card-body">
-            <button class="btn btn-label-primary waves-effect waves-light mb-2">GD</button>
-            <button class="btn btn-label-primary waves-effect waves-light ms-2 mb-2">Online</button>
-            <h5>Half Yearly Examinations 2023</h5>
+              <div class="d-flex align-items-center">
+                <button class="btn btn-label-primary waves-effect waves-light mb-2">GD</button>
+                <button class="btn btn-label-primary waves-effect waves-light ms-2 mb-2">Online</button>
+                <i class="ti ti-dots ms-auto"></i>
+              </div>
+              <h5>Half Yearly Examinations 2023</h5>
               <table class="datatables-ajax-e table display nowrap">
                 <thead>
                   <tr>
@@ -231,9 +240,9 @@
                   </tr>
                 </thead>
                 <tbody>
-                  <td><a href="{{ route('testGuard.exam_series.student_list') }}" class="btn btn-primary waves-effect waves-light" data-title=""> Assign</a></td>
+                  <td><a href="{{ route('testGuard.gd.student_list') }}" class="btn btn-primary waves-effect waves-light" data-title=""> Assign</a></td>
                   <td></td>
-                  <td><a href="{{ route('testGuard.exam_series.paper') }}" class="btn btn-secondary waves-effect waves-light" data-title="Add"> Add </a></td>
+                  <td><a href="{{ route('testGuard.gd.panel') }}" class="btn btn-secondary waves-effect waves-light" data-title="Add"> Add </a></td>
                   <td></td>
                   <td><button class="btn btn-label-success waves-effect waves-light" data-title="Add"> Generated </button></td>
                 </tbody>
@@ -259,7 +268,7 @@
         <div class="row">
           <div class="col-md-12">
             <label for="type">Type</label>
-            <select id="type" name="type" class="form-select select2" data-allow-clear="true" data-placeholder="Type">
+            <select id="type" name="type" class="form-select select2 filter_multi" data-allow-clear="true">
               <option value="">Choose</option>
               <option value="exam">Exam</option>
               <option value="pi">PI (Personal Interview)</option>
@@ -277,8 +286,6 @@
     </div>
   </div>
 </div>
-
-
 
 @endsection
 @section('scripts')

@@ -1460,5 +1460,7 @@ return [
     'assessment' => 'Assessment',
     'Invigilator' => 'Invigilator',
     'Invigilators' => 'Invigilators',
+    'rubric' => 'Rubric',
+    'panel' => 'Panel',
 
 ];
