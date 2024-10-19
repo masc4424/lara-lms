@@ -102,6 +102,15 @@
       </thead>
     </table>
   </div>
+  <div class="mt-2 mb-3 d-flex justify-content-between gap-2 ms-auto">
+    <button type="reset" class="btn btn-outline-primary waves-effect" disabled="">
+      Clear All
+    </button>
+    <button type="submit" class="btn btn-outline-primary waves-effect" disabled="">
+      Un-assign
+    </button>
+    <button type="submit" id="assignStudent" name="submit" value="submit" class="btn btn-primary waves-effect" style="margin-right: 16px;">Assign</button>
+  </div>
 </div>
 
 
