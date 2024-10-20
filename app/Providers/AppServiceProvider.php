@@ -78,8 +78,11 @@ class AppServiceProvider extends ServiceProvider
               'isetting' => $isetting ?? '',
               'zoom_enable' => $zoom_enable ?? '',
             );
+
+            //AWS Config Rewrite
             Config::set('filesystems.disks.s3.bucket', $gsetting->aws_bucket);
             Config::set('filesystems.disks.s3.url', $gsetting->aws_url);
+
             view()->composer('*', function ($view) use ($data){
               try {
                 if(\DB::connection()->getDatabaseName()){
