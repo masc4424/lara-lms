@@ -375,8 +375,8 @@
       </li>
       @endif
 
-      @if(permissionCheck(['testGuard','All Permission']))
-        <li class="menu-item {{ Nav::hasSegment(['testGuard','exam_series'], 1, 'active open') }}">
+      @if(permissionCheck(['testGuard', 'exam_series', 'All Permission']))
+        <li class="menu-item {{ Nav::hasSegment(['testGuard','exam_series']) }}">
           <a href="javascript:void(0);" class="menu-link menu-toggle">
             <div data-i18n="TestGUARD">TestGUARD</div>
           </a>
