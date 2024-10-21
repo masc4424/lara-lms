@@ -496,6 +496,21 @@ class PersonalInterviewController extends Controller
       return view(view_admin . '.testGuard.personal_interviews.student');
     }
   }
+
+  public function exam_report_index(Request $request)
+  {
+    return view(view_admin.'.testGuard.personal_interviews.report.index');
+  }
+
+  public function student_exam_report(Request $request)
+  {
+    return view(view_admin.'.testGuard.personal_interviews.report.exam');
+  }
+
+  public function student_exam_report_files(Request $request)
+  {
+    return view(view_admin.'.testGuard.personal_interviews.report.file');
+  }
   public function template(Request $request)
   {
 

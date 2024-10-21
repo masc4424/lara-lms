@@ -622,6 +622,11 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
                 Route::get('/assign_student','PersonalInterviewController@assign_student')->name('testGuard.personal_interview.assign_student');
                 Route::get('/panel','PersonalInterviewController@panel')->name('testGuard.personal_interview.panel');
                 Route::any('/student','PersonalInterviewController@student')->name('testGuard.personal_interview.student');
+                Route::prefix('reports')->group(function (){
+                    Route::get('/','PersonalInterviewController@exam_report_index')->name('personal_interview.post_exam_reports');
+                    Route::get('/student_exam_report','PersonalInterviewController@student_exam_report')->name('personal_interview.post_exam_reports.student_exam_report');
+                    Route::get('/student_exam_report_files','PersonalInterviewController@student_exam_report_files')->name('personal_interview.post_exam_reports.student_exam_report_files');
+                });
 
             });
         });

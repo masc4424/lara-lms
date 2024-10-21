@@ -206,7 +206,14 @@
               <div class="d-flex align-items-center">
                 <button class="btn btn-label-primary waves-effect waves-light mb-2">PI</button>
                 <button class="btn btn-label-primary waves-effect waves-light ms-2 mb-2">Online</button>
-                <i class="ti ti-dots ms-auto"></i>
+                <div class="dropdown ms-auto">
+                  <i class="ti ti-dots" id="dropdownMenuButton1" data-bs-toggle="dropdown" aria-expanded="false" style="cursor: pointer;"></i>
+                  <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton1">
+                    <li><a class="dropdown-item" href="#">Edit</a></li>
+                    <li><a class="dropdown-item" href="{{route('personal_interview.post_exam_reports')}}">View Report</a></li>
+                    <li><a class="dropdown-item" href="#">Publish Result</a></li>
+                  </ul>
+                </div>
               </div>
               <h5>PI (Personal Interview)</h5>
               <table class="datatables-ajax-e table display nowrap">
