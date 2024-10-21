@@ -21,7 +21,7 @@
 
 <div class="row">
   <div class="col-12">
-    <div class="d-flex align-items-sm-start align-items-center justify-content-start flex-md-row flex-column gap-4 mb-3">
+    {{-- <div class="d-flex align-items-sm-start align-items-center justify-content-start flex-md-row flex-column gap-4 mb-3">
       <a href="{{route('testGuard.exam_series.assessment')}}" class="show-listView"><i class="fas fa-arrow-left"></i></a>
       <div class="w-100">
         <div class="d-flex align-items-center justify-content-between">
@@ -36,13 +36,29 @@
           <p>20 Slots</p>
         </div>
       </div>
-    </div> 
+    </div>  --}}
   </div>
 </div>
 
 <div class="col-md mt-3">
   <div class="accordion stick-top mt-xxl-n3" id="accordionStyle">      
     <div class="accordion-item card active p-3">
+      <div class="d-flex align-items-sm-start align-items-center justify-content-start flex-md-row flex-column gap-4 mb-3">
+        <a href="{{route('testGuard.exam_series.assessment')}}" class="show-listView"><i class="fas fa-arrow-left"></i></a>
+        <div class="w-100">
+          <div class="d-flex align-items-center justify-content-between">
+            <h5 class="mb-1">IBPS PO - Institute of Banking Personnel Selection Probationary Officer Exam</h5>
+            <button class="btn btn-label-success btn-sm waves-effect waves-light">Completed</button>
+          </div>
+          <div class="d-flex align-items-center gap-1">
+            <p>Exam</p>
+            <i class="text-light ti ti-point-filled ti-sm mb-3"></i>
+            <p>Aptitude</p>
+            <i class="text-light ti ti-point-filled ti-sm mb-3"></i>
+            <p>20 Slots</p>
+          </div>
+        </div>
+      </div>
       <p class="mb-0">12/05/2024</p>
 
       <div class="border mb-3 mt-3 rounded-3">      

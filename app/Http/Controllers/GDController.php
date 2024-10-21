@@ -5101,5 +5101,20 @@ ON
     }
   }
 
+  public function exam_report_index(Request $request)
+  {
+    return view(view_admin.'.testGuard.group_discussions.report.index');
+  }
+
+  public function student_exam_report(Request $request)
+  {
+    return view(view_admin.'.testGuard.group_discussions.report.exam');
+  }
+
+  public function student_exam_report_files(Request $request)
+  {
+    return view(view_admin.'.testGuard.group_discussions.report.file');
+  }
+
 }
 
