@@ -72,7 +72,7 @@ class RoutineModel extends Model
                       ->leftJoin('adm_trn_student_attendence as sa',function($join){
                           $join->on('sa.routine_id','routine.routine_id');
                       })
-                      ->where('cu.user_id',$user_id);
+                      ->where('routine.user_id',$user_id);
       }
       $classes = self::whereParams($classes, $termId, $semesterId, $programId, $isComplete, $keyword, $isForToday);
       $classes = $classes->selectRaw("
@@ -135,10 +135,10 @@ class RoutineModel extends Model
       if($keyword)
       {
         $classes = $classes->where(function($condition) use ($keyword) {
-            $condition->where('program.name', 'like', '%'.$keyword.'%')
-                ->orWhere('courses.title', 'like', '%'.$keyword.'%')
-                ->orWhere('routine.location', 'like', '%'.$keyword.'%')
-                ->orWhere('u.fname', 'like', '%'.$keyword.'%');
+          $condition->whereRaw('LOWER(program.name) LIKE ?', ['%' . strtolower($keyword) . '%'])
+                    ->orWhereRaw('LOWER(courses.title) LIKE ?', ['%' . strtolower($keyword) . '%'])
+                    ->orWhereRaw('LOWER(routine.location) LIKE ?', ['%' . strtolower($keyword) . '%'])
+                    ->orWhereRaw('LOWER(u.fname) LIKE ?', ['%' . strtolower($keyword) . '%']);
         });
       }
       return $classes;
