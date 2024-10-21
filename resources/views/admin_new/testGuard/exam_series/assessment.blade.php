@@ -166,7 +166,16 @@
               <div class="d-flex align-items-center">
                 <button class="btn btn-label-primary waves-effect waves-light mb-2">Exam</button>
                 <button class="btn btn-label-primary waves-effect waves-light ms-2 mb-2">Centre-Proctored</button>
-                <i class="ti ti-dots ms-auto"></i>
+                <div class="dropdown ms-auto">
+                  <i class="ti ti-dots" id="dropdownMenuButton" data-bs-toggle="dropdown" aria-expanded="false" style="cursor: pointer;"></i>
+
+                  <!-- Dropdown Menu -->
+                  <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton">
+                    <li><a class="dropdown-item" href="#">Edit</a></li>
+                    <li><a class="dropdown-item" href="{{route('post_exam_reports')}}">View Report</a></li>
+                    <li><a class="dropdown-item" href="#">Publish Result</a></li>
+                  </ul>
+                </div>
               </div>
 
               <h5>Aptitude</h5>

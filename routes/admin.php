@@ -599,6 +599,12 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
                 Route::get('/assign_students','ExamSeriesController@assignStudentExam')->name('testGuard.exam_series.assign_students');
                 Route::any('/auto_assign_students','ExamSeriesController@autoassignStudentExam')->name('testGuard.exam_series.auto_assign_students');
                 Route::get('/assign_invigilator','ExamSeriesController@invigilator_create')->name('testGuard.exam_series.assign_invigilator');
+
+                Route::prefix('exam_reports')->group(function (){
+                    Route::get('/','ExamSeriesController@exam_report_index')->name('post_exam_reports');
+                    Route::get('/student_exam_report','ExamSeriesController@student_exam_report')->name('post_exam_reports.student_exam_report');
+                    Route::get('/student_exam_report_files','ExamSeriesController@student_exam_report_files')->name('post_exam_reports.student_exam_report_files');
+                });
             });
 
             Route::prefix('group_discussions')->group(function (){
