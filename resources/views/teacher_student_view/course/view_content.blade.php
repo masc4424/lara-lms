@@ -96,7 +96,6 @@
             @endphp
             <div class="light-style">
               <div class="light-style custom-option d-flex flex-column flex-md-row justify-content-md-between justify-content-start mb-0 mt-2 p-5">
-                <h5 class="card-header"></h5>                   
                 <a href="{{AWS_PATH_SHOW}}/course_content/{{$course_structure_content_session->media_path}}" class="form-control btn waves-effect btn  waves-light d-flex"><i class="ti ti-file-download"></i>Download as {{$ext}}</a>
               </div>
             </div>
