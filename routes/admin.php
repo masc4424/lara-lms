@@ -614,6 +614,11 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
                 Route::get('/student_list','GDController@student_list')->name('testGuard.gd.student_list');
                 Route::get('/panel','GDController@panel')->name('testGuard.gd.panel');
                 Route::any('/student','GDController@student')->name('testGuard.gd.student');
+
+                Route::prefix('gd_reports')->group(function (){
+                    Route::get('/','GDController@exam_report_index')->name('gd_reports');
+                    Route::get('/student_exam_report','GDController@student_exam_report')->name('gd_reports.student_exam_report');
+                });
             });
 
             Route::prefix('personal_interview')->group(function (){
