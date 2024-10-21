@@ -72,7 +72,7 @@ class RoutineModel extends Model
                       ->leftJoin('adm_trn_student_attendence as sa',function($join){
                           $join->on('sa.routine_id','routine.routine_id');
                       })
-                      ->where('cu.user_id',$user_id);
+                      ->where('routine.user_id',$user_id);
       }
       $classes = self::whereParams($classes, $termId, $semesterId, $programId, $isComplete, $keyword, $isForToday);
       $classes = $classes->selectRaw("
