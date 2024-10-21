@@ -86,7 +86,7 @@
       <div class="border mb-2 mt-3 rounded-3">      
         <div class="accordion-header d-flex align-items-center justify-content-between px-3 py-1">
           <div class="d-flex align-items-center gap-1">
-            <img src="{{ asset('images/default/paste.png') }}" alt="face" class="img-fluid mb-2">
+            <img src="{{ asset('images/default/paste.png') }}" alt="paste" class="img-fluid mb-2">
             <p>Ctrl + V</p>
             <i class="text-light ti ti-point-filled ti-sm mb-3"></i>
             <p class="text-primary">12 Incidents</p>
@@ -114,8 +114,8 @@
       <div class="border mb-3 mt-3 rounded-3">      
         <div class="accordion-header d-flex align-items-center justify-content-between px-3 py-1">
           <div class="d-flex align-items-center gap-1">
-            <img src="{{ asset('images/default/another_face.png') }}" alt="face" class="img-fluid mb-2">
-            <p>External Device</p>
+            <img src="{{ asset('images/default/external_voice.png') }}" alt="voice" class="img-fluid mb-2">
+            <p>External Voice</p>
             <i class="text-light ti ti-point-filled ti-sm mb-3"></i>
             <p class="text-primary">7 Incidents</p>
           </div>
