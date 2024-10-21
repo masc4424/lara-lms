@@ -23,7 +23,7 @@
   <div class="col-12">
     <div class="d-flex align-items-sm-start align-items-center justify-content-start flex-md-row flex-column gap-4 mb-3">
       <a href="{{route('testGuard.exam_series.assessment')}}" class="show-listView"><i class="fas fa-arrow-left"></i></a>
-      <div class="w-100">>
+      <div class="w-100">
         <div class="d-flex align-items-center justify-content-between">
           <h5 class="mb-1">IBPS PO - Institute of Banking Personnel Selection Probationary Officer Exam</h5>
           <button class="btn btn-label-success btn-sm waves-effect waves-light">Completed</button>
@@ -72,8 +72,7 @@
                         <i class="text-light ti ti-point-filled ti-sm mb-3 mt-3"></i>
                         <p class="mt-3 text-primary">32 Students</p>
                       </div>
-                      <button type="button" class="accordion-button w-px-14" data-bs-toggle="collapse" data-bs-target="#accordionStyle-inner-" aria-expanded="true" aria-expanded="false">
-                      </button>  
+                      <i class="ti ti-chevron-right"></i>
                     </div>
                     <div id="accordionStyle-inner-" class="accordion-collapse collapse accordion-inner-show" data-bs-parent="#accordionStyle" style="">
                       <div class="accordion-body">
@@ -96,8 +95,7 @@
                         <i class="text-light ti ti-point-filled ti-sm mb-3 mt-3"></i>
                         <p class="mt-3 text-primary">32 Students</p>
                       </div>
-                      <button type="button" class="accordion-button w-px-14" data-bs-toggle="collapse" data-bs-target="#accordionStyle-inner-" aria-expanded="true" aria-expanded="false">
-                      </button>  
+                      <i class="ti ti-chevron-right"></i>
                     </div>
                     <div id="accordionStyle-inner-" class="accordion-collapse collapse accordion-inner-show" data-bs-parent="#accordionStyle" style="">
                       <div class="accordion-body">
@@ -120,8 +118,7 @@
                         <i class="text-light ti ti-point-filled ti-sm mb-3 mt-3"></i>
                         <p class="mt-3 text-primary">32 Students</p>
                       </div>
-                      <button type="button" class="accordion-button w-px-14" data-bs-toggle="collapse" data-bs-target="#accordionStyle-inner-" aria-expanded="true" aria-expanded="false">
-                      </button>  
+                      <i class="ti ti-chevron-right"></i>
                     </div>
                     <div id="accordionStyle-inner-" class="accordion-collapse collapse accordion-inner-show" data-bs-parent="#accordionStyle" style="">
                       <div class="accordion-body">
@@ -144,8 +141,7 @@
                         <i class="text-light ti ti-point-filled ti-sm mb-3 mt-3"></i>
                         <p class="mt-3 text-primary">32 Students</p>
                       </div>
-                      <button type="button" class="accordion-button w-px-14" data-bs-toggle="collapse" data-bs-target="#accordionStyle-inner-" aria-expanded="true" aria-expanded="false">
-                      </button>  
+                      <i class="ti ti-chevron-right"></i>
                     </div>
                     <div id="accordionStyle-inner-" class="accordion-collapse collapse accordion-inner-show" data-bs-parent="#accordionStyle" style="">
                       <div class="accordion-body">

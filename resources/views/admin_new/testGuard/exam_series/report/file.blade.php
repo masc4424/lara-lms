@@ -22,10 +22,11 @@
 <div class="row">
   <div class="col-12">
     <div class="d-flex align-items-sm-start align-items-center justify-content-start flex-md-row flex-column gap-4 mb-3">
-      <a href="{{ route('post_exam_reports') }}" class="show-listView"><i class="fas fa-arrow-left"></i></a>
+      <a href="{{ route('post_exam_reports.student_exam_report') }}" class="show-listView"><i class="fas fa-arrow-left"></i></a>
       <div class="w-100">
         <div class="d-flex align-items-center justify-content-between">
           <h5 class="mb-1">Aman Verma</h5>
+          <button class="btn btn-label-success btn-sm waves-effect waves-light">Completed</button>
         </div>
         <div class="d-flex align-items-center gap-1 mb-lg-n4">
           <p>18 Incidents</p>
