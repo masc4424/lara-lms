@@ -64,6 +64,7 @@ class AppServiceProvider extends ServiceProvider
         }
         $data = array();
         if(\DB::connection()->getDatabaseName()){
+          
           if (Schema::hasTable('settings')) {
             $project_title = Setting::first()->project_title;
             $cpy_txt = Setting::first()->cpy_txt;
