@@ -214,22 +214,22 @@ class ExaminationMarkingController extends Controller
       }
     }
     if(!empty($exam_summary->annoted_file)){
-      if(ImageHelper::file_exists_check($exam_summary->annoted_file)){
+      if(ImageHelper::file_exists_check('student_ans_files/'.$exam_summary->annoted_file)){
 
         $filePath =  $exam_summary->annoted_file;
 
-        $this->data['pdf_file'] = AWS_PATH_SHOW . '/' . $filePath;
+        $this->data['pdf_file'] = AWS_PATH_SHOW . '/student_ans_files/' . $filePath;
 
         //$this->data['pdf_file'] = URL::to('/').AWS_PATH_SHOW.'/'.$exam_summary->annoted_file;
       }
     }
     
       else if (!empty($exam_summary->all_question_one_file_upload)) {
-        if(ImageHelper::file_exists_check($exam_summary->all_question_one_file_upload)){
+        if(ImageHelper::file_exists_check('student_ans_files/'.$exam_summary->all_question_one_file_upload)){
 
         $filePath =  $exam_summary->all_question_one_file_upload;
         
-        $this->data['pdf_file'] = AWS_PATH_SHOW . '/' . $filePath;
+        $this->data['pdf_file'] = AWS_PATH_SHOW . '/student_ans_files/' . $filePath;
         }
         //dd(        $this->data['pdf_file']);
       }
