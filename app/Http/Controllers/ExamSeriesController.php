@@ -62,128 +62,178 @@ use App\StudentExaminationModel;
 use App\ProctoringActionValueModel;
 use App\ProctoringResponseValueModel;
 use App\CommonModel;
-
-
+use App\RapaScheduleModel;
 
 
 class ExamSeriesController extends Controller
 {
 	public function index(Request $request)
-	{
-
-    if(!permissionCheck(['testGuard','All Permission'])){
-      return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
-    }
+  {
+    $rapa = RapaScheduleModel::all();
 
     if ($request->ajax()) {
+      return DataTables::of($rapa)
+        ->addIndexColumn()
 
-      return DataTables::of($testguard)
-              ->addIndexColumn()
-              ->addColumn('name', function($row) {                
-                $shortName = strlen($row->name) > 50 ? substr($row->name, 0, 50) . '...' : $row->name;
-                $btn = '<div>' . $shortName . '</div>';
-                return $btn;
-              })
-              
-              ->addColumn('assign_student', function($row){
-                
-                if($row->total_centre > 0) {
+        ->addColumn('name', function($row){
+          return $row->name;
+        })
 
-                  $btn = '<a class="btn btn-primary btn-sm" href="'.route('testGuard.assignStudentExam',$row->examination_configuration_id).'">'. __('adminstaticword.assign').' '.__('adminstaticword.Now').'</a>';
+        ->addColumn('application_start_on', function($row) {
+          return '<div>' . 
+            ($row->application_start_on ? date("d-M-Y", strtotime($row->application_start_on)) . ' at ' . date("h:i A", strtotime($row->application_start_on)) : 'N/A') . 
+            '</div><small class="text-muted">Ends on ' . 
+            ($row->application_end_at ? 
+                (date("Y-m-d", strtotime($row->application_start_on)) == date("Y-m-d", strtotime($row->application_end_at)) ? 
+                'same day' : date("d-M-Y", strtotime($row->application_end_at))) . ' at ' . date("h:i A", strtotime($row->application_end_at)) 
+                : 'N/A') . 
+            '</small>';
+          })
 
-                } else {
-                  $btn = '<a class="btn btn-secondary btn-sm" href="javascript:void(0)">'. __('adminstaticword.assign').' '.__('adminstaticword.Now').'</a>';
-                }
-                return $btn;
-              })
-              ->addColumn('schedule_exam', function($row){               
-                
-                  $btn = '<a class="btn btn-primary btn-sm" href="'.route('testGuard.tabs.slot',$row->examination_configuration_id).'">'. __('adminstaticword.slot').' '.__('adminstaticword.Add').'</a>';
-                  return $btn;
-              })
+        ->addColumn('schedule', function($row) {
+          return '<div>' . 
+            ($row->exam_start_date ? date("d-M-Y", strtotime($row->exam_start_date)) . ' at ' . date("h:i A", strtotime($row->exam_start_date)) : 'N/A') . 
+            '</div><small class="text-muted">Ends on ' . 
+            ($row->exam_end_at ? 
+                (date("Y-m-d", strtotime($row->exam_start_date)) == date("Y-m-d", strtotime($row->exam_end_at)) ? 
+                'same day' : date("d-M-Y", strtotime($row->exam_end_at))) . ' at ' . date("h:i A", strtotime($row->exam_end_at)) 
+                : 'N/A') . 
+            '</small>';
+          })
+      
+          // HERE ADD STATIC DATA
+          ->addColumn('assessments', function($row) {
+            return 'O <i class="ti ti-chevron-right text-primary"></i>';
+          })
+        
+          
+          ->addColumn('action', function($row) {
+            $btn = '<div class="d-inline-block">
+                      <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false">
+                          <i class="text-primary ti ti-dots-vertical"></i>
+                      </a>
+                      <div class="dropdown-menu dropdown-menu-end m-0">
+                          <a href="javascript:void(0);" class="dropdown-item item-edit form-open" data-action="'.route("testGuard.exam_series.update",$row->rapa_schedule_id).'" data-title="'.__('adminstaticword.Edit').' '.__('adminstaticword.Term').'">Edit</a>
+                          <div class="dropdown-divider"></div>
+                          <a href="' . route("testGuard.exam_series.assessment", $row->rapa_schedule_id) . '" class="dropdown-item">View Assessments</a>
+                          <div class="dropdown-divider"></div>
+                          <form class="form-delete" id="form_delete_' . $row->rapa_schedule_id . '" data-title="' . $row->name . '" action="' . route("testGuard.exam_series.delete", $row->rapa_schedule_id) . '" method="post">
+                              ' . csrf_field() . '
+                              <button type="submit" class="dropdown-item text-danger">Delete</button>
+                          </form>
+                      </div>
+                    </div>';
+        
+            return $btn;
+        })
+        
 
-              ->addColumn('centre_btn', function($row){
-                if($row->total_slot > 0) {
-                  //$btn = ($row->total_centre ? '<a href="'.route('testGuard.tabs.centre',$row->examination_configuration_id).'"><i class="ti ti-point-filled text-success ti-sm"></i> '.$row->total_centre.' '.__('adminstaticword.centre').'</a>' : '<a class="btn btn-primary btn-sm" href="'.route('testGuard.tabs.centre',$row->examination_configuration_id).'">'.__('adminstaticword.Add').'</a>');
-
-                  $btn = '<a class="btn btn-primary btn-sm" href="'.route('testGuard.tabs.centre',$row->examination_configuration_id).'">'.__('adminstaticword.Add').'</a>';
-
-                } else {
-                  $btn = '<a class="btn btn-secondary btn-sm" href="javascript:void(0)">'.__('adminstaticword.Add').'</a>';
-                }
-
-                return $btn;
-
-              })
-
-              ->addColumn('paper_btn', function($row){
-
-                
-
-                if($row->total_slot > 0) {
-                  $btn = '<a class="btn btn-primary btn-sm" href="'.route('testGuard.exam_paper', $row->examination_configuration_id).'">Paper</a>';
-                } else {
-                  $btn = '<a class="btn btn-secondary btn-sm" href="javascript:void(0)">Paper</a>';
-                }
-
-                return $btn;
-
-              })
-
-
-              
-              ->addColumn('action', function($row){
-
-                          	
-                    $btn = '';
-                      $btn.= '<a href="'.route("testGuard.edit",$row->examination_configuration_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
-
-                  return $btn;
-              })
-              ->rawColumns(['name','assign_student','schedule_exam','centre_btn','paper_btn','action'])
-              ->make(true);
-      } else {
-      return view(view_admin.'.testGuard.exam_series.index');
+        ->rawColumns(['assessments','action','application_start_on','schedule'])
+        ->make(true);
+    } else {
+      return view(view_admin . '.testGuard.exam_series.index');
     }
-	}
+  }
 
   public function create(Request $request)
   {
-    if($request->isMethod('post')) {
-      $rule  =  array(
-        'name' => 'required',
-        'description' => 'required'
-      );
-      $validator = Validator::make($request->all(),$rule);
-      if($validator->fails()) {
-        return \Response::json(['errors'=>$validator->errors()]);
-      }
-      else
-      {
-        DB::beginTransaction();
-        try {
+    if ($request->isMethod('post')) {
+        $rules = [
+          'name' => 'required',
+          'application_start_on' => 'required',
+          'application_end_at' => 'required',
+          'exam_start_date' => 'required',
+          'exam_end_date' => 'required',
+        ];
 
-          
-          
-         // $data->save();
-          DB::commit();
+        $validator = Validator::make($request->all(), $rules);
 
-          
+        if ($validator->fails()) {
+            return response()->json(['errors' => $validator->errors()]);
+        } else {
+            DB::beginTransaction();
+            try {
+                $this->data = new RapaScheduleModel();
+                
+                $this->data->name = $request->name;
+                $this->data->application_start_on = Carbon::parse($request->application_start_on);
+                $this->data->application_end_at = Carbon::parse($request->application_end_at);
+                $this->data->exam_start_date = Carbon::parse($request->exam_start_date);
+                $this->data->exam_end_date = Carbon::parse($request->exam_end_date);
+                $this->data->client_id = Auth::user()->id;
+                $this->data->created_by = Auth::user()->id;
 
-          return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>$request->name]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'CO'])]);
+                $this->data->save();
+
+                DB::commit();
+
+                return response()->json([
+                    'status' => 'true',
+                    'success' => trans('flash.Added', ['module' => $request->name]),
+                    'success_details' => trans('flash.AddedSuccessfully', ['title' => __('adminstaticword.examseries')])
+                ]);
+            } catch (Exception $e) {
+                DB::rollback();
+                return response()->json(['status' => 'false', 'error' => 'An error occurred while saving.']);
+            }
         }
-        catch(Exception $e) {
-          DB::rollback(); 
-          return back();
-        }
-      }
-    }
-    else
-    {
-      $formHtml = view(view_admin . '.testGuard.exam_series.exam_series_form')->render();
-      return response()->json(['html' => $formHtml, 'action' => route('testGuard.exam_series.create')]);
+    } else {
+        $formHtml = view(view_admin . '.testGuard.exam_series.exam_series_form')->render();
+        return response()->json(['html' => $formHtml, 'action' => route('testGuard.exam_series.create')]);
     }
   }
+
+  public function update(Request $request, $rapa_schedule_id)
+  {
+    if ($request->isMethod('post')) {
+        $rules = [
+          'name' => 'required',
+          'application_start_on' => 'required|date',
+          'application_end_at' => 'required|date|after:application_start_on',
+          'exam_start_date' => 'required|date',
+          'exam_end_date' => 'required|date|after:exam_start_date',
+        ];
+
+        $validator = Validator::make($request->all(), $rules);
+
+        if ($validator->fails()) {
+            return response()->json(['errors' => $validator->errors()]);
+        } else {
+            DB::beginTransaction();
+            try {
+                $this->data = RapaScheduleModel::findOrFail($rapa_schedule_id);
+
+                $this->data->name = $request->name;
+                $this->data->application_start_on = Carbon::parse($request->application_start_on . ' ' . $request->application_start_time);
+                $this->data->application_end_at = Carbon::parse($request->application_end_at . ' ' . $request->application_end_time);
+                $this->data->exam_start_date = Carbon::parse($request->exam_start_date . ' ' . $request->exam_start_time);
+                $this->data->exam_end_date = Carbon::parse($request->exam_end_date . ' ' . $request->exam_end_time);
+                $this->data->client_id = Auth::user()->id;
+                $this->data->updated_by = Auth::user()->id;
+
+                $this->data->save();
+
+                DB::commit();
+
+                return response()->json([
+                    'status' => 'true',
+                    'success' => trans('flash.Updated', ['module' => $this->data->name]),
+                    'success_details' => trans('flash.UpdatedSuccessfully', ['title' => $this->data->name])
+                ]);
+            } catch (Exception $e) {
+                DB::rollback();
+                return response()->json(['status' => 'false', 'error' => 'An error occurred while saving.']);
+            }
+        }
+    } else {
+        $this->data['row'] = RapaScheduleModel::findOrFail($rapa_schedule_id);
+
+        $formHtml = view(view_admin . '.testGuard.exam_series.exam_series_form', $this->data)->render();
+        return response()->json(['html' => $formHtml, 'action' => route('testGuard.exam_series.update', $rapa_schedule_id)]);
+    }
+  }
+
+
 
   public function assessment(Request $request)
 	{
@@ -1146,50 +1196,6 @@ class ExamSeriesController extends Controller
     $this->data['schedule_details'] = ExamScheduleDetailsModel::getScheduleDetailsCourseBySchedule($this->data['per_info']->examination_schedule_id);
     //dd($this->data['schedule_details']);
     return view(view_admin.'.testGuard.edit',$this->data);
-  }
-
-  public function delete(Request $request,$examination_id)
-  {
-    
-    if($request->isMethod('post'))
-    {
-
-      DB::beginTransaction();
-      try {
-        $is_delete = ExaminationModel::deleteExamination($examination_id);
-
-        if($is_delete)
-        {
-          DB::commit();
-
-          if($request->ajax())
-          {
-            return true;
-          }
-          else
-          {
-            Session::flash('success',trans('flash.DeletedSuccessfully'));
-            return redirect(Route('exam_setup'));
-          }
-        }
-        else
-        {
-          Session::flash('error',trans('flash.DeletedError'));
-          return redirect(Route('exam_setup'));
-        }  
-
-      }
-      catch(\Throwable  $e){ 
-        
-        DB::rollback(); 
-        return back();
-      }
-    }
-    else
-    {
-      Session::flash('error',trans('flash.DeletedError'));
-      return redirect(Route('exam_setup'));
-    }
   }
 
   public function schedule_exam(Request $request)
@@ -4958,6 +4964,34 @@ ON
   {
     return view(view_admin.'.testGuard.exam_series.report.file');
   }
+
+
+  public function delete(Request $request, $rapa_schedule_id)
+  {
+    if ($request->ajax()) {
+        DB::beginTransaction();
+        try {
+            $schedule = RapaScheduleModel::findOrFail($rapa_schedule_id);
+            $old_data = $schedule;
+
+            $schedule->delete();
+            DB::commit();
+
+            return response()->json([
+                'status' => true,
+                'success' => trans('flash.Deleted', ['module' => __('adminstaticword.examseries')]),
+                'success_details' => trans('flash.DeletedSuccessfully', ['title' => $old_data->name])
+            ]);
+        } catch (\Throwable $e) {
+            DB::rollback();
+            return response()->json(['success' => false, 'message' => 'Error occurred while deleting.']);
+        }
+    }
+
+    return response()->json(['success' => false, 'message' => trans('flash.DeletedError')]);
+  }
+
+
 
 }
 

@@ -34,29 +34,6 @@
 <form id="validation-form" method="post" action="{{ route('testGuard.create') }}">
 	{{csrf_field()}} 	
 	<div id="wizard-validation" class="bs-stepper linear">
-		<div class="bs-stepper-header">
-			<div class="step active" data-target="#account-details-validation">
-				<button type="button" class="step-trigger" aria-selected="true">
-					<span class="bs-stepper-circle">1</span>
-					<span class="bs-stepper-label mt-1">
-						<span class="bs-stepper-title">{{ __('adminstaticword.exam_configuration') }}</span>
-					</span>
-				</button>
-			</div>
-			<div class="line">
-				<i class="ti ti-chevron-right"></i>
-			</div>
-			<div class="step" data-target="#personal-info-validation">
-				<a href="{{ route('testGuard.exam_series.assignQuestionSelection') }}">
-					<button type="button" class="step-trigger" aria-selected="false">
-						<span class="bs-stepper-circle">2</span>
-						<span class="bs-stepper-label">
-							<span class="bs-stepper-title">{{ __('adminstaticword.add_questions') }} (0/40)</span>
-						</span>
-					</button>
-				</a>
-			</div>
-		</div>
 		<div class="bs-stepper-content">
 			<div class="row">
 				<div class="col-md-6 col-xs-12">

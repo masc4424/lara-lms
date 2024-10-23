@@ -388,7 +388,7 @@
             </li>
             <li class="menu-item {{ Nav::hasSegment('exam_series') }}">
               <a href="{{route('testGuard.exam_series')}}" class="menu-link">
-                <div data-i18n="{{ __('adminstaticword.examseries') }}">{{ __('adminstaticword.Exam') }} {{ __('adminstaticword.Schedule') }}</div>
+                <div data-i18n="{{ __('adminstaticword.examseries') }}">{{ __('adminstaticword.examseries') }}</div>
               </a>
             </li>
           </ul>

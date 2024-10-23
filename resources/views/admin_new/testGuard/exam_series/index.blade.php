@@ -5,7 +5,7 @@
 </li>
 @endsection
 
-@section('title', 'IBPS PO - Instit...')
+@section('title', __('adminstaticword.examseries'))
 @section('body')
 
 @if(Session::has('success'))
@@ -74,6 +74,23 @@
     <a href="" class="btn btn-primary waves-effect waves-light form-open" data-title="New {{__('adminstaticword.examseries')}}" data-action="{{route('testGuard.exam_series.create')}}" data-bs-toggle="modal"> 
         <i class="ti ti-plus me-1"></i> {{__('adminstaticword.examseries')}} 
     </a>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-datatable table-responsive" data-ajax-url="{{ route('testGuard.exam_series.create') }}" data-page="{{__('adminstaticword.examseries')}}">
+    <table class="datatables-ajax table">
+      <thead>
+        <tr>
+          <th></th>
+          <th>Exam name</th>
+          <th>Application</th>
+          <th>schedule</th>
+          <th>assessments</th>
+          <th>{{ __('adminstaticword.Action') }}</th>
+        </tr>
+      </thead>
+    </table>
   </div>
 </div>
 

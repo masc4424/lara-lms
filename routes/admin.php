@@ -586,6 +586,8 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
             Route::prefix('exam_series')->group(function (){
                 Route::get('/','ExamSeriesController@index')->name('testGuard.exam_series');
                 Route::any('/create','ExamSeriesController@create')->name('testGuard.exam_series.create');
+                Route::any('/update/{id}','ExamSeriesController@update')->name('testGuard.exam_series.update');
+                Route::any('/delete/{rapa_schedule_id}','ExamSeriesController@delete')->name('testGuard.exam_series.delete');
                 Route::get('/assessment','ExamSeriesController@assessment')->name('testGuard.exam_series.assessment');
                 Route::get('/assessment/create','ExamSeriesController@assessment_create')->name('testGuard.exam_series.assessment.create');
                 Route::get('/exam-configuration','ExamSeriesController@examConfiguationAjax')->name('testGuard.exam_series.examConfiguationAjax');
