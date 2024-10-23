@@ -185,7 +185,7 @@ class ExamSeriesController extends Controller
     }
   }
 
-  public function assessment(Request $request)
+  public function assessment(Request $request, $rapa_sc_id = null)
 	{
     if(!permissionCheck(['testGuard','All Permission'])){
       return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
@@ -262,7 +262,7 @@ class ExamSeriesController extends Controller
     }
 	}
 
-  public function assessment_create(Request $request)
+  public function assessment_create(Request $request, $ra_schedule_id = null, $ra_category_id = null)
   {
 
     if($request->ajax()) {
