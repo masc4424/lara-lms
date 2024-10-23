@@ -534,7 +534,7 @@ class AdminController extends Controller
                       ->get();
             $this->data['today_list'] = $query;
             $this->data['chart_date'] = [];
-            return view(admin_theme_1.'.index',$this->data);
+            return view(view_admin.'.index',$this->data);
         }
 
     }
