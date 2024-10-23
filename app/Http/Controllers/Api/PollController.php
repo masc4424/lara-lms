@@ -12,6 +12,7 @@ use DB;
 use Validator;
 use App\Models\Api\PollModel;
 use App\Models\PollUserResponseModel;
+use App\CourseStudentModel;
 
 use App\Helpers\ImageHelper;
 
@@ -35,9 +36,10 @@ class PollController extends BaseController
 		}
 		try {
       $userId = Auth::User()->id;
-      $userType = Auth::user()->user_type_mobile;
-      $poll_id = $request->poll_id;
+      $userType = Auth::User()->user_type_mobile;
+      $clientId = Auth::User()->client_id;
       $validator = Validator::make($request->all(), [
+        'course_id' => 'required',
 				'poll_id' => 'required',
 			]);
       if($validator->fails()) 
@@ -46,14 +48,13 @@ class PollController extends BaseController
 			}
       else
 			{
-        $poll_title = NULL;
+        $poll_id = $request->poll_id;
+        $course_id = $request->course_id;
+        $total_students = CourseStudentModel::where('client_id',$clientId)->where('course_id',$course_id)->count();
         $poll_questions = PollModel::getPollVoting($poll_id,$userId);
         $polls = [];
         foreach($poll_questions as $key => $poll_question)
         {
-          if($key==0) {
-            $poll_title = $poll_question->question_txt;
-          }
           $options = [];
           for($i=1; $i<=$poll_question->maxoption; $i++)
           {
@@ -100,7 +101,7 @@ class PollController extends BaseController
           );
         }
         $this->data = array(
-          'poll_title' => $poll_title,
+          'total_students' => $total_students,
           'polls' => $polls
         );
         return $this->sendResponse($this->data, '', 'array');
