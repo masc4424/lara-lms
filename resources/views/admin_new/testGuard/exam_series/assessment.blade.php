@@ -303,7 +303,7 @@
         </div>
       </div>
       <div class="modal-footer justify-content-center">
-        <button type="submit" class="btn btn-primary waves-effect waves-light" onclick="window.location='{{ route('testGuard.exam_series.assessment.create') }}'">Next</button>
+        <button type="submit" class="btn btn-primary waves-effect waves-light" onclick="window.location=''">Next</button>
         <button type="button" class="btn btn-label-primary waves-effect" data-bs-dismiss="modal">
           Cancel
         </button>
