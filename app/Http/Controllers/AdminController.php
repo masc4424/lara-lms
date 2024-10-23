@@ -480,98 +480,61 @@ class AdminController extends Controller
         }
         else
         {
-
-            $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
-
-            
-
-            //dd($parentChildAccount);
-
-
-            $this->data['student'] = count(User::getStudent(Auth::User()->client_id,$parentChildAccount));
-            $this->data['teachers'] = count(User::getTeacher(Auth::User()->client_id, $parentChildAccount));
-
-            $this->data['admin'] = count(User::getStaff(Auth::User()->client_id));
-
-            // $this->data['active_programmes'] = count(ProgramModel::getClientProgram());
-            $this->data['active_programmes'] = count(UniversityProgramModel::getClientProgram($parentChildAccount));
-
-
-
-            $this->data['active_courses'] = count(Course::getClientCourse());
-            
-            $this->data['active_terms'] = Terms::getClientTermsCount();
-            $this->data['active_examination'] = ExaminationModel::getClientExaminationCount(Auth::User()->client_id);
-
-            $this->data['new_active_terms'] = Terms::where('is_admission','y')->first();
-
-            // echo "<pre>";
-            // print_r($this->data['new_active_terms']);
-            // echo "</pre>";dd();
-
-            $this->data['announcement_list'] = DB::table('adm_tran_announcements as ca')
-                      ->join('users as u','u.id','ca.created_by')
-                      ->leftJoin('adm_mst_section as s','s.section_id','ca.section_id')
-                      ->leftJoin('courses as c','c.id','ca.course_id')
-                      ->leftJoin('adm_mst_university_program_course as upc','upc.mst_courses_id','c.mst_courses_id')
-			          ->leftJoin('adm_mst_university_program as up','up.university_program_id','upc.university_program_id')
-                      ->leftJoin('adm_mst_program as p','p.program_id','ca.program_id')
-                      ->where('ca.client_id', Auth::User()->client_id)
-                     
-                      ->select('ca.*','s.name as section_name','c.title as c_title','up.name as p_name','ca.is_active')
-                      ->selectRaw("CONCAT(u.fname, ' ', u.lname) AS created_by")
-                      ->orderBy('ca.publish_on', 'desc')
-                    ->get();
-
-           // dd($this->data['announcement_list']); 
-
-            $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
-                    
+          $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+          $this->data['student'] = count(User::getStudent(Auth::User()->client_id,$parentChildAccount));
+          $this->data['teachers'] = count(User::getTeacher(Auth::User()->client_id, $parentChildAccount));
+          $this->data['admin'] = count(User::getStaff(Auth::User()->client_id));
+          $this->data['active_programmes'] = count(UniversityProgramModel::getClientProgram($parentChildAccount));
+          $this->data['active_courses'] = count(Course::getClientCourse());
+          $this->data['active_terms'] = Terms::getClientTermsCount();
+          $this->data['active_examination'] = ExaminationModel::getClientExaminationCount(Auth::User()->client_id);
+          $this->data['new_active_terms'] = Terms::where('is_admission','y')->first();
+          $this->data['announcement_list'] =  DB::table('adm_tran_announcements as ca')
+                                                ->join('users as u','u.id','ca.created_by')
+                                                ->leftJoin('adm_mst_section as s','s.section_id','ca.section_id')
+                                                ->leftJoin('courses as c','c.id','ca.course_id')
+                                                ->leftJoin('adm_mst_university_program_course as upc','upc.mst_courses_id','c.mst_courses_id')
+			                                          ->leftJoin('adm_mst_university_program as up','up.university_program_id','upc.university_program_id')
+                                                ->leftJoin('adm_mst_program as p','p.program_id','ca.program_id')
+                                                ->where('ca.client_id', Auth::User()->client_id)
+                                                ->select('ca.*','s.name as section_name','c.title as c_title','up.name as p_name','ca.is_active')
+                                                ->selectRaw("CONCAT(u.fname, ' ', u.lname) AS created_by")
+                                                ->orderBy('ca.publish_on', 'desc')
+                                                ->limit(10)
+                                                ->get();        
             $subQuery = DB::table('adm_tran_routine as r')
-            ->join('courses as c', 'c.id', '=', 'r.course_id')
-            ->join('adm_mst_courses as mc', 'mc.mst_courses_id', '=', 'c.mst_courses_id')
-            ->join('adm_mst_university_program_course as upc', 'upc.mst_courses_id', '=', 'c.mst_courses_id')
-            ->join('adm_mst_university_program as up', 'up.university_program_id', '=', 'upc.university_program_id');
-            if(!empty($parentChildAccount))
-            {
-              $subQuery = $subQuery->whereIn('up.academic_struct_id',$parentChildAccount);
-            }
-
+                          ->join('courses as c', 'c.id', '=', 'r.course_id')
+                          ->join('adm_mst_courses as mc', 'mc.mst_courses_id', '=', 'c.mst_courses_id')
+                          ->join('adm_mst_university_program_course as upc', 'upc.mst_courses_id', '=', 'c.mst_courses_id')
+                          ->join('adm_mst_university_program as up', 'up.university_program_id', '=', 'upc.university_program_id');
+                          if(!empty($parentChildAccount))
+                          {
+                            $subQuery = $subQuery->whereIn('up.academic_struct_id',$parentChildAccount);
+                          }
             $subQuery = $subQuery->where('r.client_id', Auth::User()->client_id)
-            ->whereDate('r.date', date('Y-m-d'))
-            ->groupBy('c.id', 'r.routine_id')
-            ->select('c.id', 'r.routine_id');
-
+                                ->whereDate('r.date', date('Y-m-d'))
+                                ->groupBy('c.id', 'r.routine_id')
+                                ->select('c.id', 'r.routine_id');
             $query = DB::table('adm_tran_routine as r')
-            ->join('courses as c', 'c.id', '=', 'r.course_id')
-            ->joinSub($subQuery, 't1', function ($join) {
-            $join->on('t1.id', '=', 'c.id')
-            ->on('t1.routine_id', '=', 'r.routine_id');
-            })
-            ->join('users as u', 'u.id', '=', 'r.user_id')
-            ->where('r.client_id', Auth::User()->client_id)
-            ->whereDate('r.date', date('Y-m-d'))
-            ->groupBy('r.user_id', 'u.fname', 'u.lname', 'u.user_img')
-            ->select(
-            DB::raw('COUNT(r.user_id) AS total_class'),
-            'r.user_id',
-            DB::raw('CONCAT(u.fname, " ", u.lname) AS full_name'),
-            'u.user_img'
-            )
-            ->get();
-
+                      ->join('courses as c', 'c.id', '=', 'r.course_id')
+                      ->joinSub($subQuery, 't1', function ($join) {
+                        $join->on('t1.id', '=', 'c.id')
+                            ->on('t1.routine_id', '=', 'r.routine_id');
+                        })
+                      ->join('users as u', 'u.id', '=', 'r.user_id')
+                      ->where('r.client_id', Auth::User()->client_id)
+                      ->whereDate('r.date', date('Y-m-d'))
+                      ->groupBy('r.user_id', 'u.fname', 'u.lname', 'u.user_img')
+                      ->select(
+                        DB::raw('COUNT(r.user_id) AS total_class'),
+                        'r.user_id',
+                        DB::raw('CONCAT(u.fname, " ", u.lname) AS full_name'),
+                        'u.user_img'
+                      )
+                      ->get();
             $this->data['today_list'] = $query;
-
-            //dd($query);
-
-       
-
-           // $this->data['today_list'] = DB::select("SELECT COUNT(r.user_id) as total_class ,r.user_id , concat(u.fname,' ',u.lname) as full_name, u.user_img FROM `adm_tran_routine` as r JOIN users as u on u.id = r.user_id WHERE r.client_id = ".Auth::User()->client_id." and date = '".date('Y-m-d')."' GROUP BY r.user_id;");
-
-            //dd($this->data['today_list']);
             $this->data['chart_date'] = [];
-           
-            return view(view_admin.'.index',$this->data);
+            return view(admin_theme_1.'.index',$this->data);
         }
 
     }
