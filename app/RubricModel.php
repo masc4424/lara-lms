@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Auth;
 use DB;
 
-class Rubric extends Model
+class RubricModel extends Model
 {
 
   protected $table = 'adm_tran_rubric';
