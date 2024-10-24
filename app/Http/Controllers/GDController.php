@@ -62,9 +62,8 @@ use App\StudentExaminationModel;
 use App\ProctoringActionValueModel;
 use App\ProctoringResponseValueModel;
 use App\CommonModel;
-
-
-
+use App\RapaScheduleDetailModel;
+use App\RubricModel;
 
 class GDController extends Controller
 {
@@ -242,52 +241,130 @@ class GDController extends Controller
     
   }
 
-  public function rubric(Request $request)
+  public function rubric(Request $request, $rapa_schedule_details_id)
   {
-    return view(view_admin.'.testGuard.group_discussions.rubric');
+    $scheduleDetails = RapaScheduleDetailModel::find($rapa_schedule_details_id);
+    $this->data['scheduleDetails'] = $scheduleDetails;
+
+    $rubrics = RubricModel::where('rapa_schedule_details_id', $rapa_schedule_details_id)->get();
+
+    $this->data['rubrics'] = $rubrics;
+    $this->data['rapa_schedule_details_id'] = $rapa_schedule_details_id;
+
+    return view(view_admin . '.testGuard.group_discussions.rubric', $this->data);
   }
 
-  public function rubric_create(Request $request)
+  public function rubric_create(Request $request, $rapa_schedule_details_id)
   {
-      if ($request->isMethod('post')) {
+    if ($request->isMethod('post')) {
+        $rules = [
+            'name' => 'required',
+            'points' => 'required',
+            'description' => 'required',
+        ];
 
-          //dd($request->all());
-          $rules = [
-              'start_time' => 'required',
-              'end_at' => 'required',
-          ];
+        $validator = Validator::make($request->all(), $rules);
 
-          $validator = Validator::make($request->all(), $rules);
-          if ($validator->fails()) {
-              return response()->json(['errors' => $validator->errors()]);
-          } else {
-              DB::beginTransaction();
-              try {
-                    
+        if ($validator->fails()) {
+            return response()->json(['errors' => $validator->errors()]);
+        } else {
+            DB::beginTransaction();
+            try {
+                $rubric = new RubricModel();
 
-                    
+                $rubric->name = $request->name;
+                $rubric->points = $request->points;
+                $rubric->description = $request->description;
+                $rubric->is_rapa = 'y';
+                $rubric->client_id = Auth::user()->id;
+                $rubric->rapa_schedule_details_id = $rapa_schedule_details_id;
+                $rubric->created_by = Auth::user()->id;
 
-                  $data = ExaminationModel::insertGetId($input);
-                  DB::commit();
+                $rubric->save();
 
-                  return response()->json([
-                      'status' => 'true',
-                      'success' => trans('flash.Added', ['module' => __('adminstaticword.slots')]),
-                      'success_details' => trans('flash.AddedSuccessfully'),
-                  ]);
+                DB::commit();
 
-              } catch (Exception $e) {
-                  dd($e);
-                  DB::rollback();
-                  \Log::error('Creation error: ' . $e->getMessage());
-                  return response()->json(['error' => $e->getMessage()], 500);
-              }
+                return redirect()->route('testGuard.gd.rubric', ['rapa_schedule_details_id' => $rapa_schedule_details_id])
+                    ->with('success', trans('flash.AddedSuccessfully', ['title' => __('adminstaticword.rubric')]));
+            } catch (Exception $e) {
+                DB::rollback();
+                \Log::error('Creation error: ' . $e->getMessage());
+                return response()->json(['status' => 'false', 'error' => 'An error occurred while saving.']);
+            }
+        }
+    } else {
+        $formHtml = view(view_admin . '.testGuard.group_discussions.rubric_form')->render();
+        return response()->json(['html' => $formHtml, 'action' => route('testGuard.gd.rubric.create', ['rapa_schedule_details_id' => $rapa_schedule_details_id])]);
+    }
+  }
+
+  public function rubric_update(Request $request, $id)
+  {
+    $rubric = RubricModel::findOrFail($id);
+
+    if ($request->isMethod('post')) {
+        $rules = [
+            'name' => 'required',
+            'points' => 'required',
+            'description' => 'required',
+        ];
+
+        $validator = Validator::make($request->all(), $rules);
+
+        if ($validator->fails()) {
+            return response()->json(['errors' => $validator->errors()]);
+        } else {
+            DB::beginTransaction();
+            try {
+                $rubric->name = $request->name;
+                $rubric->points = $request->points;
+                $rubric->description = $request->description;
+                $rubric->updated_by = Auth::user()->id; 
+
+                $rubric->save();
+
+                DB::commit();
+
+                return redirect()->route('testGuard.gd.rubric', ['rapa_schedule_details_id' => $rubric->rapa_schedule_details_id])
+                    ->with('success', trans('flash.UpdatedSuccessfully', ['title' => __('adminstaticword.rubric')]));
+            } catch (Exception $e) {
+                DB::rollback();
+                \Log::error('Update error: ' . $e->getMessage());
+                return response()->json(['status' => 'false', 'error' => 'An error occurred while updating.']);
+            }
           }
       } else {
-          $formHtml = view(view_admin . '.testGuard.group_discussions.rubric_form')->render();
-          return response()->json(['html' => $formHtml, 'action' => route('testGuard.gd.rubric.create')]);
-      }
+          $row = RubricModel::findOrFail($id);
+          $formHtml = view(view_admin . '.testGuard.group_discussions.rubric_form', compact('row'))->render();
+          return response()->json(['html' => $formHtml, 'action' => route('testGuard.gd.rubric.update', ['id' => $id])]);    
+    }
   }
+  
+  public function rubric_delete(Request $request, $id)
+  {
+    if ($request->ajax()) {
+      DB::beginTransaction();
+      try {
+          $schedule = RubricModel::findOrFail($id);
+          $old_data = $schedule;
+
+          $schedule->delete();
+          DB::commit();
+
+          return response()->json([
+              'status' => true,
+              'success' => trans('flash.Deleted', ['module' => __('adminstaticword.rubric')]),
+              'success_details' => trans('flash.DeletedSuccessfully', ['title' => $old_data->name])
+          ]);
+      } catch (\Throwable $e) {
+          DB::rollback();
+          return response()->json(['success' => false, 'message' => 'Error occurred while deleting.']);
+      }
+    }
+
+    return response()->json(['success' => false, 'message' => trans('flash.DeletedError')]);
+  }
+
 
   public function student_list(Request $request)
   {

@@ -188,10 +188,10 @@ class ExamSeriesController extends Controller
     if ($request->isMethod('post')) {
         $rules = [
           'name' => 'required',
-          'application_start_on' => 'required|date',
-          'application_end_at' => 'required|date|after:application_start_on',
-          'exam_start_date' => 'required|date',
-          'exam_end_date' => 'required|date|after:exam_start_date',
+          'application_start_on' => 'required',
+          'application_end_at' => 'required',
+          'exam_start_date' => 'required',
+          'exam_end_date' => 'required',
         ];
 
         $validator = Validator::make($request->all(), $rules);

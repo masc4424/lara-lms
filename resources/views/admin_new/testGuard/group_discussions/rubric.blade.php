@@ -76,7 +76,7 @@
 </div>
 
 <form id="validation-form" method="post" action="{{ route('testGuard.create') }}">
-	{{csrf_field()}} 	
+	{{csrf_field()}}
 	<div id="wizard-validation" class="bs-stepper linear">
 		<div class="bs-stepper-header">
 			<div class="step" data-target="#account-details-validation">
@@ -93,7 +93,7 @@
 				<i class="ti ti-chevron-right"></i>
 			</div>
 			<div class="step active" data-target="#personal-info-validation">
-				<a href="{{ route('testGuard.gd.rubric') }}">
+				<a href="javascript:void(0);">
           <button type="button" class="step-trigger" aria-selected="false">
               <span class="bs-stepper-circle">2</span>
               <span class="bs-stepper-label">
@@ -103,62 +103,59 @@
 				</a>
 			</div>
 		</div>
-		<div class="bs-stepper-content">
-			<div class="row">
-				<div class="col-md-12 col-xs-12">
-          <div class="text-center mb-3">
-            <div class="card-body">
-              <div class="d-flex flex-column align-items-center justify-content-center vh-50">
-                <img src="{{ asset('images/default/no_slot.png') }}" alt="No exam series assigned" class="img-fluid w-20 mb-4">
-                <h5 class="card-text">Add your first rubric by clicking on the button below !</h5>
-              </div>
-              
-              <a href="" class="btn btn-primary waves-effect waves-light form-open mt-3" data-title="Add {{__('adminstaticword.rubric')}}" data-action="{{route('testGuard.gd.rubric.create')}}" data-bs-toggle="modal"> 
-                <i class="ti ti-plus me-1"></i> {{__('adminstaticword.rubric')}} 
-              </a>
+
+    <div class="bs-stepper-content">
+      @if ($rubrics->isEmpty())
+        <div class="row">
+            <div class="col-md-12 col-xs-12">
+                <div class="text-center mb-3">
+                    <div class="card-body">
+                        <div class="d-flex flex-column align-items-center justify-content-center vh-50">
+                            <img src="{{ asset('images/default/no_slot.png') }}" alt="No exam series assigned" class="img-fluid w-20 mb-4">
+                            <h5 class="card-text">Add your first rubric by clicking on the button below!</h5>
+                        </div>
+                        <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open mt-3" data-title="Add {{ __('adminstaticword.rubric') }}" data-action="{{ route('testGuard.gd.rubric.create', ['rapa_schedule_details_id' => $rapa_schedule_details_id]) }}" data-bs-toggle="modal">
+                            <i class="ti ti-plus me-1"></i> {{ __('adminstaticword.rubric') }}
+                        </a>
+                    </div>
+                </div>
             </div>
-          </div>
-				</div>
-			</div>
-      <div class="row">
-        <div class="col-12">
-          <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
-            <h5 class="card-header">Rubrics</h5>
-            <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('testGuard.exam_series.slots.create')}}" data-title="Add Slots">
-              <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.rubric") }}
-            </a>
+        </div>
+      @else
+        <div class="row">
+          <div class="col-12">
+              <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
+                  <h4 class="card-header">Rubrics</h4>
+                  <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{ route('testGuard.gd.rubric.create', ['rapa_schedule_details_id' => $rapa_schedule_details_id]) }}" data-bs-toggle="modal" data-title="Add Rubric">
+                    <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.rubric") }}
+                  </a>
+              </div>
           </div>
         </div>
-      </div>
-      <div class="card mb-4" style="margin: 10px; padding: 15px;">
-        <div class="d-flex align-items-center gap-1">
-          <h5 class="mb-0">Idea 1</h5>
-          <i class="text-light ti ti-point-filled ti-sm"></i>
-          <h5 class="mb-0">5 Points</h5>
-          <div class="ms-auto d-flex gap-1">
-            <i class="text-black ti ti-trash ti-sm"></i>
-            <i class="text-black ti ti-pencil ti-sm"></i>
+        @foreach ($rubrics as $rubric)
+          <div class="card mb-4 mt-2 p-4">
+            <div class="d-flex align-items-center gap-1">
+              <h5 class="mb-0">{{ $rubric->name }}</h5>
+              <i class="text-light ti ti-point-filled ti-sm"></i>
+              <h5 class="mb-0">{{ $rubric->points }} Points</h5>
+              <div class="ms-auto d-flex gap-1">
+                  <i class="text-black ti ti-trash ti-sm form-delete" 
+                    data-title="{{ $rubric->name }}" 
+                    data-action="{{ route('testGuard.gd.rubric.delete', $rubric->rubric_id) }}" 
+                    style="cursor: pointer;">
+                  </i>
+                  <a href="javascript:void(0);" class="waves-effect waves-light form-open" 
+                    data-action="{{ route('testGuard.gd.rubric.update', ['id' => $rubric->rubric_id]) }}" 
+                    data-bs-toggle="modal" data-title="Edit Rubric">
+                      <i class="text-black ti ti-pencil ti-sm"></i>
+                  </a>
+              </div>
+            </div>
+            <p class="mt-2">{{ $rubric->description }}</p>
           </div>
-        </div>
-        <p class="mt-2">Lemon drops chocolate cake gummies carrot cake chupa chups muffin topping. Sesame snaps icing marzipan gummi bears macaroon dragée danish caramels powder. Bear claw dragée pastry topping soufflé. Wafer gummi bears marshmallow pastry pie.</p>
-      </div>
-
-      <div class="card" style="margin: 10px; padding: 15px;">
-        <div class="d-flex align-items-center gap-1">
-          <h5 class="mb-0">Idea 2</h5>
-          <i class="text-light ti ti-point-filled ti-sm"></i>
-          <h5 class="mb-0">4 Points</h5>
-          <div class="ms-auto d-flex gap-1">
-            <i class="text-black ti ti-trash ti-sm"></i>
-            <i class="text-black ti ti-pencil ti-sm"></i>
-          </div>
-        </div>
-        <p class="mt-2">Lemon drops chocolate cake gummies carrot cake chupa chups muffin topping. Sesame snaps icing marzipan gummi bears macaroon dragée danish caramels powder. Bear claw dragée pastry topping soufflé. Wafer gummi bears marshmallow pastry pie.</p>
-      </div>
-
-
-
-		</div>
+        @endforeach
+      @endif
+    </div>
 	</div>
 </form>
 
@@ -186,9 +183,7 @@
   </div>
 </div>
 
-
-
 @endsection
 @section('scripts')
-<script src='{{asset(theme."assets/page/exam_series.js?v=".time())}}'></script>
+<script src='{{asset(theme."assets/page/gd_rubric.js?v=".time())}}'></script>
 @endsection

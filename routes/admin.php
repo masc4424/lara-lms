@@ -621,8 +621,14 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
 
             Route::prefix('group_discussions')->group(function (){
                 Route::get('/create','GDController@create')->name('testGuard.gd.create');
-                Route::get('/rubric','GDController@rubric')->name('testGuard.gd.rubric');
-                Route::get('/rubric/create','GDController@rubric_create')->name('testGuard.gd.rubric.create');
+
+                Route::prefix('rubric')->group(function (){
+                    Route::get('/{rapa_schedule_details_id}','GDController@rubric')->name('testGuard.gd.rubric');
+                    Route::any('/create/{rapa_schedule_details_id}','GDController@rubric_create')->name('testGuard.gd.rubric.create');   
+                    Route::any('/edit/{id}','GDController@rubric_update')->name('testGuard.gd.rubric.update'); 
+                    Route::any('/delete/{id}','GDController@rubric_delete')->name('testGuard.gd.rubric.delete');    
+                });
+
                 Route::get('/student_list','GDController@student_list')->name('testGuard.gd.student_list');
                 Route::get('/panel','GDController@panel')->name('testGuard.gd.panel');
                 Route::any('/student','GDController@student')->name('testGuard.gd.student');
