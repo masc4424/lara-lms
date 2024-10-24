@@ -62,20 +62,6 @@
     <!--! Template customizer & Theme config files MUST be included after core stylesheets and helpers.js in the <head> section -->
     <!--? Config:  Mandatory theme config file contain global vars & default theme options, Set your preferred theme option in this file.  -->
     <script src='{{asset(theme."assets/js/config.js")}}'></script>
-    <script async src="https://www.googletagmanager.com/gtag/js?id={{ $met->google_ana }}"></script>
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-      gtag('config', '{{ $met->google_ana }}');
-    </script>
-    <!-- Facebook Pixel Code -->
-    <script>
-    </script>
-    <script>(function(e,t,n){var r=e.querySelectorAll("html")[0];r.className=r.className.replace(/(^|\s)no-js(\s|$)/,"$1js$2")})(document,window,0);</script>
-    <noscript>
-      <img style="display:none" src="https://www.facebook.com/tr?id={{ $met->fb_pixel }}&ev=PageView&noscript=1"/>
-    </noscript>
     @yield('stylesheets')
   </head>
   <body>
