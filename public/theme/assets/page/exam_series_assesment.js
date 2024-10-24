@@ -1,0 +1,234 @@
+'use strict';
+
+$(function () {
+    var dt_ajax_table = '.datatables-ajax';
+
+    if ($(dt_ajax_table).length > 0) {
+        var page = $('.card-datatable').data('page'),
+            ajaxUrl = $('.card-datatable').data('ajax-url');
+
+        var config = {
+            ajax: ajaxUrl, // Corrected ajax configuration
+            language: {
+                searchPlaceholder: "Search " + page.toLowerCase() + " here",
+            },
+            columns: [
+                // { data: 'id', name: 'id', width: '5%' },
+                { data: 'term', name: 'term', width: '20%' },
+                { data: 'university_program', name: 'university_program', width: '20%' },
+                { data: 'program_name', name: 'program_name', width: '20%' },
+                { data: 'application_status', name: 'application_status', width: '20%' },
+                { data: 'action', name: 'action', width: '20%', orderable: false, searchable: false, className: "text-center" }
+            ],
+            columnDefs: [
+            //     {
+            //         // For Checkboxes
+            //         targets: 0,
+            //         searchable: false,
+            //         orderable: false,
+            //         render: function (data, type, full, meta) {
+            //             return '<input type="checkbox" class="dt-checkboxes form-check-input" name="id[]" data-tab="#navs-justified-profile" value="' + data + '">';
+            //         },
+            //         checkboxes: {
+            //             selectRow: false,
+            //             selectAllRender: '<input type="checkbox" class="form-check-input" data-tab="#navs-justified-profile">'
+            //         }
+            //     }
+            {
+                targets: 3, // Assuming the application_status is in the 4th column (0-based index)
+                render: function (data, type, full, meta) {
+                    var $status_number = full['application_status']; // Fetch the status value
+                    var $status = {
+                        'i': { title: 'In Progress', class: 'bg-label-warning' }, // Use 'warning' for in progress
+                        'c': { title: 'Complete', class: 'bg-label-success' },     // Use 'success' for complete
+                        'r': { title: 'Reject', class: 'bg-label-danger' }         // Use 'danger' for reject
+                    };
+            
+                    // Check if the status is defined
+                    if (typeof $status[$status_number] === 'undefined') {
+                        return data; // Return raw data if no matching status found
+                    }
+            
+                    // Return a badge with appropriate styling
+                    return (
+                        '<span class="badge ' + $status[$status_number].class + '">' + $status[$status_number].title + '</span>'
+                    );
+                }
+            }
+            
+            ],
+            
+            order: [],
+            select: {
+                style: 'multi',
+                selector: 'td:first-child .dt-checkboxes'
+            }
+        };
+
+        loadDT(dt_ajax_table, config); // Ensure loadDT is defined elsewhere
+    }
+    
+    $(document).on('click', '#search', function () {
+      config.data = {
+        entity_name: $('#entity_name').val(),
+        vertical_name: $('#vertical_name').val(),
+        vertical_code: $('#vertical_code').val(),
+        datatable: true
+      };
+      loadDT(dt_ajax_table, config);
+    });
+
+    // Validation
+    $.validator.setDefaults({
+        submitHandler: function (form) {
+            var data = $(form).serialize();
+            $.ajax({
+                url: $(form).attr('action'),
+                data: data,
+                type: 'POST',
+                success: function (response) {
+                    $('.modal[data-id="commonModal"]').modal('hide');
+                    if (response.error) {
+                        toastr.error(response.error);
+                    } else {
+                        //loadDT(dt_ajax_table, config);
+                        Swal.fire({
+                            title: response.success,
+                            text: response.success_details,
+                            icon: 'success',
+                            customClass: {
+                                confirmButton: 'btn btn-primary'
+                            },
+                            buttonsStyling: false
+                        }).then(function () {
+                            if (response.success) {
+                                //window.location = response.redirect_url;
+                            }
+                        });
+                    }
+                },
+                error: function () {
+                    toastr.error("Something went wrong! Please try again");
+                }
+            });
+        }
+    });
+
+    $('#validation-form').validate({
+        rules: {
+            vertical_name: {
+                required: true,
+            },
+            vertical_code: {
+                required: true,
+            },
+            organization_code: {
+                required: true,
+            },
+        },
+        messages: {
+            vertical_name: {
+                required: "Please enter vertical name",
+            },
+            vertical_code: {
+                required: "Please enter vertical code",
+            },
+            organization_code: {
+                required: "Select at least one entity",
+            },
+        },
+        errorElement: 'span',
+        errorPlacement: function (error, element) {
+            error.addClass('invalid-feedback');
+            element.closest('.form-group').append(error);
+        },
+        highlight: function (element) {
+            $(element).addClass('is-invalid');
+        },
+        unhighlight: function (element) {
+            $(element).removeClass('is-invalid');
+        }
+    });
+
+    // Get Form
+    $(document).on('click', '.form-open', function () {
+        var title = $(this).data('title'),
+            ajaxFormUrl = $(this).data('action');
+        $.ajax({
+            headers: {
+                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+            },
+            type: "GET",
+            url: ajaxFormUrl,
+            dataType: "json",
+            beforeSend: function () {
+                $('.modal[data-id="commonModal"] .modal-title').html(title);
+                $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled', true);
+                $('.modal[data-id="commonModal"] .modal-body').html(modal_ajax_loader);
+                $('.modal[data-id="commonModal"]').modal('show');
+            },
+            success: function (data) {
+                if (data.error) {
+                    toastr.error(data.error);
+                    $('.modal[data-id="commonModal"]').modal('hide');
+                } else {
+                    $('.modal[data-id="commonModal"] form').attr('action', data.action);
+                    $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled', false);
+                    $('.modal[data-id="commonModal"] .modal-body').html(data.html);
+                    $('.modal[data-id="commonModal"]').modal('show');
+                    loadModalSelect2();
+                    loadDatePicker();
+                }
+            },
+            error: function () {
+                toastr.error("Something went wrong! Please try again");
+            }
+        });
+    });
+
+    $(document).on('submit', '.form-delete', function (event) {
+        event.preventDefault();
+        var termText = $(this).data('title'),
+            data = $(this).serialize(),
+            action = $(this).attr('action');
+        Swal.fire({
+            title: 'Are you sure you want to delete ' + termText + ' ?',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonText: 'Yes',
+            cancelButtonText: 'No',
+            customClass: {
+                confirmButton: 'btn btn-primary me-3',
+                cancelButton: 'btn btn-label-secondary'
+            },
+            buttonsStyling: false
+        }).then(function (result) {
+            if (result.value) {
+                $.ajax({
+                    url: action,
+                    data: data,
+                    type: 'POST',
+                    success: function (response) {
+                        if (response.error) {
+                            toastr.error(response.error);
+                        } else {
+                            loadDT(dt_ajax_table, config);
+                            Swal.fire({
+                                title: response.success,
+                                text: response.success_details,
+                                icon: 'success',
+                                customClass: {
+                                    confirmButton: 'btn btn-primary'
+                                },
+                                buttonsStyling: false
+                            });
+                        }
+                    },
+                    error: function () {
+                        toastr.error("Something went wrong! Please try again");
+                    }
+                });
+            }
+        });
+    });
+});

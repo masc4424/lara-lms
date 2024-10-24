@@ -596,6 +596,7 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
                 
                 Route::get('/assessment/{rapa_sc_id}','ExamSeriesController@assessment')->name('testGuard.exam_series.assessment');
                 
+                Route::any('/assessment/datepicker/{sc_id}/{type}/{is_start}','ExamSeriesController@protfolioSOPDateFrom')->name('testGuard.exam_series.protfolioSOPDateFrom');
                 
                 Route::get('/assessment/create/{rapa_sc_id}/{rapa_category_id}','ExamSeriesController@assessment_create')->name('testGuard.exam_series.assessment.create');
                 

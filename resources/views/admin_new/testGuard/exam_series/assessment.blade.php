@@ -78,13 +78,18 @@
         <div class="d-flex align-items-center h-px-40">
           <h5 class="card-text">Portfolio</h5>
           <p class="mt-1" style="margin-left: 80px;">From</p>
-          <button class="btn btn-primary waves-effect waves-light mb-2" style="margin-left: 14px;"> 
+          
+          <a class="btn btn-primary waves-effect waves-light mb-2 form-open" data-title="Start {{__('adminstaticword.Date')}}" data-action="{{route('testGuard.exam_series.protfolioSOPDateFrom',['sc_id' => 1,'type' => 'portfolio', 'is_start' => 'yes'])}}" data-bs-toggle="modal" style="margin-left: 14px;"> 
             <i class="ti ti-calendar me-1"></i> Start Date
-          </button>
+          </a>
+
+         
+          
           <p class="mt-1" style="margin-left: 14px;">till</p>
-          <button class="btn btn-primary waves-effect waves-light mb-2" style="margin-left: 14px;"> 
+          <a class="btn btn-primary waves-effect waves-light mb-2 form-open" data-title="End {{__('adminstaticword.Date')}}" data-action="{{route('testGuard.exam_series.protfolioSOPDateFrom',['sc_id' => 1, 'type' => 'portfolio', 'is_start' => 'no'])}}" data-bs-toggle="modal"  style="margin-left: 14px;"> 
             <i class="ti ti-calendar me-1"></i> End Date
-          </button>
+          </a>
+
         </div>  
       </div>
     </div>
@@ -92,14 +97,18 @@
       <div class="card-body">
         <div class="d-flex align-items-center h-px-40">
           <h5 class="card-text">SOP</h5>
-          <p class="mt-1" style="margin-left: 80px;">From</p>
-          <button class="btn btn-primary waves-effect waves-light mb-2" style="margin-left: 14px;"> 
+          
+          <a class="btn btn-primary waves-effect waves-light mb-2 form-open" data-title=" Start {{__('adminstaticword.Date')}}" data-action="{{route('testGuard.exam_series.protfolioSOPDateFrom',['sc_id' => 1, 'type' => 'sos', 'is_start' => 'yes'])}}" data-bs-toggle="modal" style="margin-left: 14px;"> 
             <i class="ti ti-calendar me-1"></i> Start Date
-          </button>
+          </a>
+
+         
+          
           <p class="mt-1" style="margin-left: 14px;">till</p>
-          <button class="btn btn-primary waves-effect waves-light mb-2" style="margin-left: 14px;"> 
+          <a class="btn btn-primary waves-effect waves-light mb-2 form-open" data-title="End {{__('adminstaticword.Date')}}" data-action="{{route('testGuard.exam_series.protfolioSOPDateFrom',['sc_id' => 1, 'type' => 'sos', 'is_start' => 'no'])}}" data-bs-toggle="modal"  style="margin-left: 14px;"> 
             <i class="ti ti-calendar me-1"></i> End Date
-          </button>
+          </a>
+
         </div>  
       </div>
     </div>
@@ -314,5 +323,5 @@
 
 @endsection
 @section('scripts')
-<script src='{{asset(theme."assets/page/exam_series.js?v=".time())}}'></script>
+<script src='{{asset(theme."assets/page/exam_series_assesment.js?v=".time())}}'></script>
 @endsection
