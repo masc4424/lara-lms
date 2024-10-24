@@ -4959,5 +4959,54 @@ ON
     return view(view_admin.'.testGuard.exam_series.report.file');
   }
 
+
+  public function protfolioSOPDateFrom(Request $request, $sc_id = null, $type = null, $is_start = null){
+    
+    $this->data['sc_id'] = $sc_id;
+    $this->data['type'] = $type;
+    $this->data['is_start'] = $is_start; 
+
+    if($type == 'portfolio' && $is_start == 'yes'){
+      $this->data['leble'] = "Portfolio Start Date";
+      $this->data['name'] = "portfolia_up_date_on";
+    }
+    elseif($type == 'portfolio' && $is_start == 'no'){
+      $this->data['leble'] = "Portfolio End Date";
+      $this->data['name'] = "portfolia_cl_date_on";
+    }
+    elseif($type == 'sos' && $is_start == 'yes'){
+      $this->data['leble'] = "SOS Start Date"; 
+        $this->data['name'] = "sop_up_date_on";
+    }
+    elseif($type == 'sos' && $is_start == 'no'){
+      $this->data['leble'] = "SOS End Date";
+      $this->data['name']= "sop_cl_date_on"; 
+    }   
+    
+    if($request->isMethod('post')) {
+      $frm_data = $request->all();
+      $update[$this->data['name']] = date('Y-m-d H:i:s', strtotime($frm_data[$this->data['name']]));
+        DB::beginTransaction();
+        try {
+         // RapaScheduleModel
+        //$result = RapaScheduleModel::update($update);
+        $result = DB::table('adm_tran_rapa_schedule')->where('rapa_schedule_id', $sc_id)->update($update);
+        DB::commit();         
+
+          return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated',['module'=>$request->name]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'CO'])]);
+        }
+        catch(Exception $e) {
+          DB::rollback(); 
+          return back();
+        }
+    }
+    else
+    {
+      
+      $formHtml = view(view_admin . '.testGuard.exam_series.exam_series_posos_form', $this->data)->render();
+      return response()->json(['html' => $formHtml, 'action' => route('testGuard.exam_series.protfolioSOPDateFrom',['sc_id' => $sc_id, 'type' => $type, 'is_start' => $is_start])]);
+    }
+  }
+
 }
 
