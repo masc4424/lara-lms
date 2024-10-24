@@ -63,6 +63,8 @@ use App\ProctoringActionValueModel;
 use App\ProctoringResponseValueModel;
 use App\CommonModel;
 use App\RapaScheduleModel;
+use App\Models\RapaExamType;
+use App\Models\RapaScheduleDetails;
 
 
 class ExamSeriesController extends Controller
@@ -239,7 +241,7 @@ class ExamSeriesController extends Controller
     if(!permissionCheck(['testGuard','All Permission'])){
       return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
     }
-
+    $this->data['sc_id'] = $rapa_sc_id;
     if ($request->ajax()) {
       return DataTables::of($testguard)
               ->addIndexColumn()
@@ -307,11 +309,11 @@ class ExamSeriesController extends Controller
               ->rawColumns(['name','assign_student','schedule_exam','centre_btn','paper_btn','action'])
               ->make(true);
       } else {
-      return view(view_admin.'.testGuard.exam_series.assessment');
+      return view(view_admin.'.testGuard.exam_series.assessment', $this->data);
     }
 	}
 
-  public function assessment_create(Request $request, $ra_schedule_id = null, $ra_category_id = null)
+  public function assessment_create(Request $request, $ra_schedule_id = null, $ra_scdtls_id = null, $type = null)
   {
 
     if($request->ajax()) {
@@ -5021,11 +5023,11 @@ ON
         DB::beginTransaction();
         try {
          // RapaScheduleModel
-        //$result = RapaScheduleModel::update($update);
-        $result = DB::table('adm_tran_rapa_schedule')->where('rapa_schedule_id', $sc_id)->update($update);
+        $result = RapaScheduleModel::where('rapa_schedule_id', $sc_id)->update($update);
+        //$result = DB::table('adm_tran_rapa_schedule')->where('rapa_schedule_id', $sc_id)->update($update);
         DB::commit();         
 
-          return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated',['module'=>$request->name]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'CO'])]);
+          return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated',['module'=>$request->name]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'date'])]);
         }
         catch(Exception $e) {
           DB::rollback(); 
@@ -5037,6 +5039,54 @@ ON
       
       $formHtml = view(view_admin . '.testGuard.exam_series.exam_series_posos_form', $this->data)->render();
       return response()->json(['html' => $formHtml, 'action' => route('testGuard.exam_series.protfolioSOPDateFrom',['sc_id' => $sc_id, 'type' => $type, 'is_start' => $is_start])]);
+    }
+  }
+
+  public function assesmentModalFrom(Request $request, $sc_id = null, $type = null){
+    
+    
+    $this->data['rpa_ra_type'] = $type;
+    
+    if($request->isMethod('post')) {
+      
+      $ins_date = array(
+        'rapa_schedule_id' => $request->input('sc_id'),
+        'rpa_ra_type' => $request->input('rpa_ra_type'),
+        'rapa_exam_type_id' => $request->input('rapa_exam_type_id'),
+        'client_id' => Auth::user()->client_id,
+        'created_by' => Auth::user()->id
+      );
+
+        DB::beginTransaction();
+        try {
+          $schedule_dtls_id = RapaScheduleDetails::insertGetId($ins_date);
+          DB::commit();
+          $exam_type = RapaExamType::find($ins_date['rapa_exam_type_id']);
+          if($exam_type->code == 'OEXM'){
+            $redirect_url = route('testGuard.exam_series.assessment.create',['rapa_sc_id' => $sc_id, 'rapa_scdetails_id' => $schedule_dtls_id, 'type' => $ins_date['rpa_ra_type']]);
+          }
+          else if($exam_type->code == 'PI'){ // Change this below url 
+            $redirect_url = route('testGuard.exam_series.assessment.create',['rapa_sc_id' => $sc_id, 'rapa_scdetails_id' => $schedule_dtls_id, 'type' => $ins_date['rpa_ra_type']]);
+          }
+
+          else if($exam_type->code == 'GD'){ // Change this below url 
+           $redirect_url = route('testGuard.exam_series.assessment.create',['rapa_sc_id' => $sc_id, 'rapa_scdetails_id' => $schedule_dtls_id, 'type' => $ins_date['rpa_ra_type']]);
+          }  
+
+          return \Response::json(['status' => 'true','redirect_url' => $redirect_url, 'success'=> trans('flash.Added',['module'=>"Assesment"]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Do you want to continue?'])]);
+        }
+        catch(Exception $e) {
+          DB::rollback(); 
+          return back();
+        }
+    }
+    else
+    {
+      $this->data['sc_id'] = $sc_id;
+      $this->data['exam_type'] = RapaExamType::getRapaExamType();
+      //dd($this->data);
+      $formHtml = view(view_admin . '.testGuard.exam_series.assesment_modal_form', $this->data)->render();
+      return response()->json(['html' => $formHtml, 'action' => route('testGuard.exam_series.assesmentModalFrom',['sc_id' => $sc_id, 'rapa_type' => $type])]);
     }
   }
 
