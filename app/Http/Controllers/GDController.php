@@ -67,7 +67,7 @@ use App\RubricModel;
 
 class GDController extends Controller
 {
-  public function create(Request $request)
+  public function create(Request $request, $ra_schedule_id = null, $ra_scdtls_id = null, $type = null)
   {
 
     if($request->ajax()) {

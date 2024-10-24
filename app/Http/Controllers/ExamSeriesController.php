@@ -5070,7 +5070,7 @@ ON
           }
 
           else if($exam_type->code == 'GD'){ // Change this below url 
-           $redirect_url = route('testGuard.exam_series.assessment.create',['rapa_sc_id' => $sc_id, 'rapa_scdetails_id' => $schedule_dtls_id, 'type' => $ins_date['rpa_ra_type']]);
+           $redirect_url = route('testGuard.gd.create',['rapa_sc_id' => $sc_id, 'rapa_scdetails_id' => $schedule_dtls_id, 'type' => $ins_date['rpa_ra_type']]);
           }  
 
           return \Response::json(['status' => 'true','redirect_url' => $redirect_url, 'success'=> trans('flash.Added',['module'=>"Assesment"]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Do you want to continue?'])]);

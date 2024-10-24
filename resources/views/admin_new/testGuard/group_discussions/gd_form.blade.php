@@ -47,12 +47,12 @@
 				<i class="ti ti-chevron-right"></i>
 			</div>
 			<div class="step" data-target="#personal-info-validation">
-				<a href="{{ route('testGuard.gd.rubric') }}">
-						<button type="button" class="step-trigger" aria-selected="false">
-								<span class="bs-stepper-circle">2</span>
-								<span class="bs-stepper-label">
-									<span class="bs-stepper-title">Add Rubrics</span>
-								</span>
+				<a href="javascript:void(0);">
+						<button type="button" class="step-trigger" aria-selected="false" disabled>
+							<span class="bs-stepper-circle">2</span>
+							<span class="bs-stepper-label">
+								<span class="bs-stepper-title">Add Rubrics</span>
+							</span>
 						</button>
 				</a>
 			</div>
