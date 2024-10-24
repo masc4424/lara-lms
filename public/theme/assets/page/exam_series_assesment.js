@@ -90,9 +90,29 @@ $(function () {
                     $('.modal[data-id="commonModal"]').modal('hide');
                     if (response.error) {
                         toastr.error(response.error);
-                    } else {
-                        //loadDT(dt_ajax_table, config);
-                        Swal.fire({
+                    } else {                      
+                        
+                        if(response.redirect_url) {
+
+                            Swal.fire({
+                            title: 'Are you sure you want to continue ?',
+                            icon: 'warning',
+                            showCancelButton: true,
+                            confirmButtonText: 'Yes',
+                            cancelButtonText: 'No',
+                            customClass: {
+                                confirmButton: 'btn btn-primary me-3',
+                                cancelButton: 'btn btn-label-secondary'
+                            },
+                            buttonsStyling: false
+                            }).then(function (result) {
+                                if (result.value) {
+                                window.location = response.redirect_url;
+                                }
+                            });
+                        
+                        } else {
+                            Swal.fire({
                             title: response.success,
                             text: response.success_details,
                             icon: 'success',
@@ -100,11 +120,12 @@ $(function () {
                                 confirmButton: 'btn btn-primary'
                             },
                             buttonsStyling: false
-                        }).then(function () {
-                            if (response.success) {
-                                //window.location = response.redirect_url;
-                            }
-                        });
+                            }).then(function () {
+                                if (response.success) {
+                                    //window.location = response.redirect_url;
+                                }
+                            });
+                        }
                     }
                 },
                 error: function () {
