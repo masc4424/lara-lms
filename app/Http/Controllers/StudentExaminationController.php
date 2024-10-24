@@ -1222,6 +1222,13 @@ class StudentExaminationController extends Controller
                 $basic_export_array[] = ++$ins_val;
             }
 
+            $basic_export_array[] = ++$ins_val;
+            $basic_export_array[] = ++$ins_val;
+            $basic_export_array[] = ++$ins_val;
+           
+           
+
+
             
 
             $this->data['export_table_array'] = json_encode($basic_export_array);
