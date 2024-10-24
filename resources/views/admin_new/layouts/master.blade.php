@@ -32,7 +32,7 @@ $client_info = App\ClientModel::getPerInfo();
     <link href="https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600;1,700&ampdisplay=swap" rel="stylesheet" />
 
     <!-- Icons -->
-    <link rel="stylesheet" href='{{asset(theme."assets/vendor/fonts/fontawesome.css")}}' />
+    <link rel="stylesheet" href='{{asset(theme."assets/vendor/fonts/fontawesome.min.css")}}' />
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/fonts/tabler-icons.css")}}' />
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/fonts/flag-icons.css")}}' />
 
@@ -630,7 +630,7 @@ $client_info = App\ClientModel::getPerInfo();
       };
       var maxFileUploadSize = {{MAX_FILE_UPLOAD_SIZE}};
     </script>
-    <script src='{{asset(theme."assets/js/main.js?v=".time())}}'></script>
+    <script src='{{asset(theme."assets/js/main.js?v=".RELEASE_VERSION)}}'></script>
     @yield('scripts')
   </body>
 </html>
