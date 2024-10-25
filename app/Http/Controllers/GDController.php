@@ -127,7 +127,9 @@ class GDController extends Controller
           $examConfigurationDetailsId[] = ExaminationConfigurationDetailsModel::insertGetId($examConfigurationDetailsData);
         
           DB::commit();
-          return \Response::json(['redirect_url' => Route('testGuard.gd.rubric', ['rapa_schedule_details_id' => $ra_scdtls_id]), 'status' => 'true', 'success'=> trans('flash.Added',['module'=>'GD']), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$request->input('name')])]);        } catch (\Throwable $e) {
+          return \Response::json(['redirect_url' => Route('testGuard.gd.rubric', ['rapa_schedule_details_id' => $ra_scdtls_id]), 'status' => 'true', 'success'=> trans('flash.Added',['module'=>'GD']), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$request->input('name')])]);        
+        
+        } catch (\Throwable $e) {
           DB::rollback();
           \Log::error('Error in create method: ' . $e->getMessage());
           return response()->json(['error' => 'An error occurred while creating exam configuration.']);

@@ -164,7 +164,7 @@ class ExamSeriesController extends Controller
                 $this->data->application_end_at = Carbon::parse($request->application_end_at);
                 $this->data->exam_start_date = Carbon::parse($request->exam_start_date);
                 $this->data->exam_end_date = Carbon::parse($request->exam_end_date);
-                $this->data->client_id = Auth::user()->id;
+                $this->data->client_id = Auth::user()->client_id;
                 $this->data->created_by = Auth::user()->id;
 
                 $this->data->save();
@@ -212,7 +212,7 @@ class ExamSeriesController extends Controller
                 $this->data->application_end_at = Carbon::parse($request->application_end_at . ' ' . $request->application_end_time);
                 $this->data->exam_start_date = Carbon::parse($request->exam_start_date . ' ' . $request->exam_start_time);
                 $this->data->exam_end_date = Carbon::parse($request->exam_end_date . ' ' . $request->exam_end_time);
-                $this->data->client_id = Auth::user()->id;
+                $this->data->client_id = Auth::user()->client_id;
                 $this->data->updated_by = Auth::user()->id;
 
                 $this->data->save();
