@@ -1522,40 +1522,26 @@ class StudentController extends Controller
 //dd($user->university_program_id);
 
 
-        $program_id = $user->university_program_id;
+        $university_program_id = $user->university_program_id;
 
-        $query = DB::table('adm_mst_courses as mc')
-        ->leftJoin('adm_mst_university_program_course as upc', function($join) use ($program_id) {
-            $join->on('upc.mst_courses_id', '=', 'mc.mst_courses_id')
-                ->where('upc.university_program_id', '=', $program_id);
-        })
-        ->leftJoin('adm_mst_university_program as up', function($join) use ($program_id) {
-            $join->on('up.university_program_id', '=', 'upc.university_program_id')
-                ->where('up.university_program_id', '=', $program_id);
-        })
-        ->whereNull('upc.mst_courses_id')
-        ->where('mc.client_id', '=', Auth::user()->client_id)
-        ->where('mc.is_deleted', '!=', 'y')
-        ->when(isset($parentChildAccount) && !empty($parentChildAccount), function($query) use ($parentChildAccount) {
-            $query->whereIn('mc.academic_struct_id', $parentChildAccount);
+        $sql = DB::table('adm_mst_university_program_course as upc');
+        $sql = $sql->Join('adm_mst_courses as mc', 'mc.mst_courses_id', 'upc.mst_courses_id');
+        $sql = $sql->Join('courses as c', 'c.mst_courses_id', 'upc.mst_courses_id');
+
+
+        $sql = $sql->leftJoin('adm_tran_course_student as cs', function($join) use ($id) {
+        $join->on('cs.course_id', '=', 'c.id')
+             ->where('cs.user_id', '=', $id)
+             ->where('cs.client_id', '=', Auth::user()->client_id);
         });
+        $sql = $sql->whereNull('cs.course_student_id');
+        $sql = $sql->where('upc.university_program_id', $university_program_id);
+        $sql = $sql->select('mc.mst_courses_id', 'mc.course_name','c.id as course_id');
+        $course_list = $sql->get();
 
-        if($request->course_name){
-          $query = $query->where('mc.course_name', 'like', '%'.$request->course_name.'%');
-          $this->data['course_name'] = $request->course_name;        
-        }
-
-        if($request->code){
-          $query = $query->where('mc.course_code', 'like', '%'.$request->code.'%');
-          $this->data['code'] = $request->code;
-        }
-
-        $query = $query->groupBy('mc.mst_courses_id')
-        ->select('mc.*', 'mc.mst_courses_id', 'mc.course_name as course_name', 'mc.course_code')
-        ->get();
-
-
-
+        
+        $this->data['course_list'] = $course_list;
+        $this->data['university_program_id'] = $university_program_id;
 
         $this->data['row'] = $user; 
         $account_role = AcademicStructureUserRoleModel::join('roles','roles.id','adm_trn_academic_structure_user_role.role_id')

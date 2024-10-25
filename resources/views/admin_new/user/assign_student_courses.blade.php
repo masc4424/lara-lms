@@ -118,7 +118,41 @@
                 <div class="col-12 mb-4">
 
 
-                    sdaf
+                    @if(!empty($course_list))
+                    <div class="demo-inline-spacing mt-3">
+                    {{--  <div class="form-check form-check-primary mt-1">
+                        <input class="form-check-input all_check"  type="checkbox" id="all_check">
+                        <label class="form-check-label" for="all_check"> Check All </label>
+                      </div> !--}}
+                      <form method="post" id="validation-form" name="Frm" action="" onsubmit="validateDropdownsBeforeSubmit(event)">
+                        {{ csrf_field() }}
+                        <input type="hidden" name="university_program_id" id="university_program_id" value="{{$university_program_id}}">
+                        <div class="list-group" id="courseCheck">
+                          @foreach($course_list as $course)
+                          <div class="list-group-item list-group-item-action d-flex align-items-center cursor-pointer">
+                            <div class="w-100">
+                              <div class="d-flex justify-content-between">
+                                <div class="form-check form-check-primary mt-1">
+                                  <input class="form-check-input checkbox"  type="checkbox" value="{{$course->mst_courses_id}}" name="mst_courses_id[]" id="customCheckPrimary{{$course->mst_courses_id}}" data-coursetitle="{{$course->course_name}}">
+                                  <label class="form-check-label" for="customCheckPrimary{{$course->mst_courses_id}}"> {{$course->course_name}} </label> - 
+                                  
+                                  
+
+                                </div>
+                                <div class="add-btn w-25">
+                                  
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                          @endforeach
+                        </div>
+                        <button type="submit" id="submitbutton" class="btn btn-primary mt-2">Assign</button>
+                      </form>
+                    </div>
+                    @else
+                    <p class="card-text text-center">No new course found</p>
+                    @endif
 
                 </div>
               </div>
