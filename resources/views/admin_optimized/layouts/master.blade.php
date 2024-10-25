@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+@php
+  $language = Session::get('changed_language'); //or 'english' //set the system language
+  $rtl = array('ar','he','ur', 'arc', 'az', 'dv', 'ku', 'fa'); //make a list of rtl languages
+  $met = App\Setting::first();
+  $client_info = App\ClientModel::getPerInfo();
+@endphp
+
+<html lang="en" class="light-style layout-navbar-fixed @if(View::hasSection('hasCollapsedMenu')) @yield('hasCollapsedMenu') @endif layout-menu-fixed" @if (in_array($language,$rtl)) dir="rtl" @endif data-theme="1" data-assets-path='{{asset(theme)}}' data-template="vertical-menu-template-no-customizer">
+  <head>
+    <meta name="csrf-token" content="{{csrf_token()}}">
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0" />
+    <title>@yield('title') | {{ $project_title }}</title>
+    <meta name="description" content="{{ $met->meta_data_desc }}">
+    <meta name="keywords" content="{{ $met->meta_data_keyword }}">
+    <!-- Favicon -->
+    <link rel="icon" type="image/icon" href="@if($client_info->fav_icon && App\Helpers\ImageHelper::file_exists_check('client_logo/'.$client_info->fav_icon)) {{ AWS_PATH_SHOW }}/client_logo/{{$client_info->fav_icon}} @else {{ url('images/logo/'.$gsetting->favicon) }} @endif"> <!-- favicon-icon -->
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600;1,700&ampdisplay=swap" rel="stylesheet" />
+    <!-- Icons -->
+    <link rel="stylesheet" href='{{asset(theme."assets/vendor/fonts/fontawesome.min.css")}}' />
+    <link rel="stylesheet" href='{{asset(theme."assets/vendor/fonts/tabler-icons.min.css")}}' />
+    <link rel="stylesheet" href='{{asset(theme."assets/vendor/fonts/flag-icons.min.css")}}' />
+    <!-- Core CSS -->
+    <link rel="stylesheet" href='{{asset(theme."assets/vendor/css/rtl/core.min.css")}}' /> 
+    <link rel="stylesheet" href='{{asset(theme."assets/vendor/css/rtl/theme-default.min.css")}}' />
+    <!-- Vendors CSS -->
+    <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/node-waves/node-waves.min.css")}}' />
+    <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/perfect-scrollbar/perfect-scrollbar.min.css")}}' />
+    <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/typeahead-js/typeahead.min.css")}}' />
+    <link rel="stylesheet" href='{{asset(theme."assets/css/demo.css?v=".RELEASE_VERSION)}}'>
+    @yield('stylesheets')
+    <!-- Helpers -->
+    <script src='{{asset(theme."assets/vendor/js/helpers.min.js")}}'></script>
+    <!--! Template customizer & Theme config files MUST be included after core stylesheets and helpers.js in the <head> section -->
+    <!--? Config:  Mandatory theme config file contain global vars & default theme options, Set your preferred theme option in this file.  -->
+    <script src='{{asset(theme."assets/js/config.js")}}'></script>
+  </head>
+  <body>
+    <!-- Layout wrapper -->
+    <div class="layout-wrapper layout-content-navbar">
+      <div class="layout-container">
+        <!-- Menu -->
+        <aside id="layout-menu" class="layout-menu menu-vertical menu bg-menu-theme">
+          <div class="app-brand demo mt-4 mb-4">
+            <a href="{{ route('admin.index') }}" class="app-brand-link">
+              <span class="app-brand-logo demo">
+                <img title="{{ $project_title }}" src="@if($client_info->logomark && App\Helpers\ImageHelper::file_exists_check('client_logo/'.$client_info->logomark)) {{ AWS_PATH_SHOW }}/client_logo/{{$client_info->logomark }} @else {{ url('images/logo/'.$gsetting->logomark) }} @endif" alt="{{ $project_title }}"/>
+              </span>
+              <span class="app-brand-img demo menu-text fw-bold logo-img-container"><img title="{{ $project_title }}" src="@if($client_info->logo_2  && App\Helpers\ImageHelper::file_exists_check('client_logo/'.$client_info->logo_2)) {{ AWS_PATH_SHOW }}/client_logo/{{$client_info->logo_2}} @else {{ url('images/logo/'.$gsetting->logo_2) }} @endif" alt="{{ $project_title }}" /></span>
+            </a>
+
+            <a href="javascript:void(0);" class="layout-menu-toggle menu-link text-large ms-auto">
+              <i class="ti menu-toggle-icon d-none d-xl-block ti-sm align-middle"></i>
+              <i class="ti ti-x d-block d-xl-none ti-sm align-middle"></i>
+            </a>
+          </div>
+
+          <!-- <div class="menu-inner-shadow"></div> -->
+
+          <!-- Left side column. contains the logo and sidebar -->
+          @include(view_admin.'.layouts.sidebar')
+        </aside>
+        <!-- / Menu -->
+        <!-- Layout container -->
+        <div class="layout-page">
+          <!-- Navbar -->
+
+          <nav
+            class="layout-navbar container-xxl navbar navbar-expand-xl navbar-detached align-items-center bg-navbar-theme"
+            id="layout-navbar">
+            <div class="layout-menu-toggle navbar-nav align-items-xl-center me-3 me-xl-0 d-xl-none">
+              <a class="nav-item nav-link px-0 me-xl-4" href="javascript:void(0)">
+                <i class="ti ti-menu-2 ti-sm"></i>
+              </a>
+            </div>
+
+            <div class="navbar-nav-right d-flex align-items-center" id="navbar-collapse">
+              <!-- Search -->
+              <div class="navbar-nav align-items-center">
+                <div class="nav-item navbar-search-wrapper mb-0">
+                  <a class="nav-item nav-link search-toggler d-flex align-items-center px-0 header-master-search" href="javascript:void(0);">
+                    <i class="ti ti-search ti-md me-2"></i>
+                    <span class="d-none d-md-inline-block text-muted">Search ...</span>
+                  </a>
+                </div>
+              </div>
+              <!-- /Search -->
+
+              <div class="ms-auto">
+                @php
+                $roll = getUserRolll();
+                @endphp
+                @if($roll)
+                <ul class="navbar-nav flex-row align-items-center roll-nav">
+                    <a class="btn  btn-outline-primary waves-effect" href="javascript:void(0);" data-bs-toggle="dropdown">
+                      {{ \Illuminate\Support\Str::limit(session('current_academic_struct'), 10) }} 
+                      &bull; 
+                      {{ \Illuminate\Support\Str::limit(session('current_role'), 10) }} 
+                      <i class="fas fa-chevron-down" style="margin-left: 5px;"></i>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end roll-nav-dropdown">
+                    @php
+                    $cou = 0;
+                    @endphp               
+                        @foreach($roll as $roll_val)
+                        @php
+                        $cou++;
+                        @endphp                     
+                          <li>
+                            <a class="dropdown-item" href="{{route('role.updateUserLastlogin',$roll_val->academic_structure_user_role_id)}}">
+                              <span class="align-middle">
+                                {{ \Illuminate\Support\Str::limit($roll_val->ac_name, 30, '...') . ' - ' . \Illuminate\Support\Str::limit($roll_val->role_name, 30, '...') }}
+                              </span>
+                            </a>
+                          </li>
+                          @if(count($roll) > 1)
+                            @if($cou < count($roll))
+                              <li>
+                                <div class="dropdown-divider"></div>
+                              </li>
+                              @endif
+                          @endif
+                        @endforeach
+                    </ul>
+                </ul>
+                @endif               
+                <ul class="navbar-nav flex-row align-items-center">
+                  <!-- Notification -->
+
+                  @php 
+
+                  $notifications = notificationTray();
+                  @endphp
+                  <li class="nav-item ">
+                    <a class="nav-link" href="{{route('faq.list')}}" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Help">
+                      <i class="ti ti-help ti-md"></i>
+                    </a>
+                  </li>
+                  <li class="nav-item dropdown-notifications navbar-dropdown dropdown me-3 me-xl-1">
+                    <a
+                      class="nav-link dropdown-toggle hide-arrow"
+                      href="javascript:void(0);"
+                      data-bs-toggle="dropdown"
+                      data-bs-auto-close="outside"
+                      aria-expanded="false">
+                      <i class="ti ti-bell ti-md"></i>
+                      <span class="badge bg-danger rounded-pill badge-notifications">{{$notifications['total_new_notification']}}</span>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end py-0">
+                      <li class="dropdown-menu-header border-bottom">
+                        <div class="dropdown-header d-flex align-items-center py-3">
+                        <i class="ti ti-notification fs-3"></i>&nbsp;
+                          <h5 class="text-body mb-0 me-auto">Notification</h5>
+                          <a
+                            href="javascript:void(0)"
+                            class="dropdown-notifications-all text-body"
+                            data-bs-toggle="tooltip"
+                            data-bs-placement="top"
+                            title="New Notification"
+                            ><span class="badge bg-label-primary fs-6">{{$notifications['total_new_notification']}} New</span></a>
+                        </div>
+                      </li>
+                      <li class="dropdown-notifications-list scrollable-container">
+                        <ul class="list-group list-group-flush">
+                          @if(isset($notifications['new_notification']) && !empty($notifications['new_notification']))
+                          @foreach($notifications['new_notification'] as $notification)
+
+                          @php
+                          $msg_body = strip_tags($notification->msg_body);
+                          $limit = 50;
+                          if (strlen($msg_body) > 50) {
+                            $msg_body = substr($msg_body, 0, $limit) . '...';
+                          }
+                          $previousDateTime = $notification->created_at;
+                          // Create DateTime objects
+                          $currentDateTime = new DateTime();
+                          $previousDateTime = new DateTime($previousDateTime);
+
+                          // Calculate the difference
+                          $interval = $currentDateTime->diff($previousDateTime);
+
+                          // Convert the difference to hours and minutes
+                          $hours = $interval->days * 24 + $interval->h;
+                          $minutes = $interval->i;
+                          $totalHours = $hours + ($minutes / 60);
+
+                          @endphp
+                          
+                          <li class="list-group-item list-group-item-action dropdown-notifications-item">
+                            <div class="d-flex">
+                              <div class="flex-shrink-0 me-3">
+                                <div class="avatar">
+                                  @if($notification->user_img != null && $notification->user_img !='' && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$notification->user_img))
+                                  <img src='{{AWS_PATH_SHOW}}/profile_img/{{$notification->user_img}}' alt class="h-auto rounded-circle" />
+                                  @else
+                                  <img src='{{ Avatar::create($notification->full_name)->toBase64() }}' alt class="rounded-circle" />
+                                  @endif
+                                </div>
+                                
+                              </div>
+                              <a href="{{route('notification.inbox_view', $notification->notification_message_id)}}" class="text-body" >
+                              <div class="flex-grow-1">
+                                <h6 class="mb-1">{{$notification->msg_title}} 🎉</h6>
+                                <p class="mb-0">{!! $msg_body !!}</p>
+                                <small class="text-muted">{{$hours}}h {{$minutes}}m ago</small>
+                              </div>
+                              </a>
+                             
+                            </div>
+                          </li>
+                          @endforeach
+                          @endif
+
+
+                        </ul>
+                      </li>
+                      <li class="dropdown-menu-footer border-top">
+                      <a href="{{route('notification.inbox')}}"
+                        class=" btn btn-primary dropdown-item d-flex justify-content-center text-white p-2 h-px-40 mb-1 align-items-center">
+                        View all notifications
+                      </a>
+                      </li>
+                    </ul>
+                  </li>
+                  
+                  <!--/ Notification -->
+
+                  <!-- User -->
+                  <li class="nav-item navbar-dropdown dropdown-user dropdown">
+                    <a class="nav-link dropdown-toggle hide-arrow" href="javascript:void(0);" data-bs-toggle="dropdown">
+                      <div class="avatar avatar-online">
+                        @if(Auth::User()['user_img'] != null && Auth::User()['user_img'] !='' && App\Helpers\ImageHelper::file_exists_check('profile_img/'.Auth::user()['user_img']))
+                        <img src='{{AWS_PATH_SHOW}}/profile_img/{{Auth::User()["user_img"]}}' alt class="rounded-circle" />
+                        @else
+                        <img src='{{ Avatar::create(Auth::User()["short_name"])->toBase64() }}' alt class="rounded-circle" />
+                        @endif
+                      </div>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                      <li>
+                        <a class="dropdown-item" href="{{route('user.my_profile')}}">
+                          <div class="d-flex">
+                            <div class="flex-shrink-0 me-3">
+                              <div class="avatar avatar-online">
+                                @if(Auth::User()['user_img'] != null && Auth::User()['user_img'] !='' && App\Helpers\ImageHelper::file_exists_check('profile_img/'.Auth::user()['user_img']))
+                                <img src='{{AWS_PATH_SHOW}}/profile_img/{{Auth::User()["user_img"]}}' alt class="rounded-circle" />
+                                @else
+                                <img src='{{ Avatar::create(Auth::User()["short_name"])->toBase64() }}' alt class="rounded-circle" />
+                                @endif
+                              </div>
+                            </div>
+                            <div class="flex-grow-1">
+                              <span class="fw-medium d-block">{{Auth::User()['full_name']}}</span>
+                              <small class="text-muted">{{session('current_role')}}</small>
+                            </div>
+                          </div>
+                        </a>
+                      </li>
+                      <li>
+                        <div class="dropdown-divider"></div>
+                      </li>
+                      <li>
+                        <a class="dropdown-item" href="{{route('user.my_profile')}}">
+                          <i class="ti ti-user-check me-2 ti-sm"></i>
+                          <span class="align-middle">My Profile</span>
+                        </a>
+                      </li>
+                      <li>
+                        <a class="dropdown-item" href="{{route('user.my_security')}}">
+                          <i class="ti ti-lock me-2 ti-sm"></i>
+                          <span class="align-middle">Security</span>
+                        </a>
+                      </li>
+                      <li>
+                        <a class="dropdown-item" href="{{route('faq.list')}}">
+                          <i class="ti ti-help me-2"></i>
+                          <span class="align-middle">Support & FAQs</span>
+                        </a>
+                      </li>
+                      <li>
+                        <div class="dropdown-divider"></div>
+                      </li>
+                      <li>
+                        <a class="dropdown-item" href="{{ route('logout') }}" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
+                          <i class="ti ti-logout me-2 ti-sm"></i>
+                          <span class="align-middle">Log Out</span>
+                        </a>
+                        <form id="logout-form" action="{{ route('logout') }}" method="POST">
+                          @csrf
+                        </form>
+                      </li>
+                    </ul>
+                  </li>
+                  <li>
+                   {{-- <a class="dropdown-item" href="{{route('chat')}}"> !--}}
+                    <a class="dropdown-item" href="{{route('chat')}}">
+                      <i class="menu-icon tf-icons ti ti-messages"></i>
+                    </a>
+                  <li>
+                  <!--/ User -->
+                </ul>
+              </div>
+              
+            </div>
+
+            <!-- Search Small Screens -->
+            <div class="navbar-search-wrapper search-input-wrapper d-none">
+              <input
+                type="text"
+                class="form-control search-input container-xxl border-0"
+                placeholder="Search..."
+                aria-label="Search..." />
+              <i class="ti ti-x ti-sm search-toggler cursor-pointer"></i>
+            </div>
+          </nav>
+
+          <!-- / Navbar -->
+
+          <!-- Content wrapper -->
+          <div class="content-wrapper">
+            <!-- Content -->
+            <div class="container-xxl flex-grow-1 container-p-y">
+
+              @if(View::hasSection('title'))
+              <nav aria-label="breadcrumb" class="dashboard-hide">
+                <ol class="breadcrumb">
+                  <li class="breadcrumb-item">
+                    <a href="{{route('admin.index')}}">Home</a>
+                  </li>
+                  @if(View::hasSection('parent_title'))
+                  <li class="breadcrumb-item">
+                    <a href="@yield('parent_url')" class="text-black">@yield('parent_title')</a>
+                  </li>
+                  @elseif(View::hasSection('breadcrumbs'))
+                    @yield('breadcrumbs')
+                  @endif
+                  <li class="breadcrumb-item active">@yield('title')</li>
+                </ol>
+              </nav>
+              @endif
+              <!-- Main content -->
+                @yield('body')
+              <!-- Main content end-->
+              <div class="modal fade" id="backDropModal" data-id="commonModal" data-bs-backdrop="static" tabindex="-1" style="display: none;" aria-hidden="true">
+                <div class="modal-dialog modal-lg modal-dialog-centered">
+                  <form class="modal-content" id="validation-form" method="post" action="" enctype="multipart/form-data">
+                    {{ csrf_field() }}
+                    <div class="modal-header justify-content-center">
+                      <h5 class="modal-title text-center" id="backDropModalTitle"></h5>
+                      <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                      
+                    </div>
+                    <div class="modal-footer justify-content-center">
+                      <button type="submit" class="btn btn-primary waves-effect waves-light">{{ __('adminstaticword.Submit') }}</button>
+                      <button type="button" class="btn btn-label-primary waves-effect" data-bs-dismiss="modal">
+                        {{ __('adminstaticword.cancel') }}
+                      </button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+              <div class="modal fade" data-id="firstLoginModal" data-bs-backdrop="static" tabindex="-1" style="display: none;" aria-hidden="true">
+                <div class="modal-dialog modal-lg modal-dialog-centered">
+                  <div class="modal-content">
+                    <div class="modal-header justify-content-center">
+                      <h5 class="modal-title text-center" id="backDropModalTitle"></h5>
+                      <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                      
+                    </div>
+                    <div class="modal-footer justify-content-center">
+                      <a href="{{route('user.switchRoleAccount')}}" class="btn btn-primary waves-effect waves-light">{{ __('adminstaticword.okay') }}</a>
+                      <button type="button" class="btn btn-label-primary waves-effect" data-bs-dismiss="modal">{{ __('adminstaticword.close') }}</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <!-- / Content -->
+
+            <!-- Footer -->
+            <footer class="content-footer footer bg-footer-theme">
+              <div class="container-xxl">
+                <div
+                  class="footer-container d-flex align-items-center justify-content-between py-2 flex-md-row flex-column">
+                  <div>
+                    {{$cpy_txt}}
+                  </div>
+                  <div class="d-none d-lg-inline-block app-brand-img footer">
+                    <a href="https://arivoo.in/" target="__blank">
+                      <img title="{{ $project_title }}" src="{{ url('images/logo/'.$gsetting->footer_logo) }}" alt="{{ $project_title }}" />
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </footer>
+            <!-- / Footer -->
+
+            <div class="content-backdrop fade"></div>
+          </div>
+          <!-- Content wrapper -->
+        </div>
+        <!-- / Layout page -->
+      </div>
+      <!-- Overlay -->
+      <div class="layout-overlay layout-menu-toggle"></div>
+      <!-- Drag Target Area To SlideIn Menu On Small Screens -->
+      <div class="drag-target"></div>
+    </div>
+    <!-- / Layout wrapper -->
+    <!-- Core JS -->
+    <script src='{{asset(theme."assets/vendor/libs/jquery/jquery.min.js")}}'></script>
+    <script src='{{asset(theme."assets/vendor/libs/popper/popper.min.js")}}'></script>
+    <script src='{{asset(theme."assets/vendor/js/bootstrap.min.js")}}'></script>
+    <script src='{{asset(theme."assets/vendor/libs/node-waves/node-waves.min.js")}}'></script>
+    <script src='{{asset(theme."assets/vendor/libs/perfect-scrollbar/perfect-scrollbar.min.js")}}'></script>
+    <script src='{{asset(theme."assets/vendor/libs/hammer/hammer.min.js")}}'></script>
+    <script src='{{asset(theme."assets/vendor/libs/i18n/i18n.min.js")}}'></script>
+    <script src='{{asset(theme."assets/vendor/libs/typeahead-js/typeahead.min.js")}}'></script>
+    <script src='{{asset(theme."assets/vendor/js/menu.min.js")}}'></script>
+    <!-- endbuild -->
+
+    <!-- Vendors JS -->
+    <script src='{{asset(theme."assets/vendor/libs/jquery-validation/jquery.validate.min.js")}}'></script>
+    <script src='{{asset(theme."assets/vendor/libs/jquery-validation/additional-methods.min.js")}}'></script>
+    @yield('scriptsLib')
+    <!-- Main JS -->
+    <script>
+      var matheditor_enable = '{{$met->matheditor_enable}}';
+      var APP_URL = {!! json_encode(url('/')) !!};
+      var APP_ROUTES = {
+        'accountLevel': '{{ route("academic_structure.level.index","id") }}',
+      };
+      var maxFileUploadSize = {{MAX_FILE_UPLOAD_SIZE}};
+    </script>
+    <script src='{{asset(theme."assets/js/main.js?v=".RELEASE_VERSION)}}'></script>
+    @yield('scripts')
+  </body>
+</html>
