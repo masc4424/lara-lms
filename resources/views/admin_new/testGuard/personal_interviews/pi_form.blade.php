@@ -31,7 +31,7 @@
   </div>
 </div>
 
-<form id="validation-form" method="post" action="{{ route('testGuard.create') }}">
+<form id="validation-form" method="post" action="{{ route('testGuard.personal_interview.create', ['rapa_sc_id' => $ra_schedule_id, 'rapa_scdetails_id' => $ra_scdtls_id, 'type' => $type]) }}">
 	{{csrf_field()}} 	
 	<div id="wizard-validation" class="bs-stepper linear">
 		<div class="bs-stepper-header">
@@ -64,11 +64,11 @@
 							<div class="col-md-12">
 								<div class="form-group mb-3" id="exam_config_type_container">
 									<div class="form-check form-check-inline">
-										<input class="form-check-input" type="radio" name="exam_config_type" id="inlineRadio1" value="M" checked>
+										<input class="form-check-input" type="radio" name="exam_config_type" id="inlineRadio1" value="online" checked>
 										<label class="form-check-label" for="inlineRadio1">Online <i class="ti ti-info-circle"></i></label>
 									</div>
 									<div class="form-check form-check-inline">
-										<input class="form-check-input" type="radio" name="exam_config_type" id="inlineRadio2" value="FT">
+										<input class="form-check-input" type="radio" name="exam_config_type" id="inlineRadio2" value="offline">
 										<label class="form-check-label" for="inlineRadio2">Offline <i class="ti ti-info-circle"></i></label>
 									</div>
 								</div>
@@ -99,8 +99,8 @@
 
                 <div class="col-md-6">
                   <div class="form-group mb-3">
-                    <label class="form-label" for="break">Break between PIs (mins)<span class="text-danger">*</span></label>
-                    <input type="number" name="break" value="" class="form-control" placeholder="00:00" step="=2" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)" required>
+                    <label class="form-label" for="break_between_pls_gd">Break between PIs (mins)<span class="text-danger">*</span></label>
+                    <input type="number" name="break_between_pls_gd" value="" class="form-control" placeholder="00:00" step="=2" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)" required>
                   </div>
                 </div>
               </div>
@@ -111,51 +111,15 @@
 			</div>
 		</div>
 	</div>
-	
-	<div id="exam_configuration"></div>
+
+	<div class="col-12">
+		<button type="submit" class="btn btn-primary mt-3 waves-effect waves-light float-end">Proceed to add rubrics</button>
+		<button type="reset" class="btn btn-label-primary border-primary bg-transparent cancel-subscription me-2 mt-3 waves-effect float-end">Clear All</button>
+	</div>
+
 </form>
 @endsection
+
 @section('scripts')
-<script type="text/javascript">
-var route_template = "{{route('exam_setup.template')}}?";
-var route_exam_config = '{!! $exam_config_ajax_url !!}';
-
-$('.online_off_line_exam').on('change',function(){
-
-	var online_off_line_exam = $(this).val();
-
-	if(online_off_line_exam == 'off')
-	{
-		$('.online_off_line').hide();
-	}
-	else
-	{
-		$('.online_off_line').show();
-	}
-
-	getConfigurationData();
-	
-});
-
-
-function offlinehideShow()
-{
-
-	var online_off_line_exam = $('input[name="exam_method"]:checked').val();
-
-	console.log(online_off_line_exam);
-
-
-	if(online_off_line_exam == 'off')
-	{
-		$('.online_off_line').hide();
-	}
-	else
-	{
-		$('.online_off_line').show();
-	}
-	
-}
-</script>
-<script src='{{asset(theme."assets/page/testguard_exam_configuration.js?v=".time())}}'></script>
-@endsection  
+<script src='{{asset(theme."assets/page/pi_form.js?v=".time())}}'></script>
+@endsection

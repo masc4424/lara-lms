@@ -75,7 +75,7 @@
   </div>
 </div>
 
-<form id="validation-form" method="post" action="{{ route('testGuard.create') }}">
+<form id="validation-form" method="post" action="{{ route('testGuard.gd.rubric.create' , ['rapa_schedule_details_id' => $rapa_schedule_details_id])}}">
 	{{csrf_field()}}
 	<div id="wizard-validation" class="bs-stepper linear">
 		<div class="bs-stepper-header">

@@ -660,8 +660,14 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
             });
 
             Route::prefix('personal_interview')->group(function (){
-                Route::any('/create','PersonalInterviewController@create')->name('testGuard.personal_interview.create');
-                Route::any('/create_rubrics','PersonalInterviewController@create_rubrics')->name('testGuard.personal_interview.create_rubrics');
+                Route::any('/create/{rapa_sc_id}/{rapa_scdetails_id}/{type}','PersonalInterviewController@create')->name('testGuard.personal_interview.create');
+                
+                Route::prefix('rubric')->group(function (){
+                    Route::get('/{rapa_schedule_details_id}','PersonalInterviewController@rubric')->name('testGuard.pi.rubric');
+                    Route::any('/create/{rapa_schedule_details_id}','PersonalInterviewController@rubric_create')->name('testGuard.pi.rubric.create');   
+                    Route::any('/edit/{id}','PersonalInterviewController@rubric_update')->name('testGuard.pi.rubric.update'); 
+                    Route::any('/delete/{id}','PersonalInterviewController@rubric_delete')->name('testGuard.pi.rubric.delete');    
+                }); 
                 Route::get('/assign_student','PersonalInterviewController@assign_student')->name('testGuard.personal_interview.assign_student');
                 Route::get('/panel','PersonalInterviewController@panel')->name('testGuard.personal_interview.panel');
                 Route::any('/student','PersonalInterviewController@student')->name('testGuard.personal_interview.student');

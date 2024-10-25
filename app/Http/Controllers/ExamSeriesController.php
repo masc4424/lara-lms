@@ -5077,7 +5077,7 @@ ON
             $redirect_url = route('testGuard.exam_series.assessment.create',['rapa_sc_id' => $sc_id, 'rapa_scdetails_id' => $schedule_dtls_id, 'type' => $ins_date['rpa_ra_type']]);
           }
           else if($exam_type->code == 'PI'){ // Change this below url 
-            $redirect_url = route('testGuard.exam_series.assessment.create',['rapa_sc_id' => $sc_id, 'rapa_scdetails_id' => $schedule_dtls_id, 'type' => $ins_date['rpa_ra_type']]);
+            $redirect_url = route('testGuard.personal_interview.create',['rapa_sc_id' => $sc_id, 'rapa_scdetails_id' => $schedule_dtls_id, 'type' => $ins_date['rpa_ra_type']]);
           }
 
           else if($exam_type->code == 'GD'){ // Change this below url 
