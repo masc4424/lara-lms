@@ -65,6 +65,18 @@
           <p>Please select the type of this exam</p>
 					<div class="card border mb-3">
 						<div class="card-body">
+							<div class="col-md-12">
+								<div class="form-group mb-3" id="exam_config_type_container">
+									<div class="form-check form-check-inline">
+										<input class="form-check-input" type="radio" name="exam_config_type" id="inlineRadio1" value="online" checked>
+										<label class="form-check-label" for="inlineRadio1">Online <i class="ti ti-info-circle"></i></label>
+									</div>
+									<div class="form-check form-check-inline">
+										<input class="form-check-input" type="radio" name="exam_config_type" id="inlineRadio2" value="offline">
+										<label class="form-check-label" for="inlineRadio2">Offline <i class="ti ti-info-circle"></i></label>
+									</div>
+								</div>
+							</div>
 							<div class="row">
 								<div class="col-md-12">
 									<div class="form-group mb-3">
