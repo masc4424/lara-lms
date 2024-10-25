@@ -133,7 +133,9 @@ class ExamSeriesController extends Controller
         ->rawColumns(['assessments','action','application_start_on','schedule'])
         ->make(true);
     } else {
-      return view(view_admin . '.testGuard.exam_series.index');
+      $rapa = RapaScheduleModel::all();
+      $this->data['rapa'] = $rapa;
+      return view(view_admin . '.testGuard.exam_series.index', $this->data);
     }
   }
 
