@@ -81,7 +81,7 @@ class RapaExamController extends Controller
 
   public function assessment(Request $request, $rapa_sc_id = null)
 	{
-    if(!permissionCheck(['testGuard','All Permission']))
+    if(!permissionCheck(['testGuard','All Permission'])){
       return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
     }
     $this->data['sc_id'] = $rapa_sc_id;
