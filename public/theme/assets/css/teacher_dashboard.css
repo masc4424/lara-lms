@@ -1,0 +1,18 @@
+.your-class-height {
+  height: 360px;
+}
+
+.your-class-table-height {
+  height: 284px;
+}
+
+.course-img-height {
+  height: 140px !important;
+}
+
+.truncate-task {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 250px;
+}
