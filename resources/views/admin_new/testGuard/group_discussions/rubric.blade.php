@@ -80,7 +80,7 @@
 	<div id="wizard-validation" class="bs-stepper linear">
 		<div class="bs-stepper-header">
 			<div class="step" data-target="#account-details-validation">
-        <a href="">
+        <a href="javascript:void(0);">
           <button type="button" class="step-trigger" aria-selected="true">
             <span class="bs-stepper-circle">1</span>
             <span class="bs-stepper-label mt-1">

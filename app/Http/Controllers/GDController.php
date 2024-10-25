@@ -141,39 +141,19 @@ class GDController extends Controller
     }
   }
 
-  // public function rubric(Request $request, $rapa_schedule_details_id)
-  // {
-  //   $scheduleDetails = RapaScheduleDetailModel::find($ra_pa_schedule_details_id);
-  //   $this->data['scheduleDetails'] = $scheduleDetails;
-
-  //   $rubrics = RubricModel::where('ra_pa_schedule_details_id', $rapa_schedule_details_id)->get();
-
-  //   $this->data['rubrics'] = $rubrics;
-  //   $this->data['rapa_schedule_details_id'] = $rapa_schedule_details_id;
-
-  //   return view(view_admin . '.testGuard.group_discussions.rubric', $this->data);
-  // }
-
   public function rubric(Request $request, $rapa_schedule_details_id)
-{
-    // Using the parameter name as it is
+  {
     $scheduleDetails = RapaScheduleDetailModel::where('ra_pa_schedule_details_id', $rapa_schedule_details_id)->first();
-
-    if (!$scheduleDetails) {
-        // Handle the case where no matching record is found
-        abort(404, "Schedule details not found");
-    }
 
     $this->data['scheduleDetails'] = $scheduleDetails;
 
-    // Ensure the foreign key in the RubricModel matches what's in the database
     $rubrics = RubricModel::where('rapa_schedule_details_id', $rapa_schedule_details_id)->get();
 
     $this->data['rubrics'] = $rubrics;
     $this->data['rapa_schedule_details_id'] = $rapa_schedule_details_id;
 
     return view(view_admin . '.testGuard.group_discussions.rubric', $this->data);
-}
+  }
 
   public function rubric_create(Request $request, $rapa_schedule_details_id)
   {
