@@ -125,7 +125,8 @@ $(function () {
                             buttonsStyling: false
                             }).then(function () {
                                 if (response.success) {
-                                    //window.location = response.redirect_url;
+                                    console.log(1212);
+                                    $("#"+response.change_date).html(response.date);
                                 }
                             });
                         }

@@ -521,6 +521,7 @@ class ExamSeriesController extends Controller
     }
   }
 
+  //code moved - Delete
   public function slot_index(Request $request)
   {
     if ($request->ajax()) {
@@ -563,6 +564,7 @@ class ExamSeriesController extends Controller
     }
   }
 
+   //code moved - Delete
   public function slot_create(Request $request)
   {
       if ($request->isMethod('post')) {
@@ -605,7 +607,7 @@ class ExamSeriesController extends Controller
       }
   }
 
-  public function paper_index(Request $request)
+  public function paper_index(Request $request,  $exam_config_id = null)
   {
     if($request->ajax()) {
       try {
@@ -616,7 +618,9 @@ class ExamSeriesController extends Controller
                 'examination_id',
                 'is_examination_paper_generate'
               )
-              ->where('exam_configuration_id')->get();
+             /* ->selectRaw('CASE WHEN adm_tran_examination.end_at < NOW()
+                                       THEN "complete" else adm_tran_examination.examination_step_complete END AS examination_step_complete')*/
+              ->where('exam_configuration_id', $exam_config_id)->get();
               return DataTables::of($testguard_slot)
                   ->addIndexColumn()
                   ->addColumn('slot', function($row) {
@@ -624,9 +628,18 @@ class ExamSeriesController extends Controller
                     return $name;
                   })
 
+                  // ->addColumn('status', function($row) {
+                  //   return '32/32';
+                  // })
+
                   ->addColumn('action', function($row) {
-                    $btn = '<a href='. route('testGuard.assignQuestionSelection', $row->examination_id).' class="btn btn-primary waves-effect waves-light form-open m-2" data-action="" data-title="">Add questions</a>';
-                    $btn .=   '<a href="'.route("myexams.preprocessing",["slug" => str_slug($row->name),"id" => $row->examination_id]).'")" class="btn btn-secondary waves-effect waves-light form-open m-2">Preview Paper</a>';
+                    $btn = '<a href='. route('testGuard.exam_series.assignQuestionSelection', $row->examination_id).' class="btn btn-primary waves-effect waves-light form-open m-2" data-action="" data-title="">Add questions</a>';
+                    // $btn .= '<a href='. route('myexams.questionPaperTemplate', $row->examination_id).' class="btn btn-secondary waves-effect waves-light form-open m-2" data-action="" data-title="">Preview</a>';
+
+
+                    //$btn .=   '<a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'woa']).'" class="btn btn-secondary waves-effect waves-light form-open m-2">Preview</a>';
+
+                     $btn .=   '<a href="'.route("myexams.preprocessing",["slug" => str_slug($row->name),"id" => $row->examination_id]).'")" class="btn btn-secondary waves-effect waves-light form-open m-2">Preview</a>';
 
                     return $btn;
                   })
@@ -1976,6 +1989,7 @@ class ExamSeriesController extends Controller
 
 
   /*End teacher Assign*/
+  // Code moved -  delete
   public function assignQuestionSelection(Request $request)
   {
     return view(view_admin.'.testGuard.exam_series.question_selection');
@@ -5014,23 +5028,28 @@ ON
     if($type == 'portfolio' && $is_start == 'yes'){
       $this->data['leble'] = "Portfolio Start Date";
       $this->data['name'] = "portfolia_up_date_on";
+      $change_date = 'portfolio_sd';
     }
     elseif($type == 'portfolio' && $is_start == 'no'){
       $this->data['leble'] = "Portfolio End Date";
       $this->data['name'] = "portfolia_cl_date_on";
+      $change_date = 'portfolio_ed';
     }
     elseif($type == 'sos' && $is_start == 'yes'){
       $this->data['leble'] = "SOS Start Date"; 
-        $this->data['name'] = "sop_up_date_on";
+      $this->data['name'] = "sop_up_date_on";
+      $change_date = 'sos_sd';
     }
     elseif($type == 'sos' && $is_start == 'no'){
       $this->data['leble'] = "SOS End Date";
-      $this->data['name']= "sop_cl_date_on"; 
+      $this->data['name']= "sop_cl_date_on";
+      $change_date = 'sos_ed';
     }   
     
     if($request->isMethod('post')) {
       $frm_data = $request->all();
-      $update[$this->data['name']] = date('Y-m-d H:i:s', strtotime($frm_data[$this->data['name']]));
+      $input_data = date('Y-m-d H:i:s', strtotime($frm_data[$this->data['name']]));
+      $update[$this->data['name']] = $input_data;
         DB::beginTransaction();
         try {
          // RapaScheduleModel
@@ -5038,7 +5057,7 @@ ON
         //$result = DB::table('adm_tran_rapa_schedule')->where('rapa_schedule_id', $sc_id)->update($update);
         DB::commit();         
 
-          return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated',['module'=>$request->name]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'date'])]);
+          return \Response::json(['status' => 'true', 'change_date' => $change_date, 'date' => date('d-m-Y', strtotime($input_data)), 'success'=> trans('flash.Updated',['module'=>$request->name]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'date'])]);
         }
         catch(Exception $e) {
           DB::rollback(); 

@@ -609,7 +609,14 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
 
                 
                 Route::get('/exam-configuration','ExamSeriesController@examConfiguationAjax')->name('testGuard.exam_series.examConfiguationAjax');
-                Route::any('/exam-configuration/assign-questionSelection','ExamSeriesController@assignQuestionSelection')->name('testGuard.exam_series.assignQuestionSelection');
+
+                //Route::any('/assign-questionSelection','ExamSeriesController@assignQuestionSelection')->name('testGuard.exam_series.assignQuestionSelection');
+
+                Route::any('/assign-questionSelection/{id}/{cofig_dtail_id?}/{type?}','RapaExamController@assignQuestionSelection')->name('testGuard.exam_series.assignQuestionSelection');
+
+                Route::any('/add-questionSelection/{id}','RapaExamController@addQuestionSelection')->name('testGuard.exam_series.addQuestionSelection');
+
+                Route::any('/remove_exam_question/{id}','RapaExamController@removeExamQuestion')->name('testGuard.exam_series.removeExamQuestion');
                 
                 Route::get('/student_list','ExamSeriesController@student_list')->name('testGuard.exam_series.student_list');
 
@@ -626,7 +633,8 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
                 
                 
                 
-                Route::get('/paper','ExamSeriesController@paper_index')->name('testGuard.exam_series.paper');
+                Route::get('/paper/{exam_xonfig_id}','ExamSeriesController@paper_index')->name('testGuard.exam_series.paper');
+
                 Route::get('/invigilator','ExamSeriesController@invigilator_list')->name('testGuard.exam_series.invigilator');
                 Route::get('/assign_students','ExamSeriesController@assignStudentExam')->name('testGuard.exam_series.assign_students');
                 Route::any('/auto_assign_students','ExamSeriesController@autoassignStudentExam')->name('testGuard.exam_series.auto_assign_students');

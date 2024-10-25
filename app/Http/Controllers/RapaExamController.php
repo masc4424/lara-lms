@@ -85,6 +85,7 @@ class RapaExamController extends Controller
       return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
     }
     $this->data['sc_id'] = $rapa_sc_id;
+    $this->data['rapa_schedule'] = RapaScheduleModel::find($rapa_sc_id);
     if ($request->ajax()) {
         $type = $request->get('type');
 
@@ -107,7 +108,7 @@ class RapaExamController extends Controller
         'adm_mst_examination_configuration.examination_configuration_id',
         'adm_mst_examination_configuration.is_active',
         //DB::raw("SUM(if(aes.student_id,1,0)) AS total_student"),
-        //DB::raw("SUM(IF(e.examination_id,1,0)) AS total_slot"),
+        DB::raw("SUM(IF(e.examination_id,1,0)) AS total_slot"),
         'ret.name as exam_type_name',
         'adm_mst_examination_configuration.proctoring_type',
         
@@ -118,67 +119,88 @@ class RapaExamController extends Controller
         //dd($rpaExam);
         $html = '';
 
-        foreach($rpaExam as $key => $value){
+        if(count($rpaExam) > 0){
           
-          if($value->proctoring_type == "auo"){
-            $proctoring_type = "Online";
-          } else {
-            $proctoring_type = "Centre-Proctored";
-          }
+        
+          foreach($rpaExam as $key => $value){
+            
+            if($value->proctoring_type == "auo"){
+              $proctoring_type = "Online";
+            } else {
+              $proctoring_type = "Centre-Proctored";
+            }
 
-          $slot_url = route('testGuard.exam_series.slots',$value->examination_configuration_id);
-                  
-       
-          $html .= '<div class="card border mb-3">
-              <div class="card-body">
-                <div class="d-flex align-items-center">
-                  <button class="btn btn-label-primary waves-effect waves-light mb-2">'.$value->exam_type_name.'</button>
-                  <button class="btn btn-label-primary waves-effect waves-light ms-2 mb-2">'.$proctoring_type.'</button>
-                  <div class="dropdown ms-auto">
-                    <i class="ti ti-dots" id="dropdownMenuButton" data-bs-toggle="dropdown" aria-expanded="false" style="cursor: pointer;"></i>
+            $slot_url = route('testGuard.exam_series.slots',$value->examination_configuration_id);
+            $paper_url = route('testGuard.exam_series.paper',$value->examination_configuration_id);
+                    
+        
+            $html .= '<div class="card border mb-3">
+                <div class="card-body">
+                  <div class="d-flex align-items-center">
+                    <button class="btn btn-label-primary waves-effect waves-light mb-2">'.$value->exam_type_name.'</button>
+                    <button class="btn btn-label-primary waves-effect waves-light ms-2 mb-2">'.$proctoring_type.'</button>
+                    <div class="dropdown ms-auto">
+                      <i class="ti ti-dots" id="dropdownMenuButton" data-bs-toggle="dropdown" aria-expanded="false" style="cursor: pointer;"></i>
 
-                    <!-- Dropdown Menu -->
-                    <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton">
-                      <li><a class="dropdown-item" href="#">Edit</a></li>
-                      <li><a class="dropdown-item" href="">View Report</a></li>
-                      <li><a class="dropdown-item" href="#">Publish Result</a></li>
-                    </ul>
+                      <!-- Dropdown Menu -->
+                      <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton">
+                        <li><a class="dropdown-item" href="#">Edit</a></li>
+                        <li><a class="dropdown-item" href="">View Report</a></li>
+                        <li><a class="dropdown-item" href="#">Publish Result</a></li>
+                      </ul>
+                    </div>
                   </div>
+
+                  <h5>Aptitude</h5>
+
+                  <table class="datatables-ajax-e table display nowrap">
+                    <thead>
+                      <tr>
+                        <th>Students</th>
+                        <th>Slots</th>
+                        <th>Paper</th>
+                        <th>Invigilator</th>
+                        <th>Status</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <td><a href="" data-title=""> <i class="text-success ti ti-point-filled ti-sm"></i>10928</a></td>';
+
+                       $html .= '<td><a href="'.$slot_url.'" class="btn btn-primary waves-effect waves-light" data-title="Add"> '.$value->total_slot > 0 ? $value->total_slot : "Add".' </a></td>';
+
+                      if($value->total_slot > 0){
+                        $html .= '<td><a href="'.$paper_url.'" class="btn btn-primary waves-effect waves-light" data-title="Add"> Add </a></td>';
+                      } else {
+                        $html .= '<td><a href="javascript::void(0)" class="btn btn-secondary waves-effect waves-light" data-title="Add"> Add </a></td>';
+                      }
+
+
+                      //<td><a href="'.$slot_url.'" class="btn btn-primary waves-effect waves-light" data-title="Add"> Add </a></td>
+                      //<td><a href="'.$paper_url.'" class="btn btn-secondary waves-effect waves-light" data-title="Add"> Add </a></td>
+
+
+                      $html .= '<td><a href="" class="btn btn-secondary waves-effect waves-light" data-title="Add"> Add </a></td>
+                      <td><button class="btn btn-label-success waves-effect waves-light" data-title="Add"> Generated </button></td>
+                    </tbody>
+                  </table>
                 </div>
-
-                <h5>Aptitude</h5>
-
-                <table class="datatables-ajax-e table display nowrap">
-                  <thead>
-                    <tr>
-                      <th>Students</th>
-                      <th>Slots</th>
-                      <th>Paper</th>
-                      <th>Invigilator</th>
-                      <th>Status</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <td><a href="" data-title=""> <i class="text-success ti ti-point-filled ti-sm"></i>10928</a></td>
-                    <td><a href="'.$slot_url.'" class="btn btn-primary waves-effect waves-light" data-title="Add"> Add </a></td>
-                    <td><a href="" class="btn btn-secondary waves-effect waves-light" data-title="Add"> Add </a></td>
-                    <td><a href="" class="btn btn-secondary waves-effect waves-light" data-title="Add"> Add </a></td>
-                    <td><button class="btn btn-label-success waves-effect waves-light" data-title="Add"> Generated </button></td>
-                  </tbody>
-                </table>
-              </div>
-            </div>';
+              </div>';
 
           }
 
-        return response()->json(['html' => $html, 'active_tab' =>"rpa",'status' => 'success']);
+          $status = 'success';
+        } 
+        else {
+          $status = 'error';
+        }
+
+        return response()->json(['html' => $html, 'active_tab' =>"rpa",'status' => $status]);
         
     } 
     else 
     {
-      //$this->data['fetch_url'] = RapaScheduleModel::
+      
       $this->data['assesment_fetch_url'] = route('testGuard.exam_series.assessment',['rapa_sc_id' => $rapa_sc_id, 'type' => "rpa"]);
-      //dd($this->data['fetch_url']);
       return view(view_admin.'.testGuard.exam_series.assessment', $this->data);
     }
 	}
@@ -488,6 +510,9 @@ class RapaExamController extends Controller
         return redirect(Route('testGuard.exam_series.assessment',['rapa_sc_id' => $rapa_sc_id]));
       }
     } else {
+
+      $this->data['schedule_detaisl'] = RapaScheduleDetails::getScheduleDtls($rapa_scdetails_id);
+      //dd($this->data['schedule_detaisl']);
       $this->data['template_list']=ExaminationConfigurationModel::getSelectOption();
       $this->data['exam_name'] = ExaminationNameModel::getClientExaminationName();
       $this->data['exam_type_text'] = __('adminstaticword.exam');
@@ -2334,7 +2359,7 @@ class RapaExamController extends Controller
 	                            <div class="dropdown-menu dropdown-menu-end m-0">
 	                              <a href="javascript:void(0);" class="dropdown-item form-open_question_show" data-action="'.route("ajax.viewQuestion",$row->question_id).'" data-title="'.__('adminstaticword.View').' '.__('adminstaticword.Question').'"><i class="text-primary ti ti-eye"></i> View Question</a>
                                 <div class="dropdown-divider"></div>
-	                              <form class="form-delete" id="form_delete_'.$row->examination_question_id.'" data-title="" action="'.route('testGuard.removeExamQuestion',$row->examination_question_id).'" method="post">
+	                              <form class="form-delete" id="form_delete_'.$row->examination_question_id.'" data-title="" action="'.route('testGuard.exam_series.removeExamQuestion',$row->examination_question_id).'" method="post">
 	                              '.csrf_field().'
 	                              <button type="submit" class="dropdown-item text-danger">Delete</button>
 	                              </form>
@@ -2402,19 +2427,19 @@ class RapaExamController extends Controller
             {
               Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.Examination')]));
               Session::flash('success_details',trans('flash.AddedSuccessfully',['title'=>'Examination']));
-              return redirect(Route('testGuard'));
+              return redirect(Route('testGuard.exam_series'));
             }           
           }
           else
           {
             Session::flash('error',trans('flash.AddErorr'));
-            return redirect(Route('testGuard'));
+            return redirect(Route('testGuard.exam_series'));
           }
       }
       catch(\Throwable  $e){ 
         DB::rollback(); 
         Session::flash('error',trans('flash.AddErorr'));
-        return redirect(Route('testGuard'));
+        return redirect(Route('testGuard.exam_series'));
       }
     }
     $this->data['question_type_option'] = QuestionTypeModel::getSelectOption();
@@ -2449,17 +2474,12 @@ class RapaExamController extends Controller
     $this->data['group_question'] = ExaminationConfigurationDetailsModel::getGroupQuestion($this->data['per_info']->exam_configuration_id,$examination_id);
 
     $this->data['active'] = count($this->data['group_question'][$this->data['examination_configuration_details_id']]) ? 'assing' : 'new';
-    $this->data['dt_ajax_url'] = route('testGuard.assignQuestionSelection',[$examination_id,$examination_configuration_details_id,'assing']);
-    $this->data['dt_ajax_url_new'] = route('testGuard.assignQuestionSelection',[$examination_id,$examination_configuration_details_id,'new']);
-    if($this->data['per_info']->exam_method == "off"){
-      $this->data['examination_id'] = $examination_id;
-      return view(view_admin.'.testGuard.offline_question_paper_create',$this->data);
-    } else {
+    $this->data['dt_ajax_url'] = route('testGuard.exam_series.assignQuestionSelection',[$examination_id,$examination_configuration_details_id,'assing']);
+    $this->data['dt_ajax_url_new'] = route('testGuard.exam_series.assignQuestionSelection',[$examination_id,$examination_configuration_details_id,'new']);
+    
       // For Onlinr Exam Paper Create //
-      return view(view_admin.'.testGuard.question_selection',$this->data);
-    }  
-    
-    
+      return view(view_admin.'.testGuard.exam_series.question_selection',$this->data);
+      
   }
 
   public function addQuestionSelection(Request $request,$examination_configuration_details_id)
@@ -2523,19 +2543,19 @@ class RapaExamController extends Controller
           else
           {
             Session::flash('success',"You have successfuly added question.");
-            return redirect(Route('testGuard.assignQuestionSelection',[$examination_id,$examination_configuration_details_id]));
+            return redirect(Route('testGuard.exam_series.assignQuestionSelection',[$examination_id,$examination_configuration_details_id]));
           }
         }
         else
         {
           Session::flash('error',trans('flash.AddErorr'));
-          return redirect(Route('testGuard.assignQuestionSelection',[$examination_id,$examination_configuration_details_id]));
+          return redirect(Route('testGuard.exam_series.assignQuestionSelection',[$examination_id,$examination_configuration_details_id]));
         }
       }
       catch(\Throwable  $e){
         DB::rollback(); 
         Session::flash('error',trans('flash.AddErorr'));
-        return redirect(Route('testGuard'));
+        return redirect(Route('testGuard.exam_series'));
       }
     }
     else

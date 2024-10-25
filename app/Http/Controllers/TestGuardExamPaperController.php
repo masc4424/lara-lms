@@ -87,7 +87,7 @@ class TestGuardExamPaperController extends Controller
                 'is_examination_paper_generate'
               )
              /* ->selectRaw('CASE WHEN adm_tran_examination.end_at < NOW()
-                                       THEN "complete" else adm_tran_examination.examination_step_complete END AS examination_step_complete')*/
+              THEN "complete" else adm_tran_examination.examination_step_complete END AS examination_step_complete')*/
               ->where('exam_configuration_id', $exam_config_id)->get();
               return DataTables::of($testguard_slot)
                   ->addIndexColumn()
@@ -96,18 +96,11 @@ class TestGuardExamPaperController extends Controller
                     return $name;
                   })
 
-                  // ->addColumn('status', function($row) {
-                  //   return '32/32';
-                  // })
-
                   ->addColumn('action', function($row) {
                     $btn = '<a href='. route('testGuard.assignQuestionSelection', $row->examination_id).' class="btn btn-primary waves-effect waves-light form-open m-2" data-action="" data-title="">Add questions</a>';
-                    // $btn .= '<a href='. route('myexams.questionPaperTemplate', $row->examination_id).' class="btn btn-secondary waves-effect waves-light form-open m-2" data-action="" data-title="">Preview</a>';
+                    
 
-
-                    //$btn .=   '<a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'woa']).'" class="btn btn-secondary waves-effect waves-light form-open m-2">Preview</a>';
-
-                     $btn .=   '<a href="'.route("myexams.preprocessing",["slug" => str_slug($row->name),"id" => $row->examination_id]).'")" class="btn btn-secondary waves-effect waves-light form-open m-2">Preview</a>';
+                    $btn .=   '<a href="'.route("myexams.preprocessing",["slug" => str_slug($row->name),"id" => $row->examination_id]).'")" class="btn btn-secondary waves-effect waves-light form-open m-2">Preview</a>';
 
                     return $btn;
                   })
