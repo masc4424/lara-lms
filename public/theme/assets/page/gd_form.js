@@ -15,7 +15,6 @@ $(function () {
                   if (response.error) {
                       toastr.error(response.error);
                   } else {
-                      loadDT(dt_ajax_table, config);
                       Swal.fire({
                           title: response.success,
                           text: response.success_details,
@@ -26,7 +25,7 @@ $(function () {
                           buttonsStyling: false
                       }).then(function () {
                           if (response.success) {
-                              //window.location = response.redirect_url;
+                              window.location = response.redirect_url;
                           }
                       });
                   }

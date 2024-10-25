@@ -139,7 +139,8 @@ class PersonalInterviewController extends Controller
           $examConfigurationDetailsId[] = ExaminationConfigurationDetailsModel::insertGetId($examConfigurationDetailsData);
         
           DB::commit();
-          return \Response::json(['redirect_url' => Route('testGuard.personal_interview.create_rubrics', ['rapa_schedule_details_id' => $ra_scdtls_id]), 'status' => 'true', 'success'=> trans('flash.Added',['module'=>'PI']), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$request->input('name')])]);        } 
+          return \Response::json(['redirect_url' => Route('testGuard.pi.rubric', ['rapa_schedule_details_id' => $ra_scdtls_id]), 'status' => 'true', 'success'=> trans('flash.Added',['module'=>'PI']), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$request->input('name')])]);        
+        } 
           catch (\Throwable $e) {
           DB::rollback();
           \Log::error('Error in create method: ' . $e->getMessage());
