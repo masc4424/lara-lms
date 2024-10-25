@@ -5,7 +5,6 @@
   $met = App\Setting::first();
   $client_info = App\ClientModel::getPerInfo();
 @endphp
-
 <html lang="en" class="light-style layout-navbar-fixed @if(View::hasSection('hasCollapsedMenu')) @yield('hasCollapsedMenu') @endif layout-menu-fixed" @if (in_array($language,$rtl)) dir="rtl" @endif data-theme="1" data-assets-path='{{asset(theme)}}' data-template="vertical-menu-template-no-customizer">
   <head>
     <meta name="csrf-token" content="{{csrf_token()}}">
@@ -77,15 +76,11 @@
               </span>
               <span class="app-brand-img demo menu-text fw-bold logo-img-container"><img title="{{ $project_title }}" src="@if($client_info->logo_2  && App\Helpers\ImageHelper::file_exists_check('client_logo/'.$client_info->logo_2)) {{ AWS_PATH_SHOW }}/client_logo/{{$client_info->logo_2 }} @else {{ url('images/logo/'.$gsetting->logo_2) }} @endif" alt="{{ $project_title }}" /></span>
             </a>
-
             <a href="javascript:void(0);" class="layout-menu-toggle menu-link text-large ms-auto">
               <i class="ti menu-toggle-icon d-none d-xl-block ti-sm align-middle"></i>
               <i class="ti ti-x d-block d-xl-none ti-sm align-middle"></i>
             </a>
           </div>
-
-          <!-- <div class="menu-inner-shadow"></div> -->
-
           <!-- Left side column. contains the logo and sidebar -->
           @include(view_admin.'.layouts.sidebar')
         </aside>
@@ -93,7 +88,6 @@
         <!-- Layout container -->
         <div class="layout-page">
           <!-- Navbar -->
-
           <nav
             class="layout-navbar container-xxl navbar navbar-expand-xl navbar-detached align-items-center bg-navbar-theme"
             id="layout-navbar">
@@ -102,7 +96,6 @@
                 <i class="ti ti-menu-2 ti-sm"></i>
               </a>
             </div>
-
             <div class="navbar-nav-right d-flex align-items-center" id="navbar-collapse">
               <!-- Search -->
               <div class="navbar-nav align-items-center">
@@ -114,7 +107,6 @@
                 </div>
               </div>
               <!-- /Search -->
-
               <div class="ms-auto">
                 @php
                 $roll = getUserRolll();
@@ -155,9 +147,7 @@
                 @endif               
                 <ul class="navbar-nav flex-row align-items-center">
                   <!-- Notification -->
-
                   @php 
-
                   $notifications = notificationTray();
                   @endphp
                   <li class="nav-item ">
@@ -193,7 +183,6 @@
                         <ul class="list-group list-group-flush">
                           @if(isset($notifications['new_notification']) && !empty($notifications['new_notification']))
                           @foreach($notifications['new_notification'] as $notification)
-
                           @php
                           $msg_body = strip_tags($notification->msg_body);
                           $limit = 50;
@@ -204,17 +193,13 @@
                           // Create DateTime objects
                           $currentDateTime = new DateTime();
                           $previousDateTime = new DateTime($previousDateTime);
-
                           // Calculate the difference
                           $interval = $currentDateTime->diff($previousDateTime);
-
                           // Convert the difference to hours and minutes
                           $hours = $interval->days * 24 + $interval->h;
                           $minutes = $interval->i;
                           $totalHours = $hours + ($minutes / 60);
-
                           @endphp
-                          
                           <li class="list-group-item list-group-item-action dropdown-notifications-item">
                             <div class="d-flex">
                               <div class="flex-shrink-0 me-3">
@@ -224,8 +209,7 @@
                                   @else
                                   <img src='{{ Avatar::create($notification->full_name)->toBase64() }}' alt class="rounded-circle" />
                                   @endif
-                                </div>
-                                
+                                </div>   
                               </div>
                               <a href="{{route('notification.inbox_view', $notification->notification_message_id)}}" class="text-body" >
                               <div class="flex-grow-1">
@@ -233,14 +217,11 @@
                                 <p class="mb-0">{!! $msg_body !!}</p>
                                 <small class="text-muted">{{$hours}}h {{$minutes}}m ago</small>
                               </div>
-                              </a>
-                             
+                              </a>  
                             </div>
                           </li>
                           @endforeach
                           @endif
-
-
                         </ul>
                       </li>
                       <li class="dropdown-menu-footer border-top">
@@ -251,9 +232,7 @@
                       </li>
                     </ul>
                   </li>
-                  
                   <!--/ Notification -->
-
                   <!-- User -->
                   <li class="nav-item navbar-dropdown dropdown-user dropdown">
                     <a class="nav-link dropdown-toggle hide-arrow" href="javascript:void(0);" data-bs-toggle="dropdown">
@@ -321,7 +300,6 @@
                     </ul>
                   </li>
                   <li>
-                   {{-- <a class="dropdown-item" href="{{route('chat')}}"> !--}}
                     <a class="dropdown-item" href="{{route('chat')}}">
                       <i class="menu-icon tf-icons ti ti-messages"></i>
                     </a>
@@ -329,9 +307,7 @@
                   <!--/ User -->
                 </ul>
               </div>
-              
             </div>
-
             <!-- Search Small Screens -->
             <div class="navbar-search-wrapper search-input-wrapper d-none">
               <input
@@ -342,14 +318,11 @@
               <i class="ti ti-x ti-sm search-toggler cursor-pointer"></i>
             </div>
           </nav>
-
           <!-- / Navbar -->
-
           <!-- Content wrapper -->
           <div class="content-wrapper">
             <!-- Content -->
             <div class="container-xxl flex-grow-1 container-p-y">
-
               @if(View::hasSection('title'))
               <nav aria-label="breadcrumb" class="dashboard-hide">
                 <ol class="breadcrumb">
@@ -379,7 +352,6 @@
                       <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
                     <div class="modal-body">
-                      
                     </div>
                     <div class="modal-footer justify-content-center">
                       <button type="submit" class="btn btn-primary waves-effect waves-light">{{ __('adminstaticword.Submit') }}</button>
@@ -409,7 +381,6 @@
               </div>
             </div>
             <!-- / Content -->
-
             <!-- Footer -->
             <footer class="content-footer footer bg-footer-theme">
               <div class="container-xxl">
@@ -427,7 +398,6 @@
               </div>
             </footer>
             <!-- / Footer -->
-
             <div class="content-backdrop fade"></div>
           </div>
           <!-- Content wrapper -->
@@ -451,7 +421,6 @@
     <script src='{{asset(theme."assets/vendor/libs/typeahead-js/typeahead.min.js")}}'></script>
     <script src='{{asset(theme."assets/vendor/js/menu.min.js")}}'></script>
     <!-- endbuild -->
-
     <!-- Vendors JS -->
     <script src='{{asset(theme."assets/vendor/libs/block-ui/block-ui.min.js")}}'></script>
     <script src='{{asset(theme."assets/vendor/libs/apex-charts/apexcharts.min.js")}}'></script>
