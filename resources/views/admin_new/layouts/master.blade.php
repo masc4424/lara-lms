@@ -26,7 +26,7 @@
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/fonts/tabler-icons.min.css")}}' />
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/fonts/flag-icons.min.css")}}' />
     <!-- Core CSS -->
-    <link rel="stylesheet" href='{{asset(theme."assets/vendor/css/rtl/core.css")}}' /> 
+    <link rel="stylesheet" href='{{asset(theme."assets/vendor/css/rtl/core.min.css")}}' /> 
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/css/rtl/theme-default.min.css")}}' />
     <!-- Vendors CSS -->
     <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/node-waves/node-waves.min.css")}}' />
