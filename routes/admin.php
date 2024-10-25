@@ -365,6 +365,9 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
 
           Route::any('/program_details_update/{id}','StudentController@program_details_update')->name('student.program_details_update');
 
+
+          Route::any('assign_student_courses/{id}','StudentController@assign_student_courses')->name('student.assign_student_courses');
+
         });
 
 

@@ -1125,6 +1125,9 @@ class StudentController extends Controller
         $this->data['profile_leftbar'] = view(view_admin.'.user.user_profile_leftbar', $this->data)->render();
 
         $this->data['program_details'] = route('student.program_details', $id);
+
+        $this->data['id'] = $id;
+
         return view(view_admin.'.user.course_details',$this->data);
       
     }
@@ -1458,6 +1461,128 @@ class StudentController extends Controller
 
     return view(view_admin.'.student_report.student_list_view',$this->data);
   }
+
+
+  public function assign_student_courses(Request $request, $id)
+  {
+    $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+
+        /*
+        $program_courses = Course::join('adm_tran_course_student as atcs','courses.id','=','atcs.course_id')
+                        
+                          ->Join('adm_trn_term as term','term.term_id','=','courses.term_id')
+                          
+                          ->join('adm_mst_courses as mc','mc.mst_courses_id','courses.mst_courses_id')
+                          ->join('adm_mst_university_program_course as upc','upc.mst_courses_id','mc.mst_courses_id')
+
+                           ->join('adm_mst_university_program_course_semester as upcs','upcs.university_program_course_id','upc.university_program_course_id')
+
+
+
+
+                          ->Join('adm_mst_university_program as program','program.university_program_id','=','upc.university_program_id')
+
+                          ->join('adm_tran_program_student as ps',function($join){
+                            $join->on('ps.user_id','atcs.user_id')
+                            ->on('atcs.term_id','atcs.term_id')
+                            ->on('program.university_program_id','ps.university_program_id')
+                            ->on('ps.program_id','upcs.program_id');
+
+                          })
+
+                         ->select('courses.id as courses_id','courses.title as course','term.term_id','term.term_name as term','program.university_program_id','program.name as program')
+                         ->where('atcs.user_id', '=' , $id)
+                         ->where('atcs.client_id', '=' , Auth::User()->client_id)
+                         ->get();
+        $data = $program_courses;
+
+
+        $this->data['data'] = array();
+
+
+        foreach($data as $key=>$value)
+        {
+
+          $this->data['data'][$value->term][$value->program][]=$value->course;
+
+
+        }
+        */
+        $user = User::leftJoin('allcountry as conloc','conloc.id','users.country_id')
+            ->leftJoin('adm_tran_academic_struct as as','as.academic_struct_id','users.academic_struct_id')
+            ->leftJoin('adm_tran_program_student as ps','ps.user_id','users.id')
+            ->leftJoin('adm_mst_university_program as up','up.university_program_id','ps.university_program_id')
+            ->leftJoin('adm_mst_program as p','p.program_id','ps.program_id')
+            ->leftJoin('adm_trn_term as t','t.term_id','ps.term_id')
+            ->where('users.id',$id)
+            ->where('ps.is_active','y');  
+            $user = $user->select('users.*','up.name as program_name','p.name as semester_name','as.name as account_name','conloc.nicename as country_name','up.university_program_id')
+                          ->first();
+
+//dd($user->university_program_id);
+
+
+        $program_id = $user->university_program_id;
+
+        $query = DB::table('adm_mst_courses as mc')
+        ->leftJoin('adm_mst_university_program_course as upc', function($join) use ($program_id) {
+            $join->on('upc.mst_courses_id', '=', 'mc.mst_courses_id')
+                ->where('upc.university_program_id', '=', $program_id);
+        })
+        ->leftJoin('adm_mst_university_program as up', function($join) use ($program_id) {
+            $join->on('up.university_program_id', '=', 'upc.university_program_id')
+                ->where('up.university_program_id', '=', $program_id);
+        })
+        ->whereNull('upc.mst_courses_id')
+        ->where('mc.client_id', '=', Auth::user()->client_id)
+        ->where('mc.is_deleted', '!=', 'y')
+        ->when(isset($parentChildAccount) && !empty($parentChildAccount), function($query) use ($parentChildAccount) {
+            $query->whereIn('mc.academic_struct_id', $parentChildAccount);
+        });
+
+        if($request->course_name){
+          $query = $query->where('mc.course_name', 'like', '%'.$request->course_name.'%');
+          $this->data['course_name'] = $request->course_name;        
+        }
+
+        if($request->code){
+          $query = $query->where('mc.course_code', 'like', '%'.$request->code.'%');
+          $this->data['code'] = $request->code;
+        }
+
+        $query = $query->groupBy('mc.mst_courses_id')
+        ->select('mc.*', 'mc.mst_courses_id', 'mc.course_name as course_name', 'mc.course_code')
+        ->get();
+
+
+
+
+        $this->data['row'] = $user; 
+        $account_role = AcademicStructureUserRoleModel::join('roles','roles.id','adm_trn_academic_structure_user_role.role_id')
+                                                  ->leftJoin('adm_trn_client_role as cr', 'cr.client_role_id', '=', 'roles.client_role_id')
+                                                  ->where('adm_trn_academic_structure_user_role.user_id', $id)
+                                                  ->pluck('cr.role_name');
+        $this->data['roles'] = 'N/A';
+        if($account_role) {
+          $this->data['roles'] = implode(', ', $account_role->toArray());
+        }
+        $this->data['title'] = $this->data['row']->full_name;
+        $this->data['parent_title'] = __('adminstaticword.Student');
+        $this->data['route_list'] = route('student.index');
+        $this->data['route_edit'] = route('student.edit', $id);
+        $this->data['route_profile'] = route('student.profile', $id);
+        $this->data['course_details'] = route('student.course_details', $id);
+        $this->data['route_security'] = route('student.security', $id);
+        $this->data['is_student'] = true;
+        $this->data['required_role'] = ($this->data['row']->user_type == 'op') ? true : false;
+        $this->data['profile_leftbar'] = view(view_admin.'.user.user_profile_leftbar', $this->data)->render();
+
+        $this->data['id'] = $id;
+
+        $this->data['program_details'] = route('student.program_details', $id);
+        return view(view_admin.'.user.assign_student_courses',$this->data);
+      
+    }
 
 
 

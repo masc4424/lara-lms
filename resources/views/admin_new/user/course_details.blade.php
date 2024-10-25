@@ -105,7 +105,13 @@
           <div class="card mt-3">
             <div class="card-body">
               <div class="col-12">
-                <h6 class="mt-2 mb-4">{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Details') }}</h6>
+                <div class="d-flex align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
+                  <h6 class="mt-2 mb-4">{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Details') }}</h6>
+
+                  <a href="{{route('student.assign_student_courses',$id)}}" class="btn btn-primary waves-effect waves-light" data-title="{{ __('adminstaticword.Add') }}  {{ __('adminstaticword.Courses') }}">
+                    <i class="ti ti-plus me-1"></i>{{ __('adminstaticword.Add') }}  {{ __('adminstaticword.Courses') }} 
+                  </a>
+                </div>
                 <hr class="mt-2" />
               </div>
               <div class="row">
