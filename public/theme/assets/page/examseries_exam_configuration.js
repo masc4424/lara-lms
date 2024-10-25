@@ -7,6 +7,7 @@ $(function () {
 	loadDateTimePickerDisablePreviousDay();
 	initCkeditor('instruction',285);
 	getConfigurationData();
+
 	// validation
   $.validator.setDefaults({
     submitHandler: function(form){
@@ -41,7 +42,9 @@ $(function () {
               buttonsStyling: false
             }).then(function (result) {
       				if (result.value) {
-      					window.location.href=response.redirect_url;
+								console.log(response.redirect_url);
+								window.location.replace(response.redirect_url);
+      					//window.location.href=response.redirect_url;
       				}
       			});
           }
@@ -222,6 +225,9 @@ function initConfigurationJS()
 
     }
 });
+
+
+
 
 
 $('#select_template').on('change',function(){

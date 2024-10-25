@@ -59,7 +59,7 @@
 <div class="row">
   <div class="col-12">
     <div class="d-flex align-items-sm-start align-items-center justify-content-start flex-md-row flex-column gap-4 mb-3">
-      <a href="{{route('testGuard.exam_series.assessment')}}" class="show-listView"><i class="fas fa-arrow-left"></i></a>
+      <a href="" class="show-listView"><i class="fas fa-arrow-left"></i></a>
       <div>
         <h5 class="mb-1">Slots</h5>
         <h6>Aptitue - RPA, Centre Proctored</h6>
@@ -75,9 +75,9 @@
       <img src="{{ asset('images/default/no_slot.png') }}" alt="No Courses Assigned" class="img-fluid w-20 mb-4">
     </div>
     
-    <a href="" class="btn btn-primary waves-effect waves-light form-open" data-title="Add Slot" data-action="{{route('testGuard.exam_series.slots.create')}}" data-bs-toggle="modal"> 
-        <i class="ti ti-plus me-1"></i> Slot 
-    </a>
+    <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('testGuard.exam_series.slots.create',['exam_xonfig_id' => $exam_config_id])}}" data-title="Add Slots">
+        <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.slots") }}
+      </a>
   </div>
 </div>
 
@@ -85,7 +85,7 @@
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
       <h5 class="card-header">{{__('adminstaticword.slots')}}</h5>
-      <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('testGuard.exam_series.slots.create')}}" data-title="Add Slots">
+      <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('testGuard.exam_series.slots.create',['exam_xonfig_id' => $exam_config_id])}}" data-title="Add Slots">
         <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.slots") }}
       </a>
     </div>
@@ -96,11 +96,11 @@
   <div class="card-datatable table-responsive" data-ajax-url="" data-page="{{__('adminstaticword.slots')}}">
     <table class="datatables-ajax table">
       <thead>
-        <tr>
+         <tr>
           <th>SR. NO.</th>
           <th>{{ __('adminstaticword.Name') }}</th>
-          <th>Date</th>
-          <th>Time</th>
+          <th>Start Date & Time</th>
+          <th>End Date & Time</th>
           <th>{{ __('adminstaticword.Action') }}</th>
         </tr>
       </thead>
@@ -111,5 +111,8 @@
 
 @endsection
 @section('scripts')
+<script>
+  var addmore_url = "{{ $add_slot_url }}";
+</script>
 <script src='{{asset(theme."assets/page/exam_series_slot.js?v=".time())}}'></script>
 @endsection

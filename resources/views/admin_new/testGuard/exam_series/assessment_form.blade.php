@@ -40,14 +40,45 @@
     </div>
   </div>
 </div>
-<form id="validation-form" method="post" action="{{ route('testGuard.create') }}">
+<form id="validation-form" method="post" action="{{ route('testGuard.exam_series.assessment.create',['rapa_sc_id' => $rapa_sc_id, 'rapa_scdetails_id' => $rapa_scdetails_id, 'type' => $type]) }}">
 	{{csrf_field()}} 	
+
+	<input type="hidden" name="rapa_schedule_id" value="{{$rapa_sc_id}}">
+	<input type="hidden" name="rapa_schedule_details_id" value="{{$rapa_scdetails_id}}">
+	<input type="hidden" name="type" value="{{$type}}">
+
 	<div id="wizard-validation" class="bs-stepper linear">
 		<div class="bs-stepper-content">
 			<div class="row">
 				<div class="col-md-6 col-xs-12">
 					<div class="card border mb-3">
 						<div class="card-body">
+
+							<p>Proctoring Type</p>
+								<div class="card border mb-3">
+									<div class="card-body">
+										<div class="row">
+											<div class="col-md-6">
+												<div class="form-group mb-3">
+													<label class="form-label" for="type">Type</label>
+													<select id="proctoring_type" name="proctoring_type" class="form-select select2" data-allow-clear="true" data-placeholder="Type">
+														<option value="">Choose</option>
+														<option value="auo">Automatic</option>
+														<option value="cen">Center</option>
+													</select>
+												</div>
+											</div>
+
+											<div class="col-md-6">
+												<div class="form-group mb-3">
+													<label class="form-label" for="name">No. of students per invigilator</label>
+													<input type="number" id="no_student_per_invigilator" name="no_student_per_invigilator" value="" class="form-control" placeholder="" step="=2" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)" required>
+												</div>
+											</div>
+										</div>	
+									</div>
+								</div>
+								<p>How do you want to create your exam ?</p>
 							<div class="col-md-12">
 								<div class="form-group mb-3" id="exam_config_type_container">
 									<div class="form-check form-check-inline">
@@ -247,8 +278,9 @@
 @endsection
 @section('scripts')
 <script type="text/javascript">
-var route_template = "{{route('exam_setup.template')}}?";
+var route_template = "{{route('testGuard.exam_series.template')}}?";
 var route_exam_config = '{!! $exam_config_ajax_url !!}';
+
 
 $('.online_off_line_exam').on('change',function(){
 
@@ -287,5 +319,5 @@ function offlinehideShow()
 	
 }
 </script>
-<script src='{{asset(theme."assets/page/testguard_exam_configuration.js?v=".time())}}'></script>
+<script src='{{asset(theme."assets/page/examseries_exam_configuration.js?v=".time())}}'></script>
 @endsection  

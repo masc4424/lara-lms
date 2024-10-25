@@ -1,6 +1,9 @@
 'use strict';
-
+var url = route_assesment;
 $(function () {
+
+    fetchRapaAssesment(url);
+
     var dt_ajax_table = '.datatables-ajax';
 
     if ($(dt_ajax_table).length > 0) {
@@ -252,4 +255,33 @@ $(function () {
             }
         });
     });
+
+    function fetchRapaAssesment(url){
+	console.log(url);    
+    
+	$.ajax({
+            url: url,
+            method: 'GET',
+            dataType:'json',
+            success: function (result) {
+
+                if(result.status == 'error'){
+                    $('#rpa-blnk').removeClass('d-none');
+                    $('#rpa-tab').addClass('d-none');
+                } else {                   
+
+                    $('#rpa-blnk').addClass('d-none');
+                    $('#rpa-tab').removeClass('d-none');
+                    $('#rpa-data').html(result.html);
+                }
+               
+            },
+            error: function (err) {
+            // check the err for error details
+            },
+            complete:function(){
+                loadTooltip();
+            }
+	    }); // ajax call closing
+    }
 });
