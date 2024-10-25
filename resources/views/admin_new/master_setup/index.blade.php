@@ -6,8 +6,6 @@
 @endsection
 @section('title', __('adminstaticword.master_setup'))
 @section('body')
-
-
 @if(Session::has('success'))
 <div class="alert alert-success alert-dismissible d-flex align-items-baseline" role="alert">
   <span class="alert-icon alert-icon-lg text-success me-2">
@@ -36,7 +34,6 @@
         </button>   
       </li>
     @endforeach
-
   </ul>
   <div class="tab-content bg-transparent shadow-none py-0" style="width:80%">
     @foreach($headers as $key => $header)
@@ -46,17 +43,12 @@
           <div class="d-flex align-items-md-start align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
             <h5 class="card-header mt-2">{{$header->name}}</h5>
             @if($header->code == 'client_setting' || $header->code =='omp')
-              {{--<a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open-setting" data-action="{{route('client_setting.create')}}" data-title="{{ __('adminstaticword.New') }} {{$header->name}}">
-                <i class="ti ti-plus me-1"></i>{{$header->name}}
-              </a>--}}
             @elseif($header->code == 'master_setup_faq')
-
               @if(permissionCheck(['faq_change_sequence_button','All Permission'])) 
                 <a href="{{route('faq.change_sequence')}}" class="btn btn-primary waves-effect waves-light" data-title="{{ __('adminstaticword.Change') }} {{ __('adminstaticword.Sequence') }}">
                   <i class="ti ti-arrows-down-up me-1"></i>Change Sequence
                 </a>
               @endif
-
               <a href="{{route('faq.faq_create')}}" class="btn btn-primary waves-effect waves-light" data-title="{{ __('adminstaticword.New') }} {{$header->name}}">
                 <i class="ti ti-plus me-1"></i>Question
               </a>
@@ -130,14 +122,10 @@
       </div>
     </div>
     @endforeach
-
-
-
   </div>
 </div>
 </div>
 @endsection
-
 @section('scripts')
-<script src='{{asset(theme."assets/page/master_setup.js?v=".time())}}'></script>
+<script src='{{asset(theme."assets/page/master_setup.js?v=".RELEASE_VERSION)}}'></script>
 @endsection
