@@ -18,7 +18,6 @@ class ExaminationModel extends Model
 
 	protected $fillable = [
 	'name',
-	'exam_configuration_id'
 	];
 
 	public Static function getExamCourse($examination_id)

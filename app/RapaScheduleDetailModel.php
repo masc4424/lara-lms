@@ -11,7 +11,7 @@ class RapaScheduleDetailModel extends Model
 
   protected $table = 'adm_tran_rapa_schedule_details';
 
-  protected $primaryKey = 'rapa_schedule_details_id';
+  protected $primaryKey = 'ra_pa_schedule_details_id';
 
   protected $fillable = [
     'rapa_schedule_id',
