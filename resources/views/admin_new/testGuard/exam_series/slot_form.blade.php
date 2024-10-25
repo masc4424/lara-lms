@@ -1,8 +1,11 @@
+<div id="slot-dv">
+
+@if (!isset($row)) 
 <div class="col-md-12 d-flex justify-content-between align-items-center">
   <h5 class="mb-0">Slot 1</h5>
   <i class="ti ti-x"></i>
 </div>
-
+@endif
 <div class="card border border-label-light mb-3">
   <div class="card-body">
     <div class="row">
@@ -33,4 +36,7 @@
   </div>
 </div>
 
-<a href="#" class="text-primary"><b><i class="ti ti-plus me-1 text-primary"></i>New Slot</b></a>
+</div>
+@if (!isset($row))
+<a href="javascript:void(0)" id="addSlot" class="text-primary"><b><i class="ti ti-plus me-1 text-primary"></i>New Slot</b></a>
+@endif

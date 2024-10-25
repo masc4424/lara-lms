@@ -236,6 +236,7 @@ class ExamSeriesController extends Controller
   }
 
 
+  // Moved to RapaExamController - Delete 
   public function assessment(Request $request, $rapa_sc_id = null)
 	{
     if(!permissionCheck(['testGuard','All Permission'])){
@@ -313,6 +314,7 @@ class ExamSeriesController extends Controller
     }
 	}
 
+  // Moved to RapaExamController - Delete
   public function assessment_create(Request $request, $ra_schedule_id = null, $ra_scdtls_id = null, $type = null)
   {
 
@@ -910,45 +912,52 @@ class ExamSeriesController extends Controller
   	}   
   }
 
-  public function template(Request $request)
-  {
+
+  // Moved - Delete
+  // public function template(Request $request)
+  // {
 
 
 
-    $select_template = $request->select_template;
+  //   $select_template = $request->select_template;
 
-    $this->data['examination_name_id'] = $request->examination_name_id;
+  //   $this->data['examination_name_id'] = $request->examination_name_id;
 
-    $this->data['exam_name'] = ExaminationNameModel::getClientExaminationName();
+  //   $this->data['exam_name'] = ExaminationNameModel::getClientExaminationName();
 
-    $is_edit = $request->is_edit;
+  //   $is_edit = $request->is_edit;
 
-    $this->data['per_info'] = ExaminationConfigurationModel::leftJoin('adm_tran_examination as e','e.exam_configuration_id','adm_mst_examination_configuration.examination_configuration_id')->select('adm_mst_examination_configuration.*','e.exam_type')->find($select_template);
+  //   $this->data['per_info'] = ExaminationConfigurationModel::leftJoin('adm_tran_examination as e','e.exam_configuration_id','adm_mst_examination_configuration.examination_configuration_id')->select('adm_mst_examination_configuration.*','e.exam_type')->find($select_template);
 
-    $this->data['number_of_section'] = ExaminationConfigurationDetailsModel::where('examination_configuration_id',$this->data['per_info']->examination_configuration_id)->count();
+  //   $this->data['number_of_section'] = ExaminationConfigurationDetailsModel::where('examination_configuration_id',$this->data['per_info']->examination_configuration_id)->count();
 
 
-    $this->data['template_list']=ExaminationConfigurationModel::getSelectOption();
+  //   $this->data['template_list']=ExaminationConfigurationModel::getSelectOption();
 
-    $this->data['title']="Create new question paper";
-    $this->data['course_list'] = Course::getInfo();
-    $this->data['exam_type'] = $this->data['per_info']->exam_type ? $this->data['per_info']->exam_type :  'e';
-    $this->data['exam_type_arr'] = ['e'=>'e','q'=>'q','a'=>'a'];
+  //   $this->data['title']="Create new question paper";
+  //   $this->data['course_list'] = Course::getInfo();
+  //   $this->data['exam_type'] = $this->data['per_info']->exam_type ? $this->data['per_info']->exam_type :  'e';
+  //   $this->data['exam_type_arr'] = ['e'=>'e','q'=>'q','a'=>'a'];
 
-    $this->data['exam_type_text'] = __('adminstaticword.exam');
+  //   $this->data['exam_type_text'] = __('adminstaticword.exam');
 
-    if($this->data['per_info']->exam_type == 'q') {
-      $this->data['exam_type_text'] = __('adminstaticword.Quiz');
-    } else if($this->data['per_info']->exam_type == 'a') {
-      $this->data['exam_type_text'] = __('adminstaticword.Assignment');
-    }
-    else
-    {
-      $this->data['exam_config_ajax_url'] = route('testGuard.exam_series.examConfiguationAjax');
-      $this->data['schedule_list'] = ExamScheduleModel::getScheduleList();
-      return view(view_admin.'.testGuard.exam_series.template',$this->data);
-    }
-  }
+  //   if($this->data['per_info']->exam_type == 'q') {
+  //     $this->data['exam_type_text'] = __('adminstaticword.Quiz');
+  //   } else if($this->data['per_info']->exam_type == 'a') {
+  //     $this->data['exam_type_text'] = __('adminstaticword.Assignment');
+  //   }
+  //   else
+  //   {
+  //     $this->data['exam_config_ajax_url'] = route('testGuard.exam_series.examConfiguationAjax');
+  //     $this->data['schedule_list'] = ExamScheduleModel::getScheduleList();
+  //     return view(view_admin.'.testGuard.exam_series.template',$this->data);
+  //   }
+  // }
+
+
+
+
+
  
   public function edit(Request $request,$examination_id)
   {

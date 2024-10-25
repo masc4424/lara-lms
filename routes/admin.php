@@ -589,12 +589,14 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
 
                 Route::any('/update/{id}','ExamSeriesController@update')->name('testGuard.exam_series.update');
                 Route::any('/delete/{rapa_schedule_id}','ExamSeriesController@delete')->name('testGuard.exam_series.delete');
-                Route::get('/assessment','ExamSeriesController@assessment')->name('testGuard.exam_series.assessment');
+                
+                
+                Route::get('/assessment','RapaExamController@assessment')->name('testGuard.exam_series.assessment');
                 //Route::get('/assessment/create','ExamSeriesController@assessment_create')->name('testGuard.exam_series.assessment.create');
-
+                Route::any('/template','RapaExamController@template')->name('testGuard.exam_series.template');
                 
                 
-                Route::get('/assessment/{rapa_sc_id}','ExamSeriesController@assessment')->name('testGuard.exam_series.assessment');
+                Route::get('/assessment/{rapa_sc_id}','RapaExamController@assessment')->name('testGuard.exam_series.assessment');
                 
                 Route::any('/assessment/datepicker/{sc_id}/{type}/{is_start}','ExamSeriesController@protfolioSOPDateFrom')->name('testGuard.exam_series.protfolioSOPDateFrom');
 
@@ -602,14 +604,28 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
 
 
                 
-                Route::any('/assessment/create/{rapa_sc_id?}/{rapa_scdetails_id}/{type}','ExamSeriesController@assessment_create')->name('testGuard.exam_series.assessment.create');
+                Route::any('/assessment/create/{rapa_sc_id?}/{rapa_scdetails_id}/{type}','RapaExamController@assessment_create')->name('testGuard.exam_series.assessment.create');
+
+
                 
                 Route::get('/exam-configuration','ExamSeriesController@examConfiguationAjax')->name('testGuard.exam_series.examConfiguationAjax');
                 Route::any('/exam-configuration/assign-questionSelection','ExamSeriesController@assignQuestionSelection')->name('testGuard.exam_series.assignQuestionSelection');
-                Route::any('/template','ExamSeriesController@template')->name('testGuard.exam_series.template');
+                
                 Route::get('/student_list','ExamSeriesController@student_list')->name('testGuard.exam_series.student_list');
-                Route::get('/slots','ExamSeriesController@slot_index')->name('testGuard.exam_series.slots');
-                Route::any('/slots/create','ExamSeriesController@slot_create')->name('testGuard.exam_series.slots.create');
+
+                
+                Route::get('/slots/{exam_config_id}','RapaslotController@slot_index')->name('testGuard.exam_series.slots');
+                Route::any('/slots/create/{exam_xonfig_id}','RapaslotController@slot_create')->name('testGuard.exam_series.slots.create');
+
+                Route::any('/slots/update/{slot_id?}', 'RapaslotController@update')->name('testGuard.exam_series.slot.update');
+                Route::post('/slots/delete/{slot_id?}', 'RapaslotController@delete')->name('testGuard.exam_series.slot.delete');
+
+                Route::any('/ropo-slots/addmore', 'RapaslotController@addmore')->name('testGuard.exam_series.slot.addmore');
+
+                
+                
+                
+                
                 Route::get('/paper','ExamSeriesController@paper_index')->name('testGuard.exam_series.paper');
                 Route::get('/invigilator','ExamSeriesController@invigilator_list')->name('testGuard.exam_series.invigilator');
                 Route::get('/assign_students','ExamSeriesController@assignStudentExam')->name('testGuard.exam_series.assign_students');

@@ -221,4 +221,27 @@ $(function () {
     });    
   });
 
+  var slot_count = 1;
+  $(document).on('click','#addSlot', function() {
+    
+    $.ajax({
+            url: addmore_url,
+            method: 'get',
+            dataType:'json',
+            data: {
+              slot_count: slot_count = slot_count+1
+            },
+            success: function (result) {                
+              $('#slot-dv').append(result.html);
+            },
+            error: function (err) {
+            // check the err for error details
+            },
+            complete:function(){
+                loadTooltip();
+                loadDateTimePicker();
+            }
+	    }); // ajax call closing
+  });
+
 });

@@ -145,7 +145,8 @@
     </li>
   </ul>
   <div class="tab-content">
-    <div class="tab-pane fade show active" id="navs-top-home" role="tabpanel">
+
+    <div id="rpa-blnk" class="tab-pane fade show active d-none" id="navs-top-home" role="tabpanel">
       <div class="text-center mb-3">
         <div class="card-body">
           <div class="d-flex flex-column align-items-center justify-content-center vh-50">
@@ -160,133 +161,24 @@
       </div>
     </div>
 
-    <div>
+    <div id="rpa-tab" class="d-none">
       <div class="row">
         <div class="col-12">
 					<div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
             <h5>Remote Proctored Assessment</h5>
-						<a href="#" class="btn btn-primary waves-effect waves-light" data-title="New {{__('adminstaticword.assessment')}}" data-bs-toggle="modal" data-bs-target="#typeModal"> 
-              <i class="ti ti-plus me-1"></i> {{__('adminstaticword.assessment')}} 
-            </a>					
+						<a href="#" class="btn btn-primary waves-effect waves-light form-open" data-title="New {{__('adminstaticword.assessment')}}"  data-action="{{route('testGuard.exam_series.assesmentModalFrom',['sc_id' => $sc_id, 'rapa_type' => 'rpa'])}}" data-bs-toggle="modal"> 
+            <i class="ti ti-plus me-1"></i> {{__('adminstaticword.assessment')}} 
+          </a>				
 					</div>
           
-          <div class="card border mb-3">
-            <div class="card-body">
-              <div class="d-flex align-items-center">
-                <button class="btn btn-label-primary waves-effect waves-light mb-2">Exam</button>
-                <button class="btn btn-label-primary waves-effect waves-light ms-2 mb-2">Centre-Proctored</button>
-                <div class="dropdown ms-auto">
-                  <i class="ti ti-dots" id="dropdownMenuButton" data-bs-toggle="dropdown" aria-expanded="false" style="cursor: pointer;"></i>
-
-                  <!-- Dropdown Menu -->
-                  <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton">
-                    <li><a class="dropdown-item" href="#">Edit</a></li>
-                    <li><a class="dropdown-item" href="{{route('post_exam_reports')}}">View Report</a></li>
-                    <li><a class="dropdown-item" href="#">Publish Result</a></li>
-                  </ul>
-                </div>
-              </div>
-
-              <h5>Aptitude</h5>
-
-              <table class="datatables-ajax-e table display nowrap">
-                <thead>
-                  <tr>
-                    <th>Students</th>
-                    <th>Slots</th>
-                    <th>Paper</th>
-                    <th>Invigilator</th>
-                    <th>Status</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <td><a href="{{ route('testGuard.exam_series.student_list') }}" data-title=""> <i class="text-success ti ti-point-filled ti-sm"></i>10928</a></td>
-                  <td><a href="{{ route('testGuard.exam_series.slots') }}" class="btn btn-secondary waves-effect waves-light" data-title="Add"> Add </a></td>
-                  <td><a href="{{ route('testGuard.exam_series.paper') }}" class="btn btn-secondary waves-effect waves-light" data-title="Add"> Add </a></td>
-                  <td><a href="{{ route('testGuard.exam_series.invigilator') }}" class="btn btn-secondary waves-effect waves-light" data-title="Add"> Add </a></td>
-                  <td><button class="btn btn-label-success waves-effect waves-light" data-title="Add"> Generated </button></td>
-                </tbody>
-              </table>
-            </div>
+          <div id="rpa-data">
+            
           </div>
 
-          <div class="card border mb-3">
-            <div class="card-body">
-              <div class="d-flex align-items-center">
-                <button class="btn btn-label-primary waves-effect waves-light mb-2">PI</button>
-                <button class="btn btn-label-primary waves-effect waves-light ms-2 mb-2">Online</button>
-                <div class="dropdown ms-auto">
-                  <i class="ti ti-dots" id="dropdownMenuButton1" data-bs-toggle="dropdown" aria-expanded="false" style="cursor: pointer;"></i>
-                  <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton1">
-                    <li><a class="dropdown-item" href="#">Edit</a></li>
-                    <li><a class="dropdown-item" href="{{route('personal_interview.post_exam_reports')}}">View Report</a></li>
-                    <li><a class="dropdown-item" href="#">Publish Result</a></li>
-                  </ul>
-                </div>
-              </div>
-              <h5>PI (Personal Interview)</h5>
-              <table class="datatables-ajax-e table display nowrap">
-                <thead>
-                  <tr>
-                    <th>Students</th>
-                    <th></th>
-                    <th>Panels</th>
-                    <th></th>
-                    <th>Status</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <td><a href="{{ route('testGuard.personal_interview.assign_student') }}" class="btn btn-primary waves-effect waves-light"  data-title="Assign"> Assign</a></td>
-                  <td></td>
-                  <td><a href="{{ route('testGuard.personal_interview.panel') }}" class="btn btn-secondary waves-effect waves-light" data-title="Add"> Add </a></td>
-                  <td></td>
-                  <td><button class="btn btn-label-success waves-effect waves-light" data-title="Add"> Generated </button></td>
-                </tbody>
-              </table>
-            </div>
-          </div> 
-
-          <div class="card border mb-3">
-            <div class="card-body">
-              <div class="d-flex align-items-center">
-                <button class="btn btn-label-primary waves-effect waves-light mb-2">GD</button>
-                <button class="btn btn-label-primary waves-effect waves-light ms-2 mb-2">Online</button>
-                <div class="dropdown ms-auto">
-                  <i class="ti ti-dots" id="dropdownMenuButton" data-bs-toggle="dropdown" aria-expanded="false" style="cursor: pointer;"></i>
-
-                  <!-- Dropdown Menu -->
-                  <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton">
-                    <li><a class="dropdown-item" href="#">Edit</a></li>
-                    <li><a class="dropdown-item" href="{{route('gd_reports')}}">View Report</a></li>
-                    <li><a class="dropdown-item" href="#">Publish Result</a></li>
-                  </ul>
-                </div>
-              </div>
-              <h5>Half Yearly Examinations 2023</h5>
-              <table class="datatables-ajax-e table display nowrap">
-                <thead>
-                  <tr>
-                    <th>Students</th>
-                    <th></th>
-                    <th>Panels</th>
-                    <th></th>
-                    <th>Status</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <td><a href="{{ route('testGuard.gd.student_list') }}" class="btn btn-primary waves-effect waves-light" data-title=""> Assign</a></td>
-                  <td></td>
-                  <td><a href="{{ route('testGuard.gd.panel') }}" class="btn btn-secondary waves-effect waves-light" data-title="Add"> Add </a></td>
-                  <td></td>
-                  <td><button class="btn btn-label-success waves-effect waves-light" data-title="Add"> Generated </button></td>
-                </tbody>
-              </table>
-            </div>
-          </div> 
         </div>
+      </div>
     </div>
 
-	</div>
 
   </div>
 </div>
@@ -323,5 +215,9 @@
 
 @endsection
 @section('scripts')
+<script type="text/javascript">
+  var route_assesment = '{!! $assesment_fetch_url !!}';
+</script>
+
 <script src='{{asset(theme."assets/page/exam_series_assesment.js?v=".time())}}'></script>
 @endsection
