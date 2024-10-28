@@ -43,6 +43,7 @@ use App\Models\ExamScheduleDetailsModel;
 use App\UniversityProgramModel;
 use App\CommonModel;
 use App\AcademicStructureUserRoleModel;
+use App\Terms;
 
 use App\Helpers\ImageHelper;
 
@@ -302,13 +303,15 @@ class AjaxController extends Controller
     {
         $this->data['i'] = $request->input('i');
         $this->data['question_difficulty_option'] = QuestionDifficultyModel::getInfo();
-        $this->data['course_list'] = Course::getInfo();
+        //$this->data['course_list'] = Course::getInfo();
+        $this->data['course_list'] = Course::getClientCourse();
+        $this->data['terms'] = Terms::getClientTerms();
 
         $this->data['examination_name_list'] = ExaminationNameModel::getClientExaminationName();
         $this->data['question_categories_list'] = QuestionCategoriesModel::getCategoriesName();
 
-         $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
-      $this->data['university_programs'] = UniversityProgramModel::getClientProgram($parentChildAccount);
+        $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+        $this->data['university_programs'] = UniversityProgramModel::getClientProgram($parentChildAccount);
 
         $this->data['program_list'] = ProgramModel::getActiveTermProgram();
 
@@ -1908,6 +1911,14 @@ class AjaxController extends Controller
 			return \Response::json(['html'=>$formHtml,'success' => $success]);
     }
 
+
+    public function getCourseByTermOrUniversityProgram(Request $request){
+
+        $university_program_id = $request['university_program_id'];
+        $term_id = $request['term_id'];
+        $course = Course::getCourseByTermOrUniversityProgram($university_program_id,$term_id);
+        return response()->json($course);
+    }
     
 } 
 

@@ -525,6 +525,8 @@ use App\Course;
 
         Route::get('/getFirstLoginAlert','AjaxController@getFirstLoginAlert')->name('ajax.getFirstLoginAlert');
 
+        Route::any('/getCourseByTermOrUniversityProgram','AjaxController@getCourseByTermOrUniversityProgram')->name('ajax.getCourseByTermOrUniversityProgram');
+
 
         // Route::any('/get-course-by-academic_group_id','AjaxController@getCourseByAcademicGroupId')->name('ajax.getCourseByAcademicGroupId');
 

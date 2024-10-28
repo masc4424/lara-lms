@@ -1274,6 +1274,7 @@ class ExamSetupController extends Controller
   	}
 
     $this->data['client_course'] = Course::getClientCourse();
+    $this->data['terms'] = Terms::getClientTerms();
 
     //dd($request->examination_name_id,$request->exam_config_type,$request->exam_template_type);
 
