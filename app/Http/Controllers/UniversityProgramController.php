@@ -985,6 +985,8 @@ WHERE po.is_active = 'y' AND ((po.is_pso = 'n' AND  pop.po_program_id IS null) O
     ->where('po.is_active', '=', 'y')
     ->where('pop.is_deleted', '=', 'n')
     ->select('po.*')
+    ->orderBy('po.is_pso', 'asc')
+    ->orderBy('po.po_id', 'asc')
     ->get();
 
 

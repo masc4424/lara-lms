@@ -380,3 +380,12 @@ input[disabled], textarea[disabled], select[disabled], button[disabled] {
     max-width: 100%;
     height: auto !important;
 }
+
+.overflow-x-scroll
+{
+  overflow-x: scroll;
+}
+.table-wrappe
+{
+  position: relative;
+}
