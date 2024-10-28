@@ -45,15 +45,41 @@
 
 
 	    <div class="row">
+
 	    		<div class="mb-3 col-lg-4 col-xl-4 col-12 mb-0">
-            <label class="form-label" for="form-repeater-1-1">{{__('adminstaticword.Programs')}} :</label>
-            <select id="university_program_id_{{$i}}" data-id="university_program_id" data-row="{{$i}}" name="university_program_id[{{$i}}]" class="form-select filter_data select2 select2-hidden-accessible"  data-allow-clear="true" data-next-url="{{route('question.getCourseByProgramNew_for_question')}}" data-allow-clear="true" data-next-id="course_id_{{$i}}">
+            <label class="form-label" for="form-repeater-1-1">{{__('adminstaticword.Term')}} :<i class="ti ti-help text-muted ti-xs" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="Searching Parameter Only" data-bs-original-title="Searching Parameter Only" aria-describedby="tooltip587254"></i></label>
+            <select id="term_id_{{$i}}" data-id="term_id" data-row="{{$i}}" name="term_id[{{$i}}]" class="form-select filter_multi select2 select2-hidden-accessible"  data-allow-clear="true" data-next-url="{{route('ajax.getCourseByTermOrUniversityProgram')}}" data-allow-clear="true" data-next-id="course_id_{{$i}}">
+              <option value="">{{__('adminstaticword.Select')}} {{__('adminstaticword.Term')}}</option>
+              @foreach($terms as $term)
+              <option value="{{$term->term_id}}">{{$term->term_name}}</option>
+              @endforeach
+            </select>
+          </div>
+
+					<div class="mb-3 col-lg-4 col-xl-4 col-12 mb-0">
+            <label class="form-label" for="form-repeater-1-1">{{__('adminstaticword.Programs')}} :<i class="ti ti-help text-muted ti-xs" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="Searching Parameter Only" data-bs-original-title="Searching Parameter Only" aria-describedby="tooltip587254"></i></label>
+            <select id="university_program_id_{{$i}}" data-id="university_program_id" data-row="{{$i}}" name="university_program_id[{{$i}}]" class="form-select filter_multi select2 select2-hidden-accessible"  data-allow-clear="true" data-next-url="{{route('ajax.getCourseByTermOrUniversityProgram')}}" data-allow-clear="true" data-next-id="course_id_{{$i}}">
               <option value="">{{__('adminstaticword.Select')}} {{__('adminstaticword.Programs')}}</option>
               @foreach($university_programs as $program)
               <option value="{{$program->university_program_id}}">{{$program->name}}</option>
               @endforeach
             </select>
           </div>
+
+
+					<div class="mb-3 col-lg-4 col-xl-4 col-12 mb-0 wizerd-input">
+	          <label class="form-label" for="form-repeater-1-1">{{ __('adminstaticword.Course')}} <span class="text-danger">*</span> :</label>
+							<select class="form-select select2 course_id hierarch_tagging"  data-name="course" name="courses_id[{{$i}}]" id="course_id_{{$i}}" data-row="{{$i}}">
+								<option value="">Select a {{ __('adminstaticword.Course')}} </option>
+								@if(isset($course_list))
+									@foreach($course_list as $key => $value)
+									<option value="{{$value->id }}">{{$value->title}}</option>
+									@endforeach
+								@endif
+								
+							</select>
+	        </div>
+
 
 	        <div class="mb-3 col-lg-4 col-xl-4 col-12 mb-0">
 	          <label class="form-label" for="form-repeater-1-1">Examination :</label>
@@ -75,12 +101,7 @@
 								</select>
           	</div>  !--}}
 
-	        <div class="mb-3 col-lg-4 col-xl-4 col-12 mb-0 wizerd-input">
-	          <label class="form-label" for="form-repeater-1-1">{{ __('adminstaticword.Course')}} <span class="text-danger">*</span> :</label>
-							<select class="form-select select2 course_id hierarch_tagging"  data-name="course" name="courses_id[{{$i}}]" id="course_id_{{$i}}" data-row="{{$i}}">
-								
-							</select>
-	        </div>
+	        
 	    </div>
 
 		<div id="dynamic_course_Structure_{{$i}}">

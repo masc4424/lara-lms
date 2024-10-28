@@ -169,6 +169,7 @@ class MarksEntryController extends Controller
     JOIN adm_tran_assign_exam_student AS aes
     ON
         aes.foil_registration_question_papper_id = frqp.foil_registration_question_papper_id and aes.all_question_one_file_upload is not null
+        
     JOIN courses AS c
     ON
         c.id = esd.courses_id

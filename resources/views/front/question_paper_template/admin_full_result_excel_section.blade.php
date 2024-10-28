@@ -95,9 +95,7 @@
 
 @php
 $array = json_decode($export_table_array, true);
-$array[] = 12;
-$array[] = 13;
-$array[] = 14;
+
 $export_table_array = json_encode($array);
 @endphp
 
