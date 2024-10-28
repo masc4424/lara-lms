@@ -611,9 +611,7 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
                 Route::get('/exam-configuration','ExamSeriesController@examConfiguationAjax')->name('testGuard.exam_series.examConfiguationAjax');
                 Route::any('/exam-configuration/assign-questionSelection','ExamSeriesController@assignQuestionSelection')->name('testGuard.exam_series.assignQuestionSelection');
                 
-                Route::prefix('assign_student')->group(function (){
-                    Route::get('/{examination_id}','OnlineExamStudentListController@assignStudentExam')->name('testGuard.exam_series.assignStudentExam');
-                });
+                Route::get('/assign_student_list/{id}','OnlineExamStudentListController@assignStudentlist')->name('testGuard.exam_series.assignStudentlist');
 
                 
                 Route::get('/slots/{exam_config_id}','RapaslotController@slot_index')->name('testGuard.exam_series.slots');

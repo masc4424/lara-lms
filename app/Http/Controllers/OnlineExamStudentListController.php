@@ -63,6 +63,7 @@ use App\StudentExaminationModel;
 use App\ProctoringActionValueModel;
 use App\ProctoringResponseValueModel;
 use App\CommonModel;
+use App\RapaScheduleDetailModel;
 
 use App\Mail\StudentViewSolutionOnboard;
 use Illuminate\Support\Facades\Mail;
@@ -71,194 +72,43 @@ use App\ClientModel;
 
 class OnlineExamStudentListController extends Controller
 {
-  public function assignStudentExam(Request $request,$examination_id)
+
+  public function assignStudentList(Request $request, $ra_pa_schedule_details_id)
   {
+    $scheduleDetail = RapaScheduleDetailModel::find($ra_pa_schedule_details_id);
 
-    //$this->data['batch']=SectionModel::where('is_active','y')->get();
-    $this->data['per_info'] = ExaminationModel::getInfo($examination_id);
-
-    //$course = Course::get();
-
-    $this->data['course_list'] = ExaminationModel::getExamCourse($examination_id);
-
-    //dd($this->data['course_list']);
-
-
-    if($request->isMethod('post')) {
-
-      if($request->input('is_submit') == 'delete')
-      {
-        $validator = Validator::make($request->all(), [
-    
-        'assign_exam_student_id'=>'required'
-      ]);
-      }
-      else
-      {
-        $validator = Validator::make($request->all(), [
-        //'batch' => 'required',
-        'student_id' => 'required',
-        
-      ]);
-
-      }
-
-      if ($validator->fails()) {
-
-        if($request->ajax())
-        {
-          return response()->json([
-
-            'error' => $validator->errors()->all()
-
-          ]);
-        }
-        else
-        {
-      
-          return redirect()
-          ->back()
-          ->withErrors($validator)
-          ->withInput();
-        }
-      }
-
-      
-     
-      try {
-
-
-        $saveData = array();
-        $insertId = 0;
-        $is_delete = 0;
-        $is_insert = 0;
-
-        //$batch_array = $request->input('batch');
-        $student_array = $request->input('student_id');
-        $assign_exam_student_id_array = $request->input('assign_exam_student_id');
-        DB::beginTransaction();
-        $saveData = array();
-
-
-        if($request->input('is_submit') == 'delete')
-        {
-
-            foreach ($assign_exam_student_id_array as $key => $value) {
-
-            $deleteData = [
-            'examination_id'=>$examination_id,
+    if ($request->ajax()) {
+        try {            
+            $users = User::where('client_id', Auth::User()->client_id)
+                ->select('id', 'fname', 'email', 'identification_number');
             
-            'assign_exam_student_id'=>$value,
-            
-            ];
-            $is_delete = AssignExamStudentModel::where($deleteData)->delete();
-            
-          }
-
-             
-
+            return DataTables::of($users)
+                ->addIndexColumn()
+                ->rawColumns([])
+                ->make(true);
+        } catch (Exception $e) {
+            return response()->json(['error' => $e->getMessage()], 500);
         }
-        else
+    } else {
+        $this->data['is_new'] = AssignExamStudentModel::where('examination_id', $ra_pa_schedule_details_id)->count() ? 'assign' : 'new';
+        $this->data['course_list'] = ExaminationModel::all();
+        $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+
+        $section_list = SectionModel::where('client_id',Auth::user()->client_id)->where('is_active','y');
+        if(!empty($parentChildAccount))
         {
-
-          foreach ($student_array as $key => $value) {
-
-            $saveData[] = [
-            'examination_id'=>$examination_id,
-            //'batch_id'=>$batch_array[$key],
-            'student_id'=>$value,
-            'client_id'=>Auth::User()->client_id,
-            'created_by'=>Auth::User()->id
-            ];
-          }    
-
-     
-
-          if(!empty($saveData))
-          {
-            $insertId = AssignExamStudentModel::insert($saveData); 
-          }
+          $section_list = $section_list->where(function($con) use($parentChildAccount){
+          $con->whereIn('academic_struct_id',$parentChildAccount)
+          ->orWhereNull('academic_struct_id');
+          });
         }
+        $section_list = $section_list->get();
+        $this->data['sections'] = $section_list;
 
-        
-
-
-
-        if($insertId||$is_delete)
-        {
-
-
-         
-          DB::commit();
-
-          if($request->ajax())
-          {
-          return true;
-          }
-          else
-          {
-            if($is_delete==1)
-            {
-              //dd('deleted');
-              //Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.Assigned')]));
-             // Session::flash('success_details',trans('flash.AddedSuccessfully',['title'=>$this->data['per_info']->name]));
-              Session::flash('success',trans('flash.DeletedSuccessfully',['title'=>__('adminstaticword.ShowFilesstudent') .' from '. __('adminstaticword.Assign_student')]));
-              return redirect(Route('exam_setup'));
-              //return redirect(Route('exam_setup.assignQuestionSelection',$per_info->examination_id));
-            }
-            else
-            {
-              //dd('not deleted');
-              Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.ShowFilesstudent')]));
-              Session::flash('success_details',trans('flash.AddedSuccessfully',['title'=>__('adminstaticword.ShowFilesstudent').' in '.$this->data['per_info']->name]));
-              //return redirect(Route('exam_setup.assignStudentExam',$examination_id));
-              return redirect(Route('exam_setup'));
-            }
-            
-          }
-        }
-     
-        else
-        {
-          Session::flash('error',trans('flash.AddErorr'));
-          return redirect(Route('exam_setup.assignStudentExam',$examination_id));
-        }
-
-      }
-      catch(\Throwable  $e){ 
-
-        DB::rollback(); 
-
-        Session::flash('error',trans('flash.AddErorr'));
-        return redirect(Route('exam_setup.assignStudentExam',$examination_id));
-      }
+        return view(view_admin . '.testGuard.exam_series.student_list', $this->data);
     }
-
-    $this->data['is_new'] = AssignExamStudentModel::where('examination_id',$examination_id)->count() ? 'assing' : 'new';
-
-
-      $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
-
-      $section_list = SectionModel::where('client_id',Auth::user()->client_id)->where('is_active','y');
-      if(!empty($parentChildAccount))
-      {
-        $section_list = $section_list->where(function($con) use($parentChildAccount){
-        $con->whereIn('academic_struct_id',$parentChildAccount)
-        ->orWhereNull('academic_struct_id');
-        });
-      }
-      $section_list = $section_list->get();
-      $this->data['sections'] = $section_list;
-
-
-
-   
-    // $this->data['dt_ajax_url'] = route('exam_setup.getSssignStudentExamAjax',$examination_id);
-    // $this->data['dt_ajax_url_new'] = route('exam_setup.newSssignStudentExamAjax',$examination_id);
-
-    
-    $this->data['section_list'] = SectionModel::getClientSection();
-   
-    return view(view_admin.'.testGuard.exam_series.student_list',$this->data);
   }
-}
+
+
+
+  }
