@@ -114,6 +114,10 @@ class RapaExamController extends Controller
         DB::raw("SUM(IF(e.examination_id,1,0)) AS total_slot"),
         'ret.name as exam_type_name',
         'adm_mst_examination_configuration.proctoring_type',
+        'ras.rapa_schedule_id',
+        'rasd.ra_pa_schedule_details_id',
+        'adm_mst_examination_configuration.examination_configuration_id',
+
         
 
         DB::raw("CASE WHEN e.status = 'on' THEN 'Generated' else 'InProgress' END AS examination_status")
@@ -137,6 +141,7 @@ class RapaExamController extends Controller
 
             $slot_url = route('testGuard.exam_series.slots',$value->examination_configuration_id);
             $paper_url = route('testGuard.exam_series.paper',$value->examination_configuration_id);
+            $exam_edit_url = route('testGuard.exam_series.assessment.assessment_edit',['rapa_sc_id' => $value->rapa_schedule_id, 'rapa_scdetails_id' => $value->ra_pa_schedule_details_id, 'exam_config_id' => $value->examination_configuration_id, 'type' => $type]);
                     
         
             $html .= '<div class="card border mb-3">
@@ -149,7 +154,7 @@ class RapaExamController extends Controller
 
                       <!-- Dropdown Menu -->
                       <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton">
-                        <li><a class="dropdown-item" href="#">Edit</a></li>
+                        <li><a class="dropdown-item" href="'.$exam_edit_url.'">Edit</a></li>
                         <li><a class="dropdown-item" href="">View Report</a></li>
                         <li><a class="dropdown-item" href="#">Publish Result</a></li>
                       </ul>
@@ -562,9 +567,13 @@ class RapaExamController extends Controller
   }
 
  
-  public function edit(Request $request,$rapa_sc_id = null, $rapa_scdetails_id = null, $exam_config_id = null, $type = null)
+  public function assessment_edit(Request $request,$rapa_sc_id = null, $rapa_scdetails_id = null, $exam_config_id = null, $type = null)
   {
 
+    $this->data['rapa_sc_id'] = $rapa_sc_id;
+    $this->data['rapa_scdetails_id'] = $rapa_scdetails_id;
+    $this->data['exam_config_id'] = $exam_config_id;
+    $this->data['type'] = $type;
 
     //$this->data['per_info'] = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')->select('adm_tran_examination.*','ec.examination_configuration_id','ec.exam_template_type','ec.map_template_id','ec.schedule_type','ec.total_marks','ec.examination_schedule_id','ec.examination_schedule_details_id','ec.examination_name_id','ec.number_of_set','ec.number_of_suffle_set')->where('ec.examination_configuration_id', $exam_config_id)->first();
     $sum_of_duration = $request->input('duration') ? array_sum($request->input('duration')) : null;
@@ -582,6 +591,9 @@ class RapaExamController extends Controller
 
 
     if($request->ajax()) {
+
+      //dd($request->all());
+
       $validator = Validator::make($request->all(), [
         'examination_name_id' => 'required',
         'exam_template_type' => 'required',
@@ -640,7 +652,7 @@ class RapaExamController extends Controller
         //Set exam configuration data
         $examConfigurationData = [
           'examination_name_id'=>$request->input('examination_name_id'),
-          //'exam_template_type'=>$request->input('exam_template_type'),
+          'exam_template_type'=>$request->input('exam_template_type'),
           'configuration_name'=>$request->input('name'),
           'schedule_type'=>$request->input('schedule_type'),
           'description'=>$request->input('instruction'),
@@ -673,6 +685,11 @@ class RapaExamController extends Controller
           'examination_schedule_id'=>!empty($request->input('examination_schedule_id'))?$request->input('examination_schedule_id'): null,
           'examination_schedule_details_id'=>!empty($request->input('examination_schedule_details_id'))?$request->input('examination_schedule_details_id'): null,
 
+          'rapa_schedule_id' => $request->input('rapa_schedule_id'),
+          'rapa_schedule_details_id' => $request->input('rapa_schedule_details_id'),
+          'proctoring_type' => $request->input('proctoring_type'),
+          'no_student_per_invigilator' => $request->input('no_student_per_invigilator')
+
         ];
 
 
@@ -680,12 +697,13 @@ class RapaExamController extends Controller
         $examConfigurationId = ExaminationConfigurationModel::where('examination_configuration_id',$this->data['per_info']->examination_configuration_id)->update($examConfigurationData);
 
         $totalSection = $request->input('exam_template_type')=='ns' ? 1 : $request->input('number_of_section');
-        $examConfigurationDetailsId = [];
-        $ch = 0;
+        $examConfigurationDetailsId = null;
+        $ch = 0;        
        
         for($i=0;$i<$totalSection;$i++)
         {
 
+          $examConfigurationDetailsId = null;
           $examination_configuration_details_id = !empty($request->input('examination_configuration_details_id')[$i])?$request->input('examination_configuration_details_id')[$i]:NULL;
 
           if($request->input('exam_template_type') != 'st')
@@ -747,37 +765,28 @@ class RapaExamController extends Controller
           // ===================== Call SP to generate multi paper set =================
 
           DB::commit();
-         	if($request->ajax())
-          {
 
-            if($request->input('exam_method') == 'off')
-            {
-              return \Response::json(['redirect_url' => Route('myexams.questionPaperTemplate',[$examination_id,'preview']), 'status' => 'true', 'success'=> trans('flash.Updated',['module'=>'Examination']), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>$request->input('name')])]);
-            }
-            else
-            {
-              return \Response::json(['redirect_url' => Route('testGuard'), 'status' => 'true', 'success'=> trans('flash.Updated',['module'=>'Examination']), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>$request->input('name')])]);
-            }
-
-          	
+          if($request->ajax())
+          {            
+            return \Response::json(['redirect_url' => Route('testGuard.exam_series.assessment',['rapa_sc_id' => $rapa_sc_id]), 'status' => 'true', 'success'=> trans('flash.Updated',['module'=>'Examination']), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>$request->input('name')])]);       
           }
           else
           {
             Session::flash('success',trans('flash.UpdatedSuccessfully'));
-            return redirect(Route('testGuard'));
-          }
+            return redirect(Route('testGuard.exam_series.assessment',['rapa_sc_id' => $rapa_sc_id]));
+          }         	
         }
         else
         {
           Session::flash('error',trans('flash.AddErorr'));
-          return redirect(Route('testGuard'));
+          return redirect(Route('testGuard.exam_series.assessment',['rapa_sc_id' => $rapa_sc_id]));
         }
       }
       catch(\Throwable  $e){ 
 
         DB::rollback(); 
         Session::flash('error',trans('flash.AddErorr'));
-        return redirect(Route('testGuard'));
+        return redirect(Route('testGuard.exam_series.assessment',['rapa_sc_id' => $rapa_sc_id]));
       }
     }
 
@@ -802,12 +811,12 @@ class RapaExamController extends Controller
     } else if($this->data['per_info']->exam_type == 'a') {
       $this->data['exam_type_text'] = __('adminstaticword.Assignment');
     }
-    $this->data['exam_config_ajax_url'] = route('testGuard.examConfiguationAjax');
+    $this->data['exam_config_ajax_url'] = route('testGuard.exam_series.examConfiguationAjax');
     $this->data['schedule_list'] = ExamScheduleModel::getScheduleList();
 
     $this->data['schedule_details'] = ExamScheduleDetailsModel::getScheduleDetailsCourseBySchedule($this->data['per_info']->examination_schedule_id);
-    //dd($this->data['schedule_details']);
-    return view(view_admin.'.testGuard.edit',$this->data);
+    //dd($this->data['per_info']);
+    return view(view_admin.'.testGuard.exam_series.assesment_edit',$this->data);
   }
 
   public function delete(Request $request,$examination_id)
@@ -864,6 +873,8 @@ class RapaExamController extends Controller
       'number_of_section' => $request->number_of_section?$request->number_of_section:2,
       'exam_method' => $request->exam_method,
     );
+
+    //dd($this->data);
   	$this->data['examination_configuration_details'] = NULL;
   	$this->data['exam_info'] = NULL;
      /* Edit info */
@@ -902,7 +913,7 @@ class RapaExamController extends Controller
 
     if($request->exam_config_type && $request->exam_template_type)
     {
-      $returnHTML = view(view_admin.'.testGuard.exam_configuration', $this->data)->render();
+      $returnHTML = view(view_admin.'.testGuard.exam_series.exam_configuration', $this->data)->render();
       return response()->json(array('success' => true, 'html'=>$returnHTML) );
     }
   	else
