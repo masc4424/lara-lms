@@ -159,6 +159,16 @@ class TermsDetailsController extends Controller
       $this->data['term_id'] = $term_id;
       return view(view_admin.'.terms_details.course_list_program_wise', $this->data);
 	}
+
+  public function student_view_by_program(Request $request,$program_id,$term_id)
+	{
+			$term = Terms::where(['is_active' => 'y', 'is_admission' => 'y', 'client_id' => Auth::user()->client_id])->first('term_id');
+      $program_name = UniversityProgramModel::find($program_id);
+      $this->data['program_name'] = $program_name;
+      
+      return view(view_admin.'.terms_details.student_list_program_wise', $this->data);
+	}
+
 	public function section_list_by_course(Request $request,$program_id,$course_id)
 	{
       $course_name = Course::find($course_id);
