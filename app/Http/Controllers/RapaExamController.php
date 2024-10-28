@@ -89,6 +89,9 @@ class RapaExamController extends Controller
     if ($request->ajax()) {
         $type = $request->get('type');
 
+
+        
+        
         $rpaExam = new ExaminationConfigurationModel;
         $rpaExam = $rpaExam->leftjoin('adm_tran_examination as e', 'e.exam_configuration_id', 'adm_mst_examination_configuration.examination_configuration_id');
 
@@ -130,6 +133,8 @@ class RapaExamController extends Controller
               $proctoring_type = "Centre-Proctored";
             }
 
+            $total_slots = $value->total_slot; 
+
             $slot_url = route('testGuard.exam_series.slots',$value->examination_configuration_id);
             $paper_url = route('testGuard.exam_series.paper',$value->examination_configuration_id);
                     
@@ -164,22 +169,15 @@ class RapaExamController extends Controller
                       </tr>
                     </thead>
                     <tbody>
-                      <td><a href="" data-title=""> <i class="text-success ti ti-point-filled ti-sm"></i>10928</a></td>';
+                      <td><a href="" data-title=""> <i class="text-success ti ti-point-filled ti-sm"></i>10928</a></td>
 
-                       $html .= '<td><a href="'.$slot_url.'" class="btn btn-primary waves-effect waves-light" data-title="Add"> '.$value->total_slot > 0 ? $value->total_slot : "Add".' </a></td>';
+                      <td><a href="'.$slot_url.'" class="'.($total_slots > 0 ? $total_slots : "btn btn-primary").'  waves-effect waves-light" data-title="Add">'.($total_slots > 0 ? $total_slots : "Add").'</a></td>
 
-                      if($value->total_slot > 0){
-                        $html .= '<td><a href="'.$paper_url.'" class="btn btn-primary waves-effect waves-light" data-title="Add"> Add </a></td>';
-                      } else {
-                        $html .= '<td><a href="javascript::void(0)" class="btn btn-secondary waves-effect waves-light" data-title="Add"> Add </a></td>';
-                      }
+                      <td><a href="'.($total_slots > 0 ? $paper_url : "javascript:void(0);").'" class="btn btn-primary waves-effect waves-light" data-title="Add">Add</a></td>
+          
 
 
-                      //<td><a href="'.$slot_url.'" class="btn btn-primary waves-effect waves-light" data-title="Add"> Add </a></td>
-                      //<td><a href="'.$paper_url.'" class="btn btn-secondary waves-effect waves-light" data-title="Add"> Add </a></td>
-
-
-                      $html .= '<td><a href="" class="btn btn-secondary waves-effect waves-light" data-title="Add"> Add </a></td>
+                      <td><a href="" class="btn btn-secondary waves-effect waves-light" data-title="Add"> Add </a></td>
                       <td><button class="btn btn-label-success waves-effect waves-light" data-title="Add"> Generated </button></td>
                     </tbody>
                   </table>
@@ -564,10 +562,9 @@ class RapaExamController extends Controller
   }
 
  
-  public function edit(Request $request,$examination_id)
+  public function edit(Request $request,$rapa_sc_id = null, $rapa_scdetails_id = null, $exam_config_id = null, $type = null)
   {
 
-    $exam_config_id = $examination_id;
 
     //$this->data['per_info'] = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')->select('adm_tran_examination.*','ec.examination_configuration_id','ec.exam_template_type','ec.map_template_id','ec.schedule_type','ec.total_marks','ec.examination_schedule_id','ec.examination_schedule_details_id','ec.examination_name_id','ec.number_of_set','ec.number_of_suffle_set')->where('ec.examination_configuration_id', $exam_config_id)->first();
     $sum_of_duration = $request->input('duration') ? array_sum($request->input('duration')) : null;

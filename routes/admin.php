@@ -604,7 +604,13 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
 
 
                 
-                Route::any('/assessment/create/{rapa_sc_id?}/{rapa_scdetails_id}/{type}','RapaExamController@assessment_create')->name('testGuard.exam_series.assessment.create');
+                Route::any('/assessment/create/{rapa_sc_id}/{rapa_scdetails_id}/{type}','RapaExamController@assessment_create')->name('testGuard.exam_series.assessment.create');
+
+                Route::any('/assessment/edit/{rapa_sc_id}/{rapa_scdetails_id}/{exam_config_id}/{type}','RapaExamController@assessment_create')->name('testGuard.exam_series.assessment.create');
+
+                
+
+                Route::any('/edit/{id}','TestGuardController@edit')->name('testGuard.edit');
 
 
                 
@@ -636,6 +642,7 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
                 Route::get('/paper/{exam_xonfig_id}','ExamSeriesController@paper_index')->name('testGuard.exam_series.paper');
 
                 Route::get('/invigilator','ExamSeriesController@invigilator_list')->name('testGuard.exam_series.invigilator');
+                
                 Route::get('/assign_students','ExamSeriesController@assignStudentExam')->name('testGuard.exam_series.assign_students');
                 Route::any('/auto_assign_students','ExamSeriesController@autoassignStudentExam')->name('testGuard.exam_series.auto_assign_students');
                 Route::get('/assign_invigilator','ExamSeriesController@invigilator_create')->name('testGuard.exam_series.assign_invigilator');

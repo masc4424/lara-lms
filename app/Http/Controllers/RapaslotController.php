@@ -57,7 +57,8 @@ class RapaslotController extends Controller
               return null;
           }
         } else {
-
+        
+        $this->data['slot_count'] = $testguard_slot = ExaminationModel::join('adm_mst_examination_configuration as ec', 'ec.examination_configuration_id', 'adm_tran_examination.exam_configuration_id')->where('exam_configuration_id', $exam_config_id)->count();
           $this->data['add_slot_url'] = route('testGuard.exam_series.slot.addmore');
           $this->data['exam_config_id'] = $exam_config_id;
           return view(view_admin . '.testGuard.exam_series.slot_index', $this->data);
@@ -82,37 +83,59 @@ class RapaslotController extends Controller
               DB::beginTransaction();
               try {
                     $exam_config_details = ExaminationConfigurationModel::where('examination_configuration_id', $exam_config_id)->first();
-                    $input = array(
-                        'exam_configuration_id' => $exam_config_id,
-                        'start_time' => date('Y-m-d H:i:s', strtotime($request->start_time)),
-                        'end_at' => date('Y-m-d H:i:s', strtotime($request->end_at)),
 
-                        'examination_name_id'=> $exam_config_details->examination_name_id,
-                        'name'=> $exam_config_details->configuration_name,
-                        'have_grace_time'=>$exam_config_details->have_grace_time,
-                        'grace_time'=>$exam_config_details->grace_time,
-                        'is_fixed_end_time'=>$exam_config_details->is_fixed_end_time,
-                        'duration'=>$exam_config_details->duration,
+                    $input_start_time = $request->start_time;
+                    $input_end_time = $request->end_at;
 
-                        'is_end_time_alert'=>$exam_config_details->is_end_time_alert,
-                        'endtimealert_duration'=>$exam_config_details->endtimealert_duration,
+                    if(isset($input_start_time) && !empty($input_start_time)){
+                        foreach($input_start_time as $key => $val)
+                        {
+                            $start_time = (isset($val) && !empty($val) ? date('Y-m-d H:i:s', strtotime($val)) : null);
+                            $end_time = (isset($input_end_time[$key]) && !empty($input_end_time[$key]) ? date('Y-m-d H:i:s', strtotime($input_end_time[$key])) : null);;
+                            
 
-                        'instruction'=>$exam_config_details->description,
-                        'client_id'=>Auth::User()->client_id,
-                        'created_by'=>Auth::User()->id
+                            $input[] = array(
+                            'exam_configuration_id' => $exam_config_id,
+                            'start_time' => $start_time, //date('Y-m-d H:i:s', strtotime($request->start_time)),
+                            'end_at' => $end_time, //date('Y-m-d H:i:s', strtotime($request->end_at)),
 
-                    );
+                            'examination_name_id'=> $exam_config_details->examination_name_id,
+                            'name'=> $exam_config_details->configuration_name,
+                            'have_grace_time'=>$exam_config_details->have_grace_time,
+                            'grace_time'=>$exam_config_details->grace_time,
+                            'is_fixed_end_time'=>$exam_config_details->is_fixed_end_time,
+                            'duration'=>$exam_config_details->duration,
+
+                            'is_end_time_alert'=>$exam_config_details->is_end_time_alert,
+                            'endtimealert_duration'=>$exam_config_details->endtimealert_duration,
+
+                            'instruction'=>$exam_config_details->description,
+                            'client_id'=>Auth::User()->client_id,
+                            'created_by'=>Auth::User()->id
+
+                            );
+                        }
+                    }
 
                     
+                if(isset($input) && !empty($end_time)){
+                    $data = ExaminationModel::insert($input);
+                     DB::commit();
 
-                  $data = ExaminationModel::insertGetId($input);
-                  DB::commit();
+                     return response()->json([
+                    'status' => 'true',
+                    'success' => trans('flash.Added', ['module' => __('adminstaticword.slots')]),
+                    'success_details' => trans('flash.AddedSuccessfully'),
+                    ]);
+                } else {
+                    return response()->json([
+                    'status' => 'false',
+                    'success' => trans('flash.Added', ['module' => __('adminstaticword.slots')]),
+                    'success_details' => trans('flash.error'),
+                ]);
+                }
 
-                  return response()->json([
-                      'status' => 'true',
-                      'success' => trans('flash.Added', ['module' => __('adminstaticword.slots')]),
-                      'success_details' => trans('flash.AddedSuccessfully'),
-                  ]);
+                
 
               } catch (Exception $e) {
                   dd($e);
@@ -144,10 +167,12 @@ class RapaslotController extends Controller
               return response()->json(['errors' => $validator->errors()]);
           } else {
               DB::beginTransaction();
+              $start_time= $request->start_time;
+              $end_time = $request->end_at;
               try {
                   $input = [
-                    'start_time' => date('Y-m-d H:i:s', strtotime(str_replace('/', '-', $request->start_time))),
-                    'end_at' => date('Y-m-d H:i:s', strtotime(str_replace('/', '-', $request->end_at))),
+                    'start_time' => date('Y-m-d H:i:s', strtotime(str_replace('/', '-', $start_time[0]))),
+                    'end_at' => date('Y-m-d H:i:s', strtotime(str_replace('/', '-', $end_time[0]))),
                   ];
 
                   $updated = ExaminationModel::where('examination_id', $slot_id)->update($input);
