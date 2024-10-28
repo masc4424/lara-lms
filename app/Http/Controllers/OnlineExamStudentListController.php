@@ -70,6 +70,8 @@ use Illuminate\Support\Facades\Mail;
 
 use App\ClientModel;
 
+use App\Exports\OnlineExamStudentExport;
+
 class OnlineExamStudentListController extends Controller
 {
 
@@ -109,6 +111,99 @@ class OnlineExamStudentListController extends Controller
     }
   }
 
-
-
+  public function bulk_upload_by_section(Request $request) 
+  {
+    $formHtml = view(view_admin.'.testGuard.exam_series.bulk-assign-student-new-course-form')->render();
+		return \Response::json(['html'=>$formHtml,'action' => route('rapa.onlineexam.bulk_upload_by_section')]);
   }
+
+  public function getexporturl()
+  {
+
+  
+    $slug=$_REQUEST['slug'];
+
+    if($slug == 'staff')
+    {
+      $role=$_REQUEST['role'];
+      $blukexport=route('blukexport.export',[$slug,$role]);
+    }
+    else if($slug== 'student')
+    {
+      $program_id=$_REQUEST['program_id'];
+      $blukexport=route('blukexport.export',[$slug,$program_id]);
+
+    }
+    else if($slug== 'question')
+    {
+      $question_type_id=$_REQUEST['question_type_id'];
+      $blukexport=route('blukexport.export',[$slug,$question_type_id]);
+
+    }
+    else if($slug== 'schedule_student')
+    {
+      
+      $schedule_id=$_REQUEST['schedule_id'];
+      $semester_id=$_REQUEST['semester_id'];
+      $program_id=$_REQUEST['program_id'];
+      $blukexport=route('blukexport.export',[$slug,$schedule_id,$semester_id,$program_id]);
+
+    }
+    else if($slug== 'exam_attendance_upload')
+    {
+      
+      $schedule_id=$_REQUEST['schedule_id'];
+      $semester_id=$_REQUEST['semester_id'];
+      $program_id=$_REQUEST['program_id'];
+      $course_id=$_REQUEST['course_id'];
+      $exam_venue_id=$_REQUEST['exam_venue_id'];
+      $venue_foil_id=$_REQUEST['venue_foil_id'];
+
+      $blukexport=route('blukexport.export',[$slug,$schedule_id]);
+      $blukexport = $blukexport . '/?semester_id='.$semester_id.'&program_id='.$program_id.'&course_id='.$course_id.'&exam_venue_id='.$exam_venue_id.'&venue_foil_id='.$venue_foil_id;
+    }
+    else if($slug== 'answer_sheet_upload')
+    {
+      $schedule_id=$_REQUEST['schedule_id'];
+      $semester_id=$_REQUEST['semester_id'];
+      $program_id=$_REQUEST['program_id'];
+
+      $blukexport=route('blukexport.export',[$slug,$schedule_id]);
+      $blukexport = $blukexport . '/?semester_id='.$semester_id.'&program_id='.$program_id;
+    }
+    else if($slug== 'question_paper_upload')
+    {
+      
+      $schedule_id=$_REQUEST['schedule_id'];
+      $semester_id=$_REQUEST['semester_id'];
+      $program_id=$_REQUEST['program_id'];
+      $course_id=$_REQUEST['course_id'];
+
+      $blukexport=route('blukexport.export',[$slug,$schedule_id]);
+      $blukexport = $blukexport . '/?semester_id='.$semester_id.'&program_id='.$program_id.'&course_id='.$course_id;
+    }
+    else if($slug== 'course_master')
+    {
+      $role=$_REQUEST['role'];
+      $academic_group_id=$_REQUEST['academic_group_id'];
+      $academic_struct_id=$_REQUEST['academic_struct_id'];
+      $blukexport=route('blukexport.export',[$slug,$role]);
+      $blukexport = $blukexport . '/?academic_group_id='.$academic_group_id.'&academic_struct_id='.$academic_struct_id;
+    }
+
+    
+    echo $blukexport;
+    die;
+  }
+
+  public function export()
+  {
+ 
+      ob_end_clean(); 
+      ob_start();
+  
+      $file_name="student_".rand()."--.xlsx";
+      DB::table('adm_mst_system_dowload_gn_file');
+      return Excel::download(new OnlineExamStudentExport, $file_name);
+  }
+}

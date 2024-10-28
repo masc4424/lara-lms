@@ -28,7 +28,10 @@
         <h6>IBPS PO - Institute of Banking Personnel Selection Probationary Officer Exam</h6>
       </div>
       <button class="btn btn-label-primary waves-effect waves-light ms-auto">10296 Students</button>
-      <a href="" class="btn btn-primary waves-effect waves-light form-open ms-auto" data-title="Bulk Assign Students" data-action="{{route('testGuard.exam_series.auto_assign_students')}}" data-bs-toggle="modal"> <i class="ti ti-upload ti-sm"></i> Bulk Upload Students </a>
+      <!-- <a href="" class="btn btn-primary waves-effect waves-light form-open ms-auto" data-title="Bulk Assign Students" data-action="{{route('testGuard.exam_series.auto_assign_students')}}" data-bs-toggle="modal"> <i class="ti ti-upload ti-sm"></i> Bulk Upload Students </a> -->
+      <a href="javascript:void(0);" data-action="{{ route('rapa.onlineexam.bulk_upload_by_section') }}" class="btn btn-primary waves-effect waves-light form-open">
+        <i class="ti ti-upload ti-sm"></i> {{ __("adminstaticword.bulk_upload") }} {{ __("adminstaticword.Students") }}
+      </a>
     </div>
   </div>
 </div>
