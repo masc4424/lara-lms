@@ -192,10 +192,14 @@
             <h5>Remote Proctored Assessment</h5>
 						<a href="#" class="btn btn-primary waves-effect waves-light form-open" data-title="New {{__('adminstaticword.assessment')}}"  data-action="{{route('testGuard.exam_series.assesmentModalFrom',['sc_id' => $sc_id, 'rapa_type' => 'rpa'])}}" data-bs-toggle="modal"> 
             <i class="ti ti-plus me-1"></i> {{__('adminstaticword.assessment')}} 
-          </a>				
+            </a>				
 					</div>
           
           <div id="rpa-data">
+            
+          </div>
+
+          <div id="rpa-data1">
             
           </div>
 
