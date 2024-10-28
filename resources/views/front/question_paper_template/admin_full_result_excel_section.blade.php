@@ -98,6 +98,8 @@ $array = json_decode($export_table_array, true);
 $array[] = 12;
 $array[] = 13;
 $array[] = 14;
+$array[] = 15;
+$array[] = 16;
 $export_table_array = json_encode($array);
 @endphp
 
