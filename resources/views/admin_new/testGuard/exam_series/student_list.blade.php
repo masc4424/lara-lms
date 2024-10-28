@@ -8,46 +8,9 @@
 @section('title', 'IBPS PO - Instit...')
 @section('body')
 
-@if(Session::has('success'))
-<div class="alert alert-success alert-dismissible d-flex align-items-baseline" role="alert">
-  <span class="alert-icon alert-icon-lg text-success me-2">
-    <i class="ti ti-check ti-sm"></i>
-  </span>
-  <div class="d-flex flex-column ps-1">
-    <h5 class="alert-heading mb-2">{{Session::get('success')}}</h5>
-    @if(Session::has('success_details'))
-    <p class="mb-0 text-black-50">
-      {{Session::get('success_details')}}
-    </p>
-    @php Session::forget('success_details'); @endphp
-    @endif
-    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-  </div>
-</div>
-@php Session::forget('success'); @endphp
-@endif
-
-@if(Session::has('error'))
-<div class="alert alert-danger alert-dismissible d-flex align-items-baseline" role="alert">
-  <span class="alert-icon alert-icon-lg text-danger me-2">
-  </span>
-  <div class="d-flex flex-column ps-1">
-    <h5 class="alert-heading mb-2">{{Session::get('error')}}</h5>
-    @if(Session::has('success_details'))
-    <p class="mb-0 text-black-50">
-      {{Session::get('success_details')}}
-    </p>
-    @php Session::forget('success_details'); @endphp
-    @endif
-    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-  </div>
-</div>
-@php Session::forget('error'); @endphp
-@endif
-
 @if ($errors->any())
 <div class="alert alert-danger">
-    <strong>Whoops!</strong> There were some problems.<br><br>
+    <strong>Whoops!</strong> There were some problems with your input.<br><br>
     <ul>
         @foreach ($errors->all() as $error)
             <li>{{ $error }}</li>
@@ -65,18 +28,212 @@
         <h6>IBPS PO - Institute of Banking Personnel Selection Probationary Officer Exam</h6>
       </div>
       <button class="btn btn-label-primary waves-effect waves-light ms-auto">10296 Students</button>
+      <a href="" class="btn btn-primary waves-effect waves-light form-open ms-auto" data-title="Bulk Assign Students" data-action="{{route('testGuard.exam_series.auto_assign_students')}}" data-bs-toggle="modal"> <i class="ti ti-upload ti-sm"></i> Bulk Upload Students </a>
     </div>
   </div>
 </div>
 
-<div class="row g-2 mb-2">
-  <div class="accordion mt-2" id="accordionExample">
-    <div class="card accordion-item">
-      <div id="accordionTwo" aria-labelledby="headingTwo" data-bs-parent="#accordionExample">
-        <div class="accordion-body">
-          <div class="row justify-content-center1">
-            <div class="col-md-12">
-              <input type="text" name="student_name" id="student_name" value="" placeholder="Search students here" class="form-control" maxlength="15">
+<div class="row">
+  <div class="col-12">
+    <div class="card">
+      <div class="card-body">
+        <div class="mt-2 mb-4">
+          <h4>{{$per_info->name}}</h4>  
+        </div>
+
+
+        <div class="nav-align-top mb-4">
+          <ul class="nav nav-tabs nav-fill me-0 ms-0" role="tablist">
+            <li class="nav-item">
+              <button
+                type="button"
+                class="nav-link {{$is_new == 'assing' ? 'active' : ''}}"
+                role="tab"
+                data-bs-toggle="tab"
+                data-bs-target="#nav-assigned-student"
+                data-table="1"
+                aria-controls="nav-assigned-student"
+                aria-selected="true">
+                {{ __('adminstaticword.Assigned')}} {{ __('adminstaticword.Students')}}
+              </button>
+            </li>
+            <li class="nav-item">
+              <button
+                type="button"
+                class="nav-link {{$is_new != 'assing' ? 'active' : ''}}"
+                role="tab"
+                data-bs-toggle="tab"
+                data-bs-target="#nav-new-assign"
+                data-table="2"
+                aria-controls="nav-new-assign"
+                aria-selected="false">
+                {{ __('adminstaticword.Add') }} {{ __('adminstaticword.Students') }}
+              </button>
+            </li>
+          </ul>
+          <div class="tab-content px-0">
+            <div class="tab-pane fade {{$is_new == 'assing' ? 'show active' : ''}}" id="nav-assigned-student" role="tabpanel">
+{{--
+              <div class="row">
+                <div class="col-12">
+                  <div class="d-flex  gap-2 mb-3">
+                
+                    <div class="col-md-2">
+                      <select id="assign_student_course_id" name="assign_student_course_id" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.All')}} {{__('adminstaticword.Course')}}" data-next-id="assign_student_section_id" data-next-url="{{route('ajax.section_by_course_for_search_student')}}" data-next-value="assign_student_section_id">
+                        <option value="">{{__('adminstaticword.All')}} {{__('adminstaticword.Course')}}</option>
+                        @foreach($course_list as $key=>$value)
+
+
+                        <option value="{{$value->id}}">{{$value->course_name}}</option>
+
+
+                        @endforeach
+                      
+                      </select>
+                    </div>
+                    @if(permissionCheck(['assign_student_school_type','All Permission']))
+                      <div class="col-md-2">
+                        <select id="assign_student_section_id" name="assign_student_section_id" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.All')}} {{__('adminstaticword.School')}} {{__('adminstaticword.Type')}}">
+                        <option value="">Select {{__('adminstaticword.School')}}</option>
+                            @foreach($sections as $section)
+                            <option value="{{$section->section_id}}" >{{$section->name}}</option>
+                            @endforeach
+                        </select>
+                      </div>
+                    @endif
+
+
+                    <div class="col-md-3">
+                      <select id="assign_student_section_id" name="assign_student_section_id" class="form-select select2 " data-allow-clear="true" data-placeholder="All Section" style="width:100%">
+                        <option value="">Select Section</option>
+                          @foreach($sections as $section)
+                          <option value="{{$section->section_id}}" >{{$section->name}}</option>
+                          @endforeach
+                      </select>
+                    </div>
+
+                    <div class="col-md-3">
+                      <select id="assign_student_section_id3" name="assign_student_section_id3" class="form-select select2 " data-allow-clear="true" data-placeholder="All Stream" style="width:100%">
+                        <option value="">Select Stream</option>
+                          @foreach($sections as $section)
+                          <option value="{{$section->section_id}}" >{{$section->name}}</option>
+                          @endforeach
+                      </select>
+                    </div>
+
+
+                    <div class="col-md-2">
+                      <label  name="assign_student_search" id="assign_student_search" class="btn btn-primary waves-effect waves-light m-1">Search</label>
+                    </div>
+                   
+                  </div>
+                </div>
+              </div>  !--}}
+
+
+              <form id="exam_configuration_form" method="post" action="{{route('testGuard.assignStudentExam',$per_info->exam_configuration_id)}}">
+
+                {{csrf_field()}}
+
+                <input type="hidden" name="is_submit" value="delete">
+                <div class="d-flex justify-content-end mb-2">
+                  <button type="submit" name="submit" value="delete" class="btn btn-label-danger waves-effect waves-light float-end remove-student" disabled>
+                    {{ __("adminstaticword.remove") }} {{ __("adminstaticword.Students") }}
+                  </button>
+                </div>
+                <div class="card-datatable table-responsive border">
+                  <table class="datatables-ajax-1 table">
+                    <thead>
+                      <tr>
+                        <th></th>
+                        <th>{{ __('adminstaticword.Student') }} {{ __('adminstaticword.Name') }}</th>
+                        <th>{{ __('adminstaticword.Center') }} </th>
+                        <th>{{ __('adminstaticword.slot') }}</th>
+                        <th>{{ __('adminstaticword.Room') }} {{ __('adminstaticword.No') }}.</th>
+                        <th>{{ __('adminstaticword.Action') }}</th>
+                      </tr>
+                    </thead>
+                  </table>
+                </div>
+              </form>
+            </div>
+            <div class="tab-pane fade {{$is_new != 'assing' ? 'show active' : ''}}" id="nav-new-assign" role="tabpanel">
+              <div class="row">
+                <div class="col-12">
+                  <div class="d-flex  gap-2 mb-3">
+                
+                    <div class="col-md-2">
+                      <select id="course_id" name="course_id" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.All')}} {{__('adminstaticword.Course')}}" data-next-id="section_id" data-next-url="{{route('teacher.section_by_course')}}" data-next-value="section_id">
+                        <option value="">{{__('adminstaticword.All')}} {{__('adminstaticword.Course')}}</option>
+                        @foreach($course_list as $key=>$value)
+
+
+                        <option value="{{$value->id}}">{{$value->course_name}}</option>
+
+
+                        @endforeach
+                      
+                      </select>
+                    </div>
+                    <div class="col-md-2">
+                      <select id="section_id" name="section_id" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.All')}} {{__('adminstaticword.School')}} {{__('adminstaticword.Type')}}">
+                        <option value="">Select {{__('adminstaticword.School')}}</option>
+                          @foreach($sections as $section)
+                          <option value="{{$section->section_id}}" >{{$section->name}}</option>
+                          @endforeach
+                      </select>
+                    </div>
+
+
+                    <div class="col-md-3">
+                      <select id="section_id2" name="section_id2" class="form-select select2 " data-allow-clear="true" data-placeholder="All Section" style="width:100%">
+                        <option value="">Select Section</option>
+                          @foreach($sections as $section)
+                          <option value="{{$section->section_id}}" >{{$section->name}}</option>
+                          @endforeach
+                      </select>
+                    </div>
+
+                    <div class="col-md-3">
+                      <select id="section_id3" name="section_id3" class="form-select select2 " data-allow-clear="true" data-placeholder="All Stream" style="width:100%">
+                        <option value="">Select Stream</option>
+                          @foreach($sections as $section)
+                          <option value="{{$section->section_id}}" >{{$section->name}}</option>
+                          @endforeach
+                      </select>
+                    </div>
+
+
+                    <div class="col-md-2">
+                      <label  name="search" id="search" class="btn btn-primary waves-effect waves-light m-1">Search</label>
+                    </div>
+                   
+                  </div>
+                </div>
+              </div>
+              <form id="exam_configuration_form" method="post" action="{{route('testGuard.assignStudentExam',$per_info->exam_configuration_id)}}">
+                {{csrf_field()}}
+
+                <div class="card-datatable table-responsive border">
+                  <table class="datatables-ajax-2 table">
+                    <thead>
+                      <tr>
+                        <th></th>
+                        <th>{{ __('adminstaticword.Student') }} {{ __('adminstaticword.Name') }}</th>
+                        <th>{{ __('adminstaticword.EmailId') }} </th>
+                        <th>{{ __('adminstaticword.Unique') }} {{ __('adminstaticword.ID') }}</th>
+                      </tr>
+                    </thead>
+                  </table>
+                </div>
+
+                <div class="mt-2 mb-3 float-end">
+                  <a href="{{route('testGuard.assignStudentExam',$per_info->exam_configuration_id)}}"  class="btn btn-outline-primary waves-effect">
+                    Clear All
+                  </a>
+                  <button type="submit" id="assignStudent" name="submit" value="submit" class="btn btn-secondary waves-effect" disabled>Assign</button>
+                </div>
+              </form>
             </div>
           </div>
         </div>
@@ -85,22 +242,20 @@
   </div>
 </div>
 
-<div class="card">
-  <div class="card-datatable table-responsive" data-ajax-url="" data-page="student">
-    <table class="datatables-ajax table">
-      <thead>
-        <tr>
-          <th>Student</th>
-          <th>email</th>
-          <th>unique id</th>
-        </tr>
-      </thead>
-    </table>
-  </div>
-</div>
-
-
+ 
 @endsection
+
 @section('scripts')
-<script src='{{asset(theme."assets/page/student_list.js?v=".time())}}'></script>
-@endsection
+<script>
+var page = "{{__('adminstaticword.Student')}}",
+    //ajaxUrl = "{{route('courseprogram.index')}}",
+    
+    
+</script>
+<script src='{{asset(theme."assets/page/online_exam_assign_student_exam.js")}}'></script>
+@endsection  
+
+
+
+  
+

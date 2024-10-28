@@ -65,10 +65,13 @@
         <h6>Type - GD (Group Discussion)</h6>
       </div>
       <div class="ms-auto">
-        <form id="exam_configuration_form" method="post">
-          {{csrf_field()}}
+        <form id="validation-form" method="post" action="">
+          {{ csrf_field() }}
           <input type="hidden" name="examination_id" value="">
-          <button type="submit" name="submit" value="submit" class="btn btn-secondary" title="Please add the required no. of questions."><i class="fa fa-info-circle me-2"></i> Generate Exam</button>
+          <button type="submit" name="submit" value="submit" 
+                  class="btn {{ $rubrics->isEmpty() ? 'btn-secondary' : 'btn-success' }}">
+            <i class="fa fa-info-circle me-2"></i> Generate Exam
+          </button>
         </form>
       </div>
     </div>
