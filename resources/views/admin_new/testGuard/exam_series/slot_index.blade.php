@@ -62,12 +62,13 @@
       <a href="" class="show-listView"><i class="fas fa-arrow-left"></i></a>
       <div>
         <h5 class="mb-1">Slots</h5>
-        <h6>Aptitue - RPA, Centre Proctored</h6>
+        <!-- <h6>Aptitue - RPA, Centre Proctored</h6> -->
       </div>
     </div>
   </div>
 </div>
 
+@if($slot_count == 0)
 <div class="card text-center mb-3">
   <div class="card-body">
     <div class="d-flex flex-column align-items-center justify-content-center vh-50">
@@ -80,6 +81,7 @@
       </a>
   </div>
 </div>
+@else
 
 <div class="row">
   <div class="col-12">
@@ -107,7 +109,7 @@
     </table>
   </div>
 </div>
-
+@endif
 
 @endsection
 @section('scripts')

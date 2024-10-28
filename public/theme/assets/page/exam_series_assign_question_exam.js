@@ -15,6 +15,7 @@ $(function () {
         
         {data: 'question', name: 'question', width: '25%'},
         {data: 'type', name: 'type', width: '25%'},
+        {data: 'marks', name: 'marks', width: '15%'},
       
         {data: 'action', name: 'action', width: '25%', orderable: false, searchable: false, className: "text-center"}
 
@@ -53,6 +54,7 @@ $(function () {
         
         {data: 'question', name: 'question', width: '25%'},
         {data: 'type', name: 'type', width: '25%'},
+        {data: 'marks', name: 'marks', width: '15%'},
       
         {data: 'action', name: 'action', width: '25%', orderable: false, searchable: false, className: "text-center"}
 

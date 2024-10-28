@@ -98,15 +98,13 @@ $(function () {
                         if(response.redirect_url) {
 
                             Swal.fire({
-                            title: 'Are you sure you want to continue ?',
-                            icon: 'warning',
-                            showCancelButton: true,
-                            confirmButtonText: 'Yes',
-                            cancelButtonText: 'No',
+                            title: response.success,
+                            text: response.success_details,
+                            icon: 'success',
                             customClass: {
-                                confirmButton: 'btn btn-primary me-3',
-                                cancelButton: 'btn btn-label-secondary'
+                                confirmButton: 'btn btn-primary'
                             },
+                            confirmButtonText: 'Next',
                             buttonsStyling: false
                             }).then(function (result) {
                                 if (result.value) {
@@ -125,7 +123,8 @@ $(function () {
                             buttonsStyling: false
                             }).then(function () {
                                 if (response.success) {
-                                    //window.location = response.redirect_url;
+                                    console.log(1212);
+                                    $("#"+response.change_date).html(response.date);
                                 }
                             });
                         }

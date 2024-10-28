@@ -6,6 +6,8 @@ $(function () {
 	loadDateTimePickerDisablePreviousDay();
 	loadDatePicker();
 
+  var slot_count = 1;
+
 
   var dt_ajax_table = '.datatables-ajax';
   if ($(dt_ajax_table).length>0) {
@@ -117,10 +119,10 @@ $(function () {
     },
     messages: {  
       start_time: {
-        required: "Choose term start date",
+        required: "Choose start date",
       },
       end_at: {
-        required: "Choose term end date",
+        required: "Choose end date",
       }
     },
     errorElement: 'span',
@@ -138,6 +140,7 @@ $(function () {
 
   // Get Form
   $(document).on('click', '.form-open', function() {
+    slot_count = 1;
     var title = $(this).data('title'),
         ajaxFormUrl = $(this).data('action');
     $.ajax({
@@ -221,7 +224,7 @@ $(function () {
     });    
   });
 
-  var slot_count = 1;
+  
   $(document).on('click','#addSlot', function() {
     
     $.ajax({
