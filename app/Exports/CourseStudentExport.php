@@ -51,20 +51,12 @@ class CourseStudentExport implements FromCollection,WithHeadings,WithEvents
                       ->where('c.id',$course_id)
                       ->where('users.client_id', Auth::User()->client_id)
                       ->where('users.status','1')
-                      ->where('users.verified','1')
+                      //->where('users.verified','1')
                     
                       ->where('users.is_deleted','n')
                       ->where(['ps.term_id' => $course_details->term_id]);
 
-                    //   if($request->input('section_id'))
-                    //   {
-                    //     $students = $students->where('ps.section_id',$request->input('section_id'));
-                    //   }
-
-                    //   if($request->input('university_program_id'))
-                    //   {
-                    //     $students = $students->where('ps.university_program_id',$request->input('university_program_id'));
-                    //   }
+             
                       
 
                     $students = $students->select(['users.id as student_id','email','adm_student.system_generte_id as roll_no','up.name as program_name','s.name as section','c.title as course_title'])
@@ -86,8 +78,7 @@ class CourseStudentExport implements FromCollection,WithHeadings,WithEvents
                $unique_id[] = $data->roll_no;
             }
         }
-
-       // dd($full_name);         
+         
 
        $client_id=Auth::user()->client_id;
 

@@ -2186,8 +2186,11 @@ class BulkImportContoller extends Controller
       }
 
       else if($slug=='course_student'){
+
         $course_id = $id1;
         $section_id = $id2;
+
+  
   
 
         $file_name="course_student_".rand()."--.xlsx";
