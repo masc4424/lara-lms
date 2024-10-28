@@ -47,7 +47,7 @@ Route::prefix('arivoo')->group(function (){
 
 		/* My Class */
 		Route::get('getClassDetails','Api\RoutineController@getClassDetails'); // For Teacher & Student Both
-    	Route::get('getStudentListByClass','Api\RoutineController@getStudentListByClass'); // For Teacher Only
+    Route::get('getStudentListByClass','Api\RoutineController@getStudentListByClass'); // For Teacher Only
 
 		/* My Course Details */
 		Route::get('getCourseContentDetails','Api\CourseController@getCourseContentDetails');
@@ -56,6 +56,10 @@ Route::prefix('arivoo')->group(function (){
 		Route::post('updateCourseMaterialProgress','Api\CourseController@updateCourseMaterialProgress');
 		Route::get('getCoursePages','Api\CourseController@getCoursePages');
     Route::get('getCourseStudents','Api\CourseController@getCourseStudents');
+
+    /* Poll & Servey */
+    Route::get('getPoll','Api\PollController@getPoll');
+    Route::post('savePollVote','Api\PollController@savePollVote');
 
 		/* My Announcement */
 		Route::get('getAnnouncements','Api\AnnouncementController@getAnnouncements');
@@ -81,9 +85,9 @@ Route::prefix('arivoo')->group(function (){
 		/* Support Teacher/Student */
 		Route::get('getSupportData', 'Api\HomeController@getSupportData');
 
-	    /* Attendance (For Teacher Only) */
-	    Route::post('markAttendance', 'Api\AttendanceController@markAttendance');
-	    Route::post('getAttendaceByFace', 'Api\AttendanceController@getAttendaceByFace');	    
+    /* Attendance (For Teacher Only) */
+    Route::post('markAttendance', 'Api\AttendanceController@markAttendance');
+    Route::post('getAttendaceByFace', 'Api\AttendanceController@getAttendaceByFace');	    
 
 		/*Teacher */
 		Route::get('getRoleList', 'Api\UserController@getRoleList');

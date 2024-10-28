@@ -353,7 +353,7 @@ input[disabled], textarea[disabled], select[disabled], button[disabled] {
   border-top-right-radius: 5px;
   border-bottom-right-radius: 5px;
 }
-  .academy-content {
+.academy-content {
     width: 100%;
     overflow: hidden;
 }
@@ -380,3 +380,90 @@ input[disabled], textarea[disabled], select[disabled], button[disabled] {
     max-width: 100%;
     height: auto !important;
 }
+
+.roll-nav
+{
+  margin: 10px 24px 0px 0;
+  float: left;
+}
+.roll-nav-dropdown {
+  margin: 0 100px 0 0;
+  position: absolute !important;
+}
+.menu-inner-shadow {
+  position: relative;
+}
+
+.app-brand-logo.demo img {
+  width: 55px;
+  height: auto;
+}
+.pr-g-list .card-datatable.table-responsive {
+    min-height: 751px;
+}
+.logo-img-container {
+  width: 180px;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.logo-img-container img {
+  max-width: 100%;
+  max-height: 100%;
+}
+.bulk-errors-show li{
+  list-style: none;
+  margin-right: 29px;
+}
+ul.bulk-errors-show {
+  margin-top: 14px;
+}
+.truncate {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100px; /* Adjust based on needs */
+}
+.truncate-faq {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 96%; /* Adjust based on needs */
+}
+
+  @media (max-width: 768px) {
+      .truncate-faq {
+          max-width: 75px; /* Adjust width for tablets */
+      }
+  }
+
+  @media (max-width: 480px) {
+      .truncate-faq {
+          max-width: 50px; /* Adjust width for mobile devices */
+      }            
+  }
+  @media (max-width: 400px) {
+    .header-master-search {
+          width: 200px !important; 
+      }
+  }
+  .header-master-search {
+      width: 300px; 
+  }
+  .table-container {
+      width: 100%; /* Container takes full width of viewport */
+      overflow-x: auto; /* Horizontal scroll if needed */
+  }
+  .table-view {
+      width: 100% !important;
+      table-layout: fixed; /* Ensure fixed layout for table */
+  }
+  .table-td-faq
+  {
+    padding-top: 1px !important;
+    padding-bottom: 1px !important;
+    padding-left: 3px !important;
+    padding-right: 3px !important;
+  }
+
