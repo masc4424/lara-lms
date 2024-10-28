@@ -40,9 +40,9 @@ class ImageHelper
     return $filename;
   }
 
-  public static function file_upload_with_prefix($file, $directory, $prefix,$unlink_filename=NULL)
+  public static function file_upload_with_prefix($file, $directory, $prefix, $unlink_filename=NULL)
   {
-    $use_s3 = checkMailConfiguration('enable_s3_configuration');
+    $use_s3 = 'n';//checkMailConfiguration('enable_s3_configuration');
     $aws_sub_bucket = checkMailConfiguration('s3_sub_bucket');
 
     if(!empty($unlink_filename))

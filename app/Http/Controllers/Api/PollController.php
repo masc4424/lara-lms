@@ -129,9 +129,7 @@ class PollController extends BaseController
 				return $this->sendError('Invalid Input', 403);
 			}
 			else
-			{
-        return $this->sendResponse('','', 'array');
-        
+			{       
 				$pollContentId = $request->pollContentId;
         $questionOptionId = $request->questionOptionId;
         $isChecked = $request->isChecked;
