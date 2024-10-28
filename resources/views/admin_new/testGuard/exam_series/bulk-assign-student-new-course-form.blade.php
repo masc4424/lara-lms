@@ -12,7 +12,13 @@
               <div class="col-md-12 mb-2">             
                <div class="mb-3">
                   <label for="formFile" class="form-label">Download Template</label>
-                  <a id="exporttemplate" class="form-control btn btn-outline-success waves-effect" data-ajax-url="{{route('rapa.blukexport.getexporturl')}}" href="{{route('rapa.blukexport.export',['course_student','course_student'])}}"><i class="fa-solid fa-download"></i>&nbsp;&nbsp; Download Template</a>
+
+                  <a id="exporttemplate" class="form-control btn btn-outline-success waves-effect" 
+                    data-ajax-url="{{route('blukexport.getexporturl')}}" 
+                    href="{{route('blukexport.export',['ra_schedule_details_student','ra_schedule_details_student', 1, 1])}}">
+                    <i class="fa-solid fa-download"></i>&nbsp;&nbsp; Download Template</a>
+               
+
                 </div>
               </div>
             </div>

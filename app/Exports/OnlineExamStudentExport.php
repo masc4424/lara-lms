@@ -23,7 +23,82 @@ class OnlineExamStudentExport implements FromCollection,WithHeadings,WithEvents
     protected  $row_count;
     protected  $column_count;
 
+    public function __construct($program_id)
+    {
+     
+        $client_id=Auth::user()->client_id;
+
+        /*Start Create Gender array for drop down */
+        $gender_arr = DB::table('adm_mst_gender as t1')
+        ->select('t1.name')
+        ->where('t1.client_id',$client_id)
+        ->pluck('name')->toArray();
+             
+       
+
+        /*Select Program*/
+
+        $this->department_array = DB::table('adm_mst_university_program as t1')
+        ->select('t1.name')
+        ->where('t1.client_id',$client_id)
+        //->where('t1.university_program_id',$program_id)
+        ->pluck('name')->toArray();
+             
+    
+
+
+        /*Select Tearm*/
+
+        $terms_arr = DB::table('adm_trn_term as t1')
+        ->select('t1.term_name as name')
+        ->where('t1.client_id',$client_id)
+        ->pluck('name')->toArray();
+
+
+        
    
+        
+        // Semester //
+        $semester = [];
+        $semester_result = ProgramModel::getClientProgram();
+
+        foreach($semester_result as $key=>$value)
+        {
+           $semester[]=$value->name; 
+        }
+
+        // Section //
+        $section = [];
+        $section_result = SectionModel::getClientSection();
+
+        //dd($section_result);
+
+        foreach($section_result as $key=>$value)
+        {
+           $section[]=$value->name; 
+        }
+
+        $this->section_array = $section;
+
+        
+
+        $selects=[  //selects should have column_name and options
+            ['columns_name'=>'D','options'=>$gender_arr],
+            ['columns_name'=>'H','options'=>'DepartmentList'],
+            ['columns_name'=>'I','options'=>$terms_arr],
+            ['columns_name'=>'J','options'=>$semester],
+
+            ['columns_name'=>'K','options'=>'SectionList']
+            //['columns_name'=>'K','options'=>$section]
+          
+        ];
+
+       
+
+        $this->selects=$selects;
+        $this->row_count=1000;//number of rows that will have the dropdown
+        $this->column_count=11;//number of columns to be auto sized
+    }
 
     public function collection()
     {
@@ -53,7 +128,59 @@ class OnlineExamStudentExport implements FromCollection,WithHeadings,WithEvents
     /**
      * @return array
      */
-    
+    public function registerEvents(): array
+    {
+        return [
+            AfterSheet::class => function (AfterSheet $event) {
+                $row_count = $this->row_count;
+                $column_count = $this->column_count;
+
+                // Add department list to a new sheet and create named range
+                $this->addNamedRange($event->sheet->getDelegate(), 'DepartmentList', $this->department_array);
+
+                $this->addNamedRange($event->sheet->getDelegate(), 'SectionList', $this->section_array);
+
+                foreach ($this->selects as $select) {
+                    $drop_column = $select['columns_name'];
+                    $options = $select['options'];
+
+                    // Set dropdown list for first data row
+                    $validation = $event->sheet->getCell("{$drop_column}2")->getDataValidation();
+                    $validation->setType(DataValidation::TYPE_LIST);
+                    $validation->setErrorStyle(DataValidation::STYLE_INFORMATION);
+                    $validation->setAllowBlank(false);
+                    $validation->setShowInputMessage(true);
+                    $validation->setShowErrorMessage(true);
+                    $validation->setShowDropDown(true);
+                    $validation->setErrorTitle('Input error');
+                    $validation->setError('Value is not in list.');
+                    $validation->setPromptTitle('Pick from list');
+                    $validation->setPrompt('Please pick a value from the drop-down list.');
+                    if (is_array($options)) {
+                        $validation->setFormula1(sprintf('"%s"', implode(',', $options)));
+                    } else {
+                        $validation->setFormula1(sprintf('=%s', $options)); // Using named range
+                    }
+
+                    // Clone validation to remaining rows
+                    for ($i = 3; $i <= $row_count; $i++) {
+                        $event->sheet->getCell("{$drop_column}{$i}")->setDataValidation(clone $validation);
+                    }
+                }
+
+                // Set columns to autosize
+                for ($i = 1; $i <= $column_count; $i++) {
+                    $column = Coordinate::stringFromColumnIndex($i);
+                    $event->sheet->getColumnDimension($column)->setAutoSize(true);
+                }
+
+                $dateColumn = 'G'; // Assuming "Date of birth" is in the 7th column
+                $event->sheet->getStyle("{$dateColumn}2:{$dateColumn}{$row_count}")->getNumberFormat()->setFormatCode('dd-mm-yyyy');
+                $event->sheet->getStyle("{$dateColumn}2:{$dateColumn}{$row_count}")->getAlignment()->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER);
+
+            },
+        ];
+    }
 
     private function addNamedRange(Worksheet $worksheet, $name, $data)
     {

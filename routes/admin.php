@@ -613,9 +613,6 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
                 
                 Route::get('/assign_student_list/{id}','OnlineExamStudentListController@assignStudentlist')->name('testGuard.exam_series.assignStudentlist');
                 Route::any('/bulk-assign-student','OnlineExamStudentListController@bulk_upload_by_section')->name('rapa.onlineexam.bulk_upload_by_section');
-                Route::any('/blukexport/exporturl','OnlineExamStudentListController@getexporturl')->name('rapa.blukexport.getexporturl');
-                Route::any('/blukexport','OnlineExamStudentListController@export')->name('rapa.blukexport.export');
-
                 
                 Route::get('/slots/{exam_config_id}','RapaslotController@slot_index')->name('testGuard.exam_series.slots');
                 Route::any('/slots/create/{exam_xonfig_id}','RapaslotController@slot_create')->name('testGuard.exam_series.slots.create');
@@ -1374,6 +1371,8 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
             Route::any('/blukexport/exporturl','BulkImportContoller@getexporturl')->name('blukexport.getexporturl');
 
             Route::any('/blukexport/{slug}/{role?}/{id1?}/{id2?}','BulkImportContoller@export')->name('blukexport.export');
+           
+
             //Route::any('/blukexport/{slug}/{role?}','BulkImportContoller@export')->name('bulkimport.export');
 
             Route::any('/bulk_academic_structure/level/{id}','BulkImportContoller@bulk_level_list')->name('bulk_academic_structure.level.index')->where('id', '[0-9]+');
