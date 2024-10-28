@@ -353,3 +353,30 @@ input[disabled], textarea[disabled], select[disabled], button[disabled] {
   border-top-right-radius: 5px;
   border-bottom-right-radius: 5px;
 }
+  .academy-content {
+    width: 100%;
+    overflow: hidden;
+}
+.academy-content img {
+    max-width: 100%;
+    height: auto !important;
+}
+
+.announcements-container
+{
+    width: 100%;
+    overflow: hidden;
+}
+.announcements-container img {
+    max-width: 100%;
+    height: auto !important;
+}
+.page-container
+{
+    width: 100%;
+    overflow: hidden;
+}
+.page-container img {
+    max-width: 100%;
+    height: auto !important;
+}
