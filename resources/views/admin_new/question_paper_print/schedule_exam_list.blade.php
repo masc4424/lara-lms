@@ -60,7 +60,17 @@
 	
 	<div class="tab-content px-0 bg-transparent shadow-none">
 		<div class="tab-pane fade show active" id="examination_list" role="tabpanel">
-
+			<div class="row">
+				<div class="col-12">
+					<div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
+						<h5 class="card-header">{{__('adminstaticword.Question').' '.__('adminstaticword.Paper').' '.__('adminstaticword.Print')}}</h5>
+						<div class="col-md-6">
+						
+						</div>
+						
+					</div>
+				</div>
+			</div>
 
 			<div class="card">
 				<div class="card-datatable table-responsive" data-ajax-url="{{route('question_paper_print.schedule_details_wise_paper_list')}}" data-exam-type="e" data-page="{{ __('adminstaticword.Exam') }}">

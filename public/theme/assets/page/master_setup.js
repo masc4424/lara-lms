@@ -55,13 +55,11 @@ $(function () {
     config.url = $('.card-datatable[data-header="'+header_code+'"]').data('ajax-url')
     config.language = {
       searchPlaceholder: "Search "+page.toLowerCase()+" here",
-    };    
-
+    };
     config.data = {
       datatable:true,
       header_code:header_code,
     };
-
     //Aivie Ladge-webel 26.12.23
     if(header_code=='client_setting'){
       config.columns = [
@@ -70,7 +68,6 @@ $(function () {
         {data: 'is_active', name: 'is_active'},
         {data: 'action', name: 'action', orderable: false, searchable: false, className: "text-center"}
       ];
-
       config.columnDefs= [
         {
           targets: 2,
@@ -158,6 +155,36 @@ $(function () {
           orderable:  false
         }
       ]
+    }
+    else if(header_code=='master_setup_po'){
+      config.columns = [
+        {data: 'name', name: 'name', className: 'text-wrap'},
+        {data: 'is_active', name: 'is_active'},
+        {data: 'academic_struct_name', name: 'academic_struct_name', orderable: false}, 
+        {data: 'action', name: 'action', orderable: false, searchable: false, className: "text-center"}
+      ];
+      config.columnDefs= [
+        {
+          targets: 1,
+          render: function (data, type, full, meta) {
+            var $status_number = full['is_active'];
+            var $status = {
+              'y': { title: 'Active', class: ' bg-label-success' },
+              'n': { title: 'Inactive', class: ' bg-label-danger' },
+            };
+            if (typeof $status[$status_number] === 'undefined') {
+              return data;
+            }
+            return (
+              '<span class="badge ' + $status[$status_number].class + '">' + $status[$status_number].title + '</span>'
+            );
+          }
+        },
+        { 
+          targets: 1, 
+          orderable:  false
+        }
+      ]
     }    
     else{
       config.columns = [
@@ -189,7 +216,12 @@ $(function () {
         }
       ]
     }
-    
+    // Get the current URL
+    var currentUrl = new URL(window.location.href);
+    // Modify the query parameters
+    currentUrl.searchParams.set('code', header_code);
+    // Update the browser's URL without reloading the page
+    window.history.pushState({}, '', currentUrl);
     loadDT(dt_ajax_table, config);      
   });
 

@@ -104,10 +104,10 @@
     <div class="col">
       <div class="form-group mb-3">
         @if($media_types->code=='document')
-        <label for="formFile" class="form-label">{{ __('adminstaticword.Upload') }} {{$media_types->name}}: <span class="text-danger">* </span> (File type allowed: PDF, JPG / PNG, TXT File Size:10 MB)</label>
-        <input class="form-control" type="file" id="formFile" name="media_path" accept="image/png,image/jpg,image/jpeg,application/pdf,text/plain" onchange="validateFileSize(this)">
+        <label for="formFile" class="form-label">{{ __('adminstaticword.Upload') }} {{$media_types->name}}: <span class="text-danger">* </span> (File type allowed: PDF, JPG / PNG, TXT, PPT, XLS, XLSM, CSV | File Size: {{MAX_FILE_UPLOAD_SIZE}} MB)</label>
+        <input class="form-control" type="file" id="formFile" name="media_path" accept="image/png,image/jpg,image/jpeg,application/pdf,text/plain,application/vnd.ms-powerpoint,application/vnd.ms-excel,text/csv,application/vnd.ms-excel.sheet.macroEnabled.12" onchange="validateFileSize(this)">
         @elseif($media_types->code=='audio')
-        <label for="formFile" class="form-label">{{ __('adminstaticword.Upload') }} {{ __('adminstaticword.Audio') }}: <span class="text-danger">* </span> (File type allowed: MP3)</label>
+        <label for="formFile" class="form-label">{{ __('adminstaticword.Upload') }} {{ __('adminstaticword.Audio') }}: <span class="text-danger">* </span> (File type allowed: MP3 | File Size: {{MAX_FILE_UPLOAD_SIZE}} MB)</label>
         <input class="form-control" type="file" id="formFile" name="media_path" accept="audio/*" onchange="validateFileSize(this)">
         @endif
       </div>
@@ -147,7 +147,7 @@
     <div class="col">
       <div class="form-group mb-3">
         <div class="form-check form-check-inline mt-1">
-          <input class="form-check-input" type="radio" name="media_path_mode" id="offline" value="off" checked onchange="validateFileSize(this)">
+          <input class="form-check-input" type="radio" name="media_path_mode" id="offline" value="off" checked>
           <label class="form-check-label" for="offline">File Upload</label>
         </div>
         <div class="form-check form-check-inline">
@@ -161,8 +161,8 @@
   <div class="row g-2">
     <div class="col offline-fields @if(isset($row->media_content) && $row->media_content) d-none @endif">
       <div class="form-group mb-3">
-        <label for="formFile" class="form-label">Upload file: <span class="text-danger">* </span> (File type allowed: MP4)</label>
-        <input class="form-control" type="file" id="formFile" name="media_path" accept="video/mp4" @if(isset($row->media_content) && $row->media_content) disabled="disabled" @endif onchange="validateFileSize(this)">
+        <label for="formFile" class="form-label">Upload file: <span class="text-danger">* </span> (File type allowed: MP4 | File Size: {{MAX_FILE_UPLOAD_SIZE}} MB)</label>
+        <input class="form-control" type="file" id="formFile" name="media_path" accept="video/mp4" onchange="validateFileSize(this)" @if(isset($row->media_content) && $row->media_content) disabled="disabled" @endif onchange="validateFileSize(this)">
       </div>
     </div>
     <div class="col online-fields @if((isset($row->media_path) && $row->media_path) || !isset($row->media_content)) d-none @endif">
@@ -212,15 +212,3 @@
   </div>
   @endif
 @endif
-
-<script>
-function validateFileSize(input) {
-    const file = input.files[0];
-    const maxSize = 10 * 1024 * 1024; // 10 MB in bytes
-
-    if (file.size > maxSize) {
-        alert("File size exceeds 10 MB. Please upload a smaller file.");
-        input.value = ''; // Clear the input
-    }
-}
-</script>

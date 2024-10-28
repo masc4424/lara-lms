@@ -32,7 +32,6 @@ class CourseSectionController extends Controller
   public function section(Request $request, $id)
   {
 
-
     if($request->isMethod('post')) {
       $rule  =  array(
         'section_id' => 'required',
@@ -45,6 +44,8 @@ class CourseSectionController extends Controller
       } else {
         DB::beginTransaction();
         try {
+
+          //dd($request->input());
           $course = Course::find($id); //Get Course Details
           $term_id = $course->term_id;
           $data = SectionModel::findOrFail($request->section_id); //Get Section Details
@@ -57,6 +58,17 @@ class CourseSectionController extends Controller
                                         ->where('adm_trn_course_section_unprogram.client_id', Auth::user()->client_id)
                                         ->where('adm_trn_course_section_unprogram.course_id',$id)
                                         ->where('adm_trn_course_section_unprogram.section_id',$request->section_id); 
+
+
+          $section_as_program =   DB::table('adm_mst_section as s')
+          ->join('adm_mst_university_program as up', 'up.name', 'LIKE', DB::raw('s.name'))
+          ->join('adm_trn_course_section_unprogram as csup', function ($join) use($id) {
+          $join->on('up.university_program_id', '=', 'csup.university_program_id')
+          ->where('csup.course_id', '=', $id);
+          })
+          ->where('s.section_id', $request->section_id)
+          ->select('s.*');                    
+
           if(!empty($parentChildAccount))
           {
             $program_section = $program_section->where(function($con) use($parentChildAccount){
@@ -103,14 +115,10 @@ class CourseSectionController extends Controller
                   CourseSectionUnprogramModel::where('client_id', Auth::user()->client_id)->where('course_id',$id)->where('section_id',$request->section_id)->where('university_program_id', $availableProgram)->delete();
                 }
               }
-
-            
-           
-
           }
           else
           {
-            if($course_section->exists() || $program_section->exists())
+            if($course_section->exists() || $program_section->exists() || $section_as_program->exists())
             {
               //Duplicate Section Restriction for same course
               return redirect()->back()->withErrors('Section ('.$data->name.') already exists in this course');
@@ -171,6 +179,29 @@ class CourseSectionController extends Controller
               //Check Teacher are avaialable into section or not
               if(!in_array($program_id, $availableTeachers))
               {
+
+
+                $allreadyDataExisitothersection = CourseSectionUnprogramModel::where('course_id',$id)->where('university_program_id',$program_id);
+
+                $section_id = $request->section_id;
+
+                $allreadyDatasectionprogram = DB::table('adm_mst_section as s')
+                ->join('adm_mst_university_program as up', 'up.name', 'LIKE', DB::raw('s.name'))
+                ->join('adm_trn_course_user as cu', function ($join) use($id,$section_id) {
+                $join->on('cu.section_id', '=', 's.section_id')
+                ->where('cu.section_id','!=',$section_id)
+                ->where('cu.course_id', '=', $id);
+                })
+                ->where('up.university_program_id', $program_id)
+                ->select('s.*');
+
+                if($allreadyDataExisitothersection->exists() || $allreadyDatasectionprogram->exists() )
+                {
+                  //Duplicate Section Restriction for same course
+                  return redirect()->back()->withErrors('Section ('.$data->name.') already exists in this course');
+                }
+
+
                 $pinput[] = array(
                   'course_id'   => $id,
                   'section_id'  => $request->section_id,

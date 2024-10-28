@@ -58,7 +58,7 @@
             </div>--}}
             <div class="card-body d-flex align-items-center gap-3 pt-0 mt-0" id="usertypeDropdown">
                 <div class="col-md-3">
-                    <label class="form-label" for="userselectType">Filter Students By</label>
+                    <label class="form-label" for="userselectType">Filter Students By <span class="text-danger">*</span></label>
                     <select name="module" id="userselectType" class="form-select color-dropdown select2">
                         <option value="text-primary" selected>Select Type</option>
                         <option value="course">Course</option>
@@ -244,7 +244,7 @@
         <button class="btn btn-primary mt-3 waves-effect waves-light float-end" id="publish-button" type="submit">
             Publish
         </button>
-        <a href="#" class="btn btn-outline-primary waves-effect cancel-subscription me-2 mt-3 waves-effect float-end">Cancel</a>
+        <a href="{{route('teacher.notification.sent')}}" class="btn btn-outline-primary waves-effect cancel-subscription me-2 mt-3 waves-effect float-end">Cancel</a>
     </div>
 </form>
 

@@ -235,7 +235,7 @@ $exam_method = $exam_method;
 				</div>
 				<div class="col-md-3 col-xs-12">
 					<label class="form-label" for="total_number_question">{{__('adminstaticword.Pass')}} {{__('adminstaticword.Marks')}} <span class="text-danger">*</span></label>
-					<input value="{{$pass_marks}}" name="pass_marks[{{$i}}]" type="number" step="0.01" class="form-control" placeholder="" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)" required />
+					<input value="{{$pass_marks}}" name="pass_marks[{{$i}}]" type="number" class="form-control" placeholder="" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)" required />
 				</div>
 				<div class="col-md-3 col-xs-12 p-3">
 					<label class="form-label" for="total_number_question">{{__('adminstaticword.MaxAttemptQuestion')}} <span class="text-danger">*</span></label>
@@ -264,7 +264,7 @@ $exam_method = $exam_method;
 						</div>
 					</div>
 					<div class="form-group mt-2 px-1">
-						<input value="{{$negative_marks}}" name="negative_marks[{{$i}}]" step="0.01" type="number" class="form-control effect_on negative-marks" placeholder="Enter a negetive mark %" @if($have_negative_marks == 'off') disabled="disabled" @endif pattern="[0-9.]+" />
+						<input value="{{$negative_marks}}" name="negative_marks[{{$i}}]" step="0.01" min="0" max="100" type="number" class="form-control effect_on negative-marks" placeholder="Enter a negetive mark %" @if($have_negative_marks == 'off') disabled="disabled" @endif pattern="[0-9.]+" />
 					</div>
 				</div>
 				<div class="col-md-6 col-xs-12 partial-marks-container">
@@ -289,7 +289,7 @@ $exam_method = $exam_method;
 						</div>
 					</div>
 					<div class="form-group mt-2 px-1">
-						<input value="{{$partial_marks}}" name="partial_marks[{{$i}}]" type="number" step="0.01" class="form-control partial-marks effect_on" placeholder="Enter a partial mark %" @if($have_partial_marks == 'off') disabled="disabled" @endif />
+						<input value="{{$partial_marks}}" name="partial_marks[{{$i}}]" type="number" step="0.01" min="0" max="100" class="form-control partial-marks effect_on" placeholder="Enter a partial mark %" @if($have_partial_marks == 'off') disabled="disabled" @endif />
 					</div>
 				</div>
 			</div>
@@ -376,7 +376,7 @@ $exam_method = $exam_method;
 				</div>
 				<div class="{{$class}} col-xs-12 online_off_line">
 					<label class="form-label" for="total_number_question">{{__('adminstaticword.Pass')}} {{__('adminstaticword.Marks')}} <span class="text-danger">*</span></label>
-					<input value="{{$pass_marks}}" name="pass_marks[{{$i}}]" type="number" step="0.01" class="form-control" placeholder="" required />
+					<input value="{{$pass_marks}}" name="pass_marks[{{$i}}]" type="number" class="form-control" placeholder="" required />
 				</div>
 				<div class="{{$class}} col-xs-12 online_off_line">
 					<label class="form-label" for="total_number_question">{{__('adminstaticword.MaxAttemptQuestion')}} <span class="text-danger">*</span></label>
@@ -469,5 +469,11 @@ $exam_method = $exam_method;
 	<button type="submit" class="btn btn-primary mt-3 waves-effect waves-light float-end" data-bs-toggle="modal" data-bs-target="#pricingModal">
 		Proceed to add questions
 	</button>
-	<button type="reset" class="btn btn-label-secondary cancel-subscription me-2 mt-3 waves-effect float-end">Clear All</button>
+	{{-- <a href="{{ route('exam_setup.create', ['type' => 'exam']) }}">
+    <button type="button" class="btn btn-label-secondary cancel-subscription me-2 mt-3 waves-effect float-end">
+        Clear All
+    </button>
+	</a> --}}
+
+	<button type="reset" class="btn btn-label-secondary cancel-subscription me-2 mt-3 waves-effect float-end" onclick="location.reload();">Clear All</button>
 </div>

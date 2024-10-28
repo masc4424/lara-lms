@@ -7,6 +7,7 @@
   <a href="{{route('teacher.course.content',$row->id)}}">{{$row->title}}</a>
 </li>
 @endsection
+@section('hasCollapsedMenu', 'layout-menu-collapsed')
 @section('title', $title)
 @section('body')
 <div class="row invoice-preview mt-3 poll-container" data-total-questions="{{$pollTotalQuestions}}">
@@ -16,15 +17,15 @@
       <div class="card">
         <div class="card-header">
           <div class="d-flex justify-content-between">
-            <div><a href="{{route('teacher.course.content',$row->id)}}"><i class="ti ti-arrow-left ti-sm me-2"></i></a></div>
-            <div class="d-flex justify-content-center">
-              <a class="prev-poll" href="jvascript:void(0);"><i class="ti ti-chevron-left ti-sm"></i></a>
-              <div class="current-poll px-3">{{$key+1}}/{{$pollTotalQuestions}}</div>
-              <a class="next-poll" href="jvascript:void(0);"><i class="ti ti-chevron-right ti-sm"></i></a>
-            </div>
+            <div><a href="{{route('teacher.course.content',$row->id)}}"><i class="ti ti-arrow-left ti-sm me-2"></i></a></div>           
             <div>
               {!!$content_navigation!!}
             </div>
+          </div>
+          <div class="d-flex justify-content-center">
+            <a class="prev-poll" href="jvascript:void(0);"><i class="ti ti-chevron-left ti-sm"></i></a>
+            <div class="current-poll px-3">{{$key+1}}/{{$pollTotalQuestions}}</div>
+            <a class="next-poll" href="jvascript:void(0);"><i class="ti ti-chevron-right ti-sm"></i></a>
           </div>
         </div>
         <div class="card-body">
@@ -57,7 +58,7 @@
                           @php
                           $counter++;
                           $user = explode('|',$value);
-                          if(!empty($user[1]) && file_exists(AWS_PATH.'/profile_img/'.$user[1])) {
+                          if(!empty($user[1]) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$user[1])) {
                             $image_path = AWS_PATH_SHOW.'/profile_img/'.$user[1];
                           } else {
                             $shortname = strtoupper(substr($user[0], 0, 1));
@@ -100,7 +101,7 @@
                       @php
                       $counter++;
                       $user = explode('|',$value);
-                      if(!empty($user[1]) && file_exists(AWS_PATH.'/profile_img/'.$user[1])) {
+                      if(!empty($user[1]) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$user[1])) {
                         $image_path = AWS_PATH_SHOW.'/profile_img/'.$user[1];
                       } else {
                         $shortname = strtoupper(substr($user[0], 0, 1));

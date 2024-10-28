@@ -1,0 +1,105 @@
+<?php
+
+namespace App\Http\Controllers\Student;
+use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
+use Artesaos\SEOTools\Facades\SEOTools;
+use Artesaos\SEOTools\Facades\SEOMeta;
+use Artesaos\SEOTools\Facades\OpenGraph;
+
+use DataTables;
+use Validator;
+use DB;
+use Image;
+use Auth;
+use Redirect;
+use Session;
+use Cookie;
+
+use App\CoursePageModel;
+use App\Course;
+use App\Terms;
+
+
+class CourseAssignmentController extends Controller
+{
+  /**
+   * Show the form for editing the specified resource.
+   *
+   * @param  $id
+   * @return \Illuminate\Http\Response
+  */
+
+  public function index(Request $request, $id)
+  {
+    $current_datetime = date('Y-m-d H:i:s');
+    if ($request->ajax()) {
+       $query = DB::table('adm_tran_examination as e')
+        ->join('adm_tran_assign_exam_student as asgn_exm', 'asgn_exm.examination_id', '=', 'e.examination_id')
+        ->join('adm_tran_course_content as cc', 'e.examination_id', '=', 'cc.media_content')
+        ->join('adm_tran_course_structure_content_session as cscs', 'cc.course_content_id', '=', 'cscs.course_content_id')
+        ->join('adm_tran_course_structure as cs', function($join) use($id) {
+            $join->on('cs.course_structure_id', '=', 'cscs.course_structure_id')
+                ->where('cs.course_id', '=', $id);
+        })
+        ->where('e.exam_type', '=', 'a')
+        ->where('cscs.is_active', '=', 'y')
+
+        ->select(
+            'e.exam_type',
+            'e.examination_id',
+            'e.start_time',
+            'e.end_at',
+            'e.name as exam_name',
+            'cs.course_id',
+            'cs.course_structure_id',
+            'e.duration',
+            'cscs.course_structure_content_session_id',
+            'cc.media_title',
+            'cc.media_content',
+
+          DB::raw("
+              CASE WHEN(asgn_exm.start_time IS NULL AND asgn_exm.end_at IS NULL AND e.grace_time IS NULL AND '".$current_datetime."' BETWEEN e.start_time AND e.end_at) THEN 'yet_to_start'
+		WHEN(asgn_exm.start_time IS NOT NULL AND asgn_exm.end_at IS NULL AND e.grace_time IS NULL AND '".$current_datetime."' BETWEEN e.start_time AND e.end_at) THEN 'resume_exam'
+				WHEN(asgn_exm.start_time IS NULL AND asgn_exm.end_at IS NULL AND e.grace_time IS NOT NULL AND '".$current_datetime."' BETWEEN e.start_time AND DATE_ADD(e.start_time,INTERVAL e.grace_time MINUTE)) THEN 'yet_to_start' 
+				WHEN(e.start_time > '".$current_datetime."') THEN 'upcoming' 
+				WHEN(e.start_time < '".$current_datetime."' AND asgn_exm.end_at IS NOT NULL) THEN 'completed' 
+				WHEN(asgn_exm.start_time IS NULL AND e.grace_time IS NULL AND e.end_at < '".$current_datetime."') THEN 'expired' 
+				WHEN(asgn_exm.start_time IS NULL AND e.grace_time IS NOT NULL AND DATE_ADD(e.start_time,INTERVAL e.grace_time MINUTE) < '".$current_datetime."') THEN 'expired'
+		END AS exam_scheduled_status
+          ")
+      )
+    ->groupBy('e.examination_id')
+    ->get(); 
+      return DataTables::of($query)
+        ->addIndexColumn()
+        ->addColumn('action', function($row){
+            // Check if the exam status is 'yet_to_start' or 'resume_exam'
+            if (in_array($row->exam_scheduled_status, ['yet_to_start', 'resume_exam'])) {
+                $btn = '<div class="d-inline-block">
+                        <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+                        <div class="dropdown-menu dropdown-menu-end m-0">';
+                          
+                $btn .= '<a href="'.Route("myexams.preprocessing",["slug" => str_slug($row->media_title),"id" => $row->media_content]).'" class="dropdown-item">Start Exam</a>
+                            </div>
+                        </div>';
+                return $btn;
+            }
+    
+            return '';
+        })
+        ->rawColumns(['action'])
+        ->make(true);
+    } else {
+      $this->data['row'] = Course::find($id);
+      $this->data['title'] = __('adminstaticword.Assignment');
+      $this->data['custom_js'] = 'course_assignment.js';
+      $this->data['tab_content'] = view(view_student.'.course.tabs.assignment', $this->data)->render();
+      return view(view_student.'.course.form', $this->data);
+    }
+  }
+  
+       
+}

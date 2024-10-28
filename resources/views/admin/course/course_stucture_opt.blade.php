@@ -7,14 +7,40 @@
 				<option value="" selected >No Data Selected</option>
 				@if($value->parent_course_template_id == 0)
 					@foreach($first_lavel_option as $first_opt_val)
-					<option value="{{$first_opt_val->course_structure_id}}" >{{$first_opt_val->title}}</option>
+					<option value="{{$first_opt_val->course_structure_id}}">{{$first_opt_val->title}}</option>
 					@endforeach
 				@endif
 			</select>
 		</div>	
 	</div>
 	@endforeach
+	@if(permissionCheck(['add_blooms_taxonomy','All Permission']))
+  <div class="col-md-4">
+		<div class="form-group mb-3">
+			<label class="form-label">Bloom's Taxonomy Level :</label>
+			<select class="form-select select2" id="btl_{{$row}}" name="btl[{{$row}}][]" data-row="{{$row}}" multiple data-placeholder="No Data Selected">
+        @foreach($blooms_taxonomy_levels as $blooms_taxonomy_level)
+        <option value="{{$blooms_taxonomy_level->blooms_taxonomy_level_id}}" >{{$blooms_taxonomy_level->name}}</option>
+        @endforeach
+			</select>
+		</div>	
+	</div>
+	@endif
+  @if(permissionCheck(['add_co','All Permission']))
+  <div class="col-md-4">
+		<div class="form-group">
+			<label class="form-label">CO :</label>
+			<select class="form-select select2" id="co_{{$row}}" name="co[{{$row}}][]" data-row="{{$row}}" multiple data-placeholder="No Data Selected">
+        @foreach($co_list as $co)
+        <option value="{{$co->co_id}}" >{{$co->name}}</option>
+        @endforeach
+			</select>
+		</div>	
+	</div>
+	@endif
 </div>
+
+
 			
 		
 		

@@ -6,8 +6,6 @@
 @endsection
 @section('title', __('adminstaticword.master_setup'))
 @section('body')
-
-
 @if(Session::has('success'))
 <div class="alert alert-success alert-dismissible d-flex align-items-baseline" role="alert">
   <span class="alert-icon alert-icon-lg text-success me-2">
@@ -31,35 +29,33 @@
   <ul class="nav nav-pills me-2" role="tablist" style="width:20%">
     @foreach($headers as $key => $header)
       <li class="nav-item" role="presentation">     
-        <button type="button" class="nav-link text-wrap @if($key==0) active @endif {{$header->code}}" role="tab" data-bs-toggle="tab" data-header="{{$header->code}}" data-bs-target="#{{$header->code}}" aria-controls="{{$header->code}}" aria-selected="{{($key==0)?'true':'false'}}" @if($key>0) tabindex="-1" @endif>
+        <button type="button" class="nav-link text-wrap @if($code==$header->code) active @endif" role="tab" data-bs-toggle="tab" data-header="{{$header->code}}" data-bs-target="#{{$header->code}}" aria-controls="{{$header->code}}" aria-selected="{{($code==$header->code)?'true':'false'}}" @if($key>0) tabindex="-1" @endif>
         {{$header->name}}
         </button>   
       </li>
     @endforeach
-
   </ul>
   <div class="tab-content bg-transparent shadow-none py-0" style="width:80%">
     @foreach($headers as $key => $header)
-    <div class="tab-pane fade @if($key==0) active show @endif" id="{{$header->code}}" role="tabpanel">
+    <div class="tab-pane fade @if($code==$header->code) active show @endif" id="{{$header->code}}" role="tabpanel">
       <div class="row">
         <div class="col-12">
           <div class="d-flex align-items-md-start align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
             <h5 class="card-header mt-2">{{$header->name}}</h5>
             @if($header->code == 'client_setting' || $header->code =='omp')
-              {{--<a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open-setting" data-action="{{route('client_setting.create')}}" data-title="{{ __('adminstaticword.New') }} {{$header->name}}">
-                <i class="ti ti-plus me-1"></i>{{$header->name}}
-              </a>--}}
             @elseif($header->code == 'master_setup_faq')
-
               @if(permissionCheck(['faq_change_sequence_button','All Permission'])) 
                 <a href="{{route('faq.change_sequence')}}" class="btn btn-primary waves-effect waves-light" data-title="{{ __('adminstaticword.Change') }} {{ __('adminstaticword.Sequence') }}">
                   <i class="ti ti-arrows-down-up me-1"></i>Change Sequence
                 </a>
               @endif
-
               <a href="{{route('faq.faq_create')}}" class="btn btn-primary waves-effect waves-light" data-title="{{ __('adminstaticword.New') }} {{$header->name}}">
                 <i class="ti ti-plus me-1"></i>Question
               </a>
+            @elseif($header->code == 'master_setup_po')
+            <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open pl-3 ps-3" data-action="{{route('master_setup.create_po')}}" >
+                <i class="ti ti-plus me-1"></i>PO
+            </a>
             @else
               <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('master_setup.create')}}" data-title="{{ __('adminstaticword.New') }} {{$header->name}}">
                 <i class="ti ti-plus me-1"></i>{{$header->name}}
@@ -70,7 +66,7 @@
       </div>
       <div class="card">
         @if($header->code == 'client_setting')
-          <div class="card-datatable table-responsive @if($key==0) active @endif" data-ajax-url="{{route('client_setting.index')}}" data-header="{{$header->code}}" data-page="{{$header->name}}" style="width:100%">
+          <div class="card-datatable table-responsive @if($code==$header->code) active @endif" data-ajax-url="{{route('client_setting.index')}}" data-header="{{$header->code}}" data-page="{{$header->name}}" style="width:100%">
             <table class="datatables-{{$header->code}} table">
               <thead>
                 <tr>
@@ -83,7 +79,7 @@
             </table>
           </div>
         @elseif($header->code == 'master_setup_faq')
-          <div class="card-datatable table-responsive @if($key==0) active @endif" data-ajax-url="{{route('master_setup.index')}}" data-header="{{$header->code}}" data-page="{{$header->name}}">
+          <div class="card-datatable table-responsive @if($code==$header->code) active @endif" data-ajax-url="{{route('master_setup.index')}}" data-header="{{$header->code}}" data-page="{{$header->name}}">
             <table class="datatables-{{$header->code}} table">
               <thead>
                 <tr>
@@ -97,8 +93,21 @@
               </thead>
             </table>
           </div>
+        @elseif($header->code == 'master_setup_po')
+          <div class="card-datatable table-responsive @if($code==$header->code) active @endif" data-ajax-url="{{route('master_setup.index')}}" data-header="{{$header->code}}" data-page="{{$header->name}}">
+            <table class="datatables-{{$header->code}} table">
+              <thead>
+                <tr>
+                  <th>{{ __('adminstaticword.Po') }} {{ __('adminstaticword.Number') }}</th>
+                  <th>{{ __('adminstaticword.Status') }}</th>
+                  <th>{{ __('adminstaticword.Accounts') }}</th>
+                  <th class="text-center">{{ __('adminstaticword.Action') }}</th>
+                </tr>
+              </thead>
+            </table>
+          </div>
         @else
-          <div class="card-datatable table-responsive @if($key==0) active @endif" data-ajax-url="{{route('master_setup.index')}}" data-header="{{$header->code}}" data-page="{{$header->name}}" style="width:100%">
+          <div class="card-datatable table-responsive @if($code==$header->code) active @endif" data-ajax-url="{{route('master_setup.index')}}" data-header="{{$header->code}}" data-page="{{$header->name}}" style="width:100%">
             <table class="datatables-{{$header->code}} table">
               <thead>
                 <tr>
@@ -113,22 +122,10 @@
       </div>
     </div>
     @endforeach
-
-
-
   </div>
 </div>
 </div>
 @endsection
-
 @section('scripts')
-<script src='{{asset(theme."assets/page/master_setup.js?v=".time())}}'></script>
-
-@if(isset($code))
-<script type="text/javascript">
-window.onload = function() {
-  $('.{{$code}}').trigger('click');
-};
-</script>
-@endif
+<script src='{{asset(theme."assets/page/master_setup.js?v=".RELEASE_VERSION)}}'></script>
 @endsection

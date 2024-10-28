@@ -8,13 +8,15 @@ use Carbon\Carbon;
 
 class RoutineModel extends Model
 {
-    public static function getClassDetails($user_id, $user_type, $termId=NULL, $semesterId=NULL, $programId=NULL, $page, $limit, $keyword = NULL, $isComplete='no', $isForToday = 'no')
+    public static function getClassDetails($user_id, $user_type, $termId=NULL, $semesterId=NULL, $programId=NULL, $page, $limit, $keyword = NULL, $isComplete=null, $isForToday = null)
     {
       // Get the current date and time
       $currentDate = Carbon::now()->toDateString();
       $currentTime = Carbon::now()->toTimeString();
       $data['total_record'] = 0;
       $data['classDetails'] = array();
+
+        
       if($user_type=='s') 
       {
         $classes =  DB::table('adm_tran_routine as routine')
@@ -32,12 +34,14 @@ class RoutineModel extends Model
                       ->join('adm_mst_university_program_course as upc','upc.mst_courses_id','courses.mst_courses_id')
                       ->join('adm_mst_university_program as up','up.university_program_id','upc.university_program_id')
                       ->join('adm_mst_section as section','routine.section_id','section.section_id')
+                      ->join('adm_trn_term as t','t.term_id','courses.term_id')
                       ->join('adm_tran_program_student as ps',function($join){
                           $join->on('ps.university_program_id', '=', 'up.university_program_id');
                           $join->on('cs.term_id', '=', 'ps.term_id')
                           ->on('cs.user_id', '=', 'ps.user_id');
                       })
                       ->leftJoin('adm_mst_program as program','routine.program_id','program.program_id')
+
                       ->leftJoin('adm_tran_venue as venue','routine.location','venue.venue_id')                    
                       ->leftJoin('adm_trn_student_attendence as sa', function ($join) use ($user_id) {
                           $join->on('sa.routine_id', '=', 'routine.routine_id')
@@ -68,11 +72,13 @@ class RoutineModel extends Model
                       ->leftJoin('adm_trn_student_attendence as sa',function($join){
                           $join->on('sa.routine_id','routine.routine_id');
                       })
-                      ->where('cu.user_id',$user_id);
+                      ->where('routine.user_id',$user_id);
       }
       $classes = self::whereParams($classes, $termId, $semesterId, $programId, $isComplete, $keyword, $isForToday);
       $classes = $classes->selectRaw("
                       routine.routine_id,
+                      t.term_name,
+                      t.term_id,
                       CASE WHEN routine_head.routine_type = 'on' THEN 'Online' ELSE 'Offline' END as class_mode,
                       CONCAT(routine.date, 'T', routine_head.start_time) as date,
                       CASE
@@ -120,7 +126,7 @@ class RoutineModel extends Model
       }
       if($isComplete == 'yes') {
         $classes = $classes->whereRaw("TIMESTAMP(routine.date,routine.end_time) < Now()");
-      } else {
+      } else if($isComplete == 'no') {
         $classes = $classes->whereRaw("TIMESTAMP(routine.date,routine.end_time) >= Now()");
       }
       if($isForToday == 'yes') {
@@ -129,10 +135,10 @@ class RoutineModel extends Model
       if($keyword)
       {
         $classes = $classes->where(function($condition) use ($keyword) {
-            $condition->where('program.name', 'like', '%'.$keyword.'%')
-                ->orWhere('courses.title', 'like', '%'.$keyword.'%')
-                ->orWhere('routine.location', 'like', '%'.$keyword.'%')
-                ->orWhere('u.fname', 'like', '%'.$keyword.'%');
+          $condition->whereRaw('LOWER(program.name) LIKE ?', ['%' . strtolower($keyword) . '%'])
+                    ->orWhereRaw('LOWER(courses.title) LIKE ?', ['%' . strtolower($keyword) . '%'])
+                    ->orWhereRaw('LOWER(routine.location) LIKE ?', ['%' . strtolower($keyword) . '%'])
+                    ->orWhereRaw('LOWER(u.fname) LIKE ?', ['%' . strtolower($keyword) . '%']);
         });
       }
       return $classes;

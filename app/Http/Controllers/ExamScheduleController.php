@@ -23,6 +23,7 @@ use App\Models\ExamScheduleModel;
 
 use App\AwardModel;
 use App\UniversityProgramModel;
+use App\Helpers\ImageHelper;
 
 class ExamScheduleController extends Controller
 {
@@ -158,13 +159,10 @@ class ExamScheduleController extends Controller
           if($request->file('schedule_pdf')) {
             $file = $request->file('schedule_pdf');
             // File extension
-            $extension = $file->getClientOriginalExtension();
-            // File Name
-            $filename = time().'.'.$extension;
-            // File upload location
-            $location = AWS_PATH.'/exam_schedules/';
-            // Upload file
-            $file->move($location,$filename);
+           // $extension = $file->getClientOriginalExtension();
+
+            $filename = ImageHelper::file_upload($file,'exam_schedules');
+
             //Update DB Data
             $update_data = array(
               'schedule_pdf' => $filename,

@@ -1450,5 +1450,17 @@ return [
     'ckeditor_image_upload_as_base64' => 'Editor Image upload as base64',
     'Room' => 'Room',
     'Sequence' => 'Sequence',
+    'CourseOutcomes' => 'Course Outcomes', 
+    'ProgramOutcomes' => 'Program Outcomes',
+    'copo' => 'CO-PO',
+    'Po' => 'Po',
+    'POs' => 'POs',
+    'Outcomes' => 'Outcomes',
+    'examseries' => 'Exam Series',
+    'assessment' => 'Assessment',
+    'Invigilator' => 'Invigilator',
+    'Invigilators' => 'Invigilators',
+    'rubric' => 'Rubric',
+    'panel' => 'Panel',
 
 ];

@@ -275,7 +275,7 @@ $(function () {
         var obj = this;
         console.log($(obj).data('row'));
         Swal.fire({
-          title: 'Are you sure you want to remove ?',
+          title: 'Are you sure you want to remove?',
           text: "All child levels will lost",
           icon: 'warning',
           showCancelButton: true,

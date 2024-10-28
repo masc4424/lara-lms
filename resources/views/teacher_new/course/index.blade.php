@@ -22,6 +22,9 @@
 @endif
 
 <div class="row g-2 mb-2">
+  <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
+      <h5 class="card-header">Course</h5>   
+    </div>
   <!-- <div class="col-md-2 mb-2">
     <button class="btn btn-primary waves-effect waves-light" type="submit" id="showReport">
       <i class="ti ti-eye me-1"></i>Show Report

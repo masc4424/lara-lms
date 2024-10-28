@@ -43,8 +43,8 @@ $(function () {
 
   $(document).on('click', '#search', function() {
   config.data = {
-    name: $('#name').val(),
-    status : $('#status').val(),
+    email: $('#email').val(),
+    mobile_no : $('#mobile_no').val(),
     datatable:true
   };
   loadDT(dt_ajax_table, config);

@@ -32,14 +32,17 @@ if(!defined('lable')) define('lable', [
   'com'=>'Completed',
   'p'=>'Present'
 ]);
+if(!defined('RELEASE_VERSION')) define('RELEASE_VERSION','1.0.0');
 if(!defined('AWS_PATH')) define('AWS_PATH',public_path().'/lms_media');
-if(!defined('AWS_PATH_SHOW')) define('AWS_PATH_SHOW','/lms_media');
 if(!defined('AWS_PATH_FOLDER')) define('AWS_PATH_FOLDER','student_ans_files');
 if(!defined('theme')) define('theme','theme/');
 if(!defined('view_admin')) define('view_admin','admin_new');
+if(!defined('theme_admin')) define('theme_admin','admin_optimized');
+
 if(!defined('view_teacher')) define('view_teacher','teacher_new');
 if(!defined('view_student')) define('view_student','student_new');
 if(!defined('teacher_student_view')) define('teacher_student_view','teacher_student_view');
+if(!defined('MAX_FILE_UPLOAD_SIZE')) define('MAX_FILE_UPLOAD_SIZE','100'); //100 MB
 
 
 

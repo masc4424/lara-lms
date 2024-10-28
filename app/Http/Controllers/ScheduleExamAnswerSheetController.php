@@ -28,7 +28,7 @@ use App\Models\ExamScheduleFoilModel;
 use App\AssignExamStudentModel;
 use App\Models\FoilRegistrationQuestionPapperModel;
 
-
+use App\Helpers\ImageHelper;
 
 class ScheduleExamAnswerSheetController extends Controller
 {
@@ -48,6 +48,7 @@ class ScheduleExamAnswerSheetController extends Controller
     adm_tran_exam_schedule_foil.exam_schedule_foil_id
     ,count(adm_tran_exam_schedule_foil.exam_schedule_foil_id) as total_foil_student
     ,count(aes.assign_exam_student_id) as present_student
+    ,count(aes.all_question_one_file_upload) as unm_ans_paper
     ,v.name as venue_name
     ,c.title as course_name
     ,adm_tran_exam_schedule_foil.foil_no
@@ -97,7 +98,10 @@ class ScheduleExamAnswerSheetController extends Controller
         ->addColumn('student', function($row){
             $btn = '';
             if(permissionCheck(['admin_upload_answer_sheet_total_foil_student_button', 'All Permission'])){
-              $btn = $row->total_foil_student.'/'.$row->present_student;
+
+
+              $btn = $row->unm_ans_paper.'/'.$row->present_student.'/'.$row->total_foil_student;
+
             }
           return $btn;
         })
@@ -172,14 +176,15 @@ class ScheduleExamAnswerSheetController extends Controller
     return DataTables::of($result)
       ->addIndexColumn()
 
-      ->addColumn('action', function($row){    
-        if(permissionCheck(['admin_upload_answer_sheet_media_button', 'All Permission'])){
+      ->addColumn('action', function($row){ 
+        $btn = '';
+        // if(permissionCheck(['admin_upload_answer_sheet_media_button', 'All Permission'])){
           if($row->all_question_one_file_upload != null){
             $file_path = asset('public/lms_media/'.$row->all_question_one_file_upload);
             $btn = '<a href="'.$file_path.'" target="_blank"><button type="button" class="btn btn-outline-primary waves-effect"><i class="fa-solid fa-file-arrow-down"></i></button></a>';
-          }
+          // }
         } else { 
-            if(permissionCheck(['admin_upload_answer_sheet_media_upload_button', 'All Permission'])){         
+            // if(permissionCheck(['admin_upload_answer_sheet_media_upload_button', 'All Permission'])){         
               $btn = '<form method="post" action="'.route('schedule_exam_setup.uploadStudentAnswersheet').'" enctype="multipart/form-data" name="AnserSheetFrm" id="AnserSheetFrm'.$row->assign_exam_student_id.'"><div class="input-group">
                         '.csrf_field().'
                         <input type="hidden" name="assign_exam_student_id" id="assign_exam_student_id'.$row->assign_exam_student_id.'" value="'.$row->assign_exam_student_id.'">
@@ -188,7 +193,7 @@ class ScheduleExamAnswerSheetController extends Controller
                         </form>
                       </div>';
             }
-          }
+          // }
           return $btn;
         })
 
@@ -230,23 +235,12 @@ class ScheduleExamAnswerSheetController extends Controller
           if($request->file('file')) {
               $all_question_one_file_upload = AssignExamStudentModel::where('assign_exam_student_id', '=', $assign_exam_student_id)->first(['all_question_one_file_upload'])->all_question_one_file_upload;
               $file = $request->file('file');
-              // File extension
-              $extension = $file->getClientOriginalExtension();
-              // File Name
-              $filename = 'S'.$user_id.time().'.'.$extension;
-              // File upload location
-              $location = AWS_PATH.'/'.AWS_PATH_FOLDER.'/';
-              // Upload file
-              $file->move($location,$filename);
-              // Remove if file exist
-              if(!empty($all_question_one_file_upload)){
-                  if(file_exists(AWS_PATH.'/'.$all_question_one_file_upload)){
-                      unlink(AWS_PATH.'/'.$all_question_one_file_upload);
-                  }
-              }
+              
+              $filename = ImageHelper::file_upload($file,'student_ans_files',$all_question_one_file_upload);
+
               //Update DB Data
               $update_data = array(
-                  'all_question_one_file_upload' => AWS_PATH_FOLDER.'/'.$filename,
+                  'all_question_one_file_upload' => $filename,
                   'updated_by' => $user_id
               );
               //Update Query

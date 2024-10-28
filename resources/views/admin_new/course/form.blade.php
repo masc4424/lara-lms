@@ -46,6 +46,9 @@
     width: 96%;
     margin-left: 15px;
   }
+  .copo-dd .select2-container {
+        min-width: 150px !important;
+  }
 </style>
 <div class="row">
   <div class="col-12">
@@ -66,13 +69,22 @@
         @endif
       </li>
       </li>
+      @if(permissionCheck(['course_student_view','All Permission']))
+        <li class="nav-item">
+            <a href="{{route('course.student',$row->id)}}" class="nav-link {{ Nav::isResource('course-mgt/students') }}" role="tab">
+              Students
+            </a>
+        </li>
+      @endif
+
+      @if(permissionCheck(['course_co_po_view','All Permission']))
       <li class="nav-item">
-        @if(permissionCheck(['course_student_view','All Permission']))
-          <a href="{{route('course.student',$row->id)}}" class="nav-link {{ Nav::isResource('course-mgt/students') }}" role="tab">
-            Students
+          <a href="{{route('course.copo',$row->id)}}" class="nav-link {{ Nav::isResource('course-mgt/co_po') }}" role="tab">
+            CO-PO
           </a>
-        @endif
       </li>
+      @endif
+
       <!-- <li class="nav-item">
         <button type="button" class="nav-link" role="tab" data-bs-toggle="tab" data-bs-target="#navs-justified-examination" aria-controls="navs-justified-home" aria-selected="true">
           Examinations
@@ -107,33 +119,48 @@
       !--}}
  
 
-      <li class="nav-item">
-        @if(permissionCheck(['admin_announcement_view','All Permission']))
+      @if(permissionCheck(['admin_announcement_view','All Permission']))
+
+        <li class="nav-item">
           <a href="{{route('course.announcement',$row->id)}}" class="nav-link {{ Nav::isResource('course-mgt/announcement') }}" role="tab">
             {{__('adminstaticword.Announcements')}}
           </a>
-        @endif
-      </li>
-      <li class="nav-item">
-        @if(permissionCheck(['course_page_view','All Permission']))
+        </li>
+      @endif
+
+      @if(permissionCheck(['course_page_view','All Permission']))
+        <li class="nav-item">
           <a href="{{route('course.page',$row->id)}}" class="nav-link {{ Nav::isResource('course-mgt/pages') }}" role="tab">
             {{__('adminstaticword.Pages')}}
           </a>
-        @endif
-      </li>
-      <li class="nav-item">
-        @if(permissionCheck(['active_course_update','All Permission'])) 
+        </li>
+      @endif
+
+      @if(permissionCheck(['active_course_update','All Permission'])) 
+        <li class="nav-item">
           <a href="{{route('course.edit',$row->id)}}" class="nav-link {{ Nav::isResource('course-mgt/settings') }}" role="tab">
             {{__('adminstaticword.Settings')}}
           </a>
-        @endif
-      </li>
-      <li class="nav-item">
-        @if(permissionCheck(['course_section_view','All Permission']))
+        </li>
+      @endif
+      @if(permissionCheck(['course_section_view','All Permission']))
+        <li class="nav-item">
           <a href="{{route('course.section',$row->id)}}" class="nav-link {{ Nav::isResource('course-mgt/sections') }}" role="tab">
             {{__('adminstaticword.Sections')}}
-          </a>
-        @endif
+          </a>        
+        </li>
+      @endif
+
+      <li class="nav-item">
+        <a href="{{route('course.quizzes',$row->id)}}" class="nav-link {{ Nav::isResource('course-mgt/quizzes') }}" role="tab">
+          {{__('adminstaticword.Quizzes')}}
+        </a>
+      </li>
+
+      <li class="nav-item">
+        <a href="{{route('course.assignment',$row->id)}}" class="nav-link {{ Nav::isResource('course-mgt/assignment') }}" role="tab">
+          {{__('adminstaticword.Assignment')}}
+        </a>
       </li>
     </ul>
   </div>
@@ -151,6 +178,8 @@ var ajaxAnnouncementUrl = "{{route('course.announcement',$row->id)}}";
 var ajaxUpdateStatusUrl = "{{route('course.change_status')}}";
 var ajaxCreateSectionUrl = "{{route('course.create_section',$row->id)}}";
 var sectionRow = {!!isset($course_users) ? count($course_users) : 0!!};
+var ajaxQuizsUrl = "{{route('course.quizzes',$row->id)}}";
+var ajaxAssigmnentUrl = "{{route('course.assignment',$row->id)}}";
 
 
 $(document).on('click', '.img-upload', function() {
@@ -207,6 +236,22 @@ $(document).on('click', '.img-upload', function() {
   });   
 })
 
+</script>
+<script type="text/javascript">
+var studentViewUrl = "{{route('teacher_student_view.course.content',$row->id)}}";
+$(document).on('click', '.student_view', function() {
+  var section_id = $("#section_id").val();
+  if(typeof section_id !== 'undefined' && section_id !== "")
+  {
+    var newurl = studentViewUrl + '/' + section_id;
+    window.location.href = newurl;
+  }
+  else
+  {
+    var newurl = studentViewUrl;
+    window.location.href = newurl;
+  }
+});
 </script>
 <script src='{{asset(theme."assets/page/".$custom_js."?v=".time())}}'></script>
 @endsection

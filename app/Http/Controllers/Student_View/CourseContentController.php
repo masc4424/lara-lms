@@ -23,14 +23,21 @@ use App\Models\PollContentModel;
 class CourseContentController extends Controller
 {
 
-  public function content(Request $request, $id)
+  public function content(Request $request, $id, $sec_id = null)
   {
     $userId = Course::randCourseStudent($id);
     $course = Course::find($id);
     $section_id = NULL;
     if($course->contain_seperation == 'n' && DB::table('adm_tran_course_student')->where('course_id', $id)->where('user_id', $userId)->exists())
     {
-      $section_id = DB::table('adm_tran_course_student')->where('course_id', $id)->where('user_id', $userId)->first()->section_id;
+      if(isset($sec_id) && ($sec_id != ""))
+      {
+        $section_id = $sec_id;        
+      }
+      else
+      {
+        $section_id = DB::table('adm_tran_course_student')->where('course_id', $id)->where('user_id', $userId)->first()->section_id;
+      }      
     }
     $this->data['row'] = Course::find($id);
     $this->data['title'] = __('adminstaticword.Contents');

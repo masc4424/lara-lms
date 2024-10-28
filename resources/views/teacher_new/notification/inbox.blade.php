@@ -75,7 +75,7 @@
 
                         <div class="row justify-content-center mt-3 text-center">
                             <div class="col-md-6">
-                                <a href="#" class="btn btn-label-primary waves-effect">
+                                <a href="" class="btn btn-label-primary waves-effect">
                                     Reset
                                 </a>
                                 <button type="button" name="search" id="search" class="btn btn-primary waves-effect waves-light m-1">Search</button>

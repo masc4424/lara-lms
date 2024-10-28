@@ -1,7 +1,7 @@
 @extends(view_admin.'/layouts.master')
 @section('breadcrumbs')
 <li class="breadcrumb-item">
-  <a href="{{route('exam_setup')}}"> {{ __('adminstaticword.Examination').' '. __('adminstaticword.Center')}}</a>
+  <a href="{{route('exam_setup')}}">{{'Online ' . __('adminstaticword.Examination')}}</a>
 </li>
 @endsection
 @section('title', __('adminstaticword.Edit').' '. __('adminstaticword.Examination'))

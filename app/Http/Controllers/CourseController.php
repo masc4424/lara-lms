@@ -74,6 +74,7 @@ use App\AwardModel;
 use App\CommonModel;
 use App\Models\UniversityProgramCourseModel;
 
+use App\Helpers\ImageHelper;
 
 class CourseController extends Controller
 {
@@ -178,7 +179,8 @@ class CourseController extends Controller
                 foreach($instructors as $value)
                 {
                   $instructor = explode('-',$value);
-                  if(!empty($instructor[2]) && file_exists(AWS_PATH.'/profile_img/'.$instructor[2]))
+
+                  if(!empty($instructor[2]) && ImageHelper::file_exists_check('profile_img/'.$instructor[2]))
                   {
                     $image_path = AWS_PATH_SHOW.'/profile_img/'.$instructor[2];
                     $btn .= '<div class="avatar avatar-sm" data-bs-toggle="tooltip" data-popup="tooltip-custom" data-bs-placement="top" class="avatar pull-up" aria-label="'.$instructor[1].'" data-bs-original-title="'.$instructor[1].'"><img src="'.$image_path.'" alt="Avatar" class="rounded-circle pull-up"></div>';
@@ -219,6 +221,10 @@ class CourseController extends Controller
                           if(permissionCheck(['course_student_assign','All Permission'])) {
                             $btn.= '<div class="dropdown-divider"></div><a href="'.route('course.student', $row->id).'" class="dropdown-item change-status" data-id="'.$row->id.'">Assign Students</a>';
                           }
+
+                       //   if(permissionCheck(['view_co_po','All Permission'])) {
+                          $btn.= '<div class="dropdown-divider"></div><a href="'.route('course.copo', $row->id).'" class="dropdown-item change-status" data-id="'.$row->id.'">View CO-PO</a>';
+                       //   }
 
                           if(permissionCheck(['active_course_delete','All Permission'])) {
 
@@ -910,20 +916,9 @@ class CourseController extends Controller
             // Start Preview limages//
             if($request->hasFile('preview_image')) {
             $file = $request->file('preview_image');
-            // File extension
-            $extension = $file->getClientOriginalExtension();
-            // File Name
-            $filename = time().'.'.$extension;
-            // File upload location
-            $location = AWS_PATH.'/course/';
-            // Upload file
-            $file->move($location,$filename);
-            // Remove if file exist
-            if(!empty($data->preview_image)){
-              if(file_exists(AWS_PATH.'/course/'.$data->preview_image)){
-                  unlink(AWS_PATH.'/course/'.$data->preview_image);
-              }
-            }
+
+            $filename = ImageHelper::file_upload($file,'course',$data->preview_image);
+
             $input['preview_image'] = $filename;
           }
           // End Preview images //
@@ -1303,6 +1298,8 @@ class CourseController extends Controller
         ->rawColumns(['action'])
         ->make(true); 
       } else {
+
+
    
     $students =  DB::table('users')
     ->select('users.*')
@@ -1362,6 +1359,7 @@ class CourseController extends Controller
           }
           $students = $students->select(['users.id as student_id','email','adm_student.system_generte_id as roll_no','up.name as program_name','s.name as section'])
           ->selectRaw("CONCAT(users.fname, ' ', users.lname) AS student_name");
+          $students = $students->groupBy('student_id');
           if($request->input('search.value'))
           {
             $students = $students->get();

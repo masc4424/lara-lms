@@ -25,6 +25,8 @@ use App\SemesterNatureModel;
 use App\AcademicStructModel;
 use App\FaqModel;
 use App\CommonModel;
+use App\PoModel;
+use App\PoAccountModel;
 
 class MasterSetupController extends Controller
 {
@@ -93,6 +95,38 @@ class MasterSetupController extends Controller
         }
       }
       /////////////////////////////// End For FAQ Section ////////////////////////////////
+
+
+      /////////////////////////////// Start For CO PO Section ///////////////////////
+      else if($header_code=='master_setup_po'){
+
+        $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+
+        $results = DB::table('adm_mst_po AS ampo')
+        ->join('adm_mst_po_account as ampa','ampa.po_id','ampo.po_id')
+        ->join('adm_tran_academic_struct as atas','atas.academic_struct_id','ampa.academic_struct_id')
+        ->select(
+          'ampo.po_id AS po_id'
+          ,'ampo.name AS name'
+          ,'ampo.is_active AS is_active'
+          ,'ampa.academic_struct_id AS academic_struct'
+          ,DB::raw("GROUP_CONCAT(atas.name SEPARATOR ',') as `academic_struct_name`")
+        )
+        ->where('ampo.client_id', '=' , Auth::User()->client_id)
+        ->where('ampo.is_pso', 'n');
+
+        if(!empty($parentChildAccount))
+        {
+          $results = $results->where(function($con) use($parentChildAccount){
+            $con->whereIn('atas.academic_struct_id',$parentChildAccount)->orWhereNull('atas.academic_struct_id');
+          });
+        }
+        
+        $results = $results->groupBy('ampo.po_id')
+        ->orderBy('ampo.po_order', 'asc');
+      }
+      /////////////////////////////// End For CO PO Section ///////////////////////
+
       else if($header_code=='master_setup_semester_type') {
         $results = app("App\\".$model_name)::leftJoin('adm_mst_semester_nature','adm_mst_semester_nature.semester_nature_id','adm_mst_semester_type.semester_nature_id')->where('adm_mst_semester_type.client_id', Auth::user()->client_id)->select(['adm_mst_semester_type.*','adm_mst_semester_nature.name as nature_name']);
       }
@@ -149,6 +183,55 @@ class MasterSetupController extends Controller
               return $row->name;
             }
         })
+        ->addColumn('academic_struct_name', function($row) use($primary_key, $master_setup, $header_code) {
+            if($header_code=='master_setup_po') {
+
+              if(isset($row->academic_struct_name)) { 
+              $new_array = explode(',',$row->academic_struct_name);
+              }
+              $returnhtml = '';
+              if(count($new_array) > 1)
+              {
+                $returnhtml .= '<div class="h-px-25">';
+                  $returnhtml .= '<div class="dropdown h-25">';
+                    $returnhtml .= '<small class="mb-1">'.str_limit($new_array[0], 16, '..').'</small>';
+
+                    $returnhtml .= '<small type="button" class="text-primary" 
+                                  id="dropdownLabelOne"
+                                  data-bs-toggle="dropdown"
+                                  aria-haspopup="true"
+                                  aria-expanded="false"> &'.(count($new_array)-1).' More
+                                </small>';
+
+                    $returnhtml .= '<div  style="z-index: 10000;" class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdownLabelOne">';
+                                if (is_array($new_array) && count($new_array) > 0){
+                                foreach($new_array as $info){
+                    $returnhtml .= '<a class="dropdown-item" href="javascript:void(0)">
+                                    <i class="badge badge-dot bg-success me-1"></i>
+                                    <span class="align-middle">'.$info.'</span>
+                                  </a>';
+                                  }
+                                }
+                    $returnhtml .= '</div>';
+
+                  $returnhtml .= '</div>';
+                $returnhtml .= '</div>';
+              }
+              elseif(count($new_array) == 1)
+              {
+                $returnhtml .= str_limit($new_array[0], 15, '...');
+              }
+              else
+              {
+                $returnhtml .= '';
+              }
+
+              return $returnhtml;
+            }
+            else {
+              return '';
+            }
+        })
         ->addColumn('action', function($row) use($primary_key, $master_setup, $header_code,$ChildAccount,$ParentAccount){
           $btn = '<div class="d-inline-block">
             <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
@@ -168,6 +251,21 @@ class MasterSetupController extends Controller
                     </form>
                   </div>';
               }
+
+            }
+            else if($header_code=='master_setup_po') {
+
+
+               // $btn .='<a href="'.route("master_setup.edit_po",[$row->po_id]).'" class="dropdown-item">Edit1</a>';
+
+                $btn .='<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->po_id.'" data-action="'.route('master_setup.change_status_po').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>';
+                $btn .='<form class="form-delete" id="form_delete_'.$row->po_id.'" data-title="'.$row->name.'" action="'.route("master_setup.delete_po",$row->po_id).'" method="post">
+                    '.csrf_field().'
+                    <input type="hidden" name="header_code" value="'.$master_setup->code.'">
+                    <button type="submit" class="dropdown-item text-danger">Delete</button>
+                    </form>
+                  </div>';
+     
 
             }
             else
@@ -264,6 +362,12 @@ class MasterSetupController extends Controller
                 
 
               }
+              else if($header_code=='master_setup_po')
+              {
+                
+                  $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route("master_setup.edit_po",$row->$primary_key).'"><i class="text-primary ti ti-pencil"></i></a>';
+
+              }
               else
               {
                 $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route("master_setup.update",$row->$primary_key).'" data-title="'.__('adminstaticword.Edit').' '.$master_setup->name.'"><i class="text-primary ti ti-pencil"></i></a>';
@@ -272,7 +376,7 @@ class MasterSetupController extends Controller
             }
           return $btn;
         })
-        ->rawColumns(['name','action'])
+        ->rawColumns(['name','action','academic_struct_name'])
         ->make(true);
     } else {
       $headers = DB::table('master_setup_header')->where('is_active','y')->orderBy('ordering','asc')->get();
@@ -283,7 +387,7 @@ class MasterSetupController extends Controller
           $this->data['headers'][] = $header;
         }
       }
-      $this->data['code'] = request('code');
+      $this->data['code'] = $request->has('code') ? $request->get('code') : $this->data['headers'][0]->code;
       return view(view_admin.'.master_setup.index',$this->data);
     }
   }
@@ -504,5 +608,271 @@ class MasterSetupController extends Controller
 					return back();
 			}
     }
-  }      
+  } 
+
+  public function create_po(Request $request)
+  {
+    if($request->isMethod('post')) {
+      $rule  =  array(
+        'name' => 'required',
+        'academic_struct_id' => 'required'
+      );
+      $validator = Validator::make($request->all(),$rule);
+      if($validator->fails()) {
+        return \Response::json(['errors'=>$validator->errors()]);
+      } else {
+        DB::beginTransaction();
+        try {
+
+          //dd($request->academic_struct_id);
+
+          $input = array(
+            'name'                => $request->name,
+            'po_order'            => $request->po_order,
+            'description'         => $request->description,
+            'client_id'           => Auth::User()->client_id,
+            'created_by'          => Auth::User()->id 
+          );
+          $master_setup = DB::table('master_setup_header')->where('code',$request->header_code)->first();
+          $data = PoModel::create($input);
+
+          
+         // $data->save();
+          DB::commit();
+
+          if(isset($data))
+          {
+            $academicStructIds = $request->academic_struct_id;
+            if(isset($academicStructIds))
+            {
+              foreach ($academicStructIds as $academicStructId) {
+                DB::beginTransaction();
+                $input1 = array(
+                          'po_id'               => $data->po_id,
+                          'academic_struct_id'  => $academicStructId,
+                          'client_id'           => Auth::user()->client_id,
+                          'created_by'          => Auth::user()->id,
+                          'updated_by'          => Auth::user()->id
+                      );
+
+                      $data1 = PoAccountModel::create($input1);
+                DB::commit();
+              }
+            }
+          }
+
+          return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>$master_setup->name]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$data->name])]);
+        }
+        catch(Exception $e) {
+          DB::rollback(); 
+          return back();
+        }
+      }
+    } else {
+      $this->data['header_code'] = $request->header_code;
+
+      $results = DB::table('adm_mst_po AS ampo')       
+        ->where('ampo.client_id', '=' , Auth::User()->client_id)
+        ->where('ampo.is_pso', 'n')
+        ->orderBy('ampo.po_order','desc')->limit(1)->first();
+
+      if((isset($results->po_order)) && ($results->po_order > 0))
+      {
+        $ore = $results->po_order;
+      }
+      else
+      {
+        $ore = 0;
+      }
+      $po_new_order = ($ore + 1);
+
+      //$po_new_order = ($results->po_order + 1);
+      $new_name = 'PO' . $po_new_order;
+      $this->data['name'] = $new_name;
+      $this->data['po_order'] = $po_new_order;
+      $this->data['academic_structure'] = AcademicStructModel::get_acccount_structure();
+      $formHtml = view(view_admin.'.master_setup.create_po_form', $this->data)->render();
+      return \Response::json(['html'=>$formHtml, 'action'=>route('master_setup.create_po')]);
+    }
+  }
+
+  public function change_status_po(Request $request)
+  {
+      if($request->ajax()) {
+        $validator = Validator::make($request->all(), [
+            'id' => 'required',
+            'status' => 'required',
+            'header_code' => 'required'
+        ]);
+        if($validator->fails()) {
+            return response()->json(['error' => trans('flash.UpdateError')]);
+        } else {
+            DB::beginTransaction();
+            try {
+
+                $data = PoModel::findOrFail($request->id);
+                $data->is_active = $request->status;
+                $data->save();
+                DB::commit();
+                              $status_change = ['module'=>'PO (Program Outcomes)','title'=>$data->name];
+                return response()->json(['success' => ($data->is_active == 'y') ? trans('flash.StatusActive', $status_change) : trans('flash.StatusInactive', $status_change)]);
+            }   
+            catch(Exception $e) {   
+                DB::rollback(); 
+                return back();
+            }
+        }
+      }
+  }
+  public function delete_po(Request $request, $id)
+  {
+      if($request->ajax()) {
+        DB::beginTransaction();
+              try {
+          $header_code = $request->header_code;
+          
+          $data = PoModel::findOrFail($request->id);
+          $old_data = $data;
+          $data->delete();
+          DB::commit();
+          return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>'PO (Program Outcomes)']), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>$old_data->name])]);
+              }   
+              catch(Exception $e) {   
+                      DB::rollback(); 
+                      return back();
+              }
+      }
+  }
+  public function edit_po(Request $request, $po_id)
+  {
+    if($request->isMethod('post')) {
+      $rule  =  array(
+        //'name' => 'required',
+        'academic_struct_id' => 'required'
+      );
+      $validator = Validator::make($request->all(),$rule);
+      if($validator->fails()) {
+        return \Response::json(['errors'=>$validator->errors()]);
+      } else {
+        DB::beginTransaction();
+        try {
+
+          //dd($request->academic_struct_id);
+          $poRecord = PoModel::find($request->po_id);
+          if($poRecord) {
+          $input = array(
+            'description'         => $request->description,
+            'client_id'           => Auth::User()->client_id,
+            'created_by'          => Auth::User()->id 
+          );
+          
+          //$data = PoModel::create($input);
+          $poRecord->update($input);
+
+        }
+        $master_setup = DB::table('master_setup_header')->where('code',$request->header_code)->first();
+          
+         // $data->save();
+          DB::commit();
+          //dd($request->academic_struct_id);
+          // if(isset($data))
+          // {
+            $academicStructIds = $request->academic_struct_id;
+            if(isset($academicStructIds))
+            {
+
+              $po_account_foradd = DB::table('adm_mst_po_account')
+              ->where('po_id',$request->po_id)
+              ->where('client_id', '=' , Auth::User()->client_id)
+              ->pluck('academic_struct_id')
+              ->toArray();
+              foreach($academicStructIds as $academicStructId)
+              {
+                if(!in_array($academicStructId, $po_account_foradd))
+                {
+                  $input1 = array(
+                          'po_id'               => $request->po_id,
+                          'academic_struct_id'  => $academicStructId,
+                          'client_id'           => Auth::user()->client_id,
+                          'created_by'          => Auth::user()->id,
+                          'updated_by'          => Auth::user()->id
+                      );
+
+                      $data1 = PoAccountModel::create($input1);
+                }
+              }
+
+              
+
+              $po_account = DB::table('adm_mst_po_account')
+              ->where('po_id',$request->po_id)
+              ->where('client_id', '=' , Auth::User()->client_id)
+              ->select('po_account_id','po_id','academic_struct_id')
+              ->get();
+
+              if((isset($po_account)) && (count($po_account) > 0))
+              {
+                foreach ($po_account as $val)
+                {
+                  if(!in_array($val->academic_struct_id, $academicStructIds))
+                  {
+                    $record = PoAccountModel::where('academic_struct_id', $val->academic_struct_id)
+                    ->where('client_id', '=' , Auth::User()->client_id)
+                    ->where('po_id',$val->po_id)
+                    ->where('po_account_id',$val->po_account_id)
+                    ->first();
+    
+                    if ($record) {
+                        $record->delete();
+                    }
+
+                  }
+
+                }
+              }
+
+
+              //foreach ($academicStructIds as $academicStructId) {
+                DB::beginTransaction();
+                // $input1 = array(
+                //           'po_id'               => $data->po_id,
+                //           'academic_struct_id'  => $academicStructId,
+                //           'client_id'           => Auth::user()->client_id,
+                //           'created_by'          => Auth::user()->id
+                //       );
+
+                //       $data1 = PoAccountModel::create($input1);
+                DB::commit();
+              //}
+            }
+          // }
+
+          return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated',['module'=>$master_setup->name]), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>$poRecord->name])]);
+        }
+        catch(Exception $e) {
+          DB::rollback(); 
+          return back();
+        }
+      }
+    } else {
+      $this->data['header_code'] = $request->header_code;
+
+      $results = DB::table('adm_mst_po')       
+        ->where('client_id', '=' , Auth::User()->client_id)
+        ->where('po_id', $po_id)->first();
+
+      $results_po_account = DB::table('adm_mst_po_account')       
+        ->where('client_id', '=' , Auth::User()->client_id)
+        ->where('po_id', $po_id)
+        ->pluck('academic_struct_id')
+    ->toArray();
+//dd($results_po_account);
+
+      $this->data['results'] = $results;
+      $this->data['results_po_account'] = $results_po_account;
+      $this->data['academic_structure'] = AcademicStructModel::get_acccount_structure();
+      $formHtml = view(view_admin.'.master_setup.edit_po_form', $this->data)->render();
+      return \Response::json(['html'=>$formHtml, 'action'=>route('master_setup.edit_po',$po_id)]);
+    }
+  }    
 }

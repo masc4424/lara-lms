@@ -15,6 +15,8 @@ use Hash;
 use App\User;
 use App\Models\Api\AiAttendanceModel;
 
+use App\Helpers\ImageHelper;
+
 class UserController extends BaseController
 {
 
@@ -74,23 +76,14 @@ class UserController extends BaseController
 		try {
 			$user = User::whereId(Auth::user()->id)->first();
 			if($request->file('profile_image')) {
+
 				$file = $request->file('profile_image');
-				// File extension
-				$extension = $file->getClientOriginalExtension();
-				// File Name
-				$filename = time().'.'.$extension;
-				// File upload location
-				$location = AWS_PATH.'/profile_img/';
+				
         //Sync with AI
         $response = AiAttendanceModel::syncProfileImageToAI(Auth::user()->id,$request->file('profile_image'));
-				// Upload file
-				$file->move($location,$filename);
-				// Remove if file exist
-				if(!empty($user->user_img)){
-					if(file_exists(AWS_PATH.'/profile_img/'.$user->user_img)){
-						unlink(AWS_PATH.'/profile_img/'.$user->user_img);
-					}
-				}
+        //Upload image
+        $filename = ImageHelper::file_upload($file,'profile_img',$user->user_img);
+				
 				//Update DB Data
 				$updateData = array(
 					'user_img' => $filename,
@@ -252,9 +245,9 @@ class UserController extends BaseController
 	      	}
 
 	      	$roles_arr[] = array(
-		      	"role_id" => $role['role_id'],
-		      	"academic_struct_id" => $account[$i]['academic_struct_id'],
-		      	"academic_group_id" => $account[$i]['academic_group_id'],
+		      	"role_id" => (string)$role['role_id'],
+		      	"academic_struct_id" => (string)$account[$i]['academic_struct_id'],
+		      	"academic_group_id" => ($account[$i]['academic_group_id']) ? (string)$account[$i]['academic_struct_id'] : null,
 	          "role_name" => $role['role_name'],
 	          "is_selected" => $checked
 	      	);

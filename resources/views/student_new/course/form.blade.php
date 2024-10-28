@@ -42,7 +42,6 @@
           {{ __('adminstaticword.Course') }} {{ __('adminstaticword.Content') }}
         </a>
       </li>
-      </li>
       <!-- <li class="nav-item">
         <button type="button" class="nav-link" role="tab" data-bs-toggle="tab" data-bs-target="#navs-justified-examination" aria-controls="navs-justified-home" aria-selected="true">
           Examinations
@@ -63,6 +62,25 @@
           {{__('adminstaticword.Pages')}}
         </a>
       </li>
+      @if(permissionCheck(['course_co_po_view','All Permission']))
+      <li class="nav-item">
+        <a href="{{route('student.course.outcomes',$row->id)}}" class="nav-link {{ Nav::isResource('student/course/outcomes') }}" role="tab">
+          {{__('adminstaticword.Outcomes')}}
+        </a>
+      </li>
+      @endif
+      <li class="nav-item">
+        <a href="{{route('student.course.quizzes',$row->id)}}" class="nav-link {{ Nav::isResource('student/course/quizzes') }}" role="tab">
+          {{__('adminstaticword.Quizzes')}}
+        </a>
+      </li>
+
+       <li class="nav-item">
+        <a href="{{route('student.course.assignment',$row->id)}}" class="nav-link {{ Nav::isResource('student/course/assignment') }}" role="tab">
+          {{__('adminstaticword.Assignment')}}
+        </a>
+      </li>
+      
     </ul>
   </div>
 </div>
@@ -77,6 +95,10 @@ var ajaxPageUrl = "{{route('student.course.page',$row->id)}}";
 var ajaxAnnouncementUrl = "{{route('student.course.announcement',$row->id)}}";
 var ajaxUpdateStatusUrl = "{{route('course.change_status')}}";
 var ajaxCreateSectionUrl = "{{route('course.create_section',$row->id)}}";
+
+var ajaxQuizsUrl = "{{route('student.course.quizzes',$row->id)}}";
+var ajaxAssigmnentUrl = "{{route('student.course.assignment',$row->id)}}";
+
 var sectionRow = {!!isset($course_users) ? count($course_users) : 0!!};
 </script>
 <script src='{{asset(theme."assets/page/student/".$custom_js."?v=".time())}}'></script>

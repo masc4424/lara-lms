@@ -7,6 +7,7 @@
   <a href="{{route('student.course.content',$row->id)}}">{{$row->title}}</a>
 </li>
 @endsection
+@section('hasCollapsedMenu', 'layout-menu-collapsed')
 @section('title', $title)
 @section('body')
 <div class="row invoice-preview mt-3">
@@ -90,24 +91,64 @@
             @endphp
             @if(in_array($ext,['jpg','png','jpeg','jfif']))
               <div class="mt-4 card academy-content shadow-none border p-2">
-                <img src="{{AWS_PATH_SHOW}}/{{$course_structure_content_session->media_path}}" style="width:100%; height:auto;">
+                <img src="{{AWS_PATH_SHOW}}/course_content/{{$course_structure_content_session->media_path}}" style="width:100%; height:auto;">
               </div>
             @elseif(in_array($ext,['pdf','txt']))
               <div class="mt-4 mb-2 float-end">
-                <a class="btn btn-label-primary" href="#" onclick="window.open('{{AWS_PATH_SHOW}}/{{$course_structure_content_session->media_path}}', '_blank', 'fullscreen=yes'); return false;">View <i class="menu-icon tf-icons ti ti-search" aria-hidden="true"></i></a>
+                <a class="btn btn-label-primary" href="#" onclick="window.open('{{AWS_PATH_SHOW}}/course_content/{{$course_structure_content_session->media_path}}', '_blank', 'fullscreen=yes'); return false;">View <i class="menu-icon tf-icons ti ti-search" aria-hidden="true"></i></a>
               </div>
               <div class="clearfix"></div>
               <div class="card academy-content shadow-none border p-1">
-                <object data="{{ AWS_PATH_SHOW }}/{{ $course_structure_content_session->media_path }}" type="application/{{$ext}}" width="100%" height="800px">
+                <object data="{{ AWS_PATH_SHOW }}/course_content/{{ $course_structure_content_session->media_path }}" type="application/{{$ext}}" width="100%" height="800px">
                   <img src="{{ asset('images/errors/obj404error.png') }}" alt="Login Limit Reached Illustration" class="d-block m-auto"><br>
                   <p class="text-center fs-4">File not found</p>
                 </object>
               </div>
             @elseif(in_array($ext,['mp3']))
             <audio class="w-100 mt-4" id="plyr-audio-player" controls>
-              <source src="{{AWS_PATH_SHOW}}/{{$course_structure_content_session->media_path}}" type="audio/mp3">
+              <source src="{{AWS_PATH_SHOW}}/course_content/{{$course_structure_content_session->media_path}}" type="audio/mp3">
               Your browser does not support the video tag.
             </audio>
+            @elseif(in_array($ext,['csv']))
+            @php        
+            $filePath = '/course_content/' . $course_structure_content_session->media_path;
+            $filePath = public_path('lms_media'.$filePath);
+
+            $data = [];
+            if (($handle = fopen($filePath, 'r')) !== false) {
+                while (($row = fgetcsv($handle)) !== false) {
+                    $data[] = $row;
+                }
+                fclose($handle);
+            }
+            @endphp
+            <div class="d-flex flex-column flex-md-row gap-4 justify-content-md-between justify-content-start mb-0 mt-2">
+              <h5 class="card-header"></h5>                   
+              <a href="{{AWS_PATH_SHOW}}/course_content/{{$course_structure_content_session->media_path}}" class="btn btn-primary waves-light d-flex"><i class="ti ti-file-download"></i>Donwload as csv</a>
+            </div>
+            <div class="table-responsive text-nowrap mt-4">
+              <table cellpadding="0" cellspacing="0" border="0" class="table table-bordered">
+              @foreach ($data as $row)
+                <tr>
+                    @foreach ($row as $cell)
+                        <td>{{ $cell }}</td>
+                    @endforeach
+                </tr>
+              @endforeach
+              </table>
+            </div>
+          @elseif(in_array($ext,['xls','ppt','xlsm']))
+            @php        
+            $filePath = '/course_content/' . $course_structure_content_session->media_path;
+            $filePath = public_path('lms_media'.$filePath);
+
+            
+            @endphp
+            <div class="light-style">
+              <div class="light-style custom-option d-flex flex-column flex-md-row justify-content-md-between justify-content-start mb-0 mt-2 p-5">
+                <a href="{{AWS_PATH_SHOW}}/course_content/{{$course_structure_content_session->media_path}}" class="form-control btn waves-effect btn  waves-light d-flex"><i class="ti ti-file-download"></i>Download as {{$ext}}</a>
+              </div>
+            </div>
             @elseif(in_array($ext,['mp4']))
             <div class="mt-4 card academy-content shadow-none border p-2">
             <video
@@ -116,7 +157,7 @@
               playsinline
               controls>
               <source
-                src="{{AWS_PATH_SHOW}}/{{$course_structure_content_session->media_path}}"
+                src="{{AWS_PATH_SHOW}}/course_content/{{$course_structure_content_session->media_path}}"
                 type="video/mp4" />
                 Your browser does not support the video tag.
             </video>

@@ -147,7 +147,7 @@
 							
 	      	</div>
 
-			<div id="dynamic_course_Structure_1">
+			<div id="dynamic_course_Structure_{{$course_difficulty_key+1}}">
 
 				<div class="row mb-3">
 					@php
@@ -188,6 +188,33 @@
 					@endphp
 
 					@endforeach
+
+					@if(permissionCheck(['add_blooms_taxonomy','All Permission']))
+          <div class="col-md-4">
+            <div class="form-group mb-3">
+              <label class="form-label">Bloom's Taxonomy Level :</label>
+              <select class="form-select select2" id="btl_{{$course_difficulty_key+1}}" name="btl[{{$course_difficulty_key+1}}][]" data-row="{{$course_difficulty_key+1}}" multiple data-placeholder="No Data Selected">
+                @foreach($btl_array[$course_difficulty_key] as $value)
+                <option value="{{$value->blooms_taxonomy_level_id}}" @if(!empty($value->question_btl_tagging_id)) selected @endif>{{$value->name}}</option>
+                @endforeach
+              </select>
+            </div>	
+          </div>
+					@endif
+
+
+					@if(permissionCheck(['add_co','All Permission']))
+          <div class="col-md-4">
+            <div class="form-group mb-3">
+              <label class="form-label">CO :</label>
+              <select class="form-select select2" id="co_{{$course_difficulty_key+1}}" name="co[{{$course_difficulty_key+1}}][]" data-row="{{$course_difficulty_key+1}}" multiple data-placeholder="No Data Selected">
+                @foreach($co_array[$course_difficulty_key] as $value)
+                <option value="{{$value->co_id}}" @if(!empty($value->question_co_tagging_id)) selected @endif>{{$value->name}}</option>
+                @endforeach
+              </select>
+            </div>	
+          </div>
+					@endif
 
 				</div>
 

@@ -1,162 +1,157 @@
 BEGIN
-INSERT INTO `adm_tran_course_student`
-(`course_id`
-    ,`section_id`
-    ,`user_id`
-    ,`term_id`
-    ,`client_id`
-    ,`created_by`
-)
-SELECT t2.id,t2.section_id,t2.user_id
-    ,t2.term_id,t2.client_id,t2.client_id as created_by
-from
-(
-/*single section course*/
-SELECT
-    t.term_id
-    ,t.client_id
-    
-    ,upc.university_program_id
-    ,upc.university_program_course_id
-    
-    
-    ,ps.program_id
-    ,c.mst_courses_id
-    ,mc.mst_courses_id as mst_mst_courses_id
-    ,c.id
-    ,c.is_elective_course
-    ,c.title
-    ,cu.section_id
-    ,s.is_default
-    ,s.is_program_section
-    ,ps.program_student_id
-    ,ps.user_id
-    -- ,ps.section_id
-    
-FROM
-    `adm_trn_term` AS t
-    JOIN courses as c on t.term_id=c.term_id and c.is_elective_course = 'n'
-    left JOIN adm_mst_courses as mc on mc.mst_courses_id = c.mst_courses_id
-    JOIN adm_mst_university_program_course as upc on upc.mst_courses_id = mc.mst_courses_id 
-    JOIN adm_mst_university_program_course_semester as upcs on 
-    upcs.university_program_course_id = upc.university_program_course_id
-    -- and c.program_id = upcs.program_id
-    JOIN adm_trn_course_user as cu on cu.course_id = c.id
-    JOIN adm_mst_section as s on s.section_id = cu.section_id
-    JOIN(
-        SELECT cu1.section_id,cu1.course_id,count(cu1.section_id) as number_section 
-        from adm_trn_course_user as cu1 where cu1.term_id = var_term_id 
-        GROUP by cu1.course_id HAVING number_section = 1
-        )as t1 on t1.section_id = cu.section_id and t1.course_id = c.id
-        
-    JOIN adm_tran_program_student as ps 
-        on ps.university_program_id=upc.university_program_id 
-     and ps.term_id = t.term_id and ps.program_id = upcs.program_id
-    where t.term_id =var_term_id 
-    and if(var_program_id > 0 , upc.university_program_id = var_program_id,1=1)
-    and if(var_course_id > 0 , c.id = var_course_id,1=1)
-    and if(var_student_id > 0 , ps.user_id = var_student_id,1=1)
-    and if(var_semester_id > 0 , ps.program_id = var_semester_id,1=1)
-   
-    union
-    /*program section*/
-    SELECT
-    t.term_id
-    ,t.client_id
-    
-    ,upc.university_program_id
-    ,upc.university_program_course_id
-    
-    
-    ,ps.program_id
-    ,c.mst_courses_id
-    ,mc.mst_courses_id as mst_mst_courses_id
-    ,c.id
-    ,c.is_elective_course
-    ,c.title
-    ,cu.section_id
-    ,s.is_default
-    ,s.is_program_section
-    ,ps.program_student_id
-    ,ps.user_id
-    -- ,ps.section_id
-    
-FROM
-    `adm_trn_term` AS t
-    JOIN courses as c on t.term_id=c.term_id and c.is_elective_course = 'n'
-    left JOIN adm_mst_courses as mc on mc.mst_courses_id = c.mst_courses_id
-    JOIN adm_mst_university_program_course as upc on upc.mst_courses_id = mc.mst_courses_id 
-    JOIN adm_mst_university_program_course_semester as upcs 
-        on upcs.university_program_course_id = upc.university_program_course_id
-    -- and c.program_id = upcs.program_id
-    JOIN adm_mst_university_program as up 
-        on up.university_program_id = upc.university_program_id 
-   
-    JOIN adm_trn_course_user as cu on cu.course_id = c.id
-    JOIN adm_mst_section as s on s.section_id = cu.section_id
-    and s.name = up.name
-    and s.is_program_section = 'y' 
-     
-    JOIN adm_tran_program_student as ps 
-        on ps.university_program_id=upc.university_program_id 
-    and ps.term_id = t.term_id and upcs.program_id = ps.program_id
-    -- and ps.program_id = c.program_id 
-    where t.term_id =var_term_id 
-    and if(var_program_id > 0 , upc.university_program_id = var_program_id,1=1)
-    and if(var_course_id > 0 , c.id = var_course_id,1=1)
-    and if(var_student_id > 0 , cu.user_id = var_student_id,1=1)
-    and if(var_semester_id > 0 , ps.program_id = var_semester_id,1=1)
-   
 
-    union
-    /*admission user with choose section*/
+SELECT client_id into @var_client_id  FROM `adm_tran_examination_schedule` WHERE examination_schedule_id =var_schedule_id;
+  
+  drop table if exists temp_foil_raw_data ;
+
+    create temporary table if not exists temp_foil_raw_data 
+
+    as
+SELECT t3.examination_schedule_id,t3.examination_schedule_details_id,t3.exam_schedule_venue_id,t3.registration_no,t3.sequence_number as gen_tem_foil_no,pre_foil.pre_foil_number,pre_foil_.pre_foil_no
+FROM
+(
+SELECT t2.* 
+, IF(@st = t2.exam_schedule_venue_id,IF(@foil < var_number_of_student ,@sl,@sl := @sl +1),@sl:=1) AS sequence_number
+
+, IF(@st = t2.exam_schedule_venue_id,IF(@foil < var_number_of_student ,@foil := @foil +1,@foil :=1),@foil :=1) AS sequence_number_
+
+,@st := t2.exam_schedule_venue_id
+FROM
+(
 SELECT
-    t.term_id
-    ,t.client_id
-    
-    ,upc.university_program_id
-    ,upc.university_program_course_id
-    
-    
-    ,ps.program_id
-    ,c.mst_courses_id
-    ,mc.mst_courses_id as mst_mst_courses_id
-    ,c.id
-    ,c.is_elective_course
-    ,c.title
-    ,cu.section_id
-    ,s.is_default
-    ,s.is_program_section
-    ,ps.program_student_id
-    ,ps.user_id
-    -- ,ps.section_id
+    es.examination_schedule_id
+    ,esd.examination_schedule_details_id
+    ,esv.exam_schedule_venue_id
+
+    ,vs.registration_no
+    ,t1.foil_no
+FROM
+    `adm_tran_examination_schedule` as es
+    JOIN adm_tran_examination_schedule_details as esd on esd.examination_schedule_id = es.examination_schedule_id
+    JOIN adm_tran_exam_schedule_venue as esv on esv.examination_schedule_details_id = esd.examination_schedule_details_id
+    JOIN adm_mst_venue_selection as vs on vs.examination_schedule_details_id = esv.examination_schedule_details_id and vs.venue_id = esv.venue_id
+    LEFT JOIN  
+    (
+        select esf.exam_schedule_foil_id,esf.examination_schedule_details_id
+        ,esf.venue_id,esf.foil_no,frqp.registration_no
+        from adm_tran_exam_schedule_foil as esf
+        JOIN adm_tran_foil_registration_question_papper as frqp on frqp.exam_schedule_foil_id = esf.exam_schedule_foil_id
+        ) as t1 on t1.examination_schedule_details_id =vs.examination_schedule_details_id 
+         and t1.venue_id = esv.venue_id and t1.registration_no =vs.registration_no 
+        
+WHERE
+    es.examination_schedule_id =var_schedule_id and t1.exam_schedule_foil_id is null
+    ) as t2
+    JOIN(
+                SELECT
+                        @sl := 0,
+                        @st := 0,
+                        @foil := 0
+                ) AS v
+    order by   t2.exam_schedule_venue_id
+    ) as t3
+    LEFT JOIN(
+        
+        SELECT
+    esv.exam_schedule_venue_id
+    ,max(esf.`foil_number`) as pre_foil_number
     
 FROM
-    `adm_trn_term` AS t
-    JOIN courses as c on t.term_id=c.term_id and c.is_elective_course = 'n'
-    JOIN adm_mst_courses as mc on mc.mst_courses_id = c.mst_courses_id
-    JOIN adm_mst_university_program_course as upc on upc.mst_courses_id = mc.mst_courses_id 
-    JOIN adm_mst_university_program_course_semester as upcs on upcs.university_program_course_id = upc.university_program_course_id
-    -- and c.program_id = upcs.program_id
-    JOIN adm_mst_university_program as up on up.university_program_id =           upc.university_program_id 
-   
-    JOIN adm_trn_course_user as cu on cu.course_id = c.id
-    JOIN adm_mst_section as s on s.section_id = cu.section_id
-   
-     
-    JOIN adm_tran_program_student as ps 
-        on ps.university_program_id=upc.university_program_id 
-        and ps.term_id = t.term_id 
-        and ps.program_id = upcs.program_id  and ps.section_id = s.section_id
-    where t.term_id =var_term_id 
-    and if(var_program_id > 0 , upc.university_program_id = var_program_id,1=1)
-    and if(var_course_id > 0 , c.id = var_course_id,1=1)
-    and if(var_student_id > 0 , cu.user_id = var_student_id,1=1)
-    and if(var_semester_id > 0 , ps.program_id = var_semester_id,1=1)
-   
-) as t2
-left join adm_tran_course_student as cs on t2.id = cs.course_id 
-    and t2.section_id= cs.section_id
-    and t2.user_id =cs.user_id and t2.term_id = cs.term_id
-where cs.course_student_id is null;
-    END
+    `adm_tran_exam_schedule_foil` AS esf
+    JOIN adm_tran_examination_schedule_details as esd on esd.examination_schedule_details_id = esf.examination_schedule_details_id
+    JOIN adm_tran_examination_schedule as es on es.examination_schedule_id = esd.examination_schedule_id
+    JOIN adm_tran_exam_schedule_venue as esv on esv.examination_schedule_details_id = esf.examination_schedule_details_id and esv.venue_id = esf.venue_id
+    where es.client_id = @var_client_id
+        
+        ) as pre_foil on pre_foil.exam_schedule_venue_id = t3.exam_schedule_venue_id
+    
+    
+    LEFT JOIN(
+         SELECT
+    esv.exam_schedule_venue_id
+    ,max(esf.foil_no) as pre_foil_no
+    
+FROM
+    `adm_tran_exam_schedule_foil` AS esf
+    JOIN adm_tran_examination_schedule_details as esd on esd.examination_schedule_details_id = esf.examination_schedule_details_id
+    JOIN adm_tran_examination_schedule as es on es.examination_schedule_id = esd.examination_schedule_id
+    JOIN adm_tran_exam_schedule_venue as esv on esv.examination_schedule_details_id = esf.examination_schedule_details_id and esv.venue_id = esf.venue_id
+    where es.examination_schedule_id = var_schedule_id
+    GROUP by esv.exam_schedule_venue_id
+        ) AS pre_foil_ on pre_foil_.exam_schedule_venue_id = t3.exam_schedule_venue_id;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+drop table if exists temp_foil_final_data ;
+
+create temporary table if not exists temp_foil_final_data 
+
+as
+
+select
+
+t1.examination_schedule_id,t1.examination_schedule_details_id,t1.exam_schedule_venue_id,t1.registration_no,t1.gen_tem_foil_no,t1.final_foil_number,t1.final_foil_no
+
+from
+(   
+        
+select
+t1.*
+,(t1.pre_foilnumber+@fn_sl) as final_foil_number
+,@fn_sl:=@fn_sl+1
+,(t1.gen_tem_foil_no+pre_foil_no) as final_foil_no
+from
+(   
+SELECT examination_schedule_id,examination_schedule_details_id,exam_schedule_venue_id,registration_no,gen_tem_foil_no,coalesce(tus.pre_foil_number,0) as pre_foilnumber,coalesce(tus.pre_foil_no,0) as pre_foil_no from temp_foil_raw_data as tus group by tus.exam_schedule_venue_id,tus.gen_tem_foil_no) as t1 
+JOIN(
+SELECT
+    @fn_sl := 1
+        
+) AS v) as t1;
+
+
+
+
+
+
+INSERT INTO `adm_tran_exam_schedule_foil`(`examination_schedule_details_id`, `venue_id`, `foil_number`, `foil_no`, `foil_code`, `created_by`)
+
+select ffd.`examination_schedule_details_id` 
+,esv.`venue_id`
+,ffd.`final_foil_number`
+,ffd.`final_foil_no`
+,'xxx' as `foil_code`
+,@var_client_id as `created_by` 
+from temp_foil_final_data as ffd 
+join adm_tran_exam_schedule_venue as esv on esv.exam_schedule_venue_id = ffd.exam_schedule_venue_id;
+
+
+
+
+
+
+INSERT INTO `adm_tran_foil_registration_question_papper`(`exam_schedule_foil_id`, `registration_no`, `created_by`) 
+
+select esf.exam_schedule_foil_id,tfrd.registration_no ,@var_client_id as created_by from adm_tran_exam_schedule_foil as esf
+join temp_foil_final_data as ffd on ffd.final_foil_number = esf.foil_number
+join  temp_foil_raw_data as tfrd on tfrd.gen_tem_foil_no = ffd.gen_tem_foil_no and tfrd.exam_schedule_venue_id=ffd.exam_schedule_venue_id;
+
+
+END

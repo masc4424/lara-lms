@@ -31,6 +31,10 @@ use App\CommonModel;
 use Exception;
 use Illuminate\Support\Facades\Log;
 
+use App\PoModel;
+use App\PoProgramModel;
+use App\PoAccountModel;
+
 class UniversityProgramController extends Controller
 {
   /**
@@ -85,6 +89,10 @@ class UniversityProgramController extends Controller
                             <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                             <div class="dropdown-menu dropdown-menu-end m-0">';
                               
+                              if(permissionCheck(['po_view','All Permission'])) {
+                              $btn.= '<a href="'.route('program.po',$row->university_program_id).'" class="dropdown-item" data-id="'.$row->id.'">Program Outcomes</a>
+                              <div class="dropdown-divider"></div>';
+                              }
                               if(permissionCheck(['program_update','All Permission'])){
                               $btn .= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->university_program_id.'" data-action="'.route('universityprogram.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Activate" : "Inactivate").'</a>
                               <div class="dropdown-divider"></div>';
@@ -738,6 +746,476 @@ class UniversityProgramController extends Controller
             return \Response::json(['error' => $e->getMessage()]);
         }
     }
+  }
+
+  public function po(Request $request,$university_program_id)
+  {
+    //$this->data['is_new'] = 'new';
+    $this->data['is_new'] = PoProgramModel::where('university_program_id',$university_program_id)->count() ? 'assing' : 'new';
+
+    $this->data['dt_ajax_url'] = route('program.pso.getPSOExamAjax',$university_program_id);
+    $this->data['dt_ajax_url_new'] = route('program.pso.newPOExamAjax',$university_program_id);
+
+      $this->data['university_program_name'] = UniversityProgramModel::where('university_program_id',$university_program_id)->first('name');
+      $this->data['university_program_id'] = $university_program_id;
+      return view(view_admin.'.university_program.program_outcomes', $this->data);
+
+
+  }
+
+  public function pso_create(Request $request,$university_program_id)
+  {
+    if($request->isMethod('post')) {
+      $rule  =  array(
+        'name' => 'required'
+      );
+      $validator = Validator::make($request->all(),$rule);
+      if($validator->fails()) {
+        return \Response::json(['errors'=>$validator->errors()]);
+      }
+      else
+      {
+        DB::beginTransaction();
+        try {
+
+          //dd($request->academic_struct_id);
+
+          $input = array(
+            'name'                => $request->name,
+            'po_order'            => $request->po_order,
+            'description'         => $request->description,
+            'is_pso'              => 'y',
+            'client_id'           => Auth::User()->client_id,
+            'created_by'          => Auth::User()->id 
+          );
+          $data = PoModel::create($input);
+
+          
+         // $data->save();
+          DB::commit();
+
+          if(isset($data))
+          {
+            $university_program = UniversityProgramModel::where('university_program_id',$university_program_id)->first();
+
+      //$university_program_id = $request->university_program_id;
+
+      $academic_struct_id = $university_program->academic_struct_id;
+
+              $input_acc = array(
+              'po_id'                => $data->po_id,
+              'academic_struct_id' => $academic_struct_id,
+              'client_id'           => Auth::User()->client_id,
+              'created_by'          => Auth::User()->id,
+              'updated_by'          => Auth::User()->id
+              );
+              $data_acc = PoAccountModel::create($input_acc);
+
+              $input = array(
+              'po_id'                => $data->po_id,
+              'university_program_id' => $university_program_id,
+              'client_id'           => Auth::User()->client_id,
+              'created_by'          => Auth::User()->id,
+              'updated_by'          => Auth::User()->id
+              );
+              $data_pro = PoProgramModel::create($input);
+          }
+
+          return \Response::json(
+            [
+              'status' => 'true', 
+              'success'=> trans('flash.Added',['module'=>'PSO']), 
+              'success_details'=> trans('flash.AddedSuccessfully',['title'=>$request->name]),
+              'redirect_url' => route('program.po',$university_program_id)
+            ]
+          );
+        }
+        catch(Exception $e) {
+          DB::rollback(); 
+          return back();
+        }
+      }
+    }
+    else
+    {
+
+      $results = DB::table('adm_mst_po AS ampo')
+        ->join('adm_mst_po_program as  pop','pop.po_id','ampo.po_id')       
+        ->where('ampo.client_id', '=' , Auth::User()->client_id)
+        ->where('pop.university_program_id', '=' , $university_program_id)
+        ->where('ampo.is_pso', 'y')
+        ->orderBy('ampo.po_order','desc')->limit(1)->first();
+
+
+      if((isset($results->po_order)) && ($results->po_order > 0))
+      {
+        $ore = $results->po_order;
+      }
+      else
+      {
+        $ore = 0;
+      }
+      $po_new_order = ($ore + 1);
+
+      //$po_new_order = ($results->po_order + 1);
+      $new_name = 'PSO' . $po_new_order;
+      $this->data['name'] = $new_name;
+      $this->data['po_order'] = $po_new_order;
+
+
+      $this->data['university_program_name'] = UniversityProgramModel::where('university_program_id')->value('name');
+      $formHtml = view(view_admin . '.university_program.program_outcomes_form',$this->data)->render();
+      return response()->json(['html' => $formHtml, 'action' => route('program.pso.pso_create',$university_program_id)]);
+    }
+  }
+
+  public function newPOExamAjax(Request $request,$university_program_id)
+  {
+
+
+    if($request->ajax()) {
+
+    /*  SELECT po.* FROM adm_mst_po as po
+JOIN adm_mst_po_account as poa 
+ON po.po_id = poa.po_id AND poa.academic_struct_id = 181
+LEFT JOIN adm_mst_po_program as pop
+ON pop.po_id = po.po_id AND pop.university_program_id = 11
+WHERE po.is_active = 'y' AND ((po.is_pso = 'n' AND  pop.po_program_id IS null) OR (po.is_pso = 'y' AND pop.university_program_id = 11 AND pop.is_deleted = 'y')); */
+
+
+    $university_program = UniversityProgramModel::where('university_program_id',$request->university_program_id)->first();//dd($university_program->academic_struct_id);
+
+    $university_program_id = $request->university_program_id;
+
+    $academic_struct_id = $university_program->academic_struct_id;
+
+
+    $parent_academic_structure_id = CommonModel::parentAccountStructure($academic_struct_id);
+
+      $results = DB::table('adm_mst_po as po')
+    ->join('adm_mst_po_account as poa', function ($join) use ($parent_academic_structure_id) {
+        $join->on('po.po_id', '=', 'poa.po_id');
+        if(!empty($parent_academic_structure_id))
+        {
+          $join = $join->whereIn('poa.academic_struct_id',$parent_academic_structure_id);
+        } 
+         //    ->where('poa.academic_struct_id', '=', $academic_struct_id);
+    })
+    ->leftJoin('adm_mst_po_program as pop', function ($join) use ($university_program_id) {
+        $join->on('pop.po_id', '=', 'po.po_id')
+             ->where('pop.university_program_id', '=', $university_program_id);
+    })
+    ->where('po.is_active', '=', 'y')
+    ->where(function ($query) use ($university_program_id) {
+        $query->where(function ($q) {
+            $q->where('po.is_pso', '=', 'n')
+              ->whereNull('pop.po_program_id');
+        })
+        ->orWhere(function ($q) use ($university_program_id) {
+            $q->where('po.is_pso', '=', 'y')
+              ->where('pop.university_program_id', '=', $university_program_id)
+              ->where('pop.is_deleted', '=', 'y');
+        });
+    })
+    ->select('po.*')
+    ->get();
+
+      return DataTables::of($results)
+              ->addIndexColumn()
+              // ->addColumn('checkbox', function($row){
+              //       $btn = '<input type="checkbox" class="form-check-input all_select" name="po_id[]" value="'.$row->po_id.'">';
+              //       return $btn;
+              // })
+              ->addColumn('description', function($row){
+                    $btn = '<span data-bs-toggle="tooltip" data-bs-placement="top" data-bs-original-title="'.$row->description.'">'.$row->description.'</span>';
+                    return $btn;
+              })
+              ->addColumn('action', function($row){
+                  $btn = '<div class="d-inline-block">
+                            <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+                            <div class="dropdown-menu dropdown-menu-end m-0">
+                              <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->po_id.'" </a>
+                              <div class="dropdown-divider"></div>
+                              <form class="form-delete" id="form_delete_'.$row->po_id.'" data-title="'.$row->name.'" action="'.route("courseprogram.delete",$row->po_id).'" method="post">
+                              '.csrf_field().'
+                              <button type="submit" class="dropdown-item text-danger">Delete</button>
+                              </form>
+                            </div>
+                          </div>';
+                  
+                  return $btn;
+              })
+              ->rawColumns(['description'])
+              ->make(true);
+
+      
+
+      
+
+     return response()->json($records);
+    }
+  }
+
+  public function getPSOExamAjax(Request $request,$university_program_id)
+  {
+    if($request->ajax()) {
+
+      $university_program = UniversityProgramModel::where('university_program_id',$request->university_program_id)->first();
+
+      $university_program_id = $request->university_program_id;
+
+      $academic_struct_id = $university_program->academic_struct_id;
+
+      $parent_academic_structure_id = CommonModel::parentAccountStructure($academic_struct_id);
+
+      $results = DB::table('adm_mst_po AS po')
+    ->join('adm_mst_po_account AS poa', function ($join) use ($parent_academic_structure_id) {
+
+        $join->on('po.po_id', '=', 'poa.po_id');
+        if(!empty($parent_academic_structure_id))
+        {
+          $join = $join->whereIn('poa.academic_struct_id',$parent_academic_structure_id);
+        }
+            // ->where('poa.academic_struct_id', $academic_struct_id);
+    })
+    ->join('adm_mst_po_program AS pop', function ($join) use ($university_program_id) {
+        $join->on('pop.po_id', '=', 'po.po_id')
+             ->where('pop.university_program_id', $university_program_id);
+    })
+    ->where('po.is_active', '=', 'y')
+    ->where('pop.is_deleted', '=', 'n')
+    ->select('po.*')
+    ->get();
+
+
+      
+
+      return DataTables::of($results)
+              ->addIndexColumn()
+              ->addColumn('description', function($row){
+                    $btn = '<span data-bs-toggle="tooltip" data-bs-placement="top" data-bs-original-title="'.$row->description.'">'.$row->description.'</span>';
+                    return $btn;
+              })
+              ->addColumn('action', function($row){
+              /*    $btn = '<div class="d-inline-block">
+                            <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+                            <div class="dropdown-menu dropdown-menu-end m-0">
+                              <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->user_id.'" </a>
+                              <div class="dropdown-divider"></div>
+                              <form class="form-delete" id="form_delete_'.$row->user_id.'" data-title="'.$row->name.'" action="'.route("courseprogram.delete",$row->user_id).'" method="post">
+                              '.csrf_field().'
+                              <button type="submit" class="dropdown-item text-danger">Delete</button>
+                              </form>
+                            </div>
+                          </div>'; */
+
+                      $btn = '<div class="d-inline-block">
+                            <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+                            <div class="dropdown-menu dropdown-menu-end m-0">
+     
+                              <a href="'.route('exam_setup.student_reset_exam',['assign_exam_student_id'=>$row->po_id]).'" class="dropdown-item change-status" >Reset Exam</a>
+
+                            </div>
+                          </div>';
+                  
+                  return $btn;
+              })
+              ->rawColumns(['action','description'])
+              ->make(true);
+
+      
+
+      
+
+     return response()->json($records);
+    }
+  }
+
+  public function assignProgramOutcomes(Request $request,$university_program_id)
+  {
+
+
+    if($request->isMethod('post')) {
+
+      if($request->input('is_submit') == 'delete')
+      {
+        $validator = Validator::make($request->all(), [
+    
+        'po_id'=>'required'
+      ]);
+      }
+      else
+      {
+        $validator = Validator::make($request->all(), [
+        'po_id' => 'required',
+        
+      ]);
+
+      }
+
+      if ($validator->fails()) {
+
+        if($request->ajax())
+        {
+          return response()->json([
+
+            'error' => $validator->errors()->all()
+
+          ]);
+        }
+        else
+        {
+      
+          return redirect()
+          ->back()
+          ->withErrors($validator)
+          ->withInput();
+        }
+      }
+
+      
+     
+      try {
+
+
+        $saveData = array();
+        $insertId = 0;
+        $is_delete = 0;
+        $is_insert = 0;
+        $is_update = 0;
+
+        $po_id_array = $request->input('po_id');
+        $university_program_id = $university_program_id;
+        DB::beginTransaction();
+        $saveData = array();
+
+
+        if($request->input('is_submit') == 'delete')
+        {
+            foreach ($po_id_array as $key => $value)
+            {
+
+              $data = PoProgramModel::where('university_program_id',$university_program_id)
+              ->where('po_id',$value)->first();
+              $input = array(
+                'is_deleted' => 'y'
+              );
+              $data->update($input);
+
+
+              $data_po = PoModel::where('po_id',$value)->first();
+
+              if(isset($data_po))
+              {
+                if($data_po->is_pso == 'n')
+                {
+                  $data_po_program_for_delete = PoProgramModel::where('university_program_id',$university_program_id)->where('po_id',$value)->first();
+                  if($data_po_program_for_delete) {
+                      $data_po_program_for_delete->delete(); // Soft delete
+                  }
+                }
+              }
+
+
+              // $data_po = PoModel::where('po_id',$value)->first();
+              // $input_po = array(
+              //   'is_pso' => 'y'
+              // );
+              // $data_po->update($input_po);
+
+              $is_delete = 1;
+            }
+        }
+        else
+        {
+
+          foreach ($po_id_array as $key => $value) {
+            
+            $data = PoProgramModel::where('university_program_id',$university_program_id)
+              ->where('po_id',$value)->first();
+            if((isset($data)))
+            {
+              $input = array(
+                'is_deleted' => 'n'
+              );
+              $data->update($input);
+              $is_update = 1;
+            }
+            else
+            {
+              $input = array(
+              'po_id'                => $value,
+              'university_program_id' => $university_program_id,
+              'client_id'           => Auth::User()->client_id,
+              'created_by'          => Auth::User()->id,
+              'updated_by'          => Auth::User()->id
+              );
+              $data_pro = PoProgramModel::create($input);
+              $is_update = 1;
+            }
+
+
+          }    
+
+        }
+
+        
+ DB::commit();
+
+
+        if($insertId||$is_delete||$is_update)
+        {
+
+
+         
+         
+
+          if($request->ajax())
+          {
+          return true;
+          }
+          else
+          {
+            if($is_delete==1)
+            {
+              Session::flash('success',trans('flash.DeletedSuccessfully',['title'=>'Data form POs']));
+              return redirect(Route('program.po',$university_program_id));
+            }
+            // else
+            // {
+            //   //dd('not deleted');
+            //   Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.ShowFilesstudent')]));
+            //   Session::flash('success_details',trans('flash.AddedSuccessfully',['title'=>__('adminstaticword.ShowFilesstudent').' in '.$this->data['per_info']->name]));
+            //   return redirect(Route('program.po',$university_program_id));
+            // }
+
+            if($is_update==1)
+            {//dd('not deleted');
+              Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.POs')]));
+              Session::flash('success_details',trans('flash.AddedSuccessfully',['title'=>__('adminstaticword.POs')]));
+              return redirect(Route('program.po',$university_program_id));
+            }
+            
+          }
+        }
+     
+        else
+        {
+          Session::flash('error',trans('flash.AddErorr'));
+          return redirect(Route('program.po',$university_program_id));
+        }
+
+      }
+      catch(\Throwable  $e){ 
+
+        DB::rollback(); 
+
+        Session::flash('error',trans('flash.AddErorr'));
+        return redirect(Route('program.po',$university_program_id));
+      }
+    }
+
+    
   }
 
 

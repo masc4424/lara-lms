@@ -78,19 +78,25 @@ class StudentExport implements FromCollection,WithHeadings,WithEvents
            $section[]=$value->name; 
         }
 
+        $this->section_array = $section;
+
+        
+
         $selects=[  //selects should have column_name and options
             ['columns_name'=>'D','options'=>$gender_arr],
             ['columns_name'=>'H','options'=>'DepartmentList'],
             ['columns_name'=>'I','options'=>$terms_arr],
             ['columns_name'=>'J','options'=>$semester],
-            ['columns_name'=>'K','options'=>$section]
+
+            ['columns_name'=>'K','options'=>'SectionList']
+            //['columns_name'=>'K','options'=>$section]
           
         ];
 
        
 
         $this->selects=$selects;
-        $this->row_count=100;//number of rows that will have the dropdown
+        $this->row_count=1000;//number of rows that will have the dropdown
         $this->column_count=11;//number of columns to be auto sized
     }
 
@@ -131,6 +137,8 @@ class StudentExport implements FromCollection,WithHeadings,WithEvents
 
                 // Add department list to a new sheet and create named range
                 $this->addNamedRange($event->sheet->getDelegate(), 'DepartmentList', $this->department_array);
+
+                $this->addNamedRange($event->sheet->getDelegate(), 'SectionList', $this->section_array);
 
                 foreach ($this->selects as $select) {
                     $drop_column = $select['columns_name'];

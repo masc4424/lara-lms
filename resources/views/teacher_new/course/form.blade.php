@@ -28,6 +28,9 @@
     width: 96%;
     margin-left: 15px;
 }
+.copo-dd .select2-container {
+        min-width: 150px !important;
+  }
 </style>
 
 <div class="row">
@@ -52,6 +55,8 @@
           Students
         </a>
       </li>
+      
+      
       <!-- <li class="nav-item">
         <button type="button" class="nav-link" role="tab" data-bs-toggle="tab" data-bs-target="#navs-justified-examination" aria-controls="navs-justified-home" aria-selected="true">
           Examinations
@@ -62,6 +67,13 @@
           Quizzes & Assignments
         </button>
       </li> -->
+      @if(permissionCheck(['course_co_po_view','All Permission']))
+        <li class="nav-item">
+          <a href="{{route('teacher.course.copo',$row->id)}}" class="nav-link {{ Nav::isResource('teacher/course-mgt/co_po') }}" role="tab">
+            {{__('adminstaticword.copo')}}
+          </a>
+        </li>
+      @endif
       <li class="nav-item">
         <a href="{{route('teacher.course.announcement',$row->id)}}" class="nav-link {{ Nav::isResource('teacher/course-mgt/announcement') }}" role="tab">
           {{__('adminstaticword.Announcements')}}
@@ -90,6 +102,20 @@
         </a>
       </li>
        !--}}
+
+       <li class="nav-item">
+        <a href="{{route('teacher.course.quizzes',$row->id)}}" class="nav-link {{ Nav::isResource('course-mgt/quizzes') }}" role="tab">
+          {{__('adminstaticword.Quizzes')}}
+        </a>
+      </li>
+
+       <li class="nav-item">
+        <a href="{{route('teacher.course.assignment',$row->id)}}" class="nav-link {{ Nav::isResource('course-mgt/assignment') }}" role="tab">
+          {{__('adminstaticword.Assignment')}}
+        </a>
+      </li>
+
+
     </ul>
   </div>
 </div>
@@ -104,6 +130,11 @@ var ajaxPageUrl = "{{route('teacher.course.page',$row->id)}}";
 var ajaxAnnouncementUrl = "{{route('teacher.course.announcement',$row->id)}}";
 var ajaxUpdateStatusUrl = "{{route('teacher.course.change_status')}}";
 var ajaxCreateSectionUrl = "{{route('teacher.course.create_section',$row->id)}}";
+
+var ajaxQuizsUrl = "{{route('teacher.course.quizzes',$row->id)}}";
+var ajaxAssigmnentUrl = "{{route('teacher.course.assignment',$row->id)}}";
+
+
 var sectionRow = {!!isset($course_users) ? count($course_users) : 0!!};
 $(document).on('click', '.img-upload', function() {
   var title = $(this).data('title'),

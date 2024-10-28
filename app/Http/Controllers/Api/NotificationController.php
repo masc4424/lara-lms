@@ -91,7 +91,7 @@ class NotificationController extends BaseController
                 ->where('adm_trn_notification_users.user_id', $user_id);                            
 
 
-                $notification = $notification->select('adm_trn_notification_users.is_seen', 'nm.msg_title', 'nm.msg_body', 'adm_trn_notification_users.notification_user_id', 'na.attachment','nm.notification_message_id', 
+                $notification = $notification->select('adm_trn_notification_users.is_seen', 'nm.msg_title', 'nm.msg_body', DB::raw("CAST(adm_trn_notification_users.notification_user_id AS UNSIGNED) AS notification_user_id"), 'na.attachment',DB::raw("CAST(nm.notification_message_id AS CHAR) AS notification_message_id"), 
                 DB::raw("CONCAT('" . AWS_PATH_SHOW . "/notification_file/', na.attachment) AS attachment_path")
                 );
                 $notification = $notification->orderBy('nh.created_at', 'desc'); //->get();

@@ -4,7 +4,7 @@
     <i class="ti ti-plus me-1"></i>
     <span class="align-middle">{{__('adminstaticword.Add')}} {{__('adminstaticword.More')}}</span>
   </button>
-  <button type="button" name="btn_rem_dificalty" title="{{__('adminstaticword.remove')}}" id="rem_qua_difficulty" class="btn btn-warning btn-sm waves-effect waves-light" data-repeater-create>
+  <button type="button" name="btn_rem_dificalty" title="{{__('adminstaticword.remove')}}" id="rem_qua_difficulty" class="btn btn-warning btn-sm waves-effect waves-light" data-repeater-create disabled>
     <i class="ti ti-x me-1"></i>
     <span class="align-middle">{{__('adminstaticword.remove')}}</span>
   </button>

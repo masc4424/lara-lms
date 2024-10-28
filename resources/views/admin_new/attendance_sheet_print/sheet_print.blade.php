@@ -35,7 +35,7 @@ $client_info = App\ClientModel::getPerInfo();
                     <img src="@if($client_info->full_logo) {{ url('lms_media/client_logo/'.$client_info->full_logo) }} @else {{ url('images/logo/'.$gsetting->full_logo) }} @endif" class="w-px-150" alt="Bulb in hand" data-app-light-img="@if($client_info->full_logo) {{ url('lms_media/client_logo/'.$client_info->full_logo) }} @else {{ url('images/logo/'.$gsetting->full_logo) }} @endif" data-app-dark-img="@if($client_info->full_logo) {{ url('lms_media/client_logo/'.$client_info->full_logo) }} @else {{ url('images/logo/'.$gsetting->full_logo) }} @endif" style="border-radius: 38%;">
                   </div>
 
-                  @if($client_info->details) {!! $client_info->details !!} @endif
+                  <!-- @if($client_info->details) {!! $client_info->details !!} @endif -->
 
                   
                 </div>

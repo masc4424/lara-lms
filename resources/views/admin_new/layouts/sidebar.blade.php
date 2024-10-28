@@ -375,11 +375,23 @@
       </li>
       @endif
 
-      @if(permissionCheck(['testGuard','All Permission']))
-        <li class="menu-item {{ Nav::hasSegment('testGuard') }}">
-          <a href="{{route('testGuard')}}" class="menu-link">
-            <div data-i18n="TestGUARD Exam">TestGUARD Exam</div>
+      @if(permissionCheck(['testGuard', 'exam_series', 'All Permission']))
+        <li class="menu-item {{ Nav::hasSegment(['testGuard','exam_series']) }}">
+          <a href="javascript:void(0);" class="menu-link menu-toggle">
+            <div data-i18n="TestGUARD">TestGUARD</div>
           </a>
+          <ul class="menu-sub">
+            <li class="menu-item {{ Nav::hasSegment('testGuard') }}">
+              <a href="{{route('testGuard')}}" class="menu-link">
+                <div data-i18n="TestGUARD Exam">TestGUARD Exam</div>
+              </a>
+            </li>
+            <li class="menu-item {{ Nav::hasSegment('exam_series') }}">
+              <a href="{{route('testGuard.exam_series')}}" class="menu-link">
+                <div data-i18n="{{ __('adminstaticword.examseries') }}">{{ __('adminstaticword.Exam') }} {{ __('adminstaticword.Schedule') }}</div>
+              </a>
+            </li>
+          </ul>
         </li>
       @endif
 
@@ -418,7 +430,7 @@
       @if(permissionCheck(['exam_setup','All Permission']))
       <li class="menu-item {{ Nav::hasSegment('exam_setup') }}">
         <a href="{{route('exam_setup')}}" class="menu-link">
-          <div data-i18n="{{__('adminstaticword.Online') }} {{ __('adminstaticword.Examination') }} {{__('adminstaticword.Centre') }}">{{__('adminstaticword.Online') }}  {{ __('adminstaticword.Examination') }} {{__('adminstaticword.Centre') }}</div>
+          <div data-i18n="{{__('adminstaticword.Online') }} {{ __('adminstaticword.Examination') }} {{__('adminstaticword.Centre') }}">{{__('adminstaticword.Online') }}  {{ __('adminstaticword.Examination') }}</div>
         </a>
       </li>
       @endif

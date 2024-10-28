@@ -1660,6 +1660,9 @@ class BulkImportContoller extends Controller
         else if($slug == 'course_student'){
           $this->data['title'] = 'Course Student Configuration';
         }
+        else if($slug == 'course_criteria'){
+          $this->data['title'] = 'Course Criteria  Configuration';
+        }
         else {
             $this->data['title'] = ucfirst(trans($slug)) . ' Configuration';
         }

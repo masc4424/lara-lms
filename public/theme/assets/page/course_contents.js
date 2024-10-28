@@ -635,3 +635,13 @@ function shortablecontent() {
     }
   }); 
 }
+
+function validateFileSize(input) {
+  const file = input.files[0];
+  const maxSize = Number(maxFileUploadSize) * 1024 * 1024; // 10 MB in bytes
+
+  if (file.size > maxSize) {
+      alert("File size exceeds "+maxFileUploadSize+" MB. Please upload a smaller file.");
+      input.value = ''; // Clear the input
+  }
+}

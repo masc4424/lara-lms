@@ -17,6 +17,8 @@ use App\Models\Api\ExaminationModel;
 use App\Models\Api\UniversityProgramModel;
 use App\Terms;
 
+use App\Helpers\ImageHelper;
+
 class HomeController extends BaseController
 {
 
@@ -41,7 +43,7 @@ class HomeController extends BaseController
 			$this->data = [
 				'projectTitle' => $defaultSettings->project_title,
 				'copyRightText' => $defaultSettings->cpy_txt,
-				'clientLogo' => (!empty($clientInfo->logo_2) && file_exists(AWS_PATH.'/client_logo/'.$clientInfo->logo_2)) ? URL::to('').AWS_PATH_SHOW.'/client_logo/'.$clientInfo->logo_2 : NULL,
+				'clientLogo' => (!empty($clientInfo->logo_2) && ImageHelper::file_exists_check('client_logo/'.$clientInfo->logo_2)) ? AWS_PATH_SHOW.'/client_logo/'.$clientInfo->logo_2 : NULL,
 				'defaultLogo' => (!empty($defaultSettings->logo) && file_exists(public_path().'/images/logo/'.$defaultSettings->logo)) ? URL::to('').'/images/logo/'.$defaultSettings->logo : NULL
 			];
 			return $this->sendResponse($this->data,'', 'array');
@@ -59,7 +61,7 @@ class HomeController extends BaseController
 		}
 		try {
 			$user = Auth::user();
-			$user_img = (!empty($user->user_img) && file_exists(AWS_PATH.'/profile_img/'.$user->user_img)) ? URL::to('').AWS_PATH_SHOW.'/profile_img/'.$user->user_img : NULL;
+			$user_img = (!empty($user->user_img) && ImageHelper::file_exists_check('profile_img/'.$user->user_img)) ? AWS_PATH_SHOW.'/profile_img/'.$user->user_img : NULL;
 			$this->data = [
 				'user_id' => $user->id,
 				'fname' => $user->fname,
@@ -159,23 +161,25 @@ class HomeController extends BaseController
 			$limit = $request->has('limit') ? $request->get('limit') : 5;
 			$keyword = NULL;
 			$isComplete = $request->has('isComplete') ? $request->get('isComplete') : 'no';
-      $isForToday = $request->has('isForToday') ? $request->get('isForToday') : 'no';
-			$result = RoutineModel::getClassDetails(Auth::user()->id, Auth::user()->user_type, $termId, $semesterId, $programId, $page, $limit, $keyword, $isComplete, $isForToday);
+      $isForToday = 'yes'; //$request->has('isForToday') ? $request->get('isForToday') : 'no'; As discussed with Abir. code is commented
+			$result = RoutineModel::getClassDetails(Auth::user()->id, Auth::user()->user_type_mobile, $termId, $semesterId, $programId, $page, $limit, $keyword, $isComplete, $isForToday);
 			$this->data = array();
 			foreach($result['classes'] as $class)
 			{
-				$teacher_image = (!empty($class->teacher_image) && file_exists(AWS_PATH.'/profile_img/'.$class->teacher_image)) ? URL::to('').AWS_PATH_SHOW.'/profile_img/'.$class->teacher_image : NULL;
+				$teacher_image = (!empty($class->teacher_image) && ImageHelper::file_exists_check('profile_img/'.$class->teacher_image)) ? AWS_PATH_SHOW.'/profile_img/'.$class->teacher_image : NULL;
 				$this->data[] = array(
+					"termId" => (int)$class->term_id,
+					"termName" => $class->term_name,
 					"class_id" => (int)$class->routine_id,
           "class_status" => $class->class_status,
 					"date" => $class->date,
 					"class_mode" => $class->class_mode,
 					"present" => $class->present,
-          "programId" => $class->programId,
+          "programId" => (string)$class->programId,
 					"programName" => $class->programName,
-          "courseId" => $class->courseId,
+          "courseId" => (string)$class->courseId,
 					"courseName" => $class->courseName,
-          "sectionId" => $class->sectionId,
+          "sectionId" => (string)$class->sectionId,
 					"sectionName" => $class->sectionName,
 					"duration" => (string)$class->duration,
 					"location" => $class->location,
@@ -253,7 +257,9 @@ class HomeController extends BaseController
 			return $this->sendError('Invalid Client ID or Secret', 401);
 		}
 		try {
+
 			$user_details = Auth::user();
+
 			$userId = $user_details->id;
       $userType = $user_details->user_type;
 			$clientId = $user_details->client_id;
@@ -262,25 +268,32 @@ class HomeController extends BaseController
 			$termId = $request->has('termId') ? $request->get('termId') : NULL;
 			$page = $request->has('pageNo') ? $request->get('pageNo') : 1;
 			$limit = $request->has('limit') ? $request->get('limit') : 20;
+      $default_course_img = default_course_image_api();
+      $default_course_img = $default_course_img ? $default_course_img : NULL;
+      $default_profile_img = default_user_profile_image_api();
+      $default_profile_img = $default_profile_img ? $default_profile_img : NULL;
 			$results = CourseModel::getCourseList($clientId, $userId, $userType, $termId, $programId, $semesterId, $page, $limit);
-      $this->data['numberOfPages'] =  ceil($results['total_record']/$limit);
+      $this->data['numberOfPages'] =  $results['total_record'] ? ceil($results['total_record']/$limit) : 0;
 			if($results['courses'] && !empty($results['courses'])){
 				foreach($results['courses'] as $val){						
-					$teacherDetails= [];
-					$instructor_images = explode(',',$val->instructor_images);
-					$teacher_names = explode(',',$val->teacher_name);
-					$teacher_ids = explode(',',$val->teacher_ids); $i = 0;
-					foreach($teacher_ids as $tid){
-						$teacherDetails[$i]['name'] = $teacher_names[$i];
-						if(isset($instructor_images[$i]) && !empty($instructor_images[$i])){
-							if(file_exists(AWS_PATH.'/profile_img/'.$instructor_images[$i])) {
-								$user_img = URL::to('').AWS_PATH_SHOW.'/profile_img/'.$instructor_images[$i];
+					$teacherDetails= array();
+					$arr_teachers = explode(',',$val->teacher_details);
+			    $i = 0;
+					foreach($arr_teachers as $each_teacher){
+            $ind_teacher_arr = explode('|',$each_teacher);
+            $teacher_id = isset($ind_teacher_arr[0]) ? $ind_teacher_arr[0] : NULL;
+            $teacher_name = isset($ind_teacher_arr[1]) ? $ind_teacher_arr[1] : NULL;
+            $teacher_image = isset($ind_teacher_arr[2]) ? $ind_teacher_arr[2] : NULL;
+						$teacherDetails[$i]['name'] = $teacher_name;
+						if($teacher_image){
+							if(ImageHelper::file_exists_check('profile_img/'.$teacher_image)) {
+								$user_img = AWS_PATH_SHOW.'/profile_img/'.$teacher_image;
 							} else {
-								$user_img = NULL;
+								$user_img = $default_profile_img;
 							}
 							$teacherDetails[$i]['profileImage'] = $user_img;
 						} else {
-							$teacherDetails[$i]['profileImage'] = null;
+							$teacherDetails[$i]['profileImage'] = $default_profile_img;
 						}
 						$i++;
 					}
@@ -288,10 +301,10 @@ class HomeController extends BaseController
 					if(is_null($val->preview_image)){
 						$preview_image = NULL;
 					} else {
-						if(file_exists(AWS_PATH.'/course/'.$val->preview_image)) {
-							$preview_image = URL::to('').AWS_PATH_SHOW.'/course/'.$val->preview_image;
+						if(ImageHelper::file_exists_check('course/'.$val->preview_image)) {
+							$preview_image = AWS_PATH_SHOW.'/course/'.$val->preview_image;
 						} else {
-							$preview_image = NULL;
+							$preview_image = $default_course_img;
 						}
 					}
 
@@ -308,6 +321,8 @@ class HomeController extends BaseController
               }
             }
           }
+
+
 
 					$this->data['courseList'][] = [
             "courses_id" => (int)$val->id,
@@ -329,7 +344,8 @@ class HomeController extends BaseController
             "total_read_performance_percentage" => (($val->total_read_performance_percentage) ? (string)$val->total_read_performance_percentage : NULL),
             "preview_image" => $preview_image,
             "teacherDetails" => $teacherDetails,
-            "sectionDetails" => $sectionDetails
+            "sectionDetails" => $sectionDetails,
+            "totalStudent" => isset($val->total_student) && !empty($val->total_student) ? (int)$val->total_student : null
 					];		
 				}
 			}			
@@ -360,7 +376,7 @@ class HomeController extends BaseController
 			$this->data['terms'] = DB::table('adm_trn_term')
 									 ->where(['is_active' => 'y', 'client_id' => Auth::user()->client_id])
 									 ->orderBy('term_id','desc')
-									 ->select(['term_id', 'term_name'])
+									->select('term_name', DB::raw('CAST(term_id AS CHAR) AS term_id'))
 									 ->get();
 			return $this->sendResponse($this->data,'', 'array');
 		}

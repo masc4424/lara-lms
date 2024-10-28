@@ -100,7 +100,7 @@
         <tr>
           <th></th>
           <th>{{ __('adminstaticword.Center') }}</th>          
-          <th>{{ __('adminstaticword.Room') }} {{ __('adminstaticword.No') }}</th>
+          <th>Venue {{ __('adminstaticword.Name') }}</th>
           
           <th>{{ __('adminstaticword.Room') }} {{ __('adminstaticword.Code') }}</th>
 

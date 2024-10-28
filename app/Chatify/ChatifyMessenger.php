@@ -178,13 +178,14 @@ class ChatifyMessenger
      */
     public function messageCard($data, $renderDefaultCard = false)
     {
+        $view_folder = $this->chat_view_folder();
         if (!$data) {
             return '';
         }
         if($renderDefaultCard) {
             $data['isSender'] =  false;
         }
-        return view('Chatify::layouts.messageCard', $data)->render();
+        return view($view_folder.'.chat.layouts.messageCard', $data)->render();
     }
 
     /**
@@ -195,8 +196,7 @@ class ChatifyMessenger
      */
     public function fetchMessagesQuery($user_id)
     {
-        return Message::where('from_id', Auth::user()->id)->where('to_id', $user_id)
-                    ->orWhere('from_id', $user_id)->where('to_id', Auth::user()->id);
+        return Message::where('from_id', Auth::user()->id)->where('to_id', $user_id)->where('client_id', Auth::user()->client_id)->orWhere('from_id', $user_id)->where('to_id', Auth::user()->id);
     }
 
     /**
@@ -212,6 +212,8 @@ class ChatifyMessenger
         $message->to_id = $data['to_id'];
         $message->body = $data['body'];
         $message->attachment = $data['attachment'];
+        $message->client_id = Auth::User()->client_id;
+        $message->created_by = Auth::User()->id;
         $message->save();
         return $message;
     }
@@ -227,6 +229,7 @@ class ChatifyMessenger
     {
         Message::Where('from_id', $user_id)
                 ->where('to_id', Auth::user()->id)
+                ->where('client_id', Auth::user()->client_id)
                 ->where('seen', 0)
                 ->update(['seen' => 1]);
         return 1;
@@ -251,7 +254,7 @@ class ChatifyMessenger
      */
     public function countUnseenMessages($user_id)
     {
-        return Message::where('from_id', $user_id)->where('to_id', Auth::user()->id)->where('seen', 0)->count();
+        return Message::where('from_id', $user_id)->where('to_id', Auth::user()->id)->where('client_id', Auth::user()->client_id)->where('seen', 0)->count();
     }
 
     /**
@@ -264,6 +267,7 @@ class ChatifyMessenger
      */
     public function getContactItem($user)
     {
+        $view_folder = $this->chat_view_folder();
         try {
             // get last message
             $lastMessage = $this->getLastMessageQuery($user->id);
@@ -273,7 +277,7 @@ class ChatifyMessenger
                 $lastMessage->created_at = $lastMessage->created_at->toIso8601String();
                 $lastMessage->timeAgo = $lastMessage->created_at->diffForHumans();
             }
-            return view('Chatify::layouts.listItem', [
+            return view($view_folder.'.chat.layouts.listItem', [
                 'get' => 'users',
                 'user' => $this->getUserWithAvatar($user),
                 'lastMessage' => $lastMessage,
@@ -398,7 +402,7 @@ class ChatifyMessenger
     public function deleteMessage($id)
     {
         try {
-            $msg = Message::where('from_id', auth()->id())->where('id', $id)->firstOrFail();
+            $msg = Message::where('from_id', auth()->id())->where('id', $id)->where('client_id', Auth::user()->client_id)->firstOrFail();
             if (isset($msg->attachment)) {
                 $path = config('chatify.attachments.folder') . '/' . json_decode($msg->attachment)->new_name;
                 if (self::storage()->exists($path)) {
@@ -441,5 +445,22 @@ class ChatifyMessenger
     public function getAttachmentUrl($attachment_name)
     {
         return self::storage()->url(config('chatify.attachments.folder') . '/' . $attachment_name);
+    }
+
+    public function chat_view_folder()
+    {
+        if(Auth::user()->user_type == 't')
+        {
+            $chat_view = 'teacher_new';
+        }
+        else if(Auth::user()->user_type == 's')
+        {
+            $chat_view = 'student_new';
+        }
+        else
+        {
+            $chat_view = 'admin_new';
+        }
+        return $chat_view;
     }
 }
