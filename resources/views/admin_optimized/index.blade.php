@@ -197,7 +197,6 @@ use Carbon\Carbon;
               <thead>
                 <tr>
                   <th>{{ __('adminstaticword.Title') }}</th>
-                  <!-- <th>{{ __('adminstaticword.CreatedBy') }}</th> -->
                   <th>{{ __('adminstaticword.Program') }}</th>
                   <th>{{ __('adminstaticword.Course') }}</th>
                   <th>{{ __('adminstaticword.Section') }}</th>
@@ -210,14 +209,6 @@ use Carbon\Carbon;
             @foreach($announcement_list as $key=>$value)
             <tr>
               <td>{{$value->name}}</td>
-              <!-- <td>
-              <div>{{$value->created_by}}</div>
-              <small class="text-muted">Publish on 
-              @if($value->publish_on)
-              {{Carbon::createFromFormat('Y-m-d',$value->publish_on)->format('d-M-Y');}}
-              @endif
-              </small>
-              </td> -->
               <td>{{$value->p_name ?? '-' }}</td>
               <td>{{$value->c_title ?? '-' }}</td>
               <td>{{ $value->section_name ?? '-' }}</td>

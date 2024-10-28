@@ -1,12 +1,10 @@
 <!DOCTYPE html>
 @php
-  $language = Session::get('changed_language'); //or 'english' //set the system language
-  $rtl = array('ar','he','ur', 'arc', 'az', 'dv', 'ku', 'fa'); //make a list of rtl languages
   $met = App\Setting::first();
   $client_info = App\ClientModel::getPerInfo();
 @endphp
 
-<html lang="en" class="light-style layout-navbar-fixed @if(View::hasSection('hasCollapsedMenu')) @yield('hasCollapsedMenu') @endif layout-menu-fixed" @if (in_array($language,$rtl)) dir="rtl" @endif data-theme="1" data-assets-path='{{asset(theme)}}' data-template="vertical-menu-template-no-customizer">
+<html lang="en" class="light-style layout-navbar-fixed @if(View::hasSection('hasCollapsedMenu')) @yield('hasCollapsedMenu') @endif layout-menu-fixed" data-theme="1" data-assets-path='{{asset(theme)}}' data-template="vertical-menu-template-no-customizer">
   <head>
     <meta name="csrf-token" content="{{csrf_token()}}">
     <meta charset="utf-8" />
@@ -17,7 +15,7 @@
     <meta name="description" content="{{ $met->meta_data_desc }}">
     <meta name="keywords" content="{{ $met->meta_data_keyword }}">
     <!-- Favicon -->
-    <link rel="icon" type="image/icon" href="@if($client_info->fav_icon && App\Helpers\ImageHelper::file_exists_check('client_logo/'.$client_info->fav_icon)) {{ AWS_PATH_SHOW }}/client_logo/{{$client_info->fav_icon}} @else {{ url('images/logo/'.$gsetting->favicon) }} @endif"> <!-- favicon-icon -->
+    <link rel="icon" type="image/icon" href="@if($client_info->fav_icon && file_exists(AWS_PATH.'/client_logo/'.$client_info->fav_icon)) {{url('lms_media/client_logo/'.$client_info->fav_icon)}}?v={{RELEASE_VERSION}} @else {{ url('images/logo/'.$gsetting->favicon) }} @endif"> <!-- favicon-icon -->
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
