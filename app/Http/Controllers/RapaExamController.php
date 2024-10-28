@@ -139,9 +139,18 @@ class RapaExamController extends Controller
 
             $total_slots = $value->total_slot; 
 
-            $slot_url = route('testGuard.exam_series.slots',$value->examination_configuration_id);
-            $paper_url = route('testGuard.exam_series.paper',$value->examination_configuration_id);
-            $exam_edit_url = route('testGuard.exam_series.assessment.assessment_edit',['rapa_sc_id' => $value->rapa_schedule_id, 'rapa_scdetails_id' => $value->ra_pa_schedule_details_id, 'exam_config_id' => $value->examination_configuration_id, 'type' => $type]);
+
+            if($value->examination_configuration_id){
+              $exam_edit_url = route('testGuard.exam_series.assessment.assessment_edit',['rapa_sc_id' => $value->rapa_schedule_id, 'rapa_scdetails_id' => $value->ra_pa_schedule_details_id, 'exam_config_id' => $value->examination_configuration_id, 'type' => $type]);
+              $slot_url = route('testGuard.exam_series.slots',$value->examination_configuration_id);
+              $paper_url = route('testGuard.exam_series.paper',$value->examination_configuration_id);
+            } else {
+              $exam_edit_url = $paper_url = "javascript:void(0);";
+              $slot_url = "javascript:void(0);";
+              $paper_url = "javascript:void(0);";
+            }
+
+           
                     
         
             $html .= '<div class="card border mb-3">
