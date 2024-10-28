@@ -53,56 +53,63 @@
 </div>
 
 <div class="row g-2 mb-2">
-  <div class="accordion mt-2" id="accordionExample">
-    <div class="card accordion-item">
-      <h2 class="accordion-header" id="headingTwo">
-        <button
-          type="button"
-          class="accordion-button collapsed"
-          data-bs-toggle="collapse"
-          data-bs-target="#accordionTwo"
-          aria-expanded="true"
-          aria-controls="accordionTwo">
-          {{ __('adminstaticword.Advance') }} {{ __('adminstaticword.Search') }}
+  <div class="accordion mt-3" id="accordionExample">
+    <div class="card accordion-item active">
+      <h2 class="accordion-header" id="headingOne">
+        <button type="button" class="accordion-button" data-bs-toggle="collapse" data-bs-target="#accordionOne" aria-expanded="true" aria-controls="accordionOne">
+          Semester I
         </button>
       </h2>
-      <div
-        id="accordionTwo"
-        class="accordion-collapse collapse"
-        aria-labelledby="headingTwo"
-        data-bs-parent="#accordionExample">
+
+      <div id="accordionOne" class="accordion-collapse collapse show" data-bs-parent="#accordionExample">
+        <div class="accordion-body px-0">
+          <div class="card-datatable table-responsive">
+            <table class="datatables-basic table">
+              <thead>
+                <tr>
+                  <!-- <th></th> -->
+                  <th>{{ __('adminstaticword.Student') }} {{ __('adminstaticword.name') }}</th>
+                  <th>Student Resignation No.</th>
+                  <th>Student Mail</th>
+                  <th>Semester</th>
+                  <th>Course 1</th>
+                  <th>Course 2</th>
+                  <th>Course 3</th>
+                  <th>Course 4</th>
+                </tr>
+              </thead>
+              <tbody>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card accordion-item">
+      <h2 class="accordion-header" id="headingTwo">
+        <button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#accordionTwo" aria-expanded="false" aria-controls="accordionTwo">
+          Semester II
+        </button>
+      </h2>
+      <div id="accordionTwo" class="accordion-collapse collapse" aria-labelledby="headingTwo" data-bs-parent="#accordionExample">
         <div class="accordion-body">
-          <div class="row justify-content-center1">
-
-            
-
-            <div class="col-md-3 mb-2">
-              <select id="program_id" name="program_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="Select Semester" style="width:100%">
-                <option value="">Select Semester</option>
-              </select>
-            </div>
-
-            <div class="col-md-3 mb-4">
-              <input type="text" name="mobile_no" id="mobile_no" value="" placeholder="Unique No." class="form-control" maxlength="10">
-            </div>
-
-            <div class="col-md-3 mb-4">
-              <input type="text" name="email" id="email" value="" placeholder="{{ __('adminstaticword.Email') }}" class="form-control">
-            </div>
-
-            <div class="col-md-3 mb-2">
-              <select id="course_id" name="course_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="Select Course" style="width:100%">
-                <option value="">Select Course</option>
-              </select>
-            </div>
-
-          </div>
-          <div class="justify-content-center mt-3 text-center">
-            <a href="" class="btn btn-label-primary waves-effect">
-              Reset
-            </a>
-            <button type="button" name="search" id="search" class="btn btn-primary waves-effect waves-light m-1">{{ __('adminstaticword.Search') }}</button>
-          </div>
+          Dessert ice cream donut oat cake jelly-o pie sugar plum cheesecake. Bear claw dragée oat cake
+          dragée ice cream halvah tootsie roll. Danish cake oat cake pie macaroon tart donut gummies.
+          Jelly beans candy canes carrot cake. Fruitcake chocolate chupa chups.
+        </div>
+      </div>
+    </div>
+    <div class="card accordion-item">
+      <h2 class="accordion-header" id="headingThree">
+        <button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#accordionThree" aria-expanded="false" aria-controls="accordionThree">
+          Semester III
+        </button>
+      </h2>
+      <div id="accordionThree" class="accordion-collapse collapse" aria-labelledby="headingThree" data-bs-parent="#accordionExample">
+        <div class="accordion-body">
+          Oat cake toffee chocolate bar jujubes. Marshmallow brownie lemon drops cheesecake. Bonbon
+          gingerbread marshmallow sweet jelly beans muffin. Sweet roll bear claw candy canes oat cake
+          dragée caramels. Ice cream wafer danish cookie caramels muffin.
         </div>
       </div>
     </div>
@@ -110,28 +117,7 @@
 </div>
 
 <div class="card">
-  <div class="card-datatable table-responsive">
-    <table class="datatables-basic table">
-      <thead class="bg-body bg-label-primary btn-gray">
-        <tr>
-          <!-- <th></th> -->
-          <th>{{ __('adminstaticword.Student') }} {{ __('adminstaticword.name') }}</th>
-          <th>Student Resignation No.</th>
-          <th>Student Mail</th>
-          <th>Semester</th>
-          <th>Course 1</th>
-          <th>Course 2</th>
-          <th>Course 3</th>
-          <th>Course 4</th>
-        </tr>
-      </thead>
-      <tbody>
-
-        
-       
-      </tbody>
-    </table>
-  </div>
+  
 </div>
 @endsection
 @section('scripts')
