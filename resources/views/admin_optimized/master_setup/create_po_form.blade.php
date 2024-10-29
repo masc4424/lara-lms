@@ -8,7 +8,6 @@
   <div class="col-md-12 mb-3">
     <div class="form-group">
       <label for="name" class="form-label">{{ __('adminstaticword.Account') }} <span class="text-danger">*</span></label>
-      
       <select id="academic_struct_id" name="academic_struct_id[]" class="form-select select2 required" multiple data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Account') }}">
       <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Account') }}</option>
       @if(isset($academic_structure) && !empty($academic_structure))
@@ -17,7 +16,6 @@
         @endforeach
       @endif
     </select>
-
     <label for="name" class="form-label">{{ __('adminstaticword.Description') }}</label>
     <textarea name="description" class="form-control"></textarea>
     </div>

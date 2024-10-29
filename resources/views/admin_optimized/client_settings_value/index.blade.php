@@ -1,0 +1,173 @@
+@extends(theme_admin.'/layouts.master')
+@section('breadcrumbs')
+<li class="breadcrumb-item">
+  <a href="javascript:void(0);" class="text-black">Setup</a>
+</li>
+@endsection
+@section('title','Settings Variable')
+@section('stylesheets')
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-checkboxes-jquery/datatables.checkboxes.min.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/sweetalert2/sweetalert2.min.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/select2/select2.min.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/toastr/toastr.min.css")}}' />
+@endsection
+@section('body')
+@if(Session::has('success'))
+<div class="alert alert-success alert-dismissible d-flex align-items-baseline" role="alert">
+  <span class="alert-icon alert-icon-lg text-success me-2">
+    <i class="ti ti-check ti-sm"></i>
+  </span>
+  <div class="d-flex flex-column ps-1">
+    <h5 class="alert-heading mb-2">{{Session::get('success')}}</h5>
+    @if(Session::has('success_details'))
+    <p class="mb-0 text-black-50">
+      {{Session::get('success_details')}}
+    </p>
+    @php Session::forget('success_details'); @endphp
+    @endif
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+  </div>
+</div>
+@php Session::forget('success'); @endphp
+@endif
+@if ($errors->any())
+<div class="alert alert-danger">
+    <strong>Whoops!</strong> There were some problems with your input.<br><br>
+    <ul>
+      @foreach ($errors->all() as $error)
+          <li>{{ $error }}</li>
+      @endforeach
+    </ul>
+</div>
+@endif
+<div class="row">
+  <div class="col-12">
+    <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mt-2 mb-4">
+      <h5 class="card-header">{{$title}}</h5>
+    </div>
+  </div>
+</div>
+<div class="row">
+  <div class="nav-align-left mb-4">
+    <div class="bg-transparent shadow-none py-0 col-md-12"> 
+      <form id="validation-form" method="POST" enctype="multipart/form-data">
+      {{ csrf_field() }}  
+      <div class="card mb-2">            
+        <div class="card-body">
+          <div class="col-12">
+            <h6>Default Image</h6>
+            <hr class="mt-0">
+          </div>  
+          <div class="row g-4 mb-3">                 
+            <fieldset>
+              <div class="row mb-3 g-3">
+                <div class="col-6 col-md-6">
+                  <label class="form-label mb-1" for="logomark">Course default image:</label><br>
+                  @if(isset($settings->course_default_image) && ($settings->course_default_image !='') && App\Helpers\ImageHelper::file_exists_check('course_default_image/'.$settings->course_default_image))
+                    <img src="{{AWS_PATH_SHOW}}/course_default_image/{{$settings->course_default_image}}" style="max-height:100px;" alt="logo" class="mb-2"><br>
+                  @endif
+                  <input value="{{ old('course_default_image')}}"  name="course_default_image" type="file" class="form-control" placeholder="" />
+                </div>
+                <div class="col-6 col-md-6">
+                  <label class="form-label mb-1" for="user_profile_default_image">User profile default image:</label><br>
+                  @if(isset($settings->user_profile_default_image) && ($settings->user_profile_default_image !='') && App\Helpers\ImageHelper::file_exists_check('user_profile_default_image/'.$settings->user_profile_default_image))
+                    <img src="{{AWS_PATH_SHOW}}/user_profile_default_image/{{$settings->user_profile_default_image}}" style="max-height:100px;" alt="logo" class="mb-2"><br>
+                  @endif
+                  <input value=""  name="user_profile_default_image" type="file" class="form-control" placeholder="" />
+                </div>
+              </div>
+            </fieldset>  
+          </div>
+          <div class="row g-4 mb-3">  
+            <div class="col-md-6 col-xs-12">
+              <h6>Mail Sent Configuration</h6>
+              <hr class="mt-0">
+              <div class="demo-inline-spacing mt-1">
+                <div class="list-group">
+                  <label class="list-group-item">
+                    <input class="form-check-input me-1" type="checkbox" name="single_user_onboarding_mail" value="1" @if(isset($settings->single_user_onboarding_mail) && ($settings->single_user_onboarding_mail =='y')) checked @endif>
+                    {{__('adminstaticword.single_user_onboarding_mail')}}
+                  </label>
+                  <label class="list-group-item">
+                    <input class="form-check-input me-1" type="checkbox" name="bulk_user_onboarding_mail" value="1" @if(isset($settings->bulk_user_onboarding_mail) && ($settings->bulk_user_onboarding_mail =='y')) checked @endif>
+                    {{__('adminstaticword.bulk_user_onboarding_mail')}}
+                  </label>
+                  <label class="list-group-item">
+                    <input class="form-check-input me-1" type="checkbox" name="course_activation_mail" value="1" @if(isset($settings->course_activation_mail) && ($settings->course_activation_mail =='y')) checked @endif>
+                    {{__('adminstaticword.course_activation_mail')}}
+                  </label>
+                  <label class="list-group-item">
+                    <input class="form-check-input me-1" type="checkbox" name="notification_mail" value="1" @if(isset($settings->notification_mail) && ($settings->notification_mail =='y')) checked @endif>
+                    {{__('adminstaticword.notification_mail')}}
+                  </label>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6 col-xs-12">
+              <h6>AI Synchronization</h6>
+              <hr class="mt-0">
+              <div class="demo-inline-spacing mt-1">
+                <div class="list-group">
+                  <label class="list-group-item">
+                    <input class="form-check-input me-1" type="checkbox" name="user_img_sync_with_ai" value="1" @if(isset($settings->user_img_sync_with_ai) && ($settings->user_img_sync_with_ai =='y')) checked @endif>
+                    {{__('adminstaticword.user_img_sync_with_ai')}}
+                  </label>
+                  <label class="list-group-item">
+                    <input class="form-check-input me-1" type="checkbox" name="user_attendance_with_ai" value="1" @if(isset($settings->user_attendance_with_ai) && ($settings->user_attendance_with_ai =='y')) checked @endif>
+                    {{__('adminstaticword.user_attendance_with_ai')}}
+                  </label>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6 col-xs-12">
+              <h6>Text Editor Configuration</h6>
+              <hr class="mt-0">
+              <div class="demo-inline-spacing mt-1">
+                <div class="list-group">
+                  <label class="list-group-item">
+                    <input class="form-check-input me-1" type="checkbox" name="ckeditor_image_upload_as_base64" value="1" @if(isset($settings->ckeditor_image_upload_as_base64) && ($settings->ckeditor_image_upload_as_base64 =='y')) checked @endif>
+                    {{__('adminstaticword.ckeditor_image_upload_as_base64')}}
+                  </label>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6 col-xs-12">
+              <h6>S3 Configuration</h6>
+              <hr class="mt-0">
+              <div class="demo-inline-spacing mt-1">
+                <div class="list-group">
+                  <label class="list-group-item">
+                    <input class="form-check-input me-1" type="checkbox" name="enable_s3_configuration" value="1" @if(isset($settings->enable_s3_configuration) && ($settings->enable_s3_configuration =='y')) checked @endif>
+                    Enable S3 Configuration for Filesystem
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-12">
+        <button class="btn btn-primary mt-3 waves-effect waves-light float-end" type="submit">
+          @if(!empty($row)) {{ __('adminstaticword.Save') }} {{ __('adminstaticword.Changes') }} @else {{ __('adminstaticword.Save') }} @endif
+        </button>
+        <a href="{{ $route_list }}" class="btn btn-label-primary waves-effect me-2 mt-3 float-end">Cancel</a>
+      </div>
+      </form>
+    </div>
+  </div>
+</div>
+@endsection
+@section('scriptsLib')
+<script src='{{asset(theme."assets/vendor/libs/select2/select2.min.js")}}'></script>
+<script src='{{asset(theme."assets/vendor/libs/sweetalert2/sweetalert2.min.js")}}'></script>
+<script src='{{asset(theme."assets/vendor/libs/toastr/toastr.min.js")}}'></script>
+@endsection
+@section('scripts')
+<script src='{{asset(theme."assets/page/client.js?v=".RELEASE_VERSION)}}'></script>
+<script>
+$('.reset').click(function(e){
+      var url = $(this).data('url');
+      window.location.href = url;
+    });
+</script>
+@endsection

@@ -12,7 +12,6 @@
 @endsection
 @section('title', __('adminstaticword.marks_division'))
 @section('body')
-
 @if(Session::has('success'))
 <div class="alert alert-success alert-dismissible d-flex align-items-baseline" role="alert">
   <span class="alert-icon alert-icon-lg text-success me-2">
@@ -31,7 +30,6 @@
 </div>
 @php Session::forget('success'); @endphp
 @endif
-
 @if ($errors->any())
 <div class="alert alert-danger">
     <strong>Whoops!</strong> There were some problems with your input.<br><br>
@@ -42,7 +40,6 @@
     </ul>
 </div>
 @endif
-
 <div class="row">
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
@@ -53,7 +50,6 @@
     </div>
   </div>
 </div>
-
 <div class="card">
   <div class="card-datatable table-responsive" data-ajax-url="{{route('result_formate_marks_division.index')}}" data-page="{{__('adminstaticword.marks_division')}}" data-hid="{{$master_setup_details->result_formate_header_id}}">
     <table class="datatables-ajax table">
@@ -72,7 +68,6 @@
   </div>
 </div>
 @endsection
-
 @section('scripts')
 <script src='{{asset(theme."assets/page/result_formate_header.js?v=".time())}}'></script>
 @endsection
