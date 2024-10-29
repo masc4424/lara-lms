@@ -3,6 +3,7 @@ var url = route_assesment;
 $(function () {
 
     fetchRapaAssesment(url);
+    fetchRapapi(url);
 
     var dt_ajax_table = '.datatables-ajax';
 
@@ -98,15 +99,13 @@ $(function () {
                         if(response.redirect_url) {
 
                             Swal.fire({
-                            title: 'Are you sure you want to continue ?',
-                            icon: 'warning',
-                            showCancelButton: true,
-                            confirmButtonText: 'Yes',
-                            cancelButtonText: 'No',
+                            title: response.success,
+                            text: response.success_details,
+                            icon: 'success',
                             customClass: {
-                                confirmButton: 'btn btn-primary me-3',
-                                cancelButton: 'btn btn-label-secondary'
+                                confirmButton: 'btn btn-primary'
                             },
+                            confirmButtonText: 'Next',
                             buttonsStyling: false
                             }).then(function (result) {
                                 if (result.value) {
@@ -125,7 +124,8 @@ $(function () {
                             buttonsStyling: false
                             }).then(function () {
                                 if (response.success) {
-                                    //window.location = response.redirect_url;
+                                    console.log(1212);
+                                    $("#"+response.change_date).html(response.date);
                                 }
                             });
                         }
@@ -273,6 +273,7 @@ $(function () {
                     $('#rpa-blnk').addClass('d-none');
                     $('#rpa-tab').removeClass('d-none');
                     $('#rpa-data').html(result.html);
+                    $('#rpa-data1').html(result.htmlpi);
                 }
                
             },
@@ -283,5 +284,35 @@ $(function () {
                 loadTooltip();
             }
 	    }); // ajax call closing
+    }
+
+    function fetchRapapi(url){
+        console.log(url);    
+        
+        $.ajax({
+                url: url,
+                method: 'GET',
+                dataType:'json',
+                success: function (result) {
+    
+                    if(result.status == 'error'){
+                        $('#rpa-blnk').removeClass('d-none');
+                        $('#rpa-tab').addClass('d-none');
+                    } else {                   
+    
+                        $('#rpa-blnk').addClass('d-none');
+                        $('#rpa-tab').removeClass('d-none');
+                        $('#rpa-data1').html(result.html);
+                        $('#rpa-data1').html(result.htmlpi);
+                    }
+                   
+                },
+                error: function (err) {
+                // check the err for error details
+                },
+                complete:function(){
+                    loadTooltip();
+                }
+            }); // ajax call closing
     }
 });
