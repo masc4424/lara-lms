@@ -1465,7 +1465,74 @@ class StudentController extends Controller
 
   public function assign_student_courses(Request $request, $id)
   {
+
+    if($request->isMethod('post')) {
+      $course_id = $request->input('course_id');
+      $section_id = $request->input('section_id');
+      $term_id = $request->input('term_id');
+      $data_set = []; $term_data = [];
+      $counter = 0;
+      DB::beginTransaction();
+      try {
+            if(isset($course_id))
+            {
+              foreach($course_id as $key => $course_id)
+              {
+                  
+                if (($section_id[$course_id][0] !="") && ($course_id != ""))
+                {
+                  $data_set = [
+                    'course_id' => $course_id,
+                    'section_id' => $section_id[$course_id][0],
+                    'user_id' => $id,
+                    'term_id' => $term_id,          
+                    'client_id' => Auth::user()->client_id,
+                    'created_by' => Auth::user()->id
+                  ];
+                  
+                  CourseStudentModel::insert($data_set);
+                  $counter++;
+                }
+
+              }
+              if($counter > 0)
+              {
+                DB::commit();
+                Session::flash('success', trans('flash.UpdatedSuccessfully',['title'=>'Course']));
+                return redirect()->route('student.course_details',$id);
+              }
+              
+            }
+            else
+            {
+              Session::flash('error','Please select course');
+              return redirect()->route('student.assign_student_courses',$id);
+            }
+          }
+          catch(Exception $e) {
+            DB::rollback(); 
+            Session::flash('error', 'An error occurred: ' . $e->getMessage());
+            //return back();
+            return redirect()->back();
+        }
+    }
+
+
     $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+
+
+    $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+
+      $section_list = SectionModel::where('client_id',Auth::user()->client_id)->where('is_active','y');
+      if(!empty($parentChildAccount))
+      {
+        $section_list = $section_list->where(function($con) use($parentChildAccount){
+        $con->whereIn('academic_struct_id',$parentChildAccount)
+        ->orWhereNull('academic_struct_id');
+        });
+      }
+      $section_list = $section_list->get();
+      $this->data['sections'] = $section_list;
 
         /*
         $program_courses = Course::join('adm_tran_course_student as atcs','courses.id','=','atcs.course_id')
@@ -1516,7 +1583,7 @@ class StudentController extends Controller
             ->leftJoin('adm_trn_term as t','t.term_id','ps.term_id')
             ->where('users.id',$id)
             ->where('ps.is_active','y');  
-            $user = $user->select('users.*','up.name as program_name','p.name as semester_name','as.name as account_name','conloc.nicename as country_name','up.university_program_id')
+            $user = $user->select('users.*','up.name as program_name','p.name as semester_name','as.name as account_name','conloc.nicename as country_name','up.university_program_id','t.term_id','p.program_id')
                           ->first();
 
 //dd($user->university_program_id);
@@ -1564,6 +1631,8 @@ class StudentController extends Controller
         $this->data['profile_leftbar'] = view(view_admin.'.user.user_profile_leftbar', $this->data)->render();
 
         $this->data['id'] = $id;
+
+        $this->data['for_action_url'] = route('student.assign_student_courses', $id);
 
         $this->data['program_details'] = route('student.program_details', $id);
         return view(view_admin.'.user.assign_student_courses',$this->data);

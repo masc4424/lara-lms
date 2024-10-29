@@ -78,7 +78,7 @@
           @if($course_details)
           <li class="nav-item me-2" role="presentation">
             <a class="nav-link active" 
-              href="javascript:void(0);" 
+              href="{{route('student.course_details',$id)}}" 
               aria-selected="true" 
               tabindex="-1">
               <i class="tf-icons ti ti-book ti-xs me-1"></i>
@@ -100,8 +100,7 @@
     </div>
     <div class="row">
       <div class="col-12">
-        <form id="validation-form" class="g-3" method="post" enctype="multipart/form-data">
-          {{ csrf_field() }}
+
           <div class="card mt-3">
             <div class="card-body">
               <div class="col-12">
@@ -118,29 +117,44 @@
                 <div class="col-12 mb-4">
 
 
-                    @if(!empty($course_list))
+                    @if(isset($course_list) && count($course_list) > 0)
                     <div class="demo-inline-spacing mt-3">
                     {{--  <div class="form-check form-check-primary mt-1">
                         <input class="form-check-input all_check"  type="checkbox" id="all_check">
                         <label class="form-check-label" for="all_check"> Check All </label>
                       </div> !--}}
-                      <form method="post" id="validation-form" name="Frm" action="" onsubmit="validateDropdownsBeforeSubmit(event)">
+                      <form method="post" id="validation-form" name="Frm" action="{{$for_action_url}}" onsubmit="validateDropdownsBeforeSubmit(event)">
                         {{ csrf_field() }}
-                        <input type="hidden" name="university_program_id" id="university_program_id" value="{{$university_program_id}}">
+                       
+
+                        <input type="hidden" name="term_id" id="term_id" value="{{$row->term_id}}">
+
                         <div class="list-group" id="courseCheck">
                           @foreach($course_list as $course)
                           <div class="list-group-item list-group-item-action d-flex align-items-center cursor-pointer">
                             <div class="w-100">
                               <div class="d-flex justify-content-between">
                                 <div class="form-check form-check-primary mt-1">
-                                  <input class="form-check-input checkbox"  type="checkbox" value="{{$course->mst_courses_id}}" name="mst_courses_id[]" id="customCheckPrimary{{$course->mst_courses_id}}" data-coursetitle="{{$course->course_name}}">
-                                  <label class="form-check-label" for="customCheckPrimary{{$course->mst_courses_id}}"> {{$course->course_name}} </label> - 
+                                  <input class="form-check-input checkbox"  type="checkbox" value="{{$course->course_id}}" name="course_id[]" id="customCheckPrimary{{$course->course_id}}" data-coursetitle="{{$course->course_name}}">
+                                  <label class="form-check-label" for="customCheckPrimary{{$course->course_id}}"> {{$course->course_name}} </label> - 
                                   
                                   
 
                                 </div>
                                 <div class="add-btn w-25">
-                                  
+                                    <div class="form-group mb-3">
+                                      <label class="form-label" for="formValidationName">{{ __('adminstaticword.Section') }}</label>
+                                      <div class="form-group">
+                                        <select id="section_id" name="section_id[{{$course->course_id}}][]" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Section') }}" >
+                                          <option value="">Select {{ __('adminstaticword.Section') }}</option>
+
+                                          @foreach($sections as $section)
+                                          <option value="{{$section->section_id}}" {{(isset($row) && ($section->section_id==$row->section_id_2)) ? 'selected="selected"' : ''}}>{{$section->name}}</option>
+                                          @endforeach
+                                         
+                                        </select>
+                                      </div>
+                                    </div>
                                 </div>
                               </div>
                             </div>
@@ -158,7 +172,7 @@
               </div>
             </div>
           </div>
-        </form>
+
       </div>
     </div>
   </div>
@@ -174,6 +188,6 @@ var page = "{{ $title }}",
     requiredRole = "{{ $required_role }}";
 </script>
 
-<script src='{{asset(theme."assets/page/user.js?v=".time())}}'></script>
+<script src='{{asset(theme."assets/page/assign_course_to_student.js?v=".time())}}'></script>
 
 @endsection
