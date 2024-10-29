@@ -22,12 +22,12 @@
 <div class="row">
   <div class="col-12">
     <div class="d-flex align-items-sm-start align-items-center justify-content-start flex-md-row flex-column gap-4 mb-3">
-      <a href="{{route('testGuard.exam_series.assessment')}}" class="show-listView"><i class="fas fa-arrow-left"></i></a>
+      <a href="{{route('testGuard.exam_series.assessment',['rapa_sc_id' => 1, 'rapa_scdetails_id' => 1, 'exam_config_id' => 1, 'type' => 'rpa'])}}" class="show-listView"><i class="fas fa-arrow-left"></i></a>
       <div>
         <h5 class="mb-1">Panels</h5>
         <h6>PI (Personal Interview) - RPA, Online</h6>
       </div>
-      <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light ms-auto" data-action="{{route('testGuard.exam_series.slots.create')}}">
+      <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light ms-auto" data-action="{{route('testGuard.exam_series.slots.create',['exam_xonfig_id' => 1])}}">
         <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.Add") }} {{ __("adminstaticword.panel") }}
       </a>
     </div>
@@ -70,7 +70,7 @@
             <div class="col-md-12">
               <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4">
                 <h5>{{__('adminstaticword.Schedules')}}</h5>
-                <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light mt-3" data-action="{{route('testGuard.exam_series.slots.create')}}">
+                <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light mt-3" data-action="{{route('testGuard.exam_series.slots.create',['exam_xonfig_id' => 1])}}">
                   <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.Schedules") }}
                 </a>
               </div>

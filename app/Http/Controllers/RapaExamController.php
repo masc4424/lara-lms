@@ -126,6 +126,7 @@ class RapaExamController extends Controller
         //dd($rpaExam);
         $html = '';
         $htmlpi = '';
+        $htmlgd = '';
 
         if(count($rpaExam) > 0){
           
@@ -239,15 +240,53 @@ class RapaExamController extends Controller
                     <tbody>
                       <td><a href="" data-title=""> <i class="text-success ti ti-point-filled ti-sm"></i>4000</a></td>
                       <td></td>
-                      <td><a href="'.($total_slots > 0 ? $paper_url : "javascript:void(0);").'" class="btn btn-primary waves-effect waves-light" data-title="Add">Add</a></td>
-                      <td></td>
+                      <td><a href="'. route('testGuard.personal_interview.panel') .'" class="btn btn-primary waves-effect waves-light" data-title="Add">Add</a></td>                      <td></td>
                       <td><button class="btn btn-label-success waves-effect waves-light" data-title="Add"> Generated </button></td>
                     </tbody>
                   </table>
                 </div>
               </div>';
 
-        return response()->json(['html' => $html, 'htmlpi' => $htmlpi, 'active_tab' =>"rpa",'status' => $status]);
+              $htmlgd .= '<div class="card border mb-3">
+                <div class="card-body">
+                  <div class="d-flex align-items-center">
+                    <button class="btn btn-label-primary waves-effect waves-light mb-2">GD</button>
+                    <button class="btn btn-label-primary waves-effect waves-light ms-2 mb-2">'.$proctoring_type.'</button>
+                    <div class="dropdown ms-auto">
+                      <i class="ti ti-dots" id="dropdownMenuButton" data-bs-toggle="dropdown" aria-expanded="false" style="cursor: pointer;"></i>
+
+                      <!-- Dropdown Menu -->
+                      <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton">
+                        <li><a class="dropdown-item" href="'.$exam_edit_url.'">Edit</a></li>
+                        <li><a class="dropdown-item" href="">View Report</a></li>
+                        <li><a class="dropdown-item" href="#">Publish Result</a></li>
+                      </ul>
+                    </div>
+                  </div>
+
+                  <h5>Half Yearly Examinations 2023</h5>
+
+                  <table class="datatables-ajax-e table display nowrap">
+                    <thead>
+                      <tr>
+                        <th>Students</th> 
+                        <th></th>
+                        <th>Panels</th>
+                        <th></th>
+                        <th>Status</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <td><a href="" data-title=""> <i class="text-success ti ti-point-filled ti-sm"></i>300</a></td>
+                      <td></td>
+                      <td><a href="'. route('testGuard.gd.panel') .'" class="btn btn-primary waves-effect waves-light" data-title="Add">Add</a></td>                      <td></td>
+                      <td><button class="btn btn-label-success waves-effect waves-light" data-title="Add"> Generated </button></td>
+                    </tbody>
+                  </table>
+                </div>
+              </div>';
+
+        return response()->json(['html' => $html, 'htmlpi' => $htmlpi, 'htmlgd' => $htmlgd, 'active_tab' =>"rpa",'status' => $status]);
         
     } 
     else 
