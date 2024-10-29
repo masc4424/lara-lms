@@ -1,4 +1,4 @@
-@extends(view_admin.'/layouts.master')
+@extends(theme_admin.'/layouts.master')
 @section('breadcrumbs')
 <li class="breadcrumb-item">
   <a href="{{route('master_setup.index')}}">{{__('adminstaticword.master_setup')}}</a>
