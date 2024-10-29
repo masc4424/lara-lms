@@ -23,11 +23,11 @@ $(function () {
           searchable: false,
           orderable: false,
           render: function (data, type, full, meta) {
-            return '<input type="checkbox" class="dt-checkboxes form-check-input" name="id[]" value="'+full.id+'">';
+            return '<input type="checkbox" class="dt-checkboxes form-check-input" name="student_id[]" data-tab="#nav-new-assign" value="'+data+'">';
           },
           checkboxes: {
-            selectRow: true,
-            selectAllRender: '<input type="checkbox" class="form-check-input">'
+            selectRow: false,
+            selectAllRender: '<input type="checkbox" class="form-check-input" data-tab="#nav-new-assign">'
           }
         },   
       ],
@@ -228,5 +228,15 @@ $(function () {
     };
     loadDT(dt_ajax_table, config);
   })
+
+  $('#assignStudent').prop('disabled', true).removeClass('btn-primary');
+
+  $(document).on('change', '.dt-checkboxes', function () {
+    if ($('.dt-checkboxes:checked').length > 0) {
+      $('#assignStudent').prop('disabled', false).addClass('btn-primary');
+    } else {
+      $('#assignStudent').prop('disabled', true).removeClass('btn-primary');
+    }
+  });
 
 });
