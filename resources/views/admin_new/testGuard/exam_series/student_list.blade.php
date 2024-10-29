@@ -152,7 +152,8 @@
                   <label  name="assign_student_search" id="assign_student_search" class="btn btn-primary waves-effect waves-light m-1">Search</label>
                 </div> 
               </div>
-              <form id="exam_configuration_form" method="post" action="">
+              
+              <form id="assignStudentsForm" method="post" action="{{ route('testGuard.exam_series.assignStudentlist', ['id' => $ra_pa_schedule_details_id]) }}">
                 {{csrf_field()}}
 
                 <div class="card-datatable table-responsive border">

@@ -64,6 +64,7 @@ use App\ProctoringActionValueModel;
 use App\ProctoringResponseValueModel;
 use App\CommonModel;
 use App\RapaScheduleDetailModel;
+use App\RapaScheduleDetailsStudentModel;
 
 use App\Mail\StudentViewSolutionOnboard;
 use Illuminate\Support\Facades\Mail;
@@ -75,48 +76,154 @@ use App\Exports\OnlineExamStudentExport;
 class OnlineExamStudentListController extends Controller
 {
 
+  // public function assignStudentList(Request $request, $ra_pa_schedule_details_id)
+  // {
+  //   $scheduleDetail = RapaScheduleDetailModel::find($ra_pa_schedule_details_id);
+
+  //   if ($request->ajax()) {
+  //       try {            
+  //           $users = User::join('model_has_roles as mhr','mhr.model_id','users.id')
+  //           ->join('roles as r',function($join){
+
+  //           $join->on('r.id','mhr.role_id')
+  //           ->where('r.student_specific','y');
+  //           })
+  //           ->where('users.client_id', Auth::User()->client_id)
+  //               ->select('users.id', 'users.fname', 'users.email', 'users.identification_number')
+  //               ->groupBy('users.id');
+            
+  //           return DataTables::of($users)
+  //               ->addIndexColumn()
+  //               ->rawColumns([])
+  //               ->make(true);
+  //       } catch (Exception $e) {
+  //           return response()->json(['error' => $e->getMessage()], 500);
+  //       }
+  //   } else {
+  //       $this->data['ra_pa_schedule_details_id'] = $ra_pa_schedule_details_id;
+  //       $this->data['is_new'] = AssignExamStudentModel::where('examination_id', $ra_pa_schedule_details_id)->count() ? 'assign' : 'new';
+  //       $this->data['course_list'] = ExaminationModel::all();
+  //       $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+
+  //       $section_list = SectionModel::where('client_id',Auth::user()->client_id)->where('is_active','y');
+  //       if(!empty($parentChildAccount))
+  //       {
+  //         $section_list = $section_list->where(function($con) use($parentChildAccount){
+  //         $con->whereIn('academic_struct_id',$parentChildAccount)
+  //         ->orWhereNull('academic_struct_id');
+  //         });
+  //       }
+  //       $section_list = $section_list->get();
+  //       $this->data['sections'] = $section_list;
+
+  //       return view(view_admin . '.testGuard.exam_series.student_list', $this->data);
+  //   }
+  // }
+
   public function assignStudentList(Request $request, $ra_pa_schedule_details_id)
   {
-    $scheduleDetail = RapaScheduleDetailModel::find($ra_pa_schedule_details_id);
+      $scheduleDetail = RapaScheduleDetailModel::find($ra_pa_schedule_details_id);
 
-    if ($request->ajax()) {
-        try {            
-            $users = User::join('model_has_roles as mhr','mhr.model_id','users.id')
-            ->join('roles as r',function($join){
+      if ($request->ajax()) {
+          try {
+              $users = User::join('model_has_roles as mhr', 'mhr.model_id', 'users.id')
+                  ->join('roles as r', function ($join) {
+                      $join->on('r.id', 'mhr.role_id')
+                          ->where('r.student_specific', 'y');
+                  })
+                  ->where('users.client_id', Auth::User()->client_id)
+                  ->select('users.id', 'users.fname', 'users.email', 'users.identification_number')
+                  ->groupBy('users.id');
 
-            $join->on('r.id','mhr.role_id')
-            ->where('r.student_specific','y');
-            })
-            ->where('users.client_id', Auth::User()->client_id)
-                ->select('users.id', 'users.fname', 'users.email', 'users.identification_number')
-                ->groupBy('users.id');
-            
-            return DataTables::of($users)
-                ->addIndexColumn()
-                ->rawColumns([])
-                ->make(true);
-        } catch (Exception $e) {
-            return response()->json(['error' => $e->getMessage()], 500);
-        }
-    } else {
-        $this->data['is_new'] = AssignExamStudentModel::where('examination_id', $ra_pa_schedule_details_id)->count() ? 'assign' : 'new';
-        $this->data['course_list'] = ExaminationModel::all();
-        $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+              return DataTables::of($users)
+                  ->addIndexColumn()
+                  ->rawColumns([])
+                  ->make(true);
+          } catch (Exception $e) {
+              return response()->json(['error' => $e->getMessage()], 500);
+          }
+      } else {
+          $this->data['ra_pa_schedule_details_id'] = $ra_pa_schedule_details_id;
+          $this->data['is_new'] = RapaScheduleDetailsStudentModel::where('ra_pa_schedule_details_id', $ra_pa_schedule_details_id)->count() ? 'assign' : 'new';
+          $this->data['course_list'] = ExaminationModel::all();
+          
+          $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
 
-        $section_list = SectionModel::where('client_id',Auth::user()->client_id)->where('is_active','y');
-        if(!empty($parentChildAccount))
-        {
-          $section_list = $section_list->where(function($con) use($parentChildAccount){
-          $con->whereIn('academic_struct_id',$parentChildAccount)
-          ->orWhereNull('academic_struct_id');
-          });
-        }
-        $section_list = $section_list->get();
-        $this->data['sections'] = $section_list;
+          $section_list = SectionModel::where('client_id', Auth::user()->client_id)->where('is_active', 'y');
+          if (!empty($parentChildAccount)) {
+              $section_list = $section_list->where(function ($con) use ($parentChildAccount) {
+                  $con->whereIn('academic_struct_id', $parentChildAccount)
+                      ->orWhereNull('academic_struct_id');
+              });
+          }
+          $section_list = $section_list->get();
+          $this->data['sections'] = $section_list;
 
-        return view(view_admin . '.testGuard.exam_series.student_list', $this->data);
-    }
+          // Additional functionality from assignStudentExam
+          if ($request->isMethod('post')) {
+              $validator = Validator::make($request->all(), [
+                  'student_id' => 'required',
+                  'rapa_schedule_details_student_id' => 'required_if:is_submit,delete'
+              ]);
+
+              if ($validator->fails()) {
+                  if ($request->ajax()) {
+                      return response()->json(['error' => $validator->errors()->all()]);
+                  } else {
+                      return redirect()->back()->withErrors($validator)->withInput();
+                  }
+              }
+
+              DB::beginTransaction();
+              try {
+                  $saveData = [];
+                  $insertId = 0;
+                  $is_delete = 0;
+
+                  if ($request->input('is_submit') == 'delete') {
+                      foreach ($request->input('assign_exam_student_id') as $value) {
+                          $deleteData = [
+                              'ra_pa_schedule_details_id' => $ra_pa_schedule_details_id,
+                              'rapa_schedule_details_student_id' => $value,
+                          ];
+                          $is_delete = RapaScheduleDetailsStudentModel::where($deleteData)->delete();
+                      }
+                  } else {
+                      foreach ($request->input('student_id') as $value) {
+                          $saveData[] = [
+                              'ra_pa_schedule_details_id' => $ra_pa_schedule_details_id,
+                              'student_id' => $value,
+                              'client_id' => Auth::User()->client_id,
+                              'created_by' => Auth::User()->id
+                          ];
+                      }
+
+                      if (!empty($saveData)) {
+                          $insertId = RapaScheduleDetailsStudentModel::insert($saveData);
+                      }
+                  }
+
+                  if ($insertId || $is_delete) {
+                      DB::commit();
+                      Session::flash('success', $is_delete ? trans('flash.DeletedSuccessfully') : trans('flash.AddedSuccessfully'));
+                      // return redirect()->route('testGuard');
+                      return redirect()->route('testGuard.exam_series.assignStudentlist', ['id' => $ra_pa_schedule_details_id]);
+                  } else {
+                      DB::rollback();
+                      Session::flash('error', trans('flash.AddErorr'));
+                      return redirect()->route('testGuard.exam_series.student_list', $ra_pa_schedule_details_id);
+                  }
+              } catch (\Throwable $e) {
+                  DB::rollback();
+                  Session::flash('error', trans('flash.AddErorr'));
+                  return redirect()->route('testGuard.exam_series.student_list', $ra_pa_schedule_details_id);
+              }
+          }
+
+          return view(view_admin . '.testGuard.exam_series.student_list', $this->data);
+      }
   }
+
 
   public function bulk_upload_by_section(Request $request) 
   {
