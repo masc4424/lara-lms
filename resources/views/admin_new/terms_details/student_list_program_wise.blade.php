@@ -54,65 +54,72 @@
 
 <div class="row g-2 mb-2">
   <div class="accordion mt-3" id="accordionExample">
-    <div class="card accordion-item active">
-      <h2 class="accordion-header" id="headingOne">
-        <button type="button" class="accordion-button" data-bs-toggle="collapse" data-bs-target="#accordionOne" aria-expanded="true" aria-controls="accordionOne">
-          Semester I
+    @php $key=0; @endphp
+    @foreach($semester_wise_courses as $semester_wise_course)
+    <div class="card accordion-item @if($key==0) active @endif">
+      <h2 class="accordion-header" id="heading{{$semester_wise_course['semester_id']}}">
+        <button type="button" class="accordion-button  @if($key>0) collapsed @endif" data-bs-toggle="collapse" data-bs-target="#semester{{$semester_wise_course['semester_id']}}" aria-expanded="true" aria-controls="semester{{$semester_wise_course['semester_id']}}">
+          {{$semester_wise_course['semester_name']}}
         </button>
       </h2>
-
-      <div id="accordionOne" class="accordion-collapse collapse show" data-bs-parent="#accordionExample">
+      <div id="semester{{$semester_wise_course['semester_id']}}" class="accordion-collapse collapse @if($key==0) show @endif" data-bs-parent="#accordionExample">
         <div class="accordion-body px-0">
           <div class="card-datatable table-responsive">
-            <table class="datatables-basic table">
+            <table class="datatables-basic table table-bordered table-responsive display nowrap">
               <thead>
                 <tr>
-                  <!-- <th></th> -->
-                  <th>{{ __('adminstaticword.Student') }} {{ __('adminstaticword.name') }}</th>
-                  <th>Student Resignation No.</th>
-                  <th>Student Mail</th>
-                  <th>Semester</th>
-                  <th>Course 1</th>
-                  <th>Course 2</th>
-                  <th>Course 3</th>
-                  <th>Course 4</th>
+                  <th rowspan="2">Student Name</th>
+                  <th rowspan="2">Compulsory</th>
+                  <th rowspan="2">Optional</th>
+                  <th rowspan="2">Total</th>
+                  <th colspan="{{count($semester_wise_course['courses'])}}" class="text-center">{{$semester_wise_course['semester_name']}} - All Courses</th>
+                  <th rowspan="2">Remarks</th>
+                </tr>
+                <tr>
+                  @foreach($semester_wise_course['courses'] as $course)
+                  <th>{{$course['course_title']}}</th>
+                  @endforeach
                 </tr>
               </thead>
               <tbody>
+                <tr>
+                  <td>Avik Basak</td>
+                  <td>5 / 10</td>
+                  <td>4 / 5</td>
+                  <td>9 / 15</td>
+                  @foreach($semester_wise_course['courses'] as $course)
+                  <td><span class="badge badge-center rounded-pill bg-success"><i class="ti ti-check"></i></span></td>
+                  @endforeach
+                  <td>Test Remarks</td>
+                </tr>
+                <tr>
+                  <td>Satyajit Jana</td>
+                  <td>5 / 10</td>
+                  <td>4 / 5</td>
+                  <td>9 / 15</td>
+                  @foreach($semester_wise_course['courses'] as $course)
+                  <td><span class="badge badge-center rounded-pill bg-danger"><i class="ti ti-x"></i></span></td>
+                  @endforeach
+                  <td>Test Remarks 1</td>
+                </tr>
+                <tr>
+                  <td>Amit Shee</td>
+                  <td>5 / 10</td>
+                  <td>4 / 5</td>
+                  <td>9 / 15</td>
+                  @foreach($semester_wise_course['courses'] as $course)
+                  <td><span class="badge badge-center rounded-pill bg-success"><i class="ti ti-check"></i></span></td>
+                  @endforeach
+                  <td>Test Remarks 2</td>
+                </tr>
               </tbody>
             </table>
           </div>
         </div>
       </div>
     </div>
-    <div class="card accordion-item">
-      <h2 class="accordion-header" id="headingTwo">
-        <button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#accordionTwo" aria-expanded="false" aria-controls="accordionTwo">
-          Semester II
-        </button>
-      </h2>
-      <div id="accordionTwo" class="accordion-collapse collapse" aria-labelledby="headingTwo" data-bs-parent="#accordionExample">
-        <div class="accordion-body">
-          Dessert ice cream donut oat cake jelly-o pie sugar plum cheesecake. Bear claw dragée oat cake
-          dragée ice cream halvah tootsie roll. Danish cake oat cake pie macaroon tart donut gummies.
-          Jelly beans candy canes carrot cake. Fruitcake chocolate chupa chups.
-        </div>
-      </div>
-    </div>
-    <div class="card accordion-item">
-      <h2 class="accordion-header" id="headingThree">
-        <button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#accordionThree" aria-expanded="false" aria-controls="accordionThree">
-          Semester III
-        </button>
-      </h2>
-      <div id="accordionThree" class="accordion-collapse collapse" aria-labelledby="headingThree" data-bs-parent="#accordionExample">
-        <div class="accordion-body">
-          Oat cake toffee chocolate bar jujubes. Marshmallow brownie lemon drops cheesecake. Bonbon
-          gingerbread marshmallow sweet jelly beans muffin. Sweet roll bear claw candy canes oat cake
-          dragée caramels. Ice cream wafer danish cookie caramels muffin.
-        </div>
-      </div>
-    </div>
+    @php $key++ @endphp
+    @endforeach
   </div>
 </div>
 
@@ -123,7 +130,7 @@
 @section('scripts')
 <script>
   var title = "{{__('adminstaticword.student'). ' ' . __('adminstaticword.list') }}";
-  var columns = [0];
+  var columns = [0,1,2,3,4,5,6,7];
 </script>
-<script src='{{asset(theme."assets/page/reports.js?v=".time())}}'></script>
+<script src='{{asset(theme."assets/page/student_list_program_wise.js?v=".time())}}'></script>
 @endsection
