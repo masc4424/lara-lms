@@ -511,3 +511,36 @@ $(function () {
   });
 
 
+$(document).on('change', '#course_criteria_term_id', function() {
+    //var role=$(this).val();
+    $("#exporttemplate").addClass('disablehref');
+   
+    var term_id=$(this).find(":selected").val();
+    var ajaxurl=$("#exporttemplate").data('ajax-url');
+    if(term_id)
+    {
+
+
+    
+      $.ajax({
+        url: ajaxurl,
+        data: {
+          term_id : term_id,
+         
+          slug:'course_criteria'
+        },
+        type: 'get',
+        success: function(response) {
+          $("#exporttemplate").removeClass('disablehref');
+          $("#exporttemplate").attr('href',response);
+        },
+        error: function(XMLHttpRequest, textStatus, errorThrown) {
+          toastr.error("Something went wrong! Please try again");
+        }
+      });
+    }
+
+
+  });
+
+

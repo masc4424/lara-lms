@@ -187,7 +187,8 @@ class BulkImportContoller extends Controller
     }
     elseif($slug == 'course_criteria')
     {
-      $client_id = Auth::User()->client_id; 
+      $client_id = Auth::User()->client_id;
+      $this->data['program_list'] = Terms::getClientTerms();
       
       $this->data['slug'] = 'course_criteria';
       $formHtml = view(view_admin.'.bulk_import.import-course_criteria', $this->data)->render();
@@ -978,6 +979,19 @@ class BulkImportContoller extends Controller
       "created_by"=>$created_by,
       "updated_by"=>$updated_by,
       'client_id'=>$client_id);
+    }
+    else if($slug == "course_criteria"){
+      
+      $header_data=array("module_name"=>$module_name,
+      "file_name"=>$uploaded_file_name,
+      "status"=>$status,
+      "academic_group_id"=>Auth::User()->academic_group_id,
+      "academic_struct_id"=>Auth::User()->last_login_auth_struct ? Auth::User()->last_login_auth_struct :Auth::User()->academic_struct_id,
+      "term_id"=>$request->term_id,
+      "created_by"=>$created_by,
+      "updated_by"=>$updated_by,
+      'client_id'=>$client_id);
+
     }
     else
     {
@@ -1956,6 +1970,12 @@ class BulkImportContoller extends Controller
     {
       $program_id=$_REQUEST['program_id'];
       $blukexport=route('blukexport.export',[$slug,$program_id]);
+
+    }
+    else if($slug== 'course_criteria')
+    {
+      $term_id=$_REQUEST['term_id'];
+      $blukexport=route('blukexport.export',[$slug,$term_id]);
 
     }
     else if($slug== 'question')
