@@ -165,7 +165,32 @@ class TermsDetailsController extends Controller
 			$term = Terms::where(['is_active' => 'y', 'is_admission' => 'y', 'client_id' => Auth::user()->client_id])->first('term_id');
       $program_name = UniversityProgramModel::find($program_id);
       $this->data['program_name'] = $program_name;
-      
+      $semester_wise_courses =  DB::table('adm_trn_term as t')
+                    ->join('adm_mst_program as p', 't.semester_type_id', '=', 'p.semester_type_id')
+                    ->join('adm_mst_university_program_course_semester as upcs', 'upcs.program_id', '=', 'p.program_id')
+                    ->join('adm_mst_university_program_course as upc', function ($join) {
+                        $join->on('upc.university_program_course_id', '=', 'upcs.university_program_course_id')
+                            ->where('upc.university_program_id', '=', 18);
+                    })
+                    ->join('courses as c', function ($join) {
+                        $join->on('c.mst_courses_id', '=', 'upc.mst_courses_id')
+                            ->on('t.term_id', '=', 'c.term_id')
+                            ->on('c.program_id', '=', 'p.program_id');
+                    })
+                    ->where('t.term_id', 1)
+                    ->select('t.term_id', 'p.program_id as semester_id', 'p.name as semester_name', 'upc.university_program_id', 'c.*')
+                    ->get();
+      $this->data['semester_wise_courses'] = [];
+      foreach($semester_wise_courses as $key => $semester_wise_course)
+      {
+        $this->data['semester_wise_courses'][$semester_wise_course->semester_id]['semester_id'] = $semester_wise_course->semester_id;
+        $this->data['semester_wise_courses'][$semester_wise_course->semester_id]['semester_name'] = $semester_wise_course->semester_name;
+        $this->data['semester_wise_courses'][$semester_wise_course->semester_id]['courses'][] = array(
+          'course_id' => $semester_wise_course->id,
+          'course_title' => $semester_wise_course->title,
+        );
+      }
+      //dd($this->data['semester_wise_courses']);
       return view(view_admin.'.terms_details.student_list_program_wise', $this->data);
 	}
 
