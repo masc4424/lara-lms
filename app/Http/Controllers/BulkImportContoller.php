@@ -2333,8 +2333,8 @@ class BulkImportContoller extends Controller
           $insertData['c2'] = $request->c2;
           $insertData['c3'] = $request->c3;
           $insertData['c4'] = $request->c4;
-          $insertData['c5'] = $request->c5;
-          $insertData['c6'] = $request->c6;
+         // $insertData['c5'] = $request->c5;
+         // $insertData['c6'] = $request->c6;
 
        
           $insertData['updated_at'] = date('Y-m-d H:i:s');
@@ -2343,7 +2343,7 @@ class BulkImportContoller extends Controller
           if($isUpdate)
           {
             DB::commit();
-            Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Semester')]));
+            Session::flash('success',trans('flash.Updated',['module'=>'Course Criteria']));
             Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$request->c1]));
             $validation_exicution = DB::select('call bulkUploadFromValidation('.$id.','.'0)');
             return redirect()->route('bulkimport.showimportdata', ['course_criteria', $user->bulk_import_header_id]);
