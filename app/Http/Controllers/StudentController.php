@@ -1049,7 +1049,50 @@ class StudentController extends Controller
      */
     public function courseDetails(Request $request, $id)
     {
+        $result = DB::table('users AS u')
+                    ->join('adm_tran_program_student AS ps', 'ps.user_id', '=', 'u.id')
+                    ->join('adm_trn_term AS t', 't.term_id', '=', 'ps.term_id')
+                    ->join('adm_mst_program AS p', 'p.program_id', '=', 'ps.program_id')
+                    ->join('adm_mst_university_program AS up', 'up.university_program_id', '=', 'ps.university_program_id')
+                    ->join('adm_tran_course_student AS cs', function ($join) use ($id) {
+                        $join->on('cs.term_id', '=', 'ps.term_id')
+                             ->where('cs.user_id', '=', $id);
+                    })
+                    ->join('courses AS c', function ($join) {
+                        $join->on('c.id', '=', 'cs.course_id')
+                             ->on('c.program_id', '=', 'ps.program_id')
+                             ->on('c.term_id', '=', 'ps.term_id');
+                    })
+                    ->select(
+                        'ps.program_student_id',
+                        't.term_id',
+                        'up.university_program_id',
+                        'p.program_id',
+                        't.term_name',
+                        'up.name AS program_name',
+                        'p.name AS semester_name',
+                        'c.id',
+                        'c.title'
+                    )
+                    ->where('u.id', '=', $id)
+                    ->get();
 
+
+                    $this->data['result'] = array();
+
+
+        foreach($result as $key=>$value)
+        {
+
+          $this->data['result'][$value->program_student_id][]=$value;
+
+
+        }
+
+
+                    // echo "<pre>";
+                    // print_r($this->data['result']);
+                    // echo "</pre>";dd();
 
 
         $program_courses = Course::join('adm_tran_course_student as atcs','courses.id','=','atcs.course_id')
@@ -1463,7 +1506,7 @@ class StudentController extends Controller
   }
 
 
-  public function assign_student_courses(Request $request, $id)
+  public function assign_student_courses(Request $request,$id,$program_student_id)
   {
 
     if($request->isMethod('post')) {
@@ -1575,6 +1618,32 @@ class StudentController extends Controller
 
         }
         */
+
+
+        $course_list = DB::table('adm_tran_program_student as ps')
+        ->join('adm_mst_university_program_course as upc', 'ps.university_program_id', '=', 'upc.university_program_id')
+        ->join('adm_mst_university_program_course_semester as upcs', function($join) {
+            $join->on('upcs.university_program_course_id', '=', 'upc.university_program_course_id')
+                 ->on('upcs.program_id', '=', 'ps.program_id');
+        })
+        ->join('courses as c', function($join) {
+            $join->on('c.term_id', '=', 'ps.term_id')
+                 ->on('c.program_id', '=', 'ps.program_id')
+                 ->on('upc.mst_courses_id', '=', 'c.mst_courses_id')
+                 ->on('upcs.program_id', '=', 'c.program_id');
+        })
+        ->leftJoin('adm_tran_course_student as cs', function($join) {
+            $join->on('cs.course_id', '=', 'c.id')
+                 ->on('cs.term_id', '=', 'ps.term_id')
+                 ->on('ps.user_id', '=', 'cs.user_id');
+        })
+        ->where('ps.program_student_id', $program_student_id)
+        ->whereNull('cs.course_student_id')
+        ->select('c.id as course_id','c.title as course_name','c.term_id')
+        ->get();
+
+        //dd($course_list);
+
         $user = User::leftJoin('allcountry as conloc','conloc.id','users.country_id')
             ->leftJoin('adm_tran_academic_struct as as','as.academic_struct_id','users.academic_struct_id')
             ->leftJoin('adm_tran_program_student as ps','ps.user_id','users.id')
@@ -1591,21 +1660,7 @@ class StudentController extends Controller
 
         $university_program_id = $user->university_program_id;
 
-        $sql = DB::table('adm_mst_university_program_course as upc');
-        $sql = $sql->Join('adm_mst_courses as mc', 'mc.mst_courses_id', 'upc.mst_courses_id');
-        $sql = $sql->Join('courses as c', 'c.mst_courses_id', 'upc.mst_courses_id');
-
-
-        $sql = $sql->leftJoin('adm_tran_course_student as cs', function($join) use ($id) {
-        $join->on('cs.course_id', '=', 'c.id')
-             ->where('cs.user_id', '=', $id)
-             ->where('cs.client_id', '=', Auth::user()->client_id);
-        });
-        $sql = $sql->whereNull('cs.course_student_id');
-        $sql = $sql->where('upc.university_program_id', $university_program_id);
-        $sql = $sql->select('mc.mst_courses_id', 'mc.course_name','c.id as course_id');
-        $course_list = $sql->get();
-
+        
         
         $this->data['course_list'] = $course_list;
         $this->data['university_program_id'] = $university_program_id;
@@ -1632,7 +1687,7 @@ class StudentController extends Controller
 
         $this->data['id'] = $id;
 
-        $this->data['for_action_url'] = route('student.assign_student_courses', $id);
+        $this->data['for_action_url'] = route('student.assign_student_courses', [$id,$program_student_id]);
 
         $this->data['program_details'] = route('student.program_details', $id);
         return view(view_admin.'.user.assign_student_courses',$this->data);

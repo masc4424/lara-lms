@@ -119,18 +119,15 @@
 
                     @if(isset($course_list) && count($course_list) > 0)
                     <div class="demo-inline-spacing mt-3">
-                    {{--  <div class="form-check form-check-primary mt-1">
-                        <input class="form-check-input all_check"  type="checkbox" id="all_check">
-                        <label class="form-check-label" for="all_check"> Check All </label>
-                      </div> !--}}
                       <form method="post" id="validation-form" name="Frm" action="{{$for_action_url}}" onsubmit="validateDropdownsBeforeSubmit(event)">
                         {{ csrf_field() }}
                        
 
-                        <input type="hidden" name="term_id" id="term_id" value="{{$row->term_id}}">
-
                         <div class="list-group" id="courseCheck">
                           @foreach($course_list as $course)
+
+                          <input type="hidden" name="term_id" id="term_id" value="{{$course->term_id}}">
+
                           <div class="list-group-item list-group-item-action d-flex align-items-center cursor-pointer">
                             <div class="w-100">
                               <div class="d-flex justify-content-between">
