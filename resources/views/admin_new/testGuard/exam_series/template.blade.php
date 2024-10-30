@@ -31,8 +31,12 @@
   </div>
 </div>
 
-<form id="validation-form" method="post" action="{{ route('exam_setup.create',$exam_type) }}">
+<form id="validation-form" method="post"  action="{{ route('testGuard.exam_series.assessment.create',['rapa_sc_id' => $rapa_sc_id, 'rapa_scdetails_id' => $rapa_scdetails_id, 'type' => $type]) }}">
 	{{csrf_field()}} 
+
+	<input type="hidden" name="rapa_schedule_id" value="{{$rapa_sc_id}}">
+	<input type="hidden" name="rapa_schedule_details_id" value="{{$rapa_scdetails_id}}">
+	<input type="hidden" name="type" value="{{$type}}">
 
 	<input type="hidden" id="examination_configuration_id" name="examination_configuration_id" value="{{$per_info->examination_configuration_id}}"> 
 
@@ -73,23 +77,22 @@
 						<div class="card-body">
               <div class="row">
                 <div class="col-md-6">
-                  <div class="form-group mb-3">
-                    <label class="form-label" for="type">Type</label>
-                    <select id="type" name="type" class="form-select select2" data-allow-clear="true" data-placeholder="Type">
-                      <option value="">Choose</option>
-                      <option value="exam">Exam</option>
-                      <option value="pi">PI (Personal Interview)</option>
-                      <option value="gd">GD (Group Discussion)</option>
-                    </select>
-                  </div>
-                </div>
+										<div class="form-group mb-3">
+											<label class="form-label" for="type">Type</label>
+											<select id="proctoring_type" name="proctoring_type" class="form-select select2" data-allow-clear="true" data-placeholder="Type">
+												<option value="">Choose</option>
+												<option value="auo">Automatic</option>
+												<option value="cen">Center</option>
+											</select>
+										</div>
+									</div>
 
                 <div class="col-md-6">
-                  <div class="form-group mb-3">
-                    <label class="form-label" for="name">No. of students per invigilator</label>
-                    <input type="number" name="total_marks" value="" class="form-control" placeholder="" step="=2" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)" required>
-                  </div>
-                </div>
+									<div class="form-group mb-3">
+										<label class="form-label" for="name">No. of students per invigilator</label>
+										<input type="number" id="no_student_per_invigilator" name="no_student_per_invigilator" value="" class="form-control" placeholder="" step="=2" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)" required>
+									</div>
+								</div>
               </div>	
 						</div>
 					</div>
@@ -313,7 +316,7 @@
 
 @section('scripts')
 <script type="text/javascript">
-var route_template = "{{route('testGuard.exam_series.template')}}?";
+var route_template = "{{route('testGuard.exam_series.template', ['rapa_sc_id' => $rapa_sc_id, 'rapa_scdetails_id' => $rapa_scdetails_id,'type' => $type])}}?";
 var route_exam_config = '{!! $exam_config_ajax_url !!}';
 
 

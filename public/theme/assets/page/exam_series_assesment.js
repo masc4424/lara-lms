@@ -1,8 +1,9 @@
 'use strict';
 var url = route_assesment;
+var type = 'rpa';
 $(function () {
 
-    fetchRapaAssesment(url);
+    fetchRapaAssesment(url, type);
 
     var dt_ajax_table = '.datatables-ajax';
 
@@ -255,23 +256,36 @@ $(function () {
         });
     });
 
-    function fetchRapaAssesment(url){
+    function fetchRapaAssesment(url, type){
 	console.log(url);    
     
-	$.ajax({
+	    $.ajax({
             url: url,
             method: 'GET',
             dataType:'json',
             success: function (result) {
+                if(type == "rpa"){
+                    if(result.status == 'error'){
+                        $('#rpa-blnk').removeClass('d-none');
+                        $('#rpa-tab').addClass('d-none');
+                    } else {                   
 
-                if(result.status == 'error'){
-                    $('#rpa-blnk').removeClass('d-none');
-                    $('#rpa-tab').addClass('d-none');
-                } else {                   
+                        $('#rpa-blnk').addClass('d-none');
+                        $('#rpa-tab').removeClass('d-none');
+                        $('#rpa-data').html(result.html);
+                        $('#rpa-gd_data').html(result.html);
+                        $('#rpa-pi_data').html(result.html);
+                    }
+                } else {
+                    if(result.status == 'error'){
+                        $('#ra-blnk').removeClass('d-none');
+                        $('#ra-tab').addClass('d-none');
+                    } else {                   
 
-                    $('#rpa-blnk').addClass('d-none');
-                    $('#rpa-tab').removeClass('d-none');
-                    $('#rpa-data').html(result.html);
+                        $('#ra-blnk').addClass('d-none');
+                        $('#ra-tab').removeClass('d-none');
+                        $('#ra-data').html(result.html);
+                    }
                 }
                
             },
@@ -283,4 +297,18 @@ $(function () {
             }
 	    }); // ajax call closing
     }
+
+    $(document).on('click','#rpa-btn', function(e){
+        url = $(this).data('action');
+        type = 'rpa';
+        fetchRapaAssesment(url, type);
+    });
+
+    $(document).on('click','#ra-btn', function(e){
+        url = $(this).data('action');
+        type = 'ra';
+        fetchRapaAssesment(url, type);
+    });
+
+
 });
