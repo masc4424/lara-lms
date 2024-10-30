@@ -62,12 +62,11 @@
           <tr>
             <th></th>
             <th>{{ __('adminstaticword.Program') }}</th>           
-            <th>{{ __('adminstaticword.Semester') }}</th>
+            <th>No of optional subjects</th>
 
-            <th>{{ __('adminstaticword.Core') }}</th>
+            <th>No of compulsory subjects</th>
 
-            <th>{{ __('adminstaticword.Elective') }}</th>
-            <th class="text-center">{{ __('adminstaticword.Action') }}</th>
+            <th>Total subjects</th>
           </tr>
         </thead>
       </table>
