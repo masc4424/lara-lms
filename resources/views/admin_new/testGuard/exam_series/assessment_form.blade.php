@@ -278,7 +278,7 @@
 @endsection
 @section('scripts')
 <script type="text/javascript">
-var route_template = "{{route('testGuard.exam_series.template')}}?";
+var route_template = "{{route('testGuard.exam_series.template', ['rapa_sc_id' => $rapa_sc_id, 'rapa_scdetails_id' => $rapa_scdetails_id,'type' => $type])}}?";
 var route_exam_config = '{!! $exam_config_ajax_url !!}';
 
 

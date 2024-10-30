@@ -87,10 +87,7 @@ class RapaExamController extends Controller
     $this->data['sc_id'] = $rapa_sc_id;
     $this->data['rapa_schedule'] = RapaScheduleModel::find($rapa_sc_id);
     if ($request->ajax()) {
-        $type = $request->get('type');
-
-
-        
+        $type = $request->get('type');        
         
         $rpaExam = new ExaminationConfigurationModel;
         $rpaExam = $rpaExam->leftjoin('adm_tran_examination as e', 'e.exam_configuration_id', 'adm_mst_examination_configuration.examination_configuration_id');
@@ -105,13 +102,14 @@ class RapaExamController extends Controller
         
         
         $rpaExam = $rpaExam->where('adm_mst_examination_configuration.client_id', Auth::User()->client_id);
-        $rpaExam = $rpaExam->where('adm_mst_examination_configuration.rapa_schedule_id', $rapa_sc_id);
+        $rpaExam = $rpaExam->where('rasd.rapa_schedule_id', $rapa_sc_id);
+        $rpaExam = $rpaExam->where('rasd.rpa_ra_type', $type);
 
         $rpaExam = $rpaExam->select('adm_mst_examination_configuration.configuration_name as name',
         'adm_mst_examination_configuration.examination_configuration_id',
         'adm_mst_examination_configuration.is_active',
         //DB::raw("SUM(if(aes.student_id,1,0)) AS total_student"),
-        DB::raw("SUM(IF(e.examination_id,1,0)) AS total_slot"),
+        //DB::raw("SUM(IF(e.examination_id,1,0)) AS total_slot"),
         'ret.name as exam_type_name',
         'adm_mst_examination_configuration.proctoring_type',
         'ras.rapa_schedule_id',
@@ -124,9 +122,12 @@ class RapaExamController extends Controller
 
         )->get(); //->groupBy('e.examination_id')->get();
         //dd($rpaExam);
-        $html = '';
+        
         $htmlpi = '';
         $htmlgd = '';
+
+        $exam_html = '';
+
 
         if(count($rpaExam) > 0){
           
@@ -139,23 +140,26 @@ class RapaExamController extends Controller
               $proctoring_type = "Centre-Proctored";
             }
 
-            $total_slots = $value->total_slot; 
+            $total_slots = 0; //$value->total_slot; 
 
 
             if($value->examination_configuration_id){
               $exam_edit_url = route('testGuard.exam_series.assessment.assessment_edit',['rapa_sc_id' => $value->rapa_schedule_id, 'rapa_scdetails_id' => $value->ra_pa_schedule_details_id, 'exam_config_id' => $value->examination_configuration_id, 'type' => $type]);
               $slot_url = route('testGuard.exam_series.slots',$value->examination_configuration_id);
               $paper_url = route('testGuard.exam_series.paper',$value->examination_configuration_id);
+
+              $invigilator_url = route('testGuard.exam_series.invigilator',$value->examination_configuration_id);
+              $assignstudent_url = route('testGuard.exam_series.assign_students');
+
+              $class = "btn-primary";
             } else {
-              $exam_edit_url = $paper_url = "javascript:void(0);";
+              $exam_edit_url = "javascript:void(0);";
               $slot_url = "javascript:void(0);";
               $paper_url = "javascript:void(0);";
-            }
-
-           
-                    
+              $class = "btn-secondary";
+            }   
         
-            $html .= '<div class="card border mb-3">
+            $exam_html .= '<div class="card border mb-3">
                 <div class="card-body">
                   <div class="d-flex align-items-center">
                     <button class="btn btn-label-primary waves-effect waves-light mb-2">'.$value->exam_type_name.'</button>
@@ -172,7 +176,7 @@ class RapaExamController extends Controller
                     </div>
                   </div>
 
-                  <h5>Aptitude</h5>
+                  <h5>'.$this->data['rapa_schedule']->name.'</h5>
 
                   <table class="datatables-ajax-e table display nowrap">
                     <thead>
@@ -185,15 +189,10 @@ class RapaExamController extends Controller
                       </tr>
                     </thead>
                     <tbody>
-                      <td><a href="" data-title=""> <i class="text-success ti ti-point-filled ti-sm"></i>10928</a></td>
-
-                      <td><a href="'.$slot_url.'" class="'.($total_slots > 0 ? $total_slots : "btn btn-primary").'  waves-effect waves-light" data-title="Add">'.($total_slots > 0 ? $total_slots : "Add").'</a></td>
-
-                      <td><a href="'.($total_slots > 0 ? $paper_url : "javascript:void(0);").'" class="btn btn-primary waves-effect waves-light" data-title="Add">Add</a></td>
-          
-
-
-                      <td><a href="" class="btn btn-secondary waves-effect waves-light" data-title="Add"> Add </a></td>
+                      <td><a href="'.$assignstudent_url.'" data-title=""> <i class="text-success ti ti-point-filled ti-sm"></i>10928</a></td>
+                      <td><a href="'.$slot_url.'" class="btn btn-primary waves-effect waves-light" data-title="Add">'.($total_slots > 0 ? $total_slots : "Add").'</a></td>
+                      <td><a href="'.$paper_url.'" class="btn ' .$class.' waves-effect waves-light" data-title="Add">Add</a></td>
+                      <td><a href="'.$invigilator_url.'" class="btn btn-secondary waves-effect waves-light" data-title="Add"> Add </a></td>
                       <td><button class="btn btn-label-success waves-effect waves-light" data-title="Add"> Generated </button></td>
                     </tbody>
                   </table>
@@ -207,6 +206,7 @@ class RapaExamController extends Controller
         else {
           $status = 'error';
         }
+
 
         $htmlpi .= '<div class="card border mb-3">
                 <div class="card-body">
@@ -286,7 +286,9 @@ class RapaExamController extends Controller
                 </div>
               </div>';
 
-        return response()->json(['html' => $html, 'htmlpi' => $htmlpi, 'htmlgd' => $htmlgd, 'active_tab' =>"rpa",'status' => $status]);
+        return response()->json(['html' => $exam_html, 'htmlpi' => $htmlpi, 'htmlgd' => $htmlgd, 'active_tab' =>"rpa",'status' => $status]);
+
+        //return response()->json(['html' => $exam_html, 'active_tab' =>"rpa",'status' => $status]);
         
     } 
     else 
@@ -616,15 +618,17 @@ class RapaExamController extends Controller
   }
 
 
-  public function template(Request $request)
+  public function template(Request $request, $rapa_sc_id = null, $rapa_scdetails_id = null, $type = null)
   {
+
+    $this->data['rapa_sc_id'] = $rapa_sc_id;
+    $this->data['rapa_scdetails_id'] = $rapa_scdetails_id;
+    $this->data['type'] = $type;
 
     $select_template = $request->select_template;
 
     $this->data['examination_name_id'] = $request->examination_name_id;
-
     $this->data['exam_name'] = ExaminationNameModel::getClientExaminationName();
-
     $is_edit = $request->is_edit;
 
     $this->data['per_info'] = ExaminationConfigurationModel::leftJoin('adm_tran_examination as e','e.exam_configuration_id','adm_mst_examination_configuration.examination_configuration_id')->select('adm_mst_examination_configuration.*','e.exam_type')->find($select_template);
@@ -648,7 +652,7 @@ class RapaExamController extends Controller
     }
     else
     {
-      $this->data['exam_config_ajax_url'] = route('exam_setup.examConfiguationAjax');
+      $this->data['exam_config_ajax_url'] = route('testGuard.exam_series.examConfiguationAjax');
       $this->data['schedule_list'] = ExamScheduleModel::getScheduleList();
       return view(view_admin.'.testGuard.exam_series.template',$this->data);
       //return view(view_admin.'.exam_setup.template',$this->data);

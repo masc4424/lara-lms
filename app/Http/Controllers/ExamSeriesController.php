@@ -655,7 +655,7 @@ class ExamSeriesController extends Controller
     }
   }
 
-  public function invigilator_list(Request $request)
+  public function invigilator_list(Request $request, $exam_config_id = null)
   {
       if ($request->ajax()) {
           try {
@@ -836,7 +836,7 @@ class ExamSeriesController extends Controller
       return view(view_admin.'.testGuard.exam_series.assign_invigilator',$this->data);
   }
 
-  public function autoassignStudentExam(Request $request)
+  public function autoassignStudentExam(Request $request, $exam_config_id = null)
   {
       if ($request->isMethod('post')) {
 
@@ -1337,7 +1337,7 @@ class ExamSeriesController extends Controller
     }
   }
 
-  public function assignStudentExam(Request $request)
+  public function assignStudentExam(Request $request, $exam_config_id = null)
   {
 
     $examination_details_new = ExaminationModel::where('exam_configuration_id')->first();
@@ -1469,7 +1469,7 @@ class ExamSeriesController extends Controller
       }
       $section_list = $section_list->get();
       $this->data['sections'] = $section_list;   
-      $this->data['dt_ajax_url'] = route('testGuard.exam_series.assign_students');
+      $this->data['dt_ajax_url'] = route('testGuard.exam_series.assign_students',1);
       $this->data['section_list'] = SectionModel::getClientSection();   
       return view(view_admin.'.testGuard.exam_series.assign_student_exam',$this->data);
   }

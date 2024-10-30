@@ -233,19 +233,61 @@ function initConfigurationJS()
 $('#select_template').on('change',function(){
 	var select_template = $('#select_template').val();
 	var examination_name_id = $('#examination_name_id').val();
+	var selectedText = $(this).find('option:selected').text();
 	var is_edit = 0;
 	if(select_template)
 	{
 		var select_template = $('#select_template').val(),
 		examination_name_id = $('#examination_name_id').val(),
 		url = route_template;
-		if(select_template != '')
-		url += "&select_template="+select_template;
-		if(examination_name_id != '')
-		url += "&examination_name_id="+examination_name_id;
-		url += "&is_edit="+is_edit;
-		//console.log(url);
-		location.href = url;
+		Swal.fire({
+			title: selectedText,
+			text: "All the information provided in the manual option will be discarded. Are you sure you want to create eaxma with template?",
+			icon: "warning",
+			showCancelButton: true,
+			confirmButtonColor: "#3085d6",
+			cancelButtonColor: "#d33",
+			confirmButtonText: "Yes"
+		}).then((result) => {
+			if (result.isConfirmed) {
+					if(select_template != '')
+						url += "&select_template="+select_template;
+					if(examination_name_id != '')
+						url += "&examination_name_id="+examination_name_id;
+						url += "&is_edit="+is_edit;
+						location.href = url;
+			} else {
+				$('#inlineRadio1').trigger('click');
+			}
+		});
+
+
+
+			// Swal.fire({
+			// 	title: "Success",
+			// 	text:  selectedText,
+			// 	icon: 'success',
+			// 	customClass: {
+			// 		confirmButton: 'btn btn-primary'
+			// 	},
+			// 	buttonsStyling: false
+			// }).then(function (result) {
+			// 	if (result.value) {
+			// 		if(select_template != '')
+			// 		url += "&select_template="+select_template;
+			// 		if(examination_name_id != '')
+			// 		url += "&examination_name_id="+examination_name_id;
+			// 		url += "&is_edit="+is_edit;
+			// 		//console.log(url);
+			// 		location.href = url;
+			// 	}
+			// });
+
+		
+		
+
+
+
 	}
 })
 
