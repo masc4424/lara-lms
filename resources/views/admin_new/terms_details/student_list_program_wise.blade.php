@@ -55,7 +55,9 @@
 <div class="row g-2 mb-2">
   <div class="accordion mt-3" id="accordionExample">
     @php $key=0; @endphp
-    @foreach($semester_wise_courses as $semester_wise_course)
+    @foreach($semester_wise_courses as $key=>$semester_wise_course)
+
+
     <div class="card accordion-item @if($key==0) active @endif">
       <h2 class="accordion-header" id="heading{{$semester_wise_course['semester_id']}}">
         <button type="button" class="accordion-button  @if($key>0) collapsed @endif" data-bs-toggle="collapse" data-bs-target="#semester{{$semester_wise_course['semester_id']}}" aria-expanded="true" aria-controls="semester{{$semester_wise_course['semester_id']}}">
@@ -69,6 +71,7 @@
               <thead>
                 <tr>
                   <th rowspan="2">Student Name</th>
+                  <th rowspan="2">Email</th>
                   <th rowspan="2">Compulsory</th>
                   <th rowspan="2">Optional</th>
                   <th rowspan="2">Total</th>
@@ -82,36 +85,33 @@
                 </tr>
               </thead>
               <tbody>
+                @if(isset($semester_wise_course['student']))
+                @foreach($semester_wise_course['student'] as $student)
                 <tr>
-                  <td>Avik Basak</td>
-                  <td>5 / 10</td>
-                  <td>4 / 5</td>
-                  <td>9 / 15</td>
+                  <td>{{$student['full_name']}}</td>
+                  <td>{{$student['email']}}</td>
+                  <td>{{$student['get_number_of_core']}}/{{$student['number_of_core_course']}}</td>
+                  <td>{{$student['get_number_of_electriv']}}/{{$student['number_of_elective_course']}}</td>
+                  <td>{{$student['get_course']}}/{{$student['total_course']}}</td>
+
+
                   @foreach($semester_wise_course['courses'] as $course)
-                  <td><span class="badge badge-center rounded-pill bg-success"><i class="ti ti-check"></i></span></td>
+
+                 
+
+                  <td>
+                    @if(isset($student_course[$student['program_student_id']][$course['course_id']]))
+                    <span class="badge badge-center rounded-pill bg-success"><i class="ti ti-check"></i></span>
+                    @else
+                    X
+                    @endif
+                  </td>
                   @endforeach
                   <td>Test Remarks</td>
                 </tr>
-                <tr>
-                  <td>Satyajit Jana</td>
-                  <td>5 / 10</td>
-                  <td>4 / 5</td>
-                  <td>9 / 15</td>
-                  @foreach($semester_wise_course['courses'] as $course)
-                  <td><span class="badge badge-center rounded-pill bg-danger"><i class="ti ti-x"></i></span></td>
-                  @endforeach
-                  <td>Test Remarks 1</td>
-                </tr>
-                <tr>
-                  <td>Amit Shee</td>
-                  <td>5 / 10</td>
-                  <td>4 / 5</td>
-                  <td>9 / 15</td>
-                  @foreach($semester_wise_course['courses'] as $course)
-                  <td><span class="badge badge-center rounded-pill bg-success"><i class="ti ti-check"></i></span></td>
-                  @endforeach
-                  <td>Test Remarks 2</td>
-                </tr>
+                @endforeach
+                @endif
+               
               </tbody>
             </table>
           </div>

@@ -166,20 +166,21 @@ class TermsDetailsController extends Controller
       $program_name = UniversityProgramModel::find($program_id);
       $this->data['program_name'] = $program_name;
       $semester_wise_courses =  DB::table('adm_trn_term as t')
-                    ->join('adm_mst_program as p', 't.semester_type_id', '=', 'p.semester_type_id')
-                    ->join('adm_mst_university_program_course_semester as upcs', 'upcs.program_id', '=', 'p.program_id')
-                    ->join('adm_mst_university_program_course as upc', function ($join) {
-                        $join->on('upc.university_program_course_id', '=', 'upcs.university_program_course_id')
-                            ->where('upc.university_program_id', '=', 18);
-                    })
-                    ->join('courses as c', function ($join) {
-                        $join->on('c.mst_courses_id', '=', 'upc.mst_courses_id')
-                            ->on('t.term_id', '=', 'c.term_id')
-                            ->on('c.program_id', '=', 'p.program_id');
-                    })
-                    ->where('t.term_id', 1)
-                    ->select('t.term_id', 'p.program_id as semester_id', 'p.name as semester_name', 'upc.university_program_id', 'c.*')
-                    ->get();
+      ->join('adm_mst_program as p', 't.semester_type_id', '=', 'p.semester_type_id')
+      ->join('adm_mst_university_program_course_semester as upcs', 'upcs.program_id', '=', 'p.program_id')
+      ->join('adm_mst_university_program_course as upc', function ($join) use($program_id) {
+      $join->on('upc.university_program_course_id', '=', 'upcs.university_program_course_id')
+      ->where('upc.university_program_id', '=', $program_id);
+      })
+      ->join('courses as c', function ($join) {
+      $join->on('c.mst_courses_id', '=', 'upc.mst_courses_id')
+      ->on('t.term_id', '=', 'c.term_id')
+      ->on('c.program_id', '=', 'p.program_id');
+      })
+      ->where('t.term_id', $term_id)
+      ->select('t.term_id', 'p.program_id as semester_id', 'p.name as semester_name', 'upc.university_program_id', 'c.*')
+      ->orderBy('p.promote_from_id')
+      ->get();
       $this->data['semester_wise_courses'] = [];
       foreach($semester_wise_courses as $key => $semester_wise_course)
       {
@@ -190,6 +191,92 @@ class TermsDetailsController extends Controller
           'course_title' => $semester_wise_course->title,
         );
       }
+
+
+
+      /*Student get course in a term*/
+
+      $results = DB::table('adm_tran_program_student as ps')
+      ->select(
+        'u.full_name',
+        'u.email',
+        'ps.program_student_id',
+        'ps.user_id',
+        'ps.term_id',
+        'ps.program_id',
+        'cs.course_id',
+        't1.number_of_core_course',
+        't1.number_of_elective_course',
+        't1.get_course',
+        't1.get_number_of_electriv',
+        't1.get_number_of_core'
+    )
+    ->join('users as u', 'u.id', '=', 'ps.user_id')
+    ->join('adm_tran_course_student as cs', function($join) {
+        $join->on('cs.user_id', '=', 'ps.user_id')
+             ->on('cs.term_id', '=', 'ps.term_id');
+    })
+    ->joinSub(
+        DB::table('adm_tran_program_student as ps')
+            ->select(
+                'ps.program_student_id',
+                'cc.number_of_core_course',
+                'cc.number_of_elective_course',
+                DB::raw('COUNT(cs.course_student_id) as get_course'),
+                DB::raw('SUM(IF(c.is_elective_course = "y", 1, 0)) as get_number_of_electriv'),
+                DB::raw('SUM(IF(c.is_elective_course = "n", 1, 0)) as get_number_of_core')
+            )
+            ->join('users as u', 'u.id', '=', 'ps.user_id')
+            ->join('adm_tran_course_criteria as cc', function($join) {
+                $join->on('cc.program_id', '=', 'ps.program_id')
+                     ->on('cc.university_program_id', '=', 'ps.university_program_id');
+            })
+            ->join('adm_tran_course_student as cs', function($join) {
+                $join->on('cs.user_id', '=', 'ps.user_id')
+                     ->on('cs.term_id', '=', 'ps.term_id');
+            })
+            ->join('courses as c', 'c.id', '=', 'cs.course_id')
+            ->where('ps.university_program_id', '=', $program_id)
+            ->where('ps.term_id', '=', $term_id)
+            ->groupBy('ps.program_student_id'),
+        't1',
+        't1.program_student_id',
+        '=',
+        'ps.program_student_id'
+    )
+    ->get();
+
+
+
+    foreach($results as $key=>$value)
+    {
+
+      $this->data['semester_wise_courses'][$value->program_id]['student'][$value->program_student_id]=[
+        'program_student_id'=>$value->program_student_id,
+        'full_name'=>$value->full_name,
+        'email'=>$value->email,
+        'number_of_core_course'=>$value->number_of_core_course,
+        'number_of_elective_course'=>$value->number_of_elective_course,
+        'get_course'=>$value->get_course,
+        'get_number_of_electriv'=>$value->get_number_of_electriv,
+        'get_number_of_core'=>$value->get_number_of_core,
+        'total_course'=>($value->number_of_core_course+$value->number_of_elective_course)
+
+
+
+      ];
+      $this->data['student_course'][$value->program_student_id][$value->course_id]=$value->course_id;
+
+
+
+    }
+
+
+
+
+    //dd($this->data['semester_wise_courses'][5]['student'],$student_course);
+    //dd($this->data['semester_wise_courses'][5]['student']);
+
       //dd($this->data['semester_wise_courses']);
       return view(view_admin.'.terms_details.student_list_program_wise', $this->data);
 	}
