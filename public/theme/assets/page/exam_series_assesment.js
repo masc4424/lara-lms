@@ -273,8 +273,8 @@ $(function () {
                         $('#rpa-blnk').addClass('d-none');
                         $('#rpa-tab').removeClass('d-none');
                         $('#rpa-data').html(result.html);
-                        $('#rpa-gd_data').html(result.html);
-                        $('#rpa-pi_data').html(result.html);
+                        $('#rpa-gd_data').html(result.htmlgd);
+                        $('#rpa-pi_data').html(result.htmlpi);
                     }
                 } else {
                     if(result.status == 'error'){
@@ -285,8 +285,8 @@ $(function () {
                         $('#ra-blnk').addClass('d-none');
                         $('#ra-tab').removeClass('d-none');
                         $('#ra-data').html(result.html);
-                        $('#ra-gd_data').html(result.html);
-                        $('#ra-pi_data').html(result.html);
+                        $('#ra-gd_data').html(result.htmlgd);
+                        $('#ra-pi_data').html(result.htmlpi);
                     }
                 }
                
