@@ -173,6 +173,7 @@ class ExamSeriesController extends Controller
 
                 return response()->json([
                     'status' => 'true',
+                    'redirect_url' => route('testGuard.exam_series.assessment', $this->data->rapa_schedule_id),
                     'success' => trans('flash.Added', ['module' => $request->name]),
                     'success_details' => trans('flash.AddedSuccessfully', ['title' => __('adminstaticword.examseries')])
                 ]);

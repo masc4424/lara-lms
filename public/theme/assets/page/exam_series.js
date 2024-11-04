@@ -80,7 +80,7 @@ $(function () {
                             buttonsStyling: false
                         }).then(function () {
                             if (response.success) {
-                                //window.location = response.redirect_url;
+                                window.location = response.redirect_url;
                             }
                         });
                     }
