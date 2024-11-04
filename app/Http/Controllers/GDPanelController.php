@@ -153,13 +153,15 @@ class GDPanelController extends Controller
 
             DB::commit();
 
+            
             return response()->json([
                 'status' => 'true',
                 'success' => 'Panel added successfully',
+                'redirect_url' => route('testGuard.gd.panel', ['rapa_schedule_details_id' => $rapa_schedule_details_id]),
                 'panel_name' => $panelName,
             ]);
         } catch (\Throwable $e) {
-          dd($e);
+          // dd($e);
             DB::rollback();
             \Log::error('Error in addPanel method: ' . $e->getMessage());
             return response()->json(['error' => 'An error occurred while adding the panel.']);
