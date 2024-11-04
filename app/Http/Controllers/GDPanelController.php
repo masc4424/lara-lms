@@ -132,24 +132,23 @@ class GDPanelController extends Controller
             $examId = ExaminationModel::insertGetId($examData);
 
             foreach ($request->teacher_id as $teacherId) {
-                        DB::table('adm_tran_assign_exam_teacher')->insert([
-                            'examination_id' => $examId,
-                            'teacher_id' => $teacherId,
-                            'client_id' => Auth::user()->client_id,
-                            'created_by' => Auth::user()->id,
-                            'created_at' => now(),
-                        ]);
-                    }
+              DB::table('adm_tran_assign_exam_teacher')->insert([
+                  'examination_id' => $examId,
+                  'teacher_id' => $teacherId,
+                  'client_id' => Auth::user()->client_id,
+                  'created_by' => Auth::user()->id,
+              ]);
+            }
 
-            $timeData = [
-              'client_id' => Auth::user()->client_id,
-              'created_by' => Auth::user()->id,
-              'created_at' => now(),
-              'start_on' => $request->input('start_on'),
-              'end_at' => $request->input('end_at'),
-            ];
-
-            $timeId = RapaScheduleExamTime::insertGetId($timeData);
+            foreach ($request->start_on as $key => $startTime) {
+              DB::table('adm_tran_rapa_schedule_details_exam_time')->insert([
+                  'client_id' => Auth::user()->client_id,
+                  'created_by' => Auth::user()->id,
+                  'start_on' => $startTime,
+                  'end_at' => $request->end_at[$key],
+                  'ra_pa_schedule_details_id' => $rapa_schedule_details_id,
+              ]);
+            }
 
             DB::commit();
 
@@ -161,7 +160,7 @@ class GDPanelController extends Controller
                 'panel_name' => $panelName,
             ]);
         } catch (\Throwable $e) {
-          // dd($e);
+          dd($e);
             DB::rollback();
             \Log::error('Error in addPanel method: ' . $e->getMessage());
             return response()->json(['error' => 'An error occurred while adding the panel.']);
