@@ -656,6 +656,7 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
 
             Route::prefix('group_discussions')->group(function (){
                 Route::any('/create/{rapa_sc_id}/{rapa_scdetails_id}/{type}','GDController@create')->name('testGuard.gd.create');
+                Route::any('/edit/{rapa_sc_id}/{rapa_scdetails_id}/{exam_config_id}/{type}','GDController@edit')->name('testGuard.gd.edit');
 
                 Route::prefix('rubric')->group(function (){
                     Route::get('/{rapa_schedule_details_id}','GDController@rubric')->name('testGuard.gd.rubric');
