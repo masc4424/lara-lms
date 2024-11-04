@@ -676,7 +676,8 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
 
             Route::prefix('personal_interview')->group(function (){
                 Route::any('/create/{rapa_sc_id}/{rapa_scdetails_id}/{type}','PersonalInterviewController@create')->name('testGuard.personal_interview.create');
-                
+                Route::any('/edit/{rapa_sc_id}/{rapa_scdetails_id}/{exam_config_id}/{type}','PersonalInterviewController@pi_edit')->name('testGuard.personal_interview.pi_edit');
+
                 Route::prefix('rubric')->group(function (){
                     Route::get('/{rapa_schedule_details_id}','PersonalInterviewController@rubric')->name('testGuard.pi.rubric');
                     Route::any('/create/{rapa_schedule_details_id}','PersonalInterviewController@rubric_create')->name('testGuard.pi.rubric.create');   
