@@ -139,7 +139,7 @@ class OnlineExamStudentListController extends Controller
 
                 ->where('users.client_id', Auth::User()->client_id)
                 ->whereNull('sds.ra_pa_schedule_details_id')
-                ->select('users.id', 'users.fname', 'users.email', 'users.identification_number')
+                ->select('users.id', 'users.full_name as fname', 'users.email', 'users.identification_number')
                 ->groupBy('users.id');
 
             return DataTables::of($users)
@@ -242,13 +242,25 @@ class OnlineExamStudentListController extends Controller
 
     if ($request->ajax()) {
         try {
-            $users = User::all();
+                $users = User::join('model_has_roles as mhr', 'mhr.model_id', 'users.id')
+                ->join('roles as r', function ($join) {
+                    $join->on('r.id', 'mhr.role_id')
+                        ->where('r.student_specific', 'y');
+                })
+                ->leftJoin('adm_tran_rapa_schedule_details_student as sds',function($join) use($ra_pa_schedule_details_id){
+                    $join->on('sds.student_id','users.id')
+                    ->where('sds.ra_pa_schedule_details_id',$ra_pa_schedule_details_id);
+
+                })
+
+                ->where('users.client_id', Auth::User()->client_id)
+                ->whereNotNull('sds.ra_pa_schedule_details_id')
+                ->select('users.id', 'users.full_name as fname', 'users.email', 'users.identification_number')
+                ->groupBy('users.id');
 
             return DataTables::of($users)
                 ->addIndexColumn()
-                ->addColumn('fname', function ($user) {
-                    return 'John Doe';
-                })
+              
                 ->addColumn('center', function ($user) {
                     return 'Center 1';
                 })
