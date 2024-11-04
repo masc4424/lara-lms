@@ -37,7 +37,7 @@
     <div class="accordion stick-top mt-xxl-n3" id="accordionStyle">
       <div class="accordion-item card active">
         <div class="accordion-header d-flex align-items-center justify-content-between p-3">
-          <h5>{{ __("adminstaticword.panel") }}</h5>
+          <h5>{{ $panelName }} </h5>
           <div class="d-flex align-items-center gap-2 ms-auto">
             <button type="reset" class="btn btn-label-primary cancel-subscription waves-effect">Cancel</button>
             <button type="submit" class="btn btn-primary waves-effect waves-light">Save</button>
