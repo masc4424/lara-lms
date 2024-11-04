@@ -567,7 +567,7 @@ class PersonalInterviewController extends Controller
       }
 
       $examConfiguration = DB::table('adm_mst_examination_configuration')
-          ->where('examination_configuration_id', $ra_scdtls_id)
+          ->where('rapa_schedule_details_id', $ra_scdtls_id)
           ->first();
 
       if (!$examConfiguration) {
@@ -751,17 +751,9 @@ class PersonalInterviewController extends Controller
         $this->data['teachers'] = User::getTeacher(Auth::User()->client_id);
     }
 
-    $examConfiguration = DB::table('adm_mst_examination_configuration')
-        ->where('examination_configuration_id', $rapa_schedule_details_id)
-        ->first();
-
-    if (!$examConfiguration) {
-        return redirect()->back()->withErrors(['error' => 'Invalid configuration ID']);
-    }
-
     $exam = ExaminationModel::find($examination_id);
     if ($exam) {
-        $panelName = $exam->name; // Assuming 'name' is the column holding the panel name
+        $panelName = $exam->name; 
     } else {
         return redirect()->back()->withErrors(['error' => 'Examination not found']);
     }
@@ -787,11 +779,6 @@ class PersonalInterviewController extends Controller
 
         DB::beginTransaction();
         try {
-            // $exam->update([
-            //     'instruction' => $request->input('location'),
-            //     'updated_by' => Auth::user()->id,
-            //     'client_id' => Auth::user()->client_id,
-            // ]);
 
             $examData = [
               'instruction' => $request->input('location'),
@@ -851,6 +838,32 @@ class PersonalInterviewController extends Controller
     return view(view_admin . '.testGuard.personal_interviews.edit_panel', $this->data);
 }
 
+public function deletePanel(Request $request, $rapa_schedule_details_id = null, $examination_id = null)
+{
+    DB::beginTransaction();
+
+    try {
+        RapaScheduleExamTime::where('ra_pa_schedule_details_id', $rapa_schedule_details_id)->delete();
+
+        DB::table('adm_tran_assign_exam_teacher')
+            ->where('examination_id', $examination_id)
+            ->delete();
+
+        ExaminationModel::where('examination_id', $examination_id)->delete();
+
+        DB::commit();
+
+        return response()->json([
+            'status' => 'true',
+            'success' => 'Panel deleted successfully.',
+            'redirect_url' => route('testGuard.personal_interview.panel', ['rapa_schedule_details_id' => $rapa_schedule_details_id]),        
+          ]);
+    } catch (\Throwable $e) {
+        DB::rollback();
+        \Log::error('Error in deletePanel method: ' . $e->getMessage());
+        return response()->json(['error' => 'An error occurred while deleting the panel.']);
+    }
+}
 
   public function student(Request $request)
   {
