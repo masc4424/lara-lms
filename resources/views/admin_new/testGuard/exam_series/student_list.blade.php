@@ -78,7 +78,7 @@
             <div class="tab-pane fade {{$is_new == 'assing' ? 'show active' : ''}}" id="nav-assigned-student" role="tabpanel">
 
 
-              <form id="exam_configuration_form" method="post" action="">
+              <form id="addStudentForm" method="post" action="">
 
                 {{csrf_field()}}
 
@@ -157,7 +157,7 @@
                 {{csrf_field()}}
 
                 <div class="card-datatable table-responsive border">
-                  <table class="datatables-ajax-2 table">
+                  <table class="datatables-ajax-1 table">
                     <thead>
                       <tr>
                         <th></th>

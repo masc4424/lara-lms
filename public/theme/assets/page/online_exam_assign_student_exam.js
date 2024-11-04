@@ -45,8 +45,8 @@ $(function () {
       },
       columns: [
         {data: 'id', name: 'id', width: '5%'},
-        {data: 'fname', name: 'fname', width: '30%'},
-        {data: 'center', name: 'center', width: '40%'},
+        {data: 'fname', name: 'fname', width: '25%'},
+        {data: 'center', name: 'center', width: '25%'},
         {data: 'slot', name: 'slot', width: '25%'},
         {data: 'room_no', name: 'room_no', width: '25%'},
         {data: 'action', name: 'action', width: '25%'},
@@ -58,13 +58,14 @@ $(function () {
           searchable: false,
           orderable: false,
           render: function (data, type, full, meta) {
-            return '<input type="checkbox" class="dt-checkboxes form-check-input" name="student_id[]" data-tab="#nav-new-assign" value="'+data+'">';
+            return '<input type="checkbox" class="dt-checkboxes form-check-input" name="" data-tab="#nav-new-assign" value="'+data+'">';
           },
           checkboxes: {
             selectRow: false,
             selectAllRender: '<input type="checkbox" class="form-check-input" data-tab="#nav-new-assign">'
           }
         },
+        
         { 
           targets: 3, 
           orderable:  false,
