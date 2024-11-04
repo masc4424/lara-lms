@@ -131,7 +131,14 @@ class OnlineExamStudentListController extends Controller
                     $join->on('r.id', 'mhr.role_id')
                         ->where('r.student_specific', 'y');
                 })
+                ->leftJoin('adm_tran_rapa_schedule_details_student as sds',function($join) use($ra_pa_schedule_details_id){
+                    $join->on('sds.student_id','users.id')
+                    ->where('sds.ra_pa_schedule_details_id',$ra_pa_schedule_details_id);
+
+                })
+
                 ->where('users.client_id', Auth::User()->client_id)
+                ->whereNull('sds.ra_pa_schedule_details_id')
                 ->select('users.id', 'users.fname', 'users.email', 'users.identification_number')
                 ->groupBy('users.id');
 
@@ -148,6 +155,7 @@ class OnlineExamStudentListController extends Controller
         $this->data['is_new'] = RapaScheduleDetailsStudentModel::where('ra_pa_schedule_details_id', $ra_pa_schedule_details_id)->count() ? 'assign' : 'new';
 
         $this->data['schedule_details_info']=RapaScheduleDetailModel::perSheduleDetailsInfo($ra_pa_schedule_details_id);
+        
         
 
         $this->data['course_list'] = ExaminationModel::all();
