@@ -42,8 +42,10 @@
         <h5>{{ __("adminstaticword.panel") }} 2</h5>
         <div class="d-flex align-items-center gap-2 ms-auto">
           <a href="{{ route('testGuard.personal_interview.student') }}" class="btn btn-label-primary waves-effect">View Students (1000)</a>
-          <i class="text-black ti ti-pencil ti-sm"></i>
-          <i class="text-black ti ti-trash ti-sm"></i>
+          <a href="{{ route('testGuard.personal_interview.editpanel', ['rapa_schedule_details_id' => 41, 'examination_id' => 100]) }}">
+            <i class="text-black ti ti-pencil ti-sm"></i>
+          </a>          
+        <i class="text-black ti ti-trash ti-sm"></i>
         </div>
         <button type="button" class="accordion-button w-px-14" data-bs-toggle="collapse" data-bs-target="#accordionStyle-inner-" aria-expanded="true" aria-expanded="false">
         </button>  
