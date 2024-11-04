@@ -164,6 +164,104 @@ class PersonalInterviewController extends Controller
     }
   }
 
+  public function pi_edit(Request $request,$rapa_sc_id = null, $rapa_scdetails_id = null, $exam_config_id = null, $type = null)
+  {
+
+    $this->data['rapa_sc_id'] = $rapa_sc_id;
+    $this->data['rapa_scdetails_id'] = $rapa_scdetails_id;
+    $this->data['exam_config_id'] = $exam_config_id;
+    $this->data['type'] = $type;
+    
+
+    // $sum_of_duration = $request->input('duration') ? array_sum($request->input('duration')) : null;
+
+    $this->data['per_info'] = ExaminationConfigurationModel::find($exam_config_id);
+
+    $this->data['exam_type_text'] = __('adminstaticword.exam');
+
+    if($this->data['per_info']->exam_type == 'q') {
+      $this->data['exam_type_text'] = __('adminstaticword.Quiz');
+    } else if($this->data['per_info']->exam_type == 'a') {
+      $this->data['exam_type_text'] = __('adminstaticword.Assignment');
+    }
+
+
+    if($request->ajax()) {
+
+      $validator = Validator::make($request->all(), [
+          'name' => 'required',
+          'total_marks' => 'required|numeric',
+          'duration' => 'required|numeric',
+          'break_between_pls_gd' => 'required|numeric',
+      ]);
+      if(ExaminationConfigurationModel::where('client_id',Auth::User()->client_id)->where('examination_configuration_id','!=',$this->data['per_info']->examination_configuration_id)->where('configuration_name','like','%'.$request->name.'%')->where('is_template','n')->count())
+      {
+        $validator->after(function ($validator){
+          $validator->errors()->add('name', 'Name already exist');
+        });
+      }
+        
+      if ($validator->fails()) {
+        if($request->ajax())
+        {
+          return response()->json([
+            'errors' => $validator->errors()->all()
+          ]);
+        }
+        else
+        {
+          return redirect()->back()->withErrors($validator)->withInput();
+        }
+      }
+      DB::beginTransaction();
+      try {
+
+        //Set exam configuration data
+        $examConfigurationData = [
+          'configuration_name' => $request->input('name'),
+          'duration' => $request->input('duration'),
+          'total_marks' => $request->input('total_marks'),
+          'client_id' => Auth::user()->client_id,
+          'created_by' => Auth::user()->id,
+          'break_between_pls_gd' => $request->input('break_between_pls_gd'),
+      ];
+
+
+        //Insert exam configuration data and return insert id
+        $examConfigurationId = ExaminationConfigurationModel::where('examination_configuration_id',$this->data['per_info']->examination_configuration_id)->update($examConfigurationData);
+
+        $examData = [
+          'name' => $request->input('name'),
+          'client_id' => Auth::user()->client_id,
+          'created_by' => Auth::user()->id,
+          'exam_configuration_id'=>$examConfigurationId,
+        ];
+
+        $examId = ExaminationModel::where('exam_configuration_id',$this->data['per_info']->examination_configuration_id)->update($examData);
+
+        $examConfigurationDetailsData = [
+          'examination_configuration_id'=>$examConfigurationId,
+          'client_id'=>Auth::User()->client_id,
+          'created_by'=>Auth::User()->id
+        ];
+
+        $examConfigurationDetailsId[] = ExaminationConfigurationDetailsModel::where('examination_configuration_id',$this->data['per_info']->examination_configuration_id)->update($examConfigurationDetailsData);
+
+        
+          DB::commit();         
+          return \Response::json(['redirect_url' => Route('testGuard.pi.rubric', ['rapa_schedule_details_id' => $rapa_scdetails_id]), 'status' => 'true', 'success'=> trans('flash.Updated',['module'=>'PI']), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>$request->input('name')])]);        
+        
+      }
+      catch (\Throwable $e) {
+        DB::rollback();
+        \Log::error('Error in create method: ' . $e->getMessage());
+        return response()->json(['error' => 'An error occurred while creating exam configuration.']);
+      }
+    }
+    else {
+      return view(view_admin.'.testGuard.personal_interviews.pi_edit',$this->data);
+      }
+    }
 
   public function rubric(Request $request, $rapa_schedule_details_id)
 {

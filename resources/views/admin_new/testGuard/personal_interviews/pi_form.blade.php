@@ -4,10 +4,8 @@
 	<a href="javascript:void(0);">{{__('adminstaticword.Examinations')}}</a>
 </li>
 @endsection
-
 @section('title', 'IBPS PO - Instit...')
 @section('body')
-
 @if ($errors->any())
 <div class="alert alert-danger">
     <strong>Whoops!</strong> There were some problems with your input.<br><br>
@@ -18,7 +16,6 @@
     </ul>
 </div>
 @endif
-
 <div class="row">
   <div class="col-12">
     <div class="d-flex align-items-sm-start align-items-center justify-content-start flex-md-row flex-column gap-4 mb-3">
@@ -30,7 +27,6 @@
     </div>
   </div>
 </div>
-
 <form id="validation-form" method="post" action="{{ route('testGuard.personal_interview.create', ['rapa_sc_id' => $ra_schedule_id, 'rapa_scdetails_id' => $ra_scdtls_id, 'type' => $type]) }}">
 	{{csrf_field()}} 	
 

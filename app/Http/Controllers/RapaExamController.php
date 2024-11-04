@@ -87,206 +87,53 @@ class RapaExamController extends Controller
     $this->data['sc_id'] = $rapa_sc_id;
     $this->data['rapa_schedule'] = RapaScheduleModel::find($rapa_sc_id);
     if ($request->ajax()) {
-        $type = $request->get('type');        
-        
-        $rpaExam = new ExaminationConfigurationModel;
-        $rpaExam = $rpaExam->leftjoin('adm_tran_examination as e', 'e.exam_configuration_id', 'adm_mst_examination_configuration.examination_configuration_id');
+        $type = $request->get('type');
 
-        $rpaExam = $rpaExam->join('adm_tran_rapa_schedule as ras', 'ras.rapa_schedule_id', 'adm_mst_examination_configuration.rapa_schedule_id');
-
-        $rpaExam = $rpaExam->join('adm_tran_rapa_schedule_details as rasd', 'rasd.ra_pa_schedule_details_id', 'adm_mst_examination_configuration.rapa_schedule_details_id');
-
-        $rpaExam = $rpaExam->join('adm_mst_rapa_exam_type as ret', 'ret.rapa_exam_type_id', 'rasd.rapa_exam_type_id');
-
-        $rpaExam = $rpaExam->leftJoin('adm_tran_assign_exam_student as aes','aes.examination_id','e.examination_id');
-        
-        
-        $rpaExam = $rpaExam->where('adm_mst_examination_configuration.client_id', Auth::User()->client_id);
-        $rpaExam = $rpaExam->where('rasd.rapa_schedule_id', $rapa_sc_id);
-        $rpaExam = $rpaExam->where('rasd.rpa_ra_type', $type);
-
-        $rpaExam = $rpaExam->select('adm_mst_examination_configuration.configuration_name as name',
-        'adm_mst_examination_configuration.examination_configuration_id',
-        'adm_mst_examination_configuration.is_active',
-        //DB::raw("SUM(if(aes.student_id,1,0)) AS total_student"),
-        //DB::raw("SUM(IF(e.examination_id,1,0)) AS total_slot"),
-        'ret.name as exam_type_name',
-        'adm_mst_examination_configuration.proctoring_type',
-        'ras.rapa_schedule_id',
-        'rasd.ra_pa_schedule_details_id',
-        'adm_mst_examination_configuration.examination_configuration_id',
-
-        
-
-        DB::raw("CASE WHEN e.status = 'on' THEN 'Generated' else 'InProgress' END AS examination_status")
-
-        )->get(); //->groupBy('e.examination_id')->get();
-        //dd($rpaExam);
-        
-        $htmlpi = '';
-        $htmlgd = '';
-
-        $exam_html = '';
+        $this->data['type'] = $type;
+        $this->data['all_assesment'] = DB::select('select t1.*,t2.num_student FROM
+                            (
+                            SELECT
+                                s.`rapa_schedule_id`
+                                ,sd.ra_pa_schedule_details_id
+                                ,sd.rpa_ra_type
+                                ,sd.rapa_exam_type_id
+                                ,ret.name
+                                ,count(e.examination_id) as num_panel_solt
+                                ,ec.examination_configuration_id
+                                ,sd.name as schedule_details_name
+                            FROM
+                                `adm_tran_rapa_schedule` AS s
+                                JOIN  adm_tran_rapa_schedule_details as sd on sd.rapa_schedule_id = s.rapa_schedule_id
+                                JOIN adm_mst_rapa_exam_type as ret on ret.rapa_exam_type_id = sd.rapa_exam_type_id
+                                left JOIN  adm_mst_examination_configuration as ec on ec.rapa_schedule_details_id = sd.ra_pa_schedule_details_id
+                                left JOIN  adm_tran_examination as e on e.exam_configuration_id = ec.examination_configuration_id
+                            WHERE
+                                s.rapa_schedule_id = '.$rapa_sc_id. ' AND sd.rpa_ra_type = "'.$type.'"
+                                GROUP BY sd.ra_pa_schedule_details_id) as t1
+                                JOIN(
+                                    SELECT
+                                s.`rapa_schedule_id`
+                                ,sd.ra_pa_schedule_details_id
+                                ,count(sds.rapa_schedule_details_student_id) as num_student
+                            FROM
+                                `adm_tran_rapa_schedule` AS s
+                                JOIN  adm_tran_rapa_schedule_details as sd on sd.rapa_schedule_id = s.rapa_schedule_id
+                                LEFT JOIN adm_tran_rapa_schedule_details_student as sds on sds.ra_pa_schedule_details_id = sd.ra_pa_schedule_details_id
+                            WHERE
+                                s.rapa_schedule_id = '.$rapa_sc_id.' 
+                                GROUP BY sd.ra_pa_schedule_details_id
+        ) as t2 on t1.ra_pa_schedule_details_id = t2.ra_pa_schedule_details_id ORDER by t1.ra_pa_schedule_details_id;');
 
 
-        if(count($rpaExam) > 0){
-          
-        
-          foreach($rpaExam as $key => $value){
-            
-            if($value->proctoring_type == "auo"){
-              $proctoring_type = "Online";
-            } else {
-              $proctoring_type = "Centre-Proctored";
-            }
-
-            $total_slots = 0; //$value->total_slot; 
-
-
-            if($value->examination_configuration_id){
-              $exam_edit_url = route('testGuard.exam_series.assessment.assessment_edit',['rapa_sc_id' => $value->rapa_schedule_id, 'rapa_scdetails_id' => $value->ra_pa_schedule_details_id, 'exam_config_id' => $value->examination_configuration_id, 'type' => $type]);
-              $slot_url = route('testGuard.exam_series.slots',$value->examination_configuration_id);
-              $paper_url = route('testGuard.exam_series.paper',$value->examination_configuration_id);
-
-              $invigilator_url = route('testGuard.exam_series.invigilator',$value->examination_configuration_id);
-              $assignstudent_url = route('testGuard.exam_series.assign_students');
-
-              $class = "btn-primary";
-            } else {
-              $exam_edit_url = "javascript:void(0);";
-              $slot_url = "javascript:void(0);";
-              $paper_url = "javascript:void(0);";
-              $class = "btn-secondary";
-            }   
-        
-            $exam_html .= '<div class="card border mb-3">
-                <div class="card-body">
-                  <div class="d-flex align-items-center">
-                    <button class="btn btn-label-primary waves-effect waves-light mb-2">'.$value->exam_type_name.'</button>
-                    <button class="btn btn-label-primary waves-effect waves-light ms-2 mb-2">'.$proctoring_type.'</button>
-                    <div class="dropdown ms-auto">
-                      <i class="ti ti-dots" id="dropdownMenuButton" data-bs-toggle="dropdown" aria-expanded="false" style="cursor: pointer;"></i>
-
-                      <!-- Dropdown Menu -->
-                      <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton">
-                        <li><a class="dropdown-item" href="'.$exam_edit_url.'">Edit</a></li>
-                        <li><a class="dropdown-item" href="">View Report</a></li>
-                        <li><a class="dropdown-item" href="#">Publish Result</a></li>
-                      </ul>
-                    </div>
-                  </div>
-
-                  <h5>'.$this->data['rapa_schedule']->name.'</h5>
-
-                  <table class="datatables-ajax-e table display nowrap">
-                    <thead>
-                      <tr>
-                        <th>Students</th>
-                        <th>Slots</th>
-                        <th>Paper</th>
-                        <th>Invigilator</th>
-                        <th>Status</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <td><a href="'.$assignstudent_url.'" data-title=""> <i class="text-success ti ti-point-filled ti-sm"></i>10928</a></td>
-                      <td><a href="'.$slot_url.'" class="btn btn-primary waves-effect waves-light" data-title="Add">'.($total_slots > 0 ? $total_slots : "Add").'</a></td>
-                      <td><a href="'.$paper_url.'" class="btn ' .$class.' waves-effect waves-light" data-title="Add">Add</a></td>
-                      <td><a href="'.$invigilator_url.'" class="btn btn-secondary waves-effect waves-light" data-title="Add"> Add </a></td>
-                      <td><button class="btn btn-label-success waves-effect waves-light" data-title="Add"> Generated </button></td>
-                    </tbody>
-                  </table>
-                </div>
-              </div>';
-
-          }
-
+        //dd($this->data['all_assesment']);
+        $allAssesment = view(view_admin.'.testGuard.exam_series.all_assesment', $this->data)->render();
+        if(isset($this->data['all_assesment']) && !empty($this->data['all_assesment'])){
           $status = 'success';
-        } 
-        else {
+        } else {
           $status = 'error';
         }
 
-
-        $htmlpi .= '<div class="card border mb-3">
-                <div class="card-body">
-                  <div class="d-flex align-items-center">
-                    <button class="btn btn-label-primary waves-effect waves-light mb-2">PI</button>
-                    <button class="btn btn-label-primary waves-effect waves-light ms-2 mb-2">'.$proctoring_type.'</button>
-                    <div class="dropdown ms-auto">
-                      <i class="ti ti-dots" id="dropdownMenuButton" data-bs-toggle="dropdown" aria-expanded="false" style="cursor: pointer;"></i>
-
-                      <!-- Dropdown Menu -->
-                      <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton">
-                        <li><a class="dropdown-item" href="'.$exam_edit_url.'">Edit</a></li>
-                        <li><a class="dropdown-item" href="">View Report</a></li>
-                        <li><a class="dropdown-item" href="#">Publish Result</a></li>
-                      </ul>
-                    </div>
-                  </div>
-
-                  <h5>PI (Personal Interview)</h5>
-
-                  <table class="datatables-ajax-e table display nowrap">
-                    <thead>
-                      <tr>
-                        <th>Students</th> 
-                        <th></th>
-                        <th>Panels</th>
-                        <th></th>
-                        <th>Status</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <td><a href="" data-title=""> <i class="text-success ti ti-point-filled ti-sm"></i>4000</a></td>
-                      <td></td>
-                      <td><a href="'. route('testGuard.personal_interview.panel') .'" class="btn btn-primary waves-effect waves-light" data-title="Add">Add</a></td>                      <td></td>
-                      <td><button class="btn btn-label-success waves-effect waves-light" data-title="Add"> Generated </button></td>
-                    </tbody>
-                  </table>
-                </div>
-              </div>';
-
-              $htmlgd .= '<div class="card border mb-3">
-                <div class="card-body">
-                  <div class="d-flex align-items-center">
-                    <button class="btn btn-label-primary waves-effect waves-light mb-2">GD</button>
-                    <button class="btn btn-label-primary waves-effect waves-light ms-2 mb-2">'.$proctoring_type.'</button>
-                    <div class="dropdown ms-auto">
-                      <i class="ti ti-dots" id="dropdownMenuButton" data-bs-toggle="dropdown" aria-expanded="false" style="cursor: pointer;"></i>
-
-                      <!-- Dropdown Menu -->
-                      <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton">
-                        <li><a class="dropdown-item" href="'.$exam_edit_url.'">Edit</a></li>
-                        <li><a class="dropdown-item" href="">View Report</a></li>
-                        <li><a class="dropdown-item" href="#">Publish Result</a></li>
-                      </ul>
-                    </div>
-                  </div>
-
-                  <h5>Half Yearly Examinations 2023</h5>
-
-                  <table class="datatables-ajax-e table display nowrap">
-                    <thead>
-                      <tr>
-                        <th>Students</th> 
-                        <th></th>
-                        <th>Panels</th>
-                        <th></th>
-                        <th>Status</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <td><a href="" data-title=""> <i class="text-success ti ti-point-filled ti-sm"></i>300</a></td>
-                      <td></td>
-                      <td><a href="'. route('testGuard.gd.panel') .'" class="btn btn-primary waves-effect waves-light" data-title="Add">Add</a></td>                      <td></td>
-                      <td><button class="btn btn-label-success waves-effect waves-light" data-title="Add"> Generated </button></td>
-                    </tbody>
-                  </table>
-                </div>
-              </div>';
-
-        return response()->json(['html' => $exam_html, 'htmlpi' => $htmlpi, 'htmlgd' => $htmlgd, 'active_tab' =>"rpa",'status' => $status]);
+       return response()->json(['html' => $allAssesment, 'active_tab' =>$type,'status' => $status]);
 
         //return response()->json(['html' => $exam_html, 'active_tab' =>"rpa",'status' => $status]);
         
