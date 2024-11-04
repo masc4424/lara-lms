@@ -418,17 +418,27 @@ class PersonalInterviewController extends Controller
     }
   }
 
-  public function panel(Request $request, $rapa_sc_id = null,$rapa_scdetails_id = null, $exam_config_id = null, $type = null)
+  public function panel(Request $request, $rapa_schedule_details_id = null)
   {
-    $this->data['rapa_sc_id'] = $rapa_sc_id;
-    $this->data['sc_id'] = $rapa_sc_id;
-    $this->data['rapa_scdetails_id'] = $rapa_scdetails_id;
-    $this->data['exam_config_id'] = $exam_config_id;
-    $this->data['type'] = $type;
-    $this->data['rapa_schedule'] = RapaScheduleModel::find($rapa_sc_id);
+    // $this->data['rapa_sc_id'] = $rapa_sc_id;
+    // $this->data['sc_id'] = $rapa_sc_id;
+    $this->data['rapa_schedule_details_id'] = $rapa_schedule_details_id;
+    // $this->data['exam_config_id'] = $exam_config_id;
+    // $this->data['type'] = $type;
+    // $this->data['rapa_schedule'] = RapaScheduleModel::find($rapa_sc_id);
     
       return view(view_admin . '.testGuard.personal_interviews.pi_panel',$this->data);
+  }
+
+  public function addpanel(Request $request, $rapa_schedule_details_id = null)
+  {
+    // $this->data['rapa_sc_id'] = $rapa_sc_id;
+    // $this->data['sc_id'] = $rapa_sc_id;
+    $this->data['rapa_schedule_details_id'] = $rapa_schedule_details_id;
+    // $this->data['type'] = $type;
+    // $this->data['rapa_schedule'] = RapaScheduleModel::find($rapa_sc_id);
     
+      return view(view_admin . '.testGuard.personal_interviews.add_panel',$this->data); 
   }
 
   public function student(Request $request)

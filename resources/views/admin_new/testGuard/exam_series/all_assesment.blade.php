@@ -14,7 +14,7 @@ if($value->examination_configuration_id){
 		$slot_url = route('testGuard.exam_series.slots',$value->examination_configuration_id);
 		$paper_url = route('testGuard.exam_series.paper',$value->examination_configuration_id);
 		$invigilator_url = route('testGuard.exam_series.invigilator',$value->examination_configuration_id);
-		$assignstudent_url = route('testGuard.exam_series.assignStudentlist', $value->examination_configuration_id);
+		$assignstudent_url = route('testGuard.exam_series.assignStudentlist', $value->ra_pa_schedule_details_id);
 		$class = "btn-primary";
 		$assignment_text = "Edit";
 		$pi_panel_url = route('testGuard.personal_interview.panel');
