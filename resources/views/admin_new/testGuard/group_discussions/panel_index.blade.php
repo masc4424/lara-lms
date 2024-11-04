@@ -27,9 +27,10 @@
         <h5 class="mb-1">Panels</h5>
         <h6>GD (Group Discussion) - RPA, Online</h6>
       </div>
-      <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light ms-auto" data-action="{{route('testGuard.exam_series.slots.create',['exam_xonfig_id' => 1])}}">
+      <a href="{{ route('testGuard.gd.panel_create', ['rapa_schedule_details_id' => 1]) }}" class="btn btn-primary waves-effect waves-light ms-auto" data-action="{{ route('testGuard.gd.panel_create', ['rapa_schedule_details_id' => 1]) }}">
         <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.Add") }} {{ __("adminstaticword.panel") }}
       </a>
+
     </div>
     
   </div>
