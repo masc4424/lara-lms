@@ -670,8 +670,8 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
 
                 Route::prefix('panel')->group(function (){
 
-                    Route::get('/gd_panel/{ra_scdtls_id}','GDPanelController@index')->name('testGuard.gd.panel');
-                    Route::get('/create/{ra_scdtls_id}','GDPanelController@create')->name('testGuard.gd.panel_create');
+                    Route::get('/{ra_scdtls_id}','GDPanelController@index')->name('testGuard.gd.panel');
+                    Route::any('/create/{ra_scdtls_id}','GDPanelController@create')->name('testGuard.gd.panel_create');
 
                 });
 

@@ -68,16 +68,16 @@ use App\RapaScheduleExamTime;
 
 class GDPanelController extends Controller
 {
-  public function index(Request $request, $rapa_schedule_details_id = null)
+  public function index(Request $request, $ra_scdtls_id = null)
   {
-    $this->data['rapa_schedule_details_id'] = $rapa_schedule_details_id;
+    $this->data['ra_scdtls_id'] = $ra_scdtls_id;
     return view(view_admin . '.testGuard.group_discussions.panel_index', $this->data);
     
   }
 
-  public function create(Request $request, $rapa_schedule_details_id = null)
+  public function create(Request $request, $ra_scdtls_id = null)
   {
-    $this->data['rapa_schedule_details_id'] = $rapa_schedule_details_id;
+    $this->data['ra_scdtls_id'] = $ra_scdtls_id;
     
     if(Auth::User()->client_id == 29) {
         $this->data['teachers'] = User::getUser(Auth::User()->client_id);
@@ -86,7 +86,7 @@ class GDPanelController extends Controller
     }
 
     $examConfiguration = DB::table('adm_mst_examination_configuration')
-        ->where('examination_configuration_id', $rapa_schedule_details_id)
+        ->where('examination_configuration_id', $ra_scdtls_id)
         ->first();
 
     if (!$examConfiguration) {
@@ -146,7 +146,7 @@ class GDPanelController extends Controller
                   'created_by' => Auth::user()->id,
                   'start_on' => $startTime,
                   'end_at' => $request->end_at[$key],
-                  'ra_pa_schedule_details_id' => $rapa_schedule_details_id,
+                  'ra_pa_schedule_details_id' => $ra_scdtls_id,
               ]);
             }
 
@@ -156,7 +156,7 @@ class GDPanelController extends Controller
             return response()->json([
                 'status' => 'true',
                 'success' => 'Panel added successfully',
-                'redirect_url' => route('testGuard.gd.panel', ['rapa_schedule_details_id' => $rapa_schedule_details_id]),
+                'redirect_url' => route('testGuard.gd.panel', ['ra_scdtls_id' => $ra_scdtls_id]),
                 'panel_name' => $panelName,
             ]);
         } catch (\Throwable $e) {

@@ -32,9 +32,9 @@
   </div>
 </div>
 
-<form id="panelForm" method="post" action="{{ route('testGuard.gd.panel_create', ['rapa_schedule_details_id' => $rapa_schedule_details_id]) }}">
+<form id="panelForm" method="post" action="{{ route('testGuard.gd.panel_create', ['ra_scdtls_id' => $ra_scdtls_id]) }}">
   @csrf
-  <input type="hidden" name="rapa_schedule_details_id" value="{{$rapa_schedule_details_id}}">
+  <input type="hidden" name="ra_scdtls_id" value="{{$ra_scdtls_id}}">
 
   <div class="col-md mb-5">
     <div class="accordion stick-top mt-xxl-n3" id="accordionStyle">      
