@@ -125,7 +125,7 @@ class RapaExamController extends Controller
         ) as t2 on t1.ra_pa_schedule_details_id = t2.ra_pa_schedule_details_id ORDER by t1.ra_pa_schedule_details_id;');
 
 
-        dd($this->data['all_assesment']);
+        //dd($this->data['all_assesment']);
         $allAssesment = view(view_admin.'.testGuard.exam_series.all_assesment', $this->data)->render();
         if(isset($this->data['all_assesment']) && !empty($this->data['all_assesment'])){
           $status = 'success';
