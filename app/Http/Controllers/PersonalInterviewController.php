@@ -787,10 +787,19 @@ class PersonalInterviewController extends Controller
 
         DB::beginTransaction();
         try {
-            $exam->update([
-                'instruction' => $request->input('location'),
-                'updated_by' => Auth::user()->id,
-            ]);
+            // $exam->update([
+            //     'instruction' => $request->input('location'),
+            //     'updated_by' => Auth::user()->id,
+            //     'client_id' => Auth::user()->client_id,
+            // ]);
+
+            $examData = [
+              'instruction' => $request->input('location'),
+              'updated_by' => Auth::user()->id,
+              'client_id' => Auth::user()->client_id,
+            ];
+
+            $examId = ExaminationModel::where('examination_id',$examination_id)->update($examData);
 
             DB::table('adm_tran_assign_exam_teacher')
                 ->where('examination_id', $examination_id)
@@ -807,11 +816,15 @@ class PersonalInterviewController extends Controller
             }
 
             foreach ($timeData as $time) {
-                $time->update([
+                $timeD = [
                     'start_on' => $request->input('start_on'),
                     'end_at' => $request->input('end_at'),
                     'updated_by' => Auth::user()->id,
-                ]);
+                    'client_id' => Auth::user()->client_id,
+                ];
+
+                $timeId = RapaScheduleExamTime::where('ra_pa_schedule_details_id',$rapa_schedule_details_id)->update($timeD);
+
             }
 
             DB::commit();
