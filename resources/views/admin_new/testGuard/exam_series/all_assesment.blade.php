@@ -17,7 +17,7 @@ if($value->examination_configuration_id){
 		$assignstudent_url = route('testGuard.exam_series.assignStudentlist', $value->examination_configuration_id);
 		$class = "btn-primary";
 		$assignment_text = "Edit";
-		$pi_panel_url = route('testGuard.personal_interview.panel');
+		$pi_panel_url = route('testGuard.personal_interview.panel', $value->rapa_schedule_details_id);
 		$gd_panel_url = route('testGuard.gd.panel');
 	} else {
 
