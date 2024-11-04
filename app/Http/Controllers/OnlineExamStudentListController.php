@@ -122,6 +122,7 @@ class OnlineExamStudentListController extends Controller
 
   public function assignStudentList(Request $request, $ra_pa_schedule_details_id)
   {
+
       $scheduleDetail = RapaScheduleDetailModel::find($ra_pa_schedule_details_id);
 
       if ($request->ajax()) {
@@ -144,9 +145,14 @@ class OnlineExamStudentListController extends Controller
           }
       } else {
           $this->data['ra_pa_schedule_details_id'] = $ra_pa_schedule_details_id;
+
           $this->data['is_new'] = RapaScheduleDetailsStudentModel::where('ra_pa_schedule_details_id', $ra_pa_schedule_details_id)->count() ? 'assign' : 'new';
-          $this->data['course_list'] = ExaminationModel::all();
+
+          $this->data['schedule_details_info']=RapaScheduleDetailModel::perSheduleDetailsInfo($ra_pa_schedule_details_id);
           
+
+          $this->data['course_list'] = ExaminationModel::all();
+
           $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
 
           $section_list = SectionModel::where('client_id', Auth::user()->client_id)->where('is_active', 'y');
@@ -159,7 +165,6 @@ class OnlineExamStudentListController extends Controller
           $section_list = $section_list->get();
           $this->data['sections'] = $section_list;
 
-          // Additional functionality from assignStudentExam
           if ($request->isMethod('post')) {
               $validator = Validator::make($request->all(), [
                   'student_id' => 'required',
