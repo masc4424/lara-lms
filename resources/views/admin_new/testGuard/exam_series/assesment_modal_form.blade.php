@@ -2,6 +2,7 @@
 <div class="row">
 <input type="hidden" name="sc_id" value="{{isset($sc_id) ? $sc_id : ''}}">
 <input type="hidden" name="rpa_ra_type" value="{{isset($rpa_ra_type) ? $rpa_ra_type : ''}}">
+<input type="hidden" name="rapa_schedule_name" id="rapa_schedule_name">
 <div class="col-md-12 mb-3">
     <div class="form-group">
      <div class="col-md-12" data-select2-id="26">
