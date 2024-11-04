@@ -228,7 +228,7 @@ class OnlineExamStudentListController extends Controller
     }
   }
 
-  public function addStudentList(Request $request,$ra_pa_schedule_details_id)
+  public function addStudentList(Request $request, $ra_pa_schedule_details_id)
   {
     $scheduleDetail = RapaScheduleDetailModel::find($ra_pa_schedule_details_id);
 
@@ -238,7 +238,32 @@ class OnlineExamStudentListController extends Controller
 
             return DataTables::of($users)
                 ->addIndexColumn()
-                ->rawColumns([])
+                ->addColumn('fname', function ($user) {
+                    return 'John Doe';
+                })
+                ->addColumn('center', function ($user) {
+                    return 'Center 1';
+                })
+                ->addColumn('slot', function ($user) {
+                    return 'Slot 1';
+                })
+                ->addColumn('room_no', function ($user) {
+                    return 'R-001';
+                })
+                ->addColumn('action', function($row) {
+                    $btn = '<div class="d-inline-block">
+                              <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false">
+                                  <i class="text-primary ti ti-dots-vertical"></i>
+                              </a>
+                              <div class="dropdown-menu dropdown-menu-end m-0">
+                                  <div class="dropdown-divider"></div>
+                                  
+                              </div>
+                            </div>';
+                
+                    return $btn;
+                })
+                ->rawColumns(['fname', 'center', 'slot', 'room_no', 'action'])
                 ->make(true);
         } catch (Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
@@ -249,81 +274,6 @@ class OnlineExamStudentListController extends Controller
         $this->data['is_new'] = RapaScheduleDetailsStudentModel::where('ra_pa_schedule_details_id', $ra_pa_schedule_details_id)->count() ? 'assign' : 'new';
 
         $this->data['schedule_details_info']=RapaScheduleDetailModel::perSheduleDetailsInfo($ra_pa_schedule_details_id);
-        
-
-        $this->data['course_list'] = ExaminationModel::all();
-
-        $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
-
-        $section_list = SectionModel::where('client_id', Auth::user()->client_id)->where('is_active', 'y');
-        if (!empty($parentChildAccount)) {
-            $section_list = $section_list->where(function ($con) use ($parentChildAccount) {
-                $con->whereIn('academic_struct_id', $parentChildAccount)
-                    ->orWhereNull('academic_struct_id');
-            });
-        }
-        $section_list = $section_list->get();
-        $this->data['sections'] = $section_list;
-
-        if ($request->isMethod('post')) {
-            $validator = Validator::make($request->all(), [
-                'student_id' => 'required',
-                'rapa_schedule_details_student_id' => 'required_if:is_submit,delete'
-            ]);
-
-            if ($validator->fails()) {
-                if ($request->ajax()) {
-                    return response()->json(['error' => $validator->errors()->all()]);
-                } else {
-                    return redirect()->back()->withErrors($validator)->withInput();
-                }
-            }
-
-            DB::beginTransaction();
-            try {
-                $saveData = [];
-                $insertId = 0;
-                $is_delete = 0;
-
-                if ($request->input('is_submit') == 'delete') {
-                    foreach ($request->input('assign_exam_student_id') as $value) {
-                        $deleteData = [
-                            'ra_pa_schedule_details_id' => $ra_pa_schedule_details_id,
-                            'rapa_schedule_details_student_id' => $value,
-                        ];
-                        $is_delete = RapaScheduleDetailsStudentModel::where($deleteData)->delete();
-                    }
-                } else {
-                    foreach ($request->input('student_id') as $value) {
-                        $saveData[] = [
-                            'ra_pa_schedule_details_id' => $ra_pa_schedule_details_id,
-                            'student_id' => $value,
-                            'client_id' => Auth::User()->client_id,
-                            'created_by' => Auth::User()->id
-                        ];
-                    }
-
-                    if (!empty($saveData)) {
-                        $insertId = RapaScheduleDetailsStudentModel::insert($saveData);
-                    }
-                }
-
-                if ($insertId || $is_delete) {
-                    DB::commit();
-                    Session::flash('success', $is_delete ? trans('flash.DeletedSuccessfully') : trans('flash.AddedSuccessfully'));
-                    // return redirect()->route('testGuard');
-                    return redirect()->route('testGuard.exam_series.assignStudentlist', ['id' => $ra_pa_schedule_details_id]);
-                } else {
-                    DB::rollback();
-                    Session::flash('error', trans('flash.AddErorr'));
-                    return redirect()->route('testGuard.exam_series.student_list', $ra_pa_schedule_details_id);
-                }
-            } catch (\Throwable $e) {
-                DB::rollback();
-                Session::flash('error', trans('flash.AddErorr'));
-                return redirect()->route('testGuard.exam_series.student_list', $ra_pa_schedule_details_id);
-            }
-        }
 
         return view(view_admin . '.testGuard.exam_series.student_list', $this->data);
     }
