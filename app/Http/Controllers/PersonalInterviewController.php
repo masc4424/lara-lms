@@ -84,6 +84,11 @@ class PersonalInterviewController extends Controller
 
   public function create(Request $request, $ra_schedule_id = null, $ra_scdtls_id = null, $type = null)
   {
+
+    $this->data['ra_schedule_id'] = $ra_schedule_id;
+    $this->data['ra_scdtls_id'] = $ra_scdtls_id;
+    $this->data['type'] = $type;
+
     if ($request->ajax()) {
       $validator = Validator::make($request->all(), [
           'name' => 'required',
@@ -114,20 +119,22 @@ class PersonalInterviewController extends Controller
               'client_id' => Auth::user()->client_id,
               'created_by' => Auth::user()->id,
               'break_between_pls_gd' => $request->input('break_between_pls_gd'),
+              'rapa_schedule_id' => $request->input('rapa_schedule_id'),
+              'rapa_schedule_details_id' => $request->input('rapa_schedule_details_id'),
           ];
 
           // Insert exam configuration data and return insert ID
           $examConfigurationId = ExaminationConfigurationModel::insertGetId($examConfigurationData);
 
-          // Store Examination table data
-          $examData = [
-            'name' => $request->input('name'),
-            'client_id' => Auth::user()->client_id,
-            'created_by' => Auth::user()->id,
-            'exam_configuration_id'=>$examConfigurationId,
-          ];
+          // // Store Examination table data
+          // $examData = [
+          //   'name' => $request->input('name'),
+          //   'client_id' => Auth::user()->client_id,
+          //   'created_by' => Auth::user()->id,
+          //   'exam_configuration_id'=>$examConfigurationId,
+          // ];
 
-          $examId = ExaminationModel::insertGetId($examData);
+          // $examId = ExaminationModel::insertGetId($examData);
 
           //Set exam configuration details data
           $examConfigurationDetailsData = [
@@ -143,6 +150,7 @@ class PersonalInterviewController extends Controller
           return \Response::json(['redirect_url' => Route('testGuard.pi.rubric', ['rapa_schedule_details_id' => $ra_scdtls_id]), 'status' => 'true', 'success'=> trans('flash.Added',['module'=>'PI']), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$request->input('name')])]);        
         } 
           catch (\Throwable $e) {
+            //dd($e);
           DB::rollback();
           \Log::error('Error in create method: ' . $e->getMessage());
           return response()->json(['error' => 'An error occurred while creating exam configuration.']);

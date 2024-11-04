@@ -69,6 +69,10 @@ class GDController extends Controller
 {
   public function create(Request $request, $ra_schedule_id = null, $ra_scdtls_id = null, $type = null)
   {
+    $this->data['ra_schedule_id'] = $ra_schedule_id;
+    $this->data['ra_scdtls_id'] = $ra_scdtls_id;
+    $this->data['type'] = $type;
+
     if ($request->ajax()) {
       $validator = Validator::make($request->all(), [
           'name' => 'required',
@@ -101,6 +105,8 @@ class GDController extends Controller
               'created_by' => Auth::user()->id,
               'break_between_pls_gd' => $request->input('break_between_pls_gd'),
               'no_student_in_gd' => $request->input('no_student_in_gd'),
+              'rapa_schedule_id' => $request->input('rapa_schedule_id'),
+              'rapa_schedule_details_id' => $request->input('rapa_schedule_details_id'),
           ];
 
           // Insert exam configuration data and return insert ID

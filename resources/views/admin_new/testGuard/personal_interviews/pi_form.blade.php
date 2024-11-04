@@ -33,6 +33,11 @@
 
 <form id="validation-form" method="post" action="{{ route('testGuard.personal_interview.create', ['rapa_sc_id' => $ra_schedule_id, 'rapa_scdetails_id' => $ra_scdtls_id, 'type' => $type]) }}">
 	{{csrf_field()}} 	
+
+	<input type="hidden" name="rapa_schedule_id" value="{{$ra_schedule_id}}">
+	<input type="hidden" name="rapa_schedule_details_id" value="{{$ra_scdtls_id}}">
+	<input type="hidden" name="type" value="{{$type}}">
+	
 	<div id="wizard-validation" class="bs-stepper linear">
 		<div class="bs-stepper-header">
 			<div class="step active" data-target="#account-details-validation">
