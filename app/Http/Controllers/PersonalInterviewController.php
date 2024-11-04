@@ -612,6 +612,8 @@ public function addpanel(Request $request, $rapa_schedule_details_id = null)
 
             $examId = ExaminationModel::insertGetId($examData);
 
+            dd($examData);
+
             foreach ($request->teacher_id as $teacherId) {
                         DB::table('adm_tran_assign_exam_teacher')->insert([
                             'examination_id' => $examId,
@@ -648,7 +650,6 @@ public function addpanel(Request $request, $rapa_schedule_details_id = null)
 
     return view(view_admin . '.testGuard.personal_interviews.add_panel', $this->data);
 }
-
 
   public function student(Request $request)
   {
