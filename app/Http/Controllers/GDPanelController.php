@@ -192,4 +192,6 @@ class GDPanelController extends Controller
     return view(view_admin . '.testGuard.group_discussions.panel_create', $this->data);
   }
 
+
+
 }
