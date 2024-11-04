@@ -624,6 +624,7 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
 
                 
                 Route::any('/assign_student_list/{id}','OnlineExamStudentListController@assignStudentlist')->name('testGuard.exam_series.assignStudentlist');
+                Route::any('/add_student_list/{id}','OnlineExamStudentListController@addStudentlist')->name('testGuard.exam_series.addStudentlist');
 
                 Route::any('/bulk-assign-student','OnlineExamStudentListController@bulk_upload_by_section')->name('rapa.onlineexam.bulk_upload_by_section');
                 

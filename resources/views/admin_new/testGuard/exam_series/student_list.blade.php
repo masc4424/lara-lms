@@ -89,7 +89,7 @@
                   </button>
                 </div>
                 <div class="card-datatable table-responsive border">
-                  <table class="datatables-ajax-1 table">
+                  <table class="datatables-ajax-2 table">
                     <thead>
                       <tr>
                         <th></th>
@@ -157,7 +157,7 @@
                 {{csrf_field()}}
 
                 <div class="card-datatable table-responsive border">
-                  <table class="datatables-ajax table">
+                  <table class="datatables-ajax-2 table">
                     <thead>
                       <tr>
                         <th></th>
@@ -188,6 +188,12 @@
 @endsection
 
 @section('scripts')
+<script>
+  var page = "{{__('adminstaticword.Student')}}",
+  ajaxUrl = '{{ route("testGuard.exam_series.assignStudentlist", ["id" => $ra_pa_schedule_details_id]) }}',
+  ajaxUrl2 = '{{ route("testGuard.exam_series.addStudentlist", ["id" => $ra_pa_schedule_details_id]) }}',
+  is_new = "{!! $is_new !!}"
+</script>
 <script src='{{asset(theme."assets/page/online_exam_assign_student_exam.js")}}'></script>
 @endsection  
 

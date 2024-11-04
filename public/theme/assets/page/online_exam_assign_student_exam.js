@@ -2,14 +2,14 @@
 
 //Datatable
 $(function () {
-  var dt_ajax_table = '.datatables-ajax';
-  if($(dt_ajax_table).length>0) {
-    var page = $('.card-datatable').data('page'),
-        ajaxUrl = $('.card-datatable').data('ajax-url');
-    var config = {
+  var dt_ajax_table1 = '.datatables-ajax-1';
+  var dt_ajax_table2 = '.datatables-ajax-2';
+
+  if($(dt_ajax_table1).length>0) {
+    var config1 = {
       url: ajaxUrl,
       language: {
-        searchPlaceholder: "Search students here",
+        searchPlaceholder: "Search "+page.toLowerCase()+" here",
       },
       columns: [
         {data: 'id', name: 'id', width: '5%'},
@@ -36,17 +36,56 @@ $(function () {
         style:"multi",
         selector: 'td:first-child .dt-checkboxes'
       },
-      fnDrawCallback: function (settings) {
-        if($(dt_ajax_table).find('.dataTables_empty').length==0) {
-          $(".create-button").removeClass('d-none')
-        } else {
-          if($('.form-open').length>1) {
-            $(".create-button").addClass('d-none')
-          }
-        }
-      },
     };
-    loadDT(dt_ajax_table, config);
+
+    var config2 = {
+      url: ajaxUrl2,
+      language: {
+        searchPlaceholder: "Search "+page.toLowerCase()+" here",
+      },
+      columns: [
+        {data: 'id', name: 'id', width: '5%'},
+        {data: 'fname', name: 'fname', width: '30%'},
+        {data: 'center', name: 'center', width: '40%'},
+        {data: 'slot', name: 'slot', width: '25%'},
+        {data: 'room_no', name: 'room_no', width: '25%'},
+        {data: 'action', name: 'action', width: '25%'},
+      ],
+      columnDefs  : [
+        {
+          // For Checkboxes
+          targets: 0,
+          searchable: false,
+          orderable: false,
+          render: function (data, type, full, meta) {
+            return '<input type="checkbox" class="dt-checkboxes form-check-input" name="student_id[]" data-tab="#nav-new-assign" value="'+data+'">';
+          },
+          checkboxes: {
+            selectRow: false,
+            selectAllRender: '<input type="checkbox" class="form-check-input" data-tab="#nav-new-assign">'
+          }
+        },
+        { 
+          targets: 3, 
+          orderable:  false,
+        }
+      ],
+      order: [],
+      select: {
+        style: 'multi',
+        selector: 'td:first-child .dt-checkboxes'
+      }
+    };
+
+
+    if(is_new == 'assing')
+    {
+      loadDT(dt_ajax_table1, config1);
+    }
+    else
+    {
+      loadDT(dt_ajax_table2, config2);
+    }
   }
   loadSelect2();
   loadDatePicker();
