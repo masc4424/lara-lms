@@ -696,6 +696,7 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
                 Route::get('/assign_student','PersonalInterviewController@assign_student')->name('testGuard.personal_interview.assign_student');
                 Route::get('/panel/{rapa_schedule_details_id}','PersonalInterviewController@panel')->name('testGuard.personal_interview.panel');
                 Route::any('/add_panel/{rapa_schedule_details_id}','PersonalInterviewController@addpanel')->name('testGuard.personal_interview.addpanel');
+                Route::any('/edit_panel/{rapa_schedule_details_id}/{examination_id}','PersonalInterviewController@editpanel')->name('testGuard.personal_interview.editpanel');
 
                 Route::any('/student','PersonalInterviewController@student')->name('testGuard.personal_interview.student');
                 Route::prefix('reports')->group(function (){
