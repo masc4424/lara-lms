@@ -31,7 +31,7 @@
   </div>
 </div>
 
-<form id="panelForm" method="post" action="{{ route('testGuard.personal_interview.addpanel', ['rapa_schedule_details_id' => $rapa_schedule_details_id]) }}">
+<form id="panelForm" method="post" action="{{ route('testGuard.personal_interview.editpanel', ['rapa_schedule_details_id' => $rapa_schedule_details_id, 'examination_id' => $examination_id]) }}">
   @csrf
   <div class="col-md mb-5">
     <div class="accordion stick-top mt-xxl-n3" id="accordionStyle">
