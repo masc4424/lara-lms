@@ -192,6 +192,115 @@ class GDPanelController extends Controller
     return view(view_admin . '.testGuard.group_discussions.panel_create', $this->data);
   }
 
+  public function editpanel(Request $request, $ra_scdtls_id = null, $examination_id = null)
+  {
+      $this->data['ra_scdtls_id'] = $ra_scdtls_id;
+      $this->data['examination_id'] = $examination_id;
+
+      if(Auth::User()->client_id == 29) {
+          $this->data['teachers'] = User::getUser(Auth::User()->client_id);
+      } else {
+          $this->data['teachers'] = User::getTeacher(Auth::User()->client_id);
+      }
+
+      $examConfiguration = DB::table('adm_mst_examination_configuration')
+          ->where('examination_configuration_id', $ra_scdtls_id)
+          ->first();
+
+      if (!$examConfiguration) {
+          return redirect()->back()->withErrors(['error' => 'Invalid configuration ID']);
+      }
+
+      $exam = ExaminationModel::find($examination_id);
+      if ($exam) {
+          $panelName = $exam->name;
+      } else {
+          return redirect()->back()->withErrors(['error' => 'Examination not found']);
+      }
+
+      $assignedTeachers = DB::table('adm_tran_assign_exam_teacher')
+          ->where('examination_id', $examination_id)
+          ->pluck('teacher_id')->toArray();
+
+      $timeData = RapaScheduleExamTime::where('ra_pa_schedule_details_id', $ra_scdtls_id)->get();
+
+      if ($request->ajax()) {
+          $validator = Validator::make($request->all(), [
+              'teacher_id' => 'required',
+              'location' => 'required',
+              'start_on' => 'required',
+              'end_at' => 'required',
+          ]);
+
+          if ($validator->fails()) {
+              \Log::info('Validation errors:', $validator->errors()->all());
+              return response()->json(['errors' => $validator->errors()->all()]);
+          }
+
+          DB::beginTransaction();
+          try {
+              $examData = [
+                  'instruction' => $request->input('location'),
+                  'updated_by' => Auth::user()->id,
+                  'client_id' => Auth::user()->client_id,
+              ];
+
+              ExaminationModel::where('examination_id', $examination_id)->update($examData);
+
+              // Update teacher assignments
+              DB::table('adm_tran_assign_exam_teacher')
+                  ->where('examination_id', $examination_id)
+                  ->delete();
+
+              foreach ($request->teacher_id as $teacherId) {
+                  DB::table('adm_tran_assign_exam_teacher')->insert([
+                      'examination_id' => $examination_id,
+                      'teacher_id' => $teacherId,
+                      'client_id' => Auth::user()->client_id,
+                      'updated_by' => Auth::user()->id,
+                      'updated_at' => now(),
+                  ]);
+              }
+
+              // Update exam times
+              DB::table('adm_tran_rapa_schedule_details_exam_time')
+                  ->where('ra_pa_schedule_details_id', $ra_scdtls_id)
+                  ->delete();
+
+              foreach ($request->start_on as $key => $startTime) {
+                  DB::table('adm_tran_rapa_schedule_details_exam_time')->insert([
+                      'client_id' => Auth::user()->client_id,
+                      'updated_by' => Auth::user()->id,
+                      'updated_at' => now(),
+                      'start_on' => Carbon::parse($startTime),
+                      'end_at' => Carbon::parse($request->end_at[$key]),
+                      'ra_pa_schedule_details_id' => $ra_scdtls_id,
+                  ]);
+              }
+
+              DB::commit();
+
+              return response()->json([
+                  'status' => 'true',
+                  'success' => 'Panel updated successfully',
+                  'redirect_url' => route('testGuard.gd.panel', ['ra_scdtls_id' => $ra_scdtls_id]),
+                  'panel_name' => $panelName,
+              ]);
+          } catch (\Throwable $e) {
+              DB::rollback();
+              \Log::error('Error in editPanel method: ' . $e->getMessage());
+              return response()->json(['error' => 'An error occurred while updating the panel.']);
+          }
+      }
+
+      $this->data['exam'] = $exam;
+      $this->data['assignedTeachers'] = $assignedTeachers;
+      $this->data['timeData'] = $timeData;
+      $this->data['panelName'] = $panelName;
+
+      return view(view_admin . '.testGuard.group_discussions.edit_panel', $this->data);
+  }
+
 
 
 }

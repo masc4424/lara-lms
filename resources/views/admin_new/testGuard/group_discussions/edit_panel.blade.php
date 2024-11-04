@@ -31,7 +31,7 @@
   </div>
 </div>
 
-<form id="panelForm" method="post" action="{{ route('testGuard.gd.editpanel', ['ra_scdtls_id' => $ra_scdtls_id]) }}">
+<form id="panelForm" method="post" action="{{ route('testGuard.gd.editpanel', ['ra_scdtls_id' => $ra_scdtls_id, 'examination_id' => $examination_id]) }}">
   @csrf
   <div class="col-md mb-5">
     <div class="accordion stick-top mt-xxl-n3" id="accordionStyle">
@@ -70,7 +70,7 @@
               <div class="col-md-12">
                 <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4">
                   <h5>{{__('adminstaticword.Schedules')}}</h5>
-                  <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light mt-3" data-action="">
+                  <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light mt-3" id="addScheduleButton">
                     <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.Schedules") }}
                   </a>
                 </div>
@@ -80,33 +80,35 @@
                 </div>
               </div>
 
-              <div class="border border-label-light mb-3 mt-3 rounded-3 border-3">
-                <div class="row">
-                  <i class="d-flex justify-content-end mt-2 ti ti-x"></i>
-                  
-                  <div class="col-md-6">
-                    <div class="col mb-3">
-                      <div class="form-group">
-                        <label class="form-label" for="start_on">Start Date and Time</label>
-                        <div class="input-group has-end-datetimepicker datetimepicker datepicker-disable-past" id="datepickerStart">
-                          <input type="text" id="start_on" name="start_on" class="form-control datepicker" placeholder="00:00" value="{{ isset($timeData->first()->start_on) ? date('d-m-Y H:i:s', strtotime($timeData->first()->start_on)) : '' }}" autocomplete="off" data-input>
-                          <span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div class="col-md-6">
+              <div id="scheduleContainer" class="mt-3">
+                <div class="border border-label-light mb-3 mt-3 px-3 rounded-3 border-3">
+                  <div class="row">
+                    <i class="d-flex justify-content-end mt-2 ti ti-x"></i>
+                    
+                    <div class="col-md-6">
                       <div class="col mb-3">
                         <div class="form-group">
-                          <label class="form-label" for="end_at">End Date and Time</label>
-                          <div class="input-group has-end-datetimepicker datetimepicker datepicker-disable-past" id="datepickerEnd">
-                            <input type="text" id="end_at" name="end_at" class="form-control datepicker" placeholder="00:00" value="{{ isset($timeData->first()->end_at) ? date('d-m-Y H:i:s', strtotime($timeData->first()->end_at)) : '' }}" autocomplete="off" data-input>
+                          <label class="form-label" for="start_on">Start Date and Time</label>
+                          <div class="input-group has-end-datetimepicker datetimepicker datepicker-disable-past" id="datepickerStart">
+                            <input type="text" id="start_on" name="start_on[]" class="form-control datepicker" placeholder="00:00" value="{{ isset($timeData->first()->start_on) ? date('d-m-Y H:i:s', strtotime($timeData->first()->start_on)) : '' }}" autocomplete="off" data-input>
                             <span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span>
                           </div>
                         </div>
                       </div>
-                  </div>       
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="col mb-3">
+                          <div class="form-group">
+                            <label class="form-label" for="end_at">End Date and Time</label>
+                            <div class="input-group has-end-datetimepicker datetimepicker datepicker-disable-past" id="datepickerEnd">
+                              <input type="text" id="end_at" name="end_at[]" class="form-control datepicker" placeholder="00:00" value="{{ isset($timeData->first()->end_at) ? date('d-m-Y H:i:s', strtotime($timeData->first()->end_at)) : '' }}" autocomplete="off" data-input>
+                              <span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span>
+                            </div>
+                          </div>
+                        </div>
+                    </div>       
+                  </div>
                 </div>
               </div>
             </div>
@@ -120,5 +122,5 @@
 @endsection
 
 @section('scripts')
-<script src='{{asset(theme."assets/page/pi_panel.js?v=".time())}}'></script>
+<script src='{{asset(theme."assets/page/gd_panel.js?v=".time())}}'></script>
 @endsection

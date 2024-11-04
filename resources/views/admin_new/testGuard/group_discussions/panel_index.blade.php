@@ -42,7 +42,9 @@
         <h5>{{ __("adminstaticword.panel") }} 1</h5>
         <div class="d-flex align-items-center gap-2 ms-auto">
           <a href="{{ route('testGuard.gd.student') }}" class="btn btn-label-primary waves-effect">View Students</a>
-          <i class="text-black ti ti-pencil ti-sm"></i>
+          <a href="{{ route('testGuard.gd.editpanel', ['ra_scdtls_id' => 38, 'examination_id' => 110]) }}">
+            <i class="text-black ti ti-pencil ti-sm"></i>
+          </a>  
           <i class="text-black ti ti-trash ti-sm"></i>
         </div>
         <button type="button" class="accordion-button w-px-14" data-bs-toggle="collapse" data-bs-target="#accordionStyle-inner-" aria-expanded="true" aria-expanded="false">
