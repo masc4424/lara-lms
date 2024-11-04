@@ -169,6 +169,12 @@
     </div>
 </div>
 </div>
+
+<script>
+var restrictedWords = {!! (SLANGLANGUAGE) !!};
+</script>
+
+
 @include(view_student.'.chat.layouts.modals')
 @include(view_student.'.chat.layouts.footerLinks')
 

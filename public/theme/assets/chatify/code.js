@@ -13,6 +13,8 @@ var messenger,
   dark_mode,
   messages_page = 1;
 
+  this.restrictedWords = restrictedWords;
+
 const messagesContainer = $(".messenger-messagingView .m-body"),
   messengerTitleDefault = $(".messenger-headTitle").text(),
   messageInputContainer = $(".messenger-sendCard"),
@@ -22,6 +24,8 @@ const messagesContainer = $(".messenger-messagingView .m-body"),
   messengerTheme = $("meta[name=messenger-theme]").attr("content"),
   defaultMessengerColor = $("meta[name=messenger-color]").attr("content"),
   csrfToken = $('meta[name="csrf-token"]').attr("content");
+
+//const r_word = restricted_word;
 
 const getMessengerId = () => $("meta[name=id]").attr("content");
 const setMessengerId = (id) => $("meta[name=id]").attr("content", id);
@@ -503,6 +507,40 @@ function sendMessage() {
   const inputValue = $.trim(messageInput.val());
   if (inputValue.length > 0 || hasFile) {
     const formData = new FormData($("#message-form")[0]);
+
+
+    const messageValue = formData.get('message');//alert(r_word);
+
+            var restrictedWords = this.restrictedWords;
+
+           
+            //var restrictedWords = new Array("kill", "fight", "slap");  
+            var txtInput = messageValue;  
+            var error = 0;
+            var rest_wrod = ''; 
+            for (var i = 0; i < restrictedWords.length; i++) {  
+                var val = restrictedWords[i];  
+                if ((txtInput.toLowerCase()).indexOf(val.toString()) > -1) {
+                    error = error + 1;
+                    if(i > 0)
+                    {
+                      rest_wrod = rest_wrod + ', ' + val; 
+                    }
+                    else
+                    {
+                      rest_wrod = val; 
+                    }
+                    
+                }  
+            }  
+
+            if (error > 0) {
+                var rword = rest_wrod.replace(/^,+/, '');
+                toastr.error('You have entered some restricted words. ( ' + rword + ' )');
+                disableOnLoad(false);
+                return false;  
+            }
+
     formData.append("id", getMessengerId());
     formData.append("temporaryMsgId", tempID);
     formData.append("_token", csrfToken);
@@ -577,6 +615,7 @@ function sendMessage() {
   disableOnLoad(false);
   return false;
 }
+
 
 /**
  *-------------------------------------------------------------

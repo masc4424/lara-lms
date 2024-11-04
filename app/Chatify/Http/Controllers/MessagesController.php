@@ -50,13 +50,12 @@ class MessagesController extends Controller
 
         $view_folder = Chatify::chat_view_folder();
 
-
         $messenger_color = Auth::user()->messenger_color;
         return view($view_folder.'.chat.app', [
             'id' => $id ?? 0,
             'messengerColor' => $messenger_color ? $messenger_color : Chatify::getFallbackColor(),
             'dark_mode' => Auth::user()->dark_mode < 1 ? 'light' : 'dark',
-            'title' => 'Chat',
+            'title' => 'Chat'
         ]);
     }
 

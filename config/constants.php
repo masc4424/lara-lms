@@ -42,5 +42,8 @@ if(!defined('teacher_student_view')) define('teacher_student_view','teacher_stud
 if(!defined('MAX_FILE_UPLOAD_SIZE')) define('MAX_FILE_UPLOAD_SIZE','100'); //100 MB
 
 
+if(!defined('SLANGLANGUAGE')) define('SLANGLANGUAGE',json_encode(array('kill','fight','slap')));
+
+
 
 
