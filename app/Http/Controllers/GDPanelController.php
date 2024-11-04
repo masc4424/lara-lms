@@ -68,16 +68,16 @@ use App\RapaScheduleExamTime;
 
 class GDPanelController extends Controller
 {
-  public function index(Request $request, $rapa_schedule_details_id = null)
+  public function index(Request $request, $ra_scdtls_id = null)
   {
-    $this->data['rapa_schedule_details_id'] = $rapa_schedule_details_id;
+    $this->data['ra_scdtls_id'] = $ra_scdtls_id;
     return view(view_admin . '.testGuard.group_discussions.panel_index', $this->data);
     
   }
 
-  public function create(Request $request, $rapa_schedule_details_id = null)
+  public function create(Request $request, $ra_scdtls_id = null)
   {
-    $this->data['rapa_schedule_details_id'] = $rapa_schedule_details_id;
+    $this->data['ra_scdtls_id'] = $ra_scdtls_id;
     
     if(Auth::User()->client_id == 29) {
         $this->data['teachers'] = User::getUser(Auth::User()->client_id);
@@ -86,7 +86,7 @@ class GDPanelController extends Controller
     }
 
     $examConfiguration = DB::table('adm_mst_examination_configuration')
-        ->where('examination_configuration_id', $rapa_schedule_details_id)
+        ->where('examination_configuration_id', $ra_scdtls_id)
         ->first();
 
     if (!$examConfiguration) {
@@ -132,24 +132,23 @@ class GDPanelController extends Controller
             $examId = ExaminationModel::insertGetId($examData);
 
             foreach ($request->teacher_id as $teacherId) {
-                        DB::table('adm_tran_assign_exam_teacher')->insert([
-                            'examination_id' => $examId,
-                            'teacher_id' => $teacherId,
-                            'client_id' => Auth::user()->client_id,
-                            'created_by' => Auth::user()->id,
-                            'created_at' => now(),
-                        ]);
-                    }
+              DB::table('adm_tran_assign_exam_teacher')->insert([
+                  'examination_id' => $examId,
+                  'teacher_id' => $teacherId,
+                  'client_id' => Auth::user()->client_id,
+                  'created_by' => Auth::user()->id,
+              ]);
+            }
 
-            $timeData = [
-              'client_id' => Auth::user()->client_id,
-              'created_by' => Auth::user()->id,
-              'created_at' => now(),
-              'start_on' => $request->input('start_on'),
-              'end_at' => $request->input('end_at'),
-            ];
-
-            $timeId = RapaScheduleExamTime::insertGetId($timeData);
+            foreach ($request->start_on as $key => $startTime) {
+              DB::table('adm_tran_rapa_schedule_details_exam_time')->insert([
+                  'client_id' => Auth::user()->client_id,
+                  'created_by' => Auth::user()->id,
+                  'start_on' => $startTime,
+                  'end_at' => $request->end_at[$key],
+                  'ra_pa_schedule_details_id' => $ra_scdtls_id,
+              ]);
+            }
 
             DB::commit();
 
@@ -157,11 +156,11 @@ class GDPanelController extends Controller
             return response()->json([
                 'status' => 'true',
                 'success' => 'Panel added successfully',
-                'redirect_url' => route('testGuard.gd.panel', ['rapa_schedule_details_id' => $rapa_schedule_details_id]),
+                'redirect_url' => route('testGuard.gd.panel', ['ra_scdtls_id' => $ra_scdtls_id]),
                 'panel_name' => $panelName,
             ]);
         } catch (\Throwable $e) {
-          // dd($e);
+          dd($e);
             DB::rollback();
             \Log::error('Error in addPanel method: ' . $e->getMessage());
             return response()->json(['error' => 'An error occurred while adding the panel.']);
