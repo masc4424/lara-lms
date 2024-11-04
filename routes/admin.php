@@ -656,6 +656,7 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
 
             Route::prefix('group_discussions')->group(function (){
                 Route::any('/create/{rapa_sc_id}/{rapa_scdetails_id}/{type}','GDController@create')->name('testGuard.gd.create');
+                Route::any('/edit/{rapa_sc_id}/{rapa_scdetails_id}/{exam_config_id}/{type}','GDController@edit')->name('testGuard.gd.edit');
 
                 Route::prefix('rubric')->group(function (){
                     Route::get('/{rapa_schedule_details_id}','GDController@rubric')->name('testGuard.gd.rubric');
@@ -672,6 +673,8 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
                     Route::get('/','GDController@exam_report_index')->name('gd_reports');
                     Route::get('/student_exam_report','GDController@student_exam_report')->name('gd_reports.student_exam_report');
                 });
+
+                Route::any('/edit/{rapa_sc_id}/{rapa_scdetails_id}/{exam_config_id}/{type}','GDController@edit')->name('testGuard.gd.edit');
             });
 
             Route::prefix('personal_interview')->group(function (){
@@ -692,6 +695,8 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
                     Route::get('/student_exam_report','PersonalInterviewController@student_exam_report')->name('personal_interview.post_exam_reports.student_exam_report');
                     Route::get('/student_exam_report_files','PersonalInterviewController@student_exam_report_files')->name('personal_interview.post_exam_reports.student_exam_report_files');
                 });
+
+                Route::any('/edit/{rapa_sc_id}/{rapa_scdetails_id}/{exam_config_id}/{type}','PersonalInterviewController@pi_edit')->name('testGuard.personal_interview.pi_edit');
 
             });
         });
