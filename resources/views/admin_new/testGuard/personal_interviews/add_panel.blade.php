@@ -66,7 +66,7 @@
                 <input type="text" id="location" name="location" class="form-control" placeholder="Eg : Room no. 07, first floor">
               </div>
 
-              {{-- <div class="col-md-12">
+              <div class="col-md-12">
                 <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4">
                   <h5>{{__('adminstaticword.Schedules')}}</h5>
                   <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light mt-3" data-action="{{route('testGuard.exam_series.slots.create',['exam_xonfig_id' => 1])}}">
@@ -82,40 +82,30 @@
               <div class="border border-label-light mb-3 mt-3 rounded-3 border-3">
                 <div class="row">
                   <i class="d-flex justify-content-end mt-2 ti ti-x"></i>
-                  <div class="col-md-4">
+                  
+                  <div class="col-md-6">
                     <div class="col mb-3">
                       <div class="form-group">
-                        <label class="form-label" for="start_time">Date</label>
-                        <div class="input-group datepicker-disable-past end-datepicker" id="datepickerEnd">
-                          <input type="text" id="start_time" name="start_time" class="form-control" placeholder="DD-MM-YYYY" value="{{isset($row) ? date('d-m-Y', strtotime($row->expires_on)) : ''}}" autocomplete="off" data-input>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div class="col-md-4">
-                    <div class="col mb-3">
-                      <div class="form-group">
-                        <label class="form-label" for="start_time">Start Time</label>
+                        <label class="form-label" for="start_on">Start Date and Time</label>
                         <div class="input-group">
-                          <input type="text" name="start_time" value="" class="form-control timepicker" placeholder="00:00" required>
+                          <input type="date" name="start_on" value="" class="form-control " placeholder="00:00" required>
                         </div>
                       </div>
                     </div>
                   </div>
 
-                  <div class="col-md-4">
+                  <div class="col-md-6">
                       <div class="col mb-3">
                         <div class="form-group">
-                          <label class="form-label" for="end_at">End Time</label>
+                          <label class="form-label" for="end_at">End Date and Time</label>
                             <div class="input-group">
-                              <input type="text" name="end_at" value="" class="form-control timepicker" placeholder="00:00" required>
+                              <input type="date" name="end_at" value="" class="form-control " placeholder="00:00" required>
                             </div>
                         </div>
                       </div>
                   </div>      
                 </div>
-              </div> --}}
+              </div>
             </div>
           </div>
         </div>
