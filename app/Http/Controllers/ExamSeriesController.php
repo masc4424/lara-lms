@@ -5086,7 +5086,8 @@ ON
         'rpa_ra_type' => $request->input('rpa_ra_type'),
         'rapa_exam_type_id' => $request->input('rapa_exam_type_id'),
         'client_id' => Auth::user()->client_id,
-        'created_by' => Auth::user()->id
+        'created_by' => Auth::user()->id,
+        'name' => $request->input('rapa_schedule_name')
       );
 
         DB::beginTransaction();

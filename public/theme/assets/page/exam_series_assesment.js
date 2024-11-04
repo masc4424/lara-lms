@@ -312,5 +312,13 @@ $(function () {
         fetchRapaAssesment(url, type);
     });
 
+    $(document).on('change', '#rapa_exam_type_id', function(e){
+        const selectedText = $(this).find('option:selected').text();
+        console.log(selectedText);
+        $('#rapa_schedule_name').val(selectedText);
+    });
+
+
+
 
 });
