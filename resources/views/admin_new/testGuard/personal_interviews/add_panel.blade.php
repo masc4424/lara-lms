@@ -87,8 +87,9 @@
                     <div class="col mb-3">
                       <div class="form-group">
                         <label class="form-label" for="start_on">Start Date and Time</label>
-                        <div class="input-group">
-                          <input type="date" name="start_on" value="" class="form-control " placeholder="00:00" required>
+                        <div class="input-group has-end-datetimepicker datetimepicker datepicker-disable-past" id="datepickerEnd">
+                          <input type="text" id="start_on" name="start_on" class="form-control datepicker" placeholder="00:00" value="{{isset($row) ? date('d-m-Y H:i:s', strtotime($row->start_on)) : ''}}" autocomplete="off" data-input>
+                          <span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span>
                         </div>
                       </div>
                     </div>
@@ -98,12 +99,13 @@
                       <div class="col mb-3">
                         <div class="form-group">
                           <label class="form-label" for="end_at">End Date and Time</label>
-                            <div class="input-group">
-                              <input type="date" name="end_at" value="" class="form-control " placeholder="00:00" required>
-                            </div>
+                          <div class="input-group has-end-datetimepicker datetimepicker datepicker-disable-past" id="datepickerEnd">
+                            <input type="text" id="end_at" name="end_at" class="form-control datepicker" placeholder="00:00" value="{{isset($row) ? date('d-m-Y H:i:s', strtotime($row->end_at)) : ''}}" autocomplete="off" data-input>
+                            <span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span>
+                          </div>
                         </div>
                       </div>
-                  </div>      
+                  </div>       
                 </div>
               </div>
             </div>
