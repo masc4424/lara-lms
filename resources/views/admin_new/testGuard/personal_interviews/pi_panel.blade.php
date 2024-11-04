@@ -27,7 +27,7 @@
         <h5 class="mb-1">Panels</h5>
         <h6>PI (Personal Interview) - RPA, Online</h6>
       </div>
-      <a href="{{ route('testGuard.personal_interview.addpanel', ['rapa_schedule_details_id' => 41]) }}" class="btn btn-primary waves-effect waves-light ms-auto" data-action="{{ route('testGuard.personal_interview.addpanel', ['rapa_schedule_details_id' => 41]) }}">
+      <a href="{{ route('testGuard.personal_interview.addpanel', ['ra_scdtls_id' => 41]) }}" class="btn btn-primary waves-effect waves-light ms-auto" data-action="{{ route('testGuard.personal_interview.addpanel', ['ra_scdtls_id' => 41]) }}">
         <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.Add") }} {{ __("adminstaticword.panel") }}
       </a>
     </div>
