@@ -35,6 +35,7 @@ use App\Batch;
 use App\User;
 
 use App\ExaminationModel;
+use App\RapaScheduleExamTime;
 use App\ExaminationConfigurationModel;
 use App\ExaminationConfigurationDetailsModel;
 use App\AssignExamStudentModel;
@@ -579,6 +580,8 @@ public function addpanel(Request $request, $rapa_schedule_details_id = null)
         $validator = Validator::make($request->all(), [
             'teacher_id' => 'required|array',
             'location' => 'required|string|max:255',
+            'start_on' => 'required',
+            'end_at' => 'required',
         ]);
 
         if ($validator->fails()) {
@@ -586,7 +589,6 @@ public function addpanel(Request $request, $rapa_schedule_details_id = null)
             return response()->json(['errors' => $validator->errors()->all()]);
         }
 
-        // Fetch the last set_name_id to determine the next panel name
         $lastSet = DB::table('adm_tran_examination')
             ->where('exam_configuration_id', $exam_configuration_id)
             ->orderByDesc('set_name_id')
@@ -605,9 +607,30 @@ public function addpanel(Request $request, $rapa_schedule_details_id = null)
                 'client_id' => Auth::user()->client_id,
                 'created_by' => Auth::user()->id,
                 'exam_configuration_id' => $exam_configuration_id,
+                'examination_name_id' => 101,
             ];
 
-            ExaminationModel::insertGetId($examData);
+            $examId = ExaminationModel::insertGetId($examData);
+
+            foreach ($request->teacher_id as $teacherId) {
+                        DB::table('adm_tran_assign_exam_teacher')->insert([
+                            'examination_id' => $examId,
+                            'teacher_id' => $teacherId,
+                            'client_id' => Auth::user()->client_id,
+                            'created_by' => Auth::user()->id,
+                            'created_at' => now(),
+                        ]);
+                    }
+
+            $timeData = [
+              'client_id' => Auth::user()->client_id,
+              'created_by' => Auth::user()->id,
+              'created_at' => now(),
+              'start_on' => $request->input('start_on'),
+              'end_at' => $request->input('end_at'),
+            ];
+
+            $timeId = RapaScheduleExamTime::insertGetId($timeData);
 
             DB::commit();
 
