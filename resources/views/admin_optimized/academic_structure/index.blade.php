@@ -1,10 +1,14 @@
-@extends(view_admin.'/layouts.master')
+@extends(theme_admin.'/layouts.master')
 @section('breadcrumbs')
 <li class="breadcrumb-item">
   <a href="javascript:void(0);" class="text-black">Account Management</a>
 </li>
 @endsection
 @section('title', __('adminstaticword.Accounts'))
+@section('stylesheets')
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/sweetalert2/sweetalert2.min.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/select2/select2.min.css")}}' />
+@endsection
 @section('body')
 <style>
 .accordion-button::before {
@@ -55,9 +59,13 @@
   {!! $account_hierarchy !!}
 </div>
 @endsection
+@section('scriptsLib')
+  <script src='{{asset(theme."assets/vendor/libs/select2/select2.min.js")}}'></script>
+  <script src='{{asset(theme."assets/vendor/libs/sweetalert2/sweetalert2.min.js")}}'></script>
+@endsection
 @section('scripts')
-<script>
-  var accountURL = '{{route("academic_structure.group.index")}}';
-</script>
-<script src='{{asset(theme."assets/page/academic_structure.js?v=".time())}}'></script>
+  <script>
+    var accountURL = '{{route("academic_structure.group.index")}}';
+  </script>
+  <script src='{{asset(theme."assets/page/academic_structure.js?v=".RELEASE_VERSION)}}'></script>
 @endsection
