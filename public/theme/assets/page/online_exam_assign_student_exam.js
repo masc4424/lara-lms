@@ -1,45 +1,13 @@
 'use strict';
 
-//Datatable
 $(function () {
+
   var dt_ajax_table1 = '.datatables-ajax-1';
   var dt_ajax_table2 = '.datatables-ajax-2';
-
-  if($(dt_ajax_table1).length>0) {
+  
+  if (dt_ajax_table1.length) {
     var config1 = {
       url: ajaxUrl,
-      language: {
-        searchPlaceholder: "Search "+page.toLowerCase()+" here",
-      },
-      columns: [
-        {data: 'id', name: 'id', width: '5%'},
-        {data: 'fname', name: 'fname', width: '30%'},
-        {data: 'email', name: 'email', width: '40%'},
-        {data: 'identification_number', name: 'identification_number', width: '25%'},
-      ],
-      columnDefs: [
-        {
-          targets: 0,
-          searchable: false,
-          orderable: false,
-          render: function (data, type, full, meta) {
-            return '<input type="checkbox" class="dt-checkboxes form-check-input" name="student_id[]" data-tab="#nav-new-assign" value="'+data+'">';
-          },
-          checkboxes: {
-            selectRow: false,
-            selectAllRender: '<input type="checkbox" class="form-check-input" data-tab="#nav-new-assign">'
-          }
-        },   
-      ],
-      order: [],
-      select:{
-        style:"multi",
-        selector: 'td:first-child .dt-checkboxes'
-      },
-    };
-
-    var config2 = {
-      url: ajaxUrl2,
       language: {
         searchPlaceholder: "Search "+page.toLowerCase()+" here",
       },
@@ -58,14 +26,49 @@ $(function () {
           searchable: false,
           orderable: false,
           render: function (data, type, full, meta) {
-            return '<input type="checkbox" class="dt-checkboxes form-check-input" name="" data-tab="#nav-new-assign" value="'+data+'">';
+            return '<input type="checkbox" class="dt-checkboxes form-check-input" name="assign_exam_student_id[]" data-tab="#nav-assigned-student" value="'+data+'">';
+          },
+          checkboxes: {
+            selectRow: false,
+            selectAllRender: '<input type="checkbox" class="form-check-input" data-tab="#nav-assigned-student">'
+          }
+        },
+        { 
+          targets: 3, 
+          orderable:  false,
+        }
+      ],
+      order: [],
+      select: {
+        style: 'multi',
+        selector: 'td:first-child .dt-checkboxes'
+      }
+    };
+     var config2 = {
+      url: ajaxUrl2,
+      language: {
+        searchPlaceholder: "Search "+page.toLowerCase()+" here",
+      },
+      columns: [
+        {data: 'id', name: 'id', width: '5%'},
+        {data: 'fname', name: 'fname', width: '30%'},
+        {data: 'email', name: 'email', width: '40%'},
+        {data: 'identification_number', name: 'identification_number', width: '25%'},
+      ],
+      columnDefs  : [
+        {
+          // For Checkboxes
+          targets: 0,
+          searchable: false,
+          orderable: false,
+          render: function (data, type, full, meta) {
+            return '<input type="checkbox" class="dt-checkboxes form-check-input" name="student_id[]" data-tab="#nav-new-assign" value="'+data+'">';
           },
           checkboxes: {
             selectRow: false,
             selectAllRender: '<input type="checkbox" class="form-check-input" data-tab="#nav-new-assign">'
           }
         },
-        
         { 
           targets: 3, 
           orderable:  false,
@@ -87,13 +90,10 @@ $(function () {
     {
       loadDT(dt_ajax_table2, config2);
     }
-  }
-  loadSelect2();
-  loadDatePicker();
 
-  if($("#academic_struct_id").val()) {
-    $("#academic_struct_id").change();
+    
   }
+
 
   // Get Form
   $(document).on('click', '.form-open', function () {
@@ -131,11 +131,51 @@ $(function () {
     });
   });
 
+  $('button[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
+    var table = $(e.target).data("table")
+    var currentTab = $(e.target).data("bs-target");
+    if(table==2) {
+      loadDT(dt_ajax_table2, config2);
+    } else {
+      loadDT(dt_ajax_table1, config1);
+    }
+    btnEnableDisable(currentTab);
+  });
+
+  $(document).on('click', '#assign_student_search', function() {
+
+    config1.data = {
+      //term_id : $('#term_id').val(),
+      course_id : $('#assign_student_course_id').val(),
+      section_id : $('#assign_student_section_id').val(),
+      section_id2 : $('#assign_student_section_id2').val(),
+      section_id3 : $('#assign_student_section_id3').val(),
+      //course_type : $('#course_type').val(),
+      datatable:true
+    };
+    loadDT(dt_ajax_table1, config1);
+  });
+
+  $(document).on('click', '#search', function() {
+
+    config2.data = {
+      //term_id : $('#term_id').val(),
+      course_id : $('#course_id').val(),
+      section_id : $('#section_id').val(),
+      section_id2 : $('#section_id2').val(),
+      section_id3 : $('#section_id3').val(),
+      //course_type : $('#course_type').val(),
+      datatable:true
+    };
+    loadDT(dt_ajax_table2, config2);
+  });
+
+
+
   // Change Status
   $(document).on('click', '.change-status', function() {
     var id = $(this).data('id');
     var status = $(this).data('inverse-status');
-    var ajaxUpdateStatusUrl = $(this).data('action');
     if(id && status)
     {
       $.ajax({
@@ -172,48 +212,6 @@ $(function () {
     $('.dataTables_filter .form-control').removeClass('form-control-sm');
     $('.dataTables_length .form-select').removeClass('form-select-sm');
   }, 200);
-
-  // validation
-  $.validator.setDefaults({
-    submitHandler: function(form,event){
-      return true;
-    }
-  });
-  $('#validation-form').validate({
-    rules: {
-      name: {
-        required: true,
-      },
-      publish_on: {
-        required: true,
-      },
-      expires_on: {
-        required: true,
-      },
-    },
-    messages: {
-      name: {
-        required: "Please enter title",
-      },
-      publish_on: {
-        required: "Please choose publish date",
-      },
-      expires_on: {
-        required: "Please choose expiry date",
-      },
-    },
-    errorElement: 'span',
-    errorPlacement: function (error, element) {
-      error.addClass('invalid-feedback');
-      element.closest('.form-group').append(error);
-    },
-    highlight: function (element, errorClass, validClass) {
-      $(element).addClass('is-invalid');
-    },
-    unhighlight: function (element, errorClass, validClass) {
-      $(element).removeClass('is-invalid');
-    }
-  });
 
   $(document).on('submit', '.form-delete', function(event) {
     event.preventDefault();
@@ -260,23 +258,89 @@ $(function () {
       }
     });    
   });
+});
+loadSelect2();
 
-  $(document).on('change', '#sort_by', function() {
-    config.data = {
-      sortby: $(this).val(),
-      datatable:true
-    };
-    loadDT(dt_ajax_table, config);
+// get courses by term
+$(function () {
+  $(document).on('change', '.term', function() {
+    var termId = $(this).attr('id');
+    var termValue = $(this).val();
+    if(termValue)
+    {
+      $.ajax({
+        headers: {
+        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+        },
+        type:"get",
+        url: "/course-mgt/get-courses/"+termValue,
+        dataType : "json",
+        success:function(data){ 
+          $('.course[data-ref-id="'+termId+'"]').select2({
+            data: data
+          });
+        },
+        error: function(XMLHttpRequest, textStatus, errorThrown) {
+          console.log(XMLHttpRequest);
+        }
+      });
+    }
+    else
+    {
+      $('.course[data-ref-id="'+termId+'"]').empty();
+    }
+    
   })
+});
 
-  $('#assignStudent').prop('disabled', true).removeClass('btn-primary');
+$(document).on('change','.form-check-input', function() {
+  var currentTab = $(this).data('tab');
+  btnEnableDisable(currentTab);
+})
 
-  $(document).on('change', '.dt-checkboxes', function () {
-    if ($('.dt-checkboxes:checked').length > 0) {
-      $('#assignStudent').prop('disabled', false).addClass('btn-primary');
-    } else {
-      $('#assignStudent').prop('disabled', true).removeClass('btn-primary');
+function btnEnableDisable(currentTab)
+{
+  if($(currentTab).find('input.dt-checkboxes:checked').length>0) {
+    if($(currentTab).find('button').hasClass('btn-secondary')) {
+      $(currentTab).find('button').removeClass('btn-secondary').addClass('btn-primary');
+    }
+    $(currentTab).find('button').prop('disabled', false);
+  } else {
+    if($(currentTab).find('button').hasClass('btn-primary')) {
+      $(currentTab).find('button').removeClass('btn-primary').addClass('btn-secondary');
+    }
+    $(currentTab).find('button').prop('disabled', true);
+  }
+}
+
+// validation
+$(function () {
+  $.validator.setDefaults({
+    submitHandler: function () {
+      return true
     }
   });
-
+  $('#validation-form').validate({
+    rules: {
+      name: {
+        required: true,
+      },
+    },
+    messages: {
+      name: {
+        required: "Please enter program title",
+      },
+    },
+    errorElement: 'span',
+    errorPlacement: function (error, element) {
+      error.addClass('invalid-feedback');
+      element.closest('.form-group').append(error);
+    },
+    highlight: function (element, errorClass, validClass) {
+      $(element).addClass('is-invalid');
+    },
+    unhighlight: function (element, errorClass, validClass) {
+      $(element).removeClass('is-invalid');
+    }
+  });
 });

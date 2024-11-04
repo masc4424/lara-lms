@@ -667,7 +667,12 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
                 });
 
                 Route::get('/student_list','GDController@student_list')->name('testGuard.gd.student_list');
-                Route::get('/panel','GDController@panel')->name('testGuard.gd.panel');
+
+                Route::prefix('panel')->group(function (){
+                    Route::get('/{ra_scdtls_id}','GDPanelController@index')->name('testGuard.gd.panel');
+                    Route::get('/create','GDPanelController@create')->name('testGuard.gd.panel_create');
+                });
+
                 Route::any('/student','GDController@student')->name('testGuard.gd.student');
 
                 Route::prefix('gd_reports')->group(function (){
