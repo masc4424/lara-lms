@@ -71,8 +71,31 @@ class GDPanelController extends Controller
   public function index(Request $request, $ra_scdtls_id = null)
   {
     $this->data['ra_scdtls_id'] = $ra_scdtls_id;
+
+    $scheduleDetails = DB::table('adm_tran_rapa_schedule_details as sd')
+        ->join('adm_tran_rapa_schedule_details_exam_time as et', 'sd.ra_pa_schedule_details_id', '=', 'et.ra_pa_schedule_details_id')
+        ->where('sd.ra_pa_schedule_details_id', $ra_scdtls_id)
+        ->select('et.start_on', 'et.end_at')
+        ->get();
+
+    $formattedDetailsHtml = '';
+
+    foreach ($scheduleDetails as $scheduleDetail) {
+        $startDate = \Carbon\Carbon::parse($scheduleDetail->start_on)->format('d/m/Y');
+        $endDate = \Carbon\Carbon::parse($scheduleDetail->end_at)->format('d/m/Y');
+        $startTime = \Carbon\Carbon::parse($scheduleDetail->start_on)->format('h:iA');
+        $endTime = \Carbon\Carbon::parse($scheduleDetail->end_at)->format('h:iA');
+
+        $formattedDetailsHtml .= '
+            <div class="col-md-3 border border-label-light mt-1 rounded-3 border-3 w-auto p-3 h-px-100">
+                <p><b>' . $startDate . ' - ' . $endDate . '</b></p>
+                <p>' . $startTime . ' - ' . $endTime . '</p>
+            </div>';
+    }
+
+    $this->data['scheduleDetails'] = $formattedDetailsHtml;
+
     return view(view_admin . '.testGuard.group_discussions.panel_index', $this->data);
-    
   }
 
   public function create(Request $request, $ra_scdtls_id = null)
@@ -144,14 +167,13 @@ class GDPanelController extends Controller
               DB::table('adm_tran_rapa_schedule_details_exam_time')->insert([
                   'client_id' => Auth::user()->client_id,
                   'created_by' => Auth::user()->id,
-                  'start_on' => $startTime,
-                  'end_at' => $request->end_at[$key],
+                  'start_on' => Carbon::parse($startTime),
+                  'end_at' => Carbon::parse($request->end_at[$key]),
                   'ra_pa_schedule_details_id' => $ra_scdtls_id,
-              ]);
-            }
-
+            ]);
+          }
+          
             DB::commit();
-
             
             return response()->json([
                 'status' => 'true',

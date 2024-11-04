@@ -40,7 +40,7 @@
   <div class="accordion stick-top mt-xxl-n3" id="accordionStyle">      
     <div class="accordion-item card active">
       <div class="accordion-header d-flex align-items-center justify-content-between p-3">
-        <h5>{{ __("adminstaticword.panel") }} 2</h5>
+        <h5>{{ __("adminstaticword.panel") }} 1</h5>
         <div class="d-flex align-items-center gap-2 ms-auto">
           <a href="{{ route('testGuard.gd.student') }}" class="btn btn-label-primary waves-effect">View Students</a>
           <i class="text-black ti ti-pencil ti-sm"></i>
@@ -64,26 +64,8 @@
 
           <label for="type">SCHEDULES</label>
           <div class="row d-flex gap-3 px-3">
-            <div class="col-md-3 border border-label-light mt-1 rounded-3 border-3 w-px-200 p-3 h-px-100">
-              <p><b>24/03/2025</b></p>
-              <p>9:00AM - 12:00PM</p>
-            </div>
-            <div class="col-md-3 border border-label-light mt-1 rounded-3 border-3 w-px-200 p-3 h-px-100">
-              <p><b>24/03/2025</b></p>
-              <p>9:00AM - 12:00PM</p>
-            </div>
-            <div class="col-md-3 border border-label-light mt-1 rounded-3 border-3 w-px-200 p-3 h-px-100">
-              <p><b>24/03/2025</b></p>
-              <p>9:00AM - 12:00PM</p>
-            </div>
-            <div class="col-md-3 border border-label-light mt-1 rounded-3 border-3 w-px-200 p-3 h-px-100">
-              <p><b>24/03/2025</b></p>
-              <p>9:00AM - 12:00PM</p>
-            </div>
-            <div class="col-md-3 border border-label-light mt-1 rounded-3 border-3 w-px-200 p-3 h-px-100">
-              <p><b>24/03/2025</b></p>
-              <p>9:00AM - 12:00PM</p>
-            </div>
+          {!! $scheduleDetails !!}
+            
           </div>
         </div>
       </div>
