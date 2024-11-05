@@ -67,12 +67,12 @@
                 <input type="text" id="location" name="location" class="form-control" value="{{ $exam->instruction ?? '' }}" placeholder="Eg: Room no. 07, first floor">
               </div>
 
-              <div class="col-md-12">
+              <div class="col-md-12 mt-1">
                 <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4">
                   <h5>{{__('adminstaticword.Schedules')}}</h5>
-                  <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light mt-3" data-action="">
+                  {{-- <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light mt-3" data-action="">
                     <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.Schedules") }}
-                  </a>
+                  </a> --}}
                 </div>
                 <div class="d-flex align-items-center">
                   <i class="ti ti-info-circle me-2"></i>
@@ -89,7 +89,7 @@
                       <div class="form-group">
                         <label class="form-label" for="start_on">Start Date and Time</label>
                         <div class="input-group has-end-datetimepicker datetimepicker datepicker-disable-past" id="datepickerStart">
-                          <input type="text" id="start_on" name="start_on" class="form-control datepicker" placeholder="00:00" value="{{ isset($timeData->first()->start_on) ? date('d-m-Y H:i:s', strtotime($timeData->first()->start_on)) : '' }}" autocomplete="off" data-input>
+                          <input type="text" id="start_on" name="start_on[]" class="form-control datepicker" placeholder="00:00" value="{{ isset($timeData->first()->start_on) ? date('d-m-Y H:i:s', strtotime($timeData->first()->start_on)) : '' }}" autocomplete="off" data-input>
                           <span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span>
                         </div>
                       </div>
@@ -101,7 +101,7 @@
                         <div class="form-group">
                           <label class="form-label" for="end_at">End Date and Time</label>
                           <div class="input-group has-end-datetimepicker datetimepicker datepicker-disable-past" id="datepickerEnd">
-                            <input type="text" id="end_at" name="end_at" class="form-control datepicker" placeholder="00:00" value="{{ isset($timeData->first()->end_at) ? date('d-m-Y H:i:s', strtotime($timeData->first()->end_at)) : '' }}" autocomplete="off" data-input>
+                            <input type="text" id="end_at" name="end_at[]" class="form-control datepicker" placeholder="00:00" value="{{ isset($timeData->first()->end_at) ? date('d-m-Y H:i:s', strtotime($timeData->first()->end_at)) : '' }}" autocomplete="off" data-input>
                             <span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span>
                           </div>
                         </div>
