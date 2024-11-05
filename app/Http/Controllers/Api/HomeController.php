@@ -161,13 +161,17 @@ class HomeController extends BaseController
 			$limit = $request->has('limit') ? $request->get('limit') : 5;
 			$keyword = NULL;
 			$isComplete = $request->has('isComplete') ? $request->get('isComplete') : 'no';
-      $isForToday = 'yes'; //$request->has('isForToday') ? $request->get('isForToday') : 'no'; As discussed with Abir. code is commented
+      $isForToday = $request->has('isForToday') ? $request->get('isForToday') : 'yes';
 			$result = RoutineModel::getClassDetails(Auth::user()->id, Auth::user()->user_type_mobile, $termId, $semesterId, $programId, $page, $limit, $keyword, $isComplete, $isForToday);
-			$this->data = array();
+      $this->data['today_total_class'] = $result['total_record'];
+      if($result['total_record']==0)
+      {
+        $result = RoutineModel::getClassDetails(Auth::user()->id, Auth::user()->user_type_mobile, $termId, $semesterId, $programId, $page, 3, $keyword, 'no', 'no');
+      }
 			foreach($result['classes'] as $class)
 			{
 				$teacher_image = (!empty($class->teacher_image) && ImageHelper::file_exists_check('profile_img/'.$class->teacher_image)) ? AWS_PATH_SHOW.'/profile_img/'.$class->teacher_image : NULL;
-				$this->data[] = array(
+				$this->data['classes'][] = array(
 					"termId" => (int)$class->term_id,
 					"termName" => $class->term_name,
 					"class_id" => (int)$class->routine_id,

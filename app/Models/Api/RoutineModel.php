@@ -13,10 +13,7 @@ class RoutineModel extends Model
       // Get the current date and time
       $currentDate = Carbon::now()->toDateString();
       $currentTime = Carbon::now()->toTimeString();
-      $data['total_record'] = 0;
-      $data['classDetails'] = array();
-
-        
+      $data['total_record'] = 0;  
       if($user_type=='s') 
       {
         $classes =  DB::table('adm_tran_routine as routine')
