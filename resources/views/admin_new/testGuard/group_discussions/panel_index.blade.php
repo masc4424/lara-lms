@@ -41,7 +41,7 @@
 
 <div class="col-md">
   <div class="accordion stick-top mt-xxl-n3" id="accordionStyle">      
-    <div class="accordion-item card active">
+    <div class="accordion-item card active mb-5">
       <div class="accordion-header d-flex align-items-center justify-content-between p-3">
         <h5>{{$value['name']}}</h5>
         <div class="d-flex align-items-center gap-2 ms-auto">
@@ -63,16 +63,21 @@
       <div id="accordionStyle-inner-" class="accordion-collapse accordion-inner-show" data-bs-parent="#accordionStyle" style="">
         <div class="accordion-body">
           <label for="type">MEMBERS</label>
-          @foreach($value['teachers'] as $key_t => $value_t)
-          <div class="d-flex col-md-3 border border-label-light mb-3 mt-1 rounded-3 border-3 w-px-200 ">
-            <a class="nav-link dropdown-toggle hide-arrow mx-2 mt-2" href="javascript:void(0);" data-bs-toggle="dropdown">
-              <div class="avatar">
-                <img src="http://127.0.0.1:8000/lms_media/profile_img/1727927816.png" alt="" class="rounded-circle">
+          <div class="row">
+            @foreach($value['teachers'] as $key_t => $value_t)
+              <div class="col-md-2 mb-3 mt-1">
+                <div class="d-flex border border-label-light rounded-3 border-3 w-px-200">
+                  <a class="nav-link dropdown-toggle hide-arrow mx-2 mt-2" href="javascript:void(0);" data-bs-toggle="dropdown">
+                    <div class="avatar">
+                      <img src="http://127.0.0.1:8000/lms_media/profile_img/1727927816.png" alt="" class="rounded-circle">
+                    </div>
+                  </a>
+                  <p class="mt-3">Teacher Name 01</p>
+                </div>
               </div>
-            </a>
-            <p class="mt-3">Teacher Name 01</p>
+            @endforeach
           </div>
-          @endforeach
+
 
           <label for="type">SCHEDULES</label>
           <div class="row d-flex gap-3 px-3">

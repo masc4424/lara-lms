@@ -59,37 +59,35 @@
             </button>
           </form>
         </div>
-        <button type="button" class="accordion-button w-px-14" data-bs-toggle="collapse" data-bs-target="#accordionStyle-inner-" aria-expanded="true" aria-expanded="false">
-        </button>  
+        <!-- <button type="button" class="accordion-button w-px-14" data-bs-toggle="collapse" data-bs-target="#accordionStyle-inner-" aria-expanded="true" aria-expanded="false">
+        </button>   -->
       </div>
 
       <div id="accordionStyle-inner-" class="accordion-collapse accordion-inner-show" data-bs-parent="#accordionStyle" style="">
-        <div class="accordion-body d-flex">
+        <div class="accordion-body">
           <label for="type">MEMBERS</label>
-          <br>
-
-          @foreach($value['teachers'] as $key_t => $value_t)
-          <div class="d-flex col-md-3 border border-label-light mb-3 mt-1 rounded-3 border-3 w-px-200 ">
-            <a class="nav-link dropdown-toggle hide-arrow mx-2 mt-2" href="javascript:void(0);" data-bs-toggle="dropdown">
-              <div class="avatar">
-                <img src="http://127.0.0.1:8000/lms_media/profile_img/1727927816.png" alt="" class="rounded-circle">
+          <div class="row">
+            @foreach($value['teachers'] as $key_t => $value_t)
+            <div class="col-md-2 mb-3 mt-1">
+              <div class="d-flex col-md-3 border border-label-light mb-3 mt-1 rounded-3 border-3 w-px-200 ">
+                <a class="nav-link dropdown-toggle hide-arrow mx-2 mt-2" href="javascript:void(0);" data-bs-toggle="dropdown">
+                  <div class="avatar">
+                    <img src="http://127.0.0.1:8000/lms_media/profile_img/1727927816.png" alt="" class="rounded-circle">
+                  </div>
+                </a>
+                <p class="mt-3">Teacher Name 01</p>
               </div>
-            </a>
-            <p class="mt-3">Teacher Name 01</p>
+            </div>
+            @endforeach
           </div>
-          @endforeach
 
           <label for="type">SCHEDULES</label>
           <div class="row d-flex gap-3 px-3">
             @foreach($value['schedules'] as $key_s => $value_s)
-
             <div class="col-md-3 border border-label-light mt-1 rounded-3 border-3 w-auto p-3 h-px-100">
-                <p><b>{{$value_s['start_on']}} - {{$value_s['end_at']}}</b></p>
-          
+              <p><b>{{$value_s['start_on']}} - {{$value_s['end_at']}}</b></p>
             </div>
             @endforeach
-          
-            
           </div>
         </div>
       </div>
