@@ -68,16 +68,38 @@
           <label for="type">MEMBERS</label>
           <div class="row">
             @foreach($value['teachers'] as $key_t => $value_t)
-            <div class="col-md-2 mb-3 mt-1">
-              <div class="d-flex col-md-3 border border-label-light mb-3 mt-1 rounded-3 border-3 w-px-200 ">
-                <a class="nav-link dropdown-toggle hide-arrow mx-2 mt-2" href="javascript:void(0);" data-bs-toggle="dropdown">
-                  <div class="avatar">
-                    <img src="http://127.0.0.1:8000/lms_media/profile_img/1727927816.png" alt="" class="rounded-circle">
-                  </div>
-                </a>
-                <p class="mt-3">Teacher Name 01</p>
+              <div class="col-md-2 mb-3 mt-1 w-auto">
+                <div class="d-flex col-md-3 border border-label-light mb-3 mt-1 rounded-3 border-3 w-px-200">
+                  <a class="nav-link dropdown-toggle hide-arrow mx-2 mt-2" href="javascript:void(0);" data-bs-toggle="dropdown">
+                    <div class="avatar">
+                      @php
+                          // Extract the profile image and teacher name
+                          $profileImg = $value_t['profile_img'] ?? null;
+                          $instructorName = $value_t['teacher_name'] ?? 'User';
+                          
+                      @endphp
+
+                      @if($profileImg && ImageHelper::file_exists_check('profile_img/' . $profileImg))
+                          @php
+                              $imagePath = AWS_PATH_SHOW . '/profile_img/' . $profileImg;
+                          @endphp
+                          <div class="avatar avatar-sm" data-bs-toggle="tooltip" data-popup="tooltip-custom" data-bs-placement="top" aria-label="{{ $instructorName }}" data-bs-original-title="{{ $instructorName }}">
+                              <img src="{{ $imagePath }}" alt="Avatar" class="rounded-circle pull-up">
+                          </div>
+                      @else
+                          @php
+                              $shortName = strtoupper(substr($instructorName, 0, 1));
+                              $imagePath = default_user_profile_image($shortName, "rounded-circle pull-up");
+                          @endphp
+                          <div class="avatar avatar-sm" data-bs-toggle="tooltip" data-popup="tooltip-custom" data-bs-placement="top" aria-label="{{ $instructorName }}" data-bs-original-title="{{ $instructorName }}">
+                              {!! $imagePath !!}
+                          </div>
+                      @endif
+                    </div>
+                  </a>
+                  <p class="mt-3">{{ $instructorName }}</p>
+                </div>
               </div>
-            </div>
             @endforeach
           </div>
 

@@ -99,8 +99,8 @@ if($value->examination_configuration_id){
 				<!-- Dropdown Menu -->
 				<ul class="dropdown-menu" aria-labelledby="dropdownMenuButton">
 					<li><a class="dropdown-item" href="{{$pi_url}}">{{$assignment_text}}</a></li>
+					<li><a class="dropdown-item" href="{{$assesment_generate_url}}">Generate</a></li>
 					<li><a class="dropdown-item" href="">View Report</a></li>
-					<li><a class="dropdown-item" href="#">Publish Result</a></li>
 				</ul>
 			</div>
 		</div>
@@ -144,8 +144,8 @@ if($value->examination_configuration_id){
 				<!-- Dropdown Menu -->
 				<ul class="dropdown-menu" aria-labelledby="dropdownMenuButton">
 					<li><a class="dropdown-item" href="{{$gd_url}}">{{$assignment_text}}</a></li>
-					<li><a class="dropdown-item" href="">View Report</a></li>
-					<li><a class="dropdown-item" href="#">Publish Result</a></li>
+					<li><a class="dropdown-item" href="{{$assesment_generate_url}}">Generate</a></li>
+						<li><a class="dropdown-item" href="">View Report</a></li>
 				</ul>
 			</div>
 		</div>
