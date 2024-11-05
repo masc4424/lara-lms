@@ -104,7 +104,8 @@ $(function () {
               if(response.error) {
                 toastr.error(response.error);
               } else {
-                loadDT(dt_ajax_table, config);
+                window.location.href = response.redirect_url;
+                //loadDT(dt_ajax_table, config);
                 Swal.fire({
                   title: response.success,
                   text:  response.success_details,

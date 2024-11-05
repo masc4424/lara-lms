@@ -99,6 +99,6 @@
 @endsection
 
 @section('scripts')
-<script src='{{asset(theme."assets/page/gd_panel.js?v=".time())}}'></script>
+<script src='{{asset(theme."assets/page/pi_panel.js?v=".time())}}'></script>
 @endsection
 

@@ -905,7 +905,9 @@ public function deletePanel(Request $request, $rapa_schedule_details_id = null, 
         return response()->json([
             'status' => 'true',
             'success' => 'Panel deleted successfully.',
-            'redirect_url' => route('testGuard.personal_interview.panel', ['rapa_schedule_details_id' => $rapa_schedule_details_id]),        
+            'redirect_url' => route('testGuard.personal_interview.panel', ['rapa_schedule_details_id' => $rapa_schedule_details_id]),    
+            'success_details' => trans('flash.DeletedSuccessfully', ['title' => 'Panel'])
+    
           ]);
     } catch (\Throwable $e) {
         DB::rollback();
