@@ -618,8 +618,7 @@ class PersonalInterviewController extends Controller
                               'teacher_id' => $teacherId,
                               'client_id' => Auth::user()->client_id,
                               'created_by' => Auth::user()->id,
-                              'created_at' => now(),
-                          ]);
+                            ]);
                       }
 
                       foreach ($request->start_on as $key => $startTime) {
@@ -628,7 +627,7 @@ class PersonalInterviewController extends Controller
                             'created_by' => Auth::user()->id,
                             'start_on' => $startTime,
                             'end_at' => $request->end_at[$key],
-                            'ra_pa_schedule_details_id' => $ra_scdtls_id,
+                            'examination_id' => $examId,
                         ]);
                       }
 
