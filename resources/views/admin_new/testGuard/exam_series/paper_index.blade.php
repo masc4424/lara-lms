@@ -64,7 +64,7 @@
         <h5 class="mb-1">Paper</h5>
         <h6>Aptitue - From Centre, Centre Proctored</h6>
       </div>
-      <button class="btn btn-label-primary waves-effect waves-light ms-auto">10296 Students</button>
+      <button class="btn btn-label-primary waves-effect waves-light ms-auto">{{$total_student}} Students</button>
     </div>
   </div>
 </div>

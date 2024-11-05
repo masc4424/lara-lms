@@ -65,6 +65,7 @@ use App\CommonModel;
 use App\RapaScheduleModel;
 use App\Models\RapaExamType;
 use App\Models\RapaScheduleDetails;
+use App\RapaScheduleDetailsStudentModel;
 
 
 class ExamSeriesController extends Controller
@@ -612,6 +613,7 @@ class ExamSeriesController extends Controller
   {
     $exam_config = ExaminationConfigurationModel::where('rapa_schedule_details_id', $rapa_schedule_dtls_id)->first();
     $exam_config_id = $exam_config->examination_configuration_id;
+
     if($request->ajax()) {
       try {
               $testguard_slot = ExaminationModel::select(
@@ -654,6 +656,7 @@ class ExamSeriesController extends Controller
       }
     } else {
       $this->data['exam_details'] = ExaminationModel::where('exam_configuration_id')->first();
+      $this->data['total_student'] = RapaScheduleDetailsStudentModel::getTotalStudent($rapa_schedule_dtls_id);
       return view(view_admin.'.testGuard.exam_series.paper_index', $this->data);		
     }
   }
