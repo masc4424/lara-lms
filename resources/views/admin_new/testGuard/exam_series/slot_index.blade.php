@@ -69,32 +69,44 @@
 </div>
 
 @if($slot_count == 0)
-<div class="card text-center mb-3">
+ @php
+  $empty_class = "d-block";
+  $slot_class = "d-none";
+ @endphp
+@else
+ @php
+  $slot_class = "d-block";
+  $empty_class = "d-none";
+ @endphp
+@endif
+
+<div class="card text-center mb-3 {{$empty_class}}" id="slot-empty">
   <div class="card-body">
     <div class="d-flex flex-column align-items-center justify-content-center vh-50">
       <h5 class="card-text">No Slots added yet !</h5>
       <img src="{{ asset('images/default/no_slot.png') }}" alt="No Courses Assigned" class="img-fluid w-20 mb-4">
     </div>
     
-    <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('testGuard.exam_series.slots.create',['exam_xonfig_id' => $exam_config_id])}}" data-title="Add Slots">
+    <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('testGuard.exam_series.slots.create',['exam_xonfig_id' => $schedule_dtls_id])}}" data-title="Add Slots">
         <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.slots") }}
       </a>
   </div>
 </div>
-@else
 
+
+<div id="slottable-div" class="{{$slot_class}}">
 <div class="row">
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
       <h5 class="card-header">{{__('adminstaticword.slots')}}</h5>
-      <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('testGuard.exam_series.slots.create',['exam_xonfig_id' => $exam_config_id])}}" data-title="Add Slots">
+      <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('testGuard.exam_series.slots.create',['exam_xonfig_id' => $schedule_dtls_id])}}" data-title="Add Slots">
         <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.slots") }}
       </a>
     </div>
   </div>
 </div>
 
-<div class="card">
+<div class="card" >
   <div class="card-datatable table-responsive" data-ajax-url="" data-page="{{__('adminstaticword.slots')}}">
     <table class="datatables-ajax table">
       <thead>
@@ -109,12 +121,14 @@
     </table>
   </div>
 </div>
-@endif
+</div>
+
 
 @endsection
 @section('scripts')
 <script>
   var addmore_url = "{{ $add_slot_url }}";
+  var slot_count = 0;
 </script>
 <script src='{{asset(theme."assets/page/exam_series_slot.js?v=".time())}}'></script>
 @endsection

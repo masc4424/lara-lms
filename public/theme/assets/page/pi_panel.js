@@ -3,11 +3,9 @@
 //Datatable
 $(function () {
   loadSelect2();
-  loadDatePicker();
-  loadTimePicker();
-});
+  loadDateTimePicker();
 
-$(document).ready(function() {
+
   $('#panelForm').on('submit', function(e) {
     e.preventDefault();
     let form = $(this);

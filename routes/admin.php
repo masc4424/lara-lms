@@ -592,7 +592,7 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
                 
                 
                 Route::get('/assessment','RapaExamController@assessment')->name('testGuard.exam_series.assessment');
-                //Route::get('/assessment/create','ExamSeriesController@assessment_create')->name('testGuard.exam_series.assessment.create');
+                Route::get('/rapa-assessment/rapa-assessment-generate/{rapa_scdtls_id}','RapaExamController@rapaAssessmentGenerate')->name('testGuard.exam_series.assessment.rapa-assessment-generate');
                 
                 
                 
@@ -629,7 +629,7 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
                 Route::any('/bulk-assign-student','OnlineExamStudentListController@bulk_upload_by_section')->name('rapa.onlineexam.bulk_upload_by_section');
                 
                 Route::get('/slots/{exam_config_id}','RapaslotController@slot_index')->name('testGuard.exam_series.slots');
-                Route::any('/slots/create/{exam_xonfig_id}','RapaslotController@slot_create')->name('testGuard.exam_series.slots.create');
+                Route::any('/slots/create/{exam_xonfig_id}','RapaslotController@slot_create')->name('testGuard.exam_series.slots.create'); // exam_config_id replaced with rapa_sc_dtls_id
 
                 Route::any('/slots/update/{slot_id?}', 'RapaslotController@update')->name('testGuard.exam_series.slot.update');
                 Route::post('/slots/delete/{slot_id?}', 'RapaslotController@delete')->name('testGuard.exam_series.slot.delete');
@@ -669,10 +669,10 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
                 Route::get('/student_list','GDController@student_list')->name('testGuard.gd.student_list');
 
                 Route::prefix('panel')->group(function (){
-
-                    Route::get('/gd_panel/{ra_scdtls_id}','GDPanelController@index')->name('testGuard.gd.panel');
-                    Route::get('/create/{ra_scdtls_id}','GDPanelController@create')->name('testGuard.gd.panel_create');
-
+                    Route::get('/{ra_scdtls_id}','GDPanelController@index')->name('testGuard.gd.panel');
+                    Route::any('/create/{ra_scdtls_id}','GDPanelController@create')->name('testGuard.gd.panel_create');
+                    Route::any('/edit/{ra_scdtls_id}/{examination_id}','GDPanelController@editpanel')->name('testGuard.gd.editpanel');
+                    Route::post('/delete/{ra_scdtls_id}/{examination_id}', 'GDPanelController@deletePanel')->name('testGuard.gd.deletepanel');
                 });
 
                 Route::any('/student','GDController@student')->name('testGuard.gd.student');
@@ -697,7 +697,9 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
                 }); 
                 Route::get('/assign_student','PersonalInterviewController@assign_student')->name('testGuard.personal_interview.assign_student');
                 Route::get('/panel/{rapa_schedule_details_id}','PersonalInterviewController@panel')->name('testGuard.personal_interview.panel');
-                Route::any('/add_panel/{rapa_schedule_details_id}','PersonalInterviewController@addpanel')->name('testGuard.personal_interview.addpanel');
+                Route::any('/add_panel/{ra_scdtls_id}','PersonalInterviewController@addpanel')->name('testGuard.personal_interview.addpanel');
+                Route::any('/edit_panel/{rapa_schedule_details_id}/{examination_id}','PersonalInterviewController@editpanel')->name('testGuard.personal_interview.editpanel');
+                Route::post('/delete_panel/{rapa_schedule_details_id}/{examination_id}', 'PersonalInterviewController@deletePanel')->name('testGuard.personal_interview.deletepanel');
 
                 Route::any('/student','PersonalInterviewController@student')->name('testGuard.personal_interview.student');
                 Route::prefix('reports')->group(function (){

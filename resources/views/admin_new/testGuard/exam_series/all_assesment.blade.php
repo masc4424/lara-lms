@@ -11,14 +11,15 @@ if($value->examination_configuration_id){
 
 		$gd_url = route('testGuard.gd.edit',['rapa_sc_id' => $value->rapa_schedule_id, 'rapa_scdetails_id' => $value->ra_pa_schedule_details_id, 'exam_config_id' => $value->examination_configuration_id, 'type' => $type]);
 
-		$slot_url = route('testGuard.exam_series.slots',$value->examination_configuration_id);
-		$paper_url = route('testGuard.exam_series.paper',$value->examination_configuration_id);
+		$slot_url = route('testGuard.exam_series.slots',$value->ra_pa_schedule_details_id);
+		$paper_url = route('testGuard.exam_series.paper',$value->ra_pa_schedule_details_id);
 		$invigilator_url = route('testGuard.exam_series.invigilator',$value->examination_configuration_id);
 		$assignstudent_url = route('testGuard.exam_series.assignStudentlist', $value->ra_pa_schedule_details_id);
 		$class = "btn-primary";
 		$assignment_text = "Edit";
 		$pi_panel_url = route('testGuard.personal_interview.panel', $value->ra_pa_schedule_details_id);
 		$gd_panel_url = route('testGuard.gd.panel', $value->ra_pa_schedule_details_id);
+		$assesment_generate_url = route('testGuard.exam_series.assessment.rapa-assessment-generate', $value->ra_pa_schedule_details_id);
 
 	} else {
 
@@ -37,6 +38,7 @@ if($value->examination_configuration_id){
 		$assignment_text = "Add";
 		$pi_panel_url = "javascript:void(0);";
 		$gd_panel_url = "javascript:void(0);";
+		$assesment_generate_url  = "javascript:void(0);";
 	}
   
 @endphp
@@ -55,9 +57,9 @@ if($value->examination_configuration_id){
 
 					<!-- Dropdown Menu -->
 					<ul class="dropdown-menu" aria-labelledby="dropdownMenuButton">
-						<li><a class="dropdown-item" href="{{$exam_url}}">{{$assignment_text}}</a></li>
+						<li><a class="dropdown-item" href="{{$exam_url}}">{{$assignment_text}}</a></li>						
+						<li><a class="dropdown-item" href="{{$assesment_generate_url}}">Generate</a></li>
 						<li><a class="dropdown-item" href="">View Report</a></li>
-						<li><a class="dropdown-item" href="#">Publish Result</a></li>
 					</ul>
 				</div>
 			</div>
