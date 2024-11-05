@@ -12,7 +12,7 @@ class RapaScheduleExamTime extends Model
   protected $primaryKey = 'rapa_schedule_details_exam_time_id';
 
   protected $fillable = [
-    'ra_pa_schedule_details_id',
+    'examination_id',
     'client_id',
     'is_active',
     'created_by',
