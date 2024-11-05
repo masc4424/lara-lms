@@ -629,7 +629,7 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
                 Route::any('/bulk-assign-student','OnlineExamStudentListController@bulk_upload_by_section')->name('rapa.onlineexam.bulk_upload_by_section');
                 
                 Route::get('/slots/{exam_config_id}','RapaslotController@slot_index')->name('testGuard.exam_series.slots');
-                Route::any('/slots/create/{exam_xonfig_id}','RapaslotController@slot_create')->name('testGuard.exam_series.slots.create');
+                Route::any('/slots/create/{exam_xonfig_id}','RapaslotController@slot_create')->name('testGuard.exam_series.slots.create'); // exam_config_id replaced with rapa_sc_dtls_id
 
                 Route::any('/slots/update/{slot_id?}', 'RapaslotController@update')->name('testGuard.exam_series.slot.update');
                 Route::post('/slots/delete/{slot_id?}', 'RapaslotController@delete')->name('testGuard.exam_series.slot.delete');

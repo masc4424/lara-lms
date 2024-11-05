@@ -6,8 +6,6 @@ $(function () {
 	loadDateTimePickerDisablePreviousDay();
 	loadDatePicker();
 
-  var slot_count = 1;
-
 
   var dt_ajax_table = '.datatables-ajax';
   if ($(dt_ajax_table).length>0) {
@@ -94,7 +92,9 @@ $(function () {
             }).then(function() {
               if(response.success)
               {
-                // window.location = response.redirect_url;
+                loadDT(dt_ajax_table, config);
+                $('#slot-empty').addClass('d-none');
+                $('#slottable-div').removeClass('d-none');
               }
               
             });
@@ -140,7 +140,7 @@ $(function () {
 
   // Get Form
   $(document).on('click', '.form-open', function() {
-    slot_count = 1;
+    
     var title = $(this).data('title'),
         ajaxFormUrl = $(this).data('action');
     $.ajax({
@@ -165,6 +165,7 @@ $(function () {
           $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled',false);
           $('.modal[data-id="commonModal"] .modal-body').html(data.html);
           $('.modal[data-id="commonModal"]').modal('show');
+          slot_count = data.tot_slot+1;
           loadModalSelect2();
           loadDateTimePicker();
           loadDateTimePickerDisablePreviousDay();
