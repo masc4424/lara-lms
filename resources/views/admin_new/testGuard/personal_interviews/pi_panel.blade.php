@@ -1,7 +1,7 @@
 @extends(view_admin.'/layouts.master')
 @section('breadcrumbs')
 <li class="breadcrumb-item">
-	<a href="javascript:void(0);">{{__('adminstaticword.Examinations')}}</a>
+  <a href="javascript:void(0);">{{__('adminstaticword.Examinations')}}</a>
 </li>
 @endsection
 
@@ -27,78 +27,80 @@
         <h5 class="mb-1">Panels</h5>
         <h6>PI (Personal Interview) - RPA, Online</h6>
       </div>
-      <a href="{{ route('testGuard.personal_interview.addpanel', ['ra_scdtls_id' => $rapa_schedule_details_id]) }}" class="btn btn-primary waves-effect waves-light ms-auto" data-action="{{ route('testGuard.personal_interview.addpanel', ['ra_scdtls_id' => 39]) }}">
+   
+
+      <a href="{{ route('testGuard.personal_interview.addpanel', ['ra_scdtls_id' => $ra_scdtls_id]) }}" class="btn btn-primary waves-effect waves-light ms-auto" >
         <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.Add") }} {{ __("adminstaticword.panel") }}
       </a>
+
     </div>
     
   </div>
 </div>
 
+
+@foreach($scheduleDetails as $key=>$value)
+
+
 <div class="col-md">
   <div class="accordion stick-top mt-xxl-n3" id="accordionStyle">      
     <div class="accordion-item card active">
       <div class="accordion-header d-flex align-items-center justify-content-between p-3">
-        <h5>{{ __("adminstaticword.panel") }} 2</h5>
+        <h5>{{$value['name']}}</h5>
         <div class="d-flex align-items-center gap-2 ms-auto">
-          <a href="{{ route('testGuard.personal_interview.student') }}" class="btn btn-label-primary waves-effect">View Students (1000)</a>
-          <a href="{{ route('testGuard.personal_interview.editpanel', ['rapa_schedule_details_id' => $rapa_schedule_details_id, 'examination_id' => 100]) }}">
+          <a href="{{ route('testGuard.personal_interview.student',['ra_scdtls_id' => $value['examination_id']]) }}" class="btn btn-label-primary waves-effect">View Students</a>
+          <a href="{{ route('testGuard.personal_interview.editpanel', ['rapa_schedule_details_id' => $ra_scdtls_id, 'examination_id' => $value['examination_id']]) }}">
             <i class="text-black ti ti-pencil ti-sm"></i>
-          </a> 
-          <form action="{{ route('testGuard.personal_interview.deletepanel', ['rapa_schedule_details_id' => 0, 'examination_id' => 101]) }}" method="POST" style="display: inline;">
+          </a>  
+          <form class="form-delete" action="{{ route('testGuard.personal_interview.deletepanel', ['rapa_schedule_details_id' => $ra_scdtls_id, 'examination_id' => $value['examination_id']]) }}" method="POST" style="display: inline;">
             @csrf
             <button type="submit" style="border: none; background: none; padding: 0; cursor: pointer;">
                 <i class="text-black ti ti-trash ti-sm"></i>
             </button>
-        </form>
+          </form>
         </div>
         <button type="button" class="accordion-button w-px-14" data-bs-toggle="collapse" data-bs-target="#accordionStyle-inner-" aria-expanded="true" aria-expanded="false">
         </button>  
       </div>
 
-      <div id="accordionStyle-inner-" class="accordion-collapse collapse accordion-inner-show" data-bs-parent="#accordionStyle" style="">
-        <div class="accordion-body">
+      <div id="accordionStyle-inner-" class="accordion-collapse accordion-inner-show" data-bs-parent="#accordionStyle" style="">
+        <div class="accordion-body d-flex">
           <label for="type">MEMBERS</label>
-          <div class="d-flex col-md-3 border border-label-light mb-3 mt-1 rounded-3 border-3 w-px-200">
+          <br>
+
+          @foreach($value['teachers'] as $key_t => $value_t)
+          <div class="d-flex col-md-3 border border-label-light mb-3 mt-1 rounded-3 border-3 w-px-200 ">
             <a class="nav-link dropdown-toggle hide-arrow mx-2 mt-2" href="javascript:void(0);" data-bs-toggle="dropdown">
               <div class="avatar">
-                <img src="{{ asset('images/instructor/Ellipse19.jpg') }}" alt="" class="rounded-circle">
+                <img src="http://127.0.0.1:8000/lms_media/profile_img/1727927816.png" alt="" class="rounded-circle">
               </div>
             </a>
             <p class="mt-3">Teacher Name 01</p>
           </div>
+          @endforeach
 
           <label for="type">SCHEDULES</label>
           <div class="row d-flex gap-3 px-3">
-            <div class="col-md-3 border border-label-light mt-1 rounded-3 border-3 w-px-200 p-3 h-px-100">
-              <p><b>24/03/2025</b></p>
-              <p>9:00AM - 12:00PM</p>
+            @foreach($value['schedules'] as $key_s => $value_s)
+
+            <div class="col-md-3 border border-label-light mt-1 rounded-3 border-3 w-auto p-3 h-px-100">
+                <p><b>{{$value_s['start_on']}} - {{$value_s['end_at']}}</b></p>
+          
             </div>
-            <div class="col-md-3 border border-label-light mt-1 rounded-3 border-3 w-px-200 p-3 h-px-100">
-              <p><b>24/03/2025</b></p>
-              <p>9:00AM - 12:00PM</p>
-            </div>
-            <div class="col-md-3 border border-label-light mt-1 rounded-3 border-3 w-px-200 p-3 h-px-100">
-              <p><b>24/03/2025</b></p>
-              <p>9:00AM - 12:00PM</p>
-            </div>
-            <div class="col-md-3 border border-label-light mt-1 rounded-3 border-3 w-px-200 p-3 h-px-100">
-              <p><b>24/03/2025</b></p>
-              <p>9:00AM - 12:00PM</p>
-            </div>
-            <div class="col-md-3 border border-label-light mt-1 rounded-3 border-3 w-px-200 p-3 h-px-100">
-              <p><b>24/03/2025</b></p>
-              <p>9:00AM - 12:00PM</p>
-            </div>
+            @endforeach
+          
+            
           </div>
         </div>
       </div>
     </div>
   </div>
 </div>
+@endforeach
+
 @endsection
 
 @section('scripts')
-<script src='{{asset(theme."assets/page/pi_panel.js?v=".time())}}'></script>
+<script src='{{asset(theme."assets/page/gd_panel.js?v=".time())}}'></script>
 @endsection
 
