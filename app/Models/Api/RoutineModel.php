@@ -38,7 +38,6 @@ class RoutineModel extends Model
                           ->on('cs.user_id', '=', 'ps.user_id');
                       })
                       ->leftJoin('adm_mst_program as program','routine.program_id','program.program_id')
-
                       ->leftJoin('adm_tran_venue as venue','routine.location','venue.venue_id')                    
                       ->leftJoin('adm_trn_student_attendence as sa', function ($join) use ($user_id) {
                           $join->on('sa.routine_id', '=', 'routine.routine_id')
@@ -85,8 +84,8 @@ class RoutineModel extends Model
                         ELSE 'Ongoing'
                       END AS class_status,
                       IF(sa.student_attendence_id,'true','false') as present,
-                      program.program_id as programId,
-                      program.name as programName,
+                      up.university_program_id as programId,
+                      up.name as programName,
                       courses.id as courseId,
                       courses.title as courseName,
                       section.section_id as sectionId,
