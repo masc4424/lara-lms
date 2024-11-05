@@ -81,6 +81,7 @@ class GDPanelController extends Controller
                          ->select('e.examination_id','sdet.rapa_schedule_details_exam_time_id','e.name','sdet.start_on','sdet.end_at')
                          ->selectRaw('u.id,CONCAT(u.fname," ",u.lname) as teacher_name, COALESCE(u.user_img, "default123.jpg") as teacher_image')
                          ->get();
+    $panels = array();                     
     
     foreach ($scheduleDetails as $item) {
       $panelKey = $item->examination_id;
@@ -108,23 +109,7 @@ class GDPanelController extends Controller
       ];
     }
     $this->data['scheduleDetails'] = $panels;
-    //dd($panels);
-    $formattedDetailsHtml = '';
-
-    foreach ($scheduleDetails as $scheduleDetail) {
-        $startDate = \Carbon\Carbon::parse($scheduleDetail->start_on)->format('d/m/Y');
-        $endDate = \Carbon\Carbon::parse($scheduleDetail->end_at)->format('d/m/Y');
-        $startTime = \Carbon\Carbon::parse($scheduleDetail->start_on)->format('h:iA');
-        $endTime = \Carbon\Carbon::parse($scheduleDetail->end_at)->format('h:iA');
-
-        $formattedDetailsHtml .= '
-            <div class="col-md-3 border border-label-light mt-1 rounded-3 border-3 w-auto p-3 h-px-100">
-                <p><b>' . $startDate . ' - ' . $endDate . '</b></p>
-                <p>' . $startTime . ' - ' . $endTime . '</p>
-            </div>';
-    }
-
-    //$this->data['scheduleDetails'] = $formattedDetailsHtml;
+ 
 
     return view(view_admin . '.testGuard.group_discussions.panel_index', $this->data);
   }
