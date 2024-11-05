@@ -68,10 +68,10 @@
         <form id="validation-form" method="post" action="">
           {{ csrf_field() }}
           <input type="hidden" name="examination_id" value="">
-          <button type="submit" name="submit" value="submit" 
+          <!-- <button type="submit" name="submit" value="submit" 
                   class="btn {{ $rubrics->isEmpty() ? 'btn-secondary' : 'btn-success' }}">
             <i class="fa fa-info-circle me-2"></i> Generate Exam
-          </button>
+          </button> -->
         </form>
       </div>
     </div>
@@ -161,7 +161,7 @@
     </div>
 	</div>
 </form>
-
+<!-- 
 <div class="modal fade" id="typeModal" tabindex="-1" aria-labelledby="typeModalLabel" aria-hidden="true">
   <div class="modal-dialog modal-lg modal-dialog-centered">
     <div class="modal-content">
@@ -184,7 +184,7 @@
       </div>
     </div>
   </div>
-</div>
+</div> -->
 
 @endsection
 @section('scripts')
