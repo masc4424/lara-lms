@@ -68,7 +68,7 @@
           <label for="type">MEMBERS</label>
           <div class="row">
             @foreach($value['teachers'] as $key_t => $value_t)
-            <div class="col-md-2 mb-3 mt-1">
+            <div class="col-md-2 mb-3 mt-1 w-auto">
               <div class="d-flex col-md-3 border border-label-light mb-3 mt-1 rounded-3 border-3 w-px-200 ">
                 <a class="nav-link dropdown-toggle hide-arrow mx-2 mt-2" href="javascript:void(0);" data-bs-toggle="dropdown">
                   <div class="avatar">
