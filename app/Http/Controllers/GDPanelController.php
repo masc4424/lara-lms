@@ -214,6 +214,14 @@ class GDPanelController extends Controller
         }
     }
 
+    $lastSet = DB::table('adm_tran_examination')
+              ->where('exam_configuration_id', $exam_configuration_id)
+              ->orderByDesc('set_name_id')
+              ->first();
+
+          $nextSetNameId = $lastSet ? $lastSet->set_name_id + 1 : 1;
+          $this->data['panelName'] = 'Panel ' . $nextSetNameId;
+
     return view(view_admin . '.testGuard.group_discussions.panel_create', $this->data);
   }
 
