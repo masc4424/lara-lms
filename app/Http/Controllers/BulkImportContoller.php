@@ -69,6 +69,7 @@ use App\DegreeTypeModel;
 use App\SectionModel;
 
 use App\CommonModel;
+use App\CourseCriteriaModel;
 
 
  
@@ -4043,6 +4044,105 @@ class BulkImportContoller extends Controller
         $result = $sql->all();
 
        return response()->json($result);
+    }
+
+    public function CourseCriteriaList(Request $request)
+    {
+      if($request->isMethod('post'))
+      {
+        $request_data = $request->All();
+        //echo "<pre>";print_r($request_data);echo "</pre>";dd();
+
+        $university_program_id = $request->university_program_id;
+        $program_id = $request->program_id;
+        $no_of_optional_subjects = $request->no_of_optional_subjects;
+        $no_of_compulsory_subjects = $request->no_of_compulsory_subjects;
+        if(isset($university_program_id))
+        {
+          foreach($university_program_id as $key => $val)
+          {
+          //  if(isset($no_of_optional_subjects[$key]) || isset($no_of_compulsory_subjects[$key]))
+         //   {
+
+              $select_course_criteria = DB::table('adm_tran_course_criteria as cc')
+              ->where('cc.university_program_id',$val)
+              ->where('cc.program_id',$program_id[$key])
+              ->first();
+
+              if(isset($select_course_criteria) && ($select_course_criteria !== null))
+              {
+                  $update_id = CourseCriteriaModel::where('university_program_id',$val)
+                  ->where('program_id',$program_id[$key])
+                  ->update(
+                    [
+                      'number_of_core_course'=>$no_of_optional_subjects[$key],
+                      'number_of_elective_course'=>$no_of_compulsory_subjects[$key],
+                      'client_id'=>Auth::user()->client_id,
+                      'created_by'=>Auth::User()->id
+                    ]
+                  );
+              }
+              else
+              {
+                if(isset($no_of_optional_subjects[$key]) || isset($no_of_compulsory_subjects[$key]))
+                {
+                $saveData=array(
+                  "university_program_id"=>$val,
+                  "program_id"=>$program_id[$key],
+                  "number_of_core_course"=>$no_of_optional_subjects[$key],
+                  "number_of_elective_course"=>$no_of_compulsory_subjects[$key],
+                  "client_id"=>Auth::user()->client_id,
+                  "created_by"=>Auth::User()->id
+                  );
+                  $update_id = CourseCriteriaModel::insert($saveData);
+                }
+              }
+
+          //    }
+          }
+        }
+        return redirect(Route('bulkimport.CourseCriteriaList'));
+      }
+
+      $dynamicArray = array();
+      for($i = 1; $i <= 30; $i++){
+        $dynamicArray[] = $i;
+      }
+
+      $this->data[] = '';
+
+      $results = DB::table('adm_mst_university_program as up')
+      ->join('adm_mst_university_program_course as upc', 'upc.university_program_id', '=', 'up.university_program_id')
+      ->join('adm_mst_university_program_course_semester as upcs', 'upcs.university_program_course_id', '=', 'upc.university_program_course_id')
+      ->join('adm_mst_program as p', 'p.program_id', '=', 'upcs.program_id')
+      ->select(
+          'up.university_program_id',
+          'p.program_id',
+          'up.name',
+          'p.name as semester_name'
+      )
+      ->where('up.is_active', 'y')
+      ->groupBy('up.university_program_id', 'upcs.program_id')
+      ->orderBy('up.university_program_id')
+      ->orderBy('upcs.program_id')
+      ->get()
+      ->map(function ($t1) {
+          $cc = DB::table('adm_tran_course_criteria as cc')
+              ->select('cc.number_of_core_course', 'cc.number_of_elective_course')
+              ->where('cc.university_program_id', $t1->university_program_id)
+              ->where('cc.program_id', $t1->program_id)
+              ->first();
+
+          return (object) array_merge((array) $t1, (array) $cc);
+      });
+
+      $this->data['data'] = $results;
+      $this->data['dynamicArray'] = $dynamicArray;
+                  // echo "<pre>";
+                  // print_r($results);
+                  // echo "</pre>";dd();
+
+      return view(view_admin.'.bulk_import.course_criteria_list',$this->data);
     }
 
 }
