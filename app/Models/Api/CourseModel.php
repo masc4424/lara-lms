@@ -24,7 +24,6 @@ class CourseModel extends Model
         COUNT(course_contents.course_content_id) * 100 AS total_percentage,
         COUNT(course_student_performances.course_student_performance_id) AS content_read_count,
         SUM(course_student_performances.performance_percentage) AS total_read_performance,
-        (SUM(course_student_performances.performance_percentage) / COUNT(course_contents.course_content_id)) AS total_read_performance_percentage,
         GROUP_CONCAT(DISTINCT CONCAT(u.id, "|", u.full_name, "|", COALESCE(u.user_img, "default123.jpg")) ORDER BY users.id ASC) AS teacher_details,
         MAX(course_student_performances.updated_at) AS last_updated_at
         FROM
