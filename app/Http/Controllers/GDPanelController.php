@@ -73,10 +73,13 @@ class GDPanelController extends Controller
     $this->data['ra_scdtls_id'] = $ra_scdtls_id;
 
     $scheduleDetails = DB::table('adm_tran_rapa_schedule_details as sd')
-        ->join('adm_tran_rapa_schedule_details_exam_time as et', 'sd.ra_pa_schedule_details_id', '=', 'et.ra_pa_schedule_details_id')
-        ->where('sd.ra_pa_schedule_details_id', $ra_scdtls_id)
-        ->select('et.start_on', 'et.end_at')
-        ->get();
+    ->where('sd.ra_pa_schedule_details_id', $ra_scdtls_id)
+    ->select('et.start_on', 'et.end_at')
+    ->join('adm_tran_rapa_schedule_details_exam_time as et', function($join) {
+        $join->on('et.examination_id', '=', 'ex.examination_id')
+             ->join('adm_tran_examination as ex', 'ex.examination_id', '=', 'et.examination_id');
+    })
+    ->get();
 
     $formattedDetailsHtml = '';
 
