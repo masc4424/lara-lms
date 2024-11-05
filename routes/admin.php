@@ -675,7 +675,7 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
                     Route::post('/delete/{ra_scdtls_id}/{examination_id}', 'GDPanelController@deletePanel')->name('testGuard.gd.deletepanel');
                 });
 
-                Route::any('/student','GDController@student')->name('testGuard.gd.student');
+                Route::any('/student/{ra_scdtls_id}','GDController@student')->name('testGuard.gd.student');
 
                 Route::prefix('gd_reports')->group(function (){
                     Route::get('/','GDController@exam_report_index')->name('gd_reports');

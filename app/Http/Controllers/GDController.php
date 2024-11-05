@@ -408,7 +408,7 @@ class GDController extends Controller
     }
   }
   
-  public function student(Request $request)
+  public function student(Request $request, $ra_scdtls_id = null)
   {
     if ($request->ajax()) {
       try {
