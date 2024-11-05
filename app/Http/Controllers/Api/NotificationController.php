@@ -81,7 +81,6 @@ class NotificationController extends BaseController
       $user_id = Auth::user()->id;
 			$page = $request->has('pageNo') ? $request->get('pageNo') : 1;
 			$limit = $request->has('limit') ? $request->get('limit') : 10;
-
       $notification = NotificationUser::join('adm_trn_notification_headers as nh', 'nh.notification_header_id', '=', 'adm_trn_notification_users.notification_header_id')
                 ->join('adm_trn_notification_messages as nm', 'nm.notification_header_id', '=', 'nh.notification_header_id')
                 ->leftJoin('adm_trn_notification_attachments as na', 'na.notification_message_id', '=', 'nm.notification_message_id')
@@ -89,19 +88,15 @@ class NotificationController extends BaseController
                 ->where('adm_trn_notification_users.is_sent', 'y')
                 ->where('nh.platform', 's')                
                 ->where('adm_trn_notification_users.user_id', $user_id);                            
-
-
-                $notification = $notification->select('adm_trn_notification_users.is_seen', 'nm.msg_title', 'nm.msg_body', DB::raw("CAST(adm_trn_notification_users.notification_user_id AS UNSIGNED) AS notification_user_id"), 'na.attachment',DB::raw("CAST(nm.notification_message_id AS CHAR) AS notification_message_id"), 
-                DB::raw("CONCAT('" . AWS_PATH_SHOW . "/notification_file/', na.attachment) AS attachment_path")
+      $notification = $notification->select('adm_trn_notification_users.is_seen', 'nm.msg_title', 'nm.msg_body', DB::raw("CAST(adm_trn_notification_users.notification_user_id AS UNSIGNED) AS notification_user_id"), 'na.attachment',DB::raw("CAST(nm.notification_message_id AS CHAR) AS notification_message_id"), 
+                DB::raw("CONCAT('" . AWS_PATH_SHOW . "/notification_file/', na.attachment) AS attachment_path"),'nm.created_at AS notification_date'
                 );
-                $notification = $notification->orderBy('nh.created_at', 'desc'); //->get();
-          
+      $notification = $notification->orderBy('nh.created_at', 'desc'); //->get();
+      $this->data['total_record'] = $notification->count();
+      $notification = $notification->limit($limit)->offset(($page - 1) * $limit);
 
-        $this->data['total_record'] = $notification->count();
-        $notification = $notification->limit($limit)->offset(($page - 1) * $limit);
-
-        $this->data['notification'] = $notification->get();
-			  return $this->sendResponse($this->data,'', 'array');
+      $this->data['notification'] = $notification->get();
+      return $this->sendResponse($this->data,'', 'array');
 		}
 		catch(Exception $e) {   
 			return $this->sendError('Forbidden', 403);
