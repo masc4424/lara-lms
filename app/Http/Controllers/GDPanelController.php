@@ -109,23 +109,7 @@ class GDPanelController extends Controller
       ];
     }
     $this->data['scheduleDetails'] = $panels;
-    //dd($this->data['scheduleDetails']);
-    $formattedDetailsHtml = '';
-
-    foreach ($scheduleDetails as $scheduleDetail) {
-        $startDate = \Carbon\Carbon::parse($scheduleDetail->start_on)->format('d/m/Y');
-        $endDate = \Carbon\Carbon::parse($scheduleDetail->end_at)->format('d/m/Y');
-        $startTime = \Carbon\Carbon::parse($scheduleDetail->start_on)->format('h:iA');
-        $endTime = \Carbon\Carbon::parse($scheduleDetail->end_at)->format('h:iA');
-
-        $formattedDetailsHtml .= '
-            <div class="col-md-3 border border-label-light mt-1 rounded-3 border-3 w-auto p-3 h-px-100">
-                <p><b>' . $startDate . ' - ' . $endDate . '</b></p>
-                <p>' . $startTime . ' - ' . $endTime . '</p>
-            </div>';
-    }
-
-    //$this->data['scheduleDetails'] = $formattedDetailsHtml;
+ 
 
     return view(view_admin . '.testGuard.group_discussions.panel_index', $this->data);
   }
