@@ -27,7 +27,7 @@
         <h5 class="mb-1">Panels</h5>
         <h6>PI (Personal Interview) - RPA, Online</h6>
       </div>
-      <a href="{{ route('testGuard.personal_interview.addpanel', ['ra_scdtls_id' => 39]) }}" class="btn btn-primary waves-effect waves-light ms-auto" data-action="{{ route('testGuard.personal_interview.addpanel', ['ra_scdtls_id' => 39]) }}">
+      <a href="{{ route('testGuard.personal_interview.addpanel', ['ra_scdtls_id' => $rapa_schedule_details_id]) }}" class="btn btn-primary waves-effect waves-light ms-auto" data-action="{{ route('testGuard.personal_interview.addpanel', ['ra_scdtls_id' => 39]) }}">
         <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.Add") }} {{ __("adminstaticword.panel") }}
       </a>
     </div>
@@ -42,7 +42,7 @@
         <h5>{{ __("adminstaticword.panel") }} 2</h5>
         <div class="d-flex align-items-center gap-2 ms-auto">
           <a href="{{ route('testGuard.personal_interview.student') }}" class="btn btn-label-primary waves-effect">View Students (1000)</a>
-          <a href="{{ route('testGuard.personal_interview.editpanel', ['rapa_schedule_details_id' => 39, 'examination_id' => 100]) }}">
+          <a href="{{ route('testGuard.personal_interview.editpanel', ['rapa_schedule_details_id' => $rapa_schedule_details_id, 'examination_id' => 100]) }}">
             <i class="text-black ti ti-pencil ti-sm"></i>
           </a> 
           <form action="{{ route('testGuard.personal_interview.deletepanel', ['rapa_schedule_details_id' => 0, 'examination_id' => 101]) }}" method="POST" style="display: inline;">
