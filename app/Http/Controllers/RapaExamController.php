@@ -101,6 +101,7 @@ class RapaExamController extends Controller
                                 ,count(e.examination_id) as num_panel_solt
                                 ,ec.examination_configuration_id
                                 ,sd.name as schedule_details_name
+                                ,sd.status as schedule_status
                             FROM
                                 `adm_tran_rapa_schedule` AS s
                                 JOIN  adm_tran_rapa_schedule_details as sd on sd.rapa_schedule_id = s.rapa_schedule_id

@@ -20,6 +20,7 @@ if($value->examination_configuration_id){
 		$pi_panel_url = route('testGuard.personal_interview.panel', $value->ra_pa_schedule_details_id);
 		$gd_panel_url = route('testGuard.gd.panel', $value->ra_pa_schedule_details_id);
 		$assesment_generate_url = route('testGuard.exam_series.assessment.rapa-assessment-generate', $value->ra_pa_schedule_details_id);
+		
 
 	} else {
 
@@ -42,6 +43,26 @@ if($value->examination_configuration_id){
 	}
   
 @endphp
+
+
+@if($value->schedule_status == 'g')
+		@php
+		$schedule_status = "Generated";
+		$btn_class = "btn-label-success";
+		@endphp
+		@elseif($value->schedule_status == 'p')
+		@php
+		$schedule_status = "Pending";
+		$btn_class = "btn-label-warning";
+		@endphp
+		@else
+		@php
+		$schedule_status = "Cancelled";
+		$btn_class = "btn-label-danger";
+		@endphp
+@endif
+
+
 
 
 @if($value->rapa_exam_type_id == 1) {{-- 1 = Exam --}}
@@ -81,7 +102,9 @@ if($value->examination_configuration_id){
 					<td><a href="{{$slot_url}}" class="{{ ($value->num_panel_solt > 0 ? '' : $class) }} waves-effect waves-light" data-title="Add">{{($value->num_panel_solt > 0 ? $value->num_panel_solt : "Add")}}</a></td>
 					<td><a href="{{$paper_url}}" class="btn {{$class}} waves-effect waves-light" data-title="Add">Add</a></td>
 					<td><a href="{{$invigilator_url}}" class="btn btn-secondary waves-effect waves-light" data-title="Add"> Add </a></td>
-					<td><button class="btn btn-label-success waves-effect waves-light" data-title="Add"> Generated </button></td>
+					<td><button class="btn {{$btn_class}} waves-effect waves-light" data-title="Add">						
+						{{$schedule_status}} 
+					</button></td>
 				</tbody>
 			</table>
 		</div>
@@ -126,7 +149,11 @@ if($value->examination_configuration_id){
 
 
 				<td></td>
-				<td><button class="btn btn-label-success waves-effect waves-light" data-title="Add"> Generated </button></td>
+				<td>
+					<button class="btn {{$btn_class}} waves-effect waves-light" data-title="Add">						
+						{{$schedule_status}} 
+					</button>
+				</td>
 			</tbody>
 		</table>
 	</div>
@@ -164,7 +191,14 @@ if($value->examination_configuration_id){
 				<td><a href="{{$assignstudent_url}}" data-title=""> <i class="text-success ti ti-point-filled ti-sm"></i>{{$value->num_student}}</a></td>
 				
 				<td><a href="{{$gd_panel_url}}" class="{{($value->num_panel_solt > 0 ? '' : $class)}} waves-effect waves-light" data-title="Add">{{($value->num_panel_solt > 0 ? $value->num_panel_solt : "Add")}}</a></td>                    
-				<td><button class="btn btn-label-success waves-effect waves-light" data-title="Add"> Generated </button></td>
+				
+				
+				<td>
+					<button class="btn {{$btn_class}} waves-effect waves-light" data-title="Add">						
+						{{$schedule_status}} 
+					</button>
+				</td>
+
 			</tbody>
 		</table>
 	</div>
