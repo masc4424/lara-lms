@@ -332,7 +332,9 @@ class GDPanelController extends Controller
           return response()->json([
               'status' => 'true',
               'success' => trans('flash.Deleted', ['module' => 'Panel']),
-              'success_details' => trans('flash.DeletedSuccessfully', ['title' => 'Panel'])     
+              'redirect_url' => route('testGuard.gd.panel', ['ra_scdtls_id' => $ra_scdtls_id]),
+              'success_details' => trans('flash.DeletedSuccessfully', ['title' => 'Panel'])
+ 
             ]);
       } catch (\Throwable $e) {
           DB::rollback();
