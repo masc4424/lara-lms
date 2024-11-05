@@ -1,26 +1,19 @@
 @if(count($course_sections)>0)
 
-  <div class="col-xl-12 mt-3">
-    <div class="nav-align-top nav-tabs-shadow">
-      <ul class="nav nav-tabs" role="tablist">
-        @foreach($course_sections as $key => $course_user)
-
-        @php
-        if($active_section->section_id==$course_user->section_id)
-        {
-          $activeSectionTotalStudent = (int)$course_user->total_student;
-        }
-        @endphp
-        <li class="nav-item" role="presentation">
-          @if(permissionCheck(['course_section_view','All Permission']))
-            <a href="{{route('course.section_student',[$row->id, $course_user->section_id])}}" class="nav-link @if($active_section->section_id==$course_user->section_id) active @endif" role="tab">
-              {{$course_user->name}} (<span id="section_tab{{$course_user->section_id}}">{{(int)$course_user->total_student}}</span>)
-            </a>
-          @endif
-        </li>
-        @endforeach
-      </ul>
-    </div>
+  <div class="col-xl-4 mt-3">
+    @if(permissionCheck(['course_section_view','All Permission']))
+    <select id="course_section" class="form-select select2" data-allow-clear="false" data-placeholder="">
+      @foreach($course_sections as $key => $course_user)
+      @php
+      if($active_section->section_id==$course_user->section_id)
+      {
+        $activeSectionTotalStudent = (int)$course_user->total_student;
+      }
+      @endphp
+      <option value="{{route('course.section_student',[$row->id, $course_user->section_id])}}" @if($active_section->section_id==$course_user->section_id) selected @endif>{{$course_user->name}} ({{(int)$course_user->total_student}})</option>
+      @endforeach
+    </select>
+    @endif
   </div>
 
   @if(!empty($active_section->section_id))
