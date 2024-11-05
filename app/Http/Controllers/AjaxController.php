@@ -1152,12 +1152,11 @@ class AjaxController extends Controller
 {
     $base64image = $request->input('base64image');
     if(checkMailConfiguration('ckeditor_image_upload_as_base64') == 'y') {
-        $url = $base64image;
+      $url = $base64image;
     }
     else {
-        $folder = 'ckeditor';
-        $filename = ImageHelper::ckeditorfile_upload($base64image, $folder);
-        $url = AWS_PATH_SHOW . '/' . $folder . '/' . $filename;
+      $folder = 'ckeditor';
+      $url = ImageHelper::ckeditorfile_upload($base64image, $folder);
     }
     
 

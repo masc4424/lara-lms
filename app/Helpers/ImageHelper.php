@@ -4,6 +4,7 @@ namespace App\Helpers;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\URL;
 use App\Setting;
 
 class ImageHelper
@@ -121,13 +122,13 @@ class ImageHelper
       $fileData = base64_decode(preg_replace('#^data:image/\w+;base64,#i', '', $base64_string));
 
       if ($use_s3=='y') {
-          Storage::disk('s3')->put($aws_sub_bucket.'/'.$folder . '/' . $filename, $fileData);
+        Storage::disk('s3')->put($aws_sub_bucket.'/'.$folder . '/' . $filename, $fileData);
+        return AWS_PATH_SHOW . '/' . $folder . '/' . $filename;
       } else {
         $location = public_path('ckeditor') . '/';          
-        file_put_contents($location . $filename, $fileData);      
+        file_put_contents($location . $filename, $fileData);
+        return URL::to('ckeditor') . '/' . $filename;    
       }
-
-      return $filename;
   }
 
   // public static function ckeditorfile_upload1($base64_string, $folder, $unlink_filename = NULL)
