@@ -34,20 +34,19 @@
 <form id="panelForm" method="post" action="{{ route('testGuard.gd.editpanel', ['ra_scdtls_id' => $ra_scdtls_id, 'examination_id' => $examination_id]) }}">
   @csrf
   <div class="col-md mb-5">
-    <div class="accordion stick-top mt-xxl-n3" id="accordionStyle">
-      <div class="accordion-item card active">
-        <div class="accordion-header d-flex align-items-center justify-content-between p-3">
+    <div class="stick-top mt-xxl-n3" id="">
+      <div class="card active">
+        <div class="card-header d-flex align-items-center justify-content-between p-3">
           <h5>{{ $panelName }}</h5>
           <div class="d-flex align-items-center gap-2 ms-auto">
             <button type="reset" class="btn btn-label-primary cancel-subscription waves-effect">Cancel</button>
             <button type="submit" class="btn btn-primary waves-effect waves-light">Save</button>
           </div>
-          <button type="button" class="accordion-button w-px-14" data-bs-toggle="collapse" data-bs-target="#accordionStyle-inner-" aria-expanded="true">
-          </button>
+          {{-- <button type="button" class="accordion-button w-px-14" data-bs-toggle="collapse" data-bs-target="#accordionStyle-inner-" aria-expanded="true">
+          </button> --}}
         </div>
 
-        <div id="accordionStyle-inner-" class="accordion-collapse collapse accordion-inner-show" data-bs-parent="#accordionStyle" style="">
-          <div class="accordion-body">
+          <div class="card-body">
             <div class="row">
               <div class="col-md-12 mb-2">
                 <label for="teacher_id">Members</label>
@@ -113,7 +112,6 @@
               </div>
             </div>
           </div>
-        </div>
       </div>
     </div>
   </div>
