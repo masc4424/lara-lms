@@ -611,6 +611,7 @@ class PersonalInterviewController extends Controller
               ];
 
               $examId = ExaminationModel::insertGetId($examData);
+              $this->data['exam_name'] = $panelName;
 
               foreach ($request->teacher_id as $teacherId) {
                           DB::table('adm_tran_assign_exam_teacher')->insert([
@@ -646,6 +647,14 @@ class PersonalInterviewController extends Controller
               return response()->json(['error' => 'An error occurred while adding the panel.']);
           }
       }
+
+      $lastSet = DB::table('adm_tran_examination')
+              ->where('exam_configuration_id', $exam_configuration_id)
+              ->orderByDesc('set_name_id')
+              ->first();
+
+          $nextSetNameId = $lastSet ? $lastSet->set_name_id + 1 : 1;
+          $this->data['panelName'] = 'Panel ' . $nextSetNameId;
 
       return view(view_admin . '.testGuard.personal_interviews.add_panel', $this->data);
   }
