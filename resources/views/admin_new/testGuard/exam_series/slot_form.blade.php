@@ -2,9 +2,10 @@
 
 @if (!isset($row)) 
 <div class="col-md-12 d-flex justify-content-between align-items-center">
-  <h5 class="mb-0">Slot 1</h5>
+  <h5 class="mb-0">Slot {{$slot_count+1}}</h5>
   <i class="ti ti-x"></i>
 </div>
+<input type="hidden" name="slot_no[]" value="{{$slot_count+1}}">
 @endif
 <div class="card border border-label-light mb-3">
   <div class="card-body">
