@@ -32,7 +32,7 @@
   </div>
 </div>
 
-<form id="panelForm" method="post" action="{{ route('testGuard.personal_interview.addpanel', ['rapa_schedule_details_id' => $rapa_schedule_details_id]) }}">
+<form id="panelForm" method="post" action="{{ route('testGuard.personal_interview.addpanel', ['ra_scdtls_id' => $ra_scdtls_id]) }}">
   @csrf
   <div class="col-md mb-5">
     <div class="accordion stick-top mt-xxl-n3" id="accordionStyle">      
@@ -69,9 +69,9 @@
               <div class="col-md-12">
                 <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4">
                   <h5>{{__('adminstaticword.Schedules')}}</h5>
-                  <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light mt-3" data-action="{{route('testGuard.exam_series.slots.create',['exam_xonfig_id' => 1])}}">
+                  {{-- <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light mt-3" data-action="{{route('testGuard.exam_series.slots.create',['exam_xonfig_id' => 1])}}">
                     <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.Schedules") }}
-                  </a>
+                  </a> --}}
                 </div>
                 <div class="d-flex align-items-center">
                   <i class="ti ti-info-circle me-2"></i>
