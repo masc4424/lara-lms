@@ -45,7 +45,12 @@
           <a href="{{ route('testGuard.gd.editpanel', ['ra_scdtls_id' => 38, 'examination_id' => 110]) }}">
             <i class="text-black ti ti-pencil ti-sm"></i>
           </a>  
-          <i class="text-black ti ti-trash ti-sm"></i>
+          <form class="form-delete" action="{{ route('testGuard.gd.deletepanel', ['ra_scdtls_id' => 38, 'examination_id' => 110]) }}" method="POST" style="display: inline;">
+            @csrf
+            <button type="submit" style="border: none; background: none; padding: 0; cursor: pointer;">
+                <i class="text-black ti ti-trash ti-sm"></i>
+            </button>
+          </form>
         </div>
         <button type="button" class="accordion-button w-px-14" data-bs-toggle="collapse" data-bs-target="#accordionStyle-inner-" aria-expanded="true" aria-expanded="false">
         </button>  

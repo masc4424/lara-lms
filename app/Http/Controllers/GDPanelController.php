@@ -302,5 +302,31 @@ class GDPanelController extends Controller
   }
 
 
+  public function deletePanel(Request $request, $ra_scdtls_id = null, $examination_id = null)
+  {
+      DB::beginTransaction();
+
+      try {
+          RapaScheduleExamTime::where('ra_pa_schedule_details_id', $ra_scdtls_id)->delete();
+
+          DB::table('adm_tran_assign_exam_teacher')
+              ->where('examination_id', $examination_id)
+              ->delete();
+
+          ExaminationModel::where('examination_id', $examination_id)->delete();
+
+          DB::commit();
+
+          return response()->json([
+              'status' => 'true',
+              'success' => trans('flash.Deleted', ['module' => 'Panel']),
+              'success_details' => trans('flash.DeletedSuccessfully', ['title' => 'Panel'])     
+            ]);
+      } catch (\Throwable $e) {
+          DB::rollback();
+          \Log::error('Error in deletePanel method: ' . $e->getMessage());
+          return response()->json(['error' => 'An error occurred while deleting the panel.']);
+      }
+  }
 
 }
