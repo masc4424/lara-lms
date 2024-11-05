@@ -113,14 +113,14 @@ class GDController extends Controller
           $examConfigurationId = ExaminationConfigurationModel::insertGetId($examConfigurationData);
 
           // Store Examination table data
-          $examData = [
-            'name' => $request->input('name'),
-            'client_id' => Auth::user()->client_id,
-            'created_by' => Auth::user()->id,
-            'exam_configuration_id'=>$examConfigurationId,
-          ];
+          // $examData = [
+          //   'name' => $request->input('name'),
+          //   'client_id' => Auth::user()->client_id,
+          //   'created_by' => Auth::user()->id,
+          //   'exam_configuration_id'=>$examConfigurationId,
+          // ];
 
-          $examId = ExaminationModel::insertGetId($examData);
+          // $examId = ExaminationModel::insertGetId($examData);
 
           //Set exam configuration details data
           $examConfigurationDetailsData = [
