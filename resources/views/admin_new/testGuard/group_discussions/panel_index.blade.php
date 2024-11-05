@@ -41,11 +41,11 @@
       <div class="accordion-header d-flex align-items-center justify-content-between p-3">
         <h5>{{ __("adminstaticword.panel") }} 1</h5>
         <div class="d-flex align-items-center gap-2 ms-auto">
-          <a href="{{ route('testGuard.gd.student') }}" class="btn btn-label-primary waves-effect">View Students</a>
-          <a href="{{ route('testGuard.gd.editpanel', ['ra_scdtls_id' => 38, 'examination_id' => 110]) }}">
+          <a href="{{ route('testGuard.gd.student',['ra_scdtls_id' => $ra_scdtls_id]) }}" class="btn btn-label-primary waves-effect">View Students</a>
+          <a href="{{ route('testGuard.gd.editpanel', ['ra_scdtls_id' => $ra_scdtls_id, 'examination_id' => 110]) }}">
             <i class="text-black ti ti-pencil ti-sm"></i>
           </a>  
-          <form class="form-delete" action="{{ route('testGuard.gd.deletepanel', ['ra_scdtls_id' => 38, 'examination_id' => 110]) }}" method="POST" style="display: inline;">
+          <form class="form-delete" action="{{ route('testGuard.gd.deletepanel', ['ra_scdtls_id' => $ra_scdtls_id, 'examination_id' => 110]) }}" method="POST" style="display: inline;">
             @csrf
             <button type="submit" style="border: none; background: none; padding: 0; cursor: pointer;">
                 <i class="text-black ti ti-trash ti-sm"></i>

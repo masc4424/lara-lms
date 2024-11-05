@@ -81,6 +81,9 @@ $(function () {
                         }).then(function () {
                             if (response.success) {
                                 window.location = response.redirect_url;
+                                loadDT(dt_ajax_table, config);
+                                $('#slot-empty').addClass('d-none');
+                                $('#slottable-div').removeClass('d-none');
                             }
                         });
                     }

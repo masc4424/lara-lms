@@ -625,21 +625,22 @@ class PersonalInterviewController extends Controller
                         DB::table('adm_tran_rapa_schedule_details_exam_time')->insert([
                             'client_id' => Auth::user()->client_id,
                             'created_by' => Auth::user()->id,
-                            'start_on' => $startTime,
-                            'end_at' => $request->end_at[$key],
+                            'start_on' => Carbon::parse($startTime),
+                            'end_at' => Carbon::parse($request->end_at[$key]),
                             'examination_id' => $examId,
-                        ]);
-                      }
+                      ]);
+                    }
 
               DB::commit();
 
               return response()->json([
                   'status' => 'true',
                   'success' => 'Panel added successfully',
-                  'redirect_url' => route('testGuard.personal_interview.panel', ['rapa_schedule_details_id' => $rapa_schedule_details_id]),
+                  'redirect_url' => route('testGuard.personal_interview.panel', ['rapa_schedule_details_id' => $ra_scdtls_id]),
                   'panel_name' => $panelName,
               ]);
           } catch (\Throwable $e) {
+            dd($e);
               DB::rollback();
               \Log::error('Error in addPanel method: ' . $e->getMessage());
               return response()->json(['error' => 'An error occurred while adding the panel.']);
@@ -801,17 +802,20 @@ class PersonalInterviewController extends Controller
                 ]);
             }
 
-            foreach ($timeData as $time) {
-                $timeD = [
-                    'start_on' => $request->input('start_on'),
-                    'end_at' => $request->input('end_at'),
-                    'updated_by' => Auth::user()->id,
-                    'client_id' => Auth::user()->client_id,
-                ];
+            DB::table('adm_tran_rapa_schedule_details_exam_time')
+                  ->where('ra_pa_schedule_details_id', $ra_scdtls_id)
+                  ->delete();
 
-                $timeId = RapaScheduleExamTime::where('ra_pa_schedule_details_id',$rapa_schedule_details_id)->update($timeD);
-
-            }
+              foreach ($request->start_on as $key => $startTime) {
+                  DB::table('adm_tran_rapa_schedule_details_exam_time')->insert([
+                      'client_id' => Auth::user()->client_id,
+                      'updated_by' => Auth::user()->id,
+                      'updated_at' => now(),
+                      'start_on' => Carbon::parse($startTime),
+                      'end_at' => Carbon::parse($request->end_at[$key]),
+                      'ra_pa_schedule_details_id' => $rapa_schedule_details_id,
+                  ]);
+              }
 
             DB::commit();
 
