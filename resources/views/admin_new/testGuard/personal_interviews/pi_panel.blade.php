@@ -44,7 +44,7 @@
 
 <div class="col-md">
   <div class="accordion stick-top mt-xxl-n3" id="accordionStyle">      
-    <div class="accordion-item card active">
+    <div class="accordion-item card active mb-5">
       <div class="accordion-header d-flex align-items-center justify-content-between p-3">
         <h5>{{$value['name']}}</h5>
         <div class="d-flex align-items-center gap-2 ms-auto">
