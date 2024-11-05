@@ -15,7 +15,7 @@ if($value->examination_configuration_id){
 		$paper_url = route('testGuard.exam_series.paper',$value->ra_pa_schedule_details_id);
 		$invigilator_url = route('testGuard.exam_series.invigilator',$value->examination_configuration_id);
 		$assignstudent_url = route('testGuard.exam_series.assignStudentlist', $value->ra_pa_schedule_details_id);
-		$class = "btn-primary";
+		$class = "btn btn-primary";
 		$assignment_text = "Edit";
 		$pi_panel_url = route('testGuard.personal_interview.panel', $value->ra_pa_schedule_details_id);
 		$gd_panel_url = route('testGuard.gd.panel', $value->ra_pa_schedule_details_id);
@@ -32,7 +32,7 @@ if($value->examination_configuration_id){
 
 		$slot_url = "javascript:void(0);";
 		$paper_url = "javascript:void(0);";
-		$class = "btn-secondary";
+		$class = "btn btn-secondary";
 		$assignstudent_url = "javascript:void(0);";
 		$invigilator_url = "javascript:void(0);";
 		$assignment_text = "Add";
@@ -78,7 +78,7 @@ if($value->examination_configuration_id){
 				</thead>
 				<tbody>
 					<td><a href="{{$assignstudent_url}}" data-title=""> <i class="text-success ti ti-point-filled ti-sm"></i>{{$value->num_student}}</a></td>
-					<td><a href="{{$slot_url}}" class="btn {{$class}} waves-effect waves-light" data-title="Add">{{($value->num_panel_solt > 0 ? $value->num_panel_solt : "Add")}}</a></td>
+					<td><a href="{{$slot_url}}" class="{{ ($value->num_panel_solt > 0 ? '' : $class) }} waves-effect waves-light" data-title="Add">{{($value->num_panel_solt > 0 ? $value->num_panel_solt : "Add")}}</a></td>
 					<td><a href="{{$paper_url}}" class="btn {{$class}} waves-effect waves-light" data-title="Add">Add</a></td>
 					<td><a href="{{$invigilator_url}}" class="btn btn-secondary waves-effect waves-light" data-title="Add"> Add </a></td>
 					<td><button class="btn btn-label-success waves-effect waves-light" data-title="Add"> Generated </button></td>
@@ -120,7 +120,12 @@ if($value->examination_configuration_id){
 			<tbody>
 				<td><a href="{{$assignstudent_url}}" data-title=""> <i class="text-success ti ti-point-filled ti-sm"></i>{{$value->num_student}}</a></td>
 				<td></td>
-				<td><a href="{{$pi_panel_url}}" class="btn btn-primary waves-effect waves-light" data-title="Add">Add</a></td>                      <td></td>
+				
+
+				<td><a href="{{$pi_panel_url}}" class="{{($value->num_panel_solt > 0 ? '' : $class)}} waves-effect waves-light" data-title="Add">{{($value->num_panel_solt > 0 ? $value->num_panel_solt : "Add")}}</a></td>
+
+
+				<td></td>
 				<td><button class="btn btn-label-success waves-effect waves-light" data-title="Add"> Generated </button></td>
 			</tbody>
 		</table>
@@ -157,7 +162,8 @@ if($value->examination_configuration_id){
 			</thead>
 			<tbody>
 				<td><a href="{{$assignstudent_url}}" data-title=""> <i class="text-success ti ti-point-filled ti-sm"></i>{{$value->num_student}}</a></td>
-				<td><a href="{{$gd_panel_url}}" class="btn btn-primary waves-effect waves-light" data-title="Add">Add</a></td>                      
+				
+				<td><a href="{{$gd_panel_url}}" class="{{($value->num_panel_solt > 0 ? '' : $class)}} waves-effect waves-light" data-title="Add">{{($value->num_panel_solt > 0 ? $value->num_panel_solt : "Add")}}</a></td>                    
 				<td><button class="btn btn-label-success waves-effect waves-light" data-title="Add"> Generated </button></td>
 			</tbody>
 		</table>
