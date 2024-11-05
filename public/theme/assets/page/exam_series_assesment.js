@@ -318,6 +318,9 @@ $(function () {
         $('#rapa_schedule_name').val(selectedText);
     });
 
+    // Generate Assesment //
+    
+
 
 
 
