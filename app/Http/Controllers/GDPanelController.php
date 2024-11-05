@@ -248,7 +248,7 @@ class GDPanelController extends Controller
           ->where('examination_id', $examination_id)
           ->pluck('teacher_id')->toArray();
 
-      $timeData = RapaScheduleExamTime::where('ra_pa_schedule_details_id', $ra_scdtls_id)->get();
+      $timeData = RapaScheduleExamTime::where('examination_id', $examination_id)->get();
 
       if ($request->ajax()) {
           $validator = Validator::make($request->all(), [
@@ -290,7 +290,7 @@ class GDPanelController extends Controller
 
               // Update exam times
               DB::table('adm_tran_rapa_schedule_details_exam_time')
-                  ->where('ra_pa_schedule_details_id', $ra_scdtls_id)
+                  ->where('examination_id', $examination_id)
                   ->delete();
 
               foreach ($request->start_on as $key => $startTime) {
@@ -300,7 +300,7 @@ class GDPanelController extends Controller
                       'updated_at' => now(),
                       'start_on' => Carbon::parse($startTime),
                       'end_at' => Carbon::parse($request->end_at[$key]),
-                      'ra_pa_schedule_details_id' => $ra_scdtls_id,
+                      'examination_id' => $examination_id,
                   ]);
               }
 
@@ -332,13 +332,7 @@ class GDPanelController extends Controller
   {
       DB::beginTransaction();
 
-      try {
-          RapaScheduleExamTime::where('ra_pa_schedule_details_id', $ra_scdtls_id)->delete();
-
-          DB::table('adm_tran_assign_exam_teacher')
-              ->where('examination_id', $examination_id)
-              ->delete();
-
+      try {          
           ExaminationModel::where('examination_id', $examination_id)->delete();
 
           DB::commit();
