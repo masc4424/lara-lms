@@ -169,7 +169,7 @@ class GDPanelController extends Controller
                   'created_by' => Auth::user()->id,
                   'start_on' => Carbon::parse($startTime),
                   'end_at' => Carbon::parse($request->end_at[$key]),
-                  'ra_pa_schedule_details_id' => $ra_scdtls_id,
+                  'examination_id' => $examId,
             ]);
           }
           
