@@ -72,7 +72,7 @@
                       <img src="http://127.0.0.1:8000/lms_media/profile_img/1727927816.png" alt="" class="rounded-circle">
                     </div>
                   </a>
-                  <p class="mt-3">Teacher Name 01</p>
+                  <p class="mt-3">{{$value_t['teacher_name']}}</p>
                 </div>
               </div>
             @endforeach
