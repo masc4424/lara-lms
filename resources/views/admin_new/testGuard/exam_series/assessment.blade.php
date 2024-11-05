@@ -222,7 +222,7 @@
         <div class="text-center mb-3">
           <div class="card-body">
             <div class="d-flex flex-column align-items-center justify-content-center vh-50">
-              <h5 class="card-text">No RPA (Remote Proctoring Assessments) added yet !</h5>
+              <h5 class="card-text">No RA (Remote Assessments) added yet !</h5>
               <img src="{{ asset('images/default/no_slot.png') }}" alt="No exam series assigned" class="img-fluid w-20 mb-4">
             </div>
             

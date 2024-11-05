@@ -5410,5 +5410,24 @@ ON
     }
   }
 
+  public function rapaAssessmentGenerate(Request $request, $rapa_scdtls_id = null){
+    try {
+      if($rapa_scdtls_id != null){
+        $rapa_StudentExamAssign = DB::select('call rapa_exam_student_assign('.$rapa_scdtls_id.')');
+
+        Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.student')]));
+        Session::flash('success_details',trans('flash.AddedSuccessfully',['title'=>__('adminstaticword.student')]));
+        return redirect()->back();
+      } else {
+         Session::flash('error',trans('flash.AddErorr'));
+        return redirect()->back();
+      }
+       
+    } catch(Exception $e) {   
+      Session::flash('error',trans('flash.AddErorr'));          
+      return redirect()->back();
+    }
+  }
+
 }
 
