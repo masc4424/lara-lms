@@ -592,7 +592,7 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
                 
                 
                 Route::get('/assessment','RapaExamController@assessment')->name('testGuard.exam_series.assessment');
-                //Route::get('/assessment/create','ExamSeriesController@assessment_create')->name('testGuard.exam_series.assessment.create');
+                Route::get('/rapa-assessment/rapa-assessment-generate/{rapa_scdtls_id}','RapaExamController@rapaAssessmentGenerate')->name('testGuard.exam_series.assessment.rapa-assessment-generate');
                 
                 
                 
