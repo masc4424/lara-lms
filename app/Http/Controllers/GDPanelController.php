@@ -81,6 +81,7 @@ class GDPanelController extends Controller
                          ->select('e.examination_id','sdet.rapa_schedule_details_exam_time_id','e.name','sdet.start_on','sdet.end_at')
                          ->selectRaw('u.id,CONCAT(u.fname," ",u.lname) as teacher_name, COALESCE(u.user_img, "default123.jpg") as teacher_image')
                          ->get();
+    $panels = array();                     
     
     foreach ($scheduleDetails as $item) {
       $panelKey = $item->examination_id;
@@ -108,7 +109,7 @@ class GDPanelController extends Controller
       ];
     }
     $this->data['scheduleDetails'] = $panels;
-    //dd($panels);
+    //dd($this->data['scheduleDetails']);
     $formattedDetailsHtml = '';
 
     foreach ($scheduleDetails as $scheduleDetail) {
