@@ -3,6 +3,7 @@
   <h5 class="mb-0">Slot {{$slot_count}}</h5>
   <!-- <i class="ti ti-x"></i> -->
 </div>
+<input type="hidden" name="slot_no[]" value="{{$slot_count}}">
 
 <div class="card border border-label-light mb-3">
   <div class="card-body">

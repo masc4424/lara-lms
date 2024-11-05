@@ -19,11 +19,14 @@ class RapaslotController extends Controller
     * @return \Illuminate\Http\Response
     */
 
-  public function slot_index(Request $request, $exam_config_id = null)
+  public function slot_index(Request $request, $rapa_schedule_dtls_id = null)
   {
-      if ($request->ajax()) {
+            $exam_config = ExaminationConfigurationModel::where('rapa_schedule_details_id', $rapa_schedule_dtls_id)->first();
+            $exam_config_id = $exam_config->examination_configuration_id;
+        if ($request->ajax()) {
           try {
-              $testguard_slot = ExaminationModel::where('exam_configuration_id', $exam_config_id)->get();
+            
+            $testguard_slot = ExaminationModel::where('exam_configuration_id', $exam_config_id)->get();
 
               return DataTables::of($testguard_slot)
                   ->addIndexColumn()
@@ -59,16 +62,19 @@ class RapaslotController extends Controller
         } else {
         
         $this->data['slot_count'] = $testguard_slot = ExaminationModel::join('adm_mst_examination_configuration as ec', 'ec.examination_configuration_id', 'adm_tran_examination.exam_configuration_id')->where('exam_configuration_id', $exam_config_id)->count();
+        //dd($this->data['slot_count']);
           $this->data['add_slot_url'] = route('testGuard.exam_series.slot.addmore');
-          $this->data['exam_config_id'] = $exam_config_id;
+          $this->data['schedule_dtls_id'] = $rapa_schedule_dtls_id;
           return view(view_admin . '.testGuard.exam_series.slot_index', $this->data);
           //return view(view_admin . '.testGuard.tabs.slot_index', $this->data);
       }
   }
 
-  public function slot_create(Request $request, $exam_config_id = null)
+  public function slot_create(Request $request, $rapa_schedule_dtls_id = null)
   {
-      if ($request->isMethod('post')) {
+        $exam_config = ExaminationConfigurationModel::where('rapa_schedule_details_id', $rapa_schedule_dtls_id)->first();
+        $exam_config_id = $exam_config->examination_configuration_id;
+        if ($request->isMethod('post')) {
 
           //dd($request->all());
           $rules = [
@@ -86,12 +92,16 @@ class RapaslotController extends Controller
 
                     $input_start_time = $request->start_time;
                     $input_end_time = $request->end_at;
+                    $slots = $request->slot_no;
 
                     if(isset($input_start_time) && !empty($input_start_time)){
                         foreach($input_start_time as $key => $val)
                         {
                             $start_time = (isset($val) && !empty($val) ? date('Y-m-d H:i:s', strtotime($val)) : null);
-                            $end_time = (isset($input_end_time[$key]) && !empty($input_end_time[$key]) ? date('Y-m-d H:i:s', strtotime($input_end_time[$key])) : null);;
+                            $end_time = (isset($input_end_time[$key]) && !empty($input_end_time[$key]) ? date('Y-m-d H:i:s', strtotime($input_end_time[$key])) : null);
+
+                            $exam_name = "Slot ". $slots[$key];
+                            $set_name_id = $slots[$key];
                             
 
                             $input[] = array(
@@ -100,7 +110,8 @@ class RapaslotController extends Controller
                             'end_at' => $end_time, //date('Y-m-d H:i:s', strtotime($request->end_at)),
 
                             'examination_name_id'=> $exam_config_details->examination_name_id,
-                            'name'=> $exam_config_details->configuration_name,
+                            'name'=> $exam_name,
+                            'set_name_id'=> $set_name_id,
                             'have_grace_time'=>$exam_config_details->have_grace_time,
                             'grace_time'=>$exam_config_details->grace_time,
                             'is_fixed_end_time'=>$exam_config_details->is_fixed_end_time,
@@ -145,8 +156,10 @@ class RapaslotController extends Controller
               }
           }
       } else {
-        $formHtml = view(view_admin . '.testGuard.exam_series.slot_form')->render();
-        return response()->json(['html' => $formHtml, 'action' => route('testGuard.exam_series.slots.create',['exam_xonfig_id' => $exam_config_id])]);
+        $this->data['slot_count'] = ExaminationModel::join('adm_mst_examination_configuration as ec', 'ec.examination_configuration_id', 'adm_tran_examination.exam_configuration_id')->where('exam_configuration_id', $exam_config_id)->count();
+        //dd($this->data['slot_count']);
+        $formHtml = view(view_admin . '.testGuard.exam_series.slot_form', $this->data)->render();
+        return response()->json(['html' => $formHtml, 'tot_slot' => $this->data['slot_count'],'action' => route('testGuard.exam_series.slots.create',$rapa_schedule_dtls_id)]); // config id changed into rapa_sc_dtls
 
         //$formHtml = view(view_admin . '.testGuard.tabs.slot_form')->render();
         //return response()->json(['html' => $formHtml, 'action' => route('testGuard.tabs.slot.create', $exam_config_id)]);
@@ -222,6 +235,7 @@ public function addmore(Request $request)
 {
     if ($request->ajax()) {
         $this->data['slot_count'] = $request->slot_count;
+        //dd($this->data['slot_count']);
         $html = view(view_admin . '.testGuard.exam_series.addmore_slot_form', $this->data)->render();
         return response()->json(['success' => true, 'html' => $html]);
     }

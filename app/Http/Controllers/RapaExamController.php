@@ -120,7 +120,7 @@ class RapaExamController extends Controller
                                 JOIN  adm_tran_rapa_schedule_details as sd on sd.rapa_schedule_id = s.rapa_schedule_id
                                 LEFT JOIN adm_tran_rapa_schedule_details_student as sds on sds.ra_pa_schedule_details_id = sd.ra_pa_schedule_details_id
                             WHERE
-                                s.rapa_schedule_id = '.$rapa_sc_id.' 
+                                s.rapa_schedule_id = '.$rapa_sc_id.'
                                 GROUP BY sd.ra_pa_schedule_details_id
         ) as t2 on t1.ra_pa_schedule_details_id = t2.ra_pa_schedule_details_id ORDER by t1.ra_pa_schedule_details_id;');
 

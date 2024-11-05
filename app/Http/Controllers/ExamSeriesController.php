@@ -608,8 +608,10 @@ class ExamSeriesController extends Controller
       }
   }
 
-  public function paper_index(Request $request,  $exam_config_id = null)
+  public function paper_index(Request $request,  $rapa_schedule_dtls_id = null)
   {
+    $exam_config = ExaminationConfigurationModel::where('rapa_schedule_details_id', $rapa_schedule_dtls_id)->first();
+    $exam_config_id = $exam_config->examination_configuration_id;
     if($request->ajax()) {
       try {
               $testguard_slot = ExaminationModel::select(
@@ -5106,7 +5108,7 @@ ON
            $redirect_url = route('testGuard.gd.create',['rapa_sc_id' => $sc_id, 'rapa_scdetails_id' => $schedule_dtls_id, 'type' => $ins_date['rpa_ra_type']]);
           }  
 
-          return \Response::json(['status' => 'true','redirect_url' => $redirect_url, 'success'=> trans('flash.Added',['module'=>"Assesment"]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Assesment.'])]);
+          return \Response::json(['status' => 'true','redirect_url' => $redirect_url, 'success'=> trans('flash.Added',['module'=>"Assesment"]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$ins_date['name']])]);
         }
         catch(Exception $e) {
           DB::rollback(); 
