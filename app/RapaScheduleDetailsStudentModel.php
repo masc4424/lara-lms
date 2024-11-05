@@ -20,4 +20,12 @@ class RapaScheduleDetailsStudentModel extends Model
       'created_by',
       'updated_by',
   ];
+
+
+  public static function getTotalStudent($rapa_scdtls_id){
+    $client_id = Auth::user()->client_id;
+    return $result = RapaScheduleDetailsStudentModel::where(['ra_pa_schedule_details_id' => $rapa_scdtls_id, 'client_id' => $client_id])->count();
+  }
+
+
 }

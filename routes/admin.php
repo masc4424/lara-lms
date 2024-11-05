@@ -637,9 +637,10 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
                 Route::any('/ropo-slots/addmore', 'RapaslotController@addmore')->name('testGuard.exam_series.slot.addmore');
                 
                 
+                // exam_xonfig_id => sc_dtls_id
+                Route::get('/paper/{exam_xonfig_id}','ExamSeriesController@paper_index')->name('testGuard.exam_series.paper'); 
                 
-                Route::get('/paper/{exam_xonfig_id}','ExamSeriesController@paper_index')->name('testGuard.exam_series.paper');
-
+                // exam_xonfig_id => sc_dtls_id
                 Route::get('/invigilator/{exam_xonfig_id}','ExamSeriesController@invigilator_list')->name('testGuard.exam_series.invigilator');
                 
                 Route::get('/assign_students','ExamSeriesController@assignStudentExam')->name('testGuard.exam_series.assign_students');
