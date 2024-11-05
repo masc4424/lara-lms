@@ -71,16 +71,44 @@ class GDPanelController extends Controller
   public function index(Request $request, $ra_scdtls_id = null)
   {
     $this->data['ra_scdtls_id'] = $ra_scdtls_id;
-
     $scheduleDetails = DB::table('adm_tran_rapa_schedule_details as sd')
-    ->where('sd.ra_pa_schedule_details_id', $ra_scdtls_id)
-    ->select('et.start_on', 'et.end_at')
-    ->join('adm_tran_rapa_schedule_details_exam_time as et', function($join) {
-        $join->on('et.examination_id', '=', 'ex.examination_id')
-             ->join('adm_tran_examination as ex', 'ex.examination_id', '=', 'et.examination_id');
-    })
-    ->get();
+                         ->join('adm_mst_examination_configuration as ec','ec.rapa_schedule_details_id','sd.ra_pa_schedule_details_id')
+                         ->join('adm_tran_examination as e','e.exam_configuration_id','ec.examination_configuration_id')
+                         ->join('adm_tran_rapa_schedule_details_exam_time as sdet','sdet.examination_id','e.examination_id')
+                         ->join('adm_tran_assign_exam_teacher as aet','aet.examination_id','e.examination_id')
+                         ->join('users as u','u.id','aet.teacher_id')
+                         ->where('sd.ra_pa_schedule_details_id',$ra_scdtls_id)
+                         ->select('e.examination_id','sdet.rapa_schedule_details_exam_time_id','e.name','sdet.start_on','sdet.end_at')
+                         ->selectRaw('u.id,CONCAT(u.fname," ",u.lname) as teacher_name, COALESCE(u.user_img, "default123.jpg") as teacher_image')
+                         ->get();
+    
+    foreach ($scheduleDetails as $item) {
+      $panelKey = $item->examination_id;
+      $panelCompositeKey = $item->examination_id.'-'.$item->rapa_schedule_details_exam_time_id;
+      if (!isset($panels[$panelKey])) {
+          $panels[$panelKey] = [
+              'examination_id' => $item->examination_id,
+              'name' => $item->name,
+              'schedules' => [],
+              'teachers' => [],
+          ];
+      }
+      // Add schedules to the current panel
+      if (!isset($panels[$panelKey]['schedules'][$panelCompositeKey])) {
+        $panels[$panelKey]['schedules'][$panelCompositeKey] = [
+            'start_on' => $item->start_on,
+            'end_at' => $item->end_at,
+        ];
+    }
 
+      // Add teacher to the teachers list for the current panel
+      $panels[$panelKey]['teachers'][] = [
+        'teacher_name' => $item->teacher_name,
+        'teacher_image' => $item->teacher_image,
+      ];
+    }
+    $this->data['scheduleDetails'] = $panels;
+    //dd($panels);
     $formattedDetailsHtml = '';
 
     foreach ($scheduleDetails as $scheduleDetail) {
@@ -96,7 +124,7 @@ class GDPanelController extends Controller
             </div>';
     }
 
-    $this->data['scheduleDetails'] = $formattedDetailsHtml;
+    //$this->data['scheduleDetails'] = $formattedDetailsHtml;
 
     return view(view_admin . '.testGuard.group_discussions.panel_index', $this->data);
   }
@@ -110,17 +138,11 @@ class GDPanelController extends Controller
     } else {
         $this->data['teachers'] = User::getTeacher(Auth::User()->client_id);
     }
-
-    $examConfiguration = DB::table('adm_mst_examination_configuration')
-        ->where('examination_configuration_id', $ra_scdtls_id)
-        ->first();
-
+    $examConfiguration = DB::table('adm_mst_examination_configuration')->where('rapa_schedule_details_id', $ra_scdtls_id)->first();
     if (!$examConfiguration) {
         return redirect()->back()->withErrors(['error' => 'Invalid configuration ID']);
     }
-
     $exam_configuration_id = $examConfiguration->examination_configuration_id;
-
     if ($request->ajax()) {
         $validator = Validator::make($request->all(), [
             'teacher_id' => 'required',
