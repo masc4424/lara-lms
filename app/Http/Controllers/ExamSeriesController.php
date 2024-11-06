@@ -655,6 +655,7 @@ class ExamSeriesController extends Controller
           return null;
       }
     } else {
+      $this->data['schedule_detaisl'] = RapaScheduleDetails::getScheduleDtls($rapa_schedule_dtls_id);
       $this->data['exam_details'] = ExaminationModel::where('exam_configuration_id')->first();
       $this->data['total_student'] = RapaScheduleDetailsStudentModel::getTotalStudent($rapa_schedule_dtls_id);
       return view(view_admin.'.testGuard.exam_series.paper_index', $this->data);		
@@ -4861,7 +4862,7 @@ ON
     //  dd($this->data['examination_info']);
       
          
-          return view(view_admin.'.exam_export.exam_export_view',$this->data);
+    return view(view_admin.'.exam_export.exam_export_view',$this->data);
        
   }
   public function export_absent_list(Request $request)

@@ -64,6 +64,7 @@ use App\ProctoringResponseValueModel;
 use App\CommonModel;
 use App\RapaScheduleDetailModel;
 use App\RubricModel;
+use App\Models\RapaScheduleDetails;
 
 class GDController extends Controller
 {
@@ -72,6 +73,7 @@ class GDController extends Controller
     $this->data['ra_schedule_id'] = $ra_schedule_id;
     $this->data['ra_scdtls_id'] = $ra_scdtls_id;
     $this->data['type'] = $type;
+    $schedule_detaisl = RapaScheduleDetails::getScheduleDtls($ra_scdtls_id);
 
     if ($request->ajax()) {
       $validator = Validator::make($request->all(), [
@@ -143,6 +145,7 @@ class GDController extends Controller
           'ra_schedule_id' => $ra_schedule_id,
           'ra_scdtls_id' => $ra_scdtls_id,
           'type' => $type,
+          'schedule_detaisl' => $schedule_detaisl
         ]);
     }
   }
@@ -153,6 +156,7 @@ class GDController extends Controller
       $this->data['ra_scdtls_id'] = $ra_scdtls_id;
       $this->data['exam_config_id'] = $exam_config_id;
       $this->data['type'] = $type;
+      $schedule_detaisl = RapaScheduleDetails::getScheduleDtls($ra_scdtls_id);
 
       if ($request->ajax()) {
         // Validation rules
@@ -217,7 +221,8 @@ class GDController extends Controller
           'ra_schedule_id' => $ra_schedule_id,
           'ra_scdtls_id' => $ra_scdtls_id,
           'exam_config_id' => $exam_config_id,
-          'type' => $type
+          'type' => $type,
+          'schedule_detaisl' => $schedule_detaisl
         ]);
       }
   }
@@ -232,6 +237,7 @@ class GDController extends Controller
 
     $this->data['rubrics'] = $rubrics;
     $this->data['rapa_schedule_details_id'] = $rapa_schedule_details_id;
+    $this->data['schedule_detaisl'] = RapaScheduleDetails::getScheduleDtls($rapa_schedule_details_id);
 
     return view(view_admin . '.testGuard.group_discussions.rubric', $this->data);
   }

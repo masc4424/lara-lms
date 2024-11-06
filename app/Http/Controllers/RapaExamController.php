@@ -98,8 +98,12 @@ class RapaExamController extends Controller
                                 ,sd.rpa_ra_type
                                 ,sd.rapa_exam_type_id
                                 ,ret.name
+                                ,ret.code
                                 ,count(e.examination_id) as num_panel_solt
                                 ,ec.examination_configuration_id
+                                ,ec.proctoring_type
+                                ,ec.configuration_name
+                                ,ec.exam_method
                                 ,sd.name as schedule_details_name
                                 ,sd.status as schedule_status
                             FROM

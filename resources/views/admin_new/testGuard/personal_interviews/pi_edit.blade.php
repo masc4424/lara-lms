@@ -4,7 +4,7 @@
 	<a href="javascript:void(0);">{{__('adminstaticword.Examinations')}}</a>
 </li>
 @endsection
-@section('title', __('adminstaticword.New').' '. __('adminstaticword.Examination'))
+@section('title', $schedule_detaisl->schedule_name)
 @section('stylesheets')
 <style>
 .btn-check:checked + .btn-outline-primary, .btn-check:active + .btn-outline-primary, .btn-outline-primary:active, .btn-outline-primary.active, .btn-outline-primary.dropdown-toggle.show {
@@ -26,10 +26,14 @@
 </div>
 @endif
 
+
 <div class="row">
   <div class="col-12">
-    <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mt-2 mb-4">
-      <h5 class="card-header">{{__('adminstaticword.Edit')}} {{__('adminstaticword.Examination')}}</h5>
+    <div class="d-flex align-items-sm-start align-items-center justify-content-start flex-md-row flex-column gap-4 mb-3">
+			<a href="{{route('testGuard.exam_series.assessment', $rapa_sc_id)}}" class="show-listView"><i class="fas fa-arrow-left"></i></a>
+			<div>
+      	<h5 class="card-header">{{__('adminstaticword.Edit')}} {{__('adminstaticword.Examination')}}</h5>
+			</div>
     </div>
   </div>
 </div>

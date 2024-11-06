@@ -72,7 +72,8 @@ if($value->examination_configuration_id){
 <div class="card border mb-3">
 	<div class="card-body">
 			<div class="d-flex align-items-center">
-				<button class="btn btn-label-primary waves-effect waves-light mb-2">{{$value->name}}</button>
+				<button class="btn btn-label-primary waves-effect waves-light mb-2 m-1">EXAM</button>
+				<button class="btn btn-label-primary waves-effect waves-light mb-2 m-1">{{$value->proctoring_type == "auo" ? "Auto Proctored" : "Center Proctored"}}</button>
 				<div class="dropdown ms-auto">
 					<i class="ti ti-dots" id="dropdownMenuButton" data-bs-toggle="dropdown" aria-expanded="false" style="cursor: pointer;"></i>
 
@@ -85,7 +86,7 @@ if($value->examination_configuration_id){
 				</div>
 			</div>
 
-			<h5>{{$value->schedule_details_name}}</h5>
+			<h5>{{$value->configuration_name}}</h5>
 
 			<table class="datatables-ajax-e table display nowrap">
 				<thead>
@@ -115,7 +116,8 @@ if($value->examination_configuration_id){
 <div class="card border mb-3">
 	<div class="card-body">
 		<div class="d-flex align-items-center">
-			<button class="btn btn-label-primary waves-effect waves-light mb-2">{{$value->name}}</button>
+			<button class="btn btn-label-primary waves-effect waves-light mb-2 m-1">PI</button>
+			<button class="btn btn-label-primary waves-effect waves-light mb-2 m-1">{{$value->exam_method == "on" ? "Online" : "Offline"}}</button>
 			<div class="dropdown ms-auto">
 				<i class="ti ti-dots" id="dropdownMenuButton" data-bs-toggle="dropdown" aria-expanded="false" style="cursor: pointer;"></i>
 
@@ -128,7 +130,7 @@ if($value->examination_configuration_id){
 			</div>
 		</div>
 
-		<h5>{{$value->schedule_details_name}}</h5>
+		<h5>{{$value->configuration_name}}</h5>
 
 		<table class="datatables-ajax-e table display nowrap">
 			<thead>
@@ -164,7 +166,8 @@ if($value->examination_configuration_id){
 <div class="card border mb-3">
 	<div class="card-body">
 		<div class="d-flex align-items-center">
-			<button class="btn btn-label-primary waves-effect waves-light mb-2">{{$value->name}}</button>
+			<button class="btn btn-label-primary waves-effect waves-light mb-2 m-1">GD</button>
+			<button class="btn btn-label-primary waves-effect waves-light mb-2 m-1">{{$value->exam_method == "on" ? "Online" : "Offline"}}</button>
 			<div class="dropdown ms-auto">
 				<i class="ti ti-dots" id="dropdownMenuButton" data-bs-toggle="dropdown" aria-expanded="false" style="cursor: pointer;"></i>
 
@@ -177,21 +180,23 @@ if($value->examination_configuration_id){
 			</div>
 		</div>
 
-		<h5>{{$value->schedule_details_name}}</h5>
+		<h5>{{$value->configuration_name}}</h5>
 
 		<table class="datatables-ajax-e table display nowrap">
 			<thead>
 				<tr>
 					<th>Students</th> 
+					<th></th>
 					<th>Panels</th>
+					<th></th>
 					<th>Status</th>
 				</tr>
 			</thead>
 			<tbody>
 				<td><a href="{{$assignstudent_url}}" data-title=""> <i class="text-success ti ti-point-filled ti-sm"></i>{{$value->num_student}}</a></td>
-				
+				<td></td>
 				<td><a href="{{$gd_panel_url}}" class="{{($value->num_panel_solt > 0 ? '' : $class)}} waves-effect waves-light" data-title="Add">{{($value->num_panel_solt > 0 ? $value->num_panel_solt : "Add")}}</a></td>                    
-				
+				<td></td>
 				
 				<td>
 					<button class="btn {{$btn_class}} waves-effect waves-light" data-title="Add">						

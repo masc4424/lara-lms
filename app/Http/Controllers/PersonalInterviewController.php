@@ -66,6 +66,7 @@ use App\CommonModel;
 use App\RapaScheduleDetailModel;
 use App\RubricModel;
 use App\RapaScheduleModel;
+use App\Models\RapaScheduleDetails;
 
 
 class PersonalInterviewController extends Controller
@@ -89,6 +90,7 @@ class PersonalInterviewController extends Controller
     $this->data['ra_schedule_id'] = $ra_schedule_id;
     $this->data['ra_scdtls_id'] = $ra_scdtls_id;
     $this->data['type'] = $type;
+    $schedule_detaisl = RapaScheduleDetails::getScheduleDtls($ra_scdtls_id);
 
     if ($request->ajax()) {
       $validator = Validator::make($request->all(), [
@@ -161,6 +163,7 @@ class PersonalInterviewController extends Controller
           'ra_schedule_id' => $ra_schedule_id,
           'ra_scdtls_id' => $ra_scdtls_id,
           'type' => $type,
+          'schedule_detaisl' => $schedule_detaisl
         ]);
     }
   }
@@ -172,6 +175,7 @@ class PersonalInterviewController extends Controller
     $this->data['rapa_scdetails_id'] = $rapa_scdetails_id;
     $this->data['exam_config_id'] = $exam_config_id;
     $this->data['type'] = $type;
+    $this->data['schedule_detaisl'] = RapaScheduleDetails::getScheduleDtls($rapa_scdetails_id);
     
 
     // $sum_of_duration = $request->input('duration') ? array_sum($request->input('duration')) : null;
@@ -274,6 +278,7 @@ class PersonalInterviewController extends Controller
 
     $this->data['rubrics'] = $rubrics;
     $this->data['rapa_schedule_details_id'] = $rapa_schedule_details_id;
+    $this->data['schedule_detaisl'] = RapaScheduleDetails::getScheduleDtls($rapa_schedule_details_id);
 
     return view(view_admin . '.testGuard.personal_interviews.pi_rubric', $this->data);
 }

@@ -6,7 +6,7 @@
 </li>
 @endsection
 
-@section('title', 'IBPS PO - Instit...')
+@section('title', $schedule_detaisl->schedule_name)
 @section('body')
 
 @if ($errors->any())
@@ -25,8 +25,8 @@
     <div class="d-flex align-items-sm-start align-items-center justify-content-start flex-md-row flex-column gap-4 mb-3">
       <a href="{{ route('testGuard.exam_series.assessment', ['rapa_sc_id' => $ra_schedule_id]) }}" class="show-listView"><i class="fas fa-arrow-left"></i></a>
       <div>
-        <h5 class="mb-1">New Assessment</h5>
-        <h6>Type - GD (Group Discussion)</h6>
+        <h5 class="mb-1">{{$schedule_detaisl->schedule_name}}</h5>
+        <h6>Type - {{$schedule_detaisl->type_name}}, {{strtoupper($schedule_detaisl->rpa_ra_type)}}</h6>
       </div>
     </div>
   </div>

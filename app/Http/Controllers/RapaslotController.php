@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 use Validator;
 use App\ExaminationConfigurationModel;
 use Auth;
+use App\Models\RapaScheduleDetails;
 
 class RapaslotController extends Controller
 {
@@ -21,8 +22,8 @@ class RapaslotController extends Controller
 
   public function slot_index(Request $request, $rapa_schedule_dtls_id = null)
   {
-            $exam_config = ExaminationConfigurationModel::where('rapa_schedule_details_id', $rapa_schedule_dtls_id)->first();
-            $exam_config_id = $exam_config->examination_configuration_id;
+        $exam_config = ExaminationConfigurationModel::where('rapa_schedule_details_id', $rapa_schedule_dtls_id)->first();
+        $exam_config_id = $exam_config->examination_configuration_id;
         if ($request->ajax()) {
           try {
             
@@ -60,13 +61,13 @@ class RapaslotController extends Controller
               return null;
           }
         } else {
-        
+        $this->data['schedule_detaisl'] = RapaScheduleDetails::getScheduleDtls($rapa_schedule_dtls_id);
+        //dd($this->data['schedule_detaisl']);
         $this->data['slot_count'] = $testguard_slot = ExaminationModel::join('adm_mst_examination_configuration as ec', 'ec.examination_configuration_id', 'adm_tran_examination.exam_configuration_id')->where('exam_configuration_id', $exam_config_id)->count();
         //dd($this->data['slot_count']);
           $this->data['add_slot_url'] = route('testGuard.exam_series.slot.addmore');
           $this->data['schedule_dtls_id'] = $rapa_schedule_dtls_id;
           return view(view_admin . '.testGuard.exam_series.slot_index', $this->data);
-          //return view(view_admin . '.testGuard.tabs.slot_index', $this->data);
       }
   }
 
