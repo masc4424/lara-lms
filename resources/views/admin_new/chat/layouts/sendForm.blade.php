@@ -7,4 +7,7 @@
         
         <button disabled='disabled' class="btn btn-primary d-flex send-msg-btn waves-effect waves-light send-button"><i class="ti ti-send me-md-1 me-0"></i> <span class="align-middle d-md-inline-block d-none">Send</span></button>
     </form>
+    <div class="block-msg" style="display:none;">You have disabled this contact .
+        <span class="block-msg-under-div"></span>
+    </div>
 </div>
