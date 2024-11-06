@@ -5,7 +5,7 @@
 </li>
 @endsection
 
-@section('title', 'IBPS PO - Instit...')
+@section('title', $rapa_schedule->name)
 @section('body')
 
 @if(Session::has('success'))
@@ -59,7 +59,7 @@
 <div class="row">
   <div class="col-12">
     <div class="d-flex align-items-sm-start align-items-center justify-content-start flex-md-row flex-column gap-4 mb-3">
-      <a href="" class="show-listView"><i class="fas fa-arrow-left"></i></a>
+      <a href="{{route('testGuard.exam_series')}}" class="show-listView"><i class="fas fa-arrow-left"></i></a>
       <div>
         <h5 class="mb-1">{{$rapa_schedule->name}}</h5>
         <h6>{{date('d/m/Y', strtotime($rapa_schedule->exam_start_date))}} till {{date('d/m/Y', strtotime($rapa_schedule->exam_end_date))}}</h6>
@@ -79,29 +79,32 @@
           <h5 class="card-text">Portfolio</h5>
           <p class="mt-1" style="margin-left: 80px;">From</p>
           
-          <a href="#" id="portfolio_sd" class="btn btn-primary waves-effect waves-light mb-2 form-open" data-title="Start {{__('adminstaticword.Date')}}" data-action="{{route('testGuard.exam_series.protfolioSOPDateFrom',['sc_id' => $sc_id,'type' => 'portfolio', 'is_start' => 'yes'])}}" data-bs-toggle="modal" style="margin-left: 14px;"> 
-
-            @if(isset($rapa_schedule->portfolia_up_date_on) && $rapa_schedule->portfolia_up_date_on != null) 
+          @if(isset($rapa_schedule->portfolia_up_date_on) && $rapa_schedule->portfolia_up_date_on != null) 
+          <a href="#" id="portfolio_sd" class="waves-effect waves-light mb-2 form-open" data-title="Start {{__('adminstaticword.Date')}}" data-action="{{route('testGuard.exam_series.protfolioSOPDateFrom',['sc_id' => $sc_id,'type' => 'portfolio', 'is_start' => 'yes'])}}" data-bs-toggle="modal" style="margin-left: 14px;">            
              {{ date('d-m-Y', strtotime($rapa_schedule->portfolia_up_date_on))}} 
-            @else 
-             <i class="ti ti-calendar me-1"></i> Start Date
-             @endif
-             
+                    
           </a>
+          @else 
+          <a href="#" id="portfolio_sd" class="btn btn-primary waves-effect waves-light mb-2 form-open" data-title="Start {{__('adminstaticword.Date')}}" data-action="{{route('testGuard.exam_series.protfolioSOPDateFrom',['sc_id' => $sc_id,'type' => 'portfolio', 'is_start' => 'yes'])}}" data-bs-toggle="modal" style="margin-left: 14px;"> 
+             <i class="ti ti-calendar me-1"></i> Start Date             
+          </a>
+
+          @endif
 
          
           
           <p class="mt-1" style="margin-left: 14px;">till</p>
-          <a href="#" id="portfolio_ed" class="btn btn-primary waves-effect waves-light mb-2 form-open" data-title="End {{__('adminstaticword.Date')}}" data-action="{{route('testGuard.exam_series.protfolioSOPDateFrom',['sc_id' => $sc_id, 'type' => 'portfolio', 'is_start' => 'no'])}}" data-bs-toggle="modal"  style="margin-left: 14px;"> 
-
-             @if(isset($rapa_schedule->portfolia_cl_date_on) && $rapa_schedule->portfolia_cl_date_on != null) 
-             {{ date('d-m-Y', strtotime($rapa_schedule->portfolia_cl_date_on))}} 
-            @else 
-             <i class="ti ti-calendar me-1"></i> End Date
-             @endif
-
-            
+          @if(isset($rapa_schedule->portfolia_cl_date_on) && $rapa_schedule->portfolia_cl_date_on != null) 
+          <a href="#" id="portfolio_ed" class="waves-effect waves-light mb-2 form-open" data-title="End {{__('adminstaticword.Date')}}" data-action="{{route('testGuard.exam_series.protfolioSOPDateFrom',['sc_id' => $sc_id, 'type' => 'portfolio', 'is_start' => 'no'])}}" data-bs-toggle="modal"  style="margin-left: 14px;">              
+             {{ date('d-m-Y', strtotime($rapa_schedule->portfolia_cl_date_on))}}
+             
           </a>
+          @else 
+          <a href="#" id="portfolio_ed" class="btn btn-primary waves-effect waves-light mb-2 form-open" data-title="End {{__('adminstaticword.Date')}}" data-action="{{route('testGuard.exam_series.protfolioSOPDateFrom',['sc_id' => $sc_id, 'type' => 'portfolio', 'is_start' => 'no'])}}" data-bs-toggle="modal"  style="margin-left: 14px;"> 
+             <i class="ti ti-calendar me-1"></i> End Date
+          </a>
+
+          @endif
 
         </div>  
       </div>
@@ -112,26 +115,30 @@
           <h5 class="card-text">SOP</h5>
           
           <p class="mt-1" style="margin-left: 14px;">From</p>
-          <a href="#" id="sos_sd" class="btn btn-primary waves-effect waves-light mb-2 form-open" data-title=" Start {{__('adminstaticword.Date')}}" data-action="{{route('testGuard.exam_series.protfolioSOPDateFrom',['sc_id' => $sc_id, 'type' => 'sos', 'is_start' => 'yes'])}}" data-bs-toggle="modal" style="margin-left: 14px;"> 
-
-             @if(isset($rapa_schedule->sop_up_date_on) && $rapa_schedule->sop_up_date_on != null) 
+          @if(isset($rapa_schedule->sop_up_date_on) && $rapa_schedule->sop_up_date_on != null) 
+          <a href="#" id="sos_sd" class=" waves-effect waves-light mb-2 form-open" data-title=" Start {{__('adminstaticword.Date')}}" data-action="{{route('testGuard.exam_series.protfolioSOPDateFrom',['sc_id' => $sc_id, 'type' => 'sos', 'is_start' => 'yes'])}}" data-bs-toggle="modal" style="margin-left: 14px;">              
              {{ date('d-m-Y', strtotime($rapa_schedule->sop_up_date_on))}} 
-            @else 
+             
+          </a>
+          @else 
+          <a href="#" id="sos_sd" class="btn btn-primary waves-effect waves-light mb-2 form-open" data-title=" Start {{__('adminstaticword.Date')}}" data-action="{{route('testGuard.exam_series.protfolioSOPDateFrom',['sc_id' => $sc_id, 'type' => 'sos', 'is_start' => 'yes'])}}" data-bs-toggle="modal" style="margin-left: 14px;"> 
              <i class="ti ti-calendar me-1"></i> Start Date
-             @endif
-            
           </a>
 
-         
+          @endif         
           
           <p class="mt-1" style="margin-left: 14px;">till</p>
-          <a href="#" id="sos_ed" class="btn btn-primary waves-effect waves-light mb-2 form-open" data-title="End {{__('adminstaticword.Date')}}" data-action="{{route('testGuard.exam_series.protfolioSOPDateFrom',['sc_id' => $sc_id, 'type' => 'sos', 'is_start' => 'no'])}}" data-bs-toggle="modal"  style="margin-left: 14px;"> 
-            @if(isset($rapa_schedule->sop_cl_date_on) && $rapa_schedule->sop_cl_date_on != null) 
-             {{ date('d-m-Y', strtotime($rapa_schedule->sop_cl_date_on))}} 
-            @else 
-             <i class="ti ti-calendar me-1"></i> End Date
-             @endif
+
+          @if(isset($rapa_schedule->sop_cl_date_on) && $rapa_schedule->sop_cl_date_on != null) 
+          <a href="#" id="sos_ed" class="waves-effect waves-light mb-2 form-open" data-title="End {{__('adminstaticword.Date')}}" data-action="{{route('testGuard.exam_series.protfolioSOPDateFrom',['sc_id' => $sc_id, 'type' => 'sos', 'is_start' => 'no'])}}" data-bs-toggle="modal"  style="margin-left: 14px;">
+            {{ date('d-m-Y', strtotime($rapa_schedule->sop_cl_date_on))}}
           </a>
+          @else 
+          <a href="#" id="sos_ed" class="btn btn-primary waves-effect waves-light mb-2 form-open" data-title="End {{__('adminstaticword.Date')}}" data-action="{{route('testGuard.exam_series.protfolioSOPDateFrom',['sc_id' => $sc_id, 'type' => 'sos', 'is_start' => 'no'])}}" data-bs-toggle="modal"  style="margin-left: 14px;">
+            <i class="ti ti-calendar me-1"></i> End Date
+          </a>
+
+          @endif
 
         </div>  
       </div>
@@ -264,36 +271,7 @@
 
 
 </div>
-<!-- modal -->
-<div class="modal fade" id="typeModal" tabindex="-1" aria-labelledby="typeModalLabel" aria-hidden="true">
-  <div class="modal-dialog modal-lg modal-dialog-centered">
-    <div class="modal-content">
-      <div class="modal-header justify-content-center">
-        <h5 class="modal-title" id="typeModalLabel">New {{__('adminstaticword.assessment')}}</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-      </div>
-      <div class="modal-body">
-        <div class="row">
-          <div class="col-md-12">
-            <label for="type">Type</label>
-            <select id="type" name="type" class="form-select select2 filter_multi" data-allow-clear="true">
-              <option value="">Choose</option>
-              <option value="exam">Exam</option>
-              <option value="pi">PI (Personal Interview)</option>
-              <option value="gd">GD (Group Discussion)</option>
-            </select>
-          </div>
-        </div>
-      </div>
-      <div class="modal-footer justify-content-center">
-        <button type="submit" class="btn btn-primary waves-effect waves-light" onclick="window.location=''">Next</button>
-        <button type="button" class="btn btn-label-primary waves-effect" data-bs-dismiss="modal">
-          Cancel
-        </button>
-      </div>
-    </div>
-  </div>
-</div>
+
 
 @endsection
 @section('scripts')

@@ -5044,12 +5044,12 @@ ON
       $change_date = 'portfolio_ed';
     }
     elseif($type == 'sos' && $is_start == 'yes'){
-      $this->data['leble'] = "SOS Start Date"; 
+      $this->data['leble'] = "SOP Start Date"; 
       $this->data['name'] = "sop_up_date_on";
       $change_date = 'sos_sd';
     }
     elseif($type == 'sos' && $is_start == 'no'){
-      $this->data['leble'] = "SOS End Date";
+      $this->data['leble'] = "SOP End Date";
       $this->data['name']= "sop_cl_date_on";
       $change_date = 'sos_ed';
     }   

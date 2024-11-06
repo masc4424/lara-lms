@@ -147,6 +147,7 @@ class RapaExamController extends Controller
     }
 	}
 
+  //  Delete index function //
 	public function index(Request $request)
 	{
 
@@ -452,7 +453,7 @@ class RapaExamController extends Controller
         return redirect(Route('testGuard.exam_series.assessment',['rapa_sc_id' => $rapa_sc_id]));
       }
     } else {
-
+      
       $this->data['schedule_detaisl'] = RapaScheduleDetails::getScheduleDtls($rapa_scdetails_id);
       //dd($this->data['schedule_detaisl']);
       $this->data['template_list']=ExaminationConfigurationModel::getSelectOption();
@@ -626,8 +627,8 @@ class RapaExamController extends Controller
           'examination_schedule_id'=>!empty($request->input('examination_schedule_id'))?$request->input('examination_schedule_id'): null,
           'examination_schedule_details_id'=>!empty($request->input('examination_schedule_details_id'))?$request->input('examination_schedule_details_id'): null,
 
-          'rapa_schedule_id' => $request->input('rapa_schedule_id'),
-          'rapa_schedule_details_id' => $request->input('rapa_schedule_details_id'),
+          'rapa_schedule_id' => $rapa_sc_id,
+          'rapa_schedule_details_id' => $rapa_scdetails_id,
           'proctoring_type' => $request->input('proctoring_type'),
           'no_student_per_invigilator' => $request->input('no_student_per_invigilator')
 

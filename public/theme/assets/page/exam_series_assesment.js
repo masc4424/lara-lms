@@ -126,6 +126,8 @@ $(function () {
                                 if (response.success) {
                                     console.log(1212);
                                     $("#"+response.change_date).html(response.date);
+                                    $("#"+response.change_date).removeClass('btn btn-primary');
+
                                 }
                             });
                         }
