@@ -93,8 +93,8 @@
 <div id="slottable-div" class="{{$slot_class}}">
   <div class="row">
     <div class="col-12">
-      <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
-        <h5 class="card-header">{{__('adminstaticword.examseries')}}</h5>
+      <div class="d-flex align-items-md-end align-items-sm-start mt-xxl-n5 float-end align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
+        
         <a href="" class="btn btn-primary waves-effect waves-light form-open" data-title="New {{__('adminstaticword.examseries')}}" data-action="{{route('testGuard.exam_series.create')}}" data-bs-toggle="modal"> 
           <i class="ti ti-plus me-1"></i> {{__('adminstaticword.examseries')}} 
         </a>

@@ -5013,6 +5013,7 @@ ON
             return response()->json([
                 'status' => true,
                 'success' => trans('flash.Deleted', ['module' => __('adminstaticword.examseries')]),
+                'redirect_url' => route('testGuard.exam_series'),
                 'success_details' => trans('flash.DeletedSuccessfully', ['title' => $old_data->name])
             ]);
         } catch (\Throwable $e) {

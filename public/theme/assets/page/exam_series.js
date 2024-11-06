@@ -80,10 +80,11 @@ $(function () {
                             buttonsStyling: false
                         }).then(function () {
                             if (response.success) {
-                                window.location = response.redirect_url;
+                                
                                 loadDT(dt_ajax_table, config);
                                 $('#slot-empty').addClass('d-none');
                                 $('#slottable-div').removeClass('d-none');
+                                window.location = response.redirect_url;
                             }
                         });
                     }
@@ -205,7 +206,7 @@ $(function () {
                 if(response.error) {
                   toastr.error(response.error);
                 } else {
-                  loadDT(dt_ajax_table, config);
+                    window.location.href = response.redirect_url;
                   Swal.fire({
                     title: response.success,
                     text:  response.success_details,

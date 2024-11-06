@@ -916,7 +916,7 @@ public function deletePanel(Request $request, $rapa_schedule_details_id = null, 
     }
 }
 
-  public function student(Request $request)
+  public function student(Request $request, $ra_scdtls_id = null)
   {
     if ($request->ajax()) {
       try {

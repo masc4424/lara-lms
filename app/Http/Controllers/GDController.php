@@ -425,10 +425,6 @@ class GDController extends Controller
             return 'kabir.sahani@organization.com';
         })
 
-        ->addColumn('unique_id', function($row) {
-            return '9999999999';
-        })
-
         ->make(true);
       } catch (Exception $e) {
           return response()->json(['error' => $e->getMessage()], 500);
