@@ -918,32 +918,9 @@ public function deletePanel(Request $request, $rapa_schedule_details_id = null, 
 
   public function student(Request $request, $ra_scdtls_id = null)
   {
-    if ($request->ajax()) {
-      try {
-        $students = User::all();
-
-        return DataTables::of($students)
-        ->addIndexColumn()
-
-        ->addColumn('name', function($row) {
-            return 'Aisha Singh Rajput';
-        })
-
-        ->addColumn('email', function($row) {
-            return 'kabir.sahani@organization.com';
-        })
-
-        ->addColumn('unique_id', function($row) {
-            return '9:00AM - 9:20AM';
-        })
-
-        ->make(true);
-      } catch (Exception $e) {
-          return response()->json(['error' => $e->getMessage()], 500);
-      }
-    } else {
-      return view(view_admin . '.testGuard.personal_interviews.student');
-    }
+  
+    return view(view_admin . '.testGuard.personal_interviews.student');
+  
   }
 
   

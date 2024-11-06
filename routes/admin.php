@@ -703,6 +703,9 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
                 Route::post('/delete_panel/{rapa_schedule_details_id}/{examination_id}', 'PersonalInterviewController@deletePanel')->name('testGuard.personal_interview.deletepanel');
 
                 Route::any('/student/{ra_scdtls_id}','PersonalInterviewController@student')->name('testGuard.personal_interview.student');
+
+                Route::any('/student-list/{ra_scdtls_id}','PIStudentController@student')->name('testGuard.personal_interview.student');
+
                 Route::prefix('pi_reports')->group(function (){
                     Route::get('/{examination_id}','PIReportController@exam_report_index')->name('personal_interview.post_exam_reports');
                     Route::get('/student_exam_report','PIReportController@student_exam_report')->name('personal_interview.post_exam_reports.student_exam_report');
