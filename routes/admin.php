@@ -679,8 +679,8 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
                 Route::any('/student/{ra_scdtls_id}','GDController@student')->name('testGuard.gd.student');
 
                 Route::prefix('gd_reports')->group(function (){
-                    Route::get('/','GDController@exam_report_index')->name('gd_reports');
-                    Route::get('/student_exam_report','GDController@student_exam_report')->name('gd_reports.student_exam_report');
+                    Route::get('/{examination_id}','GDReportController@exam_report_index')->name('gd_reports');
+                    Route::get('/student_exam_report','GDReportController@student_exam_report')->name('gd_reports.student_exam_report');
                 });
 
                 Route::any('/edit/{rapa_sc_id}/{rapa_scdetails_id}/{exam_config_id}/{type}','GDController@edit')->name('testGuard.gd.edit');
