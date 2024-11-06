@@ -591,7 +591,7 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
                 Route::any('/delete/{rapa_schedule_id}','ExamSeriesController@delete')->name('testGuard.exam_series.delete');
                 
                 
-                Route::get('/assessment','RapaExamController@assessment')->name('testGuard.exam_series.assessment');
+                //Route::get('/assessment','RapaExamController@assessment')->name('testGuard.exam_series.assessment');
                 Route::get('/rapa-assessment/rapa-assessment-generate/{rapa_scdtls_id}','RapaExamController@rapaAssessmentGenerate')->name('testGuard.exam_series.assessment.rapa-assessment-generate');
                 
                 
