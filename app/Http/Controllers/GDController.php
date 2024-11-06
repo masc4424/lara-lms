@@ -412,7 +412,11 @@ class GDController extends Controller
   public function student(Request $request, $ra_scdtls_id = null)
   {
    $student_details_list = RapaScheduleDetailModel::get_schedule_details_student($ra_scdtls_id);
-   //dd($student_details_list->count());
+
+    //dd($student_details_list->count());
+   $student_count = $student_details_list->count();
+   $this->data['student_count'] = $student_count;
+   
    $result=array();
    $this->data['panel_details']= $student_details_list->count() == 0 ? array() : $student_details_list[0];
 

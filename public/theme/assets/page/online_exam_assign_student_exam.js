@@ -13,10 +13,7 @@ $(function () {
       },
       columns: [
         {data: 'id', name: 'id', width: '5%'},
-        {data: 'fname', name: 'fname', width: '25%'},
-        {data: 'center', name: 'center', width: '25%'},
-        {data: 'slot', name: 'slot', width: '25%'},
-        {data: 'room_no', name: 'room_no', width: '25%'},
+        {data: 'fname', name: 'fname', width: '55%'},
         {data: 'action', name: 'action', width: '25%'},
       ],
       columnDefs  : [
@@ -34,7 +31,7 @@ $(function () {
           }
         },
         { 
-          targets: 3, 
+          targets: 2, 
           orderable:  false,
         }
       ],
