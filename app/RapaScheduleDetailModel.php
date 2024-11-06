@@ -48,4 +48,37 @@ class RapaScheduleDetailModel extends Model
     return $data;
 
   }
+
+
+  public static function get_schedule_details_student($schedule_details_id=null)
+  {
+
+
+
+  $results = RapaScheduleDetailModel::join('adm_mst_examination_configuration AS ec', 'ec.rapa_schedule_details_id', '=', 'adm_tran_rapa_schedule_details.ra_pa_schedule_details_id')
+    ->join('adm_tran_examination AS e', 'e.exam_configuration_id', '=', 'ec.examination_configuration_id')
+    ->join('adm_tran_assign_exam_student AS aes', 'aes.examination_id', '=', 'e.examination_id')
+    ->join('users AS u', 'u.id', '=', 'aes.student_id')
+    ->leftJoin('adm_tran_rapa_schedule_details_exam_time AS sdet', 'sdet.rapa_schedule_details_exam_time_id', '=', 'aes.rapa_schedule_details_exam_time_id')
+    ->where('adm_tran_rapa_schedule_details.ra_pa_schedule_details_id', $schedule_details_id)
+
+    ->select([
+        'u.full_name',
+        'u.email',
+        'e.name',
+        'aes.assign_exam_student_id',
+        'aes.student_id',
+        'aes.start_time',
+        'aes.end_at',
+        'aes.duration',
+        'sdet.rapa_schedule_details_exam_time_id',
+        'sdet.start_on AS s_start_on',
+        'sdet.end_at AS s_end_at',
+    ])
+    ->get();
+
+    return $results;
+
+
+  }
 }
