@@ -227,7 +227,7 @@ $client_info = App\ClientModel::getPerInfo();
 
                   @endphp
                   <li class="nav-item ">
-                    <a class="nav-link" href="{{route('faq.list')}}" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Help">
+                    <a class="nav-link" href="{{route('student.faq.list')}}" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Help & FAQ">
                       <i class="ti ti-help ti-md"></i>
                     </a>
                   </li>
@@ -408,8 +408,8 @@ $client_info = App\ClientModel::getPerInfo();
                   </ul>
                 </li>
                 <li>
-                    {{-- <a class="dropdown-item" href="{{route('chat')}}"> !--}}
-                      <a class="dropdown-item" href="#">
+                    <a class="dropdown-item" href="{{route('chat')}}">
+                   {{--    <a class="dropdown-item" href="#"> !--}}
                       <i class="menu-icon tf-icons ti ti-messages"></i>
                     </a>
                   <li>

@@ -207,6 +207,18 @@ $exam_method = $exam_method;
 	<div class="card mt-3">
 		<div class="card-body">
 			<div class="row px-1">
+
+				<div class="col-md-3 col-xs-12">
+					<label class="form-label" for="have_grace_time">{{__('adminstaticword.Term')}} <i class="ti ti-help text-muted ti-xs" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="Searching Parameter Only" data-bs-original-title="Searching Parameter Only" aria-describedby="tooltip587254"></i></label>
+					<select id="term_id_0" data-id="term_id" name="term_id[0]" class="form-select filter_data select2" data-allow-clear="true" data-placeholder="All {{ __('adminstaticword.Term') }}" data-next-url="{{route('ajax.getCourseByTermOrUniversityProgram')}}" data-allow-clear="true" data-next-id="course_id_0">
+						<option value="">{{__('adminstaticword.Select')}} {{__('adminstaticword.Term')}}</option>
+						@foreach($terms as $term)
+						<option value="{{$term->term_id}}">{{$term->term_name}}</option>
+						@endforeach
+					</select>
+				</div>			
+
+
 				<div class="col-md-3 col-xs-12">
 					<label class="form-label" for="have_grace_time">{{__('adminstaticword.Course')}} {{--<span class="text-danger">*</span>!--}}</label>
 					<select id="course_id_0" name="course_id[0]" class="form-select select2" data-allow-clear="true" data-placeholder="All {{ __('adminstaticword.Course') }}">
@@ -216,6 +228,7 @@ $exam_method = $exam_method;
 						@endforeach
 					</select>
 				</div>
+
 				<div class="col-md-3 col-xs-12">
 					<label class="form-label" for="total_number_question">{{__('adminstaticword.Total')}} {{__('adminstaticword.question')}} <span class="text-danger">*</span></label>
 					<input  required name="total_number_question[{{$i}}]" type="number" value="{{$total_number_question}}" data-index="{{$i}}" class="form-control total-number-question clear_txt" placeholder="" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)"/>
@@ -224,7 +237,7 @@ $exam_method = $exam_method;
 					<label class="form-label" for="total_number_question">{{__('adminstaticword.Pass')}} {{__('adminstaticword.Marks')}} <span class="text-danger">*</span></label>
 					<input value="{{$pass_marks}}" name="pass_marks[{{$i}}]" type="number" class="form-control" placeholder="" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)" required />
 				</div>
-				<div class="col-md-3 col-xs-12">
+				<div class="col-md-3 col-xs-12 p-3">
 					<label class="form-label" for="total_number_question">{{__('adminstaticword.MaxAttemptQuestion')}} <span class="text-danger">*</span></label>
 					<input value="{{$max_attempt_question}}" name="max_attempt_question[{{$i}}]" type="number" class="form-control effect_on" id="max_attempt_question{{$i}}" placeholder="" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)" required />
 				</div>
@@ -334,6 +347,19 @@ $exam_method = $exam_method;
 				<hr class="mt-3" />
 			</div>
 			<div class="row px-1">
+
+
+				<div class="col-md-3 col-xs-12">
+					<label class="form-label" for="have_grace_time">{{__('adminstaticword.Term')}} <i class="ti ti-help text-muted ti-xs" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="Searching Parameter Only" data-bs-original-title="Searching Parameter Only" aria-describedby="tooltip587254"></i></label>
+					<select id="term_id_{{$i}}" data-id="term_id" name="term_id[{{$i}}]" class="form-select filter_data select2" data-allow-clear="true" data-placeholder="All {{ __('adminstaticword.Term') }}" data-next-url="{{route('ajax.getCourseByTermOrUniversityProgram')}}" data-allow-clear="true" data-next-id="course_id_{{$i}}">
+						<option value="">{{__('adminstaticword.Select')}} {{__('adminstaticword.Term')}}</option>
+						@foreach($terms as $term)
+						<option value="{{$term->term_id}}">{{$term->term_name}}</option>
+						@endforeach
+					</select>
+				</div>
+
+
 				<div class="{{($exam_template_type != 'snt') ? 'col-md-4' : 'col-md-3'}} col-xs-12">
 					<label class="form-label" for="have_grace_time">{{__('adminstaticword.Course')}} {{--<span class="text-danger">*</span>!--}}</label>
 					<select id="course_id_{{$i}}" name="course_id[{{$i}}]" class="form-select select2" data-allow-clear="true" data-placeholder="{{__('adminstaticword.All')}} {{__('adminstaticword.Course')}}">

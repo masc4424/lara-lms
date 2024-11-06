@@ -104,8 +104,8 @@
     <div class="col">
       <div class="form-group mb-3">
         @if($media_types->code=='document')
-        <label for="formFile" class="form-label">{{ __('adminstaticword.Upload') }} {{$media_types->name}}: <span class="text-danger">* </span> (File type allowed: PDF, JPG / PNG, TXT | File Size: {{MAX_FILE_UPLOAD_SIZE}} MB)</label>
-        <input class="form-control" type="file" id="formFile" name="media_path" accept="image/png,image/jpg,image/jpeg,application/pdf,text/plain" onchange="validateFileSize(this)">
+        <label for="formFile" class="form-label">{{ __('adminstaticword.Upload') }} {{$media_types->name}}: <span class="text-danger">* </span> (File type allowed: PDF, JPG / PNG, TXT, PPT, XLS, XLSM, CSV | File Size: {{MAX_FILE_UPLOAD_SIZE}} MB)</label>
+        <input class="form-control" type="file" id="formFile" name="media_path" accept="image/png,image/jpg,image/jpeg,application/pdf,text/plain,application/vnd.ms-powerpoint,application/vnd.ms-excel,text/csv,application/vnd.ms-excel.sheet.macroEnabled.12" onchange="validateFileSize(this)">
         @elseif($media_types->code=='audio')
         <label for="formFile" class="form-label">{{ __('adminstaticword.Upload') }} {{ __('adminstaticword.Audio') }}: <span class="text-danger">* </span> (File type allowed: MP3 | File Size: {{MAX_FILE_UPLOAD_SIZE}} MB)</label>
         <input class="form-control" type="file" id="formFile" name="media_path" accept="audio/*" onchange="validateFileSize(this)">

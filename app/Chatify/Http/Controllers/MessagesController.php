@@ -15,6 +15,10 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Request as FacadesRequest;
 use Illuminate\Support\Str;
+use App\AcademicStructureUserRoleModel;
+use Illuminate\Support\Facades\Storage;
+
+
 class MessagesController extends Controller
 {
     protected $perPage = 30;
@@ -43,13 +47,20 @@ class MessagesController extends Controller
      */
     public function index( $id = null)
     {
+
+        $view_folder = Chatify::chat_view_folder();
+
+
         $messenger_color = Auth::user()->messenger_color;
-        return view('Chatify::pages.app', [
+        return view($view_folder.'.chat.app', [
             'id' => $id ?? 0,
             'messengerColor' => $messenger_color ? $messenger_color : Chatify::getFallbackColor(),
             'dark_mode' => Auth::user()->dark_mode < 1 ? 'light' : 'dark',
+            'title' => 'Chat',
         ]);
     }
+
+
 
 
     /**
@@ -60,8 +71,16 @@ class MessagesController extends Controller
      */
     public function idFetchData(Request $request)
     {
+
+        $account_role = AcademicStructureUserRoleModel::join('roles','roles.id','adm_trn_academic_structure_user_role.role_id');
+          $account_role = $account_role ->join('adm_tran_academic_struct as as', 'as.academic_struct_id', 'adm_trn_academic_structure_user_role.academic_struct_id');
+          $account_role = $account_role->leftJoin('adm_trn_client_role as cr', 'cr.client_role_id', '=', 'roles.client_role_id');
+          $account_role = $account_role->select('cr.role_name','as.name as account_name','adm_trn_academic_structure_user_role.academic_structure_user_role_id as id','adm_trn_academic_structure_user_role.user_id')->where('adm_trn_academic_structure_user_role.user_id', $request['id'])->get();
+
+          //dd($account_role);
+
         $favorite = Chatify::inFavorite($request['id']);
-        $fetch = User::where('id', $request['id'])->first();
+        $fetch = User::where('id', $request['id'])->where('client_id', Auth::user()->client_id)->first();
         if($fetch){
             //$userAvatar = Chatify::getUserWithAvatar($fetch)->avatar;
             $userAvatar = $fetch->user_img;
@@ -73,6 +92,7 @@ class MessagesController extends Controller
             'fetch' => $fetch ?? null,
             'user_avatar' => $userAvatar ?? '',
             'full_name' => $fetch->full_name,
+            'prifile_type' => $account_role
         ]);
     }
 
@@ -123,6 +143,15 @@ class MessagesController extends Controller
                     $attachment_title = $file->getClientOriginalName();
                     // upload attachment and store the new name
                     $attachment = Str::uuid() . "." . $file->extension();
+
+                    $folder = config('chatify.attachments.folder');
+                    $disk = config('chatify.storage_disk_name');
+
+                    if (!Storage::disk($disk)->exists($folder)) {
+                        Storage::disk($disk)->makeDirectory($folder);
+                    }
+
+
                     $file->storeAs(config('chatify.attachments.folder'), $attachment, config('chatify.storage_disk_name'));
                 } else {
                     $error->status = 1;
@@ -235,6 +264,7 @@ class MessagesController extends Controller
             ->orWhere('ch_messages.to_id', Auth::user()->id);
         })
         ->where('users.id','!=',Auth::user()->id)
+        ->where('ch_messages.client_id', Auth::user()->client_id)
         ->select('users.*',DB::raw('MAX(ch_messages.created_at) max_created_at'))
         ->orderBy('max_created_at', 'desc')
         ->groupBy('users.id')
@@ -248,7 +278,7 @@ class MessagesController extends Controller
                 $contacts .= Chatify::getContactItem($user);
             }
         } else {
-            $contacts = '<p class="message-hint center-el"><span>Your contact list is empty</span></p>';
+            $contacts = '<p class="message-hint center-el empty-contact-list"><span>Your contact list is empty</span></p>';
         }
 
         return Response::json([
@@ -267,7 +297,7 @@ class MessagesController extends Controller
     public function updateContactItem(Request $request)
     {
         // Get user data
-        $user = User::where('id', $request['user_id'])->first();
+        $user = User::where('id', $request['user_id'])->where('client_id', Auth::user()->client_id)->first();
         if(!$user){
             return Response::json([
                 'message' => 'User not found!',
@@ -308,12 +338,13 @@ class MessagesController extends Controller
      */
     public function getFavorites(Request $request)
     {
+        $view_folder = Chatify::chat_view_folder();
         $favoritesList = null;
         $favorites = Favorite::where('user_id', Auth::user()->id);
         foreach ($favorites->get() as $favorite) {
             // get user data
             $user = User::where('id', $favorite->favorite_id)->first();
-            $favoritesList .= view('Chatify::layouts.favorite', [
+            $favoritesList .= view($view_folder.'.chat.layouts.favorite', [
                 'user' => $user,
             ]);
         }
@@ -334,13 +365,15 @@ class MessagesController extends Controller
      */
     public function search(Request $request)
     {
+        $view_folder = Chatify::chat_view_folder();
         $getRecords = null;
         $input = trim(filter_var($request['input']));
         $records = User::where('id','!=',Auth::user()->id)
+                    ->where('client_id', Auth::user()->client_id)
                     ->where('full_name', 'LIKE', "%{$input}%")
                     ->paginate($request->per_page ?? $this->perPage);
         foreach ($records->items() as $record) {
-            $getRecords .= view('Chatify::layouts.listItem', [
+            $getRecords .= view($view_folder.'.chat.layouts.listItem', [
                 'get' => 'search_item',
                 'user' => Chatify::getUserWithAvatar($record),
             ])->render();
@@ -364,12 +397,13 @@ class MessagesController extends Controller
      */
     public function sharedPhotos(Request $request)
     {
+        $view_folder = Chatify::chat_view_folder();
         $shared = Chatify::getSharedPhotos($request['user_id']);
         $sharedPhotos = null;
 
         // shared with its template
         for ($i = 0; $i < count($shared); $i++) {
-            $sharedPhotos .= view('Chatify::layouts.listItem', [
+            $sharedPhotos .= view($view_folder.'.chat.layouts.listItem', [
                 'get' => 'sharedPhoto',
                 'image' => Chatify::getAttachmentUrl($shared[$i]),
             ])->render();
@@ -422,8 +456,8 @@ class MessagesController extends Controller
         // dark mode
         if ($request['dark_mode']) {
             $request['dark_mode'] == "dark"
-                ? User::where('id', Auth::user()->id)->update(['dark_mode' => 1])  // Make Dark
-                : User::where('id', Auth::user()->id)->update(['dark_mode' => 0]); // Make Light
+                ? User::where('id', Auth::user()->id)->where('client_id', Auth::user()->client_id)->update(['dark_mode' => 1])  // Make Dark
+                : User::where('id', Auth::user()->id)->where('client_id', Auth::user()->client_id)->update(['dark_mode' => 0]); // Make Light
         }
 
         // If messenger color selected
@@ -480,9 +514,11 @@ class MessagesController extends Controller
     public function setActiveStatus(Request $request)
     {
         $activeStatus = $request['status'] > 0 ? 1 : 0;
-        $status = User::where('id', Auth::user()->id)->update(['active_status' => $activeStatus]);
+        $status = User::where('id', Auth::user()->id)->where('client_id', Auth::user()->client_id)->update(['active_status' => $activeStatus]);
         return Response::json([
             'status' => $status,
         ], 200);
     }
+
+    
 }

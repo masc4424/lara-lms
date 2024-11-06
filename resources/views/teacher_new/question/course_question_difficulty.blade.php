@@ -90,11 +90,25 @@
 	          	</div>
 	      	</div> !--}}
 
-	    <div class="row">
+	    		<div class="row">
+
+	      		
+
+	          	<div class="mb-3 col-lg-4 col-xl-4 col-12 mb-0">
+							<label class="form-label" for="form-repeater-1-1">{{__('adminstaticword.Term')}} :
+								<i class="ti ti-help text-muted ti-xs" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="Searching Parameter Only" data-bs-original-title="Searching Parameter Only" aria-describedby="tooltip587254"></i>
+							</label>
+							<select id="term_id_1" data-id="term_id" data-row="1" name="term_id[{{$course_difficulty_key+1}}]" class="form-select filter_multi select2 select2-hidden-accessible"  data-allow-clear="true" data-next-url="{{route('ajax.getCourseByTermOrUniversityProgram')}}" data-allow-clear="true" data-next-id="course_id_{{$course_difficulty_key+1}}">
+								<option value="">{{__('adminstaticword.Select')}} {{__('adminstaticword.Term')}}</option>
+								@foreach($terms as $term)
+								<option value="{{$term->term_id}}">{{$term->term_name}}</option>
+								@endforeach
+							</select>
+						</div>
 
 	      		<div class="mb-3 col-lg-4 col-xl-4 col-12 mb-0">
-	            <label class="form-label" for="form-repeater-1-1">{{__('adminstaticword.Programs')}} :</label>
-	            <select id="university_program_id_1" data-id="university_program_id" data-row="1" name="university_program_id[{{$course_difficulty_key+1}}]" class="form-select select2 select2-hidden-accessible filter_data"  data-allow-clear="true" data-next-url="{{route('teacher.question.ajaxgetCourseByProgramNewforquestion')}}" data-allow-clear="true" data-next-id="course_id_{{$course_difficulty_key+1}}" data-next-value="{{$course_difficulty_value->courses_id}}">
+	            <label class="form-label" for="form-repeater-1-1">{{__('adminstaticword.Programs')}} :<i class="ti ti-help text-muted ti-xs" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="Searching Parameter Only" data-bs-original-title="Searching Parameter Only" aria-describedby="tooltip587254"></i></label>
+	            <select id="university_program_id_1" data-id="university_program_id" data-row="1" name="university_program_id[{{$course_difficulty_key+1}}]" class="form-select select2 select2-hidden-accessible filter_multi"  data-allow-clear="true" data-next-url="{{route('ajax.getCourseByTermOrUniversityProgram')}}" data-allow-clear="true" data-next-id="course_id_{{$course_difficulty_key+1}}" data-next-value="{{$course_difficulty_value->courses_id}}">
 	              <option value="">{{__('adminstaticword.Select')}} {{__('adminstaticword.Programs')}}</option>
 	              @foreach($university_programs as $program)
 	              <option value="{{$program->university_program_id}}" @if($course_difficulty_value->university_program_id == $program->university_program_id) selected @endif>{{$program->name}}</option>
@@ -102,8 +116,43 @@
 	            </select>
 	          </div>
 
+						@if(isset($course_program['course_array']) && $course_program['course_array']->isNotEmpty())	
+						<div class="mb-3 col-lg-4 col-xl-4 col-12 mb-0 wizerd-input">
+								<label class="form-label" for="form-repeater-1-1">{{ __('adminstaticword.Course')}} <span class="text-danger">*</span> :</label>
+								<select class="form-select course_id hierarch_tagging select2" name="courses_id[{{$course_difficulty_key+1}}]" id="course_id_{{$course_difficulty_key+1}}" data-row="{{$course_difficulty_key+1}}" data-placeholder="Select a {{ __('adminstaticword.Course')}}">
+								<option value="">Select a {{ __('adminstaticword.Course')}} </option>
+								@if(isset($course_program))								
+									@foreach($course_program as $key => $value_course)									
+										@if($course_difficulty_value->university_program_id == $value_course['university_program_id'])										
+											@if((isset($value_course['course_array'])) && (count($value_course['course_array']) > 0))											
+													@foreach($value_course['course_array'] as $course)
+														@endphp
+														<option value="{{$course->course_id}}" @if($course_difficulty_value->courses_id == $course->course_id) selected @endif>{{$course->course_name}}</option>
+													@endforeach
+											@endif
+										@endif
+									@endforeach
+								@endif
+								</select>
+							</div>
 
-	          	<div class="mb-3 col-lg-4 col-xl-4 col-12 mb-0">
+						@else
+						
+							<div class="mb-3 col-lg-4 col-xl-4 col-12 mb-0 wizerd-input">
+								<label class="form-label" for="form-repeater-1-1">{{ __('adminstaticword.Course')}} <span class="text-danger">*</span> :</label>
+								<select class="form-select course_id hierarch_tagging select2" name="courses_id[{{$course_difficulty_key+1}}]" id="course_id_{{$course_difficulty_key+1}}" data-row="{{$course_difficulty_key+1}}" data-placeholder="Select a {{ __('adminstaticword.Course')}}">
+								<option value="">Select a {{ __('adminstaticword.Course')}} </option>								
+									@if(isset($course_list))
+										@foreach($course_list as $key => $value)
+										<option value="{{$value->id }}" @if($course_difficulty_value->courses_id == $value->id) selected @endif>{{$value->title}}</option>
+										@endforeach
+									@endif
+								</select>
+							</div>
+						
+						@endif
+
+						<div class="mb-3 col-lg-4 col-xl-4 col-12 mb-0">
 	            	<label class="form-label" for="form-repeater-1-1">Examination :</label>
 								<select class="form-select examination select2" name="examination[{{$course_difficulty_key+1}}]" data-row="1">
 								<option value="null" selected >Select a {{ __('adminstaticword.Examination')}}</option>
@@ -114,7 +163,7 @@
 	          	</div>
 
 
-				{{--			<div class="mb-3 col-lg-4 col-xl-4 col-12 mb-0">
+				{{--<div class="mb-3 col-lg-4 col-xl-4 col-12 mb-0">
 							<label class="form-label" for="form-repeater-1-1">{{ __('adminstaticword.Semester')}} :</label>
 
 
@@ -128,7 +177,7 @@
 
 							</select>
 
-							</div> !--}}
+							</div> 
 
 
 
@@ -149,7 +198,11 @@
 									@endforeach
 								@endif
 								</select>
-							</div>
+							</div>--}}
+
+
+
+
 	      	</div>
 
 			<div id="dynamic_course_Structure_1">

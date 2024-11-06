@@ -100,6 +100,7 @@ class CourseAnnouncementController extends Controller
               ->leftJoinSub($programSubquery, 'program_', function($join) {
                   $join->on('program_.announcements_id', '=', 'a.announcements_id');
               })
+              ->leftJoin('users as u', 'u.id', '=', 'a.created_by')
               ->leftJoin('courses AS c', 'c.id', '=', 'a.course_id')
               ->leftJoin('adm_mst_section AS s', 's.section_id', '=', 'a.section_id')
               ->leftJoin('adm_mst_program AS p', 'p.program_id', '=', 'a.program_id')
@@ -139,7 +140,7 @@ class CourseAnnouncementController extends Controller
               }
 
               $results = $results->select('cu.course_user_id', 'a.*')
-                          ->select(['a.announcements_id', 'a.course_id', 'a.name as title', 'a.description', 'a.is_active', 's.name as section_name','a.created_by']);
+                          ->select(['a.announcements_id', 'a.course_id', 'a.name as title', 'a.description', 'a.is_active', 's.name as section_name','u.full_name as created_by']);
 
               if ($request->input('search.value')) {                
                 $results = $results->get();

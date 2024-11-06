@@ -12,9 +12,10 @@ $(function () {
       },
       columns: [
         {data: 'assign_exam_student_id', name: 'assign_exam_student_id', width: '5%'},
-        {data: 'name', name: 'name', width: '30%'},
-        {data: 'email', name: 'email', width: '40%'},
-        {data: 'mobile', name: 'mobile', width: '25%'},
+        {data: 'name', name: 'name', width: '25%'},
+        {data: 'email', name: 'email', width: '35%'},        
+        {data: 'mobile', name: 'mobile', width: '20%'},
+        {data: 'is_sent_mail', name: 'is_sent_mail', width: '15%', className: 'text-center'},
       ],
       columnDefs  : [
         {

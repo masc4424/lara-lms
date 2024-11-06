@@ -55,6 +55,7 @@ class LoginController extends BaseController
 						if(isset($authUser))
 						{
 							DB::select('call parent_to_child_account_structure_mobile('.$authUser->id.')');
+              $authUser = User::where('email', $request->emailId)->where('is_deleted', 'n')->first(['id','fname','mname','lname','mobile','dob','email','user_img','created_at','status','user_type_mobile','email_verified_at','client_id']);
 
 							if($authUser->email_verified_at != NULL)
 							{

@@ -515,7 +515,7 @@ class ReportModel extends Model
     public static function getAttendanceReport($studentId,$programId,$semesterId,$termId)
     {
         $data = [];
-        $attendanceQuery = DB::select('SELECT t1.title,t1.course_code,t1.id,t1.attendence_type,count(t1.date) as total_class,
+        $attendanceQuery = DB::select('SELECT t1.title,t1.course_code,t1.id,t1.attendence_type,sum(t1.prasent+t1.absent) as total_class,
                                     sum(t1.prasent) as prasent,sum(t1.absent) as absent,sum(t1.no_mark) as no_mark
                                     FROM
                                     (
@@ -540,7 +540,7 @@ class ReportModel extends Model
         {
             $data['attendanceLists'] = $attendanceQuery;
         }
-        $overallAttendanceQuery = DB::select('SELECT t1.title,t1.course_code,t1.id,t1.attendence_type,count(t1.date) as total_class,
+        $overallAttendanceQuery = DB::select('SELECT t1.title,t1.course_code,t1.id,t1.attendence_type,sum(t1.prasent+t1.absent) as total_class,
                                             sum(t1.prasent) as prasent,sum(t1.absent) as absent,sum(t1.no_mark) as no_mark
                                             FROM (
                                                 SELECT r.routine_id,c.title,c.course_code,c.id,sa.attendence_type,

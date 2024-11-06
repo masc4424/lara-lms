@@ -78,6 +78,47 @@
               <source src="{{AWS_PATH_SHOW}}/course_content/{{$course_structure_content_session->media_path}}" type="audio/mp3">
               Your browser does not support the video tag.
             </audio>
+            @elseif(in_array($ext,['csv']))
+            @php        
+            $filePath = '/course_content/' . $course_structure_content_session->media_path;
+            $filePath = public_path('lms_media'.$filePath);
+
+            $data = [];
+            if (($handle = fopen($filePath, 'r')) !== false) {
+                while (($row = fgetcsv($handle)) !== false) {
+                    $data[] = $row;
+                }
+                fclose($handle);
+            }
+            @endphp
+            <div class="d-flex flex-column flex-md-row gap-4 justify-content-md-between justify-content-start mb-0 mt-2">
+              <h5 class="card-header"></h5>                   
+              <a href="{{AWS_PATH_SHOW}}/course_content/{{$course_structure_content_session->media_path}}" class="btn btn-primary waves-light d-flex"><i class="ti ti-file-download"></i>Donwload as csv</a>
+            </div>
+            <div class="table-responsive text-nowrap mt-4">
+              <table cellpadding="0" cellspacing="0" border="0" class="table table-bordered">
+              @foreach ($data as $row)
+                <tr>
+                    @foreach ($row as $cell)
+                        <td>{{ $cell }}</td>
+                    @endforeach
+                </tr>
+              @endforeach
+              </table>
+            </div>
+          @elseif(in_array($ext,['xls','ppt','xlsm']))
+            @php        
+            $filePath = '/course_content/' . $course_structure_content_session->media_path;
+            $filePath = public_path('lms_media'.$filePath);
+
+            
+            @endphp
+            <div class="light-style">
+              <div class="light-style custom-option d-flex flex-column flex-md-row justify-content-md-between justify-content-start mb-0 mt-2 p-5">
+                <h5 class="card-header"></h5>                   
+                <a href="{{AWS_PATH_SHOW}}/course_content/{{$course_structure_content_session->media_path}}" class="form-control btn waves-effect btn  waves-light d-flex"><i class="ti ti-file-download"></i>Download as {{$ext}}</a>
+              </div>
+            </div>
             @elseif(in_array($ext,['mp4']))
             <div class="mt-4 card academy-content shadow-none border p-2">
             <video

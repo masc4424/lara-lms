@@ -315,6 +315,7 @@ class ReportController extends BaseController
 						}
 					}
 					$this->data = [
+            'totalClass' => (!empty($reportData['overallAttendance']) && $reportData['overallAttendance']->total_class) ? (string)$reportData['overallAttendance']->total_class : "0",
 						'overallAttendancePercentage' => (!empty($reportData['overallAttendance']) && $reportData['overallAttendance']->total_class) ? (string)(round($reportData['overallAttendance']->prasent*100/$reportData['overallAttendance']->total_class)) : "0",
 						'requiredAttendancePercentage' => "75",
 						'attendanceLists' => $attendanceLists

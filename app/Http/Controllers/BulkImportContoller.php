@@ -211,16 +211,11 @@ class BulkImportContoller extends Controller
       $this->data['question_categories_list'] = QuestionCategoriesModel::getCategoriesName();
       $this->data['question_type_option'] = DB::table('adm_mst_question_type_label')->where('is_active','y')->whereNotIn('question_type_id',[3,4,8])->where('client_id',Auth::User()->client_id)->select('name','question_type_label_id as question_type_id')->get();
 
-
       $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
       $this->data['university_programs'] = UniversityProgramModel::getClientProgram($parentChildAccount);
-
-
       $this->data['course_list'] = Course::getClientCourse(); //getInfo();
       //dd($this->data['course_list']);
-      $this->data['program_list'] = Terms::getClientTerms();
-
-      
+      $this->data['terms'] = Terms::getClientTerms();      
       $this->data['slug'] = 'question';
 
       $formHtml = view(view_admin.'.bulk_import.import-question', $this->data)->render();
@@ -321,6 +316,8 @@ class BulkImportContoller extends Controller
     }
 
     elseif($slug == 'course_student'){
+      $this->data['terms'] = Terms::getClientTerms();
+      $this->data['course_list'] = Course::getClientCourse();
       $this->data['programs'] = UniversityProgramModel::getClientProgram();      
       $formHtml = view(view_admin.'.bulk_import.bulk-import-student-new-course-form', $this->data)->render();
       return \Response::json(['html'=>$formHtml,'action' => route('bulkimport.blukImporStaff','course_student')]);
@@ -2189,8 +2186,11 @@ class BulkImportContoller extends Controller
       }
 
       else if($slug=='course_student'){
+
         $course_id = $id1;
         $section_id = $id2;
+
+  
   
 
         $file_name="course_student_".rand()."--.xlsx";
