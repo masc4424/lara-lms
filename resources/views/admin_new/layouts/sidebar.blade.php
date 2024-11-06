@@ -381,12 +381,12 @@
             <div data-i18n="TestGUARD">TestGUARD</div>
           </a>
           <ul class="menu-sub">
-            <li class="menu-item {{ Nav::hasSegment('testGuard', 1, 'active') }}">
+            <li class="menu-item {{ Nav::isRoute('testGuard') }}">
               <a href="{{route('testGuard')}}" class="menu-link">
                 <div data-i18n="TestGUARD Exam">TestGUARD Exam</div>
               </a>
             </li>
-            <li class="menu-item {{ Nav::hasSegment(['exam_series'], 2, 'active') }}">
+            <li class="menu-item {{ Nav::isRoute('testGuard.exam_series') }}">
               <a href="{{route('testGuard.exam_series')}}" class="menu-link">
                 <div data-i18n="{{ __('adminstaticword.examseries') }}">{{ __('adminstaticword.examseries') }}</div>
               </a>
