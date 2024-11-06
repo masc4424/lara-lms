@@ -26,7 +26,7 @@ class CourseCriteriaExport implements FromCollection, WithHeadings, WithEvents
     protected $department_array;
     protected $degree_types_arr;
 
-    public function __construct($program_id)
+    public function __construct($term_id)
     {
         $client_id = Auth::user()->client_id;
 
@@ -37,8 +37,7 @@ class CourseCriteriaExport implements FromCollection, WithHeadings, WithEvents
             $dynamicArray[] = $i;
         }
 
-        $client_id = Auth::User()->client_id;
-        $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+      /*  $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
         $university_program = UniversityProgramModel::where('client_id',$client_id)->where('is_active','y');
         if(!empty($parentChildAccount))
         {
@@ -49,12 +48,17 @@ class CourseCriteriaExport implements FromCollection, WithHeadings, WithEvents
 
 
         $semester_details_arr = DB::table('adm_mst_program')->where('client_id', $client_id)->pluck('name')->toArray();
+*/
+        // $this->selects = [
+        //     ['columns_name' => 'A', 'options' => $university_program],
+        //     ['columns_name' => 'B', 'options' => $semester_details_arr],
+        //     ['columns_name' => 'C', 'options' => $dynamicArray],
+        //     ['columns_name' => 'D', 'options' => $dynamicArray],
+        // ];
+
 
         $this->selects = [
-            ['columns_name' => 'A', 'options' => $university_program],
-            ['columns_name' => 'B', 'options' => $semester_details_arr],
-            ['columns_name' => 'C', 'options' => $dynamicArray],
-            ['columns_name' => 'D', 'options' => $dynamicArray],
+            ['columns_name' => 'A', 'options' => $dynamicArray],
         ];
 
         $this->row_count = 100;
@@ -70,9 +74,9 @@ class CourseCriteriaExport implements FromCollection, WithHeadings, WithEvents
     {
         return [
             'Program',
-            'Semester',
-            'Core',
-            'Elective'
+            'No of optional subjects',
+            'No of compulsory subjects',
+            'Total subjects'
         ];
     }
 
