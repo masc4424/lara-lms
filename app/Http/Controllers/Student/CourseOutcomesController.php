@@ -93,6 +93,8 @@ class CourseOutcomesController extends Controller
             'co.description as co_description',
             'po.description as po_description'
         )
+        ->orderBy('po.is_pso', 'asc')
+        ->orderBy('po.po_id', 'asc')
         ->get();
 
         //dd($sql_result);
