@@ -33,7 +33,8 @@
   </div>
 </div>
 
-<p class="mb-4"><b>{{$panel_details->s_start_on}}</b></p>
+<!-- <p class="mb-4"><b>{{$panel_details->s_start_on}}</b></p> -->
+<p class="mb-4"><b>{{ \Carbon\Carbon::parse($panel_details->s_start_on)->format('d/m/Y') }}</b></p>
 
 @foreach($result as $value)
 <div class="col-md mb-5">
