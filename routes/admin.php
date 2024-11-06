@@ -1698,6 +1698,10 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
     Route::get('/application_course/courselist','ApplyCourseController@courselist')->name('application_course.courselist');
 
 
+    Route::any('/chat/user/chatBlockUser','\App\Chatify\Http\Controllers\MessagesController@block_user')->name('chat.block_user');
+
+    Route::any('/chat/user/updateBlockUser/{blocked_user_id}','\App\Chatify\Http\Controllers\MessagesController@update_block_user')->name('chat.update_block_user');
+
 });
 
 

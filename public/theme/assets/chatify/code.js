@@ -423,6 +423,8 @@ function IDinfo(id) {
           $(".messenger-infoView-profile_type").hide();
         }
 
+
+
         if((data.user_avatar != ''))
         {
           $(".messenger-infoView")
@@ -461,6 +463,32 @@ function IDinfo(id) {
           $(".m-header-messaging")
           .find(".user-name").text(data.full_name);
         }
+
+
+        if(data.user_block_by_you == 'y')
+        {
+          $('#message-form').hide();
+          $('.block-msg').show();
+          // if(data.reason_for_block!="null")
+          // {
+          //   $('.block-msg-under-div').html('[ ' + data.reason_for_block + ' ]');
+          // }
+          // else
+          // {
+          //   $('.block-msg-under-div').html('');
+          // }
+        }
+        else
+        {
+          $('#message-form').show();
+          $('.block-msg').hide();
+          $('.block-msg-under-div').html('');
+        }
+        
+
+        $('#block_contact').data('blocked-user-id', id);
+        
+        //document.querySelector('#block_contact').setAttribute('data-blocked-user-id', id);
         
         // Show shared and actions
         $(".messenger-infoView-btns .delete-conversation").show();
@@ -1825,3 +1853,233 @@ function updateElementsDateToTimeAgo() {
 setInterval(() => {
   updateElementsDateToTimeAgo();
 }, 60000);
+
+
+   // Get Form
+  $(document).on('click', '.form-open', function() {
+
+    let modal_ajax_loader = '<div class="d-flex align-items-center justify-content-md-between justify-content-start flex-column gap-4 mb-3">\
+  <div class="sk-wave sk-primary">\
+    <div class="sk-wave-rect"></div>\
+    <div class="sk-wave-rect"></div>\
+    <div class="sk-wave-rect"></div>\
+    <div class="sk-wave-rect"></div>\
+    <div class="sk-wave-rect"></div>\
+  </div>\
+</div>';
+
+    var title = $(this).data('title');
+    blocked_user_id = $(this).data('blocked-user-id');
+    $.ajax({
+      headers: {
+      'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+      },      
+      url: url + "/user/chatBlockUser",
+      method: "GET",
+    data: { _token: csrfToken, blocked_user_id: blocked_user_id },
+    dataType: "JSON",
+      beforeSend:function(){
+        $('.modal[data-id="commonModal"] .modal-title').html(title);
+        $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled',true);
+        $('.modal[data-id="commonModal"] .modal-body').html(modal_ajax_loader);
+        $('.modal[data-id="commonModal"]').modal('show');
+      },
+      success:function(data){
+        if(data.error) {
+          //toastr.error(data.error);
+          $('.modal[data-id="commonModal"]').modal('hide');
+        } else {
+          $('.modal[data-id="commonModal"] form').attr('action',data.action);
+          $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled',false);
+          $('.modal[data-id="commonModal"] .modal-body').html(data.html);
+          $('.modal[data-id="commonModal"]').modal('show');
+          loadModalSelect2();
+        }
+
+      },
+      error: function(XMLHttpRequest, textStatus, errorThrown) {
+        alert("Something went wrong! Please try again");
+      }
+    });   
+  });
+
+// $(document).on('click', '.form-open', function() {
+//   $.ajax({
+//     url: url + "/block_user",
+//     method: "GET",
+//     data: { _token: csrfToken},
+//     dataType: "JSON",
+//     success: (data) => {
+//       alert('hi');
+//     },
+//     error: () => {
+//       console.error("Server error, check your response");
+//     }
+//   });
+// })
+// $(document).ready(function () {
+// $(".form-open").on("click", function () {
+//   const id = 1;
+//     $.ajax({
+//       url: url + "/user/chatBlockUser",
+//       method: "GET",
+//       data: {
+//         _token: csrfToken,
+//         id: id
+//       },
+//       dataType: "json",
+//       success: (data) => {
+//         alert('success');
+//       },
+//       error: (error) => {
+//         alert('not success');
+//       }
+//     });
+// });
+// });
+
+  // validation
+  
+
+$(function () {
+  // $.validator.setDefaults({
+  //   submitHandler: function(form){
+  //     var data = $(form).serialize();
+
+  //     $.ajax({
+  //       url: $(form).attr('action'),
+
+  //       data: data,
+  //       type: 'POST',
+  //       success: function(response) {
+  //         $('.modal[data-id="commonModal"]').modal('hide');
+  //         if(response.status == 1) {
+
+  //           $('#addAccountButton').removeClass('d-none');
+            
+  //             Swal.fire({
+  //               title: 'Contact Block',
+  //               text:  response.message,
+  //               icon: 'success',
+  //               customClass: {
+  //                 confirmButton: 'btn btn-primary'
+  //               },
+  //               buttonsStyling: false
+  //            }).then(function (result) {
+  //             // if(result.value) {
+  //             //   if($("#is_redirect").length>0 && $("#is_redirect").val()=='y') {
+  //             //     window.location.href = response.readnotification_url;
+  //             //   }
+  //             // }
+  //            });
+            
+  //         } else {
+  //          Swal.fire({
+  //             title: 'Warning',
+  //             html:  response.message,
+  //             icon: 'warning',
+  //             customClass: {
+  //               confirmButton: 'btn btn-primary'
+  //             },
+  //             buttonsStyling: false
+  //           });
+  //         } 
+  //       },
+  //       error: function(XMLHttpRequest, textStatus, errorThrown) {
+  //         toastr.error("Something went wrong! Please try again");
+  //       }
+  //     });
+  //   }
+  // });
+
+  $('#validation-form-contact-block').validate({
+    rules: {
+      block_type: {
+        required: true,
+      }
+    },
+    errorElement: 'span',
+    errorPlacement: function (error, element) {
+      error.addClass('invalid-feedback');
+      element.closest('.form-group').append(error);
+    },
+    highlight: function (element, errorClass, validClass) {
+      $(element).addClass('is-invalid');
+    },
+    unhighlight: function (element, errorClass, validClass) {
+      $(element).removeClass('is-invalid');
+    },
+    submitHandler: function(form){
+      var data = $(form).serialize();
+
+      $.ajax({
+        url: $(form).attr('action'),
+
+        data: data,
+        type: 'POST',
+        success: function(response) {
+          $('.modal[data-id="commonModal"]').modal('hide');
+          if(response.status == 1) {
+            //alert(response.block_type);
+
+            $('#message-form button').prop('disabled', false);
+
+            if(response.block_type == 'y')
+            {
+              $('#message-form').hide();
+              $('.block-msg').show();
+              // if(response.reason_for_block!="")
+              // {
+              //   $('.block-msg-under-div').html('[ ' + response.reason_for_block + ' ]');
+              // }
+              // else
+              // {
+              //   $('.block-msg-under-div').html('');
+              // }
+              
+            }
+            else
+            {
+              $('#message-form').show();
+              $('.block-msg').hide();
+               $('.block-msg-under-div').html('');
+            }
+
+            $('#addAccountButton').removeClass('d-none');
+            
+              Swal.fire({
+                title: 'Contact Block',
+                text:  response.message,
+                icon: 'success',
+                customClass: {
+                  confirmButton: 'btn btn-primary'
+                },
+                buttonsStyling: false
+             }).then(function (result) {
+              //alert(response.block_type);
+              // if(result.value) {
+              //   if($("#is_redirect").length>0 && $("#is_redirect").val()=='y') {
+              //     window.location.href = response.readnotification_url;
+              //   }
+              // }
+             });
+            
+          } else {
+           Swal.fire({
+              title: 'Warning',
+              html:  response.message,
+              icon: 'warning',
+              customClass: {
+                confirmButton: 'btn btn-primary'
+              },
+              buttonsStyling: false
+            });
+          } 
+        },
+        error: function(XMLHttpRequest, textStatus, errorThrown) {
+          toastr.error("Something went wrong! Please try again");
+        }
+      });
+    }
+  });
+});
