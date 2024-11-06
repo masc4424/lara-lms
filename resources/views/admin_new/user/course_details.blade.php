@@ -108,44 +108,62 @@
           {{ csrf_field() }}
           <div class="card mt-3">
             <div class="card-body">
-              <div class="col-12">
-                <h6 class="mt-2 mb-4">{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Details') }}</h6>
-                <hr class="mt-2" />
-              </div>
-              <div class="row">
-                <div class="col-12 mb-4 scroll-y-course-details">
 
 
-                    <table class="table">
-                        <thead>
-                            <tr>
-                                <th>{{ __('adminstaticword.Terms') }}</th>
-                                <th>{{ __('adminstaticword.Programs') }}</th>
-                                <th>{{ __('adminstaticword.Courses') }}</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                          
-                            @foreach ($data as $key=>$row)
+                  <div class="accordion mt-3" id="accordionExample">
+                    @php
+                        $counter = 0;
+                    @endphp
+                    @foreach ($result as $key=>$row)
+                      @php
+                        $counter++;
+                      @endphp
+                    <div class="card accordion-item">
+                      <h2 class="accordion-header" id="headingOne">
+                        <button type="button" class="accordion-button" data-bs-toggle="collapse" data-bs-target="#accordionOne_{{$key}}" aria-expanded="true" aria-controls="accordionOne">
+                          {{$row[0]->program_name}}
+                        </button>
+                      </h2>
+                      
+                      <div id="accordionOne_{{$key}}" class="accordion-collapse collapse @if ($counter == 1) show @else  @endif" data-bs-parent="#accordionExample" style="">
+                        <div class="accordion-body">
 
-                                @foreach($row as $key1=>$value1)
+                          <div class="col-12">
+                            <div class="d-flex align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
+                              <h6 class="mt-2 mb-4"></h6>
 
-                                    @foreach($value1 as $key2=>$value2)
-                                    <tr>
-                                        <td valign="top">{{$key}}</td>                            
-                                        <td valign="top">{{$key1}}</td>                     
-                                        <td valign="top">{{$value2}}</td>
-                                    </tr>
-                                    @endforeach
+                                <a href="{{route('student.assign_student_courses',[$id,$key])}}" class="btn btn-primary waves-effect waves-light" data-title="{{ __('adminstaticword.Add') }}  {{ __('adminstaticword.Courses') }}">
+                                  <i class="ti ti-plus me-1"></i>{{ __('adminstaticword.Add') }}  {{ __('adminstaticword.Courses') }} 
+                                </a>
+                            </div>
+                          </div>
 
-
+                          <table class="table newtab">
+                            <thead>
+                                <tr>
+                                    <th class="text-truncate">{{ __('adminstaticword.Terms') }}</th>
+                                  {{--  <th class="text-truncate">{{ __('adminstaticword.Programs') }}</th> !--}}
+                                    <th class="text-truncate">{{ __('adminstaticword.Courses') }}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                              @foreach($row as $key1=>$value)
+                              <tr class="examsem_2">
+                                <td class="text-truncate" rowspan="">{{$value->term_name}}</td>
+                                {{--<td class="text-truncate prog_class">{{$value->program_name}}</td> !--}}
+                                <td class="text-truncate">{{$value->title}}</td>
+                              </tr>
                               @endforeach
-                            @endforeach
-                        </tbody>
-                    </table>
+                            </tbody>
+                          </table>
+                        </div>
+                      </div>
+                    </div>
+                    @endforeach
+                  </div>
 
-                </div>
-              </div>
+
+
             </div>
           </div>
         </form>
