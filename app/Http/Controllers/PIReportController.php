@@ -28,19 +28,12 @@ class PIReportController extends Controller
 {
   public function exam_report_index(Request $request, $examination_id = null)
   {
-    $rapa_sc_id = RapaScheduleModel::all();
-    $this->data['rapa_sc_id'] = $rapa_sc_id;
 
-    return view(view_admin.'.testGuard.personal_interviews.report.index', $this->data);
+    return view(view_admin.'.testGuard.personal_interviews.report.index');
   }
 
   public function student_exam_report(Request $request)
   {
     return view(view_admin.'.testGuard.personal_interviews.report.exam');
-  }
-
-  public function student_exam_report_files(Request $request)
-  {
-    return view(view_admin.'.testGuard.personal_interviews.report.file');
   }
 }
