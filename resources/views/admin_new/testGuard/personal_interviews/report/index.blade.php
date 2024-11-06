@@ -29,7 +29,7 @@
   <div class="accordion stick-top mt-xxl-n3" id="accordionStyle">      
     <div class="accordion-item card active p-3">
       <div class="d-flex align-items-sm-start align-items-center justify-content-start flex-md-row flex-column gap-4 mb-3">
-        <a href="{{route('testGuard.exam_series.assessment')}}" class="show-listView"><i class="fas fa-arrow-left"></i></a>
+        <a href="" class="show-listView"><i class="fas fa-arrow-left"></i></a>
         <div class="w-100">
           <div class="d-flex align-items-center justify-content-between">
             <h5 class="mb-1">IBPS PO - Institute of Banking Personnel Selection Probationary Officer Exam</h5>

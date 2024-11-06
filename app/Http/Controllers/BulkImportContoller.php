@@ -51,6 +51,7 @@ use App\Exports\ExamApplicationExport;
 use App\Exports\AnswerSheetUploadExport;
 use App\Exports\QuestionPaperUploadExport;
 use App\Exports\StudentRegisterExport;
+use App\Exports\RaScheduleDetailsStudent;
 
 use Maatwebsite\Excel\Facades\Excel;
 
@@ -324,6 +325,16 @@ class BulkImportContoller extends Controller
       $formHtml = view(view_admin.'.bulk_import.bulk-import-student-new-course-form', $this->data)->render();
       return \Response::json(['html'=>$formHtml,'action' => route('bulkimport.blukImporStaff','course_student')]);
     }
+
+
+
+
+    elseif($slug == 'ra_schedule_details_student'){
+      $this->data['programs'] = UniversityProgramModel::getClientProgram();      
+      $formHtml = view(view_admin.'.bulk_import.bulk-import-student-new-course-form', $this->data)->render();
+      return \Response::json(['html'=>$formHtml,'action' => route('bulkimport.blukImporStaff','ra_schedule_details_student')]);
+    }
+    
     elseif($slug == 'student_register'){
       $this->data['programs'] = UniversityProgramModel::getClientProgram();      
       $formHtml = view(view_admin.'.bulk_import.bulk-import-student-register-form', $this->data)->render();
@@ -2217,6 +2228,21 @@ class BulkImportContoller extends Controller
         $file_name="course_student_".rand()."--.xlsx";
         DB::table('adm_mst_system_dowload_gn_file')->insert(['name'=>$file_name,'parm_1'=>$role]);
         return Excel::download(new CourseStudentExport($role, $course_id, $section_id), $file_name);
+
+
+
+      }
+
+
+
+      else if($slug=='ra_schedule_details_student'){
+        $course_id = $id1;
+        $section_id = $id2;
+  
+
+        $file_name="course_student_".rand()."--.xlsx";
+        DB::table('adm_mst_system_dowload_gn_file')->insert(['name'=>$file_name,'parm_1'=>$role]);
+        return Excel::download(new RaScheduleDetailsStudent($role, $course_id, $section_id), $file_name);
 
 
 

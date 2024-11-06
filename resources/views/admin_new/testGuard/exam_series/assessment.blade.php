@@ -5,7 +5,7 @@
 </li>
 @endsection
 
-@section('title', 'IBPS PO - Instit...')
+@section('title', $rapa_schedule->name)
 @section('body')
 
 @if(Session::has('success'))
@@ -59,10 +59,10 @@
 <div class="row">
   <div class="col-12">
     <div class="d-flex align-items-sm-start align-items-center justify-content-start flex-md-row flex-column gap-4 mb-3">
-      <a href="" class="show-listView"><i class="fas fa-arrow-left"></i></a>
+      <a href="{{route('testGuard.exam_series')}}" class="show-listView"><i class="fas fa-arrow-left"></i></a>
       <div>
-        <h5 class="mb-1">IBPS PO - Institute of Banking Personnel Selection Probationary Officer Exam</h5>
-        <h6>03/01/2025 till 09/01/2025</h6>
+        <h5 class="mb-1">{{$rapa_schedule->name}}</h5>
+        <h6>{{date('d/m/Y', strtotime($rapa_schedule->exam_start_date))}} till {{date('d/m/Y', strtotime($rapa_schedule->exam_end_date))}}</h6>
       </div>
     </div>
   </div>
@@ -78,13 +78,34 @@
         <div class="d-flex align-items-center h-px-40">
           <h5 class="card-text">Portfolio</h5>
           <p class="mt-1" style="margin-left: 80px;">From</p>
-          <button class="btn btn-primary waves-effect waves-light mb-2" style="margin-left: 14px;"> 
-            <i class="ti ti-calendar me-1"></i> Start Date
-          </button>
+          
+          @if(isset($rapa_schedule->portfolia_up_date_on) && $rapa_schedule->portfolia_up_date_on != null) 
+          <a href="#" id="portfolio_sd" class="waves-effect waves-light mb-2 form-open" data-title="Start {{__('adminstaticword.Date')}}" data-action="{{route('testGuard.exam_series.protfolioSOPDateFrom',['sc_id' => $sc_id,'type' => 'portfolio', 'is_start' => 'yes'])}}" data-bs-toggle="modal" style="margin-left: 14px;">            
+             {{ date('d-m-Y', strtotime($rapa_schedule->portfolia_up_date_on))}} 
+                    
+          </a>
+          @else 
+          <a href="#" id="portfolio_sd" class="btn btn-primary waves-effect waves-light mb-2 form-open" data-title="Start {{__('adminstaticword.Date')}}" data-action="{{route('testGuard.exam_series.protfolioSOPDateFrom',['sc_id' => $sc_id,'type' => 'portfolio', 'is_start' => 'yes'])}}" data-bs-toggle="modal" style="margin-left: 14px;"> 
+             <i class="ti ti-calendar me-1"></i> Start Date             
+          </a>
+
+          @endif
+
+         
+          
           <p class="mt-1" style="margin-left: 14px;">till</p>
-          <button class="btn btn-primary waves-effect waves-light mb-2" style="margin-left: 14px;"> 
-            <i class="ti ti-calendar me-1"></i> End Date
-          </button>
+          @if(isset($rapa_schedule->portfolia_cl_date_on) && $rapa_schedule->portfolia_cl_date_on != null) 
+          <a href="#" id="portfolio_ed" class="waves-effect waves-light mb-2 form-open" data-title="End {{__('adminstaticword.Date')}}" data-action="{{route('testGuard.exam_series.protfolioSOPDateFrom',['sc_id' => $sc_id, 'type' => 'portfolio', 'is_start' => 'no'])}}" data-bs-toggle="modal"  style="margin-left: 14px;">              
+             {{ date('d-m-Y', strtotime($rapa_schedule->portfolia_cl_date_on))}}
+             
+          </a>
+          @else 
+          <a href="#" id="portfolio_ed" class="btn btn-primary waves-effect waves-light mb-2 form-open" data-title="End {{__('adminstaticword.Date')}}" data-action="{{route('testGuard.exam_series.protfolioSOPDateFrom',['sc_id' => $sc_id, 'type' => 'portfolio', 'is_start' => 'no'])}}" data-bs-toggle="modal"  style="margin-left: 14px;"> 
+             <i class="ti ti-calendar me-1"></i> End Date
+          </a>
+
+          @endif
+
         </div>  
       </div>
     </div>
@@ -92,14 +113,33 @@
       <div class="card-body">
         <div class="d-flex align-items-center h-px-40">
           <h5 class="card-text">SOP</h5>
-          <p class="mt-1" style="margin-left: 80px;">From</p>
-          <button class="btn btn-primary waves-effect waves-light mb-2" style="margin-left: 14px;"> 
-            <i class="ti ti-calendar me-1"></i> Start Date
-          </button>
+          
+          <p class="mt-1" style="margin-left: 14px;">From</p>
+          @if(isset($rapa_schedule->sop_up_date_on) && $rapa_schedule->sop_up_date_on != null) 
+          <a href="#" id="sos_sd" class=" waves-effect waves-light mb-2 form-open" data-title=" Start {{__('adminstaticword.Date')}}" data-action="{{route('testGuard.exam_series.protfolioSOPDateFrom',['sc_id' => $sc_id, 'type' => 'sos', 'is_start' => 'yes'])}}" data-bs-toggle="modal" style="margin-left: 14px;">              
+             {{ date('d-m-Y', strtotime($rapa_schedule->sop_up_date_on))}} 
+             
+          </a>
+          @else 
+          <a href="#" id="sos_sd" class="btn btn-primary waves-effect waves-light mb-2 form-open" data-title=" Start {{__('adminstaticword.Date')}}" data-action="{{route('testGuard.exam_series.protfolioSOPDateFrom',['sc_id' => $sc_id, 'type' => 'sos', 'is_start' => 'yes'])}}" data-bs-toggle="modal" style="margin-left: 14px;"> 
+             <i class="ti ti-calendar me-1"></i> Start Date
+          </a>
+
+          @endif         
+          
           <p class="mt-1" style="margin-left: 14px;">till</p>
-          <button class="btn btn-primary waves-effect waves-light mb-2" style="margin-left: 14px;"> 
+
+          @if(isset($rapa_schedule->sop_cl_date_on) && $rapa_schedule->sop_cl_date_on != null) 
+          <a href="#" id="sos_ed" class="waves-effect waves-light mb-2 form-open" data-title="End {{__('adminstaticword.Date')}}" data-action="{{route('testGuard.exam_series.protfolioSOPDateFrom',['sc_id' => $sc_id, 'type' => 'sos', 'is_start' => 'no'])}}" data-bs-toggle="modal"  style="margin-left: 14px;">
+            {{ date('d-m-Y', strtotime($rapa_schedule->sop_cl_date_on))}}
+          </a>
+          @else 
+          <a href="#" id="sos_ed" class="btn btn-primary waves-effect waves-light mb-2 form-open" data-title="End {{__('adminstaticword.Date')}}" data-action="{{route('testGuard.exam_series.protfolioSOPDateFrom',['sc_id' => $sc_id, 'type' => 'sos', 'is_start' => 'no'])}}" data-bs-toggle="modal"  style="margin-left: 14px;">
             <i class="ti ti-calendar me-1"></i> End Date
-          </button>
+          </a>
+
+          @endif
+
         </div>  
       </div>
     </div>
@@ -120,199 +160,125 @@
         data-bs-toggle="tab"
         data-bs-target="#navs-top-home"
         aria-controls="navs-top-home"
-        aria-selected="true">
+        aria-selected="true"
+        id="rpa-btn"
+        data-action="{!! route('testGuard.exam_series.assessment', ['rapa_sc_id' => $sc_id, 'type' => "rpa"]) !!}">
         RPA
       </button>
     </li>
     <li class="nav-item">
-      <a
-        href=""
+      <button
+        type="button"
         class="nav-link"
         role="tab"
-        aria-controls="navs-top-profile"
-        aria-selected="false">
+        data-bs-toggle="tab"
+        data-bs-target="#navs-top-ra"
+        aria-controls="navs-top-ra"
+        aria-selected="true"
+        id="ra-btn"
+        data-action="{!! route('testGuard.exam_series.assessment', ['rapa_sc_id' => $sc_id, 'type' => "ra"]) !!}">
         RA
-      </a>
+      </button>
     </li>
   </ul>
+  
   <div class="tab-content">
-    <div class="tab-pane fade show active" id="navs-top-home" role="tabpanel">
-      <div class="text-center mb-3">
-        <div class="card-body">
-          <div class="d-flex flex-column align-items-center justify-content-center vh-50">
-            <h5 class="card-text">No RPA (Remote Proctoring Assessments) added yet !</h5>
-            <img src="{{ asset('images/default/no_slot.png') }}" alt="No exam series assigned" class="img-fluid w-20 mb-4">
-          </div>
-          
-          <a href="#" class="btn btn-primary waves-effect waves-light" data-title="New {{__('adminstaticword.assessment')}}" data-bs-toggle="modal" data-bs-target="#typeModal"> 
-            <i class="ti ti-plus me-1"></i> {{__('adminstaticword.assessment')}} 
-          </a>
-        </div>
-      </div>
-    </div>
 
-    <div>
-      <div class="row">
-        <div class="col-12">
-					<div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
-            <h5>Remote Proctored Assessment</h5>
-						<a href="#" class="btn btn-primary waves-effect waves-light" data-title="New {{__('adminstaticword.assessment')}}" data-bs-toggle="modal" data-bs-target="#typeModal"> 
+    <!-- RPA -->
+    <div  class="tab-pane fade show active" id="navs-top-home" role="tabpanel">
+      <div id="rpa-blnk" class="d-none">
+        <div class="text-center mb-3">
+          <div class="card-body">
+            <div class="d-flex flex-column align-items-center justify-content-center vh-50">
+              <h5 class="card-text">No RPA (Remote Proctoring Assessments) added yet !</h5>
+              <img src="{{ asset('images/default/no_slot.png') }}" alt="No exam series assigned" class="img-fluid w-20 mb-4">
+            </div>
+            
+            <a href="#" class="btn btn-primary waves-effect waves-light form-open" data-title="New {{__('adminstaticword.assessment')}}"  data-action="{{route('testGuard.exam_series.assesmentModalFrom',['sc_id' => $sc_id, 'rapa_type' => 'rpa'])}}" data-bs-toggle="modal"> 
               <i class="ti ti-plus me-1"></i> {{__('adminstaticword.assessment')}} 
-            </a>					
-					</div>
-          
-          <div class="card border mb-3">
-            <div class="card-body">
-              <div class="d-flex align-items-center">
-                <button class="btn btn-label-primary waves-effect waves-light mb-2">Exam</button>
-                <button class="btn btn-label-primary waves-effect waves-light ms-2 mb-2">Centre-Proctored</button>
-                <div class="dropdown ms-auto">
-                  <i class="ti ti-dots" id="dropdownMenuButton" data-bs-toggle="dropdown" aria-expanded="false" style="cursor: pointer;"></i>
-
-                  <!-- Dropdown Menu -->
-                  <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton">
-                    <li><a class="dropdown-item" href="#">Edit</a></li>
-                    <li><a class="dropdown-item" href="{{route('post_exam_reports')}}">View Report</a></li>
-                    <li><a class="dropdown-item" href="#">Publish Result</a></li>
-                  </ul>
-                </div>
-              </div>
-
-              <h5>Aptitude</h5>
-
-              <table class="datatables-ajax-e table display nowrap">
-                <thead>
-                  <tr>
-                    <th>Students</th>
-                    <th>Slots</th>
-                    <th>Paper</th>
-                    <th>Invigilator</th>
-                    <th>Status</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <td><a href="{{ route('testGuard.exam_series.student_list') }}" data-title=""> <i class="text-success ti ti-point-filled ti-sm"></i>10928</a></td>
-                  <td><a href="{{ route('testGuard.exam_series.slots') }}" class="btn btn-secondary waves-effect waves-light" data-title="Add"> Add </a></td>
-                  <td><a href="{{ route('testGuard.exam_series.paper') }}" class="btn btn-secondary waves-effect waves-light" data-title="Add"> Add </a></td>
-                  <td><a href="{{ route('testGuard.exam_series.invigilator') }}" class="btn btn-secondary waves-effect waves-light" data-title="Add"> Add </a></td>
-                  <td><button class="btn btn-label-success waves-effect waves-light" data-title="Add"> Generated </button></td>
-                </tbody>
-              </table>
-            </div>
+            </a>
           </div>
-
-          <div class="card border mb-3">
-            <div class="card-body">
-              <div class="d-flex align-items-center">
-                <button class="btn btn-label-primary waves-effect waves-light mb-2">PI</button>
-                <button class="btn btn-label-primary waves-effect waves-light ms-2 mb-2">Online</button>
-                <div class="dropdown ms-auto">
-                  <i class="ti ti-dots" id="dropdownMenuButton1" data-bs-toggle="dropdown" aria-expanded="false" style="cursor: pointer;"></i>
-                  <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton1">
-                    <li><a class="dropdown-item" href="#">Edit</a></li>
-                    <li><a class="dropdown-item" href="{{route('personal_interview.post_exam_reports')}}">View Report</a></li>
-                    <li><a class="dropdown-item" href="#">Publish Result</a></li>
-                  </ul>
-                </div>
-              </div>
-              <h5>PI (Personal Interview)</h5>
-              <table class="datatables-ajax-e table display nowrap">
-                <thead>
-                  <tr>
-                    <th>Students</th>
-                    <th></th>
-                    <th>Panels</th>
-                    <th></th>
-                    <th>Status</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <td><a href="{{ route('testGuard.personal_interview.assign_student') }}" class="btn btn-primary waves-effect waves-light"  data-title="Assign"> Assign</a></td>
-                  <td></td>
-                  <td><a href="{{ route('testGuard.personal_interview.panel') }}" class="btn btn-secondary waves-effect waves-light" data-title="Add"> Add </a></td>
-                  <td></td>
-                  <td><button class="btn btn-label-success waves-effect waves-light" data-title="Add"> Generated </button></td>
-                </tbody>
-              </table>
-            </div>
-          </div> 
-
-          <div class="card border mb-3">
-            <div class="card-body">
-              <div class="d-flex align-items-center">
-                <button class="btn btn-label-primary waves-effect waves-light mb-2">GD</button>
-                <button class="btn btn-label-primary waves-effect waves-light ms-2 mb-2">Online</button>
-                <div class="dropdown ms-auto">
-                  <i class="ti ti-dots" id="dropdownMenuButton" data-bs-toggle="dropdown" aria-expanded="false" style="cursor: pointer;"></i>
-
-                  <!-- Dropdown Menu -->
-                  <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton">
-                    <li><a class="dropdown-item" href="#">Edit</a></li>
-                    <li><a class="dropdown-item" href="{{route('gd_reports')}}">View Report</a></li>
-                    <li><a class="dropdown-item" href="#">Publish Result</a></li>
-                  </ul>
-                </div>
-              </div>
-              <h5>Half Yearly Examinations 2023</h5>
-              <table class="datatables-ajax-e table display nowrap">
-                <thead>
-                  <tr>
-                    <th>Students</th>
-                    <th></th>
-                    <th>Panels</th>
-                    <th></th>
-                    <th>Status</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <td><a href="{{ route('testGuard.gd.student_list') }}" class="btn btn-primary waves-effect waves-light" data-title=""> Assign</a></td>
-                  <td></td>
-                  <td><a href="{{ route('testGuard.gd.panel') }}" class="btn btn-secondary waves-effect waves-light" data-title="Add"> Add </a></td>
-                  <td></td>
-                  <td><button class="btn btn-label-success waves-effect waves-light" data-title="Add"> Generated </button></td>
-                </tbody>
-              </table>
-            </div>
-          </div> 
         </div>
-    </div>
-
-	</div>
-
-  </div>
-</div>
-<!-- modal -->
-<div class="modal fade" id="typeModal" tabindex="-1" aria-labelledby="typeModalLabel" aria-hidden="true">
-  <div class="modal-dialog modal-lg modal-dialog-centered">
-    <div class="modal-content">
-      <div class="modal-header justify-content-center">
-        <h5 class="modal-title" id="typeModalLabel">New {{__('adminstaticword.assessment')}}</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
-      <div class="modal-body">
+
+      <div id="rpa-tab" class="d-none">
         <div class="row">
-          <div class="col-md-12">
-            <label for="type">Type</label>
-            <select id="type" name="type" class="form-select select2 filter_multi" data-allow-clear="true">
-              <option value="">Choose</option>
-              <option value="exam">Exam</option>
-              <option value="pi">PI (Personal Interview)</option>
-              <option value="gd">GD (Group Discussion)</option>
-            </select>
+          <div class="col-12">
+            <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
+              <h5>Remote Proctored Assessment</h5>
+              <a href="#" class="btn btn-primary waves-effect waves-light form-open" data-title="New {{__('adminstaticword.assessment')}}"  data-action="{{route('testGuard.exam_series.assesmentModalFrom',['sc_id' => $sc_id, 'rapa_type' => 'rpa'])}}" data-bs-toggle="modal"> 
+              <i class="ti ti-plus me-1"></i> {{__('adminstaticword.assessment')}} 
+            </a>				
+            </div>
+            
+            <div id="rpa-data"></div>
+
+            <div id="rpa-gd_data"></div>
+
+            <div id="rpa-pi_data"></div>
+
           </div>
         </div>
       </div>
-      <div class="modal-footer justify-content-center">
-        <button type="submit" class="btn btn-primary waves-effect waves-light" onclick="window.location='{{ route('testGuard.exam_series.assessment.create') }}'">Next</button>
-        <button type="button" class="btn btn-label-primary waves-effect" data-bs-dismiss="modal">
-          Cancel
-        </button>
-      </div>
     </div>
+    <!-- End RPA -->
+
+    <!-- RA -->
+    <div  class="tab-pane fade" id="navs-top-ra" role="tabpanel">
+      <div id="ra-blnk" class="d-none">
+        <div class="text-center mb-3">
+          <div class="card-body">
+            <div class="d-flex flex-column align-items-center justify-content-center vh-50">
+              <h5 class="card-text">No RA (Remote Assessments) added yet !</h5>
+              <img src="{{ asset('images/default/no_slot.png') }}" alt="No exam series assigned" class="img-fluid w-20 mb-4">
+            </div>
+            
+            <a href="#" class="btn btn-primary waves-effect waves-light form-open" data-title="New {{__('adminstaticword.assessment')}}"  data-action="{{route('testGuard.exam_series.assesmentModalFrom',['sc_id' => $sc_id, 'rapa_type' => 'ra'])}}" data-bs-toggle="modal"> 
+              <i class="ti ti-plus me-1"></i> {{__('adminstaticword.assessment')}} 
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div id="ra-tab" class="d-none">
+        <div class="row">
+          <div class="col-12">
+            <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
+              <h5>Remote Assessment</h5>
+              <a href="#" class="btn btn-primary waves-effect waves-light form-open" data-title="New {{__('adminstaticword.assessment')}}"  data-action="{{route('testGuard.exam_series.assesmentModalFrom',['sc_id' => $sc_id, 'rapa_type' => 'ra'])}}" data-bs-toggle="modal"> 
+              <i class="ti ti-plus me-1"></i> {{__('adminstaticword.assessment')}} 
+            </a>				
+            </div>
+            
+            <div id="ra-data"></div>
+
+            <div id="rpa-gd_data"></div>
+
+            <div id="rpa-pi_data"></div>
+
+          </div>
+        </div>
+      </div>
+
+    </div>
+    <!-- End RA -->
+
+
   </div>
+
+  
+
+
+
 </div>
+
 
 @endsection
 @section('scripts')
-<script src='{{asset(theme."assets/page/exam_series.js?v=".time())}}'></script>
+<script type="text/javascript">
+  var route_assesment = '{!! $assesment_fetch_url !!}';
+
+</script>
+
+<script src='{{asset(theme."assets/page/exam_series_assesment.js?v=".time())}}'></script>
 @endsection
