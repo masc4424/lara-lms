@@ -670,7 +670,7 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
                 Route::get('/student_list','GDController@student_list')->name('testGuard.gd.student_list');
 
                 Route::prefix('panel')->group(function (){
-                    Route::get('/{ra_scdtls_id}','GDPanelController@index')->name('testGuard.gd.panel');
+                    Route::get('/index/{ra_scdtls_id}','GDPanelController@index')->name('testGuard.gd.panel');
                     Route::any('/create/{ra_scdtls_id}','GDPanelController@create')->name('testGuard.gd.panel_create');
                     Route::any('/edit/{ra_scdtls_id}/{examination_id}','GDPanelController@editpanel')->name('testGuard.gd.editpanel');
                     Route::post('/delete/{ra_scdtls_id}/{examination_id}', 'GDPanelController@deletePanel')->name('testGuard.gd.deletepanel');
@@ -703,8 +703,6 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
                 Route::post('/delete_panel/{rapa_schedule_details_id}/{examination_id}', 'PersonalInterviewController@deletePanel')->name('testGuard.personal_interview.deletepanel');
 
                 Route::any('/student/{ra_scdtls_id}','PersonalInterviewController@student')->name('testGuard.personal_interview.student');
-
-                Route::any('/student-list/{ra_scdtls_id}','PIStudentController@student')->name('testGuard.personal_interview.student');
 
                 Route::prefix('pi_reports')->group(function (){
                     Route::get('/{examination_id}','PIReportController@exam_report_index')->name('personal_interview.post_exam_reports');
