@@ -703,10 +703,13 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
                 Route::post('/delete_panel/{rapa_schedule_details_id}/{examination_id}', 'PersonalInterviewController@deletePanel')->name('testGuard.personal_interview.deletepanel');
 
                 Route::any('/student/{ra_scdtls_id}','PersonalInterviewController@student')->name('testGuard.personal_interview.student');
-                Route::prefix('reports')->group(function (){
-                    Route::get('/','PersonalInterviewController@exam_report_index')->name('personal_interview.post_exam_reports');
-                    Route::get('/student_exam_report','PersonalInterviewController@student_exam_report')->name('personal_interview.post_exam_reports.student_exam_report');
-                    Route::get('/student_exam_report_files','PersonalInterviewController@student_exam_report_files')->name('personal_interview.post_exam_reports.student_exam_report_files');
+
+                Route::any('/student-list/{ra_scdtls_id}','PIStudentController@student')->name('testGuard.personal_interview.student');
+
+                Route::prefix('pi_reports')->group(function (){
+                    Route::get('/{examination_id}','PIReportController@exam_report_index')->name('personal_interview.post_exam_reports');
+                    Route::get('/student_exam_report','PIReportController@student_exam_report')->name('personal_interview.post_exam_reports.student_exam_report');
+                    Route::get('/student_exam_report_files','PIReportController@student_exam_report_files')->name('personal_interview.post_exam_reports.student_exam_report_files');
                 });
 
                 Route::any('/edit/{rapa_sc_id}/{rapa_scdetails_id}/{exam_config_id}/{type}','PersonalInterviewController@pi_edit')->name('testGuard.personal_interview.pi_edit');

@@ -50,7 +50,7 @@ class RapaScheduleDetailModel extends Model
   }
 
 
-  public static function get_schedule_details_student($schedule_details_id=null)
+  public static function get_schedule_details_student($examination_id=null)
   {
 
 
@@ -60,7 +60,7 @@ class RapaScheduleDetailModel extends Model
     ->join('adm_tran_assign_exam_student AS aes', 'aes.examination_id', '=', 'e.examination_id')
     ->join('users AS u', 'u.id', '=', 'aes.student_id')
     ->leftJoin('adm_tran_rapa_schedule_details_exam_time AS sdet', 'sdet.rapa_schedule_details_exam_time_id', '=', 'aes.rapa_schedule_details_exam_time_id')
-    ->where('adm_tran_rapa_schedule_details.ra_pa_schedule_details_id', $schedule_details_id)
+    ->where('e.examination_id', $examination_id)
 
     ->select([
         'u.full_name',

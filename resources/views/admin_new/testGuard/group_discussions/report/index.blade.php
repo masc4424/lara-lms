@@ -38,7 +38,7 @@
           <div class="d-flex align-items-center gap-1">
             <p>PI</p>
             <i class="text-light ti ti-point-filled ti-sm mb-3"></i>
-            <p>Personal Interview</p>
+            <p>Group Discussions</p>
             <i class="text-light ti ti-point-filled ti-sm mb-3"></i>
             <p>20 Slots</p>
           </div>
