@@ -65,6 +65,7 @@ use App\CommonModel;
 use App\RapaScheduleDetailModel;
 use App\RubricModel;
 use App\RapaScheduleExamTime;
+use App\Models\RapaScheduleDetails;
 
 class GDPanelController extends Controller
 {
@@ -109,6 +110,8 @@ class GDPanelController extends Controller
       ];
     }
     $this->data['scheduleDetails'] = $panels;
+
+    $this->data['schedule_detaisl'] = RapaScheduleDetails::getScheduleDtls($ra_scdtls_id);
 
     $panelCountQuery = DB::table('adm_mst_examination_configuration as ec')
                          ->join('adm_tran_examination as e', 'e.exam_configuration_id', 'ec.examination_configuration_id')
@@ -220,12 +223,15 @@ class GDPanelController extends Controller
 
           $nextSetNameId = $lastSet ? $lastSet->set_name_id + 1 : 1;
           $this->data['panelName'] = 'Panel ' . $nextSetNameId;
+    $this->data['previousUrl'] = $request->headers->get('referer');
 
     return view(view_admin . '.testGuard.group_discussions.panel_create', $this->data);
   }
 
   public function editpanel(Request $request, $ra_scdtls_id = null, $examination_id = null)
   {
+    $this->data['previousUrl'] = $request->headers->get('referer');
+
       $this->data['ra_scdtls_id'] = $ra_scdtls_id;
       $this->data['examination_id'] = $examination_id;
 

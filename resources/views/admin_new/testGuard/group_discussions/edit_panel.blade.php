@@ -22,10 +22,9 @@
 <div class="row">
   <div class="col-12">
     <div class="d-flex align-items-sm-start align-items-center justify-content-start flex-md-row flex-column gap-4 mb-3">
-      <a href="" class="show-listView"><i class="fas fa-arrow-left"></i></a>
+      <a href="{{$previousUrl}}" class="show-listView"><i class="fas fa-arrow-left"></i></a>
       <div>
         <h5 class="mb-1">Edit Panel</h5>
-        <h6>PI (Personal Interview) - RPA, Online</h6>
       </div>
     </div>
   </div>
@@ -39,7 +38,7 @@
         <div class="card-header d-flex align-items-center justify-content-between p-3">
           <h5>{{ $panelName }}</h5>
           <div class="d-flex align-items-center gap-2 ms-auto">
-            <button type="reset" class="btn btn-label-primary cancel-subscription waves-effect">Cancel</button>
+            <a href="{{$previousUrl}}" class="btn btn-label-primary cancel-subscription waves-effect">Cancel</a>
             <button type="submit" class="btn btn-primary waves-effect waves-light">Save</button>
           </div>
           {{-- <button type="button" class="accordion-button w-px-14" data-bs-toggle="collapse" data-bs-target="#accordionStyle-inner-" aria-expanded="true">

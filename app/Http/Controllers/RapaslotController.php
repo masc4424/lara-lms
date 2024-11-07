@@ -10,6 +10,7 @@ use Validator;
 use App\ExaminationConfigurationModel;
 use Auth;
 use App\Models\RapaScheduleDetails;
+use App\RapaScheduleDetailModel;
 
 class RapaslotController extends Controller
 {
@@ -54,7 +55,12 @@ class RapaslotController extends Controller
                       return $btn;
                   })
 
-                  ->rawColumns(['action'])
+                ->addColumn('student', function ($row) {
+                    return '<a href="'.route('testGuard.exam_series.slot.student', $row->examination_id).'" class="btn btn-primary " data-title="' . __('adminstaticword.view') . ' ' . __('adminstaticword.slot') . '"> <i class="ti ti-eye"></i> Student</a>';
+                })
+
+
+                  ->rawColumns(['action','student'])
                   ->make(true);
 
           } catch (Exception $e) {
@@ -241,6 +247,31 @@ public function addmore(Request $request)
         return response()->json(['success' => true, 'html' => $html]);
     }
 }
+
+  public function student(Request $request, $examination_id = null)
+  {
+
+   $this->data['schedule_dtls_id'] = ExaminationModel::where('examination_id', $examination_id)->join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')->first('ec.rapa_schedule_details_id');
+   
+   $student_details_list = RapaScheduleDetailModel::get_schedule_details_student($examination_id);
+
+   $student_count = $student_details_list->count();
+   $this->data['student_count'] = $student_count;
+   
+   $result=array();
+   $this->data['panel_details']= $student_details_list->count() == 0 ? array() : $student_details_list[0];
+
+   foreach($student_details_list as $key=>$value)
+   {
+    $result[$value->rapa_schedule_details_exam_time_id][]=$value;
+   }
+   $this->data['result']=$result;
+
+   return view(view_admin . '.testGuard.exam_series.student',$this->data);
+
+  }
+
+
 
 
 }
