@@ -137,70 +137,71 @@ class RoutineController extends BaseController
 			return $this->sendError('Invalid Client ID or Secret', 401);
 		}
     try {
-      $this->data = array(
-        'sessionStartDate' => '2024-04-01T00:00:00',
-        'sessionEndDate'   => '2025-03-31T00:00:00',
-      );
-      $this->data['eventList'] = [
-        [
-          "id" => (int)1,
-          "monthName" => "November",
-          "eventCategory" => "Exam",
-          "eventType" => NULL,
-          "eventName" => "Exam 1",
-          "eventMode" => "Online",
-          "startDate" => "2024-11-09T11:00:00",
-          "endDate" => "2024-11-09T13:00:00",
-          "location" => NULL,
-          "description" => NULL,
-          "programId" => (int)156,
-          "programName" => "B.Tech in Computer Science",
-          "courseId" => (int)56,
-          "courseName"  =>  "Thermodynamics (COM 4SEC 3T)",
-          "teacherId" => (int)5191,
-          "teacherName" => "Prasant Sample Kumar",
-          "teacherImage" => "https://au-lms.s3.ap-south-1.amazonaws.com/pp/user_profile_default_image/1728281458.png"
-        ],
-        [
-          "id" => (int)2,
-          "monthName" => "November",
-          "eventCategory" => "Classes",
-          "eventType" => NULL,
-          "eventName" => "Class 1",
-          "eventMode" => "Offline",
-          "startDate" => "2024-11-08T11:00:00",
-          "endDate" => "2024-11-08T13:00:00",
-          "location" => "Room 1",
-          "description" => "Test Description",
-          "programId" => (int)156,
-          "programName" => "B.Tech in Computer Science",
-          "courseId" => (int)56,
-          "courseName"  =>  "Thermodynamics (COM 4SEC 3T)",
-          "teacherId" => (int)5191,
-          "teacherName" => "Prasant Sample Kumar",
-          "teacherImage" => "https://au-lms.s3.ap-south-1.amazonaws.com/pp/user_profile_default_image/1728281458.png"
-        ],
-        [
-          "id" => (int)3,
-          "monthName" => "November",
-          "eventCategory" => "Holiday",
-          "eventType" => "National",
-          "eventName" => "Jagadhatri Puja",
-          "eventMode" => "NULL",
-          "startDate" => "2024-11-10T00:00:00",
-          "endDate" => "2024-11-10T00:00:00",
-          "location" => NULL,
-          "description" => NULL,
-          "programId" => NULL,
-          "programName" => NULL,
-          "courseId" => NULL,
-          "courseName"  =>  NULL,
-          "teacherId" => NULL,
-          "teacherName" => NULL,
-          "teacherImage" => NULL
-        ],
-      ];
-      return $this->sendResponse($this->data,'', 'array');
+      $criteria = [];
+      if(Auth::user()->user_type_mobile == 's') {
+        $criteria = [
+          'term_id' => 'required',
+          'program_id' => 'required',
+          'semester_id' => 'required'
+        ];
+      }
+      $validator = Validator::make($request->all(), $criteria);
+			if($validator->fails()) 
+			{
+				return $this->sendError('Invalid Input (Term, Program and Semester Missing).', 403);
+			}
+      else
+      {
+        $termId = $request->has('term_id') ? $request->get('term_id') : NULL;
+        $programId = $request->has('program_id') ? $request->get('program_id') : NULL;
+        $semesterId = $request->has('semester_id') ? $request->get('semester_id') : NULL;
+        if(Auth::user()->user_type_mobile == 's')
+        {
+          $termData = DB::table('adm_trn_term')->where('client_id',Auth::user()->client_id)->where('term_id',$termId)
+                        ->selectRaw("
+                          CONCAT(DATE_FORMAT(start_date, '%Y-%m-%d'), 'T00:00:00') as startDate,
+                          CONCAT(DATE_FORMAT(end_date, '%Y-%m-%d'), 'T00:00:00') as endDate
+                        ")->first();
+        }
+        else
+        {
+          $termData = DB::table('adm_trn_term')
+                      ->selectRaw("
+                        CONCAT(DATE_FORMAT(start_date, '%Y-%m-%d'), 'T00:00:00') as startDate,
+                        CONCAT(DATE_FORMAT(end_date, '%Y-%m-%d'), 'T00:00:00') as endDate,
+                      ")->first();
+        }
+        $calendar_events = RoutineModel::fetchEvents(Auth::user()->id, Auth::user()->user_type_mobile, Auth::user()->client_id, $termId, $programId, $semesterId);
+        $this->data = array(
+          'sessionStartDate' => $termData->startDate,
+          'sessionEndDate'   => $termData->endDate,
+        );
+        $this->data['eventList'] = [];
+        foreach($calendar_events as $calendar_event)
+        {
+          $teacherImage = (!empty($calendar_event->teacherImage) && ImageHelper::file_exists_check('profile_img/'.$calendar_event->teacherImage)) ? AWS_PATH_SHOW.'/profile_img/'.$calendar_event->teacherImage : NULL;
+          $this->data['eventList'][] = [
+            "id"            => (int)$calendar_event->id,
+            "eventCategory" => $calendar_event->eventCategory,
+            "eventType"     => $calendar_event->eventType,
+            "eventName"     => $calendar_event->eventName,
+            "eventMode"     => $calendar_event->eventMode,
+            "startDate"     => $calendar_event->startDate,
+            "endDate"       => $calendar_event->endDate,
+            "location"      => $calendar_event->location,
+            "description"   => $calendar_event->description,
+            "programId"     => !empty($calendar_event->programId) ? (int)$calendar_event->programId : NULL,
+            "programName"   => !empty($calendar_event->programName) ? $calendar_event->programName : NULL,
+            "courseId"      => !empty($calendar_event->courseId) ? (int)$calendar_event->courseId : NULL,
+            "courseName"    => !empty($calendar_event->courseName) ? $calendar_event->courseName : NULL,
+            "teacherId"     => !empty($calendar_event->teacherId) ? (int)$calendar_event->teacherId : NULL,
+            "teacherName"   => !empty($calendar_event->teacherName) ? $calendar_event->teacherName : NULL,
+            "teacherImage"  => $teacherImage
+          ];
+        }
+        return $this->sendResponse($this->data,'', 'array');
+      }
+      
     }
     catch(Exception $e) {   
 			return $this->sendError('Forbidden', 403);
