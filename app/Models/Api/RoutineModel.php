@@ -184,4 +184,9 @@ class RoutineModel extends Model
                 ->get();
     }
 
+    public static function fetchEvents($user_id, $user_type, $routine_id)
+    {
+
+    }
+
 }
