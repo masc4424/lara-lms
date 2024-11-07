@@ -97,7 +97,7 @@
                           <div class="form-group">
                             <label class="form-label" for="start_on">Start Date and Time</label>
                             <div class="input-group has-end-datetimepicker datetimepicker datepicker-disable-past" id="datepickerStart">
-                              <input type="text" id="start_on" name="start_on[]" class="form-control datepicker" placeholder="00:00" value="{{ isset($timeData->first()->start_on) ? date('d-m-Y H:i:s', strtotime($timeData->first()->start_on)) : '' }}" autocomplete="off" data-input>
+                              <input type="text" id="start_on" name="start_on[]" class="form-control datepicker" placeholder="00:00" value="{{ old('start_on.' . $i, isset($value->start_on) ? date('d-m-Y H:i:s', strtotime($value->start_on)) : '') }}" autocomplete="off" data-input>
                               <span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span>
                             </div>
                           </div>
@@ -109,7 +109,7 @@
                             <div class="form-group">
                               <label class="form-label" for="end_at">End Date and Time</label>
                               <div class="input-group has-end-datetimepicker datetimepicker datepicker-disable-past" id="datepickerEnd">
-                                <input type="text" id="end_at" name="end_at[]" class="form-control datepicker" placeholder="00:00" value="{{ isset($timeData->first()->end_at) ? date('d-m-Y H:i:s', strtotime($timeData->first()->end_at)) : '' }}" autocomplete="off" data-input>
+                                <input type="text" id="end_at" name="end_at[]" class="form-control datepicker" placeholder="00:00" value="{{ old('end_at.' . $i, isset($value->end_at) ? date('d-m-Y H:i:s', strtotime($value->end_at)) : '') }}" autocomplete="off" data-input>
                                 <span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span>
                               </div>
                             </div>
@@ -131,7 +131,7 @@
                         <div class="form-group">
                           <label class="form-label" for="start_on">Start Date and Time</label>
                           <div class="input-group has-end-datetimepicker datetimepicker datepicker-disable-past" id="datepickerStart">
-                            <input type="text" id="start_on" name="start_on[]" class="form-control datepicker" placeholder="00:00" value="{{ isset($timeData->first()->start_on) ? date('d-m-Y H:i:s', strtotime($timeData->first()->start_on)) : '' }}" autocomplete="off" data-input>
+                            <input type="text" id="start_on" name="start_on[]" class="form-control datepicker" placeholder="00:00" value="{{ old('start_on.' . $i, isset($value->start_on) ? date('d-m-Y H:i:s', strtotime($value->start_on)) : '') }}" autocomplete="off" data-input>
                             <span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span>
                           </div>
                         </div>
@@ -143,7 +143,7 @@
                           <div class="form-group">
                             <label class="form-label" for="end_at">End Date and Time</label>
                             <div class="input-group has-end-datetimepicker datetimepicker datepicker-disable-past" id="datepickerEnd">
-                              <input type="text" id="end_at" name="end_at[]" class="form-control datepicker" placeholder="00:00" value="{{ isset($timeData->first()->end_at) ? date('d-m-Y H:i:s', strtotime($timeData->first()->end_at)) : '' }}" autocomplete="off" data-input>
+                              <input type="text" id="end_at" name="end_at[]" class="form-control datepicker" placeholder="00:00" value="{{ old('end_at.' . $i, isset($value->end_at) ? date('d-m-Y H:i:s', strtotime($value->end_at)) : '') }}" autocomplete="off" data-input>
                               <span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span>
                             </div>
                           </div>
