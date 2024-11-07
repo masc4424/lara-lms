@@ -144,58 +144,61 @@ class RoutineController extends BaseController
       $this->data['eventList'] = [
         [
           "id" => (int)1,
-          "monthname" => "November",
+          "monthName" => "November",
           "eventCategory" => "Exam",
+          "eventType" => NULL,
           "eventName" => "Exam 1",
+          "eventMode" => "Online",
           "startDate" => "2024-11-09T11:00:00",
           "endDate" => "2024-11-09T13:00:00",
-          "location" => "Online"
+          "location" => NULL,
+          "description" => NULL,
+          "programId" => (int)156,
+          "programName" => "B.Tech in Computer Science",
+          "courseId" => (int)56,
+          "courseName"  =>  "Thermodynamics (COM 4SEC 3T)",
+          "teacherId" => (int)5191,
+          "teacherName" => "Prasant Sample Kumar",
+          "teacherImage" => "https://au-lms.s3.ap-south-1.amazonaws.com/pp/user_profile_default_image/1728281458.png"
         ],
         [
           "id" => (int)2,
-          "monthname" => "November",
+          "monthName" => "November",
           "eventCategory" => "Classes",
+          "eventType" => NULL,
           "eventName" => "Class 1",
+          "eventMode" => "Offline",
           "startDate" => "2024-11-08T11:00:00",
           "endDate" => "2024-11-08T13:00:00",
-          "location" => "Room 1"
+          "location" => "Room 1",
+          "description" => "Test Description",
+          "programId" => (int)156,
+          "programName" => "B.Tech in Computer Science",
+          "courseId" => (int)56,
+          "courseName"  =>  "Thermodynamics (COM 4SEC 3T)",
+          "teacherId" => (int)5191,
+          "teacherName" => "Prasant Sample Kumar",
+          "teacherImage" => "https://au-lms.s3.ap-south-1.amazonaws.com/pp/user_profile_default_image/1728281458.png"
         ],
         [
-          "id" => (int)3,
-          "monthname" => "November",
-          "eventCategory" => "Exam",
-          "eventName" => "Exam 2",
-          "startDate" => "2024-11-11T11:00:00",
-          "endDate" => "2024-11-11T13:00:00",
-          "location" => "Online"
-        ],
-        [
-          "id" => (int)4,
-          "monthname" => "November",
-          "eventCategory" => "Classes",
-          "eventName" => "Class 2",
-          "startDate" => "2024-11-12T11:00:00",
-          "endDate" => "2024-11-12T13:00:00",
-          "location" => "Room 2"
-        ],
-        [
-          "id" => (int)5,
-          "monthname" => "November",
+          "id" => (int)2,
+          "monthName" => "November",
           "eventCategory" => "Holiday",
+          "eventType" => NULL,
           "eventName" => "Jagadhatri Puja",
+          "eventMode" => NULL,
           "startDate" => "2024-11-10T00:00:00",
           "endDate" => "2024-11-10T00:00:00",
-          "location" => NULL
+          "location" => NULL,
+          "description" => NULL,
+          "programId" => NULL,
+          "programName" => NULL,
+          "courseId" => NULL,
+          "courseName"  =>  NULL,
+          "teacherId" => NULL,
+          "teacherName" => NULL,
+          "teacherImage" => NULL
         ],
-        [
-          "id" => (int)6,
-          "monthname" => "November",
-          "eventCategory" => "Holiday",
-          "eventName" => "Kartik Puja",
-          "startDate" => "2024-11-16T00:00:00",
-          "endDate" => "2024-11-16T00:00:00",
-          "location" => NULL
-        ]
       ];
       return $this->sendResponse($this->data,'', 'array');
     }
