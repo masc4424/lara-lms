@@ -651,9 +651,13 @@ class NotificationPanelController extends Controller
                         $file_path = AWS_PATH_SHOW.'/notification_file/'.$row->attachment;
                     }
                     if (permissionCheck(['admin_notification_attachment_button','All Permission'])) {
-
-                        $btn.= '<a href="'.$file_path.'" target="_blank" class="btn btn-sm btn-icon" data-title="'. __("adminstaticword.Download") .' '. __('adminstaticword.Attachment').'">
-                        <i class="text-primary fa-solid fa-paperclip"></i></a>';
+                        if ($row->attachment != null) {
+                            $btn.= '<a href="'.$file_path.'" target="_blank" class="btn btn-sm btn-icon" data-title="'. __("adminstaticword.Download") .' '. __('adminstaticword.Attachment').'">
+                            <i class="text-primary fa-solid fa-paperclip"></i></a>';
+                        } else {
+                            $btn .= '<a href="javascript:void(0);" class="btn btn-sm btn-icon text-muted" style="cursor: not-allowed;" title="No Attachment">
+                                <i class="fa-solid fa-paperclip"></i></a>';
+                        }
                     }
                     return $btn;
                 })

@@ -35,6 +35,7 @@ use App\Batch;
 use App\User;
 
 use App\ExaminationModel;
+use App\RapaScheduleExamTime;
 use App\ExaminationConfigurationModel;
 use App\ExaminationConfigurationDetailsModel;
 use App\AssignExamStudentModel;
@@ -62,8 +63,10 @@ use App\StudentExaminationModel;
 use App\ProctoringActionValueModel;
 use App\ProctoringResponseValueModel;
 use App\CommonModel;
-
-
+use App\RapaScheduleDetailModel;
+use App\RubricModel;
+use App\RapaScheduleModel;
+use App\Models\RapaScheduleDetails;
 
 
 class PersonalInterviewController extends Controller
@@ -81,228 +84,128 @@ class PersonalInterviewController extends Controller
 	}
 
 
-  public function create(Request $request)
+  public function create(Request $request, $ra_schedule_id = null, $ra_scdtls_id = null, $type = null)
   {
 
-    if($request->ajax()) {
+    $this->data['ra_schedule_id'] = $ra_schedule_id;
+    $this->data['ra_scdtls_id'] = $ra_scdtls_id;
+    $this->data['type'] = $type;
+    $schedule_detaisl = RapaScheduleDetails::getScheduleDtls($ra_scdtls_id);
 
+    if ($request->ajax()) {
       $validator = Validator::make($request->all(), [
-        'course_id' => 'required',
-        'exam_template_type' => 'required',
-        'name' => 'required',
-        'schedule_type' => 'required',
-        'question_navigation' => 'required',
-        'shuffle_question' => 'required',
-        'exam_review_by_student' => 'required',
-        'examination_name_id' => 'required',
+          'name' => 'required',
+          'total_marks' => 'required|numeric',
+          'duration' => 'required|numeric',
+          'break_between_pls_gd' => 'required|numeric',
       ]);
 
-      if(ExaminationConfigurationModel::where('client_id',Auth::User()->client_id)->where('configuration_name','like','%'.$request->name.'%')->where('is_template','n')->count())
-      {
-        $validator->after(function ($validator){
-          $validator->errors()->add('name', 'Name already exist');
-        });
+      if (ExaminationConfigurationModel::where('client_id', Auth::user()->client_id)
+          ->where('configuration_name', 'like', '%' . $request->name . '%')->exists()) {
+          $validator->after(function ($validator) {
+              $validator->errors()->add('name', 'Name already exists');
+          });
       }
-
-      // Validate each pass_marks value against total_marks
-      if ($request->has('pass_marks')) {
-        foreach ($request->input('pass_marks') as$pass_mark) {
-        if ($pass_mark > $request->input('total_marks')) {
-                    $validator->after(function ($validator) {
-                        $validator->errors()->add('pass_marks', 'Pass marks cannot exceed total marks');
-                    });
-        break;
-                }
-            }
-        }
-
-        if ($request->has('max_attempt_question') && $request->has('total_number_question')) {
-          foreach ($request->input('max_attempt_question') as $index => $max_attempt_question) {
-              $total_number_question = $request->input('total_number_question')[$index] ?? 0;
-              if ($max_attempt_question > $total_number_question) {
-                  $validator->after(function ($validator) {
-                      $validator->errors()->add('max_attempt_question', 'Max Attempt Questions cannot exceed Total number of Questions');
-                  });
-                  break;
-              }
-          }
-        }
 
       if ($validator->fails()) {
-        if($request->ajax())
-        {
-          return response()->json([
-            'errors' => $validator->errors()->all()
-          ]);
-        }
-        else
-        {
-          return redirect()->back()->withErrors($validator)->withInput();
-        }
+          \Log::info('Validation errors:', $validator->errors()->all());
+          return response()->json(['errors' => $validator->errors()->all()]);
       }
+
       DB::beginTransaction();
       try {
+          // Exam Configuration Table Data
+          $examConfigurationData = [
+              'configuration_name' => $request->input('name'),
+              'duration' => $request->input('duration'),
+              'total_marks' => $request->input('total_marks'),
+              'client_id' => Auth::user()->client_id,
+              'created_by' => Auth::user()->id,
+              'break_between_pls_gd' => $request->input('break_between_pls_gd'),
+              'rapa_schedule_id' => $request->input('rapa_schedule_id'),
+              'rapa_schedule_details_id' => $request->input('rapa_schedule_details_id'),
+          ];
 
-        $sum_of_duration = $request->input('duration') ? array_sum($request->input('duration')) : null;
+          // Insert exam configuration data and return insert ID
+          $examConfigurationId = ExaminationConfigurationModel::insertGetId($examConfigurationData);
 
-    		$examConfigurationData = [
-    			'examination_name_id'=>$request->input('examination_name_id'),
-    			'exam_template_type'=>$request->input('exam_template_type'),
-    			'configuration_name'=>$request->input('name'),
-    			'schedule_type'=>$request->input('schedule_type'),
-    			'description'=>$request->input('instruction'),
-    			'question_navigation'=>$request->input('question_navigation'),
-    			'shuffle_question'=>$request->input('shuffle_question'),
-    			'exam_review_by_student'=>$request->input('exam_review_by_student'),
+          // // Store Examination table data
+          // $examData = [
+          //   'name' => $request->input('name'),
+          //   'client_id' => Auth::user()->client_id,
+          //   'created_by' => Auth::user()->id,
+          //   'exam_configuration_id'=>$examConfigurationId,
+          // ];
 
-          'have_grace_time'=>!empty($request->input('have_grace_time'))?$request->input('have_grace_time'):'off',
-          'grace_time'=>(!empty($request->input('have_grace_time')) && $request->input('have_grace_time')=='on')?$request->input('grace_time'):null,
+          // $examId = ExaminationModel::insertGetId($examData);
 
-          'is_fixed_end_time'=>!empty($request->input('is_fixed_end_time'))?$request->input('is_fixed_end_time'):'off',
-          'is_testgurad'=>'y',
-          'duration'=>$sum_of_duration,
-          'is_end_time_alert'=>!empty($request->input('is_end_time_alert'))?$request->input('is_end_time_alert'):'off',
-          'endtimealert_duration'=>!empty($request->input('endtimealert_duration'))?$request->input('endtimealert_duration'):'',
-          'map_template_id'=>$request->input('template_name'),
-          'total_marks'=>$request->input('total_marks'),
-          'number_of_set'=>$request->input('number_of_set'),
-          'number_of_suffle_set'=>$request->input('number_of_suffle_set'),
-          'examination_schedule_id'=>!empty($request->input('examination_schedule_id'))?$request->input('examination_schedule_id'): null,
-          'examination_schedule_details_id'=>!empty($request->input('examination_schedule_details_id'))?$request->input('examination_schedule_details_id'): null,
-
-    			'client_id'=>Auth::User()->client_id,
-          'created_by'=>Auth::User()->id
-    		];
-        //Insert exam configuration data and return insert id
-
-        $examConfigurationId = ExaminationConfigurationModel::insertGetId($examConfigurationData);
-
-    		$totalSection = $request->input('exam_template_type')=='ns' ? 1 : $request->input('number_of_section');
-    		$examConfigurationDetailsId = [];   
-
-
-    		for($i=0;$i<$totalSection;$i++)
-    		{
-
-          if($request->input('exam_template_type') != 'st')
-          {
-            $duration_in_minutes=!empty($request->input('duration')[0])?$request->input('duration')[0]:NULL;
-          }
-          else
-          {
-            $duration_in_minutes=!empty($request->input('duration')[$i])?$request->input('duration')[$i]:NULL;
-          }
-
-
-    			//Set exam configuration details data
-    			$examConfigurationDetailsData = [
-    				'examination_configuration_id'=>$examConfigurationId,
-    				'group_name'=>!empty($request->input('group_name')[$i])?$request->input('group_name')[$i]:NULL,
-    				'course_id'=>!empty($request->input('course_id')[$i])?$request->input('course_id')[$i]:NULL,
-    				'pass_marks'=>!empty($request->input('pass_marks')[$i])?$request->input('pass_marks')[$i]:NULL,
-
-    				
-
-    				'question_marks'=>!empty($request->input('question_marks')[$i])?$request->input('question_marks')[$i]:NULL,
-    				'negative_marks'=>!empty($request->input('negative_marks')[$i])?$request->input('negative_marks')[$i]:NULL,
-    				'partial_marks'=>!empty($request->input('partial_marks')[$i])?$request->input('partial_marks')[$i]:NULL,
-
-            'duration_in_minutes'=>$duration_in_minutes,
-
-            'max_attempt_question'=>!empty($request->input('max_attempt_question')[$i])?$request->input('max_attempt_question')[$i]:NULL,
-
-    				'total_number_question'=>!empty($request->input('total_number_question')[$i])?$request->input('total_number_question')[$i]:NULL,
-    				'client_id'=>Auth::User()->client_id,
-    				'created_by'=>Auth::User()->id
-    			];
-    			//Insert exam configuration details data and return insert id
-    			$examConfigurationDetailsId[] = ExaminationConfigurationDetailsModel::insertGetId($examConfigurationDetailsData);
-    		}
-        if($examConfigurationId && $examConfigurationDetailsId)
-        {
-          // ===================== Call SP to generate multi paper set ================= // (1,2,3,4)
+          //Set exam configuration details data
+          $examConfigurationDetailsData = [
+            'examination_configuration_id'=>$examConfigurationId,
+            'client_id'=>Auth::User()->client_id,
+            'created_by'=>Auth::User()->id
+          ];
           
+          //Insert exam configuration details data and return insert id
+          $examConfigurationDetailsId[] = ExaminationConfigurationDetailsModel::insertGetId($examConfigurationDetailsData);
+        
           DB::commit();
-          if($request->ajax())
-          {            
-            return \Response::json(['redirect_url' => Route('testGuard'), 'status' => 'true', 'success'=> trans('flash.Added',['module'=>'Examination']), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$request->input('name')])]);       
-          }
-          else
-          {
-            Session::flash('success',trans('flash.AddedSuccessfully'));
-            return redirect(Route('testGuard'));
-          }
-        }
-        else
-        {
-          Session::flash('error',trans('flash.AddErorr'));
-          return redirect(Route('testGuard'));
-        }
-      }
-      catch(\Throwable  $e){
-        //dd($e);
-        DB::rollback(); 
-        Session::flash('error',trans('flash.AddErorr'));
-        return redirect(Route('testGuard'));
+          return \Response::json(['redirect_url' => Route('testGuard.pi.rubric', ['rapa_schedule_details_id' => $ra_scdtls_id]), 'status' => 'true', 'success'=> trans('flash.Added',['module'=>'PI']), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$request->input('name')])]);        
+        } 
+          catch (\Throwable $e) {
+            //dd($e);
+          DB::rollback();
+          \Log::error('Error in create method: ' . $e->getMessage());
+          return response()->json(['error' => 'An error occurred while creating exam configuration.']);
       }
     } else {
-      $this->data['template_list']=ExaminationConfigurationModel::getSelectOption();
-      $this->data['exam_name'] = ExaminationNameModel::getClientExaminationName();
-      $this->data['exam_type_text'] = __('adminstaticword.exam');
-      $this->data['exam_config_ajax_url'] = route('testGuard.exam_series.examConfiguationAjax');
-      return view(view_admin.'.testGuard.personal_interviews.pi_form',$this->data);
+        return view(view_admin . '.testGuard.personal_interviews.pi_form', [
+          'ra_schedule_id' => $ra_schedule_id,
+          'ra_scdtls_id' => $ra_scdtls_id,
+          'type' => $type,
+          'schedule_detaisl' => $schedule_detaisl
+        ]);
     }
-    
   }
 
-
-  public function create_rubrics(Request $request)
+  public function pi_edit(Request $request,$rapa_sc_id = null, $rapa_scdetails_id = null, $exam_config_id = null, $type = null)
   {
+
+    $this->data['rapa_sc_id'] = $rapa_sc_id;
+    $this->data['rapa_scdetails_id'] = $rapa_scdetails_id;
+    $this->data['exam_config_id'] = $exam_config_id;
+    $this->data['type'] = $type;
+    $this->data['schedule_detaisl'] = RapaScheduleDetails::getScheduleDtls($rapa_scdetails_id);
+    
+
+    // $sum_of_duration = $request->input('duration') ? array_sum($request->input('duration')) : null;
+
+    $this->data['per_info'] = ExaminationConfigurationModel::find($exam_config_id);
+
+    $this->data['exam_type_text'] = __('adminstaticword.exam');
+
+    if($this->data['per_info']->exam_type == 'q') {
+      $this->data['exam_type_text'] = __('adminstaticword.Quiz');
+    } else if($this->data['per_info']->exam_type == 'a') {
+      $this->data['exam_type_text'] = __('adminstaticword.Assignment');
+    }
+
 
     if($request->ajax()) {
 
       $validator = Validator::make($request->all(), [
-        'course_id' => 'required',
-        'exam_template_type' => 'required',
-        'name' => 'required',
-        'schedule_type' => 'required',
-        'question_navigation' => 'required',
-        'shuffle_question' => 'required',
-        'exam_review_by_student' => 'required',
-        'examination_name_id' => 'required',
+          'name' => 'required',
+          'total_marks' => 'required|numeric',
+          'duration' => 'required|numeric',
+          'break_between_pls_gd' => 'required|numeric',
       ]);
-
-      if(ExaminationConfigurationModel::where('client_id',Auth::User()->client_id)->where('configuration_name','like','%'.$request->name.'%')->where('is_template','n')->count())
+      if(ExaminationConfigurationModel::where('client_id',Auth::User()->client_id)->where('examination_configuration_id','!=',$this->data['per_info']->examination_configuration_id)->where('configuration_name','like','%'.$request->name.'%')->where('is_template','n')->count())
       {
         $validator->after(function ($validator){
           $validator->errors()->add('name', 'Name already exist');
         });
       }
-
-      // Validate each pass_marks value against total_marks
-      if ($request->has('pass_marks')) {
-        foreach ($request->input('pass_marks') as$pass_mark) {
-        if ($pass_mark > $request->input('total_marks')) {
-                    $validator->after(function ($validator) {
-                        $validator->errors()->add('pass_marks', 'Pass marks cannot exceed total marks');
-                    });
-        break;
-                }
-            }
-        }
-
-        if ($request->has('max_attempt_question') && $request->has('total_number_question')) {
-          foreach ($request->input('max_attempt_question') as $index => $max_attempt_question) {
-              $total_number_question = $request->input('total_number_question')[$index] ?? 0;
-              if ($max_attempt_question > $total_number_question) {
-                  $validator->after(function ($validator) {
-                      $validator->errors()->add('max_attempt_question', 'Max Attempt Questions cannot exceed Total number of Questions');
-                  });
-                  break;
-              }
-          }
-        }
-
+        
       if ($validator->fails()) {
         if($request->ajax())
         {
@@ -318,120 +221,182 @@ class PersonalInterviewController extends Controller
       DB::beginTransaction();
       try {
 
-        $sum_of_duration = $request->input('duration') ? array_sum($request->input('duration')) : null;
+        //Set exam configuration data
+        $examConfigurationData = [
+          'configuration_name' => $request->input('name'),
+          'duration' => $request->input('duration'),
+          'total_marks' => $request->input('total_marks'),
+          'client_id' => Auth::user()->client_id,
+          'created_by' => Auth::user()->id,
+          'break_between_pls_gd' => $request->input('break_between_pls_gd'),
+      ];
 
-    		$examConfigurationData = [
-    			'examination_name_id'=>$request->input('examination_name_id'),
-    			'exam_template_type'=>$request->input('exam_template_type'),
-    			'configuration_name'=>$request->input('name'),
-    			'schedule_type'=>$request->input('schedule_type'),
-    			'description'=>$request->input('instruction'),
-    			'question_navigation'=>$request->input('question_navigation'),
-    			'shuffle_question'=>$request->input('shuffle_question'),
-    			'exam_review_by_student'=>$request->input('exam_review_by_student'),
 
-          'have_grace_time'=>!empty($request->input('have_grace_time'))?$request->input('have_grace_time'):'off',
-          'grace_time'=>(!empty($request->input('have_grace_time')) && $request->input('have_grace_time')=='on')?$request->input('grace_time'):null,
-
-          'is_fixed_end_time'=>!empty($request->input('is_fixed_end_time'))?$request->input('is_fixed_end_time'):'off',
-          'is_testgurad'=>'y',
-          'duration'=>$sum_of_duration,
-          'is_end_time_alert'=>!empty($request->input('is_end_time_alert'))?$request->input('is_end_time_alert'):'off',
-          'endtimealert_duration'=>!empty($request->input('endtimealert_duration'))?$request->input('endtimealert_duration'):'',
-          'map_template_id'=>$request->input('template_name'),
-          'total_marks'=>$request->input('total_marks'),
-          'number_of_set'=>$request->input('number_of_set'),
-          'number_of_suffle_set'=>$request->input('number_of_suffle_set'),
-          'examination_schedule_id'=>!empty($request->input('examination_schedule_id'))?$request->input('examination_schedule_id'): null,
-          'examination_schedule_details_id'=>!empty($request->input('examination_schedule_details_id'))?$request->input('examination_schedule_details_id'): null,
-
-    			'client_id'=>Auth::User()->client_id,
-          'created_by'=>Auth::User()->id
-    		];
         //Insert exam configuration data and return insert id
+        $examConfigurationId = ExaminationConfigurationModel::where('examination_configuration_id',$this->data['per_info']->examination_configuration_id)->update($examConfigurationData);
 
-        $examConfigurationId = ExaminationConfigurationModel::insertGetId($examConfigurationData);
+        $examData = [
+          'name' => $request->input('name'),
+          'client_id' => Auth::user()->client_id,
+          'created_by' => Auth::user()->id,
+          'exam_configuration_id'=>$examConfigurationId,
+        ];
 
-    		$totalSection = $request->input('exam_template_type')=='ns' ? 1 : $request->input('number_of_section');
-    		$examConfigurationDetailsId = [];   
+        $examId = ExaminationModel::where('exam_configuration_id',$this->data['per_info']->examination_configuration_id)->update($examData);
 
+        $examConfigurationDetailsData = [
+          'examination_configuration_id'=>$examConfigurationId,
+          'client_id'=>Auth::User()->client_id,
+          'created_by'=>Auth::User()->id
+        ];
 
-    		for($i=0;$i<$totalSection;$i++)
-    		{
+        $examConfigurationDetailsId[] = ExaminationConfigurationDetailsModel::where('examination_configuration_id',$this->data['per_info']->examination_configuration_id)->update($examConfigurationDetailsData);
 
-          if($request->input('exam_template_type') != 'st')
-          {
-            $duration_in_minutes=!empty($request->input('duration')[0])?$request->input('duration')[0]:NULL;
-          }
-          else
-          {
-            $duration_in_minutes=!empty($request->input('duration')[$i])?$request->input('duration')[$i]:NULL;
-          }
-
-
-    			//Set exam configuration details data
-    			$examConfigurationDetailsData = [
-    				'examination_configuration_id'=>$examConfigurationId,
-    				'group_name'=>!empty($request->input('group_name')[$i])?$request->input('group_name')[$i]:NULL,
-    				'course_id'=>!empty($request->input('course_id')[$i])?$request->input('course_id')[$i]:NULL,
-    				'pass_marks'=>!empty($request->input('pass_marks')[$i])?$request->input('pass_marks')[$i]:NULL,
-
-    				
-
-    				'question_marks'=>!empty($request->input('question_marks')[$i])?$request->input('question_marks')[$i]:NULL,
-    				'negative_marks'=>!empty($request->input('negative_marks')[$i])?$request->input('negative_marks')[$i]:NULL,
-    				'partial_marks'=>!empty($request->input('partial_marks')[$i])?$request->input('partial_marks')[$i]:NULL,
-
-            'duration_in_minutes'=>$duration_in_minutes,
-
-            'max_attempt_question'=>!empty($request->input('max_attempt_question')[$i])?$request->input('max_attempt_question')[$i]:NULL,
-
-    				'total_number_question'=>!empty($request->input('total_number_question')[$i])?$request->input('total_number_question')[$i]:NULL,
-    				'client_id'=>Auth::User()->client_id,
-    				'created_by'=>Auth::User()->id
-    			];
-    			//Insert exam configuration details data and return insert id
-    			$examConfigurationDetailsId[] = ExaminationConfigurationDetailsModel::insertGetId($examConfigurationDetailsData);
-    		}
-        if($examConfigurationId && $examConfigurationDetailsId)
-        {
-          // ===================== Call SP to generate multi paper set ================= // (1,2,3,4)
-          
-          DB::commit();
-          if($request->ajax())
-          {            
-            return \Response::json(['redirect_url' => Route('testGuard'), 'status' => 'true', 'success'=> trans('flash.Added',['module'=>'Examination']), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$request->input('name')])]);       
-          }
-          else
-          {
-            Session::flash('success',trans('flash.AddedSuccessfully'));
-            return redirect(Route('testGuard'));
-          }
-        }
-        else
-        {
-          Session::flash('error',trans('flash.AddErorr'));
-          return redirect(Route('testGuard'));
-        }
+        
+          DB::commit();         
+          return \Response::json(['redirect_url' => Route('testGuard.pi.rubric', ['rapa_schedule_details_id' => $rapa_scdetails_id]), 'status' => 'true', 'success'=> trans('flash.Updated',['module'=>'PI']), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>$request->input('name')])]);        
+        
       }
-      catch(\Throwable  $e){
-        //dd($e);
-        DB::rollback(); 
-        Session::flash('error',trans('flash.AddErorr'));
-        return redirect(Route('testGuard'));
+      catch (\Throwable $e) {
+        DB::rollback();
+        \Log::error('Error in create method: ' . $e->getMessage());
+        return response()->json(['error' => 'An error occurred while creating exam configuration.']);
       }
-    } else {
-      $this->data['template_list']=ExaminationConfigurationModel::getSelectOption();
-      $this->data['exam_name'] = ExaminationNameModel::getClientExaminationName();
-      $this->data['exam_type_text'] = __('adminstaticword.exam');
-      $this->data['exam_config_ajax_url'] = route('testGuard.exam_series.examConfiguationAjax');
-      return view(view_admin.'.testGuard.personal_interviews.pi_rubric',$this->data);
     }
-    
+    else {
+      return view(view_admin.'.testGuard.personal_interviews.pi_edit',$this->data);
+      }
+    }
+
+  public function rubric(Request $request, $rapa_schedule_details_id)
+{
+    $scheduleDetails = RapaScheduleDetailModel::where('ra_pa_schedule_details_id', $rapa_schedule_details_id)->first();
+
+    $this->data['scheduleDetails'] = $scheduleDetails;
+
+    $rubrics = RubricModel::where('rapa_schedule_details_id', $rapa_schedule_details_id)->get();
+
+    $this->data['rubrics'] = $rubrics;
+    $this->data['rapa_schedule_details_id'] = $rapa_schedule_details_id;
+    $this->data['schedule_detaisl'] = RapaScheduleDetails::getScheduleDtls($rapa_schedule_details_id);
+
+    return view(view_admin . '.testGuard.personal_interviews.pi_rubric', $this->data);
+}
+
+  public function rubric_create(Request $request, $rapa_schedule_details_id)
+  {
+    if ($request->isMethod('post')) {
+        $rules = [
+            'name' => 'required',
+            'points' => 'required',
+            'description' => 'required',
+        ];
+
+        $validator = Validator::make($request->all(), $rules);
+
+        if ($validator->fails()) {
+            return response()->json(['errors' => $validator->errors()]);
+        } else {
+            DB::beginTransaction();
+            try {
+                $rubric = new RubricModel();
+
+                $rubric->name = $request->name;
+                $rubric->points = $request->points;
+                $rubric->description = $request->description;
+                $rubric->is_rapa = 'y';
+                $rubric->client_id = Auth::user()->id;
+                $rubric->rapa_schedule_details_id = $rapa_schedule_details_id;
+                $rubric->created_by = Auth::user()->id;
+
+                $rubric->save();
+
+                DB::commit();
+
+                return redirect()->route('testGuard.pi.rubric', ['rapa_schedule_details_id' => $rapa_schedule_details_id])
+                    ->with('success', trans('flash.AddedSuccessfully', ['title' => __('adminstaticword.rubric')]));
+            } catch (Exception $e) {
+                DB::rollback();
+                \Log::error('Creation error: ' . $e->getMessage());
+                return response()->json(['status' => 'false', 'error' => 'An error occurred while saving.']);
+            }
+        }
+    } else {
+        $formHtml = view(view_admin . '.testGuard.personal_interviews.rubric_form')->render();
+        return response()->json(['html' => $formHtml, 'action' => route('testGuard.pi.rubric.create', ['rapa_schedule_details_id' => $rapa_schedule_details_id])]);
+    }
+  }
+
+  public function rubric_update(Request $request, $id)
+  {
+    $rubric = RubricModel::findOrFail($id);
+
+    if ($request->isMethod('post')) {
+        $rules = [
+            'name' => 'required',
+            'points' => 'required',
+            'description' => 'required',
+        ];
+
+        $validator = Validator::make($request->all(), $rules);
+
+        if ($validator->fails()) {
+            return response()->json(['errors' => $validator->errors()]);
+        } else {
+            DB::beginTransaction();
+            try {
+                $rubric->name = $request->name;
+                $rubric->points = $request->points;
+                $rubric->description = $request->description;
+                $rubric->updated_by = Auth::user()->id; 
+
+                $rubric->save();
+
+                DB::commit();
+
+                return redirect()->route('testGuard.pi.rubric', ['rapa_schedule_details_id' => $rubric->rapa_schedule_details_id])
+                    ->with('success', trans('flash.UpdatedSuccessfully', ['title' => __('adminstaticword.rubric')]));
+            } catch (Exception $e) {
+                DB::rollback();
+                \Log::error('Update error: ' . $e->getMessage());
+                return response()->json(['status' => 'false', 'error' => 'An error occurred while updating.']);
+            }
+          }
+      } else {
+          $row = RubricModel::findOrFail($id);
+          $formHtml = view(view_admin . '.testGuard.personal_interviews.rubric_form', compact('row'))->render();
+          return response()->json(['html' => $formHtml, 'action' => route('testGuard.pi.rubric.update', ['id' => $id])]);    
+    }
+  }
+  
+  public function rubric_delete(Request $request, $id)
+  {
+    if ($request->ajax()) {
+      DB::beginTransaction();
+      try {
+          $schedule = RubricModel::findOrFail($id);
+          $old_data = $schedule;
+
+          $schedule->delete();
+          DB::commit();
+
+          return response()->json([
+              'status' => true,
+              'success' => trans('flash.Deleted', ['module' => __('adminstaticword.rubric')]),
+              'success_details' => trans('flash.DeletedSuccessfully', ['title' => $old_data->name])
+          ]);
+      } catch (\Throwable $e) {
+          DB::rollback();
+          return response()->json(['success' => false, 'message' => 'Error occurred while deleting.']);
+      }
+    }
+
+    return response()->json(['success' => false, 'message' => trans('flash.DeletedError')]);
   }
 
   public function assign_student(Request $request)
   {
+
     if ($request->ajax()) {
       try {
         $students = User::all();
@@ -460,57 +425,525 @@ class PersonalInterviewController extends Controller
     }
   }
 
-  public function panel(Request $request)
+  public function panel(Request $request, $ra_scdtls_id = null)
   {
     
-      return view(view_admin . '.testGuard.personal_interviews.pi_panel');
+  
+
+
+    $this->data['ra_scdtls_id'] = $ra_scdtls_id;
+    $scheduleDetails = DB::table('adm_tran_rapa_schedule_details as sd')
+                         ->join('adm_mst_examination_configuration as ec','ec.rapa_schedule_details_id','sd.ra_pa_schedule_details_id')
+                         ->join('adm_tran_examination as e','e.exam_configuration_id','ec.examination_configuration_id')
+                         ->join('adm_tran_rapa_schedule_details_exam_time as sdet','sdet.examination_id','e.examination_id')
+                         ->join('adm_tran_assign_exam_teacher as aet','aet.examination_id','e.examination_id')
+                         ->join('users as u','u.id','aet.teacher_id')
+                         ->where('sd.ra_pa_schedule_details_id',$ra_scdtls_id)
+                         ->select('e.examination_id','sdet.rapa_schedule_details_exam_time_id','e.name','sdet.start_on','sdet.end_at')
+                         ->selectRaw('u.id,CONCAT(u.fname," ",u.lname) as teacher_name, COALESCE(u.user_img, "default123.jpg") as teacher_image')
+                         ->get();
+    $panels = array();                     
     
-  }
-
-  public function student(Request $request)
-  {
-    if ($request->ajax()) {
-      try {
-        $students = User::all();
-
-        return DataTables::of($students)
-        ->addIndexColumn()
-
-        ->addColumn('name', function($row) {
-            return 'Aisha Singh Rajput';
-        })
-
-        ->addColumn('email', function($row) {
-            return 'kabir.sahani@organization.com';
-        })
-
-        ->addColumn('unique_id', function($row) {
-            return '9:00AM - 9:20AM';
-        })
-
-        ->make(true);
-      } catch (Exception $e) {
-          return response()->json(['error' => $e->getMessage()], 500);
+    foreach ($scheduleDetails as $item) {
+      $panelKey = $item->examination_id;
+      $panelCompositeKey = $item->examination_id.'-'.$item->rapa_schedule_details_exam_time_id;
+      if (!isset($panels[$panelKey])) {
+          $panels[$panelKey] = [
+              'examination_id' => $item->examination_id,
+              'name' => $item->name,
+              'schedules' => [],
+              'teachers' => [],
+          ];
       }
-    } else {
-      return view(view_admin . '.testGuard.personal_interviews.student');
+      // Add schedules to the current panel
+      if (!isset($panels[$panelKey]['schedules'][$panelCompositeKey])) {
+        $panels[$panelKey]['schedules'][$panelCompositeKey] = [
+            'start_on' => $item->start_on,
+            'end_at' => $item->end_at,
+        ];
     }
+
+      // Add teacher to the teachers list for the current panel
+      $panels[$panelKey]['teachers'][] = [
+        'teacher_name' => $item->teacher_name,
+        'teacher_image' => $item->teacher_image,
+      ];
+    }
+    $this->data['scheduleDetails'] = $panels;
+ 
+
+
+
+
+   
+    return view(view_admin . '.testGuard.personal_interviews.pi_panel',$this->data);
   }
 
-  public function exam_report_index(Request $request)
+  // public function addpanel(Request $request, $rapa_schedule_details_id = null)
+  // {
+  //     $this->data['rapa_schedule_details_id'] = $rapa_schedule_details_id;
+  //     if(Auth::User()->client_id == 29)
+  //     {
+  //       $this->data['teachers'] = User::getUser(Auth::User()->client_id);
+  //     }
+  //     else
+  //     {
+  //       $this->data['teachers'] = User::getTeacher(Auth::User()->client_id);
+  //     }
+
+  //     $examConfiguration = DB::table('adm_mst_examination_configuration')
+  //     ->where('examination_configuration_id', $rapa_schedule_details_id)
+  //     ->first();
+
+  //     if (!$examConfiguration) {
+  //         return redirect()->back()->withErrors(['error' => 'Invalid configuration ID']);
+  //     }
+
+  //     $exam_configuration_id = $examConfiguration->examination_configuration_id;
+
+  //     $lastSet = DB::table('adm_tran_examination')
+  //       ->where('exam_configuration_id', $exam_configuration_id)
+  //       ->orderByDesc('set_name_id')
+  //       ->first();
+
+  //     $nextSetNameId = $lastSet ? $lastSet->set_name_id + 1 : 1;
+  //     $panelName = 'Panel ' . $nextSetNameId;
+
+  //     $validated = $request->validate([
+  //       'teacher_id' => 'required|array',
+  //       'location' => 'required|string|max:255',
+  //     ]);
+
+  //     $examData = [
+  //       'instruction' => $request->input('location'),
+  //       'set_name_id' => $nextSetNameId,
+  //       'name' => $panelName,
+  //       'client_id' => Auth::user()->client_id,
+  //       'created_by' => Auth::user()->id,
+  //       'exam_configuration_id' => $exam_configuration_id,
+  //     ];
+
+  //     $examId = DB::table('adm_tran_examination')->insertGetId($examData);
+
+  //     foreach ($request->teacher_id as $teacherId) {
+  //       DB::table('adm_tran_assign_exam_teacher')->insert([
+  //           'examination_id' => $examId,
+  //           'teacher_id' => $teacherId,
+  //           'client_id' => Auth::user()->client_id,
+  //           'created_by' => Auth::user()->id,
+  //           'created_at' => now(),
+  //       ]);
+  //   }
+    
+  //   return view(view_admin . '.testGuard.personal_interviews.add_panel', $this->data) ->with('success', 'Panel created successfully with name ' . $panelName);  
+  // }
+
+//   public function addPanel(Request $request, $rapa_schedule_details_id)
+// {
+//     if ($request->isMethod('get')) {
+//         // Logic for displaying the form
+//         $this->data['rapa_schedule_details_id'] = $rapa_schedule_details_id;
+//         // Load teachers based on client_id
+//         if(Auth::User()->client_id == 29) {
+//             $this->data['teachers'] = User::getUser(Auth::User()->client_id);
+//         } else {
+//             $this->data['teachers'] = User::getTeacher(Auth::User()->client_id);
+//         }
+        
+//         // Load exam configuration
+//         $examConfiguration = DB::table('adm_mst_examination_configuration')
+//             ->where('examination_configuration_id', $rapa_schedule_details_id)
+//             ->first();
+
+//         if (!$examConfiguration) {
+//             return redirect()->back()->withErrors(['error' => 'Invalid configuration ID']);
+//         }
+
+//         $this->data['exam_configuration_id'] = $examConfiguration->examination_configuration_id;
+
+//         return view(view_admin . '.testGuard.personal_interviews.add_panel', $this->data);
+//     }
+
+//     if ($request->isMethod('post')) {
+//         $validated = $request->validate([
+//             'teacher_id' => 'required|array',
+//             'location' => 'required|string|max:255',
+//         ]);
+
+//         $lastSet = DB::table('adm_tran_examination')
+//             ->where('exam_configuration_id', $this->data['exam_configuration_id'])
+//             ->orderByDesc('set_name_id')
+//             ->first();
+
+//         $nextSetNameId = $lastSet ? $lastSet->set_name_id + 1 : 1;
+//         $panelName = 'Panel ' . $nextSetNameId;
+
+//         $examData = [
+//             'instruction' => $request->input('location'),
+//             'set_name_id' => $nextSetNameId,
+//             'name' => $panelName,
+//             'client_id' => Auth::user()->client_id,
+//             'created_by' => Auth::user()->id,
+//             'exam_configuration_id' => $this->data['exam_configuration_id'],
+//         ];
+
+//         $examId = DB::table('adm_tran_examination')->insertGetId($examData);
+
+//         foreach ($request->teacher_id as $teacherId) {
+//           DB::table('adm_tran_assign_exam_teacher')->insert([
+//               'examination_id' => $examId,
+//               'teacher_id' => $teacherId,
+//               'client_id' => Auth::user()->client_id,
+//               'created_by' => Auth::user()->id,
+//               'created_at' => now(),
+//           ]);
+//       }
+    
+
+//         return redirect()->route('testGuard.personal_interview.addpanel', $rapa_schedule_details_id)
+//             ->with('success', 'Panel added successfully');
+//     }
+// }
+
+  public function addpanel(Request $request, $ra_scdtls_id = null)
   {
-    return view(view_admin.'.testGuard.personal_interviews.report.index');
+      $this->data['ra_scdtls_id'] = $ra_scdtls_id;
+      if(Auth::User()->client_id == 29) {
+          $this->data['teachers'] = User::getUser(Auth::User()->client_id);
+      } else {
+          $this->data['teachers'] = User::getTeacher(Auth::User()->client_id);
+      }
+
+      $examConfiguration = DB::table('adm_mst_examination_configuration')
+          ->where('rapa_schedule_details_id', $ra_scdtls_id)
+          ->first();
+
+      if (!$examConfiguration) {
+          return redirect()->back()->withErrors(['error' => 'Invalid configuration ID']);
+      }
+
+      $exam_configuration_id = $examConfiguration->examination_configuration_id;
+
+      if ($request->ajax()) {
+          $validator = Validator::make($request->all(), [
+              'teacher_id' => 'required',
+              'location' => 'required',
+              'start_on' => 'required',
+              'end_at' => 'required',
+          ]);
+
+          if ($validator->fails()) {
+              \Log::info('Validation errors:', $validator->errors()->all());
+              return response()->json(['errors' => $validator->errors()->all()]);
+          }
+
+          $lastSet = DB::table('adm_tran_examination')
+              ->where('exam_configuration_id', $exam_configuration_id)
+              ->orderByDesc('set_name_id')
+              ->first();
+
+          $nextSetNameId = $lastSet ? $lastSet->set_name_id + 1 : 1;
+          $panelName = 'Panel ' . $nextSetNameId;
+
+          DB::beginTransaction();
+          try {
+              // Insert data into the examination table
+              $examData = [
+                  'instruction' => $request->input('location'),
+                  'set_name_id' => $nextSetNameId,
+                  'name' => $panelName,
+                  'client_id' => Auth::user()->client_id,
+                  'created_by' => Auth::user()->id,
+                  'exam_configuration_id' => $exam_configuration_id,
+                  'examination_name_id' => 101,
+              ];
+
+              $examId = ExaminationModel::insertGetId($examData);
+              $this->data['exam_name'] = $panelName;
+
+              foreach ($request->teacher_id as $teacherId) {
+                          DB::table('adm_tran_assign_exam_teacher')->insert([
+                              'examination_id' => $examId,
+                              'teacher_id' => $teacherId,
+                              'client_id' => Auth::user()->client_id,
+                              'created_by' => Auth::user()->id,
+                            ]);
+                      }
+
+                      foreach ($request->start_on as $key => $startTime) {
+                        DB::table('adm_tran_rapa_schedule_details_exam_time')->insert([
+                            'client_id' => Auth::user()->client_id,
+                            'created_by' => Auth::user()->id,
+                            'start_on' => Carbon::parse($startTime),
+                            'end_at' => Carbon::parse($request->end_at[$key]),
+                            'examination_id' => $examId,
+                      ]);
+                    }
+
+              DB::commit();
+
+              return response()->json([
+                  'status' => 'true',
+                  'success' => 'Panel added successfully',
+                  'redirect_url' => route('testGuard.personal_interview.panel', ['rapa_schedule_details_id' => $ra_scdtls_id]),
+                  'panel_name' => $panelName,
+              ]);
+          } catch (\Throwable $e) {
+            dd($e);
+              DB::rollback();
+              \Log::error('Error in addPanel method: ' . $e->getMessage());
+              return response()->json(['error' => 'An error occurred while adding the panel.']);
+          }
+      }
+
+      $lastSet = DB::table('adm_tran_examination')
+              ->where('exam_configuration_id', $exam_configuration_id)
+              ->orderByDesc('set_name_id')
+              ->first();
+
+          $nextSetNameId = $lastSet ? $lastSet->set_name_id + 1 : 1;
+          $this->data['panelName'] = 'Panel ' . $nextSetNameId;
+
+      return view(view_admin . '.testGuard.personal_interviews.add_panel', $this->data);
   }
 
-  public function student_exam_report(Request $request)
+  // public function editpanel(Request $request, $rapa_schedule_details_id = null, $examination_id = null)
+  // {
+  //     $this->data['rapa_schedule_details_id'] = $rapa_schedule_details_id;
+  //     $this->data['examination_id'] = $examination_id;
+
+  //     if(Auth::User()->client_id == 29) {
+  //         $this->data['teachers'] = User::getUser(Auth::User()->client_id);
+  //     } else {
+  //         $this->data['teachers'] = User::getTeacher(Auth::User()->client_id);
+  //     }
+
+  //     $examConfiguration = DB::table('adm_mst_examination_configuration')
+  //         ->where('examination_configuration_id', $rapa_schedule_details_id)
+  //         ->first();
+
+  //     if (!$examConfiguration) {
+  //         return redirect()->back()->withErrors(['error' => 'Invalid configuration ID']);
+  //     }
+
+  //     $exam = ExaminationModel::find($examination_id);
+  //     $panelName = $exam->name;
+  //     $assignedTeachers = DB::table('adm_tran_assign_exam_teacher')
+  //         ->where('examination_id', $examination_id)
+  //         ->pluck('teacher_id')->toArray();
+
+  //     $timeData = RapaScheduleExamTime::where('ra_pa_schedule_details_id', $rapa_schedule_details_id)->get();
+
+  //       if ($request->ajax()) {
+  //         $validator = Validator::make($request->all(), [
+  //             'teacher_id' => 'required',
+  //             'location' => 'required',
+  //             'start_on' => 'required',
+  //             'end_at' => 'required',
+  //         ]);
+
+  //         if ($validator->fails()) {
+  //             \Log::info('Validation errors:', $validator->errors()->all());
+  //             return response()->json(['errors' => $validator->errors()->all()]);
+  //         }
+
+  //         DB::beginTransaction();
+  //         try {
+  //             $exam->update([
+  //                 'instruction' => $request->input('location'),
+  //                 'updated_by' => Auth::user()->id,
+  //             ]);
+
+  //             DB::table('adm_tran_assign_exam_teacher')
+  //                 ->where('examination_id', $examination_id)
+  //                 ->delete();
+
+  //             foreach ($request->teacher_id as $teacherId) {
+  //                 DB::table('adm_tran_assign_exam_teacher')->insert([
+  //                     'examination_id' => $examination_id,
+  //                     'teacher_id' => $teacherId,
+  //                     'client_id' => Auth::user()->client_id,
+  //                     'created_by' => Auth::user()->id,
+  //                     'created_at' => now(),
+  //                 ]);
+  //             }
+
+  //             $timeData->update([
+  //                 'start_on' => $request->input('start_on'),
+  //                 'end_at' => $request->input('end_at'),
+  //                 'updated_by' => Auth::user()->id,
+  //             ]);
+
+  //             DB::commit();
+
+  //             return response()->json([
+  //                 'status' => 'true',
+  //                 'success' => 'Panel updated successfully',
+  //                 'redirect_url' => route('testGuard.personal_interview.panel', ['rapa_schedule_details_id' => $rapa_schedule_details_id]),
+  //                 'panel_name' => $panelName,
+  //             ]);
+  //         } catch (\Throwable $e) {
+  //           dd($e);
+  //             DB::rollback();
+  //             \Log::error('Error in editPanel method: ' . $e->getMessage());
+  //             return response()->json(['error' => 'An error occurred while updating the panel.']);
+  //         }
+  //     }
+
+  //     $this->data['exam'] = $exam;
+  //     $this->data['assignedTeachers'] = $assignedTeachers;
+  //     $this->data['timeData'] = $timeData;
+
+  //     return view(view_admin . '.testGuard.personal_interviews.edit_panel', $this->data);
+  // }
+
+  public function editpanel(Request $request, $rapa_schedule_details_id = null, $examination_id = null)
+{
+    $this->data['rapa_schedule_details_id'] = $rapa_schedule_details_id;
+    $this->data['examination_id'] = $examination_id;
+
+    if(Auth::User()->client_id == 29) {
+        $this->data['teachers'] = User::getUser(Auth::User()->client_id);
+    } else {
+        $this->data['teachers'] = User::getTeacher(Auth::User()->client_id);
+    }
+
+    $exam = ExaminationModel::find($examination_id);
+    if ($exam) {
+        $panelName = $exam->name; 
+    } else {
+        return redirect()->back()->withErrors(['error' => 'Examination not found']);
+    }
+
+    $assignedTeachers = DB::table('adm_tran_assign_exam_teacher')
+        ->where('examination_id', $examination_id)
+        ->pluck('teacher_id')->toArray();
+
+    $timeData = RapaScheduleExamTime::where('examination_id', $examination_id)->get();
+
+    if ($request->ajax()) {
+        $validator = Validator::make($request->all(), [
+            'teacher_id' => 'required',
+            'location' => 'required',
+            'start_on' => 'required',
+            'end_at' => 'required',
+        ]);
+
+        if ($validator->fails()) {
+            \Log::info('Validation errors:', $validator->errors()->all());
+            return response()->json(['errors' => $validator->errors()->all()]);
+        }
+
+        DB::beginTransaction();
+        try {
+
+            $examData = [
+              'instruction' => $request->input('location'),
+              'updated_by' => Auth::user()->id,
+              'client_id' => Auth::user()->client_id,
+            ];
+
+            $examId = ExaminationModel::where('examination_id',$examination_id)->update($examData);
+
+            DB::table('adm_tran_assign_exam_teacher')
+                ->where('examination_id', $examination_id)
+                ->delete();
+
+            foreach ($request->teacher_id as $teacherId) {
+                DB::table('adm_tran_assign_exam_teacher')->insert([
+                    'examination_id' => $examination_id,
+                    'teacher_id' => $teacherId,
+                    'client_id' => Auth::user()->client_id,
+                    'created_by' => Auth::user()->id,
+                    'created_at' => now(),
+                ]);
+            }
+
+            DB::table('adm_tran_rapa_schedule_details_exam_time')
+                  ->where('examination_id', $examination_id)
+                  ->delete();
+
+              foreach ($request->start_on as $key => $startTime) {
+                  DB::table('adm_tran_rapa_schedule_details_exam_time')->insert([
+                      'client_id' => Auth::user()->client_id,
+                      'updated_by' => Auth::user()->id,
+                      'updated_at' => now(),
+                      'start_on' => Carbon::parse($startTime),
+                      'end_at' => Carbon::parse($request->end_at[$key]),
+                      'examination_id' => $examination_id,
+                  ]);
+              }
+
+            DB::commit();
+
+            return response()->json([
+                'status' => 'true',
+                'success' => 'Panel updated successfully',
+                'redirect_url' => route('testGuard.personal_interview.panel', ['rapa_schedule_details_id' => $rapa_schedule_details_id]),
+                'panel_name' => $panelName,
+            ]);
+        } catch (\Throwable $e) {
+          dd($e);
+            DB::rollback();
+            \Log::error('Error in editPanel method: ' . $e->getMessage());
+            return response()->json(['error' => 'An error occurred while updating the panel.']);
+        }
+    }
+
+    $this->data['exam'] = $exam;
+    $this->data['assignedTeachers'] = $assignedTeachers;
+    $this->data['timeData'] = $timeData;
+    $this->data['panelName'] = $panelName;
+
+    return view(view_admin . '.testGuard.personal_interviews.edit_panel', $this->data);
+}
+
+public function deletePanel(Request $request, $rapa_schedule_details_id = null, $examination_id = null)
+{
+    DB::beginTransaction();
+
+    try {
+
+        ExaminationModel::where('examination_id', $examination_id)->delete();
+
+        DB::commit();
+
+        return response()->json([
+            'status' => 'true',
+            'success' => 'Panel deleted successfully.',
+            'redirect_url' => route('testGuard.personal_interview.panel', ['rapa_schedule_details_id' => $rapa_schedule_details_id]),    
+            'success_details' => trans('flash.DeletedSuccessfully', ['title' => 'Panel'])
+    
+          ]);
+    } catch (\Throwable $e) {
+        DB::rollback();
+        \Log::error('Error in deletePanel method: ' . $e->getMessage());
+        return response()->json(['error' => 'An error occurred while deleting the panel.']);
+    }
+}
+
+  public function student(Request $request, $ra_scdtls_id = null)
   {
-    return view(view_admin.'.testGuard.personal_interviews.report.exam');
+    $student_details_list = RapaScheduleDetailModel::get_schedule_details_student($ra_scdtls_id);
+    // dd($student_details_list->count());
+
+    $student_count = $student_details_list->count();
+    $this->data['student_count'] = $student_count;
+    $result=array();
+    $this->data['panel_details']= $student_details_list->count() == 0 ? array() : $student_details_list[0];
+
+
+    foreach($student_details_list as $key=>$value)
+    {
+      $result[$value->rapa_schedule_details_exam_time_id][]=$value;
+
+    }
+    $this->data['result']=$result;
+
+    return view(view_admin . '.testGuard.personal_interviews.student',$this->data);
   }
 
-  public function student_exam_report_files(Request $request)
-  {
-    return view(view_admin.'.testGuard.personal_interviews.report.file');
-  }
+  
   public function template(Request $request)
   {
 

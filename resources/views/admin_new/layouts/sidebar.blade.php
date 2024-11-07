@@ -345,7 +345,7 @@
 
 
   @if(permissionCheck(['question.index','library','testGuard','exam_template','exam_setup','All Permission']))
-  <li class="menu-item {{ Nav::hasSegment(['question','library','exam_template','exam-schedule','exam_setup','venue','exam_venue','student_venue','venue_foil','generate_admit_card','admit_card_print','schedule-exam-setup','schedule-exam-marks','generate_admit_card','admit_card_print','attendance_sheet_print','schedule_details_wise_paper_list','schedule-exam-setup-attendance','upload_ans_sheet','manual_result_entry','schedule-result-template','result_process','student_marksheet_print','exam-routine','sheet-matrix','result-template','schedule-exam-paper-allotment','evaluation','proctoring_list','proctoring_action_value','proctoring_response_value'], 1, 'active open') }}">
+  <li class="menu-item {{ Nav::hasSegment(['question','library','exam_template','exam-schedule','exam_setup','venue','exam_venue','student_venue','venue_foil','generate_admit_card','admit_card_print','schedule-exam-setup','schedule-exam-marks','generate_admit_card','admit_card_print','attendance_sheet_print','schedule_details_wise_paper_list','schedule-exam-setup-attendance','upload_ans_sheet','manual_result_entry','schedule-result-template','result_process','student_marksheet_print','exam-routine','sheet-matrix','result-template','schedule-exam-paper-allotment','evaluation','proctoring_list','proctoring_action_value','proctoring_response_value','testGuard','exam_series'], 1, 'active open') }}">
     <a href="javascript:void(0);" class="menu-link menu-toggle">
       <i class="menu-icon tf-icons ti ti-clipboard-list"></i>
       <div data-i18n="{{ __('adminstaticword.Examinations') }}">{{ __('adminstaticword.Examinations') }}</div>
@@ -375,20 +375,20 @@
       </li>
       @endif
 
-      @if(permissionCheck(['testGuard', 'exam_series', 'All Permission']))
-        <li class="menu-item {{ Nav::hasSegment(['testGuard','exam_series']) }}">
+      @if(permissionCheck(['testGuard', 'All Permission']))
+        <li class="menu-item {{ Nav::hasSegment(['testGuard','exam_series'], 1, 'active open') }}">
           <a href="javascript:void(0);" class="menu-link menu-toggle">
             <div data-i18n="TestGUARD">TestGUARD</div>
           </a>
           <ul class="menu-sub">
-            <li class="menu-item {{ Nav::hasSegment('testGuard') }}">
+            <li class="menu-item {{ Nav::isRoute('testGuard') }}">
               <a href="{{route('testGuard')}}" class="menu-link">
                 <div data-i18n="TestGUARD Exam">TestGUARD Exam</div>
               </a>
             </li>
-            <li class="menu-item {{ Nav::hasSegment('exam_series') }}">
+            <li class="menu-item {{ Nav::isRoute(['testGuard.exam_series','testGuard.exam_series.assessment','testGuard.exam_series.assessment.create','testGuard.exam_series.template','testGuard.exam_series.assessment.assessment_edit','testGuard.exam_series.assignQuestionSelection','testGuard.exam_series.assignStudentlist','testGuard.exam_series.slots','testGuard.exam_series.paper','testGuard.exam_series.invigilator','testGuard.exam_series.assign_students','testGuard.exam_series.assign_invigilator','testGuard.gd.create','testGuard.gd.edit','testGuard.gd.rubric','testGuard.gd.rubric.create','testGuard.gd.rubric.update','testGuard.gd.student_list','testGuard.gd.panel','testGuard.gd.panel_create','testGuard.gd.editpanel','gd_reports','gd_reports.student_exam_report','testGuard.gd.edit','testGuard.personal_interview.create','testGuard.personal_interview.pi_edit','testGuard.pi.rubric','testGuard.pi.rubric.create','testGuard.personal_interview.assign_student','testGuard.personal_interview.panel','testGuard.personal_interview.student','personal_interview.post_exam_reports','personal_interview.post_exam_reports.student_exam_report','personal_interview.post_exam_reports.student_exam_report_files'], 0, 'active') }}">
               <a href="{{route('testGuard.exam_series')}}" class="menu-link">
-                <div data-i18n="{{ __('adminstaticword.examseries') }}">{{ __('adminstaticword.Exam') }} {{ __('adminstaticword.Schedule') }}</div>
+                <div data-i18n="{{ __('adminstaticword.examseries') }}">{{ __('adminstaticword.examseries') }}</div>
               </a>
             </li>
           </ul>

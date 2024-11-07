@@ -5,7 +5,7 @@
 </li>
 @endsection
 
-@section('title', 'IBPS PO - Instit...')
+@section('title', __('adminstaticword.examseries'))
 @section('body')
 
 @if(Session::has('success'))
@@ -64,7 +64,20 @@
   </div>
 </div>
 
-<div class="card text-center mb-3">
+@if($exam_series_count == 0)
+ @php
+  $empty_class = "d-block";
+  $slot_class = "d-none";
+ @endphp
+@else
+ @php
+  $slot_class = "d-block";
+  $empty_class = "d-none";
+ @endphp
+@endif
+
+  
+<div class="card text-center mb-3 {{$empty_class}}" id="slot-empty">
   <div class="card-body">
     <div class="d-flex flex-column align-items-center justify-content-center vh-50">
       <h5 class="card-text">No Exams Series added yet !</h5>
@@ -76,6 +89,37 @@
     </a>
   </div>
 </div>
+
+<div id="slottable-div" class="{{$slot_class}}">
+  <div class="row">
+    <div class="col-12">
+      <div class="d-flex align-items-md-end align-items-sm-start mt-xxl-n5 float-end align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
+        
+        <a href="" class="btn btn-primary waves-effect waves-light form-open" data-title="New {{__('adminstaticword.examseries')}}" data-action="{{route('testGuard.exam_series.create')}}" data-bs-toggle="modal"> 
+          <i class="ti ti-plus me-1"></i> {{__('adminstaticword.examseries')}} 
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-datatable table-responsive" data-ajax-url="{{ route('testGuard.exam_series.create') }}" data-page="{{__('adminstaticword.examseries')}}">
+      <table class="datatables-ajax table">
+        <thead>
+          <tr>
+            <th></th>
+            <th>Exam name</th>
+            <th>Application</th>
+            <th>schedule</th>
+            <th>assessments</th>
+            <th>{{ __('adminstaticword.Action') }}</th>
+          </tr>
+        </thead>
+      </table>
+    </div>
+  </div>
+</div>
+
 
 @endsection
 @section('scripts')

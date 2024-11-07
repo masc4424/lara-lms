@@ -19,35 +19,11 @@
 </div>
 @endif
 
-<div class="row">
-  <div class="col-12">
-    {{-- <div class="d-flex align-items-sm-start align-items-center justify-content-start flex-md-row flex-column gap-4 mb-3">
-      <a href="{{ route('post_exam_reports') }}" class="show-listView"><i class="fas fa-arrow-left"></i></a>
-      <div class="w-100">
-        <div class="d-flex align-items-center justify-content-between">
-          <h5 class="mb-1">Aman Verma</h5>
-          <button class="btn btn-label-success btn-sm waves-effect waves-light">Completed</button>
-        </div>
-        <div class="d-flex align-items-center gap-1 mb-lg-n4">
-          <p>Slot 1 (12/05/2024, 1:00PM - 4:00PM)</p>
-          <i class="text-light ti ti-point-filled ti-sm mb-3"></i>
-          <p>32 Students</p>
-        </div>
-      </div>
-    </div> 
-    <div class="d-flex justify-content-start align-items-center mb-3">
-      <i class="ti ti-info-circle me-2"></i>
-      <p class="mb-0">Incidents are the moments where a student can be suspicious for cheating.</p>
-    </div> --}}
-  </div>
-</div>
-
-
-<div class="col-md mt-3">
+<div class="col-md mt-5">
   <div class="accordion stick-top mt-xxl-n3" id="accordionStyle">      
     <div class="accordion-item card active p-3">
       <div class="d-flex align-items-sm-start align-items-center justify-content-start flex-md-row flex-column gap-4 mb-3">
-        <a href="{{ route('post_exam_reports') }}" class="show-listView"><i class="fas fa-arrow-left"></i></a>
+        <a href="" class="show-listView"><i class="fas fa-arrow-left"></i></a>
         <div class="w-100">
           <div class="d-flex align-items-center justify-content-between">
             <h5 class="mb-1">Aman Verma</h5>

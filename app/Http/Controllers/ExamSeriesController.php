@@ -62,135 +62,191 @@ use App\StudentExaminationModel;
 use App\ProctoringActionValueModel;
 use App\ProctoringResponseValueModel;
 use App\CommonModel;
-
-
+use App\RapaScheduleModel;
+use App\Models\RapaExamType;
+use App\Models\RapaScheduleDetails;
+use App\RapaScheduleDetailsStudentModel;
 
 
 class ExamSeriesController extends Controller
 {
 	public function index(Request $request)
-	{
-
-    if(!permissionCheck(['testGuard','All Permission'])){
-      return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
-    }
+  {
+    $rapa = RapaScheduleModel::all();
 
     if ($request->ajax()) {
+      return DataTables::of($rapa)
+        ->addIndexColumn()
 
-      return DataTables::of($testguard)
-              ->addIndexColumn()
-              ->addColumn('name', function($row) {                
-                $shortName = strlen($row->name) > 50 ? substr($row->name, 0, 50) . '...' : $row->name;
-                $btn = '<div>' . $shortName . '</div>';
-                return $btn;
-              })
-              
-              ->addColumn('assign_student', function($row){
-                
-                if($row->total_centre > 0) {
+        ->addColumn('name', function($row){
+          return $row->name;
+        })
 
-                  $btn = '<a class="btn btn-primary btn-sm" href="'.route('testGuard.assignStudentExam',$row->examination_configuration_id).'">'. __('adminstaticword.assign').' '.__('adminstaticword.Now').'</a>';
+        ->addColumn('application_start_on', function($row) {
+          return '<div>' . 
+            ($row->application_start_on ? date("d-M-Y", strtotime($row->application_start_on)) . ' at ' . date("h:i A", strtotime($row->application_start_on)) : 'N/A') . 
+            '</div><small class="text-muted">Ends on ' . 
+            ($row->application_end_at ? 
+                (date("Y-m-d", strtotime($row->application_start_on)) == date("Y-m-d", strtotime($row->application_end_at)) ? 
+                'same day' : date("d-M-Y", strtotime($row->application_end_at))) . ' at ' . date("h:i A", strtotime($row->application_end_at)) 
+                : 'N/A') . 
+            '</small>';
+          })
 
-                } else {
-                  $btn = '<a class="btn btn-secondary btn-sm" href="javascript:void(0)">'. __('adminstaticword.assign').' '.__('adminstaticword.Now').'</a>';
-                }
-                return $btn;
-              })
-              ->addColumn('schedule_exam', function($row){               
-                
-                  $btn = '<a class="btn btn-primary btn-sm" href="'.route('testGuard.tabs.slot',$row->examination_configuration_id).'">'. __('adminstaticword.slot').' '.__('adminstaticword.Add').'</a>';
-                  return $btn;
-              })
-
-              ->addColumn('centre_btn', function($row){
-                if($row->total_slot > 0) {
-                  //$btn = ($row->total_centre ? '<a href="'.route('testGuard.tabs.centre',$row->examination_configuration_id).'"><i class="ti ti-point-filled text-success ti-sm"></i> '.$row->total_centre.' '.__('adminstaticword.centre').'</a>' : '<a class="btn btn-primary btn-sm" href="'.route('testGuard.tabs.centre',$row->examination_configuration_id).'">'.__('adminstaticword.Add').'</a>');
-
-                  $btn = '<a class="btn btn-primary btn-sm" href="'.route('testGuard.tabs.centre',$row->examination_configuration_id).'">'.__('adminstaticword.Add').'</a>';
-
-                } else {
-                  $btn = '<a class="btn btn-secondary btn-sm" href="javascript:void(0)">'.__('adminstaticword.Add').'</a>';
-                }
-
-                return $btn;
-
-              })
-
-              ->addColumn('paper_btn', function($row){
-
-                
-
-                if($row->total_slot > 0) {
-                  $btn = '<a class="btn btn-primary btn-sm" href="'.route('testGuard.exam_paper', $row->examination_configuration_id).'">Paper</a>';
-                } else {
-                  $btn = '<a class="btn btn-secondary btn-sm" href="javascript:void(0)">Paper</a>';
-                }
-
-                return $btn;
-
-              })
-
-
-              
-              ->addColumn('action', function($row){
-
-                          	
-                    $btn = '';
-                      $btn.= '<a href="'.route("testGuard.edit",$row->examination_configuration_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
-
-                  return $btn;
-              })
-              ->rawColumns(['name','assign_student','schedule_exam','centre_btn','paper_btn','action'])
-              ->make(true);
-      } else {
-      return view(view_admin.'.testGuard.exam_series.index');
-    }
-	}
-
-  public function create(Request $request)
-  {
-    if($request->isMethod('post')) {
-      $rule  =  array(
-        'name' => 'required',
-        'description' => 'required'
-      );
-      $validator = Validator::make($request->all(),$rule);
-      if($validator->fails()) {
-        return \Response::json(['errors'=>$validator->errors()]);
-      }
-      else
-      {
-        DB::beginTransaction();
-        try {
-
+        ->addColumn('schedule', function($row) {
+          return '<div>' . 
+            ($row->exam_start_date ? date("d-M-Y", strtotime($row->exam_start_date)) . ' at ' . date("h:i A", strtotime($row->exam_start_date)) : 'N/A') . 
+            '</div><small class="text-muted">Ends on ' . 
+            ($row->exam_end_at ? 
+                (date("Y-m-d", strtotime($row->exam_start_date)) == date("Y-m-d", strtotime($row->exam_end_at)) ? 
+                'same day' : date("d-M-Y", strtotime($row->exam_end_at))) . ' at ' . date("h:i A", strtotime($row->exam_end_at)) 
+                : 'N/A') . 
+            '</small>';
+          })
+      
+          // HERE ADD STATIC DATA
+          ->addColumn('assessments', function($row) {
+            return 'O <i class="ti ti-chevron-right text-primary"></i>';
+          })
+        
           
-          
-         // $data->save();
-          DB::commit();
+          ->addColumn('action', function($row) {
+            $btn = '<div class="d-inline-block">
+                      <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false">
+                          <i class="text-primary ti ti-dots-vertical"></i>
+                      </a>
+                      <div class="dropdown-menu dropdown-menu-end m-0">
+                          <a href="javascript:void(0);" class="dropdown-item item-edit form-open" data-action="'.route("testGuard.exam_series.update",$row->rapa_schedule_id).'" data-title="'.__('adminstaticword.Edit').' '.__('adminstaticword.Term').'">Edit</a>
+                          <div class="dropdown-divider"></div>
+                          <a href="' . route("testGuard.exam_series.assessment", $row->rapa_schedule_id) . '" class="dropdown-item">View Assessments</a>
+                          <div class="dropdown-divider"></div>
+                          <form class="form-delete" id="form_delete_' . $row->rapa_schedule_id . '" data-title="' . $row->name . '" action="' . route("testGuard.exam_series.delete", $row->rapa_schedule_id) . '" method="post">
+                              ' . csrf_field() . '
+                              <button type="submit" class="dropdown-item text-danger">Delete</button>
+                          </form>
+                      </div>
+                    </div>';
+        
+            return $btn;
+        })
+        
 
-          
-
-          return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>$request->name]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'CO'])]);
-        }
-        catch(Exception $e) {
-          DB::rollback(); 
-          return back();
-        }
-      }
-    }
-    else
-    {
-      $formHtml = view(view_admin . '.testGuard.exam_series.exam_series_form')->render();
-      return response()->json(['html' => $formHtml, 'action' => route('testGuard.exam_series.create')]);
+        ->rawColumns(['assessments','action','application_start_on','schedule'])
+        ->make(true);
+    } else {
+      $clientId = Auth::user()->client_id;
+      $this->data['exam_series_count'] = RapaScheduleModel::where('client_id', $clientId)->count();
+      return view(view_admin . '.testGuard.exam_series.index', $this->data);
     }
   }
 
-  public function assessment(Request $request)
+  public function create(Request $request)
+  {
+    if ($request->isMethod('post')) {
+        $rules = [
+          'name' => 'required',
+          'application_start_on' => 'required',
+          'application_end_at' => 'required',
+          'exam_start_date' => 'required',
+          'exam_end_date' => 'required',
+        ];
+
+        $validator = Validator::make($request->all(), $rules);
+
+        if ($validator->fails()) {
+            return response()->json(['errors' => $validator->errors()]);
+        } else {
+            DB::beginTransaction();
+            try {
+                $this->data = new RapaScheduleModel();
+                
+                $this->data->name = $request->name;
+                $this->data->application_start_on = Carbon::parse($request->application_start_on);
+                $this->data->application_end_at = Carbon::parse($request->application_end_at);
+                $this->data->exam_start_date = Carbon::parse($request->exam_start_date);
+                $this->data->exam_end_date = Carbon::parse($request->exam_end_date);
+                $this->data->client_id = Auth::user()->client_id;
+                $this->data->created_by = Auth::user()->id;
+
+                $this->data->save();
+
+                DB::commit();
+
+                return response()->json([
+                    'status' => 'true',
+                    'redirect_url' => route('testGuard.exam_series.assessment', $this->data->rapa_schedule_id),
+                    'success' => trans('flash.Added', ['module' => $request->name]),
+                    'success_details' => trans('flash.AddedSuccessfully', ['title' => __('adminstaticword.examseries')])
+                ]);
+            } catch (Exception $e) {
+                DB::rollback();
+                return response()->json(['status' => 'false', 'error' => 'An error occurred while saving.']);
+            }
+        }
+    } else {
+        $formHtml = view(view_admin . '.testGuard.exam_series.exam_series_form')->render();
+        return response()->json(['html' => $formHtml, 'action' => route('testGuard.exam_series.create')]);
+    }
+  }
+
+  public function update(Request $request, $rapa_schedule_id)
+  {
+    if ($request->isMethod('post')) {
+        $rules = [
+          'name' => 'required',
+          'application_start_on' => 'required',
+          'application_end_at' => 'required',
+          'exam_start_date' => 'required',
+          'exam_end_date' => 'required',
+        ];
+
+        $validator = Validator::make($request->all(), $rules);
+
+        if ($validator->fails()) {
+            return response()->json(['errors' => $validator->errors()]);
+        } else {
+            DB::beginTransaction();
+            try {
+                $this->data = RapaScheduleModel::findOrFail($rapa_schedule_id);
+
+                $this->data->name = $request->name;
+                $this->data->application_start_on = Carbon::parse($request->application_start_on . ' ' . $request->application_start_time);
+                $this->data->application_end_at = Carbon::parse($request->application_end_at . ' ' . $request->application_end_time);
+                $this->data->exam_start_date = Carbon::parse($request->exam_start_date . ' ' . $request->exam_start_time);
+                $this->data->exam_end_date = Carbon::parse($request->exam_end_date . ' ' . $request->exam_end_time);
+                $this->data->client_id = Auth::user()->client_id;
+                $this->data->updated_by = Auth::user()->id;
+
+                $this->data->save();
+
+                DB::commit();
+
+                return response()->json([
+                    'status' => 'true',
+                    'success' => trans('flash.Updated', ['module' => $this->data->name]),
+                    'success_details' => trans('flash.UpdatedSuccessfully', ['title' => $this->data->name])
+                ]);
+            } catch (Exception $e) {
+                DB::rollback();
+                return response()->json(['status' => 'false', 'error' => 'An error occurred while saving.']);
+            }
+        }
+    } else {
+        $this->data['row'] = RapaScheduleModel::findOrFail($rapa_schedule_id);
+
+        $formHtml = view(view_admin . '.testGuard.exam_series.exam_series_form', $this->data)->render();
+        return response()->json(['html' => $formHtml, 'action' => route('testGuard.exam_series.update', $rapa_schedule_id)]);
+    }
+  }
+
+
+  // Moved to RapaExamController - Delete 
+  public function assessment(Request $request, $rapa_sc_id = null)
 	{
     if(!permissionCheck(['testGuard','All Permission'])){
       return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
     }
-
+    $this->data['sc_id'] = $rapa_sc_id;
     if ($request->ajax()) {
       return DataTables::of($testguard)
               ->addIndexColumn()
@@ -258,11 +314,12 @@ class ExamSeriesController extends Controller
               ->rawColumns(['name','assign_student','schedule_exam','centre_btn','paper_btn','action'])
               ->make(true);
       } else {
-      return view(view_admin.'.testGuard.exam_series.assessment');
+      return view(view_admin.'.testGuard.exam_series.assessment', $this->data);
     }
 	}
 
-  public function assessment_create(Request $request)
+  // Moved to RapaExamController - Delete
+  public function assessment_create(Request $request, $ra_schedule_id = null, $ra_scdtls_id = null, $type = null)
   {
 
     if($request->ajax()) {
@@ -466,6 +523,7 @@ class ExamSeriesController extends Controller
     }
   }
 
+  //code moved - Delete
   public function slot_index(Request $request)
   {
     if ($request->ajax()) {
@@ -508,6 +566,7 @@ class ExamSeriesController extends Controller
     }
   }
 
+   //code moved - Delete
   public function slot_create(Request $request)
   {
       if ($request->isMethod('post')) {
@@ -550,8 +609,11 @@ class ExamSeriesController extends Controller
       }
   }
 
-  public function paper_index(Request $request)
+  public function paper_index(Request $request,  $rapa_schedule_dtls_id = null)
   {
+    $exam_config = ExaminationConfigurationModel::where('rapa_schedule_details_id', $rapa_schedule_dtls_id)->first();
+    $exam_config_id = $exam_config->examination_configuration_id;
+
     if($request->ajax()) {
       try {
               $testguard_slot = ExaminationModel::select(
@@ -561,7 +623,9 @@ class ExamSeriesController extends Controller
                 'examination_id',
                 'is_examination_paper_generate'
               )
-              ->where('exam_configuration_id')->get();
+             /* ->selectRaw('CASE WHEN adm_tran_examination.end_at < NOW()
+                                       THEN "complete" else adm_tran_examination.examination_step_complete END AS examination_step_complete')*/
+              ->where('exam_configuration_id', $exam_config_id)->get();
               return DataTables::of($testguard_slot)
                   ->addIndexColumn()
                   ->addColumn('slot', function($row) {
@@ -569,9 +633,18 @@ class ExamSeriesController extends Controller
                     return $name;
                   })
 
+                  // ->addColumn('status', function($row) {
+                  //   return '32/32';
+                  // })
+
                   ->addColumn('action', function($row) {
-                    $btn = '<a href='. route('testGuard.assignQuestionSelection', $row->examination_id).' class="btn btn-primary waves-effect waves-light form-open m-2" data-action="" data-title="">Add questions</a>';
-                    $btn .=   '<a href="'.route("myexams.preprocessing",["slug" => str_slug($row->name),"id" => $row->examination_id]).'")" class="btn btn-secondary waves-effect waves-light form-open m-2">Preview Paper</a>';
+                    $btn = '<a href='. route('testGuard.exam_series.assignQuestionSelection', $row->examination_id).' class="btn btn-primary waves-effect waves-light form-open m-2" data-action="" data-title="">Add questions</a>';
+                    // $btn .= '<a href='. route('myexams.questionPaperTemplate', $row->examination_id).' class="btn btn-secondary waves-effect waves-light form-open m-2" data-action="" data-title="">Preview</a>';
+
+
+                    //$btn .=   '<a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'woa']).'" class="btn btn-secondary waves-effect waves-light form-open m-2">Preview</a>';
+
+                     $btn .=   '<a href="'.route("myexams.preprocessing",["slug" => str_slug($row->name),"id" => $row->examination_id]).'")" class="btn btn-secondary waves-effect waves-light form-open m-2">Preview</a>';
 
                     return $btn;
                   })
@@ -582,12 +655,14 @@ class ExamSeriesController extends Controller
           return null;
       }
     } else {
+      $this->data['schedule_detaisl'] = RapaScheduleDetails::getScheduleDtls($rapa_schedule_dtls_id);
       $this->data['exam_details'] = ExaminationModel::where('exam_configuration_id')->first();
+      $this->data['total_student'] = RapaScheduleDetailsStudentModel::getTotalStudent($rapa_schedule_dtls_id);
       return view(view_admin.'.testGuard.exam_series.paper_index', $this->data);		
     }
   }
 
-  public function invigilator_list(Request $request)
+  public function invigilator_list(Request $request, $exam_config_id = null)
   {
       if ($request->ajax()) {
           try {
@@ -768,7 +843,7 @@ class ExamSeriesController extends Controller
       return view(view_admin.'.testGuard.exam_series.assign_invigilator',$this->data);
   }
 
-  public function autoassignStudentExam(Request $request)
+  public function autoassignStudentExam(Request $request, $exam_config_id = null)
   {
       if ($request->isMethod('post')) {
 
@@ -806,6 +881,7 @@ class ExamSeriesController extends Controller
       }
   }
 
+  //  code moved delete 
   public function examConfiguationAjax(Request $request)
   {
     $this->data = array(
@@ -859,46 +935,53 @@ class ExamSeriesController extends Controller
   	}   
   }
 
-  public function template(Request $request)
-  {
+
+  // Moved - Delete
+  // public function template(Request $request)
+  // {
 
 
 
-    $select_template = $request->select_template;
+  //   $select_template = $request->select_template;
 
-    $this->data['examination_name_id'] = $request->examination_name_id;
+  //   $this->data['examination_name_id'] = $request->examination_name_id;
 
-    $this->data['exam_name'] = ExaminationNameModel::getClientExaminationName();
+  //   $this->data['exam_name'] = ExaminationNameModel::getClientExaminationName();
 
-    $is_edit = $request->is_edit;
+  //   $is_edit = $request->is_edit;
 
-    $this->data['per_info'] = ExaminationConfigurationModel::leftJoin('adm_tran_examination as e','e.exam_configuration_id','adm_mst_examination_configuration.examination_configuration_id')->select('adm_mst_examination_configuration.*','e.exam_type')->find($select_template);
+  //   $this->data['per_info'] = ExaminationConfigurationModel::leftJoin('adm_tran_examination as e','e.exam_configuration_id','adm_mst_examination_configuration.examination_configuration_id')->select('adm_mst_examination_configuration.*','e.exam_type')->find($select_template);
 
-    $this->data['number_of_section'] = ExaminationConfigurationDetailsModel::where('examination_configuration_id',$this->data['per_info']->examination_configuration_id)->count();
+  //   $this->data['number_of_section'] = ExaminationConfigurationDetailsModel::where('examination_configuration_id',$this->data['per_info']->examination_configuration_id)->count();
 
 
-    $this->data['template_list']=ExaminationConfigurationModel::getSelectOption();
+  //   $this->data['template_list']=ExaminationConfigurationModel::getSelectOption();
 
-    $this->data['title']="Create new question paper";
-    $this->data['course_list'] = Course::getInfo();
-    $this->data['exam_type'] = $this->data['per_info']->exam_type ? $this->data['per_info']->exam_type :  'e';
-    $this->data['exam_type_arr'] = ['e'=>'e','q'=>'q','a'=>'a'];
+  //   $this->data['title']="Create new question paper";
+  //   $this->data['course_list'] = Course::getInfo();
+  //   $this->data['exam_type'] = $this->data['per_info']->exam_type ? $this->data['per_info']->exam_type :  'e';
+  //   $this->data['exam_type_arr'] = ['e'=>'e','q'=>'q','a'=>'a'];
 
-    $this->data['exam_type_text'] = __('adminstaticword.exam');
+  //   $this->data['exam_type_text'] = __('adminstaticword.exam');
 
-    if($this->data['per_info']->exam_type == 'q') {
-      $this->data['exam_type_text'] = __('adminstaticword.Quiz');
-    } else if($this->data['per_info']->exam_type == 'a') {
-      $this->data['exam_type_text'] = __('adminstaticword.Assignment');
-    }
-    else
-    {
-      $this->data['exam_config_ajax_url'] = route('testGuard.exam_series.examConfiguationAjax');
-      $this->data['schedule_list'] = ExamScheduleModel::getScheduleList();
-      return view(view_admin.'.testGuard.exam_series.template',$this->data);
-    }
-  }
- 
+  //   if($this->data['per_info']->exam_type == 'q') {
+  //     $this->data['exam_type_text'] = __('adminstaticword.Quiz');
+  //   } else if($this->data['per_info']->exam_type == 'a') {
+  //     $this->data['exam_type_text'] = __('adminstaticword.Assignment');
+  //   }
+  //   else
+  //   {
+  //     $this->data['exam_config_ajax_url'] = route('testGuard.exam_series.examConfiguationAjax');
+  //     $this->data['schedule_list'] = ExamScheduleModel::getScheduleList();
+  //     return view(view_admin.'.testGuard.exam_series.template',$this->data);
+  //   }
+  // }
+
+
+
+
+
+ // code moved -  delete
   public function edit(Request $request,$examination_id)
   {
 
@@ -1148,50 +1231,6 @@ class ExamSeriesController extends Controller
     return view(view_admin.'.testGuard.edit',$this->data);
   }
 
-  public function delete(Request $request,$examination_id)
-  {
-    
-    if($request->isMethod('post'))
-    {
-
-      DB::beginTransaction();
-      try {
-        $is_delete = ExaminationModel::deleteExamination($examination_id);
-
-        if($is_delete)
-        {
-          DB::commit();
-
-          if($request->ajax())
-          {
-            return true;
-          }
-          else
-          {
-            Session::flash('success',trans('flash.DeletedSuccessfully'));
-            return redirect(Route('exam_setup'));
-          }
-        }
-        else
-        {
-          Session::flash('error',trans('flash.DeletedError'));
-          return redirect(Route('exam_setup'));
-        }  
-
-      }
-      catch(\Throwable  $e){ 
-        
-        DB::rollback(); 
-        return back();
-      }
-    }
-    else
-    {
-      Session::flash('error',trans('flash.DeletedError'));
-      return redirect(Route('exam_setup'));
-    }
-  }
-
   public function schedule_exam(Request $request)
   {
     $this->data['id'] = $request->id;
@@ -1305,7 +1344,7 @@ class ExamSeriesController extends Controller
     }
   }
 
-  public function assignStudentExam(Request $request)
+  public function assignStudentExam(Request $request, $exam_config_id = null)
   {
 
     $examination_details_new = ExaminationModel::where('exam_configuration_id')->first();
@@ -1437,7 +1476,7 @@ class ExamSeriesController extends Controller
       }
       $section_list = $section_list->get();
       $this->data['sections'] = $section_list;   
-      $this->data['dt_ajax_url'] = route('testGuard.exam_series.assign_students');
+      $this->data['dt_ajax_url'] = route('testGuard.exam_series.assign_students',1);
       $this->data['section_list'] = SectionModel::getClientSection();   
       return view(view_admin.'.testGuard.exam_series.assign_student_exam',$this->data);
   }
@@ -1958,6 +1997,7 @@ class ExamSeriesController extends Controller
 
 
   /*End teacher Assign*/
+  // Code moved -  delete
   public function assignQuestionSelection(Request $request)
   {
     return view(view_admin.'.testGuard.exam_series.question_selection');
@@ -4822,7 +4862,7 @@ ON
     //  dd($this->data['examination_info']);
       
          
-          return view(view_admin.'.exam_export.exam_export_view',$this->data);
+    return view(view_admin.'.exam_export.exam_export_view',$this->data);
        
   }
   public function export_absent_list(Request $request)
@@ -4944,19 +4984,134 @@ ON
     }
   }
 
-  public function exam_report_index(Request $request)
+  public function delete(Request $request, $rapa_schedule_id)
   {
-    return view(view_admin.'.testGuard.exam_series.report.index');
+    if ($request->ajax()) {
+        DB::beginTransaction();
+        try {
+            $schedule = RapaScheduleModel::findOrFail($rapa_schedule_id);
+            $old_data = $schedule;
+
+            $schedule->delete();
+            DB::commit();
+
+            return response()->json([
+                'status' => true,
+                'success' => trans('flash.Deleted', ['module' => __('adminstaticword.examseries')]),
+                'redirect_url' => route('testGuard.exam_series'),
+                'success_details' => trans('flash.DeletedSuccessfully', ['title' => $old_data->name])
+            ]);
+        } catch (\Throwable $e) {
+            DB::rollback();
+            return response()->json(['success' => false, 'message' => 'Error occurred while deleting.']);
+        }
+    }
+
+    return response()->json(['success' => false, 'message' => trans('flash.DeletedError')]);
   }
 
-  public function student_exam_report(Request $request)
-  {
-    return view(view_admin.'.testGuard.exam_series.report.exam');
+
+
+  public function protfolioSOPDateFrom(Request $request, $sc_id = null, $type = null, $is_start = null){
+    
+    $this->data['sc_id'] = $sc_id;
+    $this->data['type'] = $type;
+    $this->data['is_start'] = $is_start; 
+
+    if($type == 'portfolio' && $is_start == 'yes'){
+      $this->data['leble'] = "Portfolio Start Date";
+      $this->data['name'] = "portfolia_up_date_on";
+      $change_date = 'portfolio_sd';
+    }
+    elseif($type == 'portfolio' && $is_start == 'no'){
+      $this->data['leble'] = "Portfolio End Date";
+      $this->data['name'] = "portfolia_cl_date_on";
+      $change_date = 'portfolio_ed';
+    }
+    elseif($type == 'sos' && $is_start == 'yes'){
+      $this->data['leble'] = "SOP Start Date"; 
+      $this->data['name'] = "sop_up_date_on";
+      $change_date = 'sos_sd';
+    }
+    elseif($type == 'sos' && $is_start == 'no'){
+      $this->data['leble'] = "SOP End Date";
+      $this->data['name']= "sop_cl_date_on";
+      $change_date = 'sos_ed';
+    }   
+    
+    if($request->isMethod('post')) {
+      $frm_data = $request->all();
+      $input_data = date('Y-m-d H:i:s', strtotime($frm_data[$this->data['name']]));
+      $update[$this->data['name']] = $input_data;
+        DB::beginTransaction();
+        try {
+         // RapaScheduleModel
+        $result = RapaScheduleModel::where('rapa_schedule_id', $sc_id)->update($update);
+        //$result = DB::table('adm_tran_rapa_schedule')->where('rapa_schedule_id', $sc_id)->update($update);
+        DB::commit();         
+
+          return \Response::json(['status' => 'true', 'change_date' => $change_date, 'date' => date('d-m-Y', strtotime($input_data)), 'success'=> trans('flash.Updated',['module'=>$request->name]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'date'])]);
+        }
+        catch(Exception $e) {
+          DB::rollback(); 
+          return back();
+        }
+    }
+    else
+    {
+      
+      $formHtml = view(view_admin . '.testGuard.exam_series.exam_series_posos_form', $this->data)->render();
+      return response()->json(['html' => $formHtml, 'action' => route('testGuard.exam_series.protfolioSOPDateFrom',['sc_id' => $sc_id, 'type' => $type, 'is_start' => $is_start])]);
+    }
   }
 
-  public function student_exam_report_files(Request $request)
-  {
-    return view(view_admin.'.testGuard.exam_series.report.file');
+  public function assesmentModalFrom(Request $request, $sc_id = null, $type = null){
+    
+    
+    $this->data['rpa_ra_type'] = $type;
+    
+    if($request->isMethod('post')) {
+      
+      $ins_date = array(
+        'rapa_schedule_id' => $request->input('sc_id'),
+        'rpa_ra_type' => $request->input('rpa_ra_type'),
+        'rapa_exam_type_id' => $request->input('rapa_exam_type_id'),
+        'client_id' => Auth::user()->client_id,
+        'created_by' => Auth::user()->id,
+        'name' => $request->input('rapa_schedule_name')
+      );
+
+        DB::beginTransaction();
+        try {
+          $schedule_dtls_id = RapaScheduleDetails::insertGetId($ins_date);
+          DB::commit();
+          $exam_type = RapaExamType::find($ins_date['rapa_exam_type_id']);
+          if($exam_type->code == 'OEXM'){
+            $redirect_url = route('testGuard.exam_series.assessment.create',['rapa_sc_id' => $sc_id, 'rapa_scdetails_id' => $schedule_dtls_id, 'type' => $ins_date['rpa_ra_type']]);
+          }
+          else if($exam_type->code == 'PI'){ // Change this below url 
+            $redirect_url = route('testGuard.personal_interview.create',['rapa_sc_id' => $sc_id, 'rapa_scdetails_id' => $schedule_dtls_id, 'type' => $ins_date['rpa_ra_type']]);
+          }
+
+          else if($exam_type->code == 'GD'){ // Change this below url 
+           $redirect_url = route('testGuard.gd.create',['rapa_sc_id' => $sc_id, 'rapa_scdetails_id' => $schedule_dtls_id, 'type' => $ins_date['rpa_ra_type']]);
+          }  
+
+          return \Response::json(['status' => 'true','redirect_url' => $redirect_url, 'success'=> trans('flash.Added',['module'=>"Assesment"]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$ins_date['name']])]);
+        }
+        catch(Exception $e) {
+          DB::rollback(); 
+          return back();
+        }
+    }
+    else
+    {
+      $this->data['sc_id'] = $sc_id;
+      $this->data['exam_type'] = RapaExamType::getRapaExamType();
+      //dd($this->data);
+      $formHtml = view(view_admin . '.testGuard.exam_series.assesment_modal_form', $this->data)->render();
+      return response()->json(['html' => $formHtml, 'action' => route('testGuard.exam_series.assesmentModalFrom',['sc_id' => $sc_id, 'rapa_type' => $type])]);
+    }
   }
 
 }
