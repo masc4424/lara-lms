@@ -28,6 +28,7 @@ $(function () {
         {data: 'name', name: 'name', width: '15%'},
         {data: 'start_time', name: 'start_time', width: '15%'},
         {data: 'end_at', name: 'end_at', width: '15%'},
+        {data: 'student', name: 'student', width: '15%'},
         {data: 'action', name: 'action', width: '10%', orderable: false, searchable: false, className: "text-center"}
       ],
       columnDefs: [

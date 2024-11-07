@@ -415,9 +415,9 @@ class GDController extends Controller
   }
   
   
-  public function student(Request $request, $ra_scdtls_id = null)
+  public function student(Request $request, $examination_id = null)
   {
-   $student_details_list = RapaScheduleDetailModel::get_schedule_details_student($ra_scdtls_id);
+   $student_details_list = RapaScheduleDetailModel::get_schedule_details_student($examination_id);
 
     //dd($student_details_list->count());
    $student_count = $student_details_list->count();

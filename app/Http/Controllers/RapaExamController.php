@@ -1637,16 +1637,8 @@ class RapaExamController extends Controller
   public function assignQuestionSelectionBack(Request $request,$examination_id,$examination_configuration_details_id=null,$type=null)
   {
 
-
-
     $this->data['per_info'] = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')->find($examination_id);
     $examination_configuration_id = $this->data['per_info']->examination_configuration_id;
-
-    
-
-
- 
-
 
     if($request->ajax()) {
 
@@ -2111,9 +2103,7 @@ class RapaExamController extends Controller
   public function assignQuestionSelection(Request $request,$examination_id,$examination_configuration_details_id=null,$type=null)
   {
 
-    // $examination_details_new = ExaminationModel::where('exam_configuration_id',$exam_configuration_id)->first();
-
-    // $examination_id = $examination_details_new->examination_id;
+    $this->data['schedule_dtls_id'] = ExaminationModel::where('examination_id', $examination_id)->join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')->first('ec.rapa_schedule_details_id');
 
     $this->data['per_info'] = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')->find($examination_id);
     $examination_configuration_id = $this->data['per_info']->examination_configuration_id;

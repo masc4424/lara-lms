@@ -638,7 +638,7 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
                 
                 Route::get('/assign_students','ExamSeriesController@assignStudentExam')->name('testGuard.exam_series.assign_students');
 
-                Route::any('/student/{exam_id}','GDController@student')->name('testGuard.exam_series.assesment.student');
+                Route::any('/slot/student/{exam_id}','RapaslotController@student')->name('testGuard.exam_series.slot.student');
 
                 Route::any('/auto_assign_students','ExamSeriesController@autoassignStudentExam')->name('testGuard.exam_series.auto_assign_students');
 

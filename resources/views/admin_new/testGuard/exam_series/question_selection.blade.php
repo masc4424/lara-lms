@@ -1,6 +1,6 @@
 @extends(view_admin.'/layouts.master')
-@section('parent_url', route('testGuard'))
-@section('parent_title', __('adminstaticword.Examination').' '. __('adminstaticword.Center'))
+@section('parent_url', route('testGuard.exam_series.paper',$schedule_dtls_id->rapa_schedule_details_id))
+@section('parent_title', __('adminstaticword.Examination').' '. __('adminstaticword.Paper'))
 @section('title',$per_info->name)
 @section('body')
 
