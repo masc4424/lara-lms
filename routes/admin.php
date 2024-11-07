@@ -650,9 +650,9 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
                 Route::get('/assign_invigilator','ExamSeriesController@invigilator_create')->name('testGuard.exam_series.assign_invigilator');
 
                 Route::prefix('exam_reports')->group(function (){
-                    Route::get('/index/{examination_id}','OnlineExamReportController@exam_report_index')->name('post_exam_reports');
-                    Route::get('/student_exam_report','OnlineExamReportController@student_exam_report')->name('post_exam_reports.student_exam_report');
-                    Route::get('/student_exam_report_files','OnlineExamReportController@student_exam_report_files')->name('post_exam_reports.student_exam_report_files');
+                    Route::get('/index/{ra_scdtls_id}','OnlineExamReportController@exam_report_index')->name('online_exam.post_exam_reports');
+                    Route::get('/student_exam_report','OnlineExamReportController@student_exam_report')->name('online_exam.post_exam_reports.student_exam_report');
+                    Route::get('/student_exam_report_files','OnlineExamReportController@student_exam_report_files')->name('online_exam.post_exam_reports.student_exam_report_files');
                 });
             });
 
@@ -679,7 +679,7 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
                 Route::any('/student/{ra_scdtls_id}','GDController@student')->name('testGuard.gd.student');
 
                 Route::prefix('gd_reports')->group(function (){
-                    Route::get('/index/{examination_id}','GDReportController@exam_report_index')->name('gd_reports');
+                    Route::get('/index/{ra_scdtls_id}','GDReportController@exam_report_index')->name('gd_reports');
                     Route::get('/student_exam_report','GDReportController@student_exam_report')->name('gd_reports.student_exam_report');
                 });
 
