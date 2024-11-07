@@ -28,9 +28,7 @@ class GDReportController extends Controller
 {
   public function exam_report_index(Request $request, $ra_scdtls_id = null)
   {
-    $rapa_sc_id = RapaScheduleModel::all();
-    $this->data['rapa_sc_id'] = $rapa_sc_id;
-    return view(view_admin.'.testGuard.group_discussions.report.index', $this->data);
+    return view(view_admin.'.testGuard.group_discussions.report.index');
   }
 
   public function student_exam_report(Request $request)
