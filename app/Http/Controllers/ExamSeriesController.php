@@ -4984,22 +4984,6 @@ ON
     }
   }
 
-  public function exam_report_index(Request $request)
-  {
-    return view(view_admin.'.testGuard.exam_series.report.index');
-  }
-
-  public function student_exam_report(Request $request)
-  {
-    return view(view_admin.'.testGuard.exam_series.report.exam');
-  }
-
-  public function student_exam_report_files(Request $request)
-  {
-    return view(view_admin.'.testGuard.exam_series.report.file');
-  }
-
-
   public function delete(Request $request, $rapa_schedule_id)
   {
     if ($request->ajax()) {

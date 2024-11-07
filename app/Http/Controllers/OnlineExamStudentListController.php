@@ -261,15 +261,6 @@ class OnlineExamStudentListController extends Controller
             return DataTables::of($users)
                 ->addIndexColumn()
               
-                ->addColumn('center', function ($user) {
-                    return 'Center 1';
-                })
-                ->addColumn('slot', function ($user) {
-                    return 'Slot 1';
-                })
-                ->addColumn('room_no', function ($user) {
-                    return 'R-001';
-                })
                 ->addColumn('action', function($row) {
                     $btn = '<div class="d-inline-block">
                               <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false">
@@ -283,7 +274,7 @@ class OnlineExamStudentListController extends Controller
                 
                     return $btn;
                 })
-                ->rawColumns(['fname', 'center', 'slot', 'room_no', 'action'])
+                ->rawColumns(['fname', 'action'])
                 ->make(true);
         } catch (Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);

@@ -414,30 +414,26 @@ class GDController extends Controller
     }
   }
   
+  
   public function student(Request $request, $ra_scdtls_id = null)
   {
-    if ($request->ajax()) {
-      try {
-        $students = User::all();
+   $student_details_list = RapaScheduleDetailModel::get_schedule_details_student($ra_scdtls_id);
 
-        return DataTables::of($students)
-        ->addIndexColumn()
+    //dd($student_details_list->count());
+   $student_count = $student_details_list->count();
+   $this->data['student_count'] = $student_count;
+   
+   $result=array();
+   $this->data['panel_details']= $student_details_list->count() == 0 ? array() : $student_details_list[0];
 
-        ->addColumn('name', function($row) {
-            return 'Aisha Singh Rajput';
-        })
+   foreach($student_details_list as $key=>$value)
+   {
+    $result[$value->rapa_schedule_details_exam_time_id][]=$value;
+   }
+   $this->data['result']=$result;
 
-        ->addColumn('email', function($row) {
-            return 'kabir.sahani@organization.com';
-        })
+   return view(view_admin . '.testGuard.group_discussions.student',$this->data);
 
-        ->make(true);
-      } catch (Exception $e) {
-          return response()->json(['error' => $e->getMessage()], 500);
-      }
-    } else {
-      return view(view_admin . '.testGuard.group_discussions.student');
-    }
   }
 
 }
