@@ -181,12 +181,12 @@ class RoutineController extends BaseController
           "teacherImage" => "https://au-lms.s3.ap-south-1.amazonaws.com/pp/user_profile_default_image/1728281458.png"
         ],
         [
-          "id" => (int)2,
+          "id" => (int)3,
           "monthName" => "November",
           "eventCategory" => "Holiday",
-          "eventType" => NULL,
+          "eventType" => "National",
           "eventName" => "Jagadhatri Puja",
-          "eventMode" => NULL,
+          "eventMode" => "NULL",
           "startDate" => "2024-11-10T00:00:00",
           "endDate" => "2024-11-10T00:00:00",
           "location" => NULL,
