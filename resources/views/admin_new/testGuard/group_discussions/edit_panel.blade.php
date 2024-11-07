@@ -79,6 +79,49 @@
               </div>
 
               <div id="scheduleContainer" class="mt-3">
+                @if(isset($timeData) && !empty($timeData))
+                @php $i = 0; @endphp
+                @foreach ($timeData as $value) 
+                  @php 
+                  $class = $i == 0 ? "" : "schedule-entry";
+                  $reclass = $i == 0 ? "" : "remove-schedule";
+
+                  @endphp          
+                
+                  <div class="border border-label-light mb-3 mt-3 px-3 rounded-3 border-3 {{$class}}">
+                    <div class="row">
+                      <i class="d-flex justify-content-end mt-2 ti ti-x {{$reclass}}"></i>
+                      
+                      <div class="col-md-6">
+                        <div class="col mb-3">
+                          <div class="form-group">
+                            <label class="form-label" for="start_on">Start Date and Time</label>
+                            <div class="input-group has-end-datetimepicker datetimepicker datepicker-disable-past" id="datepickerStart">
+                              <input type="text" id="start_on" name="start_on[]" class="form-control datepicker" placeholder="00:00" value="{{ isset($timeData->first()->start_on) ? date('d-m-Y H:i:s', strtotime($timeData->first()->start_on)) : '' }}" autocomplete="off" data-input>
+                              <span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div class="col-md-6">
+                          <div class="col mb-3">
+                            <div class="form-group">
+                              <label class="form-label" for="end_at">End Date and Time</label>
+                              <div class="input-group has-end-datetimepicker datetimepicker datepicker-disable-past" id="datepickerEnd">
+                                <input type="text" id="end_at" name="end_at[]" class="form-control datepicker" placeholder="00:00" value="{{ isset($timeData->first()->end_at) ? date('d-m-Y H:i:s', strtotime($timeData->first()->end_at)) : '' }}" autocomplete="off" data-input>
+                                <span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span>
+                              </div>
+                            </div>
+                          </div>
+                      </div>       
+                    </div>
+                  </div>
+                @php $i++; @endphp
+                @endforeach
+
+
+                @else
                 <div class="border border-label-light mb-3 mt-3 px-3 rounded-3 border-3">
                   <div class="row">
                     <i class="d-flex justify-content-end mt-2 ti ti-x"></i>
@@ -108,7 +151,16 @@
                     </div>       
                   </div>
                 </div>
+
+                @endif
+
+               
+
               </div>
+              
+
+              
+
             </div>
           </div>
       </div>
