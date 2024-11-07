@@ -137,7 +137,11 @@ class RoutineController extends BaseController
 			return $this->sendError('Invalid Client ID or Secret', 401);
 		}
     try {
-      $this->data = [
+      $this->data = array(
+        'sessionStartDate' => '2024-04-01T00:00:00',
+        'sessionEndDate'   => '2025-03-31T00:00:00',
+      );
+      $this->data['eventList'] = [
         [
           "id" => (int)1,
           "monthname" => "November",
