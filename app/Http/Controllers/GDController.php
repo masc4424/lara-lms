@@ -109,6 +109,7 @@ class GDController extends Controller
               'no_student_in_gd' => $request->input('no_student_in_gd'),
               'rapa_schedule_id' => $request->input('rapa_schedule_id'),
               'rapa_schedule_details_id' => $request->input('rapa_schedule_details_id'),
+              'exam_method' => $request->input('exam_config_type', 'on'),
           ];
 
           // Insert exam configuration data and return insert ID
@@ -192,6 +193,7 @@ class GDController extends Controller
             $examConfiguration->total_marks = $request->input('total_marks');
             $examConfiguration->break_between_pls_gd = $request->input('break_between_pls_gd');
             $examConfiguration->no_student_in_gd = $request->input('no_student_in_gd');
+            $examConfiguration->exam_method = $request->input('exam_config_type');
             $examConfiguration->save();
 
             $exam = ExaminationModel::where('exam_configuration_id', $exam_config_id)->first();
@@ -222,7 +224,7 @@ class GDController extends Controller
           'ra_scdtls_id' => $ra_scdtls_id,
           'exam_config_id' => $exam_config_id,
           'type' => $type,
-          'schedule_detaisl' => $schedule_detaisl
+          'schedule_detaisl' => $schedule_detaisl,
         ]);
       }
   }

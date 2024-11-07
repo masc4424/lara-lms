@@ -95,9 +95,9 @@ class PersonalInterviewController extends Controller
     if ($request->ajax()) {
       $validator = Validator::make($request->all(), [
           'name' => 'required',
-          'total_marks' => 'required|numeric',
-          'duration' => 'required|numeric',
-          'break_between_pls_gd' => 'required|numeric',
+          'total_marks' => 'required',
+          'duration' => 'required',
+          'break_between_pls_gd' => 'required',
       ]);
 
       if (ExaminationConfigurationModel::where('client_id', Auth::user()->client_id)
@@ -116,14 +116,15 @@ class PersonalInterviewController extends Controller
       try {
           // Exam Configuration Table Data
           $examConfigurationData = [
-              'configuration_name' => $request->input('name'),
-              'duration' => $request->input('duration'),
-              'total_marks' => $request->input('total_marks'),
-              'client_id' => Auth::user()->client_id,
-              'created_by' => Auth::user()->id,
-              'break_between_pls_gd' => $request->input('break_between_pls_gd'),
-              'rapa_schedule_id' => $request->input('rapa_schedule_id'),
-              'rapa_schedule_details_id' => $request->input('rapa_schedule_details_id'),
+            'configuration_name' => $request->input('name'),
+            'duration' => $request->input('duration'),
+            'total_marks' => $request->input('total_marks'),
+            'client_id' => Auth::user()->client_id,
+            'created_by' => Auth::user()->id,
+            'break_between_pls_gd' => $request->input('break_between_pls_gd'),
+            'rapa_schedule_id' => $request->input('rapa_schedule_id'),
+            'rapa_schedule_details_id' => $request->input('rapa_schedule_details_id'),
+            'exam_method' => $request->input('exam_config_type', 'on'),
           ];
 
           // Insert exam configuration data and return insert ID
@@ -229,6 +230,8 @@ class PersonalInterviewController extends Controller
           'client_id' => Auth::user()->client_id,
           'created_by' => Auth::user()->id,
           'break_between_pls_gd' => $request->input('break_between_pls_gd'),
+          'exam_method' => $request->input('exam_config_type'),
+
       ];
 
 
@@ -263,10 +266,15 @@ class PersonalInterviewController extends Controller
         return response()->json(['error' => 'An error occurred while creating exam configuration.']);
       }
     }
+    
     else {
-      return view(view_admin.'.testGuard.personal_interviews.pi_edit',$this->data);
-      }
+      $exam_config_id = $exam_config_id ? ExaminationConfigurationModel::find($exam_config_id) : null;
+      $this->data['exam_config_id'] = $exam_config_id;
+  
+      return view(view_admin.'.testGuard.personal_interviews.pi_edit', $this->data);
     }
+    
+  }
 
   public function rubric(Request $request, $rapa_schedule_details_id)
 {
@@ -623,6 +631,7 @@ class PersonalInterviewController extends Controller
       }
 
       $exam_configuration_id = $examConfiguration->examination_configuration_id;
+      $exam_method = $examConfiguration->exam_method;
 
       if ($request->ajax()) {
           $validator = Validator::make($request->all(), [
@@ -656,6 +665,7 @@ class PersonalInterviewController extends Controller
                   'created_by' => Auth::user()->id,
                   'exam_configuration_id' => $exam_configuration_id,
                   'examination_name_id' => 101,
+                  'exam_method' => $exam_method,
               ];
 
               $examId = ExaminationModel::insertGetId($examData);
@@ -798,7 +808,7 @@ class PersonalInterviewController extends Controller
   // }
 
   public function editpanel(Request $request, $rapa_schedule_details_id = null, $examination_id = null)
-{
+  {
     $this->data['rapa_schedule_details_id'] = $rapa_schedule_details_id;
     $this->data['examination_id'] = $examination_id;
 
@@ -807,6 +817,12 @@ class PersonalInterviewController extends Controller
     } else {
         $this->data['teachers'] = User::getTeacher(Auth::User()->client_id);
     }
+
+    $examConfiguration = DB::table('adm_mst_examination_configuration')
+        ->where('examination_configuration_id', $rapa_schedule_details_id)
+        ->first(); 
+
+    $examMethod = $examConfiguration->exam_method;
 
     $exam = ExaminationModel::find($examination_id);
     if ($exam) {
@@ -841,6 +857,7 @@ class PersonalInterviewController extends Controller
               'instruction' => $request->input('location'),
               'updated_by' => Auth::user()->id,
               'client_id' => Auth::user()->client_id,
+              'exam_method' => $examMethod,
             ];
 
             $examId = ExaminationModel::where('examination_id',$examination_id)->update($examData);
@@ -894,9 +911,10 @@ class PersonalInterviewController extends Controller
     $this->data['assignedTeachers'] = $assignedTeachers;
     $this->data['timeData'] = $timeData;
     $this->data['panelName'] = $panelName;
+    $this->data['examMethod'] = $examMethod;
 
     return view(view_admin . '.testGuard.personal_interviews.edit_panel', $this->data);
-}
+  }
 
 public function deletePanel(Request $request, $rapa_schedule_details_id = null, $examination_id = null)
 {

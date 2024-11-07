@@ -73,11 +73,11 @@
 							<div class="col-md-12">
 								<div class="form-group mb-3" id="exam_config_type_container">
 									<div class="form-check form-check-inline">
-										<input class="form-check-input" type="radio" name="exam_config_type" id="inlineRadio1" value="online" checked>
+										<input class="form-check-input" type="radio" name="exam_config_type" id="inlineRadio1" value="on" {{ $exam_config_id->exam_method == 'on' ? 'checked' : '' }}>
 										<label class="form-check-label" for="inlineRadio1">Online <i class="ti ti-info-circle"></i></label>
 									</div>
 									<div class="form-check form-check-inline">
-										<input class="form-check-input" type="radio" name="exam_config_type" id="inlineRadio2" value="offline">
+										<input class="form-check-input" type="radio" name="exam_config_type" id="inlineRadio2" value="off" {{ $exam_config_id->exam_method == 'off' ? 'checked' : '' }}>
 										<label class="form-check-label" for="inlineRadio2">Offline <i class="ti ti-info-circle"></i></label>
 									</div>
 								</div>
