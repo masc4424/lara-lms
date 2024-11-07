@@ -657,8 +657,13 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
 
                
                 Route::prefix('gd_reports')->group(function (){
-                    Route::get('/index/{ra_scdtls_id}','GDReportController@exam_report_index')->name('gd.exam_report_index');
+                    Route::get('/index/{ra_scdtls_id}','GDReportController@exam_report_index')->name('gd_reports.exam_report_index');
                     Route::get('/student_exam_report','GDReportController@student_exam_report')->name('gd_reports.student_exam_report');
+                });
+
+                Route::prefix('pi_reports')->group(function (){
+                    Route::get('/index/{ra_scdtls_id}','PIReportController@exam_report_index')->name('pi_reports.exam_report_index');
+                    Route::get('/student_exam_report','PIReportController@student_exam_report')->name('pi_reports.student_exam_report');
                 });
             });
 
@@ -705,10 +710,7 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
 
                 Route::any('/student/{ra_scdtls_id}','PersonalInterviewController@student')->name('testGuard.personal_interview.student');
 
-                Route::prefix('pi_reports')->group(function (){
-                    Route::get('/index/{examination_id}','PIReportController@exam_report_index')->name('personal_interview.post_exam_reports');
-                    Route::get('/student_exam_report','PIReportController@student_exam_report')->name('personal_interview.post_exam_reports.student_exam_report');
-                });
+                
 
                 Route::any('/edit/{rapa_sc_id}/{rapa_scdetails_id}/{exam_config_id}/{type}','PersonalInterviewController@pi_edit')->name('testGuard.personal_interview.pi_edit');
 
