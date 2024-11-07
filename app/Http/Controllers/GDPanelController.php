@@ -109,8 +109,14 @@ class GDPanelController extends Controller
       ];
     }
     $this->data['scheduleDetails'] = $panels;
- 
 
+    $panelCountQuery = DB::table('adm_mst_examination_configuration as ec')
+                         ->join('adm_tran_examination as e', 'e.exam_configuration_id', 'ec.examination_configuration_id')
+                         ->where('ec.rapa_schedule_details_id', $ra_scdtls_id)
+                         ->count('e.examination_id');
+
+    $this->data['panel_count'] = $panelCountQuery;
+    
     return view(view_admin . '.testGuard.group_discussions.panel_index', $this->data);
   }
 
