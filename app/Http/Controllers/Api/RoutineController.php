@@ -152,12 +152,15 @@ class RoutineController extends BaseController
 			}
       else
       {
+        $userId = Auth::user()->id;
+        $userType = Auth::user()->user_type_mobile;
+        $clientId = Auth::user()->client_id;
         $termId = $request->has('term_id') ? $request->get('term_id') : NULL;
         $programId = $request->has('program_id') ? $request->get('program_id') : NULL;
         $semesterId = $request->has('semester_id') ? $request->get('semester_id') : NULL;
         if(Auth::user()->user_type_mobile == 's')
         {
-          $termData = DB::table('adm_trn_term')->where('client_id',Auth::user()->client_id)->where('term_id',$termId)
+          $termData = DB::table('adm_trn_term')->where('client_id', $clientId)->where('term_id', $termId)
                         ->selectRaw("
                           CONCAT(DATE_FORMAT(start_date, '%Y-%m-%d'), 'T00:00:00') as startDate,
                           CONCAT(DATE_FORMAT(end_date, '%Y-%m-%d'), 'T00:00:00') as endDate
@@ -165,13 +168,16 @@ class RoutineController extends BaseController
         }
         else
         {
-          $termData = DB::table('adm_trn_term')
-                      ->selectRaw("
-                        CONCAT(DATE_FORMAT(start_date, '%Y-%m-%d'), 'T00:00:00') as startDate,
-                        CONCAT(DATE_FORMAT(end_date, '%Y-%m-%d'), 'T00:00:00') as endDate,
-                      ")->first();
+          $termData = DB::table('adm_trn_course_user as cu')
+                        ->join('adm_trn_term as t','t.term_id','cu.term_id')
+                        ->where('cu.client_id', $clientId)
+                        ->where('cu.user_id', $userId)
+                        ->selectRaw("
+                          CONCAT(DATE_FORMAT(MIN(t.start_date), '%Y-%m-%d'), 'T00:00:00') as startDate,
+                          CONCAT(DATE_FORMAT(MAX(t.end_date), '%Y-%m-%d'), 'T00:00:00') as endDate
+                        ")->first();
         }
-        $calendar_events = RoutineModel::fetchEvents(Auth::user()->id, Auth::user()->user_type_mobile, Auth::user()->client_id, $termId, $programId, $semesterId);
+        $calendar_events = RoutineModel::fetchEvents($userId, $userType, $clientId, $termId, $programId, $semesterId);
         $this->data = array(
           'sessionStartDate' => $termData->startDate,
           'sessionEndDate'   => $termData->endDate,
