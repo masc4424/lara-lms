@@ -26,7 +26,7 @@ use App\RapaScheduleModel;
 
 class PIReportController extends Controller
 {
-  public function exam_report_index(Request $request, $examination_id = null)
+  public function exam_report_index(Request $request, $ra_scdtls_id = null)
   {
 
     return view(view_admin.'.testGuard.personal_interviews.report.index');
