@@ -68,6 +68,8 @@ class CoursePageController extends Controller
                         <div class="dropdown-menu dropdown-menu-end m-0">
                             <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->course_page_id.'" data-action="'.route('course.page_change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Activate" : "Inactivate").'</a>
                             <div class="dropdown-divider"></div>
+                            <a href="'.route('pages.viewpage', ['id' => $row->course_page_id, 'course_id' => $row->course_id]).'" class="dropdown-item">View Page </a>
+                            <div class="dropdown-divider"></div>
                             <form class="form-delete" id="form_delete_'.$row->course_page_id.'" data-title="'.$row->title.'" action="'.route("course.delete_page",$row->course_page_id).'" method="post">
                             '.csrf_field().'
                             <button type="submit" class="dropdown-item text-danger">Delete</button>
@@ -90,6 +92,16 @@ class CoursePageController extends Controller
       $this->data['tab_content'] = view(view_admin.'.course.tabs.pages', $this->data)->render();
       return view(view_admin.'.course.form', $this->data);
     }
+  }
+
+  public function viewpage(Request $request, $id)
+  {
+    $this->data['id'] = $id;
+    $this->data['row'] = CoursePageModel::findOrFail($id);
+    $this->data['title'] = __('adminstaticword.Edit').' '.__('adminstaticword.Pages');
+    $this->data['parent_title'] = __('adminstaticword.Pages');
+    $this->data['route_list'] = route('course.page',$request->course_id);
+    return view(view_admin.'.course.viewpage', $this->data);
   }
   
   public function create(Request $request, $id)
