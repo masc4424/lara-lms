@@ -43,7 +43,7 @@
               <div class="mt-4 card academy-content shadow-none border p-2">
                 <img src="{{AWS_PATH_SHOW}}/course_content/{{$course_structure_content_session->media_path}}" style="width:100%; height:auto;">
               </div>
-            @elseif(in_array($ext,['pdf','txt']))
+            @elseif(in_array($ext,['pdf']))
               <div class="mt-4 mb-2 float-end">
                 <a class="btn btn-label-primary" href="#" onclick="window.open('{{AWS_PATH_SHOW}}/course_content/{{$course_structure_content_session->media_path}}', '_blank', 'fullscreen=yes'); return false;">View <i class="menu-icon tf-icons ti ti-search" aria-hidden="true"></i></a>
               </div>
@@ -54,6 +54,17 @@
                   <p class="text-center fs-4">File not found</p>
                 </object>
               </div>
+            @elseif(in_array($ext,['txt']))
+            <div class="mt-4 mb-2 float-end">
+              <a class="btn btn-label-primary" href="#" onclick="window.open('{{AWS_PATH_SHOW}}/course_content/{{$course_structure_content_session->media_path}}', '_blank', 'fullscreen=yes'); return false;">View <i class="menu-icon tf-icons ti ti-search" aria-hidden="true"></i></a>
+            </div>
+            <div class="clearfix"></div>
+            <div class="card academy-content shadow-none border p-1">
+              <object data="{{ AWS_PATH_SHOW }}/course_content/{{ $course_structure_content_session->media_path }}" type="text/plain" width="100%" height="800px">
+                <img src="{{ asset('images/errors/obj404error.png') }}" alt="Login Limit Reached Illustration" class="d-block m-auto"><br>
+                <p class="text-center fs-4">File not found</p>
+              </object>
+            </div>
             @elseif(in_array($ext,['mp3']))
             <audio class="w-100 mt-4" id="plyr-audio-player" controls>
               <source src="{{AWS_PATH_SHOW}}/course_content/{{$course_structure_content_session->media_path}}" type="audio/mp3">
@@ -61,8 +72,8 @@
             </audio>
             @elseif(in_array($ext,['csv']))
             @php        
-            $filePath = '/course_content/' . $course_structure_content_session->media_path;
-            $filePath = public_path('lms_media'.$filePath);
+            $filePath = AWS_PATH_SHOW.'/course_content/' . $course_structure_content_session->media_path;
+            //$filePath = public_path('lms_media'.$filePath);
 
             $data = [];
             if (($handle = fopen($filePath, 'r')) !== false) {
@@ -87,10 +98,10 @@
               @endforeach
               </table>
             </div>
-          @elseif(in_array($ext,['xls','ppt','xlsm']))
+          @elseif(in_array($ext,['xls','ppt','xlsm','doc','docx','xlsx']))
             @php        
-            $filePath = '/course_content/' . $course_structure_content_session->media_path;
-            $filePath = public_path('lms_media'.$filePath);
+            $filePath = AWS_PATH_SHOW.'/course_content/' . $course_structure_content_session->media_path;
+            //$filePath = public_path('lms_media'.$filePath);
 
             
             @endphp

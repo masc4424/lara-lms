@@ -1566,7 +1566,7 @@ class StudentController extends Controller
 
     $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
 
-      $section_list = SectionModel::where('client_id',Auth::user()->client_id)->where('is_active','y');
+      $section_list = SectionModel::where('client_id',Auth::user()->client_id)->where('created_by',Auth::user()->id)->where('is_active','y');
       if(!empty($parentChildAccount))
       {
         $section_list = $section_list->where(function($con) use($parentChildAccount){

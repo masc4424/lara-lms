@@ -247,7 +247,7 @@ class RoutineController extends Controller
           'is_repeat'=>$request->isRepetition ? 'y' : 'n',
           'start_date'=>Carbon::createFromFormat('d-m-Y',$request->start_date)->format('Y-m-d'),
           'end_date'=>$request->end_date ? Carbon::createFromFormat('d-m-Y',$request->end_date)->format('Y-m-d') : Carbon::createFromFormat('d-m-Y',$request->start_date)->format('Y-m-d'),
-          'start_time'=>date("H:i", strtotime($request->input('begin_at'))),
+          'start_time'=>date("H:i:s", strtotime($request->input('begin_at') . ' +1 seconds')),
           'end_time'=>date("H:i", strtotime('+'.$request->input('duration').' minutes', $time)),
           'duration'=>$request->input('duration'),
           'location'=>$request->input('location'),
@@ -287,7 +287,7 @@ class RoutineController extends Controller
 
         if($routineInsertId)
         {
-          DB::commit();
+          
 
           $result = RoutineHeaderModel::conflictCheck($routineInsertId);
 
@@ -311,7 +311,7 @@ class RoutineController extends Controller
 
           }
 
-
+          DB::commit();
           $update_sataus = $this->CreateRoutineByInsertId($routineInsertId);
 
 
@@ -628,9 +628,11 @@ class RoutineController extends Controller
             END as is_active_time'
           );
 
-          if ($request->input('search.value')) {              
+          $shedule_list = $shedule_list->orderByDesc('adm_tran_routine_header.routine_header_id');
+
+         // if ($request->input('search.value')) {              
             $shedule_list = $shedule_list->get();
-          }
+         // }
       return DataTables::of($shedule_list)
             ->addIndexColumn()
             ->addColumn('teacher', function($row){

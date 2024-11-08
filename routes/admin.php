@@ -1086,6 +1086,7 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
                 Route::any('/update/{id}/{pid}','CoursePageController@update')->name('course.update_page');
                 Route::any('/delete/{pid}','CoursePageController@delete')->name('course.delete_page');
                 Route::post('/change-status','CoursePageController@change_status')->name('course.page_change_status');
+                Route::any('/viewpage/{id}/{course_id}','CoursePageController@viewpage')->name('pages.viewpage');
             });
 
             Route::prefix('announcement')->group(function (){
