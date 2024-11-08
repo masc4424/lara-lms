@@ -130,4 +130,78 @@ class RoutineController extends BaseController
 		}
 	}
 
+  public function getCalendarData(Request $request)
+  {
+    if(!$this->validateClient($this->client))
+		{
+			return $this->sendError('Invalid Client ID or Secret', 401);
+		}
+    try {
+      $this->data = array(
+        'sessionStartDate' => '2024-04-01T00:00:00',
+        'sessionEndDate'   => '2025-03-31T00:00:00',
+      );
+      $this->data['eventList'] = [
+        [
+          "id" => (int)1,
+          "monthname" => "November",
+          "eventCategory" => "Exam",
+          "eventName" => "Exam 1",
+          "startDate" => "2024-11-09T11:00:00",
+          "endDate" => "2024-11-09T13:00:00",
+          "location" => "Online"
+        ],
+        [
+          "id" => (int)2,
+          "monthname" => "November",
+          "eventCategory" => "Classes",
+          "eventName" => "Class 1",
+          "startDate" => "2024-11-08T11:00:00",
+          "endDate" => "2024-11-08T13:00:00",
+          "location" => "Room 1"
+        ],
+        [
+          "id" => (int)3,
+          "monthname" => "November",
+          "eventCategory" => "Exam",
+          "eventName" => "Exam 2",
+          "startDate" => "2024-11-11T11:00:00",
+          "endDate" => "2024-11-11T13:00:00",
+          "location" => "Online"
+        ],
+        [
+          "id" => (int)4,
+          "monthname" => "November",
+          "eventCategory" => "Classes",
+          "eventName" => "Class 2",
+          "startDate" => "2024-11-12T11:00:00",
+          "endDate" => "2024-11-12T13:00:00",
+          "location" => "Room 2"
+        ],
+        [
+          "id" => (int)5,
+          "monthname" => "November",
+          "eventCategory" => "Holiday",
+          "eventName" => "Jagadhatri Puja",
+          "startDate" => "2024-11-10T00:00:00",
+          "endDate" => "2024-11-10T00:00:00",
+          "location" => NULL
+        ],
+        [
+          "id" => (int)6,
+          "monthname" => "November",
+          "eventCategory" => "Holiday",
+          "eventName" => "Kartik Puja",
+          "startDate" => "2024-11-16T00:00:00",
+          "endDate" => "2024-11-16T00:00:00",
+          "location" => NULL
+        ]
+      ];
+      return $this->sendResponse($this->data,'', 'array');
+    }
+    catch(Exception $e) {   
+			return $this->sendError('Forbidden', 403);
+		}
+  }
+
 }

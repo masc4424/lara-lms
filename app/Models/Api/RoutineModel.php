@@ -43,7 +43,9 @@ class RoutineModel extends Model
                           $join->on('sa.routine_id', '=', 'routine.routine_id')
                               ->where('sa.student_id',$user_id);
                       })
-                      ->where('cs.user_id',$user_id); 
+                      ->where('cs.user_id',$user_id)
+                      ->where('routine.is_active','y')
+                      ->where('routine_head.is_deleted','n'); 
       }
       else if($user_type=='t')
       {
@@ -68,7 +70,9 @@ class RoutineModel extends Model
                       ->leftJoin('adm_trn_student_attendence as sa',function($join){
                           $join->on('sa.routine_id','routine.routine_id');
                       })
-                      ->where('routine.user_id',$user_id);
+                      ->where('routine.user_id',$user_id)
+                      ->where('routine.is_active','y')
+                      ->where('routine_head.is_deleted','n');
       }
       $classes = self::whereParams($classes, $termId, $semesterId, $programId, $isComplete, $keyword, $isForToday);
       $classes = $classes->selectRaw("
