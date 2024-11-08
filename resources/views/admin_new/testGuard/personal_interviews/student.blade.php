@@ -29,8 +29,10 @@
         <h5 class="mb-1">Students</h5>
         <h6>{{$panel_details->name}}</h6>
       </div>
+      <button class="btn btn-label-primary waves-effect waves-light ms-auto">{{ $student_count }} Students</button>
     </div>
   </div>
+</div>
 
   <!-- <p class="mb-4"><b>{{$panel_details->s_start_on}}</b></p> -->
   <p class="mb-4"><b>{{ \Carbon\Carbon::parse($panel_details->s_start_on)->format('d/m/Y') }}</b></p>
