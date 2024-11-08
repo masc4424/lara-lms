@@ -5,7 +5,7 @@
 </li>
 @endsection
 
-@section('title', 'IBPS PO - Instit...')
+@section('title', 'Student List')
 @section('body')
 
 @if ($errors->any())
@@ -20,15 +20,13 @@
 @endif
 
 @if(!empty($panel_details))
-  <div class="row">
-    <div class="col-12">
-      <div class="d-flex align-items-sm-start align-items-center justify-content-start flex-md-row flex-column gap-4 mb-3">
-        <a href="" class="show-listView"><i class="fas fa-arrow-left"></i></a>
-        <div>
-          <h5 class="mb-1">Students</h5>
-          <h6>{{$panel_details->name}}</h6>
-        </div>
-        <button class="btn btn-label-primary waves-effect waves-light ms-auto">{{ $student_count }} Students</button>
+<div class="row">
+  <div class="col-12">
+    <div class="d-flex align-items-sm-start align-items-center justify-content-start flex-md-row flex-column gap-4 mb-3">
+      <a href="{{route('testGuard.gd.panel',$schedule_dtls_id->rapa_schedule_details_id)}}" class="show-listView"><i class="fas fa-arrow-left"></i></a>
+      <div>
+        <h5 class="mb-1">Students</h5>
+        <h6>{{$panel_details->name}}</h6>
       </div>
     </div>
   </div>
