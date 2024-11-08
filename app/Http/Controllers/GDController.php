@@ -419,6 +419,7 @@ class GDController extends Controller
   
   public function student(Request $request, $examination_id = null)
   {
+    $this->data['schedule_dtls_id'] = ExaminationModel::where('examination_id', $examination_id)->join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')->first('ec.rapa_schedule_details_id');
    $student_details_list = RapaScheduleDetailModel::get_schedule_details_student($examination_id);
 
     //dd($student_details_list->count());

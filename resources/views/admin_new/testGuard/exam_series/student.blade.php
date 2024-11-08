@@ -5,7 +5,7 @@
 </li>
 @endsection
 
-@section('title', 'IBPS PO - Instit...')
+@section('title', 'Student List')
 @section('body')
 
 @if ($errors->any())
