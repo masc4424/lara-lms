@@ -65,6 +65,7 @@ use App\CommonModel;
 use App\RapaScheduleDetailModel;
 use App\RubricModel;
 use App\RapaScheduleExamTime;
+use App\Models\RapaScheduleDetails;
 
 class GDPanelController extends Controller
 {
@@ -109,8 +110,16 @@ class GDPanelController extends Controller
       ];
     }
     $this->data['scheduleDetails'] = $panels;
- 
 
+    $this->data['schedule_detaisl'] = RapaScheduleDetails::getScheduleDtls($ra_scdtls_id);
+
+    $panelCountQuery = DB::table('adm_mst_examination_configuration as ec')
+                         ->join('adm_tran_examination as e', 'e.exam_configuration_id', 'ec.examination_configuration_id')
+                         ->where('ec.rapa_schedule_details_id', $ra_scdtls_id)
+                         ->count('e.examination_id');
+
+    $this->data['panel_count'] = $panelCountQuery;
+    
     return view(view_admin . '.testGuard.group_discussions.panel_index', $this->data);
   }
 
@@ -123,11 +132,16 @@ class GDPanelController extends Controller
     } else {
         $this->data['teachers'] = User::getTeacher(Auth::User()->client_id);
     }
+
     $examConfiguration = DB::table('adm_mst_examination_configuration')->where('rapa_schedule_details_id', $ra_scdtls_id)->first();
+
     if (!$examConfiguration) {
         return redirect()->back()->withErrors(['error' => 'Invalid configuration ID']);
     }
+
     $exam_configuration_id = $examConfiguration->examination_configuration_id;
+    $exam_method = $examConfiguration->exam_method;
+
     if ($request->ajax()) {
         $validator = Validator::make($request->all(), [
             'teacher_id' => 'required',
@@ -160,10 +174,12 @@ class GDPanelController extends Controller
                 'created_by' => Auth::user()->id,
                 'exam_configuration_id' => $exam_configuration_id,
                 'examination_name_id' => 100,
+                'exam_method' => $exam_method,
             ];
 
             $examId = ExaminationModel::insertGetId($examData);
 
+            // Insert data into the exam teacher
             foreach ($request->teacher_id as $teacherId) {
               DB::table('adm_tran_assign_exam_teacher')->insert([
                   'examination_id' => $examId,
@@ -173,6 +189,7 @@ class GDPanelController extends Controller
               ]);
             }
 
+            // Insert data into the exam time
             foreach ($request->start_on as $key => $startTime) {
               DB::table('adm_tran_rapa_schedule_details_exam_time')->insert([
                   'client_id' => Auth::user()->client_id,
@@ -206,12 +223,15 @@ class GDPanelController extends Controller
 
           $nextSetNameId = $lastSet ? $lastSet->set_name_id + 1 : 1;
           $this->data['panelName'] = 'Panel ' . $nextSetNameId;
+    $this->data['previousUrl'] = $request->headers->get('referer');
 
     return view(view_admin . '.testGuard.group_discussions.panel_create', $this->data);
   }
 
   public function editpanel(Request $request, $ra_scdtls_id = null, $examination_id = null)
   {
+    $this->data['previousUrl'] = $request->headers->get('referer');
+
       $this->data['ra_scdtls_id'] = $ra_scdtls_id;
       $this->data['examination_id'] = $examination_id;
 
@@ -228,6 +248,8 @@ class GDPanelController extends Controller
       if (!$examConfiguration) {
           return redirect()->back()->withErrors(['error' => 'Invalid configuration ID']);
       }
+
+      $examMethod = $examConfiguration->exam_method;
 
       $exam = ExaminationModel::find($examination_id);
       if ($exam) {
@@ -261,6 +283,7 @@ class GDPanelController extends Controller
                   'instruction' => $request->input('location'),
                   'updated_by' => Auth::user()->id,
                   'client_id' => Auth::user()->client_id,
+                  'exam_method' => $examMethod,
               ];
 
               ExaminationModel::where('examination_id', $examination_id)->update($examData);
@@ -315,6 +338,7 @@ class GDPanelController extends Controller
       $this->data['assignedTeachers'] = $assignedTeachers;
       $this->data['timeData'] = $timeData;
       $this->data['panelName'] = $panelName;
+      $this->data['examMethod'] = $examMethod;
 
       return view(view_admin . '.testGuard.group_discussions.edit_panel', $this->data);
   }

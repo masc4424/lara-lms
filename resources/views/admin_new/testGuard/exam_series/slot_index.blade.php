@@ -115,6 +115,7 @@
           <th>{{ __('adminstaticword.Name') }}</th>
           <th>Start Date & Time</th>
           <th>End Date & Time</th>
+          <th>{{ __('adminstaticword.Student') }}</th>
           <th>{{ __('adminstaticword.Action') }}</th>
         </tr>
       </thead>

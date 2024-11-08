@@ -47,7 +47,7 @@
               <i class="text-light ti ti-point-filled ti-sm mb-3"></i>
               <p class="text-primary">18 Incidents</p>
             </div>
-            <a href="{{route('post_exam_reports.student_exam_report_files')}}" class="btn btn-primary btn-sm waves-effect waves-light ms-auto mb-1">View Attachment</a>
+            <a href="{{route('online_exam.post_exam_reports.student_exam_report_files')}}" class="btn btn-primary btn-sm waves-effect waves-light ms-auto mb-1">View Attachment</a>
             <button type="button" class="accordion-button w-px-14" data-bs-toggle="collapse" data-bs-target="#accordionStyle-inner-" aria-expanded="true" aria-expanded="false">
             </button>  
           </div>

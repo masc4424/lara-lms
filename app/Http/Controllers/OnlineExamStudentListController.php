@@ -122,7 +122,7 @@ class OnlineExamStudentListController extends Controller
 
   public function assignStudentList(Request $request, $ra_pa_schedule_details_id)
   {
-    $scheduleDetail = RapaScheduleDetailModel::find($ra_pa_schedule_details_id);
+    $this->data['scheduleDetail'] = RapaScheduleDetailModel::find($ra_pa_schedule_details_id);
 
     if ($request->ajax()) {
         try {

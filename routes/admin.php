@@ -595,8 +595,7 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
                 
                 
                 //Route::get('/assessment','RapaExamController@assessment')->name('testGuard.exam_series.assessment');
-                Route::get('/rapa-assessment/rapa-assessment-generate/{rapa_scdtls_id}','RapaExamController@rapaAssessmentGenerate')->name('testGuard.exam_series.assessment.rapa-assessment-generate');
-                
+                Route::get('/rapa-assessment/rapa-assessment-generate/{rapa_scdtls_id}','RapaExamController@rapaAssessmentGenerate')->name('testGuard.exam_series.assessment.rapa-assessment-generate');               
                 
                 
                 Route::get('/assessment/{rapa_sc_id}','RapaExamController@assessment')->name('testGuard.exam_series.assessment');
@@ -604,8 +603,6 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
                 Route::any('/assessment/datepicker/{sc_id}/{type}/{is_start}','ExamSeriesController@protfolioSOPDateFrom')->name('testGuard.exam_series.protfolioSOPDateFrom');
 
                 Route::any('/exam-assessment/assesmentModalFrom/{sc_id}/{rapa_type}','ExamSeriesController@assesmentModalFrom')->name('testGuard.exam_series.assesmentModalFrom');
-
-
                 
                 Route::any('/assessment/create/{rapa_sc_id}/{rapa_scdetails_id}/{type}','RapaExamController@assessment_create')->name('testGuard.exam_series.assessment.create');
 
@@ -616,15 +613,11 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
                 
                 Route::get('/exam-configuration','RapaExamController@examConfiguationAjax')->name('testGuard.exam_series.examConfiguationAjax');
 
-
                 Route::any('/assign-questionSelection/{id}/{cofig_dtail_id?}/{type?}','RapaExamController@assignQuestionSelection')->name('testGuard.exam_series.assignQuestionSelection');
 
                 Route::any('/add-questionSelection/{id}','RapaExamController@addQuestionSelection')->name('testGuard.exam_series.addQuestionSelection');
 
                 Route::any('/remove_exam_question/{id}','RapaExamController@removeExamQuestion')->name('testGuard.exam_series.removeExamQuestion');
-
-
-
                 
                 Route::any('/assign_student_list/{id}','OnlineExamStudentListController@assignStudentlist')->name('testGuard.exam_series.assignStudentlist');
                 Route::any('/add_student_list/{id}','OnlineExamStudentListController@addStudentlist')->name('testGuard.exam_series.addStudentlist');
@@ -648,14 +641,27 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
                 
                 Route::get('/assign_students','ExamSeriesController@assignStudentExam')->name('testGuard.exam_series.assign_students');
 
+                Route::any('/slot/student/{exam_id}','RapaslotController@student')->name('testGuard.exam_series.slot.student');
+
                 Route::any('/auto_assign_students','ExamSeriesController@autoassignStudentExam')->name('testGuard.exam_series.auto_assign_students');
 
                 Route::get('/assign_invigilator','ExamSeriesController@invigilator_create')->name('testGuard.exam_series.assign_invigilator');
 
                 Route::prefix('exam_reports')->group(function (){
-                    Route::get('/index/{examination_id}','OnlineExamReportController@exam_report_index')->name('post_exam_reports');
-                    Route::get('/student_exam_report','OnlineExamReportController@student_exam_report')->name('post_exam_reports.student_exam_report');
-                    Route::get('/student_exam_report_files','OnlineExamReportController@student_exam_report_files')->name('post_exam_reports.student_exam_report_files');
+                    Route::get('/index/{ra_scdtls_id}','OnlineExamReportController@exam_report_index')->name('online_exam.post_exam_reports');
+                    Route::get('/student_exam_report','OnlineExamReportController@student_exam_report')->name('online_exam.post_exam_reports.student_exam_report');
+                    Route::get('/student_exam_report_files','OnlineExamReportController@student_exam_report_files')->name('online_exam.post_exam_reports.student_exam_report_files');
+                });
+
+               
+                Route::prefix('gd_reports')->group(function (){
+                    Route::get('/index/{ra_scdtls_id}','GDReportController@exam_report_index')->name('gd_reports.exam_report_index');
+                    Route::get('/student_exam_report','GDReportController@student_exam_report')->name('gd_reports.student_exam_report');
+                });
+
+                Route::prefix('pi_reports')->group(function (){
+                    Route::get('/index/{ra_scdtls_id}','PIReportController@exam_report_index')->name('pi_reports.exam_report_index');
+                    Route::get('/student_exam_report','PIReportController@student_exam_report')->name('pi_reports.student_exam_report');
                 });
             });
 
@@ -681,11 +687,6 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
 
                 Route::any('/student/{ra_scdtls_id}','GDController@student')->name('testGuard.gd.student');
 
-                Route::prefix('gd_reports')->group(function (){
-                    Route::get('/index/{examination_id}','GDReportController@exam_report_index')->name('gd_reports');
-                    Route::get('/student_exam_report','GDReportController@student_exam_report')->name('gd_reports.student_exam_report');
-                });
-
                 Route::any('/edit/{rapa_sc_id}/{rapa_scdetails_id}/{exam_config_id}/{type}','GDController@edit')->name('testGuard.gd.edit');
             });
 
@@ -707,10 +708,7 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
 
                 Route::any('/student/{ra_scdtls_id}','PersonalInterviewController@student')->name('testGuard.personal_interview.student');
 
-                Route::prefix('pi_reports')->group(function (){
-                    Route::get('/index/{examination_id}','PIReportController@exam_report_index')->name('personal_interview.post_exam_reports');
-                    Route::get('/student_exam_report','PIReportController@student_exam_report')->name('personal_interview.post_exam_reports.student_exam_report');
-                });
+                
 
                 Route::any('/edit/{rapa_sc_id}/{rapa_scdetails_id}/{exam_config_id}/{type}','PersonalInterviewController@pi_edit')->name('testGuard.personal_interview.pi_edit');
 
