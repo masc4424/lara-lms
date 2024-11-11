@@ -464,6 +464,17 @@ function IDinfo(id) {
           .find(".user-name").text(data.full_name);
         }
 
+        if(data.block_user == 'y')
+        {          
+          $('#block_contact').hide();
+          $('#unblock_contact').show();
+        }
+        else
+        {
+          $('#block_contact').show();
+          $('#unblock_contact').hide();
+        }
+
 
         if(data.user_block_by_you == 'y')
         {
@@ -485,8 +496,8 @@ function IDinfo(id) {
           $('.block-msg-under-div').html('');
         }
         
-
         $('#block_contact').data('blocked-user-id', id);
+        $('#unblock_contact').data('blocked-user-id', id);
         
         //document.querySelector('#block_contact').setAttribute('data-blocked-user-id', id);
         
@@ -1883,6 +1894,9 @@ setInterval(() => {
         $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled',true);
         $('.modal[data-id="commonModal"] .modal-body').html(modal_ajax_loader);
         $('.modal[data-id="commonModal"]').modal('show');
+
+        
+
       },
       success:function(data){
         if(data.error) {
@@ -1893,6 +1907,17 @@ setInterval(() => {
           $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled',false);
           $('.modal[data-id="commonModal"] .modal-body').html(data.html);
           $('.modal[data-id="commonModal"]').modal('show');
+
+
+          if(data.user_blocked == 'y')
+          {
+            $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').text('Unblock');
+          }
+          else
+          {
+            $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').text('Block');
+          }
+
           loadModalSelect2();
         }
 
@@ -2036,6 +2061,9 @@ $(function () {
               // {
               //   $('.block-msg-under-div').html('');
               // }
+
+              $('#block_contact').hide();
+              $('#unblock_contact').show();
               
             }
             else
@@ -2043,6 +2071,9 @@ $(function () {
               $('#message-form').show();
               $('.block-msg').hide();
                $('.block-msg-under-div').html('');
+
+              $('#block_contact').show();
+              $('#unblock_contact').hide();
             }
 
             $('#addAccountButton').removeClass('d-none');
@@ -2082,4 +2113,61 @@ $(function () {
       });
     }
   });
+
+
+  // Listen for click on unblock_contact link
+  $('#unblock_contact').click(function() {
+    // Get the data attributes from the clicked link
+    var blockedUserId = $(this).data('blocked-user-id');
+    var structure = $(this).data('structure');
+    var parentStructure = $(this).data('parent-structure');
+    var title = $(this).data('title');
+
+    // Perform an action based on the clicked link
+    console.log("Unblock contact clicked!");
+    console.log("Blocked User ID: " + blockedUserId);
+    console.log("Structure: " + structure);
+    console.log("Parent Structure: " + parentStructure);
+    console.log("Title: " + title);
+
+    // You can now trigger further actions, such as an AJAX request
+    // Example: Trigger AJAX to unblock the user
+    $.ajax({
+      url: '/chat/user/updateBlockUserUnblock/' + blockedUserId,  // Replace with the correct URL
+      method: 'POST',
+      data: {
+        _token: $('meta[name="csrf-token"]').attr('content'),
+        blocked_user_id: blockedUserId
+      },
+      success: function(response) {
+        $('#block_contact').show();
+        $('#unblock_contact').hide();
+
+
+        $('#message-form').show();
+        $('.block-msg').hide();
+         $('.block-msg-under-div').html('');
+        Swal.fire({
+                 title: 'Unblocked User',
+                 text:  'User has been unblocked.',
+                 icon: 'success',
+                 customClass: {
+                   confirmButton: 'btn btn-primary'
+                 },
+                 buttonsStyling: false
+              }).then(function (result) {
+               // if(result.value) {
+               //   if($("#is_redirect").length>0 && $("#is_redirect").val()=='y') {
+               //     window.location.href = response.readnotification_url;
+               //   }
+               // }
+              });
+      },
+      error: function() {
+        alert("There was an error while unblocking the user.");
+      }
+    });
+  });
+
+
 });
