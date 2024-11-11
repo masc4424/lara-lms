@@ -45,6 +45,9 @@ Route::prefix('arivoo')->group(function (){
 		Route::get('getPendingTasks','Api\HomeController@getPendingTasks');
 		Route::get('courseList','Api\HomeController@courseList');
 
+    /* Routine */
+    Route::get('getCalendarData','Api\RoutineController@getCalendarData'); // For Teacher & Student Both
+
 		/* My Class */
 		Route::get('getClassDetails','Api\RoutineController@getClassDetails'); // For Teacher & Student Both
     Route::get('getStudentListByClass','Api\RoutineController@getStudentListByClass'); // For Teacher Only

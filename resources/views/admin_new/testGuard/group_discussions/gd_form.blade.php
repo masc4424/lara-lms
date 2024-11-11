@@ -1,11 +1,12 @@
 @extends(view_admin.'/layouts.master')
+
 @section('breadcrumbs')
 <li class="breadcrumb-item">
 	<a href="javascript:void(0);">{{__('adminstaticword.Examinations')}}</a>
 </li>
 @endsection
 
-@section('title', 'IBPS PO - Instit...')
+@section('title', $schedule_detaisl->schedule_name)
 @section('body')
 
 @if ($errors->any())
@@ -22,17 +23,22 @@
 <div class="row">
   <div class="col-12">
     <div class="d-flex align-items-sm-start align-items-center justify-content-start flex-md-row flex-column gap-4 mb-3">
-      <a href="" class="show-listView"><i class="fas fa-arrow-left"></i></a>
+      <a href="{{ route('testGuard.exam_series.assessment', ['rapa_sc_id' => $ra_schedule_id]) }}" class="show-listView"><i class="fas fa-arrow-left"></i></a>
       <div>
-        <h5 class="mb-1">New Assessment</h5>
-        <h6>Type - GD (Group Discussion)</h6>
+        <h5 class="mb-1">{{$schedule_detaisl->schedule_name}}</h5>
+        <h6>Type - {{$schedule_detaisl->type_name}}, {{strtoupper($schedule_detaisl->rpa_ra_type)}}</h6>
       </div>
     </div>
   </div>
 </div>
 
-<form id="validation-form" method="post" action="{{ route('testGuard.create') }}">
+<form id="validation-form" method="post" action="{{ route('testGuard.gd.create', ['rapa_sc_id' => $ra_schedule_id, 'rapa_scdetails_id' => $ra_scdtls_id, 'type' => $type]) }}">
 	{{csrf_field()}} 	
+
+	<input type="hidden" name="rapa_schedule_id" value="{{$ra_schedule_id}}">
+	<input type="hidden" name="rapa_schedule_details_id" value="{{$ra_scdtls_id}}">
+	<input type="hidden" name="type" value="{{$type}}">
+
 	<div id="wizard-validation" class="bs-stepper linear">
 		<div class="bs-stepper-header">
 			<div class="step active" data-target="#account-details-validation">
@@ -47,12 +53,12 @@
 				<i class="ti ti-chevron-right"></i>
 			</div>
 			<div class="step" data-target="#personal-info-validation">
-				<a href="{{ route('testGuard.gd.rubric') }}">
-						<button type="button" class="step-trigger" aria-selected="false">
-								<span class="bs-stepper-circle">2</span>
-								<span class="bs-stepper-label">
-									<span class="bs-stepper-title">Add Rubrics</span>
-								</span>
+				<a href="javascript:void(0);">
+						<button type="button" class="step-trigger" aria-selected="false" disabled>
+							<span class="bs-stepper-circle">2</span>
+							<span class="bs-stepper-label">
+								<span class="bs-stepper-title">Add Rubrics</span>
+							</span>
 						</button>
 				</a>
 			</div>
@@ -66,66 +72,61 @@
 							<div class="col-md-12">
 								<div class="form-group mb-3" id="exam_config_type_container">
 									<div class="form-check form-check-inline">
-										<input class="form-check-input" type="radio" name="exam_config_type" id="inlineRadio1" value="M" checked>
-										<label class="form-check-label" for="inlineRadio1">{{ __('adminstaticword.Online') }}</label> <i class="ti ti-info-circle me-2"></i>
+										<input class="form-check-input" type="radio" name="exam_config_type" id="inlineRadio1" value="on" checked>
+										<label class="form-check-label" for="inlineRadio1">Online <i class="ti ti-info-circle"></i></label>
 									</div>
 									<div class="form-check form-check-inline">
-										<input class="form-check-input" type="radio" name="exam_config_type" id="inlineRadio2" value="FT">
-										<label class="form-check-label" for="inlineRadio2">{{ __('adminstaticword.Offline') }}</label> <i class="ti ti-info-circle me-2"></i>
+										<input class="form-check-input" type="radio" name="exam_config_type" id="inlineRadio2" value="off">
+										<label class="form-check-label" for="inlineRadio2">Offline <i class="ti ti-info-circle"></i></label>
 									</div>
 								</div>
 							</div>
-
 							<div class="row">
 								<div class="col-md-12">
 									<div class="form-group mb-3">
 										<label class="form-label" for="name">{{ __('adminstaticword.Title') }} <span class="text-danger">*</span></label>
-										<input type="text" name="name" value="" class="form-control" placeholder="{{ __('adminstaticword.exam_title_placeholder')}} exam">
+										<input type="text" name="name" class="form-control" placeholder="{{ __('adminstaticword.exam_title_placeholder')}} exam" required>
 									</div>
 								</div>
-
-
 								<div class="col-md-6">
 									<div class="form-group mb-3">
-										<label class="form-label" for="name">Full Marks <span class="text-danger">*</span></label>
-										<input type="number" name="total_marks" value="" class="form-control" placeholder="Enter full marks" step="=2" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)" required>
+										<label class="form-label" for="total_marks">Full Marks <span class="text-danger">*</span></label>
+										<input type="number" name="total_marks" class="form-control" placeholder="Enter full marks" required>
 									</div>
 								</div>
-
 								<div class="col-md-6">
 									<div class="form-group mb-3">
-										<label class="form-label" for="name">Duration (mins) <span class="text-danger">*</span></label>
-										<input type="number" name="total_marks" value="" class="form-control" placeholder="00:00" step="=2" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)" required>
+										<label class="form-label" for="duration">Duration (mins) <span class="text-danger">*</span></label>
+										<input type="number" name="duration" class="form-control" placeholder="00:00" required>
 									</div>
 								</div>
-
 								<div class="col-md-6">
 									<div class="form-group mb-3">
-										<label class="form-label" for="name">Break between Gds (mins) <span class="text-danger">*</span></label>
-										<input type="number" name="total_marks" value="" class="form-control" placeholder="00:00" step="=2" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)" required>
+										<label class="form-label" for="break_between_pls_gd">Break between Gds (mins) <span class="text-danger">*</span></label>
+										<input type="number" name="break_between_pls_gd" class="form-control" placeholder="00:00" required>
 									</div>
 								</div>
-
 								<div class="col-md-6">
 									<div class="form-group mb-3">
-										<label class="form-label" for="name">No. of students in each GD <span class="text-danger">*</span></label>
-										<input type="number" name="total_marks" value="" class="form-control" placeholder="Enter here" step="=2" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)" required>
+										<label class="form-label" for="no_student_in_gd">No. of students in each GD <span class="text-danger">*</span></label>
+										<input type="number" name="no_student_in_gd" class="form-control" placeholder="Enter here" required>
 									</div>
 								</div>
 							</div>
 						</div>
 					</div>
 				</div>
-				
 			</div>
 		</div>
 	</div>
-	
+	<div class="col-12">
+		<button type="submit" class="btn btn-primary mt-3 waves-effect waves-light float-end">Proceed to add rubrics</button>
+		<button type="reset" class="btn btn-label-primary border-primary bg-transparent cancel-subscription me-2 mt-3 waves-effect float-end">Clear All</button>
+	</div>
 </form>
-
-<div class="col-12">
-	<button type="submit" class="btn btn-primary mt-3 waves-effect waves-light float-end">Proceed to add questions </button>
-	<button type="reset" class="btn btn-label-primary border-primary bg-transparent cancel-subscription me-2 mt-3 waves-effect float-end">Clear All</button>
-</div>
 @endsection
 
+
+@section('scripts')
+<script src='{{asset(theme."assets/page/gd_form.js?v=".time())}}'></script>
+@endsection

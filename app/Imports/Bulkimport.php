@@ -444,9 +444,9 @@ class Bulkimport implements ToModel, WithHeadingRow, WithMultipleSheets, WithEve
             return new Bulkimportdetail([
             'bulk_import_header_id'=>$bulk_import_header_id,
             'c1' => trim($row['program']),
-            'c2' => trim($row['semester']),
-            'c3' => trim($row['core']),
-            'c4' => trim($row['elective'])
+            'c2' => trim($row['no_of_optional_subjects']),
+            'c3' => trim($row['no_of_compulsory_subjects']),
+            'c4' => trim($row['total_subjects'])
             ]);
 
 

@@ -22,7 +22,7 @@
 <div class="row">
   <div class="col-12">
     <div class="d-flex align-items-sm-start align-items-center justify-content-start flex-md-row flex-column gap-4 mb-3">
-      <a href="{{route('testGuard.exam_series.invigilator')}}" class="show-listView"><i class="fas fa-arrow-left"></i></a>
+      <a href="{{route('testGuard.exam_series.invigilator', 1)}}" class="show-listView"><i class="fas fa-arrow-left"></i></a>
       <div>
         <h5 class="mb-1">Assign Students (Slot 2)</h5>
         <h6>Aptitue - From Centre, Centre Proctored</h6>

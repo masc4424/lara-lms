@@ -154,7 +154,7 @@ class AdminController extends Controller
             ->where('adm_tran_routine.user_id',Auth::User()->id) // Updated (AVIK)
             ->select('adm_tran_routine.*','c.title','p.name as p_name','t.term_name as t_name','se.name as se_name','sa.student_attendence_id','rh.location')
 
-
+            ->where('rh.is_deleted','n')
 
             //   ->where('adm_tran_routine.user_id',Auth::User()->id)
 
@@ -320,6 +320,8 @@ class AdminController extends Controller
 
             ->where('t.is_active','y')
             ->where('cs.user_id',$userId)
+
+            ->where('rh.is_deleted','n')
 
             ->where('date',date('Y-m-d'))
            

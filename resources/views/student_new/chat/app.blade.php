@@ -113,6 +113,10 @@
 
                             <div class="dropdown-divider"></div>
 
+                            <a id="block_contact" href="javascript:;" class="dropdown-item form-open" data-type="add" data-blocked-user-id="" data-structure="0" data-parent-structure="0" data-title="Block {{ __('adminstaticword.Contact') }}">Block {{ __('adminstaticword.Contact') }}</a>
+
+                            <div class="dropdown-divider"></div>
+
                             <a href="javascript:;" class="dropdown-item delete-conversation-dd">Clear Chat</a>
 
                             
@@ -169,7 +173,16 @@
     </div>
 </div>
 </div>
+
+<script>
+var restrictedWords = {!! (SLANGLANGUAGE) !!};
+</script>
+
+
+
 @include(view_student.'.chat.layouts.modals')
 @include(view_student.'.chat.layouts.footerLinks')
 
 @endsection
+
+

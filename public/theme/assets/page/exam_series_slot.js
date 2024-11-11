@@ -28,6 +28,7 @@ $(function () {
         {data: 'name', name: 'name', width: '15%'},
         {data: 'start_time', name: 'start_time', width: '15%'},
         {data: 'end_at', name: 'end_at', width: '15%'},
+        {data: 'student', name: 'student', width: '15%'},
         {data: 'action', name: 'action', width: '10%', orderable: false, searchable: false, className: "text-center"}
       ],
       columnDefs: [
@@ -92,7 +93,9 @@ $(function () {
             }).then(function() {
               if(response.success)
               {
-                // window.location = response.redirect_url;
+                loadDT(dt_ajax_table, config);
+                $('#slot-empty').addClass('d-none');
+                $('#slottable-div').removeClass('d-none');
               }
               
             });
@@ -117,10 +120,10 @@ $(function () {
     },
     messages: {  
       start_time: {
-        required: "Choose term start date",
+        required: "Choose start date",
       },
       end_at: {
-        required: "Choose term end date",
+        required: "Choose end date",
       }
     },
     errorElement: 'span',
@@ -138,6 +141,7 @@ $(function () {
 
   // Get Form
   $(document).on('click', '.form-open', function() {
+    
     var title = $(this).data('title'),
         ajaxFormUrl = $(this).data('action');
     $.ajax({
@@ -162,6 +166,7 @@ $(function () {
           $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled',false);
           $('.modal[data-id="commonModal"] .modal-body').html(data.html);
           $('.modal[data-id="commonModal"]').modal('show');
+          slot_count = data.tot_slot+1;
           loadModalSelect2();
           loadDateTimePicker();
           loadDateTimePickerDisablePreviousDay();
@@ -219,6 +224,29 @@ $(function () {
         });
       }
     });    
+  });
+
+  
+  $(document).on('click','#addSlot', function() {
+    
+    $.ajax({
+            url: addmore_url,
+            method: 'get',
+            dataType:'json',
+            data: {
+              slot_count: slot_count = slot_count+1
+            },
+            success: function (result) {                
+              $('#slot-dv').append(result.html);
+            },
+            error: function (err) {
+            // check the err for error details
+            },
+            complete:function(){
+                loadTooltip();
+                loadDateTimePicker();
+            }
+	    }); // ajax call closing
   });
 
 });

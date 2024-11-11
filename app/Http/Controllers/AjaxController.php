@@ -907,6 +907,10 @@ class AjaxController extends Controller
 
     public function getHierarchTagging(Request $request)
     {
+        if(!$request->input('course_id'))
+        {
+            return true;
+        }
         $course_id = $request->input('course_id');
         $this->data['row'] = $request->input('row');
 
