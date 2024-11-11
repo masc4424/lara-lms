@@ -16,6 +16,13 @@
   </li>
   @endif
 
+  <li class="menu-item {{ Nav::isRoute('teacher.myclass.scheduled.index') }}">
+    <a href="{{route('teacher.myclass.scheduled.index')}}" class="menu-link">
+      <i class="menu-icon tf-icons ti ti-video" aria-hidden="true"></i>
+      <div data-i18n="{{  __('adminstaticword.myclass') }}">{{ __('adminstaticword.myclass') }}</div>
+    </a>
+  </li>
+
   @if(permissionCheck(['question.index','exam_management','All Permission']))
   <!-- User -->
   <li class="menu-item {{ Nav::hasSegment(['question','exam_template','examination','exam_setup', 'upcoming'], 2, 'active open') }}">

@@ -1462,5 +1462,6 @@ return [
     'Invigilators' => 'Invigilators',
     'rubric' => 'Rubric',
     'panel' => 'Panel',
+    'myclass' => 'My Classes',
 
 ];

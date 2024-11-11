@@ -426,6 +426,22 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 
     }); 
 
+	// ========= My Class =================
+
+	Route::prefix('myclass')->group(function () {
+
+		// schedule class
+		Route::get('/scheduled', 'MyClassController@schedule_index')->name('teacher.myclass.scheduled.index');
+		Route::get('/scheduled/view_location', 'MyClassController@schedule_form')->name('teacher.myclass.scheduled.view_location');
+
+		// completed class
+		Route::get('/completed', 'MyClassController@completed_index')->name('teacher.myclass.completed.index');
+		Route::get('/completed/view_location', 'MyClassController@completed_form')->name('teacher.myclass.completed.view_location');
+	
+		Route::any('/attendance', 'MyClassController@attendance')->name('teacher.myclass.scheduled.attendance');
+	});
+
+	
 });
 Route::get('teacher/dashboard', 'TeacherController@index')->name('teacher.dashboard');
 Route::any('teacher/getExamAjax', 'TeacherController@getExamAjax')->name('teacher.getExamAjax');
