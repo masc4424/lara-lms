@@ -103,7 +103,7 @@ class MyClassController extends Controller
           
           ->addColumn('action', function($row){        
             $btn = '<div class="btn-group" role="group" aria-label="Basic radio toggle button group">
-                    <input type="radio" class="btn-check mark_attendance" name="question_navigation" id="question_navigation" value="p" data-examfoil="" data-foil="">
+                    <input type="radio" class="btn-check mark_attendance" name="question_navigation" id="question_navigation" value="p" data-examfoil="" data-foil="" checked>
                     <label class="btn btn-outline-primary btn-sm waves-effect" for="question_navigation">Present</label>
                     <input type="radio" class="btn-check mark_attendance" name="question_navigation" id="question_navigation1" value="a" data-examfoil="" data-foil="">
                     <label class="btn btn-outline-primary btn-sm waves-effect" for="question_navigation1">Absent</label>

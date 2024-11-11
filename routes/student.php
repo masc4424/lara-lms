@@ -139,6 +139,20 @@ Route::group(['namespace' => 'Student', 'prefix' => 'student'], function()
 
     Route::get('/apply_course','ApplyCourseController@courseList')->name('student.apply_course.index');
 
+    // ========= My Class =================
+
+	Route::prefix('myclass')->group(function () {
+
+		// schedule class
+		Route::get('/scheduled', 'MyClassController@schedule_index')->name('student.myclass.scheduled.index');
+		Route::get('/scheduled/view_location', 'MyClassController@schedule_form')->name('student.myclass.scheduled.view_location');
+
+		// completed class
+		Route::get('/completed', 'MyClassController@completed_index')->name('student.myclass.completed.index');
+		Route::get('/completed/view_location', 'MyClassController@completed_form')->name('student.myclass.completed.view_location');
+	
+		Route::any('/attendance', 'MyClassController@attendance')->name('student.myclass.scheduled.attendance');
+	});
 
 });
 

@@ -18,11 +18,11 @@ $(function () {
           columns: [
               { data: 'name', name: 'name', width: '20%' },
               { data: 'status', name: 'status', width: '20%' },
-              { data: 'type', name: 'type', width: '20%' },
-              { data: 'program', name: 'program', width: '20%' },
-              { data: 'schedule', name: 'schedule', width: '20%' },
-              { data: 'time', name: 'time', width: '20%' },
-              { data: 'action', name: 'action', width: '20%', orderable: false, searchable: false, className: "text-center" }
+              { data: 'type', name: 'type', width: '15%' },
+              { data: 'program', name: 'program', width: '15%' },
+              { data: 'schedule', name: 'schedule', width: '15%' },
+              { data: 'time', name: 'time', width: '15%' },
+              { data: 'action', name: 'action', width: '15%', orderable: false, searchable: false, className: "text-center" }
           ],
           columnDefs: [
               // {

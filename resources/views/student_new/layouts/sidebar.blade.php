@@ -39,12 +39,32 @@
     </a>
   </li>
 
-  <li class="menu-item {{ Nav::isRoute('student.routine.index') }}">
+  <!-- <li class="menu-item {{ Nav::isRoute('student.routine.index') }}">
     <a href="{{route('student.routine.index')}}" class="menu-link">
       <i class="menu-icon tf-icons ti ti-calendar-stats" aria-hidden="true"></i>
       <div data-i18n="{{ __('adminstaticword.Routine') }}">{{ __('adminstaticword.Routine') }}</div>
     </a>
+  </li> -->
+
+  <li class="menu-item {{ Nav::hasSegment(['routine'], 2, 'active open') }}">
+    <a href="javascript:void(0);" class="menu-link menu-toggle">
+      <i class="menu-icon tf-icons ti ti-calendar-stats" aria-hidden="true"></i>
+      <div data-i18n="{{ __('adminstaticword.Routine') }}">{{ __('adminstaticword.Routine') }}</div>
+    </a>
+    <ul class="menu-sub">
+      <li class="menu-item {{ Nav::isRoute('student.routine.index') }}">
+        <a href="{{route('student.routine.index')}}" class="menu-link">
+          <div data-i18n="{{ __('adminstaticword.Routine') }}">{{ __('adminstaticword.Calendar') }}</div>
+        </a>
+      </li>
+      <li class="menu-item {{ Nav::isRoute('student.myclass.scheduled.index') }}">
+        <a href="{{route('student.myclass.scheduled.index')}}" class="menu-link">
+          <div data-i18n="{{ __('adminstaticword.myclass') }}">{{ __('adminstaticword.myclass') }}</div>
+        </a>
+      </li>
+    </ul>
   </li>
+
 
   <li class="menu-item {{ Nav::isRoute('student.holiday.index') }}">
     <a href="{{route('student.holiday.index')}}" class="menu-link">
