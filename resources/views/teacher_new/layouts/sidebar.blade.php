@@ -16,7 +16,7 @@
   </li>
   @endif
 
-  <li class="menu-item {{ Nav::isRoute('teacher.myclass.scheduled.index') }}">
+  <li class="menu-item {{ Nav::isRoute(['teacher.myclass.scheduled.index', 'teacher.myclass.completed.index', 'teacher.myclass.scheduled.attendance'], 0, 'active') }}">
     <a href="{{route('teacher.myclass.scheduled.index')}}" class="menu-link">
       <i class="menu-icon tf-icons ti ti-video" aria-hidden="true"></i>
       <div data-i18n="{{  __('adminstaticword.myclass') }}">{{ __('adminstaticword.myclass') }}</div>
