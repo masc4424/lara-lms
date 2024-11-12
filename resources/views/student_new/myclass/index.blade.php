@@ -1,4 +1,4 @@
-@extends(view_teacher.'/layouts.master')
+@extends(view_student.'/layouts.master')
 @section('title', __('adminstaticword.myclass'))
 @section('body')
 

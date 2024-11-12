@@ -43,9 +43,9 @@ $(function () {
                 render: function(data, type, row, meta) {
                   let btnClass = '';
               
-                  if (data === 'Absent') {
+                  if (data === 'Started') {
                       btnClass = 'btn-label-danger';
-                  } else if (data === 'Present') {
+                  } else if (data === 'Upcoming') {
                       btnClass = 'btn-label-warning';
                   } else if (data === 'About to start') {
                     btnClass = 'btn-label-danger';

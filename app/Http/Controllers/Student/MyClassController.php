@@ -150,9 +150,8 @@ class MyClassController extends Controller
             } else {
               $btn = '<div class="d-inline-block">
                         <a href="javascript:void(0);" data-bs-toggle="tooltip" title="No recording available for this class">
-                          <i class="tf-icons ti ti-player-play"></i>
+                          <i class="fa-sharp fa-solid fa-circle-play fa-3x"></i>  
                         </a>
-
                       </div>';
             }
             return $btn;
