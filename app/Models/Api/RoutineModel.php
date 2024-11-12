@@ -13,8 +13,7 @@ class RoutineModel extends Model
       // Get the current date and time
       $currentDate = Carbon::now()->toDateString();
       $currentTime = Carbon::now()->toTimeString();
-      $data['total_record'] = 0;
-      $data['classDetails'] = array();
+      $data['total_record'] = 0;  
       if($user_type=='s') 
       {
         $classes =  DB::table('adm_tran_routine as routine')
@@ -39,13 +38,14 @@ class RoutineModel extends Model
                           ->on('cs.user_id', '=', 'ps.user_id');
                       })
                       ->leftJoin('adm_mst_program as program','routine.program_id','program.program_id')
-
                       ->leftJoin('adm_tran_venue as venue','routine.location','venue.venue_id')                    
                       ->leftJoin('adm_trn_student_attendence as sa', function ($join) use ($user_id) {
                           $join->on('sa.routine_id', '=', 'routine.routine_id')
                               ->where('sa.student_id',$user_id);
                       })
-                      ->where('cs.user_id',$user_id); 
+                      ->where('cs.user_id',$user_id)
+                      ->where('routine.is_active','y')
+                      ->where('routine_head.is_deleted','n'); 
       }
       else if($user_type=='t')
       {
@@ -70,7 +70,9 @@ class RoutineModel extends Model
                       ->leftJoin('adm_trn_student_attendence as sa',function($join){
                           $join->on('sa.routine_id','routine.routine_id');
                       })
-                      ->where('cu.user_id',$user_id);
+                      ->where('routine.user_id',$user_id)
+                      ->where('routine.is_active','y')
+                      ->where('routine_head.is_deleted','n');
       }
       $classes = self::whereParams($classes, $termId, $semesterId, $programId, $isComplete, $keyword, $isForToday);
       $classes = $classes->selectRaw("
@@ -86,8 +88,8 @@ class RoutineModel extends Model
                         ELSE 'Ongoing'
                       END AS class_status,
                       IF(sa.student_attendence_id,'true','false') as present,
-                      program.program_id as programId,
-                      program.name as programName,
+                      up.university_program_id as programId,
+                      up.name as programName,
                       courses.id as courseId,
                       courses.title as courseName,
                       section.section_id as sectionId,
@@ -133,10 +135,10 @@ class RoutineModel extends Model
       if($keyword)
       {
         $classes = $classes->where(function($condition) use ($keyword) {
-            $condition->where('program.name', 'like', '%'.$keyword.'%')
-                ->orWhere('courses.title', 'like', '%'.$keyword.'%')
-                ->orWhere('routine.location', 'like', '%'.$keyword.'%')
-                ->orWhere('u.fname', 'like', '%'.$keyword.'%');
+          $condition->whereRaw('LOWER(program.name) LIKE ?', ['%' . strtolower($keyword) . '%'])
+                    ->orWhereRaw('LOWER(courses.title) LIKE ?', ['%' . strtolower($keyword) . '%'])
+                    ->orWhereRaw('LOWER(routine.location) LIKE ?', ['%' . strtolower($keyword) . '%'])
+                    ->orWhereRaw('LOWER(u.fname) LIKE ?', ['%' . strtolower($keyword) . '%']);
         });
       }
       return $classes;
@@ -180,6 +182,185 @@ class RoutineModel extends Model
                   ")
                 )
                 ->get();
+    }
+
+    public static function fetchEvents($user_id, $user_type, $client_id, $term_id, $program_id, $semester_id)
+    {
+      if($user_type=='s') 
+      {
+        $class_event =  DB::table('adm_tran_routine as routine')
+                        ->join('adm_tran_routine_header as routine_head','routine.routine_header_id','routine_head.routine_header_id')
+                        ->join('courses','routine.course_id','courses.id')
+                        ->join('adm_mst_university_program_course as upc','upc.mst_courses_id','courses.mst_courses_id')
+                        ->join('adm_mst_university_program as up','up.university_program_id','upc.university_program_id')
+                        ->join('users as u', 'u.id', 'routine_head.user_id')
+                        ->Join('adm_tran_course_student as cs', function ($join) {
+                          $join->on('cs.course_id', '=', 'routine.course_id')
+                              ->where(function ($query) {
+                                  $query->on('cs.section_id', '=', 'routine.section_id')
+                                      ->orWhere('routine.section_id', '=', null);
+                              })
+                              ->orWhereNull('cs.course_id');
+                        })
+                        ->leftJoin('adm_tran_venue as v', 'v.venue_id', 'routine.location')
+                        ->where('routine.client_id',$client_id)
+                        ->where('cs.user_id',$user_id)
+                        ->where('routine_head.is_deleted','n')
+                        ->where('routine.is_active','y')
+                        ->where('courses.term_id',$term_id)
+                        ->where('up.university_program_id',$program_id)
+                        ->where('courses.program_id', $semester_id)
+                        ->selectRaw("
+                          routine.routine_id as id,
+                          routine_head.routine_categories as eventCategory,
+                          NULL as eventType,
+                          routine_head.description as eventName,
+                          IF(routine_head.routine_type = 'on', 'Online', 'Offline') as eventMode,
+                          CONCAT(routine.date, 'T', routine_head.start_time) as startDate,
+                          CONCAT(routine.date, 'T', routine_head.end_time) as endDate,
+                          IFNULL(v.name,NULL) as location,
+                          NULL as description,
+                          routine.is_conducted as isConducted,
+                          up.university_program_id as programId,
+                          up.name as programName,
+                          courses.id as courseId,
+                          courses.title as courseName,
+                          u.id as teacherId,
+                          u.full_name as teacherName,
+                          u.user_img as teacherImage
+                        ")->groupBy('routine.routine_id')->get();
+        
+        $exam_event = DB::table('adm_tran_examination as e')
+                        ->join('adm_mst_examination_configuration_details as ecd', 'ecd.examination_configuration_id', '=', 'e.exam_configuration_id')
+                        ->leftJoin('courses', 'courses.id', '=', 'ecd.course_id')
+                        ->leftJoin('adm_mst_university_program_course as upc','upc.mst_courses_id','courses.mst_courses_id')
+                        ->leftJoin('adm_mst_university_program as up','up.university_program_id','upc.university_program_id')
+                        ->leftJoin('adm_tran_assign_exam_teacher as aet', 'aet.examination_id', '=', 'e.examination_id')
+                        ->leftJoin('adm_tran_assign_exam_student as aes','aes.examination_id','e.examination_id')
+                        ->leftJoin('users as u', 'u.id', '=', 'aet.teacher_id')
+                        ->where('e.client_id',$client_id)
+                        ->where('aes.student_id',$user_id)
+                        ->where('e.exam_type', 'e')
+                        ->where('courses.term_id',$term_id)
+                        ->where('up.university_program_id',$program_id)
+                        ->where('courses.program_id', $semester_id)
+                        ->selectRaw("
+                          e.examination_id as id,
+                          'Exam' as eventCategory,
+                          NULL as eventType,
+                          e.name as eventName,
+                          IF(e.exam_method = 'on', 'Online', 'Offline') as eventMode,
+                          CONCAT(DATE_FORMAT(e.start_time, '%Y-%m-%d'), 'T', TIME_FORMAT(e.start_time, '%H:%i:%s')) as startDate,
+                          CONCAT(DATE_FORMAT(e.end_at, '%Y-%m-%d'), 'T', TIME_FORMAT(e.end_at, '%H:%i:%s')) as endDate,
+                          NULL as location,
+                          NULL as description,
+                          NULL as isConducted,
+                          up.university_program_id as programId,
+                          up.name as programName,
+                          courses.id as courseId,
+                          courses.title as courseName,
+                          u.id as teacherId,
+                          u.full_name as teacherName,
+                          u.user_img as teacherImage
+                        ")->get();
+
+        
+        $calendar_events = $class_event->merge($exam_event);
+      }
+      else
+      {
+        $class_event =  DB::table('adm_tran_routine as routine')
+                        ->join('adm_tran_routine_header as routine_head','routine.routine_header_id','routine_head.routine_header_id')
+                        ->join('courses','routine.course_id','courses.id')
+                        ->join('adm_mst_university_program_course as upc','upc.mst_courses_id','courses.mst_courses_id')
+                        ->join('adm_mst_university_program as up','up.university_program_id','upc.university_program_id')
+                        ->join('users as u', 'u.id', 'routine_head.user_id')
+                        ->leftJoin('adm_tran_venue as v', 'v.venue_id', 'routine.location')
+                        ->where('routine.client_id',$client_id)
+                        ->where('u.id',$user_id)
+                        ->where('routine_head.is_deleted','n')
+                        ->where('routine.is_active','y')
+                        ->selectRaw("
+                          routine.routine_id as id,
+                          routine_head.routine_categories as eventCategory,
+                          NULL as eventType,
+                          routine_head.description as eventName,
+                          IF(routine_head.routine_type = 'on', 'Online', 'Offline') as eventMode,
+                          CONCAT(routine.date, 'T', routine_head.start_time) as startDate,
+                          CONCAT(routine.date, 'T', routine_head.end_time) as endDate,
+                          IFNULL(v.name,NULL) as location,
+                          NULL as description,
+                          routine.is_conducted as isConducted,
+                          up.university_program_id as programId,
+                          up.name as programName,
+                          courses.id as courseId,
+                          courses.title as courseName,
+                          u.id as teacherId,
+                          u.full_name as teacherName,
+                          u.user_img as teacherImage
+                        ")->groupBy('routine.routine_id')->get();
+
+        $exam_event = DB::table('adm_tran_examination as e')
+                        ->join('adm_mst_examination_configuration_details as ecd', 'ecd.examination_configuration_id', '=', 'e.exam_configuration_id')
+                        ->leftJoin('courses', 'courses.id', '=', 'ecd.course_id')
+                        ->leftJoin('adm_mst_university_program_course as upc','upc.mst_courses_id','courses.mst_courses_id')
+                        ->leftJoin('adm_mst_university_program as up','up.university_program_id','upc.university_program_id')
+                        ->leftJoin('adm_tran_assign_exam_teacher as aet', 'aet.examination_id', '=', 'e.examination_id')
+                        ->leftJoin('adm_tran_assign_exam_student as aes','aes.examination_id','e.examination_id')
+                        ->leftJoin('users as u', 'u.id', '=', 'aet.teacher_id')
+                        ->where('e.client_id',$client_id)
+                        ->where('aet.teacher_id',$user_id)
+                        ->where('e.exam_type', 'e')
+                        ->selectRaw("
+                          e.examination_id as id,
+                          'Exam' as eventCategory,
+                          NULL as eventType,
+                          e.name as eventName,
+                          IF(e.exam_method = 'on', 'Online', 'Offline') as eventMode,
+                          CONCAT(DATE_FORMAT(e.start_time, '%Y-%m-%d'), 'T', TIME_FORMAT(e.start_time, '%H:%i:%s')) as startDate,
+                          CONCAT(DATE_FORMAT(e.end_at, '%Y-%m-%d'), 'T', TIME_FORMAT(e.end_at, '%H:%i:%s')) as endDate,
+                          NULL as location,
+                          NULL as description,
+                          NULL as isConducted,
+                          up.university_program_id as programId,
+                          up.name as programName,
+                          courses.id as courseId,
+                          courses.title as courseName,
+                          u.id as teacherId,
+                          u.full_name as teacherName,
+                          u.user_img as teacherImage
+                        ")->get();
+        $calendar_events = $class_event->merge($exam_event);
+      }
+      $holiday_event =  DB::table('adm_tran_holy_day_calendar as t1')
+                            ->join('adm_mst_holy_day_type as ht','ht.holy_type_id','t1.holy_type_id')
+                            ->join('adm_incr as t2', function($join) {
+                                $join->whereRaw('t2.id <= DATEDIFF(t1.end_day, t1.start_day) + 1');
+                            })
+                            ->where('t1.client_id', $client_id)
+                            ->where('t1.is_active', 'y')
+                            ->selectRaw("
+                              t1.holy_day_calendar_id as id,
+                              'Holiday' as eventCategory,
+                              ht.name as eventType,
+                              t1.name as eventName,
+                              NULL as eventMode,
+                              CONCAT(DATE_FORMAT(t1.start_day, '%Y-%m-%d'), 'T00:00:00') as startDate,
+                              CONCAT(DATE_FORMAT(t1.end_day, '%Y-%m-%d'), 'T00:00:00') as endDate,
+                              NULL as location,
+                              NULL as description,
+                              NULL as isConducted,
+                              NULL as programId,
+                              NULL as programName,
+                              NULL as courseId,
+                              NULL as courseName,
+                              NULL as teacherId,
+                              NULL as teacherName,
+                              NULL as teacherImage
+                            ")
+                            ->get();
+      $calendar_events = $calendar_events->merge($holiday_event);
+      return  $calendar_events;
     }
 
 }

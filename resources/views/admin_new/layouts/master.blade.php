@@ -1,15 +1,10 @@
 <!DOCTYPE html>
-
 @php
-$language = Session::get('changed_language'); //or 'english' //set the system language
-$rtl = array('ar','he','ur', 'arc', 'az', 'dv', 'ku', 'fa'); //make a list of rtl languages
-$met = App\Setting::first();
-
-$client_info = App\ClientModel::getPerInfo();
-
-
+  $language = Session::get('changed_language'); //or 'english' //set the system language
+  $rtl = array('ar','he','ur', 'arc', 'az', 'dv', 'ku', 'fa'); //make a list of rtl languages
+  $met = App\Setting::first();
+  $client_info = App\ClientModel::getPerInfo();
 @endphp
-
 <html lang="en" class="light-style layout-navbar-fixed @if(View::hasSection('hasCollapsedMenu')) @yield('hasCollapsedMenu') @endif layout-menu-fixed" @if (in_array($language,$rtl)) dir="rtl" @endif data-theme="1" data-assets-path='{{asset(theme)}}' data-template="vertical-menu-template-no-customizer">
   <head>
     <meta name="csrf-token" content="{{csrf_token()}}">
@@ -20,181 +15,52 @@ $client_info = App\ClientModel::getPerInfo();
     <title>@yield('title') | {{ $project_title }}</title>
     <meta name="description" content="{{ $met->meta_data_desc }}">
     <meta name="keywords" content="{{ $met->meta_data_keyword }}">
-
     <!-- Favicon -->
-    {{-- <link rel="icon" type="image/icon" href="@if($client_info->fav_icon) {{ url('client_logo/'.$client_info->fav_icon) }} @else {{ url('images/logo/'.$gsetting->favicon) }} @endif"> <!-- favicon-icon --> --}}
-    <link rel="icon" type="image/icon" href="@if($client_info->fav_icon && App\Helpers\ImageHelper::file_exists_check('client_logo/'.$client_info->fav_icon)) {{ AWS_PATH_SHOW }}/client_logo/{{$client_info->fav_icon}} @else {{ url('images/logo/'.$gsetting->favicon) }} @endif"> <!-- favicon-icon -->
-
-
+    <link rel="icon" type="image/icon" href="@if($client_info->fav_icon && file_exists(AWS_PATH.'/client_logo/'.$client_info->fav_icon)) {{url('lms_media/client_logo/'.$client_info->fav_icon)}}?v={{RELEASE_VERSION}} @else {{ url('images/logo/'.$gsetting->favicon) }} @endif"> <!-- favicon-icon -->
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600;1,700&ampdisplay=swap" rel="stylesheet" />
-
     <!-- Icons -->
-    <link rel="stylesheet" href='{{asset(theme."assets/vendor/fonts/fontawesome.css")}}' />
-    <link rel="stylesheet" href='{{asset(theme."assets/vendor/fonts/tabler-icons.css")}}' />
-    <link rel="stylesheet" href='{{asset(theme."assets/vendor/fonts/flag-icons.css")}}' />
-
+    <link rel="stylesheet" href='{{asset(theme."assets/vendor/fonts/fontawesome.min.css")}}' />
+    <link rel="stylesheet" href='{{asset(theme."assets/vendor/fonts/tabler-icons.min.css")}}' />
+    <link rel="stylesheet" href='{{asset(theme."assets/vendor/fonts/flag-icons.min.css")}}' />
     <!-- Core CSS -->
-    <link rel="stylesheet" href='{{asset(theme."assets/vendor/css/rtl/core.css")}}' />
-    <link rel="stylesheet" href='{{asset(theme."assets/vendor/css/rtl/theme-default.css")}}' />
-
+    <link rel="stylesheet" href='{{asset(theme."assets/vendor/css/rtl/core.min.css")}}' /> 
+    <link rel="stylesheet" href='{{asset(theme."assets/vendor/css/rtl/theme-default.min.css")}}' />
     <!-- Vendors CSS -->
-    <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/node-waves/node-waves.css")}}' />
-    <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/perfect-scrollbar/perfect-scrollbar.css")}}' />
-    <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/typeahead-js/typeahead.css")}}' />
-    <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/bs-stepper/bs-stepper.css")}}' />
-    <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/fullcalendar/fullcalendar.css")}}' />
-    <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/animate-css/animate.css")}}' />
-    <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/sweetalert2/sweetalert2.css")}}' />
-    <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/apex-charts/apex-charts.css")}}' />
-    <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/swiper/swiper.css")}}' />
-    <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-bs5/datatables.bootstrap5.css")}}' />
-    <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-responsive-bs5/responsive.bootstrap5.css")}}' />
-    <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-select-bs5/select.bootstrap5.css")}}' />
-    <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-checkboxes-jquery/datatables.checkboxes.css")}}' />
-    <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-buttons-bs5/buttons.bootstrap5.css")}}' />
-    <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/flatpickr/flatpickr.css")}}' />
-    <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/bootstrap-daterangepicker/bootstrap-daterangepicker.css")}}' />
-    <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/jquery-timepicker/jquery-timepicker.css")}}' />
-    <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/select2/select2.css")}}' />
-    <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/toastr/toastr.css")}}' />
-    <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/spinkit/spinkit.css")}}' />
-    <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/plyr/plyr.css")}}' />
-    <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/jstree/jstree.css")}}' />
-    <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/dropzone/dropzone.css")}}' />
-    <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/tagify/tagify.css")}}' />
-
+    <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/node-waves/node-waves.min.css")}}' />
+    <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/perfect-scrollbar/perfect-scrollbar.min.css")}}' />
+    <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/typeahead-js/typeahead.min.css")}}' />
+    <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/bs-stepper/bs-stepper.min.css")}}' />
+    <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/fullcalendar/fullcalendar.min.css")}}' />
+    <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/animate-css/animate.min.css")}}' />
+    <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/sweetalert2/sweetalert2.min.css")}}' />
+    <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/apex-charts/apex-charts.min.css")}}' />
+    <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/swiper/swiper.min.css")}}' />
+    <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-bs5/datatables.bootstrap5.min.css")}}' />
+    <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-responsive-bs5/responsive.bootstrap5.min.css")}}' />
+    <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-select-bs5/select.bootstrap5.min.css")}}' />
+    <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-checkboxes-jquery/datatables.checkboxes.min.css")}}' />
+    <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-buttons-bs5/buttons.bootstrap5.min.css")}}' />
+    <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/flatpickr/flatpickr.min.css")}}' />
+    <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/bootstrap-daterangepicker/bootstrap-daterangepicker.min.css")}}' />
+    <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/jquery-timepicker/jquery-timepicker.min.css")}}' />
+    <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/select2/select2.min.css")}}' />
+    <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/toastr/toastr.min.css")}}' />
+    <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/spinkit/spinkit.min.css")}}' />
+    <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/plyr/plyr.min.css")}}' />
+    <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/jstree/jstree.min.css")}}' />
+    <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/dropzone/dropzone.min.css")}}' />
+    <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/tagify/tagify.min.css")}}' />
     <!-- Page CSS -->
-    <link rel="stylesheet" href='{{asset(theme."assets/vendor/css/pages/cards-advance.css")}}' />
-    <link rel="stylesheet" href='{{asset(theme."assets/css/demo.css?v=".time())}}'>
-
+    <link rel="stylesheet" href='{{asset(theme."assets/vendor/css/pages/cards-advance.min.css")}}' />
+    <link rel="stylesheet" href='{{asset(theme."assets/css/demo.css?v=".RELEASE_VERSION)}}'>
     <!-- Helpers -->
-    <script src='{{asset(theme."assets/vendor/js/helpers.js")}}'></script>
+    <script src='{{asset(theme."assets/vendor/js/helpers.min.js")}}'></script>
     <!--! Template customizer & Theme config files MUST be included after core stylesheets and helpers.js in the <head> section -->
     <!--? Config:  Mandatory theme config file contain global vars & default theme options, Set your preferred theme option in this file.  -->
     <script src='{{asset(theme."assets/js/config.js")}}'></script>
-    <script async src="https://www.googletagmanager.com/gtag/js?id={{ $met->google_ana }}"></script>
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-
-      gtag('config', '{{ $met->google_ana }}');
-    </script>
-    <!-- Facebook Pixel Code -->
-    <script>
-     /* !function(f,b,e,v,n,t,s)
-      {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-      n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-      if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-      n.queue=[];t=b.createElement(e);t.async=!0;
-      t.src=v;s=b.getElementsByTagName(e)[0];
-      s.parentNode.insertBefore(t,s)}(window, document,'script',
-      'https://connect.facebook.net/en_US/fbevents.js');
-      fbq('init', '{{ $met->fb_pixel }}');
-      fbq('track', 'PageView');*/
-    </script>
-
-    <script>(function(e,t,n){var r=e.querySelectorAll("html")[0];r.className=r.className.replace(/(^|\s)no-js(\s|$)/,"$1js$2")})(document,window,0);</script>
-    <noscript>
-      <img style="display:none" src="https://www.facebook.com/tr?id={{ $met->fb_pixel }}&ev=PageView&noscript=1"/>
-    </noscript>
-
-    <style type="text/css">
-      .roll-nav
-      {
-        margin: 10px 24px 0px 0;
-        float: left;
-      }
-      .roll-nav-dropdown {
-        margin: 0 100px 0 0;
-        position: absolute !important;
-      }
-      .menu-inner-shadow {
-    position: relative;
-}
-    </style>
-    <style type="text/css">
-      .app-brand-logo.demo img {
-  width: 55px;
-  height: auto;
-}
-.pr-g-list .card-datatable.table-responsive {
-    min-height: 751px;
-}
-
-    .logo-img-container {
-      width: 180px;
-      height: 64px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .logo-img-container img {
-      max-width: 100%;
-      max-height: 100%;
-    }
-    .bulk-errors-show li{
-          list-style: none;
-          margin-right: 29px;
-    }
-    ul.bulk-errors-show {
-    margin-top: 14px;
-}
-.truncate {
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            max-width: 100px; /* Adjust based on needs */
-        }
-        .truncate-faq {
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            max-width: 96%; /* Adjust based on needs */
-        }
-
-        @media (max-width: 768px) {
-            .truncate-faq {
-                max-width: 75px; /* Adjust width for tablets */
-            }
-        }
-
-        @media (max-width: 480px) {
-            .truncate-faq {
-                max-width: 50px; /* Adjust width for mobile devices */
-            }            
-        }
-        @media (max-width: 400px) {
-          .header-master-search {
-                width: 200px !important; 
-            }
-        }
-        .header-master-search {
-            width: 300px; 
-        }
-        .table-container {
-            width: 100%; /* Container takes full width of viewport */
-            overflow-x: auto; /* Horizontal scroll if needed */
-        }
-
-        .table-view {
-            width: 100% !important;
-            table-layout: fixed; /* Ensure fixed layout for table */
-        }
-        .table-td-faq
-        {
-          padding-top: 1px !important;
-          padding-bottom: 1px !important;
-          padding-left: 3px !important;
-          padding-right: 3px !important;
-        }
-
-
-    </style>
     @yield('stylesheets')
   </head>
   <body>
@@ -202,33 +68,26 @@ $client_info = App\ClientModel::getPerInfo();
     <div class="layout-wrapper layout-content-navbar">
       <div class="layout-container">
         <!-- Menu -->
-
         <aside id="layout-menu" class="layout-menu menu-vertical menu bg-menu-theme">
           <div class="app-brand demo mt-4 mb-4">
             <a href="{{ route('admin.index') }}" class="app-brand-link">
               <span class="app-brand-logo demo">
-                <img title="{{ $project_title }}" src="@if($client_info->logomark && App\Helpers\ImageHelper::file_exists_check('client_logo/'.$client_info->logomark)) {{ AWS_PATH_SHOW }}/client_logo/{{$client_info->logomark }} @else {{ url('images/logo/'.$gsetting->logomark) }} @endif" alt="{{ $project_title }}"/>
+                <img title="{{ $project_title }}" src="@if($client_info->logomark && file_exists(AWS_PATH.'/client_logo/'.$client_info->logomark)) {{url('lms_media/client_logo/'.$client_info->logomark)}}?v={{RELEASE_VERSION}} @else {{url('images/logo/'.$gsetting->logo)}}?v={{RELEASE_VERSION}} @endif" alt="{{ $project_title }}"/>
               </span>
-              <span class="app-brand-img demo menu-text fw-bold logo-img-container"><img title="{{ $project_title }}" src="@if($client_info->logo_2  && App\Helpers\ImageHelper::file_exists_check('client_logo/'.$client_info->logo_2)) {{ AWS_PATH_SHOW }}/client_logo/{{$client_info->logo_2 }} @else {{ url('images/logo/'.$gsetting->logo_2) }} @endif" alt="{{ $project_title }}" /></span>
+              <span class="app-brand-img demo menu-text fw-bold logo-img-container"><img title="{{ $project_title }}" src="@if($client_info->logo_2  && file_exists(AWS_PATH.'/client_logo/'.$client_info->logo_2)) {{url('lms_media/client_logo/'.$client_info->logo_2)}}?v={{RELEASE_VERSION}} @else {{url('images/logo/'.$gsetting->logo)}}?v={{RELEASE_VERSION}} @endif" alt="{{ $project_title }}" /></span>
             </a>
-
             <a href="javascript:void(0);" class="layout-menu-toggle menu-link text-large ms-auto">
               <i class="ti menu-toggle-icon d-none d-xl-block ti-sm align-middle"></i>
               <i class="ti ti-x d-block d-xl-none ti-sm align-middle"></i>
             </a>
           </div>
-
-          <!-- <div class="menu-inner-shadow"></div> -->
-
           <!-- Left side column. contains the logo and sidebar -->
           @include(view_admin.'.layouts.sidebar')
         </aside>
         <!-- / Menu -->
-
         <!-- Layout container -->
         <div class="layout-page">
           <!-- Navbar -->
-
           <nav
             class="layout-navbar container-xxl navbar navbar-expand-xl navbar-detached align-items-center bg-navbar-theme"
             id="layout-navbar">
@@ -237,7 +96,6 @@ $client_info = App\ClientModel::getPerInfo();
                 <i class="ti ti-menu-2 ti-sm"></i>
               </a>
             </div>
-
             <div class="navbar-nav-right d-flex align-items-center" id="navbar-collapse">
               <!-- Search -->
               <div class="navbar-nav align-items-center">
@@ -249,7 +107,6 @@ $client_info = App\ClientModel::getPerInfo();
                 </div>
               </div>
               <!-- /Search -->
-
               <div class="ms-auto">
                 @php
                 $roll = getUserRolll();
@@ -290,9 +147,7 @@ $client_info = App\ClientModel::getPerInfo();
                 @endif               
                 <ul class="navbar-nav flex-row align-items-center">
                   <!-- Notification -->
-
                   @php 
-
                   $notifications = notificationTray();
                   @endphp
                   <li class="nav-item ">
@@ -328,7 +183,6 @@ $client_info = App\ClientModel::getPerInfo();
                         <ul class="list-group list-group-flush">
                           @if(isset($notifications['new_notification']) && !empty($notifications['new_notification']))
                           @foreach($notifications['new_notification'] as $notification)
-
                           @php
                           $msg_body = strip_tags($notification->msg_body);
                           $limit = 50;
@@ -339,17 +193,13 @@ $client_info = App\ClientModel::getPerInfo();
                           // Create DateTime objects
                           $currentDateTime = new DateTime();
                           $previousDateTime = new DateTime($previousDateTime);
-
                           // Calculate the difference
                           $interval = $currentDateTime->diff($previousDateTime);
-
                           // Convert the difference to hours and minutes
                           $hours = $interval->days * 24 + $interval->h;
                           $minutes = $interval->i;
                           $totalHours = $hours + ($minutes / 60);
-
                           @endphp
-                          
                           <li class="list-group-item list-group-item-action dropdown-notifications-item">
                             <div class="d-flex">
                               <div class="flex-shrink-0 me-3">
@@ -359,8 +209,7 @@ $client_info = App\ClientModel::getPerInfo();
                                   @else
                                   <img src='{{ Avatar::create($notification->full_name)->toBase64() }}' alt class="rounded-circle" />
                                   @endif
-                                </div>
-                                
+                                </div>   
                               </div>
                               <a href="{{route('notification.inbox_view', $notification->notification_message_id)}}" class="text-body" >
                               <div class="flex-grow-1">
@@ -368,14 +217,11 @@ $client_info = App\ClientModel::getPerInfo();
                                 <p class="mb-0">{!! $msg_body !!}</p>
                                 <small class="text-muted">{{$hours}}h {{$minutes}}m ago</small>
                               </div>
-                              </a>
-                             
+                              </a>  
                             </div>
                           </li>
                           @endforeach
                           @endif
-
-
                         </ul>
                       </li>
                       <li class="dropdown-menu-footer border-top">
@@ -386,9 +232,7 @@ $client_info = App\ClientModel::getPerInfo();
                       </li>
                     </ul>
                   </li>
-                  
                   <!--/ Notification -->
-
                   <!-- User -->
                   <li class="nav-item navbar-dropdown dropdown-user dropdown">
                     <a class="nav-link dropdown-toggle hide-arrow" href="javascript:void(0);" data-bs-toggle="dropdown">
@@ -456,7 +300,6 @@ $client_info = App\ClientModel::getPerInfo();
                     </ul>
                   </li>
                   <li>
-                   {{-- <a class="dropdown-item" href="{{route('chat')}}"> !--}}
                     <a class="dropdown-item" href="{{route('chat')}}">
                       <i class="menu-icon tf-icons ti ti-messages"></i>
                     </a>
@@ -464,9 +307,7 @@ $client_info = App\ClientModel::getPerInfo();
                   <!--/ User -->
                 </ul>
               </div>
-              
             </div>
-
             <!-- Search Small Screens -->
             <div class="navbar-search-wrapper search-input-wrapper d-none">
               <input
@@ -477,14 +318,11 @@ $client_info = App\ClientModel::getPerInfo();
               <i class="ti ti-x ti-sm search-toggler cursor-pointer"></i>
             </div>
           </nav>
-
           <!-- / Navbar -->
-
           <!-- Content wrapper -->
           <div class="content-wrapper">
             <!-- Content -->
             <div class="container-xxl flex-grow-1 container-p-y">
-
               @if(View::hasSection('title'))
               <nav aria-label="breadcrumb" class="dashboard-hide">
                 <ol class="breadcrumb">
@@ -514,7 +352,6 @@ $client_info = App\ClientModel::getPerInfo();
                       <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
                     <div class="modal-body">
-                      
                     </div>
                     <div class="modal-footer justify-content-center">
                       <button type="submit" class="btn btn-primary waves-effect waves-light">{{ __('adminstaticword.Submit') }}</button>
@@ -544,7 +381,6 @@ $client_info = App\ClientModel::getPerInfo();
               </div>
             </div>
             <!-- / Content -->
-
             <!-- Footer -->
             <footer class="content-footer footer bg-footer-theme">
               <div class="container-xxl">
@@ -562,64 +398,56 @@ $client_info = App\ClientModel::getPerInfo();
               </div>
             </footer>
             <!-- / Footer -->
-
             <div class="content-backdrop fade"></div>
           </div>
           <!-- Content wrapper -->
         </div>
         <!-- / Layout page -->
       </div>
-
       <!-- Overlay -->
       <div class="layout-overlay layout-menu-toggle"></div>
-
       <!-- Drag Target Area To SlideIn Menu On Small Screens -->
       <div class="drag-target"></div>
     </div>
     <!-- / Layout wrapper -->
-
     <!-- Core JS -->
-    <!-- build:js assets/vendor/js/core.js -->
-
-    <script src='{{asset(theme."assets/vendor/libs/jquery/jquery.js")}}'></script>
-    <script src='{{asset(theme."assets/vendor/libs/popper/popper.js")}}'></script>
-    <script src='{{asset(theme."assets/vendor/js/bootstrap.js")}}'></script>
-    <script src='{{asset(theme."assets/vendor/libs/node-waves/node-waves.js")}}'></script>
-    <script src='{{asset(theme."assets/vendor/libs/perfect-scrollbar/perfect-scrollbar.js")}}'></script>
-    <script src='{{asset(theme."assets/vendor/libs/hammer/hammer.js")}}'></script>
-    <script src='{{asset(theme."assets/vendor/libs/i18n/i18n.js")}}'></script>
-    <script src='{{asset(theme."assets/vendor/libs/typeahead-js/typeahead.js")}}'></script>
-    <script src='{{asset(theme."assets/vendor/js/menu.js")}}'></script>
-
+    <script src='{{asset(theme."assets/vendor/libs/jquery/jquery.min.js")}}'></script>
+    <script src='{{asset(theme."assets/vendor/libs/popper/popper.min.js")}}'></script>
+    <script src='{{asset(theme."assets/vendor/js/bootstrap.min.js")}}'></script>
+    <script src='{{asset(theme."assets/vendor/libs/node-waves/node-waves.min.js")}}'></script>
+    <script src='{{asset(theme."assets/vendor/libs/perfect-scrollbar/perfect-scrollbar.min.js")}}'></script>
+    <script src='{{asset(theme."assets/vendor/libs/hammer/hammer.min.js")}}'></script>
+    <script src='{{asset(theme."assets/vendor/libs/i18n/i18n.min.js")}}'></script>
+    <script src='{{asset(theme."assets/vendor/libs/typeahead-js/typeahead.min.js")}}'></script>
+    <script src='{{asset(theme."assets/vendor/js/menu.min.js")}}'></script>
     <!-- endbuild -->
-
     <!-- Vendors JS -->
-    <script src='{{asset(theme."assets/vendor/libs/block-ui/block-ui.js")}}'></script>
-    <script src='{{asset(theme."assets/vendor/libs/apex-charts/apexcharts.js")}}'></script>
-    <script src='{{asset(theme."assets/vendor/libs/chartjs/chartjs.js")}}'></script>
-    <script src='{{asset(theme."assets/vendor/libs/swiper/swiper.js")}}'></script>
-    <script src='{{asset(theme."assets/vendor/libs/moment/moment.js")}}'></script>
-    <script src='{{asset(theme."assets/vendor/libs/datatables-bs5/datatables-bootstrap5.js")}}'></script>
-    <script src='{{asset(theme."assets/vendor/libs/flatpickr/flatpickr.js")}}'></script>
-    <script src='{{asset(theme."assets/vendor/libs/bootstrap-daterangepicker/bootstrap-daterangepicker.js")}}'></script>
-    <script src='{{asset(theme."assets/vendor/libs/jquery-timepicker/jquery-timepicker.js")}}'></script>
-    <script src='{{asset(theme."assets/vendor/libs/pickr/pickr.js")}}'></script>
-    <script src='{{asset(theme."assets/vendor/libs/select2/select2.js")}}'></script>
-    <script src='{{asset(theme."assets/vendor/libs/fullcalendar/fullcalendar.js")}}'></script>
-    <script src='{{asset(theme."assets/vendor/libs/sweetalert2/sweetalert2.js")}}'></script>
+    <script src='{{asset(theme."assets/vendor/libs/block-ui/block-ui.min.js")}}'></script>
+    <script src='{{asset(theme."assets/vendor/libs/apex-charts/apexcharts.min.js")}}'></script>
+    <script src='{{asset(theme."assets/vendor/libs/chartjs/chartjs.min.js")}}'></script>
+    <script src='{{asset(theme."assets/vendor/libs/swiper/swiper.min.js")}}'></script>
+    <script src='{{asset(theme."assets/vendor/libs/moment/moment.min.js")}}'></script>
+    <script src='{{asset(theme."assets/vendor/libs/datatables-bs5/datatables-bootstrap5.min.js")}}'></script>
+    <script src='{{asset(theme."assets/vendor/libs/flatpickr/flatpickr.min.js")}}'></script>
+    <script src='{{asset(theme."assets/vendor/libs/bootstrap-daterangepicker/bootstrap-daterangepicker.min.js")}}'></script>
+    <script src='{{asset(theme."assets/vendor/libs/jquery-timepicker/jquery-timepicker.min.js")}}'></script>
+    <script src='{{asset(theme."assets/vendor/libs/pickr/pickr.min.js")}}'></script>
+    <script src='{{asset(theme."assets/vendor/libs/select2/select2.min.js")}}'></script>
+    <script src='{{asset(theme."assets/vendor/libs/fullcalendar/fullcalendar.min.js")}}'></script>
+    <script src='{{asset(theme."assets/vendor/libs/sweetalert2/sweetalert2.min.js")}}'></script>
     <script src='{{asset(theme."assets/vendor/libs/jquery-validation/jquery.validate.min.js")}}'></script>
     <script src='{{asset(theme."assets/vendor/libs/jquery-validation/additional-methods.min.js")}}'></script>
-    <script src='{{asset(theme."assets/vendor/libs/bs-stepper/bs-stepper.js")}}'></script>
+    <script src='{{asset(theme."assets/vendor/libs/bs-stepper/bs-stepper.min.js")}}'></script>
     <script src='{{asset(theme."assets/vendor/libs/@form-validation/umd/bundle/popular.min.js")}}'></script>
     <script src='{{asset(theme."assets/vendor/libs/@form-validation/umd/plugin-bootstrap5/index.min.js")}}'></script>
     <script src='{{asset(theme."assets/vendor/libs/@form-validation/umd/plugin-auto-focus/index.min.js")}}'></script>
-    <script src='{{asset(theme."assets/vendor/libs/toastr/toastr.js")}}'></script>
-    <script src='{{asset(theme."assets/vendor/libs/plyr/plyr.js")}}'></script>
-    <script src='{{asset(theme."assets/vendor/libs/jstree/jstree.js")}}'></script>
+    <script src='{{asset(theme."assets/vendor/libs/toastr/toastr.min.js")}}'></script>
+    <script src='{{asset(theme."assets/vendor/libs/plyr/plyr.min.js")}}'></script>
+    <script src='{{asset(theme."assets/vendor/libs/jstree/jstree.min.js")}}'></script>
     <script src='{{asset(theme."assets/vendor/libs/ckeditor/ckeditor.js")}}'></script>
-    <script src='{{asset(theme."assets/vendor/libs/dropzone/dropzone.js")}}'></script>
-    <script src='{{asset(theme."assets/vendor/libs/tagify/tagify.js")}}'></script>
-    <script src='{{asset(theme."assets/vendor/libs/sortablejs/sortable.js")}}'></script>
+    <script src='{{asset(theme."assets/vendor/libs/dropzone/dropzone.min.js")}}'></script>
+    <script src='{{asset(theme."assets/vendor/libs/tagify/tagify.min.js")}}'></script>
+    <script src='{{asset(theme."assets/vendor/libs/sortablejs/sortable.min.js")}}'></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.4/MathJax.js?config=TeX-AMS_HTML"></script> 
     <script> var matheditor_enable = '{{$met->matheditor_enable}}'; </script>
     <!-- Main JS -->
@@ -630,7 +458,7 @@ $client_info = App\ClientModel::getPerInfo();
       };
       var maxFileUploadSize = {{MAX_FILE_UPLOAD_SIZE}};
     </script>
-    <script src='{{asset(theme."assets/js/main.js?v=".time())}}'></script>
+    <script src='{{asset(theme."assets/js/main.js?v=".RELEASE_VERSION)}}'></script>
     @yield('scripts')
   </body>
 </html>

@@ -165,6 +165,7 @@ $(function () {
           $('.modal[data-id="commonModal"]').modal('show');
           loadModalSelect2();
           loadDatePicker();
+          loadTooltip();
         }
 
       },
@@ -385,22 +386,24 @@ $(function () {
     var urlLike = $(this).attr('next-url');
 
     console.log(urlLike);
-    $.ajax({
-      headers: {
-        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-      },
-      type:"GET",
-      url: urlLike,
-      data: {course_id:course_id,row:row},
-      success:function(data) {
-        
-       $('#dynamic_course_Structure_'+row).append(data);
-        
-      },
-      error: function(XMLHttpRequest, textStatus, errorThrown) {
-        console.log(XMLHttpRequest);
-      }
-    });
+    if(course_id){
+      $.ajax({
+        headers: {
+          'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+        },
+        type:"GET",
+        url: urlLike,
+        data: {course_id:course_id,row:row},
+        success:function(data) {
+          
+        $('#dynamic_course_Structure_'+row).append(data);
+          
+        },
+        error: function(XMLHttpRequest, textStatus, errorThrown) {
+          console.log(XMLHttpRequest);
+        }
+      });
+    }
   });
 
 
@@ -507,6 +510,39 @@ $(function () {
   $(document).on('change','#course_section_id',function(){
     var course_section_id=$(this).find(":selected").val();
     $('#section_id').val(course_section_id);
+
+  });
+
+
+$(document).on('change', '#course_criteria_term_id', function() {
+    //var role=$(this).val();
+    $("#exporttemplate").addClass('disablehref');
+   
+    var term_id=$(this).find(":selected").val();
+    var ajaxurl=$("#exporttemplate").data('ajax-url');
+    if(term_id)
+    {
+
+
+    
+      $.ajax({
+        url: ajaxurl,
+        data: {
+          term_id : term_id,
+         
+          slug:'course_criteria'
+        },
+        type: 'get',
+        success: function(response) {
+          $("#exporttemplate").removeClass('disablehref');
+          $("#exporttemplate").attr('href',response);
+        },
+        error: function(XMLHttpRequest, textStatus, errorThrown) {
+          toastr.error("Something went wrong! Please try again");
+        }
+      });
+    }
+
 
   });
 

@@ -29,7 +29,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register()
     {
-        //
+      if(config('app.env') === 'production') {
+      $this->app['request']->server->set('HTTPS', true); 
+      }
     }
 
     /**
@@ -62,6 +64,7 @@ class AppServiceProvider extends ServiceProvider
         }
         $data = array();
         if(\DB::connection()->getDatabaseName()){
+          
           if (Schema::hasTable('settings')) {
             $project_title = Setting::first()->project_title;
             $cpy_txt = Setting::first()->cpy_txt;
@@ -76,8 +79,11 @@ class AppServiceProvider extends ServiceProvider
               'isetting' => $isetting ?? '',
               'zoom_enable' => $zoom_enable ?? '',
             );
+
+            //AWS Config Rewrite
             Config::set('filesystems.disks.s3.bucket', $gsetting->aws_bucket);
             Config::set('filesystems.disks.s3.url', $gsetting->aws_url);
+
             view()->composer('*', function ($view) use ($data){
               try {
                 if(\DB::connection()->getDatabaseName()){

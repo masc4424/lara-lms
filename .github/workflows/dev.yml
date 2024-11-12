@@ -4,7 +4,7 @@ name: arivoo-dev
 on:
   push:
     branches:
-       arivoo-dev-16-05-24
+       arivoo-dev-20-10-24
 
 
 jobs:

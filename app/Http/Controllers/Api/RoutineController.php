@@ -56,11 +56,11 @@ class RoutineController extends BaseController
 					"date" => $class->date,
 					"class_mode" => $class->class_mode,
 					"present" => $class->present,
-          "programId" => $class->programId,
+          "programId" => (string)$class->programId,
 					"programName" => $class->programName,
-          "courseId" => $class->courseId,
+          "courseId" => (string)$class->courseId,
 					"courseName" => $class->courseName,
-          "sectionId" => $class->sectionId,
+          "sectionId" => (string)$class->sectionId,
 					"sectionName" => $class->sectionName,
 					"duration" => (string)$class->duration,
 					"location" => $class->location,
@@ -129,5 +129,89 @@ class RoutineController extends BaseController
 			return $this->sendError('Forbidden', 403);
 		}
 	}
+
+  public function getCalendarData(Request $request)
+  {
+    if(!$this->validateClient($this->client))
+		{
+			return $this->sendError('Invalid Client ID or Secret', 401);
+		}
+    try {
+      $criteria = [];
+      if(Auth::user()->user_type_mobile == 's') {
+        $criteria = [
+          'term_id' => 'required',
+          'program_id' => 'required',
+          'semester_id' => 'required'
+        ];
+      }
+      $validator = Validator::make($request->all(), $criteria);
+			if($validator->fails()) 
+			{
+				return $this->sendError('Invalid Input (Term, Program and Semester Missing).', 403);
+			}
+      else
+      {
+        $userId = Auth::user()->id;
+        $userType = Auth::user()->user_type_mobile;
+        $clientId = Auth::user()->client_id;
+        $termId = $request->has('term_id') ? $request->get('term_id') : NULL;
+        $programId = $request->has('program_id') ? $request->get('program_id') : NULL;
+        $semesterId = $request->has('semester_id') ? $request->get('semester_id') : NULL;
+        if(Auth::user()->user_type_mobile == 's')
+        {
+          $termData = DB::table('adm_trn_term')->where('client_id', $clientId)->where('term_id', $termId)
+                        ->selectRaw("
+                          CONCAT(DATE_FORMAT(start_date, '%Y-%m-%d'), 'T00:00:00') as startDate,
+                          CONCAT(DATE_FORMAT(end_date, '%Y-%m-%d'), 'T00:00:00') as endDate
+                        ")->first();
+        }
+        else
+        {
+          $termData = DB::table('adm_trn_course_user as cu')
+                        ->join('adm_trn_term as t','t.term_id','cu.term_id')
+                        ->where('cu.client_id', $clientId)
+                        ->where('cu.user_id', $userId)
+                        ->selectRaw("
+                          CONCAT(DATE_FORMAT(MIN(t.start_date), '%Y-%m-%d'), 'T00:00:00') as startDate,
+                          CONCAT(DATE_FORMAT(MAX(t.end_date), '%Y-%m-%d'), 'T00:00:00') as endDate
+                        ")->first();
+        }
+        $calendar_events = RoutineModel::fetchEvents($userId, $userType, $clientId, $termId, $programId, $semesterId);
+        $this->data = array(
+          'sessionStartDate' => $termData->startDate,
+          'sessionEndDate'   => $termData->endDate,
+        );
+        $this->data['eventList'] = [];
+        foreach($calendar_events as $calendar_event)
+        {
+          $teacherImage = (!empty($calendar_event->teacherImage) && ImageHelper::file_exists_check('profile_img/'.$calendar_event->teacherImage)) ? AWS_PATH_SHOW.'/profile_img/'.$calendar_event->teacherImage : NULL;
+          $this->data['eventList'][] = [
+            "id"            => (int)$calendar_event->id,
+            "eventCategory" => $calendar_event->eventCategory,
+            "eventType"     => $calendar_event->eventType,
+            "eventName"     => $calendar_event->eventName,
+            "eventMode"     => $calendar_event->eventMode,
+            "startDate"     => $calendar_event->startDate,
+            "endDate"       => $calendar_event->endDate,
+            "location"      => $calendar_event->location,
+            "description"   => $calendar_event->description,
+            "programId"     => !empty($calendar_event->programId) ? (int)$calendar_event->programId : NULL,
+            "programName"   => !empty($calendar_event->programName) ? $calendar_event->programName : NULL,
+            "courseId"      => !empty($calendar_event->courseId) ? (int)$calendar_event->courseId : NULL,
+            "courseName"    => !empty($calendar_event->courseName) ? $calendar_event->courseName : NULL,
+            "teacherId"     => !empty($calendar_event->teacherId) ? (int)$calendar_event->teacherId : NULL,
+            "teacherName"   => !empty($calendar_event->teacherName) ? $calendar_event->teacherName : NULL,
+            "teacherImage"  => $teacherImage
+          ];
+        }
+        return $this->sendResponse($this->data,'', 'array');
+      }
+      
+    }
+    catch(Exception $e) {   
+			return $this->sendError('Forbidden', 403);
+		}
+  }
 
 }
