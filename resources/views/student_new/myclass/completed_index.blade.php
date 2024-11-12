@@ -131,11 +131,11 @@
               </div>
             </div>
 
-            <!-- Status -->
+            <!-- Attendance -->
             <div class="col-md-4 mb-4">
               <label for="attendance" class="form-label">Attendance </label>
               <select id="attendance" name="attendance" class="form-select select2" data-allow-clear="true" data-placeholder="Status">
-                <option value="">Both</option>
+                <option value="both">Both</option>
               </select>
             </div>
 

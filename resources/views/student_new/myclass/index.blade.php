@@ -135,7 +135,7 @@
             <div class="col-md-4 mb-4">
               <label for="status" class="form-label">Status </label>
               <select id="status" name="status" class="form-select select2" data-allow-clear="true" data-placeholder="Status">
-                <option value="">All Status</option>
+                <option value="">All</option>
                 <option value="">Started</option>
                 <option value="">About to start</option>
                 <option value="">Upcoming</option>
