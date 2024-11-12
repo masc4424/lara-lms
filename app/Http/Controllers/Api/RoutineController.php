@@ -192,6 +192,7 @@ class RoutineController extends BaseController
             "eventType"     => $calendar_event->eventType,
             "eventName"     => $calendar_event->eventName,
             "eventMode"     => $calendar_event->eventMode,
+            "eventColor"    => $calendar_event->eventColor,
             "startDate"     => $calendar_event->startDate,
             "endDate"       => $calendar_event->endDate,
             "location"      => $calendar_event->location,
