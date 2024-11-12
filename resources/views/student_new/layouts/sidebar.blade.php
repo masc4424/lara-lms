@@ -46,9 +46,9 @@
     </a>
   </li> -->
 
-  <li class="menu-item {{ Nav::hasSegment(['routine'], 2, 'active open') }}">
+  <li class="menu-item {{ Nav::hasSegment(['routine', 'myclass'], 2, 'active open') }}">
     <a href="javascript:void(0);" class="menu-link menu-toggle">
-      <i class="menu-icon tf-icons ti ti-calendar-stats" aria-hidden="true"></i>
+      <i class="menu-icon tf-icons ti ti-calendar-stats"></i>
       <div data-i18n="{{ __('adminstaticword.Routine') }}">{{ __('adminstaticword.Routine') }}</div>
     </a>
     <ul class="menu-sub">
@@ -57,7 +57,7 @@
           <div data-i18n="{{ __('adminstaticword.Routine') }}">{{ __('adminstaticword.Calendar') }}</div>
         </a>
       </li>
-      <li class="menu-item {{ Nav::isRoute('student.myclass.scheduled.index') }}">
+      <li class="menu-item {{ Nav::isRoute(['student.myclass.scheduled.index', 'student.myclass.completed.index']) }}">
         <a href="{{route('student.myclass.scheduled.index')}}" class="menu-link">
           <div data-i18n="{{ __('adminstaticword.myclass') }}">{{ __('adminstaticword.myclass') }}</div>
         </a>
