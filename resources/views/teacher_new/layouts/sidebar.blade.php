@@ -25,7 +25,7 @@
 
   @if(permissionCheck(['question.index','exam_management','All Permission']))
   <!-- User -->
-  <li class="menu-item {{ Nav::hasSegment(['question','exam_template','examination','exam_setup', 'upcoming'], 2, 'active open') }}">
+  <li class="menu-item {{ Nav::hasSegment(['question','exam_template','examination','exam_setup'], 2, 'active open') }}">
     <a href="javascript:void(0);" class="menu-link menu-toggle">
       <i class="menu-icon tf-icons ti ti-clipboard-list"></i>
       <div data-i18n="{{ __('adminstaticword.Examinations') }}">{{ __('adminstaticword.Examinations') }}</div>
@@ -51,18 +51,6 @@
         <a href="{{route('teacher.examination.evaluation')}}" class="menu-link">
           <i class="menu-icon tf-icons ti ti-clipboard-check" aria-hidden="true"></i>
           <div data-i18n="{{ __('adminstaticword.Evaluation') }}">{{ __('adminstaticword.Evaluation') }}</div>
-        </a>
-      </li>
-
-      <li class="menu-item {{ Nav::hasSegment('upcoming') }}">
-        <a href="{{route('teacher.upcoming.index')}}" class="menu-link">
-          <div data-i18n="{{ __('adminstaticword.Upcoming') }}">{{ __('adminstaticword.Upcoming') }}</div>
-        </a>
-      </li>
-
-      <li class="menu-item {{ Nav::hasSegment('completed') }}">
-        <a href="{{route('teacher.completed.index')}}" class="menu-link">
-          <div data-i18n="{{ __('adminstaticword.Completed') }}">{{ __('adminstaticword.Completed') }}</div>
         </a>
       </li>
     </ul>

@@ -171,10 +171,7 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 		Route::get('/evaluation','ExaminationEvaluationController@index')->name('teacher.examination.evaluation');
 		Route::get('/evaluation-details/{id}','ExaminationEvaluationController@evaluation_details')->name('teacher.examination.evaluation_details');
     Route::get('/confirm-paper-checked/{id}','ExaminationContoller@confirm_paper_checked')->name('teacher.examination.confirm_paper_checked');
-    Route::post('/result-process/{id}','ExaminationContoller@result_process')->name('teacher.examination.result_process');
-		Route::get('/upcoming','UpcomingExamController@index')->name('teacher.upcoming.index');
-		Route::get('/completed','ExamReportController@index')->name('teacher.completed.index');
-		Route::get('/exam_report','ExamSeriesController@exam_report')->name('teacher.student_exam_report');
+    Route::post('/result-process/{id}','ExaminationContoller@result_process')->name('teacher.examination.result_process');		
 	});
 
 	Route::get('/student_summary/{id}','ExaminationContoller@studentSummary')->name('teacher.examination.student_summary');
