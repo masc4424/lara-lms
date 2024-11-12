@@ -62,6 +62,13 @@
   </li>
   @endif
 
+  <li class="menu-item {{ Nav::hasSegment('assignments', 2, 'active open') }}">
+    <a href="{{route('teacher.assignments')}}" class="menu-link">
+      <i class="menu-icon tf-icons ti ti-writing" aria-hidden="true"></i>
+      <div data-i18n="{{__('adminstaticword.Assignments') }}">{{__('adminstaticword.Assignments') }}</div>
+    </a>
+  </li>
+
   @if(permissionCheck(['routine','All Permission']))
   <li class="menu-item {{ Nav::isRoute('teacher.routine.index') }}">
     <a href="{{route('teacher.routine.index')}}" class="menu-link">
