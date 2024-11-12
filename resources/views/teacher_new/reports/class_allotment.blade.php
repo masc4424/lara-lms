@@ -177,5 +177,5 @@
 <script>
   var title = '{{$title}}';
 </script>
-<script src='{{asset(theme."assets/page/reports.js?v=".time())}}'></script>
+<script src='{{asset(theme."assets/page/teacher/reports.js?v=".time())}}'></script>
 @endsection
