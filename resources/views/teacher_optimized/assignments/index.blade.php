@@ -44,9 +44,6 @@
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
       <h5 class="card-header">{{__('adminstaticword.Assignment')}}</h5>
       <div class="col-md-6"></div>
-      <a href="{{route('teacher.assignments.create')}}" class="btn btn-primary waves-effect waves-light">
-        <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.Assignment") }}
-      </a>
     </div>
   </div>
 </div>

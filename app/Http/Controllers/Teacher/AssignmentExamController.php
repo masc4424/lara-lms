@@ -4,15 +4,14 @@ namespace App\Http\Controllers\Teacher;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 
+use App\common\Utils;
+
 use DataTables;
 use Validator;
 use DB;
 use Auth;
 use Redirect;
-
-use App\ExaminationConfigurationModel;
-use App\ExaminationNameModel;
-use App\Course;
+use Session;
 
 class AssignmentExamController extends Controller
 {
@@ -96,11 +95,9 @@ class AssignmentExamController extends Controller
               	$btn = '<div class="d-inline-block">
                             <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                             <div class="dropdown-menu dropdown-menu-end m-0">
-                                <a href="javascript:void(0);" class="dropdown-item">Publish Result</a>
-                                <div class="dropdown-divider"></div>
                                 <a href="javascript:void(0);" class="dropdown-item">View Submissions</a>
                                 <div class="dropdown-divider"></div>
-                                <a href="javascript:void(0);" class="dropdown-item">Edit</a>
+                                <a href="javascript:void(0);" class="dropdown-item">Publish Result</a>
                                 <div class="dropdown-divider"></div>
                                 <form class="form-delete" id="form_delete_'.$row->examination_id.'" data-title="'.$row->name.'" action="'.route("course_contain_exam_setup.delete",$row->examination_id).'" method="post">
                                 '.csrf_field().'
@@ -116,19 +113,5 @@ class AssignmentExamController extends Controller
       $this->data = [];
       return view(theme_teacher.'.assignments.index', $this->data);
     }
-  }
-  
-  public function create(Request $request, $cid=NULL, $ccid=NULL)
-  {
-    $this->data['template_list']=ExaminationConfigurationModel::getSelectOption();
-    $this->data['exam_name'] = ExaminationNameModel::getClientExaminationName();
-    $this->data['exam_type_text'] = __('adminstaticword.Assignment');
-    $this->data['course_list'] = Course::getInfo();
-    if(!empty($cid) && !empty($ccid)) {
-      $this->data['route_create'] = route('teacher.assignments.create',[$cid,$ccid]);
-    } else {
-      $this->data['route_create'] = route('teacher.assignments.create');
-    }
-    return view(theme_teacher.'.assignments.create',$this->data);
   }
 }
