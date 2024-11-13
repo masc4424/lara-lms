@@ -67,6 +67,8 @@ class StudentExport implements FromCollection,WithHeadings,WithEvents
            $semester[]=$value->name; 
         }
 
+        $this->semester_array = $semester;
+
         // Section //
         $section = [];
         $section_result = SectionModel::getClientSection();
@@ -86,7 +88,7 @@ class StudentExport implements FromCollection,WithHeadings,WithEvents
             ['columns_name'=>'D','options'=>$gender_arr],
             ['columns_name'=>'H','options'=>'DepartmentList'],
             ['columns_name'=>'I','options'=>$terms_arr],
-            ['columns_name'=>'J','options'=>$semester],
+            ['columns_name'=>'J','options'=>'semester_list'],
 
             ['columns_name'=>'K','options'=>'SectionList']
             //['columns_name'=>'K','options'=>$section]
@@ -137,6 +139,8 @@ class StudentExport implements FromCollection,WithHeadings,WithEvents
 
                 // Add department list to a new sheet and create named range
                 $this->addNamedRange($event->sheet->getDelegate(), 'DepartmentList', $this->department_array);
+
+                $this->addNamedRange($event->sheet->getDelegate(), 'semester_list', $this->semester_array);
 
                 $this->addNamedRange($event->sheet->getDelegate(), 'SectionList', $this->section_array);
 
