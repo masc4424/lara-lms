@@ -225,21 +225,24 @@ $(function () {
     $('#dynamic_course_Structure_'+row).html('');
     var dataSet = '';
     var course_id = $(this).val();
-    $.ajax({
-      headers: {
-        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-      },
-      type:"GET",
-      url: routeHierarchTagging,
-      data: {course_id:course_id,row:row},
-      success:function(data) {
-      $('#dynamic_course_Structure_'+row).append(data);
-      loadSelect2();
-      },
-      error: function(XMLHttpRequest, textStatus, errorThrown) {
-        console.log(XMLHttpRequest);
-      }
-    });
+    if(course_id) {
+      $.ajax({
+        headers: {
+          'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+        },
+        type:"GET",
+        url: routeHierarchTagging,
+        data: {course_id:course_id,row:row},
+        success:function(data) {
+        $('#dynamic_course_Structure_'+row).append(data);
+        loadSelect2();
+        },
+        error: function(XMLHttpRequest, textStatus, errorThrown) {
+          console.log(XMLHttpRequest);
+        }
+      });
+    }
+    
   });
 
   /*Select term program*/

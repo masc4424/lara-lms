@@ -1274,6 +1274,7 @@ class ExamSetupController extends Controller
   	}
 
     $this->data['client_course'] = Course::getClientCourse();
+    $this->data['terms'] = Terms::getClientTerms();
 
     //dd($request->examination_name_id,$request->exam_config_type,$request->exam_template_type);
 
@@ -6169,8 +6170,13 @@ ON
           'resetUrl' => $resetUrl
         ];
 
-        //dd($mail_data);
         $mail_status = Mail::to($mail_users[0])->send(new StudentViewSolutionOnboard($mail_data));
+        if(isset($user->id))
+        {
+          AssignExamStudentModel::where('examination_id', '=', $examination_id)
+        ->where('student_id', '=', $user->id)->update(['is_sent_mail'=>'y']);
+        }
+       
         return 1;
       }
       catch(\Swift_TransportException $e){
@@ -6194,8 +6200,19 @@ ON
           'action' => 'bulk',
           'resetUrl' => $resetUrl
         ];
-        //dd($mail_data);
+
         $mail_status = Mail::bcc($mail_users)->send(new StudentViewSolutionOnboard($mail_data));
+
+        $user_details_id = User::whereIn('email', $mail_users)->pluck('id');
+
+        if(isset($user_details_id))
+        {
+          AssignExamStudentModel::where('examination_id', $examination_id)
+        ->whereIn('student_id', $user_details_id)->update(['is_sent_mail'=>'y']);
+        }
+        
+
+
         return 1;
       }
       catch(\Swift_TransportException $e){
@@ -6240,7 +6257,7 @@ ON
       $questions = $questions->where('adm_tran_examination.examination_id',$examination_id);
       $questions = $questions->where('u.user_type','s');
 
-      $programs = $questions->selectRaw("u.id as user_id,concat(u.fname,' ',if(u.mname,u.mname,' '),' ',u.lname) as name,u.email,aes.assign_exam_student_id,u.mobile")->get();
+      $programs = $questions->selectRaw("u.id as user_id,concat(u.fname,' ',if(u.mname,u.mname,' '),' ',u.lname) as name,u.email,aes.assign_exam_student_id,u.mobile,aes.is_sent_mail")->get();
 
 
       
@@ -6249,6 +6266,22 @@ ON
               ->addIndexColumn()
               ->addColumn('checkbox', function($row){
                     $btn = '<input type="checkbox" class="form-check-input all_select" name="assign_exam_student_id[]" value="'.$row->assign_exam_student_id.'">';
+
+
+                    
+                    return $btn;
+                })
+              ->addColumn('is_sent_mail', function($row){
+                  //  $btn = '<input type="checkbox" class="form-check-input all_select" name="assign_exam_student_id[]" value="'.$row->assign_exam_student_id.'">';
+
+                    if($row->is_sent_mail == 'y')
+                    {
+                       $btn = '<span class="badge  bg-label-success">Yes</span>';
+                    }
+                    else
+                    {
+                       $btn = '<span class="badge  bg-label-warning">No</span>';
+                    }
 
 
                     
@@ -6267,7 +6300,7 @@ ON
                   
                   return $btn;
               })
-              ->rawColumns(['action','checkbox'])
+              ->rawColumns(['action','checkbox','is_sent_mail'])
               ->make(true);
 
       

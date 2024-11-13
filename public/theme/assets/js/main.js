@@ -384,26 +384,6 @@ if (document.getElementById('layout-menu')) {
     }
   }
 
-  var theme = $('html').hasClass('light-style') ? 'default' : 'default-dark',
-  basicTree = $('#jstree-basic');
-  if (basicTree.length) {
-    basicTree.jstree({
-      core: {
-        themes: {
-          name: theme
-        }
-      }
-    })
-    basicTree.on("click","li.jstree-node a",function(){
-      if($(this).data('href')=='new_window') {
-        window.open($(this).attr("href"), "_blank"); // Open the link in a new window/tab
-      } 
-      else {
-        document.location.href = this; 
-      }
-    });
-  }
-
   $(document).on('input', '.only-number', function() {
     var value = $(this).val();
     var dataLength = parseInt($(this).attr('data-length'));
@@ -604,6 +584,7 @@ if (document.getElementById('layout-menu')) {
     }
   })
 
+  /*
   $(document).on('change', 'select.filter_data', function() {
     var data = {};
     console.log($(this).data('next-value'));
@@ -725,6 +706,7 @@ if (document.getElementById('layout-menu')) {
       nextElement.empty();
     }
   })
+  */
 
   $(document).on('change', 'select.country-state-city', function() {
     var nextElement = $('select#'+$(this).data('next-id')),
@@ -846,190 +828,186 @@ if (typeof $ !== 'undefined') {
       // Filter config
       var filterConfig = function (data) {
         return function findMatches(q, cb) {
-          let matches;
-          matches = [];
-          data.filter(function (i) {
+          let matches = [];
+          data.forEach(function (i) {
             if (i.name.toLowerCase().startsWith(q.toLowerCase())) {
               matches.push(i);
-            } else if (
-              !i.name.toLowerCase().startsWith(q.toLowerCase()) &&
-              i.name.toLowerCase().includes(q.toLowerCase())
-            ) {
+            } else if (i.name.toLowerCase().includes(q.toLowerCase())) {
               matches.push(i);
-              matches.sort(function (a, b) {
-                return b.name < a.name ? 1 : -1;
-              });
-            } else {
-              return [];
             }
           });
+          matches.sort((a, b) => (b.name < a.name ? 1 : -1));
           cb(matches);
         };
       };
-      // Search API AJAX call
-      var searchData = $.ajax({
-        url: APP_URL + '/search-global', //? Use your own search api instead
-        dataType: 'json',
-        async: false
-      }).responseJSON;
+    
       // Init typeahead on searchInput
       searchInput.each(function () {
         var $this = $(this);
-        searchInput
-          .typeahead(
-            {
-              hint: false,
-              classNames: {
-                menu: 'tt-menu navbar-search-suggestion',
-                cursor: 'active',
-                suggestion: 'suggestion d-flex justify-content-between px-3 py-2 w-100'
-              }
-            },
-            {
-              name: 'modules',
-              display: 'name',
-              limit: 5,
-              source: filterConfig(searchData.modules),
-              templates: {
-                header: '<h6 class="suggestions-header text-primary mb-0 mx-3 mt-3 pb-2">Modules</h6>',
-                suggestion: function ({ url, icon, name }) {
-                  return (
-                    '<a href="' +
-                    url +
-                    '">' +
-                    '<div>' +
-                    '<i class="ti ' +
-                    icon +
-                    ' me-2"></i>' +
-                    '<span class="align-middle">' +
-                    name +
-                    '</span>' +
-                    '</div>' +
-                    '</a>'
-                  );
-                },
-                notFound:
-                  '<div class="not-found px-3 py-2">' +
-                  '<h6 class="suggestions-header text-primary mb-2">Modules</h6>' +
-                  '<p class="py-2 mb-0"><i class="ti ti-alert-circle ti-xs me-2"></i> No Results Found</p>' +
-                  '</div>'
-              }
-            },
-            {
-              name: 'courses',
-              display: 'name',
-              limit: 5,
-              source: filterConfig(searchData.courses),
-              templates: {
-                header: '<h6 class="suggestions-header text-primary mb-0 mx-3 mt-3 pb-2">Courses</h6>',
-                suggestion: function ({ url, name, subtitle, src }) {
-                  return (
-                    '<a href="'+url+'">' +
-                    '<div class="d-flex align-items-center">' +
-                    '<img class="rounded-circle me-3" src="' +
-                    src +
-                    '" alt="' +
-                    name +
-                    '" height="34" width="34">' +
-                    '<div class="user-info">' +
-                    '<h6 class="mb-0">' +
-                    name +
-                    '</h6>' +
-                    '<small class="text-muted">' +
-                    subtitle +
-                    '</small>' +
-                    '</div>' +
-                    '</div>' +
-                    '</a>'
-                  );
-                },
-                notFound:
-                  '<div class="not-found px-3 py-2">' +
-                  '<h6 class="suggestions-header text-primary mb-2">Courses</h6>' +
-                  '<p class="py-2 mb-0"><i class="ti ti-alert-circle ti-xs me-2"></i> No Results Found</p>' +
-                  '</div>'
-              }
-            },
-            {
-              name: 'users',
-              display: 'name',
-              limit: 5,
-              source: filterConfig(searchData.users),
-              templates: {
-                header: '<h6 class="suggestions-header text-primary mb-0 mx-3 mt-3 pb-2">Users</h6>',
-                suggestion: function ({ url, name, subtitle, src }) {
-                  return (
-                    '<a href="'+url+'">' +
-                    '<div class="d-flex align-items-center">' +
-                    '<img class="rounded-circle me-3" src="' +
-                    src +
-                    '" alt="' +
-                    name +
-                    '" height="34" width="34">' +
-                    '<div class="user-info">' +
-                    '<h6 class="mb-0">' +
-                    name +
-                    '</h6>' +
-                    '<small class="text-muted">' +
-                    subtitle +
-                    '</small>' +
-                    '</div>' +
-                    '</div>' +
-                    '</a>'
-                  );
-                },
-                notFound:
-                  '<div class="not-found px-3 py-2">' +
-                  '<h6 class="suggestions-header text-primary mb-2">Users</h6>' +
-                  '<p class="py-2 mb-0"><i class="ti ti-alert-circle ti-xs me-2"></i> No Results Found</p>' +
-                  '</div>'
-              }
-            },
-          )
-          //On typeahead result render.
-          .bind('typeahead:render', function () {
-            // Show content backdrop,
-            contentBackdrop.addClass('show').removeClass('fade');
-          })
-          // On typeahead select
-          .bind('typeahead:select', function (ev, suggestion) {
-            // Open selected page
-            if (suggestion.url) {
-              window.location = suggestion.url;
+        var modulesData, coursesData, usersData;
+    
+        $this.typeahead(
+          {
+            hint: false,
+            classNames: {
+              menu: 'tt-menu navbar-search-suggestion',
+              cursor: 'active',
+              suggestion: 'suggestion d-flex justify-content-between px-3 py-2 w-100'
             }
-          })
-          // On typeahead close
-          .bind('typeahead:close', function () {
-            // Clear search
-            searchInput.val('');
-            $this.typeahead('val', '');
-            // Hide search input wrapper
-            searchInputWrapper.addClass('d-none');
-            // Fade content backdrop
-            contentBackdrop.addClass('fade').removeClass('show');
-          });
-
-        // On searchInput keyup, Fade content backdrop if search input is blank
+          },
+          {
+            name: 'modules',
+            display: 'name',
+            limit: 5,
+            source: function (query, syncResults) {
+              if (modulesData) {
+                filterConfig(modulesData)(query, syncResults);
+              }
+            },
+            templates: {
+              header: '<h6 class="suggestions-header text-primary mb-0 mx-3 mt-3 pb-2">Modules</h6>',
+              suggestion: function ({ url, icon, name }) {
+                return `<a href="${url}"><div><i class="ti ${icon} me-2"></i><span class="align-middle">${name}</span></div></a>`;
+              },
+              notFound: '<div class="not-found px-3 py-2"><h6 class="suggestions-header text-primary mb-2">Modules</h6><p class="py-2 mb-0"><i class="ti ti-alert-circle ti-xs me-2"></i> No Results Found</p></div>'
+            }
+          },
+          {
+            name: 'courses',
+            display: 'name',
+            limit: 5,
+            source: function (query, syncResults) {
+              if (coursesData) {
+                filterConfig(coursesData)(query, syncResults);
+              }
+            },
+            templates: {
+              header: '<h6 class="suggestions-header text-primary mb-0 mx-3 mt-3 pb-2">Courses</h6>',
+              suggestion: function ({ url, name, subtitle, src }) {
+                return (
+                  '<a href="'+url+'">' +
+                  '<div class="d-flex align-items-center">' +
+                  '<img class="rounded-circle me-3" src="' +
+                  src +
+                  '" alt="' +
+                  name +
+                  '" height="34" width="34">' +
+                  '<div class="user-info">' +
+                  '<h6 class="mb-0">' +
+                  name +
+                  '</h6>' +
+                  '<small class="text-muted">' +
+                  subtitle +
+                  '</small>' +
+                  '</div>' +
+                  '</div>' +
+                  '</a>'
+                );
+              },
+              notFound:
+                '<div class="not-found px-3 py-2">' +
+                '<h6 class="suggestions-header text-primary mb-2">Courses</h6>' +
+                '<p class="py-2 mb-0"><i class="ti ti-alert-circle ti-xs me-2"></i> No Results Found</p>' +
+                '</div>'
+            }
+          },
+          {
+            name: 'users',
+            display: 'name',
+            limit: 5,
+            source: function (query, syncResults) {
+              if (usersData) {
+                filterConfig(usersData)(query, syncResults);
+              }
+            },
+            templates: {
+              header: '<h6 class="suggestions-header text-primary mb-0 mx-3 mt-3 pb-2">Users</h6>',
+              suggestion: function ({ url, name, subtitle, src }) {
+                return (
+                  '<a href="'+url+'">' +
+                  '<div class="d-flex align-items-center">' +
+                  '<img class="rounded-circle me-3" src="' +
+                  src +
+                  '" alt="' +
+                  name +
+                  '" height="34" width="34">' +
+                  '<div class="user-info">' +
+                  '<h6 class="mb-0">' +
+                  name +
+                  '</h6>' +
+                  '<small class="text-muted">' +
+                  subtitle +
+                  '</small>' +
+                  '</div>' +
+                  '</div>' +
+                  '</a>'
+                );
+              },
+              notFound:
+                '<div class="not-found px-3 py-2">' +
+                '<h6 class="suggestions-header text-primary mb-2">Users</h6>' +
+                '<p class="py-2 mb-0"><i class="ti ti-alert-circle ti-xs me-2"></i> No Results Found</p>' +
+                '</div>'
+            }
+          },
+        )
+    
+        // On typeahead result render
+        .bind('typeahead:render', function () {
+          contentBackdrop.addClass('show').removeClass('fade');
+        })
+        .bind('typeahead:select', function (ev, suggestion) {
+          if (suggestion.url) {
+            window.location = suggestion.url;
+          }
+        })
+        .bind('typeahead:close', function () {
+          searchInput.val('');
+          $this.typeahead('val', '');
+          searchInputWrapper.addClass('d-none');
+          contentBackdrop.addClass('fade').removeClass('show');
+        });
+    
+        // On searchInput keyup, perform AJAX call and filter results
         searchInput.on('keyup', function () {
-          if (searchInput.val() == '') {
+          const query = $this.val();
+          if (query.length) {
+            $.ajax({
+              url: APP_URL + '/search-global',
+              dataType: 'json',
+              data:{query:query},
+              success: function (data) {
+                modulesData = data.modules;
+                coursesData = data.courses;
+                usersData = data.users;
+                // Trigger filtering for typeahead
+                filterConfig(modulesData)(query, function (matches) {
+                  $this.typeahead('dataset', 'modules').setVal(matches);
+                });
+                // Repeat for courses and users...
+              },
+              error: function () {
+                // Handle errors
+                console.error('Search API call failed');
+              }
+            });
+          } else {
             contentBackdrop.addClass('fade').removeClass('show');
           }
         });
-      });
-
-      // Init PerfectScrollbar in search result
-      var psSearch;
-      $('.navbar-search-suggestion').each(function () {
-        psSearch = new PerfectScrollbar($(this)[0], {
+    
+        // Init PerfectScrollbar in search result
+        var psSearch = new PerfectScrollbar($('.navbar-search-suggestion')[0], {
           wheelPropagation: false,
           suppressScrollX: true
         });
-      });
-
-      searchInput.on('keyup', function () {
-        psSearch.update();
+    
+        searchInput.on('keyup', function () {
+          psSearch.update();
+        });
       });
     }
+    
   });
 }
 

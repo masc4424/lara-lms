@@ -53,9 +53,22 @@
 
 	      	<div class="row">
 
+
+						<div class="mb-3 col-lg-4 col-xl-4 col-12 mb-0">
+							<label class="form-label" for="form-repeater-1-1">{{__('adminstaticword.Term')}} :
+								<i class="ti ti-help text-muted ti-xs" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="Searching Parameter Only" data-bs-original-title="Searching Parameter Only" aria-describedby="tooltip587254"></i>
+							</label>
+							<select id="term_id_1" data-id="term_id" data-row="1" name="term_id[{{$course_difficulty_key+1}}]" class="form-select filter_multi select2 select2-hidden-accessible"  data-allow-clear="true" data-next-url="{{route('ajax.getCourseByTermOrUniversityProgram')}}" data-allow-clear="true" data-next-id="course_id_{{$course_difficulty_key+1}}">
+								<option value="">{{__('adminstaticword.Select')}} {{__('adminstaticword.Term')}}</option>
+								@foreach($terms as $term)
+								<option value="{{$term->term_id}}">{{$term->term_name}}</option>
+								@endforeach
+							</select>
+						</div>
+
 	      		<div class="mb-3 col-lg-4 col-xl-4 col-12 mb-0">
-	            <label class="form-label" for="form-repeater-1-1">{{__('adminstaticword.Programs')}} :</label>
-	            <select id="university_program_id_1" data-id="university_program_id" data-row="1" name="university_program_id[{{$course_difficulty_key+1}}]" class="form-select select2 select2-hidden-accessible filter_data"  data-allow-clear="true" data-next-url="{{route('question.getCourseByProgramNew_for_question')}}" data-allow-clear="true" data-next-id="course_id_{{$course_difficulty_key+1}}" data-next-value="{{$course_difficulty_value->courses_id}}">
+	            <label class="form-label" for="form-repeater-1-1">{{__('adminstaticword.Programs')}} :<i class="ti ti-help text-muted ti-xs" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="Searching Parameter Only" data-bs-original-title="Searching Parameter Only" aria-describedby="tooltip587254"></i></label>
+	            <select id="university_program_id_1" data-id="university_program_id" data-row="1" name="university_program_id[{{$course_difficulty_key+1}}]" class="form-select select2 select2-hidden-accessible filter_multi"  data-allow-clear="true" data-next-url="{{route('ajax.getCourseByTermOrUniversityProgram')}}" data-allow-clear="true" data-next-id="course_id_{{$course_difficulty_key+1}}" data-next-value="{{$course_difficulty_value->courses_id}}">
 	              <option value="">{{__('adminstaticword.Select')}} {{__('adminstaticword.Programs')}}</option>
 	              @foreach($university_programs as $program)
 	              <option value="{{$program->university_program_id}}" @if($course_difficulty_value->university_program_id == $program->university_program_id) selected @endif>{{$program->name}}</option>
@@ -63,35 +76,8 @@
 	            </select>
 	          </div>
 
-
-	          	<div class="mb-3 col-lg-4 col-xl-4 col-12 mb-0">
-	            	<label class="form-label" for="form-repeater-1-1">Examination :</label>
-								<select class="form-select examination select2" name="examination[{{$course_difficulty_key+1}}]" data-row="1">
-								<option value="null" selected >Select a {{ __('adminstaticword.Examination')}}</option>
-									@foreach($examination_name_list as $key => $value)
-									<option value="{{$value->examination_name_id }}" @if($course_difficulty_value->examination_name_id == $value->examination_name_id) selected @endif>{{$value->name}}</option>
-									@endforeach
-								</select>
-	          	</div>
-
-
-					{{--		<div class="mb-3 col-lg-4 col-xl-4 col-12 mb-0">
-							<label class="form-label" for="form-repeater-1-1">{{ __('adminstaticword.Semester')}} :</label>
-
-
-							<select class="form-select program_term_id select2" name="program_term_id[{{$course_difficulty_key+1}}]" id="program_{{$course_difficulty_key+1}}" data-row="{{$course_difficulty_key+1}}">
-
-							<option value="" selected >Select a {{ __('adminstaticword.Semester')}}</option>
-
-							@foreach($program_list as $key => $value)
-							<option value="{{$value->program_id.'###'.$value->term_id }}" @if($course_difficulty_value->program_id == $value->program_id) selected @endif>{{$value->name}} - {{$value->t_name}}</option>
-							@endforeach
-
-							</select>
-
-							</div>!--}}
-
-							<div class="mb-3 col-lg-4 col-xl-4 col-12 mb-0 wizerd-input">
+						@if(isset($course_program['course_array']) && $course_program['course_array']->isNotEmpty())	
+						<div class="mb-3 col-lg-4 col-xl-4 col-12 mb-0 wizerd-input">
 								<label class="form-label" for="form-repeater-1-1">{{ __('adminstaticword.Course')}} <span class="text-danger">*</span> :</label>
 								<select class="form-select course_id hierarch_tagging select2" name="courses_id[{{$course_difficulty_key+1}}]" id="course_id_{{$course_difficulty_key+1}}" data-row="{{$course_difficulty_key+1}}" data-placeholder="Select a {{ __('adminstaticword.Course')}}">
 								<option value="">Select a {{ __('adminstaticword.Course')}} </option>
@@ -109,6 +95,56 @@
 								@endif
 								</select>
 							</div>
+
+						@else
+						
+							<div class="mb-3 col-lg-4 col-xl-4 col-12 mb-0 wizerd-input">
+								<label class="form-label" for="form-repeater-1-1">{{ __('adminstaticword.Course')}} <span class="text-danger">*</span> :</label>
+								<select class="form-select course_id hierarch_tagging select2" name="courses_id[{{$course_difficulty_key+1}}]" id="course_id_{{$course_difficulty_key+1}}" data-row="{{$course_difficulty_key+1}}" data-placeholder="Select a {{ __('adminstaticword.Course')}}">
+								<option value="">Select a {{ __('adminstaticword.Course')}} </option>								
+									@if(isset($course_list))
+										@foreach($course_list as $key => $value)
+										<option value="{{$value->id }}" @if($course_difficulty_value->courses_id == $value->id) selected @endif>{{$value->title}}</option>
+										@endforeach
+									@endif
+								</select>
+							</div>
+						
+						@endif
+
+							
+
+
+
+
+	          	<div class="mb-3 col-lg-4 col-xl-4 col-12 mb-0">
+	            	<label class="form-label" for="form-repeater-1-1">Examination :</label>
+								<select class="form-select examination select2" name="examination[{{$course_difficulty_key+1}}]" data-row="1">
+								<option value="null" selected >Select a {{ __('adminstaticword.Examination')}}</option>
+									@foreach($examination_name_list as $key => $value)
+									<option value="{{$value->examination_name_id }}" @if($course_difficulty_value->examination_name_id == $value->examination_name_id) selected @endif>{{$value->name}}</option>
+									@endforeach
+								</select>
+	          	</div>
+
+
+					{{--<div class="mb-3 col-lg-4 col-xl-4 col-12 mb-0">
+							<label class="form-label" for="form-repeater-1-1">{{ __('adminstaticword.Semester')}} :</label>
+
+
+							<select class="form-select program_term_id select2" name="program_term_id[{{$course_difficulty_key+1}}]" id="program_{{$course_difficulty_key+1}}" data-row="{{$course_difficulty_key+1}}">
+
+							<option value="" selected >Select a {{ __('adminstaticword.Semester')}}</option>
+
+							@foreach($program_list as $key => $value)
+							<option value="{{$value->program_id.'###'.$value->term_id }}" @if($course_difficulty_value->program_id == $value->program_id) selected @endif>{{$value->name}} - {{$value->t_name}}</option>
+							@endforeach
+
+							</select>
+
+							</div>!--}}
+
+							
 	      	</div>
 
 			<div id="dynamic_course_Structure_{{$course_difficulty_key+1}}">
@@ -153,6 +189,7 @@
 
 					@endforeach
 
+					@if(permissionCheck(['add_blooms_taxonomy','All Permission']))
           <div class="col-md-4">
             <div class="form-group mb-3">
               <label class="form-label">Bloom's Taxonomy Level :</label>
@@ -163,7 +200,10 @@
               </select>
             </div>	
           </div>
+					@endif
 
+
+					@if(permissionCheck(['add_co','All Permission']))
           <div class="col-md-4">
             <div class="form-group mb-3">
               <label class="form-label">CO :</label>
@@ -174,6 +214,7 @@
               </select>
             </div>	
           </div>
+					@endif
 
 				</div>
 
