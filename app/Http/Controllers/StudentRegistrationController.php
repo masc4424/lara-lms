@@ -102,6 +102,7 @@ class StudentRegistrationController extends Controller
           ->join('adm_trn_term as t', 't.semester_type_id', '=', 'p.semester_type_id')
           ->where('up.university_program_id', $university_program_id)
           ->where('t.is_admission','y')
+          ->where('t.is_active','y')
           ->select('up.university_program_id', 'up.name', DB::raw('MAX(t.term_id) as max_term_id'));
 
           $lest_term_id = $result->first()->max_term_id ? $result->first()->max_term_id : -1;
@@ -147,7 +148,10 @@ class StudentRegistrationController extends Controller
           ->where('ps_pre_sem.university_program_id',$university_program_id);
         })
         ->join('users as u', 'u.id', '=', 'ps.user_id')
-        ->join('adm_trn_term as t', 't.term_id', '=', 'ps.term_id')
+        ->join('adm_trn_term as t', function($join){
+            $join->on('t.term_id','=','ps.term_id')
+                  ->where('t.is_active','y');
+          })
         ->join('adm_mst_university_program as up', 'up.university_program_id', '=', 'ps.university_program_id')
         ->leftJoin('adm_mst_program as p', 'p.program_id', '=', 'ps.program_id')
         ->leftJoin('adm_mst_program as p_', 'p_.program_id', '=', 'ps_pre_sem.program_id');
@@ -298,6 +302,7 @@ class StudentRegistrationController extends Controller
             ->join('adm_trn_term as t', 't.semester_type_id', '=', 'p.semester_type_id')
             ->where('up.university_program_id', $student_program_data->university_program_id)
             ->where('t.is_admission','y')
+            ->where('t.is_active','y')
             ->select('up.university_program_id', 'up.name', DB::raw('MAX(t.term_id) as max_term_id'));
 
             $lest_term_id = $result->first()->max_term_id ? $result->first()->max_term_id : -1;                        
@@ -382,6 +387,7 @@ class StudentRegistrationController extends Controller
     ->join('adm_trn_term as t', 't.semester_type_id', '=', 'p.semester_type_id')
     ->where('up.university_program_id', $university_program_id)
     ->where('t.is_admission','y')
+    ->where('t.is_active','y')
     ->select('up.university_program_id', 'up.name', DB::raw('MAX(t.term_id) as max_term_id'));
 
     $lest_term_id = $result->first()->max_term_id ? $result->first()->max_term_id : -1;

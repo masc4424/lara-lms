@@ -52,6 +52,7 @@ class StudentExport implements FromCollection,WithHeadings,WithEvents
         $terms_arr = DB::table('adm_trn_term as t1')
         ->select('t1.term_name as name')
         ->where('t1.client_id',$client_id)
+        ->where('t1.is_active','y')
         ->pluck('name')->toArray();
 
 

@@ -61,6 +61,7 @@ class RoutineController extends Controller
 
     $class_event = DB::table('adm_tran_routine as routine')
                           ->join('adm_tran_routine_header as routine_head','routine.routine_header_id','routine_head.routine_header_id')
+                          ->join('adm_trn_term as term', 'term.term_id', 'routine_head.term_id')
                           ->join('adm_mst_section as section',function($join) use($parentChildAccount){
                               $join->on('section.section_id','routine.section_id');
                               if(!empty($parentChildAccount))
@@ -76,7 +77,8 @@ class RoutineController extends Controller
                           ->leftJoin('courses','routine.course_id','courses.id')
                           ->leftJoin('adm_tran_venue as v', 'v.venue_id', 'routine.location')
                           ->where('routine_head.is_deleted','n')
-                          ->where('routine.is_active','y');
+                          ->where('routine.is_active','y')
+                          ->where('term.is_active', 'y');
                           if($request->programId)
                           {
                            
@@ -594,7 +596,8 @@ class RoutineController extends Controller
                               }  
                           })
                           ->join('users','users.id','adm_tran_routine_header.user_id')
-                          ->where('adm_tran_routine_header.is_deleted','n');
+                          ->where('adm_tran_routine_header.is_deleted','n')
+                          ->where('t.is_active', 'y');
           if($request->term_id)
           {
             $shedule_list =$shedule_list->where('t.term_id',$request->term_id);

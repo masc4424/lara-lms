@@ -303,7 +303,8 @@ class ProgramController extends Controller
                   ->leftJoin('adm_trn_term as t','courses.term_id','t.term_id')
 
                   ->where('courses.program_id',$program_id)
-                  ->whereIn('courses.academic_struct_id',explode(',',Auth::User()->access_to_academic_struct_id));
+                  ->whereIn('courses.academic_struct_id',explode(',',Auth::User()->access_to_academic_struct_id))
+                  ->where('t.is_active', 'y');
               
 
 

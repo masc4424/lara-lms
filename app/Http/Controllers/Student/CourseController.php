@@ -147,7 +147,11 @@ class CourseController extends Controller
     $courses = DB::table('adm_tran_course_student as course_students')
     ->join('users', 'course_students.user_id', '=', 'users.id')
     ->join('courses', 'course_students.course_id', '=', 'courses.id')
-    ->join('adm_trn_term', 'adm_trn_term.term_id', '=', 'courses.term_id')
+    // ->join('adm_trn_term', 'adm_trn_term.term_id', '=', 'courses.term_id')
+    ->join('adm_trn_term', function($join){
+      $join->on('adm_trn_term.term_id','=','courses.term_id')
+            ->where('adm_trn_term.is_active','y');
+      })
     ->join('adm_mst_university_program_course as upc', 'upc.mst_courses_id', '=', 'courses.mst_courses_id')
     ->join('adm_mst_university_program_course_semester as upcs', 'upcs.university_program_course_id', '=', 'upc.university_program_course_id')
 

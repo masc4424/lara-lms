@@ -33,7 +33,9 @@ class TermsDetailsController extends Controller
 
 		$parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
 
-        $terms = Terms::leftJoin('adm_mst_semester_type as st','st.semester_type_id','adm_trn_term.semester_type_id')->where('adm_trn_term.client_id', '=' , Auth::User()->client_id);
+        $terms = Terms::leftJoin('adm_mst_semester_type as st','st.semester_type_id','adm_trn_term.semester_type_id')
+                  ->where('adm_trn_term.client_id', '=' , Auth::User()->client_id)
+                  ->where('adm_trn_term.is_active', 'y');
 			
 
 						if(!empty($parentChildAccount))
@@ -178,6 +180,7 @@ class TermsDetailsController extends Controller
       ->on('c.program_id', '=', 'p.program_id');
       })
       ->where('t.term_id', $term_id)
+      ->where('t.is_active', 'y')
       ->select('t.term_id', 'p.program_id as semester_id', 'p.name as semester_name', 'upc.university_program_id', 'c.*')
       ->orderBy('p.promote_from_id')
       ->get();
