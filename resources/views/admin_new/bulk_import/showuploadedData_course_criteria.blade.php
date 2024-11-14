@@ -59,7 +59,9 @@
           <tr>
             <th></th>
             <th>{{ __('adminstaticword.Program') }}</th>           
-            <th>{{ __('adminstaticword.Semester') }}</th>
+            <th>No of optional subjects</th>
+            <th>No of compulsory subjects</th>
+            <th>Total subjects</th>
             <th>{{ __('adminstaticword.BulkActionUploadeddataError') }}</th>
             <th class="text-center">{{ __('adminstaticword.Action') }}</th>
           </tr>

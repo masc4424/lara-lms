@@ -6,7 +6,7 @@ var header_code = $('.card-datatable.active').data('header'),
 
 //Datatable
 $(function () {
-  if (dt_ajax_table.length>0) {    
+  if (dt_ajax_table.length>0) {
     var config = {
       url: ajaxUrl,
       language: {
@@ -15,13 +15,141 @@ $(function () {
       data: {
         datatable:true,
         header_code:header_code,
-      },
-      columns: [
+      }
+    }
+    if(header_code=='client_setting'){
+      config.columns = [
+        {data: 'prop_label', name: 'prop_label'},
+        {data: 'prop_value', name: 'prop_value'},
+        {data: 'is_active', name: 'is_active'},
+        {data: 'action', name: 'action', orderable: false, searchable: false, className: "text-center"}
+      ];
+      config.columnDefs= [
+        {
+          targets: 2,
+          render: function (data, type, full, meta) {
+            var $status_number = full['is_active'];
+            var $status = {
+              'y': { title: 'Active', class: ' bg-label-success' },
+              'n': { title: 'Inactive', class: ' bg-label-danger' },
+            };
+            if (typeof $status[$status_number] === 'undefined') {
+              return data;
+            }
+            return (
+              '<span class="badge ' + $status[$status_number].class + '">' + $status[$status_number].title + '</span>'
+            );
+          }
+        },
+        { 
+          targets: 2, 
+          orderable:  false
+        }
+      ]
+    }
+    else if(header_code=='master_setup_faq'){
+      config.columns = [
+        {data: 'name', name: 'name', className: 'text-wrap'},
+        {data: 'category_name', name: 'category_name'},
+        {data: 'users_support', name: 'users_support', orderable: false},
+        {data: 'platforms', name: 'platforms', orderable: false},        
+        {data: 'is_active', name: 'is_active'},
+        {data: 'action', name: 'action', orderable: false, searchable: false, className: "text-center"}
+      ];
+      config.columnDefs= [
+        {
+          targets: 4,
+          render: function (data, type, full, meta) {
+            var $status_number = full['is_active'];
+            var $status = {
+              'y': { title: 'Active', class: ' bg-label-success' },
+              'n': { title: 'Inactive', class: ' bg-label-danger' },
+            };
+            if (typeof $status[$status_number] === 'undefined') {
+              return data;
+            }
+            return (
+              '<span class="badge ' + $status[$status_number].class + '">' + $status[$status_number].title + '</span>'
+            );
+          }
+        },
+        {
+          targets: 2,
+          render: function (data, type, full, meta) {
+            var roles = [];
+
+              if (full['users_support_staff'] == 'y') {
+                roles.push("Staff");
+              }
+              if (full['users_support_teacher'] == 'y') {
+                roles.push("Teacher");
+              }
+              if (full['users_support_students'] == 'y') {
+                roles.push("Student");
+              }
+
+              return roles.join(', ');
+          }
+        },
+        {
+          targets: 3,
+          render: function (data, type, full, meta) {
+            var platforms = [];
+
+              if (full['platforms_website'] == 'y') {
+                platforms.push("Website");
+              }
+              if (full['platforms_mobile'] == 'y') {
+                platforms.push("Mobile");
+              }
+
+              return platforms.join(', ');
+          }
+        },
+        { 
+          targets: 5, 
+          orderable:  false
+        }
+      ]
+    }
+    else if(header_code=='master_setup_po'){
+      config.columns = [
+        {data: 'name', name: 'name', className: 'text-wrap'},
+        {data: 'is_active', name: 'is_active'},
+        {data: 'academic_struct_name', name: 'academic_struct_name', orderable: false}, 
+        {data: 'action', name: 'action', orderable: false, searchable: false, className: "text-center"}
+      ];
+      config.columnDefs= [
+        {
+          targets: 1,
+          render: function (data, type, full, meta) {
+            var $status_number = full['is_active'];
+            var $status = {
+              'y': { title: 'Active', class: ' bg-label-success' },
+              'n': { title: 'Inactive', class: ' bg-label-danger' },
+            };
+            if (typeof $status[$status_number] === 'undefined') {
+              return data;
+            }
+            return (
+              '<span class="badge ' + $status[$status_number].class + '">' + $status[$status_number].title + '</span>'
+            );
+          }
+        },
+        { 
+          targets: 1, 
+          orderable:  false
+        }
+      ]
+    }    
+    else {
+      config.columns = [
         {data: 'name', name: 'name', width: '20%'},
         {data: 'is_active', name: 'is_active', width: '20%'},
         {data: 'action', name: 'action', width: '20%', orderable: false, searchable: false, className: "text-center"}
-      ],
-      columnDefs: [
+      ];
+
+      config.columnDefs= [
         {
           targets: 1,
           render: function (data, type, full, meta) {
@@ -43,8 +171,8 @@ $(function () {
           orderable:  false
         }
       ],
-      order: []
-    };
+      config.order = []
+    }
     loadDT(dt_ajax_table, config);
   }
 

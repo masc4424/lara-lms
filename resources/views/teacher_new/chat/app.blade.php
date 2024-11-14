@@ -113,6 +113,17 @@
 
                             <div class="dropdown-divider"></div>
 
+                            <a id="block_contact" href="javascript:;" class="dropdown-item form-open" data-type="add" data-blocked-user-id="" data-structure="0" data-parent-structure="0" data-title="{{ __('adminstaticword.Block') }} / {{ __('adminstaticword.Unblock') }}">{{ __('adminstaticword.Block') }} this user</a>
+
+
+                            <a id="unblock_contact" href="javascript:;" class="dropdown-item" style="display:none;" data-type="add" data-blocked-user-id="" data-structure="0" data-parent-structure="0" data-title="{{ __('adminstaticword.Block') }} / {{ __('adminstaticword.Unblock') }}">{{ __('adminstaticword.Unblock') }} this user</a>
+
+
+
+
+
+                            <div class="dropdown-divider"></div>
+
                             <a href="javascript:;" class="dropdown-item delete-conversation-dd">Clear Chat</a>
 
                             
@@ -169,7 +180,16 @@
     </div>
 </div>
 </div>
+
+<script>
+var restrictedWords = {!! (SLANGLANGUAGE) !!};
+</script>
+
+
+
 @include(view_teacher.'.chat.layouts.modals')
 @include(view_teacher.'.chat.layouts.footerLinks')
 
 @endsection
+
+

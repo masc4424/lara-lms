@@ -43,6 +43,7 @@
                         <th>{{ __('adminstaticword.Name') }}</th>
                         <th>{{ __('adminstaticword.EmailId') }} </th>
                         <th>{{ __('adminstaticword.Mobile') }}</th>
+                        <th>{{ __('adminstaticword.Email') }} {{ __('adminstaticword.Sent') }}</th>
                        
                       </tr>
                     </thead>

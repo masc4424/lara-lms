@@ -291,16 +291,20 @@
           <td class="text-center">
             
             @if(permissionCheck(['bulkimport_bulk_upload']))
-            <button type="button" class="btn btn-label-primary btn-sm waves-effect waves-light form-open" data-action="{{route('bulkimport.blukImportForm','course_criteria')}}" data-title="Bulk Import - Course Criteria"><i class="ti ti-upload ti-sm"></i> Bulk Upload</button>
+        {{--    <button type="button" class="btn btn-label-primary btn-sm waves-effect waves-light form-open" data-action="{{route('bulkimport.blukImportForm','course_criteria')}}" data-title="Bulk Import - Course Criteria"><i class="ti ti-upload ti-sm"></i> Bulk Upload</button> !--}}
+
+
+        <a type="button" class="btn btn-label-primary btn-sm waves-effect waves-light" href="{{route('bulkimport.CourseCriteriaList')}}" data-title="Bulk Import - Course Criteria"><i class="ti ti-upload ti-sm"></i> Bulk Assign</a>
+
             @endif
 
             @if(permissionCheck(['bulkimport_view_data']))
 
-            <a href="{{route('bulkimport.showimportfiles','course_criteria')}}" class="btn btn-label-success btn-sm waves-effect waves-light"><i class="ti ti-eye ti-sm"></i> View Log</a>
+           {{-- <a href="{{route('bulkimport.showimportfiles','course_criteria')}}" class="btn btn-label-success btn-sm waves-effect waves-light"><i class="ti ti-eye ti-sm"></i> View Log</a> !--}}
             @endif
 
             @if(permissionCheck(['bulkimport_configatation']))
-            <a href="{{route('bulkimport.blukImportConfiguration','course_criteria')}}" class="btn btn-label-warning btn-sm waves-effect waves-light"><i class="ti ti-settings ti-sm"></i> Configuration</a>
+          {{--   <a href="{{route('bulkimport.blukImportConfiguration','course_criteria')}}" class="btn btn-label-warning btn-sm waves-effect waves-light"><i class="ti ti-settings ti-sm"></i> Configuration</a> !--}}
             @endif
 
           </td>

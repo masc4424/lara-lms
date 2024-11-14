@@ -17,7 +17,7 @@
   <!-- Invoice -->
   <div class="col-12 mb-md-0 mb-4">
     <div class="card invoice-preview-card">
-      <div class="card-body">
+      <div class="card-body page-container">
         {!!$row->content!!}
       </div>
     </div>

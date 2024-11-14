@@ -44,39 +44,78 @@
   </div>
 </div>
 
+<div class="row g-2 mb-2">
+  <div class="accordion mt-2" id="accordionExample">
+    <div class="card accordion-item">
+      <h2 class="accordion-header" id="headingTwo">
+        <button
+          type="button"
+          class="accordion-button collapsed"
+          data-bs-toggle="collapse"
+          data-bs-target="#accordionTwo"
+          aria-expanded="true"
+          aria-controls="accordionTwo">
+          {{ __('adminstaticword.Advance') }} {{ __('adminstaticword.Search') }}
+        </button>
+      </h2>
+      <div
+        id="accordionTwo"
+        class="accordion-collapse collapse"
+        aria-labelledby="headingTwo"
+        data-bs-parent="#accordionExample">
+        <div class="accordion-body">
+          <div class="row justify-content-center1">
+
+            <div class="col-md-3 mb-4">
+              <input type="text" name="term_name" id="term_name" value="" placeholder="{{ __('adminstaticword.Term') }}" class="form-control">
+            </div>
+           
+          </div>
+          <div class="justify-content-center mt-3 text-center">
+            <a href="" class="btn btn-label-primary waves-effect">
+              Reset
+            </a>
+            <button type="button" name="search" id="search" class="btn btn-primary waves-effect waves-light m-1">{{ __('adminstaticword.Search') }}</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div class="card">  
     <div class="card-datatable table-responsive">
       <table class="datatables-basic table">
-      <thead class="bg-body bg-label-primary btn-gray">
-        <tr>
-          <!-- <th></th> -->
-          <th>{{ __('adminstaticword.Term') }} {{ __('adminstaticword.id') }}</th>
-          <th>{{ __('adminstaticword.Term') }} {{ __('adminstaticword.Title') }}</th>
-          <th>{{ __('adminstaticword.ExpiresOn') }}</th>
-          <th>{{ __('adminstaticword.Type') }}</th>
-          <th class="text-center">{{ __('adminstaticword.Program') }}</th>
-        </tr>
-      </thead>
-       <tbody>
+        <thead class="bg-body bg-label-primary btn-gray">
+          <tr>
+            <!-- <th></th> -->
+            <th>{{ __('adminstaticword.Term') }} {{ __('adminstaticword.id') }}</th>
+            <th>{{ __('adminstaticword.Term') }} {{ __('adminstaticword.Title') }}</th>
+            <th>{{ __('adminstaticword.ExpiresOn') }}</th>
+            <th>{{ __('adminstaticword.Type') }}</th>
+            <th class="text-center">{{ __('adminstaticword.Program') }}</th>
+          </tr>
+        </thead>
+        <tbody>
 
-        @foreach($term_list as $key => $value)
-        <tr>
-          <td>{{$value->term_serial_id}}</td>
-          <td>{{$value->term_name}}</td>
-          <td>{{$value->expires_on}}</td>
-          <td>{{$value->semester_type}}</td>
-          <td>
-          
-            <a href="{{ route('terms_details.terms_wise_program_details',$value->term_id) }}" class="btn-info"><i class="ti ti-eye me-1"></i></a>
-         
-          </td>
+          @foreach($term_list as $key => $value)
+            <tr>
+              <td>{{$value->term_serial_id}}</td>
+              <td>{{$value->term_name}}</td>
+              <td>{{$value->expires_on}}</td>
+              <td>{{$value->semester_type}}</td>
+              <td>
+              
+                <a href="{{ route('terms_details.terms_wise_program_details',$value->term_id) }}" class="btn-info"><i class="ti ti-eye me-1"></i></a>
+            
+              </td>
 
 
-     
-        </tr>
-       @endforeach 
-       
-      </tbody>
+        
+            </tr>
+          @endforeach 
+        
+        </tbody>
     </table>
   </div>
 </div>

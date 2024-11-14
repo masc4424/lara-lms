@@ -52,6 +52,7 @@ $(function () {
       }
     };
     loadDT(dt_ajax_table, config);
+    loadSelect2();
   }
 
   $(document).on('click', '#search', function() {
@@ -260,8 +261,14 @@ $(function () {
       $(element).removeClass('is-invalid');
     }
   });
-
   // End of bulk upload
+
+  $(document).on('change', '#course_section', function(e) {
+    var sectionRedirectUrl = $(this).val();
+    if (sectionRedirectUrl) {
+      window.location.href = sectionRedirectUrl; // Redirects to the selected route
+    }
+  });
 
   // Handle delete button click
   $(document).on('click', '.delete-btn', function(e) {

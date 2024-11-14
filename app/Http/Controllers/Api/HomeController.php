@@ -161,13 +161,17 @@ class HomeController extends BaseController
 			$limit = $request->has('limit') ? $request->get('limit') : 5;
 			$keyword = NULL;
 			$isComplete = $request->has('isComplete') ? $request->get('isComplete') : 'no';
-      $isForToday = 'yes'; //$request->has('isForToday') ? $request->get('isForToday') : 'no'; As discussed with Abir. code is commented
+      $isForToday = $request->has('isForToday') ? $request->get('isForToday') : 'yes';
 			$result = RoutineModel::getClassDetails(Auth::user()->id, Auth::user()->user_type_mobile, $termId, $semesterId, $programId, $page, $limit, $keyword, $isComplete, $isForToday);
-			$this->data = array();
+      $this->data['today_total_class'] = $result['total_record'];
+      if($result['total_record']==0)
+      {
+        $result = RoutineModel::getClassDetails(Auth::user()->id, Auth::user()->user_type_mobile, $termId, $semesterId, $programId, $page, 3, $keyword, 'no', 'no');
+      }
 			foreach($result['classes'] as $class)
 			{
 				$teacher_image = (!empty($class->teacher_image) && ImageHelper::file_exists_check('profile_img/'.$class->teacher_image)) ? AWS_PATH_SHOW.'/profile_img/'.$class->teacher_image : NULL;
-				$this->data[] = array(
+				$this->data['classes'][] = array(
 					"termId" => (int)$class->term_id,
 					"termName" => $class->term_name,
 					"class_id" => (int)$class->routine_id,
@@ -321,9 +325,12 @@ class HomeController extends BaseController
               }
             }
           }
-
-
-
+          $per_formance = DB::select('call test_student_course_performance_course_id('.(int)$val->id.','.$userId.')');
+          $completion_percentage = "0.0";
+          if(!empty($per_formance) && $per_formance[0]->total_red_performance_percentage)
+          {
+            $completion_percentage = (string)$per_formance[0]->total_red_performance_percentage;
+          }
 					$this->data['courseList'][] = [
             "courses_id" => (int)$val->id,
             "is_elective_course" => $val->is_elective_course,
@@ -341,7 +348,7 @@ class HomeController extends BaseController
             "total_percentage" => (string)$val->total_percentage,
             "content_read_count" => (int)$val->content_read_count,
             "total_read_performance" => (($val->total_read_performance) ? (string)$val->total_read_performance : NULL),
-            "total_read_performance_percentage" => (($val->total_read_performance_percentage) ? (string)$val->total_read_performance_percentage : NULL),
+            "total_read_performance_percentage" => $completion_percentage,
             "preview_image" => $preview_image,
             "teacherDetails" => $teacherDetails,
             "sectionDetails" => $sectionDetails,

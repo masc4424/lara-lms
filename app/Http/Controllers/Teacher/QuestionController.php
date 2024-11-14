@@ -48,6 +48,7 @@ use App\CourseStructureModel;
 use App\RemarkSearchKeyModel;
 use App\CommonModel;
 use App\UniversityProgramModel;
+use App\Terms;
 
 
 
@@ -231,15 +232,16 @@ class QuestionController extends Controller
 
       $this->data['program_list'] = ProgramModel::getActiveTermProgram();
 
-      //$this->data['course_list'] = Course::getInfo();
+      $this->data['terms'] = Terms::getClientTerms();
+      $this->data['course_list'] = Course::getClientCourse();
 
-      $this->data['course_list'] = Course::where('courses.client_id', '=' , Auth::User()->client_id)
+      /*$this->data['course_list'] = Course::where('courses.client_id', '=' , Auth::User()->client_id)
                         ->Join('adm_trn_course_user as cu','cu.course_id','courses.id')
                         ->join('users as u','cu.user_id','u.id')
                         ->where('cu.user_id', Auth::User()->id)
                         ->select(['courses.id', 'courses.title'])
                         ->groupBy('courses.id', 'courses.title')
-                        ->get();
+                        ->get();*/
 
       $this->data['course_difficulty_count'] = 1;
       $this->data['course_difficulty'] = NULL;
@@ -599,7 +601,7 @@ class QuestionController extends Controller
       }
       catch(\Throwable  $e){ 
 
-   
+        //dd($e);
       
         DB::rollback(); 
         return back();
@@ -632,7 +634,12 @@ class QuestionController extends Controller
 
 
       $this->data['question_difficulty_option'] = QuestionDifficultyModel::getInfo();
-      $this->data['course_list'] = Course::getInfo();
+
+      $this->data['terms'] = Terms::getClientTerms();
+      $this->data['course_list'] = Course::getClientCourse();
+
+
+      //$this->data['course_list'] = Course::getInfo();
       $this->data['course_difficulty_count'] = QuestionTaggingModel::where('question_id',$question_id)->count();
 
       $this->data['course_difficulty'] = QuestionTaggingModel::join('courses as c','c.id','adm_tran_question_tagging.courses_id')->where('question_id',$question_id)->select('c.program_id','adm_tran_question_tagging.*')->get();
@@ -915,7 +922,7 @@ class QuestionController extends Controller
         $examination_array = $request->input('examination');
         $question_categories_array = $request->input('question_categories');
        
-
+        //dd($examination_array);
         $saveoptData = array();
         $is_difficalty_level = 0;
         foreach ($courses_id_array as $key => $value) {
@@ -997,7 +1004,7 @@ class QuestionController extends Controller
         //return true;
       }
       catch(\Throwable  $e){ 
-      
+        //dd($e);
         DB::rollback(); 
         return back();
       }
