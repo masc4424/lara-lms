@@ -429,6 +429,11 @@ class ExamSetupController extends Controller
                     $btn .=   '<div class="dropdown-divider"></div>
                               <a href="'.route("exam_setup.resultProcess",$row->examination_id).'" class="text-warning dropdown-item">Result Process</button></a>';
                   }
+                  else
+                  {
+                    $btn .=   '<div class="dropdown-divider"></div>
+                              <a href="javascript:void(0)" data-action="'.route("exam_setup.resultReProcess",$row->examination_id).'" data-title="'.$row->name.'" data-examination-id="'.$row->examination_id.'" class="text-warning dropdown-item result-reprocess">Result Re-Process</button></a>';
+                  }
 
                   if($row->result_process_status=='c')
                   {
@@ -6313,23 +6318,46 @@ ON
 
 
   public function showMailView(Request $request,$examination_id)
-{
-  $user_type = 'student';
-        $fname = 'Student';
-        $resetUrl = route('emailsolutionview.user_check',$examination_id);
-        $mail_data = [
-          'fname' => $fname,
-          'user_type' => $user_type,
-          'client_name'=> "AIS",
-          'action' => 'bulk',
-          'resetUrl' => $resetUrl
-        ];
-    // Create an instance of the Mailable
-    $mailable = new StudentViewSolutionOnboard($mail_data);
+  {
+    $user_type = 'student';
+          $fname = 'Student';
+          $resetUrl = route('emailsolutionview.user_check',$examination_id);
+          $mail_data = [
+            'fname' => $fname,
+            'user_type' => $user_type,
+            'client_name'=> "AIS",
+            'action' => 'bulk',
+            'resetUrl' => $resetUrl
+          ];
+      // Create an instance of the Mailable
+      $mailable = new StudentViewSolutionOnboard($mail_data);
 
-    // Render the view and return it as a response
-    return response($mailable->render());
-}
+      // Render the view and return it as a response
+      return response($mailable->render());
+  }
+  public function resultReProcess(Request $request,$examination_id)
+  {
+    if($request->ajax()) {
+      DB::beginTransaction();
+      try {
+          ExaminationResultDetailsModel::where('examination_id',$examination_id)->delete();
+
+          DB::statement("update adm_tran_assign_exam_student as aes  set aes.is_result_publish = 'n' WHERE  aes.examination_id ='".$examination_id."'");
+
+          DB::statement("update  adm_tran_examination  set result_process_status = 'p' WHERE  examination_id ='".$examination_id."'");
+
+          ExaminationResultDetailsModel::prepare_exam_result($examination_id);
+
+          DB::commit();
+          return \Response::json(['status' => 'true', 'success'=> 'Result Process', 'success_details'=> 'Result reprocess status successfully.']);
+      }   
+      catch(Exception $e) {   
+          DB::rollback(); 
+          return back();
+      }
+    }
+
+  }
 
   
 
