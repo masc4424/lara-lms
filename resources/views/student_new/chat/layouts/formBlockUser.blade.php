@@ -7,15 +7,18 @@
 
 
       <div class="col-md-6 fv-plugins-icon-container">
-          <label class="form-label">Block User :</label>
+          
           <div class="d-flex">
+
+            @if(!empty($block_user->block_type))
             <div class="form-check custom me-3">
               <input type="radio" id="block_user_no" name="block_type" class="form-check-input" value="n" @if(!empty($block_user->block_type)) {{ $block_user->block_type === 'n' ? 'checked' : '' }} @endif>
               <label class="form-check-label" for="formValidationGender">No</label>
             </div>
-            
+            @endif
+
             <div class="form-check custom">
-              <input type="radio" id="block_user_yes" name="block_type" class="form-check-input" value="y" @if(!empty($block_user->block_type)) {{ $block_user->block_type === 'y' ? 'checked' : '' }} @endif>
+              <input type="radio" id="block_user_yes" name="block_type" class="form-check-input" value="y" checked>
               <label class="form-check-label" for="formValidationGender2">Yes</label>
             </div>
           </div>

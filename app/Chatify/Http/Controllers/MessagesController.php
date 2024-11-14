@@ -86,6 +86,18 @@ class MessagesController extends Controller
             $userAvatar = $fetch->user_img;
         }
 
+        $block_user = ChatBlockUserModel::where('blocker_id',Auth::User()->id)
+                                    ->where('blocked_id',$request['id'])->first();
+
+        if(isset($block_user))
+        {
+            $block_user = 'y';
+        }
+        else
+        {   
+            $block_user = 'n';
+        }
+
         $chat_block_user = ChatBlockUserModel::where('blocker_id', Auth::user()->id)->where('blocked_id', $request['id'])->where('client_id', Auth::user()->client_id)->first();
 
         if(isset($chat_block_user))
@@ -116,7 +128,8 @@ class MessagesController extends Controller
             'full_name' => $fetch->full_name,
             'prifile_type' => $account_role,
             'user_block_by_you' => $user_block_by_you,
-            'reason_for_block' => $reason_for_block
+            'reason_for_block' => $reason_for_block,
+            'block_user' => $block_user
         ]);
     }
 
@@ -228,11 +241,27 @@ class MessagesController extends Controller
         $messages = $query->paginate($request->per_page ?? $this->perPage);
         $totalMessages = $messages->total();
         $lastPage = $messages->lastPage();
+
+
+        $block_user = ChatBlockUserModel::where('blocker_id',Auth::User()->id)
+                                    ->where('blocked_id',$request['id'])->first();
+
+        if(isset($block_user))
+        {
+            $block_user = 'y';
+        }
+        else
+        {   
+            $block_user = 'n';
+        }
+        
+
+
         $response = [
             'total' => $totalMessages,
             'last_page' => $lastPage,
             'last_message_id' => collect($messages->items())->last()->id ?? null,
-            'messages' => '',
+            'messages' => ''
         ];
 
         // if there is no messages yet.
@@ -570,8 +599,17 @@ class MessagesController extends Controller
 
         $this->data['block_user'] = $block_user;
 
+        if(isset($block_user))
+        {
+            $user_blocked = 'y';
+        }
+        else
+        {
+            $user_blocked = 'n';
+        }
+
         $formHtml = view(view_admin.'.chat.layouts.formBlockUser', $this->data)->render();
-        return \Response::json(['html'=>$formHtml, 'action'=>route('chat.update_block_user',$request->blocked_user_id)]);
+        return \Response::json(['html'=>$formHtml, 'action'=>route('chat.update_block_user',$request->blocked_user_id), 'user_blocked'=>$user_blocked]);
     }
 
     public function update_block_user(Request $request, $blocked_user_id)
@@ -670,6 +708,31 @@ class MessagesController extends Controller
                 'message' => $msg,
                 'block_type' => $request->block_type,
                 'reason_for_block' => $reason_for_block
+            ], 200);
+        }
+    }
+
+
+
+    public function unblock_user(Request $request, $blocked_user_id)
+    {
+        $data = ChatBlockUserModel::where('blocker_id',Auth::User()->id)
+                                    ->where('blocked_id',$blocked_user_id)->first();
+        if(isset($data))
+        {       
+            $data->delete();
+            DB::commit();
+
+            $success = 1;
+            $msg = "Unblock successfully.";
+            $error = 0;
+            $reason_for_block = '';
+           
+            return Response::json([
+                'status' => $success ? 1 : 0,
+                'error' => $error ? 1 : 0,
+                'message' => $msg,
+                'reason_for_block' => ''
             ], 200);
         }
     }
