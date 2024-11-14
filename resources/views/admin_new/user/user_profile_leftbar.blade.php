@@ -24,19 +24,19 @@
             <i class="ti ti-stack-2 ti-md"></i>
           </div>
         </div>
-        <div class="gap-0 d-flex flex-column">
+        <div class="gap-0 d-flex flex-column user-profile-details">
           <p class="mb-0 fw-medium">{{$row->program_name}}</p>
           <small>{{$row->semester_name}}</small>
         </div>
       </div>
       @endif
-      <div class="d-flex align-items-center gap-2">
+      <div class="d-flex align-items-center gap-2 mb-3">
         <div class="avatar">
           <div class="avatar-initial rounded bg-label-primary">
             <i class="ti ti-briefcase ti-md"></i>
           </div>
         </div>
-        <div class="gap-0 d-flex flex-column">
+        <div class="gap-0 d-flex flex-column user-profile-details">
           <p class="mb-0 fw-medium"> {{ ($row->suppot_user_type=='c') ? __('adminstaticword.Client') : $row->account_name}}</p>
           <small>{{ ($row->suppot_user_type=='c') ? __('adminstaticword.Administrator') : $roles}}</small>
         </div>
