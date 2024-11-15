@@ -6344,7 +6344,7 @@ ON
 
           DB::statement("update adm_tran_assign_exam_student as aes  set aes.is_result_publish = 'n' WHERE  aes.examination_id ='".$examination_id."'");
 
-          DB::statement("update  adm_tran_examination  set result_process_status = 'p' WHERE  examination_id ='".$examination_id."'");
+         // DB::statement("update  adm_tran_examination  set result_process_status = 'p' WHERE  examination_id ='".$examination_id."'");
 
           ExaminationResultDetailsModel::prepare_exam_result($examination_id);
 
