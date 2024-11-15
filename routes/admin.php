@@ -1846,6 +1846,8 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
 
     Route::any('/chat/user/updateBlockUser/{blocked_user_id}','\App\Chatify\Http\Controllers\MessagesController@update_block_user')->name('chat.update_block_user');
 
+    Route::any('/chat/user/updateBlockUserUnblock/{blocked_user_id}','\App\Chatify\Http\Controllers\MessagesController@unblock_user')->name('chat.unblock_user');
+
 });
 
 
