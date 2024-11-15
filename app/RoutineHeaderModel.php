@@ -78,7 +78,8 @@ class RoutineHeaderModel extends Model
           ,t1.description
           ,t1.client_id
           ,date_add(start_date, interval (t2.id-1) day) as dt
-          ,t1.start_time
+        
+          ,DATE_ADD(t1.start_time,INTERVAL 1 MINUTE) as start_time
           ,t1.end_time
           ,t1.created_by
           ,case when WEEKDAY(date_add(start_date, interval (t2.id-1) day)) = 6 and t1.sun = 'y' then 1
@@ -97,10 +98,7 @@ class RoutineHeaderModel extends Model
       );
 
 
-
-
-
-
+   
       
 
         $result = DB::select("
@@ -114,6 +112,9 @@ class RoutineHeaderModel extends Model
             AND (rh.start_time <= r.end_time AND rh.end_time >= r.start_time)
             AND (
             rh.user_id = r.user_id or (rh.program_id = r.program_id and rh.course_id=r.course_id and rh.section_id = r.section_id))
+
+            JOIN adm_tran_routine_header as rh_ on rh_.routine_header_id = r.routine_header_id and rh_.is_deleted = 'n'
+            
 
             WHERE
             rh.routine_header_id = $routineInsertId

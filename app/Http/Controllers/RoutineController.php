@@ -277,6 +277,7 @@ class RoutineController extends Controller
           $saveData['sat']='y';
         }
         $routineInsertId = RoutineHeaderModel::insertGetId($saveData);
+    
 
 
         /* Check  if any confict routine */
@@ -312,6 +313,8 @@ class RoutineController extends Controller
           }
 
           DB::commit();
+
+
           $update_sataus = $this->CreateRoutineByInsertId($routineInsertId);
 
 
