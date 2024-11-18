@@ -466,7 +466,7 @@ $(document).on('submit', '.form-delete', function(event) {
       globalTemplateId = $(this).data('parent-template-id'),
       globalStructId = $(this).data('parent-structure');
   Swal.fire({
-    title: 'Are you sure you want to delete '+termText+' ?',
+    title: 'Are you sure you want to delete '+termText+'?',
     icon: 'warning',
     showCancelButton: true,
     confirmButtonText: 'Yes',
