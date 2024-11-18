@@ -667,7 +667,7 @@ class RoutineController extends Controller
                               <div class="dropdown-divider"></div>';
                             }
                             if(permissionCheck(['admin_routine_delete', 'All Permission'])) {
-                              $btn .= '<form class="form-delete" id="form_delete_'.$row->routine_header_id.'" data-title="'.$row->routine_header_id.'" action="'.route("routine.routeScheduleDelete",$row->routine_header_id).'" method="post">
+                              $btn .= '<form class="form-delete" id="form_delete_'.$row->routine_header_id.'" data-title="this class" action="'.route("routine.routeScheduleDelete",$row->routine_header_id).'" method="post">
                                 '.csrf_field().'
                                 <button type="submit" class="dropdown-item text-danger">Delete</button>
                                 </form>';
