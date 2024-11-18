@@ -42,10 +42,14 @@ class AnnouncementController extends BaseController
 					$attachmentType = pathinfo(basename($result->announcement_file), PATHINFO_EXTENSION);
 				}
 				$this->data['lists'][] = array(
+					"announcements_id" => $result->announcements_id,
+					"course_name" => $result->course_name,
 					"title" => $result->name,
 					"content"		=> $result->description,
 					'attachment' => $attachment,
-					'attachmentType' => $attachmentType
+					'attachmentType' => $attachmentType,
+					'is_read' => $result->is_seen == null ? 'n' : 'y',
+					'expires_on' => date('d-m-Y', strtotime($result->expires_on))
 				);
 			}
 			return $this->sendResponse($this->data,'', 'array');

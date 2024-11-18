@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use DB;
 use App\CommonModel;
 use Auth;
+use Carbon;
 
 class AnnouncementModel extends Model
 {
@@ -71,10 +72,12 @@ class AnnouncementModel extends Model
           ->leftJoin('adm_mst_section AS s', 's.section_id', '=', 'a.section_id')
           ->leftJoin('adm_mst_program AS p', 'p.program_id', '=', 'a.program_id')
           ->leftJoin('adm_mst_university_program AS up', 'up.university_program_id', '=', 'a.university_program_id')
+          ->leftJoin('adm_trn_announcements_users AS au', 'au.announcements_id', '=', 'a.announcements_id')
           ->whereNull('section.announcements_id')
           ->whereNull('course_.announcements_id')
           ->whereNull('program_.announcements_id')
-          ->where('a.client_id', Auth::user()->client_id);
+          ->where('a.client_id', Auth::user()->client_id)
+          ->where('a.expires_on', '>=', date('Y-m-d'));
           if(!empty($courseId)){
             $results = $results->where('a.course_id', $courseId);
           }
@@ -84,7 +87,7 @@ class AnnouncementModel extends Model
                 $con->whereIn('a.academic_struct_id',$parentChildAccount)->orWhereNull('a.academic_struct_id');
               });
           }
-          $results = $results->select(['a.announcements_id', 'a.name', 'a.description', 'a.announcement_file','u.full_name as created_by']);
+          $results = $results->select(['a.announcements_id', 'a.name', 'a.description', 'a.announcement_file','u.full_name as created_by','au.is_seen','c.title as course_name','a.expires_on']);
           $result['total_record'] = $results->count();
           $data = $results->limit($limit)->offset(($page - 1) * $limit);
           $result['announcements'] = $data->get();
@@ -99,7 +102,7 @@ class AnnouncementModel extends Model
                   $join->on('cu.course_id', '=', 'a.course_id')
                       ->on('cu.section_id', '=', 'a.section_id')
                       ->where('cu.user_id', '=', $user_id);
-              })
+                })
               ->whereNotNull('a.section_id')
               ->whereNull('cu.course_user_id')
               ->select('a.announcements_id');
@@ -147,14 +150,16 @@ class AnnouncementModel extends Model
                         ->leftJoin('adm_mst_section AS s', 's.section_id', '=', 'a.section_id')
                         ->leftJoin('adm_mst_program AS p', 'p.program_id', '=', 'a.program_id')
                         ->leftJoin('adm_mst_university_program AS up', 'up.university_program_id', '=', 'a.university_program_id')
+                        ->leftJoin('adm_trn_announcements_users AS au', 'au.announcements_id', '=', 'a.announcements_id')
                         ->whereNull('section.announcements_id')
                         ->whereNull('course_.announcements_id')
                         ->whereNull('program_.announcements_id')
-                        ->where('a.client_id', AUth::user()->client_id);
+                        ->where('a.client_id', AUth::user()->client_id)
+                        ->where('a.expires_on', '>=', date('Y-m-d'));
           if(!empty($courseId)){
             $results = $results->where('a.course_id', $courseId);
           }
-          $results = $results->select(['a.announcements_id', 'a.name', 'a.description', 'a.announcement_file','u.full_name as created_by']);
+          $results = $results->select(['a.announcements_id', 'a.name', 'a.description', 'a.announcement_file','u.full_name as created_by','au.is_seen','c.title as course_name','a.expires_on']);
           $result['total_record'] = $results->count();
           $data = $results->limit($limit)->offset(($page - 1) * $limit);
           $result['announcements'] = $data->get();
