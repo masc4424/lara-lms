@@ -126,7 +126,7 @@
                       </h2>
                       
                       <div id="accordionOne_{{$key}}" class="accordion-collapse collapse @if ($counter == 1) show @else  @endif" data-bs-parent="#accordionExample" style="">
-                        <div class="accordion-body">
+                        <div class="accordion-body  table-responsive">
 
                           <div class="col-12">
                             <div class="d-flex align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
