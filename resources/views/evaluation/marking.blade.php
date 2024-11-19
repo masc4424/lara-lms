@@ -171,15 +171,37 @@
               </div>
             </div>
           </div>
-          @else
-          <div class="subjective-response p-4">
-            @foreach($questions as $key=>$value)
-            <div class="scroll-sec">
-              <h5>Answer of Question {!! $value->label_text !!} :</h5>
-              <p>{!! $value->desc_ans1 !!}</p>
-            </div>
-            @endforeach                      
+          @elseif($ppt_file || $docx_file || $xlsx_file)
+          <div class="file-display-container text-center" style="margin-top:117px; margin-bottom:117px;">
+            @if($ppt_file)
+              <div class="file-icon-container">
+                  <i class="fa-solid fa-file-powerpoint fa-5x text-warning"></i>
+              </div>
+              {{-- <p class="file-name">PowerPoint File</p> --}}
+              <a href="{{ $ppt_file }}" class="btn btn-primary mt-2" download><i class="fa-solid fa-download me-1"></i>Download File</a>
+            @elseif($docx_file)
+              <div class="file-icon-container">
+                  <i class="fa-solid fa-file-word fa-5x text-primary"></i>
+              </div>
+              {{-- <p class="file-name">Word Document</p> --}}
+              <a href="{{ $docx_file }}" class="btn btn-primary mt-2" download><i class="fa-solid fa-download me-1"></i>Download File</a>
+            @elseif($xlsx_file)
+              <div class="file-icon-container">
+                  <i class="fa-solid fa-file-excel fa-5x text-success"></i>
+              </div>
+              {{-- <p class="file-name">Excel File</p> --}}
+              <a href="{{ $xlsx_file }}" class="btn btn-primary mt-2" download><i class="fa-solid fa-download me-1"></i>Download File</a>
+            @endif
           </div>
+          @else
+            <div class="subjective-response p-4">
+              @foreach($questions as $key=>$value)
+              <div class="scroll-sec">
+                <h5>Answer of Question {!! $value->label_text !!} :</h5>
+                <p>{!! $value->desc_ans1 !!}</p>
+              </div>
+              @endforeach                      
+            </div>
           @endif
         </div>
         <div class="tab-pane fade py-5" id="navs-pills-justified-profile" role="tabpanel">
