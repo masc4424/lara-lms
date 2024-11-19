@@ -111,6 +111,9 @@ Route::prefix('arivoo')->group(function (){
 		// Notification Status update //
 		Route::any('changeNotificationStatus', 'Api\NotificationController@changeNotificationStatus');
 
+		// Announcement Status update //
+		Route::any('changeAnnouncementStatus', 'Api\AnnouncementController@changeAnnouncementStatus');
+
 
 	});
 
