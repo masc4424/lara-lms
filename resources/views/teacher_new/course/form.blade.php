@@ -191,4 +191,20 @@ $(document).on('click', '.img-upload', function() {
 })
 </script>
 <script src='{{asset(theme."assets/page/teacher/".$custom_js."?v=".time())}}'></script>
+<script type="text/javascript">
+var studentViewUrl = "{{route('teacher_student_view.course.content',$row->id)}}";
+$(document).on('click', '.student_view', function() {
+  var section_id = $("#section_id").val();
+  if(typeof section_id !== 'undefined' && section_id !== "")
+  {
+    var newurl = studentViewUrl + '/' + section_id;
+    window.location.href = newurl;
+  }
+  else
+  {
+    var newurl = studentViewUrl;
+    window.location.href = newurl;
+  }
+});
+</script>
 @endsection

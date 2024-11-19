@@ -347,7 +347,7 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
         /*Student*/
         Route::prefix('user-student')->group(function (){
           Route::get('/','StudentController@index')->name('student.index');
-          Route::any('/create','StudentConassign-questionSelectiontroller@create')->name('student.create');
+          Route::any('/create','StudentController@create')->name('student.create');
           Route::post('/insertstudent','StudentController@store')->name('student.store');
           Route::any('edit/{id}','StudentController@edit')->name('student.edit');
           Route::any('procedurePasswordChange/{lock_id}','StudentController@procedurePasswordChange')->name('student.procedurePasswordChange'); 
@@ -1810,7 +1810,7 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
 
         Route::post('/change-status','NotificationPanelController@change_status')->name('notification.change_status');
 
-        Route::post('/notification_delete/{id}','NotificationPanelController@notification_delete')->name('notification.notification_delete');
+        Route::post('/notification_delete/{notification_user_id}','NotificationPanelController@notification_delete')->name('notification.notification_delete');
 
 
     });
