@@ -10,7 +10,8 @@ use Carbon;
 
 class AnnouncementModel extends Model
 {
-    protected $table = 'courses';
+    //protected $table = 'courses';
+    protected $table = 'adm_tran_announcements';
 
   
     public static function getAnnouncements($user_id, $user_type='s', $courseId=NULL, $page, $limit)
