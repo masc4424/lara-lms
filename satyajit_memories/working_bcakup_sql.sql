@@ -1,148 +1,54 @@
-BEGIN
- SELECT
-    @total_exam := count(sd.ra_pa_schedule_details_id) 
+/*SELECT
+    `u`.`full_name`,
+    `u`.`email`,
+    `ps`.`program_student_id`,
+    `ps`.`user_id`,
+    `ps`.`term_id`,
+    `ps`.`program_id`,
+    `cs`.`course_id`,
+    `t1`.`number_of_core_course`,
+    `t1`.`number_of_elective_course`,
+    `t1`.`get_course`,
+    `t1`.`get_number_of_electriv`,
+    `t1`.`get_number_of_core`
 FROM
-    adm_tran_rapa_schedule_details as sd
- 
-    JOIN  adm_mst_examination_configuration as ec on ec.rapa_schedule_details_id = sd.ra_pa_schedule_details_id
- 
-    JOIN  adm_tran_examination as e on e.exam_configuration_id = ec.examination_configuration_id
-WHERE
-    sd.ra_pa_schedule_details_id = var_ra_pa_schedule_details_id;
-
-drop table if exists temp_assign_exam_student;
- 
-create temporary table if not exists temp_assign_exam_student
- 
-as   
- 
-SELECT t1.examination_id
-,t2.student_id 
-,t1.client_id
-,t1.created_by
-from
-(
-SELECT
- 
-    s.`rapa_schedule_id`
- 
-    ,sd.ra_pa_schedule_details_id
- 
-    ,sd.rpa_ra_type
- 
-    ,sd.rapa_exam_type_id
- 
-    ,ret.name
-    ,ec.examination_configuration_id
-    ,e.examination_id
-    ,if(@sl_=0,@sl_:=1,@sl_:=@sl_+1) as sl
-    ,e.client_id
-    ,e.created_by
- 
-FROM
- 
-    `adm_tran_rapa_schedule` AS s
- 
-    JOIN  adm_tran_rapa_schedule_details as sd on sd.rapa_schedule_id = s.rapa_schedule_id
- 
-    JOIN adm_mst_rapa_exam_type as ret on ret.rapa_exam_type_id = sd.rapa_exam_type_id
- 
-    JOIN  adm_mst_examination_configuration as ec on ec.rapa_schedule_details_id = sd.ra_pa_schedule_details_id
- 
-    JOIN  adm_tran_examination as e on e.exam_configuration_id = ec.examination_configuration_id
-    join (SELECT @sl_ :=0) as v
- 
-WHERE
- 
-    sd.ra_pa_schedule_details_id = var_ra_pa_schedule_details_id
-    ) as t1 
-    JOIN 
-    (
-        SELECT
-        s.`rapa_schedule_id`
-        ,sd.ra_pa_schedule_details_id
-        ,sds.student_id
-        ,if(@sl=0 || @sl> @total_exam-1,@sl:=1,@sl:=@sl+1) as sl
- 
-        FROM
-        `adm_tran_rapa_schedule` AS s
-        JOIN  adm_tran_rapa_schedule_details as sd on sd.rapa_schedule_id = s.rapa_schedule_id
-        JOIN adm_tran_rapa_schedule_details_student as sds on sds.ra_pa_schedule_details_id = sd.ra_pa_schedule_details_id
-        JOIN (SELECT @sl:=0) as v
-        WHERE
-        sd.ra_pa_schedule_details_id = var_ra_pa_schedule_details_id
-    ) as t2 on t2.ra_pa_schedule_details_id = t1.ra_pa_schedule_details_id and t1.sl=t2.sl
-    ORDER by t1.examination_id;
- 
- 
-    /*indexing exam time*/
-    drop table if exists temp_exam_time;
- 
-    create temporary table if not exists temp_exam_time
- 
-    as
- 
+    `adm_tran_program_student` AS `ps`
+INNER JOIN `users` AS `u`
+ON
+    `u`.`id` = `ps`.`user_id`
+INNER JOIN `adm_tran_course_student` AS `cs`
+ON
+    `cs`.`user_id` = `ps`.`user_id` AND `cs`.`term_id` = `ps`.`term_id`
+INNER JOIN(*/
     SELECT
- 
-    sd.ra_pa_schedule_details_id
-    ,e.examination_id
-    ,sdet.rapa_schedule_details_exam_time_id
-    ,if(@exam_id = e.examination_id,@sl:=@sl+1,@sl:=1) as sl
-    ,@exam_id := e.examination_id as _examination_id
- 
+        `ps`.`program_student_id`,
+        `cc`.`number_of_core_course`,
+        `cc`.`number_of_elective_course`,
+        COUNT(cs.course_student_id) AS get_course,
+        SUM(
+            IF(c.is_elective_course = "y", 1, 0)
+        ) AS get_number_of_electriv,
+        SUM(
+            IF(c.is_elective_course = "n", 1, 0)
+        ) AS get_number_of_core
     FROM
-    adm_tran_rapa_schedule_details as sd
-    JOIN  adm_mst_examination_configuration as ec on ec.rapa_schedule_details_id = sd.ra_pa_schedule_details_id
-    JOIN  adm_tran_examination as e on e.exam_configuration_id = ec.examination_configuration_id
-    JOIN adm_tran_rapa_schedule_details_exam_time as sdet ON sdet.examination_id = e.examination_id
-    JOIN (SELECT @sl:=0,@exam_id:=0) as v 
+        `adm_tran_program_student` AS `ps`
+    INNER JOIN `users` AS `u`
+    ON
+        `u`.`id` = `ps`.`user_id`
+    INNER JOIN `adm_tran_course_criteria` AS `cc`
+    ON
+        `cc`.`program_id` = `ps`.`program_id` AND `cc`.`university_program_id` = `ps`.`university_program_id`
+    INNER JOIN `adm_tran_course_student` AS `cs`
+    ON
+        `cs`.`user_id` = `ps`.`user_id` AND `cs`.`term_id` = `ps`.`term_id`
+    INNER JOIN `courses` AS `c`
+    ON
+        `c`.`id` = `cs`.`course_id`
     WHERE
-    sd.ra_pa_schedule_details_id = var_ra_pa_schedule_details_id;
- 
- 
-    /*Student timing indexing*/
- 
-    drop table if exists temp_sti;
- 
-    create temporary table if not exists temp_sti
- 
-    as
- 
-    
-    select t.examination_id,t.student_id,t.client_id
-    ,t.created_by
-    ,if(@exam_id = t.examination_id && @sl<mt.max_st,@sl:=@sl+1,@sl:=1) as sl
-    ,@exam_id := t.examination_id  as _examination_id
-    from temp_assign_exam_student as t
-    JOIN (select @sl:=0,@exam_id:=0) as v
-    left JOIN(
- 
-    SELECT t1.examination_id,max(t1.sl) as max_st
-    from temp_exam_time as t1 
-    GROUP by t1.examination_id
- 
-    ) as mt on mt.examination_id = t.examination_id;
- 
- 
-    
- 
-   
- 
- 
- 
- 
-    
-    INSERT INTO `adm_tran_assign_exam_student`
-    ( `examination_id`, `student_id`, `client_id`, `created_by`,rapa_schedule_details_exam_time_id)
-
-    select t.examination_id,t.student_id,t.client_id
-    ,t.created_by,et.rapa_schedule_details_exam_time_id 
-    from temp_sti as t
-    left JOIN temp_exam_time as et on et.examination_id=t.examination_id 
-        and et.sl = t.sl
-    left JOIN adm_tran_assign_exam_student as es 
-     on t.examination_id = es.examination_id
-     and t.student_id = es.student_id
-     where es.assign_exam_student_id is null;
- 
-END
+        `ps`.`university_program_id` = 156 AND `ps`.`term_id` = 7
+    GROUP BY
+        `ps`.`program_student_id`
+/*) AS `t1`
+ON
+    `t1`.`program_student_id` = `ps`.`program_student_id`*/;
