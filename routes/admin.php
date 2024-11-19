@@ -1810,7 +1810,7 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
 
         Route::post('/change-status','NotificationPanelController@change_status')->name('notification.change_status');
 
-        Route::post('/notification_delete/{id}','NotificationPanelController@notification_delete')->name('notification.notification_delete');
+        Route::post('/notification_delete/{notification_user_id}','NotificationPanelController@notification_delete')->name('notification.notification_delete');
 
 
     });
