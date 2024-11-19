@@ -83,18 +83,18 @@
 				</div>
 			</div>
 			<div class="card-body">
-				<div class="exam_instruction_container card-text">
+				<div class="exam_instruction_container card-text" style="height:377px">
 					@include('front.assignment_instruction_popup', [$exam_session])
 				</div>
 				<div class="exam-action-btn fixed-footer-button-group mt-3 bg-default">
 					<div class="row pb-2">
 						<div class="col-md-9 col-sm-12">
-						<a href="{{$exam_session['route_exam']}}" class="btn btn-custom-primary btn-question-action mr-1"><i class="fa fa-sign-out fa-rotate-180 mr-1"></i> Leave Assignment</a>
+						<a href="{{$exam_session['route_exam']}}" class="btn btn-custom-primary btn-question-action-4 mr-1"><i class="fa fa-sign-out fa-rotate-180 mr-1"></i> Leave Assignment</a>
 						</div>
 						<div class="col-md-3 text-md-right">
 							<form class="process-examination" name="process_examination" method="post" action="{{Route('myexams.processing')}}">
 								{{ csrf_field() }}
-								<button type="submit" name="processed_examination" class="btn btn-primary btn-question-action" title="search">Start Assignment <i class="fa fa-chevron-right ml-2"></i></button>
+								<button type="submit" name="processed_examination" class="btn btn-primary btn-question-action-4" title="search">Start Assignment <i class="fa fa-chevron-right ml-2"></i></button>
 							</form>
 						</div>
 					</div>

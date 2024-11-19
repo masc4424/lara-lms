@@ -48,7 +48,20 @@ onlineExam = new function() {
     const hours = Math.floor((totalSeconds % (24 * 3600)) / 3600);
     const minutes = Math.floor((totalSeconds % 3600) / 60);
     const seconds = totalSeconds % 60;
-    return `${days}d ${hours}h ${minutes}m ${seconds}s`;
+    var timerHtml = '';
+    if(days>0) {
+      timerHtml = days+'d ';
+    }
+    if(days>0 || hours>0) {
+      timerHtml += hours+ 'h ';
+    }
+    if(days>0 || hours>0 || minutes>0) {
+      timerHtml += minutes+ 'm ';
+    }
+    if(days>0 || hours>0 || minutes>0 || seconds>0) {
+      timerHtml += seconds+ 's';
+    }
+    return timerHtml;
   }
 
   this.initExam = function () {

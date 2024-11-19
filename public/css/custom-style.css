@@ -1471,7 +1471,6 @@ img {
 	flex-direction: column;
 	padding: 0px 0 0px 32px;
 	border-left: 2px solid var(--c-grey-200);
-	font-size: 1.125rem;
 }
 
 .timeline-item {
@@ -1537,7 +1536,6 @@ img {
 	display: flex;
 	padding-top: 6px;
 	gap: 8px;
-	color: var(--c-grey-400);
 
 	img {
 		flex-shrink: 0;

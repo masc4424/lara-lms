@@ -4,10 +4,10 @@
 		<td class="instruction-heading text-uppercase">How to Upload an answer file</td>
 	</tr>
 	<tr>
-		<td class="column-left">
+		<td class="column-left align-top">
       {!! $general_instruction !!}
 		</td>
-		<td class="column-right">
+		<td class="column-right align-top">
       <p class="mb-3">While uploading your answer file, follow these steps -</p>
       <ol class="timeline">
         <li class="timeline-item">
