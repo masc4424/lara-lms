@@ -88,7 +88,7 @@ class AnnouncementModel extends Model
                 $con->whereIn('a.academic_struct_id',$parentChildAccount)->orWhereNull('a.academic_struct_id');
               });
           }
-          $results = $results->select(['a.announcements_id', 'a.name', 'a.description', 'a.announcement_file','u.full_name as created_by','au.is_seen','c.title as course_name','a.expires_on']);
+          $results = $results->select(['a.announcements_id', 'a.name', 'a.description', 'a.announcement_file','u.full_name as created_by','au.is_seen','c.title as course_name','a.expires_on','a.publish_on']);
           $result['total_record'] = $results->count();
           $data = $results->limit($limit)->offset(($page - 1) * $limit);
           $result['announcements'] = $data->get();
@@ -160,7 +160,7 @@ class AnnouncementModel extends Model
           if(!empty($courseId)){
             $results = $results->where('a.course_id', $courseId);
           }
-          $results = $results->select(['a.announcements_id', 'a.name', 'a.description', 'a.announcement_file','u.full_name as created_by','au.is_seen','c.title as course_name','a.expires_on']);
+          $results = $results->select(['a.announcements_id', 'a.name', 'a.description', 'a.announcement_file','u.full_name as created_by','au.is_seen','c.title as course_name','a.expires_on','a.publish_on']);
           $result['total_record'] = $results->count();
           $data = $results->limit($limit)->offset(($page - 1) * $limit);
           $result['announcements'] = $data->get();
