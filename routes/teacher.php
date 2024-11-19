@@ -163,6 +163,7 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
   /* Assignment */
   Route::prefix('assignments')->group(function () {
     Route::get('/','AssignmentExamController@index')->name('teacher.assignments');
+	Route::get('/student_summary/{id}','AssignmentExamController@studentSummary')->name('teacher.assignments.student_summary');
   });
 
 	Route::any('/settings_get_course_by_terms_id','CourseController@settings_get_course_by_terms_id')->name('teacher.settings_get_course_by_terms_id');
