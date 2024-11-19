@@ -100,11 +100,20 @@ class OnlineExaminationController extends Controller
       return redirect()->route($this->route_exam);
     }
     $exam_info = ExaminationModel::find($exam_session['examination_id']);
-
     $general_instruction = $exam_info->instruction;
-
-
-    return view('front.exam_instruction',compact('exam_session','exam_info','general_instruction'));
+    if($exam_session['exam_type']=='a') {
+      $exam_config_details =  DB::table('adm_mst_examination_configuration_details as ecd')
+                                  ->join('adm_mst_examination_configuration as ec', 'ec.examination_configuration_id', 'ecd.examination_configuration_id')
+                                  ->join('courses as c', 'c.id','ecd.course_id')
+                                  ->where('ecd.examination_configuration_id', '=', $exam_info->exam_configuration_id)
+                                  ->first([
+                                    'ec.total_marks',
+                                    'c.title'
+                                  ]);
+      return view('front.assignment_instruction',compact('exam_session','exam_info','general_instruction','exam_config_details'));
+    } else {
+      return view('front.exam_instruction',compact('exam_session','exam_info','general_instruction'));
+    }
   }
 
   public function processing_exam(Request $request)
