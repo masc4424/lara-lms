@@ -458,7 +458,7 @@ class OnlineExaminationController extends Controller
     $examination_id = $exam_session['examination_id'];
     $student_id = Auth::user()->id;
     $validator = Validator::make($request->all(), [
-        'file' => 'required|mimes:jpg,jpeg,pdf,doc|max:5120'
+        'file' => 'required|mimes:jpg,jpeg,pdf,doc,docx,xls,xlsx,ppt|max:5120'
     ]);
     if ($validator->fails()) {
         $data['success'] = 0;
@@ -553,7 +553,7 @@ class OnlineExaminationController extends Controller
         $data['redirect_url'] = route('myexams.result',$assign_exam_student_id);
         $data['publish_type'] = "i";
     } else {
-        $data['redirect_url'] = route($this->route_exam);
+        $data['redirect_url'] = $exam_session['exam_type']=='a' ? route('student.assignments') : route($this->route_exam);
         $data['publish_type'] = "ba";
         $data['message'] = "Please come back once result is published by Admin!";
     }
