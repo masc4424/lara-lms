@@ -68,17 +68,13 @@
                 </div>
                 <div class="col-md-4">
                   <div class="upload-btn-wrapper pull-right">
-										<form class="examination" id="examination_file_upload" name="examination_file_upload" method="post" action="{{ route('myexams.upload_answer_file') }}" enctype="multipart/form-data">
-											<button type="button" class="btn btn-primary btn-question-action" id="btn_file_upload" data-loading-text="<i class='fa fa-spinner fa-spin'></i> Uploading">
+                    <button type="button" class="btn btn-primary btn-question-action btn_file_upload" id="btn_file_upload" data-loading-text="<i class='fa fa-spinner fa-spin'></i> Uploading">
 											@if($all_question_one_file_upload)
 											<i class="fa fa-exchange mr-2"></i> Change file
 											@else
 											<i class="fa fa-upload mr-2"></i> Answer File
 											@endif	
 											</button>
-											<div class="text-center" id="uploaded_file">{{$all_question_one_file_upload}}</div>
-											<input class="exam-upload-file" name="all_question_one_file_upload" type="file">
-										</form>
 									</div>
                 </div>
               </div>
@@ -143,24 +139,66 @@
   </div>
 </div>
 
-<div class="modal fade" id="InstructionModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
-	<div class="modal-dialog modal-lg" role="document">
+<div class="modal fade" id="modalUploadFile" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+	<div class="modal-dialog modal-lg" role="document" style="max-width:1028px">
 		<div class="modal-content">
 			<div class="modal-header">
-				<h4 class="modal-title" id="exampleModalLabel">Instruction for Online Examination</h4>
+				<h4 class="modal-title" id="exampleModalLabel">Upload your Answer File</h4>
 				<button type="button" class="close" data-dismiss="modal" aria-label="Close">
 					<span aria-hidden="true">&times;</span>
 				</button>
 			</div>
 			<div class="modal-body">
-				<section class="exam-instruction instruction-body pb-3">
+				<section class="exam-instruction pb-3">
 					<div class="bg-white">
 						<div class="card">
 							<div class="card-body">
-								<h5 class="card-title">Please read the instruction carefully</h5>
-								<div class="card-text">
-									@include('front.exam_instruction_popup', compact('exam_session'))
-								</div>  
+                <div class="row">
+                  <div class="col-md-6 border-end pr-2">
+                    <ol class="timeline">
+                      <li class="timeline-item">
+                        <span class="timeline-item-icon | faded-icon">
+                          Step 1
+                        </span>
+                        <div class="timeline-item-description">
+                          <span>Click on the 'Answer File' Or 'Change file' </span>
+                        </div>
+                      </li>
+                      <li class="timeline-item">
+                        <span class="timeline-item-icon | faded-icon">
+                          Step 2
+                        </span>
+                        <div class="timeline-item-description">
+                          <span>Ensure your file is a pdf, jpg, png, xls and ppt</span>
+                        </div>
+                      </li>
+                      <li class="timeline-item">
+                        <span class="timeline-item-icon | faded-icon">
+                          Step 3
+                        </span>
+                        <div class="timeline-item-description">
+                          <span>Select your answer file(s) from device</span>
+                        </div>
+                      </li> 
+                    </ol>
+                  </div>
+                  <div class="col-md-6 pr-2 pl-2">
+                    <div class="upload-btn-wrapper">
+                      <form class="examination custom-upload-button" id="examination_file_upload" name="examination_file_upload" method="post" action="{{ route('myexams.upload_answer_file') }}" enctype="multipart/form-data">
+                        <button type="button" class="btn btn-primary btn-question-action btn_file_upload" id="btn_file_upload" data-loading-text="<i class='fa fa-spinner fa-spin'></i> Uploading" style="text-align: center;margin-top: 15%;">
+                        @if($all_question_one_file_upload)
+                        <i class="fa fa-exchange mr-2"></i> Change file
+                        @else
+                        <i class="fa fa-upload mr-2"></i> Answer File
+                        @endif	
+                        </button>
+                        <div class="text-center" id="uploaded_file">{{$all_question_one_file_upload}}</div>
+                        <input class="exam-upload-file" name="all_question_one_file_upload" type="file" style="left:146px">
+                        <div class="mt-2">Supported format - pdf, jpg, png, xls and ppt</div>
+                      </form>
+                    </div>
+                  </div>
+                </div>
 							</div>
 						</div>
 					</div>

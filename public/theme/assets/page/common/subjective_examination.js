@@ -10,6 +10,10 @@ onlineExam = new function() {
 
   this.htmlElement = {
     textEditor: $(".editor"),
+    qtnFileuploadInput:$('input[name="all_question_one_file_upload"]'),
+    btnFileUpload:$('.btn_file_upload'),
+    htmlBtnFileUpload: $('.btn_file_upload').html(),
+    modalUploadFile:$("#modalUploadFile"),
     btnSave:$("#save"),
     btnFinish:$("#save_finish"),
   }
@@ -135,6 +139,47 @@ $(document).ready(function() {
     onlineExam.initCkeditor($(this).attr('id'));
   });
   onlineExam.initExam();
+})
+
+//Open instruction Modal
+onlineExam.htmlElement.btnFileUpload.on('click',function() {
+  onlineExam.htmlElement.modalUploadFile.modal();
+})
+
+onlineExam.htmlElement.qtnFileuploadInput.on("change", function() {
+  var fileUploadLoaderHtml = "<i class='fa fa-spinner fa-spin'></i> Uploading";
+  var CSRF_TOKEN = document.querySelector('meta[name="csrf-token"]').getAttribute("content");
+  var file_data = $(this).prop('files')[0];
+  var form_data = new FormData();
+    form_data.append('_token', CSRF_TOKEN)                  
+    form_data.append('file', file_data);
+  $.ajax({
+    url: $("#examination_file_upload").attr('action'),
+    type: 'POST',
+    data: form_data,
+    cache: false,
+    contentType: false,
+    processData: false,
+    dataType: 'JSON',
+    beforeSend: function() {
+      onlineExam.htmlElement.btnFileUpload.html(fileUploadLoaderHtml);
+    },
+    success: function (data) {
+      if(data.success == '1') {
+        onlineExam.htmlElement.htmlBtnFileUpload = '<i class="fa fa-exchange"></i> Change file';
+        $("#uploaded_file").html(data.filename);
+        Swal.fire({title: 'Success!', text: data.message, icon: 'success', confirmButtonText: 'Ok'})
+      } else {
+        Swal.fire({title: 'Warning!', text: data.message, icon: 'warning', confirmButtonText: 'Ok'})
+      }
+      onlineExam.htmlElement.btnFileUpload.html(onlineExam.htmlElement.htmlBtnFileUpload);
+    },
+    error: function(xhr) { // if error occured
+      onlineExam.htmlElement.btnFileUpload.html(this.htmlElement.htmlBtnFileUpload);
+      Swal.fire({title: 'Warning!',text: "Error occured.please try again",icon: 'warning',confirmButtonText: 'Ok'})
+      $(placeholder).button('reset');
+    },
+  })
 })
 
 //Save all answers

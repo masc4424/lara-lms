@@ -15,7 +15,7 @@
             Step 1
           </span>
           <div class="timeline-item-description">
-            <span>Click on the `Answer File`</span>
+            <span>Click on the 'Answer File'</span>
           </div>
         </li>
         <li class="timeline-item">
