@@ -11,20 +11,18 @@ $(function () {
       },
       columns: [
         {data: 'name', name: 'name', width: '25%'},
-        {data: 'email', name: 'email', width: '25%'},
         {data: 'is_active', name: 'is_active', width: '10%'},
-        {data: 'ranking', name: 'ranking', width: '20%'},
         {data: 'marks', name: 'marks', width: '10%'},
         {data: 'action', name: 'action', width: '25%', orderable: false, searchable: false, className: "text-center"}
       ],
       columnDefs  : [
         {
-          targets: 2,
+          targets: 1,
           render: function (data, type, full, meta) {
             var $status_number = full['is_active'];
             var $status = {
-              'c': { title: 'Marked for All', class: ' bg-label-success' },
-              'n': { title: 'Incomplete', class: ' bg-label-danger' },
+              'c': { title: 'Marked', class: ' bg-label-success' },
+              'n': { title: 'Not Submitted', class: ' bg-label-danger' },
               'p': { title: 'Unmarked', class: ' bg-label-warning' },
             };
             if (typeof $status[$status_number] === 'undefined') {
@@ -36,7 +34,7 @@ $(function () {
           }
         },
         { 
-          targets: 4 , 
+          targets: 3, 
           orderable:  false,
         }
       ],
