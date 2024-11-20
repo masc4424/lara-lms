@@ -204,8 +204,9 @@
 					</div>
 				</section>
 			</div>
-			<div class="modal-footer">
-				<button type="button" class="btn btn-secondary btn-question-action" data-dismiss="modal"><i class="fa fa-close mr-1"></i> {{ __('frontstaticword.close') }}</button>
+			<div class="modal-footer d-block">
+        <div class="text-center">
+				<button type="button" class="btn btn-secondary btn-question-action" data-dismiss="modal">Back to Assignment</button></div>
 			</div>
 		</div>
 	</div>
