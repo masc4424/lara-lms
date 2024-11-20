@@ -105,7 +105,19 @@
                     @endif
                   </td>
                   @endforeach
-                  <td>Test Remarks</td>
+                  <td>
+                    @if ($student['get_number_of_core'] < $student['number_of_core_course'] || $student['get_number_of_core'] > $student['number_of_core_course'])
+
+                    <p>Core subject mismatch</p>
+                    
+                    @endif
+
+                    @if ($student['get_number_of_electriv'] < $student['number_of_elective_course'] || $student['get_number_of_electriv'] > $student['number_of_elective_course'])
+
+                    <p>Elective subject mismatch</p>
+                    
+                    @endif
+                  </td>
                 </tr>
                 @endforeach
                 @endif

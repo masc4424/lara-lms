@@ -257,6 +257,8 @@ class TermsDetailsController extends Controller
 
     }
 
+    //dd($this->data);
+
     
     return view(view_admin.'.terms_details.student_list_program_wise', $this->data);
 	}
