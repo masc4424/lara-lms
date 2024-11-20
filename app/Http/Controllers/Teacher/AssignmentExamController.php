@@ -202,7 +202,7 @@ class AssignmentExamController extends Controller
 
           $btn = ' <a href="'.route("teacher.assessment",$row->assign_exam_teacher_student_id).'">
 
-          <button type="button" class="btn rounded-pill btn-info waves-effect waves-light">View Result</button>
+          <button type="button" class="btn  btn-info waves-effect waves-light">View Result</button>
 
           </a>';
         }
