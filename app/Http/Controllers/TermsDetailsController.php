@@ -263,16 +263,21 @@ class TermsDetailsController extends Controller
     return view(view_admin.'.terms_details.student_list_program_wise', $this->data);
 	}
 
-	public function section_list_by_course(Request $request,$program_id,$course_id)
+	public function section_list_by_course(Request $request,$un_program_id,$course_id)
 	{
       $course_name = Course::find($course_id);
 
-        $section = DB::table('adm_trn_course_user as cu');
+        $section = DB::table('adm_tran_course_student as cu')
+                  ->Join('adm_tran_program_student as ps', function($join) use($un_program_id) {
+                  $join->on('ps.user_id', 'cu.user_id')
+                  ->on('cu.term_id', 'ps.term_id')
+                  ->where('ps.university_program_id',$un_program_id);
+                  });
         $section = $section->join('adm_mst_section','cu.section_id','adm_mst_section.section_id');
         $section = $section->where('cu.course_id', $course_id);
         $section = $section->where('cu.client_id', '=' , Auth::User()->client_id);
         $section = $section->groupBy('adm_mst_section.section_id');
-        $section = $section->select('adm_mst_section.name','adm_mst_section.section_id');
+        $section = $section->select('adm_mst_section.name','adm_mst_section.section_id','ps.university_program_id');
         $section = $section->get();
 
         $this->data['section_list'] = $section;
@@ -284,7 +289,7 @@ class TermsDetailsController extends Controller
 
 	}
 
-  public function getStudentsBySection(Request $request, $id, $sid)
+  public function getStudentsBySection(Request $request, $id, $sid,$university_program_id=null)
   {
         $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
         $students = DB::table('adm_tran_course_student as cs')
@@ -300,9 +305,10 @@ class TermsDetailsController extends Controller
                   });
                 }  
               })
-              ->leftJoin('adm_tran_program_student as ps', function($join) {
+              ->leftJoin('adm_tran_program_student as ps', function($join) use($university_program_id) {
                   $join->on('ps.user_id', 'cs.user_id')
-                       ->on('c.term_id', 'ps.term_id');
+                       ->on('c.term_id', 'ps.term_id')
+                       ->where('ps.university_program_id',$university_program_id);
               })
               ->where('cs.client_id', Auth::User()->client_id)
               ->where('cs.course_id', $id)
@@ -346,8 +352,9 @@ class TermsDetailsController extends Controller
 //dd($this->data['course_users']);
     return view(view_admin.'.terms_details.teacher_list_section_wise', $this->data);
   }
-  public function getStudentsByCourse(Request $request, $course_id)
+  public function getStudentsByCourse(Request $request, $course_id,$un_program_id=null)
   {
+
     $course_name = Course::find($course_id);
         $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
         $students = DB::table('adm_tran_course_student as cs')
@@ -363,9 +370,10 @@ class TermsDetailsController extends Controller
                   });
                 }  
               })
-              ->leftJoin('adm_tran_program_student as ps', function($join) {
+              ->Join('adm_tran_program_student as ps', function($join) use($un_program_id) {
                   $join->on('ps.user_id', 'cs.user_id')
-                       ->on('c.term_id', 'ps.term_id');
+                       ->on('c.term_id', 'ps.term_id')
+                       ->where('ps.university_program_id',$un_program_id);
               })
               ->where('cs.client_id', Auth::User()->client_id)
               ->where('cs.course_id', $course_id)
