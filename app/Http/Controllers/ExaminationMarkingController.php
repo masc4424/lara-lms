@@ -287,6 +287,7 @@ class ExaminationMarkingController extends Controller
     $exam_configuration_id = $request->exam_configuration_id;
     $examination_schedule_details_id = $request->examination_schedule_details_id;
     $registration_no = $request->registration_no;
+    $assign_exam_student = DB::table('adm_tran_assign_exam_student')->where('assign_exam_student_id',$assign_exam_student_id)->first();
     try {
       foreach($request->questions as $question)
       {
@@ -295,6 +296,7 @@ class ExaminationMarkingController extends Controller
           'examination_id' => $examination_id,
           'exam_configuration_id' => $exam_configuration_id,
           'examination_configuration_details_id' => $question['examination_configuration_details_id'],
+          'student_id' => $assign_exam_student->student_id,
           'question_id' => $question['question_id'],
           'question_type_id' => $question['question_type'],
           'weightage' => $question['question_marks'],
