@@ -160,6 +160,13 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 		
 	});
 
+  /* Assignment */
+  Route::prefix('assignments')->group(function () {
+    Route::get('/','AssignmentExamController@index')->name('teacher.assignments');
+	  Route::get('/student_summary/{id}','AssignmentExamController@studentSummary')->name('teacher.assignments.student_summary');
+    Route::post('/publish-result','AssignmentExamController@publishResult')->name('teacher.assignments.publish_result');
+  });
+
 	Route::any('/settings_get_course_by_terms_id','CourseController@settings_get_course_by_terms_id')->name('teacher.settings_get_course_by_terms_id');
 
 	Route::any('/get_section_course_id','CourseController@get_section_course_id_with_separation')->name('teacher.get_section_course_id');

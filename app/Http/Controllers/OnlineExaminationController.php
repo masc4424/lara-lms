@@ -78,7 +78,8 @@ class OnlineExaminationController extends Controller
       'assign_exam_student_id' => $current_exam->assign_exam_student_id,
       'examination_id' => $current_exam->examination_id,
       'exam_instruction' => $current_exam->instruction, 
-      'exam_name' => $current_exam->name, 
+      'exam_name' => $current_exam->name,
+      'exam_type' => $current_exam->exam_type, 
       'total_questions' => $total_questions, 
       'duration' => $duration_in_minutes.':'.$duration_in_seconds, 
       'is_paused' => $current_exam->is_paused, 
@@ -99,11 +100,20 @@ class OnlineExaminationController extends Controller
       return redirect()->route($this->route_exam);
     }
     $exam_info = ExaminationModel::find($exam_session['examination_id']);
-
     $general_instruction = $exam_info->instruction;
-
-
-    return view('front.exam_instruction',compact('exam_session','exam_info','general_instruction'));
+    if($exam_session['exam_type']=='a') {
+      $exam_config_details =  DB::table('adm_mst_examination_configuration_details as ecd')
+                                  ->join('adm_mst_examination_configuration as ec', 'ec.examination_configuration_id', 'ecd.examination_configuration_id')
+                                  ->join('courses as c', 'c.id','ecd.course_id')
+                                  ->where('ecd.examination_configuration_id', '=', $exam_info->exam_configuration_id)
+                                  ->first([
+                                    'ec.total_marks',
+                                    'c.title'
+                                  ]);
+      return view('front.assignment_instruction',compact('exam_session','exam_info','general_instruction','exam_config_details'));
+    } else {
+      return view('front.exam_instruction',compact('exam_session','exam_info','general_instruction'));
+    }
   }
 
   public function processing_exam(Request $request)
@@ -157,6 +167,7 @@ class OnlineExaminationController extends Controller
       'examination_id'                => $exam_session['examination_id'], 
       'exam_instruction'              => $exam_session['exam_instruction'], 
       'exam_name'                     => $exam_session['exam_name'], 
+      'exam_type'                     => $exam_session['exam_type'],
       'total_questions'               => $exam_session['total_questions'], 
       'duration'                      => $exam_session['duration'],
       'is_paused'                     => $exam_session['is_paused'],
@@ -235,7 +246,19 @@ class OnlineExaminationController extends Controller
       }
     } else {
       $exam_info = ExaminationModel::find($exam_session['examination_id']);
-      return view('front.exam_paper_no_section_ais',compact('exam_session','exam_settings','examination_questions','all_question_one_file_upload','exam_info','general_instruction'));
+      if($exam_session['exam_type'] == 'a') {
+        $exam_config_details =  DB::table('adm_mst_examination_configuration_details as ecd')
+                                  ->join('adm_mst_examination_configuration as ec', 'ec.examination_configuration_id', 'ecd.examination_configuration_id')
+                                  ->join('courses as c', 'c.id','ecd.course_id')
+                                  ->where('ecd.examination_configuration_id', '=', $exam_info->exam_configuration_id)
+                                  ->first([
+                                    'ec.total_marks',
+                                    'c.title'
+                                  ]);
+        return view('front.assignment_paper_no_section_ais',compact('exam_session','exam_settings','examination_questions','all_question_one_file_upload','exam_info','general_instruction', 'exam_config_details'));
+      } else {
+        return view('front.exam_paper_no_section_ais',compact('exam_session','exam_settings','examination_questions','all_question_one_file_upload','exam_info','general_instruction'));
+      }
     }
   }
 
@@ -296,6 +319,24 @@ class OnlineExaminationController extends Controller
     return Response::json($data);
   }
 
+  public function save_assignment(Request $request)
+  {
+    $exam_session = Session::get('exam_session');
+    $this->save_time_elapsed($exam_session);
+    $student_examination_ids = $request->input('student_examination_id');
+    $answer_options = $request->input('answer_option');
+    foreach($student_examination_ids as $student_examination_id)
+    {
+      if(isset($answer_options[$student_examination_id]) && $answer_options[$student_examination_id] != NULL) {
+        $update_data['desc_ans1'] = $answer_options[$student_examination_id];
+        StudentExaminationModel::where('student_examination_id', '=', $student_examination_id)->update($update_data);
+      }
+    }
+    $data['success'] = 1;
+    $data['message'] = 'Answers Successfully Saved';
+    return Response::json($data);
+  }
+
   public function pause_exam(Request $request)
   {
     $exam_session = Session::get('exam_session');
@@ -349,6 +390,7 @@ class OnlineExaminationController extends Controller
       'examination_id' => $current_exam->examination_id,
       'exam_instruction' => $current_exam->instruction, 
       'exam_name' => $current_exam->name, 
+      'exam_type' => $current_exam->exam_type,
       'total_questions' => $total_questions, 
       'duration' => $duration_in_minutes.':'.$duration_in_seconds, 
       'is_paused' => $current_exam->is_paused, 
@@ -395,7 +437,8 @@ class OnlineExaminationController extends Controller
       'assign_exam_student_id' => $current_exam->assign_exam_student_id,
       'examination_id' => $current_exam->examination_id,
       'exam_instruction' => $current_exam->instruction, 
-      'exam_name' => $current_exam->name, 
+      'exam_name' => $current_exam->name,
+      'exam_type' => $current_exam->exam_type, 
       'total_questions' => $total_questions, 
       'duration' => $duration_in_minutes.':'.$duration_in_seconds, 
       'is_paused' => $current_exam->is_paused, 
@@ -415,7 +458,7 @@ class OnlineExaminationController extends Controller
     $examination_id = $exam_session['examination_id'];
     $student_id = Auth::user()->id;
     $validator = Validator::make($request->all(), [
-        'file' => 'required|mimes:jpg,jpeg,pdf,doc|max:5120'
+        'file' => 'required|mimes:jpg,jpeg,pdf,doc,docx,xls,xlsx,ppt|max:5120'
     ]);
     if ($validator->fails()) {
         $data['success'] = 0;
@@ -510,7 +553,7 @@ class OnlineExaminationController extends Controller
         $data['redirect_url'] = route('myexams.result',$assign_exam_student_id);
         $data['publish_type'] = "i";
     } else {
-        $data['redirect_url'] = route($this->route_exam);
+        $data['redirect_url'] = $exam_session['exam_type']=='a' ? route('student.assignments') : route($this->route_exam);
         $data['publish_type'] = "ba";
         $data['message'] = "Please come back once result is published by Admin!";
     }

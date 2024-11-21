@@ -32,6 +32,13 @@
     </a>
   </li>
 
+  <li class="menu-item {{ Nav::hasSegment('assignments', 2, 'active open') }}">
+    <a href="{{route('student.assignments')}}" class="menu-link">
+      <i class="menu-icon tf-icons ti ti-writing" aria-hidden="true"></i>
+      <div data-i18n="{{__('adminstaticword.Assignments') }}">{{__('adminstaticword.Assignments') }}</div>
+    </a>
+  </li>
+
   <li class="menu-item {{ Nav::isRoute('examenrolment.show') }}">
     <a href="{{route('examenrolment.show')}}" class="menu-link">
       <i class="menu-icon tf-icons ti ti ti-file" aria-hidden="true"></i>

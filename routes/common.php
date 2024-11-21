@@ -552,6 +552,7 @@ Route::middleware(['is_active', 'auth'])->group(function () {
     Route::any('/resume-exam/{slug}/{id}', 'OnlineExaminationController@resume_exam')->name('myexams.resume_exam');
     Route::any('/reattempt-exam/{slug}/{id}', 'OnlineExaminationController@reattempt_exam')->name('myexams.reattempt_exam');
     Route::post('/save-answer', 'OnlineExaminationController@save_answer')->name('myexams.saveanswer');
+    Route::post('/save-assignment', 'OnlineExaminationController@save_assignment')->name('myexams.saveassignment');
     Route::post('/pause-exam', 'OnlineExaminationController@pause_exam')->name('myexams.pauseexam');
     Route::post('/mark-review', 'OnlineExaminationController@mark_review')->name('myexams.markreview');
     Route::post('/upload-answer-file', 'OnlineExaminationController@save_answer_file')->name('myexams.upload_answer_file');

@@ -1,0 +1,219 @@
+@section('title', 'Question Paper')
+@include('theme.head')
+<style type="text/css">
+.form-check-input, .form-check-label {
+    cursor: pointer;
+    display: flex;
+}
+.exam_question_container .card-text {
+    border-top: 0;
+    padding: 0rem 0rem;
+}
+.exam-card-body .exam-question-overview-section .overview-toggle-btn {
+  height: 72px !important;
+}
+.exam-instruction .logo .img-fluid {
+    width: 99px;
+    height: 51px;
+}
+.border-end {
+    border-right: 1px solid #dbdade !important;
+}
+.badge.bg-label-danger {
+  background-color: #fce5e6 !important;
+  color: #ea5455 !important;
+  padding: 9px 10px;
+}
+.upload-btn-wrapper {
+    margin-top: 0px;
+    position: relative;
+    right: 0;
+    cursor: pointer;
+}
+</style>
+@php $nagative_marks = $exam_settings->negative_marks; @endphp
+<section class="exam-instruction pb-3" id="exam_panel" data-exam-route="{{$exam_session['route_exam']}}" data-qnavigation="{{$exam_settings->question_navigation}}" data-exam-id="{{$exam_session['examination_id']}}" data-exam-type="ns" data-paused="{{$exam_session['is_paused']}}" data-proctoring="{{$exam_session['is_proctoring_exam']}}" data-manual-submit="{{$exam_session['has_manual_submit']}}" data-duration="{{$exam_session['duration']}}">
+	<div class="bg-white">
+		<div class="card">
+			<div class="card-header bg-white">
+				<div class="row">
+					<div class="col-md-3">
+						<div class="logo">
+							@php
+							$setting = App\Setting::first();
+							@endphp
+							<!-- <a href="{{ $exam_session['route_exam'] }}"> -->
+							<img src="{{ asset('images/logo/'.$setting->logo) }}" class="img-fluid" alt="logo">
+							<!-- </a> -->
+						</div>
+					</div>
+					<div class="col-md-7 mt-2">
+						<div class="exam-information">
+              <div class="row gy-4 gy-sm-1">
+                <div class="col-md-8">
+                  <div class="row">
+                    <div class="col-md-6 border-end pr-2">
+                      <h5 class="mb-2">{{$exam_info['name']}}</h5>
+                      <p class="fw-medium mb-0 text-secondary">{{$exam_config_details->title}}</p>
+                    </div>
+                    <div class="col-md-3 border-end pr-2 pl-2">
+                      <h5 class="mb-2">{{(int)$exam_config_details->total_marks}}</h5>
+                      <p class="fw-medium mb-0 text-secondary">Total Marks</p>
+                    </div>
+                    <div class="col-md-3 pl-2">
+                      <span class="badge bg-label-danger" id="full_timer">Expiring in <span id="timer"></span></span>
+                    </div>
+                  </div>
+                  <hr class="d-none d-sm-block d-lg-none me-4">
+                </div>
+                <div class="col-md-4">
+                  <div class="upload-btn-wrapper pull-right">
+                    <button type="button" class="btn btn-primary btn-question-action btn_file_upload" id="btn_file_upload" data-loading-text="<i class='fa fa-spinner fa-spin'></i> Uploading">
+											@if($all_question_one_file_upload)
+											<i class="fa fa-exchange mr-2"></i> Change file
+											@else
+											<i class="fa fa-upload mr-2"></i> Answer File
+											@endif	
+											</button>
+									</div>
+                </div>
+              </div>
+						</div>
+					</div>
+					<div class="col-md-2 mt-3 mt-md-0 text-md-right text-sm-center">
+						<div class="student-information">
+							<p>
+								@if(Auth::User()['user_img'] != null && Auth::User()['user_img'] !='' && @file_get_contents('images/user_img/'.Auth::user()['user_img']))
+									<img src="{{ url('/images/user_img/'.Auth::User()->user_img) }}" class="circle" alt="">
+								@else
+										<img src="{{ asset('images/default/user.jpg')}}"  class="circle" alt="">
+								@endif
+								<span class="ml-2">{{Auth::user()->fname}} {{Auth::user()->lname}}</span>
+							</p>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="card-body exam-card-body mt-3">
+				<div class="question-wrapper" style="margin-bottom:56px">
+					<div class="assignment-question-section">
+            <form class="examination" id="examination" name="examination" method="post">
+            {{ csrf_field() }}
+						@php $sequence_number = 1; @endphp
+						@foreach($examination_questions as $question)
+						<div class="exam_question_container mt-4 active" data-question-id="{{$sequence_number}}" data-question-type="{{$question->question_type_id}}" data-question-group="{{$question->examination_configuration_details_id}}" data-question-group-name="">
+							@include('front.assignment_paper_question_ais', [$question, $sequence_number, $nagative_marks])
+						</div>
+						@php $sequence_number++; @endphp
+						@endforeach
+            </form>
+					</div>
+				</div>
+				@include('front.assignment_paper_footer_button', [$exam_settings, $exam_session])
+			</div>
+		</div>
+	</div>
+</section>
+
+<!-- Modal -->
+<div class="modal fade" id="MarkReviewModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h4 class="modal-title" id="exampleModalLabel">{{ __('frontstaticword.WriteYourReview') }}</h4>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+				<div class="form-group">
+					<label for="message-text" class="col-form-label" id="review_question"></label>
+					<textarea class="form-control mt-3" id="exam_question_review" name="exam_question_review" rows="6" placeholder="Write your review"></textarea>
+				</div>
+      </div>
+      <div class="modal-footer">
+				<button type="button" class="btn btn-secondary btn-question-action btn-clear-review" data-dismiss="modal"><i class="fa fa-eraser mr-1"></i> Clear Review</button>
+        <button type="button" class="btn btn-primary btn-question-action btn-submit-review"><i class="fa fa-floppy-o mr-1"></i> {{ __('frontstaticword.SaveAndMarkReview') }}</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="modalUploadFile" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+	<div class="modal-dialog modal-lg" role="document" style="max-width:1028px">
+		<div class="modal-content">
+			<div class="modal-header">
+				<h4 class="modal-title" id="exampleModalLabel">Upload your Answer File</h4>
+				<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+					<span aria-hidden="true">&times;</span>
+				</button>
+			</div>
+			<div class="modal-body">
+				<section class="exam-instruction pb-3">
+					<div class="bg-white">
+						<div class="card">
+							<div class="card-body">
+                <div class="row">
+                  <div class="col-md-6 border-end pr-2">
+                    <ol class="timeline">
+                      <li class="timeline-item">
+                        <span class="timeline-item-icon | faded-icon">
+                          Step 1
+                        </span>
+                        <div class="timeline-item-description">
+                          <span>Click on the 'Answer File' Or 'Change file' </span>
+                        </div>
+                      </li>
+                      <li class="timeline-item">
+                        <span class="timeline-item-icon | faded-icon">
+                          Step 2
+                        </span>
+                        <div class="timeline-item-description">
+                          <span>Ensure your file is a pdf, jpg, png, xls and ppt</span>
+                        </div>
+                      </li>
+                      <li class="timeline-item">
+                        <span class="timeline-item-icon | faded-icon">
+                          Step 3
+                        </span>
+                        <div class="timeline-item-description">
+                          <span>Select your answer file(s) from device</span>
+                        </div>
+                      </li> 
+                    </ol>
+                  </div>
+                  <div class="col-md-6 pr-2 pl-2">
+                    <div class="upload-btn-wrapper">
+                      <form class="examination custom-upload-button" id="examination_file_upload" name="examination_file_upload" method="post" action="{{ route('myexams.upload_answer_file') }}" enctype="multipart/form-data">
+                        <button type="button" class="btn btn-primary btn-question-action btn_file_upload" id="btn_file_upload" data-loading-text="<i class='fa fa-spinner fa-spin'></i> Uploading" style="text-align: center;margin-top: 15%;">
+                        @if($all_question_one_file_upload)
+                        <i class="fa fa-exchange mr-2"></i> Change file
+                        @else
+                        <i class="fa fa-upload mr-2"></i> Answer File
+                        @endif	
+                        </button>
+                        <div class="text-center" id="uploaded_file">{{$all_question_one_file_upload}}</div>
+                        <input class="exam-upload-file" name="all_question_one_file_upload" type="file" style="left:146px">
+                        <div class="mt-2">Supported format - pdf, jpg, png, xls and ppt</div>
+                      </form>
+                    </div>
+                  </div>
+                </div>
+							</div>
+						</div>
+					</div>
+				</section>
+			</div>
+			<div class="modal-footer d-block">
+        <div class="text-center">
+				<button type="button" class="btn btn-secondary btn-question-action" data-dismiss="modal">Back to Assignment</button></div>
+			</div>
+		</div>
+	</div>
+</div>
+
+<div class="clearfix"></div>
+@include('theme.scripts')
+<script src='{{asset(theme."assets/vendor/libs/ckeditor/ckeditor.js")}}'></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/MathJax.js?config=TeX-MML-AM_CHTML" async></script>
+<script src='{{asset(theme."assets/page/common/subjective_examination.js?v=".time())}}'></script>

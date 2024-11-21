@@ -38,7 +38,6 @@
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
       <h5 class="card-header">{{ __("adminstaticword.Examination") }}</h5>
-      
     </div>
   </div>
 </div>
@@ -150,9 +149,7 @@
     </div>
   </div>
 </div>
-
 <!-- ====================== -->
-
 <div class="card">
   <div class="card-datatable table-responsive" data-ajax-url="{{route('myexams.show')}}" data-page="{{__('adminstaticword.Examination')}}">
     <table class="datatables-ajax table">
@@ -179,8 +176,6 @@ var page = "{{__('adminstaticword.Examination')}}",
     ajaxUrl = "{{route('myexams.show')}}",
     ajaxUpdateStatusUrl = "{{route('course.change_status')}}";
 </script>
-
 <script src='{{asset(theme."assets/page/student/examination.js?v=".time())}}'></script>
-
 @endsection
 

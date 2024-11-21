@@ -88,21 +88,31 @@
   <div class="col-md-8">
     <div class="nav-align-top mb-3">
       <ul class="nav nav-pills mb-2 nav-fill" role="tablist">
+        @if($pdf_file || $ppt_file || $docx_file || $xlsx_file)
         <li class="nav-item" role="presentation">
-          <button type="button" class="nav-link active" role="tab" data-bs-toggle="tab" data-bs-target="#navs-pills-justified-home" aria-controls="navs-pills-justified-home" aria-selected="true">
+          <button type="button" class="nav-link active" role="tab" data-bs-toggle="tab" data-bs-target="#navs-pills-justified-sheet" aria-controls="navs-pills-justified-home" aria-selected="true">
             <i class="tf-icons ti ti-file-description ti-xs me-1"></i> Answer Sheet
           </button>
         </li>
+        @endif
+        @if($exam_method=='on')
+        <li class="nav-item" role="presentation">
+          <button type="button" class="nav-link @if(!$pdf_file && !$ppt_file && !$docx_file && !$xlsx_file) active @endif" role="tab" data-bs-toggle="tab" data-bs-target="#navs-pills-justified-text" aria-controls="navs-pills-justified-home" aria-selected="true">
+            <i class="tf-icons ti ti-text ti-xs me-1"></i> Text response
+          </button>
+        </li>
+        @endif
         @if($exam_summary->question_paper_uploaded_file)
         <li class="nav-item" role="presentation">
-          <button type="button" class="nav-link" role="tab" data-bs-toggle="tab" data-bs-target="#navs-pills-justified-profile" aria-controls="navs-pills-justified-profile" aria-selected="false" tabindex="-1">
+          <button type="button" class="nav-link" role="tab" data-bs-toggle="tab" data-bs-target="#navs-pills-justified-question" aria-controls="navs-pills-justified-profile" aria-selected="false" tabindex="-1">
             <i class="tf-icons ti ti-file-code ti-xs me-1"></i> Question Paper
           </button>
         </li>
         @endif
       </ul>
       <div class="tab-content p-0">
-        <div class="tab-pane fade active show" id="navs-pills-justified-home" role="tabpanel">
+        @if($pdf_file || $ppt_file || $docx_file || $xlsx_file)
+        <div class="tab-pane fade active show" id="navs-pills-justified-sheet" role="tabpanel">
           @if($pdf_file)
           <div id="annotationContainer">
             <input type="hidden" id="assignExamStudentId" name="assignExamStudentId" value="{{$assignExamStudentId}}"/>
@@ -171,7 +181,32 @@
               </div>
             </div>
           </div>
-          @else
+          @elseif($ppt_file || $docx_file || $xlsx_file)
+          <div class="file-display-container text-center" style="margin-top:117px; margin-bottom:117px;">
+            @if($ppt_file)
+              <div class="file-icon-container">
+                  <i class="fa-solid fa-file-powerpoint fa-5x text-warning"></i>
+              </div>
+              {{-- <p class="file-name">PowerPoint File</p> --}}
+              <a href="{{ $ppt_file }}" class="btn btn-primary mt-2" download><i class="fa-solid fa-download me-1"></i>Download File</a>
+            @elseif($docx_file)
+              <div class="file-icon-container">
+                  <i class="fa-solid fa-file-word fa-5x text-primary"></i>
+              </div>
+              {{-- <p class="file-name">Word Document</p> --}}
+              <a href="{{ $docx_file }}" class="btn btn-primary mt-2" download><i class="fa-solid fa-download me-1"></i>Download File</a>
+            @elseif($xlsx_file)
+              <div class="file-icon-container">
+                  <i class="fa-solid fa-file-excel fa-5x text-success"></i>
+              </div>
+              {{-- <p class="file-name">Excel File</p> --}}
+              <a href="{{ $xlsx_file }}" class="btn btn-primary mt-2" download><i class="fa-solid fa-download me-1"></i>Download File</a>
+            @endif
+          </div>
+          @endif
+        </div>
+        @endif
+        <div class="tab-pane fade @if(!$pdf_file && !$ppt_file && !$docx_file && !$xlsx_file) active show else py-5 @endif" id="navs-pills-justified-text" role="tabpanel">
           <div class="subjective-response p-4">
             @foreach($questions as $key=>$value)
             <div class="scroll-sec">
@@ -180,9 +215,8 @@
             </div>
             @endforeach                      
           </div>
-          @endif
         </div>
-        <div class="tab-pane fade py-5" id="navs-pills-justified-profile" role="tabpanel">
+        <div class="tab-pane fade py-5" id="navs-pills-justified-question" role="tabpanel">
           <p class="text-center">
             No Question Paper found
           </p>
