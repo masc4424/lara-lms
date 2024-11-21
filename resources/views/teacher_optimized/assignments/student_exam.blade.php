@@ -43,10 +43,8 @@
     <table class="datatables-ajax table">
       <thead>
         <tr>
-          <th>Student {{ __('adminstaticword.Name') }}</th>
-          <th>Email</th>
+          <th>{{ __('adminstaticword.Student') }}</th>
           <th>{{ __('adminstaticword.Status') }}</th>
-          <th>{{ __('adminstaticword.Rank') }}</th>
           <th>{{ __('adminstaticword.Marks') }} {{ __('adminstaticword.Scored') }}</th>
           <th class="text-center">{{ __('adminstaticword.Action') }}</th>
         </tr>

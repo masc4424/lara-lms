@@ -122,13 +122,19 @@ class AssignmentExamController extends Controller
       {
         sleep(1);
     $examinations = DB::select("
+        SELECT 
+        t1.*,
+        CONCAT(SUM(rd.weightage),'/',t1.total_marks) as marks
+        FROM 
+        (
           SELECT
         tc_al.assign_exam_teacher_student_id
+        ,tc_al.assign_exam_student_id
         ,CONCAT(u.fname,' ',if(u.mname,CONCAT(u.mname,' '),''),u.lname) as name
           ,u.email
           ,tc_al.paper_checking_status as is_active
           ,'-' as ranking
-          ,'-' as marks
+          ,t_s_status.marks as total_marks
           ,aes.end_at    
       FROM
           adm_tran_assign_exam_teacher_student AS tc_al
@@ -161,55 +167,50 @@ class AssignmentExamController extends Controller
       ON
           t_s_status.examination_id = tc_al.examination_id
       WHERE
-          tc_al.examination_id = ".$id." ;"         
+          tc_al.examination_id = ".$id.") as t1 
+        LEFT JOIN adm_tran_result_details as rd ON rd.assign_exam_student_id = t1.assign_exam_student_id
+        GROUP BY t1.assign_exam_student_id
+        ORDER BY t1.is_active DESC
+      ;"         
     );
     return DataTables::of($examinations)
       ->addIndexColumn()
+      ->addColumn('name', function($row) {
+        return '<div class="d-flex flex-column">
+                  <span class="emp_name text-truncate">'.$row->name.'</span>
+                  <small class="emp_post text-truncate text-muted">'.$row->email.'</small>
+                </div>';
+      })
       ->addColumn('action', function($row){
         if($row->is_active == 'n')
         {
           if($row->end_at)
           {
             $btn = ' <a href="'.route("teacher.assessment",$row->assign_exam_teacher_student_id).'">
-
-            <button type="button" class="btn rounded-pill btn-warning waves-effect waves-light">Check Paper</button>
-
+            <button type="button" class="btn btn-primary btn-sm waves-effect waves-light">Mark Now</button>
             </a>';
-
           }
           else
           {
-            $btn = '<span class="badge  bg-label-danger">Not submitted</span>';
-
+            $btn = '<button type="button" class="btn btn-secondary btn-sm waves-effect waves-light">Mark Now</button>';
           }
-
-         
         }
         elseif($row->is_active == 'p')
         {
-
-
           $btn = ' <a href="'.route("teacher.assessment",$row->assign_exam_teacher_student_id).'">
-
-          <button type="button" class="btn rounded-pill btn-primary  waves-effect waves-light">Check Now</button>
-
+          <button type="button" class="btn btn-primary btn-sm waves-effect waves-light">Mark Now</button>
           </a>';
-
-
         }
         else
         {
-
           $btn = ' <a href="'.route("teacher.assessment",$row->assign_exam_teacher_student_id).'">
-
-          <button type="button" class="btn  btn-info waves-effect waves-light">View Result</button>
-
+            <button type="button" class="btn btn-label-primary btn-sm waves-effect waves-light">Check Again</button>
           </a>';
         }
           
           return $btn;
       })
-       ->rawColumns(['action'])
+       ->rawColumns(['name','action'])
       ->make(true);
     }
     catch(Exception $e)
