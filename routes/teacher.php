@@ -423,6 +423,13 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 
     }); 
 
+	/* Admmision for Program */
+	Route::get('/admission_for_program','AdmissionFormController@index')->name('teacher.programadmission.index');
+	Route::any('/admission_for_program/create','AdmissionFormController@admissionprogram')->name('teacher.programadmission.create');
+	Route::any('/admission_for_program/edit/{program_existing_student_id}', 'AdmissionFormController@edit')->name('teacher.programadmission.edit');
+	Route::post('admission_for_program/delete/{program_existing_student_id}', 'AdmissionFormController@delete')->name('teacher.programadmission.delete');
+	
+
 });
 Route::get('teacher/dashboard', 'TeacherController@index')->name('teacher.dashboard');
 Route::any('teacher/getExamAjax', 'TeacherController@getExamAjax')->name('teacher.getExamAjax');
