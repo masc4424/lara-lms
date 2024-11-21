@@ -49,9 +49,10 @@ class OnlineExaminationController extends Controller
     $student_id = Auth::user()->id;
     $client_id = Auth::user()->client_id;
     $examination_id = $id;
+    $exam_details = ExaminationModel::where('examination_id',$id)->first();
     if(Auth::user()->user_type == 's')
     {
-      $current_exam = StudentExaminationModel::get_student_examination($student_id, ['examination_id'=>$examination_id])->first();
+      $current_exam = StudentExaminationModel::get_student_examination($student_id, ['examination_id'=>$examination_id], $exam_details->exam_type)->first();
     }
     else
     {
@@ -59,7 +60,7 @@ class OnlineExaminationController extends Controller
       if(permissionCheck(['exam_setup','All Permission']))
       {
         $this->reinitialize_exam($client_id, $student_id, $examination_id);
-        $current_exam = StudentExaminationModel::get_student_examination($student_id, ['examination_id'=>$examination_id])->first();
+        $current_exam = StudentExaminationModel::get_student_examination($student_id, ['examination_id'=>$examination_id], $exam_details->exam_type)->first();
       } 
     }
     if(!isset($current_exam)) {
@@ -345,9 +346,10 @@ class OnlineExaminationController extends Controller
         'is_paused' => 'y',
         'updated_by' => Auth::user()->id
     );
+    $exam_details = ExaminationModel::where('examination_id',$id)->first();
     AssignExamStudentModel::where('assign_exam_student_id', $exam_session['assign_exam_student_id'])->update($update_data);
     $this->save_time_elapsed($exam_session);
-    $current_exam = StudentExaminationModel::get_student_examination($student_id, $exam_session['examination_id'])->first();
+    $current_exam = StudentExaminationModel::get_student_examination($student_id, $exam_session['examination_id'], $exam_details->exam_type)->first();
     if(!$current_exam) {
         return redirect()->back();
     }
@@ -366,16 +368,17 @@ class OnlineExaminationController extends Controller
       'is_paused' => 'n',
       'updated_by' => $student_id
     );
+    $exam_details = ExaminationModel::where('examination_id',$id)->first();
     AssignExamStudentModel::where('examination_id', $examination_id)->where('student_id', $student_id)->update($update_data);
     if(Auth::user()->user_type == 's')
     {
-      $current_exam = StudentExaminationModel::get_student_examination($student_id, ['examination_id'=>$examination_id])->first();
+      $current_exam = StudentExaminationModel::get_student_examination($student_id, ['examination_id'=>$examination_id], $exam_details->exam_type)->first();
     }
     else
     {
       if(permissionCheck(['exam_setup','All Permission']))
       {
-        $current_exam = StudentExaminationModel::get_student_examination($student_id, ['examination_id'=>$examination_id])->first();
+        $current_exam = StudentExaminationModel::get_student_examination($student_id, ['examination_id'=>$examination_id], $exam_details->exam_type)->first();
       }
     }
     if(!$current_exam) {
@@ -412,18 +415,19 @@ class OnlineExaminationController extends Controller
       'is_paused' => 'n',
       'updated_by' => $student_id
     );
+    $exam_details = ExaminationModel::where('examination_id',$id)->first();
     AssignExamStudentModel::where('examination_id', $examination_id)->where('student_id', $student_id)->update($update_data);
     if(Auth::user()->user_type == 's')
     {
       $this->reinitialize_exam($client_id, $student_id, $examination_id);
-      $current_exam = StudentExaminationModel::get_student_examination($student_id, ['examination_id'=>$examination_id])->first();
+      $current_exam = StudentExaminationModel::get_student_examination($student_id, ['examination_id'=>$examination_id], $exam_details->exam_type)->first();
     }
     else
     {
       if(permissionCheck(['exam_setup','All Permission']))
       {
         $this->reinitialize_exam($client_id, $student_id, $examination_id);
-        $current_exam = StudentExaminationModel::get_student_examination($student_id, ['examination_id'=>$examination_id])->first();
+        $current_exam = StudentExaminationModel::get_student_examination($student_id, ['examination_id'=>$examination_id], $exam_details->exam_type)->first();
       }
     }
     if(!$current_exam) {
