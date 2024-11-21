@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Student;
 
+use Illuminate\Support\Facades\Storage;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -416,22 +417,49 @@ class AssignmentExamController extends Controller
             $this->data['chartData'] = json_encode($chartData);
 
             $questions = DB::table('adm_tran_student_examination as ase')
-        ->join('adm_tran_examination_question as eq', 'ase.examination_configuration_details_id', '=', 'eq.examination_configuration_details_id')
-        ->join('adm_tran_question as q', 'eq.question_id', '=', 'q.question_id')
-        ->where('ase.assign_exam_student_id', $assign_exam_student_id)
-        ->select(
-            'eq.question_id',
-            'q.question_txt',
-            'eq.weightage'
-        )
-        ->get();
+            ->join('adm_tran_examination_question as eq', 'ase.examination_configuration_details_id', '=', 'eq.examination_configuration_details_id')
+            ->join('adm_tran_question as q', 'eq.question_id', '=', 'q.question_id')
+            ->leftJoin('adm_tran_result_details as rd', function ($join) use ($assign_exam_student_id) {
+                $join->on('rd.question_id', '=', 'eq.question_id')
+                    ->on('rd.examination_configuration_details_id', '=', 'ase.examination_configuration_details_id')
+                    ->where('rd.assign_exam_student_id', $assign_exam_student_id);
+            })
+            ->where('ase.assign_exam_student_id', $assign_exam_student_id)
+            ->select(
+                'eq.question_id',
+                'q.question_txt',
+                'eq.weightage as total_marks',
+                'rd.weightage as marks_obtained'
+            )
+            ->get();
 
-    $this->data['questions'] = $questions;
+            $exam = DB::table('adm_tran_assign_exam_student')
+                ->where('assign_exam_student_id', $assign_exam_student_id)
+                ->select('all_question_one_file_upload', 'annoted_file')
+                ->first();
+
+            $this->data['exam'] = $exam;
+
+        $this->data['questions'] = $questions;
 
 
         $this->data['title'] = __('adminstaticword.Result');
        
         return view(view_student.'.examination.assignment_result',$this->data);
 
+    }
+
+    public function download(Request $request)
+    {
+        $fileName = $request->get('file');
+        
+        $relativeFilePath = 'student_ans_files/' . $fileName;
+        if(ImageHelper::file_exists_check('student_ans_files/'.$relativeFilePath)){ 
+        $filePath = AWS_PATH_SHOW . '/student_ans_files/' . $fileName;;
+
+            return Storage::download($filePath);
+        }
+        // If the file doesn't exist, return an error response
+        return redirect()->back()->with('error', 'File not found.');
     }
 }

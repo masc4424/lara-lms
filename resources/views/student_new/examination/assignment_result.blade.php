@@ -42,11 +42,16 @@
   <div class="card-body">
     <h4 class="mb-0 d-flex justify-content-between">{{$exam_info->name}}
       <div class="d-flex">
-        <a href="javascript:void(0);" class="btn bg-label-primary waves-effect waves-light form-open me-1" data-action="" id="exam_summary" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.AcademicStructure') }}">
-          <i class="ti ti-download me-1"></i>My File
+        <a href="{{ $exam->all_question_one_file_upload ? AWS_PATH_SHOW . '/student_ans_files/' . $exam->all_question_one_file_upload : 'javascript:void(0);' }}"
+          class="btn bg-label-primary waves-effect waves-light form-open me-1"
+          {{ $exam->all_question_one_file_upload ? '' : 'disabled' }}>
+           <i class="ti ti-download me-2"></i>My File
         </a>
-        <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="" id="exam_summary" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.AcademicStructure') }}">
-          <i class="ti ti-download me-1"></i>Checked File
+       
+        <a href="{{ $exam->annoted_file ? AWS_PATH_SHOW . '/student_ans_files/' . $exam->annoted_file : 'javascript:void(0);' }}"
+            class="btn btn-primary waves-effect waves-light form-open"
+            {{ $exam->annoted_file ? '' : 'disabled' }}>
+            <i class="ti ti-download me-1"></i>Checked File
         </a>
       </div>
       
@@ -99,8 +104,14 @@
               @foreach ($questions as $index => $question)
                 <tr>
                   <td class="py-3">{{ $index + 1 }}</td>
-                  <td class="py-3">{{ $question->question_txt }}</td>
-                  <td class="py-3">{{ $question->weightage }}</td>
+                  <td class="py-3">{!! $question->question_txt !!}</td>
+                  <td class="py-3">
+                    @if (!is_null($question->marks_obtained))
+                        {{ $question->marks_obtained }} / {{ $question->total_marks }}
+                    @else
+                        0 / {{ $question->total_marks }}
+                    @endif
+                </td>
                 </tr>
               @endforeach
               </tbody>

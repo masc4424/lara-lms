@@ -67,6 +67,7 @@ Route::middleware(['is_active', 'auth'])->group(function () {
       Route::get('/','AssignmentExamController@index')->name('student.assignments');
     });
     Route::get('/assignment-result/{id}', 'AssignmentExamController@assignment_result')->name('myassignment.result');
+    Route::get('/download/file', 'AssignmentExamController@download')->name('download.file');
 
     // =========Notification Panel=================
     Route::prefix('notification')->group(function () {
