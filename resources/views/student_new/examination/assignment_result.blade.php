@@ -95,7 +95,7 @@
             <table class="table">
               <thead>
                 <tr>
-                  <th class="border-bottom">Question Number</th>
+                  <th class="border-bottom">Question No.</th>
                   <th class="border-bottom">Question</th>
                   <th class="border-bottom">Marks Awarded</th>
                 </tr>
@@ -107,9 +107,9 @@
                   <td class="py-3">{!! $question->question_txt !!}</td>
                   <td class="py-3">
                     @if (!is_null($question->marks_obtained))
-                        {{ $question->marks_obtained }} / {{ $question->total_marks }}
+                      <span style="font-size: 18px;">{{ $question->marks_obtained }}</span> / <span style="font-size: 13px;">{{ $question->total_marks }}</span>
                     @else
-                        0 / {{ $question->total_marks }}
+                        <span style="font-size: 18px;">0</span> / <span style="font-size: 13px;">{{ $question->total_marks }}</span>
                     @endif
                 </td>
                 </tr>

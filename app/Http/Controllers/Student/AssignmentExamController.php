@@ -431,6 +431,7 @@ class AssignmentExamController extends Controller
                 'eq.weightage as total_marks',
                 'rd.weightage as marks_obtained'
             )
+            ->distinct()
             ->get();
 
             $exam = DB::table('adm_tran_assign_exam_student')
