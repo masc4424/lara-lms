@@ -25,43 +25,50 @@ class AssignmentExamController extends Controller
   public function index(Request $request)
   {
     if ($request->ajax()) {
-      $examinations = DB::table('adm_tran_examination as e')
-                        ->join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','e.exam_configuration_id')
-                        ->join('adm_mst_examination_configuration_details as ecd','ecd.examination_configuration_id','ec.examination_configuration_id')
-                        ->join('courses as c','c.id','ecd.course_id')
-                        ->join('adm_tran_assign_exam_teacher as aet','aet.examination_id','e.examination_id')
-                        ->join('users','users.id','aet.teacher_id')
-                        ->leftJoin('adm_tran_assign_exam_student as aes','aes.examination_id','e.examination_id')
-                        ->leftJoin('adm_tran_examination_question as eq','eq.examination_id','e.examination_id')
-                        ->leftJoin('adm_tran_assign_exam_student as aes1',function($join){
-                          $join->on('aes1.examination_id','e.examination_id')
-                          ->whereNotNull('aes1.start_time');
-                        })
-                        ->leftJoin('adm_tran_question as q',function($join){
-                          $join->on('q.question_id','eq.question_id')
-                          ->where('q.question_type_id',6);
-                        })
-                        ->groupBy('e.examination_id')
-                        ->where('e.exam_type','a')
-                        ->where('aet.teacher_id',Auth::User()->id)
-                        ->where('e.client_id',Auth::User()->client_id);
+      $results = DB::table('adm_tran_examination as e')
+        ->selectRaw("
+          e.examination_id,
+          e.name,
+          e.start_time,
+          e.end_at,
+          e.status,
+          e.result_publish_type,
+          e.result_process_status,
+          ec.total_marks,
+          c.title,
+          COUNT(DISTINCT aes.student_id) AS total_student,
+          COUNT(DISTINCT aes1.student_id) AS total_student_give_exam,
+          SUM(IF(q.question_type_id = 6, 1, 0)) AS des_question
+      ")
+      ->join('adm_mst_examination_configuration as ec', 'ec.examination_configuration_id', '=', 'e.exam_configuration_id')
+      ->join('adm_mst_examination_configuration_details as ecd', 'ecd.examination_configuration_id', '=', 'ec.examination_configuration_id')
+      ->join('courses as c', 'c.id', '=', 'ecd.course_id')
+      ->join('adm_tran_assign_exam_teacher as aet', 'aet.examination_id', '=', 'e.examination_id')
+      ->join('users', 'users.id', '=', 'aet.teacher_id')
+      ->leftJoin('adm_tran_assign_exam_student as aes', 'aes.examination_id', '=', 'e.examination_id')
+      ->leftJoin('adm_tran_examination_question as eq', 'eq.examination_id', '=', 'e.examination_id')
+      ->leftJoin('adm_tran_assign_exam_student as aes1', function ($join) {
+          $join->on('aes1.examination_id', '=', 'e.examination_id')
+              ->whereNotNull('aes1.start_time');
+      })
+      ->leftJoin('adm_tran_question as q', function ($join) {
+          $join->on('q.question_id', '=', 'eq.question_id')
+              ->where('q.question_type_id', '=', 6);
+      })
+      ->where('e.exam_type', '=', 'a')
+      ->where('aet.teacher_id', '=', Auth::User()->id)
+      ->where('e.client_id', '=', Auth::User()->client_id)
+      ->groupBy('e.examination_id');
 
-      $examinations = $examinations->select(
-        'e.examination_id',
-        'e.name',
-        'e.start_time',
-        'e.end_at',
-        'e.status',
-        'e.result_publish_type',
-        'e.result_process_status',
-        'ec.total_marks',
-        'c.title'
-       )
+      $examinations = DB::table(DB::raw("({$results->toSql()}) as t1"))
+      ->mergeBindings($results) // Ensures bindings are carried over
+      ->leftJoin('adm_tran_assign_exam_teacher_student as aets', 'aets.examination_id', '=', 't1.examination_id')
       ->selectRaw('
-        COUNT(DISTINCT aes.student_id) as total_student,
-        COUNT(DISTINCT aes1.student_id) as total_student_give_exam,
-        SUM(if(q.question_type_id=6,1,0)) as des_question'
-      );
+          t1.*,
+          SUM(IF(aets.paper_checking_status = "c", 1, 0)) as total_student_result_publish
+      ')
+      ->groupBy('t1.examination_id')
+      ->get();
       return DataTables::of($examinations)
               ->addIndexColumn()
               ->addColumn('examination_name', function($row){
@@ -81,9 +88,6 @@ class AssignmentExamController extends Controller
                 if($row->result_process_status == 'c') {
                   return '<span class="badge bg-label-success">Published</span>';
                 }
-                else if($row->result_publish_type == 'pd') {
-                  return '<span class="badge bg-label-danger">3 days left</span>';
-                }
                 else if($row->result_process_status == 'p') {
                   return '<span class="badge bg-label-warning">In Progress</span>';
                 }
@@ -95,15 +99,11 @@ class AssignmentExamController extends Controller
               	$btn = '<div class="d-inline-block">
                             <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                             <div class="dropdown-menu dropdown-menu-end m-0">
-                                <a href="'.route('teacher.assignments.student_summary', $row->examination_id).'" class="dropdown-item">View Submissions</a>
-                                <div class="dropdown-divider"></div>
-                                <a href="javascript:void(0);" class="dropdown-item">Publish Result</a>
-                                <div class="dropdown-divider"></div>
-                                <form class="form-delete" id="form_delete_'.$row->examination_id.'" data-title="'.$row->name.'" action="'.route("course_contain_exam_setup.delete",$row->examination_id).'" method="post">
-                                '.csrf_field().'
-                                <button type="submit" class="dropdown-item text-danger">Delete</button>
-                                </form>
-                            </div>
+                                <a href="'.route('teacher.assignments.student_summary', $row->examination_id).'" class="dropdown-item">View Submissions</a>';
+                                if($row->result_process_status != 'c') {
+                                  $btn .= '<div class="dropdown-divider"></div><a href="javascript:void(0);" class="dropdown-item publish-result" data-action="'.route('teacher.assignments.publish_result').'" data-exam-id="'.$row->examination_id.'" data-total-student-give-exam="'.$row->total_student_give_exam.'" data-total-student-result-publish="'.$row->total_student_result_publish.'">Publish Result</a>';
+                                }
+                    $btn .= '</div>
                           </div>';
                 return $btn;
               })
@@ -181,6 +181,28 @@ class AssignmentExamController extends Controller
                   <small class="emp_post text-truncate text-muted">'.$row->email.'</small>
                 </div>';
       })
+      ->addColumn('is_active', function($row){
+        if($row->is_active == 'n')
+        {
+          if($row->end_at)
+          {
+            $btn = '<span class="badge bg-label-warning">Unmarked</span>';
+          }
+          else
+          {
+            $btn = '<span class="badge bg-label-danger">Not Submitted</span>';
+          }
+        }
+        elseif($row->is_active == 'p')
+        {
+          $btn = '<span class="badge bg-label-success">In Progress</span>';
+        }
+        else
+        {
+          $btn = '<span class="badge bg-label-success">marked</span>';
+        } 
+        return $btn;
+      })
       ->addColumn('action', function($row){
         if($row->is_active == 'n')
         {
@@ -210,7 +232,7 @@ class AssignmentExamController extends Controller
           
           return $btn;
       })
-       ->rawColumns(['name','action'])
+       ->rawColumns(['name','is_active','action'])
       ->make(true);
     }
     catch(Exception $e)
@@ -225,5 +247,27 @@ class AssignmentExamController extends Controller
       return view(theme_teacher.'.assignments.student_exam',$this->data);
     }  
 
+  }
+
+  public function publishResult(Request $request)
+  {
+    if($request->ajax()) {
+      DB::beginTransaction();
+			try {
+          $examination_id = $request->examination_id;
+          $examination_details = DB::table('adm_tran_examination')->where('examination_id',$examination_id)->first();
+          $update_inputs = [
+            'result_process_status' => 'c',
+            'updated_by' => Auth::User()->id
+          ];
+					DB::table('adm_tran_examination')->where('examination_id',$examination_id)->update($update_inputs);
+					DB::commit();
+					return \Response::json(['status' => 'true', 'success'=> 'Result Published', 'success_details'=> 'Result Published for '.$examination_details->name]);
+			}   
+			catch(Exception $e) {   
+					DB::rollback(); 
+					return back();
+			}
+    }
   }
 }

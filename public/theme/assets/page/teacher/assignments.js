@@ -98,4 +98,57 @@ $(function () {
       }
     });    
   });
+  $(document).on('click', '.publish-result', function(event) {
+    event.preventDefault();
+    var total_student = $(this).data('total-student-give-exam'),
+        total_result_publish = $(this).data('total-student-result-publish'),
+        examination_id = $(this).data('exam-id'),
+        action = $(this).data('action');
+    var alertText = "";
+    if(total_student > total_result_publish) {
+      alertText = 'You have checked only '+total_result_publish+' out of '+total_student+' students.'
+    }
+    Swal.fire({
+      title: alertText+'Do you sure you want to publish result ?',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Yes',
+      cancelButtonText: 'No',
+      customClass: {
+        confirmButton: 'btn btn-primary me-3',
+        cancelButton: 'btn btn-label-secondary'
+      },
+      buttonsStyling: false
+    }).then(function (result) {
+      if (result.value) {
+        $.ajax({
+          headers: {
+            'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+          },
+          url: action,
+          data: {examination_id:examination_id},
+          type: 'POST',
+          success: function(response) {
+            if(response.error) {
+              toastr.error(response.error);
+            } else {
+              loadDT(dt_ajax_table, config);
+              Swal.fire({
+                title: response.success,
+                text:  response.success_details,
+                icon: 'success',
+                customClass: {
+                  confirmButton: 'btn btn-primary'
+                },
+                buttonsStyling: false
+              }); 
+            }
+          },
+          error: function(XMLHttpRequest, textStatus, errorThrown) {
+            toastr.error("Something went wrong! Please try again");
+          }
+        });
+      }
+    });    
+  });
 });

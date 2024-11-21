@@ -16,23 +16,6 @@ $(function () {
         {data: 'action', name: 'action', width: '25%', orderable: false, searchable: false, className: "text-center"}
       ],
       columnDefs  : [
-        {
-          targets: 1,
-          render: function (data, type, full, meta) {
-            var $status_number = full['is_active'];
-            var $status = {
-              'c': { title: 'Marked', class: ' bg-label-success' },
-              'n': { title: 'Not Submitted', class: ' bg-label-danger' },
-              'p': { title: 'Unmarked', class: ' bg-label-warning' },
-            };
-            if (typeof $status[$status_number] === 'undefined') {
-              return data;
-            }
-            return (
-              '<span class="badge ' + $status[$status_number].class + '">' + $status[$status_number].title + '</span>'
-            );
-          }
-        },
         { 
           targets: 3, 
           orderable:  false,

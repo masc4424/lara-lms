@@ -45,7 +45,7 @@
         <tr>
           <th>{{ __('adminstaticword.Student') }}</th>
           <th>{{ __('adminstaticword.Status') }}</th>
-          <th>{{ __('adminstaticword.Marks') }} {{ __('adminstaticword.Scored') }}</th>
+          <th>{{ __('adminstaticword.Score') }}</th>
           <th class="text-center">{{ __('adminstaticword.Action') }}</th>
         </tr>
       </thead>
