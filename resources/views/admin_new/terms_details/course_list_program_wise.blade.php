@@ -68,7 +68,7 @@
         @foreach($course_list as $key => $value)
         <tr>
           <td>{{$value->title}}</td>
-          <td><a href="{{ route('terms_details.getStudentsByCourse',$value->course_id) }}" class="btn-info"><i class="ti ti-eye me-1"></i></a></td>
+          <td><a href="{{ route('terms_details.getStudentsByCourse',[$value->course_id,$program_id]) }}" class="btn-info"><i class="ti ti-eye me-1"></i></a></td>
           <td>
             <a href="{{ route('terms_details.section_list_by_course',[$program_id,$value->course_id]) }}" class="btn-info"><i class="ti ti-eye me-1"></i></a>
           </td>
