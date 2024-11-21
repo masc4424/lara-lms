@@ -15,11 +15,11 @@ $(function () {
       },
       columns: [
         {data: 'examination_id', width: '5%'},
-        {data: 'exam_name', name: 'exam_name', width: '20%'},
-        {data: 'exam_scheduled_status', name: 'exam_scheduled_status'},
-        {data: 'schedule', name: 'schedule', width: '20%'},
-        {data: 'duration', name: 'duration', width: '20%'},
-        {data: 'total_marks', name: 'total_marks'},
+        {data: 'exam_name', name: 'exam_name', width: '26%'},
+        {data: 'exam_scheduled_status', name: 'exam_scheduled_status', width: '10%'},
+        {data: 'schedule', name: 'schedule', width: '23%'},
+        {data: 'duration', name: 'duration', width: '17%'},
+        {data: 'total_marks', name: 'total_marks', width: '5%'},
         {data: 'action', name: 'action', width: '25%', orderable: false, searchable: false, className: "text-center"}
       ],
       columnDefs  : [
@@ -34,14 +34,6 @@ $(function () {
           checkboxes: {
             selectRow: true,
             selectAllRender: '<input type="checkbox" class="form-check-input">'
-          }
-        },
-        {
-          targets: 1, // index of the exam_name column in the columns array (zero-based index)
-          render: function(data, type, full, meta) {
-            // Adjust the length of characters to truncate to
-            var truncatedString = data.length > 50 ? data.substr(0, 50) + '...' : data;
-            return '<span title="' + data + '">' + truncatedString + '</span>';
           }
         },
         {
@@ -64,7 +56,7 @@ $(function () {
           }
         },
         { 
-          targets: 4 , 
+          targets: 6, 
           orderable:  false,
         }
       ],

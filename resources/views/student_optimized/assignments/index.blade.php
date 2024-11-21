@@ -165,7 +165,7 @@
           <th>{{ __('adminstaticword.Assignment') }} {{ __('adminstaticword.Name') }}</th>
           <th>{{ __('adminstaticword.Status') }}</th>
           <th>{{ __('adminstaticword.Schedule') }}</th>
-          <th>{{ __('adminstaticword.Duration') }}</th>
+          <th>Expiry in</th>
           <th>{{ __('adminstaticword.Marks') }}</th>
           <th class="text-center">{{ __('adminstaticword.Action') }}</th>
         </tr>

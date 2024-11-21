@@ -82,6 +82,12 @@ class AssignmentExamController extends Controller
           $student_exams = StudentExaminationModel::get_student_examination($student_id,$search_param,'a');
           return DataTables::of($student_exams)
               ->addIndexColumn()
+              ->addColumn('exam_name', function($row){
+                return '<div class="d-flex flex-column">
+                          <span class="fw-medium">'.$row->exam_name.'</span>
+                          <small class="text-muted">'.$row->course_name.'</small>
+                        </div>';
+              })
               ->addColumn('exam_type', function($row){
                   $exam_type = 'N/A';
                   if($row->exam_type == 'e'){
@@ -94,12 +100,11 @@ class AssignmentExamController extends Controller
                   return $exam_type;
               })
               ->addColumn('schedule', function($row){
-                  $schedule = '<span style="font-size: 13px;">'.date('d M Y h:iA', strtotime($row->start_time)) ."<br>". date('d M Y h:iA', strtotime($row->end_at)).'</span>';                    
-
+                  $schedule = '<div>'.date("d-M-Y",strtotime($row->start_time)).' at '.date("h:i A",strtotime($row->start_time)).'</div><small class="text-muted">Ends on '. ((date("Y-m-d",strtotime($row->start_time)) == date("Y-m-d",strtotime($row->end_at))) ? 'same day' : date("d-M-Y",strtotime($row->end_at))).' at '.date("h:i A",strtotime($row->end_at)).'</small>';
                   return $schedule;
               })
               ->addColumn('duration', function($row){               
-                  $duration = number_format($row->duration).' Min';
+                  $duration = formatTimeDifference(date('Y-m-d H:i:s'), date("Y-m-d",strtotime($row->end_at)));
                   return $duration;
               })
               ->addColumn('total_marks', function($row){               
@@ -137,7 +142,7 @@ class AssignmentExamController extends Controller
                           }
                       } else {
                           $action = '<div class="text-right mt-0 ">
-                            <button type="button" class="btn btn-warning waves-effect waves-light btn-sm">Not yet published</button>
+                            <button type="button" class="btn btn-secondary waves-effect waves-light btn-sm">Show Result</button>
                           </div>';
                       }
                   } else {
@@ -145,7 +150,7 @@ class AssignmentExamController extends Controller
                   }
                   return $action;
               })
-              ->rawColumns(['action','exam_type','schedule'])
+              ->rawColumns(['exam_name','action','exam_type','schedule'])
               ->make(true);
       } else {
           $program_id = isset($request->program_id) ? $request->program_id : NULL;

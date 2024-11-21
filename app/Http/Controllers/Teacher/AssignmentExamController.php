@@ -199,7 +199,7 @@ class AssignmentExamController extends Controller
         }
         else
         {
-          $btn = '<span class="badge bg-label-success">marked</span>';
+          $btn = '<span class="badge bg-label-success">Marked</span>';
         } 
         return $btn;
       })
@@ -244,6 +244,35 @@ class AssignmentExamController extends Controller
     {
       //$this->data['courses'] = Course::all();
       $this->data['id'] = $id;
+      $this->data['exam_details'] = DB::table('adm_tran_examination as e')
+        ->selectRaw("
+          e.examination_id,
+          e.name,
+          e.start_time,
+          e.end_at,
+          e.status,
+          e.result_publish_type,
+          e.result_process_status,
+          ec.total_marks,
+          c.title,
+          COUNT(DISTINCT aes.student_id) AS total_student
+      ")
+      ->join('adm_mst_examination_configuration as ec', 'ec.examination_configuration_id', '=', 'e.exam_configuration_id')
+      ->join('adm_mst_examination_configuration_details as ecd', 'ecd.examination_configuration_id', '=', 'ec.examination_configuration_id')
+      ->join('courses as c', 'c.id', '=', 'ecd.course_id')
+      ->join('adm_tran_assign_exam_teacher as aet', 'aet.examination_id', '=', 'e.examination_id')
+      ->join('users', 'users.id', '=', 'aet.teacher_id')
+      ->leftJoin('adm_tran_assign_exam_student as aes','aes.examination_id', '=', 'e.examination_id')
+      ->where('e.exam_type', '=', 'a')
+      ->where('aet.teacher_id', '=', Auth::User()->id)
+      ->where('e.client_id', '=', Auth::User()->client_id)
+      ->where('e.examination_id', '=', $id)
+      ->groupBy('e.examination_id')
+      ->first();
+
+      $this->data['result_details'] =  DB::table('adm_tran_assign_exam_teacher_student as aets')->where('aets.examination_id',$id)
+                            ->selectRaw('SUM(IF(aets.paper_checking_status = "c", 1, 0)) as total_student_result_publish')
+                            ->first();
       return view(theme_teacher.'.assignments.student_exam',$this->data);
     }  
 
