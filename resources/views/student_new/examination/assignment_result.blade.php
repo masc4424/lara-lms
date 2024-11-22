@@ -1,5 +1,7 @@
 @extends(view_student.'/layouts.master')
-@section('title', __('adminstaticword.My').' '.__('adminstaticword.ExaminationPerformance'))
+@section('parent_title', __('adminstaticword.Assignments'))
+@section('parent_url', route('student.assignments'))
+@section('title', 'Result')
 @section('body')
 
 <style type="text/css">
