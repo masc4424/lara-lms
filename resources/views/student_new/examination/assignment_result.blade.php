@@ -104,7 +104,19 @@
               @foreach ($questions as $index => $question)
                 <tr>
                   <td class="py-3">{{ $index + 1 }}</td>
-                  <td class="py-3">{!! $question->question_txt !!}</td>
+                  <td class="py-3">
+                    @if (strlen($question->question_txt) > 40)
+                      {!! \Illuminate\Support\Str::limit($question->question_txt, 40, '...') !!}
+                      <a href="javascript:void(0);" 
+                        class="view-more-link" 
+                        data-question="{{ $question->question_txt }}" 
+                        data-question-number="{{ $index + 1 }}" 
+                        data-bs-toggle="modal" 
+                        data-bs-target="#questionModal">View More</a>
+                    @else
+                      {!! $question->question_txt !!}
+                    @endif
+                  </td>
                   <td class="py-3">
                     @if (!is_null($question->marks_obtained))
                       <span style="font-size: 18px;">{{ $question->marks_obtained }}</span> / <span style="font-size: 13px;">{{ $question->total_marks }}</span>
@@ -186,6 +198,21 @@
           </div>
           </div>
         </div>
+
+        <div class="modal fade" id="questionModal" tabindex="-1" aria-labelledby="questionModalLabel" aria-hidden="true">
+          <div class="modal-dialog">
+              <div class="modal-content">
+                  <div class="modal-header">
+                      <h5 class="modal-title" id="questionModalLabel">Question</h5>
+                      <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                  </div>
+                  <div class="modal-body">
+                      <p id="fullQuestionText"></p>
+                  </div>
+              </div>
+          </div>
+        </div>
+      
       </div>
     </div>
   </div>
@@ -193,7 +220,24 @@
 @endsection
 
 @section('scripts')
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const modal = document.getElementById('questionModal');
+    const fullQuestionText = document.getElementById('fullQuestionText');
+    const questionModalLabel = document.getElementById('questionModalLabel');
 
+    document.querySelectorAll('.view-more-link').forEach(link => {
+        link.addEventListener('click', function () {
+            const question = this.getAttribute('data-question');
+            const questionNumber = this.getAttribute('data-question-number');
+            
+            // Update modal title and content
+            questionModalLabel.textContent = `Question ${questionNumber}`;
+            fullQuestionText.textContent = question.replace(/<\/?[^>]+(>|$)/g, ""); // Remove HTML tags
+        });
+    });
+  });
+</script>
 <script type="text/JavaScript" src="https://cdnjs.cloudflare.com/ajax/libs/jQuery.print/1.6.0/jQuery.print.js"></script>
 <script src='{{asset(theme."assets/page/student/report_exam.js?v=".time())}}'></script>
 @endsection
