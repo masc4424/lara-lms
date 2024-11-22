@@ -37,7 +37,7 @@ class ExaminationMarkingController extends Controller
           'e.examination_id',
           'e.exam_configuration_id',
           'e.name as exam_name',
-          'en.name as examination_name',
+          'e.name as examination_name',
           'ec.total_marks',
           'aes.assign_exam_student_id',
           'e.question_paper_uploaded_file',

@@ -87,16 +87,16 @@ function annotation_clearall()
 
 function saveme()
 {
-    $('#annotationContainer').block({
-        message: '<div class="spinner-border text-white" role="status"></div>',
-        css: {
-            backgroundColor: 'transparent',
-            border: '0'
-        },
-        overlayCSS: {
-            opacity: 0.5
-        }
-    });
+    // $('#annotationContainer').block({
+    //     message: '<div class="spinner-border text-white" role="status"></div>',
+    //     css: {
+    //         backgroundColor: 'transparent',
+    //         border: '0'
+    //     },
+    //     overlayCSS: {
+    //         opacity: 0.5
+    //     }
+    // });
     anotationObj.save_pdf_file('anotation-output.pdf');
 }
 
