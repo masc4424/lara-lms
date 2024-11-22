@@ -1,10 +1,12 @@
 @extends('evaluation/layouts.master')
 @section('title', __('adminstaticword.Examination') .' '.__('adminstaticword.Center'))
 @section('examination_name', $exam_summary->examination_name)
+@section('exam_method',$exam_method)
 @section('schedule_name', $exam_summary->schedule_title)
 @section('course_name', $exam_summary->course_name)
 @section('question_paper_set', $exam_summary->question_paper_set)
 @section('student_name', $exam_summary->student_name)
+@section('total_marks', (int)$exam_summary->total_marks)
 @section('stylesheets')
 
 
