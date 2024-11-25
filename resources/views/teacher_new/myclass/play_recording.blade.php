@@ -16,7 +16,7 @@
     <div class="d-flex justify-content-between">
       <h6>12 July, 2024 &bull; 40 mins &bull; By You</h6>
     </div>
-    <div class="card academy-content shadow-none border p-2">
+    <div class="card academy-content shadow-none">
       @php
         $url = "https://youtu.be/LfaMVlDaQ24?si=xH4S3zbom9x96TCM"; // Example YouTube URL
         $embeddedURL = \App\Helpers\CourseStructureHelper::getYoutubeEmbedUrl($url);
