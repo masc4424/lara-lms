@@ -436,6 +436,7 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 		Route::get('/completed/view_location', 'MyClassController@completed_form')->name('teacher.myclass.completed.view_location');
 	
 		Route::any('/attendance', 'MyClassController@attendance')->name('teacher.myclass.scheduled.attendance');
+		
 	});
 
 	

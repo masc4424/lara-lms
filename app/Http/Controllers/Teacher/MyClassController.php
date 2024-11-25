@@ -193,4 +193,9 @@ class MyClassController extends Controller
     $formHtml = view(view_teacher . '.myclass.completed_view_location_form')->render();
     return response()->json(['html' => $formHtml, 'action' => route('teacher.myclass.completed.view_location')]);
   }
+
+
+
+
+
 }

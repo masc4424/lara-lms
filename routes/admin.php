@@ -1237,6 +1237,10 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
             Route::get('edit/meeting/{meetingid}','ZoomController@edit')->name('zoom.edit');
             Route::post('update/meeting/{meetingid}','ZoomController@updatemeeting')->name('zoom.update');
             Route::get('show/meeting/{meetingid}','ZoomController@show')->name('zoom.show');
+
+            Route::any('/fetch-zoom-meeting-details', 'ZoomController@fetchZoomMeetingDetails')->name('admin.zoom.fetchZoomMeetingDetails');
+
+
         });
 
         Route::prefix('announcement')->group(function (){
