@@ -111,7 +111,7 @@
                       {!! \Illuminate\Support\Str::limit($question->question_txt, 40, '...') !!}
                       <a href="javascript:void(0);" 
                         class="view-more-link" 
-                        data-question="{{ $question->question_txt }}" 
+                        data-question="{!! $question->question_txt !!}" 
                         data-question-number="{{ $index + 1 }}" 
                         data-bs-toggle="modal" 
                         data-bs-target="#questionModal">View More</a>
