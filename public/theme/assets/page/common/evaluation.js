@@ -54,6 +54,7 @@ evaluation = new function() {
         dataType: 'JSON',
         success: function (data) {
           resolve(data.success);
+          saveme();
         },
         error: function(xhr) { //if error occured
           Swal.fire({title: 'Warning!',text: "Error occured.please try again",icon: 'warning',confirmButtonText: 'Ok'})
