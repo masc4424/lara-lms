@@ -87,6 +87,17 @@
   </li>
   @endif
 
+  @if(permissionCheck(['teacher_program_admission_list', 'All Permission']))
+  <li class="menu-item {{ Nav::isRoute('teacher.programadmission.index') || Nav::isRoute('teacher.programadmission.create') || Nav::isRoute('teacher.programadmission.edit') ? 'active' : '' }}">
+    <a href="{{ route('teacher.programadmission.index') }}" class="menu-link">
+      <i class="menu-icon tf-icons ti ti-school" aria-hidden="true"></i>
+      <div data-i18n="{{ __('adminstaticword.programadmission') }}">{{ __('adminstaticword.programadmission') }}</div>
+    </a>
+  </li>
+  @endif
+
+
+
   @if(permissionCheck(['announcement_list','All Permission']))
   <li class="menu-item {{ Nav::isRoute('teacher.announcement.index') }}">
     <a href="{{route('teacher.announcement.index')}}" class="menu-link">

@@ -1707,6 +1707,10 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
 
         });
           
+
+        Route::get('/admission_for_program','AdmissionFormController@index')->name('programadmission.index');
+        Route::any('/admission_for_program/view/{program_existing_student_id}', 'AdmissionFormController@view')->name('programadmission.view');
+        Route::post('admission_for_program/delete/{program_existing_student_id}', 'AdmissionFormController@delete')->name('programadmission.delete');
       
 
         Route::get('/schedule_details_wise_paper_list','QuestionPaperPrintController@scheduleDetailsWisePaperList')->name('question_paper_print.schedule_details_wise_paper_list');
