@@ -1456,6 +1456,7 @@ return [
     'Po' => 'Po',
     'POs' => 'POs',
     'Outcomes' => 'Outcomes',
+
     'examseries' => 'Exam Series',
     'assessment' => 'Assessment',
     'Invigilator' => 'Invigilator',
@@ -1464,5 +1465,8 @@ return [
     'panel' => 'Panel',
     'Block' => 'Block',
     'Unblock' => 'Unblock',
+
+
+    'programadmission' => 'Admission For Program ',
 
 ];

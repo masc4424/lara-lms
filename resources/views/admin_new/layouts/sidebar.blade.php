@@ -934,5 +934,13 @@
     </li>
   @endif
   
+  {{-- @if(permissionCheck(['admin_program_admission_list','All Permission'])) --}}
+  <li class="menu-item {{ Nav::isRoute('programadmission.index') || Nav::isRoute('programadmission.create') || Nav::isRoute('programadmission.edit') ? 'active' : '' }}">      
+    <a href="{{route('programadmission.index')}}" class="menu-link">
+        <i class="menu-icon tf-icons ti ti-school" aria-hidden="true"></i>
+        <div data-i18n="Admission for Program">Admission for Program</div>
+      </a>
+    </li>
+  {{-- @endif --}}
   
 </ul>
