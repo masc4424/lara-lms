@@ -607,6 +607,7 @@ class StudentExaminationModel extends Model
 		,length(ateq.off_line_question_sl) AS legth_off_line_question_sl
 		,ateq.question_id
 		,ateq.weightage
+    ,ateq.option_columns_no
 		,pc.paragraph_contain_id
 		,pc.contain
 		,mst.description AS question_type_desc,

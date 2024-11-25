@@ -181,6 +181,13 @@ class Utils
 		}
 	}
 
+  public static function removeSpanTagsFromParagraphs($string)
+  {
+      // Remove all <span> tags from within <p> tags
+      $string = preg_replace('/<span.*?>(.*?)<\/span>/', '$1', $string);
+      return preg_replace('/<p>(.*?)<span.*?>(.*?)<\/span>(.*?)<\/p>/', '<p>$1$2$3</p>', $string);
+  }
+
 
 	public static function replaceFirstAndLast($string) {
 	    $firstPos = strpos($string, '<p>');
