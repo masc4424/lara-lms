@@ -1,7 +1,7 @@
 @extends(view_teacher.'/layouts.master')
 @section('breadcrumbs')
 <li class="breadcrumb-item">
-  <a href="javascript:void(0);" class="text-black">{{ __('adminstaticword.myclass')}}</a>
+  <a href="{{ route('teacher.myclass.completed.index') }}" class="text-black">{{ __('adminstaticword.myclass')}}</a>
 </li>
 @endsection
 
@@ -11,7 +11,7 @@
 <div class="row invoice-preview mt-3">
   <div class="col-9 mb-md-0 mb-4">
     <div class="d-flex justify-content-between">
-      <h5><i class="fas fa-arrow-left"></i> Concrete & Raw Materials</h5>
+      <h5><a href="{{ route('teacher.myclass.completed.index') }}"><i class="fas fa-arrow-left"></i></a> Concrete & Raw Materials</h5>
     </div>
     <div class="d-flex justify-content-between">
       <h6>12 July, 2024 &bull; 40 mins &bull; By You</h6>
