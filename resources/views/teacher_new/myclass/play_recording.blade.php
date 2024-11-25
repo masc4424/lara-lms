@@ -39,7 +39,7 @@
       <div class="">
         <div class=" border-top py-0" >
           <div class="position-absolute content-navigation-border" style="height:90px; color:#007bff"></div>
-          <div class="d-flex align-items-center paddd-left py-3 ms-2" style="background-color:#F8F6FF;">   <span class="ti ti-video me-2 text-primary"></span>
+          <div class="d-flex align-items-center paddd-left py-3 ms-2 px-4" style="background-color:#F8F6FF;">   <span class="ti ti-video me-2 text-primary"></span>
             <div class="mb-0 h6 text-primary" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-original-title="" style="width: 100%;white-space: nowrap;overflow: hidden;text-overflow: ellipsis;"> 12 July, 2024
               <br>
               <p class="text-muted">5 mins &bull; By You</p>
@@ -47,7 +47,7 @@
           </div>
                                             
           <div class="position-absolute " ></div>
-          <div class="d-flex align-items-center paddd-left py-3 ms-2" >   <span class="ti ti-video me-2 text-black"></span>
+          <div class="d-flex align-items-center paddd-left py-3 ms-2 px-4" >   <span class="ti ti-video me-2 text-black"></span>
             <div class="mb-0 h6 text-primary" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-original-title="" style="width: 100%;white-space: nowrap;overflow: hidden;text-overflow: ellipsis;"> 13 July, 2024
               <br>
               <p class="text-muted">5 mins &bull; By You</p>
@@ -56,7 +56,8 @@
 
           <div class="position-absolute " ></div>
 
-          <div class="d-flex align-items-center paddd-left py-3 ms-2" >   <span class="ti ti-video me-2 text-black"></span>
+          <div class="d-flex justify-content-between paddd-left py-3 ms-2 px-4" >   
+            <span class="ti ti-video me-2 text-black mb-3"></span>
             <div class="mb-0 h6 text-primary" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-original-title="" style="width: 100%;white-space: nowrap;overflow: hidden;text-overflow: ellipsis;"> 14 July, 2024
               <br>
               <p class="text-muted">5 mins &bull; By You</p>
@@ -65,7 +66,7 @@
 
           <div class="position-absolute " ></div>
 
-          <div class="d-flex align-items-center paddd-left py-3 ms-2" >   <span class="ti ti-video me-2 text-black"></span>
+          <div class="d-flex align-items-center paddd-left py-3 ms-2 px-4" >   <span class="ti ti-video me-2 text-black"></span>
             <div class="mb-0 h6 text-primary" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-original-title="" style="width: 100%;white-space: nowrap;overflow: hidden;text-overflow: ellipsis;"> 15 July, 2024
               <br>
               <p class="text-muted">5 mins &bull; By You</p>
@@ -74,7 +75,7 @@
 
           <div class="position-absolute " ></div>
 
-          <div class="d-flex align-items-center paddd-left py-3 ms-2" >   <span class="ti ti-video me-2 text-black"></span>
+          <div class="d-flex align-items-center paddd-left py-3 ms-2 px-4" >   <span class="ti ti-video me-2 text-black"></span>
             <div class="mb-0 h6 text-primary" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-original-title="" style="width: 100%;white-space: nowrap;overflow: hidden;text-overflow: ellipsis;"> 16 July, 2024
               <br>
               <p class="text-muted">5 mins &bull; By You</p>
