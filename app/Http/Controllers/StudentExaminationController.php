@@ -675,7 +675,7 @@ class StudentExaminationController extends Controller
             if($this->data['examination_info']->is_nat_exam_format == "y"){
                 return view('front.question_paper_template.offline_paper_amit',$this->data);
             } else {
-                return view('front.question_paper_template.offline_paper',$this->data);
+                return view('front.question_paper_template.offline_paper_avik',$this->data);
             }
             
             
@@ -781,7 +781,7 @@ class StudentExaminationController extends Controller
                 
             } else {
                 
-                return view('front.question_paper_template.offline_paper_word',$this->data);
+                return view('front.question_paper_template.offline_paper_word_avik',$this->data);
             }
 
             //return view('front.question_paper_template.offline_paper_word_satyajit_test',$this->data);
@@ -972,7 +972,7 @@ class StudentExaminationController extends Controller
                             'question_sl_txt'=>$row_val->question_sl_txt,
                             'marks_division'=>$row_val->marks_division,
                             'total_marks'=>$row_val->total_marks,
-
+                            'option_columns_no' => $row_val->option_columns_no, 
                             'off_line_question_sl_id' => $row_val->off_line_question_sl_id   
                             ];
 
@@ -1023,7 +1023,7 @@ class StudentExaminationController extends Controller
             if($this->data['examination_info']->is_nat_exam_format == "y"){
                 return view('front.question_paper_template.offline_paper_pre_view_amit',$this->data);
             } else {
-                return view('front.question_paper_template.offline_paper_pre_view',$this->data);
+                return view('front.question_paper_template.offline_paper_pre_view_avik',$this->data);
             }
             
         }
@@ -1372,7 +1372,8 @@ class StudentExaminationController extends Controller
                $inputLableData = [
          
            'off_line_question_sl' => $request->off_line_question_sl,
-           'position_order' => $request->position_order
+           'position_order' => $request->position_order,
+           'option_columns_no' => $request->option_columns_no
           ];
 
           //dd($inputLableData);
