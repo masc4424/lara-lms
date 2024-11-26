@@ -454,8 +454,11 @@ class ExamSetupController extends Controller
                           </div>';
                   if($row->total_student_give_exam == 0)
                   {
-                    if(permissionCheck(['exam_setup.exam.edit','All Permission'])) {
-                      $btn.= '<a href="'.route("exam_setup.edit",$row->examination_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+                    if($row->is_examination_paper_generate != 'on')
+                    {
+                      if(permissionCheck(['exam_setup.exam.edit','All Permission'])) {
+                        $btn.= '<a href="'.route("exam_setup.edit",$row->examination_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+                      }
                     }
                   }
 
