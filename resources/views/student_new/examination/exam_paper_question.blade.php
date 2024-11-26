@@ -5,11 +5,20 @@
 </style>
 	<div class="card-header bg-white question-number">
 		<div class="question_number pull-left">
-			<h5 class="question-heading text-uppercase">{{ __('frontstaticword.Question') }} {{ __('frontstaticword.No') }}: {{$question->sequence_number}}</h5>
+			<h5 class="question-heading text-uppercase">{{ __('frontstaticword.Question') }} {{ __('frontstaticword.No') }}: {{$sequence_number}}</h5>
 			<div class="question">{!! $question->question_txt !!}</div>
 		</div>
 		<div class="pull-right">
-			{{ __('frontstaticword.marks') }} <button type="button" class="btn btn-question-number-block btn-answered">+{{(int)$question->weightage}}</button>
+			{{ __('frontstaticword.marks') }} <button type="button" class="btn btn-question-number-block btn-question-marks btn-answered">+{{$question->weightage}}</button>
+			 &nbsp;
+		@php
+			$negative_m = ($question->weightage*$nagative_marks)/100;
+		@endphp
+		@if($negative_m != 0)
+		<button type="button" class="btn btn-question-number-block btn-question-marks btn-danger">  
+			- {{ number_format($negative_m, 2, '.', ',') }}
+		</button>
+		@endif
 		</div>
 		<div class="clearfix"></div>
 	</div>

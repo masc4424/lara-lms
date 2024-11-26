@@ -807,6 +807,9 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
             });
 
             Route::any('/result-process/{examination_id}','ExamSetupController@resultProcess')->name('exam_setup.resultProcess');
+
+
+            Route::any('/result-re-process/{examination_id}','ExamSetupController@resultReProcess')->name('exam_setup.resultReProcess');
             
             //Route::any('/publish-exam','ExamSetupController@publishExamAjax')->name('exam_setup.publishExam');
             Route::prefix('publish-exam')->group(function (){

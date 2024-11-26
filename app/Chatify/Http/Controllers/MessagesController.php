@@ -628,15 +628,6 @@ class MessagesController extends Controller
                 $success = 1;
                 $msg = "Contact blocked update successfully.";
                 $error = 0;
-                if($request->reason_for_block!="")
-                {
-                   $reason_for_block = $request->reason_for_block; 
-                }
-                else
-                {
-                    $reason_for_block = '';
-                }
-                
             }
             else
             {
@@ -646,14 +637,12 @@ class MessagesController extends Controller
                 $success = 1;
                 $msg = "Contact blocked remove successfully.";
                 $error = 0;
-                $reason_for_block = '';
             }
             return Response::json([
                 'status' => $success ? 1 : 0,
                 'error' => $error ? 1 : 0,
                 'message' => $msg,
-                'block_type' => $request->block_type,
-                'reason_for_block' => $reason_for_block
+                'block_type' => $request->block_type
             ], 200);
         }
         else
@@ -675,22 +664,13 @@ class MessagesController extends Controller
                 {
                     $success = 1;
                     $msg = "Contact blocked successfully.";
-                    $error = 0; 
-                    if($request->reason_for_block!="")
-                    {
-                       $reason_for_block = $request->reason_for_block; 
-                    }
-                    else
-                    {
-                        $reason_for_block = '';
-                    }         
+                    $error = 0;                             
                 }
                 else
                 {
                     $success = 0;
                     $msg = "Something went wrong! Please try again";
                     $error = 1;
-                    $reason_for_block = '';
                 }
             }
             else
@@ -698,7 +678,6 @@ class MessagesController extends Controller
                 $success = 1;
                 $msg = "Contact blocked remove successfully.";
                 $error = 0;
-                $reason_for_block = '';
             }
             
 
@@ -706,13 +685,10 @@ class MessagesController extends Controller
                 'status' => $success ? 1 : 0,
                 'error' => $error ? 1 : 0,
                 'message' => $msg,
-                'block_type' => $request->block_type,
-                'reason_for_block' => $reason_for_block
+                'block_type' => $request->block_type
             ], 200);
         }
     }
-
-
 
     public function unblock_user(Request $request, $blocked_user_id)
     {
