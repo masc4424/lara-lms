@@ -807,6 +807,9 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
             });
 
             Route::any('/result-process/{examination_id}','ExamSetupController@resultProcess')->name('exam_setup.resultProcess');
+
+
+            Route::any('/result-re-process/{examination_id}','ExamSetupController@resultReProcess')->name('exam_setup.resultReProcess');
             
             //Route::any('/publish-exam','ExamSetupController@publishExamAjax')->name('exam_setup.publishExam');
             Route::prefix('publish-exam')->group(function (){
@@ -1842,6 +1845,8 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
     Route::any('/chat/user/chatBlockUser','\App\Chatify\Http\Controllers\MessagesController@block_user')->name('chat.block_user');
 
     Route::any('/chat/user/updateBlockUser/{blocked_user_id}','\App\Chatify\Http\Controllers\MessagesController@update_block_user')->name('chat.update_block_user');
+
+    Route::any('/chat/user/updateBlockUserUnblock/{blocked_user_id}','\App\Chatify\Http\Controllers\MessagesController@unblock_user')->name('chat.unblock_user');
 
 });
 

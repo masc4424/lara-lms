@@ -1462,5 +1462,7 @@ return [
     'Invigilators' => 'Invigilators',
     'rubric' => 'Rubric',
     'panel' => 'Panel',
+    'Block' => 'Block',
+    'Unblock' => 'Unblock',
 
 ];
