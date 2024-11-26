@@ -24,7 +24,7 @@ class StudentExaminationModel extends Model
 		$sql_obj = 	ExaminationModel::join("adm_tran_assign_exam_student as asgn_exm", "asgn_exm.examination_id", "=", "adm_tran_examination.examination_id")
 								->join("adm_mst_examination_configuration as exm_config", "exm_config.examination_configuration_id", "=", "adm_tran_examination.exam_configuration_id")
 								 ->where('asgn_exm.student_id', '=', $student_id);
-    $course_field = '';
+    $course_field = 'NULL as course_name,';
 		if(isset($search_param['program_id']) && !empty($search_param['program_id'])) {
 				$sql_obj = $sql_obj->join("adm_mst_examination_configuration_details as ecd", "ecd.examination_configuration_id", "=", "exm_config.examination_configuration_id");
 				$sql_obj = $sql_obj->leftjoin("courses as co", "co.id", "=", "ecd.course_id");

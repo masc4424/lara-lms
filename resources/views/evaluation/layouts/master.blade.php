@@ -107,6 +107,7 @@ $client_info = App\ClientModel::getPerInfo();
                 </span>
                 <span class="app-brand-img demo menu-text fw-bold w-px-50"><img class="w-100" title="{{ $project_title }}" src="@if($client_info->logo_2) {{ url('lms_media/client_logo/'.$client_info->logo_2) }} @else {{ url('images/logo/'.$gsetting->logo) }} @endif" alt="{{ $project_title }}" /></span>
               </a>
+              <a href="{{ url()->previous() }}" class="btn btn-primary btn-sm ms-3 waves-effect"><i class="fa fa-arrow-left"></i> Back</a>
             </div>
             <div class="navbar-nav-center d-flex align-items-center">
               <div class="border-end">
