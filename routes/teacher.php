@@ -434,6 +434,8 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 		// completed class
 		Route::get('/completed', 'MyClassController@completed_index')->name('teacher.myclass.completed.index');
 		Route::get('/completed/view_location', 'MyClassController@completed_form')->name('teacher.myclass.completed.view_location');
+		Route::get('/completed/play_recording', 'MyClassController@play_recording')->name('teacher.myclass.completed.play_recording');
+		Route::get('/completed/upload_recording', 'MyClassController@upload_recording')->name('teacher.myclass.completed.upload_recording');
 	
 		Route::any('/attendance', 'MyClassController@attendance')->name('teacher.myclass.scheduled.attendance');
 		

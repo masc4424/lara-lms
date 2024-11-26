@@ -347,7 +347,7 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
         /*Student*/
         Route::prefix('user-student')->group(function (){
           Route::get('/','StudentController@index')->name('student.index');
-          Route::any('/create','StudentConassign-questionSelectiontroller@create')->name('student.create');
+          Route::any('/create','StudentController@create')->name('student.create');
           Route::post('/insertstudent','StudentController@store')->name('student.store');
           Route::any('edit/{id}','StudentController@edit')->name('student.edit');
           Route::any('procedurePasswordChange/{lock_id}','StudentController@procedurePasswordChange')->name('student.procedurePasswordChange'); 

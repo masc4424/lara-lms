@@ -89,6 +89,12 @@ class MyClassController extends Controller
     return response()->json(['html' => $formHtml, 'action' => route('teacher.myclass.scheduled.view_location')]);
   }
 
+  public function upload_recording(Request $request)
+  {
+    $formHtml = view(view_teacher . '.myclass.upload_recording_form')->render();
+    return response()->json(['html' => $formHtml, 'action' => route('teacher.myclass.completed.upload_recording')]);
+  }
+
   public function attendance(Request $request)
   {
     if ($request->ajax()) {
@@ -172,7 +178,8 @@ class MyClassController extends Controller
                               <i class="text-primary ti ti-dots-vertical"></i>
                           </a>
                           <div class="dropdown-menu dropdown-menu-end m-0">
-                            <a href="javascript:void(0);" class="dropdown-item">Play Recording</a>
+                            <a href="' . route("teacher.myclass.completed.play_recording") . '" class="dropdown-item">Play Recording</a>
+                            <a href="javascript:void(0);" class="dropdown-item form-open" data-action="'.route("teacher.myclass.completed.upload_recording").'">Upload Recording</a>
                             <a href="' . route("teacher.myclass.scheduled.attendance") . '" class="dropdown-item">Edit Attendance</a>
                           </div>
                         </div>';
@@ -195,7 +202,35 @@ class MyClassController extends Controller
   }
 
 
+  public function play_recording(Request $request)
+  {
+    if ($request->ajax()) {
+      $staticData = [
+          [
+            'name' => 'Aman Verma',
+          ]
+      ];
+  
+      return DataTables::of(collect($staticData))
+          ->addIndexColumn()
+          
+          ->addColumn('action', function($row){        
+            $btn = '<div class="btn-group" role="group" aria-label="Basic radio toggle button group">
+                    <input type="radio" class="btn-check mark_attendance" name="question_navigation" id="question_navigation" value="p" data-examfoil="" data-foil="" checked>
+                    <label class="btn btn-outline-primary btn-sm waves-effect" for="question_navigation">Present</label>
+                    <input type="radio" class="btn-check mark_attendance" name="question_navigation" id="question_navigation1" value="a" data-examfoil="" data-foil="">
+                    <label class="btn btn-outline-primary btn-sm waves-effect" for="question_navigation1">Absent</label>
+                  </div>';
+            return $btn;
+          })
+          
+          ->rawColumns(['action'])
+          ->make(true);
+    } else {
+      return view(view_teacher.'.myclass.play_recording');
 
+    }
+  }
 
-
+  
 }
