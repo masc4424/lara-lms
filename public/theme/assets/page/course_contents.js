@@ -324,6 +324,8 @@ $(function () {
   $(document).on('change', '#question_type_id', function() {
     //var role=$(this).val();
     $("#exporttemplate").addClass('disablehref');
+    $("#exporttemplate").removeClass('btn-outline-success'); //admin bug 967
+    $("#exporttemplate").addClass('btn-outline-secondary');
    
     var question_type_id=$(this).find(":selected").val();
     var ajaxurl=$("#exporttemplate").data('ajax-url');
@@ -339,6 +341,8 @@ $(function () {
         type: 'get',
         success: function(response) {
           $("#exporttemplate").removeClass('disablehref');
+          $("#exporttemplate").removeClass('btn-outline-secondary');
+          $("#exporttemplate").addClass('btn-outline-success');
           $("#exporttemplate").attr('href', response);
         },
         error: function(XMLHttpRequest, textStatus, errorThrown) {
