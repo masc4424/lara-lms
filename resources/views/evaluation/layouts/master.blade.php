@@ -115,7 +115,7 @@ $client_info = App\ClientModel::getPerInfo();
             </div>
             <div class="navbar-nav-center d-flex align-items-center">
               <div class="border-end">
-                <div class="me-2 ms-2 fw-bold">@yield('examination_name')</div>
+                <div class="me-2 ms-2 fw-bold" data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-original-title="@yield('full_examination_name')">@yield('examination_name')</div>
               </div>
               @if(View::hasSection('exam_method') && trim(View::getSection('exam_method')) === 'off')
               <div class="border-end">
@@ -123,7 +123,7 @@ $client_info = App\ClientModel::getPerInfo();
               </div>
               @endif
               <div class="border-end">
-                <div class="me-2 ms-2 fw-bold">@yield('course_name')</div>
+                <div class="me-2 ms-2 fw-bold" data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-original-title="@yield('full_course_name')">@yield('course_name')</div>
               </div>
               @if(View::hasSection('exam_method') && trim(View::getSection('exam_method')) === 'off')
               <div>
