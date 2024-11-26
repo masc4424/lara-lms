@@ -2,6 +2,7 @@
 @section('title', __('adminstaticword.Examination') .' '.__('adminstaticword.Center'))
 @section('examination_name', ((strlen($exam_summary->examination_name) > 25) ? \Illuminate\Support\Str::limit($exam_summary->examination_name, 25, '...') : $exam_summary->examination_name))
 @section('exam_method',$exam_method)
+@section('back_route', $back_route)
 @section('schedule_name', $exam_summary->schedule_title)
 @section('course_name', ((strlen($exam_summary->course_name) > 25) ? \Illuminate\Support\Str::limit($exam_summary->course_name, 25, '...') : $exam_summary->course_name))
 @section('question_paper_set', $exam_summary->question_paper_set)
@@ -140,16 +141,9 @@
               </select>
               <select class="tool me-1" name="brushsize" id="brushsize"  onchange="changebrushsize(this.value)">
                 <option value="1">Brush Size</option>
-                <option value="1">1</option>
-                <option value="2">2</option>
-                <option value="3">3</option>
-                <option value="4">4</option>
-                <option value="5">5</option>
-                <option value="6">6</option>
-                <option value="7">9</option>
-                <option value="8">8</option>
-                <option value="9">9</option>
-                <option value="10">10</option>
+                @for($i=1; $i<=10; $i++)
+                <option value="{{$i}}">{{$i}}</option>
+                @endfor
               </select>
               <input type="color" class="tool me-1" id="colorPicker" onchange="changeColor(this.value)" value="#000000" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Set Color">
               <div class="palette-control me-1">

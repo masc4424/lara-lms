@@ -51,7 +51,7 @@
             <input type="hidden" name="questions[{{$key}}][question_type]" value="{{$question->question_type_id}}">
             <input type="hidden" name="questions[{{$key}}][examination_configuration_details_id]" value="{{$question->examination_configuration_details_id}}">
             <div class="input-group">
-              <input type="number" class="form-control student-marks" data-question-id="{{$question->question_id}}" name="questions[{{$key}}][question_marks]" value="{{$question->student_score}}" step="any" max="{{$question->weightage}}" placeholder="Enter Marks">
+              <input type="number" class="form-control student-marks" data-question-id="{{$question->question_id}}" name="questions[{{$key}}][question_marks]" value="{{$question->student_score}}" step="any" min="0" max="{{$question->weightage}}" placeholder="Enter Marks" required>
               <span class="input-group-text" id="basic-addon13">Out of {{$question->weightage}}</span>
             </div>
           </div>  
