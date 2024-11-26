@@ -2959,7 +2959,7 @@ class CourseContainExamSetupController extends Controller
                                 <div class="dropdown-menu dropdown-menu-end m-0">
                                   <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->question_id.'" </a>
                                   <div class="dropdown-divider"></div>
-                                  <form class="form-delete" id="form_delete_'.$row->examination_question_id.'" data-title="'.$row->examination_question_id.'" action="'.route('course_contain_exam_setup.removeExamQuestion',$row->examination_question_id).'" method="post">
+                                  <form class="form-delete" id="form_delete_'.$row->examination_question_id.'" data-title="'.$row->question_db.'" action="'.route('course_contain_exam_setup.removeExamQuestion',$row->examination_question_id).'" method="post">
                                   '.csrf_field().'
                                   <button type="submit" class="dropdown-item text-danger">Delete</button>
                                   </form>
