@@ -211,6 +211,8 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 		Route::any('/course-examination','ReportsContoller@examination_report')->name('teacher.reports.examination');
 		Route::any('/term','ReportsContoller@term_report')->name('teacher.reports.term');
 		Route::any('/attendance','ReportsContoller@attendance_report')->name('teacher.reports.attendance');
+		Route::any('/class-allotment','ReportsContoller@class_allotment_report')->name('teacher.reports.class_allotment');
+
 
 		Route::prefix('exam')->group(function (){
 				Route::any('/running-exam','ReportsContoller@running_exam')->name('teacher.reports.exam.running');
