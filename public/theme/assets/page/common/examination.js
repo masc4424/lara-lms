@@ -493,27 +493,20 @@ onlineExam = new function() {
           }
         },
         error: function(jqXHR, textStatus) {// if error occured
-          if (textStatus === "timeout") {
-            clearInterval(onlineExam.interval);
-            Swal.fire({
-              title: 'Warning!',
-              text: "No Internet. Please do not refresh the page or close the browser.",
-              icon: 'warning',
-              confirmButtonText: 'Ok',
-              allowOutsideClick: false,
-              allowEscapeKey: false
-            }).then((result) => {
-              if (result.isConfirmed) {
-                sessionStorage.setItem("isExamStart", "n");
-                window.location.href = onlineExam.examRoute;
-              } else {
-                sessionStorage.setItem("isExamStart", "n");
-                window.location.href = onlineExam.examRoute;
-              }
-            })
-          } else {
-            Swal.fire({title: 'Warning!',text: "Error occured.please try again",icon: 'warning',confirmButtonText: 'Ok'})
-          }
+          clearInterval(onlineExam.interval);
+          Swal.fire({
+            title: 'Warning!',
+            text: "No Internet. Please do not refresh the page or close the browser.",
+            icon: 'warning',
+            confirmButtonText: 'Ok',
+            allowOutsideClick: false,
+            allowEscapeKey: false
+          }).then((result) => {
+            if (result.isConfirmed) {
+              sessionStorage.setItem("isExamStart", "n");
+              window.location.href = onlineExam.examRoute;
+            }
+          })
         },
       })
     })
