@@ -426,8 +426,12 @@ class ExamSetupController extends Controller
                   }
                   if($row->result_publish_type=='ba' && $row->result_process_status!='c')
                   {
-                    $btn .=   '<div class="dropdown-divider"></div>
+                    $current_datetime1 = date('Y-m-d H:i:s');
+                    if($current_datetime1 > $row->end_at)
+                    {
+                      $btn .=   '<div class="dropdown-divider"></div>
                               <a href="'.route("exam_setup.resultProcess",$row->examination_id).'" class="text-warning dropdown-item">Result Process</button></a>';
+                    }
                   }
 
                   if($row->result_process_status=='c')

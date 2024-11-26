@@ -584,6 +584,7 @@ if (document.getElementById('layout-menu')) {
     }
   })
 
+  /*
   $(document).on('change', 'select.filter_data', function() {
     var data = {};
     console.log($(this).data('next-value'));
@@ -705,6 +706,7 @@ if (document.getElementById('layout-menu')) {
       nextElement.empty();
     }
   })
+  */
 
   $(document).on('change', 'select.country-state-city', function() {
     var nextElement = $('select#'+$(this).data('next-id')),

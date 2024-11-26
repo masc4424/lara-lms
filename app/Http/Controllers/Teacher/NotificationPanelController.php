@@ -245,7 +245,8 @@ class NotificationPanelController extends Controller
 
                         $email_data['msg_title'] = $request->msg_title;
                         $email_data['msg_body'] = $request->msg_body;
-                        $email_data['filename'] = $filename != '' ? 'notification_file/'.$filename : '';
+                        //$email_data['filename'] = $filename != '' ? 'notification_file/'.$filename : '';
+                        $email_data['filename'] = $filename != '' ? AWS_PATH_SHOW.'/notification_file/'.$filename : '';
                         $email_data['email_list'] = $email_list;
 
                         $notify_email = Utils::sendNotificationEmail($email_data);
@@ -320,7 +321,8 @@ class NotificationPanelController extends Controller
                             // Send email notification here //
                             $email_info['msg_title'] = $request->msg_title;
                             $email_info['msg_body'] = $request->msg_body;
-                            $email_info['filename'] = $filename != '' ? 'notification_file/'.$filename : '';
+                            //$email_info['filename'] = $filename != '' ? 'notification_file/'.$filename : '';
+                            $email_data['filename'] = $filename != '' ? AWS_PATH_SHOW.'/notification_file/'.$filename : '';
                             $email_info['email_list'] = $email_list;
 
                             $notify_email = Utils::sendNotificationEmail($email_info);
@@ -383,7 +385,8 @@ class NotificationPanelController extends Controller
                                 // Send email notification here //
                                 $email_data['msg_title'] = $request->msg_title;
                                 $email_data['msg_body'] = $request->msg_body;
-                                $email_data['filename'] = $filename != '' ? 'notification_file/'.$filename : '';
+                                //$email_data['filename'] = $filename != '' ? 'notification_file/'.$filename : '';
+                                $email_data['filename'] = $filename != '' ? AWS_PATH_SHOW.'/notification_file/'.$filename : '';
                                 $email_data['email_list'] = $email_list;
 
                                 $notify_email = Utils::sendNotificationEmail($email_data);

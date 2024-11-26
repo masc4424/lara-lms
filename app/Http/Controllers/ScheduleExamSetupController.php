@@ -225,7 +225,7 @@ class ScheduleExamSetupController extends Controller
         return view(view_admin.'.schedule_exam.index',$this->data);
       }
 		
-	  }
+	}
 
   public function scheduleDetailsWisePaper(Request $request,$examination_schedule_details_id)
   {
@@ -308,8 +308,6 @@ class ScheduleExamSetupController extends Controller
         $top_lable = 1;
       }
 
-        //$examinations = $examinations->where('adm_tran_examination.approver_status','y');
-        //$examinations = $examinations->where('adm_tran_examination.approver_id',$loginrole->dependent_role_id);
         $dependent_role_id = $loginrole->dependent_role_id;
 
 
@@ -339,8 +337,9 @@ class ScheduleExamSetupController extends Controller
         
         return DataTables::of($examinations)
               ->addIndexColumn()
-      
+               
               ->addColumn('schedule_exam', function($row){
+                $btn ='';
                 if(permissionCheck(['admin_schedule_details_wise_paper_schedule_exam_button', 'All Permission'])){
                   $btn = '<a class="btn btn-secondary btn-sm" href="javascript:void(0)">'. __('adminstaticword.Schedule').' '.__('adminstaticword.Now').'</a>';
                   if($row->total_student) {
@@ -349,6 +348,7 @@ class ScheduleExamSetupController extends Controller
                 }
                 return $btn;
               })
+              
               ->addColumn('assign_teacher', function($row){
 
                 $btn = '';
@@ -357,20 +357,22 @@ class ScheduleExamSetupController extends Controller
                 }
                 return $btn;
               })
+               
               ->addColumn('action', function($row){
 
                 if($row->exam_method == 'off')
                 {
+
 
                   $btn = '<div class="d-inline-block">
                   <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                   <div class="dropdown-menu dropdown-menu-end m-0">
                   ';
 
-                  if(permissionCheck(['admin_schedule_details_wise_paper_questionPaperTemplate_button', 'All Permission'])){
+                  // if(permissionCheck(['admin_schedule_details_wise_paper_questionPaperTemplate_button', 'All Permission'])){
                     $btn .=   '<div class="dropdown-divider"></div>
                     <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'preview']).'" class="text-primary dropdown-item">View Question Paper</a>';
-                  }
+                  //}
                   if($row->off_line_examination_paper_status != 'i') {
                     if(permissionCheck(['admin_schedule_details_wise_paper_leble_msg_button', 'All Permission'])){
                       $leble_msg = $row->is_scheduled_selective_exam_paper == 'n' ? "Set  Exam Paper" : "Remove Schedule Exam Paper";
@@ -455,6 +457,8 @@ class ScheduleExamSetupController extends Controller
 
 
               })
+         
+
               ->rawColumns(['assign_student','schedule_exam','assign_teacher','action'])
               ->make(true);
     } else {

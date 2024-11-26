@@ -347,7 +347,7 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
         /*Student*/
         Route::prefix('user-student')->group(function (){
           Route::get('/','StudentController@index')->name('student.index');
-          Route::any('/create','StudentConassign-questionSelectiontroller@create')->name('student.create');
+          Route::any('/create','StudentController@create')->name('student.create');
           Route::post('/insertstudent','StudentController@store')->name('student.store');
           Route::any('edit/{id}','StudentController@edit')->name('student.edit');
           Route::any('procedurePasswordChange/{lock_id}','StudentController@procedurePasswordChange')->name('student.procedurePasswordChange'); 
@@ -1707,6 +1707,10 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
 
         });
           
+
+        Route::get('/admission_for_program','AdmissionFormController@index')->name('programadmission.index');
+        Route::any('/admission_for_program/view/{program_existing_student_id}', 'AdmissionFormController@view')->name('programadmission.view');
+        Route::post('admission_for_program/delete/{program_existing_student_id}', 'AdmissionFormController@delete')->name('programadmission.delete');
       
 
         Route::get('/schedule_details_wise_paper_list','QuestionPaperPrintController@scheduleDetailsWisePaperList')->name('question_paper_print.schedule_details_wise_paper_list');
@@ -1810,7 +1814,7 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
 
         Route::post('/change-status','NotificationPanelController@change_status')->name('notification.change_status');
 
-        Route::post('/notification_delete/{id}','NotificationPanelController@notification_delete')->name('notification.notification_delete');
+        Route::post('/notification_delete/{notification_user_id}','NotificationPanelController@notification_delete')->name('notification.notification_delete');
 
 
     });
@@ -1827,9 +1831,9 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
          Route::any('/section_list_by_course/{program_id}/{course_id}','TermsDetailsController@section_list_by_course')->name('terms_details.section_list_by_course');
 
 
-         Route::any('/getStudentsBySection/{id}/{sid}','TermsDetailsController@getStudentsBySection')->name('terms_details.getStudentsBySection');
+         Route::any('/getStudentsBySection/{id}/{sid}/{university_program_id?}','TermsDetailsController@getStudentsBySection')->name('terms_details.getStudentsBySection');
 
-         Route::any('/getStudentsByCourse/{course_id}','TermsDetailsController@getStudentsByCourse')->name('terms_details.getStudentsByCourse');
+         Route::any('/getStudentsByCourse/{course_id}/{program_id?}','TermsDetailsController@getStudentsByCourse')->name('terms_details.getStudentsByCourse');
 
          Route::any('/getTeacherBySection/{id}/{sid}','TermsDetailsController@getTeacherBySection')->name('terms_details.getTeacherBySection');
 
@@ -1842,6 +1846,8 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
     Route::any('/chat/user/chatBlockUser','\App\Chatify\Http\Controllers\MessagesController@block_user')->name('chat.block_user');
 
     Route::any('/chat/user/updateBlockUser/{blocked_user_id}','\App\Chatify\Http\Controllers\MessagesController@update_block_user')->name('chat.update_block_user');
+
+    Route::any('/chat/user/updateBlockUserUnblock/{blocked_user_id}','\App\Chatify\Http\Controllers\MessagesController@unblock_user')->name('chat.unblock_user');
 
 });
 

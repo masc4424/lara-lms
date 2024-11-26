@@ -233,7 +233,11 @@ $client_info = App\ClientModel::getPerInfo();
                   $notifications = notificationTray();
 
                   @endphp
-                  
+                  <li class="nav-item ">
+                    <a class="nav-link" href="{{route('teacher.faq.list')}}" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Help">
+                      <i class="ti ti-help ti-md"></i>
+                    </a>
+                  </li>
                   <li class="nav-item dropdown-notifications navbar-dropdown dropdown me-3 me-xl-1">
                     <a
                       class="nav-link dropdown-toggle hide-arrow"

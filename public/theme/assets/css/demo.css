@@ -564,4 +564,8 @@ ul.bulk-errors-show {
     padding-left: 3px !important;
     padding-right: 3px !important;
   }
+
+  .user-profile-details {
+    width: 237px;
+  }
   
