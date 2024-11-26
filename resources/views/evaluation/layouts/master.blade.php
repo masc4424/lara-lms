@@ -97,9 +97,11 @@ $client_info = App\ClientModel::getPerInfo();
           <!-- Navbar -->
           <nav class="align-items-center bg-navbar-theme container-xxl d-flex justify-content-between layout-navbar navbar navbar-detached navbar-expand-xl" id="layout-navbar">
             <div class="app-brand demo">
-              <a href="{{ url()->previous() }}" class="me-2">
+              @if(View::hasSection('back_route'))
+              <a href="@yield('back_route')" class="me-2">
                 <span class="ti ti-arrow-left"></span>
               </a>
+              @endif
               <a href="{{ route('admin.index') }}" class="app-brand-link">
                 <span class="app-brand-logo demo">
                   @if($client_info->logo_2)

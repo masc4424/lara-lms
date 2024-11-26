@@ -38,6 +38,7 @@ class ExaminationMarkingController extends Controller
           'e.exam_configuration_id',
           'e.name as exam_name',
           'e.name as examination_name',
+          'e.exam_type',
           'ec.total_marks',
           'aes.assign_exam_student_id',
           'e.question_paper_uploaded_file',
@@ -121,6 +122,7 @@ class ExaminationMarkingController extends Controller
                 'aes.examination_schedule_details_id',
                 'frqp.registration_no',
                 'e.examination_id',
+                'e.exam_type',
                 'e.exam_configuration_id',
                 'qps.name AS question_paper_set',
                 'ec.total_marks',
@@ -269,6 +271,16 @@ class ExaminationMarkingController extends Controller
     $this->data['question_groups'] = $question_groups;
     $this->data['questions'] = $serial_questions;
     $this->data['assignExamStudentId'] = $assignExamStudentId;
+    if(Auth::user()->user_type == 't') {
+      if($exam_summary->exam_type == 'a') {
+        $this->data['back_route'] = route('teacher.assignments');
+      } else {
+        $this->data['back_route'] = route('teacher.examination.index');
+      }
+    }  
+    else {
+      $this->data['back_route'] = route('admin.index');
+    }
     if($request->ajax()) 
     {
       $formHtml = view('evaluation.marking_popup',$this->data)->render();
