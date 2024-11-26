@@ -16,9 +16,9 @@ $(function () {
               searchPlaceholder: "Search " + page.toLowerCase() + " here",
           },
           columns: [
-              { data: 'name', name: 'name', width: '20%' },
+              { data: 'class_name', name: 'class_name', width: '20%' },
               { data: 'status', name: 'status', width: '20%' },
-              { data: 'type', name: 'type', width: '20%' },
+              { data: 'class_type', name: 'class_type', width: '15%' },
               { data: 'program', name: 'program', width: '20%' },
               { data: 'schedule', name: 'schedule', width: '20%' },
               { data: 'time', name: 'time', width: '20%' },
@@ -38,29 +38,29 @@ $(function () {
               //     }
               // }
 
-              {
-                targets: 1,
-                render: function(data, type, row, meta) {
-                  let btnClass = '';
+              // {
+              //   targets: 1,
+              //   render: function(data, type, row, meta) {
+              //     let btnClass = '';
               
-                  if (data === 'Started') {
-                      btnClass = 'btn-label-danger';
-                  } else if (data === 'Upcoming') {
-                      btnClass = 'btn-label-warning';
-                  } else if (data === 'About to start') {
-                    btnClass = 'btn-label-danger';
-                  }
+              //     if (data === 'Started') {
+              //         btnClass = 'btn-label-danger';
+              //     } else if (data === 'Upcoming') {
+              //         btnClass = 'btn-label-warning';
+              //     } else if (data === 'About to start') {
+              //       btnClass = 'btn-label-danger';
+              //     }
               
-                  return `<button class="btn btn-sm ${btnClass}">${data}</button>`;
-                }
-              }
+              //     return `<button class="btn btn-sm ${btnClass}">${data}</button>`;
+              //   }
+              // }
           ],
           
           order: [],
-          select: {
-              style: 'multi',
-              selector: 'td:first-child .dt-checkboxes'
-          }
+          // select: {
+          //     style: 'multi',
+          //     selector: 'td:first-child .dt-checkboxes'
+          // }
       };
 
       loadDT(dt_ajax_table, config);
