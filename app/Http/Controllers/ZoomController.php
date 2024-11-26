@@ -724,112 +724,112 @@ class ZoomController extends Controller
 
     }
 
-  function saveZoomRecording($allRecordings, $accessToken, $routine_details)
-  {
-    foreach($allRecordings as $key => $value)
+    function saveZoomRecording($allRecordings, $accessToken, $routine_details)
     {
-      // Step 1: Extract the recording file details
-      $downloadUrl = $value['download_url'];
-      $fileType = strtolower($value['file_extension']); // e.g., "MP4"
-      $fileName = $routine_details->omp_routine_id.'_'.$value['id'] . '.' . $fileType; // Unique filename
-      // Step 2: Download the file content
-      $fileContent = Http::withHeaders([
-          'Authorization' => 'Bearer ' . $accessToken,
-      ])->get($downloadUrl);
-
-      //dd($fileContent);   
-
-      if ($fileContent->successful()) 
+      foreach($allRecordings as $key => $value)
       {
-        $filename = ImageHelper::video_file_upload($fileContent->body(), 'zoom_recordings',$fileName);
-        
-        $trn_data = array(
-          'omp_routine_id'          => $routine_details->omp_routine_id,
-          'recording_id'            => $value['id'],
-          'uuid'                    => $value['meeting_id'],
-          'recording_file'          => $filename,
-          'recording_file_json'     => json_encode($value),
-          'recording_start'         => $value['recording_start'],
-          'recording_end'           => $value['recording_end'],
-          'video_file_extension'    => $value['file_extension'],
-          'video_file_type'         => $value['file_type'],
-          'play_url'                => $value['play_url'],
-          'download_url'            => $value['download_url'],
-          'file_size'               => $value['file_size'],
-          'recording_play_passcode' => isset($value['recording_play_passcode']) ? $value['recording_play_passcode'] : null,
-          'client_id'               => $routine_details->client_id
-        );
+        // Step 1: Extract the recording file details
+        $downloadUrl = $value['download_url'];
+        $fileType = strtolower($value['file_extension']); // e.g., "MP4"
+        $fileName = $routine_details->omp_routine_id.'_'.$value['id'] . '.' . $fileType; // Unique filename
+        // Step 2: Download the file content
+        $fileContent = Http::withHeaders([
+            'Authorization' => 'Bearer ' . $accessToken,
+        ])->get($downloadUrl);
+
+        //dd($fileContent);   
+
+        if ($fileContent->successful()) 
+        {
+          $filename = ImageHelper::video_file_upload($fileContent->body(), 'zoom_recordings',$fileName);
+          
+          $trn_data = array(
+            'omp_routine_id'          => $routine_details->omp_routine_id,
+            'recording_id'            => $value['id'],
+            'uuid'                    => $value['meeting_id'],
+            'recording_file'          => $filename,
+            'recording_file_json'     => json_encode($value),
+            'recording_start'         => $value['recording_start'],
+            'recording_end'           => $value['recording_end'],
+            'video_file_extension'    => $value['file_extension'],
+            'video_file_type'         => $value['file_type'],
+            'play_url'                => $value['play_url'],
+            'download_url'            => $value['download_url'],
+            'file_size'               => $value['file_size'],
+            'recording_play_passcode' => isset($value['recording_play_passcode']) ? $value['recording_play_passcode'] : null,
+            'client_id'               => $routine_details->client_id
+          );
 
 
-        $insert = OmpTransactionModel::insert($trn_data);
+          $insert = OmpTransactionModel::insert($trn_data);
 
-        // Delete recording from Zoom account after download in s3 
-        $recording_id = $value['id'];
-        $meetingUUID = urlencode($value['meeting_id']);
+          // Delete recording from Zoom account after download in s3 
+          $recording_id = $value['id'];
+          $meetingUUID = urlencode($value['meeting_id']);
 
-        /*
-        $delete_url = "https://api.zoom.us/v2/meetings/{$meetingUUID}/recordings/{$recording_id}";
+          /*
+          $delete_url = "https://api.zoom.us/v2/meetings/{$meetingUUID}/recordings/{$recording_id}";
 
-        $delete_recording_curl = curl_init();
-        curl_setopt_array($delete_recording_curl, [
-            CURLOPT_URL => $delete_url,
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_ENCODING => "",
-            CURLOPT_MAXREDIRS => 10,
-            CURLOPT_TIMEOUT => 30,
-            CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
-            CURLOPT_CUSTOMREQUEST => "DELETE",
-            CURLOPT_HTTPHEADER => [
-                "Authorization: Bearer {$accessToken}",
-            ],
-        ]);
+          $delete_recording_curl = curl_init();
+          curl_setopt_array($delete_recording_curl, [
+              CURLOPT_URL => $delete_url,
+              CURLOPT_RETURNTRANSFER => true,
+              CURLOPT_ENCODING => "",
+              CURLOPT_MAXREDIRS => 10,
+              CURLOPT_TIMEOUT => 30,
+              CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+              CURLOPT_CUSTOMREQUEST => "DELETE",
+              CURLOPT_HTTPHEADER => [
+                  "Authorization: Bearer {$accessToken}",
+              ],
+          ]);
 
-        $delete_response = curl_exec($delete_recording_curl);
-        $err = curl_error($delete_recording_curl);
+          $delete_response = curl_exec($delete_recording_curl);
+          $err = curl_error($delete_recording_curl);
 
-        curl_close($delete_recording_curl);
-        if ($err) {
-          echo "delete cURL Error #:" . $err;
+          curl_close($delete_recording_curl);
+          if ($err) {
+            echo "delete cURL Error #:" . $err;
+          } 
+          */
         } 
-        */
-      } 
+      }
+
+      return true;
+
     }
 
-    return true;
 
-  }
+    function saveOMPAttendance($attendance, $accessToken, $routine_details){
+      $trn_data = [];
+      foreach($attendance as $key => $value)
+      {
+        // Step 1: Extract the attendance data
+        foreach($value['participants'] as $pkey => $participant){
+          $trn_data[] = array(
+            'uuid'                => $value['uuid'],
+            'zoom_attendance_id'  => $participant['id'],
+            'zoom_user_id'        => $participant['user_id'],
+            'name'                => $participant['name'],
+            'user_email'          => $participant['user_email'],
+            'join_time'           => $participant['join_time'],
+            'leave_time'          => $participant['leave_time'],
+            'duration'            => $participant['duration'],
+            'attentiveness_score' => $participant['attentiveness_score'],
+            'failover'            => $participant['failover'],
+            'status'              => $participant['status'],
+            'groupId'             => $participant['groupId'],
+            'customer_key'        => $participant['customer_key'],
+            'participant_user_id' => isset($participant['participant_user_id']) ? $participant['participant_user_id'] : null,
+            'omp_routine_id'      => $routine_details->omp_routine_id,
+            'client_id'           => $routine_details->client_id
+          );
+        }      
 
-
-  function saveOMPAttendance($attendance, $accessToken, $routine_details){
-    $trn_data = [];
-    foreach($attendance as $key => $value)
-    {
-      // Step 1: Extract the attendance data
-      foreach($value['participants'] as $pkey => $participant){
-        $trn_data[] = array(
-          'uuid'                => $value['uuid'],
-          'zoom_attendance_id'  => $participant['id'],
-          'zoom_user_id'        => $participant['user_id'],
-          'name'                => $participant['name'],
-          'user_email'          => $participant['user_email'],
-          'join_time'           => $participant['join_time'],
-          'leave_time'          => $participant['leave_time'],
-          'duration'            => $participant['duration'],
-          'attentiveness_score' => $participant['attentiveness_score'],
-          'failover'            => $participant['failover'],
-          'status'              => $participant['status'],
-          'groupId'             => $participant['groupId'],
-          'customer_key'        => $participant['customer_key'],
-          'participant_user_id' => isset($participant['participant_user_id']) ? $participant['participant_user_id'] : null,
-          'omp_routine_id'      => $routine_details->omp_routine_id,
-          'client_id'           => $routine_details->client_id
-        );
       }      
-
-    }      
-    $insert = OmpAttendanceModel::insert($trn_data);
-    return true;
-  }
+      $insert = OmpAttendanceModel::insert($trn_data);
+      return true;
+    }
 
 
 

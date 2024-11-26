@@ -2,15 +2,12 @@
 
 namespace App\Http\Controllers\Teacher;
 use App\Http\Controllers\Controller;
-
-
-
 use Auth;
 use DB;
 use Image;
 use DataTables;
-
 use Illuminate\Http\Request;
+use App\RoutineModel;
 
 
 
@@ -20,64 +17,93 @@ class MyClassController extends Controller
   {
     $this->data['segment'] = request()->segment(2);
 
-    // if($this->data['segment'] == "scheduled")
-    // {
-    //   $onlineclass =$onlineclass->where('is_completed','like','%y%');
-    // } else {
-    //   $onlineclass =$onlineclass->where('is_completed','like','%n%');
-    // }
+   //dd(13123123);
 
-    if ($request->ajax()) {
-      $staticData = [
-          [
-              'name' => 'Concrete & Raw Materials',
-              'status' => 'Started',
-              'type' => 'online',
-              'program' => 'B.Tech in Civil Engineering',
-              'schedule' => '14-Jul-2023 at 11:00 AM',
-              'time' => '2 min ago',
-          ],
-          [
-              'name' => 'Concrete & Raw Materials',
-              'status' => 'Upcoming',
-              'type' => 'offline',
-              'program' => 'B.Tech in Civil Engineering',
-              'schedule' => '14-Jul-2023 at 11:00 AM',
-              'time' => '2d left',
-          ]
-      ];
+    if ($request->ajax()) 
+    {
+      
+
+      $schedule_class = RoutineModel::getMyClass($is_scheduled = true);
+      //dd($schedule_class);
   
-      return DataTables::of(collect($staticData))
+      return DataTables::of(collect($schedule_class))
           ->addIndexColumn()
           
-          ->addColumn('action', function($row) {
-            if ($row['status'] === 'Upcoming') {
-                $btn = '<div class="d-inline-block">
-                          <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false">
-                              <i class="text-primary ti ti-dots-vertical"></i>
-                          </a>
-                          <div class="dropdown-menu dropdown-menu-end m-0">
-                            <a href="javascript:void(0);" class="dropdown-item form-open" data-action="'.route("teacher.myclass.scheduled.view_location").'">View Location</a>
-                            <div class="dropdown-divider"></div>
-                            <a href="' . route("teacher.myclass.scheduled.attendance") . '" class="dropdown-item">Attendance</a>
-                          </div>
-                        </div>';
+          ->addColumn('class_name', function($row) {
+            $btn = '<div>'.$row->title.'</div>';
+            return $btn;
+          })
+          ->addColumn('program', function($row) {
+            $btn = '<div>'.$row->p_name.'</div>';
+            return $btn;
+          })
+
+          ->addColumn('status', function($row){
+            $current_time = str_replace(':','',date("H:i:s"));
+            $start_time = str_replace(':','',$row->start_time);
+            $end_time = str_replace(':','',$row->end_time);
+
+            if(($current_time > $start_time)&&($current_time < $end_time)){
+            $btn = '<span class="badge bg-label-danger me-1">Ongoing</span>';
+            } elseif(($current_time > $end_time)){
+              $btn = '<span class="badge bg-label-success me-1">Finished</span>';
+            } elseif(($current_time < $start_time)){
+              $btn = '<span class="badge bg-label-warning me-1">Not Yet Started</span>';
             } else {
-                $btn = '<div class="d-inline-block">
-                          <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false">
-                              <i class="text-primary ti ti-dots-vertical"></i>
-                          </a>
-                          <div class="dropdown-menu dropdown-menu-end m-0">
-                            <a href="javascript:void(0);" class="dropdown-item">Join Now</a>
-                          </div>
-                        </div>';
+              $btn = '<span class="badge bg-label-info me-1">--</span>';
             }
             return $btn;
           })
-          
-          ->rawColumns(['action'])
+
+          ->addColumn('action', function($row) {
+            $current_time = str_replace(':','',date("H:i:s"));
+            $start_time = str_replace(':','',$row->start_time);
+            $end_time = str_replace(':','',$row->end_time);
+
+            if(($current_time > $start_time)&&($current_time < $end_time && $row->routine_type == 'on')){
+
+            $btn = '<div class="d-inline-block">
+                  <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false">
+                      <i class="text-primary ti ti-dots-vertical"></i>
+                  </a>
+                  <div class="dropdown-menu dropdown-menu-end m-0">
+                    <a class="btn btn-primary btn-sm waves-effect waves-light " href="'.route('teacher.routine.join_online_class',$row->routine_id).'" style="float: right">Join here</a>
+                  </div>
+                </div>';
+            } else {
+              $btn = '<div class="d-inline-block">
+                  <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false">
+                      <i class="text-primary ti ti-dots-vertical"></i>
+                  </a>
+                  <div class="dropdown-menu dropdown-menu-end m-0">
+                    <a class="btn btn-primary btn-sm waves-effect waves-light " href="javascript:void(0);" style="float: right">--</a>
+                  </div>
+                </div>';
+            }            
+            return $btn;
+          })
+
+          ->addColumn('time', function($row) {
+            $btn = '<div>'.date("h:i A", strtotime($row->start_time)).'</div>';
+            return $btn;
+          })
+
+          ->addColumn('class_type', function($row) {
+            $btn = $row->routine_type == "on" ? 'Online' : 'Offline';
+            return $btn;
+          })
+
+          ->addColumn('schedule', function($row) {
+            $btn = '<div>'.date('d-m-Y', strtotime($row->date)).'</div>
+                    <small class="text-muted">'.date("h:i A", strtotime($row->start_time)).'</small>
+                  ';
+            return $btn;
+          })          
+          ->rawColumns(['class_name','status','action','time','schedule','class_type','program'])
           ->make(true);
-    } else {
+    } 
+    else 
+    {
       return view(view_teacher.'.myclass.index', $this->data);
 
     }

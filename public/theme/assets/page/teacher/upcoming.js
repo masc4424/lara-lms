@@ -16,51 +16,19 @@ $(function () {
               searchPlaceholder: "Search " + page.toLowerCase() + " here",
           },
           columns: [
-              { data: 'name', name: 'name', width: '20%' },
+              { data: 'class_name', name: 'class_name', width: '20%' },
               { data: 'status', name: 'status', width: '20%' },
-              { data: 'type', name: 'type', width: '15%' },
+              { data: 'class_type', name: 'class_type', width: '15%' },
               { data: 'program', name: 'program', width: '15%' },
               { data: 'schedule', name: 'schedule', width: '15%' },
               { data: 'time', name: 'time', width: '15%' },
               { data: 'action', name: 'action', width: '15%', orderable: false, searchable: false, className: "text-center" }
           ],
           columnDefs: [
-              // {
-              //     targets: 0,
-              //     searchable: false,
-              //     orderable: false,
-              //     render: function (data, type, full, meta) {
-              //         return '<input type="checkbox" class="dt-checkboxes form-check-input" name="id[]" data-tab="#navs-justified-profile" value="' + data + '">';
-              //     },
-              //     checkboxes: {
-              //         selectRow: false,
-              //         selectAllRender: '<input type="checkbox" class="form-check-input" data-tab="#navs-justified-profile">'
-              //     }
-              // }
-
-              {
-                targets: 1,
-                render: function(data, type, row, meta) {
-                  let btnClass = '';
               
-                  if (data === 'Started') {
-                      btnClass = 'btn-label-danger';
-                  } else if (data === 'Upcoming') {
-                      btnClass = 'btn-label-warning';
-                  } else if (data === 'About to start') {
-                    btnClass = 'btn-label-danger';
-                  }
-              
-                  return `<button class="btn btn-sm ${btnClass}">${data}</button>`;
-                }
-              }
           ],
           
           order: [],
-          select: {
-              style: 'multi',
-              selector: 'td:first-child .dt-checkboxes'
-          }
       };
 
       loadDT(dt_ajax_table, config);
