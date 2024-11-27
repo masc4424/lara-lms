@@ -177,9 +177,9 @@
           <th>class type</th>
           <th>program</th>
           <th>schedule</th>
-          <th>Time</th>
+          <th>Duration</th>
           <th>Actions</th>
-          
+
         </tr>
       </thead>
     </table>

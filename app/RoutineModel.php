@@ -29,11 +29,16 @@ class RoutineModel extends Model
             $join->on('se.section_id', '=', 'adm_tran_routine.section_id')
                  ->on('cu.section_id', '=', 'se.section_id');
         })
-        ->leftJoin('adm_trn_student_attendence as sa', 'sa.routine_id', '=', 'adm_tran_routine.routine_id')
-        ->where(function ($query) use($todayDate){
-            $query->whereRaw('? BETWEEN rh.start_date AND rh.end_date', [$todayDate]);
-        })
-        ->where('adm_tran_routine.user_id', '=', $user_id) // Replace 4347 with the dynamic user ID if needed
+        ->leftJoin('adm_trn_student_attendence as sa', 'sa.routine_id', '=', 'adm_tran_routine.routine_id');
+        
+
+        if($is_scheduled){
+            $result = $result->where('adm_tran_routine.date', '>=', $todayDate);
+        } else {
+            $result = $result->where('adm_tran_routine.date', '<', $todayDate);
+        }
+
+        $result = $result->where('adm_tran_routine.user_id', '=', $user_id) // Replace 4347 with the dynamic user ID if needed
         ->select(
             'adm_tran_routine.*',
             'c.title',
@@ -44,8 +49,10 @@ class RoutineModel extends Model
             'rh.location',
             'rh.routine_type'
         )
-        ->groupBy('adm_tran_routine.routine_id')
+        //->groupBy('adm_tran_routine.routine_id')
         ->get();
+
+        //dd($result);
 
         return $result;
 
