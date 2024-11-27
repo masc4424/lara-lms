@@ -107,7 +107,8 @@ Route::prefix('arivoo')->group(function (){
 		Route::any('getExamLeaderboard', 'Api\ExaminationController@getExamLeaderboard');
 		Route::any('getStudentPerformance', 'Api\ExaminationController@getStudentPerformance');
 
-
+    /* Load Testing */
+    Route::post('loadTest', 'Api\LoadTestController@index');
 	});
 
 });
