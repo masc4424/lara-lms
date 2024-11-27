@@ -1672,7 +1672,7 @@ class ExamSetupController extends Controller
                             <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                             <div class="dropdown-menu dropdown-menu-end m-0">
      
-                              <a href="'.route('exam_setup.student_reset_exam',['assign_exam_student_id'=>$row->assign_exam_student_id]).'" class="dropdown-item change-status" >Reset Exam</a>
+                              <a href="javascript:void(0);" data-action="'.route('exam_setup.student_reset_exam_form',['assign_exam_student_id'=>$row->assign_exam_student_id]).'" class="dropdown-item change-status-form-open" data-title="Reset Exam">Reset Exam</a>
 
                             </div>
                           </div>';
@@ -5416,16 +5416,32 @@ class ExamSetupController extends Controller
     }
   }
 
+  public function student_reset_exam_form(Request $request,$assign_exam_student_id)
+  {
+    $this->data = [];
+    $formHtml = view(view_admin.'.exam.form_reset_exam', $this->data)->render();
+  return \Response::json(['html'=>$formHtml, 'action'=>route('exam_setup.student_reset_exam',$assign_exam_student_id)]);
+  }
+
 
   public function student_reset_exam(Request $request,$assign_exam_student_id)
   {
-    AssignExamStudentModel::where('assign_exam_student_id', $assign_exam_student_id)
-    ->update([
-        'total_time_elapsed' => \DB::raw('time_elapsed'),
-        'time_elapsed' => null,
-        'end_at' => null
-    ]);
-    return redirect()->back();
+    $time_minutes = $request->time_elapsed;
+    if(isset($time_minutes))
+    {
+      $seconds = $time_minutes * 60;
+      AssignExamStudentModel::where('assign_exam_student_id', $assign_exam_student_id)
+      ->update([
+          //'total_time_elapsed' => \DB::raw('time_elapsed'),
+          'time_elapsed' => $seconds,
+          'end_at' => null
+      ]);
+      return \Response::json(['status' => 'true', 'success'=> 'Reset Exam', 'success_details'=> 'Exam reset successfully.']);
+    }
+    else
+    {
+      return \Response::json(['errors'=>'Something went wrong! Please try again.']);
+    }
   }
 
   public function remove_attendance_in_centre_new(Request $request,$examination_id)
