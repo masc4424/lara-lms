@@ -436,7 +436,7 @@ use Carbon\Carbon;
                   </ul>
                 </li>
                 <li>
-                    <a class="dropdown-item" href="{{route('chat')}}">
+                    <a target="__blank" class="dropdown-item" href="{{route('chat')}}">
                    {{--    <a class="dropdown-item" href="#"> !--}}
                       <i class="menu-icon tf-icons ti ti-messages"></i>
                     </a>
