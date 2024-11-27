@@ -386,7 +386,6 @@ class OnlineExaminationController extends Controller
     {
       $this->reinitialize_exam($client_id, $student_id, $examination_id);
       $current_exam = StudentExaminationModel::get_student_examination($student_id, ['examination_id'=>$examination_id])->first();
-      dd(1);
     }
     else
     {
