@@ -408,11 +408,13 @@ class MyClassController extends Controller
   //   }
   // }
 
-  public function play_recording(Request $request, $routine_id = null)
+  public function play_recording(Request $request, $routine_id = null, $omp_transaction_id = null)
   {
     $class_data = RoutineModel::getOnlineRoutineData($routine_id);
     $this->data['date'] = date('d M, Y', strtotime($class_data->date));
     $this->data['title'] = $class_data->title;
+    $this->data['media_path'] = '';
+    $this->data['omp_transaction_id'] = $omp_transaction_id;
 
     $startTime = Carbon::parse($class_data->start_time); // Start time
     $endTime = Carbon::parse($class_data->end_time);  // End time
@@ -423,7 +425,14 @@ class MyClassController extends Controller
     $this->data['time'] = $durationInMinutes;
 
     $this->data['recordings'] = OmpTransactionModel::getRecordings($routine_id);
-    
+    if($omp_transaction_id != null){
+      $recording = OmpTransactionModel::where('omp_transaction_id', $omp_transaction_id)->first('recording_file');
+      $this->data['media_path'] = AWS_PATH_SHOW.'/zoom_recordings/'.$recording->recording_file;
+    } else {
+      if(isset($this->data['recordings']) && !empty($this->data['recordings'])){
+        $this->data['media_path'] = AWS_PATH_SHOW.'/zoom_recordings/'.$this->data['recordings'][0]->recording_file;
+      }
+    }
     return view(view_student.'.myclass.play_recording', $this->data);
   }
 }
