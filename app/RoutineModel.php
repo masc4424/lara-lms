@@ -75,7 +75,7 @@ class RoutineModel extends Model
         ->first();
 
         return $result;
-    } 
+    }    
 
     public static function getStudentClass($is_scheduled = null){
         $userId = Auth::User()->id;
@@ -115,5 +115,17 @@ class RoutineModel extends Model
         return $result;
     }
 
+    public static function getOnlineRoutineData($routine_id = null){
+        $result = RoutineModel::join('courses as c', 'c.id', '=', 'adm_tran_routine.course_id') 
+        ->select(
+            'adm_tran_routine.*',
+            'c.title'
+        )
+        ->first();
+        return $result;
+    }
+
+
+ 
   
 }

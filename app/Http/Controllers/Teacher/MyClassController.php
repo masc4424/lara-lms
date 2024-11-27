@@ -10,6 +10,7 @@ use Illuminate\Http\Request;
 use App\RoutineModel;
 use App\RoutineHeaderModel;
 use Carbon\Carbon;
+use App\OmpTransactionModel;
 
 
 
@@ -156,64 +157,8 @@ class MyClassController extends Controller
     $this->data['segment'] = request()->segment(2);
 
     if ($request->ajax()) {
-      /*$staticData = [
-          [
-              'name' => 'Concrete & Raw Materials',
-              'status' => 'Skipped',
-              'type' => 'online',
-              'program' => 'B.Tech in Civil Engineering',
-              'schedule' => '14-Jul-2023 at 11:00 AM',
-              'time' => '120 min',
-          ],
-          [
-              'name' => 'Concrete & Raw Materials',
-              'status' => 'Completed',
-              'type' => 'offline',
-              'program' => 'B.Tech in Civil Engineering',
-              'schedule' => '14-Jul-2023 at 11:00 AM',
-              'time' => '120 min',
-          ]
-      ];*/
-
-
-  
-      /*return DataTables::of(collect($staticData))
-          ->addIndexColumn()
-          
-          ->addColumn('action', function($row) {
-            if ($row['type'] === 'offline') {
-                $btn = '<div class="d-inline-block">
-                          <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false">
-                              <i class="text-primary ti ti-dots-vertical"></i>
-                          </a>
-                          <div class="dropdown-menu dropdown-menu-end m-0">
-                            <a href="javascript:void(0);" class="dropdown-item form-open" data-action="'.route("teacher.myclass.completed.view_location").'">View Location</a>
-                            <div class="dropdown-divider"></div>
-                            <a href="' . route("teacher.myclass.scheduled.attendance") . '" class="dropdown-item">Edit Attendance</a>
-                          </div>
-                        </div>';
-            } else {
-                $btn = '<div class="d-inline-block">
-                          <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false">
-                              <i class="text-primary ti ti-dots-vertical"></i>
-                          </a>
-                          <div class="dropdown-menu dropdown-menu-end m-0">
-                            <a href="' . route("teacher.myclass.completed.play_recording") . '" class="dropdown-item">Play Recording</a>
-                            <a href="javascript:void(0);" class="dropdown-item form-open" data-action="'.route("teacher.myclass.completed.upload_recording").'">Upload Recording</a>
-                            <a href="' . route("teacher.myclass.scheduled.attendance") . '" class="dropdown-item">Edit Attendance</a>
-                          </div>
-                        </div>';
-            }
-            return $btn;
-          })
-
-
-          
-          ->rawColumns(['action'])
-          ->make(true);*/
 
       $schedule_class = RoutineModel::getMyClass($is_scheduled = false);
-      //dd($schedule_class);
   
         return DataTables::of(collect($schedule_class))
           ->addIndexColumn()
@@ -243,9 +188,9 @@ class MyClassController extends Controller
               $btn = '<div class="d-inline-block">
                   <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                   <div class="dropdown-menu dropdown-menu-end m-0">
-                    <a href="'.route("teacher.myclass.completed.play_recording").'" class="dropdown-item change-status" data-id="" >Play Recording</a>
+                    <a href="'.route("teacher.myclass.completed.play_recording", $row->routine_id).'" class="dropdown-item change-status" data-id="" >Play Recording</a>
 
-                    <a href="'.route("teacher.myclass.scheduled.attendance").'" data-title="'.$row->title.'" class="dropdown-item " >Edit Attendance</a>
+                    <a href="'.route("teacher.myclass.scheduled.attendance", $row->routine_id).'" class="dropdown-item " >Edit Attendance</a>
 
                   </div>
                 </div>';                 
@@ -255,7 +200,11 @@ class MyClassController extends Controller
               $btn = '<div class="d-inline-block">
                     <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow " data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                     <div class="dropdown-menu dropdown-menu-end m-0">
-                    <a href="'.route("teacher.myclass.scheduled.attendance").'" class="dropdown-item">Edit Attendance</a></div>
+                    <a href="'.route("teacher.myclass.scheduled.attendance", $row->routine_id).'" class="dropdown-item">Edit Attendance</a>
+
+                    <a href="javascript:void(0)" class="btn btn-primary form-open p-2" data-action="'.route('teacher.myclass.scheduled.view_location', $row->routine_header_id).'" data-title="'.$row->title.'">View Location</a>
+
+                    </div>
                   </div>';
             }           
             return $btn;
@@ -304,34 +253,23 @@ class MyClassController extends Controller
   }
 
 
-  public function play_recording(Request $request)
+  public function play_recording(Request $request, $routine_id = null)
   {
-    if ($request->ajax()) {
-      $staticData = [
-          [
-            'name' => 'Aman Verma',
-          ]
-      ];
-  
-      return DataTables::of(collect($staticData))
-          ->addIndexColumn()
-          
-          ->addColumn('action', function($row){        
-            $btn = '<div class="btn-group" role="group" aria-label="Basic radio toggle button group">
-                    <input type="radio" class="btn-check mark_attendance" name="question_navigation" id="question_navigation" value="p" data-examfoil="" data-foil="" checked>
-                    <label class="btn btn-outline-primary btn-sm waves-effect" for="question_navigation">Present</label>
-                    <input type="radio" class="btn-check mark_attendance" name="question_navigation" id="question_navigation1" value="a" data-examfoil="" data-foil="">
-                    <label class="btn btn-outline-primary btn-sm waves-effect" for="question_navigation1">Absent</label>
-                  </div>';
-            return $btn;
-          })
-          
-          ->rawColumns(['action'])
-          ->make(true);
-    } else {
-      return view(view_teacher.'.myclass.play_recording');
+    $class_data = RoutineModel::getOnlineRoutineData($routine_id);
+    $this->data['date'] = date('d M, Y', strtotime($class_data->date));
+    $this->data['title'] = $class_data->title;
 
-    }
+    $startTime = Carbon::parse($class_data->start_time); // Start time
+    $endTime = Carbon::parse($class_data->end_time);  // End time
+    // Get duration in various units
+    $durationInSeconds = $startTime->diffInSeconds($endTime);
+    $durationInMinutes = $startTime->diffInMinutes($endTime);
+    $durationInHours = $startTime->diffInHours($endTime);
+    $this->data['time'] = $durationInMinutes;
+
+    $this->data['recordings'] = OmpTransactionModel::getRecordings($routine_id);
+    
+    return view(view_teacher.'.myclass.play_recording', $this->data);
   }
 
   

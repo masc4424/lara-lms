@@ -4,17 +4,19 @@
   <a href="{{ route('teacher.myclass.completed.index') }}" class="text-black">{{ __('adminstaticword.myclass')}}</a>
 </li>
 @endsection
-
 @section('title', 'Class Recording')
-
 @section('body')
+@php
+use Carbon\Carbon;
+@endphp
+
 <div class="row invoice-preview mt-3">
   <div class="col-9 mb-md-0 mb-4">
     <div class="d-flex justify-content-between">
-      <h5><a href="{{ route('teacher.myclass.completed.index') }}"><i class="fas fa-arrow-left"></i></a> Concrete & Raw Materials</h5>
+      <h5><a href="{{ route('teacher.myclass.completed.index') }}"><i class="fas fa-arrow-left"></i></a> {{$title}}</h5>
     </div>
     <div class="d-flex justify-content-between">
-      <h6>12 July, 2024 &bull; 40 mins &bull; By You</h6>
+      <h6>{{$date}} &bull; {{$time}} mins
     </div>
     <div class="card academy-content shadow-none">
       @php
@@ -23,9 +25,9 @@
       @endphp 
         <iframe width="100%" height="380px" src="{{$embeddedURL}}"></iframe>
     </div>
-    <div class="card academy-content shadow-none border p-2 mt-2">
+    <!-- <div class="card academy-content shadow-none border p-2 mt-2">
       <p>Routine Description here (if any).</p>
-    </div>
+    </div> -->
   </div>
   <div class="col-3">
     <div class="card">
@@ -38,50 +40,40 @@
       </div>
       <div class="">
         <div class=" border-top py-0" >
+
+          @if(isset($recordings) && !empty($recordings))
+          @foreach($recordings as $val)
+
+          @php 
+
+          // Parse the datetime strings into Carbon instances
+          $startTime = Carbon::parse($val->recording_start);
+          $endTime = Carbon::parse($val->recording_end);
+
+          // Calculate the difference
+          $diffInSeconds = $startTime->diffInSeconds($endTime); // Difference in seconds
+          $diffInMinutes = $startTime->diffInMinutes($endTime); // Difference in minutes
+          $diffInHours = $startTime->diffInHours($endTime);     // Difference in hours
+
+          // Optional: Get difference as a human-readable string
+          $diffHumanReadable = $startTime->diff($endTime)->format('%H:%I:%S'); // e.g., "00:00:36"
+
+
+          @endphp
+
           <div class="position-absolute content-navigation-border" style="height:90px; color:#007bff"></div>
           <div class="d-flex align-items-center paddd-left py-3 ms-2 px-4" style="background-color:#F8F6FF;">   <span class="ti ti-video me-2 text-primary"></span>
-            <div class="mb-0 h6 text-primary" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-original-title="" style="width: 100%;white-space: nowrap;overflow: hidden;text-overflow: ellipsis;"> 12 July, 2024
+            <div class="mb-0 h6 text-primary" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-original-title="" style="width: 100%;white-space: nowrap;overflow: hidden;text-overflow: ellipsis;"> {{date('d M , Y', strtotime($val->recording_start))}}
               <br>
-              <p class="text-muted">5 mins &bull; By You</p>
-            </div>
-          </div>
-                                            
-          <div class="position-absolute " ></div>
-          <div class="d-flex align-items-center paddd-left py-3 ms-2 px-4" >   <span class="ti ti-video me-2 text-black"></span>
-            <div class="mb-0 h6 text-primary" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-original-title="" style="width: 100%;white-space: nowrap;overflow: hidden;text-overflow: ellipsis;"> 13 July, 2024
-              <br>
-              <p class="text-muted">5 mins &bull; By You</p>
-            </div>          
-          </div>
-
-          <div class="position-absolute " ></div>
-
-          <div class="d-flex justify-content-between paddd-left py-3 ms-2 px-4" >   
-            <span class="ti ti-video me-2 text-black mb-3"></span>
-            <div class="mb-0 h6 text-primary" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-original-title="" style="width: 100%;white-space: nowrap;overflow: hidden;text-overflow: ellipsis;"> 14 July, 2024
-              <br>
-              <p class="text-muted">5 mins &bull; By You</p>
+              <p class="text-muted">{{$diffHumanReadable}}</p>
             </div>
           </div>
 
-          <div class="position-absolute " ></div>
+          @endforeach
+          @endif
 
-          <div class="d-flex align-items-center paddd-left py-3 ms-2 px-4" >   <span class="ti ti-video me-2 text-black"></span>
-            <div class="mb-0 h6 text-primary" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-original-title="" style="width: 100%;white-space: nowrap;overflow: hidden;text-overflow: ellipsis;"> 15 July, 2024
-              <br>
-              <p class="text-muted">5 mins &bull; By You</p>
-            </div>
-          </div>
+        </div>
 
-          <div class="position-absolute " ></div>
-
-          <div class="d-flex align-items-center paddd-left py-3 ms-2 px-4" >   <span class="ti ti-video me-2 text-black"></span>
-            <div class="mb-0 h6 text-primary" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-original-title="" style="width: 100%;white-space: nowrap;overflow: hidden;text-overflow: ellipsis;"> 16 July, 2024
-              <br>
-              <p class="text-muted">5 mins &bull; By You</p>
-            </div>
-          </div>
-        </div>  
       </div>    
     </div>
   </div>
