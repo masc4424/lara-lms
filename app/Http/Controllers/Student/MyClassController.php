@@ -9,7 +9,7 @@ use Auth;
 use DB;
 use Image;
 use DataTables;
-
+use Carbon\Carbon;
 use App\RoutineModel;
 
 use Illuminate\Http\Request;
@@ -73,84 +73,145 @@ class MyClassController extends Controller
   //   }
   // }
 
+  // public function schedule_index(Request $request)
+  // {
+  //     $this->data['segment'] = request()->segment(2);
+
+  //     if ($request->ajax()) {
+  //         $schedule_class = RoutineModel::getStudentClass($is_scheduled = true);
+
+  //         return DataTables::of(collect($schedule_class))
+  //             ->addIndexColumn()
+  //             ->addColumn('class_name', function($row) {
+  //                 return '<div>' . $row->title . '</div>';
+  //             })
+  //             ->addColumn('program', function($row) {
+  //                 return '<div>' . $row->p_name . '</div>';
+  //             })
+  //             ->addColumn('status', function($row) {
+  //                 $current_time = str_replace(':', '', date("H:i:s"));
+  //                 $start_time = str_replace(':', '', $row->start_time);
+  //                 $end_time = str_replace(':', '', $row->end_time);
+
+  //                 if ($current_time > $start_time && $current_time < $end_time) {
+  //                     return '<span class="badge bg-label-danger me-1">Ongoing</span>';
+  //                 } elseif ($current_time > $end_time) {
+  //                     return '<span class="badge bg-label-success me-1">Finished</span>';
+  //                 } else {
+  //                     return '<span class="badge bg-label-warning me-1">Not Yet Started</span>';
+  //                 }
+  //             })
+  //             ->addColumn('action', function($row) {
+  //                 $current_time = str_replace(':', '', date("H:i:s"));
+  //                 $start_time = str_replace(':', '', $row->start_time);
+  //                 $end_time = str_replace(':', '', $row->end_time);
+
+  //                 if ($row->routine_type == 'on') {
+  //                     if (($current_time > $start_time) && ($current_time < $end_time)) {
+  //                         return '<div class="d-inline-block">
+  //                                     <a href="' . route('student.routine.join_online_class', $row->routine_id) . '" class="btn btn-primary">
+  //                                         Join Here
+  //                                     </a>
+  //                                 </div>';
+  //                     } elseif ($current_time > $end_time) {
+  //                         return '<div class="d-inline-block">
+  //                                     <span class="text-warning">No Mark</span>
+  //                                 </div>';
+  //                     } else {
+  //                         return '<div class="d-inline-block">
+  //                                     <span class="btn btn-primary disabled">Join Now</span>
+  //                                 </div>';
+  //                     }
+  //                 } else {
+  //                     return '<div class="d-inline-block">
+  //                                 <span class="text-danger">Absent</span>
+  //                             </div>';
+  //                 }
+  //             })
+  //             ->addColumn('time', function($row) {
+  //                 return '<div>' . date("h:i A", strtotime($row->start_time)) . '</div>';
+  //             })
+  //             ->addColumn('class_type', function($row) {
+  //                 return $row->routine_type == "on" ? 'Online' : 'Offline';
+  //             })
+  //             ->addColumn('schedule', function($row) {
+  //                 return '<div>' . date('d-m-Y', strtotime($row->date)) . '</div>
+  //                         <small class="text-muted">' . date("h:i A", strtotime($row->start_time)) . '</small>';
+  //             })
+  //             ->rawColumns(['class_name', 'status', 'action', 'time', 'schedule', 'class_type', 'program'])
+  //             ->make(true);
+  //     } else {
+  //         return view(view_student . '.myclass.index', $this->data);
+  //     }
+  // }
+
   public function schedule_index(Request $request)
   {
-    $this->data['segment'] = request()->segment(2);
+      $this->data['segment'] = request()->segment(2);
 
-    if ($request->ajax()) 
-    {
-      
+      if ($request->ajax()) {
+          $schedule_class = RoutineModel::getStudentClass($is_scheduled = true);
 
-      $schedule_class = RoutineModel::getStudentClass($is_scheduled = true);
-      //dd($schedule_class);
-  
-      return DataTables::of(collect($schedule_class))
-          ->addIndexColumn()
-          
-          ->addColumn('class_name', function($row) {
-            $btn = '<div>'.$row->title.'</div>';
-            return $btn;
-          })
-          ->addColumn('program', function($row) {
-            $btn = '<div>'.$row->p_name.'</div>';
-            return $btn;
-          })
+          return DataTables::of(collect($schedule_class))
+              ->addIndexColumn()
+              ->addColumn('class_name', function ($row) {
+                  return '<div>' . $row->title . '</div>
+                          <small class="text-muted">' . $row->p_name . ' - ' . $row->t_name . '</small>';
+              })
+              ->addColumn('program', function($row) {
+                  return '<div>' . $row->p_name . '</div>';
+              })
+              ->addColumn('status', function ($row) {
+                  $current_time = str_replace(':', '', date("H:i:s"));
+                  $start_time = str_replace(':', '', $row->start_time);
+                  $end_time = str_replace(':', '', $row->end_time);
 
-          ->addColumn('status', function($row){
-            $current_time = str_replace(':','',date("H:i:s"));
-            $start_time = str_replace(':','',$row->start_time);
-            $end_time = str_replace(':','',$row->end_time);
+                  if ($current_time > $start_time && $current_time < $end_time) {
+                      return '<span class="badge bg-label-danger me-1">Ongoing</span>';
+                  } elseif ($current_time > $end_time) {
+                      return '<span class="badge bg-label-success me-1">Finished</span>';
+                  } elseif ($current_time < $start_time) {
+                      return '<span class="badge bg-label-warning me-1">Not Started</span>';
+                  } else {
+                      return '<span class="badge bg-label-info me-1">--</span>';
+                  }
+              })
+              ->addColumn('time', function ($row) {
+                  return '<div>' . date("h:i A", strtotime($row->start_time)) . '</div>';
+              })
+              ->addColumn('class_type', function($row) {
+                  return $row->routine_type == "on" ? 'Online' : 'Offline';
+              })
+              ->addColumn('schedule', function($row) {
+                  return '<div>' . date('d-m-Y', strtotime($row->date)) . '</div>
+                          <small class="text-muted">' . date("h:i A", strtotime($row->start_time)) . '</small>';
+              })
+              ->addColumn('action', function ($row) {
+                  $current_time = str_replace(':', '', date("H:i:s"));
+                  $start_time = str_replace(':', '', $row->start_time);
+                  $end_time = str_replace(':', '', $row->end_time);
 
-            if(($current_time > $start_time)&&($current_time < $end_time)){
-            $btn = '<span class="badge bg-label-danger me-1">Ongoing</span>';
-            } elseif(($current_time > $end_time)){
-              $btn = '<span class="badge bg-label-success me-1">Finished</span>';
-            } elseif(($current_time < $start_time)){
-              $btn = '<span class="badge bg-label-warning me-1">Not Yet Started</span>';
-            } else {
-              $btn = '<span class="badge bg-label-info me-1">--</span>';
-            }
-            return $btn;
-          })
-
-          ->addColumn('action', function($row) {
-              if ($row['type'] === 'offline') {
-                  $btn = '<div class="d-inline-block">
-                            <a href="javascript:void(0);" class="btn btn-primary form-open" data-action="'.route("student.myclass.scheduled.view_location").'">View Location</a>   
-                          </div>';
-              } else {
-                  $btn = '<div class="d-inline-block">
-                            <a href="javascript:void(0);" class="btn btn-primary">Join Now</a>
-                          </div>';
-              }          
-            return $btn;
-          })
-
-          ->addColumn('time', function($row) {
-            $btn = '<div>'.date("h:i A", strtotime($row->start_time)).'</div>';
-            return $btn;
-          })
-
-          ->addColumn('class_type', function($row) {
-            $btn = $row->routine_type == "on" ? 'Online' : 'Offline';
-            return $btn;
-          })
-
-          ->addColumn('schedule', function($row) {
-            $btn = '<div>'.date('d-m-Y', strtotime($row->date)).'</div>
-                    <small class="text-muted">'.date("h:i A", strtotime($row->start_time)).'</small>
-                  ';
-            return $btn;
-          })          
-          ->rawColumns(['class_name','status','action','time','schedule','class_type','program'])
-          ->make(true);
-    } 
-    else 
-    {
-      return view(view_student.'.myclass.index', $this->data);
-
-    }
+                  if ($row->routine_type == 'on') {
+                      if ($current_time > $start_time && $current_time < $end_time) {
+                          return '<a href="' . route('student.routine.join_online_class', $row->routine_id) . '" class="btn btn-primary">
+                                      Join Here
+                                  </a>';
+                      } elseif ($current_time > $end_time) {
+                          return '<span class="text-warning">No Mark</span>';
+                      } else {
+                          return '<span class="btn btn-primary disabled">Join Now</span>';
+                      }
+                  } else {
+                      return '<span class="text-danger">Absent</span>';
+                  }
+              })
+            ->rawColumns(['class_name', 'status', 'action', 'time', 'schedule', 'class_type', 'program'])
+            ->make(true);
+      } else {
+          return view(view_student . '.myclass.index', $this->data);
+      }
   }
+
 
   public function schedule_form(Request $request)
   {
@@ -189,57 +250,121 @@ class MyClassController extends Controller
   }
 
 
+  // public function completed_index(Request $request)
+  // {
+  //   $this->data['segment'] = request()->segment(2);
+
+  //   // if($this->data['segment'] == "scheduled")
+  //   // {
+  //   //   $onlineclass =$onlineclass->where('is_completed','like','%y%');
+  //   // } else {
+  //   //   $onlineclass =$onlineclass->where('is_completed','like','%n%');
+  //   // }
+
+  //   if ($request->ajax()) {
+  //     $staticData = [
+  //         [
+  //             'name' => 'Concrete & Raw Materials',
+  //             'status' => 'Absent',
+  //             'type' => 'online',
+  //             'program' => 'B.Tech in Civil Engineering',
+  //             'schedule' => '14-Jul-2023 at 11:00 AM',
+  //             'time' => '120 min',
+  //         ],
+  //         [
+  //             'name' => 'Concrete & Raw Materials',
+  //             'status' => 'Present',
+  //             'type' => 'offline',
+  //             'program' => 'B.Tech in Civil Engineering',
+  //             'schedule' => '14-Jul-2023 at 11:00 AM',
+  //             'time' => '120 min',
+  //         ]
+  //     ];
+  
+  //     return DataTables::of(collect($staticData))
+  //         ->addIndexColumn()
+          
+  //         ->addColumn('action', function($row) {
+  //           if ($row['type'] === 'offline') {
+  //               $btn = '<div class="d-inline-block">
+  //                         <a href="javascript:void(0);" class="btn btn-primary form-open" data-action="'.route("student.myclass.completed.view_location").'">View Location</a>
+  //                       </div>';
+  //           } else {
+  //             $btn = '<div class="d-inline-block">
+  //                       <a href="javascript:void(0);" data-bs-toggle="tooltip" title="No recording available for this class">
+  //                         <i class="fa-sharp fa-solid fa-circle-play fa-3x"></i>  
+  //                       </a>
+  //                     </div>';
+  //           }
+  //           return $btn;
+  //         })
+          
+  //         ->rawColumns(['action'])
+  //         ->make(true);
+  //   } else {
+  //     return view(view_student.'.myclass.completed_index', $this->data);
+
+  //   }
+  // }
+
   public function completed_index(Request $request)
   {
     $this->data['segment'] = request()->segment(2);
 
-    // if($this->data['segment'] == "scheduled")
-    // {
-    //   $onlineclass =$onlineclass->where('is_completed','like','%y%');
-    // } else {
-    //   $onlineclass =$onlineclass->where('is_completed','like','%n%');
-    // }
-
     if ($request->ajax()) {
-      $staticData = [
-          [
-              'name' => 'Concrete & Raw Materials',
-              'status' => 'Absent',
-              'type' => 'online',
-              'program' => 'B.Tech in Civil Engineering',
-              'schedule' => '14-Jul-2023 at 11:00 AM',
-              'time' => '120 min',
-          ],
-          [
-              'name' => 'Concrete & Raw Materials',
-              'status' => 'Present',
-              'type' => 'offline',
-              'program' => 'B.Tech in Civil Engineering',
-              'schedule' => '14-Jul-2023 at 11:00 AM',
-              'time' => '120 min',
-          ]
-      ];
-  
-      return DataTables::of(collect($staticData))
+      $schedule_class = RoutineModel::getStudentClass($is_scheduled = false);
+
+      return DataTables::of(collect($schedule_class))
           ->addIndexColumn()
-          
-          ->addColumn('action', function($row) {
-            if ($row['type'] === 'offline') {
+          ->addColumn('class_name', function ($row) {
+              return '<div>' . $row->title . '</div>
+                      <small class="text-muted">' . $row->p_name . ' - ' . $row->t_name . '</small>';
+          })
+          ->addColumn('program', function($row) {
+              return '<div>' . $row->p_name . '</div>';
+          })
+          ->addColumn('status', function ($row) {
+            $current_time = str_replace(':', '', date("H:i:s"));
+            $start_time = str_replace(':', '', $row->start_time);
+            $end_time = str_replace(':', '', $row->end_time);
+
+            if ($row->routine_type == 'on') {
+              return '<span class="text-warning">No Mark</span>';    
+            } else {
+                return '<span class="text-danger">Absent</span>';
+            }
+          })
+          ->addColumn('duration', function ($row) {
+            $startTime = Carbon::parse($row->start_time);
+            $endTime = Carbon::parse($row->end_time);
+            $durationInMinutes = $startTime->diffInMinutes($endTime);
+
+            return '<div>' . $durationInMinutes . ' min</div>';
+          })
+          ->addColumn('class_type', function($row) {
+              return $row->routine_type == "on" ? 'Online' : 'Offline';
+          })
+          ->addColumn('schedule', function($row) {
+            return '<div>' . date('d-m-Y', strtotime($row->date)) . '</div>
+                    <small class="text-muted">' . date("h:i A", strtotime($row->start_time)) . '</small>';
+          })
+          ->addColumn('action', function ($row) {
+
+              if ($row['routine_type'] === 'off') {
                 $btn = '<div class="d-inline-block">
                           <a href="javascript:void(0);" class="btn btn-primary form-open" data-action="'.route("student.myclass.completed.view_location").'">View Location</a>
                         </div>';
-            } else {
-              $btn = '<div class="d-inline-block">
-                        <a href="javascript:void(0);" data-bs-toggle="tooltip" title="No recording available for this class">
-                          <i class="fa-sharp fa-solid fa-circle-play fa-3x"></i>  
-                        </a>
-                      </div>';
-            }
-            return $btn;
+              } else {
+                $btn = '<div class="d-inline-block">
+                          <a href="' . route('student.myclass.completed.play_recording') . '" data-bs-toggle="tooltip" title="No recording available for this class">
+                            <i class="fa-sharp fa-solid fa-circle-play fa-3x"></i>  
+                          </a>
+                        </div>';
+              }
+              return $btn;
           })
-          
-          ->rawColumns(['action'])
-          ->make(true);
+        ->rawColumns(['class_name', 'status', 'action', 'duration', 'schedule', 'class_type', 'program'])
+        ->make(true);
     } else {
       return view(view_student.'.myclass.completed_index', $this->data);
 
@@ -250,5 +375,35 @@ class MyClassController extends Controller
   {
     $formHtml = view(view_student . '.myclass.completed_view_location_form')->render();
     return response()->json(['html' => $formHtml, 'action' => route('student.myclass.completed.view_location')]);
+  }
+
+  public function play_recording(Request $request)
+  {
+    if ($request->ajax()) {
+      $staticData = [
+          [
+            'name' => 'Aman Verma',
+          ]
+      ];
+  
+      return DataTables::of(collect($staticData))
+          ->addIndexColumn()
+          
+          ->addColumn('action', function($row){        
+            $btn = '<div class="btn-group" role="group" aria-label="Basic radio toggle button group">
+                    <input type="radio" class="btn-check mark_attendance" name="question_navigation" id="question_navigation" value="p" data-examfoil="" data-foil="" checked>
+                    <label class="btn btn-outline-primary btn-sm waves-effect" for="question_navigation">Present</label>
+                    <input type="radio" class="btn-check mark_attendance" name="question_navigation" id="question_navigation1" value="a" data-examfoil="" data-foil="">
+                    <label class="btn btn-outline-primary btn-sm waves-effect" for="question_navigation1">Absent</label>
+                  </div>';
+            return $btn;
+          })
+          
+          ->rawColumns(['action'])
+          ->make(true);
+    } else {
+      return view(view_student.'.myclass.play_recording');
+
+    }
   }
 }
