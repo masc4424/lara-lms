@@ -19,11 +19,22 @@ use Carbon\Carbon;
       <h6>{{$date}} &bull; {{$time}} mins
     </div>
     <div class="card academy-content shadow-none">
-      @php
-        $url = "https://youtu.be/LfaMVlDaQ24?si=xH4S3zbom9x96TCM"; // Example YouTube URL
-        $embeddedURL = \App\Helpers\CourseStructureHelper::getYoutubeEmbedUrl($url);
-      @endphp 
-        <iframe width="100%" height="380px" src="{{$embeddedURL}}"></iframe>
+      
+
+        
+
+        <video
+          class="w-100"
+          id="plyr-video-player"
+          playsinline
+          controls>
+          <source
+            src="{{$media_path}}"
+            type="video/mp4" />
+            Your browser does not support the video tag.
+        </video>
+
+
     </div>
     <!-- <div class="card academy-content shadow-none border p-2 mt-2">
       <p>Routine Description here (if any).</p>
@@ -62,11 +73,17 @@ use Carbon\Carbon;
           @endphp
 
           <div class="position-absolute content-navigation-border" style="height:90px; color:#007bff"></div>
-          <div class="d-flex align-items-center paddd-left py-3 ms-2 px-4" style="background-color:#F8F6FF;">   <span class="ti ti-video me-2 text-primary"></span>
-            <div class="mb-0 h6 text-primary" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-original-title="" style="width: 100%;white-space: nowrap;overflow: hidden;text-overflow: ellipsis;"> {{date('d M , Y', strtotime($val->recording_start))}}
-              <br>
-              <p class="text-muted">{{$diffHumanReadable}}</p>
-            </div>
+
+
+          <div class="d-flex align-items-center paddd-left py-3 ms-2 px-4" style="background-color:#F8F6FF;">  
+            <span class="ti ti-video me-2 text-primary"></span>
+            <a href="{{route('teacher.myclass.completed.play_recording', ['routine_id' => $val->routine_id, 'omp_transaction_id' => $val->omp_transaction_id])}}">
+              <div class="mb-0 h6 text-primary" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-original-title="" style="width: 100%;white-space: nowrap;overflow: hidden;text-overflow: ellipsis;"> {{date('d M , Y', strtotime($val->recording_start))}}
+                <br>
+                <p class="text-muted">{{$diffHumanReadable}}</p>
+              </div>
+            </a>
+
           </div>
 
           @endforeach
