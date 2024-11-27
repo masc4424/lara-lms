@@ -150,6 +150,8 @@ Route::group(['namespace' => 'Student', 'prefix' => 'student'], function()
 		// completed class
 		Route::get('/completed', 'MyClassController@completed_index')->name('student.myclass.completed.index');
 		Route::get('/completed/view_location', 'MyClassController@completed_form')->name('student.myclass.completed.view_location');
+    Route::get('/completed/play_recording', 'MyClassController@play_recording')->name('student.myclass.completed.play_recording');
+
 	});
 
 });
