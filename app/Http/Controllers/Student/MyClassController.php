@@ -10,6 +10,7 @@ use DB;
 use Image;
 use DataTables;
 use Carbon\Carbon;
+use App\OmpTransactionModel;
 use App\RoutineModel;
 
 use Illuminate\Http\Request;
@@ -356,7 +357,7 @@ class MyClassController extends Controller
                         </div>';
               } else {
                 $btn = '<div class="d-inline-block">
-                          <a href="' . route('student.myclass.completed.play_recording') . '" data-bs-toggle="tooltip" title="No recording available for this class">
+                          <a href="'.route("student.myclass.completed.play_recording", $row->routine_id).'" data-bs-toggle="tooltip" title="No recording available for this class">
                             <i class="fa-sharp fa-solid fa-circle-play fa-3x"></i>  
                           </a>
                         </div>';
@@ -377,33 +378,52 @@ class MyClassController extends Controller
     return response()->json(['html' => $formHtml, 'action' => route('student.myclass.completed.view_location')]);
   }
 
-  public function play_recording(Request $request)
-  {
-    if ($request->ajax()) {
-      $staticData = [
-          [
-            'name' => 'Aman Verma',
-          ]
-      ];
+  // public function play_recording(Request $request)
+  // {
+  //   if ($request->ajax()) {
+  //     $staticData = [
+  //         [
+  //           'name' => 'Aman Verma',
+  //         ]
+  //     ];
   
-      return DataTables::of(collect($staticData))
-          ->addIndexColumn()
+  //     return DataTables::of(collect($staticData))
+  //         ->addIndexColumn()
           
-          ->addColumn('action', function($row){        
-            $btn = '<div class="btn-group" role="group" aria-label="Basic radio toggle button group">
-                    <input type="radio" class="btn-check mark_attendance" name="question_navigation" id="question_navigation" value="p" data-examfoil="" data-foil="" checked>
-                    <label class="btn btn-outline-primary btn-sm waves-effect" for="question_navigation">Present</label>
-                    <input type="radio" class="btn-check mark_attendance" name="question_navigation" id="question_navigation1" value="a" data-examfoil="" data-foil="">
-                    <label class="btn btn-outline-primary btn-sm waves-effect" for="question_navigation1">Absent</label>
-                  </div>';
-            return $btn;
-          })
+  //         ->addColumn('action', function($row){        
+  //           $btn = '<div class="btn-group" role="group" aria-label="Basic radio toggle button group">
+  //                   <input type="radio" class="btn-check mark_attendance" name="question_navigation" id="question_navigation" value="p" data-examfoil="" data-foil="" checked>
+  //                   <label class="btn btn-outline-primary btn-sm waves-effect" for="question_navigation">Present</label>
+  //                   <input type="radio" class="btn-check mark_attendance" name="question_navigation" id="question_navigation1" value="a" data-examfoil="" data-foil="">
+  //                   <label class="btn btn-outline-primary btn-sm waves-effect" for="question_navigation1">Absent</label>
+  //                 </div>';
+  //           return $btn;
+  //         })
           
-          ->rawColumns(['action'])
-          ->make(true);
-    } else {
-      return view(view_student.'.myclass.play_recording');
+  //         ->rawColumns(['action'])
+  //         ->make(true);
+  //   } else {
+  //     return view(view_student.'.myclass.play_recording');
 
-    }
+  //   }
+  // }
+
+  public function play_recording(Request $request, $routine_id = null)
+  {
+    $class_data = RoutineModel::getOnlineRoutineData($routine_id);
+    $this->data['date'] = date('d M, Y', strtotime($class_data->date));
+    $this->data['title'] = $class_data->title;
+
+    $startTime = Carbon::parse($class_data->start_time); // Start time
+    $endTime = Carbon::parse($class_data->end_time);  // End time
+    // Get duration in various units
+    $durationInSeconds = $startTime->diffInSeconds($endTime);
+    $durationInMinutes = $startTime->diffInMinutes($endTime);
+    $durationInHours = $startTime->diffInHours($endTime);
+    $this->data['time'] = $durationInMinutes;
+
+    $this->data['recordings'] = OmpTransactionModel::getRecordings($routine_id);
+    
+    return view(view_student.'.myclass.play_recording', $this->data);
   }
 }
