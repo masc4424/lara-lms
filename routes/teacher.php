@@ -429,7 +429,7 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 
 		// schedule class
 		Route::get('/scheduled', 'MyClassController@schedule_index')->name('teacher.myclass.scheduled.index');
-		Route::get('/scheduled/view_location', 'MyClassController@schedule_form')->name('teacher.myclass.scheduled.view_location');
+		Route::get('/scheduled/view_location/{header_id}', 'MyClassController@schedule_form')->name('teacher.myclass.scheduled.view_location');
 
 		// completed class
 		Route::get('/completed', 'MyClassController@completed_index')->name('teacher.myclass.completed.index');

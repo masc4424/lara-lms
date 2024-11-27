@@ -46,12 +46,28 @@ class RoutineModel extends Model
         )
         ->groupBy('adm_tran_routine.routine_id')
         ->get();
-        //dd($result);
 
         return $result;
 
 
     }
+
+    public static function getOfflineRoutineData($routine_header_id = null){
+        $result = RoutineModel::join('courses as c', 'c.id', '=', 'adm_tran_routine.course_id')        
+        ->join('adm_tran_routine_header as rh', 'rh.routine_header_id', '=', 'adm_tran_routine.routine_header_id')
+        ->join('adm_mst_program as p', 'p.program_id', '=', 'c.program_id') 
+        ->join('adm_tran_venue as v', 'v.venue_id', 'rh.location')
+        ->select(
+            'adm_tran_routine.*',
+            'c.title',
+            'p.name as p_name',            
+            'rh.routine_type',
+            'v.name as location'
+        )
+        ->first();
+
+        return $result;
+    } 
 
   
 }

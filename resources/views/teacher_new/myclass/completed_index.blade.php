@@ -164,13 +164,22 @@
     <table class="datatables-ajax table">
       <thead>
         <tr>
-          <th>class name</th>
+          <!-- <th>class name</th>
           <th>status</th>
           <th>class type</th>
           <th>program</th>
           <th>schedule</th>
           <th>duration</th>
+          <th>Actions</th> -->
+
+          <th>class name</th>
+          <th>status</th>
+          <th>class type</th>
+          <th>program</th>
+          <th>schedule</th>
+          <th>Time</th>
           <th>Actions</th>
+          
         </tr>
       </thead>
     </table>
