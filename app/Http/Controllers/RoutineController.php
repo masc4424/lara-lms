@@ -669,6 +669,14 @@ class RoutineController extends Controller
                                 <button type="submit" class="dropdown-item text-danger">Delete</button>
                                 </form>';
                             }
+
+                            // if($row->routine_type == "on"){
+                            //   $btn .= '<a href="'.route('').'" class="dropdown-item change-status" data-id="'.$row->routine_header_id.'" data-action="'.route('routine.schduleChangeStatus').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Activate" : "Inactivate").'</a>
+                            //   <div class="dropdown-divider"></div>';
+                            // }
+                            
+
+
                         $btn .= '</div>
                         </div>';
                 return $btn;
