@@ -22,7 +22,7 @@ $(function () {
               { data: 'program', name: 'program', width: '15%' },
               { data: 'schedule', name: 'schedule', width: '15%' },
               { data: 'time', name: 'time', width: '15%' },
-              { data: 'action', name: 'action', width: '15%', orderable: false, searchable: false, className: "text-center" }
+              { data: 'action', name: 'action', width: '20%', orderable: false, searchable: false, className: "text-center" }
           ],
           columnDefs: [
               
