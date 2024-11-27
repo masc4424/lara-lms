@@ -52,6 +52,7 @@ class RoutineModel extends Model
 
     }
 
+
     public static function getOfflineRoutineData($routine_header_id = null){
         $result = RoutineModel::join('courses as c', 'c.id', '=', 'adm_tran_routine.course_id')        
         ->join('adm_tran_routine_header as rh', 'rh.routine_header_id', '=', 'adm_tran_routine.routine_header_id')
@@ -68,6 +69,44 @@ class RoutineModel extends Model
 
         return $result;
     } 
+
+    public static function getStudentClass($is_scheduled = null){
+        $userId = Auth::User()->id;
+        $todayDate = date("Y-m-d");  
+
+        $result = RoutineModel::join('courses as c','c.id','adm_tran_routine.course_id')
+        ->join('adm_tran_routine_header as rh','rh.routine_header_id','adm_tran_routine.routine_header_id')
+       ->join('adm_mst_program as p','p.program_id','c.program_id')
+       ->join('adm_trn_term as t','t.term_id','c.term_id')
+       ->join('adm_mst_section as se','se.section_id','adm_tran_routine.section_id')
+       ->join('users as u', 'u.id', 'rh.user_id')
+       ->join('adm_tran_course_student as cs',function($join) use ($userId){
+        $join->on('cs.course_id','adm_tran_routine.course_id')
+        ->on('cs.section_id','adm_tran_routine.section_id')
+        ->where('cs.user_id',$userId);
+      
+        })
+
+       ->leftJoin('adm_trn_student_attendence as sa',function($join) use ($userId){
+        $join->on('sa.routine_id','adm_tran_routine.routine_id')
+        ->where('sa.student_id',$userId);
+        })
+        ->select(
+            'adm_tran_routine.*',
+            'c.title',
+            'p.name as p_name',
+            't.term_name as t_name',
+            'se.name as se_name',
+            //'u.name as instructor_name',
+            'sa.student_attendence_id',
+            'rh.location',
+            'rh.routine_type'
+        )
+        ->groupBy('adm_tran_routine.routine_id')
+        ->get();
+
+        return $result;
+    }
 
   
 }
