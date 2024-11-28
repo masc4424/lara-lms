@@ -210,6 +210,7 @@ class ExaminationMarkingController extends Controller
     $this->data['exam_method'] = $exam_method;
     $this->data['question_file'] = '';
     $this->data['pdf_file'] = '';
+    $this->data['img_file'] = '';
     $this->data['docx_file'] = '';
     $this->data['xlsx_file'] = '';
     $this->data['ppt_file'] = '';
@@ -228,6 +229,18 @@ class ExaminationMarkingController extends Controller
           case 'pdf':
               $this->data['pdf_file'] = AWS_PATH_SHOW . '/student_ans_files/' . $filePath;
               break;
+          case 'png':
+            $this->data['img_file'] = AWS_PATH_SHOW . '/student_ans_files/' . $filePath;
+            break;
+          case 'jpg':
+            $this->data['img_file'] = AWS_PATH_SHOW . '/student_ans_files/' . $filePath;
+            break;
+          case 'jpeg':
+            $this->data['img_file'] = AWS_PATH_SHOW . '/student_ans_files/' . $filePath;
+            break;
+          case 'svg':
+            $this->data['img_file'] = AWS_PATH_SHOW . '/student_ans_files/' . $filePath;
+            break;
           case 'docx':
               $this->data['docx_file'] = AWS_PATH_SHOW . '/student_ans_files/' . $filePath;
               break;
@@ -253,6 +266,18 @@ class ExaminationMarkingController extends Controller
           case 'pdf':
               $this->data['pdf_file'] = AWS_PATH_SHOW . '/student_ans_files/' . $filePath;
               break;
+          case 'png':
+            $this->data['img_file'] = AWS_PATH_SHOW . '/student_ans_files/' . $filePath;
+            break;
+          case 'jpg':
+            $this->data['img_file'] = AWS_PATH_SHOW . '/student_ans_files/' . $filePath;
+            break;
+          case 'jpeg':
+            $this->data['img_file'] = AWS_PATH_SHOW . '/student_ans_files/' . $filePath;
+            break;
+          case 'svg':
+            $this->data['img_file'] = AWS_PATH_SHOW . '/student_ans_files/' . $filePath;
+            break;
           case 'docx':
               $this->data['docx_file'] = AWS_PATH_SHOW . '/student_ans_files/' . $filePath;
               break;
