@@ -78,7 +78,17 @@ class MyClassController extends Controller
             } 
             else 
             {
-              $btn = '<a href="javascript:void(0)" class="btn btn-primary form-open p-2" data-action="'.route('teacher.myclass.scheduled.view_location', $row->routine_header_id).'" data-title="'.$row->title.'">View Location</a>';
+              // $btn = '<a href="javascript:void(0)" class="btn btn-primary form-open p-2" data-action="'.route('teacher.myclass.scheduled.view_location', $row->routine_header_id).'" data-title="'.$row->title.'">View Location</a>';
+
+              $btn = '<div class="d-inline-block">
+                    <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow " data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+                    <div class="dropdown-menu dropdown-menu-end m-0">
+                    <a href="'.route("teacher.attandance", $row->routine_id).'" class="dropdown-item">Edit Attendance</a>
+
+                    <a href="javascript:void(0)" class="btn btn-primary form-open p-2" data-action="'.route('teacher.myclass.scheduled.view_location', $row->routine_header_id).'" data-title="'.$row->title.'">View Location</a>
+
+                    </div>
+                  </div>';
             }
             return $btn;
           })
@@ -282,7 +292,7 @@ public function upload_recording(Request $request, $routine_id = null)
                   <div class="dropdown-menu dropdown-menu-end m-0">
                     <a href="'.route("teacher.myclass.completed.play_recording", $row->routine_id).'" class="dropdown-item change-status" data-id="" >Play Recording</a>
 
-                    <a href="'.route("teacher.myclass.scheduled.attendance", $row->routine_id).'" class="dropdown-item " >Edit Attendance</a>
+                    <a href="'.route("teacher.attandance", $row->routine_id).'" class="dropdown-item " >Edit Attendance</a>
 
                     <a href="javascript:void(0)" class="dropdown-item form-open" data-action="'.route('teacher.myclass.completed.upload_recording', $row->routine_id).'" data-title="'.$row->title.'">Upload Recording</a>
 
@@ -294,7 +304,7 @@ public function upload_recording(Request $request, $routine_id = null)
               $btn = '<div class="d-inline-block">
                     <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow " data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                     <div class="dropdown-menu dropdown-menu-end m-0">
-                    <a href="'.route("teacher.myclass.scheduled.attendance", $row->routine_id).'" class="dropdown-item">Edit Attendance</a>
+                    <a href="'.route("teacher.attandance", $row->routine_id).'" class="dropdown-item">Edit Attendance</a>
 
                     <a href="javascript:void(0)" class="dropdown-item form-open" data-action="'.route('teacher.myclass.scheduled.view_location', $row->routine_header_id).'" data-title="'.$row->title.'">View Location</a>
 
