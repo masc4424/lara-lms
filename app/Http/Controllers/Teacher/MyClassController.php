@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Teacher;
 use App\Http\Controllers\Controller;
 use Auth;
 use DB;
+use Validator;
 use Image;
 use DataTables;
 use Illuminate\Http\Request;
@@ -12,6 +13,7 @@ use App\RoutineHeaderModel;
 use Carbon\Carbon;
 use App\OmpTransactionModel;
 
+use App\Helpers\ImageHelper;
 
 
 class MyClassController extends Controller
@@ -125,11 +127,101 @@ class MyClassController extends Controller
     return response()->json(['html' => $formHtml, 'action' => route('teacher.myclass.scheduled.view_location',$routine_header_id)]);
   }
 
-  public function upload_recording(Request $request)
-  {
-    $formHtml = view(view_teacher . '.myclass.upload_recording_form')->render();
-    return response()->json(['html' => $formHtml, 'action' => route('teacher.myclass.completed.upload_recording')]);
-  }
+public function upload_recording(Request $request, $routine_id = null)
+{
+    if ($request->isMethod('post')) {
+        $rules = [
+            'recording_file' => 'required|mimes:mp4,mov,avi,mkv',
+        ];
+
+        $validator = Validator::make($request->all(), $rules);
+
+        if ($validator->fails()) {
+            return response()->json(['errors' => $validator->errors()]);
+        } else {
+            DB::beginTransaction();
+
+            try {
+                $routineData = RoutineModel::getOnlineRoutineData($routine_id);
+                //dd($routineData);
+                if (!$routineData) {
+                    return response()->json(['error' => trans('flash.RoutineNotFound')], 404);
+                }
+
+                $fileName = '';
+                if ($request->file('recording_file')) {
+                    $uploadedFile = $request->file('recording_file');
+                    $fileName = ImageHelper::file_upload($uploadedFile, 'zoom_recordings', $routineData->recording_file);
+                }
+
+                $recording = new OmpTransactionModel();
+                $recording->omp_routine_id = $routine_id;
+                if ($fileName) {
+                    $recording->recording_file = $fileName; 
+                }
+                $recording->created_by = auth()->id();
+                $recording->save();
+
+                DB::commit();
+
+                return response()->json([
+                    'status' => true,
+                    'message' => trans('flash.UploadedSuccessfully'),
+                    'redirect_url' => route('teacher.myclass.completed.index'),
+                ]);
+            } catch (Exception $e) {
+                DB::rollback();
+                return response()->json(['error' => trans('flash.UploadFailed')], 500);
+            }
+        }
+    } else {
+        $routineData = RoutineModel::getOnlineRoutineData($routine_id);
+
+        if (!$routineData) {
+            return response()->json(['error' => trans('flash.RoutineNotFound')], 404);
+        }
+
+        $this->data['routin_data'] = $routineData;
+        $formHtml = view(view_teacher . '.myclass.upload_recording_form', $this->data)->render();
+
+        return response()->json([
+            'html' => $formHtml,
+            'action' => route('teacher.myclass.completed.upload_recording', $routine_id),
+        ]);
+    }
+}
+
+
+
+  // public function storeRecording(Request $request, $routine_id)
+  // {
+  //     $request->validate([
+  //         'recording_file' => 'required|mimes:mp4,avi,mkv', 
+  //     ]);
+
+  //     $routine = RoutineModel::find($routine_id);
+  //     if (!$routine) {
+  //         return response()->json(['message' => 'Routine not found'], 404);
+  //     }
+
+  //     if ($request->hasFile('recording_file')) {
+  //         $file = $request->file('recording_file');
+  //         $filePath = $file->store('lms_media/zoom_recordings', 'public'); 
+
+  //         OmpTransactionModel::create([
+  //             'omp_routine_id' => $routine_id,
+  //             'recording_file' => $filePath,
+  //             // 'recording_start' => $routine->start_time,
+  //             // 'recording_end' => $routine->end_time,
+  //             // 'is_active' => 'y',
+  //             'created_by' => auth()->id(),
+  //         ]);
+
+  //         return response()->json(['message' => 'Recording uploaded successfully']);
+  //     }
+
+  //     return response()->json(['message' => 'File upload failed'], 500);
+  // }
 
   public function attendance(Request $request)
   {
@@ -202,6 +294,8 @@ class MyClassController extends Controller
 
                     <a href="'.route("teacher.attandance", $row->routine_id).'" class="dropdown-item " >Edit Attendance</a>
 
+                    <a href="javascript:void(0)" class="dropdown-item form-open" data-action="'.route('teacher.myclass.completed.upload_recording', $row->routine_id).'" data-title="'.$row->title.'">Upload Recording</a>
+
                   </div>
                 </div>';                 
             }
@@ -212,7 +306,7 @@ class MyClassController extends Controller
                     <div class="dropdown-menu dropdown-menu-end m-0">
                     <a href="'.route("teacher.attandance", $row->routine_id).'" class="dropdown-item">Edit Attendance</a>
 
-                    <a href="javascript:void(0)" class="btn btn-primary form-open p-2" data-action="'.route('teacher.myclass.scheduled.view_location', $row->routine_header_id).'" data-title="'.$row->title.'">View Location</a>
+                    <a href="javascript:void(0)" class="dropdown-item form-open" data-action="'.route('teacher.myclass.scheduled.view_location', $row->routine_header_id).'" data-title="'.$row->title.'">View Location</a>
 
                     </div>
                   </div>';

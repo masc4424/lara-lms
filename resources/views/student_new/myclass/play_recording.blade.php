@@ -74,11 +74,9 @@ use Carbon\Carbon;
                     @if(isset($recordings) && !empty($recordings))
                         @foreach($recordings as $val)
                             @php
-                                // Parse the datetime strings into Carbon instances
                                 $startTime = Carbon::parse($val->recording_start);
                                 $endTime = Carbon::parse($val->recording_end);
                 
-                                // Calculate difference as human-readable
                                 $diffHumanReadable = $startTime->diff($endTime)->format('%H:%I:%S');
                             @endphp
                             <a href="{{ route('student.myclass.completed.play_recording', ['routine_id' => $val->routine_id, 'omp_transaction_id' => $val->omp_transaction_id]) }}" 
