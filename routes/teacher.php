@@ -437,7 +437,7 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 		Route::get('/completed/play_recording/{routine_id}/{omp_transaction_id?}', 'MyClassController@play_recording')->name('teacher.myclass.completed.play_recording');
 		Route::get('/completed/upload_recording', 'MyClassController@upload_recording')->name('teacher.myclass.completed.upload_recording');
 	
-		Route::any('/attendance', 'MyClassController@attendance')->name('teacher.myclass.scheduled.attendance');
+		//Route::any('/attendance', 'MyClassController@attendance')->name('teacher.myclass.scheduled.attendance');
 		
 	});
 
