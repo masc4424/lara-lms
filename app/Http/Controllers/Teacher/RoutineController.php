@@ -231,7 +231,7 @@ class RoutineController extends Controller
               CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
               CURLOPT_CUSTOMREQUEST => 'POST',
               CURLOPT_POSTFIELDS =>'{
-                "topic": "The title of your zoom meeting",
+                "topic": "'.$routine_details->description.'",
                 "type": 2,
                 "start_time": "2023-07-10T11:00:00Z",
                 "duration": "45",

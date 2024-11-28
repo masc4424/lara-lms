@@ -151,11 +151,14 @@ class RoutineContoller extends Controller
 
     public function join_online_class(Request $request, $id)
     {
+      $userId = Auth::user()->id;
       $routine_details = RoutineModel::find($id);
       $this->data['routine_details_info'] = OMPRoutineModel::where('routine_id',$id)->first();
       if($routine_details->online_platform == 3 && !empty($routine_details->class_joining_link))
       {
-        return redirect($routine_details->class_joining_link);
+        $join_link = $routine_details->class_joining_link.'?tk='.$userId;
+        return redirect($join_link);
+        //return redirect($routine_details->class_joining_link);
       }
 
       if(empty($this->data['routine_details_info']))
