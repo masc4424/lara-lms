@@ -86,7 +86,7 @@ class MyClassController extends Controller
                     <div class="dropdown-menu dropdown-menu-end m-0">
                     <a href="'.route("teacher.attandance", $row->routine_id).'" class="dropdown-item">Edit Attendance</a>
 
-                    <a href="javascript:void(0)" class="btn btn-primary form-open p-2" data-action="'.route('teacher.myclass.scheduled.view_location', $row->routine_header_id).'" data-title="'.$row->title.'">View Location</a>
+                    <a href="javascript:void(0)" class="dropdown-item form-open" data-action="'.route('teacher.myclass.scheduled.view_location', $row->routine_header_id).'" data-title="'.$row->title.'">View Location</a>
 
                     </div>
                   </div>';

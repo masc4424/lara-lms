@@ -612,7 +612,7 @@ class ZoomController extends Controller
     public function fetchZoomMeetingDetails(Request $request, $routine_id = null)
     {
 
-      $routine_id = 1;  
+      //$routine_id = 1;  
 
       $routine_details = OMPDetailsModel::leftJoin('adm_tran_omp_routine as or','adm_tran_omp_details.omp_details_id','or.omp_details_id')      
       ->where('or.routine_id',$routine_id)->where('adm_tran_omp_details.is_active', 'y')
@@ -662,7 +662,7 @@ class ZoomController extends Controller
       curl_close($Meeting_ins_curl);
 
       $instances = json_decode($ins_response, true);
-
+      //dd($instances);
       if (isset($instances['meetings']) && count($instances['meetings']) > 0) {
           $allRecordings = []; $attendance = [];
           foreach ($instances['meetings'] as $instance) 
@@ -683,6 +683,7 @@ class ZoomController extends Controller
               curl_close($recording_curl);
 
               $recordingDetails = json_decode($recordingResponse, true);
+              //dd($recordingDetails);
               if (isset($recordingDetails['recording_files'])) {
                   $allRecordings = array_merge($allRecordings, $recordingDetails['recording_files']);
               }
@@ -712,7 +713,7 @@ class ZoomController extends Controller
           
           //dd($attendance);
           if(!empty($allRecordings)){
-            //$this->saveZoomRecording($allRecordings, $response->access_token, $routine_details);
+            $this->saveZoomRecording($allRecordings, $response->access_token, $routine_details);
           } 
           
           if(!empty($attendance)){
