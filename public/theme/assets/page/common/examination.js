@@ -48,14 +48,15 @@ onlineExam = new function() {
     btnSubmitReview:$(".btn-submit-review"),
     btnClearReview:$(".btn-clear-review"),
     btnAnswer:$('.answer-option'),
-    btnFileUpload:$('#btn_file_upload'),
+    btnFileUpload:$('.btn_file_upload'),
     btnClearAnswer:$("#clear_answer"),
     btnFinish:$("#save_finish"),
     blockCurrent:$(".btn-question-number-block-static.btn-current"),
     modalReview:$("#MarkReviewModal"),
     modalInstruction:$("#InstructionModal"),
+    modalUploadFile:$("#modalUploadFile"),
     textEditor: $(".editor"),
-    htmlBtnFileUpload: $('#btn_file_upload').html()
+    htmlBtnFileUpload: $('.btn_file_upload').html()
 	};
 
   this.countOverviewQuestionStatus = function () {
@@ -169,7 +170,7 @@ onlineExam = new function() {
     var minutes = Math.floor(totalSeconds/60);
     var seconds = totalSeconds % 60;
         seconds = (seconds<10) ? '0'+seconds : seconds;
-    return minutes+':'+seconds;;
+    return minutes+'m '+seconds+'s';
   }
 
   this.internetCheck = function() {
@@ -723,6 +724,11 @@ onlineExam.htmlElement.btnFinish.on('click',function() {
 //Open instruction Modal
 onlineExam.htmlElement.btnInstruction.on('click',function() {
   onlineExam.htmlElement.modalInstruction.modal();
+})
+
+//Open instruction Modal
+onlineExam.htmlElement.btnFileUpload.on('click',function() {
+  onlineExam.htmlElement.modalUploadFile.modal();
 })
 
 onlineExam.htmlElement.qtnFileuploadInput.on("change", function() {

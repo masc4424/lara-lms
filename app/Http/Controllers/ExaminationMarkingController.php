@@ -303,6 +303,13 @@ class ExaminationMarkingController extends Controller
     try {
       foreach($request->questions as $question)
       {
+        if((int)$question['question_marks']<=0) {
+          $answer_status = 'i';
+        } else if($question['question_marks']<$question['weightage']) {
+          $answer_status = 'p';
+        } else {
+          $answer_status = 'c';
+        }
         $insert_inputs = [
           'assign_exam_student_id' => $assign_exam_student_id,
           'examination_id' => $examination_id,
@@ -311,11 +318,13 @@ class ExaminationMarkingController extends Controller
           'student_id' => $assign_exam_student->student_id,
           'question_id' => $question['question_id'],
           'question_type_id' => $question['question_type'],
+          'answer_status' => $answer_status,
           'weightage' => $question['question_marks'],
           'created_by' => $teacherId
         ];
         $update_inputs = [
           'weightage' => $question['question_marks'],
+          'answer_status' => $answer_status,
           'updated_by' => $teacherId
         ];
         $result_object = DB::table('adm_tran_result_details')->where('assign_exam_student_id',$assign_exam_student_id)->where('question_id',$question['question_id']);

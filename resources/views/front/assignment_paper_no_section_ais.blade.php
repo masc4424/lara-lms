@@ -194,7 +194,7 @@
                         </button>
                         <div class="text-center" id="uploaded_file">{{$all_question_one_file_upload}}</div>
                         <input class="exam-upload-file" name="all_question_one_file_upload" type="file" style="left:146px">
-                        <div class="mt-2">Supported format - pdf, jpg, png, xls and ppt</div>
+                        <div class="mt-2">Supported format - pdf, jpg, png, docx, xls and ppt</div>
                       </form>
                     </div>
                   </div>

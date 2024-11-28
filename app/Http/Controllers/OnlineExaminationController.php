@@ -234,7 +234,11 @@ class OnlineExaminationController extends Controller
             }
           }
         }
-        return view('front.exam_paper_sectional_non_timed_ais',compact('exam_session','exam_settings','examination_question_groups','all_question_one_file_upload','general_instruction'));
+        $exam_info = ExaminationModel::find($exam_session['examination_id']);
+        $exam_config_details =  DB::table('adm_mst_examination_configuration')
+                                  ->where('examination_configuration_id', '=', $exam_info->exam_configuration_id)
+                                  ->first('total_marks');
+        return view('front.exam_paper_sectional_non_timed_ais',compact('exam_session','exam_settings','examination_question_groups','all_question_one_file_upload','general_instruction','exam_config_details'));
       }
       else
       {
@@ -254,8 +258,7 @@ class OnlineExaminationController extends Controller
       }
     } else {
       $exam_info = ExaminationModel::find($exam_session['examination_id']);
-      if($exam_session['exam_type'] == 'a') {
-        $exam_config_details =  DB::table('adm_mst_examination_configuration_details as ecd')
+      $exam_config_details =  DB::table('adm_mst_examination_configuration_details as ecd')
                                   ->join('adm_mst_examination_configuration as ec', 'ec.examination_configuration_id', 'ecd.examination_configuration_id')
                                   ->join('courses as c', 'c.id','ecd.course_id')
                                   ->where('ecd.examination_configuration_id', '=', $exam_info->exam_configuration_id)
@@ -263,9 +266,10 @@ class OnlineExaminationController extends Controller
                                     'ec.total_marks',
                                     'c.title'
                                   ]);
+      if($exam_session['exam_type'] == 'a') {
         return view('front.assignment_paper_no_section_ais',compact('exam_session','exam_settings','examination_questions','all_question_one_file_upload','exam_info','general_instruction', 'exam_config_details'));
       } else {
-        return view('front.exam_paper_no_section_ais',compact('exam_session','exam_settings','examination_questions','all_question_one_file_upload','exam_info','general_instruction'));
+        return view('front.exam_paper_no_section_ais',compact('exam_session','exam_settings','examination_questions','all_question_one_file_upload','exam_info','general_instruction', 'exam_config_details'));
       }
     }
   }
@@ -476,7 +480,7 @@ class OnlineExaminationController extends Controller
     $examination_id = $exam_session['examination_id'];
     $student_id = Auth::user()->id;
     $validator = Validator::make($request->all(), [
-        'file' => 'required|mimes:jpg,jpeg,pdf,doc,docx,xls,xlsx,ppt|max:5120'
+        'file' => 'required|mimes:jpg,jpeg,png,pdf,doc,docx,xls,xlsx,ppt|max:5120'
     ]);
     if ($validator->fails()) {
         $data['success'] = 0;
