@@ -72,6 +72,12 @@ $(function () {
     loadDT(dt_ajax_table, config);
   }
 
+  //Allow Class for all Section
+  $('input[name="allow_for_all_sections"]').on('change', function (e) {
+    var afas = $('input[name="allow_for_all_sections"]:checked').val();
+    (afas=='y') ? ($('#section_id').prop("disabled", true),$('#section_id').val([]).change(),$('#section_id').removeAttr('required')) : ($('#section_id').prop("disabled", false),$('#section_id').attr('required','required'));  
+  })
+
   // Class Mode Change
   $('input[name="class_mode"]').on('change', function (e) {
     var cm = $('input[name="class_mode"]:checked').val();
@@ -114,13 +120,13 @@ $(function () {
   });
   $('#validation-form').validate({
     rules: {
+      term_id: {
+        required: true,
+      },
       program_id: {
         required: true,
       },
       course_id: {
-        required: true,
-      },
-      section_id: {
         required: true,
       },
       instructor_id: {
@@ -140,6 +146,9 @@ $(function () {
       }
     },
     messages: {
+      term_id: {
+        required: "Please choose a Term",
+      },
       program_id: {
         required: "Please choose a program",
       },
@@ -147,10 +156,10 @@ $(function () {
         required: "Please choose a course",
       },
       section_id: {
-        required: "Please choose a section",
+        required: "Please choose atleast one section",
       },
       instructor_id: {
-        required: "Please choose a teacher",
+        required: "Please choose one teacher",
       },
       class_mode: {
         required: "Please choose a class mode (online/offline)",

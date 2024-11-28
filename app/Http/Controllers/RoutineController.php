@@ -185,17 +185,15 @@ class RoutineController extends Controller
     $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
     $this->data['programs'] = ProgramModel::getClientProgram();
     $this->data['term_list'] = Terms::getClientTerms();
-     
     $this->data['courses'] = Course::getClientCourse();
-
     $this->data['sections'] = SectionModel::getClientSection();
     $this->data['users'] = User::getUser(Auth::User()->client_id);
     if($request->isMethod('post')){
       /*Validation*/
       $data = [
         'term_id'=>'required',
-        //'program_id' => 'required',
         'course_id' => 'required',
+        'allow_for_all_sections' => 'required',
         'section_id'=>'required',
         'instructor_id'=>'required',
         'class_mode' => 'required',
@@ -221,11 +219,8 @@ class RoutineController extends Controller
       $time = strtotime(date("H:i", strtotime($request->input('begin_at'))));
       DB::beginTransaction();
       try {
-
         /*OMP Details Id*/
-
         $omp_details_id = null;
-
         if($request->input('class_mode') == 'off' || $request->input('online_platform') == '3')
         {
           $omp_details_id = null;
@@ -239,9 +234,8 @@ class RoutineController extends Controller
           'online_platform' => $request->online_platform,
           'routine_categories'=>'Classes',
           'term_id'=>$request->term_id,
-          //'program_id'=>$request->program_id,
           'course_id'=>$request->course_id,
-          'section_id'=>$request->section_id,
+          'allow_for_all_sections' => $request->allow_for_all_sections,
           'user_id'=>$request->instructor_id,
           'class_joining_link' => $request->class_joining_link,
           'is_repeat'=>$request->isRepetition ? 'y' : 'n',
@@ -277,51 +271,21 @@ class RoutineController extends Controller
           $saveData['sat']='y';
         }
         $routineInsertId = RoutineHeaderModel::insertGetId($saveData);
-    
-
-
-        /* Check  if any confict routine */
-
-     
-
-
-
         if($routineInsertId)
         {
-          
-
           $result = RoutineHeaderModel::conflictCheck($routineInsertId);
-
           if($result[0]->is_confict > 0)
           {
-
             $validator = Validator::make($request->all(),[], []);
-
-
               $validator->after(function ($validator){
               $validator->errors()->add('OMP', 'Your Routine shedule is confict');
             });
-          
-       
-
-
             if($validator->fails()) {
-
               return back()->withErrors($validator)->withInput();
             }
-
           }
-
           DB::commit();
-
-
-          $update_sataus = $this->CreateRoutineByInsertId($routineInsertId);
-
-
-
-
-
-          
+          $update_sataus = $this->CreateRoutineByInsertId($routineInsertId);          
           Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.Routine')]));
           return redirect()->route('routine.index');
         }
