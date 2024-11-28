@@ -609,9 +609,10 @@ class ZoomController extends Controller
 
 
 
-    public function fetchZoomMeetingDetails(Request $request)
-    { 
-      $routine_id = 1;
+    public function fetchZoomMeetingDetails(Request $request, $routine_id = null)
+    {
+
+      $routine_id = 1;  
 
       $routine_details = OMPDetailsModel::leftJoin('adm_tran_omp_routine as or','adm_tran_omp_details.omp_details_id','or.omp_details_id')      
       ->where('or.routine_id',$routine_id)->where('adm_tran_omp_details.is_active', 'y')

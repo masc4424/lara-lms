@@ -29,8 +29,7 @@ class RoutineModel extends Model
             $join->on('se.section_id', '=', 'adm_tran_routine.section_id')
                  ->on('cu.section_id', '=', 'se.section_id');
         })
-        ->leftJoin('adm_trn_student_attendence as sa', 'sa.routine_id', '=', 'adm_tran_routine.routine_id');
-        
+        ->leftJoin('adm_trn_student_attendence as sa', 'sa.routine_id', '=', 'adm_tran_routine.routine_id');        
 
         if($is_scheduled){
             $result = $result->where('adm_tran_routine.date', '>=', $todayDate);
@@ -52,8 +51,6 @@ class RoutineModel extends Model
         //->groupBy('adm_tran_routine.routine_id')
         ->get();
 
-        //dd($result);
-
         return $result;
 
 
@@ -73,7 +70,6 @@ class RoutineModel extends Model
             'v.name as location'
         )
         ->first();
-
         return $result;
     }    
 
@@ -81,7 +77,6 @@ class RoutineModel extends Model
     {
         $userId = Auth::User()->id;
         $todayDate = date("Y-m-d");
-
         $result = RoutineModel::join('courses as c', 'c.id', 'adm_tran_routine.course_id')
             ->join('adm_tran_routine_header as rh', 'rh.routine_header_id', 'adm_tran_routine.routine_header_id')
             ->join('adm_mst_program as p', 'p.program_id', 'c.program_id')
