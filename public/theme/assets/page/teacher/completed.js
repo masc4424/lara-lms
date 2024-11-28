@@ -72,4 +72,42 @@ $(function () {
       }
     });   
   })
+
+  $.validator.setDefaults({
+    submitHandler: function(form){
+      var data = $(form).serialize();
+      $.ajax({
+        url: $(form).attr('action'),
+        data: data,
+        type: 'POST',
+        success: function(response) {
+          $('.modal[data-id="commonModal"]').modal('hide');
+          if(response.error) {
+            toastr.error(response.error);
+          } else {
+            loadDT(dt_ajax_table, config);
+            Swal.fire({
+              title: response.success,
+              text:  response.success_details,
+              icon: 'success',
+              customClass: {
+                confirmButton: 'btn btn-primary'
+              },
+              buttonsStyling: false
+            }).then(function() {
+              if(response.success)
+              {
+                //window.location = response.redirect_url;
+              }
+              
+            });
+          }
+           
+        },
+        error: function(XMLHttpRequest, textStatus, errorThrown) {
+          toastr.error("Something went wrong! Please try again");
+        }
+      });
+    }
+  });
 });

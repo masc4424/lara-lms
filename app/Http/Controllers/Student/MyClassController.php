@@ -357,7 +357,7 @@ class MyClassController extends Controller
                         </div>';
               } else {
                 $btn = '<div class="d-inline-block">
-                          <a href="'.route("student.myclass.completed.play_recording", $row->routine_id).'" data-bs-toggle="tooltip" title="No recording available for this class">
+                          <a href="'.route("student.myclass.completed.play_recording", $row->routine_id).'" data-bs-toggle="tooltip" title="">
                             <i class="fa-sharp fa-solid fa-circle-play fa-3x"></i>  
                           </a>
                         </div>';
