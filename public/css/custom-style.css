@@ -706,7 +706,7 @@ table .instruction-heading {
     right: 0;
     width: 361px;
     background: #ffffff;
-    z-index:999999;
+    z-index:999;
 }
 
 .exam-card-body .exam-question-overview-section .overview-toggle-btn {
@@ -798,7 +798,7 @@ table .instruction-heading {
  }
 
 .paper-group .nav-tabs .nav-item {
-    margin-right:10px;
+    margin-right:5px;
 }
 
 .paper-group .nav-tabs .nav-link.section-indicator {
@@ -814,7 +814,7 @@ table .instruction-heading {
     border-bottom: 3px solid;
     border-radius:unset;
     border-color: #ffffff;
-    padding: 0.5rem 2.5rem;
+    padding: 0.5rem 2.0rem;
     color: #000000;
     font-size: 16px;
     text-transform: uppercase;

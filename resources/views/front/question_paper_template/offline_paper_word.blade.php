@@ -187,21 +187,21 @@ hr.top-divider {
 		</div>
 	</div>
 	</div>
-	@if(permissionCheck(['Under Development']))
+	
 	<div class="col-md-12" style="display: flex;padding: 30px;" >
-
+	@if(permissionCheck(['Under Development']))
 	<div class="col-md-6">
 		<a href="{{route('myexams.questionPaperTemplate',[$examination_info->examination_id,'doc_con_img'])}}">
 		<button style="padding-right: 30px;">Solve Math Equation</button></a>
 	</div>
-
+	@endif
 	<div class="col-md-6">
 		<button onclick="downloadAsWord('exportContent')" style="padding-left:30px">Download as Word</button>
 	</div>
 
 	
 </div>
-	@endif
+	
 </div>
     <script src="{{ asset('theme/assets/vendor/libs/jquery/jquery.js') }}"></script>
 <script type="text/javascript">

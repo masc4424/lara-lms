@@ -22,6 +22,8 @@ onlineExam = new function() {
   this.interval = '';
   this.sectionalInterval = '';
   this.proctoringInterval = '';
+  this.enableInternet = 1;
+  this.internetCheckInterval = '';
 
   this.htmlElement = {
 		examInstruction: $('.exam-instruction'),
@@ -103,52 +105,44 @@ onlineExam = new function() {
       onlineExam.startSectionalTimer();
       onlineExam.checkVisitedQuestion();
       onlineExam.proctoringExam();
+      onlineExam.internetCheck();
     }
     else {
       onlineExam.startTimer();
       onlineExam.checkVisitedQuestion();
       onlineExam.proctoringExam();
+      onlineExam.internetCheck();
     }
   }
 
   this.startTimer = function () {
-    let isExamStart = sessionStorage.getItem("isExamStart");
     if(this.htmlElement.examTimer.length>0)
     {
-      var fulltime = this.htmlElement.examTimer.html(); //This value will come from ajax
+      var fulltime = this.htmlElement.examTimer.html();
       var timer = fulltime.split(':');
-      //by parsing integer, I avoid all extra string processing
       var minutes = parseInt(timer[0],10);
       var seconds = parseInt(timer[1],10);
-      var hours = (minutes>0) ? parseInt(minutes/60) : 0;
-      var delay = minutes*60*1000;
-      if(hours>10) onlineExam.htmlElement.examTimerContainer.html('');
-      setTimeout(function(){ 
-        onlineExam.saveAnswer().then(
-          function(value) {sessionStorage.setItem("isExamStart", "n"); 
-            onlineExam.examProcess();
-          }
-        );
-      }, delay);
+      var remainingSeconds = (minutes * 60) + seconds;
       onlineExam.interval = setInterval(function() {
-        --seconds;
-        if(seconds < 0) {
-          minutes = --minutes;
-          onlineExam.saveAnswer();
-        } else {
-          minutes = minutes;
+        if (remainingSeconds <= 0) {
+          onlineExam.htmlElement.examTimer.html("0:00");
+          clearInterval(onlineExam.interval);
+          onlineExam.saveAnswer().then(
+            function(value) { 
+              onlineExam.examProcess();
+            }
+          );
         }
-        if(minutes < 0 || isExamStart == 'n') clearInterval(onlineExam.interval);
-        seconds = (seconds < 0) ? 59 : seconds;
-        seconds = (seconds < 10) ? '0' + seconds : seconds;
-        //minutes = (minutes < 10) ?  minutes : minutes;
-        onlineExam.htmlElement.examTimer.html(minutes + ':' + seconds);
+        if(remainingSeconds%30==0) {
+          onlineExam.saveAnswer();
+        }
+        onlineExam.htmlElement.examTimer.html(onlineExam.formatTime(remainingSeconds));
+        remainingSeconds--;
       }, 1000);
     }
   }
 
   this.startSectionalTimer = function () {
-    let isExamStart = sessionStorage.getItem("isExamStart");
     this.qtnCurrentGroup = $('.exam_question_container.active').data('question-group');
     var fulltime =  $('#exam_timer_'+this.qtnCurrentGroup).html(); //This value will come from ajax
     var timer = fulltime.split(':');
@@ -162,13 +156,46 @@ onlineExam = new function() {
     onlineExam.sectionalInterval = setInterval(function() {
       --seconds;
       minutes = (seconds < 0) ? --minutes : minutes;
-      if (minutes < 0 || isExamStart == 'n') clearInterval(onlineExam.sectionalInterval);
+      if (minutes < 0) clearInterval(onlineExam.sectionalInterval);
       seconds = (seconds < 0) ? 59 : seconds;
       seconds = (seconds < 10) ? '0' + seconds : seconds;
       //minutes = (minutes < 10) ?  minutes : minutes;
       console.log(minutes + ':' + seconds)
       $('#exam_timer_'+onlineExam.qtnCurrentGroup).html(minutes + ':' + seconds);
     }, 1000);
+  }
+
+  this.formatTime = function(totalSeconds) {
+    var minutes = Math.floor(totalSeconds/60);
+    var seconds = totalSeconds % 60;
+        seconds = (seconds<10) ? '0'+seconds : seconds;
+    return minutes+':'+seconds;;
+  }
+
+  this.internetCheck = function() {
+    onlineExam.internetCheckInterval = setInterval(function() {
+      if (!navigator.onLine) {
+          onlineExam.enableInternet = 0;
+          clearInterval(onlineExam.interval);
+          Swal.fire({
+            title: 'Warning!',
+            text: "No Internet. Please do not refresh the page or close the browser.",
+            icon: 'warning',
+            confirmButtonText: 'Back to Home',
+            allowOutsideClick: false,
+            allowEscapeKey: false
+          }).then((result) => {
+            if (result.isConfirmed) {
+              window.location.href = onlineExam.examRoute;
+            }
+          })
+      } else if(onlineExam.enableInternet == 0) {
+        onlineExam.saveAnswer();
+        onlineExam.enableInternet = 1;
+        Swal.close();
+        onlineExam.startTimer();
+      }
+    }, 3000);
   }
 
   this.checkVisitedQuestion = function () {
@@ -228,7 +255,7 @@ onlineExam = new function() {
         onlineExam.startSectionalTimer();
       } else {
         onlineExam.saveAnswer().then(
-          function(value) {sessionStorage.setItem("isExamStart", "n"); 
+          function(value) {
             //window.location.href = APP_URL+'/end-exam'; 
             onlineExam.examProcess();
           
@@ -491,7 +518,12 @@ onlineExam = new function() {
             onlineExam.clearAnswer();
             resolve(data.success);
           }
-        }
+        },
+        error: function(xhr) {// if error occured
+          if (xhr.status === 429) {
+            Swal.fire({title: 'Warning!',text: "Server has not responding. Please contact to your Administrator or try again later.",icon: 'warning',confirmButtonText: 'Ok',allowOutsideClick: false,allowEscapeKey: false});
+          }
+        },
       })
     })
   }
@@ -501,7 +533,6 @@ onlineExam = new function() {
     {
       var examId = this.examId;
       clearInterval(onlineExam.interval);
-      
       Swal.fire({
         title: 'Time Paused!',
         text: "You can resume or leave from examination",
@@ -513,10 +544,8 @@ onlineExam = new function() {
         allowEscapeKey: false
       }).then((result) => {
         if (result.isConfirmed) {
-          sessionStorage.setItem("isExamStart", "n");
           window.location.href = APP_URL+'/resume-exam/exam/'+examId;
         } else {
-          sessionStorage.setItem("isExamStart", "n");
           window.location.href = onlineExam.examRoute;
         }
       })
@@ -537,7 +566,6 @@ onlineExam = new function() {
           }).then((result) => {
             /* Read more about isConfirmed, isDenied below */
             if (result.isConfirmed) {
-              sessionStorage.setItem("isExamStart", "n");
               //window.location.href = APP_URL+'/end-exam';
               onlineExam.examProcess();
             }
@@ -584,25 +612,19 @@ onlineExam = new function() {
   this.proctoringExam = function () {
     if(this.examProctoring=='y')
     {
-      let isExamStart = sessionStorage.getItem("isExamStart");
       onlineExam.proctoringInterval = setInterval(function() {
-        if(isExamStart == 'n') {
-          clearInterval(onlineExam.proctoringInterval);
-          return false;
-        } else {
-          $.ajax({
-            url: APP_URL+'/get-proctoring-feedback',
-            headers: {'X-CSRF-Token': $('meta[name="csrf-token"]').attr('content')},
-            type: 'GET',
-            dataType: 'JSON',
-            success: function (data) {
-              if(data.response_message)
-              {
-                toastr.error(data.response_message);
-              }
+        $.ajax({
+          url: APP_URL+'/get-proctoring-feedback',
+          headers: {'X-CSRF-Token': $('meta[name="csrf-token"]').attr('content')},
+          type: 'GET',
+          dataType: 'JSON',
+          success: function (data) {
+            if(data.response_message)
+            {
+              toastr.error(data.response_message);
             }
-          })
-        }
+          }
+        })
       }, 5000);
     }
   }
@@ -613,13 +635,6 @@ $(document).ready(function() {
   onlineExam.htmlElement.textEditor.each(function() {
     onlineExam.initCkeditor($(this).attr('id'));
   })
-  let isExamStart = sessionStorage.getItem("isExamStart");
-  if(isExamStart == 'y') {
-    sessionStorage.setItem("isExamStart", "n");
-    window.location.href = APP_URL+'/dashboard';
-  } else {
-    sessionStorage.setItem("isExamStart", "y");
-  }
   onlineExam.initExam();
   $(".overview-toggle-btn").css({"top":((onlineExam.htmlElement.qtnOverviewSection.height()/2)-20)+"px"})
   $(".overview-toggle-btn").on('click',function() {
@@ -782,7 +797,6 @@ onlineExam.htmlElement.leaveTime.on('click', function() {
     confirmButtonText: 'Ok'
   }).then((result) => {
     if (result.isConfirmed) {
-      sessionStorage.setItem("isExamStart", "n");
       window.location.href = onlineExam.examRoute;
     }
   });

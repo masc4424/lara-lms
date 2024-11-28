@@ -56,7 +56,6 @@ class OnlineExaminationController extends Controller
     }
     else
     {
-      
       if(permissionCheck(['exam_setup','All Permission']))
       {
         $this->reinitialize_exam($client_id, $student_id, $examination_id);
@@ -163,6 +162,14 @@ class OnlineExaminationController extends Controller
       );
       AssignExamStudentModel::where('assign_exam_student_id', $exam_session['assign_exam_student_id'])->update($update_data); 
     }
+    $this->save_time_elapsed($exam_session);
+    $current_exam = StudentExaminationModel::get_student_examination($student_id, ['examination_id'=>$exam_session['examination_id']])->first();
+    $duration_in_minutes = (int)($current_exam->duration_pending/60);
+    if(!$duration_in_minutes && Auth::user()->user_type != 's') {
+      $duration_in_minutes = 60;
+    }
+    $duration_in_seconds = (int)($current_exam->duration_pending%60);
+    $duration_in_seconds = ($duration_in_seconds<10) ? '0'.$duration_in_seconds : $duration_in_seconds;
     $exam_session = [
       'assign_exam_student_id'        => $exam_session['assign_exam_student_id'],
       'examination_id'                => $exam_session['examination_id'], 
@@ -170,7 +177,7 @@ class OnlineExaminationController extends Controller
       'exam_name'                     => $exam_session['exam_name'], 
       'exam_type'                     => $exam_session['exam_type'],
       'total_questions'               => $exam_session['total_questions'], 
-      'duration'                      => $exam_session['duration'],
+      'duration'                      => $duration_in_minutes.':'.$duration_in_seconds,
       'is_paused'                     => $exam_session['is_paused'],
       'exam_start_time'               => $current_datetime,
       'route_exam'                    => route($this->route_exam),
@@ -265,59 +272,66 @@ class OnlineExaminationController extends Controller
 
   public function save_answer(Request $request)
   {
-    $exam_session = Session::get('exam_session');
-    $this->save_time_elapsed($exam_session);
-    $student_examination_id = $request->input('student_examination_id');
-    $sequence_number = $request->input('sequence_number');
-    $question_type = $request->input('question_type');
-    $question_group = $request->input('question_group');
-    $answer_fields = 'ans';
-    $total_fields = 5;
-    if($question_type == 6) {
-        $answer_fields = 'desc_ans';
-        $total_fields = 2;  
+    try {
+      $exam_session = Session::get('exam_session');
+      $this->save_time_elapsed($exam_session);
+      $student_examination_id = $request->input('student_examination_id');
+      $sequence_number = $request->input('sequence_number');
+      $question_type = $request->input('question_type');
+      $question_group = $request->input('question_group');
+      $answer_fields = 'ans';
+      $total_fields = 5;
+      if($question_type == 6) {
+          $answer_fields = 'desc_ans';
+          $total_fields = 2;  
+      }
+      $answer_options = $request->input('answer_option');
+      if(isset($answer_options[$sequence_number]) && $answer_options[$sequence_number] != NULL) {
+          $i=1;
+          $update_data = [];
+          if(is_array($answer_options[$sequence_number])) {
+              foreach($answer_options[$sequence_number] as $ans) {
+                  $field_ans =$answer_fields.$i;
+                  $update_data[$field_ans] = $ans;
+                  $i++;
+              }
+          } else {
+              $field_ans = $answer_fields.$i;
+              $update_data[$field_ans] = $answer_options[$sequence_number];
+          }
+          $max_attempt_question = ExaminationConfigurationDetailsModel::where('examination_configuration_details_id', '=', $question_group)->first(['max_attempt_question'])->max_attempt_question;
+          $total_grouped_question_answered = StudentExaminationModel::where('assign_exam_student_id', '=', $exam_session['assign_exam_student_id'])->where('examination_configuration_details_id', '=', $question_group)->where('is_student_answered', '=', 'y')->count();
+          $already_answered = StudentExaminationModel::where('student_examination_id', '=', $student_examination_id)->first(['is_student_answered'])->is_student_answered;
+          if($total_grouped_question_answered < $max_attempt_question || $already_answered == 'y')
+          {
+              $data['success'] = 1;
+              $data['message'] = 'Successfully Answered';
+              $update_data['is_student_answered'] = 'y';
+              StudentExaminationModel::where('student_examination_id', '=', $student_examination_id)->update($update_data);
+          }
+          else
+          {
+              $data['success'] = 0;
+              $data['message'] = 'You cannot answer more than '.$max_attempt_question.' questions';
+          } 
+      } else {
+          $update_data = [];
+          for($i=1; $i<=$total_fields; $i++) {
+              $field_ans =$answer_fields.$i;
+              $update_data[$field_ans] = NULL;
+          }
+          $update_data['is_student_answered'] = 'n';
+          StudentExaminationModel::where('student_examination_id', '=', $student_examination_id)->update($update_data);
+          $data['success'] = 2;
+          $data['message'] = 'Successfully Cleared Answered';
+      } 
+      return Response::json($data);
+    }   
+    catch(Exception $e) {   
+      $data['success'] = 0;
+      $data['message'] = 'Server has not responding. Please try again later.';
+      return Response::json($data);
     }
-    $answer_options = $request->input('answer_option');
-    if(isset($answer_options[$sequence_number]) && $answer_options[$sequence_number] != NULL) {
-        $i=1;
-        $update_data = [];
-        if(is_array($answer_options[$sequence_number])) {
-            foreach($answer_options[$sequence_number] as $ans) {
-                $field_ans =$answer_fields.$i;
-                $update_data[$field_ans] = $ans;
-                $i++;
-            }
-        } else {
-            $field_ans = $answer_fields.$i;
-            $update_data[$field_ans] = $answer_options[$sequence_number];
-        }
-        $max_attempt_question = ExaminationConfigurationDetailsModel::where('examination_configuration_details_id', '=', $question_group)->first(['max_attempt_question'])->max_attempt_question;
-        $total_grouped_question_answered = StudentExaminationModel::where('assign_exam_student_id', '=', $exam_session['assign_exam_student_id'])->where('examination_configuration_details_id', '=', $question_group)->where('is_student_answered', '=', 'y')->count();
-        $already_answered = StudentExaminationModel::where('student_examination_id', '=', $student_examination_id)->first(['is_student_answered'])->is_student_answered;
-        if($total_grouped_question_answered < $max_attempt_question || $already_answered == 'y')
-        {
-            $data['success'] = 1;
-            $data['message'] = 'Successfully Answered';
-            $update_data['is_student_answered'] = 'y';
-            StudentExaminationModel::where('student_examination_id', '=', $student_examination_id)->update($update_data);
-        }
-        else
-        {
-            $data['success'] = 0;
-            $data['message'] = 'You cannot answer more than '.$max_attempt_question.' questions';
-        } 
-    } else {
-        $update_data = [];
-        for($i=1; $i<=$total_fields; $i++) {
-            $field_ans =$answer_fields.$i;
-            $update_data[$field_ans] = NULL;
-        }
-        $update_data['is_student_answered'] = 'n';
-        StudentExaminationModel::where('student_examination_id', '=', $student_examination_id)->update($update_data);
-        $data['success'] = 2;
-        $data['message'] = 'Successfully Cleared Answered';
-    } 
-    return Response::json($data);
   }
 
   public function save_assignment(Request $request)
@@ -542,7 +556,7 @@ class OnlineExaminationController extends Controller
     $exam_session = Session::get('exam_session');
     $examination_id = $exam_session['examination_id'];
     $assign_exam_student_id = $exam_session['assign_exam_student_id'];
-
+    $this->save_time_elapsed($exam_session);
     if(Auth::user()->user_type && $exam_session['is_proctoring_exam']=='y') {
       //Need to receive from AI Team
       $proctoring_api_url = 'https://ai-proctoring.arivoo.in/examStatusStop'; // Example
@@ -569,12 +583,17 @@ class OnlineExaminationController extends Controller
     $exam_session = Session::get('exam_session');
     $assign_exam_student = AssignExamStudentModel::where('assign_exam_student_id', $exam_session['assign_exam_student_id'])->first();
     $current_datetime = date('Y-m-d H:i:s');
+    if(!isset($exam_session['exam_start_time'])) {
+      $exam_session['exam_start_time'] = $current_datetime;
+    }
     $time_elapsed = strtotime($current_datetime)-strtotime($exam_session['exam_start_time']);
     $time_elapsed = ($time_elapsed==0) ? 1 : $time_elapsed;
     $update_data = array(
       'time_elapsed' => (int)$assign_exam_student->time_elapsed + $time_elapsed,
       'updated_by' => Auth::user()->id
     );
+    $exam_session['exam_start_time'] = $current_datetime;
+    Session::put('exam_session', $exam_session);
     AssignExamStudentModel::where('assign_exam_student_id', $exam_session['assign_exam_student_id'])->update($update_data);
   }
 
