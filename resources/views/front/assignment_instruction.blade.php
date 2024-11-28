@@ -30,6 +30,10 @@
     right: 0;
     cursor: pointer;
 }
+
+.title{
+  line-height: 16px !important;
+}
 </style>
 <section class="exam-instruction pb-3" id="exam_instruction"  data-duration="{{$exam_session['duration']}}">
 	<div class="bg-white">
@@ -53,7 +57,7 @@
                   <div class="row">
                     <div class="col-md-6 border-end pr-2">
                       <h5 class="mb-2">{{$exam_info['name']}}</h5>
-                      <p class="fw-medium mb-0 text-secondary">{{$exam_config_details->title}}</p>
+                      <p class="fw-medium mb-0 text-secondary title">{{$exam_config_details->title}}</p>
                     </div>
                     <div class="col-md-3 border-end pr-2 pl-2">
                       <h5 class="mb-2">{{(int)$exam_config_details->total_marks}}</h5>
