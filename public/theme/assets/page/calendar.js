@@ -184,7 +184,8 @@ $( document ).ready(function() {
           if(eventToUpdate.extendedProps.is_conducted=='n') {
             btnJoin.innerHTML = '<button class="btn btn-primary btn-sm waves-effect waves-light me-2">Not Conducted</button>';
           } else {
-            btnJoin.innerHTML = '<button class="btn btn-primary btn-sm btn-view-recording-event waves-effect waves-light me-2" data-id="'+eventToUpdate.id+'">View Recording</button>';
+            btnJoin.innerHTML = '<button class="btn btn-primary btn-sm btn-download-recording-event waves-effect waves-light me-2" data-id="'+eventToUpdate.id+'" data-action="'+eventToUpdate.extendedProps.downloadRecordingLink+'">Download Recording</button>';
+            // btnJoin.innerHTML = '<button class="btn btn-primary btn-sm btn-view-recording-event waves-effect waves-light me-2" data-id="'+eventToUpdate.id+'">View Recording</button>';
           }
         }
       }
@@ -692,6 +693,37 @@ $( document ).ready(function() {
     console.log($(this).data('id'));
     toastr.error("Sorry! Recorded video does not exists");
   })
+
+  $(document).on('click','.btn-download-recording-event', function() {
+    var thisObj = $(this);
+    $.ajax({
+      headers: {
+        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+      },
+      url: thisObj.data('action'),
+      type: 'POST',
+      success: function(response) {
+        if(response.error) {
+          toastr.error(response.error);
+        } else {
+          Swal.fire({
+            title: response.success,
+            text:  response.success_details,
+            icon: 'success',
+            customClass: {
+              confirmButton: 'btn btn-primary'
+            },
+            buttonsStyling: false
+          }); 
+        }
+      },
+      error: function(XMLHttpRequest, textStatus, errorThrown) {
+        toastr.error("Something went wrong! Please try again");
+      }
+    });
+  })
+
+  
 
   $(function () {
     loadSelect2()

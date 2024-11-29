@@ -164,8 +164,10 @@ class RoutineController extends Controller
           $calendar_event->extendedProps = $array;
         }
         if($calendar_event->routine_categories=='exam') {
+          $calendar_event->downloadRecordingLink = NULL;
           $calendar_event->joinLink = route('myexams.preprocessing',['join-online-exam',$calendar_event->id]);
         } else {
+          $calendar_event->downloadRecordingLink = route('admin.zoom.fetchZoomMeetingDetails', $calendar_event->id);
           $calendar_event->joinLink = route('routine.join_online_class',$calendar_event->id); 
         }
         return $calendar_event;
