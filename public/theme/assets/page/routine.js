@@ -72,6 +72,11 @@ $(function () {
     loadDT(dt_ajax_table, config);
   }
 
+  //Initial Dropdown Inputs
+  if($('#term_id').val()) {
+    $('#term_id').change();
+  }
+
   //Allow Class for all Section
   $('input[name="allow_for_all_sections"]').on('change', function (e) {
     var afas = $('input[name="allow_for_all_sections"]:checked').val();

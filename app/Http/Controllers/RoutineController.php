@@ -191,6 +191,7 @@ class RoutineController extends Controller
     if($request->isMethod('post')){
       /*Validation*/
       $data = [
+        'aaa' => 'required',
         'term_id'=>'required',
         'course_id' => 'required',
         'allow_for_all_sections' => 'required',
@@ -235,7 +236,6 @@ class RoutineController extends Controller
           'routine_categories'=>'Classes',
           'term_id'=>$request->term_id,
           'course_id'=>$request->course_id,
-          'allow_for_all_sections' => $request->allow_for_all_sections,
           'user_id'=>$request->instructor_id,
           'class_joining_link' => $request->class_joining_link,
           'is_repeat'=>$request->isRepetition ? 'y' : 'n',
