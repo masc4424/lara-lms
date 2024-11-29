@@ -196,16 +196,18 @@ class MyClassController extends Controller
   {
       if ($request->ajax()) {
 
-          // Query to fetch attendance log details
-          $attendances = OmpAttendanceModel::join('adm_tran_routine as r', 'adm_tran_omp_attendances.omp_routine_id', '=', 'r.routine_id')
-              ->where('adm_tran_omp_attendances.omp_routine_id', $routine_id)
+            // Query to fetch attendance log details
+            $attendances = OmpAttendanceModel::join('adm_tran_omp_routine as or', function ($join) use ($routine_id) {
+                  $join->on('adm_tran_omp_attendances.omp_routine_id', 'or.omp_routine_id')
+                      ->where('or.routine_id', $routine_id);
+              })
+
               ->select([
-                  // 'adm_tran_omp_attendances.omp_attendance_id',
                   'adm_tran_omp_attendances.name',
                   'adm_tran_omp_attendances.join_time',
                   'adm_tran_omp_attendances.leave_time',
                   'adm_tran_omp_attendances.duration',
-              ]);
+              ]); //->groupBy('adm_tran_omp_attendances.zoom_user_id');
 
           return DataTables::of($attendances)
               ->addIndexColumn()
@@ -223,7 +225,7 @@ class MyClassController extends Controller
               })
 
               ->addColumn('duration', function($row) {
-                  return $row->duration ? $row->duration : '-';
+                  return $row->duration ? $row->duration.' Sec' : '-';
               })
 
               // Add action column if required
