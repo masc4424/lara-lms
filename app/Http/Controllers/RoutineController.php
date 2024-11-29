@@ -194,7 +194,7 @@ class RoutineController extends Controller
         'term_id'=>'required',
         'course_id' => 'required',
         'allow_for_all_sections' => 'required',
-        'section_id'=>'required',
+        'section_id'=>'required_if:allow_for_all_sections,n',
         'instructor_id'=>'required',
         'class_mode' => 'required',
         'online_platform' => 'required_if:class_mode,on',
@@ -284,8 +284,42 @@ class RoutineController extends Controller
               return back()->withErrors($validator)->withInput();
             }
           }
-          DB::commit();
-          $update_sataus = $this->CreateRoutineByInsertId($routineInsertId);          
+          if($request->allow_for_all_sections == 'y') {
+            $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+            $course_id = $request->course_id;
+            $sections = DB::table('adm_trn_course_user as cu');
+            $sections = $sections->join('adm_mst_section',function($join) use($parentChildAccount){
+                $join->on('cu.section_id','adm_mst_section.section_id');
+                if(!empty($parentChildAccount))
+                {
+                    $join->where(function($con) use($parentChildAccount){
+                        $con->whereIn('adm_mst_section.academic_struct_id',$parentChildAccount)
+                        ->orWhereNull('adm_mst_section.academic_struct_id');
+                    });
+                }  
+            });
+            $sections = $sections->where('cu.course_id', $course_id);
+            $sections = $sections->groupBy('adm_mst_section.section_id');
+            $sections = $sections->pluck('adm_mst_section.section_id')->all();
+          } else {
+            $sections = isset($request->section_id) ?  $request->section_id : [];
+          }
+          $input_data = [];
+          foreach($sections as $section_id) 
+          {
+            $input_data[] = array(
+              'routine_header_id' => $routineInsertId,
+              'section_id'        => $section_id,
+              'created_by'        => Auth::User()->id
+            );
+          }
+          if($input_data) {
+            DB::table('adm_tran_routine_header_section')->insert($input_data);
+          }
+
+
+          $update_sataus = $this->CreateRoutineByInsertId($routineInsertId); 
+          DB::commit();         
           Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.Routine')]));
           return redirect()->route('routine.index');
         }

@@ -1663,30 +1663,25 @@ class AjaxController extends Controller
         return response()->json($course);
     }
 
-    public function getSectionListByCourse(Request $request){
-
-
-        $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
-
-
-
-        $course_id = $request['course_id'];
-        $section = DB::table('adm_trn_course_user as cu');
-        $section = $section->join('adm_mst_section',function($join) use($parentChildAccount){
-            $join->on('cu.section_id','adm_mst_section.section_id');
-            if(!empty($parentChildAccount))
-            {
-                $join->where(function($con) use($parentChildAccount){
-                    $con->whereIn('adm_mst_section.academic_struct_id',$parentChildAccount)
-                    ->orWhereNull('adm_mst_section.academic_struct_id');
-                });
-            }  
-        });
-
-        $section = $section->where('cu.course_id', $course_id);
-        $section = $section->groupBy('adm_mst_section.section_id');
-        $section = $section->pluck('adm_mst_section.name','adm_mst_section.section_id')->all();
-        return response()->json($section);
+    public function getSectionListByCourse(Request $request)
+    {
+      $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+      $course_id = $request['course_id'];
+      $section = DB::table('adm_trn_course_user as cu');
+      $section = $section->join('adm_mst_section',function($join) use($parentChildAccount){
+          $join->on('cu.section_id','adm_mst_section.section_id');
+          if(!empty($parentChildAccount))
+          {
+              $join->where(function($con) use($parentChildAccount){
+                  $con->whereIn('adm_mst_section.academic_struct_id',$parentChildAccount)
+                  ->orWhereNull('adm_mst_section.academic_struct_id');
+              });
+          }  
+      });
+      $section = $section->where('cu.course_id', $course_id);
+      $section = $section->groupBy('adm_mst_section.section_id');
+      $section = $section->pluck('adm_mst_section.name','adm_mst_section.section_id')->all();
+      return response()->json($section);
     }
 
     public function getProgramListByTerm(Request $request)

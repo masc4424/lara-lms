@@ -133,7 +133,7 @@
                   <label class="form-check-label" for="inlineRadio1">Zoom</label>
                 </div>
                 <div class="form-check form-check-inline">
-                  <input class="form-check-input" type="radio" name="online_platform" id="inlineRadio2" value="3"  {{(old('online_platform') == '1') ? 'checked' : ''}}>
+                  <input class="form-check-input" type="radio" name="online_platform" id="inlineRadio2" value="3"  {{(old('online_platform') == '3') ? 'checked' : ''}}>
                   <label class="form-check-label" for="inlineRadio2">Custom</label>
                 </div>
               </div>
