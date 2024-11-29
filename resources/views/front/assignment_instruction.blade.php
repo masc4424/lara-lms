@@ -75,10 +75,12 @@
 					<div class="col-md-2 mt-3 mt-md-0 text-md-right text-sm-center">
 						<div class="student-information">
 							<p>
-								@if(Auth::User()['user_img'] != null && Auth::User()['user_img'] !='' && @file_get_contents('images/user_img/'.Auth::user()['user_img']))
-									<img src="{{ url('/images/user_img/'.Auth::User()->user_img) }}" class="circle" alt="">
+								@if(Auth::User()['user_img'] != null && Auth::User()['user_img'] !='' && App\Helpers\ImageHelper::file_exists_check('profile_img/'.Auth::user()['user_img']))
+									<!-- <img src="{{ url('/images/user_img/'.Auth::User()->user_img) }}" class="circle" alt=""> -->
+                  <img src='{{AWS_PATH_SHOW}}/profile_img/{{Auth::User()["user_img"]}}' alt class="circle" />
 								@else
-										<img src="{{ asset('images/default/user.jpg')}}"  class="circle" alt="">
+										<!-- <img src="{{ asset('images/default/user.jpg')}}"  class="circle" alt=""> -->
+                    <img src='{{ Avatar::create(Auth::User()["short_name"])->toBase64() }}' alt class="circle" />
 								@endif
 								<span class="ml-2">{{Auth::user()->fname}} {{Auth::user()->lname}}</span>
 							</p>
