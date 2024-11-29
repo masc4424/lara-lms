@@ -63,13 +63,14 @@ class MyClassController extends Controller
           })
 
           ->addColumn('action', function($row) {
+            
             $current_time = str_replace(':','',date("H:i:s"));
             $start_time = str_replace(':','',$row->start_time);
             $end_time = str_replace(':','',$row->end_time);
 
             if($row->routine_type == 'on')
             {
-              if(($current_time > $start_time)&&($current_time < $end_time))
+              if(($current_time > $start_time)&&($current_time < $end_time) && $row->date==date('Y-m-d') )
               {
                 $btn = '<a href="'.route('teacher.routine.join_online_class',$row->routine_id).'" class="btn btn-primary p-2" data-id="" >Join Now</a>';   
               } 
