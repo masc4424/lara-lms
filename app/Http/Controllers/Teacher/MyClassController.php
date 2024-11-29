@@ -15,6 +15,7 @@ use App\OmpTransactionModel;
 use App\OmpAttendanceModel;
 
 use App\Helpers\ImageHelper;
+use App\OMPRoutineModel;
 
 
 class MyClassController extends Controller
@@ -130,16 +131,17 @@ class MyClassController extends Controller
 
   public function upload_recording(Request $request, $routine_id = null)
   {
+      $ompRutinedtls = OMPRoutineModel::where('routine_id', $routine_id)->first();
       if ($request->isMethod('post')) {
-          $rules = [
-              'recording_file' => 'required|mimes:mp4,mov,avi,mkv',
-          ];
+          // $rules = [
+          //     'recording_file' => 'required',
+          // ];
 
-          $validator = Validator::make($request->all(), $rules);
+          // $validator = Validator::make($request->all(), $rules);
 
-          if ($validator->fails()) {
-              return response()->json(['errors' => $validator->errors()]);
-          } else {
+          // if ($validator->fails()) {
+          //     return response()->json(['errors' => $validator->errors()]);
+          // } else {
               DB::beginTransaction();
 
               try {
@@ -150,13 +152,14 @@ class MyClassController extends Controller
                   }
 
                   $fileName = '';
-                  if ($request->file('recording_file')) {
+                  //if ($request->file('recording_file')) {
                       $uploadedFile = $request->file('recording_file');
                       $fileName = ImageHelper::file_upload($uploadedFile, 'zoom_recordings', $routineData->recording_file);
-                  }
+                  //}
 
+                  //dd($fileName);
                   $recording = new OmpTransactionModel();
-                  $recording->omp_routine_id = $routine_id;
+                  $recording->omp_routine_id = $ompRutinedtls->omp_routine_id;
                   if ($fileName) {
                       $recording->recording_file = $fileName; 
                   }
@@ -174,7 +177,7 @@ class MyClassController extends Controller
                   DB::rollback();
                   return response()->json(['error' => trans('flash.UploadFailed')], 500);
               }
-          }
+          //}
       } else {
           $routineData = RoutineModel::getOnlineRoutineData($routine_id);
 
