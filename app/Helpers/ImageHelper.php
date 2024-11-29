@@ -30,6 +30,7 @@ class ImageHelper
     $extension = $file->getClientOriginalExtension();
     // File Name
     $filename = time().'.'.$extension;
+    dd($filename);
     // Upload file
     if($use_s3=='y') {
       Storage::disk('s3')->put($aws_sub_bucket.'/'.$folder.'/'.$filename, file_get_contents($file));
@@ -37,6 +38,8 @@ class ImageHelper
       $location = public_path('lms_media').'/'.$folder.'/';
       $file->move($location,$filename);
     }
+
+    dd($filename);
     return $filename;
   }
 
@@ -204,6 +207,40 @@ class ImageHelper
         return file_exists(public_path('lms_media').'/'.$filepath);
       }
     }
+  }
+
+
+  public static function video_file_upload($file,$folder,$filename=NULL) 
+  {
+    $use_s3 = checkMailConfiguration('enable_s3_configuration');
+    $aws_sub_bucket = checkMailConfiguration('s3_sub_bucket');
+
+    if(!empty($filename))
+    {
+      if($use_s3=='y') {
+        if(Storage::disk('s3')->exists($aws_sub_bucket.'/'.$folder.'/'.$filename)) {
+          Storage::disk('s3')->delete($aws_sub_bucket.'/'.$folder.'/'.$filename);
+        }
+      } else {
+        if(file_exists(public_path('lms_media').'/'.$folder.'/'.$filename)){
+          unlink(public_path('lms_media').'/'.$folder.'/'.$filename);
+        }
+      }
+    }
+   
+    // Upload file
+    if($use_s3=='y') {
+      Storage::disk('s3')->put($aws_sub_bucket.'/'.$folder.'/'.$filename, $file);
+    } else {
+        $publicPath = public_path('lms_media').'/'.$folder.'/'.$filename; // Save in 'public/zoom_recordings'
+        // Create the directory if it doesn't exist
+        if (!file_exists(public_path('lms_media').'/zoom_recordings')) {
+            mkdir(public_path('lms_media').'/zoom_recordings', 0755, true);
+        }
+        // Save the file
+        file_put_contents($publicPath, $file);
+    }
+    return $filename;
   }
     
 }

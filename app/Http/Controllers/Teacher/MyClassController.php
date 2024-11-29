@@ -1,0 +1,424 @@
+<?php
+
+namespace App\Http\Controllers\Teacher;
+use App\Http\Controllers\Controller;
+use Auth;
+use DB;
+use Validator;
+use Image;
+use DataTables;
+use Illuminate\Http\Request;
+use App\RoutineModel;
+use App\RoutineHeaderModel;
+use Carbon\Carbon;
+use App\OmpTransactionModel;
+use App\OmpAttendanceModel;
+
+use App\Helpers\ImageHelper;
+use App\OMPRoutineModel;
+
+
+class MyClassController extends Controller
+{
+  public function schedule_index(Request $request)
+  {
+    $this->data['segment'] = request()->segment(2);
+
+   //dd(13123123);
+
+    if ($request->ajax()) 
+    {
+      
+
+      $schedule_class = RoutineModel::getMyClass($is_scheduled = true);
+      //dd($schedule_class);
+  
+      return DataTables::of(collect($schedule_class))
+          ->addIndexColumn()
+          
+          ->addColumn('class_name', function($row) {
+            $btn = '<div>'.$row->title.'</div>';
+            return $btn;
+          })
+          ->addColumn('program', function($row) {
+            $btn = '<div>'.$row->p_name.'</div>';
+            return $btn;
+          })
+
+          ->addColumn('status', function($row){
+            $current_time = str_replace(':','',date("H:i:s"));
+            $start_time = str_replace(':','',$row->start_time);
+            $end_time = str_replace(':','',$row->end_time);
+
+            if(($current_time > $start_time)&&($current_time < $end_time)){
+            $btn = '<span class="badge bg-label-danger me-1">Ongoing</span>';
+            } elseif(($current_time > $end_time)){
+              $btn = '<span class="badge bg-label-success me-1">Finished</span>';
+            } elseif(($current_time < $start_time)){
+              $btn = '<span class="badge bg-label-warning me-1">Not Yet Started</span>';
+            } else {
+              $btn = '<span class="badge bg-label-info me-1">--</span>';
+            }
+            return $btn;
+          })
+
+          ->addColumn('action', function($row) {
+            $current_time = str_replace(':','',date("H:i:s"));
+            $start_time = str_replace(':','',$row->start_time);
+            $end_time = str_replace(':','',$row->end_time);
+
+            if($row->routine_type == 'on')
+            {
+              if(($current_time > $start_time)&&($current_time < $end_time))
+              {
+                $btn = '<a href="'.route('teacher.routine.join_online_class',$row->routine_id).'" class="btn btn-primary p-2" data-id="" >Join Now</a>';   
+              } 
+              else 
+              {
+                $btn = '<a href="javascript:void(0);" class="btn btn-secondary" data-id="" >Join Now</a>';
+              }
+            } 
+            else 
+            {
+              // $btn = '<a href="javascript:void(0)" class="btn btn-primary form-open p-2" data-action="'.route('teacher.myclass.scheduled.view_location', $row->routine_header_id).'" data-title="'.$row->title.'">View Location</a>';
+
+              $btn = '<div class="d-inline-block">
+                    <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow " data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+                    <div class="dropdown-menu dropdown-menu-end m-0">
+                    <a href="'.route("teacher.attandance", $row->routine_id).'" class="dropdown-item">Edit Attendance</a>
+
+                    <a href="javascript:void(0)" class="dropdown-item form-open" data-action="'.route('teacher.myclass.scheduled.view_location', $row->routine_header_id).'" data-title="'.$row->title.'">View Location</a>
+
+                    </div>
+                  </div>';
+            }
+            return $btn;
+          })
+
+          ->addColumn('time', function($row) {
+            $btn = '<div>'.date("h:i A", strtotime($row->start_time)).'</div>';
+            return $btn;
+          })
+
+          ->addColumn('class_type', function($row) {
+            $btn = $row->routine_type == "on" ? 'Online' : 'Offline';
+            return $btn;
+          })
+
+          ->addColumn('schedule', function($row) {
+            $btn = '<div>'.date('d-m-Y', strtotime($row->date)).'</div>
+                    <small class="text-muted">'.date("h:i A", strtotime($row->start_time)).'</small>
+                  ';
+            return $btn;
+          })          
+          ->rawColumns(['class_name','status','action','time','schedule','class_type','program'])
+          ->make(true);
+    } 
+    else 
+    {
+      return view(view_teacher.'.myclass.index', $this->data);
+
+    }
+  }
+
+  public function schedule_form(Request $request, $routine_header_id = null)
+  {
+    $this->data['routin_data'] = RoutineModel::getOfflineRoutineData($routine_header_id);
+
+    $formHtml = view(view_teacher . '.myclass.view_location_form', $this->data)->render();
+    return response()->json(['html' => $formHtml, 'action' => route('teacher.myclass.scheduled.view_location',$routine_header_id)]);
+  }
+
+  public function upload_recording(Request $request, $routine_id = null)
+  {
+      $ompRutinedtls = OMPRoutineModel::where('routine_id', $routine_id)->first();
+      if ($request->isMethod('post')) {
+          // $rules = [
+          //     'recording_file' => 'required',
+          // ];
+
+          // $validator = Validator::make($request->all(), $rules);
+
+          // if ($validator->fails()) {
+          //     return response()->json(['errors' => $validator->errors()]);
+          // } else {
+              DB::beginTransaction();
+
+              try {
+                  $routineData = RoutineModel::getOnlineRoutineData($routine_id);
+                  //dd($routineData);
+                  if (!$routineData) {
+                      return response()->json(['error' => trans('flash.RoutineNotFound')], 404);
+                  }
+
+                  $fileName = '';
+                  //if ($request->file('recording_file')) {
+                      $uploadedFile = $request->file('recording_file');
+                      $fileName = ImageHelper::file_upload($uploadedFile, 'zoom_recordings', $routineData->recording_file);
+                  //}
+
+                  //dd($fileName);
+                  $recording = new OmpTransactionModel();
+                  $recording->omp_routine_id = $ompRutinedtls->omp_routine_id;
+                  if ($fileName) {
+                      $recording->recording_file = $fileName; 
+                  }
+                  $recording->created_by = auth()->id();
+                  $recording->save();
+
+                  DB::commit();
+
+                  return response()->json([
+                      'status' => true,
+                      'message' => trans('flash.UploadedSuccessfully'),
+                      'redirect_url' => route('teacher.myclass.completed.index'),
+                  ]);
+              } catch (Exception $e) {
+                  DB::rollback();
+                  return response()->json(['error' => trans('flash.UploadFailed')], 500);
+              }
+          //}
+      } else {
+          $routineData = RoutineModel::getOnlineRoutineData($routine_id);
+
+          if (!$routineData) {
+              return response()->json(['error' => trans('flash.RoutineNotFound')], 404);
+          }
+
+          $this->data['routin_data'] = $routineData;
+          $formHtml = view(view_teacher . '.myclass.upload_recording_form', $this->data)->render();
+
+          return response()->json([
+              'html' => $formHtml,
+              'action' => route('teacher.myclass.completed.upload_recording', $routine_id),
+          ]);
+      }
+  }
+
+  public function attendanceLog(Request $request, $routine_id)
+  {
+      if ($request->ajax()) {
+
+            // Query to fetch attendance log details
+            $attendances = OmpAttendanceModel::join('adm_tran_omp_routine as or', function ($join) use ($routine_id) {
+                  $join->on('adm_tran_omp_attendances.omp_routine_id', 'or.omp_routine_id')
+                      ->where('or.routine_id', $routine_id);
+              })
+
+              ->select([
+                  'adm_tran_omp_attendances.name',
+                  'adm_tran_omp_attendances.join_time',
+                  'adm_tran_omp_attendances.leave_time',
+                  'adm_tran_omp_attendances.duration',
+              ]); //->groupBy('adm_tran_omp_attendances.zoom_user_id');
+
+          return DataTables::of($attendances)
+              ->addIndexColumn()
+
+              ->addColumn('name', function($row) {
+                return $row->name ? $row->name : '-';
+            })
+
+              ->addColumn('join_time', function($row) {
+                  return $row->join_time ? Carbon::parse($row->join_time)->format('H:i:s') : '-';
+              })
+
+              ->addColumn('leave_time', function($row) {
+                  return $row->leave_time ? Carbon::parse($row->leave_time)->format('H:i:s') : '-';
+              })
+
+              ->addColumn('duration', function($row) {
+                  return $row->duration ? $row->duration.' Sec' : '-';
+              })
+
+              // Add action column if required
+              // ->addColumn('action', function($row) {
+              //     $btn = '<div class="d-inline-block">
+              //             <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+              //             <div class="dropdown-menu dropdown-menu-end m-0">
+              //                 <form class="form-delete" id="form_delete_'.$row->omp_attendance_id.'" data-title="'.$row->name.'" action="'.route("attendance.delete",[$row->omp_attendance_id]).'" method="post">
+              //                 '.csrf_field().'
+              //                 <button type="submit" class="dropdown-item text-danger">Delete</button>
+              //                 </form>
+              //             </div>
+              //             </div>';
+              //     return $btn;
+              // })
+              // ->rawColumns(['action'])
+              ->rawColumns(['name','join_time','leave_time','duration'])
+              ->make(true);
+
+      } else {
+
+          $this->data['routine_details'] = RoutineModel::find($routine_id);
+          return view(view_teacher.'.myclass.attendance_log', $this->data);
+      }
+  }
+
+
+  public function attendance(Request $request)
+  {
+    if ($request->ajax()) {
+      $staticData = [
+          [
+            'name' => 'Aman Verma',
+          ]
+      ];
+  
+      return DataTables::of(collect($staticData))
+          ->addIndexColumn()
+          
+          ->addColumn('action', function($row){        
+            $btn = '<div class="btn-group" role="group" aria-label="Basic radio toggle button group">
+                    <input type="radio" class="btn-check mark_attendance" name="question_navigation" id="question_navigation" value="p" data-examfoil="" data-foil="" checked>
+                    <label class="btn btn-outline-primary btn-sm waves-effect" for="question_navigation">Present</label>
+                    <input type="radio" class="btn-check mark_attendance" name="question_navigation" id="question_navigation1" value="a" data-examfoil="" data-foil="">
+                    <label class="btn btn-outline-primary btn-sm waves-effect" for="question_navigation1">Absent</label>
+                  </div>';
+            return $btn;
+          })
+          
+          ->rawColumns(['action'])
+          ->make(true);
+    } else {
+      return view(view_teacher.'.myclass.attendance');
+
+    }
+  }
+
+
+  public function completed_index(Request $request)
+  {
+    $this->data['segment'] = request()->segment(2);
+
+    if ($request->ajax()) {
+
+      $schedule_class = RoutineModel::getMyClass($is_scheduled = false);
+  
+        return DataTables::of(collect($schedule_class))
+          ->addIndexColumn()
+          
+          ->addColumn('class_name', function($row) {
+            $btn = '<div>'.$row->title.'</div>';
+            return $btn;
+          })
+          ->addColumn('program', function($row) {
+            $btn = '<div>'.$row->p_name.'</div>';
+            return $btn;
+          })
+
+          ->addColumn('status', function($row){
+           $btn = '<span class="badge bg-label-success me-1">Completed</span>';
+            return $btn;
+          })
+
+          ->addColumn('action', function($row) {
+            $current_time = str_replace(':','',date("H:i:s"));
+            $start_time = str_replace(':','',$row->start_time);
+            $end_time = str_replace(':','',$row->end_time);
+
+            if($row->routine_type == 'on')
+            {
+              
+              $btn = '<div class="d-inline-block">
+                  <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+                  <div class="dropdown-menu dropdown-menu-end m-0">
+                    <a href="'.route("teacher.myclass.completed.play_recording", $row->routine_id).'" class="dropdown-item change-status" data-id="" >Play Recording</a>
+
+                    <a href="'.route("teacher.attandance", $row->routine_id).'" class="dropdown-item " >Edit Attendance</a>
+
+                    <a href="'.route("teacher.myclass.completed.attendance_log", $row->routine_id).'" class="dropdown-item " >Attendance Log</a>
+
+                    <a href="javascript:void(0)" class="dropdown-item form-open" data-action="'.route('teacher.myclass.completed.upload_recording', $row->routine_id).'" data-title="'.$row->title.'">Upload Recording</a>
+
+                  </div>
+                </div>';                 
+            }
+            else 
+            {
+              $btn = '<div class="d-inline-block">
+                    <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow " data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+                    <div class="dropdown-menu dropdown-menu-end m-0">
+                    <a href="'.route("teacher.attandance", $row->routine_id).'" class="dropdown-item">Edit Attendance</a>
+
+                    <a href="javascript:void(0)" class="dropdown-item form-open" data-action="'.route('teacher.myclass.scheduled.view_location', $row->routine_header_id).'" data-title="'.$row->title.'">View Location</a>
+
+                    </div>
+                  </div>';
+            }           
+            return $btn;
+          })
+
+          ->addColumn('time', function($row) {
+
+            $startTime = Carbon::parse($row->start_time); // Start time
+            $endTime = Carbon::parse($row->end_time);  // End time
+
+            // Get duration in various units
+            $durationInSeconds = $startTime->diffInSeconds($endTime); // Duration in seconds
+            $durationInMinutes = $startTime->diffInMinutes($endTime); // Duration in minutes
+            $durationInHours = $startTime->diffInHours($endTime);     // Duration in hours
+
+
+            $btn = '<div>'.$durationInMinutes.' min</div>';
+            return $btn;
+          })
+
+          ->addColumn('class_type', function($row) {
+            $btn = $row->routine_type == "on" ? 'Online' : 'Offline';
+            return $btn;
+          })
+
+          ->addColumn('schedule', function($row) {
+            $btn = '<div>'.date('d-m-Y', strtotime($row->date)).'</div>
+                    <small class="text-muted">'.date("h:i A", strtotime($row->start_time)).'</small>
+                  ';
+            return $btn;
+          })          
+          ->rawColumns(['class_name','status','action','time','schedule','class_type','program'])
+          ->make(true);
+
+
+    } else {
+      return view(view_teacher.'.myclass.completed_index', $this->data);
+
+    }
+  }
+
+  public function completed_form(Request $request)
+  {
+    $formHtml = view(view_teacher . '.myclass.completed_view_location_form')->render();
+    return response()->json(['html' => $formHtml, 'action' => route('teacher.myclass.completed.view_location')]);
+  }
+
+
+  public function play_recording(Request $request, $routine_id = null, $omp_transaction_id = null)
+  {
+    $class_data = RoutineModel::getOnlineRoutineData($routine_id);
+    $this->data['date'] = date('d M, Y', strtotime($class_data->date));
+    $this->data['title'] = $class_data->title;
+    $this->data['media_path'] = '';
+    $this->data['omp_transaction_id'] = $omp_transaction_id;
+
+    $startTime = Carbon::parse($class_data->start_time); // Start time
+    $endTime = Carbon::parse($class_data->end_time);  // End time
+    // Get duration in various units
+    $durationInSeconds = $startTime->diffInSeconds($endTime);
+    $durationInMinutes = $startTime->diffInMinutes($endTime);
+    $durationInHours = $startTime->diffInHours($endTime);
+    $this->data['time'] = $durationInMinutes;
+
+    $this->data['recordings'] = OmpTransactionModel::getRecordings($routine_id);
+    if($omp_transaction_id != null){
+      $recording = OmpTransactionModel::where('omp_transaction_id', $omp_transaction_id)->first('recording_file');
+      $this->data['media_path'] = AWS_PATH_SHOW.'/zoom_recordings/'.$recording->recording_file;
+    } else {
+      if(isset($this->data['recordings']) && !empty($this->data['recordings'])){
+        $this->data['media_path'] = AWS_PATH_SHOW.'/zoom_recordings/'.$this->data['recordings'][0]->recording_file;
+      }
+    }
+    return view(view_teacher.'.myclass.play_recording', $this->data);
+  }
+
+  
+}

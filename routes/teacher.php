@@ -442,6 +442,26 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 	Route::post('admission_for_program/delete/{program_existing_student_id}', 'AdmissionFormController@delete')->name('teacher.programadmission.delete');
 	
 
+	// ========= My Class =================
+
+	Route::prefix('myclass')->group(function () {
+
+		// schedule class
+		Route::get('/scheduled', 'MyClassController@schedule_index')->name('teacher.myclass.scheduled.index');
+		Route::get('/scheduled/view_location/{header_id}', 'MyClassController@schedule_form')->name('teacher.myclass.scheduled.view_location');
+
+		// completed class
+		Route::get('/completed', 'MyClassController@completed_index')->name('teacher.myclass.completed.index');
+		Route::get('/completed/view_location', 'MyClassController@completed_form')->name('teacher.myclass.completed.view_location');
+		Route::get('/completed/play_recording/{routine_id}/{omp_transaction_id?}', 'MyClassController@play_recording')->name('teacher.myclass.completed.play_recording');
+		Route::any('/completed/upload_recording/{routine_id}', 'MyClassController@upload_recording')->name('teacher.myclass.completed.upload_recording');
+		Route::any('/completed/attendance_log/{routine_id}', 'MyClassController@attendanceLog')->name('teacher.myclass.completed.attendance_log');
+
+		//Route::any('/attendance', 'MyClassController@attendance')->name('teacher.myclass.scheduled.attendance');
+		
+	});
+
+	
 });
 Route::get('teacher/dashboard', 'TeacherController@index')->name('teacher.dashboard');
 Route::any('teacher/getExamAjax', 'TeacherController@getExamAjax')->name('teacher.getExamAjax');
