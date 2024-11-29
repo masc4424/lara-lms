@@ -154,13 +154,17 @@ class RoutineContoller extends Controller
       $userId = Auth::user()->id;
       $routine_details = RoutineModel::find($id);
       $this->data['routine_details_info'] = OMPRoutineModel::where('routine_id',$id)->first();
+
       if($routine_details->online_platform == 3 && !empty($routine_details->class_joining_link))
       {
-        $join_link = $routine_details->class_joining_link.'?tk='.$userId;
-        return redirect($join_link);
-        //return redirect($routine_details->class_joining_link);
+        return redirect($routine_details->class_joining_link);
       }
-
+      //dd($this->data['routine_details_info']->zoom_join_url);
+      if($routine_details->online_platform == 1 && !empty($this->data['routine_details_info']->zoom_join_url)){
+         $join_link = $this->data['routine_details_info']->zoom_join_url.'?customer_key='.$userId;
+         //dd($join_link);
+        return redirect($join_link);
+      }
       if(empty($this->data['routine_details_info']))
       {
           return redirect(Route('admin.index'))->withErrors(['errorTeacherJoin' => 'Please wait patiently for the teacher to join the Zoom call and please try again in a few seconds.']);

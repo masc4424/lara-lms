@@ -171,7 +171,7 @@ class RoutineController extends Controller
 
   public function join_online_class(Request $request, $routine_id)
   {
-
+    $user_id = Auth::user()->id;
     $routine_details = RoutineModel::join('adm_tran_routine_header as rh','rh.routine_header_id','adm_tran_routine.routine_header_id')
     ->leftJoin('adm_tran_omp_details as od','od.omp_details_id','rh.omp_details_id')
     ->leftJoin('adm_mst_omp as omp','omp.omp_id','od.omp_id')

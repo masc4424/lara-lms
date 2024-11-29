@@ -703,6 +703,8 @@ class ZoomController extends Controller
               curl_close($attendance_curl);
 
               $attendanceDetails = json_decode($attendanceResponse, true);
+
+              //dd($attendanceDetails);
               if (isset($attendanceDetails['participants'])) {
                   $attendance[] = [
                       'uuid' => $uuid,
