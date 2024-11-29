@@ -34,7 +34,7 @@ class RoutineHeaderModel extends Model
           ,routine_categories
           ,program_id
           ,course_id
-          ,section_id
+          -- ,section_id
           ,user_id
           ,class_joining_link
           ,location
@@ -53,7 +53,7 @@ class RoutineHeaderModel extends Model
       ,t1.routine_categories
       ,t1.program_id
       ,t1.course_id
-      ,t1.section_id
+      -- ,t1.section_id
       ,t1.user_id
       ,t1.class_joining_link
       ,t1.location
@@ -71,7 +71,7 @@ class RoutineHeaderModel extends Model
           ,t1.routine_categories
           ,t1.program_id
           ,t1.course_id
-          ,t1.section_id
+          -- ,t1.section_id
           ,t1.user_id
           ,t1.class_joining_link
           ,t1.location
@@ -108,14 +108,16 @@ class RoutineHeaderModel extends Model
             FROM
             `adm_tran_temp_routine` AS rh
             JOIN adm_tran_routine as r 
+
             on rh.date = r.date
             AND (rh.start_time <= r.end_time AND rh.end_time >= r.start_time)
             AND (
-            rh.user_id = r.user_id or (rh.program_id = r.program_id and rh.course_id=r.course_id and rh.section_id = r.section_id))
+            rh.user_id = r.user_id or (rh.program_id = r.program_id and rh.course_id=r.course_id))
 
             JOIN adm_tran_routine_header as rh_ on rh_.routine_header_id = r.routine_header_id and rh_.is_deleted = 'n'
-            
 
+
+            
             WHERE
             rh.routine_header_id = $routineInsertId
 
