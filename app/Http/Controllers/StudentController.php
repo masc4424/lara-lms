@@ -130,7 +130,7 @@ class StudentController extends Controller
         return DataTables::of($users)
           ->addIndexColumn()
           ->addColumn('full_name', function($row){
-            return '<a href="'.route('student.profile',$row->id).'">'.$row->full_name.'</a>';
+            return '<a href="'.route('student.course_details',$row->id).'">'.$row->full_name.'</a>';
           })
           ->addColumn('email', function($row){
             return '<a href="'.route('student.profile',$row->id).'">'.$row->email.'</a>';

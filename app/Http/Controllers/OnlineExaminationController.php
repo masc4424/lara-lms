@@ -34,7 +34,7 @@ class OnlineExaminationController extends Controller
   {
     $this->middleware(function ($request, $next) {
       if(Auth::user()->user_type == 's')
-        $this->route_exam = 'myexams.show';
+        $this->route_exam = 'student.assignments';
       else if(Auth::user()->user_type == 't')
         $this->route_exam = 'teacher.examination.index';
       else

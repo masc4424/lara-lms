@@ -137,6 +137,23 @@ use Carbon\Carbon;
                 </thead>
                 <tbody class="table-border-bottom-0">
                   @if(isset($today_class) && count($today_class) > 0)
+                  @php
+                    // Sort the $today_class collection based on status in the desired order
+                    $today_class = collect($today_class)->sortBy(function ($class) {
+                        $current_time = str_replace(':', '', date("H:i:s"));
+                        $start_time = str_replace(':', '', $class->start_time);
+                        $end_time = str_replace(':', '', $class->end_time);
+
+                        if (($current_time > $start_time) && ($current_time < $end_time)) {
+                            return 1;
+                        } elseif ($current_time < $start_time) {
+                            return 2;
+                        } else {
+                            return 3;
+                        }
+                    })->values();
+                  @endphp
+                  
                   @foreach($today_class as $key=>$value)
                   <tr>
                     <td>
