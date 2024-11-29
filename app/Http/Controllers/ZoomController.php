@@ -644,7 +644,7 @@ class ZoomController extends Controller
       $response=$response_temp = json_decode($response);
       if(isset($response->error))
       {
-        dd('error');
+        return response()->json(['error' => 'Authentication Failed',]);
       }
 
 
@@ -720,10 +720,14 @@ class ZoomController extends Controller
           
           if(!empty($attendance)){
             $this->saveOMPAttendance($attendance, $response->access_token, $routine_details);
-          } 
+          }
+
+          return response()->json(['success' => 'Recording downloaded successfully.',]);
+
 
       } else {
-          dd("No instances found for the meeting ID.");
+          return response()->json(['error' => 'No instances found for the meeting ID.',]);
+          //dd("");
       }
 
     }

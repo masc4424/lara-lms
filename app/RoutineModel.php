@@ -3,6 +3,7 @@
 namespace App;
 use Illuminate\Database\Eloquent\Model;
 use Auth;
+use Carbon\Carbon;
 
 
 class RoutineModel extends Model
@@ -16,11 +17,12 @@ class RoutineModel extends Model
     public static function getMyClass($is_scheduled = null){
         $user_id = Auth::User()->id;
         $todayDate = date("Y-m-d");  
+        $currentTime = Carbon::now()->format('H:i:s');
 
         $result = RoutineModel::join('courses as c', 'c.id', '=', 'adm_tran_routine.course_id')
         ->join('adm_trn_course_user as cu', function ($join) use($user_id){
             $join->on('cu.course_id', '=', 'adm_tran_routine.course_id')
-                 ->where('cu.user_id', '=', $user_id); // Replace 4347 with the actual dynamic user ID if needed
+                 ->where('cu.user_id', '=', $user_id); 
         })
         ->join('adm_tran_routine_header as rh', 'rh.routine_header_id', '=', 'adm_tran_routine.routine_header_id')
         ->join('adm_mst_program as p', 'p.program_id', '=', 'c.program_id')
@@ -32,9 +34,11 @@ class RoutineModel extends Model
         ->leftJoin('adm_trn_student_attendence as sa', 'sa.routine_id', '=', 'adm_tran_routine.routine_id');        
 
         if($is_scheduled){
-            $result = $result->where('adm_tran_routine.date', '>=', $todayDate);
+             $result = $result->whereRaw("NOW() < STR_TO_DATE(CONCAT(adm_tran_routine.date, ' ', adm_tran_routine.end_time), '%Y-%m-%d %H:%i:%s')");
+            
         } else {
-            $result = $result->where('adm_tran_routine.date', '<', $todayDate);
+           $result = $result->whereRaw("NOW() > STR_TO_DATE(CONCAT(adm_tran_routine.date, ' ', adm_tran_routine.end_time), '%Y-%m-%d %H:%i:%s')");
+            
         }
 
         $result = $result->where('adm_tran_routine.user_id', '=', $user_id) // Replace 4347 with the dynamic user ID if needed
@@ -47,6 +51,7 @@ class RoutineModel extends Model
             'sa.student_attendence_id',
             'rh.location',
             'rh.routine_type'
+            
         )
         //->groupBy('adm_tran_routine.routine_id')
         ->get();
@@ -93,10 +98,12 @@ class RoutineModel extends Model
                     ->where('sa.student_id', $userId);
             });
 
-        if ($is_scheduled) {
-            $result = $result->where('adm_tran_routine.date', '>=', $todayDate);
+         if($is_scheduled){
+             $result = $result->whereRaw("NOW() < STR_TO_DATE(CONCAT(adm_tran_routine.date, ' ', adm_tran_routine.end_time), '%Y-%m-%d %H:%i:%s')");
+            
         } else {
-            $result = $result->where('adm_tran_routine.date', '<', $todayDate);
+           $result = $result->whereRaw("NOW() > STR_TO_DATE(CONCAT(adm_tran_routine.date, ' ', adm_tran_routine.end_time), '%Y-%m-%d %H:%i:%s')");
+            
         }
 
         $result = $result->select(

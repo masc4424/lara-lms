@@ -193,7 +193,7 @@ class MyClassController extends Controller
                   $end_time = str_replace(':', '', $row->end_time);
 
                   if ($row->routine_type == 'on') {
-                      if ($current_time > $start_time && $current_time < $end_time) {
+                      if(($current_time > $start_time)&&($current_time < $end_time) && $row->date==date('Y-m-d') ){
                           return '<a href="' . route('student.routine.join_online_class', $row->routine_id) . '" class="btn btn-primary">
                                       Join Here
                                   </a>';
