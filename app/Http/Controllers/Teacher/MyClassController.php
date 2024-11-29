@@ -12,6 +12,7 @@ use App\RoutineModel;
 use App\RoutineHeaderModel;
 use Carbon\Carbon;
 use App\OmpTransactionModel;
+use App\OmpAttendanceModel;
 
 use App\Helpers\ImageHelper;
 
@@ -127,101 +128,128 @@ class MyClassController extends Controller
     return response()->json(['html' => $formHtml, 'action' => route('teacher.myclass.scheduled.view_location',$routine_header_id)]);
   }
 
-public function upload_recording(Request $request, $routine_id = null)
-{
-    if ($request->isMethod('post')) {
-        $rules = [
-            'recording_file' => 'required|mimes:mp4,mov,avi,mkv',
-        ];
+  public function upload_recording(Request $request, $routine_id = null)
+  {
+      if ($request->isMethod('post')) {
+          $rules = [
+              'recording_file' => 'required|mimes:mp4,mov,avi,mkv',
+          ];
 
-        $validator = Validator::make($request->all(), $rules);
+          $validator = Validator::make($request->all(), $rules);
 
-        if ($validator->fails()) {
-            return response()->json(['errors' => $validator->errors()]);
-        } else {
-            DB::beginTransaction();
+          if ($validator->fails()) {
+              return response()->json(['errors' => $validator->errors()]);
+          } else {
+              DB::beginTransaction();
 
-            try {
-                $routineData = RoutineModel::getOnlineRoutineData($routine_id);
-                //dd($routineData);
-                if (!$routineData) {
-                    return response()->json(['error' => trans('flash.RoutineNotFound')], 404);
-                }
+              try {
+                  $routineData = RoutineModel::getOnlineRoutineData($routine_id);
+                  //dd($routineData);
+                  if (!$routineData) {
+                      return response()->json(['error' => trans('flash.RoutineNotFound')], 404);
+                  }
 
-                $fileName = '';
-                if ($request->file('recording_file')) {
-                    $uploadedFile = $request->file('recording_file');
-                    $fileName = ImageHelper::file_upload($uploadedFile, 'zoom_recordings', $routineData->recording_file);
-                }
+                  $fileName = '';
+                  if ($request->file('recording_file')) {
+                      $uploadedFile = $request->file('recording_file');
+                      $fileName = ImageHelper::file_upload($uploadedFile, 'zoom_recordings', $routineData->recording_file);
+                  }
 
-                $recording = new OmpTransactionModel();
-                $recording->omp_routine_id = $routine_id;
-                if ($fileName) {
-                    $recording->recording_file = $fileName; 
-                }
-                $recording->created_by = auth()->id();
-                $recording->save();
+                  $recording = new OmpTransactionModel();
+                  $recording->omp_routine_id = $routine_id;
+                  if ($fileName) {
+                      $recording->recording_file = $fileName; 
+                  }
+                  $recording->created_by = auth()->id();
+                  $recording->save();
 
-                DB::commit();
+                  DB::commit();
 
-                return response()->json([
-                    'status' => true,
-                    'message' => trans('flash.UploadedSuccessfully'),
-                    'redirect_url' => route('teacher.myclass.completed.index'),
-                ]);
-            } catch (Exception $e) {
-                DB::rollback();
-                return response()->json(['error' => trans('flash.UploadFailed')], 500);
-            }
-        }
-    } else {
-        $routineData = RoutineModel::getOnlineRoutineData($routine_id);
+                  return response()->json([
+                      'status' => true,
+                      'message' => trans('flash.UploadedSuccessfully'),
+                      'redirect_url' => route('teacher.myclass.completed.index'),
+                  ]);
+              } catch (Exception $e) {
+                  DB::rollback();
+                  return response()->json(['error' => trans('flash.UploadFailed')], 500);
+              }
+          }
+      } else {
+          $routineData = RoutineModel::getOnlineRoutineData($routine_id);
 
-        if (!$routineData) {
-            return response()->json(['error' => trans('flash.RoutineNotFound')], 404);
-        }
+          if (!$routineData) {
+              return response()->json(['error' => trans('flash.RoutineNotFound')], 404);
+          }
 
-        $this->data['routin_data'] = $routineData;
-        $formHtml = view(view_teacher . '.myclass.upload_recording_form', $this->data)->render();
+          $this->data['routin_data'] = $routineData;
+          $formHtml = view(view_teacher . '.myclass.upload_recording_form', $this->data)->render();
 
-        return response()->json([
-            'html' => $formHtml,
-            'action' => route('teacher.myclass.completed.upload_recording', $routine_id),
-        ]);
-    }
-}
+          return response()->json([
+              'html' => $formHtml,
+              'action' => route('teacher.myclass.completed.upload_recording', $routine_id),
+          ]);
+      }
+  }
 
+  public function attendanceLog(Request $request, $routine_id)
+  {
+      if ($request->ajax()) {
 
+          // Query to fetch attendance log details
+          $attendances = OmpAttendanceModel::join('adm_tran_routine as r', 'adm_tran_omp_attendances.omp_routine_id', '=', 'r.routine_id')
+              ->where('adm_tran_omp_attendances.omp_routine_id', $routine_id)
+              ->select([
+                  // 'adm_tran_omp_attendances.omp_attendance_id',
+                  'adm_tran_omp_attendances.name',
+                  'adm_tran_omp_attendances.join_time',
+                  'adm_tran_omp_attendances.leave_time',
+                  'adm_tran_omp_attendances.duration',
+              ]);
 
-  // public function storeRecording(Request $request, $routine_id)
-  // {
-  //     $request->validate([
-  //         'recording_file' => 'required|mimes:mp4,avi,mkv', 
-  //     ]);
+          return DataTables::of($attendances)
+              ->addIndexColumn()
 
-  //     $routine = RoutineModel::find($routine_id);
-  //     if (!$routine) {
-  //         return response()->json(['message' => 'Routine not found'], 404);
-  //     }
+              ->addColumn('name', function($row) {
+                return $row->name ? $row->name : '-';
+            })
 
-  //     if ($request->hasFile('recording_file')) {
-  //         $file = $request->file('recording_file');
-  //         $filePath = $file->store('lms_media/zoom_recordings', 'public'); 
+              ->addColumn('join_time', function($row) {
+                  return $row->join_time ? Carbon::parse($row->join_time)->format('H:i:s') : '-';
+              })
 
-  //         OmpTransactionModel::create([
-  //             'omp_routine_id' => $routine_id,
-  //             'recording_file' => $filePath,
-  //             // 'recording_start' => $routine->start_time,
-  //             // 'recording_end' => $routine->end_time,
-  //             // 'is_active' => 'y',
-  //             'created_by' => auth()->id(),
-  //         ]);
+              ->addColumn('leave_time', function($row) {
+                  return $row->leave_time ? Carbon::parse($row->leave_time)->format('H:i:s') : '-';
+              })
 
-  //         return response()->json(['message' => 'Recording uploaded successfully']);
-  //     }
+              ->addColumn('duration', function($row) {
+                  return $row->duration ? $row->duration : '-';
+              })
 
-  //     return response()->json(['message' => 'File upload failed'], 500);
-  // }
+              // Add action column if required
+              // ->addColumn('action', function($row) {
+              //     $btn = '<div class="d-inline-block">
+              //             <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+              //             <div class="dropdown-menu dropdown-menu-end m-0">
+              //                 <form class="form-delete" id="form_delete_'.$row->omp_attendance_id.'" data-title="'.$row->name.'" action="'.route("attendance.delete",[$row->omp_attendance_id]).'" method="post">
+              //                 '.csrf_field().'
+              //                 <button type="submit" class="dropdown-item text-danger">Delete</button>
+              //                 </form>
+              //             </div>
+              //             </div>';
+              //     return $btn;
+              // })
+              // ->rawColumns(['action'])
+              ->rawColumns(['name','join_time','leave_time','duration'])
+              ->make(true);
+
+      } else {
+
+          $this->data['routine_details'] = RoutineModel::find($routine_id);
+          return view(view_teacher.'.myclass.attendance_log', $this->data);
+      }
+  }
+
 
   public function attendance(Request $request)
   {
@@ -293,6 +321,8 @@ public function upload_recording(Request $request, $routine_id = null)
                     <a href="'.route("teacher.myclass.completed.play_recording", $row->routine_id).'" class="dropdown-item change-status" data-id="" >Play Recording</a>
 
                     <a href="'.route("teacher.attandance", $row->routine_id).'" class="dropdown-item " >Edit Attendance</a>
+
+                    <a href="'.route("teacher.myclass.completed.attendance_log", $row->routine_id).'" class="dropdown-item " >Attendance Log</a>
 
                     <a href="javascript:void(0)" class="dropdown-item form-open" data-action="'.route('teacher.myclass.completed.upload_recording', $row->routine_id).'" data-title="'.$row->title.'">Upload Recording</a>
 
