@@ -58,6 +58,9 @@ class CourseAssignmentController extends Controller
             'e.examination_id',
             'e.start_time',
             'e.end_at',
+            'e.status',
+            'e.result_publish_type',
+            'e.result_process_status',
             'e.name as exam_name',
             'cs.course_id',
             'cs.course_structure_id',
@@ -89,27 +92,44 @@ class CourseAssignmentController extends Controller
     ->get(); 
       return DataTables::of($query)
         ->addIndexColumn()
-        ->addColumn('action', function($row){
-            $btn = '<div class="d-inline-block">
-                    <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
-                    <div class="dropdown-menu dropdown-menu-end m-0">';
-                      
-                        $btn .= '<a href="'.Route("myexams.preprocessing",["slug" => str_slug($row->media_title),"id" => $row->media_content]).'" class="dropdown-item">Start Exam</a>
-                        <div class="dropdown-divider"></div>
-                        ';
-                    
-                      $btn .= '<form class="form-delete" id="form_delete_'.$row->examination_id.'" data-title="'.$row->exam_name.'" action="'.route("course.delete_content",[$row->course_id, $row->course_structure_content_session_id]).'" method="post">
-                      '.csrf_field().'
+        ->addColumn('action', function($row) {
+          $btn = '<div class="d-inline-block">
+                      <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+                      <div class="dropdown-menu dropdown-menu-end m-0">';
+          
+          $btn .= '<a href="' . route("myexams.preprocessing", ["slug" => str_slug($row->media_title), "id" => $row->media_content]) . '" class="dropdown-item">Start Exam</a>
+                   <div class="dropdown-divider"></div>';
+      
+          $btn .= '<form class="form-delete" id="form_delete_' . $row->examination_id . '" data-title="' . $row->exam_name . '" action="' . route("course.delete_content", [$row->course_id, $row->course_structure_content_session_id]) . '" method="post">
+                      ' . csrf_field() . '
                       <button type="submit" class="dropdown-item text-danger">Delete</button>
-                      </form>
+                   </form>
+                   <div class="dropdown-divider"></div>';
+      
+          $btn .= '<a href="' . route('teacher.assignments.student_summary', $row->examination_id) . '" class="dropdown-item">View Submissions</a>';
+      
+          if (
+              $row->result_process_status != 'c' &&
+              now() > $row->end_at 
+              // $row->total_student_give_exam > 0 &&
+              // $row->total_student_result_publish != $row->total_student_give_exam
+          ) {
+              $btn .= '<div class="dropdown-divider"></div>
+                       <a href="javascript:void(0);" class="dropdown-item publish-result" 
+                          data-action="' . route('teacher.assignments.publish_result') . '" 
+                          data-exam-id="' . $row->examination_id . '" 
+                          >
+                          Publish Result
+                       </a>';
+          }
+      
+          $btn .= '</div></div>';
 
-
-                    </div>
-                    </div>';
-            $btn.= '<a href="'.route('course_contain_exam_setup.edit', [$row->examination_id,$row->course_id,$row->course_structure_id]).'" class="btn btn-sm btn-icon item-edit" ><i class="text-primary ti ti-pencil"></i></a>';
-
-            return $btn;
-        })
+          $btn.= '<a href="'.route('course_contain_exam_setup.edit', [$row->examination_id,$row->course_id,$row->course_structure_id]).'" class="btn btn-sm btn-icon item-edit" ><i class="text-primary ti ti-pencil"></i></a>';
+      
+          return $btn;
+      })
+      
         ->rawColumns(['action'])
         ->make(true);
     } else {
