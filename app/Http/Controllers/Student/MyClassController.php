@@ -156,8 +156,8 @@ class MyClassController extends Controller
           return DataTables::of(collect($schedule_class))
               ->addIndexColumn()
               ->addColumn('class_name', function ($row) {
-                  return '<div>' . $row->title . '</div>
-                          <small class="text-muted">' . $row->p_name . ' - ' . $row->t_name . '</small>';
+                  return '<div>' . $row->title . '</div>';
+                          // <small class="text-muted">' . $row->p_name . ' - ' . $row->t_name . '</small>';
               })
               ->addColumn('program', function($row) {
                   return '<div>' . $row->p_name . '</div>';
@@ -318,8 +318,8 @@ class MyClassController extends Controller
       return DataTables::of(collect($schedule_class))
           ->addIndexColumn()
           ->addColumn('class_name', function ($row) {
-              return '<div>' . $row->title . '</div>
-                      <small class="text-muted">' . $row->p_name . ' - ' . $row->t_name . '</small>';
+              return '<div>' . $row->title . '</div>';
+                      // <small class="text-muted">' . $row->p_name . ' - ' . $row->t_name . '</small>';
           })
           ->addColumn('program', function($row) {
               return '<div>' . $row->p_name . '</div>';
@@ -330,10 +330,22 @@ class MyClassController extends Controller
             $end_time = str_replace(':', '', $row->end_time);
 
             if ($row->routine_type == 'on') {
-              return '<span class="text-warning">No Mark</span>';    
-            } else {
+              if ($row->attendence_type == 1) { 
+                return '<span class="text-info">Present</span>';
+            } elseif ($row->attendence_type == null) { 
+                return '<span class="badge bg-label-warning me-1">No Mark</span>';
+            } else { 
                 return '<span class="text-danger">Absent</span>';
             }
+            } 
+            else {
+                return '<span class="badge bg-label-danger me-1">Absent</span>';
+            }
+            // if ($row->routine_type == 'on') {
+            //   return '<span class="text-warning">No Mark</span>';    
+            // } else {
+            //     return '<span class="text-danger">Absent</span>';
+            // }
           })
           ->addColumn('duration', function ($row) {
             $startTime = Carbon::parse($row->start_time);
@@ -353,12 +365,14 @@ class MyClassController extends Controller
 
               if ($row['routine_type'] === 'off') {
                 $btn = '<div class="d-inline-block">
-                          <a href="javascript:void(0);" class="btn btn-primary form-open" data-action="'.route("student.myclass.completed.view_location").'">View Location</a>
+                          <a href="javascript:void(0);" class="btn btn-primary form-open" data-action="'.route("student.myclass.completed.view_location").'">Location</a>
                         </div>';
               } else {
                 $btn = '<div class="d-inline-block">
                           <a href="'.route("student.myclass.completed.play_recording", $row->routine_id).'" data-bs-toggle="tooltip" title="">
-                            <i class="fa-sharp fa-solid fa-circle-play fa-3x"></i>  
+                            <svg xmlns="http://www.w3.org/2000/svg" height="48" width="48" viewBox="0 0 24 24" fill="currentColor">
+                              <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"/>
+                            </svg>
                           </a>
                         </div>';
               }
@@ -413,6 +427,7 @@ class MyClassController extends Controller
     $class_data = RoutineModel::getOnlineRoutineData($routine_id);
     $this->data['date'] = date('d M, Y', strtotime($class_data->date));
     $this->data['title'] = $class_data->title;
+    $this->data['instructor'] = $class_data->full_name;
     $this->data['media_path'] = '';
     $this->data['omp_transaction_id'] = $omp_transaction_id;
 

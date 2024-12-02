@@ -398,6 +398,7 @@ class MyClassController extends Controller
     $class_data = RoutineModel::getOnlineRoutineData($routine_id);
     $this->data['date'] = date('d M, Y', strtotime($class_data->date));
     $this->data['title'] = $class_data->title;
+    $this->data['instructor'] = $class_data->full_name;
     $this->data['media_path'] = '';
     $this->data['omp_transaction_id'] = $omp_transaction_id;
 

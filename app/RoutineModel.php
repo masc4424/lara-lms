@@ -3,6 +3,7 @@
 namespace App;
 use Illuminate\Database\Eloquent\Model;
 use Auth;
+use DB;
 use Carbon\Carbon;
 
 
@@ -124,14 +125,52 @@ class RoutineModel extends Model
 
 
     public static function getOnlineRoutineData($routine_id = null){
-        $result = RoutineModel::join('courses as c', 'c.id', '=', 'adm_tran_routine.course_id') 
-        ->select(
-            'adm_tran_routine.*',
-            'c.title'
-        )
-        ->first();
+        $result = RoutineModel::join('courses as c', 'c.id', '=', 'adm_tran_routine.course_id')
+            ->join('users as u', 'u.id', '=', 'adm_tran_routine.user_id') 
+            ->select(
+                'adm_tran_routine.*',
+                'c.title',
+                'u.full_name'
+            )
+            ->when($routine_id, function ($query) use ($routine_id) {
+                $query->where('adm_tran_routine.routine_id', $routine_id); 
+            })
+            ->first();
+        
         return $result;
     }
 
-  
+    public static function getAttendanceType($userId, $courseId = null)
+    {
+        $query = DB::table('adm_tran_routine as r')
+            ->join('courses as c', 'c.id', '=', 'r.course_id')
+            ->join('adm_trn_term as t', 't.term_id', '=', 'c.term_id')
+            ->join('adm_tran_course_student as cs', function ($join) use ($userId) {
+                $join->on('cs.course_id', '=', 'c.id')
+                    ->where('cs.user_id', '=', $userId);
+            })
+            ->leftJoin('adm_trn_student_attendence as sa', function ($join) use ($userId) {
+                $join->on('sa.routine_id', '=', 'r.routine_id')
+                    ->where('sa.student_id', '=', $userId);
+            })
+            ->where('t.is_active', '=', 'y')
+            ->select(
+                'c.title',
+                'c.course_code',
+                'c.id',
+                'sa.attendence_type',
+                DB::raw('COUNT(r.date) as total_classes'),
+                DB::raw('SUM(COALESCE(sa.attendence_type = 1, 0)) as present'),
+                DB::raw('SUM(COALESCE(sa.attendence_type = 0, 0)) as absent'),
+                DB::raw('SUM(COALESCE(sa.attendence_type IS NULL, 1, 0)) as unmarked')
+            )
+            ->groupBy('c.id');
+
+        if ($courseId) {
+            $query->where('c.id', '=', $courseId);
+        }
+
+        return $query->get();
+    }
+
 }
