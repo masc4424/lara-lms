@@ -34,6 +34,8 @@ use App\Helpers\ImageHelper;
 
 use App\Terms;
 
+use App\StudentExaminationFinalModel;
+
 ////// AMIT SHEE ====
 class StudentExaminationController extends Controller
 {
@@ -797,7 +799,7 @@ class StudentExaminationController extends Controller
                     JOIN adm_tran_examination_question AS eq
                     ON
                         eq.examination_id = rd.examination_id AND eq.question_id = rd.question_id
-                    JOIN adm_tran_student_examination AS se
+                    JOIN adm_tran_student_examination_final AS se
                     ON
                         se.examination_configuration_details_id = rd.examination_configuration_details_id AND se.assign_exam_student_id = rd.assign_exam_student_id AND se.question_id = rd.question_id
                     JOIN users as u on u.id=rd.student_id    
@@ -852,7 +854,7 @@ class StudentExaminationController extends Controller
                     JOIN adm_tran_examination_question AS eq
                     ON
                         eq.examination_id = rd.examination_id AND eq.question_id = rd.question_id
-                    JOIN adm_tran_student_examination AS se
+                    JOIN adm_tran_student_examination_final AS se
                     ON
                         se.examination_configuration_details_id = rd.examination_configuration_details_id AND se.assign_exam_student_id = rd.assign_exam_student_id AND se.question_id = rd.question_id
                     JOIN users as u on u.id=rd.student_id    
@@ -866,6 +868,7 @@ class StudentExaminationController extends Controller
                     );
 
                     $this->data['my_rank'] = $my_rank = !empty($my_rank_sql) ? $my_rank_sql[0] : (object) ['total_marks' => 0, 'get_marks' => 0, 'attempted' => 0, 'get_correct' => 0, 'get_incorrect' => 0, 'student_rank' => 0];
+
 
 
 
@@ -963,6 +966,9 @@ class StudentExaminationController extends Controller
 
 
         $this->data['title'] = __('adminstaticword.Result');
+
+
+
        
         return view(view_student.'.examination.result',$this->data);
 
@@ -976,7 +982,7 @@ class StudentExaminationController extends Controller
         $this->data['title'] = __('adminstaticword.View Exam Paper');
 
         $student_assign_exam = AssignExamStudentModel::find($assign_student_exam_id);
-        $current_exam = StudentExaminationModel::get_student_examination($student_assign_exam->student_id,['examination_id'=>$student_assign_exam->examination_id])->first();
+        $current_exam = StudentExaminationFinalModel::get_student_examination_final($student_assign_exam->student_id,['examination_id'=>$student_assign_exam->examination_id])->first();
 
         $exam_settings = ExaminationModel::where('examination_id',$student_assign_exam->examination_id)
         ->join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')->first();
@@ -992,8 +998,8 @@ class StudentExaminationController extends Controller
         ];
 
      
-        $examination_question_groups = StudentExaminationModel::get_examination_question_group($assign_student_exam_id);
-        $examination_questions = StudentExaminationModel::prepare_examination_questions($student_assign_exam->student_id,$assign_student_exam_id);
+        $examination_question_groups = StudentExaminationFinalModel::get_examination_question_group_final($assign_student_exam_id);
+        $examination_questions = StudentExaminationFinalModel::prepare_examination_questions_final($student_assign_exam->student_id,$assign_student_exam_id);
 
         $exam_session['total_marks'] = 0;
         foreach($examination_question_groups as $group_key => $examination_question_group) {
