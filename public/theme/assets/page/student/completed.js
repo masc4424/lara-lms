@@ -90,5 +90,90 @@ $(function () {
         toastr.error("Something went wrong! Please try again");
       }
     });   
-  })
+  });
+
+  $(document).on('click','#filter', function(){
+    var course_code = $('#course_code').val();
+    var course_name = $('#course_name').val();
+    var university_program_id = $('#university_program_id').val();
+    var program_id = $('#program_id').val();
+    var course_id = $('#course_id').val();
+
+    config.data = {
+      course_code: course_code,
+      course_name: course_name,
+      university_program_id: university_program_id,
+      program_id: program_id,
+      course_id: course_id,
+      datatable:true
+    };
+    loadDT(dt_ajax_table, config);
+
+  });
+
+  $('#program_id').on('change',function(){
+
+    $('#course_id').empty();
+    $('#course_id').append('<option value="">Select Course</option>');
+
+    var program_id = $('#program_id').val();
+    var university_program_id = $('#university_program_id').val();
+    var urlLike = $('#program_id').data('action');
+    if(program_id)
+    {
+
+      $.ajax({
+        headers: {
+        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+        },
+        type:"GET",
+
+        url: urlLike,
+        data: {program_id : program_id,university_program_id:university_program_id},
+        success:function(data){   
+       
+          $.each(data, function(id, returdata) {
+            $('#course_id').append('<option value="'+returdata['course_id']+'">'+returdata['course_name']+'</option>');
+          });
+        },
+        error: function(XMLHttpRequest, textStatus, errorThrown) {
+          console.log(XMLHttpRequest);
+        }
+      });
+
+    }
+
+  });
+  
+  $('#university_program_id').on('change',function(){
+
+    $('#program_id').empty();
+    $('#program_id').append('<option value="">Select Semester</option>');
+
+    var university_program_id = $('#university_program_id').val();
+    var urlLike = $('#university_program_id').data('action');
+    if(university_program_id)
+    {
+      $.ajax({
+        headers: {
+        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+        },
+        type:"POST",
+        dataType : "json",
+        url: urlLike,
+        data: {university_program_id : university_program_id},
+        success:function(data){   
+       
+          $.each(data, function(id, returndata) {
+            $('#program_id').append('<option value="'+ returndata['program_id'] +'">'+ returndata['title'] +'</option>');
+          });
+        },
+        error: function(XMLHttpRequest, textStatus, errorThrown) {
+          console.log(XMLHttpRequest);
+        }
+      });
+
+    }
+
+  });
 });
