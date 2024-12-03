@@ -2,6 +2,9 @@
 
 //Datatable
 $(function () {
+  loadDateTimePickerDisablePreviousDay();
+  loadDateTimePicker();
+  loadDatePicker();
 
   var dt_ajax_table = '.datatables-ajax';
 
@@ -13,7 +16,7 @@ $(function () {
       var config = {
           ajax: ajaxUrl,
           language: {
-              searchPlaceholder: "Search " + page.toLowerCase() + " here",
+              searchPlaceholder: "Search classes here",
           },
           columns: [
               { data: 'class_name', name: 'class_name', width: '20%' },

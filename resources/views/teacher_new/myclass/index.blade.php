@@ -64,8 +64,8 @@
       <h2 class="accordion-header" id="headingTwo">
         <button
           type="button"
-          class="accordion-button"
-          data-bs-toggle=""
+          class="accordion-button collapsed"
+          data-bs-toggle="collapse"
           data-bs-target="#accordionTwo"
           aria-expanded="true"
           aria-controls="accordionTwo">
@@ -74,7 +74,7 @@
       </h2>
       <div
         id="accordionTwo"
-        class="accordion-collapse"
+        class="accordion-collapse collapse"
         aria-labelledby="headingTwo"
         data-bs-parent="#accordionExample">
         <div class="accordion-body">

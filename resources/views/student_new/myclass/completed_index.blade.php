@@ -64,8 +64,8 @@
       <h2 class="accordion-header" id="headingTwo">
         <button
           type="button"
-          class="accordion-button"
-          data-bs-toggle=""
+          class="accordion-button collapsed"
+          data-bs-toggle="collapse"
           data-bs-target="#accordionTwo"
           aria-expanded="true"
           aria-controls="accordionTwo">
@@ -74,7 +74,7 @@
       </h2>
       <div
         id="accordionTwo"
-        class="accordion-collapse"
+        class="accordion-collapse collapse"
         aria-labelledby="headingTwo"
         data-bs-parent="#accordionExample">
         <div class="accordion-body">
@@ -136,6 +136,8 @@
               <label for="attendance" class="form-label">Attendance </label>
               <select id="attendance" name="attendance" class="form-select select2" data-allow-clear="true" data-placeholder="Status">
                 <option value="both">Both</option>
+                <option value="present">Present</option>
+                <option value="absent">Absent</option>
               </select>
             </div>
 
