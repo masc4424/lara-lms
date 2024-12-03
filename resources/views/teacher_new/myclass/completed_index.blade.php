@@ -91,18 +91,34 @@
 
             <!-- Program -->
             <div class="col-md-4 mb-4">
-              <label for="program" class="form-label">Program</label>
-              <select id="program" name="program" class="form-select select2" data-allow-clear="true" data-placeholder="Program">
-                <option value="">All</option>
-              </select>
+              <div class="form-group">
+                <label for="university_program_id" class="form-label">Program</label>
+                <select id="university_program_id" name="university_program_id" class="form-select select2 filter_multi" data-action="{{route('student.course.getsemesterbyprogram')}}">
+                  <option value="">Select Program</option>
+                  @foreach ($programs as $program)
+                    <option value="{{ $program->university_program_id }}">{{ $program->name }}</option>
+                  @endforeach
+                </select>
+              </div>
+            </div>
+
+            <div class="col-md-4 mb-4">
+              <div class="form-group">
+                <label for="program_id" class="form-label">Semester</label>
+                <select id="program_id" name="program_id" class="form-select select2 filter_multi" data-action="{{route('student.course.getcoursebysemester')}}">
+                  <option value="">Select Semester</option>
+                </select>
+              </div>
             </div>
 
             <!-- Course -->
             <div class="col-md-4 mb-4">
-              <label for="course" class="form-label">Course</label>
-              <select id="course" name="course" class="form-select select2" data-allow-clear="true" data-placeholder="Course">
-                <option value="">All</option>
-              </select>
+              <div class="form-group">
+                <label for="course_id" class="form-label">Course</label>
+                <select id="course_id" name="course_id" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="{{__('adminstaticword.Course')}}" data-next-id="teacher" data-next-url="{{route('ajax.getTeacherByCourseId')}}" data-next-value="teacher">
+                  <option value="">All Courses</option> 
+                </select>
+              </div>
             </div>
 
             <!-- Start date -->

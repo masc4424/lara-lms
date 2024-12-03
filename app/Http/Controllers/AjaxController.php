@@ -1841,6 +1841,32 @@ class AjaxController extends Controller
     //     return response()->json($course);
     // }
 
+    public function getTeacherByCourseId(Request $request)
+    {
+        $course = $request->input('course_id');
+    
+        // Check if user_type is 's'
+        if (Auth::user()->user_type == 's') {
+            $userId = Auth::user()->is_student_view == 'y' ? Auth::user()->student_view_id : Auth::user()->id;
+            $clientId = Auth::user()->client_id;
+    
+            // Query to get the teacher's full names
+            $teachers = DB::table('adm_tran_course_student as acs')
+                ->join('adm_trn_course_user as acu', function($join) {
+                    $join->on('acs.course_id', '=', 'acu.course_id')
+                         ->on('acs.section_id', '=', 'acu.section_id');
+                })
+                ->join('users as u', 'acu.user_id', '=', 'u.id')
+                ->where('acs.user_id', $userId)
+                ->where('acs.course_id', $course)
+                ->where('acu.client_id', $clientId);
+            $teachers = $teachers->pluck('u.full_name', 'u.id');
+    
+        }
+    
+        return response()->json($teachers);
+    }
+
     public function getSectionByCourse_for_search_student(Request $request)
     {
         $course_id = !empty($request['id']) ? $request['id'] : $request['assign_student_course_id'];

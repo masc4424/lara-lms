@@ -11,8 +11,12 @@ use Illuminate\Http\Request;
 use App\RoutineModel;
 use App\RoutineHeaderModel;
 use Carbon\Carbon;
+use App\Course;
 use App\OmpTransactionModel;
 use App\OmpAttendanceModel;
+use App\UniversityProgramModel;
+use App\ProgramModel;
+use App\User;
 
 use App\Helpers\ImageHelper;
 use App\OMPRoutineModel;
@@ -117,6 +121,17 @@ class MyClassController extends Controller
     } 
     else 
     {
+      $this->data['programs'] = UniversityProgramModel::getClientProgram();
+        $this->data['semester'] = ProgramModel::getClientProgram();
+    
+        $this->data['courses'] =  Course::join('adm_trn_term','adm_trn_term.term_id','courses.term_id')
+          ->join('adm_mst_university_program_course as upc','upc.mst_courses_id','courses.mst_courses_id')
+          ->join('adm_mst_university_program as up','up.university_program_id','upc.university_program_id')
+          ->leftJoin('adm_trn_course_user as cu','cu.course_id','courses.id')
+          ->leftJoin('adm_mst_program as p','p.program_id','courses.program_id')
+          //->leftJoin('users as u','cu.user_id','u.id')
+          ->where('courses.client_id', '=' , Auth::User()->client_id)
+          ->where('adm_trn_term.is_active','y')->select(['courses.id','course_code', 'title'])->groupBy('courses.id')->get();
       return view(view_teacher.'.myclass.index', $this->data);
 
     }
@@ -381,6 +396,17 @@ class MyClassController extends Controller
 
 
     } else {
+          $this->data['programs'] = UniversityProgramModel::getClientProgram();
+          $this->data['semester'] = ProgramModel::getClientProgram();
+      
+          $this->data['courses'] =  Course::join('adm_trn_term','adm_trn_term.term_id','courses.term_id')
+            ->join('adm_mst_university_program_course as upc','upc.mst_courses_id','courses.mst_courses_id')
+            ->join('adm_mst_university_program as up','up.university_program_id','upc.university_program_id')
+            ->leftJoin('adm_trn_course_user as cu','cu.course_id','courses.id')
+            ->leftJoin('adm_mst_program as p','p.program_id','courses.program_id')
+            //->leftJoin('users as u','cu.user_id','u.id')
+            ->where('courses.client_id', '=' , Auth::User()->client_id)
+            ->where('adm_trn_term.is_active','y')->select(['courses.id','course_code', 'title'])->groupBy('courses.id')->get();
       return view(view_teacher.'.myclass.completed_index', $this->data);
 
     }
