@@ -72,7 +72,7 @@ class AcademicStructureController extends Controller
         $this->data['account_hierarchy'] = $account_hierarchy;
       }
       $this->data['total_parent_account'] = $total_parent_account;
-      return view(view_admin.'.academic_structure.index', $this->data);
+      return view(theme_admin.'.academic_structure.index', $this->data);
     }
   }
 
@@ -131,7 +131,7 @@ class AcademicStructureController extends Controller
     } else {
       $this->data['type_rows'] = AcademicTypeModel::where('is_active','y')->get();
       $this->data['parent_academic_struct_id'] = ($request->academic_struct_id) ? $request->academic_struct_id : 0;
-      $formHtml = view(view_admin.'.academic_structure.form_account', $this->data)->render();
+      $formHtml = view(theme_admin.'.academic_structure.form_account', $this->data)->render();
       return \Response::json(['html'=>$formHtml, 'action'=>route('academic_structure.create')]);
     }
   }
@@ -181,7 +181,7 @@ class AcademicStructureController extends Controller
       $this->data['type_rows'] = AcademicTypeModel::where('is_active','y')->get();
       $this->data['parent_academic_struct_id'] = ($request->parent_academic_struct_id) ? $request->parent_academic_struct_id : 0;
       $this->data['row'] = AcademicStructModel::where('client_id',Auth::user()->client_id)->where('academic_struct_id',$id)->first();
-      $formHtml = view(view_admin.'.academic_structure.form_account', $this->data)->render();
+      $formHtml = view(theme_admin.'.academic_structure.form_account', $this->data)->render();
       return \Response::json(['html'=>$formHtml, 'action'=>route('academic_structure.update',$id)]);
     }
   }
@@ -342,7 +342,7 @@ class AcademicStructureController extends Controller
       $this->data['rows'] = AcademicStructModel::get_structures(Auth::user()->client_id,$id);
       $this->data['type_rows'] = AcademicTypeModel::where('is_active','y')->get();
       $this->data['parent_academic_struct_id'] = ($request->parent_academic_struct_id) ? $request->parent_academic_struct_id : 0;
-      $formHtml = view(view_admin.'.academic_structure.level.form_popup', $this->data)->render();
+      $formHtml = view(theme_admin.'.academic_structure.level.form_popup', $this->data)->render();
 			return \Response::json(['html'=>$formHtml, 'action'=>route('academic_structure.level.create', $id)]);
     } 
   }
@@ -416,7 +416,7 @@ class AcademicStructureController extends Controller
       $this->data['row'] = AcademicStructModel::where('client_id',Auth::user()->client_id)->where('academic_struct_id',$id)->first();
       $this->data['type_rows'] = AcademicTypeModel::where('is_active','y')->get();
       $this->data['parent_academic_struct_id'] = $this->data['row']->parent_academic_struct_id;
-      $formHtml = view(view_admin.'.academic_structure.level.form_popup', $this->data)->render();
+      $formHtml = view(theme_admin.'.academic_structure.level.form_popup', $this->data)->render();
 			return \Response::json(['html'=>$formHtml, 'action'=>route('academic_structure.level.update', $id)]);
     }
   }

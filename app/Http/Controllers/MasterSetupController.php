@@ -388,7 +388,7 @@ class MasterSetupController extends Controller
         }
       }
       $this->data['code'] = $request->has('code') ? $request->get('code') : $this->data['headers'][0]->code;
-      return view(view_admin.'.master_setup.index',$this->data);
+      return view(theme_admin.'.master_setup.index',$this->data);
     }
   }
   /**
@@ -451,7 +451,7 @@ class MasterSetupController extends Controller
         $this->data['semester_nature'] = SemesterNatureModel::where('client_id',Auth::User()->client_id)->where('is_active','y')->get();
       }
       $this->data['academic_structure'] = AcademicStructModel::get_acccount_structure();
-			$formHtml = view(view_admin.'.master_setup.form', $this->data)->render();
+			$formHtml = view(theme_admin.'.master_setup.form', $this->data)->render();
 			return \Response::json(['html'=>$formHtml, 'action'=>route('master_setup.create')]);
 		}
 	}
@@ -517,7 +517,7 @@ class MasterSetupController extends Controller
         $this->data['semester_nature'] = SemesterNatureModel::where('client_id',Auth::User()->client_id)->where('is_active','y')->get();
       }
       $this->data['academic_structure'] = AcademicStructModel::get_acccount_structure();
-			$formHtml = view(view_admin.'.master_setup.form', $this->data)->render();
+			$formHtml = view(theme_admin.'.master_setup.form', $this->data)->render();
 			return \Response::json(['html'=>$formHtml, 'action'=>route('master_setup.update', $id)]);
 		}
 	}
@@ -541,7 +541,7 @@ class MasterSetupController extends Controller
     $master_setup_details = app("App\\".$model_name)::where($primary_key,$id)->first();
     $this->data['master_setup'] = $master_setup;
     $this->data['master_setup_details'] = $master_setup_details;
-    return view(view_admin.'.master_setup.'.$master_setup->code, $this->data);
+    return view(theme_admin.'.master_setup.'.$master_setup->code, $this->data);
   }
 
   /**
@@ -691,7 +691,7 @@ class MasterSetupController extends Controller
       $this->data['name'] = $new_name;
       $this->data['po_order'] = $po_new_order;
       $this->data['academic_structure'] = AcademicStructModel::get_acccount_structure();
-      $formHtml = view(view_admin.'.master_setup.create_po_form', $this->data)->render();
+      $formHtml = view(theme_admin.'.master_setup.create_po_form', $this->data)->render();
       return \Response::json(['html'=>$formHtml, 'action'=>route('master_setup.create_po')]);
     }
   }
@@ -871,7 +871,7 @@ class MasterSetupController extends Controller
       $this->data['results'] = $results;
       $this->data['results_po_account'] = $results_po_account;
       $this->data['academic_structure'] = AcademicStructModel::get_acccount_structure();
-      $formHtml = view(view_admin.'.master_setup.edit_po_form', $this->data)->render();
+      $formHtml = view(theme_admin.'.master_setup.edit_po_form', $this->data)->render();
       return \Response::json(['html'=>$formHtml, 'action'=>route('master_setup.edit_po',$po_id)]);
     }
   }    

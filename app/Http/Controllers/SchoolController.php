@@ -69,7 +69,7 @@ class SchoolController extends Controller
       if(!permissionCheck(['center_list', 'All Permission'])){
         return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
       }
-      return view(view_admin.'.school.index');
+      return view(theme_admin.'.school.index');
     }
   }
   
@@ -112,7 +112,7 @@ class SchoolController extends Controller
       $this->data['school_id'] = $school_id;
       $this->data['parent_title'] = __('adminstaticword.School');
       $this->data['route_list'] = route('school.index');
-      return view(view_admin.'.school.department_list',$this->data);
+      return view(theme_admin.'.school.department_list',$this->data);
     }
   }
 
