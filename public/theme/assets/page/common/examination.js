@@ -50,6 +50,7 @@ onlineExam = new function() {
     btnAnswer:$('.answer-option'),
     btnUploadModal:$('#btn_upload_modal'),
     btnFileUpload:$('#btn_file_upload'),
+    btnRemove:$('#btn_remove'),
     btnClearAnswer:$("#clear_answer"),
     btnFinish:$("#save_finish"),
     blockCurrent:$(".btn-question-number-block-static.btn-current"),
@@ -57,7 +58,10 @@ onlineExam = new function() {
     modalInstruction:$("#InstructionModal"),
     modalUploadFile:$("#modalUploadFile"),
     textEditor: $(".editor"),
-    htmlBtnFileUpload: $('.btn_file_upload').html()
+    htmlBtnFileUpload: $('#btn_file_upload').html(),
+    htmlBtnRemove: $('#btn_remove').html(),
+    htmlFileUpload: $('.custom-upload-button'),
+    htmlFileUploaded: $('.custom-uploaded-button')
 	};
 
   this.countOverviewQuestionStatus = function () {
@@ -110,12 +114,30 @@ onlineExam = new function() {
       onlineExam.checkVisitedQuestion();
       onlineExam.proctoringExam();
       onlineExam.internetCheck();
+      onlineExam.countSubjectiveQuestions().then(
+        function(subjectiveQuestion) {
+          if(Number(subjectiveQuestion)>0) {
+            $(".upload-btn-wrapper").removeClass("d-none")
+          } else {
+            $(".upload-btn-wrapper").addClass("d-none");
+          }
+        }
+      );
     }
     else {
       onlineExam.startTimer();
       onlineExam.checkVisitedQuestion();
       onlineExam.proctoringExam();
       onlineExam.internetCheck();
+      onlineExam.countSubjectiveQuestions().then(
+        function(subjectiveQuestion) {
+          if(Number(subjectiveQuestion)>0) {
+            $(".upload-btn-wrapper").removeClass("d-none")
+          } else {
+            $(".upload-btn-wrapper").addClass("d-none");
+          }
+        }
+      );
     }
   }
 
@@ -236,7 +258,7 @@ onlineExam = new function() {
         }
       }
     }
-    6==this.qtnCurrentType?$(".upload-btn-wrapper").removeClass("d-none"):$(".upload-btn-wrapper").addClass("d-none");
+    //6==this.qtnCurrentType?$(".upload-btn-wrapper").removeClass("d-none"):$(".upload-btn-wrapper").addClass("d-none");
     $(".btn-question-number-block").removeClass('btn-current');
     $("[data-question-btn-id='"+this.qtnCurrent+"']").addClass('btn-current');
     this.htmlElement.blockCurrent.html(this.qtnCurrent);
@@ -495,6 +517,15 @@ onlineExam = new function() {
     return qtnNotanswered;
   }
 
+  this.countSubjectiveQuestions = async function() {
+    var subjectiveCount = 0;
+    this.htmlElement.qtnContainer.each(function() {
+      var qt = $(this).data('question-type');
+      if(qt == 6) subjectiveCount++;
+    })
+    return subjectiveCount;
+  }
+
   this.saveAnswer = async function () {
     for(var instanceName in CKEDITOR.instances) {
       CKEDITOR.instances[ instanceName ].updateElement();
@@ -729,13 +760,13 @@ onlineExam.htmlElement.btnInstruction.on('click',function() {
   onlineExam.htmlElement.modalInstruction.modal();
 })
 
-//Open instruction Modal
-onlineExam.htmlElement.btnFileUpload.on('click',function() {
+//Open File Upload Modal
+onlineExam.htmlElement.btnUploadModal.on('click',function() {
   onlineExam.htmlElement.modalUploadFile.modal();
 })
 
+//Upload File
 onlineExam.htmlElement.qtnFileuploadInput.on("change", function() {
-  var fileUploadLoaderHtml = "<i class='fa fa-spinner fa-spin'></i> Uploading";
   var CSRF_TOKEN = document.querySelector('meta[name="csrf-token"]').getAttribute("content");
   var file_data = $(this).prop('files')[0];
   var form_data = new FormData();
@@ -750,24 +781,67 @@ onlineExam.htmlElement.qtnFileuploadInput.on("change", function() {
     processData: false,
     dataType: 'JSON',
     beforeSend: function() {
-      onlineExam.htmlElement.btnFileUpload.html(fileUploadLoaderHtml);
+      onlineExam.htmlElement.btnFileUpload.html(onlineExam.htmlElement.btnFileUpload.data('loading-text'));
     },
     success: function (data) {
       if(data.success == '1') {
-        onlineExam.htmlElement.htmlBtnFileUpload = '<i class="fa fa-exchange"></i> Change file';
+        onlineExam.htmlElement.btnUploadModal.html('<i class="fa fa-exchange mr-2"></i> Change file');
+        onlineExam.htmlElement.htmlFileUpload.addClass('d-none');
+        onlineExam.htmlElement.htmlFileUploaded.removeClass('d-none');
         $("#uploaded_file").html(data.filename);
         Swal.fire({title: 'Success!', text: data.message, icon: 'success', confirmButtonText: 'Ok'})
       } else {
         Swal.fire({title: 'Warning!', text: data.message, icon: 'warning', confirmButtonText: 'Ok'})
       }
-      onlineExam.htmlElement.btnFileUpload.html(onlineExam.htmlElement.htmlBtnFileUpload);
     },
     error: function(xhr) { // if error occured
-      onlineExam.htmlElement.btnFileUpload.html(this.htmlElement.htmlBtnFileUpload);
       Swal.fire({title: 'Warning!',text: "Error occured.please try again",icon: 'warning',confirmButtonText: 'Ok'})
-      $(placeholder).button('reset');
     },
+    complete: function() {
+      onlineExam.htmlElement.btnFileUpload.html(onlineExam.htmlElement.htmlBtnFileUpload);
+    }
   })
+})
+
+//Remove File
+onlineExam.htmlElement.btnRemove.on("click", function() {
+  var action = $(this).data('action');
+  Swal.fire({
+    title: 'Warning!',
+    text: "Are you sure you want to delete your answer file?",
+    icon: 'warning',
+    showCancelButton: true,
+    confirmButtonText: 'Yes',
+    cancelButtonText: 'No'
+  }).then((result) => {
+    if (result.isConfirmed) {
+      $.ajax({
+        headers: {'X-CSRF-Token': $('meta[name="csrf-token"]').attr('content')},
+        url: action,
+        type: 'POST',
+        dataType: 'JSON',
+        beforeSend: function() {
+          onlineExam.htmlElement.btnRemove.html(onlineExam.htmlElement.btnRemove.data('loading-text'));
+        },
+        success: function (data) {
+          if(data.success == '1') {
+            onlineExam.htmlElement.btnUploadModal.html('<i class="fa fa-upload mr-2"></i> Answer file');
+            onlineExam.htmlElement.htmlFileUploaded.addClass('d-none');
+            onlineExam.htmlElement.htmlFileUpload.removeClass('d-none');
+            Swal.fire({title: 'Success!', text: data.message, icon: 'success', confirmButtonText: 'Ok'})
+          } else {
+            Swal.fire({title: 'Warning!', text: data.message, icon: 'warning', confirmButtonText: 'Ok'})
+          }
+        },
+        error: function(xhr) { // if error occured
+          Swal.fire({title: 'Warning!',text: "Error occured.please try again",icon: 'warning',confirmButtonText: 'Ok'})
+        },
+        complete: function() {
+          onlineExam.htmlElement.btnRemove.html(onlineExam.htmlElement.htmlBtnRemove);
+        }
+      })
+    }
+  }); 
 })
 
 //On change subject group

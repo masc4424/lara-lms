@@ -163,11 +163,12 @@ $(document).ready(function() {
   onlineExam.initExam();
 })
 
-//Open instruction Modal
+//Open File Upload Modal
 onlineExam.htmlElement.btnUploadModal.on('click',function() {
   onlineExam.htmlElement.modalUploadFile.modal();
 })
 
+//Upload File
 onlineExam.htmlElement.qtnFileuploadInput.on("change", function() {
   var CSRF_TOKEN = document.querySelector('meta[name="csrf-token"]').getAttribute("content");
   var file_data = $(this).prop('files')[0];
@@ -208,31 +209,42 @@ onlineExam.htmlElement.qtnFileuploadInput.on("change", function() {
 //Remove File
 onlineExam.htmlElement.btnRemove.on("click", function() {
   var action = $(this).data('action');
-  $.ajax({
-    headers: {'X-CSRF-Token': $('meta[name="csrf-token"]').attr('content')},
-    url: action,
-    type: 'POST',
-    dataType: 'JSON',
-    beforeSend: function() {
-      onlineExam.htmlElement.btnRemove.html(onlineExam.htmlElement.btnRemove.data('loading-text'));
-    },
-    success: function (data) {
-      if(data.success == '1') {
-        onlineExam.htmlElement.btnUploadModal.html('<i class="fa fa-upload mr-2"></i> Answer file');
-        onlineExam.htmlElement.htmlFileUploaded.addClass('d-none');
-        onlineExam.htmlElement.htmlFileUpload.removeClass('d-none');
-        Swal.fire({title: 'Success!', text: data.message, icon: 'success', confirmButtonText: 'Ok'})
-      } else {
-        Swal.fire({title: 'Warning!', text: data.message, icon: 'warning', confirmButtonText: 'Ok'})
-      }
-    },
-    error: function(xhr) { // if error occured
-      Swal.fire({title: 'Warning!',text: "Error occured.please try again",icon: 'warning',confirmButtonText: 'Ok'})
-    },
-    complete: function() {
-      onlineExam.htmlElement.btnRemove.html(onlineExam.htmlElement.htmlBtnRemove);
+  Swal.fire({
+    title: 'Warning!',
+    text: "Are you sure you want to delete your answer file?",
+    icon: 'warning',
+    showCancelButton: true,
+    confirmButtonText: 'Yes',
+    cancelButtonText: 'No'
+  }).then((result) => {
+    if (result.isConfirmed) {
+      $.ajax({
+        headers: {'X-CSRF-Token': $('meta[name="csrf-token"]').attr('content')},
+        url: action,
+        type: 'POST',
+        dataType: 'JSON',
+        beforeSend: function() {
+          onlineExam.htmlElement.btnRemove.html(onlineExam.htmlElement.btnRemove.data('loading-text'));
+        },
+        success: function (data) {
+          if(data.success == '1') {
+            onlineExam.htmlElement.btnUploadModal.html('<i class="fa fa-upload mr-2"></i> Answer file');
+            onlineExam.htmlElement.htmlFileUploaded.addClass('d-none');
+            onlineExam.htmlElement.htmlFileUpload.removeClass('d-none');
+            Swal.fire({title: 'Success!', text: data.message, icon: 'success', confirmButtonText: 'Ok'})
+          } else {
+            Swal.fire({title: 'Warning!', text: data.message, icon: 'warning', confirmButtonText: 'Ok'})
+          }
+        },
+        error: function(xhr) { // if error occured
+          Swal.fire({title: 'Warning!',text: "Error occured.please try again",icon: 'warning',confirmButtonText: 'Ok'})
+        },
+        complete: function() {
+          onlineExam.htmlElement.btnRemove.html(onlineExam.htmlElement.htmlBtnRemove);
+        }
+      })
     }
-  })
+  }); 
 })
 
 //Save all answers
