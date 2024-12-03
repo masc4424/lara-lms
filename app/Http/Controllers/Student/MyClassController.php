@@ -212,6 +212,18 @@ class MyClassController extends Controller
         ->rawColumns(['class_name', 'status', 'action', 'duration', 'schedule', 'class_type', 'program'])
         ->make(true);
     } else {
+          $this->data['programs'] = UniversityProgramModel::getClientProgram();
+          $this->data['semester'] = ProgramModel::getClientProgram();
+      
+          $this->data['courses'] =  Course::join('adm_trn_term','adm_trn_term.term_id','courses.term_id')
+            ->join('adm_mst_university_program_course as upc','upc.mst_courses_id','courses.mst_courses_id')
+            ->join('adm_mst_university_program as up','up.university_program_id','upc.university_program_id')
+            ->leftJoin('adm_trn_course_user as cu','cu.course_id','courses.id')
+            ->leftJoin('adm_mst_program as p','p.program_id','courses.program_id')
+            //->leftJoin('users as u','cu.user_id','u.id')
+            ->where('courses.client_id', '=' , Auth::User()->client_id)
+            ->where('adm_trn_term.is_active','y')->select(['courses.id','course_code', 'title'])->groupBy('courses.id')->get();
+            $this->data['teachers'] = User::getTeacher(Auth::User()->client_id);
       return view(view_student.'.myclass.completed_index', $this->data);
 
     }
