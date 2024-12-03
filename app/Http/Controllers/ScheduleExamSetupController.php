@@ -229,47 +229,34 @@ class ScheduleExamSetupController extends Controller
 
   public function scheduleDetailsWisePaper(Request $request,$examination_schedule_details_id)
   {
-
     if(!permissionCheck(['schedule_exam_centre','All Permission'])){
       return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
     }
     $this->data['exam_data'] = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')->where('ec.examination_schedule_details_id', $examination_schedule_details_id)->first('adm_tran_examination.examination_id');
-
-    if ($request->ajax()) {
-   
+    if ($request->ajax()) 
+    {
       $examType = $request->exam_type;
       $examinations = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')
-
-          ->leftJoin('adm_tran_examination_schedule_details as esd','esd.examination_schedule_details_id','ec.examination_schedule_details_id');
-
-
-          if(Auth::user()->suppot_user_type != 'c')
-          {
-            $examinations = $examinations->join('shedule_paper_allot_hod as spah','spah.examination_schedule_details_id','esd.examination_schedule_details_id');
-          }
-
-
-          
-
-
-          $examinations = $examinations->leftJoin('adm_tran_assign_exam_teacher as aet','aet.examination_id','adm_tran_examination.examination_id')
-          ->leftJoin('users','users.id','aet.teacher_id')
-          ->leftJoin('adm_tran_assign_exam_student as aes','aes.examination_id','adm_tran_examination.examination_id')
-          ->leftJoin('adm_tran_examination_question as eq','eq.examination_id','adm_tran_examination.examination_id')
-          ->leftJoin('adm_tran_assign_exam_student as aes1',function($join){
-            $join->on('aes1.examination_id','adm_tran_examination.examination_id')
-            ->on('users.id','aes1.student_id')
-            //->where('users.user_type','s')
-            ->whereNotNull('aes1.start_time');
-          })
-        
-          ->join('adm_mst_question_paper_set as qpc', 'qpc.question_paper_set_id','adm_tran_examination.set_name_id')
-          ->groupBy('adm_tran_examination.examination_id')
-          ->where('adm_tran_examination.exam_type',$examType)
-          ->where('adm_tran_examination.client_id',Auth::User()->client_id)
-          ->where('ec.examination_schedule_details_id',$examination_schedule_details_id);
-
-
+                                      ->leftJoin('adm_tran_examination_schedule_details as esd','esd.examination_schedule_details_id','ec.examination_schedule_details_id');
+                                      if(Auth::user()->suppot_user_type != 'c')
+                                      {
+                                        $examinations = $examinations->join('shedule_paper_allot_hod as spah','spah.examination_schedule_details_id','esd.examination_schedule_details_id');
+                                      }
+      $examinations = $examinations->leftJoin('adm_tran_assign_exam_teacher as aet','aet.examination_id','adm_tran_examination.examination_id')
+      ->leftJoin('users','users.id','aet.teacher_id')
+      ->leftJoin('adm_tran_assign_exam_student as aes','aes.examination_id','adm_tran_examination.examination_id')
+      ->leftJoin('adm_tran_examination_question as eq','eq.examination_id','adm_tran_examination.examination_id')
+      ->leftJoin('adm_tran_assign_exam_student as aes1',function($join){
+        $join->on('aes1.examination_id','adm_tran_examination.examination_id')
+        ->on('users.id','aes1.student_id')
+        //->where('users.user_type','s')
+        ->whereNotNull('aes1.start_time');
+      })
+      ->join('adm_mst_question_paper_set as qpc', 'qpc.question_paper_set_id','adm_tran_examination.set_name_id')
+      ->groupBy('adm_tran_examination.examination_id')
+      ->where('adm_tran_examination.exam_type',$examType)
+      ->where('adm_tran_examination.client_id',Auth::User()->client_id)
+      ->where('ec.examination_schedule_details_id',$examination_schedule_details_id);
       $loginrole = RoleModel::where('name',Auth::user()->last_login_role)->first();
       $role_id = $loginrole->id;
       if($loginrole->show_partial_data == 'y')
@@ -412,25 +399,21 @@ class ScheduleExamSetupController extends Controller
                 }
                 else
                 {
-
-
-                  if(permissionCheck(['admin_schedule_details_wise_paper_start_exam_button', 'All Permission'])){
-                    $btn = '<div class="d-inline-block">
+                  $btn = '<div class="d-inline-block">
                             <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
-                            <div class="dropdown-menu dropdown-menu-end m-0">
-                              <form class="pre-process-examination" name="pre_process_examination" method="post" action="'.route("myexams.preprocessing",["slug" => str_slug($row->name),"id" => $row->examination_id]).'")">
-                                '.csrf_field().'
-                                <button type="submit" name="processed_examination" class="text-primary dropdown-item">Start Exam</button>
-                              </form>';
+                            <div class="dropdown-menu dropdown-menu-end m-0">';
+                  if(permissionCheck(['admin_schedule_details_wise_paper_start_exam_button', 'All Permission'])){
+                    $btn .= '<form class="pre-process-examination" name="pre_process_examination" method="post" action="'.route("myexams.preprocessing",["slug" => str_slug($row->name),"id" => $row->examination_id]).'")">
+                      '.csrf_field().'
+                      <button type="submit" name="processed_examination" class="text-primary dropdown-item">Start Exam</button>
+                    </form>';
                   }
-
                   if($row->assigned_start_time && $row->assigned_end_time==NULL)
                   {
                     if(permissionCheck(['admin_schedule_details_wise_paper_resume_exam_button', 'All Permission'])){
                       $btn .= '<div class="dropdown-divider"></div><form class="pre-process-examination" name="pre_process_examination" method="post" action="'.Route("myexams.resume_exam",["slug" => str_slug($row->name),"id" => $row->examination_id]).'")">'.csrf_field().'<button type="submit" name="processed_examination" class="text-primary dropdown-item">Resume Exam</button></form>';
                     }
                   }
-
                   if($row->exam_method == 'on')
                   {
                     if(permissionCheck(['admin_schedule_details_wise_paper_questions_details_button', 'All Permission'])){
@@ -442,20 +425,13 @@ class ScheduleExamSetupController extends Controller
                               <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'wa']).'" class="text-primary dropdown-item">Answer Paper</a>'; 
                     }
                   }
-                            
-
-   
-                  $btn .=   '</div>
-                          </div>';
+                  $btn .=   '</div></div>';
                   if($row->total_student_give_exam == 0)
                   {
                     // $btn.= '<a href="'.route("exam_setup.edit",$row->examination_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
                   }
                   return $btn;
-
                 }
-
-
               })
          
 
