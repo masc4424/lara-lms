@@ -57,6 +57,11 @@ onlineExam = new function() {
       if (remainingSeconds < 0) {
         document.getElementById('full_timer').innerText = "Time's up!";
         clearInterval(onlineExam.interval);
+        onlineExam.saveAnswer().then(
+          function(value) { 
+            onlineExam.examProcess();
+          }
+        );
         return;
       }
       document.getElementById('timer').innerText = onlineExam.formatTime(remainingSeconds);
