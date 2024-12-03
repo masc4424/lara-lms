@@ -11,11 +11,16 @@ onlineExam = new function() {
   this.htmlElement = {
     textEditor: $(".editor"),
     qtnFileuploadInput:$('input[name="all_question_one_file_upload"]'),
-    btnFileUpload:$('.btn_file_upload'),
-    htmlBtnFileUpload: $('.btn_file_upload').html(),
+    btnUploadModal:$('#btn_upload_modal'),
+    btnFileUpload:$('#btn_file_upload'),
+    htmlBtnFileUpload:$('#btn_file_upload').html(),
     modalUploadFile:$("#modalUploadFile"),
+    btnRemove:$('#btn_remove'),
+    htmlBtnRemove: $('#btn_remove').html(),
     btnSave:$("#save"),
     btnFinish:$("#save_finish"),
+    htmlFileUpload: $('.custom-upload-button'),
+    htmlFileUploaded: $('.custom-uploaded-button')
   }
 
   this.initCkeditor = function (editor) {
@@ -23,7 +28,19 @@ onlineExam = new function() {
       extraPlugins: 'mathjax',
       mathJaxLib: 'https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.4/MathJax.js?config=TeX-AMS_HTML',
       height: 100,
-      removeButtons: 'PasteFromWord'
+      removeButtons: 'PasteFromWord',
+      on :
+      {
+        instanceReady : function( ev )
+        {
+          this.focus();
+        },
+        paste : function(ev)
+        {
+          ev.cancel(); // Prevent pasting
+          Swal.fire({title: 'Warning!',text: "Copy Paste is disabled for this exam",icon: 'warning',confirmButtonText: 'Ok'})
+        }
+      }
     });
     if (CKEDITOR.env.ie && CKEDITOR.env.version == 8) {
       document.getElementById('ie8-warning').className = 'tip alert';
@@ -39,7 +56,7 @@ onlineExam = new function() {
     onlineExam.interval = setInterval(function() {
       if (remainingSeconds < 0) {
         document.getElementById('full_timer').innerText = "Time's up!";
-        clearInterval(interval);
+        clearInterval(onlineExam.interval);
         return;
       }
       document.getElementById('timer').innerText = onlineExam.formatTime(remainingSeconds);
@@ -142,12 +159,11 @@ $(document).ready(function() {
 })
 
 //Open instruction Modal
-onlineExam.htmlElement.btnFileUpload.on('click',function() {
+onlineExam.htmlElement.btnUploadModal.on('click',function() {
   onlineExam.htmlElement.modalUploadFile.modal();
 })
 
 onlineExam.htmlElement.qtnFileuploadInput.on("change", function() {
-  var fileUploadLoaderHtml = "<i class='fa fa-spinner fa-spin'></i> Uploading";
   var CSRF_TOKEN = document.querySelector('meta[name="csrf-token"]').getAttribute("content");
   var file_data = $(this).prop('files')[0];
   var form_data = new FormData();
@@ -162,23 +178,55 @@ onlineExam.htmlElement.qtnFileuploadInput.on("change", function() {
     processData: false,
     dataType: 'JSON',
     beforeSend: function() {
-      onlineExam.htmlElement.btnFileUpload.html(fileUploadLoaderHtml);
+      onlineExam.htmlElement.btnFileUpload.html(onlineExam.htmlElement.btnFileUpload.data('loading-text'));
     },
     success: function (data) {
       if(data.success == '1') {
-        onlineExam.htmlElement.htmlBtnFileUpload = '<i class="fa fa-exchange"></i> Change file';
+        onlineExam.htmlElement.btnUploadModal.html('<i class="fa fa-exchange mr-2"></i> Change file');
+        onlineExam.htmlElement.htmlFileUpload.addClass('d-none');
+        onlineExam.htmlElement.htmlFileUploaded.removeClass('d-none');
         $("#uploaded_file").html(data.filename);
         Swal.fire({title: 'Success!', text: data.message, icon: 'success', confirmButtonText: 'Ok'})
       } else {
         Swal.fire({title: 'Warning!', text: data.message, icon: 'warning', confirmButtonText: 'Ok'})
       }
-      onlineExam.htmlElement.btnFileUpload.html(onlineExam.htmlElement.htmlBtnFileUpload);
     },
     error: function(xhr) { // if error occured
-      onlineExam.htmlElement.btnFileUpload.html(this.htmlElement.htmlBtnFileUpload);
       Swal.fire({title: 'Warning!',text: "Error occured.please try again",icon: 'warning',confirmButtonText: 'Ok'})
-      $(placeholder).button('reset');
     },
+    complete: function() {
+      onlineExam.htmlElement.btnFileUpload.html(onlineExam.htmlElement.htmlBtnFileUpload);
+    }
+  })
+})
+
+//Remove File
+onlineExam.htmlElement.btnRemove.on("click", function() {
+  var action = $(this).data('action');
+  $.ajax({
+    headers: {'X-CSRF-Token': $('meta[name="csrf-token"]').attr('content')},
+    url: action,
+    type: 'POST',
+    dataType: 'JSON',
+    beforeSend: function() {
+      onlineExam.htmlElement.btnRemove.html(onlineExam.htmlElement.btnRemove.data('loading-text'));
+    },
+    success: function (data) {
+      if(data.success == '1') {
+        onlineExam.htmlElement.btnUploadModal.html('<i class="fa fa-upload mr-2"></i> Answer file');
+        onlineExam.htmlElement.htmlFileUploaded.addClass('d-none');
+        onlineExam.htmlElement.htmlFileUpload.removeClass('d-none');
+        Swal.fire({title: 'Success!', text: data.message, icon: 'success', confirmButtonText: 'Ok'})
+      } else {
+        Swal.fire({title: 'Warning!', text: data.message, icon: 'warning', confirmButtonText: 'Ok'})
+      }
+    },
+    error: function(xhr) { // if error occured
+      Swal.fire({title: 'Warning!',text: "Error occured.please try again",icon: 'warning',confirmButtonText: 'Ok'})
+    },
+    complete: function() {
+      onlineExam.htmlElement.btnRemove.html(onlineExam.htmlElement.htmlBtnRemove);
+    }
   })
 })
 

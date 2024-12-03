@@ -676,6 +676,18 @@ table .instruction-heading {
   width: 178px;
 }
 
+.btn.btn-question-action-5 {
+  text-align: center;
+  margin-top: 4%;
+  background-color: #f6f5ff;
+  color: #4a9bf4;
+  padding: 6px 14px;
+  text-transform:capitalize;
+  font-size: 21px;
+  width: 163px;
+  cursor: pointer;
+}
+
 .btn.btn-instruction {
     padding: 6px 11px;
     width: 40px;
@@ -1656,6 +1668,14 @@ img {
 
 .custom-upload-button {
   border: 3px dashed #7367f0;
+  height: 200px;
+  background-color: #f6f5ff;
+  border-radius: 5px;
+  text-align: center;
+}
+
+.custom-uploaded-button {
+  border: 3px solid #28a745;
   height: 200px;
   background-color: #f6f5ff;
   border-radius: 5px;

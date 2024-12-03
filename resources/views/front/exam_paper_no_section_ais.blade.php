@@ -244,7 +244,7 @@
                           Step 3
                         </span>
                         <div class="timeline-item-description">
-                          <span>Select your answer file(s) from device</span>
+                          <span>Select your answer file from device</span>
                         </div>
                       </li> 
                     </ol>

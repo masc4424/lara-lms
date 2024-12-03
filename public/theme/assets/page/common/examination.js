@@ -77,14 +77,16 @@ onlineExam = new function() {
       {
         instanceReady : function( ev )
         {
-            this.focus();
+          this.focus();
         },
-        key : function( ev )
+        key : function(ev)
         {
           this.clearAnswerEnableOrDisable();
         },
-        paste : function( ev )
+        paste : function(ev)
         {
+          ev.cancel(); // Prevent pasting
+          Swal.fire({title: 'Warning!',text: "Copy Paste is disabled for this exam",icon: 'warning',confirmButtonText: 'Ok'})
           this.clearAnswerEnableOrDisable();
         }
       }

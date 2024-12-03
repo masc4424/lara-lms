@@ -511,6 +511,28 @@ class OnlineExaminationController extends Controller
     return Response::json($data); 
   }
 
+  public function remove_answer_file(Request $request)
+  {
+    $exam_session = Session::get('exam_session');
+    $examination_id = $exam_session['examination_id'];
+    $student_id = Auth::user()->id;
+    $all_question_one_file_upload = AssignExamStudentModel::where('examination_id', '=', $examination_id)->where('student_id', '=', $student_id)->first(['all_question_one_file_upload'])->all_question_one_file_upload;
+    if($all_question_one_file_upload) {
+      ImageHelper::file_remove('student_ans_files',$all_question_one_file_upload);
+    }
+    //Update DB Data
+    $update_data = array(
+      'all_question_one_file_upload' => NULL,
+      'updated_by' => $student_id
+    );
+    //Update Query
+    AssignExamStudentModel::where('examination_id', '=', $examination_id)->where('student_id', '=', $student_id)->update($update_data);
+    // Response
+    $data['success'] = 1;
+    $data['message'] = 'File Removed Successfully!';
+    return Response::json($data); 
+  }
+
   public function mark_review(Request $request)
   {
     $validator = Validator::make($request->all(), [
