@@ -12,7 +12,7 @@ $(function () {
       columns: [
         {data: 'name', name: 'name', width: '25%'},
         {data: 'is_active', name: 'is_active', width: '10%'},
-        {data: 'marks', name: 'marks', width: '10%', class: 'text-center'},
+        {data: 'marks', name: 'marks', width: '10%'},
         {data: 'action', name: 'action', width: '25%', orderable: false, searchable: false, className: "text-center"}
       ],
       columnDefs  : [

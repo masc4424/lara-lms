@@ -359,10 +359,7 @@ class ExaminationMarkingController extends Controller
         }
         else
         {
-          if($question['question_marks'])
-          {
-            DB::table('adm_tran_result_details')->insert($insert_inputs);
-          }
+          DB::table('adm_tran_result_details')->insert($insert_inputs);
         }
       }
       /*update status :  p = Partial Complete, c = Complete*/

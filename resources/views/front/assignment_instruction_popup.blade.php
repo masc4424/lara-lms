@@ -23,7 +23,7 @@
             Step 2
           </span>
           <div class="timeline-item-description">
-            <span>Ensure your file is a pdf, jpg, png, xls and ppt</span>
+            <span>Ensure your file is a pdf, jpg, png, docx, xls and ppt</span>
           </div>
         </li>
         <li class="timeline-item">
@@ -31,7 +31,7 @@
             Step 3
           </span>
           <div class="timeline-item-description">
-            <span>Select your answer file(s) from device</span>
+            <span>Select your answer file from device</span>
           </div>
         </li> 
       </ol>

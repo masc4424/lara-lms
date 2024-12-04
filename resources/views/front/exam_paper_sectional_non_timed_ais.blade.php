@@ -62,7 +62,7 @@
                 </div>
                 <div class="col-md-4">
                   <div class="upload-btn-wrapper d-none pull-right">
-                    <button type="button" class="btn btn-primary btn-question-action btn_file_upload" id="btn_file_upload" data-loading-text="<i class='fa fa-spinner fa-spin'></i> Uploading">
+                    <button type="button" class="btn btn-primary btn-question-action" id="btn_upload_modal" data-loading-text="<i class='fa fa-spinner fa-spin'></i> Uploading">
 											@if($all_question_one_file_upload)
 											<i class="fa fa-exchange mr-2"></i> Change file
 											@else
@@ -261,7 +261,7 @@
                           Step 1
                         </span>
                         <div class="timeline-item-description">
-                          <span>Click on the 'Answer File' Or 'Change file' </span>
+                          <span>Click on the 'Upload File' </span>
                         </div>
                       </li>
                       <li class="timeline-item">
@@ -269,7 +269,7 @@
                           Step 2
                         </span>
                         <div class="timeline-item-description">
-                          <span>Ensure your file is a pdf, jpg, png, xls and ppt</span>
+                          <span>Ensure your file is a pdf, jpg, png, doc, xls and ppt</span>
                         </div>
                       </li>
                       <li class="timeline-item">
@@ -277,24 +277,27 @@
                           Step 3
                         </span>
                         <div class="timeline-item-description">
-                          <span>Select your answer file(s) from device</span>
+                          <span>Select your answer file from device</span>
                         </div>
                       </li> 
                     </ol>
                   </div>
                   <div class="col-md-6 pr-2 pl-2">
                     <div class="upload-btn-wrapper">
-                      <form class="examination custom-upload-button" id="examination_file_upload" name="examination_file_upload" method="post" action="{{ route('myexams.upload_answer_file') }}" enctype="multipart/form-data">
-                        <button type="button" class="btn btn-primary btn-question-action btn_file_upload" id="btn_file_upload" data-loading-text="<i class='fa fa-spinner fa-spin'></i> Uploading" style="text-align: center;margin-top: 15%;">
-                        @if($all_question_one_file_upload)
-                        <i class="fa fa-exchange mr-2"></i> Change file
-                        @else
-                        <i class="fa fa-upload mr-2"></i> Answer File
-                        @endif	
+                      <form class="examination custom-uploaded-button pt-4 @if(!$all_question_one_file_upload) d-none @endif" id="examination_file_delete" name="examination_file_delete" method="post" enctype="multipart/form-data">
+                        <i class="fa fa-4x fa-check-circle text-success"></i>
+                        <div class="text-center mt-2 mb-2" id="uploaded_file">{{$all_question_one_file_upload}}</div>
+                        <div class="mt-3">
+                          <a href="javascript:void(0);" id="btn_remove" class="text-danger" data-loading-text="<i class='fa fa-spinner fa-spin mr-2'></i>" data-action="{{ route('myexams.remove_answer_file') }}"><i class="fa fa-trash fs-19 mr-2"></i></a>
+                        </div>
+                      </form>
+                      <form class="examination custom-upload-button @if($all_question_one_file_upload) d-none @endif" id="examination_file_upload" name="examination_file_upload" method="post" action="{{ route('myexams.upload_answer_file') }}" enctype="multipart/form-data">
+                        <button type="button" class="btn btn-primary btn-question-action-5" id="btn_file_upload" data-loading-text="<i class='fa fa-spinner fa-spin mr-2'></i> Uploading">
+                        <i class="fa fa-upload fa-2x mr-2"></i><br>Upload File	
                         </button>
-                        <div class="text-center" id="uploaded_file">{{$all_question_one_file_upload}}</div>
                         <input class="exam-upload-file" name="all_question_one_file_upload" type="file" style="left:146px">
                         <div class="mt-2">Supported format - pdf, jpg, png, doc, xls and ppt</div>
+                        <div class="mt-2">Only <b>1 file</b> upload is allowed</div>
                       </form>
                     </div>
                   </div>
