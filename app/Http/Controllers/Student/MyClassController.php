@@ -27,9 +27,17 @@ class MyClassController extends Controller
   public function schedule_index(Request $request)
   {
       $this->data['segment'] = request()->segment(2);
+      $userId = Auth::User()->is_student_view == 'y' ? Auth::User()->student_view_id : Auth::User()->id;
 
       if ($request->ajax()) {
-          $schedule_class = RoutineModel::getStudentClass($is_scheduled = true);
+          
+          $search_param['course_id'] = $request->input('course_id');
+          $search_param['teacher_id'] = $request->input('teacher_id');
+          $search_param['start_on'] = $request->input('start_on');
+          $search_param['end_at'] = $request->input('end_at');
+          $search_param['type'] = $request->input('type');
+
+          $schedule_class = RoutineModel::getStudentClass($is_scheduled = true, $search_param);
 
           return DataTables::of(collect($schedule_class))
               ->addIndexColumn()
@@ -87,18 +95,19 @@ class MyClassController extends Controller
             ->rawColumns(['class_name', 'status', 'action', 'time', 'schedule', 'class_type', 'program'])
             ->make(true);
       } else {
+
           $this->data['programs'] = UniversityProgramModel::getClientProgram();
           $this->data['semester'] = ProgramModel::getClientProgram();
       
-          $this->data['courses'] =  Course::join('adm_trn_term','adm_trn_term.term_id','courses.term_id')
-            ->join('adm_mst_university_program_course as upc','upc.mst_courses_id','courses.mst_courses_id')
-            ->join('adm_mst_university_program as up','up.university_program_id','upc.university_program_id')
-            ->leftJoin('adm_trn_course_user as cu','cu.course_id','courses.id')
-            ->leftJoin('adm_mst_program as p','p.program_id','courses.program_id')
-            //->leftJoin('users as u','cu.user_id','u.id')
-            ->where('courses.client_id', '=' , Auth::User()->client_id)
-            ->where('adm_trn_term.is_active','y')->select(['courses.id','course_code', 'title'])->groupBy('courses.id')->get();
-            $this->data['teachers'] = User::getTeacher(Auth::User()->client_id);
+          $this->data['courses'] = DB::table('adm_tran_course_student as course_students')
+          ->join('courses', 'course_students.course_id', '=', 'courses.id')
+          ->join('adm_tran_course_structure as course_structures', 'course_structures.course_id', '=', 'courses.id')
+          ->where('courses.is_active', '=', 'y')
+          ->where('course_students.user_id', '=', $userId)
+          ->where('courses.client_id', '=' , Auth::User()->client_id)
+          ->groupBy('course_students.course_student_id')
+          ->get(['courses.id', 'courses.course_code', 'courses.title']);            
+
           return view(view_student . '.myclass.index', $this->data);
       }
   }
@@ -142,8 +151,18 @@ class MyClassController extends Controller
   public function completed_index(Request $request)
   {
     $this->data['segment'] = request()->segment(2);
+    $userId = Auth::User()->is_student_view == 'y' ? Auth::User()->student_view_id : Auth::User()->id;
 
     if ($request->ajax()) {
+
+      $search_param['course_id'] = $request->input('course_id');
+      $search_param['teacher_id'] = $request->input('teacher_id');
+      $search_param['start_on'] = $request->input('start_on');
+      $search_param['end_at'] = $request->input('end_at');
+      $search_param['type'] = $request->input('type');
+
+      //$schedule_class = RoutineModel::getStudentClass($is_scheduled = false, $search_param);
+
       $schedule_class = RoutineModel::getStudentClass($is_scheduled = false);
 
       return DataTables::of(collect($schedule_class))
@@ -215,15 +234,14 @@ class MyClassController extends Controller
           $this->data['programs'] = UniversityProgramModel::getClientProgram();
           $this->data['semester'] = ProgramModel::getClientProgram();
       
-          $this->data['courses'] =  Course::join('adm_trn_term','adm_trn_term.term_id','courses.term_id')
-            ->join('adm_mst_university_program_course as upc','upc.mst_courses_id','courses.mst_courses_id')
-            ->join('adm_mst_university_program as up','up.university_program_id','upc.university_program_id')
-            ->leftJoin('adm_trn_course_user as cu','cu.course_id','courses.id')
-            ->leftJoin('adm_mst_program as p','p.program_id','courses.program_id')
-            //->leftJoin('users as u','cu.user_id','u.id')
-            ->where('courses.client_id', '=' , Auth::User()->client_id)
-            ->where('adm_trn_term.is_active','y')->select(['courses.id','course_code', 'title'])->groupBy('courses.id')->get();
-            $this->data['teachers'] = User::getTeacher(Auth::User()->client_id);
+          $this->data['courses'] =   DB::table('adm_tran_course_student as course_students')
+                        ->join('courses', 'course_students.course_id', '=', 'courses.id')
+                        ->join('adm_tran_course_structure as course_structures', 'course_structures.course_id', '=', 'courses.id')
+                        ->where('courses.is_active', '=', 'y')
+                        ->where('course_students.user_id', '=', $userId)
+                        ->where('courses.client_id', '=' , Auth::User()->client_id)
+                        ->groupBy('course_students.course_student_id')
+                        ->get(['courses.id', 'courses.course_code', 'courses.title']);
       return view(view_student.'.myclass.completed_index', $this->data);
 
     }

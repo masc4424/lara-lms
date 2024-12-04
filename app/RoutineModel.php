@@ -15,7 +15,7 @@ class RoutineModel extends Model
 
 
 
-    public static function getMyClass($is_scheduled = null){
+    public static function getMyClass($is_scheduled = null, $search_param = null){
         $user_id = Auth::User()->id;
         $todayDate = date("Y-m-d");  
         $currentTime = Carbon::now()->format('H:i:s');
@@ -32,15 +32,42 @@ class RoutineModel extends Model
             $join->on('se.section_id', '=', 'adm_tran_routine.section_id')
                  ->on('cu.section_id', '=', 'se.section_id');
         })
-        ->leftJoin('adm_trn_student_attendence as sa', 'sa.routine_id', '=', 'adm_tran_routine.routine_id');        
+        ->leftJoin('adm_trn_student_attendence as sa', 'sa.routine_id', '=', 'adm_tran_routine.routine_id');
+        
+        $result = $result->leftJoin('adm_tran_omp_routine as ompr', function($join){
+            $join->on('ompr.routine_id','=', 'adm_tran_routine.routine_id')
+            ->leftJoin('adm_tran_omp_transactions as ompt', 'ompt.omp_routine_id', 'ompr.omp_routine_id');         
+        });
+
+        if(isset($search_param['term_id']) && $search_param['term_id'] != null){
+            $result = $result->where('t.term_id', $search_param['term_id']);
+        }
+        
+        if(isset($search_param['course_id']) && $search_param['course_id'] != null){
+            $result = $result->where('c.id', $search_param['course_id']);
+        }
+
+        if(isset($search_param['section_id']) && $search_param['section_id'] != null){
+            $result = $result->where('se.section_id', $search_param['section_id']);
+        }
+
+        if(isset($search_param['type']) && $search_param['type'] != null && $search_param['type'] != "both"){
+            $result = $result->where('adm_tran_routine.routine_type', $search_param['type']);
+        }
+
+        if(isset($search_param['start_on']) && isset($search_param['end_at']) && $search_param['start_on'] != null && $search_param['end_at'] != null){
+            $startDate = Carbon::parse($search_param['start_on']);
+            $endDate = Carbon::parse($search_param['end_at']);
+            $result = $result->whereBetween('adm_tran_routine.date', [$startDate, $endDate]);
+        }
 
         if($is_scheduled){
              $result = $result->whereRaw("NOW() < STR_TO_DATE(CONCAT(adm_tran_routine.date, ' ', adm_tran_routine.end_time), '%Y-%m-%d %H:%i:%s')");
-            
         } else {
            $result = $result->whereRaw("NOW() > STR_TO_DATE(CONCAT(adm_tran_routine.date, ' ', adm_tran_routine.end_time), '%Y-%m-%d %H:%i:%s')");
             
         }
+        
 
         $result = $result->where('adm_tran_routine.user_id', '=', $user_id) // Replace 4347 with the dynamic user ID if needed
         ->select(
@@ -51,10 +78,18 @@ class RoutineModel extends Model
             'se.name as se_name',
             'sa.student_attendence_id',
             'rh.location',
-            'rh.routine_type'
-            
-        )
-        //->groupBy('adm_tran_routine.routine_id')
+            'rh.routine_type',
+            DB::raw("GROUP_CONCAT(ompt.recording_file SEPARATOR ', ') AS recording"),
+            'ompt.omp_transaction_id'            
+        );
+        if($is_scheduled){
+            $result = $result->orderBy('adm_tran_routine.date', 'ASC');
+            $result = $result->orderBy('adm_tran_routine.start_time', 'ASC');
+        } else {
+            $result = $result->orderBy('adm_tran_routine.date', 'DESC');
+            $result = $result->orderBy('adm_tran_routine.start_time', 'ASC');
+        }
+        $result = $result->groupBy('adm_tran_routine.routine_id')
         ->get();
 
         return $result;
@@ -79,7 +114,7 @@ class RoutineModel extends Model
         return $result;
     }    
 
-    public static function getStudentClass($is_scheduled = null)
+    public static function getStudentClass($is_scheduled = null, $search_param = null)
     {
         $userId = Auth::User()->id;
         $todayDate = date("Y-m-d");
@@ -99,15 +134,36 @@ class RoutineModel extends Model
                     ->where('sa.student_id', $userId);
             });
 
-         if($is_scheduled){
-             $result = $result->whereRaw("NOW() < STR_TO_DATE(CONCAT(adm_tran_routine.date, ' ', adm_tran_routine.end_time), '%Y-%m-%d %H:%i:%s')");
-            
-        } else {
-           $result = $result->whereRaw("NOW() > STR_TO_DATE(CONCAT(adm_tran_routine.date, ' ', adm_tran_routine.end_time), '%Y-%m-%d %H:%i:%s')");
-            
-        }
 
-        $result = $result->select(
+            if(isset($search_param['course_id']) && $search_param['course_id'] != null){
+            $result = $result->where('c.id', $search_param['course_id']);
+            }
+
+            if(isset($search_param['teacher_id']) && $search_param['teacher_id'] != null){
+                $result = $result->where('adm_tran_routine.user_id', $search_param['teacher_id']);
+            }
+
+            if(isset($search_param['type']) && $search_param['type'] != null && $search_param['type'] != "both"){
+                $result = $result->where('adm_tran_routine.routine_type', $search_param['type']);
+            }
+
+            if(isset($search_param['start_on']) && isset($search_param['end_at']) && $search_param['start_on'] != null && $search_param['end_at'] != null){
+                $startDate = Carbon::parse($search_param['start_on']);
+                $endDate = Carbon::parse($search_param['end_at']);
+                $result = $result->whereBetween('adm_tran_routine.date', [$startDate, $endDate]);
+            }
+
+            if($is_scheduled)
+            {
+                $result = $result->whereRaw("NOW() < STR_TO_DATE(CONCAT(adm_tran_routine.date, ' ', adm_tran_routine.end_time), '%Y-%m-%d %H:%i:%s')");
+                
+            } 
+            else 
+            {
+               $result = $result->whereRaw("NOW() > STR_TO_DATE(CONCAT(adm_tran_routine.date, ' ', adm_tran_routine.end_time), '%Y-%m-%d %H:%i:%s')");                
+            }
+
+            $result = $result->select(
                 'adm_tran_routine.*',
                 'c.title',
                 'p.name as p_name',
@@ -116,8 +172,17 @@ class RoutineModel extends Model
                 'sa.student_attendence_id',
                 'rh.location',
                 'rh.routine_type'
-            )
-            ->groupBy('adm_tran_routine.routine_id')
+            );
+
+            if($is_scheduled){
+                $result = $result->orderBy('adm_tran_routine.date', 'ASC');
+                $result = $result->orderBy('adm_tran_routine.start_time', 'ASC');
+            } else {
+                $result = $result->orderBy('adm_tran_routine.date', 'DESC');
+                $result = $result->orderBy('adm_tran_routine.start_time', 'ASC');
+            }
+
+            $result = $result->groupBy('adm_tran_routine.routine_id')
             ->get();
 
         return $result;

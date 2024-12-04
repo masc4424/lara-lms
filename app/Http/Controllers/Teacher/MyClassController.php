@@ -20,6 +20,7 @@ use App\User;
 
 use App\Helpers\ImageHelper;
 use App\OMPRoutineModel;
+use App\Terms;
 
 
 class MyClassController extends Controller
@@ -33,8 +34,14 @@ class MyClassController extends Controller
     if ($request->ajax()) 
     {
       
+      $search_param['term_id'] = $request->input('term_id');
+      $search_param['course_id'] = $request->input('course_id');
+      $search_param['section_id'] = $request->input('section_id');
+      $search_param['start_on'] = $request->input('start_on');
+      $search_param['end_at'] = $request->input('end_at');
+      $search_param['type'] = $request->input('type');
 
-      $schedule_class = RoutineModel::getMyClass($is_scheduled = true);
+      $schedule_class = RoutineModel::getMyClass($is_scheduled = true, $search_param);
       //dd($schedule_class);
   
       return DataTables::of(collect($schedule_class))
@@ -76,7 +83,7 @@ class MyClassController extends Controller
             {
               if(($current_time > $start_time)&&($current_time < $end_time) && $row->date==date('Y-m-d') )
               {
-                $btn = '<a href="'.route('teacher.routine.join_online_class',$row->routine_id).'" class="btn btn-primary p-2" data-id="" >Join Now</a>';   
+                $btn = '<a href="'.route('teacher.routine.join_online_class',$row->routine_id).'" class="btn btn-danger p-2" data-id="" >Join Now</a>';   
               } 
               else 
               {
@@ -121,17 +128,10 @@ class MyClassController extends Controller
     } 
     else 
     {
-      $this->data['programs'] = UniversityProgramModel::getClientProgram();
-        $this->data['semester'] = ProgramModel::getClientProgram();
-    
-        $this->data['courses'] =  Course::join('adm_trn_term','adm_trn_term.term_id','courses.term_id')
-          ->join('adm_mst_university_program_course as upc','upc.mst_courses_id','courses.mst_courses_id')
-          ->join('adm_mst_university_program as up','up.university_program_id','upc.university_program_id')
-          ->leftJoin('adm_trn_course_user as cu','cu.course_id','courses.id')
-          ->leftJoin('adm_mst_program as p','p.program_id','courses.program_id')
-          //->leftJoin('users as u','cu.user_id','u.id')
-          ->where('courses.client_id', '=' , Auth::User()->client_id)
-          ->where('adm_trn_term.is_active','y')->select(['courses.id','course_code', 'title'])->groupBy('courses.id')->get();
+      $this->data['courses'] = Course::getClientCourse();
+      //$this->data['programs'] = UniversityProgramModel::getClientProgram();
+      $this->data['semester'] = ProgramModel::getClientProgram();
+      $this->data['terms'] = Terms::getClientTerms();
       return view(view_teacher.'.myclass.index', $this->data);
 
     }
@@ -308,8 +308,15 @@ class MyClassController extends Controller
     $this->data['segment'] = request()->segment(2);
 
     if ($request->ajax()) {
+      //$search_param = $request->all();
+      $search_param['term_id'] = $request->input('term_id');
+      $search_param['course_id'] = $request->input('course_id');
+      $search_param['section_id'] = $request->input('section_id');
+      $search_param['start_on'] = $request->input('start_on');
+      $search_param['end_at'] = $request->input('end_at');
+      $search_param['type'] = $request->input('type');
 
-      $schedule_class = RoutineModel::getMyClass($is_scheduled = false);
+      $schedule_class = RoutineModel::getMyClass($is_scheduled = false, $search_param);
   
         return DataTables::of(collect($schedule_class))
           ->addIndexColumn()
@@ -338,16 +345,29 @@ class MyClassController extends Controller
               
               $btn = '<div class="d-inline-block">
                   <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
-                  <div class="dropdown-menu dropdown-menu-end m-0">
-                    <a href="'.route("teacher.myclass.completed.play_recording", $row->routine_id).'" class="dropdown-item change-status" data-id="" >Play Recording</a>
+                    <div class="dropdown-menu dropdown-menu-end m-0">';
+                    
+                    if($row->is_conducted == 'y'){
+                      if($row->recording != null){
+                        $btn .= '<a href="'.route("teacher.myclass.completed.play_recording", $row->routine_id).'" class="dropdown-item change-status" data-id="" >Play Recording</a>';
 
-                    <a href="'.route("teacher.attandance", $row->routine_id).'" class="dropdown-item " >Edit Attendance</a>
+                        $btn .= '<a href="javascript:void(0)" class="dropdown-item form-open" data-action="'.route('teacher.myclass.completed.upload_recording', $row->routine_id).'" data-title="'.$row->title.'">Re-Upload Recording</a>';                        
 
-                    <a href="'.route("teacher.myclass.completed.attendance_log", $row->routine_id).'" class="dropdown-item " >Attendance Log</a>
+                      } else {
+                        $btn .= '<a href="javascript:void(0)" class="dropdown-item form-open" data-action="'.route('teacher.myclass.completed.upload_recording', $row->routine_id).'" data-title="'.$row->title.'">Upload Recording</a>';
+                      }
 
-                    <a href="javascript:void(0)" class="dropdown-item form-open" data-action="'.route('teacher.myclass.completed.upload_recording', $row->routine_id).'" data-title="'.$row->title.'">Upload Recording</a>
 
-                  </div>
+                      $btn .= '<a href="'.route("teacher.attandance", $row->routine_id).'" class="dropdown-item " >Edit Attendance</a>';
+
+                      $btn .= '<a href="'.route("teacher.myclass.completed.attendance_log", $row->routine_id).'" class="dropdown-item " >Attendance Log</a>';
+
+                      
+                    } else {                      
+                      $btn .= '<a href="javascript:void(0);" class="dropdown-item change-status" data-id="" >--</a>';
+                    }                    
+
+                  $btn .= '</div>
                 </div>';                 
             }
             else 
@@ -396,18 +416,11 @@ class MyClassController extends Controller
 
 
     } else {
-          $this->data['programs'] = UniversityProgramModel::getClientProgram();
-          $this->data['semester'] = ProgramModel::getClientProgram();
-      
-          $this->data['courses'] =  Course::join('adm_trn_term','adm_trn_term.term_id','courses.term_id')
-            ->join('adm_mst_university_program_course as upc','upc.mst_courses_id','courses.mst_courses_id')
-            ->join('adm_mst_university_program as up','up.university_program_id','upc.university_program_id')
-            ->leftJoin('adm_trn_course_user as cu','cu.course_id','courses.id')
-            ->leftJoin('adm_mst_program as p','p.program_id','courses.program_id')
-            //->leftJoin('users as u','cu.user_id','u.id')
-            ->where('courses.client_id', '=' , Auth::User()->client_id)
-            ->where('adm_trn_term.is_active','y')->select(['courses.id','course_code', 'title'])->groupBy('courses.id')->get();
-      return view(view_teacher.'.myclass.completed_index', $this->data);
+        $this->data['courses'] = Course::getClientCourse();
+        //$this->data['programs'] = UniversityProgramModel::getClientProgram();
+        $this->data['semester'] = ProgramModel::getClientProgram();
+        $this->data['terms'] = Terms::getClientTerms();
+        return view(view_teacher.'.myclass.completed_index', $this->data);
 
     }
   }

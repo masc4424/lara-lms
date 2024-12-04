@@ -251,4 +251,21 @@ $(function () {
   //   });
 
   // }
+
+
+  $(document).on('click', '#search', function() {
+    config.data = {
+      //term_id: $('#term_id_1').val(),
+      course_id : $('#course_id').val(),
+      teacher_id : $('#teacher').val(),
+      start_on : $('#start_on').val(),
+
+      end_at : $('#end_at').val(),
+      type : $('#type').val(),      
+      datatable:true
+    };
+    loadDT(dt_ajax_table, config);
+  });
+
+
 });

@@ -78,9 +78,9 @@
         aria-labelledby="headingTwo"
         data-bs-parent="#accordionExample">
         <div class="accordion-body">
-          <div class="row justify-content-center1">
+           <div class="row justify-content-center1">
             <!-- Sort -->
-            <div class="col-md-4 mb-4">
+            {{--<div class="col-md-4 mb-4">
               <label for="sort_by" class="form-label">Sort</label>
               <select id="sort_by" name="sort_by" class="form-select select2" data-allow-clear="true" data-placeholder="Sort By">
                 <option value="id_desc">Sort By : Relevance</option>
@@ -90,7 +90,7 @@
             </div>
 
             <!-- Program -->
-            <div class="col-md-4 mb-4">
+             <div class="col-md-4 mb-4">
               <div class="form-group">
                 <label for="university_program_id" class="form-label">Program</label>
                 <select id="university_program_id" name="university_program_id" class="form-select select2 filter_multi" data-action="{{route('student.course.getsemesterbyprogram')}}">
@@ -100,7 +100,7 @@
                   @endforeach
                 </select>
               </div>
-            </div>
+            </div> 
 
             <div class="col-md-4 mb-4">
               <div class="form-group">
@@ -109,14 +109,17 @@
                   <option value="">Select Semester</option>
                 </select>
               </div>
-            </div>
+            </div>--}}
 
             <!-- Course -->
             <div class="col-md-4 mb-4">
               <div class="form-group">
                 <label for="course_id" class="form-label">Course</label>
-                <select id="course_id" name="course_id" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="{{__('adminstaticword.Course')}}" data-next-id="teacher" data-next-url="{{route('ajax.getTeacherByCourseId')}}" data-next-value="teacher">
-                  <option value="">All Courses</option> 
+               <select id="course" name="course" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="{{__('adminstaticword.Course')}}" data-next-id="teacher" data-next-url="{{route('ajax.getTeacherByCourse')}}" data-next-value="teacher">
+                  <option value="">{{__('adminstaticword.Course')}}</option>
+                  @foreach($courses as $key=>$value)
+                  <option value="{{$value->id}}">{{$value->title}}</option>
+                  @endforeach
                 </select>
               </div>
             </div>
@@ -147,7 +150,7 @@
             </div>
 
             <!-- Status -->
-            <div class="col-md-4 mb-4">
+            {{-- <div class="col-md-4 mb-4">
               <label for="status" class="form-label">Status </label>
               <select id="status" name="status" class="form-select select2" data-allow-clear="true" data-placeholder="Status">
                 <option value="">All</option>
@@ -155,7 +158,7 @@
                 <option value="">About to start</option>
                 <option value="">Upcoming</option>
               </select>
-            </div>
+            </div> --}}
 
             <!-- Class Type -->
             <div class="col-md-4 mb-4">
@@ -190,7 +193,7 @@
           <th>class name</th>
           <th>attendance</th>
           <th>class type</th>
-          <th>program</th>
+          <th>Semester</th>
           <th>schedule</th>
           <th>duration</th>
           <th>Actions</th>
