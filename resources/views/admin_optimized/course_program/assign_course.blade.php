@@ -34,11 +34,6 @@
     <div class="form-group mb-2">
       <select id="course_id" name="course_id[]" class="form-select select2 js-example-basic-single" data-allow-clear="true" data-placeholder="Choose one or more courses" multiple="multiple">
         <option value="">Choose one or more courses</option>
-        {{-- 
-        @foreach($course_list as $value)
-        <option value="{{$value->mst_courses_id}}" @if(!empty($select_course_array)) {{in_array($value->mst_courses_id,$select_course_array) ? 'selected="selected"' : ''}} @endif>{{$value->title}} </option>
-        @endforeach
-        !--}}
       </select>
     </div>
   </div>

@@ -515,7 +515,7 @@ class UniversityProgramController extends Controller
 
 
 
-      return view(view_admin.'.university_program.course_list', $this->data);
+      return view(theme_admin.'.university_program.course_list', $this->data);
 
   }
 

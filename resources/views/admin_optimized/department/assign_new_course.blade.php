@@ -14,6 +14,8 @@
 @section('stylesheets')
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/select2/select2.min.css")}}' />
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-select-bs5/select.bootstrap5.min.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/sweetalert2/sweetalert2.min.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-checkboxes-jquery/datatables.checkboxes.min.css")}}' />
 @endsection
 @section('body')
 @if(Session::has('success') || Session::has('error'))
@@ -83,7 +85,6 @@
           aria-labelledby="headingTwo"
           data-bs-parent="#accordionExample">
           <div class="accordion-body">
-
             <form id="searchForm" class="row justify-content-center1" method="get" action="{{route('universityprogram.AssignNewCourse', $program_id)}}">
               <div class="row justify-content-center1">
                 <div class="col-md-6 mb-4">
@@ -149,7 +150,8 @@
 @endsection
 @section('scriptsLib')
   <script src='{{asset(theme."assets/vendor/libs/select2/select2.min.js")}}'></script>
+  <script src='{{asset(theme."assets/vendor/libs/sweetalert2/sweetalert2.min.js")}}'></script>
 @endsection
 @section('scripts')
-<script src='{{asset(theme."assets/page/assign_course_program.js?v=".time())}}'></script>
+  <script src='{{asset(theme."assets/page/assign_course_program.js?v=".RELEASE_VERSION)}}'></script>
 @endsection
