@@ -1,4 +1,4 @@
-@extends(view_admin.'/layouts.master')
+@extends(theme_admin.'/layouts.master')
 @section('breadcrumbs')
 <li class="breadcrumb-item">
   <a href="{{route('terms_details.index')}}">{{__('adminstaticword.Terms')}} {{ __("adminstaticword.details") }}</a>
@@ -8,8 +8,15 @@
 </li>
 @endsection
 @section('title', __('adminstaticword.Student') . ' ' . __('adminstaticword.list') )
+@section('stylesheets')
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-bs5/datatables.bootstrap5.min.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-responsive-bs5/responsive.bootstrap5.min.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-select-bs5/select.bootstrap5.min.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-buttons-bs5/buttons.bootstrap5.min.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/select2/select2.min.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/sweetalert2/sweetalert2.min.css")}}' />
+@endsection
 @section('body')
-
 @if(Session::has('success'))
 <div class="alert alert-success alert-dismissible d-flex align-items-baseline" role="alert">
   <span class="alert-icon alert-icon-lg text-success me-2">
@@ -20,14 +27,11 @@
     <p class="mb-0 text-black-50">
       {{Session::get('success')}}
     </p>
-    
     <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
   </div>
 </div>
 @php Session::forget('success'); @endphp
 @endif
-
-
 @if(Session::has('error'))
 <div class="alert alert-danger alert-dismissible d-flex align-items-baseline" role="alert">
   <span class="alert-icon alert-icon-lg text-danger me-2">
@@ -43,7 +47,6 @@
 </div>
 @php Session::forget('error'); @endphp
 @endif
-
 <div class="row">
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
@@ -51,20 +54,17 @@
     </div>
   </div>
 </div>
-
 <div class="card">
   <div class="card-datatable table-responsive">
     <table class="datatables-basic table">
       <thead class="bg-body bg-label-primary btn-gray">
         <tr>
-          <!-- <th></th> -->
           <th>{{ __('adminstaticword.Student') }} {{ __('adminstaticword.name') }}</th>
           <th>{{ __('adminstaticword.Student') }} {{ __('adminstaticword.Email') }}</th>
           <th>{{ __('adminstaticword.Student') }} {{ __('adminstaticword.id') }}</th>
         </tr>
       </thead>
       <tbody>
-
         @foreach($students_list as $key => $value)
         <tr>
           <td>{{$value->student_name}}</td>
@@ -74,16 +74,20 @@
           </td>
         </tr>
        @endforeach 
-       
       </tbody>
     </table>
   </div>
 </div>
+@endsection
+@section('scriptsLib')
+  <script src='{{asset(theme."assets/vendor/libs/select2/select2.min.js")}}'></script>
+  <script src='{{asset(theme."assets/vendor/libs/datatables-bs5/datatables-bootstrap5.min.js")}}'></script>
+  <script src='{{asset(theme."assets/vendor/libs/sweetalert2/sweetalert2.min.js")}}'></script>
 @endsection
 @section('scripts')
 <script>
   var title = "{{__('adminstaticword.Student') . ' ' . __('adminstaticword.list') }}";
   var columns = [0,1,2];
 </script>
-<script src='{{asset(theme."assets/page/reports.js?v=".time())}}'></script>
+<script src='{{asset(theme."assets/page/reports.js?v=".RELEASE_VERSION)}}'></script>
 @endsection
