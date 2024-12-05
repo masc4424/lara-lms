@@ -75,6 +75,7 @@ $(function () {
   })
 
 
+/*
   $.validator.setDefaults({
 
     submitHandler: function(form, event){
@@ -125,6 +126,91 @@ $(function () {
     }
   });
 
+*/
+
+//==========================================================//
+
+ $.validator.setDefaults({
+    submitHandler: function(form, event){
+      event.preventDefault();
+      for(var instanceName in CKEDITOR.instances) {
+        CKEDITOR.instances[ instanceName ].updateElement();
+      }
+      var formData = new FormData(document.getElementById("validation-form"));
+      $.ajax({
+        headers: {
+          'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+        },
+        url: $(form).attr('action'),
+        data: formData,
+        processData: false,
+        contentType: false,
+        type: 'POST',
+        beforeSend:function() {
+          $(form).find('button[type="submit"]').html('<span class="spinner-grow me-1" role="status" aria-hidden="true"></span> Submitting...')
+        },
+        success: function(response) {
+          console.log(response);
+          $('.modal[data-id="commonModal"]').modal('hide');
+          if(response.errors) {
+            Swal.fire({
+              title: 'Warning',
+              html:  ajaxError(response.errors),
+              icon: 'warning',
+              customClass: {
+                confirmButton: 'btn btn-primary'
+              },
+              buttonsStyling: false
+            });
+          } else {
+             Swal.fire({
+              title: 'Success',
+              html:  ajaxError(response.success_details),
+              icon: 'success',
+              customClass: {
+                confirmButton: 'btn btn-primary'
+              },
+              buttonsStyling: false
+            });
+            loadDT(dt_ajax_table, config);
+          } 
+        },
+        error: function(XMLHttpRequest, textStatus, errorThrown) {
+          toastr.error("Something went wrong! Please try again");
+        },
+        complete: function() {
+          $(form).find('button[type="submit"]').html('Submit');
+        }
+      });
+    }
+  });
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  //==============================================================//
+
     $('#validation-form').validate({
     rules: {
       title: {
@@ -170,127 +256,9 @@ $(function () {
     loadDT(dt_ajax_table, config);
   });
 
-/*  $.validator.setDefaults({
-    submitHandler: function(form){
-      var data = $(form).serialize();
-      $.ajax({
-        url: $(form).attr('action'),
-        data: data,
-        type: 'POST',
-        success: function(response) {
-          $('.modal[data-id="commonModal"]').modal('hide');
-          if(response.error) {
-            toastr.error(response.error);
-          } else {
-            loadDT(dt_ajax_table, config);
-            Swal.fire({
-              title: response.success,
-              text:  response.success_details,
-              icon: 'success',
-              customClass: {
-                confirmButton: 'btn btn-primary'
-              },
-              buttonsStyling: false
-            }).then(function() {
-              if(response.success)
-              {
-                //window.location = response.redirect_url;
-              }
-              
-            });
-          }
-           
-        },
-        error: function(XMLHttpRequest, textStatus, errorThrown) {
-          toastr.error("Something went wrong! Please try again");
-        }
-      });
-    }
-  });*/
 
-  $(document).on('click','#filter', function(){
-    var course_code = $('#course_code').val();
-    var course_name = $('#course_name').val();
-    var university_program_id = $('#university_program_id').val();
-    var program_id = $('#program_id').val();
-    var course_id = $('#course_id').val();
 
-    config.data = {
-      course_code: course_code,
-      course_name: course_name,
-      university_program_id: university_program_id,
-      program_id: program_id,
-      course_id: course_id,
-      datatable:true
-    };
-    loadDT(dt_ajax_table, config);
 
-  });
 
-  $('#program_id').on('change',function(){
-
-    $('#course_id').empty();
-    $('#course_id').append('<option value="">Select Course</option>');
-
-    var program_id = $('#program_id').val();
-    var university_program_id = $('#university_program_id').val();
-    var urlLike = $('#program_id').data('action');
-    if(program_id)
-    {
-
-      $.ajax({
-        headers: {
-        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-        },
-        type:"GET",
-
-        url: urlLike,
-        data: {program_id : program_id,university_program_id:university_program_id},
-        success:function(data){   
-       
-          $.each(data, function(id, returdata) {
-            $('#course_id').append('<option value="'+returdata['course_id']+'">'+returdata['course_name']+'</option>');
-          });
-        },
-        error: function(XMLHttpRequest, textStatus, errorThrown) {
-          console.log(XMLHttpRequest);
-        }
-      });
-
-    }
-
-  });
-  
-  $('#university_program_id').on('change',function(){
-
-    $('#program_id').empty();
-    $('#program_id').append('<option value="">Select Semester</option>');
-
-    var university_program_id = $('#university_program_id').val();
-    var urlLike = $('#university_program_id').data('action');
-    if(university_program_id)
-    {
-      $.ajax({
-        headers: {
-        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-        },
-        type:"POST",
-        dataType : "json",
-        url: urlLike,
-        data: {university_program_id : university_program_id},
-        success:function(data){   
-       
-          $.each(data, function(id, returndata) {
-            $('#program_id').append('<option value="'+ returndata['program_id'] +'">'+ returndata['title'] +'</option>');
-          });
-        },
-        error: function(XMLHttpRequest, textStatus, errorThrown) {
-          console.log(XMLHttpRequest);
-        }
-      });
-
-    }
-
-  });
 
 });

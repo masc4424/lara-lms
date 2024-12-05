@@ -149,58 +149,44 @@ class MyClassController extends Controller
   {
   
       $ompRutinedtls = OMPRoutineModel::where('routine_id', $routine_id)->first();
-      if($request->ajax()) {
-        //dd(123);
-          // $rules = [
-          //     'recording_file' => 'required',
-          // ];
+      if($request->isMethod('post')) {
+        
+        DB::beginTransaction();
 
-          // $validator = Validator::make($request->all(), $rules);
+        try {
+            $routineData = RoutineModel::getOnlineRoutineData($routine_id);
+            //dd($routineData);
+            if (!$routineData) {
+                return response()->json(['error' => trans('flash.RoutineNotFound')], 404);
+            }
 
-          // if ($validator->fails()) {
-          //     return response()->json(['errors' => $validator->errors()]);
-          // } else {
-              DB::beginTransaction();
+            $fileName = '';
+            if ($request->file('recording_file')) {
+                $uploadedFile = $request->file('recording_file');
+                //dd($uploadedFile);
+                $fileName = ImageHelper::file_upload($uploadedFile, 'zoom_recordings', $routineData->recording_file);
+            }                  
+            $recording = new OmpTransactionModel();
+            $recording->omp_routine_id = $ompRutinedtls->omp_routine_id;
+            if ($fileName) {
+                $recording->recording_file = $fileName; 
+            }
+            $recording->created_by = auth()->id();
+            $recording->save();
 
-              try {
-                  $routineData = RoutineModel::getOnlineRoutineData($routine_id);
-                  //dd($routineData);
-                  if (!$routineData) {
-                      return response()->json(['error' => trans('flash.RoutineNotFound')], 404);
-                  }
+            DB::commit();
 
-                  $fileName = '';
-                  //if ($request->file('recording_file')) {
-                      $uploadedFile = $request->file('recording_file');
-                      dd($uploadedFile);
-                      $fileName = ImageHelper::file_upload($uploadedFile, 'zoom_recordings', $routineData->recording_file);
-                  //}
-
-                  //dd($fileName);
-                  $recording = new OmpTransactionModel();
-                  $recording->omp_routine_id = $ompRutinedtls->omp_routine_id;
-                  if ($fileName) {
-                      $recording->recording_file = $fileName; 
-                  }
-                  $recording->created_by = auth()->id();
-                  $recording->save();
-
-                  DB::commit();
-
-                  return response()->json([
-                      'status' => true,
-                      'message' => trans('flash.UploadedSuccessfully'),
-                      'redirect_url' => route('teacher.myclass.completed.index'),
-                  ]);
-              } catch (Exception $e) {
-                  DB::rollback();
-                  return response()->json(['error' => trans('flash.UploadFailed')], 500);
-              }
-          //}
-      } else {
-        dd(44444);
+            return response()->json([
+                'status' => 'true',
+                'success_details' => "File uploaded successfully",
+                'redirect_url' => route('teacher.myclass.completed.index'),
+            ]);
+        } catch (Exception $e) {
+            DB::rollback();
+            return response()->json(['error' => trans('flash.UploadFailed')], 500);
+        }
+      } else {          
           $routineData = RoutineModel::getOnlineRoutineData($routine_id);
-
           if (!$routineData) {
               return response()->json(['error' => trans('flash.RoutineNotFound')], 404);
           }
