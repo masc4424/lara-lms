@@ -17,10 +17,12 @@ class ImageHelper
     if(!empty($unlink_filename))
     {
       if($use_s3=='y') {
+        dd('Uploading to S3');
         if(Storage::disk('s3')->exists($aws_sub_bucket.'/'.$folder.'/'.$unlink_filename)) {
           Storage::disk('s3')->delete($aws_sub_bucket.'/'.$folder.'/'.$unlink_filename);
         }
       } else {
+        dd('Uploading to local storage');
         if(file_exists(public_path('lms_media').'/'.$folder.'/'.$unlink_filename)){
           unlink(public_path('lms_media').'/'.$folder.'/'.$unlink_filename);
         }
@@ -30,7 +32,7 @@ class ImageHelper
     $extension = $file->getClientOriginalExtension();
     // File Name
     $filename = time().'.'.$extension;
-    dd($filename);
+    //dd($filename);
     // Upload file
     if($use_s3=='y') {
       Storage::disk('s3')->put($aws_sub_bucket.'/'.$folder.'/'.$filename, file_get_contents($file));
@@ -39,7 +41,7 @@ class ImageHelper
       $file->move($location,$filename);
     }
 
-    dd($filename);
+    //dd($filename);
     return $filename;
   }
 

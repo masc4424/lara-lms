@@ -64,23 +64,23 @@
       <h2 class="accordion-header" id="headingTwo">
         <button
           type="button"
-          class="accordion-button"
-          data-bs-toggle=""
+          class="accordion-button collapsed"
+          data-bs-toggle="collapse"
           data-bs-target="#accordionTwo"
           aria-expanded="true"
           aria-controls="accordionTwo">
-          Advance Search
+          {{ __('adminstaticword.Advance') }} {{ __('adminstaticword.Search') }}
         </button>
       </h2>
       <div
         id="accordionTwo"
-        class="accordion-collapse"
+        class="accordion-collapse collapse"
         aria-labelledby="headingTwo"
         data-bs-parent="#accordionExample">
         <div class="accordion-body">
           <div class="row justify-content-center1">
             <!-- Sort -->
-            <div class="col-md-4 mb-4">
+            {{--<div class="col-md-4 mb-4">
               <label for="sort_by" class="form-label">Sort</label>
               <select id="sort_by" name="sort_by" class="form-select select2" data-allow-clear="true" data-placeholder="Sort By">
                 <option value="id_desc">Sort By : Relevance</option>
@@ -90,26 +90,44 @@
             </div>
 
             <!-- Program -->
+             <div class="col-md-4 mb-4">
+              <div class="form-group">
+                <label for="university_program_id" class="form-label">Program</label>
+                <select id="university_program_id" name="university_program_id" class="form-select select2 filter_multi" data-action="{{route('student.course.getsemesterbyprogram')}}">
+                  <option value="">Select Program</option>
+                  @foreach ($programs as $program)
+                    <option value="{{ $program->university_program_id }}">{{ $program->name }}</option>
+                  @endforeach
+                </select>
+              </div>
+            </div> 
+
             <div class="col-md-4 mb-4">
-              <label for="program" class="form-label">Program</label>
-              <select id="program" name="program" class="form-select select2" data-allow-clear="true" data-placeholder="Program">
-                <option value="">All</option>
-              </select>
-            </div>
+              <div class="form-group">
+                <label for="program_id" class="form-label">Semester</label>
+                <select id="program_id" name="program_id" class="form-select select2 filter_multi" data-action="{{route('student.course.getcoursebysemester')}}">
+                  <option value="">Select Semester</option>
+                </select>
+              </div>
+            </div>--}}
 
             <!-- Course -->
             <div class="col-md-4 mb-4">
-              <label for="course" class="form-label">Course</label>
-              <select id="course" name="course" class="form-select select2" data-allow-clear="true" data-placeholder="Course">
-                <option value="">All</option>
-              </select>
+              <div class="form-group">
+                <label for="course_id" class="form-label">Course</label>
+               <select id="course" name="course" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="{{__('adminstaticword.Course')}}" data-next-id="teacher" data-next-url="{{route('ajax.getTeacherByCourse')}}" data-next-value="teacher">
+                  <option value="">{{__('adminstaticword.Course')}}</option>
+                  @foreach($courses as $key=>$value)
+                  <option value="{{$value->id}}">{{$value->title}}</option>
+                  @endforeach
+                </select>
+              </div>
             </div>
 
             <!-- Teacher -->
             <div class="col-md-4 mb-4">
               <label for="teacher" class="form-label">Teacher</label>
-              <select id="teacher" name="teacher" class="form-select select2" data-allow-clear="true" data-placeholder="Course">
-                <option value="">All</option>
+              <select id="teacher" name="teacher" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="{{__('adminstaticword.Teacher')}}">
               </select>
             </div>
 
@@ -132,7 +150,7 @@
             </div>
 
             <!-- Status -->
-            <div class="col-md-4 mb-4">
+            {{-- <div class="col-md-4 mb-4">
               <label for="status" class="form-label">Status </label>
               <select id="status" name="status" class="form-select select2" data-allow-clear="true" data-placeholder="Status">
                 <option value="">All</option>
@@ -140,7 +158,7 @@
                 <option value="">About to start</option>
                 <option value="">Upcoming</option>
               </select>
-            </div>
+            </div> --}}
 
             <!-- Class Type -->
             <div class="col-md-4 mb-4">
@@ -175,7 +193,7 @@
           <th>class name</th>
           <th>status</th>
           <th>class type</th>
-          <th>program</th>
+          <th>Semester</th>
           <th>schedule</th>
           <th>Time</th>
           <th>Actions</th>
