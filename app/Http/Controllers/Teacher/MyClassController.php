@@ -147,8 +147,10 @@ class MyClassController extends Controller
 
   public function upload_recording(Request $request, $routine_id = null)
   {
+  
       $ompRutinedtls = OMPRoutineModel::where('routine_id', $routine_id)->first();
-      if ($request->isMethod('post')) {
+      if($request->ajax()) {
+        //dd(123);
           // $rules = [
           //     'recording_file' => 'required',
           // ];
@@ -170,6 +172,7 @@ class MyClassController extends Controller
                   $fileName = '';
                   //if ($request->file('recording_file')) {
                       $uploadedFile = $request->file('recording_file');
+                      dd($uploadedFile);
                       $fileName = ImageHelper::file_upload($uploadedFile, 'zoom_recordings', $routineData->recording_file);
                   //}
 
@@ -195,6 +198,7 @@ class MyClassController extends Controller
               }
           //}
       } else {
+        dd(44444);
           $routineData = RoutineModel::getOnlineRoutineData($routine_id);
 
           if (!$routineData) {
@@ -210,6 +214,133 @@ class MyClassController extends Controller
           ]);
       }
   }
+
+  // public function upload_recording(Request $request, $routine_id = null)
+  // {
+  //     // Find the OMP routine details
+  //     $ompRutinedtls = OMPRoutineModel::where('routine_id', $routine_id)->first();
+  
+  //     // Handle POST request for file upload
+  //     if ($request->isMethod('post')) {
+  //         // Validate the incoming request
+  //         $validator = Validator::make($request->all(), [
+  //             'recording_file' => [
+  //                 'required',
+  //                 'file',
+  //                 'mimes:mp4,avi,mov,wmv', // Allowed video file types
+  //                 'max:500000', // Maximum file size (500MB)
+  //             ],
+  //         ], [
+  //             'recording_file.required' => 'Please select a video file to upload.',
+  //             'recording_file.file' => 'The uploaded file is not valid.',
+  //             'recording_file.mimes' => 'Only MP4, AVI, MOV, and WMV files are allowed.',
+  //             'recording_file.max' => 'The video file must be less than 500MB.',
+  //         ]);
+  
+  //         // Check if validation fails
+  //         if ($validator->fails()) {
+  //             return response()->json([
+  //                 'status' => false,
+  //                 'errors' => $validator->errors(),
+  //             ], 400);
+  //         }
+  
+  //         // Begin database transaction
+  //         DB::beginTransaction();
+  
+  //         try {
+  //             // Fetch routine data
+  //             $routineData = RoutineModel::getOnlineRoutineData($routine_id);
+  
+  //             // Check if routine exists
+  //             if (!$routineData) {
+  //                 return response()->json([
+  //                     'status' => false,
+  //                     'error' => trans('flash.RoutineNotFound'),
+  //                 ], 404);
+  //             }
+  
+  //             // Ensure a file was actually uploaded
+  //             if (!$request->hasFile('recording_file')) {
+  //                 return response()->json([
+  //                     'status' => false,
+  //                     'error' => 'No file was uploaded.',
+  //                 ], 400);
+  //             }
+  
+  //             // Get the uploaded file
+  //             $uploadedFile = $request->file('recording_file');
+  
+  //             // Debug: Check before calling ImageHelper
+  //             \Log::info('Calling ImageHelper::file_upload', [
+  //                 'file_name' => $uploadedFile->getClientOriginalName(),
+  //                 'folder' => 'zoom_recordings',
+  //                 'existing_file' => $routineData->recording_file,
+  //             ]);
+  
+  //             // Upload the file using ImageHelper
+  //             $fileName = ImageHelper::file_upload(
+  //                 $uploadedFile,
+  //                 'zoom_recordings',
+  //                 $routineData->recording_file // Pass existing filename to delete if needed
+  //             );
+  
+  //             // Debug: Confirm successful upload
+  //             \Log::info('File uploaded successfully', ['file_name' => $fileName]);
+  
+  //             // Create new recording entry
+  //             $recording = new OmpTransactionModel();
+  //             $recording->omp_routine_id = $ompRutinedtls->omp_routine_id;
+  //             $recording->recording_file = $fileName;
+  //             $recording->created_by = auth()->id();
+  //             $recording->save();
+  
+  //             // Commit the transaction
+  //             DB::commit();
+  
+  //             // Return success response
+  //             return response()->json([
+  //                 'status' => true,
+  //                 'message' => trans('flash.UploadedSuccessfully'),
+  //                 'redirect_url' => route('teacher.myclass.completed.index'),
+  //             ]);
+  //         } catch (\Exception $e) {
+  //             // Rollback the transaction
+  //             DB::rollback();
+  
+  //             // Log the error
+  //             \Log::error('Recording Upload Error: ' . $e->getMessage());
+  
+  //             // Return error response
+  //             return response()->json([
+  //                 'status' => false,
+  //                 'error' => trans('flash.UploadFailed'),
+  //                 'details' => env('APP_DEBUG') ? $e->getMessage() : null,
+  //             ], 500);
+  //         }
+  //     } else {
+  //         // Handle GET request to show upload form
+  //         $routineData = RoutineModel::getOnlineRoutineData($routine_id);
+  
+  //         if (!$routineData) {
+  //             return response()->json([
+  //                 'status' => false,
+  //                 'error' => trans('flash.RoutineNotFound'),
+  //             ], 404);
+  //         }
+  
+  //         $this->data['routin_data'] = $routineData;
+  
+  //         // Render the upload form
+  //         $formHtml = view(view_teacher . '.myclass.upload_recording_form', $this->data)->render();
+  
+  //         return response()->json([
+  //             'html' => $formHtml,
+  //             'action' => route('teacher.myclass.completed.upload_recording', $routine_id),
+  //         ]);
+  //     }
+  // }
+  
 
   public function attendanceLog(Request $request, $routine_id)
   {

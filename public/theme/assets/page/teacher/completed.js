@@ -51,9 +51,7 @@ $(function () {
       dataType : "json",
       beforeSend:function(){ 
         $('.modal[data-id="commonModal"] .modal-title').html(title);
-        // $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled',true);
-        $('.modal[data-id="commonModal"] .modal-footer button').hide();
-        $('.modal[data-id="commonModal"] .modal-footer button.okay-button').show();
+        $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled',true);
         $('.modal[data-id="commonModal"] .modal-body').html(modal_ajax_loader);
         $('.modal[data-id="commonModal"]').modal('show');
       },

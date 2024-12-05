@@ -31,10 +31,10 @@
         </div>
       </div>
     
-      <div class="modal-footer d-flex justify-content-center mt-2">
+      {{-- <div class="modal-footer d-flex justify-content-center mt-2">
         <button type="submit" class="btn btn-primary">Submit</button>
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-      </div>
+      </div> --}}
     {{-- </form> --}}
     
     
