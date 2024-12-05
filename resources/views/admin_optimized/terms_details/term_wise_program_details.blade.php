@@ -103,6 +103,7 @@
       <thead class="bg-body bg-label-primary btn-gray">
         <tr>
           <th>{{ __('adminstaticword.program') }} {{ __('adminstaticword.name') }}</th>
+          <th>No. of registered students</th>
           <th>{{ __('adminstaticword.Department') }}</th>
           <th>{{ __('adminstaticword.Course') }}</th>          
         </tr>
@@ -111,7 +112,12 @@
         @foreach($programs_list as $key => $value)
         <tr>
           <td>{{$value->name}}</td>
-          <td>{{$value->department}}</td>
+          <td>
+            <a href="{{ route('terms_details.student_view_by_program', [$value->university_program_id, $value->term_id]) }}">
+              {{ $value->number_student }}
+            </a>
+          </td>
+          <td style="width: 284.422px;">{{$value->department}}</td>
           <td>
             <div class="dropdown">            
               <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>

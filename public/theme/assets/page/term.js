@@ -14,7 +14,7 @@ $(function () {
         // {data: 'term_id', name: 'term_id', width: '5%'},
         {data: 'term_serial_id', name: 'term_serial_id', width: '10%'},
         {data: 'term_name', name: 'term_name', width: '30%'},
-        {data: 'start_date', name: 'start_date', width: '25%'},
+        {data: 'start_on', name: 'start_on', width: '25%'},
         {data: 'expires_on', name: 'expires_on', width: '20%'},
         {data: 'semester_type', name: 'semester_type', width: '15%'},
         {data: 'is_admission', name: 'is_admission', width: '20%'},
