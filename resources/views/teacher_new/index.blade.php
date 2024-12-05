@@ -98,72 +98,88 @@ use Carbon\Carbon;
                     @if(isset($today_class) && count($today_class) > 0)
                     @foreach($today_class as $key=>$value)
                     <tr>
-                      <td>
-                        <div>{{$value->title}}</div>
-                        <small class="text-muted">{{$value->p_name}} - {{$value->t_name}}</small>
-                      </td>
-                      @php
-                      $current_time = str_replace(':','',date("H:i:s"));
-                      $start_time = str_replace(':','',$value->start_time);
-                      $end_time = str_replace(':','',$value->end_time);
-                      @endphp
-                      @if(($current_time > $start_time)&&($current_time < $end_time))
-                      <td><span class="badge bg-label-danger me-1">Ongoing</span></td>
-                      @elseif(($current_time > $end_time))
-                      <td><span class="badge bg-label-success me-1">Finished</span></td>
-                      @elseif(($current_time < $start_time))
-                      <td><span class="badge bg-label-warning me-1">Not Yet Started</span></td>
-                      @else
-                      <td><span class="badge bg-label-info me-1">--</span></td>
-                      @endif
-                      <td>{{date("h:i A", strtotime($value->start_time))}} </td> 
-                      <td>
-                        <div>{{$value->se_name}}</div>
-                       </td>
-                       <td>
-                      @if($value->location != "")
-                        <div><small class="text-muted">{{$value->location}}</small></div>
-                      @else
-                        <div><span>--</span></div>
-                      @endif
-                      </td>
-                      @if(($current_time > $start_time)&&($current_time < $end_time))
-                      <td>
-                        @if($value->routine_type == 'off')
-                         <a class="btn btn-primary btn-sm waves-effect waves-light " href="{{route('teacher.attandance',$value->routine_id)}}" style="float: right">Mark Attendance</a>
+                        <td>
+                            <div>{{$value->title}}</div>
+                            <small class="text-muted">{{$value->p_name}} - {{$value->t_name}}</small>
+                        </td>
+                        @php
+                        $current_time = str_replace(':','',date("H:i:s"));
+                        $start_time = str_replace(':','',$value->start_time);
+                        $end_time = str_replace(':','',$value->end_time);
+                        @endphp
+                        @if(($current_time > $start_time)&&($current_time < $end_time))
+                        <td><span class="badge bg-label-danger me-1">Ongoing</span></td>
+                        @elseif(($current_time > $end_time))
+                        <td><span class="badge bg-label-success me-1">Finished</span></td>
+                        @elseif(($current_time < $start_time))
+                        <td><span class="badge bg-label-warning me-1">Not Yet Started</span></td>
                         @else
-                         <a class="btn btn-primary btn-sm waves-effect waves-light " href="{{route('teacher.routine.join_online_class',$value->routine_id)}}" style="float: right">Join here</a>
+                        <td><span class="badge bg-label-info me-1">--</span></td>
                         @endif
-                      </td>
-                      @elseif(($current_time > $end_time))
-                      <td>
-                        @if($value->routine_type == 'off')
-                         <a class="btn btn-primary btn-sm waves-effect waves-light " href="{{route('teacher.attandance',$value->routine_id)}}" style="float: right">Mark Attendance</a>
+                        <td>{{date("h:i A", strtotime($value->start_time))}} </td> 
+                        <td>
+                            <div>{{$value->se_name}}</div>
+                        </td>
+                        <td>
+                            @if($value->location != "")
+                            <div><small class="text-muted">{{$value->location}}</small></div>
+                            @else
+                            <div><span>--</span></div>
+                            @endif
+                        </td>
+                        @if(($current_time > $start_time)&&($current_time < $end_time))
+                        <td>
+                            @if($value->routine_type == 'off')
+                                @if($value->student_attendence_id)
+                                  <a class="btn btn-primary btn-sm waves-effect waves-light" href="{{route('teacher.attandance',$value->routine_id)}}" style="float: right">Edit Attendance</span>
+                                @else
+                                  <a class="btn btn-primary btn-sm waves-effect waves-light" href="{{route('teacher.attandance',$value->routine_id)}}" style="float: right">Mark Attendance</a>
+                                @endif
+                            @else
+                                <a class="btn btn-primary btn-sm waves-effect waves-light" href="{{route('teacher.routine.join_online_class',$value->routine_id)}}" style="float: right">Join here</a>
+                            @endif
+                        </td>
+                        @elseif(($current_time > $end_time))
+                        <td>
+                            @if($value->routine_type == 'off')
+                                @if($value->student_attendence_id)
+                                  <a class="btn btn-primary btn-sm waves-effect waves-light" href="{{route('teacher.attandance',$value->routine_id)}}" style="float: right">Edit Attendance</span>
+                                @else
+                                  <a class="btn btn-primary btn-sm waves-effect waves-light" href="{{route('teacher.attandance',$value->routine_id)}}" style="float: right">Mark Attendance</a>
+                                @endif
+                            @else
+                                <a class="badge bg-label-primary me-1" href="javascript::void(0)" style="float: right">View Recording</a>
+                            @endif
+                        </td>
+                        @elseif(($current_time < $start_time))
+                        <td>
+                            @if($value->routine_type == 'off')
+                                @if($value->student_attendence_id)
+                                  <a class="btn btn-primary btn-sm waves-effect waves-light" href="{{route('teacher.attandance',$value->routine_id)}}" style="float: right">Edit Attendance</span>
+                                @else
+                                  <a class="btn btn-secondary btn-sm waves-effect waves-light" href="javascript::void(0)" style="float: right">Mark Attendance</a>
+                                @endif
+                            @else
+                                <a class="btn btn-primary btn-sm waves-effect waves-light disabled" href="javascript::void(0)" style="float: right">Join here</a>
+                            @endif
+                        </td>
                         @else
-                         <a class="badge bg-label-primary me-1" href="javascript::void(0)" style="float: right">View Recording</a>
-                         @endif
-                      </td>
-                      @elseif(($current_time < $start_time))
-                      <td>
-                        @if($value->routine_type == 'off')
-                         <a class="btn btn-secondary btn-sm waves-effect waves-light " href="javascript::void(0)" style="float: right">Mark Attendance</a>
-                         @else
-                         <a class="btn btn-primary btn-sm waves-effect waves-light disabled" href="javascript::void(0)" style="float: right">Join here</a>
-                         @endif
-                      </td>
-                      @else
-                      <td>
-                         <a class="btn btn-label-danger waves-effect waves-light " href="{{route('teacher.attandance',$value->routine_id)}}" style="float: right">Mark Attendance</a>
-                      </td>
-                      @endif
+                        <td>
+                            @if($value->student_attendence_id)
+                              <a class="btn btn-primary btn-sm waves-effect waves-light" href="{{route('teacher.attandance',$value->routine_id)}}" style="float: right">Edit Attendance</span>
+                            @else
+                              <a class="btn btn-label-danger waves-effect waves-light" href="{{route('teacher.attandance',$value->routine_id)}}" style="float: right">Mark Attendance</a>
+                            @endif
+                        </td>
+                        @endif
                     </tr>
                     @endforeach
                     @else
                     <tr>
-                    <td colspan="5"><p style="text-align: center;">No classes scheduled today.</p></td>
+                        <td colspan="5"><p style="text-align: center;">No classes scheduled today.</p></td>
                     </tr>
                     @endif
-                  </tbody>
+                </tbody>
                 </table>
               </div>
           </div>

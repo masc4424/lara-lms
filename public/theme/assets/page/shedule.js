@@ -14,7 +14,7 @@ $(function () {
       },
       columns: [
         { data: 'routine_header_id', name: 'routine_header_id', width: '5%', visible: false },
-        { data: 'term_name', name: 'term_name', width: '10%' },
+        { data: 'term_name', name: 'term_name', width: '10%', visible: false},
         { data: 'p_name', name: 'p_name', width: '10%', visible: false },
         { data: 'c_title', name: 'c_title', width: '20%' },
         { data: 'time', name: 'time', width: '10%', visible: false },
