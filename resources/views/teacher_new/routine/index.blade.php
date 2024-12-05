@@ -18,8 +18,8 @@ a.fc-event.fc-timegrid-event {
     padding-top: 1px;
 }
 a.btn.btn-primary.btn-xs.waves-effect.waves-light {
-    height: 18px;
-    padding-top: 2px;
+    height: 16px;
+    padding-top: 1px;
 }
 </style>
 @section('body')
