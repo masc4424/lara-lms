@@ -2,6 +2,9 @@
 
 //Datatable
 $(function () {
+  loadDateTimePickerDisablePreviousDay();
+  loadDateTimePicker();
+  loadDatePicker();
 
   var dt_ajax_table = '.datatables-ajax';
 
@@ -13,7 +16,7 @@ $(function () {
       var config = {
           ajax: ajaxUrl,
           language: {
-              searchPlaceholder: "Search " + page.toLowerCase() + " here",
+              searchPlaceholder: "Search classes here",
           },
           columns: [
               { data: 'class_name', name: 'class_name', width: '20%' },
@@ -48,9 +51,7 @@ $(function () {
       dataType : "json",
       beforeSend:function(){ 
         $('.modal[data-id="commonModal"] .modal-title').html(title);
-        // $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled',true);
-        $('.modal[data-id="commonModal"] .modal-footer button').hide();
-        $('.modal[data-id="commonModal"] .modal-footer button.okay-button').show();
+        $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled',true);
         $('.modal[data-id="commonModal"] .modal-body').html(modal_ajax_loader);
         $('.modal[data-id="commonModal"]').modal('show');
       },
@@ -74,6 +75,7 @@ $(function () {
   })
 
 
+/*
   $.validator.setDefaults({
 
     submitHandler: function(form, event){
@@ -124,6 +126,91 @@ $(function () {
     }
   });
 
+*/
+
+//==========================================================//
+
+ $.validator.setDefaults({
+    submitHandler: function(form, event){
+      event.preventDefault();
+      for(var instanceName in CKEDITOR.instances) {
+        CKEDITOR.instances[ instanceName ].updateElement();
+      }
+      var formData = new FormData(document.getElementById("validation-form"));
+      $.ajax({
+        headers: {
+          'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+        },
+        url: $(form).attr('action'),
+        data: formData,
+        processData: false,
+        contentType: false,
+        type: 'POST',
+        beforeSend:function() {
+          $(form).find('button[type="submit"]').html('<span class="spinner-grow me-1" role="status" aria-hidden="true"></span> Submitting...')
+        },
+        success: function(response) {
+          console.log(response);
+          $('.modal[data-id="commonModal"]').modal('hide');
+          if(response.errors) {
+            Swal.fire({
+              title: 'Warning',
+              html:  ajaxError(response.errors),
+              icon: 'warning',
+              customClass: {
+                confirmButton: 'btn btn-primary'
+              },
+              buttonsStyling: false
+            });
+          } else {
+             Swal.fire({
+              title: 'Success',
+              html:  ajaxError(response.success_details),
+              icon: 'success',
+              customClass: {
+                confirmButton: 'btn btn-primary'
+              },
+              buttonsStyling: false
+            });
+            loadDT(dt_ajax_table, config);
+          } 
+        },
+        error: function(XMLHttpRequest, textStatus, errorThrown) {
+          toastr.error("Something went wrong! Please try again");
+        },
+        complete: function() {
+          $(form).find('button[type="submit"]').html('Submit');
+        }
+      });
+    }
+  });
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  //==============================================================//
+
     $('#validation-form').validate({
     rules: {
       title: {
@@ -154,42 +241,24 @@ $(function () {
     }
   });
 
-/*  $.validator.setDefaults({
-    submitHandler: function(form){
-      var data = $(form).serialize();
-      $.ajax({
-        url: $(form).attr('action'),
-        data: data,
-        type: 'POST',
-        success: function(response) {
-          $('.modal[data-id="commonModal"]').modal('hide');
-          if(response.error) {
-            toastr.error(response.error);
-          } else {
-            loadDT(dt_ajax_table, config);
-            Swal.fire({
-              title: response.success,
-              text:  response.success_details,
-              icon: 'success',
-              customClass: {
-                confirmButton: 'btn btn-primary'
-              },
-              buttonsStyling: false
-            }).then(function() {
-              if(response.success)
-              {
-                //window.location = response.redirect_url;
-              }
-              
-            });
-          }
-           
-        },
-        error: function(XMLHttpRequest, textStatus, errorThrown) {
-          toastr.error("Something went wrong! Please try again");
-        }
-      });
-    }
-  });*/
+
+  $(document).on('click', '#search', function() {
+    config.data = {
+      term_id: $('#term_id_1').val(),
+      course_id : $('#course_id').val(),
+      section_id : $('#section_id').val(),
+      start_on : $('#start_on').val(),
+
+      end_at : $('#end_at').val(),
+      type : $('#type').val(),      
+      datatable:true
+    };
+    loadDT(dt_ajax_table, config);
+  });
+
+
+
+
+
 
 });

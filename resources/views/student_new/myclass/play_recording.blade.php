@@ -13,10 +13,10 @@ use Carbon\Carbon;
 <div class="row invoice-preview mt-3">
   <div class="col-9 mb-md-0 mb-4">
     <div class="d-flex justify-content-between">
-      <h5><a href="{{ route('student.myclass.completed.index') }}"><i class="fas fa-arrow-left"></i></a> {{$title}}</h5>
+      <h5><a href="{{ route('student.myclass.completed.index') }}"><i class="fas fa-arrow-left"></i></a>   &nbsp;&nbsp;{{$title}}</h5>
     </div>
     <div class="d-flex justify-content-between">
-      <h6>{{$date}} &bull; {{$time}} mins
+      <h6>{{$date}} &bull; {{$time}} mins &bull; {{$instructor}}</h6>
     </div>
     <div class="card academy-content shadow-none">
         <video
@@ -31,32 +31,7 @@ use Carbon\Carbon;
         </video>
     </div>
   </div>
-  {{-- <div class="col-3">
-    <div class="accordion stick-top accordion-bordered course-content-fixed" id="collapse0">
-      <div class="accordion">
-        <div class="accordion-item mb-0 active">
-          <div class="accordion-header" id="headingOne">
-            <button type="button" class="accordion-button bg-lighter rounded-0 " data-bs-toggle="collapse" data-bs-target="#collapse9" aria-expanded="false" aria-controls="#collapse9">
-              <span class="d-flex flex-column padd-left" style="white-space: nowrap;overflow: hidden;text-overflow: ellipsis;width: 90%;">
-                <span class="h5 mb-1">Other Classes</span><span class="fw-normal">{{$title}}</span>       </span>
-            </button>
-          </div>
-          <div id="collapse9" class="accordion-collapse collapse show" data-bs-parent="#collapse0" style="">
-            <div class="accordion-body1 border-top py-0" id="course_structure9"><a href="http://127.0.0.1:8000/student/course/contents/view/3/189">
-              <div class="position-absolute " ></div>
-                <div class="d-flex align-items-center paddd-left py-3 " >  
-                  <span class="ti ti-video me-2 text-black"></span>
-                  <div class="mb-0 h6 text-black" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-original-title="Jane Austen: Pride and Prejudice" style="width: 99%;white-space: nowrap;overflow: hidden;text-overflow: ellipsis;"> 
-                    Jane Austen: Pride and Prejudice
-                  </div>
-                </div>
-              </a>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>       --}}
+  
   <div class="col-3">
     <div class="accordion stick-top accordion-bordered course-content-fixed" id="collapse0">
         <div class="accordion">
@@ -82,9 +57,9 @@ use Carbon\Carbon;
                             <a href="{{ route('student.myclass.completed.play_recording', ['routine_id' => $val->routine_id, 'omp_transaction_id' => $val->omp_transaction_id]) }}" 
                                class="recording-link" 
                                data-id="{{ $val->routine_id }}">
-                                <div class="d-flex align-items-center paddd-left py-3 recording-container" data-id="{{ $val->routine_id }}">
-                                    <span class="ti ti-video me-2 text-black"></span>
-                                    <div class="mb-0 h6 text-black" data-bs-toggle="tooltip" data-bs-placement="top" style="width: 99%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                                <div class="d-flex align-items-center paddd-left recording-container py-2" data-id="{{ $val->routine_id }}">
+                                    <span class="ti ti-video me-2 text-black m-lg-3"></span>
+                                    <div class="mb-0 mt-2 h6 text-black" data-bs-toggle="tooltip" data-bs-placement="top" style="width: 99%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
                                         {{ date('d M , Y', strtotime($val->recording_start)) }}
                                         <br>
                                         <p class="text-muted">{{ $diffHumanReadable }}</p>
@@ -124,8 +99,8 @@ use Carbon\Carbon;
 
             const borderDiv = document.createElement('div');
             borderDiv.className = 'position-absolute content-navigation-border';
-            borderDiv.style.height = '87px';
-            borderDiv.style.marginLeft = '-14px';
+            borderDiv.style.height = '80px';
+            borderDiv.style.marginLeft = '-15px';
             container.prepend(borderDiv);
         }
     });

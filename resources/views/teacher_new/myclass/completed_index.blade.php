@@ -64,8 +64,8 @@
       <h2 class="accordion-header" id="headingTwo">
         <button
           type="button"
-          class="accordion-button"
-          data-bs-toggle=""
+          class="accordion-button collapsed"
+          data-bs-toggle="collapse"
           data-bs-target="#accordionTwo"
           aria-expanded="true"
           aria-controls="accordionTwo">
@@ -74,41 +74,60 @@
       </h2>
       <div
         id="accordionTwo"
-        class="accordion-collapse"
+        class="accordion-collapse collapse"
         aria-labelledby="headingTwo"
         data-bs-parent="#accordionExample">
         <div class="accordion-body">
           <div class="row justify-content-center1">
             <!-- Sort -->
-            <div class="col-md-4 mb-4">
+            <!-- <div class="col-md-4 mb-4">
               <label for="sort_by" class="form-label">Sort</label>
               <select id="sort_by" name="sort_by" class="form-select select2" data-allow-clear="true" data-placeholder="Sort By">
                 <option value="id_desc">Sort By : Relevance</option>
                 <option value="date_asc">Date (Old to Recent)</option>
                 <option value="date_desc">Date (Recent to Old)</option>
               </select>
-            </div>
+            </div> -->
 
-            <!-- Program -->
+            <!-- Term -->
             <div class="col-md-4 mb-4">
-              <label for="program" class="form-label">Program</label>
-              <select id="program" name="program" class="form-select select2" data-allow-clear="true" data-placeholder="Program">
-                <option value="">All</option>
-              </select>
-            </div>
+              <div class="form-group">
+                <label for="term_id_1" class="form-label">{{__('adminstaticword.Term')}}</label>
+               <select id="term_id_1" data-id="term_id" name="term_id" class="form-select select2 filter_data" data-next-id="course_id" data-next-url="   {{route('ajax.getCourseByTermOrUniversityProgram')}}" data-allow-clear="true" data-placeholder="{{__('adminstaticword.Term')}}">
+                <option value="">{{__('adminstaticword.Select')}} {{__('adminstaticword.Term')}}</option>
+                  @foreach($terms as $term)
+                  <option value="{{$term->term_id}}">{{$term->term_name}}</option>
+                  @endforeach
+                </select>
+              </div>
+            </div>           
 
             <!-- Course -->
             <div class="col-md-4 mb-4">
-              <label for="course" class="form-label">Course</label>
-              <select id="course" name="course" class="form-select select2" data-allow-clear="true" data-placeholder="Course">
-                <option value="">All</option>
+              <div class="form-group">
+                <label for="course_id" class="form-label">Course</label>
+                <select id="course_id" name="course_id" class="form-select select2 filter_data" data-next-id="section" data-next-url="{{route('teacher.section_by_course')}}" data-next-value="" data-allow-clear="true" data-placeholder="Course">
+                  <option value="">Course</option>
+                  @foreach($courses as $course)
+                  <option value="{{$course->id}}">{{$course->title}}</option>
+                  @endforeach
+                </select>
+              </div>
+            </div>
+
+             <div class="col-md-4 mb-4">
+              <div class="form-group">
+                <label for="section" class="form-label">Section</label>
+                <select id="section" name="section_id" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="Section">
+                <option value="">Section</option>
               </select>
+              </div>
             </div>
 
             <!-- Start date -->
             <div class="col-md-4 mb-4 form-group">
               <label for="start_on" class="form-label">Start date </label>
-              <div class="input-group datepicker" id="datepickerEnd">
+              <div class="input-group datepicker datepicker-disable-future" id="datepickerEnd">
                 <input type="text" id="start_on" name="start_on" class="form-control datepicker" placeholder="" value="{{isset($row) ? date('d-m-Y H:i:s', strtotime($row->start_on)) : ''}}" autocomplete="off" data-input>
                 <span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span>
               </div>
@@ -117,14 +136,14 @@
             <!-- End date -->
             <div class="col-md-4 mb-4 form-group">
               <label for="end_at" class="form-label">End date </label>
-              <div class="input-group datepicker" id="datepickerEnd">
+              <div class="input-group datepicker datepicker-disable-future" id="datepickerEnd">
                 <input type="text" id="end_at" name="end_at" class="form-control datepicker" placeholder="" value="{{isset($row) ? date('d-m-Y H:i:s', strtotime($row->end_at)) : ''}}" autocomplete="off" data-input>
                 <span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span>
               </div>
             </div>
 
             <!-- Status -->
-            <div class="col-md-4 mb-4">
+            <!-- <div class="col-md-4 mb-4">
               <label for="status" class="form-label">Status </label>
               <select id="status" name="status" class="form-select select2" data-allow-clear="true" data-placeholder="Status">
                 <option value="">All Status</option>
@@ -132,7 +151,7 @@
                 <option value="">About to start</option>
                 <option value="">Upcoming</option>
               </select>
-            </div>
+            </div> -->
 
             <!-- Class Type -->
             <div class="col-md-4 mb-4">
@@ -175,7 +194,7 @@
           <th>class name</th>
           <th>status</th>
           <th>class type</th>
-          <th>program</th>
+          <th>Semester</th>
           <th>schedule</th>
           <th>Duration</th>
           <th>Actions</th>

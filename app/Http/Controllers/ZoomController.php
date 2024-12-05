@@ -771,7 +771,7 @@ class ZoomController extends Controller
 
           $insert = OmpTransactionModel::insert($trn_data);
 
-          // Delete recording from Zoom account after download in s3 
+          // Delete recording from Zoom account after moving to s3 
           $recording_id = $value['id'];
           $meetingUUID = urlencode($value['meeting_id']);
 
