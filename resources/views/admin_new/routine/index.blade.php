@@ -47,6 +47,18 @@ a.fc-event-success {
 .fc-timegrid-event-short .fc-event-main-frame {
     flex-direction: column;
 }
+.fc-timegrid-axis-cushion.fc-scrollgrid-shrink-cushion.fc-scrollgrid-sync-inner {
+    visibility: hidden;
+}
+
+.fc-timegrid-axis-cushion.fc-scrollgrid-shrink-cushion.fc-scrollgrid-sync-inner::after {
+    content: "All-Day";
+    visibility: visible;
+}
+.fc .fc-timegrid-axis-cushion {
+    flex-shrink: 0;
+    max-width: none;
+}
   </style>
 @endsection
 
