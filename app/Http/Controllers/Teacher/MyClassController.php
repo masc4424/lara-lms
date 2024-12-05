@@ -335,55 +335,139 @@ class MyClassController extends Controller
             return $btn;
           })
 
+          // ->addColumn('action', function($row) {
+          //   $current_time = str_replace(':','',date("H:i:s"));
+          //   $start_time = str_replace(':','',$row->start_time);
+          //   $end_time = str_replace(':','',$row->end_time);
+
+          //   // if($row->routine_type == 'on')
+          //   // {
+              
+          //   //   $btn = '<div class="d-inline-block">
+          //   //       <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+          //   //         <div class="dropdown-menu dropdown-menu-end m-0">';
+                    
+          //   //         if($row->is_conducted == 'y'){
+          //   //           if($row->recording != null){
+          //   //             $btn .= '<a href="'.route("teacher.myclass.completed.play_recording", $row->routine_id).'" class="dropdown-item change-status" data-id="" >Play Recording</a>';
+
+          //   //             $btn .= '<a href="javascript:void(0)" class="dropdown-item form-open" data-action="'.route('teacher.myclass.completed.upload_recording', $row->routine_id).'" data-title="'.$row->title.'">Re-Upload Recording</a>';                        
+
+          //   //           } else {
+          //   //             $btn .= '<a href="javascript:void(0)" class="dropdown-item form-open" data-action="'.route('teacher.myclass.completed.upload_recording', $row->routine_id).'" data-title="'.$row->title.'">Upload Recording</a>';
+          //   //           }
+
+
+          //   //           $btn .= '<a href="'.route("teacher.attandance", $row->routine_id).'" class="dropdown-item " >Edit Attendance</a>';
+
+          //   //           $btn .= '<a href="'.route("teacher.myclass.completed.attendance_log", $row->routine_id).'" class="dropdown-item " >Attendance Log</a>';
+
+                      
+          //   //         } else {                      
+          //   //           $btn .= '<a href="javascript:void(0);" class="dropdown-item change-status" data-id="" >--</a>';
+          //   //         }                    
+
+          //   //       $btn .= '</div>
+          //   //     </div>';                 
+          //   // }
+          //   if($row->routine_type == 'on') {
+          //     $btn = '<div class="d-inline-block">';
+          
+          //     // Check if recording exists and display the video icon
+          //     if($row->is_conducted == 'y' && $row->recording != null) {
+          //         $btn .= '<a href="' . route("teacher.myclass.completed.play_recording", $row->routine_id) . '" class="btn btn-sm btn-icon text-primary" title="Play Recording">
+          //                   <svg xmlns="http://www.w3.org/2000/svg" height="60" width="60" viewBox="0 0 24 24" fill="currentColor">
+          //                     <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"/>
+          //                   </svg>                           
+          //                 </a>';
+          //     }
+          
+          //     $btn .= '<a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false">
+          //                 <i class="text-primary ti ti-dots-vertical"></i>
+          //              </a>
+          //              <div class="dropdown-menu dropdown-menu-end m-0">';
+              
+          //     if($row->is_conducted == 'y') {
+          //         if($row->recording != null) {
+          //             $btn .= '<a href="javascript:void(0)" class="dropdown-item form-open" data-action="' . route('teacher.myclass.completed.upload_recording', $row->routine_id) . '" data-title="' . $row->title . '">Re-Upload Recording</a>';
+          //         } else {
+          //             $btn .= '<a href="javascript:void(0)" class="dropdown-item form-open" data-action="' . route('teacher.myclass.completed.upload_recording', $row->routine_id) . '" data-title="' . $row->title . '">Upload Recording</a>';
+          //         }
+          
+          //         $btn .= '<a href="' . route("teacher.attandance", $row->routine_id) . '" class="dropdown-item">Edit Attendance</a>';
+          //         $btn .= '<a href="' . route("teacher.myclass.completed.attendance_log", $row->routine_id) . '" class="dropdown-item">Attendance Log</a>';
+          //     } else {
+          //         $btn .= '<a href="javascript:void(0);" class="dropdown-item change-status" data-id="">--</a>';
+          //     }
+          
+          //     $btn .= '</div>
+          //         </div>';
+          //   }
+          
+          //   else 
+          //   {
+          //     $btn = '<div class="d-inline-block">
+          //           <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow " data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+          //           <div class="dropdown-menu dropdown-menu-end m-0">
+          //           <a href="'.route("teacher.attandance", $row->routine_id).'" class="dropdown-item">Edit Attendance</a>
+
+          //           <a href="javascript:void(0)" class="dropdown-item form-open" data-action="'.route('teacher.myclass.scheduled.view_location', $row->routine_header_id).'" data-title="'.$row->title.'">View Location</a>
+
+          //           </div>
+          //         </div>';
+          //   }           
+          //   return $btn;
+          // })
+
           ->addColumn('action', function($row) {
             $current_time = str_replace(':','',date("H:i:s"));
             $start_time = str_replace(':','',$row->start_time);
             $end_time = str_replace(':','',$row->end_time);
-
-            if($row->routine_type == 'on')
-            {
-              
-              $btn = '<div class="d-inline-block">
-                  <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
-                    <div class="dropdown-menu dropdown-menu-end m-0">';
-                    
-                    if($row->is_conducted == 'y'){
-                      if($row->recording != null){
-                        $btn .= '<a href="'.route("teacher.myclass.completed.play_recording", $row->routine_id).'" class="dropdown-item change-status" data-id="" >Play Recording</a>';
-
-                        $btn .= '<a href="javascript:void(0)" class="dropdown-item form-open" data-action="'.route('teacher.myclass.completed.upload_recording', $row->routine_id).'" data-title="'.$row->title.'">Re-Upload Recording</a>';                        
-
-                      } else {
-                        $btn .= '<a href="javascript:void(0)" class="dropdown-item form-open" data-action="'.route('teacher.myclass.completed.upload_recording', $row->routine_id).'" data-title="'.$row->title.'">Upload Recording</a>';
-                      }
-
-
-                      $btn .= '<a href="'.route("teacher.attandance", $row->routine_id).'" class="dropdown-item " >Edit Attendance</a>';
-
-                      $btn .= '<a href="'.route("teacher.myclass.completed.attendance_log", $row->routine_id).'" class="dropdown-item " >Attendance Log</a>';
-
-                      
-                    } else {                      
-                      $btn .= '<a href="javascript:void(0);" class="dropdown-item change-status" data-id="" >--</a>';
-                    }                    
-
-                  $btn .= '</div>
-                </div>';                 
+            $btn = '<div class="d-inline-block">';
+            
+            if ($row->routine_type == 'on') {
+                if ($row->is_conducted == 'y' && $row->recording != null) {
+                    $btn .= '<a href="' . route("teacher.myclass.completed.play_recording", $row->routine_id) . '" class="btn btn-sm btn-icon text-primary" title="Play Recording">
+                                <i class="fas fa-play-circle fa-2x"></i>
+                             </a>';
+                }
+                elseif ($row->is_conducted == 'y' && $row->recording == null) {
+                    $btn .= '<a href="javascript:void(0)" class="btn btn-sm btn-icon text-primary" title="Upload Recording" data-action="' . route('teacher.myclass.completed.upload_recording', $row->routine_id) . '" data-title="' . $row->title . '">
+                                <i class="fa-solid fa-circle-arrow-up fa-2x"></i>
+                             </a>';
+                }
+        
+                $btn .= '<a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="text-primary ti ti-dots-vertical"></i>
+                         </a>
+                         <div class="dropdown-menu dropdown-menu-end m-0">';
+                
+                if ($row->is_conducted == 'y') {
+                    $btn .= '<a href="javascript:void(0)" class="dropdown-item form-open" data-action="' . route('teacher.myclass.completed.upload_recording', $row->routine_id) . '" data-title="' . $row->title . '">Upload/Re-Upload Recording</a>';
+                    $btn .= '<a href="' . route("teacher.attandance", $row->routine_id) . '" class="dropdown-item">Edit Attendance</a>';
+                    $btn .= '<a href="' . route("teacher.myclass.completed.attendance_log", $row->routine_id) . '" class="dropdown-item">Attendance Log</a>';
+                } else {
+                    $btn .= '<a href="javascript:void(0);" class="dropdown-item change-status" data-id="">--</a>';
+                }
+        
+                $btn .= '</div>';
+            } else {
+                $btn .= '<a href="javascript:void(0)" class="btn btn-sm btn-icon text-primary" title="View Location" data-action="' . route('teacher.myclass.scheduled.view_location', $row->routine_header_id) . '" data-title="' . $row->title . '">
+                            <i class="fa-solid fa-location-dot fa-2x"></i>
+                         </a>';
+        
+                $btn .= '<a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="text-primary ti ti-dots-vertical"></i>
+                         </a>
+                         <div class="dropdown-menu dropdown-menu-end m-0">
+                             <a href="' . route("teacher.attandance", $row->routine_id) . '" class="dropdown-item">Edit Attendance</a>
+                         </div>';
             }
-            else 
-            {
-              $btn = '<div class="d-inline-block">
-                    <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow " data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
-                    <div class="dropdown-menu dropdown-menu-end m-0">
-                    <a href="'.route("teacher.attandance", $row->routine_id).'" class="dropdown-item">Edit Attendance</a>
-
-                    <a href="javascript:void(0)" class="dropdown-item form-open" data-action="'.route('teacher.myclass.scheduled.view_location', $row->routine_header_id).'" data-title="'.$row->title.'">View Location</a>
-
-                    </div>
-                  </div>';
-            }           
+        
+            $btn .= '</div>';
             return $btn;
-          })
+        })
+        
 
           ->addColumn('time', function($row) {
 
