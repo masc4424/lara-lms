@@ -47,7 +47,7 @@ class RoutineModel extends Model
                       ->where('routine.is_active','y')
                       ->where('routine_head.is_deleted','n'); 
       }
-      else if($user_type=='t')
+      else
       {
         $classes =  DB::table('adm_tran_routine as routine')
                       ->join('adm_tran_routine_header as routine_head','routine.routine_header_id','routine_head.routine_header_id')
