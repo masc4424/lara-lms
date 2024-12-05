@@ -7,58 +7,16 @@
 @section('title', __('adminstaticword.Routine'))
 @section('stylesheets')
 <link rel="stylesheet" href='{{asset(theme."assets/vendor/css/pages/app-calendar.css")}}' />
-<style>.fc-disabled-day {
+<style>
+  .fc-disabled-day {
 	background: #e4dddd;
 	opacity: .6;
 }
 
 
 
-a.fc-event-primary {
-    padding-right: 0px !important;
-    padding-left: 0px !important;
-}
-.fc-event-main {
-    padding: 1px 0 0px 3px !important;
-}
-.fc-event-title.fc-sticky {
-    font-size: 10px !important;
-}
-.fc-event-instructor.fc-sticky {
-  font-size: 10px !important;
-}
-.fc-event-time {
-    line-height: 9px;
-}
-.fc-event-title-container {
-    line-height: 9px;
-}
-.fc-event-title,.fc-event-instructor {
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    max-width: 70px;
-    padding-bottom: 5px;
-}
 
-a.fc-event-success {
-    min-height: 46px;
-}
-.fc-timegrid-event-short .fc-event-main-frame {
-    flex-direction: column;
-}
-.fc-timegrid-axis-cushion.fc-scrollgrid-shrink-cushion.fc-scrollgrid-sync-inner {
-    visibility: hidden;
-}
 
-.fc-timegrid-axis-cushion.fc-scrollgrid-shrink-cushion.fc-scrollgrid-sync-inner::after {
-    content: "All-Day";
-    visibility: visible;
-}
-.fc .fc-timegrid-axis-cushion {
-    flex-shrink: 0;
-    max-width: none;
-}
   </style>
 @endsection
 
