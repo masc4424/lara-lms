@@ -4,7 +4,7 @@
   <a href="javascript:void(0);" class="text-black">Routine Management</a>
 </li>
 @endsection
-@section('title','Routine Schedule')
+@section('title','Routine')
 @section('body')
 
 @if(Session::has('success'))
@@ -29,11 +29,11 @@
 <div class="row">
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
-      <h5 class="card-header">Routine {{__('adminstaticword.Schedule')}}</h5>
+      <h5 class="card-header">Routine</h5>
 
       @if(permissionCheck(['route_schedule.create']))
       <a href="{{route('routine.create')}}" class="btn btn-primary waves-effect waves-light" >
-        <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.Schedule") }}
+        <i class="ti ti-plus me-1"></i>Create Routine
       </a>
       @endif
       
@@ -76,7 +76,7 @@
               <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-next-id="course_id" data-next-url="{{route('ajax.course_by_programterm_user')}}" data-next-value="" data-allow-clear="true" data-placeholder="All Terms">
                 <option value="">All Terms</option>
                 @foreach($term_list as $value)
-                  <option value="{{$value->term_id}}">{{$value->term_name}}</option>
+                  <option value="{{$value->term_id}}" @if($value->term_id == $lest_term_id) selected @endif>{{$value->term_name}} @if($value->is_admission=='y') - Current @endif</option>
                 @endforeach
               </select>
             </div>
@@ -108,6 +108,10 @@
   </div>
 </div>
 
+<div class="d-flex">
+  <i class="fa fa-info-circle"> </i>
+  <p class="px-1" style="font-size: 12px;">Routine titles are automatically generated after course name</p>
+</div>
 
 <div class="card">
   <div class="card-datatable table-responsive" data-ajax-url="{{route('routine.route_schedule')}}" data-page="{{__('adminstaticword.Routine')}} {{__('adminstaticword.Schedule')}}">
@@ -117,7 +121,7 @@
           <th>{{ __('adminstaticword.SlNo') }}</th>
           <th>{{ __('adminstaticword.Term') }} {{ __('adminstaticword.Title') }}</th>
           <th>{{ __('adminstaticword.Semester') }}</th>
-          <th>{{ __('adminstaticword.Course') }}</th>
+          <th>{{ __('adminstaticword.Title') }}</th>
         
           <th>{{ __('adminstaticword.Time')}}</th>
           <th>{{ __('adminstaticword.Date_from')}}</th>

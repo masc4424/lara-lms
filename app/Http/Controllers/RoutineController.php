@@ -638,26 +638,59 @@ class RoutineController extends Controller
          // }
       return DataTables::of($shedule_list)
             ->addIndexColumn()
+            // ->addColumn('teacher', function($row){
+            //   if((isset($row->teacher_image)) && ($row->teacher_image != "") && (ImageHelper::file_exists_check('profile_img/'.$row->teacher_image))) {
+            //     $image_path = '<img src="'.AWS_PATH_SHOW.'/profile_img/'.$row->teacher_image.'" alt="Avatar" class="rounded-circle">';
+            //   } else {
+            //     $shortname = strtoupper(substr($row->teacher, 0, 1));
+            //     $image_path = default_user_profile_image($shortname,"rounded-circle pull-up");
+            //   }  
+            //   $btn = '<div class="d-flex justify-content-start align-items-center user-name">
+            //             <div class="avatar-wrapper">
+            //               <div class="avatar me-2">
+            //                 '.$image_path.'
+            //               </div>
+            //             </div>
+            //             <div class="d-flex flex-column">
+            //               <span class="emp_name text-truncate">'.$row->teacher.'</span>
+            //               <small class="emp_post text-truncate text-muted">'.$row->teacher_section.'</small>
+            //             </div>
+            //           </div>';
+            // return $btn;
+            // })
             ->addColumn('teacher', function($row){
+              // Check for teacher image
               if((isset($row->teacher_image)) && ($row->teacher_image != "") && (ImageHelper::file_exists_check('profile_img/'.$row->teacher_image))) {
-                $image_path = '<img src="'.AWS_PATH_SHOW.'/profile_img/'.$row->teacher_image.'" alt="Avatar" class="rounded-circle">';
+                  $image_path = '<img src="'.AWS_PATH_SHOW.'/profile_img/'.$row->teacher_image.'" alt="Avatar" class="rounded-circle">';
               } else {
-                $shortname = strtoupper(substr($row->teacher, 0, 1));
-                $image_path = default_user_profile_image($shortname,"rounded-circle pull-up");
+                  $shortname = strtoupper(substr($row->teacher, 0, 1));
+                  $image_path = default_user_profile_image($shortname,"rounded-circle pull-up");
               }  
+              
+              // Truncate section name to 25 characters
+              $section_name = $row->teacher_section;
+              $truncated_section_name = strlen($section_name) > 25 ? substr($section_name, 0, 25) . '...' : $section_name;
+              
+              // Create the tooltip HTML
+              $tooltip = 'data-bs-toggle="tooltip" title="' . e($section_name) . '"';
+          
+              // Construct the teacher and section display with the tooltip
               $btn = '<div class="d-flex justify-content-start align-items-center user-name">
-                        <div class="avatar-wrapper">
-                          <div class="avatar me-2">
-                            '.$image_path.'
+                          <div class="avatar-wrapper">
+                              <div class="avatar me-2">
+                                  '.$image_path.'
+                              </div>
                           </div>
-                        </div>
-                        <div class="d-flex flex-column">
-                          <span class="emp_name text-truncate">'.$row->teacher.'</span>
-                          <small class="emp_post text-truncate text-muted">'.$row->teacher_section.'</small>
-                        </div>
+                          <div class="d-flex flex-column">
+                              <span class="emp_name text-truncate">'.$row->teacher.'</span>
+                              <small class="emp_post text-truncate text-muted" '.$tooltip.'>'.$truncated_section_name.'</small>
+                          </div>
                       </div>';
-            return $btn;
-            })
+          
+              return $btn;
+          })
+          
+          
             ->addColumn('action', function($row){
                 $btn = '<div class="d-inline-block">
                         <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
@@ -700,6 +733,7 @@ class RoutineController extends Controller
         $this->data['sections'] = SectionModel::getClientSection();
         $this->data['AWS_PATH_SHOW'] = $AWS_PATH_SHOW;
         $this->data['AWS_PATH'] = $AWS_PATH;
+        $this->data['lest_term_id']=$lest_term_id = Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->orderBy('ordering_key','ASC')->count() ? Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->orderBy('ordering_key','ASC')->first()->term_id : -1;
 
 
         $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
