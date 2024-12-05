@@ -8,9 +8,9 @@ $(function () {
   if (dt_ajax_table.length) {
     var config = {
       url: ajaxUrl,
-      language: {
-        searchPlaceholder: "Search "+page.toLowerCase()+" here",
-      },
+      // language: {
+      //   searchPlaceholder: "Search "+page.toLowerCase()+" here",
+      // },
       columns: [
         {data: 'university_program_id', width: '10%'},
         {data: 'name', name: 'name', width: '25%'},

@@ -218,7 +218,7 @@ class UserController extends Controller
       $this->data['ajaxUrlAccountRole'] = "";
       $this->data['accounts'] = AcademicStructModel::get_structures(Auth::user()->client_id);
 
-      return view(view_admin.'.user.index',$this->data);
+      return view(theme_admin.'.user.index',$this->data);
     }
   }
 
@@ -298,7 +298,7 @@ class UserController extends Controller
           return datatables()->of($users)->make(true);
     }
     $title = Ucfirst($user_type).' Pending Requests';
-    return view(view_admin . '.user.user_pending_request', compact('title','user_type'));
+    return view(theme_admin . '.user.user_pending_request', compact('title','user_type'));
   }
     
 
@@ -438,7 +438,7 @@ class UserController extends Controller
       $this->data['ajaxUrlAccountRole'] = "";
       $this->data['is_edit'] = "n";
       $this->data['gender_list'] = GenderModel::getClientGender();
-      return view(view_admin.'.user.form',$this->data);
+      return view(theme_admin.'.user.form',$this->data);
     }
     //return view('admin.user.adduser')->with(['cities' => $this->data['cities'], 'states' => $this->data['states'], 'countries' => $this->data['countries'],'role'=> $this->data['role']]);
   }
@@ -606,7 +606,7 @@ class UserController extends Controller
       $this->data['availability'] = ['Permanent','Contractual','Remuneration'];
       $this->data['gender_list'] = GenderModel::getClientGender();
 
-      return view(view_admin.'.user.form',$this->data);
+      return view(theme_admin.'.user.form',$this->data);
       //return view('admin.user.edit',$this->data);
     }
   }
@@ -667,8 +667,8 @@ class UserController extends Controller
       $this->data['required_role'] = ($this->data['row']->user_type == 'op') ? true : false;
       $this->data['ajaxUrlAccountRole'] = route('user.assignedRoleAjax', $id);
       $this->data['account_role_url'] = route('user.assignNewRole', $id);
-      $this->data['profile_leftbar'] = view(view_admin.'.user.user_profile_leftbar', $this->data)->render();
-      return view(view_admin.'.user.profile',$this->data);
+      $this->data['profile_leftbar'] = view(theme_admin.'.user.user_profile_leftbar', $this->data)->render();
+      return view(theme_admin.'.user.profile',$this->data);
     }
 
     /**
@@ -748,8 +748,8 @@ class UserController extends Controller
       $this->data['is_student'] = false;
       $this->data['required_role'] = ($this->data['row']->user_type == 'op') ? true : false;
       $this->data['ajaxUrlAccountRole'] = "";
-      $this->data['profile_leftbar'] = view(view_admin.'.user.user_profile_leftbar', $this->data)->render();
-      return view(view_admin.'.user.security',$this->data);
+      $this->data['profile_leftbar'] = view(theme_admin.'.user.user_profile_leftbar', $this->data)->render();
+      return view(theme_admin.'.user.security',$this->data);
       }
     }
 
@@ -1160,7 +1160,7 @@ class UserController extends Controller
       $this->data['parent_title'] = __('adminstaticword.Admin');
       $this->data['route_list'] = route('user.my_profile');
       $this->data['ajaxUrlAccountRole'] = "";
-      $this->data['profile_leftbar'] = view(view_admin.'.user.profile_leftbar', $this->data)->render();
+      $this->data['profile_leftbar'] = view(theme_admin.'.user.profile_leftbar', $this->data)->render();
       return view(view_admin.'.user.my_profile',$this->data);
     }
   }
@@ -1261,7 +1261,7 @@ class UserController extends Controller
         $this->data['route_list'] = route('user.my_profile');
         $this->data['parent_title'] = __('adminstaticword.Admin');
         $this->data['ajaxUrlAccountRole'] = "";
-        $this->data['profile_leftbar'] = view(view_admin.'.user.profile_leftbar', $this->data)->render();
+        $this->data['profile_leftbar'] = view(theme_admin.'.user.profile_leftbar', $this->data)->render();
         return view(view_admin.'.user.my_security',$this->data);
 
       }
@@ -1386,7 +1386,7 @@ class UserController extends Controller
       $this->data['user_id'] = $id;
       $this->data['role'] = RoleModel::getClientRole(Auth::User()->client_id,null,null,'y');
       $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
-      $formHtml = view(view_admin.'.user.role_assign_form', $this->data)->render();
+      $formHtml = view(theme_admin.'.user.role_assign_form', $this->data)->render();
       return \Response::json(['html'=>$formHtml, 'action'=>route('adminteacher.assignNewRole',$id)]);
     }
   }
@@ -1487,7 +1487,7 @@ class UserController extends Controller
       $this->data['academic_structure'] = AcademicStructModel::get_structures(Auth::User()->client_id, $this->data['row']->academic_group_id);
       
       //dd($this->data['role']);
-      $formHtml = view(view_admin.'.user.role_assign_form', $this->data)->render();
+      $formHtml = view(theme_admin.'.user.role_assign_form', $this->data)->render();
       return \Response::json(['html'=>$formHtml, 'action'=>route('adminteacher.assignedRoleUpdate',[$id,$user_id])]);
 
     }
@@ -1818,8 +1818,8 @@ class UserController extends Controller
         $this->data['parent_title'] = __('adminstaticword.Admin');
         $this->data['ajaxUrlAccountRole'] = "";
         $this->data['account_change_url'] = route('user.switchRoleAccount');
-        $this->data['profile_leftbar'] = view(view_admin.'.user.profile_leftbar', $this->data)->render();
-        return view(view_admin.'.user.switch_role_account',$this->data);
+        $this->data['profile_leftbar'] = view(theme_admin.'.user.profile_leftbar', $this->data)->render();
+        return view(theme_admin.'.user.switch_role_account',$this->data);
 
       }
     }
