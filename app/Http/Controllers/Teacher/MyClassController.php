@@ -462,9 +462,15 @@ class MyClassController extends Controller
           })
 
           ->addColumn('status', function($row){
-           $btn = '<span class="badge bg-label-success me-1">Completed</span>';
+            if ($row->is_conducted == 'y') {
+                $btn = '<span class="badge bg-label-success me-1">Completed</span>';
+            } elseif ($row->is_conducted == 'n') {
+                $btn = '<span class="badge bg-label-warning me-1">Skipped</span>';
+            } else {
+                $btn = '<span class="badge bg-label-secondary me-1">Unknown</span>';
+            }
             return $btn;
-          })
+        })
 
           // ->addColumn('action', function($row) {
           //   $current_time = str_replace(':','',date("H:i:s"));
