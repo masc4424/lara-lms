@@ -108,7 +108,7 @@ $(function () {
       term_id: $('#term_id').val(),
       program_id: $('#program_id').val(),
       course_id: $('#course_id').val(),
-    
+      teacher_id: $('#teacher').val(),
       datatable:true
     };
     loadDT(dt_ajax_table, config);
