@@ -99,10 +99,11 @@
         <tr>
           <th>{{ __('adminstaticword.Term') }} {{ __('adminstaticword.id') }}</th>
           <th>{{ __('adminstaticword.Term') }} {{ __('adminstaticword.Title') }}</th>
+          <th>{{ __('adminstaticword.start_date') }}</th>
           <th>{{ __('adminstaticword.ExpiresOn') }}</th>
           <th>{{ __('adminstaticword.Type') }}</th>
-          <th>{{ __('adminstaticword.Registration') }} {{ __('adminstaticword.Status') }}</th>
-          <th>{{ __('adminstaticword.Term') }} {{ __('adminstaticword.Status') }}</th>
+          <th>{{ __('adminstaticword.Registration') }}</th>
+          <th>{{ __('adminstaticword.Term') }}</th>
           <th class="text-center">{{ __('adminstaticword.Action') }}</th>
         </tr>
       </thead>

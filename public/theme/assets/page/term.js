@@ -12,12 +12,13 @@ $(function () {
       },
       columns: [
         // {data: 'term_id', name: 'term_id', width: '5%'},
-        {data: 'term_serial_id', name: 'term_serial_id', width: '13%'},
-        {data: 'term_name', name: 'term_name', width: '20%'},
-        {data: 'expires_on', name: 'expires_on', width: '15%'},
-        {data: 'semester_type', name: 'semester_type', width: '10%'},
+        {data: 'term_serial_id', name: 'term_serial_id', width: '10%'},
+        {data: 'term_name', name: 'term_name', width: '30%'},
+        {data: 'start_date', name: 'start_date', width: '25%'},
+        {data: 'expires_on', name: 'expires_on', width: '20%'},
+        {data: 'semester_type', name: 'semester_type', width: '15%'},
         {data: 'is_admission', name: 'is_admission', width: '20%'},
-        {data: 'is_active', name: 'is_active', width: '15%'},
+        {data: 'is_active', name: 'is_active', width: '20%'},
 
         {data: 'action', name: 'action', width: '20%', orderable: false, searchable: false, className: "text-center"}
       ],
@@ -37,7 +38,7 @@ $(function () {
         // },
 
         {
-          targets: 4,
+          targets: 5,
           render: function (data, type, full, meta) {
             var $status_number = full['is_admission'];
             var $status = {
@@ -54,7 +55,7 @@ $(function () {
         },
 
         {
-          targets: 5,
+          targets: 6,
           render: function (data, type, full, meta) {
             var $status_number = full['is_active'];
             var $status = {
