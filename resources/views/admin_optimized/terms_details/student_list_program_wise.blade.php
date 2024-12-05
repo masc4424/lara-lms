@@ -59,11 +59,11 @@
     @php $key=0; @endphp
     @foreach($semester_wise_courses as $semester_wise_course)
     <div class="card accordion-item @if($key==0) active @endif">
-      <h2 class="accordion-header" id="heading{{$semester_wise_course['semester_id']}}">
-        <button type="button" class="accordion-button text-primary fw-bold @if($key>0) collapsed @endif" data-bs-toggle="collapse" data-bs-target="#semester{{$semester_wise_course['semester_id']}}" aria-expanded="true" aria-controls="semester{{$semester_wise_course['semester_id']}}">
+      <h5 class="accordion-header" id="heading{{$semester_wise_course['semester_id']}}">
+        <button type="button" class="accordion-button fw-bold fs-5 @if($key>0) collapsed @endif" data-bs-toggle="collapse" data-bs-target="#semester{{$semester_wise_course['semester_id']}}" aria-expanded="true" aria-controls="semester{{$semester_wise_course['semester_id']}}">
           {{$semester_wise_course['semester_name']}}
         </button>
-      </h2>
+      </h5>
       <div id="semester{{$semester_wise_course['semester_id']}}" class="accordion-collapse collapse @if($key==0) show @endif" data-bs-parent="#accordionExample">
         <div class="accordion-body px-0">
           <div class="card-datatable table-responsive">
@@ -133,7 +133,7 @@
 @endsection
 @section('scripts')
 <script>
-  var title = "{{__('adminstaticword.student'). ' ' . __('adminstaticword.list') }}";
+  var title = "<h6>{{__('adminstaticword.student'). ' ' . __('adminstaticword.list') }} </h6>";
   var columns = [0,1,2,3,4,5,6,7];
 </script>
 <script src='{{asset(theme."assets/page/student_list_program_wise.js?v=".RELEASE_VERSION)}}'></script>

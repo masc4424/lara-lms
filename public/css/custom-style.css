@@ -1484,28 +1484,8 @@ img {
 	}
 }
 
-.new-comment {
-	width: 100%;
-	input {
-		border: 1px solid var(--c-grey-200);
-		border-radius: 6px;
-		height: 48px;
-		padding: 0 16px;
-		width: 100%;
-		&::placeholder {
-			color: var(--c-grey-300);
-		}
-
-		&:focus {
-			border-color: var(--c-grey-300);
-			outline: 0; // Don't actually do this
-			box-shadow: 0 0 0 4px var(--c-grey-100);
-		}
-	}
-}
-
 .timeline-item-icon {
-	display: flex;
+	  display: flex;
     align-items: center;
     justify-content: center;
     width: 76px;
