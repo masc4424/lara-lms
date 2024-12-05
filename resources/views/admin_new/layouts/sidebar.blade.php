@@ -326,7 +326,7 @@
       <li class="menu-item {{ Nav::isRoute('routine.route_schedule') }}">
         <a href="{{route('routine.route_schedule')}}" class="menu-link">
           <i class="menu-icon tf-icons ti ti-calendar"></i>
-          <div data-i18n="{{ __('adminstaticword.Routine')}} {{ __('adminstaticword.Schedule')}}">{{ __('adminstaticword.Routine')}} {{ __('adminstaticword.Schedule')}}</div>
+          <div data-i18n="{{ __('adminstaticword.Routine')}}">{{ __('adminstaticword.Routine')}}</div>
         </a>
       </li>
       @endif
@@ -335,7 +335,7 @@
       <li class="menu-item {{ Nav::isRoute('routine.index') }}">
         <a href="{{route('routine.index')}}" class="menu-link">
           <i class="menu-icon tf-icons ti ti-calendar"></i>
-          <div data-i18n="{{ __('adminstaticword.Routine') }}">{{ __('adminstaticword.Routine') }}</div>
+          <div data-i18n="{{ __('adminstaticword.Calendar') }}">{{ __('adminstaticword.Calendar') }}</div>
         </a>
       </li>
       @endif
