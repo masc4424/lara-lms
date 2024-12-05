@@ -73,39 +73,82 @@ class MyClassController extends Controller
             return $btn;
           })
 
-          ->addColumn('action', function($row) {
+          // ->addColumn('action', function($row) {
             
+          //   $current_time = str_replace(':','',date("H:i:s"));
+          //   $start_time = str_replace(':','',$row->start_time);
+          //   $end_time = str_replace(':','',$row->end_time);
+
+          //   if($row->routine_type == 'on')
+          //   {
+          //     if(($current_time > $start_time)&&($current_time < $end_time) && $row->date==date('Y-m-d') )
+          //     {
+          //       $btn = '<a href="'.route('teacher.routine.join_online_class',$row->routine_id).'" class="btn btn-danger p-2" data-id="" >Join Now</a>';   
+          //     } 
+          //     else 
+          //     {
+          //       $btn = '<a href="javascript:void(0);" class="btn btn-secondary" data-id="" >Join Now</a>';
+          //     }
+          //     $btn .= '<a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false">
+          //                 <i class="text-primary ti ti-dots-vertical"></i>
+          //              </a>
+          //              <div class="dropdown-menu dropdown-menu-end m-0">';
+                  
+          //     $btn .= '<a href="' . route("teacher.attandance", $row->routine_id) . '" class="dropdown-item">Edit Attendance</a>';
+          //   } 
+          //   else 
+          //   {
+          //     // $btn = '<a href="javascript:void(0)" class="btn btn-primary form-open p-2" data-action="'.route('teacher.myclass.scheduled.view_location', $row->routine_header_id).'" data-title="'.$row->title.'">View Location</a>';
+
+          //     $btn = '<div class="d-inline-block">
+          //           <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow " data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+          //           <div class="dropdown-menu dropdown-menu-end m-0">
+          //           <a href="'.route("teacher.attandance", $row->routine_id).'" class="dropdown-item">Edit Attendance</a>
+
+          //           <a href="javascript:void(0)" class="dropdown-item form-open" data-action="'.route('teacher.myclass.scheduled.view_location', $row->routine_header_id).'" data-title="'.$row->title.'">View Location</a>
+
+          //           </div>
+          //         </div>';
+          //   }
+          //   return $btn;
+          // })
+
+          ->addColumn('action', function($row) {
             $current_time = str_replace(':','',date("H:i:s"));
             $start_time = str_replace(':','',$row->start_time);
             $end_time = str_replace(':','',$row->end_time);
-
-            if($row->routine_type == 'on')
-            {
-              if(($current_time > $start_time)&&($current_time < $end_time) && $row->date==date('Y-m-d') )
-              {
-                $btn = '<a href="'.route('teacher.routine.join_online_class',$row->routine_id).'" class="btn btn-danger p-2" data-id="" >Join Now</a>';   
-              } 
-              else 
-              {
-                $btn = '<a href="javascript:void(0);" class="btn btn-secondary" data-id="" >Join Now</a>';
-              }
-            } 
-            else 
-            {
-              // $btn = '<a href="javascript:void(0)" class="btn btn-primary form-open p-2" data-action="'.route('teacher.myclass.scheduled.view_location', $row->routine_header_id).'" data-title="'.$row->title.'">View Location</a>';
-
-              $btn = '<div class="d-inline-block">
-                    <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow " data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
-                    <div class="dropdown-menu dropdown-menu-end m-0">
-                    <a href="'.route("teacher.attandance", $row->routine_id).'" class="dropdown-item">Edit Attendance</a>
-
-                    <a href="javascript:void(0)" class="dropdown-item form-open" data-action="'.route('teacher.myclass.scheduled.view_location', $row->routine_header_id).'" data-title="'.$row->title.'">View Location</a>
-
-                    </div>
-                  </div>';
+        
+            $btn = '<div class="d-flex align-items-center">';
+        
+            if ($row->routine_type == 'on') {
+                if (($current_time > $start_time) && ($current_time < $end_time) && $row->date == date('Y-m-d')) {
+                    $btn .= '<a href="' . route('teacher.routine.join_online_class', $row->routine_id) . '" class="btn btn-danger p-2 me-2" data-id="">Join Now</a>';
+                } else {
+                    $btn .= '<a href="javascript:void(0);" class="btn btn-secondary me-2" data-id="">Join Now</a>';
+                }
+        
+                $btn .= '<a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="text-primary ti ti-dots-vertical"></i>
+                         </a>
+                         <div class="dropdown-menu dropdown-menu-end m-0">
+                            <a href="' . route("teacher.attandance", $row->routine_id) . '" class="dropdown-item">Edit Attendance</a>';
+            } else {
+                $btn .= '<div class="d-inline-block">
+                            <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="text-primary ti ti-dots-vertical"></i>
+                            </a>
+                            <div class="dropdown-menu dropdown-menu-end m-0">
+                                <a href="' . route("teacher.attandance", $row->routine_id) . '" class="dropdown-item">Edit Attendance</a>
+                                <a href="javascript:void(0)" class="dropdown-item form-open" data-action="' . route('teacher.myclass.scheduled.view_location', $row->routine_header_id) . '" data-title="' . $row->title . '">View Location</a>
+                            </div>
+                          </div>';
             }
+        
+            $btn .= '</div>';
+        
             return $btn;
-          })
+        })
+        
 
           ->addColumn('time', function($row) {
             $btn = '<div>'.date("h:i A", strtotime($row->start_time)).'</div>';
