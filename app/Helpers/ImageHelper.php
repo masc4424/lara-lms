@@ -37,8 +37,6 @@ class ImageHelper
       $location = public_path('lms_media').'/'.$folder.'/';
       $file->move($location,$filename);
     }
-
-    dd($filename);
     return $filename;
   }
 
