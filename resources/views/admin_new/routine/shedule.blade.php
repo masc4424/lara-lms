@@ -76,7 +76,7 @@
               <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-next-id="course_id" data-next-url="{{route('ajax.course_by_programterm_user')}}" data-next-value="" data-allow-clear="true" data-placeholder="All Terms">
                 <option value="">All Terms</option>
                 @foreach($term_list as $value)
-                  <option value="{{$value->term_id}}" @if($value->term_id == $lest_term_id) selected @endif>{{$value->term_name}} @if($value->is_admission=='y') - Current @endif</option>
+                  <option value="{{$value->term_id}}">{{$value->term_name}}</option>
                 @endforeach
               </select>
             </div>
@@ -95,6 +95,19 @@
                 <option value="">All Courses</option>
               </select>
             </div>
+
+            <div class="col-md-3 mb-3">
+              <div class="form-group">
+                  <select id="teacher" name="teacher" class="form-select select2" data-allow-clear="true" data-placeholder="All Teachers">
+                      <option value="">Teacher</option>
+                      @foreach($teachers as $teacher)
+                      <option value="{{ $teacher->id }}">{{ $teacher->full_name }}</option>
+                      @endforeach
+                  </select>
+              </div>
+            </div>
+
+
           </div>
           <div class="justify-content-center mt-3 text-center">
             <a href="" class="btn btn-label-primary waves-effect">
