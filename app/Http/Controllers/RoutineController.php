@@ -341,7 +341,6 @@ class RoutineController extends Controller
     }
 
     $this->data['lest_term_id']=$lest_term_id = Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->orderBy('ordering_key','DESC')->count() ? Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->orderBy('ordering_key','DESC')->first()->term_id : -1;
-    
     $this->data['title'] = __('adminstaticword.New').' '.__('adminstaticword.Routine');
     $this->data['parent_title'] = __('adminstaticword.Routine');
     $this->data['route_list'] = route('routine.index');
@@ -610,6 +609,11 @@ class RoutineController extends Controller
           {
             $shedule_list =$shedule_list->where('c.id',$request->course_id);
           }
+          if ($request->teacher_id) {
+            $shedule_list = $shedule_list->where('users.id', $request->teacher_id);
+          }
+        
+        
 
           $shedule_list =$shedule_list->where('adm_tran_routine_header.client_id',Auth::User()->client_id);
           $shedule_list = $shedule_list->select('adm_tran_routine_header.*', 't.term_name', 'p.name as p_name', 'c.title as c_title', 's.name as s_name', 'users.full_name as teacher', 's.name as teacher_section', 'users.user_img as teacher_image')
@@ -734,6 +738,7 @@ class RoutineController extends Controller
         $this->data['AWS_PATH_SHOW'] = $AWS_PATH_SHOW;
         $this->data['AWS_PATH'] = $AWS_PATH;
         $this->data['lest_term_id']=$lest_term_id = Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->orderBy('ordering_key','ASC')->count() ? Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->orderBy('ordering_key','ASC')->first()->term_id : -1;
+        $this->data['teachers'] = User::getTeacher(Auth::User()->client_id);
 
 
         $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
