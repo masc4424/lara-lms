@@ -505,6 +505,8 @@ $upcoming_task = DB::table('adm_tran_examination as e')
 ->select('e.*', 'ec.configuration_name', 'ec.end_date')
 ->selectRaw('GROUP_CONCAT(c.title, " ;") as title')
 ->groupBy('e.examination_id')
+->skip(0)
+->take(3)
 ->get();
 
     //dd($upcoming_task);
