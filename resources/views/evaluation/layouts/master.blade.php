@@ -97,6 +97,11 @@ $client_info = App\ClientModel::getPerInfo();
           <!-- Navbar -->
           <nav class="align-items-center bg-navbar-theme container-xxl d-flex justify-content-between layout-navbar navbar navbar-detached navbar-expand-xl" id="layout-navbar">
             <div class="app-brand demo">
+              @if(View::hasSection('back_route'))
+              <a href="@yield('back_route')" class="me-2">
+                <span class="ti ti-arrow-left"></span>
+              </a>
+              @endif
               <a href="{{ route('admin.index') }}" class="app-brand-link">
                 <span class="app-brand-logo demo">
                   @if($client_info->logo_2)
@@ -107,11 +112,10 @@ $client_info = App\ClientModel::getPerInfo();
                 </span>
                 <span class="app-brand-img demo menu-text fw-bold w-px-50"><img class="w-100" title="{{ $project_title }}" src="@if($client_info->logo_2) {{ url('lms_media/client_logo/'.$client_info->logo_2) }} @else {{ url('images/logo/'.$gsetting->logo) }} @endif" alt="{{ $project_title }}" /></span>
               </a>
-              <a href="{{ url()->previous() }}" class="btn btn-primary btn-sm ms-3 waves-effect"><i class="fa fa-arrow-left"></i> Back</a>
             </div>
             <div class="navbar-nav-center d-flex align-items-center">
               <div class="border-end">
-                <div class="me-2 ms-2 fw-bold">@yield('examination_name')</div>
+                <div class="me-2 ms-2 fw-bold" data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-original-title="@yield('full_examination_name')">@yield('examination_name')</div>
               </div>
               @if(View::hasSection('exam_method') && trim(View::getSection('exam_method')) === 'off')
               <div class="border-end">
@@ -119,7 +123,7 @@ $client_info = App\ClientModel::getPerInfo();
               </div>
               @endif
               <div class="border-end">
-                <div class="me-2 ms-2 fw-bold">@yield('course_name')</div>
+                <div class="me-2 ms-2 fw-bold" data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-original-title="@yield('full_course_name')">@yield('course_name')</div>
               </div>
               @if(View::hasSection('exam_method') && trim(View::getSection('exam_method')) === 'off')
               <div>

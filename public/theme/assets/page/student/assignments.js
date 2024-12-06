@@ -43,7 +43,7 @@ $(function () {
             var $status = {
               'completed': { title: 'Completed', class: ' bg-label-success pt-2 pb-2' },
               'upcoming': { title: 'Upcoming', class: ' bg-label-primary pt-2 pb-2' },
-              'expired': { title: 'Expired', class: ' bg-label-danger pt-2 pb-2' },
+              'expired': { title: 'Not Attempted', class: ' bg-label-danger pt-2 pb-2' },
               'yet_to_start': { title: 'Yet to start', class: ' bg-label-warning pt-2 pb-2' },
               'resume_exam': { title: 'Resumed Exam', class: ' bg-label-warning pt-2 pb-2' },
             };
