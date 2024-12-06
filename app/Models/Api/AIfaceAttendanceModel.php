@@ -62,7 +62,7 @@ class AIfaceAttendanceModel extends Model
               ->leftjoin('adm_mst_program as p','p.program_id','ps.program_id')
               ->where('aifa.class_id',$routine_id)
               ->whereNotIn('aifa.ext_img_id',$recognizedStudentsIds)
-              ->groupBy('u.id')
+              ->groupBy('aifa.unrecognized')
               ->orderBy('aifa.ext_img_id')
               ->select(
                 DB::raw("u.id as user_id"),
