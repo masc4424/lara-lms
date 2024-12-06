@@ -274,17 +274,7 @@ class RoutineController extends Controller
         $routineInsertId = RoutineHeaderModel::insertGetId($saveData);
         if($routineInsertId)
         {
-          $result = RoutineHeaderModel::conflictCheck($routineInsertId);
-          if($result[0]->is_confict > 0)
-          {
-            $validator = Validator::make($request->all(),[], []);
-              $validator->after(function ($validator){
-              $validator->errors()->add('OMP', 'Your Routine shedule is confict');
-            });
-            if($validator->fails()) {
-              return back()->withErrors($validator)->withInput();
-            }
-          }
+
           if($request->allow_for_all_sections == 'y') {
             $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
             $course_id = $request->course_id;
@@ -306,6 +296,8 @@ class RoutineController extends Controller
             $sections = isset($request->section_id) ?  $request->section_id : [];
           }
           $input_data = [];
+
+          //dd($request->input());
           foreach($sections as $section_id) 
           {
             $input_data[] = array(
@@ -317,6 +309,25 @@ class RoutineController extends Controller
           if($input_data) {
             DB::table('adm_tran_routine_header_section')->insert($input_data);
           }
+
+
+
+
+          $result = RoutineHeaderModel::conflictCheck($routineInsertId);
+
+           //DB::commit();
+          //dd($result);
+          if($result[0]->is_confict > 0)
+          {
+            $validator = Validator::make($request->all(),[], []);
+              $validator->after(function ($validator){
+              $validator->errors()->add('OMP', 'Your Routine shedule is confict');
+            });
+            if($validator->fails()) {
+              return back()->withErrors($validator)->withInput();
+            }
+          }
+
 
 
           $update_sataus = $this->CreateRoutineByInsertId($routineInsertId); 
@@ -332,7 +343,7 @@ class RoutineController extends Controller
         }
       }
       catch(Exception $e) {
-        dd($e);
+     
 
           DB::rollback(); 
           return back();
@@ -365,7 +376,7 @@ class RoutineController extends Controller
           ,routine_categories
           ,program_id
           ,course_id
-          ,section_id
+          
           ,user_id
           ,class_joining_link
           ,location
@@ -384,7 +395,7 @@ class RoutineController extends Controller
       ,t1.routine_categories
       ,t1.program_id
       ,t1.course_id
-      ,t1.section_id
+     
       ,t1.user_id
       ,t1.class_joining_link
       ,t1.location
@@ -402,7 +413,7 @@ class RoutineController extends Controller
           ,t1.routine_categories
           ,t1.program_id
           ,t1.course_id
-          ,t1.section_id
+         
           ,t1.user_id
           ,t1.class_joining_link
           ,t1.location

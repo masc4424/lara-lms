@@ -89,7 +89,7 @@
             <div class="col-md-5">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.Section') }} <span class="text-danger">*</span></label>
-                <select id="section_id" name="section_id" class="form-select filter_multi select2" data-next-id="instructor_id" data-next-url="{{route('ajax.get_teacher_bysections')}}" data-next-value="{{old('instructor_id')}}" data-allow-clear="false" data-placeholder="Select {{ __('adminstaticword.Section') }}" multiple disabled>
+                <select id="section_id" name="section_id[]" class="form-select filter_multi select2" data-next-id="instructor_id" data-next-url="{{route('ajax.get_teacher_bysections')}}" data-next-value="{{old('instructor_id')}}" data-allow-clear="false" data-placeholder="Select {{ __('adminstaticword.Section') }}" multiple disabled>
                   <option value="">{{ __('adminstaticword.Section') }}</option>
                 </select>
               </div>
