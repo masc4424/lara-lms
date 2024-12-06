@@ -48,7 +48,7 @@
 									@if(isset($question_type_level) && $question_type_level->is_numeric_or_single_word == 'n')
 									<textarea name="option[]" id="editor{{$i+2}}" class="form-control text-editor clear_txt height-34" placeholder="Enter option {{$option_number}}" required>{{$question_array->$option}}</textarea>
 									@else
-									<textarea name="option[]" class="form-control only-number clear_txt height-34" placeholder="Enter option {{$option_number}}" required>{{$question_array->$option}}</textarea>
+                  <input name="option[]" id="number{{$i+2}}" type="number" class="form-control clear_txt height-34" step="any" value="{{$question_array->$option}}" placeholder="Enter option {{$option_number}}" />
 									@endif
 									</div>
 								</td>
@@ -62,7 +62,7 @@
 										@if(isset($question_type_level) && $question_type_level->is_numeric_or_single_word == 'n')
 										<textarea name="option[]" id="editor3" class="form-control text-editor clear_txt height-34" placeholder="Enter option 1" required/></textarea> <!-- editor3 -->
 										@else
-										<textarea name="option[]" class="form-control only-number clear_txt height-34" placeholder="Enter option 1" required/></textarea>
+                    <input name="option[]" id="number3" type="number" class="form-control clear_txt height-34" step="any" value="" placeholder="Enter option 1" />
 										@endif
 									</div>
 								</td>

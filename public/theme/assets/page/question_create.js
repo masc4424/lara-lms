@@ -553,7 +553,7 @@ $(function () {
         $('#cke_'+idname).removeClass('form-control is-invalid');
         $('#question_txt-error').remove();
       }
-      $('textarea[name="option[]"]').each(function(index) {
+      $('textarea[name="option[]"],input[name="option[]"]').each(function(index) {
         var optionIndex = Number(index) + 1;
         var idname = $(this).attr('id');
         var errorObject = $(this).closest('.wizerd-input');
