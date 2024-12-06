@@ -775,6 +775,11 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
 
             Route::any('/student_reset_exam/{assign_exam_student_id}','ExamSetupController@student_reset_exam')->name('exam_setup.student_reset_exam');
 
+
+            Route::any('/student_reset_exam_form/{assign_exam_student_id}','ExamSetupController@student_reset_exam_form')->name('exam_setup.student_reset_exam_form');
+
+            
+
             Route::any('/getSssignStudentExamAjax/{id}','ExamSetupController@getSssignStudentExamAjax')->name('exam_setup.getSssignStudentExamAjax');
 
             Route::any('/newSssignStudentExamAjax/{id}','ExamSetupController@newSssignStudentExamAjax')->name('exam_setup.newSssignStudentExamAjax');
@@ -807,6 +812,9 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
             });
 
             Route::any('/result-process/{examination_id}','ExamSetupController@resultProcess')->name('exam_setup.resultProcess');
+
+
+            Route::any('/result-re-process/{examination_id}','ExamSetupController@resultReProcess')->name('exam_setup.resultReProcess');
             
             //Route::any('/publish-exam','ExamSetupController@publishExamAjax')->name('exam_setup.publishExam');
             Route::prefix('publish-exam')->group(function (){
@@ -1238,6 +1246,10 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
             Route::get('edit/meeting/{meetingid}','ZoomController@edit')->name('zoom.edit');
             Route::post('update/meeting/{meetingid}','ZoomController@updatemeeting')->name('zoom.update');
             Route::get('show/meeting/{meetingid}','ZoomController@show')->name('zoom.show');
+
+            Route::any('/fetch-zoom-meeting-details/{routine_id?}', 'ZoomController@fetchZoomMeetingDetails')->name('admin.zoom.fetchZoomMeetingDetails');
+
+
         });
 
         Route::prefix('announcement')->group(function (){

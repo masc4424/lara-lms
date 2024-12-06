@@ -115,6 +115,8 @@ Route::prefix('arivoo')->group(function (){
 		Route::any('changeAnnouncementStatus', 'Api\AnnouncementController@changeAnnouncementStatus');
 
 
+    /* Load Testing */
+    Route::post('loadTest', 'Api\LoadTestController@index');
 	});
 
 });

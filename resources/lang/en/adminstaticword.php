@@ -1468,5 +1468,6 @@ return [
 
 
     'programadmission' => 'Admission For Program ',
+    'myclass' => 'My Classes',
 
 ];

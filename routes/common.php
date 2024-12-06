@@ -511,6 +511,7 @@ use App\Course;
         Route::any('/get-sectionList-by-course','AjaxController@getSectionsListByCourse')->name('ajax.getSectionsListByCourse');
         Route::any('/get-courses-by-program','AjaxController@getCoursesByProgram')->name('ajax.getCoursesByProgram');
         Route::any('/get-teacher-by-course','AjaxController@getTeacherByCourse')->name('ajax.getTeacherByCourse');
+        Route::any('/get-teacher-by-courseId','AjaxController@getTeacherByCourseId')->name('ajax.getTeacherByCourseId');
 
         Route::any('/getUniversityProgramByTerm','AjaxController@getUniversityProgramByTerm')->name('ajax.getUniversityProgramByTerm');
         Route::any('/getUserByRole','AjaxController@getUserByRole')->name('ajax.getUserByRole');
@@ -557,6 +558,7 @@ Route::middleware(['is_active', 'auth'])->group(function () {
     Route::post('/pause-exam', 'OnlineExaminationController@pause_exam')->name('myexams.pauseexam');
     Route::post('/mark-review', 'OnlineExaminationController@mark_review')->name('myexams.markreview');
     Route::post('/upload-answer-file', 'OnlineExaminationController@save_answer_file')->name('myexams.upload_answer_file');
+    Route::post('/remove-answer-file', 'OnlineExaminationController@remove_answer_file')->name('myexams.remove_answer_file');
     Route::get('/get-proctoring-feedback','OnlineExaminationController@proctoring_feedback')->name('myexams.proctoring_feedback');
     Route::get('/end-exam', 'OnlineExaminationController@end_exam')->name('myexams.end');
 

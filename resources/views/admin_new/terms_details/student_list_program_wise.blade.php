@@ -58,7 +58,7 @@
     @foreach($semester_wise_courses as $semester_wise_course)
     <div class="card accordion-item @if($key==0) active @endif">
       <h2 class="accordion-header" id="heading{{$semester_wise_course['semester_id']}}">
-        <button type="button" class="accordion-button @if($key>0) collapsed @endif" data-bs-toggle="collapse" data-bs-target="#semester{{$semester_wise_course['semester_id']}}" aria-expanded="true" aria-controls="semester{{$semester_wise_course['semester_id']}}">
+        <button type="button" class="accordion-button text-primary fw-bold @if($key>0) collapsed @endif" data-bs-toggle="collapse" data-bs-target="#semester{{$semester_wise_course['semester_id']}}" aria-expanded="true" aria-controls="semester{{$semester_wise_course['semester_id']}}">
           {{$semester_wise_course['semester_name']}}
         </button>
       </h2>

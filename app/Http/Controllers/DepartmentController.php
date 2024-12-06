@@ -89,7 +89,7 @@ class DepartmentController extends Controller
       if(!permissionCheck(['department_list', 'All Permission'])){
         return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
       }
-      return view(view_admin.'.department.index');
+      return view(theme_admin.'.department.index');
     }
   }
 
@@ -157,7 +157,7 @@ class DepartmentController extends Controller
 
 
 
-      return view(view_admin.'.department.course_list', $this->data);
+      return view(theme_admin.'.department.course_list', $this->data);
 
   }
 
@@ -253,7 +253,7 @@ class DepartmentController extends Controller
               ->where('is_active', 'y')
               ->get();
 
-        return view(view_admin.'.department.assign_new_course', $this->data);
+        return view(theme_admin.'.department.assign_new_course', $this->data);
       }
       catch(Exception $e)
       {
@@ -333,7 +333,7 @@ class DepartmentController extends Controller
       $this->data['setting'] = Setting::first();
       $this->data['degree_types'] = DegreeTypeModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
       $this->data['specializations'] = SpecializationModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
-      $formHtml = view(view_admin.'.course_program.form', $this->data)->render();;
+      $formHtml = view(theme_admin.'.course_program.form', $this->data)->render();;
       return \Response::json(['html'=>$formHtml, 'action'=>route('courseprogram.create')]);
     }
   }
@@ -404,7 +404,7 @@ class DepartmentController extends Controller
       $this->data['degree_types'] = DegreeTypeModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
       $this->data['specializations'] = SpecializationModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
       $this->data['academic_structure'] = AcademicStructModel::get_structures(Auth::user()->client_id,$this->data['row']->academic_group_id);
-      $formHtml = view(view_admin.'.course_program.form', $this->data)->render();
+      $formHtml = view(theme_admin.'.course_program.form', $this->data)->render();
       return \Response::json(['html'=>$formHtml, 'action'=>route('courseprogram.update',$id)]);
 
 
@@ -511,7 +511,7 @@ class DepartmentController extends Controller
       $this->data['row'] = $course_criteria->first();
       $this->data['program'] = $program;
       $this->data['semester'] = $semester;
-      $formHtml = view(view_admin.'.department.update_course_criteria_form', $this->data)->render();
+      $formHtml = view(theme_admin.'.department.update_course_criteria_form', $this->data)->render();
       return \Response::json(['html'=>$formHtml, 'action'=>route('department.updateCourseCriteria',[$program_id,$semester_id])]);
     }
   }

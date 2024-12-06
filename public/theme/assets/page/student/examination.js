@@ -21,7 +21,7 @@ $(function () {
         {data: 'exam_type', name: 'exam_type'},
         {data: 'schedule', name: 'schedule', width: '20%'},
         {data: 'duration', name: 'duration', width: '20%'},
-        {data: 'total_marks', name: 'total_marks'},
+        {data: 'total_marks', name: 'total_marks', width: '20%'},
         
         {data: 'action', name: 'action', width: '25%', orderable: false, searchable: false, className: "text-center"}
       ],
@@ -54,7 +54,7 @@ $(function () {
             var $status = {
               'completed': { title: 'Completed', class: ' bg-label-success pt-2 pb-2' },
               'upcoming': { title: 'Upcoming', class: ' bg-label-primary pt-2 pb-2' },
-              'expired': { title: 'Expired', class: ' bg-label-danger pt-2 pb-2' },
+              'expired': { title: 'Not Attempted', class: ' bg-label-danger pt-2 pb-2' },
               'yet_to_start': { title: 'Yet to start', class: ' bg-label-warning pt-2 pb-2' },
               'resume_exam': { title: 'Resumed Exam', class: ' bg-label-warning pt-2 pb-2' },
             };

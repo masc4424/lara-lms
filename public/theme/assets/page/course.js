@@ -15,9 +15,9 @@ $(function () {
       },
       columns: [
         // {data: 'id', width: '5%'},
-        {data: 'course_code', name: 'course_code', width: '15%'},
+        {data: 'course_code', name: 'course_code', width: '5%'},
         {data: 'title_link', name: 'title_link', width: '15%'},
-        {data: 'name', name: 'name', width: '15%'},
+        {data: 'name', name: 'name', width: '10%'},
         {data: 'instructors', name: 'instructors', width: '17%'},
         {data: 'is_active', name: 'is_active', width: '12%'},
         {data: 'action', name: 'action', width: '10%', orderable: false, searchable: false, className: "text-center"}

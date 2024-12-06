@@ -164,8 +164,10 @@ class RoutineController extends Controller
           $calendar_event->extendedProps = $array;
         }
         if($calendar_event->routine_categories=='exam') {
+          $calendar_event->downloadRecordingLink = NULL;
           $calendar_event->joinLink = route('myexams.preprocessing',['join-online-exam',$calendar_event->id]);
         } else {
+          $calendar_event->downloadRecordingLink = route('admin.zoom.fetchZoomMeetingDetails', $calendar_event->id);
           $calendar_event->joinLink = route('routine.join_online_class',$calendar_event->id); 
         }
         return $calendar_event;
@@ -338,7 +340,6 @@ class RoutineController extends Controller
     }
 
     $this->data['lest_term_id']=$lest_term_id = Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->orderBy('ordering_key','DESC')->count() ? Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->orderBy('ordering_key','DESC')->first()->term_id : -1;
-    
     $this->data['title'] = __('adminstaticword.New').' '.__('adminstaticword.Routine');
     $this->data['parent_title'] = __('adminstaticword.Routine');
     $this->data['route_list'] = route('routine.index');
@@ -443,7 +444,7 @@ class RoutineController extends Controller
     ->leftJoin('adm_tran_omp_details as od','od.omp_details_id','rh.omp_details_id')
     ->leftJoin('adm_mst_omp as omp','omp.omp_id','od.omp_id')
     ->where('adm_tran_routine.routine_id',$routine_id)
-    ->select('adm_tran_routine.*','od.zoom_account_id','od.zoom_client_id','od.zoom_client_secret','od.omp_id','od.omp_details_id');
+    ->select('adm_tran_routine.*','od.zoom_account_id','od.zoom_client_id','od.zoom_client_secret','od.zoom_user_id','od.omp_id','od.omp_details_id');
     if($routine_details->count())
     {
       $routine_details= $routine_details->first();
@@ -452,7 +453,9 @@ class RoutineController extends Controller
       {
         if($routine_details->online_platform == 3 && !empty($routine_details->class_joining_link))
         {
-          return redirect($routine_details->class_joining_link);
+          $joinLink = $routine_details->class_joining_link."?tk={1234567890}";
+          return redirect($joinLink);
+          //return redirect($routine_details->class_joining_link);
         }
         else if($routine_details->omp_id == 1)
         {
@@ -583,8 +586,9 @@ class RoutineController extends Controller
         $shedule_list = RoutineHeaderModel::join('adm_trn_term as t','t.term_id','adm_tran_routine_header.term_id')
                           ->leftJoin('adm_mst_program as p','p.program_id','adm_tran_routine_header.program_id') 
                           ->join('courses as c','c.id','adm_tran_routine_header.course_id')
+                          ->join('adm_tran_routine_header_section as rhs','rhs.routine_header_id','adm_tran_routine_header.routine_header_id')
                           ->join('adm_mst_section as s',function($join) use($parentChildAccount){
-                              $join->on('s.section_id','adm_tran_routine_header.section_id');
+                              $join->on('s.section_id','rhs.section_id');
                               if(!empty($parentChildAccount))
                               {
                                 $join->where(function($con) use($parentChildAccount){
@@ -607,6 +611,11 @@ class RoutineController extends Controller
           {
             $shedule_list =$shedule_list->where('c.id',$request->course_id);
           }
+          if ($request->teacher_id) {
+            $shedule_list = $shedule_list->where('users.id', $request->teacher_id);
+          }
+        
+        
 
           $shedule_list =$shedule_list->where('adm_tran_routine_header.client_id',Auth::User()->client_id);
           $shedule_list = $shedule_list->select('adm_tran_routine_header.*', 't.term_name', 'p.name as p_name', 'c.title as c_title', 's.name as s_name', 'users.full_name as teacher', 's.name as teacher_section', 'users.user_img as teacher_image')
@@ -631,30 +640,63 @@ class RoutineController extends Controller
           $shedule_list = $shedule_list->orderByDesc('adm_tran_routine_header.routine_header_id');
 
          // if ($request->input('search.value')) {              
-            $shedule_list = $shedule_list->get();
+            $shedule_list = $shedule_list->groupBY('adm_tran_routine_header.routine_header_id')->get();
          // }
       return DataTables::of($shedule_list)
             ->addIndexColumn()
+            // ->addColumn('teacher', function($row){
+            //   if((isset($row->teacher_image)) && ($row->teacher_image != "") && (ImageHelper::file_exists_check('profile_img/'.$row->teacher_image))) {
+            //     $image_path = '<img src="'.AWS_PATH_SHOW.'/profile_img/'.$row->teacher_image.'" alt="Avatar" class="rounded-circle">';
+            //   } else {
+            //     $shortname = strtoupper(substr($row->teacher, 0, 1));
+            //     $image_path = default_user_profile_image($shortname,"rounded-circle pull-up");
+            //   }  
+            //   $btn = '<div class="d-flex justify-content-start align-items-center user-name">
+            //             <div class="avatar-wrapper">
+            //               <div class="avatar me-2">
+            //                 '.$image_path.'
+            //               </div>
+            //             </div>
+            //             <div class="d-flex flex-column">
+            //               <span class="emp_name text-truncate">'.$row->teacher.'</span>
+            //               <small class="emp_post text-truncate text-muted">'.$row->teacher_section.'</small>
+            //             </div>
+            //           </div>';
+            // return $btn;
+            // })
             ->addColumn('teacher', function($row){
+              // Check for teacher image
               if((isset($row->teacher_image)) && ($row->teacher_image != "") && (ImageHelper::file_exists_check('profile_img/'.$row->teacher_image))) {
-                $image_path = '<img src="'.AWS_PATH_SHOW.'/profile_img/'.$row->teacher_image.'" alt="Avatar" class="rounded-circle">';
+                  $image_path = '<img src="'.AWS_PATH_SHOW.'/profile_img/'.$row->teacher_image.'" alt="Avatar" class="rounded-circle">';
               } else {
-                $shortname = strtoupper(substr($row->teacher, 0, 1));
-                $image_path = default_user_profile_image($shortname,"rounded-circle pull-up");
+                  $shortname = strtoupper(substr($row->teacher, 0, 1));
+                  $image_path = default_user_profile_image($shortname,"rounded-circle pull-up");
               }  
+              
+              // Truncate section name to 25 characters
+              $section_name = $row->teacher_section;
+              $truncated_section_name = strlen($section_name) > 25 ? substr($section_name, 0, 25) . '...' : $section_name;
+              
+              // Create the tooltip HTML
+              $tooltip = 'data-bs-toggle="tooltip" title="' . e($section_name) . '"';
+          
+              // Construct the teacher and section display with the tooltip
               $btn = '<div class="d-flex justify-content-start align-items-center user-name">
-                        <div class="avatar-wrapper">
-                          <div class="avatar me-2">
-                            '.$image_path.'
+                          <div class="avatar-wrapper">
+                              <div class="avatar me-2">
+                                  '.$image_path.'
+                              </div>
                           </div>
-                        </div>
-                        <div class="d-flex flex-column">
-                          <span class="emp_name text-truncate">'.$row->teacher.'</span>
-                          <small class="emp_post text-truncate text-muted">'.$row->teacher_section.'</small>
-                        </div>
+                          <div class="d-flex flex-column">
+                              <span class="emp_name text-truncate">'.$row->teacher.'</span>
+                              <small class="emp_post text-truncate text-muted" '.$tooltip.'>'.$truncated_section_name.'</small>
+                          </div>
                       </div>';
-            return $btn;
-            })
+          
+              return $btn;
+          })
+          
+          
             ->addColumn('action', function($row){
                 $btn = '<div class="d-inline-block">
                         <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
@@ -697,6 +739,8 @@ class RoutineController extends Controller
         $this->data['sections'] = SectionModel::getClientSection();
         $this->data['AWS_PATH_SHOW'] = $AWS_PATH_SHOW;
         $this->data['AWS_PATH'] = $AWS_PATH;
+        $this->data['lest_term_id']=$lest_term_id = Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->orderBy('ordering_key','ASC')->count() ? Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->orderBy('ordering_key','ASC')->first()->term_id : -1;
+        $this->data['teachers'] = User::getTeacher(Auth::User()->client_id);
 
 
         $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();

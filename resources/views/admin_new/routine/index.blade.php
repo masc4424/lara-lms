@@ -7,10 +7,16 @@
 @section('title', __('adminstaticword.Routine'))
 @section('stylesheets')
 <link rel="stylesheet" href='{{asset(theme."assets/vendor/css/pages/app-calendar.css")}}' />
-<style>.fc-disabled-day {
+<style>
+  .fc-disabled-day {
 	background: #e4dddd;
 	opacity: .6;
 }
+
+
+
+
+
   </style>
 @endsection
 

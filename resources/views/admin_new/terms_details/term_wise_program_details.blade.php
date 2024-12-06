@@ -117,7 +117,7 @@
         @foreach($programs_list as $key => $value)
         <tr>
           <td>{{$value->name}}</td>
-          <td>{{$value->department}}</td>
+          <td style="width: 284.422px;">{{$value->department}}</td>
           <td>
             <div class="dropdown">            
               <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>

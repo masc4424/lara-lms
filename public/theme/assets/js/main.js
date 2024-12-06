@@ -387,7 +387,7 @@ if (document.getElementById('layout-menu')) {
   $(document).on('input', '.only-number', function() {
     var value = $(this).val();
     var dataLength = parseInt($(this).attr('data-length'));
-    var onlyNumberValue = value.replace(/[a-zA-Z`~!@#$%^&*()_|+\-=?;:'",.<>\{\}\[\]\\\/]/gi, '');
+    var onlyNumberValue = value.replace(/[a-zA-Z`~!@#$%^&*()_|+\-=?;:'",<>\{\}\[\]\\\/]/gi, '');
     $(this).val(onlyNumberValue);
   
     if ($.trim($(this).val()).length >= dataLength) {
