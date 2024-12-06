@@ -124,7 +124,7 @@
 
 
 						<div class="col-md-12">
-							<div class="form-group mb-3">asdf
+							<div class="form-group mb-3">
 								<label class="form-label" for="name">Full Marks<span class="text-danger">*</span></label>
 								<input type="text" name="total_marks" value="{{$per_info->total_marks}}" class="form-control" placeholder="" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)" min="1" required>
 							</div>
