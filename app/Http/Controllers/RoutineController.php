@@ -191,7 +191,6 @@ class RoutineController extends Controller
     if($request->isMethod('post')){
       /*Validation*/
       $data = [
-        'aaa' => 'required',
         'term_id'=>'required',
         'course_id' => 'required',
         'allow_for_all_sections' => 'required',
