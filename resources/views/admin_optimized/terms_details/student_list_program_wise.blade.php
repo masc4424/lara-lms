@@ -133,7 +133,7 @@
 @endsection
 @section('scripts')
 <script>
-  var title = "<h6>{{__('adminstaticword.student'). ' ' . __('adminstaticword.list') }} </h6>";
+  var title = "{{__('adminstaticword.student'). ' ' . __('adminstaticword.list') }}";
   var columns = [0,1,2,3,4,5,6,7];
 </script>
 <script src='{{asset(theme."assets/page/student_list_program_wise.js?v=".RELEASE_VERSION)}}'></script>
