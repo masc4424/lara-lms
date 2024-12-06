@@ -19,7 +19,7 @@ $(function () {
         {data: 'exam_scheduled_status', name: 'exam_scheduled_status', width: '10%'},
         {data: 'schedule', name: 'schedule', width: '23%'},
         {data: 'duration', name: 'duration', width: '17%'},
-        {data: 'total_marks', name: 'total_marks', width: '5%'},
+        {data: 'total_marks', name: 'total_marks', width: '15%'},
         {data: 'action', name: 'action', width: '25%', orderable: false, searchable: false, className: "text-center"}
       ],
       columnDefs  : [
@@ -43,7 +43,7 @@ $(function () {
             var $status = {
               'completed': { title: 'Completed', class: ' bg-label-success pt-2 pb-2' },
               'upcoming': { title: 'Upcoming', class: ' bg-label-primary pt-2 pb-2' },
-              'expired': { title: 'Expired', class: ' bg-label-danger pt-2 pb-2' },
+              'expired': { title: 'Not Attempted', class: ' bg-label-danger pt-2 pb-2' },
               'yet_to_start': { title: 'Yet to start', class: ' bg-label-warning pt-2 pb-2' },
               'resume_exam': { title: 'Resumed Exam', class: ' bg-label-warning pt-2 pb-2' },
             };

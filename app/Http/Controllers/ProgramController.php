@@ -766,8 +766,14 @@ class ProgramController extends Controller
           if($request->active_term_id){
             $students = $students->where('adm_trn_term.term_id','=', $request->active_term_id);
           } else {
-            $active_term_id = Course::where('program_id', $id)->count() ? Course::join('adm_trn_term','adm_trn_term.term_id','=', 'courses.term_id')->
-            where(['courses.program_id' => $id, 'adm_trn_term.is_active' => 'y'])->orderBy('id', 'DESC')->first()->term_id : "amit";
+            $active_term_id = "amit";
+            if(Course::where('program_id', $id)->count() > 0){
+              $act_trm_data = Course::join('adm_trn_term','adm_trn_term.term_id','=', 'courses.term_id')->where(['courses.program_id' => $id, 'adm_trn_term.is_active' => 'y'])->orderBy('id', 'DESC')->first('adm_trn_term.term_id');
+              if(isset($act_trm_data) && !empty($act_trm_data)){
+                $active_term_id = $act_trm_data->term_id;
+              }
+            }
+
             $students = $students->where('adm_trn_term.term_id','=', $active_term_id);
           }
         }

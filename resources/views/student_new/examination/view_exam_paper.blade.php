@@ -9,7 +9,7 @@
     display: flex;
 }
 </style>
-
+@php $nagative_marks = $exam_settings->negative_marks; @endphp
 <section class="exam-instruction pb-3" id="exam_panel" data-exam-type="snt" data-paused="n">
   <div class="bg-white">
     <div class="card">
@@ -110,10 +110,12 @@
                               </div>
                             </div>
                             <div class="row question-navigation">
+                              @php $sn = 1; @endphp
                               @foreach($examination_question_group->examination_questions as $question)
                               <div class="col-sm-2">
-                                <button type="button" data-question-btn-id="{{$question->sequence_number}}" class="btn btn-question-number-block @if($question->is_student_answered=='y') btn-answered @else btn-not-answered @endif @if(!empty($question->student_remark)) btn-marked @endif mb-2">{{$question->sequence_number}}</button>
+                                <button type="button" data-question-btn-id="{{$sn}}" class="btn btn-question-number-block @if($question->is_student_answered=='y') btn-answered @else btn-not-answered @endif @if(!empty($question->student_remark)) btn-marked @endif mb-2">{{$sn}}</button>
                               </div>
+                              @php $sn++; @endphp
                               @endforeach
                             </div>
                             @endif
@@ -133,14 +135,16 @@
                             <div class="clearfix"></div>
                           </div>
                         @endif
+                        @php $sequence_number = 1; @endphp
                         @foreach($examination_question_group->examination_questions as $key => $question)
-                        <div class="exam_question_container @if($question->is_student_answered=='y') qtn-answered @else qtn-not-answered @endif @if($key==0) active  first-div @endif @if(!empty($question->student_remark)) qtn-marked @endif" data-question-id="{{$question->sequence_number}}" data-question-type="{{$question->question_type_id}}" data-question-group="{{$examination_question_group->examination_configuration_details_id}}">
+                        <div class="exam_question_container @if($question->is_student_answered=='y') qtn-answered @else qtn-not-answered @endif @if($sequence_number==1) active @endif @if(!empty($question->student_remark)) qtn-marked @endif" data-question-id="{{$sequence_number}}" data-question-type="{{$question->question_type_id}}" data-question-group="{{$examination_question_group->examination_configuration_details_id}}">
 
                           @php
                           //dd($question);
                           @endphp
-                        @include('student_new.examination.exam_paper_question', [$question])
+                        @include('student_new.examination.exam_paper_question', [$question, $sequence_number, $nagative_marks])
                         </div>
+                        @php $sequence_number++; @endphp
                         @endforeach
                       </div>
                     </div>

@@ -1,54 +1,192 @@
-/*SELECT
-    `u`.`full_name`,
-    `u`.`email`,
-    `ps`.`program_student_id`,
-    `ps`.`user_id`,
-    `ps`.`term_id`,
-    `ps`.`program_id`,
-    `cs`.`course_id`,
-    `t1`.`number_of_core_course`,
-    `t1`.`number_of_elective_course`,
-    `t1`.`get_course`,
-    `t1`.`get_number_of_electriv`,
-    `t1`.`get_number_of_core`
+BEGIN
+declare var_end_date date;
+declare var_term_id int;
+declare var_client_id int;
+declare var_assign_teacher_id int;
+
+INSERT into adm_tran_course_content(media_type_id,
+media_title,
+media_content,
+created_by)
+
+select
+tn.media_type_id,
+tn.media_title,
+tn.media_content,
+tn.created_by
+
+from(
+select 
+t2.media_type_id,
+t1.media_title,
+t1.media_content,
+t1.created_by
 FROM
-    `adm_tran_program_student` AS `ps`
-INNER JOIN `users` AS `u`
-ON
-    `u`.`id` = `ps`.`user_id`
-INNER JOIN `adm_tran_course_student` AS `cs`
-ON
-    `cs`.`user_id` = `ps`.`user_id` AND `cs`.`term_id` = `ps`.`term_id`
-INNER JOIN(*/
-    SELECT
-        `ps`.`program_student_id`,
-        `cc`.`number_of_core_course`,
-        `cc`.`number_of_elective_course`,
-        COUNT(cs.course_student_id) AS get_course,
-        SUM(
-            IF(c.is_elective_course = "y", 1, 0)
-        ) AS get_number_of_electriv,
-        SUM(
-            IF(c.is_elective_course = "n", 1, 0)
-        ) AS get_number_of_core
-    FROM
-        `adm_tran_program_student` AS `ps`
-    INNER JOIN `users` AS `u`
-    ON
-        `u`.`id` = `ps`.`user_id`
-    INNER JOIN `adm_tran_course_criteria` AS `cc`
-    ON
-        `cc`.`program_id` = `ps`.`program_id` AND `cc`.`university_program_id` = `ps`.`university_program_id`
-    INNER JOIN `adm_tran_course_student` AS `cs`
-    ON
-        `cs`.`user_id` = `ps`.`user_id` AND `cs`.`term_id` = `ps`.`term_id`
-    INNER JOIN `courses` AS `c`
-    ON
-        `c`.`id` = `cs`.`course_id`
-    WHERE
-        `ps`.`university_program_id` = 156 AND `ps`.`term_id` = 7
-    GROUP BY
-        `ps`.`program_student_id`
-/*) AS `t1`
-ON
-    `t1`.`program_student_id` = `ps`.`program_student_id`*/;
+(
+SELECT if(ex.exam_type='q','quiz','assignment') as media_code,
+ex.name as media_title,
+ex.examination_id as media_content,
+var_created_by as created_by
+FROM adm_tran_examination as ex WHERE ex.examination_id = var_examination_id
+) as t1 
+JOIN adm_mst_media_type as t2 ON t2.code = t1.media_code) as tn
+left join  adm_tran_course_content as cc on cc.media_content = tn.media_content
+where cc.media_content is null; 
+
+
+
+set @course_content_id = (select course_content_id from adm_tran_course_content order BY course_content_id DESC limit 1);
+
+
+insert into adm_tran_course_structure_content_session(
+    course_structure_id,
+    course_content_id,
+    term_id,
+    created_by
+)
+select
+
+tn.course_structure_id,
+tn.course_content_id,
+tn.term_id,
+tn.created_by
+
+from
+(
+select 
+var_lib_id as course_structure_id,
+@course_content_id as course_content_id,
+c.term_id as term_id,
+var_created_by as created_by
+from courses as c WHERE c.id = var_course_id) as tn
+left join adm_tran_course_structure_content_session as cscs on cscs.course_content_id = tn.course_content_id and tn.course_structure_id = cscs.course_structure_id and tn.term_id = cscs.term_id
+where cscs.course_structure_content_session_id is null;
+
+
+
+
+
+select end_date into var_end_date from courses as c  join adm_trn_term as tt on tt.term_id = c.term_id where c.id= var_course_id limit 1;
+
+
+update adm_tran_examination
+set start_time = NOW(),
+end_at = var_end_date,
+is_publish='on',
+is_examination_paper_generate='on',
+examination_step_complete = 'on'
+
+  where examination_id = var_examination_id;
+  
+  
+  select u.client_id into var_client_id from users as u   where u.id= var_created_by limit 1;
+
+
+
+INSERT into adm_tran_assign_exam_student(examination_id,
+student_id,
+client_id,
+created_by
+)
+
+select
+
+tn.examination_id,
+tn.student_id,
+tn.client_id,
+tn.created_by
+
+from(
+SELECT
+var_examination_id as examination_id,
+`user_id` as student_id,
+var_client_id as client_id,
+var_created_by as created_by
+
+FROM
+`adm_tran_course_student` AS cs
+WHERE cs.course_id = var_course_id) as tn 
+LEFT JOIN adm_tran_assign_exam_student as aes on aes.student_id =tn.student_id and aes.examination_id = tn.examination_id
+where aes.assign_exam_student_id is null;
+
+
+
+INSERT into adm_tran_assign_exam_teacher(
+examination_id,
+teacher_id,
+client_id,
+created_by
+)
+
+select
+
+tn.examination_id,
+tn.user_id,
+tn.client_id,
+tn.created_by 
+
+from
+(
+
+SELECT
+var_examination_id as examination_id,
+cu.user_id,
+var_client_id as client_id,
+var_created_by as created_by 
+FROM
+`adm_trn_course_user` AS cu
+join adm_tran_examination as e on 1=1
+
+
+WHERE
+cu.course_id = var_course_id
+and e.exam_type = 'a'
+and e.examination_id  = var_examination_id) as tn 
+LEFT JOIN adm_tran_assign_exam_teacher as aet on aet.teacher_id = tn.user_id and aet.examination_id = tn.examination_id
+where aet.assign_exam_teacher_id is null
+;
+
+
+
+select cu.assign_exam_teacher_id into var_assign_teacher_id from adm_tran_assign_exam_teacher as cu   where cu.examination_id = var_examination_id limit 1;
+
+
+INSERT into adm_tran_assign_exam_teacher_student(
+    examination_id,
+    assign_exam_teacher__id,
+    assign_exam_student_id,
+    client_id,
+    created_by
+
+    )
+
+select 
+
+    tn.examination_id,
+    tn.assign_exam_teacher__id,
+    tn.assign_exam_student_id,
+    tn.client_id,
+    tn.assign_exam_teacher__id as created_by
+
+from(    
+SELECT
+    var_examination_id as examination_id,
+    var_assign_teacher_id as assign_exam_teacher__id,
+    aes.assign_exam_student_id,
+    var_client_id as client_id
+
+    
+FROM
+    adm_tran_assign_exam_student AS aes
+    JOIN adm_tran_examination as e on aes.examination_id = e.examination_id AND e.exam_type = 'a'
+    
+WHERE
+    aes.examination_id =var_examination_id) as tn
+
+    LEFT JOIN adm_tran_assign_exam_teacher_student as ets on ets.examination_id = tn.examination_id 
+     and  ets.assign_exam_student_id = tn.assign_exam_student_id
+
+    where ets.assign_exam_teacher_student_id is null
+    ;
+
+END

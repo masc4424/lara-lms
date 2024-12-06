@@ -161,7 +161,7 @@
           <th>{{ __('adminstaticword.Category') }}</th>
           <th>{{ __('adminstaticword.Schedule') }}</th>
           <th>{{ __('adminstaticword.Duration') }}</th>
-          <th>{{ __('adminstaticword.Marks') }}</th>
+          <th>{{ __('adminstaticword.Total') }} {{ __('adminstaticword.Marks') }}</th>
           <th class="text-center">{{ __('adminstaticword.Action') }}</th>
         </tr>
       </thead>

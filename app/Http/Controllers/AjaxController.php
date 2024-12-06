@@ -433,9 +433,7 @@ class AjaxController extends Controller
         $i = $request->input('i');
         $question_type = QuestionTypeModel::where('question_type_label_id',$request->input('question_type_label_id'))->first()->question_type_id;
         $new_qua = '';
-
         $question_type_level = QuestionTypeModel::where('question_type_label_id', $request->input('question_type_label_id'))->select('is_numeric_or_single_word')->first();
-
         switch($question_type)
         {
             /* MCQ */
@@ -479,11 +477,10 @@ class AjaxController extends Controller
             case(5):
                 $new_qua .='<tr>';
                 $new_qua .='<td>'.$i.'</td>';
-
                 if($question_type_level->is_numeric_or_single_word == 'n'){
                     $new_qua .='<td><div class="wizerd-input"><textarea required name="option[]" id="editor'.($i+2).'" class="form-control text-editor clear_txt height-34" placeholder="Enter option '.$i.'"/></textarea></div></td>';
                 } else {
-                    $new_qua .='<td><div class="wizerd-input"><textarea required name="option[]" id="" class="form-control text-editor clear_txt height-34" placeholder="Enter option '.$i.'"/></textarea></div></td>';
+                    $new_qua .='<td><div class="wizerd-input"><textarea required name="option[]" class="form-control only-number clear_txt height-34" placeholder="Enter option '.$i.'"/></textarea></div></td>';
                 }
                 
                 $new_qua .='</tr>';
@@ -1840,6 +1837,32 @@ class AjaxController extends Controller
     //     $course = $course->pluck('courses.title','courses.id')->all();
     //     return response()->json($course);
     // }
+
+    public function getTeacherByCourseId(Request $request)
+    {
+        $course = $request->input('course_id');
+    
+        // Check if user_type is 's'
+        if (Auth::user()->user_type == 's') {
+            $userId = Auth::user()->is_student_view == 'y' ? Auth::user()->student_view_id : Auth::user()->id;
+            $clientId = Auth::user()->client_id;
+    
+            // Query to get the teacher's full names
+            $teachers = DB::table('adm_tran_course_student as acs')
+                ->join('adm_trn_course_user as acu', function($join) {
+                    $join->on('acs.course_id', '=', 'acu.course_id')
+                         ->on('acs.section_id', '=', 'acu.section_id');
+                })
+                ->join('users as u', 'acu.user_id', '=', 'u.id')
+                ->where('acs.user_id', $userId)
+                ->where('acs.course_id', $course)
+                ->where('acu.client_id', $clientId);
+            $teachers = $teachers->pluck('u.full_name', 'u.id');
+    
+        }
+    
+        return response()->json($teachers);
+    }
 
     public function getSectionByCourse_for_search_student(Request $request)
     {
