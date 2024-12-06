@@ -48,10 +48,13 @@ class MasterSetupController extends Controller
     if(!permissionCheck($this->permissions)){
       return redirect()->back()->withErrors(trans('flash.NoPermission'));
     }
+    if ($request->ajax()) {
+      return $this->master_setup_data($request);
+    }
     // $headers = DB::table('master_setup_header')->where('is_active','y')->orderBy('ordering','asc')->get();
     $headers = DB::table('master_setup_header')
         ->where('is_active', 'y')
-        ->where('master_setup_group_code', 'examination')
+       // ->where('master_setup_group_code', 'examination')
         ->orderBy('ordering', 'asc')
         ->get();
     $this->data['headers'] = [];
@@ -79,6 +82,11 @@ class MasterSetupController extends Controller
     if(!permissionCheck($this->permissions)){
       return redirect()->back()->withErrors(trans('flash.NoPermission'));
     }
+
+    if ($request->ajax()) {
+      return $this->master_setup_data($request);
+    }
+
     $headers = DB::table('master_setup_header')
         ->join('master_setup_header_group', 'master_setup_header.master_setup_group_code', '=', 'master_setup_header_group.group_code')
         ->where('master_setup_header_group.group_code', $group_code)
@@ -98,7 +106,7 @@ class MasterSetupController extends Controller
 
   public function master_setup_data(Request $request)
   {
-    if ($request->ajax()) {
+    // if ($request->ajax()) {
       $header_code = $request->header_code;
       $master_setup = DB::table('master_setup_header')->where('code',$header_code)->first();
       $model_name = $master_setup->model_name;
@@ -149,7 +157,6 @@ class MasterSetupController extends Controller
 
       /////////////////////////////// Start For CO PO Section ///////////////////////
       else if($header_code=='master_setup_po'){
-
         $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
 
         $results = DB::table('adm_mst_po AS ampo')
@@ -428,7 +435,7 @@ class MasterSetupController extends Controller
         })
         ->rawColumns(['name','action','academic_struct_name'])
         ->make(true);
-    }
+    //}
   }
   /**
    * Master Setup Create
