@@ -34,7 +34,7 @@ class AiAttendanceModel extends Model
         if($responseBody && $responseBody['statusCode'] == 200) {
           return ['success' => 1, 'msg' => 'Profile Image Upload Successfully'];
         } else {
-          return ['success' => 0, 'msg' => $responseBody['message']];
+          return ['success' => 0, 'msg' => $responseBody['reason']];
         }
       } catch (\Exception $e) {
         // Handle exception
