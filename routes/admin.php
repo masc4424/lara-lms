@@ -183,6 +183,12 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
             /*==== Master Setup ===*/
             Route::prefix('master-setup')->group(function (){
                 Route::any('/','MasterSetupController@index')->name('master_setup.index');
+                Route::any('/group/{group_code}','MasterSetupController@group')->name('master_setup.index_group');
+
+                // Route::any('/course','MasterSetupController@index_course')->name('master_setup.index_course');
+                // Route::any('/routine','MasterSetupController@index_routine')->name('master_setup.index_routine');
+                // Route::any('/general','MasterSetupController@index_general')->name('master_setup.index_general');
+
                 Route::any('/create','MasterSetupController@create')->name('master_setup.create');
                 Route::any('/edit/{id}','MasterSetupController@update')->name('master_setup.update');
                 Route::any('/delete/{id}','MasterSetupController@delete')->name('master_setup.delete');

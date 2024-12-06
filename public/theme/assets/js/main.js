@@ -425,7 +425,7 @@ if (document.getElementById('layout-menu')) {
   });
 
   window.setTimeout(function(){
-    $(".alert").fadeTo(300,0).slideUp(500, function(){
+    $(".alert").fadeTo(300,0).slideUp(2000, function(){
       $(this).remove();
     });
   },5000);
