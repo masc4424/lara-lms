@@ -134,6 +134,11 @@ class RoutineModel extends Model
                     ->where('sa.student_id', $userId);
             });
 
+            $result = $result->leftJoin('adm_tran_omp_routine as ompr', function($join){
+                $join->on('ompr.routine_id','=', 'adm_tran_routine.routine_id')
+                ->leftJoin('adm_tran_omp_transactions as ompt', 'ompt.omp_routine_id', 'ompr.omp_routine_id');         
+            });
+
 
             if(isset($search_param['course_id']) && $search_param['course_id'] != null){
             $result = $result->where('c.id', $search_param['course_id']);
@@ -171,7 +176,9 @@ class RoutineModel extends Model
                 'se.name as se_name',
                 'sa.student_attendence_id',
                 'rh.location',
-                'rh.routine_type'
+                'rh.routine_type',
+                DB::raw("GROUP_CONCAT(ompt.recording_file SEPARATOR ', ') AS recording"),
+                'ompt.omp_transaction_id'
             );
 
             if($is_scheduled){
