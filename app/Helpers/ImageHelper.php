@@ -32,10 +32,7 @@ class ImageHelper
     $extension = $file->getClientOriginalExtension();
     // File Name
     $filename = time().'.'.$extension;
-<<<<<<< HEAD
-=======
     //dd($filename);
->>>>>>> arivoo_release_30112024
     // Upload file
     if($use_s3=='y') {
       Storage::disk('s3')->put($aws_sub_bucket.'/'.$folder.'/'.$filename, file_get_contents($file));
@@ -43,11 +40,8 @@ class ImageHelper
       $location = public_path('lms_media').'/'.$folder.'/';
       $file->move($location,$filename);
     }
-<<<<<<< HEAD
-=======
 
     //dd($filename);
->>>>>>> arivoo_release_30112024
     return $filename;
   }
 
