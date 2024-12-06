@@ -12,6 +12,11 @@
 @section('title', $title)
 @section('body')
 
+@php
+//dd($errors);
+@endphp
+
+
 @if ($errors->any())
 <div class="alert alert-danger">
     <strong>Whoops!</strong> There were some problems with your input.<br><br>
@@ -65,7 +70,7 @@
             <div class="col-md-4">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.Course') }} <span class="text-danger">*</span></label>
-                <select id="course_id" name="course_id" class="form-select filter_multi select2"  data-next-id="section_id" data-next-url="{{route('ajax.getSectionListByCourse')}}" data-next-value="{{old('section_id')}}" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Course') }}">
+                <select id="course_id" name="course_id" class="form-select filter_multi select2"  data-next-id="section_id" data-next-url="{{route('ajax.getSectionListByCourse')}}" data-next-value="{{old('section_id[]')}}" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Course') }}">
                   <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Course') }}</option>
                 </select>
               </div>
@@ -126,6 +131,8 @@
                 </div>
               </div>
             </div>
+
+
             <div class="col-md-4 online-fields {{(old('class_mode') == 'on') ? '' : 'd-none'}}">
               <div class="form-group form-control">
                 <div class="form-check form-check-inline">
