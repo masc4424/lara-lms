@@ -589,8 +589,9 @@ class RoutineController extends Controller
         $shedule_list = RoutineHeaderModel::join('adm_trn_term as t','t.term_id','adm_tran_routine_header.term_id')
                           ->leftJoin('adm_mst_program as p','p.program_id','adm_tran_routine_header.program_id') 
                           ->join('courses as c','c.id','adm_tran_routine_header.course_id')
+                          ->join('adm_tran_routine_header_section as rhs','rhs.routine_header_id','adm_tran_routine_header.routine_header_id')
                           ->join('adm_mst_section as s',function($join) use($parentChildAccount){
-                              $join->on('s.section_id','adm_tran_routine_header.section_id');
+                              $join->on('s.section_id','rhs.section_id');
                               if(!empty($parentChildAccount))
                               {
                                 $join->where(function($con) use($parentChildAccount){
@@ -642,7 +643,7 @@ class RoutineController extends Controller
           $shedule_list = $shedule_list->orderByDesc('adm_tran_routine_header.routine_header_id');
 
          // if ($request->input('search.value')) {              
-            $shedule_list = $shedule_list->get();
+            $shedule_list = $shedule_list->groupBY('adm_tran_routine_header.routine_header_id')->get();
          // }
       return DataTables::of($shedule_list)
             ->addIndexColumn()
