@@ -100,8 +100,19 @@ class AssignmentExamController extends Controller
                             <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                             <div class="dropdown-menu dropdown-menu-end m-0">
                                 <a href="'.route('teacher.assignments.student_summary', $row->examination_id).'" class="dropdown-item">View Submissions</a>';
-                                if($row->result_process_status != 'c') {
-                                  $btn .= '<div class="dropdown-divider"></div><a href="javascript:void(0);" class="dropdown-item publish-result" data-action="'.route('teacher.assignments.publish_result').'" data-exam-id="'.$row->examination_id.'" data-total-student-give-exam="'.$row->total_student_give_exam.'" data-total-student-result-publish="'.$row->total_student_result_publish.'">Publish Result</a>';
+                                if ($row->result_process_status != 'c' && 
+                                  now() > $row->end_at && 
+                                  $row->total_student_give_exam > 0 && 
+                                  $row->total_student_result_publish == $row->total_student_give_exam) {
+                                  
+                                  $btn .= '<div class="dropdown-divider"></div>
+                                          <a href="javascript:void(0);" class="dropdown-item publish-result" 
+                                              data-action="'.route('teacher.assignments.publish_result').'" 
+                                              data-exam-id="'.$row->examination_id.'" 
+                                              data-total-student-give-exam="'.$row->total_student_give_exam.'" 
+                                              data-total-student-result-publish="'.$row->total_student_result_publish.'">
+                                              Publish Result
+                                          </a>';
                                 }
                     $btn .= '</div>
                           </div>';

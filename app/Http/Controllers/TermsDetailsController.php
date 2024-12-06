@@ -51,7 +51,7 @@ class TermsDetailsController extends Controller
 
           $this->data['term_list'] = $terms;
 
-				return view(view_admin.'.terms_details.index', $this->data);
+				return view(theme_admin.'.terms_details.index', $this->data);
      
 	}
 	public function terms_wise_program_details(Request $request,$term_id)
@@ -100,7 +100,7 @@ class TermsDetailsController extends Controller
              //   }
          $this->data['programs_list'] = $programs;
          $this->data['term_details'] = $term_details;
-				return view(view_admin.'.terms_details.term_wise_program_details', $this->data);
+				return view(theme_admin.'.terms_details.term_wise_program_details', $this->data);
 		 
 	}
 
@@ -142,7 +142,7 @@ class TermsDetailsController extends Controller
       $this->data['program_id'] = $program_id;
       $this->data['program_name'] = $program_name;
       $this->data['term_id'] = $term_id;
-      return view(view_admin.'.terms_details.course_list_program_wise', $this->data);
+      return view(theme_admin.'.terms_details.course_list_program_wise', $this->data);
 	}
 
   public function student_view_by_program(Request $request,$program_id,$term_id)
@@ -260,7 +260,7 @@ class TermsDetailsController extends Controller
     //dd($this->data);
 
     
-    return view(view_admin.'.terms_details.student_list_program_wise', $this->data);
+    return view(theme_admin.'.terms_details.student_list_program_wise', $this->data);
 	}
 
 	public function section_list_by_course(Request $request,$un_program_id,$course_id)
@@ -285,7 +285,7 @@ class TermsDetailsController extends Controller
 
         $this->data['course_name'] = $course_name;
 
-        return view(view_admin.'.terms_details.section_list_course_wise', $this->data);
+        return view(theme_admin.'.terms_details.section_list_course_wise', $this->data);
 
 	}
 
@@ -320,7 +320,7 @@ class TermsDetailsController extends Controller
 
         $this->data['students_list'] = $students;
         
-        return view(view_admin.'.terms_details.student_list_section_wise', $this->data);
+        return view(theme_admin.'.terms_details.student_list_section_wise', $this->data);
    
   }
   public function getTeacherBySection(Request $request, $id, $sid)
@@ -350,7 +350,7 @@ class TermsDetailsController extends Controller
     //->groupBy('cu.section_id')
     ->get();
 //dd($this->data['course_users']);
-    return view(view_admin.'.terms_details.teacher_list_section_wise', $this->data);
+    return view(theme_admin.'.terms_details.teacher_list_section_wise', $this->data);
   }
   public function getStudentsByCourse(Request $request, $course_id,$un_program_id=null)
   {
@@ -385,7 +385,7 @@ class TermsDetailsController extends Controller
         $this->data['students_list'] = $students;
         $this->data['course_name'] = $course_name;
         
-        return view(view_admin.'.terms_details.student_list_course_wise', $this->data);
+        return view(theme_admin.'.terms_details.student_list_course_wise', $this->data);
    
   }
 }

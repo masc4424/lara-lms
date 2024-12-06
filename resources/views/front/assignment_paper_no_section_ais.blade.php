@@ -31,6 +31,13 @@
     cursor: pointer;
 }
 </style>
+
+@if ($errors->has('all_question_one_file_upload'))
+    <div class="alert alert-danger">
+        {{ $errors->first('all_question_one_file_upload') }}
+    </div>
+@endif
+
 @php $nagative_marks = $exam_settings->negative_marks; @endphp
 <section class="exam-instruction pb-3" id="exam_panel" data-exam-route="{{$exam_session['route_exam']}}" data-qnavigation="{{$exam_settings->question_navigation}}" data-exam-id="{{$exam_session['examination_id']}}" data-exam-type="ns" data-paused="{{$exam_session['is_paused']}}" data-proctoring="{{$exam_session['is_proctoring_exam']}}" data-manual-submit="{{$exam_session['has_manual_submit']}}" data-duration="{{$exam_session['duration']}}">
 	<div class="bg-white">

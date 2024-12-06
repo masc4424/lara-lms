@@ -30,6 +30,10 @@
     right: 0;
     cursor: pointer;
 }
+
+.title{
+  line-height: 16px !important;
+}
 </style>
 <section class="exam-instruction pb-3" id="exam_instruction"  data-duration="{{$exam_session['duration']}}">
 	<div class="bg-white">
@@ -53,7 +57,7 @@
                   <div class="row">
                     <div class="col-md-6 border-end pr-2">
                       <h5 class="mb-2">{{$exam_info['name']}}</h5>
-                      <p class="fw-medium mb-0 text-secondary">{{$exam_config_details->title}}</p>
+                      <p class="fw-medium mb-0 text-secondary title">{{$exam_config_details->title}}</p>
                     </div>
                     <div class="col-md-3 border-end pr-2 pl-2">
                       <h5 class="mb-2">{{(int)$exam_config_details->total_marks}}</h5>
@@ -71,10 +75,12 @@
 					<div class="col-md-2 mt-3 mt-md-0 text-md-right text-sm-center">
 						<div class="student-information">
 							<p>
-								@if(Auth::User()['user_img'] != null && Auth::User()['user_img'] !='' && @file_get_contents('images/user_img/'.Auth::user()['user_img']))
-									<img src="{{ url('/images/user_img/'.Auth::User()->user_img) }}" class="circle" alt="">
+								@if(Auth::User()['user_img'] != null && Auth::User()['user_img'] !='' && App\Helpers\ImageHelper::file_exists_check('profile_img/'.Auth::user()['user_img']))
+									<!-- <img src="{{ url('/images/user_img/'.Auth::User()->user_img) }}" class="circle" alt=""> -->
+                  <img src='{{AWS_PATH_SHOW}}/profile_img/{{Auth::User()["user_img"]}}' alt class="circle" />
 								@else
-										<img src="{{ asset('images/default/user.jpg')}}"  class="circle" alt="">
+										<!-- <img src="{{ asset('images/default/user.jpg')}}"  class="circle" alt=""> -->
+                    <img src='{{ Avatar::create(Auth::User()["short_name"])->toBase64() }}' alt class="circle" />
 								@endif
 								<span class="ml-2">{{Auth::user()->fname}} {{Auth::user()->lname}}</span>
 							</p>

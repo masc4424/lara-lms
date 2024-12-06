@@ -33,7 +33,6 @@
           <th>{{ __('adminstaticword.Entity') }} </th>
           <th>{{ __('adminstaticword.Breadcrumbs') }} </th>
           <th>{{ __('adminstaticword.Status') }}</th>
-
           @if(permissionCheck(['step_of_lms_action','All Permission']))
           <th class="text-center">{{ __('adminstaticword.Action') }}</th>
           @endif

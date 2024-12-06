@@ -130,7 +130,7 @@ class StudentController extends Controller
         return DataTables::of($users)
           ->addIndexColumn()
           ->addColumn('full_name', function($row){
-            return '<a href="'.route('student.profile',$row->id).'">'.$row->full_name.'</a>';
+            return '<a href="'.route('student.course_details',$row->id).'">'.$row->full_name.'</a>';
           })
           ->addColumn('email', function($row){
             return '<a href="'.route('student.profile',$row->id).'">'.$row->email.'</a>';
@@ -656,16 +656,20 @@ class StudentController extends Controller
             //Sync with AI
             $response = AiAttendanceModel::syncProfileImageToAI($id,$request->file('user_img'));
 
-            $filename = ImageHelper::file_upload($file,'profile_img',$user->user_img);
-
-            //Update DB Data
-            $update_data = array(
-              'user_img' => $filename,
-              'user_img_sync_with_ai' => (isset($response['success']) && $response['success']) ? 'y' : 'n',
-              'updated_by' => Auth::user()->id
-            );
-            //Update Query
-            $user->where('id',$id)->update($update_data);
+            if($response['success'])
+            {
+              //Upload image
+              $filename = ImageHelper::file_upload($file,'profile_img',$user->user_img);
+              
+              //Update DB Data
+              $update_data = array(
+                'user_img' => $filename,
+                'user_img_sync_with_ai' => (isset($response['success']) && $response['success']==1) ? 'y' : 'n',
+                'updated_by' => Auth::user()->id
+              );
+              //Update Query
+              $user->where('id',$id)->update($update_data);
+            }
           }
           if($isUpdate)
           {

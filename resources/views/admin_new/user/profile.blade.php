@@ -55,7 +55,7 @@
       <div class="col-12">
         <ul class="nav nav-pills" role="tablist">
           <li class="nav-item" role="presentation">
-            <a class="nav-link" 
+            <a class="nav-link active" 
               href="javascript:void(0);" 
               aria-selected="true">
               <i class="tf-icons ti ti-users ti-xs me-1"></i>
@@ -77,7 +77,7 @@
 
           @if($course_details)
           <li class="nav-item me-2" role="presentation">
-            <a class="nav-link active" 
+            <a class="nav-link" 
               href="{{$course_details}}" 
               aria-selected="true" 
               tabindex="-1">

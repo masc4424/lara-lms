@@ -34,7 +34,7 @@ class OnlineExaminationController extends Controller
   {
     $this->middleware(function ($request, $next) {
       if(Auth::user()->user_type == 's')
-        $this->route_exam = 'myexams.show';
+        $this->route_exam = 'student.assignments';
       else if(Auth::user()->user_type == 't')
         $this->route_exam = 'teacher.examination.index';
       else
@@ -152,6 +152,12 @@ class OnlineExaminationController extends Controller
 
   public function start_exam()
   {
+    $validated = request()->validate([
+      'all_question_one_file_upload' => 'nullable|mimes:pdf,jpg,png,xls,ppt', // max 10MB
+    ], [
+        'all_question_one_file_upload.mimes' => 'Please upload a file in one of the following formats: pdf, jpg, png, xls, ppt.',
+    ]);
+
     $current_datetime = date('Y-m-d H:i:s');
     $student_id = Auth::user()->id;
     $exam_session = Session::get('exam_session');
