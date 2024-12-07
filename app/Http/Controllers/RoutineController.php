@@ -61,8 +61,11 @@ class RoutineController extends Controller
 
     $class_event = DB::table('adm_tran_routine as routine')
                           ->join('adm_tran_routine_header as routine_head','routine.routine_header_id','routine_head.routine_header_id')
+
+                            ->join('adm_tran_routine_header_section as rhs','rhs.routine_header_id','routine_head.routine_header_id')
+
                           ->join('adm_mst_section as section',function($join) use($parentChildAccount){
-                              $join->on('section.section_id','routine.section_id');
+                              $join->on('section.section_id','rhs.section_id');
                               if(!empty($parentChildAccount))
                               {
                               $join->where(function($con) use($parentChildAccount){
@@ -122,8 +125,9 @@ class RoutineController extends Controller
                           routine.is_conducted,
                           program.name as program_name,
                           courses.title as course_name,
-                          section.name as section_name
+                          GROUP_CONCAT( DISTINCT section.name) as section_name
                       ")
+                      ->groupBy('routine.routine_id')    
                       ->get();
 
 
