@@ -12,6 +12,11 @@
 @section('title', $title)
 @section('body')
 
+@php
+//dd($errors);
+@endphp
+
+
 @if ($errors->any())
 <div class="alert alert-danger">
     <strong>Whoops!</strong> There were some problems with your input.<br><br>
@@ -30,6 +35,8 @@
     </div>
   </div>
 </div>
+
+
 
 <div class="row">
   <div class="col-12">
@@ -65,7 +72,7 @@
             <div class="col-md-4">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.Course') }} <span class="text-danger">*</span></label>
-                <select id="course_id" name="course_id" class="form-select filter_multi select2"  data-next-id="section_id" data-next-url="{{route('ajax.getSectionListByCourse')}}" data-next-value="{{old('section_id')}}" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Course') }}">
+                <select id="course_id" name="course_id" class="form-select filter_multi select2"  data-next-id="section_id" data-next-url="{{route('ajax.getSectionListByCourse')}}" data-next-value="{{old('section_id[]')}}" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Course') }}">
                   <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Course') }}</option>
                 </select>
               </div>
@@ -77,11 +84,28 @@
               <label class="form-label mb-3" for="formValidationName">Allow class for all sections <span class="text-danger">*</span></label>
               <div class="form-group">
                 <div class="form-check form-check-inline">
-                  <input class="form-check-input" type="radio" name="allow_for_all_sections" id="inlineRadio11" value="y" checked>
+                  <input class="form-check-input" type="radio" name="allow_for_all_sections" id="inlineRadio11" value="y" 
+
+                  @if(null !== (old('allow_for_all_sections')))
+                    @if(old('allow_for_all_sections') == 'y')
+                      checked
+                    @endif
+                  @else
+                  checked
+                  @endif                  
+                  >
                   <label class="form-check-label" for="inlineRadio11">Yes</label>
                 </div>
                 <div class="form-check form-check-inline">
-                  <input class="form-check-input" type="radio" name="allow_for_all_sections" id="inlineRadio22" value="n">
+                  <input class="form-check-input" type="radio" name="allow_for_all_sections" id="inlineRadio22" value="n" 
+                  
+                  @if(null !== (old('allow_for_all_sections')))
+                    @if(old('allow_for_all_sections') == 'n')
+                      checked
+                    @endif
+                  @endif 
+                  
+                  >
                   <label class="form-check-label" for="inlineRadio22">No</label>
                 </div>
               </div>
@@ -89,7 +113,18 @@
             <div class="col-md-5">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.Section') }} <span class="text-danger">*</span></label>
-                <select id="section_id" name="section_id[]" class="form-select filter_multi select2" data-next-id="instructor_id" data-next-url="{{route('ajax.get_teacher_bysections')}}" data-next-value="{{old('instructor_id')}}" data-allow-clear="false" data-placeholder="Select {{ __('adminstaticword.Section') }}" multiple disabled>
+                <select id="section_id" name="section_id[]" class="form-select filter_multi select2" data-next-id="instructor_id" data-next-url="{{route('ajax.get_teacher_bysections')}}" data-next-value="{{old('instructor_id')}}" data-allow-clear="false" data-placeholder="Select {{ __('adminstaticword.Section') }}" multiple 
+                
+                
+                  @if(null !== (old('allow_for_all_sections')))
+                    @if(old('allow_for_all_sections') == 'y')
+                      disabled
+                    @endif                 
+                  @else
+                  disabled
+                  @endif 
+                
+                >                
                   <option value="">{{ __('adminstaticword.Section') }}</option>
                 </select>
               </div>
@@ -126,6 +161,8 @@
                 </div>
               </div>
             </div>
+
+
             <div class="col-md-4 online-fields {{(old('class_mode') == 'on') ? '' : 'd-none'}}">
               <div class="form-group form-control">
                 <div class="form-check form-check-inline">
@@ -257,6 +294,9 @@
     </form>
   </div>
 </div>
+@php
+    $selectedValues = old('section_id', []); // Default to an empty array if no old values
+@endphp
 
 @endsection
 
@@ -264,6 +304,7 @@
 <script>
 var page = "{{ $parent_title }}",
     ajaxUrl = "{{ $route_list }}";
+
 </script>
 <script src='{{asset(theme."assets/page/routine.js?v=".time())}}'></script>
 @endsection

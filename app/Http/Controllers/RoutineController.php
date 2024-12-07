@@ -347,8 +347,6 @@ class RoutineController extends Controller
         }
       }
       catch(Exception $e) {
-     
-
           DB::rollback(); 
           return back();
       } 
