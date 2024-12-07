@@ -223,6 +223,9 @@ class RoutineController extends Controller
       $description = Course::find($request->course_id)->title;
       //dd($request->input());
       $time = strtotime(date("H:i", strtotime($request->input('begin_at'))));
+
+      $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+
       DB::beginTransaction();
       try {
         /*OMP Details Id*/
@@ -276,22 +279,20 @@ class RoutineController extends Controller
           $saveData['sat']='y';
         }
         $routineInsertId = RoutineHeaderModel::insertGetId($saveData);
+
+
         if($routineInsertId)
         {
 
+
           if($request->allow_for_all_sections == 'y') {
-            $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+            
+
             $course_id = $request->course_id;
             $sections = DB::table('adm_trn_course_user as cu');
             $sections = $sections->join('adm_mst_section',function($join) use($parentChildAccount){
                 $join->on('cu.section_id','adm_mst_section.section_id');
-                if(!empty($parentChildAccount))
-                {
-                    $join->where(function($con) use($parentChildAccount){
-                        $con->whereIn('adm_mst_section.academic_struct_id',$parentChildAccount)
-                        ->orWhereNull('adm_mst_section.academic_struct_id');
-                    });
-                }  
+                  
             });
             $sections = $sections->where('cu.course_id', $course_id);
             $sections = $sections->groupBy('adm_mst_section.section_id');
@@ -300,8 +301,8 @@ class RoutineController extends Controller
             $sections = isset($request->section_id) ?  $request->section_id : [];
           }
           $input_data = [];
-
-          //dd($request->input());
+      
+          
           foreach($sections as $section_id) 
           {
             $input_data[] = array(
@@ -310,10 +311,13 @@ class RoutineController extends Controller
               'created_by'        => Auth::User()->id
             );
           }
-          if($input_data) {
+          if(!empty($input_data)) {
+           
             DB::table('adm_tran_routine_header_section')->insert($input_data);
-          }
+        
 
+          }
+        
 
 
 

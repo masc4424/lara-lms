@@ -26,10 +26,13 @@ class RoutineModel extends Model
                  ->where('cu.user_id', '=', $user_id); 
         })
         ->join('adm_tran_routine_header as rh', 'rh.routine_header_id', '=', 'adm_tran_routine.routine_header_id')
+
+        ->join('adm_tran_routine_header_section as rhs','rhs.routine_header_id','rh.routine_header_id')
+
         ->join('adm_mst_program as p', 'p.program_id', '=', 'c.program_id')
         ->join('adm_trn_term as t', 't.term_id', '=', 'c.term_id')
         ->join('adm_mst_section as se', function ($join) {
-            $join->on('se.section_id', '=', 'adm_tran_routine.section_id')
+            $join->on('se.section_id', '=', 'rhs.section_id')
                  ->on('cu.section_id', '=', 'se.section_id');
         })
         ->leftJoin('adm_trn_student_attendence as sa', 'sa.routine_id', '=', 'adm_tran_routine.routine_id');
@@ -120,13 +123,14 @@ class RoutineModel extends Model
         $todayDate = date("Y-m-d");
         $result = RoutineModel::join('courses as c', 'c.id', 'adm_tran_routine.course_id')
             ->join('adm_tran_routine_header as rh', 'rh.routine_header_id', 'adm_tran_routine.routine_header_id')
+            ->join('adm_tran_routine_header_section as rhs','rhs.routine_header_id','rh.routine_header_id')
             ->join('adm_mst_program as p', 'p.program_id', 'c.program_id')
             ->join('adm_trn_term as t', 't.term_id', 'c.term_id')
-            ->join('adm_mst_section as se', 'se.section_id', 'adm_tran_routine.section_id')
+            ->join('adm_mst_section as se', 'se.section_id', 'rhs.section_id')
             ->join('users as u', 'u.id', 'rh.user_id')
             ->join('adm_tran_course_student as cs', function ($join) use ($userId) {
                 $join->on('cs.course_id', 'adm_tran_routine.course_id')
-                    ->on('cs.section_id', 'adm_tran_routine.section_id')
+                    ->on('cs.section_id', 'rhs.section_id')
                     ->where('cs.user_id', $userId);
             })
             ->leftJoin('adm_trn_student_attendence as sa', function ($join) use ($userId) {
