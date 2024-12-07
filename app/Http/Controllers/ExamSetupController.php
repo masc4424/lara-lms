@@ -1957,10 +1957,15 @@ class ExamSetupController extends Controller
         return redirect()->back();
       }
     }
+
+   
+    
     $this->data['dt_ajax_url'] = route('exam_setup.getSssignTeacherExamAjax',$examination_id);
     $this->data['dt_ajax_url_new'] = route('exam_setup.newSssignTeacherExamAjax',$examination_id);
     $this->data['accounts'] = AcademicStructModel::get_structures(Auth::user()->client_id);
     $this->data['role_list'] = ClientRoleModel::getCLientRole();
+
+     $this->data['is_new'] = AssignExamTeacherModel::where('examination_id',$examination_id)->count() ? 'assing' : 'new';
     
     return view(view_admin.'.exam_setup.assign_teacher_exam',$this->data);
   }
