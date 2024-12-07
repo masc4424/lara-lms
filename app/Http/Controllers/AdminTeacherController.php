@@ -456,53 +456,47 @@ class AdminTeacherController extends Controller
  
          $isRoleInitialize = ModelHasRolesModel::insertGetId(['role_id'=>$insertData['role'],'model_type'=>'App\User','model_id'=>$insertId]);*/
  
-          if($request->file('user_img')) {
-            $file = $request->file('user_img');
-            
-            //Sync with AI
-            $response = AiAttendanceModel::syncProfileImageToAI($id,$request->file('user_img'));
-            if($response['success'])
-            {
-              //Upload image
-              $filename = ImageHelper::file_upload($file,'profile_img',$user->user_img);
-              
-              //Update DB Data
-              $update_data = array(
-                'user_img' => $filename,
-                'user_img_sync_with_ai' => (isset($response['success']) && $response['success']==1) ? 'y' : 'n',
-                'updated_by' => Auth::user()->id
-              );
-              //Update Query
-              $user->where('id',$id)->update($update_data);
-            }
+        $file_upload = ['status' => 1, 'msg'=> ''];
+        if($request->file('user_img')) {
+          $file = $request->file('user_img');
+          //Sync with AI
+          $response = AiAttendanceModel::syncProfileImageToAI($id,$file);
+          if($response['success'])
+          {
+            //Upload image
+            $filename = ImageHelper::file_upload($file,'profile_img',$user->user_img);
+
+            //Update DB Data
+            $update_data = array(
+              'user_img' => $filename,
+              'user_img_sync_with_ai' => (isset($response['success']) && $response['success']==1) ? 'y' : 'n',
+              'updated_by' => Auth::user()->id,
+            );
+            //Update Query
+            $user->where('id',$id)->update($update_data);
           }
-         if($isUpdate)
-         {
-           
-           /*Insert into academic_structure_user_role*/
-           /*$deleteData = AcademicStructureUserRoleModel::where(['academic_struct_id' => $request->academic_struct_id, 'user_id' => $insertId, 'role_id' => $request->input('role')])->delete();
-           $academic_stc_user_role_data['academic_struct_id'] = $request->academic_struct_id;
-           $academic_stc_user_role_data['academic_group_id'] = $request->academic_group_id;
-           $academic_stc_user_role_data['user_id'] = $insertId;
-           $academic_stc_user_role_data['role_id'] = $request->input('role');
-           $academic_stc_user_role_data['client_id'] = Auth::user()->client_id;
-           $academic_stc_user_role_data['updated_by'] = Auth::user()->id;
- 
-           $academic_stc_user_role = AcademicStructureUserRoleModel::create($academic_stc_user_role_data);
-           $academic_stc_user_role->save();*/
- 
- 
-           DB::commit();
-           Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Teacher')]));
-           Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$request->fname.' '.$request->lname]));
-           return redirect()->route('adminteacher.index');
-         }
-         else
-         {
-           Session::flash('delete', trans('flash.NotCreatedSuccessfully'));
-           DB::rollback();
-           return back()->withInput();
-         }
+          else
+          {
+            $file_upload['status'] = 0;
+            $file_upload['msg'] = $response['msg'];
+          }
+        }
+        if($isUpdate)
+        {
+          DB::commit();
+          Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Teacher')]));
+          Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$request->fname.' '.$request->lname]));
+          if(!$file_upload['status']) {
+            return redirect()->route('adminteacher.edit', $id)->withErrors($file_upload['msg']);
+          }
+          return redirect()->route('adminteacher.index');
+        }
+        else
+        {
+          Session::flash('delete', trans('flash.NotCreatedSuccessfully'));
+          DB::rollback();
+          return back()->withInput();
+        }
  
        }
        catch(Exception $e) {
