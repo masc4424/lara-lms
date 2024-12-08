@@ -662,7 +662,8 @@ class StudentExaminationController extends Controller
 
          /////////// if Exam Review by Student = n then the block work //////////
          if(isset($this->data['exam_per_info']->exam_review_by_student) && ($this->data['exam_per_info']->exam_review_by_student=='n')) {
-             return redirect()->route('admin.index');
+             //return redirect()->route('admin.index');
+             return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
          }
 
 
