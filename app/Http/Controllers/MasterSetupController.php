@@ -51,10 +51,9 @@ class MasterSetupController extends Controller
     if ($request->ajax()) {
       return $this->master_setup_data($request);
     }
-    // $headers = DB::table('master_setup_header')->where('is_active','y')->orderBy('ordering','asc')->get();
     $headers = DB::table('master_setup_header')
         ->where('is_active', 'y')
-       // ->where('master_setup_group_code', 'examination')
+        ->where('master_setup_group_code', 'examination')
         ->orderBy('ordering', 'asc')
         ->get();
     $this->data['headers'] = [];
@@ -82,17 +81,21 @@ class MasterSetupController extends Controller
     if(!permissionCheck($this->permissions)){
       return redirect()->back()->withErrors(trans('flash.NoPermission'));
     }
-
+    
     if ($request->ajax()) {
       return $this->master_setup_data($request);
     }
 
     $headers = DB::table('master_setup_header')
-        ->join('master_setup_header_group', 'master_setup_header.master_setup_group_code', '=', 'master_setup_header_group.group_code')
-        ->where('master_setup_header_group.group_code', $group_code)
-        ->where('master_setup_header.is_active', 'y')
-        ->orderBy('master_setup_header.ordering', 'asc')
+        //->join('master_setup_header_group', 'master_setup_header.master_setup_group_code', '=', 'master_setup_header_group.group_code')
+        // ->where('master_setup_header.group_code', $group_code)
+        // ->where('master_setup_header.is_active', 'y')
+        // ->orderBy('master_setup_header.ordering', 'asc')
+        ->where('is_active', 'y')
+        ->where('master_setup_group_code', $group_code)
+        ->orderBy('ordering', 'asc')
         ->get();
+
     $this->data['headers'] = [];
     foreach($headers as $key => $header)
     {
@@ -100,8 +103,18 @@ class MasterSetupController extends Controller
         $this->data['headers'][] = $header;
       }
     }
+
+    $group_headers = DB::table('master_setup_header_group')->where('is_active','y')->orderBy('ordering','asc')->get();
+    $this->data['group_headers'] = [];
+    foreach($group_headers as $key1 => $group_header)
+    {
+        $this->data['group_headers'][] = $group_header;
+    }
+
     $this->data['code'] = $request->has('code') ? $request->get('code') : $this->data['headers'][0]->code;
-    return view(view_admin.'.master_setup.index',$this->data);
+    $this->data['group_code'] = $request->has('group_code') ? $request->get('group_code') : $this->data['group_headers'][0]->group_code;
+
+    return view(theme_admin.'.master_setup.index',$this->data);
   }
 
   public function master_setup_data(Request $request)
