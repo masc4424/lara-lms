@@ -254,6 +254,8 @@ class RoutineController extends Controller
           $response = json_decode($response);
           //dd($response);
 
+          //dd($client_id_client_secret);
+
           $omp_routine=[
 
             'omp_details_id'=>$routine_details->omp_details_id,
@@ -287,6 +289,7 @@ class RoutineController extends Controller
             'zoom_h323_password'=> isset($response->h323_password) ? $response->h323_password : null,
             'zoom_pstn_password'=> isset($response->pstn_password) ? $response->pstn_password : null,
             'zoom_encrypted_password'=> isset($response->encrypted_password) ? $response->encrypted_password : null,
+            'encode_client_idsecret' => $client_id_client_secret
 
           ];
 
