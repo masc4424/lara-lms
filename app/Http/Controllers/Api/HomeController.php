@@ -163,6 +163,8 @@ class HomeController extends BaseController
 			$isComplete = $request->has('isComplete') ? $request->get('isComplete') : 'no';
       $isForToday = $request->has('isForToday') ? $request->get('isForToday') : 'yes';
 			$result = RoutineModel::getClassDetails(Auth::user()->id, Auth::user()->user_type_mobile, $termId, $semesterId, $programId, $page, $limit, $keyword, $isComplete, $isForToday);
+
+			dd($result);
       $this->data['today_total_class'] = $result['total_record'];
       if($result['total_record']==0)
       {
