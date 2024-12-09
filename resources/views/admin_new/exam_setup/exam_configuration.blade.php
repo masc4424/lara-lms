@@ -231,15 +231,15 @@ $exam_method = $exam_method;
 
 				<div class="col-md-3 col-xs-12">
 					<label class="form-label" for="total_number_question">{{__('adminstaticword.Total')}} {{__('adminstaticword.question')}} <span class="text-danger">*</span></label>
-					<input  required name="total_number_question[{{$i}}]" type="number" value="{{$total_number_question}}" data-index="{{$i}}" class="form-control total-number-question clear_txt" placeholder="" min="1" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)"/>
+					<input  required name="total_number_question[{{$i}}]" type="number" value="{{$total_number_question}}" data-index="{{$i}}" class="form-control total-number-question clear_txt is-invalid" placeholder="" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)" min="1"/>
 				</div>
 				<div class="col-md-3 col-xs-12">
 					<label class="form-label" for="total_number_question">{{__('adminstaticword.Pass')}} {{__('adminstaticword.Marks')}} <span class="text-danger">*</span></label>
-					<input value="{{$pass_marks}}" name="pass_marks[{{$i}}]" type="number" class="form-control" placeholder="" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)" required />
+					<input value="{{$pass_marks}}" name="pass_marks[{{$i}}]" type="number" class="form-control" placeholder="" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)" min="1" required />
 				</div>
 				<div class="col-md-3 col-xs-12 p-3">
 					<label class="form-label" for="total_number_question">{{__('adminstaticword.MaxAttemptQuestion')}} <span class="text-danger">*</span></label>
-					<input value="{{$max_attempt_question}}" name="max_attempt_question[{{$i}}]" type="number" class="form-control effect_on" id="max_attempt_question{{$i}}" min="1" placeholder="" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)" required />
+					<input value="{{$max_attempt_question}}" name="max_attempt_question[{{$i}}]" type="number" class="form-control effect_on" id="max_attempt_question{{$i}}" placeholder="" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)" min="1" required />
 				</div>
 			</div>
 			<div class="row mt-4">
@@ -376,11 +376,11 @@ $exam_method = $exam_method;
 				</div>
 				<div class="{{$class}} col-xs-12 online_off_line">
 					<label class="form-label" for="total_number_question">{{__('adminstaticword.Pass')}} {{__('adminstaticword.Marks')}} <span class="text-danger">*</span></label>
-					<input value="{{$pass_marks}}" name="pass_marks[{{$i}}]" type="number" class="form-control" placeholder="" required oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)" />
+					<input value="{{$pass_marks}}" name="pass_marks[{{$i}}]" type="number" class="form-control" min="1" placeholder="" required />
 				</div>
 				<div class="{{$class}} col-xs-12 online_off_line">
 					<label class="form-label" for="total_number_question">{{__('adminstaticword.MaxAttemptQuestion')}} <span class="text-danger">*</span></label>
-					<input value="{{$max_attempt_question}}" name="max_attempt_question[{{$i}}]" type="number" class="form-control effect_on" id="max_attempt_question{{$i}}" placeholder="" required oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)" />
+					<input value="{{$max_attempt_question}}" name="max_attempt_question[{{$i}}]" type="number" class="form-control effect_on" id="max_attempt_question{{$i}}" placeholder=""  min="1" required  oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)"/>
 				</div>
 				@if($exam_template_type != 'snt')
 				<div class="col-md-2 col-xs-12 online_off_line">

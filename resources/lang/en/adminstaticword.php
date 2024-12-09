@@ -1344,7 +1344,7 @@ return [
     'Minimumcharacters' => 'Minimum 8 characters long - the more, the better',
     'Atleast' => 'At least one lowercase character',
     'Atleastone' => 'At least one number, symbol, or whitespace character',
-    'Details' => 'DETAILS',
+    'Details' => 'Details',
     'Chooseanaccount' => 'Choose an account',
     'BacktoClient' => 'Back to Client',
     'YourClasses' => 'Your Classes',
