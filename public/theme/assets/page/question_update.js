@@ -77,7 +77,7 @@ $(function () {
 
   // Add Dynamic Question Option */
   $('#question_body').on('click','#add_qua',function(){
-    var question_type_id = $('#question_type_id').val();
+    var question_type_label_id = $('#question_type_label_id').val();
     var i = parseInt($('#i').val()) + 1;
     $('#i').val(i);
     $("#rem_qua").prop("disabled",false);
@@ -87,7 +87,7 @@ $(function () {
       },
       type:"GET",
       url: routeQuestionRowTemplate,
-      data: {i:i,question_type:question_type_id,question_type_label_id:question_type_id},
+      data: {i:i,question_type_label_id:question_type_label_id},
       success:function(data){   
         $('#dynamic_table tbody').append(data);
       },
@@ -537,7 +537,7 @@ $(function () {
         $('#cke_'+idname).removeClass('form-control is-invalid');
         $('#question_txt-error').remove();
       }
-      $('textarea[name="option[]"]').each(function(index) {
+      $('textarea[name="option[]"],input[name="option[]"]').each(function(index) {
         var optionIndex = Number(index) + 1;
         var idname = $(this).attr('id');
         var errorObject = $(this).closest('.wizerd-input');
@@ -546,12 +546,12 @@ $(function () {
         {
           var ckValue = $(this).val();
           if(ckValue == '') {
-            $('#'+idname).addClass('form-control is-invalid');
+            $('#'+idname).addClass('is-invalid');
             $('#'+idname+'-error').remove();
             errorObject.append('<span id="'+idname+'-error" class="error invalid-feedback">Please enter option '+optionIndex+'</span>');
             valid = false;
           } else {
-            $('#'+idname).removeClass('form-control is-invalid');
+            $('#'+idname).removeClass('is-invalid');
             $('#'+idname+'-error').remove();
           }
         }
