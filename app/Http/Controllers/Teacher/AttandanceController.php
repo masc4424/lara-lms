@@ -28,8 +28,12 @@ class AttandanceController extends Controller
     {
 
       $this->data['routine_details']=$routine_details = RoutineModel::join('courses as c','c.id','adm_tran_routine.course_id')
-      ->join('adm_mst_section as se','se.section_id','adm_tran_routine.section_id')
-      ->select('adm_tran_routine.*','c.title','se.name as se_name')
+      ->join('adm_tran_routine_header as routine_head','adm_tran_routine.routine_header_id','routine_head.routine_header_id')
+      ->join('adm_tran_routine_header_section as rhs','rhs.routine_header_id','routine_head.routine_header_id')
+      ->join('adm_mst_section as se','se.section_id','rhs.section_id')
+      ->select('adm_tran_routine.*','c.title',DB::raw('GROUP_CONCAT(DISTINCT se.name) as se_name'))
+      ->groupBy('adm_tran_routine.routine_header_id')
+
       ->find($routine_id);
       if($request->isMethod('post')) {
         $data = [
@@ -91,25 +95,33 @@ class AttandanceController extends Controller
         }
 
       else{
-        $course_student_list = CourseStudentModel::join('adm_tran_routine as r',function($join) use($routine_id){
-        $join->on('r.course_id','adm_tran_course_student.course_id')
-        ->on('r.section_id','adm_tran_course_student.section_id')
-        ->where('r.routine_id',$routine_id);
-        })
+        $course_student_list = DB::table('adm_tran_routine as r')
+                            ->join('adm_tran_routine_header as routine_head','r.routine_header_id','routine_head.routine_header_id')
+                            ->join('adm_tran_routine_header_section as rhs','rhs.routine_header_id','routine_head.routine_header_id')
+                            ->Join('courses','r.course_id','courses.id')
+                            ->Join('adm_mst_section as section','rhs.section_id','section.section_id')
+                            ->join('adm_tran_course_student',function($join) use($routine_id){
+                            $join->on('r.course_id','adm_tran_course_student.course_id')
+                            ->on('rhs.section_id','adm_tran_course_student.section_id')
+                            ->where('r.routine_id',$routine_id);
+                            })
+                            ->join('users as u','u.id','adm_tran_course_student.user_id')
+
+        
         ->leftJoin('adm_trn_student_attendence as sa',function($join) use($routine_id){
           $join->on('sa.student_id','adm_tran_course_student.user_id')
           ->where('sa.routine_id',$routine_id);
 
         })
-        ->join('courses as c','c.id','r.course_id')
-        ->join('users as u','u.id','adm_tran_course_student.user_id')
+      
+        
         ->leftJoin('adm_tran_program_student as ps',function($join){
         $join->on('ps.user_id','adm_tran_course_student.user_id')
-        ->on('ps.term_id','c.term_id');
+        ->on('ps.term_id','courses.term_id');
         })
         ->groupBy('adm_tran_course_student.user_id')
         ->select('adm_tran_course_student.*')
-        ->selectRaw('u.fname,u.mname,u.lname,u.full_name,u.identification_number,ps.roll_no,sa.attendence_type,c.title');
+        ->selectRaw('u.fname,u.mname,u.lname,u.full_name,u.identification_number,ps.roll_no,sa.attendence_type,courses.title');
         $this->data['routine_id'] = $routine_id;
         $this->data['course_student_list'] = $course_student_list->get();
         return view(view_teacher.'.attandance.set_attendence',$this->data);
