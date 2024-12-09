@@ -66,8 +66,10 @@ class TermsController extends Controller
 													<a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
 													<div class="dropdown-menu dropdown-menu-end m-0">';
 													
-                          $btn .= '<a href="'.route('terms_details.terms_wise_program_details',$row->term_id).'" class="dropdown-item" data-id="'.$row->term_id.'" data-action="'.route('terms_details.terms_wise_program_details',$row->term_id).'">View Programs</a>';
-                          $btn .= '<div class="dropdown-divider"></div>';
+                          if(permissionCheck(['term_view_program','All Permission'])){
+                            $btn .= '<a href="'.route('terms_details.terms_wise_program_details',$row->term_id).'" class="dropdown-item" data-id="'.$row->term_id.'" data-action="'.route('terms_details.terms_wise_program_details',$row->term_id).'">View Programs</a>';
+                            $btn .= '<div class="dropdown-divider"></div>';
+                          }
 
                           if(permissionCheck(['active_course_create','All Permission'])){
                             $btn .= '<a href="'.route('terms.createTermActiveCourse',$row->term_id).'" class="dropdown-item auto-assign-active-course1" data-id="'.$row->term_id.'" data-action="'.route('terms.createTermActiveCourse',$row->term_id).'">Create Active Course</a>';

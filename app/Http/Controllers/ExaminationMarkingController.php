@@ -296,13 +296,24 @@ class ExaminationMarkingController extends Controller
     $this->data['question_groups'] = $question_groups;
     $this->data['questions'] = $serial_questions;
     $this->data['assignExamStudentId'] = $assignExamStudentId;
-    if(Auth::user()->user_type == 't') {
-      if($exam_summary->exam_type == 'a') {
-        $this->data['back_route'] = route('teacher.assignments');
+    // if(Auth::user()->user_type == 't') {
+    //   if($exam_summary->exam_type == 'a') {
+    //     $this->data['back_route'] = route('teacher.assignments');
+    //   } else {
+    //     $this->data['back_route'] = route('teacher.examination.index');
+    //   }
+    // }  
+    if (Auth::user()->user_type == 't') {
+      $data = DB::table('adm_tran_assign_exam_teacher_student')
+          ->where('assign_exam_teacher_student_id', $exam_summary->examination_id)
+          ->first();
+  
+      if ($data) {
+          $this->data['back_route'] = route('teacher.examination.student_summary', ['id' => $data->assign_exam_teacher_student_id]);
       } else {
-        $this->data['back_route'] = route('teacher.examination.index');
+          $this->data['back_route'] = route('teacher.examination.index');
       }
-    }  
+    }
     else {
       $this->data['back_route'] = route('admin.index');
     }

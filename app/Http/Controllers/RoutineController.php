@@ -629,6 +629,8 @@ class RoutineController extends Controller
             users.full_name as teacher,
             s.name as teacher_section,
             CASE
+              WHEN adm_tran_routine_header.is_repeat = "n"
+              THEN "INACT"
               WHEN CONCAT(adm_tran_routine_header.end_date, " ", adm_tran_routine_header.end_time) < NOW() 
               THEN "EXP"
               WHEN adm_tran_routine_header.is_active = "n"
