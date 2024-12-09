@@ -23,7 +23,7 @@ use Carbon\Carbon;
           class="w-100"
           id="plyr-video-player"
           playsinline
-          controls>
+          controls height="500px">
           <source
             src="{{$media_path}}"
             type="video/mp4" />
