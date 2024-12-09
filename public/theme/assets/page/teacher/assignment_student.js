@@ -16,6 +16,12 @@ $(function () {
         {data: 'action', name: 'action', width: '25%', orderable: false, searchable: false, className: "text-center"}
       ],
       columnDefs  : [
+        {
+          targets: 2,
+          render: function (data, type, full, meta) {
+            return (data) ? data : '-'
+          }
+        },
         { 
           targets: 3, 
           orderable:  false,

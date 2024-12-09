@@ -164,8 +164,10 @@ class RoutineController extends Controller
           $calendar_event->extendedProps = $array;
         }
         if($calendar_event->routine_categories=='exam') {
+          $calendar_event->downloadRecordingLink = NULL;
           $calendar_event->joinLink = route('myexams.preprocessing',['join-online-exam',$calendar_event->id]);
         } else {
+          $calendar_event->downloadRecordingLink = route('admin.zoom.fetchZoomMeetingDetails', $calendar_event->id);
           $calendar_event->joinLink = route('routine.join_online_class',$calendar_event->id); 
         }
         return $calendar_event;
@@ -445,7 +447,7 @@ class RoutineController extends Controller
     ->leftJoin('adm_tran_omp_details as od','od.omp_details_id','rh.omp_details_id')
     ->leftJoin('adm_mst_omp as omp','omp.omp_id','od.omp_id')
     ->where('adm_tran_routine.routine_id',$routine_id)
-    ->select('adm_tran_routine.*','od.zoom_account_id','od.zoom_client_id','od.zoom_client_secret','od.omp_id','od.omp_details_id');
+    ->select('adm_tran_routine.*','od.zoom_account_id','od.zoom_client_id','od.zoom_client_secret','od.zoom_user_id','od.omp_id','od.omp_details_id');
     if($routine_details->count())
     {
       $routine_details= $routine_details->first();
@@ -454,7 +456,9 @@ class RoutineController extends Controller
       {
         if($routine_details->online_platform == 3 && !empty($routine_details->class_joining_link))
         {
-          return redirect($routine_details->class_joining_link);
+          $joinLink = $routine_details->class_joining_link."?tk={1234567890}";
+          return redirect($joinLink);
+          //return redirect($routine_details->class_joining_link);
         }
         else if($routine_details->omp_id == 1)
         {

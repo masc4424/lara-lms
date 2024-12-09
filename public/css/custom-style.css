@@ -676,6 +676,18 @@ table .instruction-heading {
   width: 178px;
 }
 
+.btn.btn-question-action-5 {
+  text-align: center;
+  margin-top: 4%;
+  background-color: #f6f5ff;
+  color: #4a9bf4;
+  padding: 6px 14px;
+  text-transform:capitalize;
+  font-size: 21px;
+  width: 163px;
+  cursor: pointer;
+}
+
 .btn.btn-instruction {
     padding: 6px 11px;
     width: 40px;
@@ -706,7 +718,7 @@ table .instruction-heading {
     right: 0;
     width: 361px;
     background: #ffffff;
-    z-index:999999;
+    z-index:999;
 }
 
 .exam-card-body .exam-question-overview-section .overview-toggle-btn {
@@ -798,7 +810,7 @@ table .instruction-heading {
  }
 
 .paper-group .nav-tabs .nav-item {
-    margin-right:10px;
+    margin-right:5px;
 }
 
 .paper-group .nav-tabs .nav-link.section-indicator {
@@ -814,7 +826,7 @@ table .instruction-heading {
     border-bottom: 3px solid;
     border-radius:unset;
     border-color: #ffffff;
-    padding: 0.5rem 2.5rem;
+    padding: 0.5rem 2.0rem;
     color: #000000;
     font-size: 16px;
     text-transform: uppercase;
@@ -1463,7 +1475,7 @@ img {
 /* End basic CSS override */
 
 .timeline {
-	width: 85%;
+	width: 92%;
 	max-width: 700px;
 	margin-left: auto;
 	margin-right: auto;
@@ -1636,6 +1648,14 @@ img {
 
 .custom-upload-button {
   border: 3px dashed #7367f0;
+  height: 200px;
+  background-color: #f6f5ff;
+  border-radius: 5px;
+  text-align: center;
+}
+
+.custom-uploaded-button {
+  border: 3px solid #28a745;
   height: 200px;
   background-color: #f6f5ff;
   border-radius: 5px;

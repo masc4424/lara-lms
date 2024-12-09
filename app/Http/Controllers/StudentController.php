@@ -650,25 +650,29 @@ class StudentController extends Controller
           //$insertData['role']= $request->role ? $request->role : DB::table('roles')->where('client_id',Auth::User()->client_id)->where('student_specific','y')->orderBy('id','asc')->first()->id;
           $isUpdate = $user->where('id',$id)->update($insertData);
           $insertId = $id;
+          
+          $file_upload = ['status' => 1, 'msg'=> ''];
           if($request->file('user_img')) {
             $file = $request->file('user_img');
-            
             //Sync with AI
-            $response = AiAttendanceModel::syncProfileImageToAI($id,$request->file('user_img'));
-
+            $response = AiAttendanceModel::syncProfileImageToAI($id,$file);
             if($response['success'])
             {
               //Upload image
               $filename = ImageHelper::file_upload($file,'profile_img',$user->user_img);
-              
               //Update DB Data
               $update_data = array(
                 'user_img' => $filename,
                 'user_img_sync_with_ai' => (isset($response['success']) && $response['success']==1) ? 'y' : 'n',
-                'updated_by' => Auth::user()->id
+                'updated_by' => Auth::user()->id,
               );
               //Update Query
               $user->where('id',$id)->update($update_data);
+            }
+            else
+            {
+              $file_upload['status'] = 0;
+              $file_upload['msg'] = $response['msg'];
             }
           }
           if($isUpdate)
@@ -676,6 +680,9 @@ class StudentController extends Controller
             DB::commit();
             Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Student')]));
             Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$request->fname.' '.$request->lname]));
+            if(!$file_upload['status']) {
+              return redirect()->route('student.edit', $id)->withErrors($file_upload['msg']);
+            }
             return redirect()->route('student.index');
           }
           else

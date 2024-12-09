@@ -162,7 +162,49 @@ $(function () {
         }
       });
     }   
-  })
+  });
+
+  // Get Form
+  $(document).on('click', '.change-status-form-open', function() {
+    var title = $(this).data('title'),
+        ajaxFormUrl = $(this).data('action');
+    $.ajax({
+      headers: {
+      'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+      },
+      type:"get",
+      url: ajaxFormUrl,
+      dataType : "json",
+      beforeSend:function(){
+        $('.modal[data-id="commonModal"] .modal-title').html(title);
+        $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled',true);
+        $('.modal[data-id="commonModal"] .modal-body').html(modal_ajax_loader);
+        $('.modal[data-id="commonModal"]').modal('show');
+      },
+      success:function(data){
+        if(data.error) {
+          toastr.error(data.error);
+          $('.modal[data-id="commonModal"]').modal('hide');
+        } else {
+          $('.modal[data-id="commonModal"] form').attr('action',data.action);
+          $('.modal[data-id="commonModal"] form').attr('id','validation-form-reset-exam');
+          $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled',false);
+          $('.modal[data-id="commonModal"] .modal-body').html(data.html);
+          $('.modal[data-id="commonModal"]').modal('show');
+         // loadModalSelect2();
+         // loadDatePicker();
+        }
+
+      },
+      error: function(XMLHttpRequest, textStatus, errorThrown) {
+        toastr.error("Something went wrong! Please try again");
+      }
+    });   
+  });
+
+
+  
+
 
   // on key up from input field
   $('input.dt-input').on('keyup', function () {
@@ -259,7 +301,7 @@ $(function () {
 $(document).on('change','.form-check-input', function() {
   var currentTab = $(this).data('tab');
   btnEnableDisable(currentTab);
-})
+});
 
 function btnEnableDisable(currentTab)
 {
@@ -276,22 +318,61 @@ function btnEnableDisable(currentTab)
   }
 }
 
+
 // validation
 $(function () {
+  // validation
   $.validator.setDefaults({
-    submitHandler: function () {
-      return true
+    submitHandler: function(form){
+      //var data = $(form).serialize();
+      var data = new FormData($(form)[0]);//Aivie Ladge-webel 28.12.23
+      $.ajax({
+        url: $(form).attr('action'),
+        data: data,
+        type: 'POST',
+        cache: false,//Aivie Ladge-webel 28.12.23
+        contentType: false,//Aivie Ladge-webel 28.12.23
+        processData: false,//Aivie Ladge-webel 28.12.23
+        success: function(response) {
+          $('.modal[data-id="commonModal"]').modal('hide');
+          if(response.errors) {
+            Swal.fire({
+              title: 'Warning',
+              html:  ajaxError(response.errors),
+              icon: 'warning',
+              customClass: {
+                confirmButton: 'btn btn-primary'
+              },
+              buttonsStyling: false
+            });
+          } else {
+            //loadDT(dt_ajax_table, config);
+            Swal.fire({
+              title: response.success,
+              text:  response.success_details,
+              icon: 'success',
+              customClass: {
+                confirmButton: 'btn btn-primary'
+              },
+              buttonsStyling: false
+            });
+          }
+        },
+        error: function(XMLHttpRequest, textStatus, errorThrown) {
+          toastr.error("Something went wrong! Please try again");
+        }
+      });
     }
   });
   $('#validation-form').validate({
     rules: {
-      name: {
+      time_elapsed: {
         required: true,
       },
     },
     messages: {
-      name: {
-        required: "Please enter program title",
+      time_elapsed: {
+        required: "Please enter time in minute.",
       },
     },
     errorElement: 'span',

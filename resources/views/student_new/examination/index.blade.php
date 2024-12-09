@@ -158,7 +158,7 @@
           <th></th>
           <th>{{ __('adminstaticword.ExaminationName') }}</th>
           <th>{{ __('adminstaticword.Status') }}</th>
-          <th>{{ __('adminstaticword.Category') }}</th>
+          <th>{{ __('adminstaticword.category') }}</th>
           <th>{{ __('adminstaticword.Schedule') }}</th>
           <th>{{ __('adminstaticword.Duration') }}</th>
           <th>{{ __('adminstaticword.Total') }} {{ __('adminstaticword.Marks') }}</th>
