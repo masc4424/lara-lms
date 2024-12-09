@@ -152,10 +152,13 @@ class RoutineModel extends Model
 
     public static function getClassStudents($routine_id)
     {
-      return  DB::table('adm_tran_course_student')
-                ->join('adm_tran_routine as r',function($join) use($routine_id) {
+      return  DB::table('adm_tran_routine as r')
+
+                ->join('adm_tran_routine_header_section as rhs','rhs.routine_header_id','r.routine_header_id')
+
+                ->join('adm_tran_course_student',function($join) use($routine_id) {
                   $join->on('r.course_id','adm_tran_course_student.course_id')
-                      ->on('r.section_id','adm_tran_course_student.section_id')
+                      ->on('rhs.section_id','adm_tran_course_student.section_id')
                       ->where('r.routine_id',$routine_id);
                 })
                 ->join('adm_mst_section as s','s.section_id','adm_tran_course_student.section_id')
@@ -196,6 +199,12 @@ class RoutineModel extends Model
       {
         $class_event =  DB::table('adm_tran_routine as routine')
                         ->join('adm_tran_routine_header as routine_head','routine.routine_header_id','routine_head.routine_header_id')
+
+
+                        ->join('adm_tran_routine_header_section as rhs','rhs.routine_header_id','routine_head.routine_header_id')
+
+
+
                         ->join('courses','routine.course_id','courses.id')
                         ->join('adm_mst_university_program_course as upc','upc.mst_courses_id','courses.mst_courses_id')
                         ->join('adm_mst_university_program as up','up.university_program_id','upc.university_program_id')
@@ -203,8 +212,8 @@ class RoutineModel extends Model
                         ->Join('adm_tran_course_student as cs', function ($join) {
                           $join->on('cs.course_id', '=', 'routine.course_id')
                               ->where(function ($query) {
-                                  $query->on('cs.section_id', '=', 'routine.section_id')
-                                      ->orWhere('routine.section_id', '=', null);
+                                  $query->on('cs.section_id', '=', 'rhs.section_id');
+                                      //->orWhere('routine.section_id', '=', null);
                               })
                               ->orWhereNull('cs.course_id');
                         })
@@ -280,6 +289,8 @@ class RoutineModel extends Model
       {
         $class_event =  DB::table('adm_tran_routine as routine')
                         ->join('adm_tran_routine_header as routine_head','routine.routine_header_id','routine_head.routine_header_id')
+                        
+
                         ->join('courses','routine.course_id','courses.id')
                         ->join('adm_mst_university_program_course as upc','upc.mst_courses_id','courses.mst_courses_id')
                         ->join('adm_mst_university_program as up','up.university_program_id','upc.university_program_id')
