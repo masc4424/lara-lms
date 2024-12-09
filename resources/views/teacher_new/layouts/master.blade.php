@@ -198,7 +198,7 @@ use Carbon\Carbon;
                       <li class="dropdown-menu-header border-bottom">
                         <div class="dropdown-header d-flex align-items-center py-3">
                         <i class="ti ti-notification fs-3"></i>&nbsp;
-                          <h5 class="text-body mb-0 me-auto">Notification</h5>
+                          <h5 class="text-body mb-0 me-auto">Notifications</h5>
                           <a
                             href="javascript:void(0)"
                             class="dropdown-notifications-all text-body"
