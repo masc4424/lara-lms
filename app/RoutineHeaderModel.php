@@ -34,7 +34,7 @@ class RoutineHeaderModel extends Model
           ,routine_categories
           ,program_id
           ,course_id
-          ,section_id
+          -- ,section_id
           ,user_id
           ,class_joining_link
           ,location
@@ -53,7 +53,7 @@ class RoutineHeaderModel extends Model
       ,t1.routine_categories
       ,t1.program_id
       ,t1.course_id
-      ,t1.section_id
+      -- ,t1.section_id
       ,t1.user_id
       ,t1.class_joining_link
       ,t1.location
@@ -71,7 +71,7 @@ class RoutineHeaderModel extends Model
           ,t1.routine_categories
           ,t1.program_id
           ,t1.course_id
-          ,t1.section_id
+          -- ,t1.section_id
           ,t1.user_id
           ,t1.class_joining_link
           ,t1.location
@@ -103,21 +103,38 @@ class RoutineHeaderModel extends Model
 
         $result = DB::select("
 
-            SELECT
-            count(r.routine_id) as is_confict
-            FROM
-            `adm_tran_temp_routine` AS rh
-            JOIN adm_tran_routine as r 
-            on rh.date = r.date
-            AND (rh.start_time <= r.end_time AND rh.end_time >= r.start_time)
-            AND (
-            rh.user_id = r.user_id or (rh.program_id = r.program_id and rh.course_id=r.course_id and rh.section_id = r.section_id))
 
-            JOIN adm_tran_routine_header as rh_ on rh_.routine_header_id = r.routine_header_id and rh_.is_deleted = 'n'
-            
+          SELECT
+    COUNT(t1.routine_id) AS is_confict
+FROM
+    (
+    SELECT
+        r.*
+    FROM
+        `adm_tran_temp_routine` AS rh
+    JOIN adm_tran_routine AS r
+    ON
+        rh.date = r.date AND(
+            rh.start_time <= r.end_time AND rh.end_time >= r.start_time
+        ) AND(
+            rh.user_id = r.user_id OR(
+                rh.program_id = r.program_id AND rh.course_id = r.course_id
+            )
+        )
+    JOIN adm_tran_routine_header AS rh_
+    ON
+        rh_.routine_header_id = r.routine_header_id AND rh_.is_deleted = 'n'
+    WHERE
+        rh.routine_header_id = ".$routineInsertId."
+) AS t1
+JOIN adm_tran_routine_header_section AS rhs
+ON
+    rhs.routine_header_id = t1.routine_header_id
+JOIN adm_tran_routine_header_section AS rhs_tem
+ON
+    rhs.section_id = rhs_tem.section_id AND rhs_tem.routine_header_id = ".$routineInsertId.";
 
-            WHERE
-            rh.routine_header_id = $routineInsertId
+
 
             ");
 

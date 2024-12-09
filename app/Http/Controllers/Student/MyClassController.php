@@ -218,13 +218,23 @@ class MyClassController extends Controller
                           <a href="javascript:void(0);" class="btn btn-primary form-open" data-action="'.route("student.myclass.completed.view_location").'">Location</a>
                         </div>';
               } else {
-                $btn = '<div class="d-inline-block">
+
+                if ($row->is_conducted == 'y' && $row->recording != null) {
+                  $btn = '<div class="d-inline-block">
                           <a href="'.route("student.myclass.completed.play_recording", $row->routine_id).'" data-bs-toggle="tooltip" title="">
                             <svg xmlns="http://www.w3.org/2000/svg" height="48" width="48" viewBox="0 0 24 24" fill="currentColor">
                               <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"/>
                             </svg>
                           </a>
                         </div>';
+                } else {
+                  $btn = '<div class="d-inline-block">
+                      <a href="javascript:void(0);" data-bs-toggle="tooltip" title="">
+                        --
+                      </a>
+                    </div>';
+                }
+                
               }
               return $btn;
           })
@@ -305,10 +315,12 @@ class MyClassController extends Controller
       $recording = OmpTransactionModel::where('omp_transaction_id', $omp_transaction_id)->first('recording_file');
       $this->data['media_path'] = AWS_PATH_SHOW.'/zoom_recordings/'.$recording->recording_file;
     } else {
-      if(isset($this->data['recordings']) && !empty($this->data['recordings'])){
+      if(isset($this->data['recordings'][0]->recording_file) && !empty($this->data['recordings'][0]->recording_file)){
         $this->data['media_path'] = AWS_PATH_SHOW.'/zoom_recordings/'.$this->data['recordings'][0]->recording_file;
       }
     }
+
+    //dd($this->data['recordings']);
     return view(view_student.'.myclass.play_recording', $this->data);
   }
 }

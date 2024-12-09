@@ -23,7 +23,7 @@ use Carbon\Carbon;
           class="w-100"
           id="plyr-video-player"
           playsinline
-          controls>
+          controls height="500px">
           <source
             src="{{$media_path}}"
             type="video/mp4" />
@@ -46,9 +46,12 @@ use Carbon\Carbon;
                 </div>
                 <div id="collapse9" class="accordion-collapse collapse show" data-bs-parent="#collapse0">
                   <div class="accordion-body1 border-top py-0" id="course_structure9">
-                    @if(isset($recordings) && !empty($recordings))
+                    @if(isset($recordings) && $recordings->isNotEmpty())
+                        @php
+                        $i = 1;
+                        @endphp
                         @foreach($recordings as $val)
-                            @php
+                            @php                                
                                 $startTime = Carbon::parse($val->recording_start);
                                 $endTime = Carbon::parse($val->recording_end);
                 
@@ -60,15 +63,24 @@ use Carbon\Carbon;
                                 <div class="d-flex align-items-center paddd-left recording-container py-2" data-id="{{ $val->routine_id }}">
                                     <span class="ti ti-video me-2 text-black m-lg-3"></span>
                                     <div class="mb-0 mt-2 h6 text-black" data-bs-toggle="tooltip" data-bs-placement="top" style="width: 99%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                                        @if($val->recording_start != null)
                                         {{ date('d M , Y', strtotime($val->recording_start)) }}
                                         <br>
                                         <p class="text-muted">{{ $diffHumanReadable }}</p>
+
+                                        @else
+                                        <p class="text-muted">Video: {{$i}}</p>
+
+                                        @endif
                                     </div>
                                 </div>
                             </a>
+                        @php
+                        $i++;
+                        @endphp 
                         @endforeach
                     @else
-                        <div class="text-muted py-3">No recordings available.</div>
+                        <div class="text-muted py-3 p-3">No recordings available.</div>
                     @endif
                   </div>
                 </div>

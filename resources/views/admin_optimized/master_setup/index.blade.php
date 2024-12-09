@@ -35,7 +35,7 @@
   @php Session::forget('success'); @endphp
 @endif
 <div class="row">
-  <div class="nav-align-top nav-tabs-shadow">
+  <div class="nav-align-top">
     <ul class="nav nav-tabs nav-fill mb-2" role="tablist">
       @foreach($group_headers as $key1 => $group_header)
         <li class="nav-item" role="presentation">     

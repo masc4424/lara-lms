@@ -143,8 +143,10 @@ class AdminController extends Controller
             ->join('adm_mst_program as p','p.program_id','c.program_id')
             ->join('adm_trn_term as t','t.term_id','c.term_id')
             //->join('adm_mst_section as se','se.section_id','adm_tran_routine.section_id')
+            ->join('adm_tran_routine_header_section as rhs','rhs.routine_header_id','adm_tran_routine.routine_header_id')
+
             ->join('adm_mst_section as se', function($join){ // Updated (AMIT)
-                $join->on('se.section_id','adm_tran_routine.section_id');
+                $join->on('se.section_id','rhs.section_id');
                 $join->on('cu.section_id', 'se.section_id');
             })
             ->leftJoin('adm_trn_student_attendence as sa',function($join){
@@ -152,7 +154,7 @@ class AdminController extends Controller
             })
             ->where('adm_tran_routine.date',$todayDate)
             ->where('adm_tran_routine.user_id',Auth::User()->id) // Updated (AVIK)
-            ->select('adm_tran_routine.*','c.title','p.name as p_name','t.term_name as t_name','se.name as se_name','sa.student_attendence_id','rh.location')
+            ->select('adm_tran_routine.*','c.title','p.name as p_name','t.term_name as t_name',DB::raw('GROUP_CONCAT( DISTINCT se.name) as se_name'),'sa.student_attendence_id','rh.location')
 
             ->where('rh.is_deleted','n')
 
@@ -298,13 +300,15 @@ class AdminController extends Controller
             $this->data['acive_course_count'] = count($this->data['teacher_course']);
             $this->data['today_class'] = RoutineModel::join('courses as c','c.id','adm_tran_routine.course_id')
             ->join('adm_tran_routine_header as rh','rh.routine_header_id','adm_tran_routine.routine_header_id')
+            ->join('adm_tran_routine_header_section as rhs','rhs.routine_header_id','rh.routine_header_id')
            ->join('adm_mst_program as p','p.program_id','c.program_id')
            ->join('adm_trn_term as t','t.term_id','c.term_id')
-           ->join('adm_mst_section as se','se.section_id','adm_tran_routine.section_id')
+
+           ->join('adm_mst_section as se','se.section_id','rhs.section_id')
            ->join('users as u', 'u.id', 'rh.user_id')
            ->join('adm_tran_course_student as cs',function($join) use ($userId){
             $join->on('cs.course_id','adm_tran_routine.course_id')
-            ->on('cs.section_id','adm_tran_routine.section_id')
+            ->on('cs.section_id','rhs.section_id')
             ->where('cs.user_id',$userId);
           
             })
@@ -316,7 +320,7 @@ class AdminController extends Controller
 
 
             ->select('adm_tran_routine.*','c.title','p.name as p_name','t.term_name as t_name','se.name as se_name','sa.attendence_type','rh.location')
-            ->selectRaw("concat(u.fname,' ',u.lname) as instructor_full_name")
+            ->selectRaw("full_name as instructor_full_name")
 
             ->where('t.is_active','y')
             ->where('cs.user_id',$userId)
@@ -324,8 +328,11 @@ class AdminController extends Controller
             ->where('rh.is_deleted','n')
 
             ->where('date',date('Y-m-d'))
+            ->groupBy('adm_tran_routine.routine_id')
            
             ->get();
+
+            //dd(321);
             //echo $this->data['today_class'];dd();
             //dd($this->data['today_class']->toArray());
 

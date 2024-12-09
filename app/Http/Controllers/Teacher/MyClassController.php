@@ -131,7 +131,7 @@ class MyClassController extends Controller
                             <i class="text-primary ti ti-dots-vertical"></i>
                          </a>
                          <div class="dropdown-menu dropdown-menu-end m-0">
-                            <a href="' . route("teacher.attandance", $row->routine_id) . '" class="dropdown-item">Edit Attendance</a>';
+                            <a href="' . route("teacher.attandance", $row->routine_id) . '" class="dropdown-item">Mark Attendance</a>';
             } else {
                 $btn .= '<div class="d-inline-block">
                             <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false">
@@ -705,7 +705,7 @@ class MyClassController extends Controller
       $recording = OmpTransactionModel::where('omp_transaction_id', $omp_transaction_id)->first('recording_file');
       $this->data['media_path'] = AWS_PATH_SHOW.'/zoom_recordings/'.$recording->recording_file;
     } else {
-      if(isset($this->data['recordings']) && !empty($this->data['recordings'])){
+      if(isset($this->data['recordings'][0]->recording_file) && !empty($this->data['recordings'][0]->recording_file)){
         $this->data['media_path'] = AWS_PATH_SHOW.'/zoom_recordings/'.$this->data['recordings'][0]->recording_file;
       }
     }
