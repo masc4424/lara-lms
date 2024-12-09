@@ -749,57 +749,65 @@ class ZoomController extends Controller
 
         if ($fileContent->successful()) 
         {
-          $filename = ImageHelper::video_file_upload($fileContent->body(), 'zoom_recordings',$fileName);
-          
-          $trn_data = array(
-            'omp_routine_id'          => $routine_details->omp_routine_id,
-            'recording_id'            => $value['id'],
-            'uuid'                    => $value['meeting_id'],
-            'recording_file'          => $filename,
-            'recording_file_json'     => json_encode($value),
-            'recording_start'         => $value['recording_start'],
-            'recording_end'           => $value['recording_end'],
-            'video_file_extension'    => $value['file_extension'],
-            'video_file_type'         => $value['file_type'],
-            'play_url'                => $value['play_url'],
-            'download_url'            => $value['download_url'],
-            'file_size'               => $value['file_size'],
-            'recording_play_passcode' => isset($value['recording_play_passcode']) ? $value['recording_play_passcode'] : null,
-            'client_id'               => $routine_details->client_id
-          );
 
+          $duplicateCheck = OmpTransactionModel::where(['omp_routine_id' => $routine_details->omp_routine_id, 'recording_id' => $value['id']])->count();
+          if($duplicateCheck < 1)
+          {
 
-          $insert = OmpTransactionModel::insert($trn_data);
+            if($value['file_type'] == "MP4"){ // Video format commig from ZOOM and Audio format is MP4A(skipped)
+              $filename = ImageHelper::video_file_upload($fileContent->body(), 'zoom_recordings',$fileName);
+              
+              $trn_data = array(
+                'omp_routine_id'          => $routine_details->omp_routine_id,
+                'recording_id'            => $value['id'],
+                'uuid'                    => $value['meeting_id'],
+                'recording_file'          => $filename,
+                'recording_file_json'     => json_encode($value),
+                'recording_start'         => $value['recording_start'],
+                'recording_end'           => $value['recording_end'],
+                'video_file_extension'    => $value['file_extension'],
+                'video_file_type'         => $value['file_type'],
+                'play_url'                => $value['play_url'],
+                'download_url'            => $value['download_url'],
+                'file_size'               => $value['file_size'],
+                'recording_play_passcode' => isset($value['recording_play_passcode']) ? $value['recording_play_passcode'] : null,
+                'client_id'               => $routine_details->client_id
+              );
 
-          // Delete recording from Zoom account after moving to s3 
-          $recording_id = $value['id'];
-          $meetingUUID = urlencode($value['meeting_id']);
+              $insert = OmpTransactionModel::insert($trn_data);
 
-          /*
-          $delete_url = "https://api.zoom.us/v2/meetings/{$meetingUUID}/recordings/{$recording_id}";
+            }         
 
-          $delete_recording_curl = curl_init();
-          curl_setopt_array($delete_recording_curl, [
-              CURLOPT_URL => $delete_url,
-              CURLOPT_RETURNTRANSFER => true,
-              CURLOPT_ENCODING => "",
-              CURLOPT_MAXREDIRS => 10,
-              CURLOPT_TIMEOUT => 30,
-              CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
-              CURLOPT_CUSTOMREQUEST => "DELETE",
-              CURLOPT_HTTPHEADER => [
-                  "Authorization: Bearer {$accessToken}",
-              ],
-          ]);
+            // Delete recording from Zoom account after moving to s3 
+            $recording_id = $value['id'];
+            $meetingUUID = urlencode($value['meeting_id']);
 
-          $delete_response = curl_exec($delete_recording_curl);
-          $err = curl_error($delete_recording_curl);
+            
+            $delete_url = "https://api.zoom.us/v2/meetings/{$meetingUUID}/recordings/{$recording_id}";
 
-          curl_close($delete_recording_curl);
-          if ($err) {
-            echo "delete cURL Error #:" . $err;
-          } 
-          */
+            $delete_recording_curl = curl_init();
+            curl_setopt_array($delete_recording_curl, [
+                CURLOPT_URL => $delete_url,
+                CURLOPT_RETURNTRANSFER => true,
+                CURLOPT_ENCODING => "",
+                CURLOPT_MAXREDIRS => 10,
+                CURLOPT_TIMEOUT => 30,
+                CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+                CURLOPT_CUSTOMREQUEST => "DELETE",
+                CURLOPT_HTTPHEADER => [
+                    "Authorization: Bearer {$accessToken}",
+                ],
+            ]);
+
+            $delete_response = curl_exec($delete_recording_curl);
+            $err = curl_error($delete_recording_curl);
+
+            curl_close($delete_recording_curl);
+            if ($err) {
+              return "delete cURL Error #:" . $err;
+            } 
+            
+          }
         } 
       }
 
