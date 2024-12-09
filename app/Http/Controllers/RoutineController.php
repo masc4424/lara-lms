@@ -61,8 +61,11 @@ class RoutineController extends Controller
 
     $class_event = DB::table('adm_tran_routine as routine')
                           ->join('adm_tran_routine_header as routine_head','routine.routine_header_id','routine_head.routine_header_id')
+
+                            ->join('adm_tran_routine_header_section as rhs','rhs.routine_header_id','routine_head.routine_header_id')
+
                           ->join('adm_mst_section as section',function($join) use($parentChildAccount){
-                              $join->on('section.section_id','routine.section_id');
+                              $join->on('section.section_id','rhs.section_id');
                               if(!empty($parentChildAccount))
                               {
                               $join->where(function($con) use($parentChildAccount){
@@ -122,8 +125,9 @@ class RoutineController extends Controller
                           routine.is_conducted,
                           program.name as program_name,
                           courses.title as course_name,
-                          section.name as section_name
+                          GROUP_CONCAT( DISTINCT section.name) as section_name
                       ")
+                      ->groupBy('routine.routine_id')    
                       ->get();
 
 
@@ -187,18 +191,16 @@ class RoutineController extends Controller
     $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
     $this->data['programs'] = ProgramModel::getClientProgram();
     $this->data['term_list'] = Terms::getClientTerms();
-     
     $this->data['courses'] = Course::getClientCourse();
-
     $this->data['sections'] = SectionModel::getClientSection();
     $this->data['users'] = User::getUser(Auth::User()->client_id);
     if($request->isMethod('post')){
       /*Validation*/
       $data = [
         'term_id'=>'required',
-        //'program_id' => 'required',
         'course_id' => 'required',
-        'section_id'=>'required',
+        'allow_for_all_sections' => 'required',
+        'section_id'=>'required_if:allow_for_all_sections,n',
         'instructor_id'=>'required',
         'class_mode' => 'required',
         'online_platform' => 'required_if:class_mode,on',
@@ -221,13 +223,13 @@ class RoutineController extends Controller
       $description = Course::find($request->course_id)->title;
       //dd($request->input());
       $time = strtotime(date("H:i", strtotime($request->input('begin_at'))));
+
+      $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+
       DB::beginTransaction();
       try {
-
         /*OMP Details Id*/
-
         $omp_details_id = null;
-
         if($request->input('class_mode') == 'off' || $request->input('online_platform') == '3')
         {
           $omp_details_id = null;
@@ -241,15 +243,13 @@ class RoutineController extends Controller
           'online_platform' => $request->online_platform,
           'routine_categories'=>'Classes',
           'term_id'=>$request->term_id,
-          //'program_id'=>$request->program_id,
           'course_id'=>$request->course_id,
-          'section_id'=>$request->section_id,
           'user_id'=>$request->instructor_id,
           'class_joining_link' => $request->class_joining_link,
           'is_repeat'=>$request->isRepetition ? 'y' : 'n',
           'start_date'=>Carbon::createFromFormat('d-m-Y',$request->start_date)->format('Y-m-d'),
           'end_date'=>$request->end_date ? Carbon::createFromFormat('d-m-Y',$request->end_date)->format('Y-m-d') : Carbon::createFromFormat('d-m-Y',$request->start_date)->format('Y-m-d'),
-          'start_time'=>date("H:i", strtotime($request->input('begin_at'))),
+          'start_time'=>date("H:i:s", strtotime($request->input('begin_at') . ' +1 seconds')),
           'end_time'=>date("H:i", strtotime('+'.$request->input('duration').' minutes', $time)),
           'duration'=>$request->input('duration'),
           'location'=>$request->input('location'),
@@ -281,46 +281,65 @@ class RoutineController extends Controller
         $routineInsertId = RoutineHeaderModel::insertGetId($saveData);
 
 
-        /* Check  if any confict routine */
-
-     
-
-
-
         if($routineInsertId)
         {
-          DB::commit();
+
+
+          if($request->allow_for_all_sections == 'y') {
+            
+
+            $course_id = $request->course_id;
+            $sections = DB::table('adm_trn_course_user as cu');
+            $sections = $sections->join('adm_mst_section',function($join) use($parentChildAccount){
+                $join->on('cu.section_id','adm_mst_section.section_id');
+                  
+            });
+            $sections = $sections->where('cu.course_id', $course_id);
+            $sections = $sections->groupBy('adm_mst_section.section_id');
+            $sections = $sections->pluck('adm_mst_section.section_id')->all();
+          } else {
+            $sections = isset($request->section_id) ?  $request->section_id : [];
+          }
+          $input_data = [];
+      
+          
+          foreach($sections as $section_id) 
+          {
+            $input_data[] = array(
+              'routine_header_id' => $routineInsertId,
+              'section_id'        => $section_id,
+              'created_by'        => Auth::User()->id
+            );
+          }
+          if(!empty($input_data)) {
+           
+            DB::table('adm_tran_routine_header_section')->insert($input_data);
+        
+
+          }
+        
+
+
 
           $result = RoutineHeaderModel::conflictCheck($routineInsertId);
 
+           //DB::commit();
+          //dd($result);
           if($result[0]->is_confict > 0)
           {
-
             $validator = Validator::make($request->all(),[], []);
-
-
               $validator->after(function ($validator){
               $validator->errors()->add('OMP', 'Your Routine shedule is confict');
             });
-          
-       
-
-
             if($validator->fails()) {
-
               return back()->withErrors($validator)->withInput();
             }
-
           }
 
 
-          $update_sataus = $this->CreateRoutineByInsertId($routineInsertId);
 
-
-
-
-
-          
+          $update_sataus = $this->CreateRoutineByInsertId($routineInsertId); 
+          DB::commit();         
           Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.Routine')]));
           return redirect()->route('routine.index');
         }
@@ -332,15 +351,12 @@ class RoutineController extends Controller
         }
       }
       catch(Exception $e) {
-        dd($e);
-
           DB::rollback(); 
           return back();
       } 
     }
 
     $this->data['lest_term_id']=$lest_term_id = Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->orderBy('ordering_key','DESC')->count() ? Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->orderBy('ordering_key','DESC')->first()->term_id : -1;
-    
     $this->data['title'] = __('adminstaticword.New').' '.__('adminstaticword.Routine');
     $this->data['parent_title'] = __('adminstaticword.Routine');
     $this->data['route_list'] = route('routine.index');
@@ -366,7 +382,7 @@ class RoutineController extends Controller
           ,routine_categories
           ,program_id
           ,course_id
-          ,section_id
+          
           ,user_id
           ,class_joining_link
           ,location
@@ -385,7 +401,7 @@ class RoutineController extends Controller
       ,t1.routine_categories
       ,t1.program_id
       ,t1.course_id
-      ,t1.section_id
+     
       ,t1.user_id
       ,t1.class_joining_link
       ,t1.location
@@ -403,7 +419,7 @@ class RoutineController extends Controller
           ,t1.routine_categories
           ,t1.program_id
           ,t1.course_id
-          ,t1.section_id
+         
           ,t1.user_id
           ,t1.class_joining_link
           ,t1.location
@@ -587,8 +603,9 @@ class RoutineController extends Controller
         $shedule_list = RoutineHeaderModel::join('adm_trn_term as t','t.term_id','adm_tran_routine_header.term_id')
                           ->leftJoin('adm_mst_program as p','p.program_id','adm_tran_routine_header.program_id') 
                           ->join('courses as c','c.id','adm_tran_routine_header.course_id')
+                          ->join('adm_tran_routine_header_section as rhs','rhs.routine_header_id','adm_tran_routine_header.routine_header_id')
                           ->join('adm_mst_section as s',function($join) use($parentChildAccount){
-                              $join->on('s.section_id','adm_tran_routine_header.section_id');
+                              $join->on('s.section_id','rhs.section_id');
                               if(!empty($parentChildAccount))
                               {
                                 $join->where(function($con) use($parentChildAccount){
@@ -611,6 +628,11 @@ class RoutineController extends Controller
           {
             $shedule_list =$shedule_list->where('c.id',$request->course_id);
           }
+          if ($request->teacher_id) {
+            $shedule_list = $shedule_list->where('users.id', $request->teacher_id);
+          }
+        
+        
 
           $shedule_list =$shedule_list->where('adm_tran_routine_header.client_id',Auth::User()->client_id);
           $shedule_list = $shedule_list->select('adm_tran_routine_header.*', 't.term_name', 'p.name as p_name', 'c.title as c_title', 's.name as s_name', 'users.full_name as teacher', 's.name as teacher_section', 'users.user_img as teacher_image')
@@ -632,31 +654,66 @@ class RoutineController extends Controller
             END as is_active_time'
           );
 
-          if ($request->input('search.value')) {              
-            $shedule_list = $shedule_list->get();
-          }
+          $shedule_list = $shedule_list->orderByDesc('adm_tran_routine_header.routine_header_id');
+
+         // if ($request->input('search.value')) {              
+            $shedule_list = $shedule_list->groupBY('adm_tran_routine_header.routine_header_id')->get();
+         // }
       return DataTables::of($shedule_list)
             ->addIndexColumn()
+            // ->addColumn('teacher', function($row){
+            //   if((isset($row->teacher_image)) && ($row->teacher_image != "") && (ImageHelper::file_exists_check('profile_img/'.$row->teacher_image))) {
+            //     $image_path = '<img src="'.AWS_PATH_SHOW.'/profile_img/'.$row->teacher_image.'" alt="Avatar" class="rounded-circle">';
+            //   } else {
+            //     $shortname = strtoupper(substr($row->teacher, 0, 1));
+            //     $image_path = default_user_profile_image($shortname,"rounded-circle pull-up");
+            //   }  
+            //   $btn = '<div class="d-flex justify-content-start align-items-center user-name">
+            //             <div class="avatar-wrapper">
+            //               <div class="avatar me-2">
+            //                 '.$image_path.'
+            //               </div>
+            //             </div>
+            //             <div class="d-flex flex-column">
+            //               <span class="emp_name text-truncate">'.$row->teacher.'</span>
+            //               <small class="emp_post text-truncate text-muted">'.$row->teacher_section.'</small>
+            //             </div>
+            //           </div>';
+            // return $btn;
+            // })
             ->addColumn('teacher', function($row){
+              // Check for teacher image
               if((isset($row->teacher_image)) && ($row->teacher_image != "") && (ImageHelper::file_exists_check('profile_img/'.$row->teacher_image))) {
-                $image_path = '<img src="'.AWS_PATH_SHOW.'/profile_img/'.$row->teacher_image.'" alt="Avatar" class="rounded-circle">';
+                  $image_path = '<img src="'.AWS_PATH_SHOW.'/profile_img/'.$row->teacher_image.'" alt="Avatar" class="rounded-circle">';
               } else {
-                $shortname = strtoupper(substr($row->teacher, 0, 1));
-                $image_path = default_user_profile_image($shortname,"rounded-circle pull-up");
+                  $shortname = strtoupper(substr($row->teacher, 0, 1));
+                  $image_path = default_user_profile_image($shortname,"rounded-circle pull-up");
               }  
+              
+              // Truncate section name to 25 characters
+              $section_name = $row->teacher_section;
+              $truncated_section_name = strlen($section_name) > 25 ? substr($section_name, 0, 25) . '...' : $section_name;
+              
+              // Create the tooltip HTML
+              $tooltip = 'data-bs-toggle="tooltip" title="' . e($section_name) . '"';
+          
+              // Construct the teacher and section display with the tooltip
               $btn = '<div class="d-flex justify-content-start align-items-center user-name">
-                        <div class="avatar-wrapper">
-                          <div class="avatar me-2">
-                            '.$image_path.'
+                          <div class="avatar-wrapper">
+                              <div class="avatar me-2">
+                                  '.$image_path.'
+                              </div>
                           </div>
-                        </div>
-                        <div class="d-flex flex-column">
-                          <span class="emp_name text-truncate">'.$row->teacher.'</span>
-                          <small class="emp_post text-truncate text-muted">'.$row->teacher_section.'</small>
-                        </div>
+                          <div class="d-flex flex-column">
+                              <span class="emp_name text-truncate">'.$row->teacher.'</span>
+                              <small class="emp_post text-truncate text-muted" '.$tooltip.'>'.$truncated_section_name.'</small>
+                          </div>
                       </div>';
-            return $btn;
-            })
+          
+              return $btn;
+          })
+          
+          
             ->addColumn('action', function($row){
                 $btn = '<div class="d-inline-block">
                         <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
@@ -666,7 +723,7 @@ class RoutineController extends Controller
                               <div class="dropdown-divider"></div>';
                             }
                             if(permissionCheck(['admin_routine_delete', 'All Permission'])) {
-                              $btn .= '<form class="form-delete" id="form_delete_'.$row->routine_header_id.'" data-title="'.$row->routine_header_id.'" action="'.route("routine.routeScheduleDelete",$row->routine_header_id).'" method="post">
+                              $btn .= '<form class="form-delete" id="form_delete_'.$row->routine_header_id.'" data-title="this class" action="'.route("routine.routeScheduleDelete",$row->routine_header_id).'" method="post">
                                 '.csrf_field().'
                                 <button type="submit" class="dropdown-item text-danger">Delete</button>
                                 </form>';
@@ -699,6 +756,8 @@ class RoutineController extends Controller
         $this->data['sections'] = SectionModel::getClientSection();
         $this->data['AWS_PATH_SHOW'] = $AWS_PATH_SHOW;
         $this->data['AWS_PATH'] = $AWS_PATH;
+        $this->data['lest_term_id']=$lest_term_id = Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->orderBy('ordering_key','ASC')->count() ? Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->orderBy('ordering_key','ASC')->first()->term_id : -1;
+        $this->data['teachers'] = User::getTeacher(Auth::User()->client_id);
 
 
         $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();

@@ -16,19 +16,26 @@
     </a>
   </li>
 
-  @if(permissionCheck(['apply_course_list','All Permission']))
+  {{-- @if(permissionCheck(['apply_course_list','All Permission'])) --}}
   <li class="menu-item {{ Nav::hasSegment('apply_course', 2, 'active open') }}">
     <a href="{{route('student.apply_course.index')}}" class="menu-link">
       <i class="menu-icon tf-icons ti ti-hand-finger" aria-hidden="true"></i>
       <div data-i18n="{{  __('adminstaticword.ApplyForCourse') }}">{{ __('adminstaticword.ApplyForCourse') }}</div>
     </a>
   </li>
-  @endif
+  {{-- @endif --}}
 
   <li class="menu-item {{ Nav::isRoute('myexams.show') }}">
     <a href="{{route('myexams.show')}}" class="menu-link">
       <i class="menu-icon tf-icons ti ti-clipboard-check" aria-hidden="true"></i>
       <div data-i18n="{{ __('adminstaticword.Examination') }}">{{ __('adminstaticword.Examination') }}</div>
+    </a>
+  </li>
+
+  <li class="menu-item {{ Nav::hasSegment('assignments', 2, 'active open') }}">
+    <a href="{{route('student.assignments')}}" class="menu-link">
+      <i class="menu-icon tf-icons ti ti-writing" aria-hidden="true"></i>
+      <div data-i18n="{{__('adminstaticword.Assignments') }}">{{__('adminstaticword.Assignments') }}</div>
     </a>
   </li>
 
@@ -131,6 +138,15 @@
     
     </ul>
   </li>
+
+  @if(permissionCheck(['student_program_admission_list','All Permission']))
+  <li class="menu-item {{ Nav::isRoute('student.programadmission.index') || Nav::isRoute('student.programadmission.create') || Nav::isRoute('student.programadmission.edit') ? 'active' : '' }}">      
+    <a href="{{route('student.programadmission.index')}}" class="menu-link">
+        <i class="menu-icon tf-icons ti ti-school" aria-hidden="true"></i>
+        <div data-i18n="Admission for Program">Admission for Program</div>
+      </a>
+    </li>
+  @endif
 
 
 </ul>

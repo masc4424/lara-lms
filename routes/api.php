@@ -108,6 +108,15 @@ Route::prefix('arivoo')->group(function (){
 		Route::any('getStudentPerformance', 'Api\ExaminationController@getStudentPerformance');
 
 
+		// Notification Status update //
+		Route::any('changeNotificationStatus', 'Api\NotificationController@changeNotificationStatus');
+
+		// Announcement Status update //
+		Route::any('changeAnnouncementStatus', 'Api\AnnouncementController@changeAnnouncementStatus');
+
+
+    /* Load Testing */
+    Route::post('loadTest', 'Api\LoadTestController@index');
 	});
 
 });

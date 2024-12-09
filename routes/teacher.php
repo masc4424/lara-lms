@@ -160,6 +160,13 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 		
 	});
 
+  /* Assignment */
+  Route::prefix('assignments')->group(function () {
+    Route::get('/','AssignmentExamController@index')->name('teacher.assignments');
+	  Route::get('/student_summary/{id}','AssignmentExamController@studentSummary')->name('teacher.assignments.student_summary');
+    Route::post('/publish-result','AssignmentExamController@publishResult')->name('teacher.assignments.publish_result');
+  });
+
 	Route::any('/settings_get_course_by_terms_id','CourseController@settings_get_course_by_terms_id')->name('teacher.settings_get_course_by_terms_id');
 
 	Route::any('/get_section_course_id','CourseController@get_section_course_id_with_separation')->name('teacher.get_section_course_id');
@@ -171,10 +178,13 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 		Route::get('/evaluation','ExaminationEvaluationController@index')->name('teacher.examination.evaluation');
 		Route::get('/evaluation-details/{id}','ExaminationEvaluationController@evaluation_details')->name('teacher.examination.evaluation_details');
     Route::get('/confirm-paper-checked/{id}','ExaminationContoller@confirm_paper_checked')->name('teacher.examination.confirm_paper_checked');
-    Route::post('/result-process/{id}','ExaminationContoller@result_process')->name('teacher.examination.result_process');		
+    Route::post('/result-process/{id}','ExaminationContoller@result_process')->name('teacher.examination.result_process');
+		Route::get('/upcoming','UpcomingExamController@index')->name('teacher.upcoming.index');
+		Route::get('/completed','ExamReportController@index')->name('teacher.completed.index');
+		Route::get('/exam_report','ExamSeriesController@exam_report')->name('teacher.student_exam_report');
+    Route::get('/student_summary/{id}','ExaminationContoller@studentSummary')->name('teacher.examination.student_summary');
 	});
 
-	Route::get('/student_summary/{id}','ExaminationContoller@studentSummary')->name('teacher.examination.student_summary');
 
 	Route::get('/student_summary_from_mytask/{id}','ExaminationContoller@studentSummary_from_mytask')->name('teacher.examination.student_summary_from_mytask');
 
@@ -201,6 +211,8 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 		Route::any('/course-examination','ReportsContoller@examination_report')->name('teacher.reports.examination');
 		Route::any('/term','ReportsContoller@term_report')->name('teacher.reports.term');
 		Route::any('/attendance','ReportsContoller@attendance_report')->name('teacher.reports.attendance');
+		Route::any('/class-allotment','ReportsContoller@class_allotment_report')->name('teacher.reports.class_allotment');
+
 
 		Route::prefix('exam')->group(function (){
 				Route::any('/running-exam','ReportsContoller@running_exam')->name('teacher.reports.exam.running');
@@ -422,6 +434,13 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 
 
     }); 
+
+	/* Admmision for Program */
+	Route::get('/admission_for_program','AdmissionFormController@index')->name('teacher.programadmission.index');
+	Route::any('/admission_for_program/create','AdmissionFormController@admissionprogram')->name('teacher.programadmission.create');
+	Route::any('/admission_for_program/edit/{program_existing_student_id}', 'AdmissionFormController@edit')->name('teacher.programadmission.edit');
+	Route::post('admission_for_program/delete/{program_existing_student_id}', 'AdmissionFormController@delete')->name('teacher.programadmission.delete');
+	
 
 	// ========= My Class =================
 

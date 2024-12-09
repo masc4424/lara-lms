@@ -130,7 +130,7 @@ class StudentController extends Controller
         return DataTables::of($users)
           ->addIndexColumn()
           ->addColumn('full_name', function($row){
-            return '<a href="'.route('student.profile',$row->id).'">'.$row->full_name.'</a>';
+            return '<a href="'.route('student.course_details',$row->id).'">'.$row->full_name.'</a>';
           })
           ->addColumn('email', function($row){
             return '<a href="'.route('student.profile',$row->id).'">'.$row->email.'</a>';
@@ -650,28 +650,39 @@ class StudentController extends Controller
           //$insertData['role']= $request->role ? $request->role : DB::table('roles')->where('client_id',Auth::User()->client_id)->where('student_specific','y')->orderBy('id','asc')->first()->id;
           $isUpdate = $user->where('id',$id)->update($insertData);
           $insertId = $id;
+          
+          $file_upload = ['status' => 1, 'msg'=> ''];
           if($request->file('user_img')) {
             $file = $request->file('user_img');
-            
             //Sync with AI
-            $response = AiAttendanceModel::syncProfileImageToAI($id,$request->file('user_img'));
-
-            $filename = ImageHelper::file_upload($file,'profile_img',$user->user_img);
-
-            //Update DB Data
-            $update_data = array(
-              'user_img' => $filename,
-              'user_img_sync_with_ai' => (isset($response['success']) && $response['success']) ? 'y' : 'n',
-              'updated_by' => Auth::user()->id
-            );
-            //Update Query
-            $user->where('id',$id)->update($update_data);
+            $response = AiAttendanceModel::syncProfileImageToAI($id,$file);
+            if($response['success'])
+            {
+              //Upload image
+              $filename = ImageHelper::file_upload($file,'profile_img',$user->user_img);
+              //Update DB Data
+              $update_data = array(
+                'user_img' => $filename,
+                'user_img_sync_with_ai' => (isset($response['success']) && $response['success']==1) ? 'y' : 'n',
+                'updated_by' => Auth::user()->id,
+              );
+              //Update Query
+              $user->where('id',$id)->update($update_data);
+            }
+            else
+            {
+              $file_upload['status'] = 0;
+              $file_upload['msg'] = $response['msg'];
+            }
           }
           if($isUpdate)
           {
             DB::commit();
             Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Student')]));
             Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$request->fname.' '.$request->lname]));
+            if(!$file_upload['status']) {
+              return redirect()->route('student.edit', $id)->withErrors($file_upload['msg']);
+            }
             return redirect()->route('student.index');
           }
           else
@@ -1566,7 +1577,7 @@ class StudentController extends Controller
 
     $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
 
-      $section_list = SectionModel::where('client_id',Auth::user()->client_id)->where('is_active','y');
+      $section_list = SectionModel::where('client_id',Auth::user()->client_id)->where('created_by',Auth::user()->id)->where('is_active','y');
       if(!empty($parentChildAccount))
       {
         $section_list = $section_list->where(function($con) use($parentChildAccount){

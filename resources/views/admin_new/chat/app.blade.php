@@ -113,7 +113,9 @@
 
                             <div class="dropdown-divider"></div>
 
-                            <a id="block_contact" href="javascript:;" class="dropdown-item form-open" data-type="add" data-blocked-user-id="" data-structure="0" data-parent-structure="0" data-title="Block {{ __('adminstaticword.Contact') }}">Block {{ __('adminstaticword.Contact') }}</a>
+                            <a id="block_contact" href="javascript:;" class="dropdown-item form-open" data-type="add" data-blocked-user-id="" data-structure="0" data-parent-structure="0" data-title="Block user">Block user</a>
+
+                            <a id="unblock_contact" href="javascript:;" class="dropdown-item" style="display: none;" data-type="add" data-blocked-user-id="" data-structure="0" data-parent-structure="0" data-title="Block / Unblock">Unblock user</a>
 
                             <div class="dropdown-divider"></div>
 

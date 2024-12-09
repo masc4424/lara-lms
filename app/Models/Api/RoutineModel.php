@@ -47,7 +47,7 @@ class RoutineModel extends Model
                       ->where('routine.is_active','y')
                       ->where('routine_head.is_deleted','n'); 
       }
-      else if($user_type=='t')
+      else
       {
         $classes =  DB::table('adm_tran_routine as routine')
                       ->join('adm_tran_routine_header as routine_head','routine.routine_header_id','routine_head.routine_header_id')
@@ -216,6 +216,7 @@ class RoutineModel extends Model
                           NULL as eventType,
                           routine_head.description as eventName,
                           IF(routine_head.routine_type = 'on', 'Online', 'Offline') as eventMode,
+                          IF(routine_head.routine_type = 'on', '#ff9f43', '#7367f0') as eventColor,
                           CONCAT(routine.date, 'T', routine_head.start_time) as startDate,
                           CONCAT(routine.date, 'T', routine_head.end_time) as endDate,
                           IFNULL(v.name,NULL) as location,
@@ -241,6 +242,7 @@ class RoutineModel extends Model
                         ->where('e.client_id',$client_id)
                         ->where('aes.student_id',$user_id)
                         ->where('e.exam_type', 'e')
+                        ->where('e.exam_method','on')
                         ->where('courses.term_id',$term_id)
                         ->where('up.university_program_id',$program_id)
                         ->where('courses.program_id', $semester_id)
@@ -250,6 +252,7 @@ class RoutineModel extends Model
                           NULL as eventType,
                           e.name as eventName,
                           IF(e.exam_method = 'on', 'Online', 'Offline') as eventMode,
+                          '#28c76f' as eventColor,
                           CONCAT(DATE_FORMAT(e.start_time, '%Y-%m-%d'), 'T', TIME_FORMAT(e.start_time, '%H:%i:%s')) as startDate,
                           CONCAT(DATE_FORMAT(e.end_at, '%Y-%m-%d'), 'T', TIME_FORMAT(e.end_at, '%H:%i:%s')) as endDate,
                           NULL as location,
@@ -286,6 +289,7 @@ class RoutineModel extends Model
                           NULL as eventType,
                           routine_head.description as eventName,
                           IF(routine_head.routine_type = 'on', 'Online', 'Offline') as eventMode,
+                          IF(routine_head.routine_type = 'on', '#ff9f43', '#7367f0') as eventColor,
                           CONCAT(routine.date, 'T', routine_head.start_time) as startDate,
                           CONCAT(routine.date, 'T', routine_head.end_time) as endDate,
                           IFNULL(v.name,NULL) as location,
@@ -311,12 +315,14 @@ class RoutineModel extends Model
                         ->where('e.client_id',$client_id)
                         ->where('aet.teacher_id',$user_id)
                         ->where('e.exam_type', 'e')
+                        ->where('e.exam_method','on')
                         ->selectRaw("
                           e.examination_id as id,
                           'Exam' as eventCategory,
                           NULL as eventType,
                           e.name as eventName,
                           IF(e.exam_method = 'on', 'Online', 'Offline') as eventMode,
+                          '#28c76f' as eventColor,
                           CONCAT(DATE_FORMAT(e.start_time, '%Y-%m-%d'), 'T', TIME_FORMAT(e.start_time, '%H:%i:%s')) as startDate,
                           CONCAT(DATE_FORMAT(e.end_at, '%Y-%m-%d'), 'T', TIME_FORMAT(e.end_at, '%H:%i:%s')) as endDate,
                           NULL as location,
@@ -345,6 +351,7 @@ class RoutineModel extends Model
                               ht.name as eventType,
                               t1.name as eventName,
                               NULL as eventMode,
+                              '#ea5455' as eventColor,
                               CONCAT(DATE_FORMAT(t1.start_day, '%Y-%m-%d'), 'T00:00:00') as startDate,
                               CONCAT(DATE_FORMAT(t1.end_day, '%Y-%m-%d'), 'T00:00:00') as endDate,
                               NULL as location,

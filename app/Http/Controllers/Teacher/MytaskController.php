@@ -114,14 +114,14 @@ $examinations = DB::select($sql);
         {
           if(($row->exam_type == 'a') || ($row->exam_type == 'q'))
           {
-            $targetDateTime = new \DateTime($row->end_date);
-            if ($currentDateTime < $targetDateTime) {
-            $btn = ' <a href="#"><button type="button" class="badge btn btn-label-secondary waves-effect waves-light">Check Paper</button></a>';
-            }
-            else
-            {
+            // $targetDateTime = new \DateTime($row->end_date);
+            // if ($currentDateTime < $targetDateTime) {
+            // $btn = ' <a href="#"><button type="button" class="badge btn btn-label-secondary waves-effect waves-light">Check Paper</button></a>';
+            // }
+            // else
+            // {
               $btn = '<a href="'.route("teacher.examination.student_summary_from_mytask",$row->examination_id).'"><button type="button" class="badge btn btn-warning waves-effect waves-light">Check Paper</button></a>';
-            }
+            //}
           }
           else
           {

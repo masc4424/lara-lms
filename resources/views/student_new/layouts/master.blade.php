@@ -6,6 +6,8 @@ $rtl = array('ar','he','ur', 'arc', 'az', 'dv', 'ku', 'fa'); //make a list of rt
 $met = App\Setting::first();
 
 $client_info = App\ClientModel::getPerInfo();
+
+use Carbon\Carbon;
 @endphp
 
 <html lang="en" class="light-style layout-navbar-fixed @if(View::hasSection('hasCollapsedMenu')) @yield('hasCollapsedMenu') @endif layout-menu-fixed" @if (in_array($language,$rtl)) dir="rtl" @endif data-theme="1" data-assets-path='{{asset(theme)}}' data-template="vertical-menu-template-no-customizer">
@@ -227,7 +229,7 @@ $client_info = App\ClientModel::getPerInfo();
 
                   @endphp
                   <li class="nav-item ">
-                    <a class="nav-link" href="{{route('student.faq.list')}}" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Help & FAQ">
+                    <a class="nav-link" href="{{route('student.faq.list')}}" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Help">
                       <i class="ti ti-help ti-md"></i>
                     </a>
                   </li>
@@ -279,6 +281,12 @@ $client_info = App\ClientModel::getPerInfo();
                           $minutes = $interval->i;
                           $totalHours = $hours + ($minutes / 60);
 
+                          $created_at = $notification->created_at;
+                          $now = Carbon::now();
+                          $diffInDays = $created_at->diffInDays($now);
+                          $diffInWeeks = floor($diffInDays / 7);
+                          $diffInMonths = floor($diffInDays / 30);
+                          $diffInYears = floor($diffInDays / 365);
                           @endphp
                           
                           <li class="list-group-item list-group-item-action dropdown-notifications-item">
@@ -297,7 +305,27 @@ $client_info = App\ClientModel::getPerInfo();
                               <div class="flex-grow-1">
                                 <h6 class="mb-1">{{$notification->msg_title}} 🎉</h6>
                                 <p class="mb-0">{!! $msg_body !!}</p>
-                                <small class="text-muted">{{$hours}}h {{$minutes}}m ago</small>
+                                {{--<small class="text-muted">{{$hours}}h {{$minutes}}m ago</small>!--}}
+                                @if($diffInDays < 1)
+                                    <small class="text-muted">
+                                    @if($hours > 0)
+                                      {{ $hours }}h
+                                    @endif
+                                    @if($minutes > 0)
+                                    {{$minutes}}m ago
+                                    @else
+                                    Just now
+                                    @endif
+                                    </small>
+                                @elseif($diffInDays >= 1 && $diffInDays <= 7)
+                                    <small class="text-muted">{{ $diffInDays }} day{{ $diffInDays > 1 ? 's' : '' }}</small> <!-- 1-7 Days -->
+                                @elseif($diffInWeeks >= 1 && $diffInWeeks <= 4)
+                                    <small class="text-muted">{{ $diffInWeeks }} week{{ $diffInWeeks > 1 ? 's' : '' }}</small> <!-- 1-4 Weeks -->
+                                @elseif($diffInMonths >= 1 && $diffInMonths <= 12)
+                                    <small class="text-muted">{{ $diffInMonths }} month{{ $diffInMonths > 1 ? 's' : '' }}</small> <!-- 1-12 Months -->
+                                @else
+                                    <small class="text-muted">{{ $diffInYears }} year{{ $diffInYears > 1 ? 's' : '' }}</small> <!-- Year -->
+                                @endif
                               </div>
                               </a>
                              
@@ -408,7 +436,7 @@ $client_info = App\ClientModel::getPerInfo();
                   </ul>
                 </li>
                 <li>
-                    <a class="dropdown-item" href="{{route('chat')}}">
+                    <a target="__blank" class="dropdown-item" href="{{route('chat')}}">
                    {{--    <a class="dropdown-item" href="#"> !--}}
                       <i class="menu-icon tf-icons ti ti-messages"></i>
                     </a>

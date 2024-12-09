@@ -1456,12 +1456,18 @@ return [
     'Po' => 'Po',
     'POs' => 'POs',
     'Outcomes' => 'Outcomes',
+
     'examseries' => 'Exam Series',
     'assessment' => 'Assessment',
     'Invigilator' => 'Invigilator',
     'Invigilators' => 'Invigilators',
     'rubric' => 'Rubric',
     'panel' => 'Panel',
+    'Block' => 'Block',
+    'Unblock' => 'Unblock',
+
+
+    'programadmission' => 'Admission For Program ',
     'myclass' => 'My Classes',
 
 ];

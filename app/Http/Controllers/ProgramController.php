@@ -114,7 +114,7 @@ class ProgramController extends Controller
       if(!permissionCheck(['semester_list','All Permission'])) {
         return redirect()->back()->withErrors(trans('flash.NoPermission'));
       }
-      return view(view_admin.'.course_program.index');
+      return view(theme_admin.'.course_program.index');
     }
   }
 
@@ -198,7 +198,7 @@ class ProgramController extends Controller
 
       
       $this->data['specializations'] = SpecializationModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
-      $formHtml = view(view_admin.'.course_program.form', $this->data)->render();;
+      $formHtml = view(theme_admin.'.course_program.form', $this->data)->render();;
       return \Response::json(['html'=>$formHtml, 'action'=>route('courseprogram.create')]);
     }
   }
@@ -283,7 +283,7 @@ class ProgramController extends Controller
 
       $this->data['specializations'] = SpecializationModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
       $this->data['academic_structure'] = AcademicStructModel::get_structures(Auth::user()->client_id,$this->data['row']->academic_group_id);
-      $formHtml = view(view_admin.'.course_program.form', $this->data)->render();
+      $formHtml = view(theme_admin.'.course_program.form', $this->data)->render();
       return \Response::json(['html'=>$formHtml, 'action'=>route('courseprogram.update',$id)]);
     }
   }
@@ -363,7 +363,7 @@ class ProgramController extends Controller
 
       $this->data['programs_details'] = ProgramModel::where('client_id',Auth::User()->client_id)->find($program_id);
       //dd($this->data['term_info']);
-      return view(view_admin.'.course_program.assign_course_list',$this->data);
+      return view(theme_admin.'.course_program.assign_course_list',$this->data);
 
     }
 
@@ -507,7 +507,7 @@ class ProgramController extends Controller
       //dd($this->data['course_list']);
 
       
-      $formHtml = view(view_admin.'.course_program.assign_course', $this->data)->render();
+      $formHtml = view(theme_admin.'.course_program.assign_course', $this->data)->render();
       return \Response::json(['html'=>$formHtml, 'action'=>route('courseprogram.assign_course',$program_id)]);
     }
 
@@ -683,7 +683,7 @@ class ProgramController extends Controller
 
       $this->data['select_course_array']=$select_course_array;
       
-      $formHtml = view(view_admin.'.course_program.assign_course', $this->data)->render();
+      $formHtml = view(theme_admin.'.course_program.assign_course', $this->data)->render();
       return \Response::json(['html'=>$formHtml, 'action'=>route('courseprogram.assign_course_update',[$term_id,$program_id])]);
     }
 
@@ -820,7 +820,7 @@ class ProgramController extends Controller
       $this->data['program_term'] = Terms::getProgramTerms($id);
       $this->data['programs'] = ProgramModel::getClientProgram();
       $this->data['term_list'] = Terms::where(['client_id'=> Auth::User()->client_id])->get();
-      return view(view_admin.'.course_program.assign-student', $this->data);
+      return view(theme_admin.'.course_program.assign-student', $this->data);
     }
   }
 

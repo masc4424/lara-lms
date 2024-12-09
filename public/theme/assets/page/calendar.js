@@ -383,7 +383,7 @@ $( document ).ready(function() {
         modifyToggler();
       },
       dayCellDidMount: function(info) {
-        if(holidays.find(item => item.hdate === info.el.getAttribute('data-date')))
+        if(typeof(info.el) != "undefined" && holidays.find(item => item.hdate === info.el.getAttribute('data-date')))
         {
           var item = holidays.find(item => item.hdate === info.el.getAttribute('data-date'));
           var dayFrame = info.el.querySelector('.fc-daygrid-day-frame');

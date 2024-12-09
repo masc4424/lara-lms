@@ -58,7 +58,7 @@
     @foreach($semester_wise_courses as $semester_wise_course)
     <div class="card accordion-item @if($key==0) active @endif">
       <h2 class="accordion-header" id="heading{{$semester_wise_course['semester_id']}}">
-        <button type="button" class="accordion-button @if($key>0) collapsed @endif" data-bs-toggle="collapse" data-bs-target="#semester{{$semester_wise_course['semester_id']}}" aria-expanded="true" aria-controls="semester{{$semester_wise_course['semester_id']}}">
+        <button type="button" class="accordion-button text-primary fw-bold @if($key>0) collapsed @endif" data-bs-toggle="collapse" data-bs-target="#semester{{$semester_wise_course['semester_id']}}" aria-expanded="true" aria-controls="semester{{$semester_wise_course['semester_id']}}">
           {{$semester_wise_course['semester_name']}}
         </button>
       </h2>
@@ -105,7 +105,19 @@
                     @endif
                   </td>
                   @endforeach
-                  <td>Test Remarks</td>
+                  <td>
+                    @if ($student['get_number_of_core'] < $student['number_of_core_course'] || $student['get_number_of_core'] > $student['number_of_core_course'])
+
+                    <p>Core subject mismatch</p>
+                    
+                    @endif
+
+                    @if ($student['get_number_of_electriv'] < $student['number_of_elective_course'] || $student['get_number_of_electriv'] > $student['number_of_elective_course'])
+
+                    <p>Elective subject mismatch</p>
+                    
+                    @endif
+                  </td>
                 </tr>
                 @endforeach
                 @endif

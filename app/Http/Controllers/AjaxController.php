@@ -433,9 +433,7 @@ class AjaxController extends Controller
         $i = $request->input('i');
         $question_type = QuestionTypeModel::where('question_type_label_id',$request->input('question_type_label_id'))->first()->question_type_id;
         $new_qua = '';
-
         $question_type_level = QuestionTypeModel::where('question_type_label_id', $request->input('question_type_label_id'))->select('is_numeric_or_single_word')->first();
-
         switch($question_type)
         {
             /* MCQ */
@@ -479,11 +477,10 @@ class AjaxController extends Controller
             case(5):
                 $new_qua .='<tr>';
                 $new_qua .='<td>'.$i.'</td>';
-
                 if($question_type_level->is_numeric_or_single_word == 'n'){
                     $new_qua .='<td><div class="wizerd-input"><textarea required name="option[]" id="editor'.($i+2).'" class="form-control text-editor clear_txt height-34" placeholder="Enter option '.$i.'"/></textarea></div></td>';
                 } else {
-                    $new_qua .='<td><div class="wizerd-input"><textarea required name="option[]" id="" class="form-control text-editor clear_txt height-34" placeholder="Enter option '.$i.'"/></textarea></div></td>';
+                    $new_qua .='<td><div class="wizerd-input"><textarea required name="option[]" class="form-control only-number clear_txt height-34" placeholder="Enter option '.$i.'"/></textarea></div></td>';
                 }
                 
                 $new_qua .='</tr>';
@@ -1239,6 +1236,22 @@ class AjaxController extends Controller
         return $course_users;
     }
 
+    public function get_teacher_bysections(Request $request)
+    {
+        $course_id =$request->input('course_id');
+        $section_id =$request->input('section_id');
+        $course_users = DB::table('adm_trn_course_user as cu')
+        ->join('users','users.id','cu.user_id')
+        ->where('cu.client_id',Auth::user()->client_id)
+        ->where('cu.course_id',$course_id);
+        if($section_id)
+        {
+            $course_users = $course_users->whereIn('cu.section_id',$section_id);
+        }
+        $course_users = $course_users->groupBy('users.id')->pluck('users.full_name','users.id')->all();
+        return $course_users;
+    }
+
     public function getCourseByProgramTerm(Request $request)
     {
 
@@ -1647,30 +1660,25 @@ class AjaxController extends Controller
         return response()->json($course);
     }
 
-    public function getSectionListByCourse(Request $request){
-
-
-        $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
-
-
-
-        $course_id = $request['course_id'];
-        $section = DB::table('adm_trn_course_user as cu');
-        $section = $section->join('adm_mst_section',function($join) use($parentChildAccount){
-            $join->on('cu.section_id','adm_mst_section.section_id');
-            if(!empty($parentChildAccount))
-            {
-                $join->where(function($con) use($parentChildAccount){
-                    $con->whereIn('adm_mst_section.academic_struct_id',$parentChildAccount)
-                    ->orWhereNull('adm_mst_section.academic_struct_id');
-                });
-            }  
-        });
-
-        $section = $section->where('cu.course_id', $course_id);
-        $section = $section->groupBy('adm_mst_section.section_id');
-        $section = $section->pluck('adm_mst_section.name','adm_mst_section.section_id')->all();
-        return response()->json($section);
+    public function getSectionListByCourse(Request $request)
+    {
+      $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+      $course_id = $request['course_id'];
+      $section = DB::table('adm_trn_course_user as cu');
+      $section = $section->join('adm_mst_section',function($join) use($parentChildAccount){
+          $join->on('cu.section_id','adm_mst_section.section_id');
+          if(!empty($parentChildAccount))
+          {
+              $join->where(function($con) use($parentChildAccount){
+                  $con->whereIn('adm_mst_section.academic_struct_id',$parentChildAccount)
+                  ->orWhereNull('adm_mst_section.academic_struct_id');
+              });
+          }  
+      });
+      $section = $section->where('cu.course_id', $course_id);
+      $section = $section->groupBy('adm_mst_section.section_id');
+      $section = $section->pluck('adm_mst_section.name','adm_mst_section.section_id')->all();
+      return response()->json($section);
     }
 
     public function getProgramListByTerm(Request $request)

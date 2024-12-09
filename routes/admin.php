@@ -183,6 +183,12 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
             /*==== Master Setup ===*/
             Route::prefix('master-setup')->group(function (){
                 Route::any('/','MasterSetupController@index')->name('master_setup.index');
+                Route::any('/group/{group_code}','MasterSetupController@group')->name('master_setup.index_group');
+
+                // Route::any('/course','MasterSetupController@index_course')->name('master_setup.index_course');
+                // Route::any('/routine','MasterSetupController@index_routine')->name('master_setup.index_routine');
+                // Route::any('/general','MasterSetupController@index_general')->name('master_setup.index_general');
+
                 Route::any('/create','MasterSetupController@create')->name('master_setup.create');
                 Route::any('/edit/{id}','MasterSetupController@update')->name('master_setup.update');
                 Route::any('/delete/{id}','MasterSetupController@delete')->name('master_setup.delete');
@@ -775,6 +781,11 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
 
             Route::any('/student_reset_exam/{assign_exam_student_id}','ExamSetupController@student_reset_exam')->name('exam_setup.student_reset_exam');
 
+
+            Route::any('/student_reset_exam_form/{assign_exam_student_id}','ExamSetupController@student_reset_exam_form')->name('exam_setup.student_reset_exam_form');
+
+            
+
             Route::any('/getSssignStudentExamAjax/{id}','ExamSetupController@getSssignStudentExamAjax')->name('exam_setup.getSssignStudentExamAjax');
 
             Route::any('/newSssignStudentExamAjax/{id}','ExamSetupController@newSssignStudentExamAjax')->name('exam_setup.newSssignStudentExamAjax');
@@ -807,6 +818,9 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
             });
 
             Route::any('/result-process/{examination_id}','ExamSetupController@resultProcess')->name('exam_setup.resultProcess');
+
+
+            Route::any('/result-re-process/{examination_id}','ExamSetupController@resultReProcess')->name('exam_setup.resultReProcess');
             
             //Route::any('/publish-exam','ExamSetupController@publishExamAjax')->name('exam_setup.publishExam');
             Route::prefix('publish-exam')->group(function (){
@@ -1086,6 +1100,7 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
                 Route::any('/update/{id}/{pid}','CoursePageController@update')->name('course.update_page');
                 Route::any('/delete/{pid}','CoursePageController@delete')->name('course.delete_page');
                 Route::post('/change-status','CoursePageController@change_status')->name('course.page_change_status');
+                Route::any('/viewpage/{id}/{course_id}','CoursePageController@viewpage')->name('pages.viewpage');
             });
 
             Route::prefix('announcement')->group(function (){
@@ -1710,6 +1725,10 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
 
         });
           
+
+        Route::get('/admission_for_program','AdmissionFormController@index')->name('programadmission.index');
+        Route::any('/admission_for_program/view/{program_existing_student_id}', 'AdmissionFormController@view')->name('programadmission.view');
+        Route::post('admission_for_program/delete/{program_existing_student_id}', 'AdmissionFormController@delete')->name('programadmission.delete');
       
 
         Route::get('/schedule_details_wise_paper_list','QuestionPaperPrintController@scheduleDetailsWisePaperList')->name('question_paper_print.schedule_details_wise_paper_list');
@@ -1813,7 +1832,7 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
 
         Route::post('/change-status','NotificationPanelController@change_status')->name('notification.change_status');
 
-        Route::post('/notification_delete/{id}','NotificationPanelController@notification_delete')->name('notification.notification_delete');
+        Route::post('/notification_delete/{notification_user_id}','NotificationPanelController@notification_delete')->name('notification.notification_delete');
 
 
     });
@@ -1830,9 +1849,9 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
          Route::any('/section_list_by_course/{program_id}/{course_id}','TermsDetailsController@section_list_by_course')->name('terms_details.section_list_by_course');
 
 
-         Route::any('/getStudentsBySection/{id}/{sid}','TermsDetailsController@getStudentsBySection')->name('terms_details.getStudentsBySection');
+         Route::any('/getStudentsBySection/{id}/{sid}/{university_program_id?}','TermsDetailsController@getStudentsBySection')->name('terms_details.getStudentsBySection');
 
-         Route::any('/getStudentsByCourse/{course_id}','TermsDetailsController@getStudentsByCourse')->name('terms_details.getStudentsByCourse');
+         Route::any('/getStudentsByCourse/{course_id}/{program_id?}','TermsDetailsController@getStudentsByCourse')->name('terms_details.getStudentsByCourse');
 
          Route::any('/getTeacherBySection/{id}/{sid}','TermsDetailsController@getTeacherBySection')->name('terms_details.getTeacherBySection');
 
@@ -1845,6 +1864,8 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
     Route::any('/chat/user/chatBlockUser','\App\Chatify\Http\Controllers\MessagesController@block_user')->name('chat.block_user');
 
     Route::any('/chat/user/updateBlockUser/{blocked_user_id}','\App\Chatify\Http\Controllers\MessagesController@update_block_user')->name('chat.update_block_user');
+
+    Route::any('/chat/user/updateBlockUserUnblock/{blocked_user_id}','\App\Chatify\Http\Controllers\MessagesController@unblock_user')->name('chat.unblock_user');
 
 });
 

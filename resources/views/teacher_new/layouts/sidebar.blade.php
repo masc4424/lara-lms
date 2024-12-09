@@ -57,6 +57,13 @@
   </li>
   @endif
 
+  <li class="menu-item {{ Nav::hasSegment('assignments', 2, 'active open') }}">
+    <a href="{{route('teacher.assignments')}}" class="menu-link">
+      <i class="menu-icon tf-icons ti ti-writing" aria-hidden="true"></i>
+      <div data-i18n="{{__('adminstaticword.Assignments') }}">{{__('adminstaticword.Assignments') }}</div>
+    </a>
+  </li>
+
   @if(permissionCheck(['routine','All Permission']))
   <li class="menu-item {{ Nav::isRoute('teacher.routine.index') }}">
     <a href="{{route('teacher.routine.index')}}" class="menu-link">
@@ -74,6 +81,17 @@
     </a>
   </li>
   @endif
+
+  @if(permissionCheck(['teacher_program_admission_list', 'All Permission']))
+  <li class="menu-item {{ Nav::isRoute('teacher.programadmission.index') || Nav::isRoute('teacher.programadmission.create') || Nav::isRoute('teacher.programadmission.edit') ? 'active' : '' }}">
+    <a href="{{ route('teacher.programadmission.index') }}" class="menu-link">
+      <i class="menu-icon tf-icons ti ti-school" aria-hidden="true"></i>
+      <div data-i18n="{{ __('adminstaticword.programadmission') }}">{{ __('adminstaticword.programadmission') }}</div>
+    </a>
+  </li>
+  @endif
+
+
 
   @if(permissionCheck(['announcement_list','All Permission']))
   <li class="menu-item {{ Nav::isRoute('teacher.announcement.index') }}">
@@ -125,6 +143,12 @@
         </a>
       </li>
       @endif
+
+      <li class="menu-item {{ Nav::isRoute('teacher.reports.class_allotment') }}">
+        <a href="{{route('teacher.reports.class_allotment')}}" class="menu-link">
+          <div data-i18n="Class Allotment">Class Allotment</div>
+        </a>
+      </li>
       {{--
       @if(permissionCheck(['reports_exam_upcoming','exam_running','exam_todays','reports_exam_upcoming','reports_exam_completed','reports_exam_list','reports_exam_list_attence','reports_exam_list_marks','All Permission']))
       <li class="menu-item {{ Nav::isResource('report/exam', NULL, 'active open') }}">
