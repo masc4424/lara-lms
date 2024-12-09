@@ -108,7 +108,7 @@ $have_same_marks = isset($examination_configuration_details) ? ($examination_con
 							<div class="col-md col-xs-12" id="exam_schedule_type_container">
 								<div class="form-group mb-2">
 									<label class="form-label" for="total_number_question">{{__('adminstaticword.Total')}} {{__('adminstaticword.question')}} <span class="text-danger">*</span></label>
-									<input  required name="total_number_question[0]" type="number" value="" data-index="0" class="form-control total-number-question clear_txt" placeholder="" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)"/>
+									<input  required name="total_number_question[0]" type="number" value="" data-index="0" class="form-control total-number-question clear_txt" min="1" placeholder="" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)"/>
 								</div>
 							</div>
 
