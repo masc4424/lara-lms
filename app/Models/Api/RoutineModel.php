@@ -18,19 +18,22 @@ class RoutineModel extends Model
       {
         $classes =  DB::table('adm_tran_routine as routine')
                       ->join('adm_tran_routine_header as routine_head','routine.routine_header_id','routine_head.routine_header_id')
+
+                      ->join('adm_tran_routine_header_section as rhs','rhs.routine_header_id','routine_head.routine_header_id')
+
                       ->join('users as u', 'u.id', 'routine_head.user_id')
                       ->Join('adm_tran_course_student as cs', function ($join) {
                           $join->on('cs.course_id', '=', 'routine.course_id')
                               ->where(function ($query) {
-                                  $query->on('cs.section_id', '=', 'routine.section_id')
-                                      ->orWhere('routine.section_id', '=', null);
+                                  $query->on('cs.section_id', '=', 'rhs.section_id')
+                                      ->orWhere('rhs.section_id', '=', null);
                               })
                               ->orWhereNull('cs.course_id');
                       })                    
                       ->join('courses','routine.course_id','courses.id')
                       ->join('adm_mst_university_program_course as upc','upc.mst_courses_id','courses.mst_courses_id')
                       ->join('adm_mst_university_program as up','up.university_program_id','upc.university_program_id')
-                      ->join('adm_mst_section as section','routine.section_id','section.section_id')
+                      ->join('adm_mst_section as section','rhs.section_id','section.section_id')
                       ->join('adm_trn_term as t','t.term_id','courses.term_id')
                       ->join('adm_tran_program_student as ps',function($join){
                           $join->on('ps.university_program_id', '=', 'up.university_program_id');
@@ -51,6 +54,9 @@ class RoutineModel extends Model
       {
         $classes =  DB::table('adm_tran_routine as routine')
                       ->join('adm_tran_routine_header as routine_head','routine.routine_header_id','routine_head.routine_header_id')
+
+                      ->join('adm_tran_routine_header_section as rhs','rhs.routine_header_id','routine_head.routine_header_id')
+
                       ->join('users as u', 'u.id', 'routine_head.user_id')
                       ->join('courses','courses.id','routine.course_id')
                       ->join('adm_mst_university_program_course as upc','upc.mst_courses_id','courses.mst_courses_id')
@@ -63,8 +69,8 @@ class RoutineModel extends Model
                       ->join('adm_mst_program as ps','ps.program_id','courses.program_id')
                       ->join('adm_trn_term as t','t.term_id','courses.term_id')
                       ->join('adm_mst_section as section', function($join) { // Updated (AMIT)
-                        $join->on('section.section_id','routine.section_id');
-                        $join->on('cu.section_id', 'section.section_id');
+                        $join->on('section.section_id','rhs.section_id');
+                        //$join->on('cu.section_id', 'section.section_id');
                       })
                       ->leftJoin('adm_tran_venue as venue','routine.location','venue.venue_id')
                       ->leftJoin('adm_trn_student_attendence as sa',function($join){
