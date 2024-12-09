@@ -705,7 +705,7 @@ class MyClassController extends Controller
       $recording = OmpTransactionModel::where('omp_transaction_id', $omp_transaction_id)->first('recording_file');
       $this->data['media_path'] = AWS_PATH_SHOW.'/zoom_recordings/'.$recording->recording_file;
     } else {
-      if(isset($this->data['recordings']) && !empty($this->data['recordings'])){
+      if(isset($this->data['recordings'][0]->recording_file) && !empty($this->data['recordings'][0]->recording_file)){
         $this->data['media_path'] = AWS_PATH_SHOW.'/zoom_recordings/'.$this->data['recordings'][0]->recording_file;
       }
     }
