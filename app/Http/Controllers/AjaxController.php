@@ -942,6 +942,48 @@ class AjaxController extends Controller
        echo $new_qua;
     }
 
+    public function getCoWithDesc(Request $request)
+    {
+        if(!$request->input('course_id'))
+        {
+            return true;
+        }
+        $course_id = $request->input('course_id');
+        $this->data['row'] = $request->input('row');
+
+        $this->data['course']=$course = Course::find($course_id);
+
+        $this->data['templates'] = CourseTemplateModel::leftJoin('adm_tran_course_template as ct','ct.parent_course_template_id','adm_tran_course_template.course_template_id')
+        ->where('adm_tran_course_template.course_template_header_id',$course->course_template_header_id)
+        ->orderBy('adm_tran_course_template.parent_course_template_id')
+        ->select('adm_tran_course_template.*')
+        ->selectRaw('COALESCE(ct.course_template_id,0) as child_id')
+
+        ->get();
+
+       
+
+        $first_templates_row = CourseTemplateModel::where('course_template_header_id', '=' ,$course->course_template_header_id)->where('parent_course_template_id',0)->first();
+       //$first_templates_row = CourseStructureModel
+
+        $this->data['first_lavel_option'] = array();
+
+       if(CourseTemplateModel::where('course_template_header_id', '=' ,$course->course_template_header_id)->where('parent_course_template_id',0)->count())
+       {
+        $this->data['first_lavel_option'] = CourseStructureModel::where('course_id',$course_id)->where('course_template_id',$first_templates_row->course_template_id)->get();
+       }
+       
+       $this->data['blooms_taxonomy_levels'] = DB::table('adm_mst_blooms_taxonomy_level')->where('client_id',Auth::User()->client_id)->get(['blooms_taxonomy_level_id','name']);
+       $this->data['co_list'] = DB::table('adm_mst_co')->where('mst_courses_id',$course->mst_courses_id)->where('client_id',Auth::User()->client_id)->get(['co_id','name','description']);
+       //dd($this->data['co_list']);
+        
+       // $new_qua = view('admin.course.co_structure', $this->data)->render();
+        
+     //  echo $new_qua;
+        $formHtml = view('admin.course.co_structure', $this->data)->render();
+        return \Response::json(['html'=>$formHtml]);
+    }
+
 
     public function getCourseQuestionType(Request $request)
     {

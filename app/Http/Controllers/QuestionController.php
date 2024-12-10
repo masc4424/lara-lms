@@ -1481,26 +1481,10 @@ class QuestionController extends Controller
       if($request->isMethod('post'))
       {
 
-
+        
         DB::beginTransaction();
         try {
-
-          $have_in_exampaper = DB::table('adm_tran_examination_question as q')->where('q.question_id',$question_id)->count();
-
-          //dd($have_in_exampaper);
-          if($have_in_exampaper>0)
-          {
-            //Session::flash('error','You can not delete question because this question have in question paper');
-            //return redirect(Route('question.index'));
-
-
-            return response()->json(['error' =>  'You can not delete question because this question have in question paper']);
-          }
-
-
           $is_delete = QuestionModel::deleteQuestion($question_id);
-
-
 
           if($is_delete)
           {
@@ -1524,7 +1508,7 @@ class QuestionController extends Controller
 
         }
         catch(\Throwable  $e){ 
-          //dd($e);
+       
           DB::rollback(); 
           return back();
         }
