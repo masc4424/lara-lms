@@ -61,8 +61,11 @@ class RoutineController extends Controller
 
     $class_event = DB::table('adm_tran_routine as routine')
                           ->join('adm_tran_routine_header as routine_head','routine.routine_header_id','routine_head.routine_header_id')
+
+                            ->join('adm_tran_routine_header_section as rhs','rhs.routine_header_id','routine_head.routine_header_id')
+
                           ->join('adm_mst_section as section',function($join) use($parentChildAccount){
-                              $join->on('section.section_id','routine.section_id');
+                              $join->on('section.section_id','rhs.section_id');
                               if(!empty($parentChildAccount))
                               {
                               $join->where(function($con) use($parentChildAccount){
@@ -122,13 +125,14 @@ class RoutineController extends Controller
                           routine.is_conducted,
                           program.name as program_name,
                           courses.title as course_name,
-                          section.name as section_name
+                          GROUP_CONCAT( DISTINCT section.name) as section_name
                       ")
+                      ->groupBy('routine.routine_id')    
                       ->get();
 
 
-
-         $exam_event = DB::table('adm_tran_examination')->join('adm_mst_examination_configuration_details', 'adm_mst_examination_configuration_details.examination_configuration_id', '=', 'adm_tran_examination.exam_configuration_id')
+          $exam_event = array();            
+         /*$exam_event = DB::table('adm_tran_examination')->join('adm_mst_examination_configuration_details', 'adm_mst_examination_configuration_details.examination_configuration_id', '=', 'adm_tran_examination.exam_configuration_id')
 
         ->leftJoin('courses', 'courses.id', '=', 'adm_mst_examination_configuration_details.course_id')
         
@@ -153,7 +157,7 @@ class RoutineController extends Controller
         $exam_event = $exam_event->where('adm_tran_examination.client_id',Auth::User()->client_id)
                                  ->where('adm_tran_examination.exam_type', 'e')
                                  ->groupBy('adm_tran_examination.examination_id')
-                                 ->get();                      
+                                 ->get(); */                     
         $calendar_events = $class_event->merge($exam_event);                       
 
 
@@ -187,18 +191,16 @@ class RoutineController extends Controller
     $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
     $this->data['programs'] = ProgramModel::getClientProgram();
     $this->data['term_list'] = Terms::getClientTerms();
-     
     $this->data['courses'] = Course::getClientCourse();
-
     $this->data['sections'] = SectionModel::getClientSection();
     $this->data['users'] = User::getUser(Auth::User()->client_id);
     if($request->isMethod('post')){
       /*Validation*/
       $data = [
         'term_id'=>'required',
-        //'program_id' => 'required',
         'course_id' => 'required',
-        'section_id'=>'required',
+        'allow_for_all_sections' => 'required',
+        'section_id'=>'required_if:allow_for_all_sections,n',
         'instructor_id'=>'required',
         'class_mode' => 'required',
         'online_platform' => 'required_if:class_mode,on',
@@ -221,13 +223,13 @@ class RoutineController extends Controller
       $description = Course::find($request->course_id)->title;
       //dd($request->input());
       $time = strtotime(date("H:i", strtotime($request->input('begin_at'))));
+
+      $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+
       DB::beginTransaction();
       try {
-
         /*OMP Details Id*/
-
         $omp_details_id = null;
-
         if($request->input('class_mode') == 'off' || $request->input('online_platform') == '3')
         {
           $omp_details_id = null;
@@ -241,9 +243,7 @@ class RoutineController extends Controller
           'online_platform' => $request->online_platform,
           'routine_categories'=>'Classes',
           'term_id'=>$request->term_id,
-          //'program_id'=>$request->program_id,
           'course_id'=>$request->course_id,
-          'section_id'=>$request->section_id,
           'user_id'=>$request->instructor_id,
           'class_joining_link' => $request->class_joining_link,
           'is_repeat'=>$request->isRepetition ? 'y' : 'n',
@@ -279,51 +279,67 @@ class RoutineController extends Controller
           $saveData['sat']='y';
         }
         $routineInsertId = RoutineHeaderModel::insertGetId($saveData);
-    
-
-
-        /* Check  if any confict routine */
-
-     
-
 
 
         if($routineInsertId)
         {
+
+
+          if($request->allow_for_all_sections == 'y') {
+            
+
+            $course_id = $request->course_id;
+            $sections = DB::table('adm_trn_course_user as cu');
+            $sections = $sections->join('adm_mst_section',function($join) use($parentChildAccount){
+                $join->on('cu.section_id','adm_mst_section.section_id');
+                  
+            });
+            $sections = $sections->where('cu.course_id', $course_id);
+            $sections = $sections->groupBy('adm_mst_section.section_id');
+            $sections = $sections->pluck('adm_mst_section.section_id')->all();
+          } else {
+            $sections = isset($request->section_id) ?  $request->section_id : [];
+          }
+          $input_data = [];
+      
           
+          foreach($sections as $section_id) 
+          {
+            $input_data[] = array(
+              'routine_header_id' => $routineInsertId,
+              'section_id'        => $section_id,
+              'created_by'        => Auth::User()->id
+            );
+          }
+          if(!empty($input_data)) {
+           
+            DB::table('adm_tran_routine_header_section')->insert($input_data);
+        
+
+          }
+        
+
+
 
           $result = RoutineHeaderModel::conflictCheck($routineInsertId);
 
+           //DB::commit();
+          //dd($result);
           if($result[0]->is_confict > 0)
           {
-
             $validator = Validator::make($request->all(),[], []);
-
-
               $validator->after(function ($validator){
               $validator->errors()->add('OMP', 'Your Routine shedule is confict');
             });
-          
-       
-
-
             if($validator->fails()) {
-
               return back()->withErrors($validator)->withInput();
             }
-
           }
 
-          DB::commit();
 
 
-          $update_sataus = $this->CreateRoutineByInsertId($routineInsertId);
-
-
-
-
-
-          
+          $update_sataus = $this->CreateRoutineByInsertId($routineInsertId); 
+          DB::commit();         
           Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.Routine')]));
           return redirect()->route('routine.index');
         }
@@ -335,8 +351,6 @@ class RoutineController extends Controller
         }
       }
       catch(Exception $e) {
-        dd($e);
-
           DB::rollback(); 
           return back();
       } 
@@ -368,7 +382,7 @@ class RoutineController extends Controller
           ,routine_categories
           ,program_id
           ,course_id
-          ,section_id
+          
           ,user_id
           ,class_joining_link
           ,location
@@ -387,7 +401,7 @@ class RoutineController extends Controller
       ,t1.routine_categories
       ,t1.program_id
       ,t1.course_id
-      ,t1.section_id
+     
       ,t1.user_id
       ,t1.class_joining_link
       ,t1.location
@@ -405,7 +419,7 @@ class RoutineController extends Controller
           ,t1.routine_categories
           ,t1.program_id
           ,t1.course_id
-          ,t1.section_id
+         
           ,t1.user_id
           ,t1.class_joining_link
           ,t1.location
@@ -589,8 +603,9 @@ class RoutineController extends Controller
         $shedule_list = RoutineHeaderModel::join('adm_trn_term as t','t.term_id','adm_tran_routine_header.term_id')
                           ->leftJoin('adm_mst_program as p','p.program_id','adm_tran_routine_header.program_id') 
                           ->join('courses as c','c.id','adm_tran_routine_header.course_id')
+                          ->join('adm_tran_routine_header_section as rhs','rhs.routine_header_id','adm_tran_routine_header.routine_header_id')
                           ->join('adm_mst_section as s',function($join) use($parentChildAccount){
-                              $join->on('s.section_id','adm_tran_routine_header.section_id');
+                              $join->on('s.section_id','rhs.section_id');
                               if(!empty($parentChildAccount))
                               {
                                 $join->where(function($con) use($parentChildAccount){
@@ -642,7 +657,7 @@ class RoutineController extends Controller
           $shedule_list = $shedule_list->orderByDesc('adm_tran_routine_header.routine_header_id');
 
          // if ($request->input('search.value')) {              
-            $shedule_list = $shedule_list->get();
+            $shedule_list = $shedule_list->groupBY('adm_tran_routine_header.routine_header_id')->get();
          // }
       return DataTables::of($shedule_list)
             ->addIndexColumn()

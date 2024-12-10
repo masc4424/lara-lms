@@ -53,10 +53,14 @@ class RoutineContoller extends Controller
       $userId = Auth::User()->is_student_view == 'y' ? Auth::User()->student_view_id : Auth::User()->id;
       $class_event = DB::table('adm_tran_routine as routine')
                             ->join('adm_tran_routine_header as routine_head','routine.routine_header_id','routine_head.routine_header_id')
-                            ->leftJoin('adm_mst_program as program','routine.program_id','program.program_id')
-                            ->leftJoin('courses','routine.course_id','courses.id')
-                            ->leftJoin('adm_mst_section as section','routine.section_id','section.section_id')
+                            ->join('adm_tran_routine_header_section as rhs','rhs.routine_header_id','routine_head.routine_header_id')
+                            ->Join('courses','routine.course_id','courses.id')
                             ->join('users as u', 'u.id', 'routine_head.user_id')
+                            ->Join('adm_mst_section as section','rhs.section_id','section.section_id')
+                            ->leftJoin('adm_mst_program as program','routine.program_id','program.program_id')
+                            
+                            
+                            
                             ->leftJoin('adm_tran_venue as v', 'v.venue_id', 'routine.location')
                             ->where('routine_head.is_deleted','n')
                             ->where('routine.is_active','y');
@@ -76,8 +80,8 @@ class RoutineContoller extends Controller
       $class_event =  $class_event->Join('adm_tran_course_student as cs', function ($join) {
         $join->on('cs.course_id', '=', 'routine.course_id')
             ->where(function ($query) {
-                $query->on('cs.section_id', '=', 'routine.section_id')
-                    ->orWhere('routine.section_id', '=', null);
+                $query->on('cs.section_id', '=', 'rhs.section_id');
+                  
             })
             ->orWhereNull('cs.course_id');
       });

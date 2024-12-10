@@ -12,6 +12,9 @@
 <hr class="mt-2" />
 <div class="term1-repeater" id="dynamic_course_mapping">
   <div data-repeater-list="group-a" class="box-custom">
+    <div class="col-12 text-warning">
+  Course Mapping :
+</div>
     <div data-repeater-item>
 
       <div class="row">

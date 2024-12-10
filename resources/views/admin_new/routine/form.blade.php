@@ -12,6 +12,11 @@
 @section('title', $title)
 @section('body')
 
+@php
+//dd($errors);
+@endphp
+
+
 @if ($errors->any())
 <div class="alert alert-danger">
     <strong>Whoops!</strong> There were some problems with your input.<br><br>
@@ -31,6 +36,8 @@
   </div>
 </div>
 
+
+
 <div class="row">
   <div class="col-12">
     <form id="validation-form" class="g-3" method="post">
@@ -42,69 +49,91 @@
             <h6 class="mt-2 mb-4">Basic Information</h6>
             <hr class="mt-2" />
           </div>
-
-
           <div class="row">
-            <div class="col-md-6">
+            <div class="col-md-4">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.Terms') }} <span class="text-danger">*</span></label>
-
-                
-
-                <select id="term_id" name="term_id" class="form-select filter_multi select2" data-allow-clear="true" data-next-id="program_id" data-next-url="{{route('ajax.getProgramListByTerm')}}" data-placeholder="Select {{ __('adminstaticword.Terms') }}">
-                  <option value=" " selected>{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Terms') }}</option>
+                <select id="term_id" name="term_id" class="form-select filter_multi select2" data-allow-clear="true" data-next-id="program_id" data-next-url="{{route('ajax.getProgramListByTerm')}}" data-next-value="{{old('program_id')}}" data-placeholder="Select {{ __('adminstaticword.Terms') }}">
+                  <option value="" selected>{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Terms') }}</option>
                   @foreach($term_list as $value)
-                  <option @if(old('term_id') == $value->term_id) {{ 'selected' }}  @endif value="{{$value->term_id}}">{{$value->term_name}}</option>
+                  <option @if(old('term_id') == $value->term_id) {{ 'selected' }} @endif value="{{$value->term_id}}">{{$value->term_name}}</option>
                   @endforeach
                 </select>
               </div>
             </div>
-          
-          </div>
-
-
-
-          <div class="row">
-            <div class="col-md-6">
+            <div class="col-md-4">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.Semester') }} </label>
-                <select id="program_id" name="program_id" class="form-select filter_multi select2" data-next-id="course_id" data-next-url="{{route('ajax.course_by_programterm_user')}}" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Semester') }}">
-                  <option value="">{{ __('adminstaticword.Semester') }}</option>                  
+                <select id="program_id" name="program_id" class="form-select filter_multi select2" data-next-id="course_id" data-next-url="{{route('ajax.course_by_programterm_user')}}" data-next-value="{{old('course_id')}}" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Semester') }}">
+                  <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Semester') }}</option>                  
                 </select>
               </div>
             </div>
-            <div class="col-md-6">
+            <div class="col-md-4">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.Course') }} <span class="text-danger">*</span></label>
-                <select id="course_id" name="course_id" class="form-select filter_multi select2"  data-next-id="section_id" data-next-url="{{route('ajax.getSectionListByCourse')}}" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Course') }}">
-                  <option value="">{{ __('adminstaticword.Course') }}</option>
-                  @foreach($courses as $key=>$value)
-
-                  <option value="{{$value->id}}">{{$value->title}}</option>
-
-                  @endforeach
-                 
+                <select id="course_id" name="course_id" class="form-select filter_multi select2"  data-next-id="section_id" data-next-url="{{route('ajax.getSectionListByCourse')}}" data-next-value="{{old('section_id[]')}}" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Course') }}">
+                  <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Course') }}</option>
                 </select>
               </div>
             </div>
           </div>
 
           <div class="row">
-            <div class="col-md-6">
+            <div class="col-md-3">
+              <label class="form-label mb-3" for="formValidationName">Allow class for all sections <span class="text-danger">*</span></label>
+              <div class="form-group">
+                <div class="form-check form-check-inline">
+                  <input class="form-check-input" type="radio" name="allow_for_all_sections" id="inlineRadio11" value="y" 
+
+                  @if(null !== (old('allow_for_all_sections')))
+                    @if(old('allow_for_all_sections') == 'y')
+                      checked
+                    @endif
+                  @else
+                  checked
+                  @endif                  
+                  >
+                  <label class="form-check-label" for="inlineRadio11">Yes</label>
+                </div>
+                <div class="form-check form-check-inline">
+                  <input class="form-check-input" type="radio" name="allow_for_all_sections" id="inlineRadio22" value="n" 
+                  
+                  @if(null !== (old('allow_for_all_sections')))
+                    @if(old('allow_for_all_sections') == 'n')
+                      checked
+                    @endif
+                  @endif 
+                  
+                  >
+                  <label class="form-check-label" for="inlineRadio22">No</label>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-5">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.Section') }} <span class="text-danger">*</span></label>
-                <select id="section_id" name="section_id" class="form-select filter_multi select2" data-next-id="instructor_id" data-next-url="{{route('ajax.get_teacher_bysection')}}" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Section') }}">
+                <select id="section_id" name="section_id[]" class="form-select filter_multi select2" data-next-id="instructor_id" data-next-url="{{route('ajax.get_teacher_bysections')}}" data-next-value="{{old('instructor_id')}}" data-allow-clear="false" data-placeholder="Select {{ __('adminstaticword.Section') }}" multiple 
+                
+                
+                  @if(null !== (old('allow_for_all_sections')))
+                    @if(old('allow_for_all_sections') == 'y')
+                      disabled
+                    @endif                 
+                  @else
+                  disabled
+                  @endif 
+                
+                >                
                   <option value="">{{ __('adminstaticword.Section') }}</option>
-                  
                 </select>
               </div>
             </div>
-            <div class="col-md-6">
+            <div class="col-md-4">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.Teacher') }} <span class="text-danger">*</span></label>
                 <select id="instructor_id" name="instructor_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Teacher') }}">
                   <option value="">{{ __('adminstaticword.Teacher') }}</option>
-                  
                 </select>
               </div>
             </div>
@@ -132,6 +161,8 @@
                 </div>
               </div>
             </div>
+
+
             <div class="col-md-4 online-fields {{(old('class_mode') == 'on') ? '' : 'd-none'}}">
               <div class="form-group form-control">
                 <div class="form-check form-check-inline">
@@ -139,7 +170,7 @@
                   <label class="form-check-label" for="inlineRadio1">Zoom</label>
                 </div>
                 <div class="form-check form-check-inline">
-                  <input class="form-check-input" type="radio" name="online_platform" id="inlineRadio2" value="3"  {{(old('online_platform') == '1') ? 'checked' : ''}}>
+                  <input class="form-check-input" type="radio" name="online_platform" id="inlineRadio2" value="3"  {{(old('online_platform') == '3') ? 'checked' : ''}}>
                   <label class="form-check-label" for="inlineRadio2">Custom</label>
                 </div>
               </div>
@@ -263,6 +294,9 @@
     </form>
   </div>
 </div>
+@php
+    $selectedValues = old('section_id', []); // Default to an empty array if no old values
+@endphp
 
 @endsection
 
@@ -270,6 +304,7 @@
 <script>
 var page = "{{ $parent_title }}",
     ajaxUrl = "{{ $route_list }}";
+
 </script>
 <script src='{{asset(theme."assets/page/routine.js?v=".time())}}'></script>
 @endsection

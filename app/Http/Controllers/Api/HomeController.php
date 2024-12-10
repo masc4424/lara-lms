@@ -219,10 +219,11 @@ class HomeController extends BaseController
 			$results = ExaminationModel::getExaminations(Auth::user()->id, Auth::user()->user_type, $programId, $semesterId, $termId, $courseId, $page, $limit);
 			$this->data = array();
 			$this->data['numberOfPages'] =  ceil($results['total_record']/$limit);
-			foreach($results['examLists'] as $result)
+			foreach($results['examLists_org'] as $result)
 			{
-				if($result->exam_scheduled_status=='yet_to_start')
-				{
+
+				//if($result->exam_scheduled_status=='yet_to_start')
+				//{
 					$examTypeName = 'Exam';
 					if($result->exam_type == 'q')
 					{
@@ -243,9 +244,12 @@ class HomeController extends BaseController
 						'examDuration' => $result->duration,
 						'examFullMarks' => $result->total_marks,
 						'examAttendanceStatus' => ($result->exam_start_time ? 'true' : 'false'),
-						'examStatus' => $result->exam_scheduled_status
+						'examStatus' => ''
 					);
-				}
+					//dd($this->data['examLists']);
+				//}
+
+				//dd(1234);
 			}
 			return $this->sendResponse($this->data,'', 'array');
 		}

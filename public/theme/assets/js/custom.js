@@ -15,6 +15,7 @@
         }
     if(nextElement.length>0 && $(this).val()) 
     {
+      var Placeholder1 = nextElement.data('placeholder');
       $.ajax({
         headers: {
         'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
@@ -22,6 +23,12 @@
         url: ajaxUrl,
         dataType: "json",
         data: data,
+        beforeSend:function() {
+          nextElement.data('placeholder', 'Loading...').select2({
+            placeholder: 'Loading...'
+          });
+          
+        },
         success:function(data){
           var html = "<option value=''>Select</option>";
           $.each(data, function(id, value) {
@@ -33,6 +40,12 @@
           })
           nextElement.html(html);
           nextElement.change();
+        },
+        complete:function() {
+          nextElement.data('placeholder', Placeholder1).select2({
+            placeholder: Placeholder1
+          });
+          
         }
       });
     }
@@ -55,6 +68,7 @@
     if(nextElement.length>0 && $(this).val()) 
     {
       var data = {};
+      var Placeholder1 = nextElement.data('placeholder');
       $('.filter_multi').each(function() {
         if($(this).attr('data-id')) {
           data[$(this).attr('data-id')] = $(this).val();
@@ -69,6 +83,11 @@
         url: ajaxUrl,
         dataType: "json",
         data: data,
+        beforeSend:function() {
+          nextElement.data('placeholder', 'Loading...').select2({
+            placeholder: 'Loading...'
+          });
+        },
         success:function(data){
           var html = "<option value=''>Select</option>";
           $.each(data, function(id, value) {
@@ -83,6 +102,7 @@
           if(successNextElement.length>0) 
           {
             var data = {};
+            var Placeholder2 = successNextElement.data('placeholder');
             $('.filter_multi').each(function() {
               if($(this).attr('data-id')) {
                 data[$(this).attr('data-id')] = $(this).val();
@@ -97,6 +117,11 @@
               url: successAjaxUrl,
               dataType: "json",
               data: data,
+              beforeSend:function() {
+                successNextElement.data('placeholder', 'Loading...').select2({
+                  placeholder: 'Loading...'
+                });
+              },
               success:function(data){
                 var html = "<option value=''>Select</option>";
                 $.each(data, function(id, value) {
@@ -108,6 +133,11 @@
                 })
                 successNextElement.html(html);
                 successNextElement.change();
+              },
+              complete:function() {
+                successNextElement.data('placeholder', Placeholder2).select2({
+                  placeholder: Placeholder2
+                });
               }
             });
           }
@@ -115,6 +145,12 @@
           {
             successNextElement.empty();
           }
+        },
+        complete:function() {
+          nextElement.data('placeholder', Placeholder1).select2({
+            placeholder: Placeholder1
+          });
+          
         }
       });
     }
@@ -123,7 +159,6 @@
       nextElement.empty();
     }
   })
-
 })();
 
 

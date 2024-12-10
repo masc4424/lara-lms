@@ -497,10 +497,6 @@ function IDinfo(id) {
         
         $('#block_contact').data('blocked-user-id', id);
         $('#unblock_contact').data('blocked-user-id', id);
-<<<<<<< HEAD
-=======
-
->>>>>>> arivoo-ais20241106
         
         //document.querySelector('#block_contact').setAttribute('data-blocked-user-id', id);
         

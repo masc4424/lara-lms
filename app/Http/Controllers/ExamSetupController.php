@@ -641,7 +641,27 @@ class ExamSetupController extends Controller
         'shuffle_question' => 'required',
         'exam_review_by_student' => 'required',
         'examination_name_id' => 'required',
+        'publish_date' => 'required',
+        'end_date' => 'required',
       ]);
+      
+      $publishDate = Carbon::createFromFormat('d-m-Y H:i', $request->input('publish_date'));
+      $endDate = Carbon::createFromFormat('d-m-Y H:i', $request->input('end_date'));
+
+      // Check if the end_date is before the publish_date
+      if ($endDate < $publishDate) {
+        $validator->after(function ($validator) {
+            $validator->errors()->add('end_date', 'End date cannot be before the Publish date.');
+        });
+      }
+      
+      // Check if the time parts are the same (same date but different time will be allowed)
+      if ($publishDate->toDateString() == $endDate->toDateString() && $publishDate->toTimeString() == $endDate->toTimeString()) {
+          $validator->after(function ($validator) {
+              $validator->errors()->add('end_date', 'Publish date and End date cannot have the same time.');
+          });
+      }
+      
 
       if(ExaminationConfigurationModel::where('client_id',Auth::User()->client_id)->where('configuration_name','like','%'.$request->name.'%')->where('is_template','n')->count())
       {
