@@ -461,6 +461,8 @@ use App\Course;
 
         Route::any('/getHierarchTagging', 'AjaxController@getHierarchTagging')->name('ajax.getHierarchTagging');
 
+        Route::any('/getCoWithDesc', 'AjaxController@getCoWithDesc')->name('ajax.getCoWithDesc');
+
         Route::any('/getCourseQuestionType', 'AjaxController@getCourseQuestionType')->name('ajax.getCourseQuestionType');
 
         Route::any('/getCourseStructChildOpt', 'AjaxController@getCourseStructChildOpt')->name('ajax.getCourseStructChildOpt');
