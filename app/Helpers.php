@@ -340,39 +340,68 @@
       return $formattedTime;
   }
 
-  function formatTimeDifference($startDateTime, $endDateTime) {
+//   function formatTimeDifference($startDateTime, $endDateTime) {
+//     // Parse the start and end datetime strings into DateTime objects
+//     $start = new DateTime($startDateTime);
+//     $end = new DateTime($endDateTime);
+
+//     // Calculate the difference
+//     $interval = $start->diff($end);
+
+//     // Extract the difference into days, hours, minutes, and seconds
+//     $days = $interval->d;
+//     $hours = $interval->h;
+//     $minutes = $interval->i;
+//     $seconds = $interval->s;
+
+//     // Build the formatted time difference
+//     $formattedTime = '';
+
+//     if ($days > 0) {
+//         $formattedTime .= $days . ' days';
+//         if ($hours > 0) {
+//             $formattedTime .= ' ' . $hours . ' hrs';
+//         }
+//     } elseif ($hours > 0) {
+//         $formattedTime .= $hours . ' hrs';
+//     }
+
+//     if ($minutes > 0 || (!$formattedTime && $seconds > 0)) {
+//         $formattedTime .= ($formattedTime ? ' ' : '') . $minutes . ' mins';
+//     }
+
+//     // if ($seconds > 0) {
+//     //     $formattedTime .= ($formattedTime ? ', ' : '') . $seconds . ' seconds';
+//     // }
+
+//     return $formattedTime;
+// }
+
+function formatTimeDifference($startDateTime, $endDateTime) {
     // Parse the start and end datetime strings into DateTime objects
     $start = new DateTime($startDateTime);
     $end = new DateTime($endDateTime);
-
+    
     // Calculate the difference
     $interval = $start->diff($end);
-
+    
     // Extract the difference into days, hours, minutes, and seconds
     $days = $interval->d;
     $hours = $interval->h;
     $minutes = $interval->i;
     $seconds = $interval->s;
-
+    
     // Build the formatted time difference
-    $formattedTime = '';
-
-    if ($days > 0) {
-        $formattedTime .= $days . ' days';
+    if ($interval->days >= 1) {
+        return $days . ' day' . ($days > 1 ? 's' : '');
+    } else {
+        $formattedTime = [];
         if ($hours > 0) {
-            $formattedTime .= ' ' . $hours . ' hrs';
+            $formattedTime[] = $hours . ' hr' . ($hours > 1 ? 's' : '');
         }
-    } elseif ($hours > 0) {
-        $formattedTime .= $hours . ' hrs';
+        if ($minutes > 0) {
+            $formattedTime[] = $minutes . ' min' . ($minutes > 1 ? 's' : '');
+        }
+        return implode(' ', $formattedTime);
     }
-
-    if ($minutes > 0 || (!$formattedTime && $seconds > 0)) {
-        $formattedTime .= ($formattedTime ? ' ' : '') . $minutes . ' mins';
-    }
-
-    // if ($seconds > 0) {
-    //     $formattedTime .= ($formattedTime ? ', ' : '') . $seconds . ' seconds';
-    // }
-
-    return $formattedTime;
 }

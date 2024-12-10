@@ -103,10 +103,24 @@ class AssignmentExamController extends Controller
                   $schedule = '<div>'.date("d-M-Y",strtotime($row->start_time)).' at '.date("h:i A",strtotime($row->start_time)).'</div><small class="text-muted">Ends on '. ((date("Y-m-d",strtotime($row->start_time)) == date("Y-m-d",strtotime($row->end_at))) ? 'same day' : date("d-M-Y",strtotime($row->end_at))).' at '.date("h:i A",strtotime($row->end_at)).'</small>';
                   return $schedule;
               })
-              ->addColumn('duration', function($row){               
-                  $duration = formatTimeDifference(date('Y-m-d H:i:s'), date("Y-m-d",strtotime($row->end_at)));
-                  return $duration;
-              })
+            //   ->addColumn('duration', function($row){               
+            //       $duration = formatTimeDifference(date('Y-m-d H:i:s'), date("Y-m-d",strtotime($row->end_at)));
+            //       return $duration;
+            //   })
+
+                ->addColumn('duration', function($row) {
+                    $current_date = date('Y-m-d H:i:s');
+                    $end_date = date('Y-m-d H:i:s', strtotime($row->end_at));
+                    
+                    if (strtotime($current_date) > strtotime($end_date)) {
+                        // If end date has passed, just return the end date
+                        return '<small class="text-muted">Expired on <br>' . date('d-m-Y', strtotime($row->end_at)) . '</small>';
+                    } else {
+                        // If end date hasn't passed yet, show the duration
+                        return formatTimeDifference($current_date, $end_date);
+                    }
+                })
+
               ->addColumn('total_marks', function($row){               
                   $total_marks = number_format($row->total_marks);
                   return $total_marks;
@@ -150,7 +164,7 @@ class AssignmentExamController extends Controller
                   }
                   return $action;
               })
-              ->rawColumns(['exam_name','action','exam_type','schedule'])
+              ->rawColumns(['exam_name','action','exam_type','schedule', 'duration'])
               ->make(true);
       } else {
           $program_id = isset($request->program_id) ? $request->program_id : NULL;

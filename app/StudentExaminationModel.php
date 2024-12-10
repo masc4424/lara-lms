@@ -23,7 +23,17 @@ class StudentExaminationModel extends Model
 
 		$sql_obj = 	ExaminationModel::join("adm_tran_assign_exam_student as asgn_exm", "asgn_exm.examination_id", "=", "adm_tran_examination.examination_id")
 								->join("adm_mst_examination_configuration as exm_config", "exm_config.examination_configuration_id", "=", "adm_tran_examination.exam_configuration_id")
-								 ->where('asgn_exm.student_id', '=', $student_id);
+								 ->where('asgn_exm.student_id', '=', $student_id)
+								 ->leftJoin("adm_tran_course_content as acc", "acc.media_content", "=", "adm_tran_examination.examination_id")
+									->leftJoin("adm_tran_course_structure_content_session as cscs", "cscs.course_content_id", "=", "acc.course_content_id")
+									->where('asgn_exm.student_id', '=', $student_id)
+									->where(function ($query) {
+										$query->where(function ($subQuery) {
+												$subQuery->whereIn('adm_tran_examination.exam_type', ['q', 'a'])
+																->where('cscs.is_active', 'y');
+										})
+										->orWhere('adm_tran_examination.exam_type', 'e');
+									});
     $course_field = 'NULL as course_name,';
 		if(isset($search_param['program_id']) && !empty($search_param['program_id'])) {
 				$sql_obj = $sql_obj->join("adm_mst_examination_configuration_details as ecd", "ecd.examination_configuration_id", "=", "exm_config.examination_configuration_id");
@@ -846,7 +856,16 @@ class StudentExaminationModel extends Model
 		$sql_obj = 	ExaminationModel::join("adm_tran_assign_exam_student as asgn_exm", "asgn_exm.examination_id", "=", "adm_tran_examination.examination_id")
 								->join("adm_mst_examination_name", "adm_mst_examination_name.examination_name_id", "=", "adm_tran_examination.examination_name_id")
 								->join("adm_mst_examination_configuration as exm_config", "exm_config.examination_configuration_id", "=", "adm_tran_examination.exam_configuration_id")
-								 ->where('asgn_exm.student_id', '=', $student_id);
+								->leftJoin("adm_tran_course_content as acc", "acc.media_content", "=", "adm_tran_examination.examination_id")
+								->leftJoin("adm_tran_course_structure_content_session as cscs", "cscs.course_content_id", "=", "acc.course_content_id")
+								->where('asgn_exm.student_id', '=', $student_id)
+								->where(function ($query) {
+									$query->where(function ($subQuery) {
+											$subQuery->whereIn('adm_tran_examination.exam_type', ['q', 'a'])
+															 ->where('cscs.is_active', 'y');
+									})
+									->orWhere('adm_tran_examination.exam_type', 'e');
+								});
 
 		if(isset($search_param['program_id']) && !empty($search_param['program_id'])) {
 				$sql_obj = $sql_obj->join("adm_mst_examination_configuration_details as ecd", "ecd.examination_configuration_id", "=", "exm_config.examination_configuration_id");
