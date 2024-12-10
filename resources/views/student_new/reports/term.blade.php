@@ -71,7 +71,11 @@ foreach($reports_result as $key=>$value)
 
 $overall_percentage = $total_read_percentage * 100 / $total_percentage;
 
-
+if($overall_percentage > 75){
+    $data_color = 'danger';
+} else {
+    $data_color = 'success';
+}
 @endphp
 <div class="card">
   <div class="card-body pb-2">
@@ -80,7 +84,7 @@ $overall_percentage = $total_read_percentage * 100 / $total_percentage;
         <div class="me-4">
           <h5 class="mb-0"> {{round($overall_percentage)}}% Complete </h5>
         </div>
-        <div class="chart-progress" data-color="success" data-series="{{round($overall_percentage)}}"></div>
+        <div class="chart-progress" data-color="{{$data_color}}" data-series="{{round($overall_percentage)}}"></div>
       </div>
     </div>
   </div>
