@@ -193,7 +193,7 @@ class CourseContainExamSetupController extends Controller
       $this->data['exam_publish_ajax_url'] = route('course_contain_exam_setup.publishExam');
 
       $this->data['courses'] = Course::getClientCourse();
-      return view(view_admin.'.course_quiz.index',$this->data);
+      return view(theme_admin.'.course_quiz.index',$this->data);
     }
 		
 	}
@@ -579,13 +579,13 @@ class CourseContainExamSetupController extends Controller
 
   		$this->data['content_list_url'] = route('course.content',$slug[3]);
 
-      return view(view_admin.'.course_quiz.create',$this->data);
+      return view(theme_admin.'.course_quiz.create',$this->data);
   	} else if($request->type == 'assignment') {
   		$this->data['exam_type_text'] = __('adminstaticword.Assignment');
-      return view(view_admin.'.course_quiz.create_assignment',$this->data);
+      return view(theme_admin.'.course_quiz.create_assignment',$this->data);
   	}
 
-  	//return view(view_admin.'.course_quiz.create',$this->data);
+  	//return view(theme_admin.'.course_quiz.create',$this->data);
   }
 
   public function createAssignment(Request $request){
@@ -848,7 +848,7 @@ class CourseContainExamSetupController extends Controller
     else
     {
       $this->data['exam_config_ajax_url'] = route('course_contain_exam_setup.examConfiguationAjax');
-      return view(view_admin.'.course_quiz.template',$this->data);
+      return view(theme_admin.'.course_quiz.template',$this->data);
     }
   }
  
@@ -1126,7 +1126,7 @@ class CourseContainExamSetupController extends Controller
 
     if($this->data['per_info']->exam_type == 'q') {
       $this->data['exam_type_text'] = __('adminstaticword.Quiz');
-      return view(view_admin.'.course_quiz.edit',$this->data);
+      return view(theme_admin.'.course_quiz.edit',$this->data);
     } else if($this->data['per_info']->exam_type == 'a') {
       $this->data['exam_type_text'] = __('adminstaticword.Assignment');
 
@@ -1150,7 +1150,7 @@ class CourseContainExamSetupController extends Controller
         }
       }
       //dd($this->data['examination_configuration_details']);
-      return view(view_admin.'.course_quiz.edit-assignment',$this->data);
+      return view(theme_admin.'.course_quiz.edit-assignment',$this->data);
     }
     
   }
@@ -1485,9 +1485,9 @@ class CourseContainExamSetupController extends Controller
     if($request->exam_config_type && $request->exam_template_type)
     {
       if($request->exam_type == 'q'){
-        $returnHTML = view(view_admin.'.course_quiz.exam_configuration', $this->data)->render();// or method that you prefere to return data + RENDER is the key here
+        $returnHTML = view(theme_admin.'.course_quiz.exam_configuration', $this->data)->render();// or method that you prefere to return data + RENDER is the key here
       } else if($request->exam_type == 'a') {
-        $returnHTML = view(view_admin.'.course_quiz.exam_configuration_for_assignment', $this->data)->render();// or method that you prefere to return data + RENDER is the key here
+        $returnHTML = view(theme_admin.'.course_quiz.exam_configuration_for_assignment', $this->data)->render();// or method that you prefere to return data + RENDER is the key here
       }
       
       return response()->json(array('success' => true, 'html'=>$returnHTML) );
@@ -1501,7 +1501,7 @@ class CourseContainExamSetupController extends Controller
   public function schedule_exam(Request $request)
   {
     $this->data['id'] = $request->id;
-    $returnHTML = view(view_admin.'.course_quiz.schedule_exam', $this->data)->render();// or method that you prefere to return data + RENDER is the key here
+    $returnHTML = view(theme_admin.'.course_quiz.schedule_exam', $this->data)->render();// or method that you prefere to return data + RENDER is the key here
     return response()->json(array('success' => true, 'html'=>$returnHTML, 'action' => route('exam_setup.schedule_exam.update')));
   }
 
@@ -1572,7 +1572,7 @@ class CourseContainExamSetupController extends Controller
   public function publish_exam(Request $request)
   {
     $this->data['id'] = $request->id;
-    $returnHTML = view(view_admin.'.course_quiz.publish_exam', $this->data)->render();// or method that you prefere to return data + RENDER is the key here
+    $returnHTML = view(theme_admin.'.course_quiz.publish_exam', $this->data)->render();// or method that you prefere to return data + RENDER is the key here
     return response()->json(array('success' => true, 'html'=>$returnHTML, 'action' => route('exam_setup.publishExam')));
   }
 
@@ -1789,7 +1789,7 @@ class CourseContainExamSetupController extends Controller
     $this->data['dt_ajax_url'] = route('course_contain_exam_setup.getSssignStudentExamAjax',$examination_id);
     $this->data['dt_ajax_url_new'] = route('course_contain_exam_setup.newSssignStudentExamAjax',$examination_id);
    
-    return view(view_admin.'.course_quiz.assign_student_exam',$this->data);
+    return view(theme_admin.'.course_quiz.assign_student_exam',$this->data);
   }
 
 
@@ -2070,7 +2070,7 @@ class CourseContainExamSetupController extends Controller
     //$this->data['dt_ajax_url_new'] = route('exam_setup.newSssignStudentExamAjax',$examination_id);
    
 
-    return view(view_admin.'.course_quiz.assign_teacher_exam',$this->data);
+    return view(theme_admin.'.course_quiz.assign_teacher_exam',$this->data);
   }
 
   public function assignTeacherExamDelete(Request $request,$assign_exam_teacher_id)
@@ -2744,7 +2744,7 @@ class CourseContainExamSetupController extends Controller
     $this->data['dt_ajax_url_new'] = route('course_contain_exam_setup.assignQuestionSelection',[$examination_id,$examination_configuration_details_id,'new']);
 
 
-    return view(view_admin.'.course_quiz.question_selection',$this->data);
+    return view(theme_admin.'.course_quiz.question_selection',$this->data);
 
 
   }
@@ -3244,7 +3244,7 @@ class CourseContainExamSetupController extends Controller
     $this->data['lid'] = $lid;
 
     
-    return view(view_admin.'.course_quiz.question_selection',$this->data);
+    return view(theme_admin.'.course_quiz.question_selection',$this->data);
   }
 
 
@@ -3919,7 +3919,7 @@ class CourseContainExamSetupController extends Controller
 		$this->data['dt_ajax_url'] = route('course_contain_exam_setup.assignTeacherExamDetailsAjax',$assign_exam_teacher_id);
 		$this->data['dt_ajax_url_new'] = route('course_contain_exam_setup.newassignTeacherExamDetailsAjax',$primary_info->examination_id);
 
-    return view(view_admin.'.course_quiz.view_teacher_student',$this->data);
+    return view(theme_admin.'.course_quiz.view_teacher_student',$this->data);
     
   }
 

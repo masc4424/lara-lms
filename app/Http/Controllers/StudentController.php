@@ -238,7 +238,7 @@ class StudentController extends Controller
 
 
 
-      return view(view_admin.'.user.index',$this->data);
+      return view(theme_admin.'.user.index',$this->data);
   
       // $users = User::getStudent(Auth::User()->client_id);
       // return view('admin.student.index', compact('users'));
@@ -424,7 +424,7 @@ class StudentController extends Controller
           $academic_struct_id = explode(',', Auth::user()->access_to_academic_struct_id);
           $this->data['academic_structure'] = AcademicStructModel::get_acccount_structure();
         }
-        return view(view_admin.'.user.form',$this->data);
+        return view(theme_admin.'.user.form',$this->data);
         //return view('admin.student.adduser',$this->data);
       }
     }
@@ -589,7 +589,7 @@ class StudentController extends Controller
           $this->data['is_student'] = true;
           $this->data['required_role'] = false;
           $this->data['gender_list'] = GenderModel::getClientGender();
-          return view(view_admin.'.user.form',$this->data);
+          return view(theme_admin.'.user.form',$this->data);
           //return view('admin.student.adduser',$this->data);
         }
       }
@@ -711,7 +711,7 @@ class StudentController extends Controller
         $this->data['required_role'] = false;
         $this->data['is_edit'] = "y";
         $this->data['gender_list'] = GenderModel::getClientGender();
-        return view(view_admin.'.user.form',$this->data);
+        return view(theme_admin.'.user.form',$this->data);
         //return view('admin.student.edit',$this->data);
       }
 
@@ -757,12 +757,12 @@ class StudentController extends Controller
       $this->data['is_teacher'] = true;
       $this->data['ajaxUrlAccountRole'] = route('user.assignedRoleAjax', $id);
       $this->data['account_role_url'] = route('user.assignNewRole', $id);
-      $this->data['profile_leftbar'] = view(view_admin.'.user.user_profile_leftbar', $this->data)->render();
+      $this->data['profile_leftbar'] = view(theme_admin.'.user.user_profile_leftbar', $this->data)->render();
 
 
       $this->data['program_details'] = route('student.program_details', $id);
 
-      return view(view_admin.'.user.profile',$this->data);
+      return view(theme_admin.'.user.profile',$this->data);
     }
 
     /**
@@ -837,9 +837,9 @@ class StudentController extends Controller
         $this->data['course_details'] = route('student.course_details', $id);
         $this->data['is_student'] = true;
         $this->data['required_role'] = ($this->data['row']->user_type == 'op') ? true : false;
-        $this->data['profile_leftbar'] = view(view_admin.'.user.user_profile_leftbar', $this->data)->render();
+        $this->data['profile_leftbar'] = view(theme_admin.'.user.user_profile_leftbar', $this->data)->render();
         $this->data['program_details'] = route('student.program_details', $id);
-        return view(view_admin.'.user.security',$this->data);
+        return view(theme_admin.'.user.security',$this->data);
       }
     }
 
@@ -1176,13 +1176,13 @@ class StudentController extends Controller
         $this->data['route_security'] = route('student.security', $id);
         $this->data['is_student'] = true;
         $this->data['required_role'] = ($this->data['row']->user_type == 'op') ? true : false;
-        $this->data['profile_leftbar'] = view(view_admin.'.user.user_profile_leftbar', $this->data)->render();
+        $this->data['profile_leftbar'] = view(theme_admin.'.user.user_profile_leftbar', $this->data)->render();
 
         $this->data['program_details'] = route('student.program_details', $id);
 
         $this->data['id'] = $id;
 
-        return view(view_admin.'.user.course_details',$this->data);
+        return view(theme_admin.'.user.course_details',$this->data);
       
     }
 
@@ -1332,12 +1332,12 @@ class StudentController extends Controller
         $this->data['route_security'] = route('student.security', $id);
         $this->data['is_student'] = true;
         $this->data['required_role'] = ($this->data['row']->user_type == 'op') ? true : false;
-        $this->data['profile_leftbar'] = view(view_admin.'.user.user_profile_leftbar', $this->data)->render();
+        $this->data['profile_leftbar'] = view(theme_admin.'.user.user_profile_leftbar', $this->data)->render();
 
         $this->data['program_details'] = route('student.program_details', $id);
 
 
-        return view(view_admin.'.user.program_details',$this->data);
+        return view(theme_admin.'.user.program_details',$this->data);
       }
     }
 
@@ -1412,7 +1412,7 @@ class StudentController extends Controller
 
 
       
-      $formHtml = view(view_admin.'.user.program_details_form', $this->data)->render();
+      $formHtml = view(theme_admin.'.user.program_details_form', $this->data)->render();
       return \Response::json(['html'=>$formHtml, 'action'=>route('student.program_details_update',$id)]);
     }
   }
@@ -1694,14 +1694,14 @@ class StudentController extends Controller
         $this->data['route_security'] = route('student.security', $id);
         $this->data['is_student'] = true;
         $this->data['required_role'] = ($this->data['row']->user_type == 'op') ? true : false;
-        $this->data['profile_leftbar'] = view(view_admin.'.user.user_profile_leftbar', $this->data)->render();
+        $this->data['profile_leftbar'] = view(theme_admin.'.user.user_profile_leftbar', $this->data)->render();
 
         $this->data['id'] = $id;
 
         $this->data['for_action_url'] = route('student.assign_student_courses', [$id,$program_student_id]);
 
         $this->data['program_details'] = route('student.program_details', $id);
-        return view(view_admin.'.user.assign_student_courses',$this->data);
+        return view(theme_admin.'.user.assign_student_courses',$this->data);
       
     }
 

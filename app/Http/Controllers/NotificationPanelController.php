@@ -117,7 +117,7 @@ class NotificationPanelController extends Controller
         else 
         {
             $this->data['notification_count'] = NotificationUser::where(['client_id' => Auth::user()->client_id, 'user_id' => Auth::user()->id])->count();
-            return view(view_admin.'.notification.inbox', $this->data);
+            return view(theme_admin.'.notification.inbox', $this->data);
         }   
     }
 
@@ -138,7 +138,7 @@ class NotificationPanelController extends Controller
             $update = NotificationUser::where(['user_id' => $this->data['message_detail']->user_id, 'notification_header_id' => $this->data['message_detail']->notification_header_id])->update(['is_seen' => 'y']);
         }
         
-        return view(view_admin.'.notification.inbox_view', $this->data);
+        return view(theme_admin.'.notification.inbox_view', $this->data);
     }
 
     public function create_notification(Request $request)
@@ -671,7 +671,7 @@ class NotificationPanelController extends Controller
         else 
         {
             $this->data['notification_count'] = NotificationHeader::where(['client_id' => Auth::user()->client_id, 'created_by' => Auth::user()->id])->count();
-            return view(view_admin.'.notification.sent', $this->data);
+            return view(theme_admin.'.notification.sent', $this->data);
         }        
     }
 
@@ -685,7 +685,7 @@ class NotificationPanelController extends Controller
 
     public function default()
     {
-        return view(view_admin.'.notification.default');
+        return view(theme_admin.'.notification.default');
     }
 
 

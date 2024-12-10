@@ -66,7 +66,7 @@ class CourseTemplateController extends Controller
       {
         return redirect()->back()->withErrors(trans('flash.NoPermission'));
       }
-      return view(view_admin.'.course_template.index');
+      return view(theme_admin.'.course_template.index');
     }
   }
 
@@ -77,7 +77,7 @@ class CourseTemplateController extends Controller
     }
     if($request->ajax()) 
     {
-      $formHtml = view(view_admin.'.course_template.form_popup')->render();
+      $formHtml = view(theme_admin.'.course_template.form_popup')->render();
       return \Response::json(['html'=>$formHtml, 'action'=>route('coursetemplate.create_step1')]);
     }
     else
@@ -111,7 +111,7 @@ class CourseTemplateController extends Controller
       $this->data['row'] = (object)$row;
       $this->data['levels'] = [];
       $this->data['action'] = route('coursetemplate.store');
-      return view(view_admin.'.course_template.form', $this->data);
+      return view(theme_admin.'.course_template.form', $this->data);
     }
   }
 
@@ -168,7 +168,7 @@ class CourseTemplateController extends Controller
       $this->data['levels'] = CourseTemplateModel::where('course_template_header_id',$id)->get();
       $this->data['action'] = route('coursetemplate.edit', $id);
       $this->data['route_list'] = route('coursetemplate.index');
-      return view(view_admin.'.course_template.form', $this->data);
+      return view(theme_admin.'.course_template.form', $this->data);
     }
   }
 

@@ -1,4 +1,4 @@
-@extends(view_admin.'/layouts.master')
+@extends(theme_admin.'/layouts.master')
 @section('breadcrumbs')
 <li class="breadcrumb-item">
   <a href="javascript:void(0);" class="text-black">{{ __("adminstaticword.Users") }}</a>
@@ -8,6 +8,10 @@
 </li>
 @endsection
 @section('title', $title)
+@section('stylesheets')
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/select2/select2.min.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/flatpickr/flatpickr.min.css")}}' />
+@endsection
 @section('body')
 @if ($errors->any())
 <div class="alert alert-danger">
@@ -351,6 +355,10 @@
     </form>
   </div>
 </div>
+@endsection
+@section('scriptsLib')
+  <script src='{{asset(theme."assets/vendor/libs/select2/select2.min.js")}}'></script>
+  <script src='{{asset(theme."assets/vendor/libs/flatpickr/flatpickr.min.js")}}'></script>
 @endsection
 @section('scripts')
 <script>

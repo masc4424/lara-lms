@@ -271,7 +271,7 @@ class CourseController extends Controller
       $this->data['programs'] = ProgramModel::getClientProgram();
       $this->data['terms'] = Terms::getActiveCourseRelatedTerms();
       
-      return view(view_admin.'.course.index',$this->data);
+      return view(theme_admin.'.course.index',$this->data);
     }
   }
 
@@ -316,7 +316,7 @@ class CourseController extends Controller
       } else {
         $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
         $this->data['templates'] = CourseTemplateHeaderModel::where('client_id', '=' ,Auth::User()->client_id)->get();
-        $formHtml = view(view_admin.'.course.form_popup', $this->data)->render();
+        $formHtml = view(theme_admin.'.course.form_popup', $this->data)->render();
         return \Response::json(['html'=>$formHtml, 'action'=>route('course.create')]);
       }
       // $academic_structure_group = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
@@ -346,7 +346,7 @@ class CourseController extends Controller
       } else {
         
         $this->data['term_list'] = Terms::getClientTerms('client_id',Auth::User()->client_id);
-        $formHtml = view(view_admin.'.course.choose_term', $this->data)->render();
+        $formHtml = view(theme_admin.'.course.choose_term', $this->data)->render();
         return \Response::json(['html'=>$formHtml, 'action'=>route('course.choose_term')]);
       }
       
@@ -426,7 +426,7 @@ class CourseController extends Controller
         $this->data['term_info'] = Terms::where('client_id',Auth::User()->client_id)->find($term_id);
         if($this->data['term_info']) 
         {
-          return view(view_admin.'.course.create_active_course',$this->data);
+          return view(theme_admin.'.course.create_active_course',$this->data);
         }
         else
         {
@@ -597,7 +597,7 @@ class CourseController extends Controller
         //dd($this->data['course_list']);
 
        
-        $formHtml = view(view_admin.'.course.assign_active_course', $this->data)->render();
+        $formHtml = view(theme_admin.'.course.assign_active_course', $this->data)->render();
         return \Response::json(['html'=>$formHtml, 'action'=>route('course.assign_active_course',$term_id)]);
       }
 
@@ -784,7 +784,7 @@ class CourseController extends Controller
 
         $this->data['select_course_array']=$select_course_array;
        
-        $formHtml = view(view_admin.'.course.assign_active_course', $this->data)->render();
+        $formHtml = view(theme_admin.'.course.assign_active_course', $this->data)->render();
         return \Response::json(['html'=>$formHtml, 'action'=>route('course.edit_assign_active_course',[$term_id,$program_id])]);
       }
 
@@ -958,8 +958,8 @@ class CourseController extends Controller
         $this->data['templates'] = CourseTemplateHeaderModel::where('client_id', '=' ,Auth::User()->client_id)->get();
         $this->data['title'] = __('adminstaticword.Settings');
         $this->data['custom_js'] = 'course_settings.js';
-        $this->data['tab_content'] = view(view_admin.'.course.tabs.settings', $this->data)->render();
-        return view(view_admin.'.course.form', $this->data);
+        $this->data['tab_content'] = view(theme_admin.'.course.tabs.settings', $this->data)->render();
+        return view(theme_admin.'.course.form', $this->data);
       }
     }
 
@@ -1144,8 +1144,8 @@ class CourseController extends Controller
 
     $this->data['title'] = __('adminstaticword.Students');
     $this->data['custom_js'] = 'course_students.js';
-    $this->data['tab_content'] = view(view_admin.'.course.tabs.students', $this->data)->render();
-    return view(view_admin.'.course.form', $this->data);
+    $this->data['tab_content'] = view(theme_admin.'.course.tabs.students', $this->data)->render();
+    return view(theme_admin.'.course.form', $this->data);
   }
 
   public function assign_students_by_section(Request $request, $id, $sid)
@@ -1211,8 +1211,8 @@ class CourseController extends Controller
         $this->data['sid'] = $sid;
         $this->data['title'] = __('adminstaticword.Assign').' '.__('adminstaticword.Students');
         $this->data['custom_js'] = 'course_assign_students.js';
-        $this->data['tab_content'] = view(view_admin.'.course.tabs.form_student', $this->data)->render();
-        return view(view_admin.'.course.form', $this->data);
+        $this->data['tab_content'] = view(theme_admin.'.course.tabs.form_student', $this->data)->render();
+        return view(theme_admin.'.course.form', $this->data);
     }
   }
 
@@ -1396,8 +1396,8 @@ class CourseController extends Controller
       $this->data['custom_js'] = 'course_students.js';
 
       
-      $this->data['tab_content'] = view(view_admin.'.course.tabs.students', $this->data)->render();
-      return view(view_admin.'.course.form', $this->data);
+      $this->data['tab_content'] = view(theme_admin.'.course.tabs.students', $this->data)->render();
+      return view(theme_admin.'.course.form', $this->data);
     }
   }
 
@@ -1617,7 +1617,7 @@ class CourseController extends Controller
     $this->data['dt_ajax_url'] = "";
     $this->data['dt_ajax_url_new'] = "";
    
-    return view(view_admin.'.course.assign_student.assign-student-list',$this->data);
+    return view(theme_admin.'.course.assign_student.assign-student-list',$this->data);
   }
 
   public function assignStudentCourse(Request $request){
@@ -1686,7 +1686,7 @@ class CourseController extends Controller
       $this->data['university_programs'] = UniversityProgramModel::getClientProgram();
       $this->data['programs'] = ProgramModel::getClientProgram();
       $this->data['terms'] = Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->get(['term_id','term_name','is_admission']);  
-      return view(view_admin.'.course.assign_student.assign_student',$this->data);
+      return view(theme_admin.'.course.assign_student.assign_student',$this->data);
     }
   }
 
@@ -1785,8 +1785,8 @@ class CourseController extends Controller
 
     $this->data['title'] = __('adminstaticword.Settings');
     $this->data['custom_js'] = 'settings_course_import_export.js';
-    $this->data['tab_content'] = view(view_admin.'.course.tabs.course_import_export', $this->data)->render();
-    return view(view_admin.'.course.course_import_export', $this->data);
+    $this->data['tab_content'] = view(theme_admin.'.course.tabs.course_import_export', $this->data)->render();
+    return view(theme_admin.'.course.course_import_export', $this->data);
   }
 
 

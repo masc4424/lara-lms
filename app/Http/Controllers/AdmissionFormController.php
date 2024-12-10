@@ -100,7 +100,7 @@ class AdmissionFormController extends Controller
     //             ->make(true);
     //     }
 
-    //     return view(view_admin . '.admission_for_program.index');
+    //     return view(theme_admin . '.admission_for_program.index');
     // }
 
     public function index(Request $request)
@@ -184,7 +184,7 @@ class AdmissionFormController extends Controller
             }
         }
 
-        return view(view_admin . '.admission_for_program.index');
+        return view(theme_admin . '.admission_for_program.index');
     }
 
 
@@ -258,7 +258,7 @@ class AdmissionFormController extends Controller
                 ->orderBy("adm_mst_university_program.name")
                 ->get();
 
-            return view(view_admin . '.admission_for_program.admission_form', $this->data);
+            return view(theme_admin . '.admission_for_program.admission_form', $this->data);
         }
     }
 
@@ -335,7 +335,7 @@ class AdmissionFormController extends Controller
                 ->orderBy("adm_mst_university_program.name")
                 ->get();
 
-            return view(view_admin . '.admission_for_program.admission_edit_form', $this->data);
+            return view(theme_admin . '.admission_for_program.admission_edit_form', $this->data);
         }
     }
 

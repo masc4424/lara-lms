@@ -1,7 +1,10 @@
-@extends(view_admin.'/layouts.master')
+@extends(theme_admin.'/layouts.master')
 @section('parent_url', $route_list)
 @section('parent_title', $parent_title)
 @section('title', $title)
+@section('stylesheets')
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/select2/select2.min.css")}}' />
+@endsection
 @section('body')
 @if ($errors->any())
 <div class="alert alert-danger">
@@ -138,6 +141,9 @@
     </div>
   </div>
 </div>
+@endsection
+@section('scriptsLib')
+  <script src='{{asset(theme."assets/vendor/libs/select2/select2.min.js")}}'></script>
 @endsection
 @section('scripts')
 <script>

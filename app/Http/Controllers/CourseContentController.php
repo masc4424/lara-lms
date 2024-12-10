@@ -89,8 +89,8 @@ class CourseContentController extends Controller
       }
       $this->data['templates'] = $templates->get();
       $this->data['custom_js'] = 'course_contents.js';
-      $this->data['tab_content'] = view(view_admin.'.course.tabs.contents', $this->data)->render();
-      return view(view_admin.'.course.form', $this->data);
+      $this->data['tab_content'] = view(theme_admin.'.course.tabs.contents', $this->data)->render();
+      return view(theme_admin.'.course.form', $this->data);
     }
   }
 
@@ -432,8 +432,8 @@ class CourseContentController extends Controller
       $this->data['templates'] = $templates->get();
       $this->data['custom_js'] = 'course_contents.js';
       //dd($this->data);
-      $this->data['tab_content'] = view(view_admin.'.course.tabs.contents', $this->data)->render();
-      return view(view_admin.'.course.form', $this->data);
+      $this->data['tab_content'] = view(theme_admin.'.course.tabs.contents', $this->data)->render();
+      return view(theme_admin.'.course.form', $this->data);
     }
   }
 
@@ -443,7 +443,7 @@ class CourseContentController extends Controller
     if($sid){
       $this->data['row'] = CourseStructureModel::findOrFail($sid);
     }
-    $formHtml = view(view_admin.'.course.tabs.form_structure', $this->data)->render();
+    $formHtml = view(theme_admin.'.course.tabs.form_structure', $this->data)->render();
     return \Response::json(['html'=>$formHtml, 'action'=>route('coursestructure.store')]);
   }
 
@@ -541,7 +541,7 @@ class CourseContentController extends Controller
     } else {
       $this->data['media_types'] = MediaTypeModel::where('code', '=', $request->type)->first();
     }
-    $formHtml = view(view_admin.'.course.tabs.form_content', $this->data)->render();
+    $formHtml = view(theme_admin.'.course.tabs.form_content', $this->data)->render();
     return \Response::json(['type'=>$request->type,'html'=>$formHtml, 'action'=>route('coursestructure.store_content',$id)]);
   }
 
@@ -602,11 +602,11 @@ class CourseContentController extends Controller
       //dd($this->data['pollQuestions']);
       $this->data['pollTotalQuestions'] = count($this->data['pollQuestions']);
       $this->data['custom_js'] = 'poll_response.js';
-      return view(view_admin.'.course.view_poll', $this->data);
+      return view(theme_admin.'.course.view_poll', $this->data);
     }
     else
     {
-      return view(view_admin.'.course.view_content', $this->data);
+      return view(theme_admin.'.course.view_content', $this->data);
     }
   }
 
@@ -767,7 +767,7 @@ class CourseContentController extends Controller
                         ->get();
       $this->data['title'] = 'Copy Content';
       $this->data['action'] = 'copy';
-      return view(view_admin.'.course.copy_move_content', $this->data);
+      return view(theme_admin.'.course.copy_move_content', $this->data);
     }
   }
 
@@ -839,7 +839,7 @@ class CourseContentController extends Controller
                         ->get();
       $this->data['title'] = 'Move Content';
       $this->data['action'] = 'move';
-      return view(view_admin.'.course.copy_move_content', $this->data);
+      return view(theme_admin.'.course.copy_move_content', $this->data);
     }
   }
 

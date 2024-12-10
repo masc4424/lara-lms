@@ -1,7 +1,6 @@
 @extends(view_admin.'/layouts.master')
 @section('title', __('adminstaticword.Courses'))
 @section('body')
-
 @if(Session::has('success'))
 <div class="alert alert-success alert-dismissible d-flex align-items-baseline" role="alert">
   <span class="alert-icon alert-icon-lg text-success me-2">
@@ -20,7 +19,6 @@
 </div>
 @php Session::forget('success'); @endphp
 @endif
-
 <div class="row">
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
