@@ -327,6 +327,13 @@ class RoutineController extends Controller
           //dd($result);
           if($result[0]->is_confict > 0)
           {
+            
+            DB::select("
+
+            DELETE  FROM `adm_tran_routine_header_section` WHERE `routine_header_id` = $routineInsertId;
+            DELETE  FROM `adm_tran_routine_header` WHERE `routine_header_id` = $routineInsertId;
+            ");
+            
             $validator = Validator::make($request->all(),[], []);
               $validator->after(function ($validator){
               $validator->errors()->add('OMP', 'Your Routine shedule is confict');
@@ -335,8 +342,6 @@ class RoutineController extends Controller
               return back()->withErrors($validator)->withInput();
             }
           }
-
-
 
           $update_sataus = $this->CreateRoutineByInsertId($routineInsertId); 
           DB::commit();         
