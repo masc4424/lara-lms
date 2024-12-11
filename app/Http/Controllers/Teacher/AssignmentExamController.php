@@ -132,7 +132,7 @@ class AssignmentExamController extends Controller
       try
       {
         sleep(1);
-    $examinations = DB::select("
+        $examinations = DB::select("
         SELECT 
         t1.*,
         CONCAT(SUM(rd.weightage),'/',t1.total_marks) as marks
@@ -266,7 +266,8 @@ class AssignmentExamController extends Controller
           e.result_process_status,
           ec.total_marks,
           c.title,
-          COUNT(DISTINCT aes.student_id) AS total_student
+          COUNT(DISTINCT aes.student_id) AS total_student,
+          COUNT(DISTINCT aes1.student_id) AS total_student_give_exam
       ")
       ->join('adm_mst_examination_configuration as ec', 'ec.examination_configuration_id', '=', 'e.exam_configuration_id')
       ->join('adm_mst_examination_configuration_details as ecd', 'ecd.examination_configuration_id', '=', 'ec.examination_configuration_id')
@@ -274,13 +275,17 @@ class AssignmentExamController extends Controller
       ->join('adm_tran_assign_exam_teacher as aet', 'aet.examination_id', '=', 'e.examination_id')
       ->join('users', 'users.id', '=', 'aet.teacher_id')
       ->leftJoin('adm_tran_assign_exam_student as aes','aes.examination_id', '=', 'e.examination_id')
+      ->leftJoin('adm_tran_assign_exam_student as aes1', function ($join) {
+        $join->on('aes1.examination_id', '=', 'e.examination_id')
+            ->whereNotNull('aes1.start_time');
+      })
       ->where('e.exam_type', '=', 'a')
       ->where('aet.teacher_id', '=', Auth::User()->id)
       ->where('e.client_id', '=', Auth::User()->client_id)
       ->where('e.examination_id', '=', $id)
       ->groupBy('e.examination_id')
       ->first();
-
+      //dd($this->data['exam_details']);
       $this->data['result_details'] =  DB::table('adm_tran_assign_exam_teacher_student as aets')->where('aets.examination_id',$id)
                             ->selectRaw('SUM(IF(aets.paper_checking_status = "c", 1, 0)) as total_student_result_publish')
                             ->first();
@@ -291,23 +296,30 @@ class AssignmentExamController extends Controller
 
   public function publishResult(Request $request)
   {
-    if($request->ajax()) {
-      DB::beginTransaction();
-			try {
-          $examination_id = $request->examination_id;
-          $examination_details = DB::table('adm_tran_examination')->where('examination_id',$examination_id)->first();
-          $update_inputs = [
-            'result_process_status' => 'c',
-            'updated_by' => Auth::User()->id
-          ];
-					DB::table('adm_tran_examination')->where('examination_id',$examination_id)->update($update_inputs);
-					DB::commit();
-					return \Response::json(['status' => 'true', 'success'=> 'Result Published', 'success_details'=> 'Result Published for '.$examination_details->name]);
-			}   
-			catch(Exception $e) {   
-					DB::rollback(); 
-					return back();
-			}
+    DB::beginTransaction();
+    try {
+        $examination_id = $request->examination_id;
+        $examination_details = DB::table('adm_tran_examination')->where('examination_id',$examination_id)->first();
+        $update_inputs = [
+          'result_process_status' => 'c',
+          'updated_by' => Auth::User()->id
+        ];
+        DB::table('adm_tran_examination')->where('examination_id',$examination_id)->update($update_inputs);
+        DB::commit();
+        if($request->ajax()) 
+        {
+          return \Response::json(['status' => 'true', 'success'=> 'Result Published', 'success_details'=> 'Result Published for '.$examination_details->name]);
+        }
+        else
+        {
+          Session::flash('success','Result Published');
+          Session::flash('success_details','Result Published for '.$examination_details->name);
+          return redirect()->route('teacher.assignments.student_summary',$examination_id);
+        }
+    }   
+    catch(Exception $e) {   
+        DB::rollback(); 
+        return back();
     }
   }
 }
