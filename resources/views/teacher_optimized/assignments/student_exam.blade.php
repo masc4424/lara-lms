@@ -50,32 +50,32 @@
   </div>
 </div>
 
-<div class="accordion mb-2" id="accordionExample">
-  <div class="card accordion-item">
-    <h2 class="accordion-header" id="headingTwo">
-      <button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#accordionTwo" aria-expanded="false" aria-controls="accordionTwo">
-        Advance Search
-      </button>
-    </h2>
-    <div id="accordionTwo" class="accordion-collapse collapse" aria-labelledby="headingTwo" data-bs-parent="#accordionExample" style="">
-      <div class="accordion-body">
-        <div class="row justify-content-center1">
-          <div class="col-md-3 mb-4">
-            <select id="is_elective_course" name="is_elective_course" class="form-select select2 select2-hidden-accessible" data-allow-clear="true" data-placeholder="Select Course Type" data-select2-id="is_elective_course" tabindex="-1" aria-hidden="true">
-              <option value="" data-select2-id="2">Course Type</option>
-              <option value="n">Core</option>
-              <option value="y">Elective's</option>
-            </select><span class="select2 select2-container select2-container--default" dir="ltr" data-select2-id="1" style="width: auto;"><span class="selection"><span class="select2-selection select2-selection--single" role="combobox" aria-haspopup="true" aria-expanded="false" tabindex="0" aria-disabled="false" aria-labelledby="select2-is_elective_course-container"><span class="select2-selection__rendered" id="select2-is_elective_course-container" role="textbox" aria-readonly="true"><span class="select2-selection__placeholder">Select Course Type</span></span><span class="select2-selection__arrow" role="presentation"><b role="presentation"></b></span></span></span><span class="dropdown-wrapper" aria-hidden="true"></span></span>
-          </div>
-        </div>
-        <div class="justify-content-center mt-3 text-center">
-          <a href="" class="btn btn-label-primary waves-effect">
-            Reset
-          </a>
-          <button type="button" name="search" id="search" class="btn btn-primary waves-effect waves-light m-1">Search</button>
-        </div>
-      </div>
-    </div>
+<div class="row justify-content-center1">
+  <div class="col-md-2 mb-4">
+    <select id="sort_by" name="sort_by" class="form-select select2 search-data" data-allow-clear="true" data-placeholder="Sort By">
+      <option value="">Sort By</option>
+      <option value="name_asc">Name -- A to Z</option>
+      <option value="name_desc">Name -- Z to A</option>
+      <option value="score_asc">Score -- Low to High</option>
+      <option value="score_desc">Score -- High to Low</option>
+    </select>
+  </div>
+  <div class="col-md-2 mb-4">
+    <select id="section" name="section" class="form-select select2 search-data" data-allow-clear="true" data-placeholder="Section (All)">
+      <option value="">Section (All)</option>
+      @foreach($sections as $section)
+      <option value="{{$section->section_id}}">{{$section->name}}</option>
+      @endforeach
+    </select>
+  </div>
+  <div class="col-md-2 mb-4">
+    <select id="status" name="status" class="form-select select2 search-data" data-allow-clear="true" data-placeholder="Status">
+      <option value="">Status</option>
+      <option value="m">Marked</option>
+      <option value="um">Unmarked</option>
+      <option value="im">In Progress</option>
+      <option value="ns">Not Submitted</option>
+    </select>
   </div>
 </div>
 
@@ -103,5 +103,5 @@ var page = "{{__('adminstaticword.Examination')}}",
     ajaxUrl = "{{route('teacher.assignments.student_summary',$id)}}",
     ajaxUpdateStatusUrl = "";
 </script>
-<script src='{{asset(theme."assets/page/teacher/assignment_student.js")}}'></script>
+<script src='{{asset(theme."assets/page/teacher/assignment_student.js?v=".time())}}'></script>
 @endsection
