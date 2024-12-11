@@ -438,7 +438,7 @@ class UserController extends Controller
       $this->data['ajaxUrlAccountRole'] = "";
       $this->data['is_edit'] = "n";
       $this->data['gender_list'] = GenderModel::getClientGender();
-      return view(theme_admin.'.user.form',$this->data);
+      return view(view_admin.'.user.form',$this->data);
     }
     //return view('admin.user.adduser')->with(['cities' => $this->data['cities'], 'states' => $this->data['states'], 'countries' => $this->data['countries'],'role'=> $this->data['role']]);
   }
@@ -599,7 +599,7 @@ class UserController extends Controller
       $this->data['availability'] = ['Permanent','Contractual','Remuneration'];
       $this->data['gender_list'] = GenderModel::getClientGender();
 
-      return view(theme_admin.'.user.form',$this->data);
+      return view(view_admin.'.user.form',$this->data);
       //return view('admin.user.edit',$this->data);
     }
   }
@@ -990,7 +990,7 @@ class UserController extends Controller
         $this->data['parent_title'] = __('adminstaticword.Admin');
         $this->data['route_list'] = route('user.my_profile');
         $this->data['ajaxUrlAccountRole'] = "";
-        return view(theme_admin.'.user.edit_profile',$this->data);
+        return view(view_admin.'.user.edit_profile',$this->data);
       }
     }
   }
