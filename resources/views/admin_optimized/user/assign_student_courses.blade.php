@@ -1,7 +1,15 @@
-@extends(view_admin.'/layouts.master')
+@extends(theme_admin.'/layouts.master')
 @section('parent_url', $route_list)
 @section('parent_title', $parent_title)
 @section('title', $title)
+@section('stylesheets')
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-bs5/datatables.bootstrap5.min.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-responsive-bs5/responsive.bootstrap5.min.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-select-bs5/select.bootstrap5.min.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-checkboxes-jquery/datatables.checkboxes.min.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/select2/select2.min.css")}}' /> 
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/sweetalert2/sweetalert2.min.css")}}' />
+@endsection
 @section('body')
 @if ($errors->any())
 <div class="alert alert-danger">
@@ -155,6 +163,11 @@
   </div>
   <!--/ User Content -->
 </div>
+@endsection
+@section('scriptsLib')
+  <script src='{{asset(theme."assets/vendor/libs/select2/select2.min.js")}}'></script>
+  <script src='{{asset(theme."assets/vendor/libs/datatables-bs5/datatables-bootstrap5.min.js")}}'></script>
+  <script src='{{asset(theme."assets/vendor/libs/sweetalert2/sweetalert2.min.js")}}'></script>
 @endsection
 @section('scripts')
 <script>

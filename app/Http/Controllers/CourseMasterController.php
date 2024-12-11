@@ -178,7 +178,7 @@ class CourseMasterController extends Controller
         if(!permissionCheck(['course_master_list','All Permission'])){
           return redirect()->back()->withErrors(trans('flash.NoPermission'));
         }
-        return view(view_admin.'.course_master.index');
+        return view(theme_admin.'.course_master.index');
     }
   }
 
@@ -275,7 +275,7 @@ class CourseMasterController extends Controller
       $this->data['course_type_list'] = CourseTypeModel::where('client_id', '=' ,Auth::User()->client_id)->get();
       $this->data['award_list'] = AwardModel::where('client_id', '=' ,Auth::User()->client_id)->get();
       $this->data['templates'] = CourseTemplateHeaderModel::where('client_id', '=' ,Auth::User()->client_id)->get();
-      $formHtml = view(view_admin.'.course_master.form_popup', $this->data)->render();
+      $formHtml = view(theme_admin.'.course_master.form_popup', $this->data)->render();
       return \Response::json(['html'=>$formHtml, 'action'=>route('course-mst.create')]);
     }
     
@@ -371,7 +371,7 @@ class CourseMasterController extends Controller
       $this->data['course_type_list'] = CourseTypeModel::where('client_id', '=' ,Auth::User()->client_id)->get();
       $this->data['award_list'] = AwardModel::where('client_id', '=' ,Auth::User()->client_id)->get();
       $this->data['templates'] = CourseTemplateHeaderModel::where('client_id', '=' ,Auth::User()->client_id)->get();
-      $formHtml = view(view_admin.'.course_master.form_popup_edit', $this->data)->render();
+      $formHtml = view(theme_admin.'.course_master.form_popup_edit', $this->data)->render();
       return \Response::json(['html'=>$formHtml, 'action'=>route('course-mst.edit',$id)]);
     }
   }
@@ -422,8 +422,8 @@ class CourseMasterController extends Controller
       $this->data['templates'] = CourseTemplateHeaderModel::where('client_id', '=' ,Auth::User()->client_id)->get();
       $this->data['title'] = __('adminstaticword.Settings');
       $this->data['custom_js'] = 'course_settings.js';
-      $this->data['tab_content'] = view(view_admin.'.course.tabs.settings', $this->data)->render();
-      return view(view_admin.'.course.form', $this->data);
+      $this->data['tab_content'] = view(theme_admin.'.course.tabs.settings', $this->data)->render();
+      return view(theme_admin.'.course.form', $this->data);
     }
   }
 
@@ -623,7 +623,7 @@ class CourseMasterController extends Controller
   {
     $this->data['course_id'] = $request->course_id;
     //return $request->course_id;
-    $formHtml = view(view_admin.'.course.tabs.form_course_image', $this->data)->render();
+    $formHtml = view(theme_admin.'.course.tabs.form_course_image', $this->data)->render();
     return \Response::json(['html'=>$formHtml, 'action'=>route('course.image_upload_save',$request->course_id)]);
   }
 
@@ -722,7 +722,7 @@ class CourseMasterController extends Controller
         $course = MstCourse::findOrFail($course_id);
         $this->data['course'] = $course;
         $this->data['course_id'] = $course_id;
-        return view(view_admin.'.course.tabs.course_outcomes',$this->data);
+        return view(theme_admin.'.course.tabs.course_outcomes',$this->data);
       }
   }
 
@@ -789,7 +789,7 @@ class CourseMasterController extends Controller
       $this->data['co_order'] = $po_new_order;
       $this->data['course_id'] = $course_id;
 
-      $formHtml = view(view_admin . '.course.tabs.course_outcomes_form',$this->data)->render();
+      $formHtml = view(theme_admin . '.course.tabs.course_outcomes_form',$this->data)->render();
       return response()->json(['html' => $formHtml, 'action' => route('course.co.co_create',$course_id)]);
     }
   }
@@ -870,7 +870,7 @@ class CourseMasterController extends Controller
 
       $this->data['results'] = $results;
       $this->data['co_id'] = $co_id;
-      $formHtml = view(view_admin.'.course_master.edit_co_form', $this->data)->render();
+      $formHtml = view(theme_admin.'.course_master.edit_co_form', $this->data)->render();
       return \Response::json(['html'=>$formHtml, 'action'=>route('course.co.edit_co',$co_id)]);
     }
   } 

@@ -990,7 +990,7 @@ class UserController extends Controller
         $this->data['parent_title'] = __('adminstaticword.Admin');
         $this->data['route_list'] = route('user.my_profile');
         $this->data['ajaxUrlAccountRole'] = "";
-        return view(view_admin.'.user.edit_profile',$this->data);
+        return view(theme_admin.'.user.edit_profile',$this->data);
       }
     }
   }
@@ -1162,7 +1162,7 @@ class UserController extends Controller
       $this->data['route_list'] = route('user.my_profile');
       $this->data['ajaxUrlAccountRole'] = "";
       $this->data['profile_leftbar'] = view(theme_admin.'.user.profile_leftbar', $this->data)->render();
-      return view(view_admin.'.user.my_profile',$this->data);
+      return view(theme_admin.'.user.my_profile',$this->data);
     }
   }
 
@@ -1263,7 +1263,7 @@ class UserController extends Controller
         $this->data['parent_title'] = __('adminstaticword.Admin');
         $this->data['ajaxUrlAccountRole'] = "";
         $this->data['profile_leftbar'] = view(theme_admin.'.user.profile_leftbar', $this->data)->render();
-        return view(view_admin.'.user.my_security',$this->data);
+        return view(theme_admin.'.user.my_security',$this->data);
 
       }
     }

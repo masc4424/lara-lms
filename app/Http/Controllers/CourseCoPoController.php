@@ -152,9 +152,9 @@ class CourseCoPoController extends Controller
 
         $this->data['title'] = __('adminstaticword.copo'). ' Mapping Program wise';
         $this->data['custom_js'] = 'course_pages.js';
-        $this->data['tab_content'] = view(view_admin.'.course.tabs.co-po', $this->data)->render();
+        $this->data['tab_content'] = view(theme_admin.'.course.tabs.co-po', $this->data)->render();
 
-        return view(view_admin.'.course.form', $this->data);
+        return view(theme_admin.'.course.form', $this->data);
     }
 
     public function co_po_edit(Request $request, $id, $university_program_id)
@@ -367,8 +367,8 @@ class CourseCoPoController extends Controller
 
         $this->data['title'] = __('adminstaticword.copo'). ' Mapping Program wise';
         $this->data['custom_js'] = 'course_pages.js';
-        $this->data['tab_content'] = view(view_admin.'.course.tabs.co_po_edit', $this->data)->render();
+        $this->data['tab_content'] = view(theme_admin.'.course.tabs.co_po_edit', $this->data)->render();
 
-        return view(view_admin.'.course.form', $this->data);
+        return view(theme_admin.'.course.form', $this->data);
     }
 }

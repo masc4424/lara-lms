@@ -654,7 +654,7 @@ class NotificationPanelController extends Controller
                             <i class="text-primary fa-solid fa-paperclip"></i></a>';
                         }
                     } else {
-                        if (permissionCheck(['teacher_notification_download_attachment_button','All Permission'])) {
+                        if (permissionCheck(['teacher_notification_attachment_download_button','All Permission'])) {
                             $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon" data-title="'. __("adminstaticword.Download") .' '. __('adminstaticword.Attachment').'"></a>';
                         }
                     }
