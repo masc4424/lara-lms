@@ -252,10 +252,9 @@ class QuestionController extends Controller
 
        $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
       $this->data['university_programs'] = UniversityProgramModel::getClientProgram($parentChildAccount);
+      $this->data['terms'] = Terms::getClientTerms();
 
       $this->data['course_list'] = Course::getClientCourse();
-  
-
       $this->data['program_list'] = ProgramModel::getActiveTermProgram();
 
       //dd($this->data['program_list']);
@@ -832,6 +831,9 @@ class QuestionController extends Controller
 
       $this->data['question_type_option'] = QuestionTypeModel::getSelectOption();
 
+      $this->data['terms'] = Terms::getClientTerms();
+      $this->data['course_list'] = Course::getClientCourse();
+
       //dd($this->data['question_type_option']);
 
       $this->data['program_list'] = ProgramModel::getActiveTermProgram();
@@ -842,7 +844,6 @@ class QuestionController extends Controller
 
 
       $this->data['question_difficulty_option'] = QuestionDifficultyModel::getInfo();
-      //$this->data['course_list'] = Course::getInfo();
       $this->data['course_difficulty_count'] = QuestionTaggingModel::where('question_id',$question_id)->count();
 
       $this->data['remark_search_key_list'] = RemarkSearchKeyModel::where('client_id',Auth::user()->client_id)->get();
@@ -1268,7 +1269,7 @@ class QuestionController extends Controller
 
       }
       catch(\Throwable  $e){ 
-        dd($e);
+        //dd($e);
         DB::rollback(); 
         return back();
       }

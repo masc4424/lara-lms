@@ -37,7 +37,8 @@ class ExaminationMarkingController extends Controller
           'e.examination_id',
           'e.exam_configuration_id',
           'e.name as exam_name',
-          'en.name as examination_name',
+          'e.name as examination_name',
+          'e.exam_type',
           'ec.total_marks',
           'aes.assign_exam_student_id',
           'e.question_paper_uploaded_file',
@@ -121,6 +122,7 @@ class ExaminationMarkingController extends Controller
                 'aes.examination_schedule_details_id',
                 'frqp.registration_no',
                 'e.examination_id',
+                'e.exam_type',
                 'e.exam_configuration_id',
                 'qps.name AS question_paper_set',
                 'ec.total_marks',
@@ -208,34 +210,113 @@ class ExaminationMarkingController extends Controller
     $this->data['exam_method'] = $exam_method;
     $this->data['question_file'] = '';
     $this->data['pdf_file'] = '';
+    $this->data['img_file'] = '';
+    $this->data['docx_file'] = '';
+    $this->data['xlsx_file'] = '';
+    $this->data['ppt_file'] = '';
+
     if(!empty($exam_summary->question_paper_uploaded_file)){
       if(ImageHelper::file_exists_check($exam_summary->question_paper_uploaded_file)){
         $this->data['question_file'] = URL::to('/').AWS_PATH_SHOW.'/'.$exam_summary->question_paper_uploaded_file;
       }
     }
     if(!empty($exam_summary->annoted_file)){
-      if(ImageHelper::file_exists_check($exam_summary->annoted_file)){
+      if(ImageHelper::file_exists_check('student_ans_files/'.$exam_summary->annoted_file)){
 
         $filePath =  $exam_summary->annoted_file;
-
-        $this->data['pdf_file'] = AWS_PATH_SHOW . '/' . $filePath;
+        $fileExtension = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
+        switch ($fileExtension) {
+          case 'pdf':
+              $this->data['pdf_file'] = AWS_PATH_SHOW . '/student_ans_files/' . $filePath;
+              break;
+          case 'png':
+            $this->data['img_file'] = AWS_PATH_SHOW . '/student_ans_files/' . $filePath;
+            break;
+          case 'jpg':
+            $this->data['img_file'] = AWS_PATH_SHOW . '/student_ans_files/' . $filePath;
+            break;
+          case 'jpeg':
+            $this->data['img_file'] = AWS_PATH_SHOW . '/student_ans_files/' . $filePath;
+            break;
+          case 'svg':
+            $this->data['img_file'] = AWS_PATH_SHOW . '/student_ans_files/' . $filePath;
+            break;
+          case 'docx':
+              $this->data['docx_file'] = AWS_PATH_SHOW . '/student_ans_files/' . $filePath;
+              break;
+          case 'xlsx':
+              $this->data['xlsx_file'] = AWS_PATH_SHOW . '/student_ans_files/' . $filePath;
+              break;
+          case 'ppt':
+              $this->data['ppt_file'] = AWS_PATH_SHOW . '/student_ans_files/' . $filePath;
+              break;
+        }
+       // $this->data['pdf_file'] = AWS_PATH_SHOW . '/student_ans_files/' . $filePath;
 
         //$this->data['pdf_file'] = URL::to('/').AWS_PATH_SHOW.'/'.$exam_summary->annoted_file;
       }
     }
     
       else if (!empty($exam_summary->all_question_one_file_upload)) {
-        if(ImageHelper::file_exists_check($exam_summary->all_question_one_file_upload)){
+        if(ImageHelper::file_exists_check('student_ans_files/'.$exam_summary->all_question_one_file_upload)){
 
         $filePath =  $exam_summary->all_question_one_file_upload;
+        $fileExtension = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
+        switch ($fileExtension) {
+          case 'pdf':
+              $this->data['pdf_file'] = AWS_PATH_SHOW . '/student_ans_files/' . $filePath;
+              break;
+          case 'png':
+            $this->data['img_file'] = AWS_PATH_SHOW . '/student_ans_files/' . $filePath;
+            break;
+          case 'jpg':
+            $this->data['img_file'] = AWS_PATH_SHOW . '/student_ans_files/' . $filePath;
+            break;
+          case 'jpeg':
+            $this->data['img_file'] = AWS_PATH_SHOW . '/student_ans_files/' . $filePath;
+            break;
+          case 'svg':
+            $this->data['img_file'] = AWS_PATH_SHOW . '/student_ans_files/' . $filePath;
+            break;
+          case 'docx':
+              $this->data['docx_file'] = AWS_PATH_SHOW . '/student_ans_files/' . $filePath;
+              break;
+          case 'xlsx':
+              $this->data['xlsx_file'] = AWS_PATH_SHOW . '/student_ans_files/' . $filePath;
+              break;
+          case 'ppt':
+              $this->data['ppt_file'] = AWS_PATH_SHOW . '/student_ans_files/' . $filePath;
+              break;
+        }
         
-        $this->data['pdf_file'] = AWS_PATH_SHOW . '/' . $filePath;
+        //$this->data['pdf_file'] = AWS_PATH_SHOW . '/student_ans_files/' . $filePath;
         }
         //dd(        $this->data['pdf_file']);
       }
     $this->data['question_groups'] = $question_groups;
     $this->data['questions'] = $serial_questions;
     $this->data['assignExamStudentId'] = $assignExamStudentId;
+    // if(Auth::user()->user_type == 't') {
+    //   if($exam_summary->exam_type == 'a') {
+    //     $this->data['back_route'] = route('teacher.assignments');
+    //   } else {
+    //     $this->data['back_route'] = route('teacher.examination.index');
+    //   }
+    // }  
+    if (Auth::user()->user_type == 't') {
+      $data = DB::table('adm_tran_assign_exam_teacher_student')
+          ->where('assign_exam_teacher_student_id', $exam_summary->examination_id)
+          ->first();
+  
+      if ($data) {
+          $this->data['back_route'] = route('teacher.examination.student_summary', ['id' => $data->assign_exam_teacher_student_id]);
+      } else {
+          $this->data['back_route'] = route('teacher.examination.index');
+      }
+    }
+    else {
+      $this->data['back_route'] = route('admin.index');
+    }
     if($request->ajax()) 
     {
       $formHtml = view('evaluation.marking_popup',$this->data)->render();
@@ -254,21 +335,32 @@ class ExaminationMarkingController extends Controller
     $exam_configuration_id = $request->exam_configuration_id;
     $examination_schedule_details_id = $request->examination_schedule_details_id;
     $registration_no = $request->registration_no;
+    $assign_exam_student = DB::table('adm_tran_assign_exam_student')->where('assign_exam_student_id',$assign_exam_student_id)->first();
     try {
       foreach($request->questions as $question)
       {
+        if((int)$question['question_marks']<=0) {
+          $answer_status = 'i';
+        } else if($question['question_marks']<$question['weightage']) {
+          $answer_status = 'p';
+        } else {
+          $answer_status = 'c';
+        }
         $insert_inputs = [
           'assign_exam_student_id' => $assign_exam_student_id,
           'examination_id' => $examination_id,
           'exam_configuration_id' => $exam_configuration_id,
           'examination_configuration_details_id' => $question['examination_configuration_details_id'],
+          'student_id' => $assign_exam_student->student_id,
           'question_id' => $question['question_id'],
           'question_type_id' => $question['question_type'],
+          'answer_status' => $answer_status,
           'weightage' => $question['question_marks'],
           'created_by' => $teacherId
         ];
         $update_inputs = [
           'weightage' => $question['question_marks'],
+          'answer_status' => $answer_status,
           'updated_by' => $teacherId
         ];
         $result_object = DB::table('adm_tran_result_details')->where('assign_exam_student_id',$assign_exam_student_id)->where('question_id',$question['question_id']);
@@ -278,10 +370,7 @@ class ExaminationMarkingController extends Controller
         }
         else
         {
-          if($question['question_marks'])
-          {
-            DB::table('adm_tran_result_details')->insert($insert_inputs);
-          }
+          DB::table('adm_tran_result_details')->insert($insert_inputs);
         }
       }
       /*update status :  p = Partial Complete, c = Complete*/

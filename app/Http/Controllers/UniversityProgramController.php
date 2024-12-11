@@ -207,7 +207,7 @@ class UniversityProgramController extends Controller
       {
         $this->data['department_name'] = AcademicStructModel::where(['academic_type_id' => 2, 'academic_struct_id' => $department_id, 'client_id' => Auth::user()->client_id, 'is_active' => 'y'])->first(['name as department_name'])->department_name;
       }
-      return view(view_admin.'.department.program_list', $this->data);
+      return view(theme_admin.'.department.program_list', $this->data);
     }
   }
 
@@ -515,7 +515,7 @@ class UniversityProgramController extends Controller
 
 
 
-      return view(view_admin.'.university_program.course_list', $this->data);
+      return view(theme_admin.'.university_program.course_list', $this->data);
 
   }
 
@@ -985,6 +985,8 @@ WHERE po.is_active = 'y' AND ((po.is_pso = 'n' AND  pop.po_program_id IS null) O
     ->where('po.is_active', '=', 'y')
     ->where('pop.is_deleted', '=', 'n')
     ->select('po.*')
+    ->orderBy('po.is_pso', 'asc')
+    ->orderBy('po.po_id', 'asc')
     ->get();
 
 

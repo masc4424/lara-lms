@@ -43,7 +43,10 @@ $(function () {
     };
      
   }
-
+  if(is_new != 'assing')
+    {
+      loadDT(dt_ajax_table1, config1);
+    }
 
   $('button[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
     var table = $(e.target).data("table")

@@ -50,18 +50,31 @@ return [
 
         'public' => [
             'driver' => 'local',
-            'root' => storage_path('app/public'),
-            'url' => env('APP_URL').'/storage',
+            //'root' => storage_path('app/public'),
+            //'url' => env('APP_URL').'/storage',
+
+            'root' => public_path('/images'),
+            'url' => '/images',
+
             'visibility' => 'public',
         ],
 
         's3' => [
             'driver' => 's3',
-            'key' => 'AKIAVK332Y2LBZI7A7O3',
-            'secret' => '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',
-            'region' => 'ap-south-1',
-            'bucket' => env('AWS_BUCKET','dev-lms'),
-            'url' => env('AWS_URL','https://dev-lms.s3.ap-south-1.amazonaws.com'),
+            'key' => env('AWS_ACCESS_KEY_ID'),
+            'secret' => env('AWS_SECRET_ACCESS_KEY'),
+            'region' => env('AWS_DEFAULT_REGION'),
+            'bucket' => env('AWS_BUCKET'),
+            'url' => env('AWS_URL')
+        ],
+
+        's3_ai' => [
+            'driver' => 's3',
+            'key' => env('AWS_AI_ACCESS_KEY_ID'),
+            'secret' => env('AWS_AI_SECRET_ACCESS_KEY'),
+            'region' => env('AWS_DEFAULT_REGION'),
+            'bucket' => env('AWS_BUCKET'),
+            'url' => env('AWS_URL')
         ],
 
     ],

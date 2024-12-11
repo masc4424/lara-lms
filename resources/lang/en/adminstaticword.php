@@ -1344,7 +1344,7 @@ return [
     'Minimumcharacters' => 'Minimum 8 characters long - the more, the better',
     'Atleast' => 'At least one lowercase character',
     'Atleastone' => 'At least one number, symbol, or whitespace character',
-    'Details' => 'DETAILS',
+    'Details' => 'Details',
     'Chooseanaccount' => 'Choose an account',
     'BacktoClient' => 'Back to Client',
     'YourClasses' => 'Your Classes',
@@ -1455,5 +1455,19 @@ return [
     'copo' => 'CO-PO',
     'Po' => 'Po',
     'POs' => 'POs',
-    'Outcomes' => 'Outcomes'
+    'Outcomes' => 'Outcomes',
+
+    'examseries' => 'Exam Series',
+    'assessment' => 'Assessment',
+    'Invigilator' => 'Invigilator',
+    'Invigilators' => 'Invigilators',
+    'rubric' => 'Rubric',
+    'panel' => 'Panel',
+    'Block' => 'Block',
+    'Unblock' => 'Unblock',
+
+
+    'programadmission' => 'Admission For Program ',
+    'myclass' => 'My Classes',
+
 ];

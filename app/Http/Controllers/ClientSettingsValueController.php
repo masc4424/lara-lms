@@ -112,7 +112,7 @@ class ClientSettingsValueController extends Controller
       $this->data['settings'] = ClientSettingsValueModel::where('client_id',Auth::user()->client_id)->first();
       $this->data['route_list'] = route('admin.index');
       $this->data['title'] = __('adminstaticword.Settings');
-      return view(view_admin.'.client_settings_value.index',$this->data);
+      return view(theme_admin.'.client_settings_value.index',$this->data);
     }      
   }
 }

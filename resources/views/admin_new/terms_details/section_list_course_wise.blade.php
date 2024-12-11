@@ -69,7 +69,7 @@
         <tr>
           <td>{{$value->name}}</td>
           <td>
-            <a href="{{route('terms_details.getStudentsBySection',[$course_id,$value->section_id])}}" class="btn-info form-open">
+            <a href="{{route('terms_details.getStudentsBySection',[$course_id,$value->section_id,$value->university_program_id])}}" class="btn-info form-open">
               <i class="ti ti-eye me-1"></i>
             </a>
           </td>

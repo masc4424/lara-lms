@@ -188,6 +188,10 @@ class AnnouncementsContoller extends Controller
     } else {
       $this->data['academic_structure'] = AcademicStructModel::get_acccount_structure();
 
+      $this->data['terms'] = Terms::getClientTerms();
+      $this->data['course_list'] = Course::getClientCourse();
+      
+
       
       $this->data['programs'] = ProgramModel::where('client_id', '=' , Auth::User()->client_id)->orderBy("name")->get();
       $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
@@ -322,6 +326,10 @@ class AnnouncementsContoller extends Controller
                         ->groupBy('cu.section_id')
                         ->select(['cu.course_user_id','cu.section_id','sec.name']);
       $this->data['course_sections'] = $course_sections->get();
+
+      $this->data['terms'] = Terms::getClientTerms();
+      $this->data['course_list'] = Course::getClientCourse();
+      //dd($this->data['university_program_course']);
 
    //   echo "<pre>";print_r($this->data['course_sections']);dd();
       $this->data['title'] = __('adminstaticword.Edit').' '.__('adminstaticword.Announcements');

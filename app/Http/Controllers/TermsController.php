@@ -45,7 +45,7 @@ class TermsController extends Controller
 					if($request->term_name) {
 		        $terms =$terms->where('adm_trn_term.term_name','like','%'.$request->term_name.'%');
 		      }
-					$terms =$terms->select(['adm_trn_term.term_id','adm_trn_term.term_serial_id','adm_trn_term.term_name','adm_trn_term.end_date','adm_trn_term.is_active','adm_trn_term.is_admission','st.name as semester_type']);
+					$terms =$terms->select(['adm_trn_term.term_id','adm_trn_term.term_serial_id','adm_trn_term.term_name','adm_trn_term.start_date','adm_trn_term.end_date','adm_trn_term.is_active','adm_trn_term.is_admission','st.name as semester_type']);
 					
           if($request->input('search.value')){
             $terms = $terms->get();
@@ -66,7 +66,10 @@ class TermsController extends Controller
 													<a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
 													<div class="dropdown-menu dropdown-menu-end m-0">';
 													
-
+                          if(permissionCheck(['term_view_program','All Permission'])){
+                            $btn .= '<a href="'.route('terms_details.terms_wise_program_details',$row->term_id).'" class="dropdown-item" data-id="'.$row->term_id.'" data-action="'.route('terms_details.terms_wise_program_details',$row->term_id).'">View Programs</a>';
+                            $btn .= '<div class="dropdown-divider"></div>';
+                          }
 
                           if(permissionCheck(['active_course_create','All Permission'])){
                             $btn .= '<a href="'.route('terms.createTermActiveCourse',$row->term_id).'" class="dropdown-item auto-assign-active-course1" data-id="'.$row->term_id.'" data-action="'.route('terms.createTermActiveCourse',$row->term_id).'">Create Active Course</a>';
@@ -134,7 +137,7 @@ class TermsController extends Controller
           $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
         }
 
-				return view(view_admin.'.terms.index', $this->data);
+				return view(theme_admin.'.terms.index', $this->data);
 		}      
 	}
 
@@ -208,7 +211,7 @@ class TermsController extends Controller
 
         $this->data['examination_name_list'] = SemesterTypeModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
 
-			$formHtml = view(view_admin.'.terms.form', $this->data)->render();
+			$formHtml = view(theme_admin.'.terms.form', $this->data)->render();
 			return \Response::json(['html'=>$formHtml, 'action'=>route('terms.create')]);
 		}
 	}
@@ -289,7 +292,7 @@ class TermsController extends Controller
 
         $this->data['academic_structure'] = AcademicStructModel::get_acccount_structure();
 
-			$formHtml = view(view_admin.'.terms.form', $this->data)->render();
+			$formHtml = view(theme_admin.'.terms.form', $this->data)->render();
 			return \Response::json(['html'=>$formHtml, 'action'=>route('terms.update', $id)]);
 		}
 	}
@@ -511,7 +514,7 @@ class TermsController extends Controller
 
 		$this->data['titale'] = '';
 
-		return view(view_admin.'.terms.test', $this->data);
+		return view(theme_admin.'.terms.test', $this->data);
 
     }
 
@@ -639,7 +642,7 @@ class TermsController extends Controller
         return null;
       }        
     } else {
-      return view(view_admin.'.terms.program_by_term', $this->data);
+      return view(theme_admin.'.terms.program_by_term', $this->data);
     }
   }
 
@@ -746,7 +749,7 @@ class TermsController extends Controller
         return null;
       }        
     } else {
-      return view(view_admin.'.terms.program_by_term_course', $this->data);
+      return view(theme_admin.'.terms.program_by_term_course', $this->data);
     }
 
   }
@@ -814,7 +817,7 @@ class TermsController extends Controller
       return null;
     } 
 
-    return view(view_admin.'.terms.course_wise_students', $this->data);
+    return view(theme_admin.'.terms.course_wise_students', $this->data);
   }
 
 
@@ -954,7 +957,7 @@ class TermsController extends Controller
       $this->data['programs'] = $program_result;
       $this->data['route_list'] = route('terms.index');
 
-      return view(view_admin.'.terms.create_active_course', $this->data);
+      return view(theme_admin.'.terms.create_active_course', $this->data);
     }
   }
 

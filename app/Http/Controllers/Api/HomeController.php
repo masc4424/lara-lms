@@ -161,13 +161,17 @@ class HomeController extends BaseController
 			$limit = $request->has('limit') ? $request->get('limit') : 5;
 			$keyword = NULL;
 			$isComplete = $request->has('isComplete') ? $request->get('isComplete') : 'no';
-      $isForToday = 'yes'; //$request->has('isForToday') ? $request->get('isForToday') : 'no'; As discussed with Abir. code is commented
+      $isForToday = $request->has('isForToday') ? $request->get('isForToday') : 'yes';
 			$result = RoutineModel::getClassDetails(Auth::user()->id, Auth::user()->user_type_mobile, $termId, $semesterId, $programId, $page, $limit, $keyword, $isComplete, $isForToday);
-			$this->data = array();
+      $this->data['today_total_class'] = $result['total_record'];
+      if($result['total_record']==0)
+      {
+        $result = RoutineModel::getClassDetails(Auth::user()->id, Auth::user()->user_type_mobile, $termId, $semesterId, $programId, $page, 3, $keyword, 'no', 'no');
+      }
 			foreach($result['classes'] as $class)
 			{
 				$teacher_image = (!empty($class->teacher_image) && ImageHelper::file_exists_check('profile_img/'.$class->teacher_image)) ? AWS_PATH_SHOW.'/profile_img/'.$class->teacher_image : NULL;
-				$this->data[] = array(
+				$this->data['classes'][] = array(
 					"termId" => (int)$class->term_id,
 					"termName" => $class->term_name,
 					"class_id" => (int)$class->routine_id,
@@ -175,11 +179,11 @@ class HomeController extends BaseController
 					"date" => $class->date,
 					"class_mode" => $class->class_mode,
 					"present" => $class->present,
-          "programId" => $class->programId,
+          "programId" => (string)$class->programId,
 					"programName" => $class->programName,
-          "courseId" => $class->courseId,
+          "courseId" => (string)$class->courseId,
 					"courseName" => $class->courseName,
-          "sectionId" => $class->sectionId,
+          "sectionId" => (string)$class->sectionId,
 					"sectionName" => $class->sectionName,
 					"duration" => (string)$class->duration,
 					"location" => $class->location,
@@ -215,10 +219,11 @@ class HomeController extends BaseController
 			$results = ExaminationModel::getExaminations(Auth::user()->id, Auth::user()->user_type, $programId, $semesterId, $termId, $courseId, $page, $limit);
 			$this->data = array();
 			$this->data['numberOfPages'] =  ceil($results['total_record']/$limit);
-			foreach($results['examLists'] as $result)
+			foreach($results['examLists_org'] as $result)
 			{
-				if($result->exam_scheduled_status=='yet_to_start')
-				{
+
+				//if($result->exam_scheduled_status=='yet_to_start')
+				//{
 					$examTypeName = 'Exam';
 					if($result->exam_type == 'q')
 					{
@@ -239,9 +244,12 @@ class HomeController extends BaseController
 						'examDuration' => $result->duration,
 						'examFullMarks' => $result->total_marks,
 						'examAttendanceStatus' => ($result->exam_start_time ? 'true' : 'false'),
-						'examStatus' => $result->exam_scheduled_status
+						'examStatus' => ''
 					);
-				}
+					//dd($this->data['examLists']);
+				//}
+
+				//dd(1234);
 			}
 			return $this->sendResponse($this->data,'', 'array');
 		}
@@ -257,7 +265,9 @@ class HomeController extends BaseController
 			return $this->sendError('Invalid Client ID or Secret', 401);
 		}
 		try {
+
 			$user_details = Auth::user();
+
 			$userId = $user_details->id;
       $userType = $user_details->user_type;
 			$clientId = $user_details->client_id;
@@ -267,20 +277,25 @@ class HomeController extends BaseController
 			$page = $request->has('pageNo') ? $request->get('pageNo') : 1;
 			$limit = $request->has('limit') ? $request->get('limit') : 20;
       $default_course_img = default_course_image_api();
+      $default_course_img = $default_course_img ? $default_course_img : NULL;
       $default_profile_img = default_user_profile_image_api();
+      $default_profile_img = $default_profile_img ? $default_profile_img : NULL;
 			$results = CourseModel::getCourseList($clientId, $userId, $userType, $termId, $programId, $semesterId, $page, $limit);
-      $this->data['numberOfPages'] =  ceil($results['total_record']/$limit);
+      $this->data['numberOfPages'] =  $results['total_record'] ? ceil($results['total_record']/$limit) : 0;
 			if($results['courses'] && !empty($results['courses'])){
 				foreach($results['courses'] as $val){						
-					$teacherDetails= [];
-					$instructor_images = explode(',',$val->instructor_images);
-					$teacher_names = explode(',',$val->teacher_name);
-					$teacher_ids = explode(',',$val->teacher_ids); $i = 0;
-					foreach($teacher_ids as $tid){
-						$teacherDetails[$i]['name'] = $teacher_names[$i];
-						if(isset($instructor_images[$i]) && !empty($instructor_images[$i])){
-							if(ImageHelper::file_exists_check('profile_img/'.$instructor_images[$i])) {
-								$user_img = AWS_PATH_SHOW.'/profile_img/'.$instructor_images[$i];
+					$teacherDetails= array();
+					$arr_teachers = explode(',',$val->teacher_details);
+			    $i = 0;
+					foreach($arr_teachers as $each_teacher){
+            $ind_teacher_arr = explode('|',$each_teacher);
+            $teacher_id = isset($ind_teacher_arr[0]) ? $ind_teacher_arr[0] : NULL;
+            $teacher_name = isset($ind_teacher_arr[1]) ? $ind_teacher_arr[1] : NULL;
+            $teacher_image = isset($ind_teacher_arr[2]) ? $ind_teacher_arr[2] : NULL;
+						$teacherDetails[$i]['name'] = $teacher_name;
+						if($teacher_image){
+							if(ImageHelper::file_exists_check('profile_img/'.$teacher_image)) {
+								$user_img = AWS_PATH_SHOW.'/profile_img/'.$teacher_image;
 							} else {
 								$user_img = $default_profile_img;
 							}
@@ -314,7 +329,12 @@ class HomeController extends BaseController
               }
             }
           }
-
+          $per_formance = DB::select('call test_student_course_performance_course_id('.(int)$val->id.','.$userId.')');
+          $completion_percentage = "0.0";
+          if(!empty($per_formance) && $per_formance[0]->total_red_performance_percentage)
+          {
+            $completion_percentage = (string)$per_formance[0]->total_red_performance_percentage;
+          }
 					$this->data['courseList'][] = [
             "courses_id" => (int)$val->id,
             "is_elective_course" => $val->is_elective_course,
@@ -332,7 +352,7 @@ class HomeController extends BaseController
             "total_percentage" => (string)$val->total_percentage,
             "content_read_count" => (int)$val->content_read_count,
             "total_read_performance" => (($val->total_read_performance) ? (string)$val->total_read_performance : NULL),
-            "total_read_performance_percentage" => (($val->total_read_performance_percentage) ? (string)$val->total_read_performance_percentage : NULL),
+            "total_read_performance_percentage" => $completion_percentage,
             "preview_image" => $preview_image,
             "teacherDetails" => $teacherDetails,
             "sectionDetails" => $sectionDetails,
@@ -367,7 +387,7 @@ class HomeController extends BaseController
 			$this->data['terms'] = DB::table('adm_trn_term')
 									 ->where(['is_active' => 'y', 'client_id' => Auth::user()->client_id])
 									 ->orderBy('term_id','desc')
-									 ->select(['term_id', 'term_name'])
+									->select('term_name', DB::raw('CAST(term_id AS CHAR) AS term_id'))
 									 ->get();
 			return $this->sendResponse($this->data,'', 'array');
 		}

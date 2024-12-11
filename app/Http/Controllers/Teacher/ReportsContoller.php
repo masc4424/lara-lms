@@ -19,6 +19,8 @@ use App\RoutineModel;
 use App\ProgramModel;
 use App\Terms;
 use App\User;
+use App\UniversityProgramModel;
+use App\CommonModel;
 
 class ReportsContoller extends Controller
 {
@@ -2192,5 +2194,22 @@ WHERE
     $this->data['title'] = 'Running Exam Attendance';
     return view(view_teacher.'.reports.running_exam', $this->data);
   }
+
+    public function class_allotment_report(Request $request)
+    {
+        // $ChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+        // $ParentAccount = CommonModel::parentAccountStructure(Auth::User()->last_login_auth_struct);
+        $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+
+        $this->data['title'] = "Class Allotment";
+        $this->data['term_id'] = isset($request->term_id) ? $request->term_id : NULL;
+        $this->data['course_id'] = isset($request->course_id) ? $request->course_id : NULL;
+        $this->data['section_id'] = isset($request->section_id) ? $request->section_id : NULL;
+        $this->data['university_programs'] = UniversityProgramModel::getClientProgram($parentChildAccount);
+        $this->data['programs'] = ProgramModel::getClientProgram();
+        $this->data['terms'] = Terms::getUserTerms(Auth::User()->user_type);
+
+        return view(view_teacher.'.reports.class_allotment', $this->data);
+    }
 
 }

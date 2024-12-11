@@ -181,6 +181,13 @@ class Utils
 		}
 	}
 
+  public static function removeSpanTagsFromParagraphs($string)
+  {
+      // Remove all <span> tags from within <p> tags
+      $string = preg_replace('/<span.*?>(.*?)<\/span>/', '$1', $string);
+      return preg_replace('/<p>(.*?)<span.*?>(.*?)<\/span>(.*?)<\/p>/', '<p>$1$2$3</p>', $string);
+  }
+
 
 	public static function replaceFirstAndLast($string) {
 	    $firstPos = strpos($string, '<p>');
@@ -345,7 +352,7 @@ class Utils
 		$template_subject = $data['msg_title'];
 		$values['message_body'] = $data['msg_body'];
 		$filename = $data['filename'];
-
+		//dd($filename);
 		$result = Mail::send('email.notification-template', $values, function ($message) use ($email, $template_subject,$filename){
 				$message->from(env('MAIL_USERNAME'), env('MAIL_FROM_NAME'));
 				$message->bcc($email);

@@ -53,7 +53,7 @@
           @endif
           <div class="row">
 
-            <div class="col-md-12">
+            <div class="col-md-6">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.Program') }} </label>
                 <select id="c1" name="c1" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Program') }}" >
@@ -65,39 +65,24 @@
               </div>
             </div>
 
-            <div class="col-md-12">
+            <div class="col-md-6">
               <div class="form-group mb-3">
-                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Semester') }} </label>
-                <select id="c2" name="c2" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Semester') }}" >
-                <option value="">Select {{ __('adminstaticword.Semester') }}</option>
-                @foreach($semester as $value)
-                <option value="{{$value->name}}" {{(isset($row) && ($value->name==$row->c2)) ? 'selected="selected"' : ''}}>{{$value->name}}</option>
-                @endforeach
-                </select>
+                <label class="form-label" for="formValidationName">No of optional subjects</label>
+                <input type="text" id="c2" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} No of optional subjects" name="c2" @if(!empty($row->c2)) value="{{$row->c2}}" @else value="{{old('c2')}}" @endif />
               </div>
             </div>
 
-            <div class="col-md-12">
+            <div class="col-md-6">
               <div class="form-group mb-3">
-                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Core') }} </label>
-                <select id="c3" name="c3" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Core') }}" >
-                <option value="">Select {{ __('adminstaticword.Core') }}</option>
-                @foreach($core as $value)
-                <option value="{{$value}}" {{(isset($row) && ($value==$row->c3)) ? 'selected="selected"' : ''}}>{{$value}}</option>
-                @endforeach
-                </select>
+                <label class="form-label" for="formValidationName">No of compulsory subjects</label>
+                <input type="text" id="c3" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} No of compulsory subjects" name="c3"  @if(!empty($row->c3)) value="{{$row->c3}}" @else value="{{old('c3')}}" @endif />
               </div>
             </div>
 
-            <div class="col-md-12">
+            <div class="col-md-6">
               <div class="form-group mb-3">
-                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Elective') }} </label>
-                <select id="c4" name="c4" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Elective') }}" >
-                <option value="">Select {{ __('adminstaticword.Elective') }}</option>
-                @foreach($core as $value)
-                <option value="{{$value}}" {{(isset($row) && ($value==$row->c4)) ? 'selected="selected"' : ''}}>{{$value}}</option>
-                @endforeach
-                </select>
+                <label class="form-label" for="formValidationName">Total subjects</label>
+                <input type="text" id="c4" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} Total subjects" name="c4"  @if(!empty($row->c4)) value="{{$row->c4}}" @else value="{{old('c4')}}" @endif />
               </div>
             </div>
 

@@ -13,7 +13,7 @@ class Terms extends Model
   protected $table = 'adm_trn_term';
   protected $primaryKey = 'term_id';
   protected $fillable = [ 'client_id', 'semester_type_id','academic_group_id', 'academic_struct_id', 'term_serial_id', 'term_name', 'start_date', 'end_date', 'is_active' ];
-  protected $appends = ['expires_on'];
+  protected $appends = ['expires_on', 'start_on'];
 
   public static function getClientTerms($client_id=null)
   {
@@ -56,6 +56,11 @@ class Terms extends Model
   public function getExpiresOnAttribute()
   {
     return \Carbon\Carbon::createFromFormat('Y-m-d', $this->end_date)->format('d-M-Y');
+  }
+
+  public function getStartOnAttribute()
+  {
+    return \Carbon\Carbon::createFromFormat('Y-m-d', $this->start_date)->format('d-M-Y');
   }
 
   public static function getUserTerms($user_type)

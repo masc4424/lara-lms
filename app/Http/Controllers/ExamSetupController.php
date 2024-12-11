@@ -190,7 +190,7 @@ class ExamSetupController extends Controller
               //   return $btn;
               // })
               ->addColumn('assign_student', function($row){
-                $btn = '<a class="btn btn-secondary btn-sm" href="javascript:void(0)">'. __('adminstaticword.Assign').' '.__('adminstaticword.Now').'</a>';
+                $btn = '<a class="btn btn-secondary btn-sm" href="javascript:void(0)">'. __('adminstaticword.assign').' '.__('adminstaticword.Now').'</a>';
                 if($row->is_examination_paper_generate == 'on') {
                   $btn = ($row->total_student ? '<a href="'.route('exam_setup.assignStudentExam',$row->examination_id).'"><i class="ti ti-point-filled text-success ti-sm"></i> '.$row->total_student.' '.__('adminstaticword.Assigned').'</a>' : '<a class="btn btn-primary btn-sm" href="'.route('exam_setup.assignStudentExam',$row->examination_id).'">'. __('adminstaticword.assign').' '.__('adminstaticword.Now').'</a>');
                 }
@@ -209,9 +209,9 @@ class ExamSetupController extends Controller
               	if($row->des_question)
               	{
 
-									$btn = '<a class="btn btn-secondary btn-sm" href="javascript:void(0)">'. __('adminstaticword.Assign').' '.__('adminstaticword.Now').'</a>';
+									$btn = '<a class="btn btn-secondary btn-sm" href="javascript:void(0)">'. __('adminstaticword.assign').' '.__('adminstaticword.Now').'</a>';
 									if($row->total_student && $row->start_time && $row->end_at) {
-									$btn = ($row->total_teacher ? '<a href="'.route('exam_setup.assignTeacherExam',$row->examination_id).'" title="'.$row->teachers_name.'"><i class="ti ti-point-filled text-success ti-sm"></i> '.$row->total_teacher.' '.__('adminstaticword.Assigned').'</a>' : '<a class="btn btn-primary btn-sm" href="'.route('exam_setup.assignTeacherExam',$row->examination_id).'"  title="'.$row->teachers_name.'">'. __('adminstaticword.Assign') .' '.__('adminstaticword.Now') .'</a>');
+									$btn = ($row->total_teacher ? '<a href="'.route('exam_setup.assignTeacherExam',$row->examination_id).'" title="'.$row->teachers_name.'"><i class="ti ti-point-filled text-success ti-sm"></i> '.$row->total_teacher.' '.__('adminstaticword.Assigned').'</a>' : '<a class="btn btn-primary btn-sm" href="'.route('exam_setup.assignTeacherExam',$row->examination_id).'"  title="'.$row->teachers_name.'">'. __('adminstaticword.assign') .' '.__('adminstaticword.Now') .'</a>');
 									}
 
 
@@ -426,8 +426,17 @@ class ExamSetupController extends Controller
                   }
                   if($row->result_publish_type=='ba' && $row->result_process_status!='c')
                   {
-                    $btn .=   '<div class="dropdown-divider"></div>
+                    $current_datetime1 = date('Y-m-d H:i:s');
+                    if($current_datetime1 > $row->end_at)
+                    {
+                      $btn .=   '<div class="dropdown-divider"></div>
                               <a href="'.route("exam_setup.resultProcess",$row->examination_id).'" class="text-warning dropdown-item">Result Process</button></a>';
+                    }
+                  }
+                  else
+                  {
+                    $btn .=   '<div class="dropdown-divider"></div>
+                              <a href="javascript:void(0)" data-action="'.route("exam_setup.resultReProcess",$row->examination_id).'" data-title="'.$row->name.'" data-examination-id="'.$row->examination_id.'" class="text-warning dropdown-item result-reprocess">Result Re-Process</button></a>';
                   }
 
                   if($row->result_process_status=='c')
@@ -449,8 +458,11 @@ class ExamSetupController extends Controller
                           </div>';
                   if($row->total_student_give_exam == 0)
                   {
-                    if(permissionCheck(['exam_setup.exam.edit','All Permission'])) {
-                      $btn.= '<a href="'.route("exam_setup.edit",$row->examination_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+                    if($row->is_examination_paper_generate != 'on')
+                    {
+                      if(permissionCheck(['exam_setup.exam.edit','All Permission'])) {
+                        $btn.= '<a href="'.route("exam_setup.edit",$row->examination_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+                      }
                     }
                   }
 
@@ -629,7 +641,27 @@ class ExamSetupController extends Controller
         'shuffle_question' => 'required',
         'exam_review_by_student' => 'required',
         'examination_name_id' => 'required',
+        'publish_date' => 'required',
+        'end_date' => 'required',
       ]);
+      
+      $publishDate = Carbon::createFromFormat('d-m-Y H:i', $request->input('publish_date'));
+      $endDate = Carbon::createFromFormat('d-m-Y H:i', $request->input('end_date'));
+
+      // Check if the end_date is before the publish_date
+      if ($endDate < $publishDate) {
+        $validator->after(function ($validator) {
+            $validator->errors()->add('end_date', 'End date cannot be before the Publish date.');
+        });
+      }
+      
+      // Check if the time parts are the same (same date but different time will be allowed)
+      if ($publishDate->toDateString() == $endDate->toDateString() && $publishDate->toTimeString() == $endDate->toTimeString()) {
+          $validator->after(function ($validator) {
+              $validator->errors()->add('end_date', 'Publish date and End date cannot have the same time.');
+          });
+      }
+      
 
       if(ExaminationConfigurationModel::where('client_id',Auth::User()->client_id)->where('configuration_name','like','%'.$request->name.'%')->where('is_template','n')->count())
       {
@@ -1274,6 +1306,7 @@ class ExamSetupController extends Controller
   	}
 
     $this->data['client_course'] = Course::getClientCourse();
+    $this->data['terms'] = Terms::getClientTerms();
 
     //dd($request->examination_name_id,$request->exam_config_type,$request->exam_template_type);
 
@@ -1663,7 +1696,7 @@ class ExamSetupController extends Controller
                             <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                             <div class="dropdown-menu dropdown-menu-end m-0">
      
-                              <a href="'.route('exam_setup.student_reset_exam',['assign_exam_student_id'=>$row->assign_exam_student_id]).'" class="dropdown-item change-status" >Reset Exam</a>
+                              <a href="javascript:void(0);" data-action="'.route('exam_setup.student_reset_exam_form',['assign_exam_student_id'=>$row->assign_exam_student_id]).'" class="dropdown-item change-status-form-open" data-title="Reset Exam">Reset Exam</a>
 
                             </div>
                           </div>';
@@ -1944,10 +1977,15 @@ class ExamSetupController extends Controller
         return redirect()->back();
       }
     }
+
+   
+    
     $this->data['dt_ajax_url'] = route('exam_setup.getSssignTeacherExamAjax',$examination_id);
     $this->data['dt_ajax_url_new'] = route('exam_setup.newSssignTeacherExamAjax',$examination_id);
     $this->data['accounts'] = AcademicStructModel::get_structures(Auth::user()->client_id);
     $this->data['role_list'] = ClientRoleModel::getCLientRole();
+
+     $this->data['is_new'] = AssignExamTeacherModel::where('examination_id',$examination_id)->count() ? 'assing' : 'new';
     
     return view(view_admin.'.exam_setup.assign_teacher_exam',$this->data);
   }
@@ -5407,16 +5445,32 @@ class ExamSetupController extends Controller
     }
   }
 
+  public function student_reset_exam_form(Request $request,$assign_exam_student_id)
+  {
+    $this->data = [];
+    $formHtml = view(view_admin.'.exam.form_reset_exam', $this->data)->render();
+  return \Response::json(['html'=>$formHtml, 'action'=>route('exam_setup.student_reset_exam',$assign_exam_student_id)]);
+  }
+
 
   public function student_reset_exam(Request $request,$assign_exam_student_id)
   {
-    AssignExamStudentModel::where('assign_exam_student_id', $assign_exam_student_id)
-    ->update([
-        'total_time_elapsed' => \DB::raw('time_elapsed'),
-        'time_elapsed' => null,
-        'end_at' => null
-    ]);
-    return redirect()->back();
+    $time_minutes = $request->time_elapsed;
+    if(isset($time_minutes))
+    {
+      $seconds = $time_minutes * 60;
+      AssignExamStudentModel::where('assign_exam_student_id', $assign_exam_student_id)
+      ->update([
+          //'total_time_elapsed' => \DB::raw('time_elapsed'),
+          'time_elapsed' => $seconds,
+          'end_at' => null
+      ]);
+      return \Response::json(['status' => 'true', 'success'=> 'Reset Exam', 'success_details'=> 'Exam reset successfully.']);
+    }
+    else
+    {
+      return \Response::json(['errors'=>'Something went wrong! Please try again.']);
+    }
   }
 
   public function remove_attendance_in_centre_new(Request $request,$examination_id)
@@ -6169,8 +6223,13 @@ ON
           'resetUrl' => $resetUrl
         ];
 
-        //dd($mail_data);
         $mail_status = Mail::to($mail_users[0])->send(new StudentViewSolutionOnboard($mail_data));
+        if(isset($user->id))
+        {
+          AssignExamStudentModel::where('examination_id', '=', $examination_id)
+        ->where('student_id', '=', $user->id)->update(['is_sent_mail'=>'y']);
+        }
+       
         return 1;
       }
       catch(\Swift_TransportException $e){
@@ -6194,8 +6253,19 @@ ON
           'action' => 'bulk',
           'resetUrl' => $resetUrl
         ];
-        //dd($mail_data);
+
         $mail_status = Mail::bcc($mail_users)->send(new StudentViewSolutionOnboard($mail_data));
+
+        $user_details_id = User::whereIn('email', $mail_users)->pluck('id');
+
+        if(isset($user_details_id))
+        {
+          AssignExamStudentModel::where('examination_id', $examination_id)
+        ->whereIn('student_id', $user_details_id)->update(['is_sent_mail'=>'y']);
+        }
+        
+
+
         return 1;
       }
       catch(\Swift_TransportException $e){
@@ -6240,7 +6310,7 @@ ON
       $questions = $questions->where('adm_tran_examination.examination_id',$examination_id);
       $questions = $questions->where('u.user_type','s');
 
-      $programs = $questions->selectRaw("u.id as user_id,concat(u.fname,' ',if(u.mname,u.mname,' '),' ',u.lname) as name,u.email,aes.assign_exam_student_id,u.mobile")->get();
+      $programs = $questions->selectRaw("u.id as user_id,concat(u.fname,' ',if(u.mname,u.mname,' '),' ',u.lname) as name,u.email,aes.assign_exam_student_id,u.mobile,aes.is_sent_mail")->get();
 
 
       
@@ -6249,6 +6319,22 @@ ON
               ->addIndexColumn()
               ->addColumn('checkbox', function($row){
                     $btn = '<input type="checkbox" class="form-check-input all_select" name="assign_exam_student_id[]" value="'.$row->assign_exam_student_id.'">';
+
+
+                    
+                    return $btn;
+                })
+              ->addColumn('is_sent_mail', function($row){
+                  //  $btn = '<input type="checkbox" class="form-check-input all_select" name="assign_exam_student_id[]" value="'.$row->assign_exam_student_id.'">';
+
+                    if($row->is_sent_mail == 'y')
+                    {
+                       $btn = '<span class="badge  bg-label-success">Yes</span>';
+                    }
+                    else
+                    {
+                       $btn = '<span class="badge  bg-label-warning">No</span>';
+                    }
 
 
                     
@@ -6267,7 +6353,7 @@ ON
                   
                   return $btn;
               })
-              ->rawColumns(['action','checkbox'])
+              ->rawColumns(['action','checkbox','is_sent_mail'])
               ->make(true);
 
       
@@ -6280,23 +6366,46 @@ ON
 
 
   public function showMailView(Request $request,$examination_id)
-{
-  $user_type = 'student';
-        $fname = 'Student';
-        $resetUrl = route('emailsolutionview.user_check',$examination_id);
-        $mail_data = [
-          'fname' => $fname,
-          'user_type' => $user_type,
-          'client_name'=> "AIS",
-          'action' => 'bulk',
-          'resetUrl' => $resetUrl
-        ];
-    // Create an instance of the Mailable
-    $mailable = new StudentViewSolutionOnboard($mail_data);
+  {
+    $user_type = 'student';
+          $fname = 'Student';
+          $resetUrl = route('emailsolutionview.user_check',$examination_id);
+          $mail_data = [
+            'fname' => $fname,
+            'user_type' => $user_type,
+            'client_name'=> "AIS",
+            'action' => 'bulk',
+            'resetUrl' => $resetUrl
+          ];
+      // Create an instance of the Mailable
+      $mailable = new StudentViewSolutionOnboard($mail_data);
 
-    // Render the view and return it as a response
-    return response($mailable->render());
-}
+      // Render the view and return it as a response
+      return response($mailable->render());
+  }
+  public function resultReProcess(Request $request,$examination_id)
+  {
+    if($request->ajax()) {
+      DB::beginTransaction();
+      try {
+          ExaminationResultDetailsModel::where('examination_id',$examination_id)->delete();
+
+          DB::statement("update adm_tran_assign_exam_student as aes  set aes.is_result_publish = 'n' WHERE  aes.examination_id ='".$examination_id."'");
+
+         // DB::statement("update  adm_tran_examination  set result_process_status = 'p' WHERE  examination_id ='".$examination_id."'");
+
+          ExaminationResultDetailsModel::prepare_exam_result($examination_id);
+
+          DB::commit();
+          return \Response::json(['status' => 'true', 'success'=> 'Result Process', 'success_details'=> 'Result reprocess status successfully.']);
+      }   
+      catch(Exception $e) {   
+          DB::rollback(); 
+          return back();
+      }
+    }
+
+  }
 
   
 

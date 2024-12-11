@@ -43,6 +43,7 @@ use App\Models\ExamScheduleDetailsModel;
 use App\UniversityProgramModel;
 use App\CommonModel;
 use App\AcademicStructureUserRoleModel;
+use App\Terms;
 
 use App\Helpers\ImageHelper;
 
@@ -302,13 +303,15 @@ class AjaxController extends Controller
     {
         $this->data['i'] = $request->input('i');
         $this->data['question_difficulty_option'] = QuestionDifficultyModel::getInfo();
-        $this->data['course_list'] = Course::getInfo();
+        //$this->data['course_list'] = Course::getInfo();
+        $this->data['course_list'] = Course::getClientCourse();
+        $this->data['terms'] = Terms::getClientTerms();
 
         $this->data['examination_name_list'] = ExaminationNameModel::getClientExaminationName();
         $this->data['question_categories_list'] = QuestionCategoriesModel::getCategoriesName();
 
-         $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
-      $this->data['university_programs'] = UniversityProgramModel::getClientProgram($parentChildAccount);
+        $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+        $this->data['university_programs'] = UniversityProgramModel::getClientProgram($parentChildAccount);
 
         $this->data['program_list'] = ProgramModel::getActiveTermProgram();
 
@@ -430,9 +433,7 @@ class AjaxController extends Controller
         $i = $request->input('i');
         $question_type = QuestionTypeModel::where('question_type_label_id',$request->input('question_type_label_id'))->first()->question_type_id;
         $new_qua = '';
-
         $question_type_level = QuestionTypeModel::where('question_type_label_id', $request->input('question_type_label_id'))->select('is_numeric_or_single_word')->first();
-
         switch($question_type)
         {
             /* MCQ */
@@ -468,7 +469,7 @@ class AjaxController extends Controller
                 $new_qua .='<tr>';
                 $new_qua .='<td>'.$i.'</td>';
                 $new_qua .='<td><div class="wizerd-input"><textarea required name="option[]" id="editor'.($i+2).'" class="form-control text-editor clear_txt height-34" placeholder="Enter option '.$i.'"/></textarea></div></td>';
-                $new_qua .='<td><div class="wizerd-input"><input class="form-check-input minimal" type="radio" name="is_correct" value="'.$i.'"></div></td>';
+                $new_qua .='<td class="text-center1"><div class="wizerd-input radio"><input class="form-check-input minimal" type="radio" name="is_correct" value="'.$i.'"> Mark as correct</div></td>';
                 $new_qua .='</tr>';
             break;    
 
@@ -476,11 +477,10 @@ class AjaxController extends Controller
             case(5):
                 $new_qua .='<tr>';
                 $new_qua .='<td>'.$i.'</td>';
-
                 if($question_type_level->is_numeric_or_single_word == 'n'){
                     $new_qua .='<td><div class="wizerd-input"><textarea required name="option[]" id="editor'.($i+2).'" class="form-control text-editor clear_txt height-34" placeholder="Enter option '.$i.'"/></textarea></div></td>';
                 } else {
-                    $new_qua .='<td><div class="wizerd-input"><textarea required name="option[]" id="" class="form-control text-editor clear_txt height-34" placeholder="Enter option '.$i.'"/></textarea></div></td>';
+                    $new_qua .='<td><div class="wizerd-input"><textarea required name="option[]" class="form-control only-number clear_txt height-34" placeholder="Enter option '.$i.'"/></textarea></div></td>';
                 }
                 
                 $new_qua .='</tr>';
@@ -904,6 +904,10 @@ class AjaxController extends Controller
 
     public function getHierarchTagging(Request $request)
     {
+        if(!$request->input('course_id'))
+        {
+            return true;
+        }
         $course_id = $request->input('course_id');
         $this->data['row'] = $request->input('row');
 
@@ -936,6 +940,48 @@ class AjaxController extends Controller
         $new_qua = view('admin.course.course_stucture_opt', $this->data)->render();
         
        echo $new_qua;
+    }
+
+    public function getCoWithDesc(Request $request)
+    {
+        if(!$request->input('course_id'))
+        {
+            return true;
+        }
+        $course_id = $request->input('course_id');
+        $this->data['row'] = $request->input('row');
+
+        $this->data['course']=$course = Course::find($course_id);
+
+        $this->data['templates'] = CourseTemplateModel::leftJoin('adm_tran_course_template as ct','ct.parent_course_template_id','adm_tran_course_template.course_template_id')
+        ->where('adm_tran_course_template.course_template_header_id',$course->course_template_header_id)
+        ->orderBy('adm_tran_course_template.parent_course_template_id')
+        ->select('adm_tran_course_template.*')
+        ->selectRaw('COALESCE(ct.course_template_id,0) as child_id')
+
+        ->get();
+
+       
+
+        $first_templates_row = CourseTemplateModel::where('course_template_header_id', '=' ,$course->course_template_header_id)->where('parent_course_template_id',0)->first();
+       //$first_templates_row = CourseStructureModel
+
+        $this->data['first_lavel_option'] = array();
+
+       if(CourseTemplateModel::where('course_template_header_id', '=' ,$course->course_template_header_id)->where('parent_course_template_id',0)->count())
+       {
+        $this->data['first_lavel_option'] = CourseStructureModel::where('course_id',$course_id)->where('course_template_id',$first_templates_row->course_template_id)->get();
+       }
+       
+       $this->data['blooms_taxonomy_levels'] = DB::table('adm_mst_blooms_taxonomy_level')->where('client_id',Auth::User()->client_id)->get(['blooms_taxonomy_level_id','name']);
+       $this->data['co_list'] = DB::table('adm_mst_co')->where('mst_courses_id',$course->mst_courses_id)->where('client_id',Auth::User()->client_id)->get(['co_id','name','description']);
+       //dd($this->data['co_list']);
+        
+       // $new_qua = view('admin.course.co_structure', $this->data)->render();
+        
+     //  echo $new_qua;
+        $formHtml = view('admin.course.co_structure', $this->data)->render();
+        return \Response::json(['html'=>$formHtml]);
     }
 
 
@@ -1232,6 +1278,22 @@ class AjaxController extends Controller
         return $course_users;
     }
 
+    public function get_teacher_bysections(Request $request)
+    {
+        $course_id =$request->input('course_id');
+        $section_id =$request->input('section_id');
+        $course_users = DB::table('adm_trn_course_user as cu')
+        ->join('users','users.id','cu.user_id')
+        ->where('cu.client_id',Auth::user()->client_id)
+        ->where('cu.course_id',$course_id);
+        if($section_id)
+        {
+            $course_users = $course_users->whereIn('cu.section_id',$section_id);
+        }
+        $course_users = $course_users->groupBy('users.id')->pluck('users.full_name','users.id')->all();
+        return $course_users;
+    }
+
     public function getCourseByProgramTerm(Request $request)
     {
 
@@ -1476,155 +1538,159 @@ class AjaxController extends Controller
 
     public function global_search(Request $request)
     {
-        $users = [];
-        $courses = [];
-        $modules = [ 
-            ["name" => "Dashboard", "icon" => "ti-dashboard", "url" => route('admin.index')]
-        ];
-        if(Auth::User()->user_type == 't')
-        {
-            $modules[] = ["name" => "Course",                   "icon" => "ti-writing",         "url" => route('teacher.course.index')];
-            $modules[] = ["name" => "Question Bank",            "icon" => "ti-clipboard-list",  "url" => route('teacher.question.index')];
-            $modules[] = ["name" => "Examination",              "icon" => "ti-clipboard-list",  "url" => route('teacher.examination.index')];
-            $modules[] = ["name" => "Routine",                  "icon" => "ti-calendar-stats",  "url" => route('teacher.routine.index')];
-            $modules[] = ["name" => "Holiday",                  "icon" => "ti-stack-2",         "url" => route('teacher.holiday.index')];
-            $modules[] = ["name" => "Announcement",             "icon" => "ti-speakerphone",    "url" => route('teacher.announcement.index')];
-            $modules[] = ["name" => "Report - Course Activity", "icon" => "ti-chart-pie-3",     "url" => route('teacher.reports.course_activity')];
-            $modules[] = ["name" => "Report - Course Progress", "icon" => "ti-chart-pie-3",     "url" => route('teacher.reports.course_progress')];
-            $modules[] = ["name" => "Report - Attendance",      "icon" => "ti-chart-pie-3",     "url" => route('teacher.reports.attendance')];
-            
-            
-            //Find Course
-            $all_courses = Course::where('courses.client_id', '=' , Auth::User()->client_id)
-                    ->Join('adm_trn_course_user as cu','cu.course_id','courses.id')
-                    ->join('users as u','cu.user_id','u.id')
-                    ->where('cu.user_id',Auth::User()->id)
-                    ->groupBy('courses.id')
-                    ->get(['courses.id', 'courses.course_code', 'courses.title', 'courses.preview_image']);
-            foreach($all_courses as $each_course)
-            {
-                $shortname = strtoupper(substr($each_course->title, 0, 1));
-                $courses[] = array(
-                    'name' => $each_course->title,
-                    'subtitle' => $each_course->course_code,
-                    'src' => ($each_course->preview_image && ImageHelper::file_exists_check('course/'.$each_course->preview_image)) ? AWS_PATH_SHOW."/course/".$each_course->preview_image : Avatar::create($shortname)->toBase64(),
-                    'url'  => route('teacher.course.content',$each_course->id)
-                ); 
-            }
-        }
-        else if(Auth::User()->user_type == 's')
-        {
-            $modules[] = ["name" => "Course",                       "icon" => "ti-writing",         "url" => route('student.course.index')];
-            $modules[] = ["name" => "Examination",                  "icon" => "ti-clipboard-list",  "url" => route('myexams.show')];
-            $modules[] = ["name" => "Routine",                      "icon" => "ti-calendar-stats",  "url" => route('student.routine.index')];
-            $modules[] = ["name" => "Holiday",                      "icon" => "ti-stack-2",         "url" => route('student.holiday.index')];
-            $modules[] = ["name" => "Announcement",                 "icon" => "ti-speakerphone",    "url" => route('student.announcement.index')];
-            $modules[] = ["name" => "Report - Examination",         "icon" => "ti-chart-pie-3",     "url" => route('student.reports.exam')];
-            $modules[] = ["name" => "Report - Course Performance",  "icon" => "ti-chart-pie-3",     "url" => route('student.reports.course')];
-            $modules[] = ["name" => "Report - Exam Leaderboard",    "icon" => "ti-chart-pie-3",     "url" => route('student.reports.exam_leaderboard')];
-            $modules[] = ["name" => "Report - Term",                "icon" => "ti-chart-pie-3",     "url" => route('student.reports.term')];
-            $modules[] = ["name" => "Report - Attendance",          "icon" => "ti-chart-pie-3",     "url" => route('student.reports.attendance')];
+      $searchTerm = $request->has('query') ? $request->get('query') : Null;
+      $users = [];
+      $courses = [];
+      $modules = [ 
+          ["name" => "Dashboard", "icon" => "ti-dashboard", "url" => route('admin.index')]
+      ];
+      if(Auth::User()->user_type == 't')
+      {
+          $modules[] = ["name" => "Course",                   "icon" => "ti-writing",         "url" => route('teacher.course.index')];
+          $modules[] = ["name" => "Question Bank",            "icon" => "ti-clipboard-list",  "url" => route('teacher.question.index')];
+          $modules[] = ["name" => "Examination",              "icon" => "ti-clipboard-list",  "url" => route('teacher.examination.index')];
+          $modules[] = ["name" => "Routine",                  "icon" => "ti-calendar-stats",  "url" => route('teacher.routine.index')];
+          $modules[] = ["name" => "Holiday",                  "icon" => "ti-stack-2",         "url" => route('teacher.holiday.index')];
+          $modules[] = ["name" => "Announcement",             "icon" => "ti-speakerphone",    "url" => route('teacher.announcement.index')];
+          $modules[] = ["name" => "Report - Course Activity", "icon" => "ti-chart-pie-3",     "url" => route('teacher.reports.course_activity')];
+          $modules[] = ["name" => "Report - Course Progress", "icon" => "ti-chart-pie-3",     "url" => route('teacher.reports.course_progress')];
+          $modules[] = ["name" => "Report - Attendance",      "icon" => "ti-chart-pie-3",     "url" => route('teacher.reports.attendance')];
+          
+          
+          //Find Course
+          $all_courses = Course::where('courses.client_id', '=' , Auth::User()->client_id)
+                  ->Join('adm_trn_course_user as cu','cu.course_id','courses.id')
+                  ->join('users as u','cu.user_id','u.id')
+                  ->where('cu.user_id',Auth::User()->id)
+                  ->where('courses.title', 'like', '%' . $searchTerm . '%')
+                  ->groupBy('courses.id')
+                  ->get(['courses.id', 'courses.course_code', 'courses.title', 'courses.preview_image']);
+          foreach($all_courses as $each_course)
+          {
+              $shortname = strtoupper(substr($each_course->title, 0, 1));
+              $courses[] = array(
+                  'name' => $each_course->title,
+                  'subtitle' => $each_course->course_code,
+                  'src' => ($each_course->preview_image && ImageHelper::file_exists_check('course/'.$each_course->preview_image)) ? AWS_PATH_SHOW."/course/".$each_course->preview_image : Avatar::create($shortname)->toBase64(),
+                  'url'  => route('teacher.course.content',$each_course->id)
+              ); 
+          }
+      }
+      else if(Auth::User()->user_type == 's')
+      {
+          $modules[] = ["name" => "Course",                       "icon" => "ti-writing",         "url" => route('student.course.index')];
+          $modules[] = ["name" => "Examination",                  "icon" => "ti-clipboard-list",  "url" => route('myexams.show')];
+          $modules[] = ["name" => "Routine",                      "icon" => "ti-calendar-stats",  "url" => route('student.routine.index')];
+          $modules[] = ["name" => "Holiday",                      "icon" => "ti-stack-2",         "url" => route('student.holiday.index')];
+          $modules[] = ["name" => "Announcement",                 "icon" => "ti-speakerphone",    "url" => route('student.announcement.index')];
+          $modules[] = ["name" => "Report - Examination",         "icon" => "ti-chart-pie-3",     "url" => route('student.reports.exam')];
+          $modules[] = ["name" => "Report - Course Performance",  "icon" => "ti-chart-pie-3",     "url" => route('student.reports.course')];
+          $modules[] = ["name" => "Report - Exam Leaderboard",    "icon" => "ti-chart-pie-3",     "url" => route('student.reports.exam_leaderboard')];
+          $modules[] = ["name" => "Report - Term",                "icon" => "ti-chart-pie-3",     "url" => route('student.reports.term')];
+          $modules[] = ["name" => "Report - Attendance",          "icon" => "ti-chart-pie-3",     "url" => route('student.reports.attendance')];
 
-            //Find Course
-            $all_courses = DB::table('adm_tran_course_student as course_students')
-                        ->join('users','course_students.user_id','users.id')
-                        ->join('courses', 'course_students.course_id', '=', 'courses.id')
-                        ->join('adm_tran_course_structure as course_structures', 'course_structures.course_id', '=', 'courses.id')
-                        ->leftJoin('adm_tran_course_structure_content_session as course_structure_content_sessions', function ($join) {
-                            $join->on('course_structure_content_sessions.course_structure_id', '=', 'course_structures.course_structure_id')
-                                ->whereNotNull('course_structure_content_sessions.course_content_id');
-                        })
-                        ->leftJoin('adm_tran_course_content as course_contents', 'course_contents.course_content_id', '=', 'course_structure_content_sessions.course_content_id')
-                        ->leftJoin('adm_tran_course_student_performance as course_student_performances', function ($join) {
-                            $join->on('course_student_performances.course_structure_content_session_id', '=', 'course_structure_content_sessions.course_structure_content_session_id')
-                                ->where('course_students.user_id', '=', Auth::User()->id)
-                                ->on('course_student_performances.student_id', '=', 'course_students.user_id');
-                        })
-                        // -----For instructor----- // 
-                        ->leftJoin('adm_trn_course_user as cu','cu.course_id','courses.id')
-                        ->leftJoin('users as u','cu.user_id','u.id')
-                        // -----For instructor----- // 
-                        ->whereNotNull('course_contents.course_content_id')
-                        ->where('courses.is_active', '=', 'y')
-                        ->where('course_students.user_id', '=', Auth::User()->id)
-                        ->where('courses.client_id', '=' , Auth::User()->client_id)
-                        ->groupBy('course_students.course_student_id')
-                        ->get(['courses.id', 'courses.course_code', 'courses.title', 'courses.preview_image']);
-            foreach($all_courses as $each_course)
-            {
-                $shortname = strtoupper(substr($each_course->title, 0, 1));
-                $courses[] = array(
-                    'name' => $each_course->title,
-                    'subtitle' => $each_course->course_code,
-                    'src' => ($each_course->preview_image && ImageHelper::file_exists_check('course/'.$each_course->preview_image)) ? AWS_PATH_SHOW."/course/".$each_course->preview_image : Avatar::create($shortname)->toBase64(),
-                    'url'  => route('teacher.course.content',$each_course->id)
-                ); 
-            }
-        }
-        else
-        {
-            $modules[] = ["name" => "Master Setup",                 "icon" => "ti-settings",       "url" => route('master_setup.index')];
-            $modules[] = ["name" => "Academic Structure",           "icon" => "ti-sitemap",        "url" => route('academic_structure.group.index')];
-            $modules[] = ["name" => "User - Staffs",                "icon" => "ti-users",          "url" => route('user.index')];
-            $modules[] = ["name" => "User - Teachers",              "icon" => "ti-users",          "url" => route('adminteacher.index')];
-            $modules[] = ["name" => "User - Students",              "icon" => "ti-users",          "url" => route('student.index')];
-            $modules[] = ["name" => "Role & Permission",            "icon" => "ti-click",          "url" => route('role.index')];
-            $modules[] = ["name" => "Programs",                     "icon" => "ti-stack-2",        "url" => route('courseprogram.index')];
-            $modules[] = ["name" => "Terms",                        "icon" => "ti-stack-2",        "url" => route('terms.index')];
-            $modules[] = ["name" => "Holiday",                      "icon" => "ti-stack-2",        "url" => route('holiday.index')];
-            $modules[] = ["name" => "Curriculum - Course Template", "icon" => "ti-writing",        "url" => route('coursetemplate.index')];
-            $modules[] = ["name" => "Curriculum - Course Master",   "icon" => "ti-writing",        "url" => route('course-mst.index')];
-            $modules[] = ["name" => "Curriculum - Active Course",   "icon" => "ti-writing",        "url" => route('course.index')];
-            $modules[] = ["name" => "Routine - OMP",                "icon" => "ti-clipboard-list", "url" => route('omp.index')];
-            $modules[] = ["name" => "Routine - Schedule",           "icon" => "ti-clipboard-list", "url" => route('routine.route_schedule')];
-            $modules[] = ["name" => "Routine - Calendar",           "icon" => "ti-calendar",       "url" => route('routine.index')];
+          //Find Course
+          $all_courses = DB::table('adm_tran_course_student as course_students')
+                      ->join('users','course_students.user_id','users.id')
+                      ->join('courses', 'course_students.course_id', '=', 'courses.id')
+                      ->join('adm_tran_course_structure as course_structures', 'course_structures.course_id', '=', 'courses.id')
+                      ->leftJoin('adm_tran_course_structure_content_session as course_structure_content_sessions', function ($join) {
+                          $join->on('course_structure_content_sessions.course_structure_id', '=', 'course_structures.course_structure_id')
+                              ->whereNotNull('course_structure_content_sessions.course_content_id');
+                      })
+                      ->leftJoin('adm_tran_course_content as course_contents', 'course_contents.course_content_id', '=', 'course_structure_content_sessions.course_content_id')
+                      ->leftJoin('adm_tran_course_student_performance as course_student_performances', function ($join) {
+                          $join->on('course_student_performances.course_structure_content_session_id', '=', 'course_structure_content_sessions.course_structure_content_session_id')
+                              ->where('course_students.user_id', '=', Auth::User()->id)
+                              ->on('course_student_performances.student_id', '=', 'course_students.user_id');
+                      })
+                      // -----For instructor----- // 
+                      ->leftJoin('adm_trn_course_user as cu','cu.course_id','courses.id')
+                      ->leftJoin('users as u','cu.user_id','u.id')
+                      // -----For instructor----- // 
+                      ->whereNotNull('course_contents.course_content_id')
+                      ->where('courses.is_active', '=', 'y')
+                      ->where('course_students.user_id', '=', Auth::User()->id)
+                      ->where('courses.client_id', '=' , Auth::User()->client_id)
+                      ->where('courses.title', 'like', '%' . $searchTerm . '%')
+                      ->groupBy('course_students.course_student_id')
+                      ->get(['courses.id', 'courses.course_code', 'courses.title', 'courses.preview_image']);
+          foreach($all_courses as $each_course)
+          {
+              $shortname = strtoupper(substr($each_course->title, 0, 1));
+              $courses[] = array(
+                  'name' => $each_course->title,
+                  'subtitle' => $each_course->course_code,
+                  'src' => ($each_course->preview_image && ImageHelper::file_exists_check('course/'.$each_course->preview_image)) ? AWS_PATH_SHOW."/course/".$each_course->preview_image : Avatar::create($shortname)->toBase64(),
+                  'url'  => route('teacher.course.content',$each_course->id)
+              ); 
+          }
+      }
+      else
+      {
+          $modules[] = ["name" => "Master Setup",                 "icon" => "ti-settings",       "url" => route('master_setup.index')];
+          $modules[] = ["name" => "Academic Structure",           "icon" => "ti-sitemap",        "url" => route('academic_structure.group.index')];
+          $modules[] = ["name" => "User - Staffs",                "icon" => "ti-users",          "url" => route('user.index')];
+          $modules[] = ["name" => "User - Teachers",              "icon" => "ti-users",          "url" => route('adminteacher.index')];
+          $modules[] = ["name" => "User - Students",              "icon" => "ti-users",          "url" => route('student.index')];
+          $modules[] = ["name" => "Role & Permission",            "icon" => "ti-click",          "url" => route('role.index')];
+          $modules[] = ["name" => "Programs",                     "icon" => "ti-stack-2",        "url" => route('courseprogram.index')];
+          $modules[] = ["name" => "Terms",                        "icon" => "ti-stack-2",        "url" => route('terms.index')];
+          $modules[] = ["name" => "Holiday",                      "icon" => "ti-stack-2",        "url" => route('holiday.index')];
+          $modules[] = ["name" => "Curriculum - Course Template", "icon" => "ti-writing",        "url" => route('coursetemplate.index')];
+          $modules[] = ["name" => "Curriculum - Course Master",   "icon" => "ti-writing",        "url" => route('course-mst.index')];
+          $modules[] = ["name" => "Curriculum - Active Course",   "icon" => "ti-writing",        "url" => route('course.index')];
+          $modules[] = ["name" => "Routine - OMP",                "icon" => "ti-clipboard-list", "url" => route('omp.index')];
+          $modules[] = ["name" => "Routine - Schedule",           "icon" => "ti-clipboard-list", "url" => route('routine.route_schedule')];
+          $modules[] = ["name" => "Routine - Calendar",           "icon" => "ti-calendar",       "url" => route('routine.index')];
 
-            // Find Users
-            $all_users = User::where('client_id', Auth::User()->client_id)->get(['id','fname','lname','user_img','user_type']);
-            foreach($all_users as $each_user)
-            {
-                $subtitle = 'Client';
-                $route_profile = 'user.profile';
-                if($each_user->user_type=='t') {
-                    $subtitle = 'Teacher';
-                    $route_profile = 'adminteacher.profile'; 
-                } else if($each_user->user_type=='s') {
-                    $subtitle = 'Student';
-                    $route_profile = 'student.profile';
-                } else if($each_user->user_type=='op') {
-                    $subtitle = 'Admin';
-                    $route_profile = 'user.profile';
-                }
-                $users[] = array(
-                    'name' => $each_user->fname.' '.$each_user->lname,
-                    'subtitle' => $subtitle,
-                    'src' => ($each_user->user_img && ImageHelper::file_exists_check('profile_img/'.$each_user->user_img)) ? AWS_PATH_SHOW."/profile_img/".$each_user->user_img : Avatar::create($each_user->short_name)->toBase64(),
-                    'url'  => route($route_profile,$each_user->id)
-                ); 
-            }
-            //Find Course
-            $all_courses = Course::where('courses.client_id', '=' , Auth::User()->client_id)
-                    ->leftJoin('adm_trn_course_user as cu','cu.course_id','courses.id')
-                    ->groupBy('id')
-                    ->get(['id', 'course_code', 'title', 'preview_image']);
-            foreach($all_courses as $each_course)
-            {
-                $shortname = strtoupper(substr($each_course->title, 0, 1));
-                $courses[] = array(
-                    'name' => $each_course->title,
-                    'subtitle' => $each_course->course_code,
-                    'src' => ($each_course->preview_image && ImageHelper::file_exists_check('course/'.$each_course->preview_image)) ? AWS_PATH_SHOW."/course/".$each_course->preview_image : Avatar::create($shortname)->toBase64(),
-                    'url'  => route('course.content',$each_course->id)
-                ); 
-            }
-            
-        }
-        $search_data = [
-            "modules" => $modules,
-            "users" => $users,
-            "courses" => $courses
-        ];
-        return response()->json($search_data);
+          // Find Users
+          $all_users = User::where('client_id', Auth::User()->client_id)->where('fname', 'like', '%' . $searchTerm . '%')->get(['id','fname','lname','user_img','user_type']);
+          foreach($all_users as $each_user)
+          {
+              $subtitle = 'Client';
+              $route_profile = 'user.profile';
+              if($each_user->user_type=='t') {
+                  $subtitle = 'Teacher';
+                  $route_profile = 'adminteacher.profile'; 
+              } else if($each_user->user_type=='s') {
+                  $subtitle = 'Student';
+                  $route_profile = 'student.profile';
+              } else if($each_user->user_type=='op') {
+                  $subtitle = 'Admin';
+                  $route_profile = 'user.profile';
+              }
+              $users[] = array(
+                  'name' => $each_user->fname.' '.$each_user->lname,
+                  'subtitle' => $subtitle,
+                  'src' => ($each_user->user_img && ImageHelper::file_exists_check('profile_img/'.$each_user->user_img)) ? AWS_PATH_SHOW."/profile_img/".$each_user->user_img : Avatar::create($each_user->short_name)->toBase64(),
+                  'url'  => route($route_profile,$each_user->id)
+              ); 
+          }
+          //Find Course
+          $all_courses = Course::where('courses.client_id', '=' , Auth::User()->client_id)
+                  ->leftJoin('adm_trn_course_user as cu','cu.course_id','courses.id')
+                  ->where('title', 'like', '%' . $searchTerm . '%')
+                  ->groupBy('id')
+                  ->get(['id', 'course_code', 'title', 'preview_image']);
+          foreach($all_courses as $each_course)
+          {
+              $shortname = strtoupper(substr($each_course->title, 0, 1));
+              $courses[] = array(
+                  'name' => $each_course->title,
+                  'subtitle' => $each_course->course_code,
+                  'src' => ($each_course->preview_image && ImageHelper::file_exists_check('course/'.$each_course->preview_image)) ? AWS_PATH_SHOW."/course/".$each_course->preview_image : Avatar::create($shortname)->toBase64(),
+                  'url'  => route('course.content',$each_course->id)
+              ); 
+          }
+          
+      }
+      $search_data = [
+          "modules" => $modules,
+          "users" => $users,
+          "courses" => $courses
+      ];
+      return response()->json($search_data);
     }
 
 
@@ -1636,30 +1702,25 @@ class AjaxController extends Controller
         return response()->json($course);
     }
 
-    public function getSectionListByCourse(Request $request){
-
-
-        $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
-
-
-
-        $course_id = $request['course_id'];
-        $section = DB::table('adm_trn_course_user as cu');
-        $section = $section->join('adm_mst_section',function($join) use($parentChildAccount){
-            $join->on('cu.section_id','adm_mst_section.section_id');
-            if(!empty($parentChildAccount))
-            {
-                $join->where(function($con) use($parentChildAccount){
-                    $con->whereIn('adm_mst_section.academic_struct_id',$parentChildAccount)
-                    ->orWhereNull('adm_mst_section.academic_struct_id');
-                });
-            }  
-        });
-
-        $section = $section->where('cu.course_id', $course_id);
-        $section = $section->groupBy('adm_mst_section.section_id');
-        $section = $section->pluck('adm_mst_section.name','adm_mst_section.section_id')->all();
-        return response()->json($section);
+    public function getSectionListByCourse(Request $request)
+    {
+      $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+      $course_id = $request['course_id'];
+      $section = DB::table('adm_trn_course_user as cu');
+      $section = $section->join('adm_mst_section',function($join) use($parentChildAccount){
+          $join->on('cu.section_id','adm_mst_section.section_id');
+          if(!empty($parentChildAccount))
+          {
+              $join->where(function($con) use($parentChildAccount){
+                  $con->whereIn('adm_mst_section.academic_struct_id',$parentChildAccount)
+                  ->orWhereNull('adm_mst_section.academic_struct_id');
+              });
+          }  
+      });
+      $section = $section->where('cu.course_id', $course_id);
+      $section = $section->groupBy('adm_mst_section.section_id');
+      $section = $section->pluck('adm_mst_section.name','adm_mst_section.section_id')->all();
+      return response()->json($section);
     }
 
     public function getProgramListByTerm(Request $request)
@@ -1830,6 +1891,32 @@ class AjaxController extends Controller
     //     return response()->json($course);
     // }
 
+    public function getTeacherByCourseId(Request $request)
+    {
+        $course = $request->input('course_id');
+    
+        // Check if user_type is 's'
+        if (Auth::user()->user_type == 's') {
+            $userId = Auth::user()->is_student_view == 'y' ? Auth::user()->student_view_id : Auth::user()->id;
+            $clientId = Auth::user()->client_id;
+    
+            // Query to get the teacher's full names
+            $teachers = DB::table('adm_tran_course_student as acs')
+                ->join('adm_trn_course_user as acu', function($join) {
+                    $join->on('acs.course_id', '=', 'acu.course_id')
+                         ->on('acs.section_id', '=', 'acu.section_id');
+                })
+                ->join('users as u', 'acu.user_id', '=', 'u.id')
+                ->where('acs.user_id', $userId)
+                ->where('acs.course_id', $course)
+                ->where('acu.client_id', $clientId);
+            $teachers = $teachers->pluck('u.full_name', 'u.id');
+    
+        }
+    
+        return response()->json($teachers);
+    }
+
     public function getSectionByCourse_for_search_student(Request $request)
     {
         $course_id = !empty($request['id']) ? $request['id'] : $request['assign_student_course_id'];
@@ -1904,6 +1991,14 @@ class AjaxController extends Controller
 			return \Response::json(['html'=>$formHtml,'success' => $success]);
     }
 
+
+    public function getCourseByTermOrUniversityProgram(Request $request){
+
+        $university_program_id = $request['university_program_id'];
+        $term_id = $request['term_id'];
+        $course = Course::getCourseByTermOrUniversityProgram($university_program_id,$term_id);
+        return response()->json($course);
+    }
     
 } 
 

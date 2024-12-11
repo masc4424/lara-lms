@@ -2,7 +2,7 @@
 					
 <div class="col-md-12">
 	<div class="form-group mb-3 wizerd-input">
-		<label class="form-label" for="detail">{{ __('adminstaticword.Question') }} <span class="text-danger">*</span></label>
+		<h6>{{ __('adminstaticword.Question') }} <span class="text-danger">*</span></h6>
 		<textarea id="editor1" name="question_txt" rows="2" class="form-control text-editor clear_txt" placeholder="" required>@if(isset($question_header->question_txt)) {{$question_header->question_txt}} @endif</textarea>
 	</div>
 </div>
@@ -14,7 +14,7 @@
 			<i class="ti ti-plus me-1"></i>
 			<span class="align-middle">{{__('adminstaticword.Add')}} {{__('adminstaticword.More')}}</span>
 		</button>
-		<button type="button" name="btn_rem" id="rem_qua" class="btn btn-warning btn-sm waves-effect waves-light" data-repeater-create>
+		<button type="button" name="btn_rem" id="rem_qua" class="btn btn-warning btn-sm waves-effect waves-light" data-repeater-create disabled>
 			<i class="ti ti-x me-1"></i>
 			<span class="align-middle">{{__('adminstaticword.remove')}}</span>
 		</button>
@@ -48,7 +48,7 @@
 									@if(isset($question_type_level) && $question_type_level->is_numeric_or_single_word == 'n')
 									<textarea name="option[]" id="editor{{$i+2}}" class="form-control text-editor clear_txt height-34" placeholder="Enter option {{$option_number}}" required>{{$question_array->$option}}</textarea>
 									@else
-									<textarea name="option[]" id="" class="form-control text-editor clear_txt height-34" placeholder="Enter option {{$option_number}}" required>{{$question_array->$option}}</textarea>
+									<textarea name="option[]" class="form-control only-number clear_txt height-34" placeholder="Enter option {{$option_number}}" required>{{$question_array->$option}}</textarea>
 									@endif
 									</div>
 								</td>
@@ -62,7 +62,7 @@
 										@if(isset($question_type_level) && $question_type_level->is_numeric_or_single_word == 'n')
 										<textarea name="option[]" id="editor3" class="form-control text-editor clear_txt height-34" placeholder="Enter option 1" required/></textarea> <!-- editor3 -->
 										@else
-										<textarea name="option[]" id="" class="form-control text-editor clear_txt height-34" placeholder="Enter option 1" required/></textarea>
+										<textarea name="option[]" class="form-control only-number clear_txt height-34" placeholder="Enter option 1" required/></textarea>
 										@endif
 									</div>
 								</td>

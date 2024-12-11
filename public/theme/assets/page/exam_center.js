@@ -368,4 +368,56 @@ $(function () {
       $(element).removeClass('is-invalid');
     }
   });
+
+  $(document).on('click', '.result-reprocess', function(event) {
+    event.preventDefault();
+    var examTitle = $(this).data('title'),
+        examination_id = $(this).data('examination-id'),
+            action = $(this).data('action');
+    Swal.fire({
+      title: 'Are you sure you want to Re Process the result of '+examTitle+' ?',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Yes',
+      cancelButtonText: 'No',
+      customClass: {
+        confirmButton: 'btn btn-primary me-3',
+        cancelButton: 'btn btn-label-secondary'
+      },
+      buttonsStyling: false
+    }).then(function (result) {
+      if (result.value) {
+        $.ajax({
+          headers: {
+          'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+          },
+          type:"POST",
+          url: action,
+          dataType: 'json',
+          success: function(response) {
+            if(response.error) {
+              toastr.error(response.error);
+            } else {
+              loadDT(dt_ajax_table, config);
+              Swal.fire({
+                title: response.success,
+                text:  response.success_details,
+                icon: 'success',
+                customClass: {
+                  confirmButton: 'btn btn-primary'
+                },
+                buttonsStyling: false
+              }); 
+            }
+          },
+          error: function(XMLHttpRequest, textStatus, errorThrown) {
+            toastr.error("Something went wrong! Please try again");
+          }
+        });
+      }
+    });    
+  });
+
+
+
 });

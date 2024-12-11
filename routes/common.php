@@ -461,6 +461,8 @@ use App\Course;
 
         Route::any('/getHierarchTagging', 'AjaxController@getHierarchTagging')->name('ajax.getHierarchTagging');
 
+        Route::any('/getCoWithDesc', 'AjaxController@getCoWithDesc')->name('ajax.getCoWithDesc');
+
         Route::any('/getCourseQuestionType', 'AjaxController@getCourseQuestionType')->name('ajax.getCourseQuestionType');
 
         Route::any('/getCourseStructChildOpt', 'AjaxController@getCourseStructChildOpt')->name('ajax.getCourseStructChildOpt');
@@ -497,6 +499,7 @@ use App\Course;
 
 
         Route::get('/get_teacher_bysection','AjaxController@get_teacher_bysection')->name('ajax.get_teacher_bysection');
+        Route::get('/get_teacher_bysections','AjaxController@get_teacher_bysections')->name('ajax.get_teacher_bysections');
 
 
         Route::get('/get-courselist-by-term','AjaxController@getCourseListByTerm')->name('ajax.getCourseListByTerm');
@@ -510,6 +513,7 @@ use App\Course;
         Route::any('/get-sectionList-by-course','AjaxController@getSectionsListByCourse')->name('ajax.getSectionsListByCourse');
         Route::any('/get-courses-by-program','AjaxController@getCoursesByProgram')->name('ajax.getCoursesByProgram');
         Route::any('/get-teacher-by-course','AjaxController@getTeacherByCourse')->name('ajax.getTeacherByCourse');
+        Route::any('/get-teacher-by-courseId','AjaxController@getTeacherByCourseId')->name('ajax.getTeacherByCourseId');
 
         Route::any('/getUniversityProgramByTerm','AjaxController@getUniversityProgramByTerm')->name('ajax.getUniversityProgramByTerm');
         Route::any('/getUserByRole','AjaxController@getUserByRole')->name('ajax.getUserByRole');
@@ -524,6 +528,8 @@ use App\Course;
         Route::get('/getSemesterTypeSemListByProgram','AjaxController@getSemesterTypeSemListByProgram')->name('ajax.getSemesterTypeSemListByProgram');
 
         Route::get('/getFirstLoginAlert','AjaxController@getFirstLoginAlert')->name('ajax.getFirstLoginAlert');
+
+        Route::any('/getCourseByTermOrUniversityProgram','AjaxController@getCourseByTermOrUniversityProgram')->name('ajax.getCourseByTermOrUniversityProgram');
 
 
         // Route::any('/get-course-by-academic_group_id','AjaxController@getCourseByAcademicGroupId')->name('ajax.getCourseByAcademicGroupId');
@@ -550,9 +556,11 @@ Route::middleware(['is_active', 'auth'])->group(function () {
     Route::any('/resume-exam/{slug}/{id}', 'OnlineExaminationController@resume_exam')->name('myexams.resume_exam');
     Route::any('/reattempt-exam/{slug}/{id}', 'OnlineExaminationController@reattempt_exam')->name('myexams.reattempt_exam');
     Route::post('/save-answer', 'OnlineExaminationController@save_answer')->name('myexams.saveanswer');
+    Route::post('/save-assignment', 'OnlineExaminationController@save_assignment')->name('myexams.saveassignment');
     Route::post('/pause-exam', 'OnlineExaminationController@pause_exam')->name('myexams.pauseexam');
     Route::post('/mark-review', 'OnlineExaminationController@mark_review')->name('myexams.markreview');
     Route::post('/upload-answer-file', 'OnlineExaminationController@save_answer_file')->name('myexams.upload_answer_file');
+    Route::post('/remove-answer-file', 'OnlineExaminationController@remove_answer_file')->name('myexams.remove_answer_file');
     Route::get('/get-proctoring-feedback','OnlineExaminationController@proctoring_feedback')->name('myexams.proctoring_feedback');
     Route::get('/end-exam', 'OnlineExaminationController@end_exam')->name('myexams.end');
 

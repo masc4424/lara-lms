@@ -171,6 +171,8 @@ class ExamPaperAllotmentController extends Controller
 
   public function scheduleDetailsWisePaper(Request $request,$examination_schedule_details_id)
   {
+
+   
     if(!permissionCheck(['exam_setup','All Permission'])){
       return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
     }

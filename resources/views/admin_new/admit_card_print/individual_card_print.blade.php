@@ -21,7 +21,7 @@
        <div class="flex-grow-1 mt-3 mt-sm-1">
           <div class="">
             <div class="user-profile-info">
-              <h4 class="text-center">Adamas Tech School</h4>
+              <h4 class="text-center">Arivoo Dummy University</h4>
 
               <h5 class="text-center">Final Examination 2024</h5>
 

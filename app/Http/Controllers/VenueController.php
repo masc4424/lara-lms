@@ -88,7 +88,7 @@ class VenueController extends Controller
       if(!permissionCheck(['venue_list', 'All Permission'])){
         return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
       }
-      return view(view_admin.'.venue.index');
+      return view(theme_admin.'.venue.index');
     }
   }
 
@@ -223,7 +223,7 @@ class VenueController extends Controller
           $this->data['countries'] = Country::all();
           $this->data['title'] = __('adminstaticword.Add').' '.__('adminstaticword.Venue');
           $this->data['route_list'] = route('venue.index');
-          return view(view_admin.'.venue.add_venue', $this->data);
+          return view(theme_admin.'.venue.add_venue', $this->data);
       }
   }
 
@@ -355,7 +355,7 @@ class VenueController extends Controller
         $this->data['route_list'] = route('venue.index');
         $this->data['is_student'] = false;
         $this->data['required_role'] = false;
-        return view(view_admin.'.venue.edit_venue',$this->data);
+        return view(theme_admin.'.venue.edit_venue',$this->data);
       }
   }
 

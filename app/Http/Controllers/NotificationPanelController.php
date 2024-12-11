@@ -55,7 +55,7 @@ class NotificationPanelController extends Controller
                 }                
 
 
-                $notification = $notification->select('adm_trn_notification_users.is_seen', 'nm.msg_title', 'nm.msg_body', 'adm_trn_notification_users.notification_user_id', 'na.attachment','nm.notification_message_id')
+                $notification = $notification->select('adm_trn_notification_users.is_seen', 'nm.msg_title', 'nm.msg_body', 'adm_trn_notification_users.notification_user_id', 'na.attachment','nm.notification_message_id', 'adm_trn_notification_users.user_id')
                 ->orderBy('nh.created_at', 'desc');//->get();
 
                 
@@ -89,10 +89,7 @@ class NotificationPanelController extends Controller
                             <div class="dropdown-divider"></div>';
                         }
                         if(permissionCheck(['admin_notification_inbox_delete_button', 'All Permission'])){                        
-                            $btn.= '<form class="form-delete" id="form_delete_'.$row->notification_user_id.'" data-title="'.$row->title.'" action="" method="post">
-                            '.csrf_field().'
-                            <button type="submit" class="dropdown-item text-danger">Delete</button>
-                            </form>';
+                            $btn.= '<a href="javascript:;" class="dropdown-item text-danger form-delete"  data-userid="'.$row->user_id.'" data-msgtitle="'.$row->msg_title.'" data-action="'.route('notification.notification_delete',$row->notification_user_id).'">Delete</a>';
                         }
 
                         
@@ -245,7 +242,7 @@ class NotificationPanelController extends Controller
 
                         $email_data['msg_title'] = $request->msg_title;
                         $email_data['msg_body'] = $request->msg_body;
-                        $email_data['filename'] = $filename != '' ? 'notification_file/'.$filename : '';
+                        $email_data['filename'] = $filename != '' ? AWS_PATH_SHOW.'/notification_file/'.$filename : '';
                         $email_data['email_list'] = $email_list;
 
                         $notify_email = Utils::sendNotificationEmail($email_data);
@@ -315,7 +312,8 @@ class NotificationPanelController extends Controller
                             // Send email notification here //
                             $email_data['msg_title'] = $request->msg_title;
                             $email_data['msg_body'] = $request->msg_body;
-                            $email_data['filename'] = $filename != '' ? 'notification_file/'.$filename : '';
+                            //$email_data['filename'] = $filename != '' ? 'notification_file/'.$filename : '';
+                            $email_data['filename'] = $filename != '' ? AWS_PATH_SHOW.'/notification_file/'.$filename : '';
                             $email_data['email_list'] = $email_list;
 
                             $notify_email = Utils::sendNotificationEmail($email_data);
@@ -379,7 +377,8 @@ class NotificationPanelController extends Controller
                                 // Send email notification here //
                                 $email_data['msg_title'] = $request->msg_title;
                                 $email_data['msg_body'] = $request->msg_body;
-                                $email_data['filename'] = $filename != '' ? 'notification_file/'.$filename : '';
+                                //$email_data['filename'] = $filename != '' ? 'notification_file/'.$filename : '';
+                                $email_data['filename'] = $filename != '' ? AWS_PATH_SHOW.'/notification_file/'.$filename : '';
                                 $email_data['email_list'] = $email_list;
 
                                 $notify_email = Utils::sendNotificationEmail($email_data);
@@ -651,9 +650,13 @@ class NotificationPanelController extends Controller
                         $file_path = AWS_PATH_SHOW.'/notification_file/'.$row->attachment;
                     }
                     if (permissionCheck(['admin_notification_attachment_button','All Permission'])) {
-
-                        $btn.= '<a href="'.$file_path.'" target="_blank" class="btn btn-sm btn-icon" data-title="'. __("adminstaticword.Download") .' '. __('adminstaticword.Attachment').'">
-                        <i class="text-primary fa-solid fa-paperclip"></i></a>';
+                        if ($row->attachment != null) {
+                            $btn.= '<a href="'.$file_path.'" target="_blank" class="btn btn-sm btn-icon" data-title="'. __("adminstaticword.Download") .' '. __('adminstaticword.Attachment').'">
+                            <i class="text-primary fa-solid fa-paperclip"></i></a>';
+                        } else {
+                            $btn .= '<a href="javascript:void(0);" class="btn btn-sm btn-icon text-muted" style="cursor: not-allowed;" title="No Attachment">
+                                <i class="fa-solid fa-paperclip"></i></a>';
+                        }
                     }
                     return $btn;
                 })
@@ -717,18 +720,19 @@ class NotificationPanelController extends Controller
     }
   }
 
-  public function notification_delete(Request $request, $notification_message_id)
+  public function notification_delete(Request $request, $notification_user_id)
   {
     if($request->ajax())
     {
         DB::beginTransaction();
         try{
-            $data = NotificationMessages::findOrFail($notification_message_id);
-            $data->is_deleted = 'y';
-            $data->save();
+            $data = NotificationUser::where('notification_user_id',$notification_user_id)
+            ->where('user_id',$request->user_id)
+            ->where('client_id', Auth::user()->client_id)->first();
+            $data->delete();
             DB::commit();
 
-            return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>__('Notification')]), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>$data->msg_title])]);
+            return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>__('Notification')]), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>$request->msgtitle])]);
         }
         catch(Exception $e) {
             DB::rollback();

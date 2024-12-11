@@ -3,7 +3,25 @@
 @section('stylesheets')
 <link rel="stylesheet" href='{{asset(theme."assets/vendor/css/pages/app-calendar.css")}}' />
 @endsection
+<style type="text/css">
+.fc-timeGridWeek-view .fc-event-instructor.fc-sticky,.fc-timeGridDay-view .fc-event-instructor.fc-sticky {
+    display: none;
+}
 
+/*.fc-timeGridWeek-view .fc-event-title,.fc-timeGridDay-view .fc-event-title {
+    display: none;
+}*/
+.fc-event-title.fc-sticky {
+    padding-top: 0px !important;
+}
+a.fc-event.fc-timegrid-event {
+    padding-top: 1px;
+}
+a.btn.btn-primary.btn-xs.waves-effect.waves-light {
+    height: 16px;
+    padding-top: 1px;
+}
+</style>
 @section('body')
 
 @if(Session::has('success'))
@@ -37,6 +55,20 @@
 @endif
 
 <div class="row g-2">
+
+  <div class="col-md-2 mb-3">
+    <div class="form-group">
+      
+      <select id="term_id_1" data-id="term_id" name="term_id" class="form-select select2 filter_data" data-next-id="course_id" data-next-url="{{route('ajax.getCourseByTermOrUniversityProgram')}}" data-allow-clear="true" data-placeholder="{{__('adminstaticword.Term')}}">
+        <option value="">{{__('adminstaticword.Select')}} {{__('adminstaticword.Term')}}</option>
+          @foreach($terms as $term)
+          <option value="{{$term->term_id}}">{{$term->term_name}}</option>
+          @endforeach
+        </select>
+    </div>
+  </div>
+
+
   <div class="col-md-2 mb-3">
     <div class="form-group">
       <select id="course_id" name="course_id" class="form-select select2 filter_data" data-next-id="section" data-next-url="{{route('teacher.section_by_course')}}" data-next-value="" data-allow-clear="true" data-placeholder="Course">

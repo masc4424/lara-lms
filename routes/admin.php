@@ -183,6 +183,12 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
             /*==== Master Setup ===*/
             Route::prefix('master-setup')->group(function (){
                 Route::any('/','MasterSetupController@index')->name('master_setup.index');
+                Route::any('/group/{group_code}','MasterSetupController@group')->name('master_setup.index_group');
+
+                // Route::any('/course','MasterSetupController@index_course')->name('master_setup.index_course');
+                // Route::any('/routine','MasterSetupController@index_routine')->name('master_setup.index_routine');
+                // Route::any('/general','MasterSetupController@index_general')->name('master_setup.index_general');
+
                 Route::any('/create','MasterSetupController@create')->name('master_setup.create');
                 Route::any('/edit/{id}','MasterSetupController@update')->name('master_setup.update');
                 Route::any('/delete/{id}','MasterSetupController@delete')->name('master_setup.delete');
@@ -364,6 +370,9 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
           Route::any('program_details/{id}','StudentController@program_details')->name('student.program_details');
 
           Route::any('/program_details_update/{id}','StudentController@program_details_update')->name('student.program_details_update');
+
+
+          Route::any('assign_student_courses/{id}/{program_student_id}','StudentController@assign_student_courses')->name('student.assign_student_courses');
 
         });
 
@@ -582,6 +591,134 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
                 Route::post('/delete/{exam_xonfig_id?}','TestGuardcentreController@delete')->name('testGuard.tabs.centre.delete');
             });
              Route::get('/exam-paper/{exam_xonfig_id?}','TestGuardExamPaperController@index')->name('testGuard.exam_paper');
+
+            Route::prefix('exam_series')->group(function (){
+                Route::get('/','ExamSeriesController@index')->name('testGuard.exam_series');
+                Route::any('/create','ExamSeriesController@create')->name('testGuard.exam_series.create');
+
+                Route::any('/update/{id}','ExamSeriesController@update')->name('testGuard.exam_series.update');
+                Route::any('/delete/{rapa_schedule_id}','ExamSeriesController@delete')->name('testGuard.exam_series.delete');
+                
+                
+                //Route::get('/assessment','RapaExamController@assessment')->name('testGuard.exam_series.assessment');
+                Route::get('/rapa-assessment/rapa-assessment-generate/{rapa_scdtls_id}','RapaExamController@rapaAssessmentGenerate')->name('testGuard.exam_series.assessment.rapa-assessment-generate');               
+                
+                
+                Route::get('/assessment/{rapa_sc_id}','RapaExamController@assessment')->name('testGuard.exam_series.assessment');
+                
+                Route::any('/assessment/datepicker/{sc_id}/{type}/{is_start}','ExamSeriesController@protfolioSOPDateFrom')->name('testGuard.exam_series.protfolioSOPDateFrom');
+
+                Route::any('/exam-assessment/assesmentModalFrom/{sc_id}/{rapa_type}','ExamSeriesController@assesmentModalFrom')->name('testGuard.exam_series.assesmentModalFrom');
+                
+                Route::any('/assessment/create/{rapa_sc_id}/{rapa_scdetails_id}/{type}','RapaExamController@assessment_create')->name('testGuard.exam_series.assessment.create');
+
+                Route::any('/assessment/template/{rapa_sc_id}/{rapa_scdetails_id}/{type}','RapaExamController@template')->name('testGuard.exam_series.template');
+
+                Route::any('/assessment/edit/{rapa_sc_id}/{rapa_scdetails_id}/{exam_config_id}/{type}','RapaExamController@assessment_edit')->name('testGuard.exam_series.assessment.assessment_edit');
+
+                
+                Route::get('/exam-configuration','RapaExamController@examConfiguationAjax')->name('testGuard.exam_series.examConfiguationAjax');
+
+                Route::any('/assign-questionSelection/{id}/{cofig_dtail_id?}/{type?}','RapaExamController@assignQuestionSelection')->name('testGuard.exam_series.assignQuestionSelection');
+
+                Route::any('/add-questionSelection/{id}','RapaExamController@addQuestionSelection')->name('testGuard.exam_series.addQuestionSelection');
+
+                Route::any('/remove_exam_question/{id}','RapaExamController@removeExamQuestion')->name('testGuard.exam_series.removeExamQuestion');
+                
+                Route::any('/assign_student_list/{id}','OnlineExamStudentListController@assignStudentlist')->name('testGuard.exam_series.assignStudentlist');
+                Route::any('/add_student_list/{id}','OnlineExamStudentListController@addStudentlist')->name('testGuard.exam_series.addStudentlist');
+
+                Route::any('/bulk-assign-student','OnlineExamStudentListController@bulk_upload_by_section')->name('rapa.onlineexam.bulk_upload_by_section');
+                
+                Route::get('/slots/{exam_config_id}','RapaslotController@slot_index')->name('testGuard.exam_series.slots');
+                Route::any('/slots/create/{exam_xonfig_id}','RapaslotController@slot_create')->name('testGuard.exam_series.slots.create'); // exam_config_id replaced with rapa_sc_dtls_id
+
+                Route::any('/slots/update/{slot_id?}', 'RapaslotController@update')->name('testGuard.exam_series.slot.update');
+                Route::post('/slots/delete/{slot_id?}', 'RapaslotController@delete')->name('testGuard.exam_series.slot.delete');
+
+                Route::any('/ropo-slots/addmore', 'RapaslotController@addmore')->name('testGuard.exam_series.slot.addmore');
+                
+                
+                // exam_xonfig_id => sc_dtls_id
+                Route::get('/paper/{exam_xonfig_id}','ExamSeriesController@paper_index')->name('testGuard.exam_series.paper'); 
+                
+                // exam_xonfig_id => sc_dtls_id
+                Route::get('/invigilator/{exam_xonfig_id}','ExamSeriesController@invigilator_list')->name('testGuard.exam_series.invigilator');
+                
+                Route::get('/assign_students','ExamSeriesController@assignStudentExam')->name('testGuard.exam_series.assign_students');
+
+                Route::any('/slot/student/{exam_id}','RapaslotController@student')->name('testGuard.exam_series.slot.student');
+
+                Route::any('/auto_assign_students','ExamSeriesController@autoassignStudentExam')->name('testGuard.exam_series.auto_assign_students');
+
+                Route::get('/assign_invigilator','ExamSeriesController@invigilator_create')->name('testGuard.exam_series.assign_invigilator');
+
+                Route::prefix('exam_reports')->group(function (){
+                    Route::get('/index/{ra_scdtls_id}','OnlineExamReportController@exam_report_index')->name('online_exam.post_exam_reports');
+                    Route::get('/student_exam_report','OnlineExamReportController@student_exam_report')->name('online_exam.post_exam_reports.student_exam_report');
+                    Route::get('/student_exam_report_files','OnlineExamReportController@student_exam_report_files')->name('online_exam.post_exam_reports.student_exam_report_files');
+                });
+
+               
+                Route::prefix('gd_reports')->group(function (){
+                    Route::get('/index/{ra_scdtls_id}','GDReportController@exam_report_index')->name('gd_reports.exam_report_index');
+                    Route::get('/student_exam_report','GDReportController@student_exam_report')->name('gd_reports.student_exam_report');
+                });
+
+                Route::prefix('pi_reports')->group(function (){
+                    Route::get('/index/{ra_scdtls_id}','PIReportController@exam_report_index')->name('pi_reports.exam_report_index');
+                    Route::get('/student_exam_report','PIReportController@student_exam_report')->name('pi_reports.student_exam_report');
+                });
+            });
+
+            Route::prefix('group_discussions')->group(function (){
+                Route::any('/create/{rapa_sc_id}/{rapa_scdetails_id}/{type}','GDController@create')->name('testGuard.gd.create');
+                Route::any('/edit/{rapa_sc_id}/{rapa_scdetails_id}/{exam_config_id}/{type}','GDController@edit')->name('testGuard.gd.edit');
+
+                Route::prefix('rubric')->group(function (){
+                    Route::get('/{rapa_schedule_details_id}','GDController@rubric')->name('testGuard.gd.rubric');
+                    Route::any('/create/{rapa_schedule_details_id}','GDController@rubric_create')->name('testGuard.gd.rubric.create');   
+                    Route::any('/edit/{id}','GDController@rubric_update')->name('testGuard.gd.rubric.update'); 
+                    Route::any('/delete/{id}','GDController@rubric_delete')->name('testGuard.gd.rubric.delete');    
+                });
+
+                Route::get('/student_list','GDController@student_list')->name('testGuard.gd.student_list');
+
+                Route::prefix('panel')->group(function (){
+                    Route::get('/index/{ra_scdtls_id}','GDPanelController@index')->name('testGuard.gd.panel');
+                    Route::any('/create/{ra_scdtls_id}','GDPanelController@create')->name('testGuard.gd.panel_create');
+                    Route::any('/edit/{ra_scdtls_id}/{examination_id}','GDPanelController@editpanel')->name('testGuard.gd.editpanel');
+                    Route::post('/delete/{ra_scdtls_id}/{examination_id}', 'GDPanelController@deletePanel')->name('testGuard.gd.deletepanel');
+                });
+
+                Route::any('/student/{ra_scdtls_id}','GDController@student')->name('testGuard.gd.student');
+
+                Route::any('/edit/{rapa_sc_id}/{rapa_scdetails_id}/{exam_config_id}/{type}','GDController@edit')->name('testGuard.gd.edit');
+            });
+
+            Route::prefix('personal_interview')->group(function (){
+                Route::any('/create/{rapa_sc_id}/{rapa_scdetails_id}/{type}','PersonalInterviewController@create')->name('testGuard.personal_interview.create');
+                Route::any('/edit/{rapa_sc_id}/{rapa_scdetails_id}/{exam_config_id}/{type}','PersonalInterviewController@pi_edit')->name('testGuard.personal_interview.pi_edit');
+
+                Route::prefix('rubric')->group(function (){
+                    Route::get('/{rapa_schedule_details_id}','PersonalInterviewController@rubric')->name('testGuard.pi.rubric');
+                    Route::any('/create/{rapa_schedule_details_id}','PersonalInterviewController@rubric_create')->name('testGuard.pi.rubric.create');   
+                    Route::any('/edit/{id}','PersonalInterviewController@rubric_update')->name('testGuard.pi.rubric.update'); 
+                    Route::any('/delete/{id}','PersonalInterviewController@rubric_delete')->name('testGuard.pi.rubric.delete');    
+                }); 
+                Route::get('/assign_student','PersonalInterviewController@assign_student')->name('testGuard.personal_interview.assign_student');
+                Route::get('/panel/{rapa_schedule_details_id}','PersonalInterviewController@panel')->name('testGuard.personal_interview.panel');
+                Route::any('/add_panel/{ra_scdtls_id}','PersonalInterviewController@addpanel')->name('testGuard.personal_interview.addpanel');
+                Route::any('/edit_panel/{rapa_schedule_details_id}/{examination_id}','PersonalInterviewController@editpanel')->name('testGuard.personal_interview.editpanel');
+                Route::post('/delete_panel/{rapa_schedule_details_id}/{examination_id}', 'PersonalInterviewController@deletePanel')->name('testGuard.personal_interview.deletepanel');
+
+                Route::any('/student/{ra_scdtls_id}','PersonalInterviewController@student')->name('testGuard.personal_interview.student');
+
+                
+
+                Route::any('/edit/{rapa_sc_id}/{rapa_scdetails_id}/{exam_config_id}/{type}','PersonalInterviewController@pi_edit')->name('testGuard.personal_interview.pi_edit');
+
+            });
         });
 
         Route::prefix('exam_setup')->group(function (){
@@ -644,6 +781,11 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
 
             Route::any('/student_reset_exam/{assign_exam_student_id}','ExamSetupController@student_reset_exam')->name('exam_setup.student_reset_exam');
 
+
+            Route::any('/student_reset_exam_form/{assign_exam_student_id}','ExamSetupController@student_reset_exam_form')->name('exam_setup.student_reset_exam_form');
+
+            
+
             Route::any('/getSssignStudentExamAjax/{id}','ExamSetupController@getSssignStudentExamAjax')->name('exam_setup.getSssignStudentExamAjax');
 
             Route::any('/newSssignStudentExamAjax/{id}','ExamSetupController@newSssignStudentExamAjax')->name('exam_setup.newSssignStudentExamAjax');
@@ -676,6 +818,9 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
             });
 
             Route::any('/result-process/{examination_id}','ExamSetupController@resultProcess')->name('exam_setup.resultProcess');
+
+
+            Route::any('/result-re-process/{examination_id}','ExamSetupController@resultReProcess')->name('exam_setup.resultReProcess');
             
             //Route::any('/publish-exam','ExamSetupController@publishExamAjax')->name('exam_setup.publishExam');
             Route::prefix('publish-exam')->group(function (){
@@ -955,6 +1100,7 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
                 Route::any('/update/{id}/{pid}','CoursePageController@update')->name('course.update_page');
                 Route::any('/delete/{pid}','CoursePageController@delete')->name('course.delete_page');
                 Route::post('/change-status','CoursePageController@change_status')->name('course.page_change_status');
+                Route::any('/viewpage/{id}/{course_id}','CoursePageController@viewpage')->name('pages.viewpage');
             });
 
             Route::prefix('announcement')->group(function (){
@@ -1106,6 +1252,10 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
             Route::get('edit/meeting/{meetingid}','ZoomController@edit')->name('zoom.edit');
             Route::post('update/meeting/{meetingid}','ZoomController@updatemeeting')->name('zoom.update');
             Route::get('show/meeting/{meetingid}','ZoomController@show')->name('zoom.show');
+
+            Route::any('/fetch-zoom-meeting-details/{routine_id?}', 'ZoomController@fetchZoomMeetingDetails')->name('admin.zoom.fetchZoomMeetingDetails');
+
+
         });
 
         Route::prefix('announcement')->group(function (){
@@ -1275,6 +1425,8 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
             Route::any('/blukexport/exporturl','BulkImportContoller@getexporturl')->name('blukexport.getexporturl');
 
             Route::any('/blukexport/{slug}/{role?}/{id1?}/{id2?}','BulkImportContoller@export')->name('blukexport.export');
+           
+
             //Route::any('/blukexport/{slug}/{role?}','BulkImportContoller@export')->name('bulkimport.export');
 
             Route::any('/bulk_academic_structure/level/{id}','BulkImportContoller@bulk_level_list')->name('bulk_academic_structure.level.index')->where('id', '[0-9]+');
@@ -1299,6 +1451,10 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
 
 
             Route::any('/blukImportShowimportlogdata/{type}/{id}','BulkImportContoller@showimportlogdata')->name('bulkimport.showimportlogdata');
+
+
+
+            Route::any('/CourseCriteriaList','BulkImportContoller@CourseCriteriaList')->name('bulkimport.CourseCriteriaList');
 
         });
 
@@ -1569,6 +1725,10 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
 
         });
           
+
+        Route::get('/admission_for_program','AdmissionFormController@index')->name('programadmission.index');
+        Route::any('/admission_for_program/view/{program_existing_student_id}', 'AdmissionFormController@view')->name('programadmission.view');
+        Route::post('admission_for_program/delete/{program_existing_student_id}', 'AdmissionFormController@delete')->name('programadmission.delete');
       
 
         Route::get('/schedule_details_wise_paper_list','QuestionPaperPrintController@scheduleDetailsWisePaperList')->name('question_paper_print.schedule_details_wise_paper_list');
@@ -1672,7 +1832,7 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
 
         Route::post('/change-status','NotificationPanelController@change_status')->name('notification.change_status');
 
-        Route::post('/notification_delete/{id}','NotificationPanelController@notification_delete')->name('notification.notification_delete');
+        Route::post('/notification_delete/{notification_user_id}','NotificationPanelController@notification_delete')->name('notification.notification_delete');
 
 
     });
@@ -1684,13 +1844,14 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
         Route::any('/','TermsDetailsController@index')->name('terms_details.index');
         Route::any('/terms_wise_program_details/{id}','TermsDetailsController@terms_wise_program_details')->name('terms_details.terms_wise_program_details');
         Route::any('/course_view_by_program/{program_id}/{term_id}','TermsDetailsController@course_view_by_program')->name('terms_details.course_view_by_program');
+        Route::any('/student_view_by_program/{program_id}/{term_id}','TermsDetailsController@student_view_by_program')->name('terms_details.student_view_by_program');
 
          Route::any('/section_list_by_course/{program_id}/{course_id}','TermsDetailsController@section_list_by_course')->name('terms_details.section_list_by_course');
 
 
-         Route::any('/getStudentsBySection/{id}/{sid}','TermsDetailsController@getStudentsBySection')->name('terms_details.getStudentsBySection');
+         Route::any('/getStudentsBySection/{id}/{sid}/{university_program_id?}','TermsDetailsController@getStudentsBySection')->name('terms_details.getStudentsBySection');
 
-         Route::any('/getStudentsByCourse/{course_id}','TermsDetailsController@getStudentsByCourse')->name('terms_details.getStudentsByCourse');
+         Route::any('/getStudentsByCourse/{course_id}/{program_id?}','TermsDetailsController@getStudentsByCourse')->name('terms_details.getStudentsByCourse');
 
          Route::any('/getTeacherBySection/{id}/{sid}','TermsDetailsController@getTeacherBySection')->name('terms_details.getTeacherBySection');
 
@@ -1699,6 +1860,12 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
     Route::get('/application_course','ApplyCourseController@index')->name('application_course.index');
     Route::get('/application_course/courselist','ApplyCourseController@courselist')->name('application_course.courselist');
 
+
+    Route::any('/chat/user/chatBlockUser','\App\Chatify\Http\Controllers\MessagesController@block_user')->name('chat.block_user');
+
+    Route::any('/chat/user/updateBlockUser/{blocked_user_id}','\App\Chatify\Http\Controllers\MessagesController@update_block_user')->name('chat.update_block_user');
+
+    Route::any('/chat/user/updateBlockUserUnblock/{blocked_user_id}','\App\Chatify\Http\Controllers\MessagesController@unblock_user')->name('chat.unblock_user');
 
 });
 

@@ -15,6 +15,11 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Request as FacadesRequest;
 use Illuminate\Support\Str;
+use App\AcademicStructureUserRoleModel;
+use Illuminate\Support\Facades\Storage;
+use App\ChatBlockUserModel;
+
+
 class MessagesController extends Controller
 {
     protected $perPage = 30;
@@ -43,13 +48,19 @@ class MessagesController extends Controller
      */
     public function index( $id = null)
     {
+
+        $view_folder = Chatify::chat_view_folder();
+
         $messenger_color = Auth::user()->messenger_color;
-        return view('Chatify::pages.app', [
+        return view($view_folder.'.chat.app', [
             'id' => $id ?? 0,
             'messengerColor' => $messenger_color ? $messenger_color : Chatify::getFallbackColor(),
             'dark_mode' => Auth::user()->dark_mode < 1 ? 'light' : 'dark',
+            'title' => 'Chat'
         ]);
     }
+
+
 
 
     /**
@@ -60,12 +71,54 @@ class MessagesController extends Controller
      */
     public function idFetchData(Request $request)
     {
+
+        $account_role = AcademicStructureUserRoleModel::join('roles','roles.id','adm_trn_academic_structure_user_role.role_id');
+          $account_role = $account_role ->join('adm_tran_academic_struct as as', 'as.academic_struct_id', 'adm_trn_academic_structure_user_role.academic_struct_id');
+          $account_role = $account_role->leftJoin('adm_trn_client_role as cr', 'cr.client_role_id', '=', 'roles.client_role_id');
+          $account_role = $account_role->select('cr.role_name','as.name as account_name','adm_trn_academic_structure_user_role.academic_structure_user_role_id as id','adm_trn_academic_structure_user_role.user_id')->where('adm_trn_academic_structure_user_role.user_id', $request['id'])->get();
+
+          //dd($account_role);
+
         $favorite = Chatify::inFavorite($request['id']);
-        $fetch = User::where('id', $request['id'])->first();
+        $fetch = User::where('id', $request['id'])->where('client_id', Auth::user()->client_id)->first();
         if($fetch){
             //$userAvatar = Chatify::getUserWithAvatar($fetch)->avatar;
             $userAvatar = $fetch->user_img;
         }
+
+        $block_user = ChatBlockUserModel::where('blocker_id',Auth::User()->id)
+                                    ->where('blocked_id',$request['id'])->first();
+
+        if(isset($block_user))
+        {
+            $block_user = 'y';
+        }
+        else
+        {   
+            $block_user = 'n';
+        }
+
+        $chat_block_user = ChatBlockUserModel::where('blocker_id', Auth::user()->id)->where('blocked_id', $request['id'])->where('client_id', Auth::user()->client_id)->first();
+
+        if(isset($chat_block_user))
+        {
+            if($chat_block_user->block_type == 'y')
+            {
+                $user_block_by_you = 'y';
+                $reason_for_block = $chat_block_user->reason_for_block;
+            }
+            else
+            {
+                $user_block_by_you = 'n';
+                $reason_for_block = '';
+            }            
+        }
+        else
+        {
+            $user_block_by_you = 'n';
+            $reason_for_block = '';
+        }
+
         return Response::json([
             'firstchar' => substr(strtoupper($fetch->fname), 0, 1),
             'awspath_show' => AWS_PATH_SHOW . '/profile_img/',
@@ -73,6 +126,10 @@ class MessagesController extends Controller
             'fetch' => $fetch ?? null,
             'user_avatar' => $userAvatar ?? '',
             'full_name' => $fetch->full_name,
+            'prifile_type' => $account_role,
+            'user_block_by_you' => $user_block_by_you,
+            'reason_for_block' => $reason_for_block,
+            'block_user' => $block_user
         ]);
     }
 
@@ -123,6 +180,15 @@ class MessagesController extends Controller
                     $attachment_title = $file->getClientOriginalName();
                     // upload attachment and store the new name
                     $attachment = Str::uuid() . "." . $file->extension();
+
+                    $folder = config('chatify.attachments.folder');
+                    $disk = config('chatify.storage_disk_name');
+
+                    if (!Storage::disk($disk)->exists($folder)) {
+                        Storage::disk($disk)->makeDirectory($folder);
+                    }
+
+
                     $file->storeAs(config('chatify.attachments.folder'), $attachment, config('chatify.storage_disk_name'));
                 } else {
                     $error->status = 1;
@@ -175,11 +241,27 @@ class MessagesController extends Controller
         $messages = $query->paginate($request->per_page ?? $this->perPage);
         $totalMessages = $messages->total();
         $lastPage = $messages->lastPage();
+
+
+        $block_user = ChatBlockUserModel::where('blocker_id',Auth::User()->id)
+                                    ->where('blocked_id',$request['id'])->first();
+
+        if(isset($block_user))
+        {
+            $block_user = 'y';
+        }
+        else
+        {   
+            $block_user = 'n';
+        }
+        
+
+
         $response = [
             'total' => $totalMessages,
             'last_page' => $lastPage,
             'last_message_id' => collect($messages->items())->last()->id ?? null,
-            'messages' => '',
+            'messages' => ''
         ];
 
         // if there is no messages yet.
@@ -230,11 +312,19 @@ class MessagesController extends Controller
             $join->on('ch_messages.from_id', '=', 'users.id')
                 ->orOn('ch_messages.to_id', '=', 'users.id');
         })
+        ->leftJoin('adm_tran_chat_block_user as bu', function($join) {
+                    $join->on('bu.blocker_id', '=', 'users.id')
+                         ->where('bu.blocked_id', '=', Auth::user()->id);
+        })
         ->where(function ($q) {
             $q->where('ch_messages.from_id', Auth::user()->id)
             ->orWhere('ch_messages.to_id', Auth::user()->id);
         })
         ->where('users.id','!=',Auth::user()->id)
+        ->where('ch_messages.client_id', Auth::user()->client_id)
+
+        ->whereNull('bu.chat_block_user_id')
+
         ->select('users.*',DB::raw('MAX(ch_messages.created_at) max_created_at'))
         ->orderBy('max_created_at', 'desc')
         ->groupBy('users.id')
@@ -248,7 +338,7 @@ class MessagesController extends Controller
                 $contacts .= Chatify::getContactItem($user);
             }
         } else {
-            $contacts = '<p class="message-hint center-el"><span>Your contact list is empty</span></p>';
+            $contacts = '<p class="message-hint center-el empty-contact-list"><span>Your contact list is empty</span></p>';
         }
 
         return Response::json([
@@ -267,7 +357,7 @@ class MessagesController extends Controller
     public function updateContactItem(Request $request)
     {
         // Get user data
-        $user = User::where('id', $request['user_id'])->first();
+        $user = User::where('id', $request['user_id'])->where('client_id', Auth::user()->client_id)->first();
         if(!$user){
             return Response::json([
                 'message' => 'User not found!',
@@ -308,12 +398,13 @@ class MessagesController extends Controller
      */
     public function getFavorites(Request $request)
     {
+        $view_folder = Chatify::chat_view_folder();
         $favoritesList = null;
         $favorites = Favorite::where('user_id', Auth::user()->id);
         foreach ($favorites->get() as $favorite) {
             // get user data
             $user = User::where('id', $favorite->favorite_id)->first();
-            $favoritesList .= view('Chatify::layouts.favorite', [
+            $favoritesList .= view($view_folder.'.chat.layouts.favorite', [
                 'user' => $user,
             ]);
         }
@@ -334,13 +425,20 @@ class MessagesController extends Controller
      */
     public function search(Request $request)
     {
+        $view_folder = Chatify::chat_view_folder();
         $getRecords = null;
         $input = trim(filter_var($request['input']));
-        $records = User::where('id','!=',Auth::user()->id)
-                    ->where('full_name', 'LIKE', "%{$input}%")
+        $records = User::leftJoin('adm_tran_chat_block_user as bu', function($join) {
+                    $join->on('bu.blocker_id', '=', 'users.id')
+                         ->where('bu.blocked_id', '=', Auth::user()->id);
+                    })
+                    ->where('users.id','!=',Auth::user()->id)
+                    ->where('users.client_id', Auth::user()->client_id)
+                    ->where('users.full_name', 'LIKE', "%{$input}%")
+                    ->whereNull('bu.chat_block_user_id')
                     ->paginate($request->per_page ?? $this->perPage);
         foreach ($records->items() as $record) {
-            $getRecords .= view('Chatify::layouts.listItem', [
+            $getRecords .= view($view_folder.'.chat.layouts.listItem', [
                 'get' => 'search_item',
                 'user' => Chatify::getUserWithAvatar($record),
             ])->render();
@@ -364,12 +462,13 @@ class MessagesController extends Controller
      */
     public function sharedPhotos(Request $request)
     {
+        $view_folder = Chatify::chat_view_folder();
         $shared = Chatify::getSharedPhotos($request['user_id']);
         $sharedPhotos = null;
 
         // shared with its template
         for ($i = 0; $i < count($shared); $i++) {
-            $sharedPhotos .= view('Chatify::layouts.listItem', [
+            $sharedPhotos .= view($view_folder.'.chat.layouts.listItem', [
                 'get' => 'sharedPhoto',
                 'image' => Chatify::getAttachmentUrl($shared[$i]),
             ])->render();
@@ -422,8 +521,8 @@ class MessagesController extends Controller
         // dark mode
         if ($request['dark_mode']) {
             $request['dark_mode'] == "dark"
-                ? User::where('id', Auth::user()->id)->update(['dark_mode' => 1])  // Make Dark
-                : User::where('id', Auth::user()->id)->update(['dark_mode' => 0]); // Make Light
+                ? User::where('id', Auth::user()->id)->where('client_id', Auth::user()->client_id)->update(['dark_mode' => 1])  // Make Dark
+                : User::where('id', Auth::user()->id)->where('client_id', Auth::user()->client_id)->update(['dark_mode' => 0]); // Make Light
         }
 
         // If messenger color selected
@@ -471,6 +570,8 @@ class MessagesController extends Controller
         ], 200);
     }
 
+    
+
     /**
      * Set user's active status
      *
@@ -480,9 +581,142 @@ class MessagesController extends Controller
     public function setActiveStatus(Request $request)
     {
         $activeStatus = $request['status'] > 0 ? 1 : 0;
-        $status = User::where('id', Auth::user()->id)->update(['active_status' => $activeStatus]);
+        $status = User::where('id', Auth::user()->id)->where('client_id', Auth::user()->client_id)->update(['active_status' => $activeStatus]);
         return Response::json([
             'status' => $status,
         ], 200);
     }
+
+
+
+    public function block_user(Request $request)
+    {
+        $this->data['blocked_user_id'] = $request->blocked_user_id;
+
+
+        $block_user = ChatBlockUserModel::where('blocker_id',Auth::User()->id)
+                                    ->where('blocked_id',$request->blocked_user_id)->first();
+
+        $this->data['block_user'] = $block_user;
+
+        if(isset($block_user))
+        {
+            $user_blocked = 'y';
+        }
+        else
+        {
+            $user_blocked = 'n';
+        }
+
+        $formHtml = view(view_admin.'.chat.layouts.formBlockUser', $this->data)->render();
+        return \Response::json(['html'=>$formHtml, 'action'=>route('chat.update_block_user',$request->blocked_user_id), 'user_blocked'=>$user_blocked]);
+    }
+
+    public function update_block_user(Request $request, $blocked_user_id)
+    {        
+        $data = ChatBlockUserModel::where('blocker_id',Auth::User()->id)
+                                    ->where('blocked_id',$blocked_user_id)->first();
+        if(isset($data))
+        {
+            if($request->block_type == 'y')
+            {
+                $data->block_type = $request->block_type;
+                $data->reason_for_block = $request->reason_for_block;
+                $data->save();
+                DB::commit();
+
+                $success = 1;
+                $msg = "Contact blocked update successfully.";
+                $error = 0;
+            }
+            else
+            {
+                $data->delete();
+                DB::commit();
+
+                $success = 1;
+                $msg = "Contact blocked remove successfully.";
+                $error = 0;
+            }
+            return Response::json([
+                'status' => $success ? 1 : 0,
+                'error' => $error ? 1 : 0,
+                'message' => $msg,
+                'block_type' => $request->block_type
+            ], 200);
+        }
+        else
+        {
+            if($request->block_type=='y')
+            {
+                $SaveData=array(
+                'block_type' => $request->block_type,
+                'blocker_id' => Auth::User()->id,
+                'blocked_id' => $blocked_user_id,
+                'reason_for_block' => $request->reason_for_block,
+                'client_id' => Auth::User()->client_id,
+                'created_by' => Auth::User()->id
+                );
+                $isinsert = ChatBlockUserModel::insert($SaveData);
+
+
+                if(isset($isinsert))
+                {
+                    $success = 1;
+                    $msg = "Contact blocked successfully.";
+                    $error = 0;                             
+                }
+                else
+                {
+                    $success = 0;
+                    $msg = "Something went wrong! Please try again";
+                    $error = 1;
+                }
+            }
+            else
+            {
+                $success = 1;
+                $msg = "Contact blocked remove successfully.";
+                $error = 0;
+            }
+            
+
+            return Response::json([
+                'status' => $success ? 1 : 0,
+                'error' => $error ? 1 : 0,
+                'message' => $msg,
+                'block_type' => $request->block_type
+            ], 200);
+        }
+    }
+
+
+    public function unblock_user(Request $request, $blocked_user_id)
+    {
+        $data = ChatBlockUserModel::where('blocker_id',Auth::User()->id)
+                                    ->where('blocked_id',$blocked_user_id)->first();
+        if(isset($data))
+        {       
+            $data->delete();
+            DB::commit();
+
+            $success = 1;
+            $msg = "Unblock successfully.";
+            $error = 0;
+            $reason_for_block = '';
+           
+            return Response::json([
+                'status' => $success ? 1 : 0,
+                'error' => $error ? 1 : 0,
+                'message' => $msg,
+                'reason_for_block' => ''
+            ], 200);
+        }
+    }
+
+
+    
+
+
+    
 }
