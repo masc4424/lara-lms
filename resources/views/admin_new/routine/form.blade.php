@@ -90,8 +90,7 @@
                     @if(old('allow_for_all_sections') == 'y')
                       checked
                     @endif
-                  @else
-                  checked
+                  
                   @endif                  
                   >
                   <label class="form-check-label" for="inlineRadio11">Yes</label>
@@ -103,6 +102,8 @@
                     @if(old('allow_for_all_sections') == 'n')
                       checked
                     @endif
+                  @else
+                  checked
                   @endif 
                   
                   >
@@ -120,8 +121,7 @@
                     @if(old('allow_for_all_sections') == 'y')
                       disabled
                     @endif                 
-                  @else
-                  disabled
+                  
                   @endif 
                 
                 >                
