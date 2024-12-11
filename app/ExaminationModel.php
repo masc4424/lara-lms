@@ -246,7 +246,8 @@ class ExaminationModel extends Model
 		rd.examination_id = $examination_id
 		-- rd.`assign_exam_student_id` = 26
 
-		GROUP BY rd.examination_configuration_details_id,rd.assign_exam_student_id) as t1 on t1.assign_exam_student_id = t2.assign_exam_student_id
+		GROUP BY rd.examination_configuration_details_id,rd.assign_exam_student_id) as t1 on t1.assign_exam_student_id = t2.assign_exam_student_id 
+			AND t2.start_time IS NOT NULL 
 		GROUP BY t1.assign_exam_student_id ORDER BY actual_total_get_marks DESC;");
 
 		$final_result = array();
