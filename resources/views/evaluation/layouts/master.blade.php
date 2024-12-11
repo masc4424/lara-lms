@@ -132,12 +132,10 @@ $client_info = App\ClientModel::getPerInfo();
                     </div>
                     <div class="flex-shrink-0 ms-3 me-3">
                       <div class="avatar">
-                        <img src="{{ Avatar::create(View::getSections()['student_name'])->toBase64() }}" alt class="rounded-circle" />
+                        
                       </div>
                     </div>
-                    <div class="flex-grow-1 align-content-around">
-                      <span class="fw-medium d-block">@yield('student_name')</span>
-                    </div>
+                   
                   </div>
                 </li>
                 <!--/ User -->
