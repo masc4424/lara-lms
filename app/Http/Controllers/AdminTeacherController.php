@@ -376,7 +376,7 @@ class AdminTeacherController extends Controller
        $this->data['academic_structure'] = AcademicStructModel::get_acccount_structure();
        $this->data['availability'] = ['Permanent','Contractual','Remuneration'];
        $this->data['gender_list'] = GenderModel::getClientGender();
-       return view(theme_admin.'.user.form',$this->data);
+       return view(view_admin.'.user.form',$this->data);
      }
      //return view('admin.user.adduser')->with(['cities' => $this->data['cities'], 'states' => $this->data['states'], 'countries' => $this->data['countries'],'role'=> $this->data['role']]);
    }
@@ -529,7 +529,7 @@ class AdminTeacherController extends Controller
       $this->data['availability'] = ['Permanent','Contractual','Remuneration'];
       $this->data['is_edit'] = "y";
       $this->data['gender_list'] = GenderModel::getClientGender();
-      return view(theme_admin.'.user.form',$this->data);
+      return view(view_admin.'.user.form',$this->data);
      }
    }
  
