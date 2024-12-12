@@ -5,7 +5,7 @@ $(function () {
   var dt_ajax_table1 = '.datatables-ajax-1';
   //var dt_ajax_table2 = '.datatables-ajax-2';
   
-  if (dt_ajax_table1.length) {
+  if ($(dt_ajax_table1).length>0) {
     var config1 = {
       url: ajaxUrl,
       language: {
@@ -41,7 +41,7 @@ $(function () {
         style: 'multi'
       }
     };
-     
+    loadDT(dt_ajax_table1, config1);
   }
 
 
@@ -238,36 +238,4 @@ $('.calculate_process').on('change',function(){
       ch += 1;
     });
   }
-});
-
-// validation
-$(function () {
-  $.validator.setDefaults({
-    submitHandler: function () {
-      return true
-    }
-  });
-  $('#validation-form').validate({
-    rules: {
-      name: {
-        required: true,
-      },
-    },
-    messages: {
-      name: {
-        required: "Please enter program title",
-      },
-    },
-    errorElement: 'span',
-    errorPlacement: function (error, element) {
-      error.addClass('invalid-feedback');
-      element.closest('.form-group').append(error);
-    },
-    highlight: function (element, errorClass, validClass) {
-      $(element).addClass('is-invalid');
-    },
-    unhighlight: function (element, errorClass, validClass) {
-      $(element).removeClass('is-invalid');
-    }
-  });
 });
