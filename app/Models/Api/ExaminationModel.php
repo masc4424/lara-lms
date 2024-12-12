@@ -39,12 +39,12 @@ class ExaminationModel extends Model
                               WHEN(asgn_exm.start_time IS NULL AND exm.grace_time IS NULL AND exm.end_at < '".$current_datetime."') THEN 'expired' 
                               WHEN(asgn_exm.start_time IS NULL AND exm.grace_time IS NOT NULL AND DATE_ADD(exm.start_time,INTERVAL exm.grace_time MINUTE) < '".$current_datetime."') THEN 'expired'
                               END AS exam_status");
-      $data = $data->orderBy('exm.start_time', 'ASC');
+      $data = $data->orderBy('exm.start_time', 'DESC');
       $data = $data->groupBy('exm.examination_id');
-      $result['total_record'] = $data->count();
+      $temp_data = $data->get();
+      $result['total_record'] = $temp_data->count();
       $data = $data->limit($limit)->offset(($page - 1) * $limit);
       $result['examLists_org'] = $data->get();
-      //dd($result['examLists']);
       return $result;
     }
     else
