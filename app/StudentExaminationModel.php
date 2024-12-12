@@ -344,7 +344,7 @@ class StudentExaminationModel extends Model
 			$get_max_matching = 0;
 		}
 
-		$sub_sql = 'SELECT mst.name as question_type_name,pc.contain,atq.*,ateq.weightage,ateq.negative_marks,mst.description as question_type_desc,se.examination_configuration_details_id,se.student_examination_id,se.sequence_number,rd.answer_status as student_give_ans_status,se.is_student_answered,ans1,ans2,ans3,ans4,ans5,desc_ans1,desc_ans2,student_remark,'.$get_max_option.' as maxoption, '.$get_max_matching.' as maxmatching ';
+		$sub_sql = 'SELECT mst.name as question_type_name,qtl.is_numeric_or_single_word,pc.contain,atq.*,ateq.weightage,ateq.negative_marks,mst.description as question_type_desc,se.examination_configuration_details_id,se.student_examination_id,se.sequence_number,rd.answer_status as student_give_ans_status,se.is_student_answered,ans1,ans2,ans3,ans4,ans5,desc_ans1,desc_ans2,student_remark,'.$get_max_option.' as maxoption, '.$get_max_matching.' as maxmatching ';
 		$option_number ='option_';
 		$option_id ='option_id_';
 		$is_correct ='is_correct_';
@@ -361,12 +361,19 @@ class StudentExaminationModel extends Model
 			$sub_sql .=', MAX( IF( tmo.sequence_number = '.$i.', tmo.left_option, NULL ) ) AS '.$left_matching.$i;
 			$sub_sql .=', MAX( IF( tmo.sequence_number = '.$i.', tmo.right_option, NULL ) ) AS '.$right_matching.$i;
 		}
-
-		$details_sql = $sub_sql.' '." FROM adm_tran_student_examination as se JOIN adm_tran_examination_question AS ateq on se.examination_configuration_details_id=ateq.examination_configuration_details_id and se.question_id=ateq.question_id
-
-		
-
-		 JOIN adm_tran_question AS atq on se.question_id=atq.question_id LEFT JOIN adm_tran_result_details as rd on rd.question_id = se.question_id and  se.assign_exam_student_id = rd.assign_exam_student_id  JOIN `adm_mst_question_type` AS mst ON atq.question_type_id = mst.question_type_id LEFT JOIN `adm_tran_student_examination_option` as seo on atq.question_id = seo.question_id AND seo.assign_exam_student_id=".$assign_exam_student_id." and seo.student_id=".$student_id."  LEFT JOIN  `adm_tran_question_option` as tqo on seo.question_option_id = tqo.question_option_id AND seo.question_id = tqo.question_id LEFT JOIN `adm_tran_matching_option` as tmo on seo.question_id = tmo.question_id LEFT JOIN adm_tran_paragraph_contain as pc on pc.paragraph_contain_id  = atq.paragraph_contain_id where se.assign_exam_student_id=".$assign_exam_student_id." and se.student_id=".$student_id." GROUP BY se.question_id order by se.sequence_number asc ";
+		$details_sql = $sub_sql.' '." FROM adm_tran_student_examination as se 
+                                  JOIN adm_tran_examination_question AS ateq on se.examination_configuration_details_id=ateq.examination_configuration_details_id and se.question_id=ateq.question_id
+                                  JOIN adm_tran_question AS atq on se.question_id=atq.question_id
+                                  JOIN `adm_mst_question_type` AS mst ON atq.question_type_id = mst.question_type_id
+                                  JOIN `adm_mst_question_type_label` as qtl ON qtl.question_type_label_id = atq.question_type_label_id
+                                  LEFT JOIN adm_tran_result_details as rd on rd.question_id = se.question_id and se.assign_exam_student_id = rd.assign_exam_student_id 
+                                  LEFT JOIN `adm_tran_student_examination_option` as seo on atq.question_id = seo.question_id AND seo.assign_exam_student_id=".$assign_exam_student_id." and seo.student_id=".$student_id."  
+                                  LEFT JOIN  `adm_tran_question_option` as tqo on seo.question_option_id = tqo.question_option_id AND seo.question_id = tqo.question_id 
+                                  LEFT JOIN `adm_tran_matching_option` as tmo on seo.question_id = tmo.question_id 
+                                  LEFT JOIN adm_tran_paragraph_contain as pc on pc.paragraph_contain_id  = atq.paragraph_contain_id 
+                                  where se.assign_exam_student_id=".$assign_exam_student_id." and se.student_id=".$student_id." 
+                                  GROUP BY se.question_id 
+                                  order by se.sequence_number asc ";
 		$examination_questions = DB::select($details_sql);
 
 		//dd($examination_questions);

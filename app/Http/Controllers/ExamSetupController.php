@@ -5971,7 +5971,7 @@ ON
         $join->on('eq.examination_id', '=', 'rd.examination_id')
             ->on('eq.question_id', '=', 'rd.question_id');
     })
-    ->join('adm_tran_student_examination AS se', function ($join) {
+    ->join('adm_tran_student_examination_final AS se', function ($join) {
         $join->on('se.examination_configuration_details_id', '=', 'rd.examination_configuration_details_id')
             ->on('se.assign_exam_student_id', '=', 'rd.assign_exam_student_id')
             ->on('se.question_id', '=', 'rd.question_id');

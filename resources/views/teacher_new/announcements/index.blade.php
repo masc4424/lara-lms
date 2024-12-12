@@ -54,7 +54,7 @@
       <thead>
         <tr>
           <th>{{ __('adminstaticword.Announcement') }} {{ __('adminstaticword.Title') }}</th>
-          <th>{{ __('adminstaticword.SectionsInvolved') }}</th>
+          {{-- <th>{{ __('adminstaticword.SectionsInvolved') }}</th> --}}
           <th>{{ __('adminstaticword.Status') }}</th>
           <th class="text-center">{{ __('adminstaticword.Action') }}</th>
         </tr>
