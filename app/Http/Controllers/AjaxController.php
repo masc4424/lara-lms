@@ -480,7 +480,7 @@ class AjaxController extends Controller
                 if($question_type_level->is_numeric_or_single_word == 'n'){
                     $new_qua .='<td><div class="wizerd-input"><textarea required name="option[]" id="editor'.($i+2).'" class="form-control text-editor clear_txt height-34" placeholder="Enter option '.$i.'"/></textarea></div></td>';
                 } else {
-                    $new_qua .='<td><div class="wizerd-input"><textarea required name="option[]" class="form-control only-number clear_txt height-34" placeholder="Enter option '.$i.'"/></textarea></div></td>';
+                    $new_qua .='<td><div class="wizerd-input"><input name="option[]" id="number'.($i+2).'" type="number" class="form-control clear_txt height-34" step="any" placeholder="Enter option '.$i.'" /></div></td>';
                 }
                 
                 $new_qua .='</tr>';

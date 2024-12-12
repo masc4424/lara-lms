@@ -15,7 +15,7 @@ $(function () {
         {data: 'title', name: 'title', width: '20%'},
         {data: 'created_by', name: 'created_by', width: '15%'},
         {data: 'course_title', name: 'course_title', width: '20%'},        
-        {data: 'section_name', name: 'section_name', width: '20%'},
+        // {data: 'section_name', name: 'section_name', width: '20%'},
       //  {data: 'publish_on', name: 'publish_on', width: '15%'},
       //  {data: 'expires_on', name: 'expires_on', width: '15%'},
         // {data: 'is_active', name: 'is_active', width: '20%'},
@@ -39,7 +39,7 @@ $(function () {
           // }
       //  },
         { 
-          targets: 4, 
+          targets: 3, 
           orderable:  false
         }
       ],

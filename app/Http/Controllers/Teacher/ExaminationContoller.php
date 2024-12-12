@@ -725,12 +725,12 @@ class ExaminationContoller extends Controller
           GROUP BY
               adm_tran_examination.examination_id
           HAVING
-              adm_tran_examination.examination_id = ".$id." 
+              adm_tran_examination.examination_id = '".$id."' 
       ) AS t_s_status
       ON
           t_s_status.examination_id = tc_al.examination_id
       WHERE
-          tc_al.examination_id = ".$id." ;"
+          tc_al.examination_id = '".$id."';"
    
 
             
