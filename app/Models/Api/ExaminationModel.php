@@ -15,7 +15,6 @@ class ExaminationModel extends Model
     $current_datetime = date('Y-m-d H:i:s');
     if($user_type == 's')
     {
-     
       $data =   DB::table('adm_tran_examination as exm')
                           ->join("adm_tran_assign_exam_student as asgn_exm", "asgn_exm.examination_id", "=", "exm.examination_id")
                           ->join("adm_mst_examination_name", "adm_mst_examination_name.examination_name_id", "=", "exm.examination_name_id")
@@ -25,12 +24,10 @@ class ExaminationModel extends Model
                           ->leftjoin('adm_trn_term as t', 't.term_id', 'c.term_id')
                           ->leftJoin('adm_mst_university_program_course as pc','pc.mst_courses_id', 'c.mst_courses_id')
                           ->leftJoin('adm_mst_university_program as up', 'up.university_program_id','pc.university_program_id')
-                          ->where('exm.exam_type', 'e')
+                          ->where('exm.exam_type', '!=', 'e')
                           ->where('asgn_exm.student_id', $user_id);
       $data = $data->selectRaw("exm.examination_id, exm.exam_method,t.term_name, exm.exam_configuration_id, exm.name as exam_name, exm.start_time, exm.have_grace_time, exm.grace_time, exm.end_at, exm.is_fixed_end_time, exm.instruction, exm.result_publish_type, exm.publish_time,c.title as course_name, up.name as program_name,
-        
-
-        asgn_exm.assign_exam_student_id,asgn_exm.start_time as exam_start_time, asgn_exm.is_paused, COALESCE(asgn_exm.time_elapsed,0) as time_elapsed, asgn_exm.end_at as exam_end_at,
+      asgn_exm.assign_exam_student_id,asgn_exm.start_time as exam_start_time, asgn_exm.is_paused, COALESCE(asgn_exm.time_elapsed,0) as time_elapsed, asgn_exm.end_at as exam_end_at,
       IFNULL(exm.duration,TIMESTAMPDIFF(minute, exm.start_time, exm.end_at)) as duration,
       IF(exm.duration, least((exm.duration-COALESCE(asgn_exm.total_time_elapsed,0)), TIMESTAMPDIFF(minute, '".$current_datetime."', exm.end_at)), (TIMESTAMPDIFF(minute, '".$current_datetime."', exm.end_at) - COALESCE(asgn_exm.total_time_elapsed,0))) as duration_pending,
       adm_mst_examination_name.name,exm.exam_type,exm_config.total_marks,exm.result_process_status");

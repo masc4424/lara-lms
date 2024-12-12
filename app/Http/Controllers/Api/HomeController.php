@@ -221,35 +221,28 @@ class HomeController extends BaseController
 			$this->data['numberOfPages'] =  ceil($results['total_record']/$limit);
 			foreach($results['examLists_org'] as $result)
 			{
-
-				//if($result->exam_scheduled_status=='yet_to_start')
-				//{
-					$examTypeName = 'Exam';
-					if($result->exam_type == 'q')
-					{
-						$examTypeName = 'Quiz';
-					}
-					else if($result->exam_type == 'a')
-					{
-						$examTypeName = 'Assignment';
-					}
-					$this->data['examLists'][] = array(
-						"examId" => $result->examination_id,
-						"examStudentAssignedId" => $result->assign_exam_student_id,
-						"examName" => $result->exam_name,
-						"examType" => $result->exam_type,
-						"examTypeName" => $examTypeName,
-						"examStart"		=> $result->start_time,
-						"examEnd"		=> $result->end_at,
-						'examDuration' => $result->duration,
-						'examFullMarks' => $result->total_marks,
-						'examAttendanceStatus' => ($result->exam_start_time ? 'true' : 'false'),
-						'examStatus' => ''
-					);
-					//dd($this->data['examLists']);
-				//}
-
-				//dd(1234);
+        $examTypeName = 'Exam';
+        if($result->exam_type == 'q')
+        {
+          $examTypeName = 'Quiz';
+        }
+        else if($result->exam_type == 'a')
+        {
+          $examTypeName = 'Assignment';
+        }
+        $this->data['examLists'][] = array(
+          "examId" => $result->examination_id,
+          "examStudentAssignedId" => $result->assign_exam_student_id,
+          "examName" => $result->exam_name,
+          "examType" => $result->exam_type,
+          "examTypeName" => $examTypeName,
+          "examStart"		=> $result->start_time,
+          "examEnd"		=> $result->end_at,
+          'examDuration' => $result->duration,
+          'examFullMarks' => $result->total_marks,
+          'examAttendanceStatus' => ($result->exam_start_time ? 'true' : 'false'),
+          'examStatus' => ''
+        );
 			}
 			return $this->sendResponse($this->data,'', 'array');
 		}
