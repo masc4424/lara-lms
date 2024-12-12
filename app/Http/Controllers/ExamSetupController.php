@@ -629,9 +629,6 @@ class ExamSetupController extends Controller
     $this->data['template_list']=ExaminationConfigurationModel::getSelectOption();
     $this->data['exam_name'] = ExaminationNameModel::getClientExaminationName();
     if($request->ajax()) {
-
-
-
       $validator = Validator::make($request->all(), [
         'course_id' => 'required',
         'exam_template_type' => 'required',
@@ -641,9 +638,7 @@ class ExamSetupController extends Controller
         'shuffle_question' => 'required',
         'exam_review_by_student' => 'required',
         'examination_name_id' => 'required',
-        'end_date' => 'required',
       ]);
-
       if($request->has('publish_date') && $request->has('end_date'))
       {
         $publishDate = Carbon::createFromFormat('d-m-Y H:i', $request->input('publish_date'));
