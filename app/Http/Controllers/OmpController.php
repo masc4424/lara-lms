@@ -21,6 +21,7 @@ use App\AcademicGroupModel;
 use App\AcademicStructModel;
 use App\OMPDetailsModel;
 Use App\OMPModel;
+use App\AnnouncementModel;
 use App\Course;
 use App\Terms;
 
@@ -97,7 +98,7 @@ class OmpController extends Controller
         return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
       }
       $this->data['title'] = __('adminstaticword.OMP');
-      return view(view_admin.'.omp.index',$this->data);
+      return view(theme_admin.'.omp.index',$this->data);
     } 
   }
 
@@ -114,6 +115,7 @@ class OmpController extends Controller
         'zoom_account_id' => 'required',
         'zoom_client_id' => 'required',
         'zoom_client_secret' => 'required',
+        'zoom_user_id' => 'required',
       );
       $validator = Validator::make($request->all(),$rule);
       if($validator->fails()) {
@@ -126,6 +128,7 @@ class OmpController extends Controller
           $saveData['zoom_account_id'] = $request->zoom_account_id;
           $saveData['zoom_client_id'] = $request->zoom_client_id;
           $saveData['zoom_client_secret'] = $request->zoom_client_secret;
+          $saveData['zoom_user_id'] = $request->zoom_user_id;
           $saveData['created_by'] = Auth::User()->id;
           $saveData['client_id'] = (int)Auth::User()->client_id;
 
@@ -156,7 +159,7 @@ class OmpController extends Controller
       $this->data['title'] = __('adminstaticword.Add').' '.__('adminstaticword.OMP');
       $this->data['parent_title'] = __('adminstaticword.OMP');
       $this->data['route_list'] = route('omp.index');
-      return view(view_admin.'.omp.form',$this->data);
+      return view(theme_admin.'.omp.form',$this->data);
     }
   }
 
@@ -169,6 +172,7 @@ class OmpController extends Controller
         'zoom_account_id' => 'required',
         'zoom_client_id' => 'required',
         'zoom_client_secret' => 'required',
+        'zoom_user_id' => 'required',
       );
       $validator = Validator::make($request->all(),$rule);
       if($validator->fails()) {
@@ -181,6 +185,7 @@ class OmpController extends Controller
           $saveData['zoom_account_id'] = $request->zoom_account_id;
           $saveData['zoom_client_id'] = $request->zoom_client_id;
           $saveData['zoom_client_secret'] = $request->zoom_client_secret;
+          $saveData['zoom_user_id'] = $request->zoom_user_id;
           $saveData['updated_by'] = Auth::User()->id;
   
           $data = OMPDetailsModel::where('omp_details_id',$id)->update($saveData);
@@ -214,7 +219,7 @@ class OmpController extends Controller
       $this->data['title'] = __('adminstaticword.Edit').' '.__('adminstaticword.OMP');
       $this->data['parent_title'] = __('adminstaticword.OMP');
       $this->data['route_list'] = route('omp.index');
-      return view(view_admin.'.omp.form',$this->data);
+      return view(theme_admin.'.omp.form',$this->data);
     }
   }
 
@@ -229,7 +234,7 @@ class OmpController extends Controller
     $this->data['title'] = __('adminstaticword.Edit').' '.__('adminstaticword.Announcements');
     $this->data['parent_title'] = __('adminstaticword.Announcements');
     $this->data['route_list'] = route('announcement.index');
-    return view(view_admin.'.announcements.view',$this->data);
+    return view(theme_admin.'.announcements.view',$this->data);
   }
 
 
@@ -244,6 +249,10 @@ class OmpController extends Controller
       DB::beginTransaction();
 			try {
 					$data = OMPDetailsModel::findOrFail($id);
+
+          $ompTitle = DB::table('adm_mst_omp')
+                ->where('omp_id', $data->omp_id)
+                ->value('name');
           // Remove if file exist
           $announcement_file = $data->announcement_file;
           if(!empty($announcement_file)){
@@ -253,7 +262,7 @@ class OmpController extends Controller
 					$old_data = $data;
 					$data->delete();
 					DB::commit();
-					return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>__('adminstaticword.OPM')]), 'success_details'=> trans('flash.DeletedSuccessfully')]);
+					return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>__('adminstaticword.OMP')]), 'success_details'=> trans('flash.DeletedSuccessfully', ['title'=>$ompTitle])]);
 			}   
 			catch(Exception $e) {   
 					DB::rollback(); 
