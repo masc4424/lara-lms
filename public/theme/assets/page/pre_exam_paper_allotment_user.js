@@ -1,6 +1,7 @@
 'use strict';
 
 $(function () {
+  var loadFirstTime = 0;
   loadSelect2();
   var dt_ajax_table1 = '.datatables-ajax-1';
   //var dt_ajax_table2 = '.datatables-ajax-2';
@@ -41,7 +42,7 @@ $(function () {
         style: 'multi'
       }
     };
-    loadDT(dt_ajax_table1, config1);
+    //loadDT(dt_ajax_table1, config1);
   }
 
 
@@ -61,12 +62,14 @@ $(function () {
     loadDT(dt_ajax_table1, config1);
   });
 
-
   $('button[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
     var table = $(e.target).data("table")
       var currentTab = $(e.target).data("bs-target");
-      //loadDT(dt_ajax_table1, config1);
       if(currentTab=='#navs-justified-profile') {
+        if(loadFirstTime == 0) {
+          loadDT(dt_ajax_table1, config1);
+          loadFirstTime = 1;
+        }
         btnEnableDisable(currentTab);
       }
   });
