@@ -518,6 +518,7 @@ use Carbon\Carbon;
       var maxFileUploadSize = {{MAX_FILE_UPLOAD_SIZE}};
     </script>
     <script src='{{asset(theme."assets/js/main.js?v=".RELEASE_VERSION)}}'></script>
+    <script src='{{asset(theme."assets/js/custom.js?v=".RELEASE_VERSION)}}'></script>
     <script src='{{asset(theme."assets/vendor/libs/tagify/tagify.min.js")}}'></script>
     @yield('scripts')
   </body>
