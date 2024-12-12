@@ -199,12 +199,7 @@ class RoutineModel extends Model
       {
         $class_event =  DB::table('adm_tran_routine as routine')
                         ->join('adm_tran_routine_header as routine_head','routine.routine_header_id','routine_head.routine_header_id')
-
-
                         ->join('adm_tran_routine_header_section as rhs','rhs.routine_header_id','routine_head.routine_header_id')
-
-
-
                         ->join('courses','routine.course_id','courses.id')
                         ->join('adm_mst_university_program_course as upc','upc.mst_courses_id','courses.mst_courses_id')
                         ->join('adm_mst_university_program as up','up.university_program_id','upc.university_program_id')
@@ -289,8 +284,6 @@ class RoutineModel extends Model
       {
         $class_event =  DB::table('adm_tran_routine as routine')
                         ->join('adm_tran_routine_header as routine_head','routine.routine_header_id','routine_head.routine_header_id')
-                        
-
                         ->join('courses','routine.course_id','courses.id')
                         ->join('adm_mst_university_program_course as upc','upc.mst_courses_id','courses.mst_courses_id')
                         ->join('adm_mst_university_program as up','up.university_program_id','upc.university_program_id')
@@ -357,9 +350,9 @@ class RoutineModel extends Model
       }
       $holiday_event =  DB::table('adm_tran_holy_day_calendar as t1')
                             ->join('adm_mst_holy_day_type as ht','ht.holy_type_id','t1.holy_type_id')
-                            ->join('adm_incr as t2', function($join) {
-                                $join->whereRaw('t2.id <= DATEDIFF(t1.end_day, t1.start_day) + 1');
-                            })
+                            // ->join('adm_incr as t2', function($join) {
+                            //     $join->whereRaw('t2.id <= DATEDIFF(t1.end_day, t1.start_day) + 1');
+                            // })
                             ->where('t1.client_id', $client_id)
                             ->where('t1.is_active', 'y')
                             ->selectRaw("
