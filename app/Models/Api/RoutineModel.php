@@ -256,6 +256,7 @@ class RoutineModel extends Model
                         ->where('courses.term_id',$term_id)
                         ->where('up.university_program_id',$program_id)
                         ->where('courses.program_id', $semester_id)
+                        ->groupBy('e.examination_id')
                         ->selectRaw("
                           e.examination_id as id,
                           'Exam' as eventCategory,
@@ -326,6 +327,7 @@ class RoutineModel extends Model
                         ->where('aet.teacher_id',$user_id)
                         ->where('e.exam_type', 'e')
                         ->where('e.exam_method','on')
+                        ->groupBy('e.examination_id')
                         ->selectRaw("
                           e.examination_id as id,
                           'Exam' as eventCategory,
