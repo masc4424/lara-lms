@@ -595,6 +595,7 @@ use Carbon\Carbon;
     <!-- Main JS -->
     <script>var APP_URL = {!! json_encode(url('/')) !!};</script>
     <script src='{{asset(theme."assets/js/main.js?v=".time())}}'></script>
+    <script src='{{asset(theme."assets/js/custom.js?v=".RELEASE_VERSION)}}'></script>
     @yield('scripts')
   </body>
 </html>
