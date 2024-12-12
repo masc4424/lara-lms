@@ -351,7 +351,7 @@ class ExaminationMarkingController extends Controller
           'examination_id' => $examination_id,
           'exam_configuration_id' => $exam_configuration_id,
           'examination_configuration_details_id' => $question['examination_configuration_details_id'],
-          'student_id' => $assign_exam_student->student_id,
+          'student_id' => $assign_exam_student->student_id ? $assign_exam_student->student_id : 0,
           'question_id' => $question['question_id'],
           'question_type_id' => $question['question_type'],
           'answer_status' => $answer_status,
