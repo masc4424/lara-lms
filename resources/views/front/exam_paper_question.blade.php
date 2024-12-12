@@ -104,14 +104,24 @@
 							</div>
 						</div>
 						@break
-					@case(5)
+          @case(5)
+            @if($question->is_numeric_or_single_word=='n')
 						<div class="row">
 							<div class="col-md-8">
 								<div class="form-group mt-3">
-									<input type="text" class="answer-option form-control input-text" id="answer_option{{$question->sequence_number}}" name="answer_option[{{$question->sequence_number}}]" value="{{$question->ans1}}" placeholder="Write your answer here" autocomplete="off">
+									<input type="text" class="answer-option form-control input-text" id="answer_option{{$sequence_number}}" name="answer_option[{{$sequence_number}}]" value="{{$question->ans1}}" placeholder="Write your answer here" autocomplete="off">
 								</div>
 							</div>
 						</div>
+            @else
+            <div class="row">
+							<div class="col-md-8">
+								<div class="form-group mt-3">
+									<input type="number" class="answer-option form-control input-text" step="any" id="answer_option{{$sequence_number}}" name="answer_option[{{$sequence_number}}]" value="{{$question->ans1}}" placeholder="Write your answer here" autocomplete="off">
+								</div>
+							</div>
+						</div>
+            @endif
 						@break
 					@case(6)
 						<div class="row">
