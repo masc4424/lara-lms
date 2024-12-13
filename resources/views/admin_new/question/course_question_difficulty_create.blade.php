@@ -85,7 +85,7 @@
           <div class="mb-3 col-lg-4 col-xl-4 col-12 mb-0">
             <label class="form-label" for="form-repeater-1-1">{{ __('adminstaticword.Examination')}} :</label>
             <select class="form-select examination select2" name="examination[1]" id="examination_1" data-row="1">
-              <option value="" selected >Select a {{ __('adminstaticword.Examination')}}</option
+              <option value="" selected >Select a {{ __('adminstaticword.Examination')}}</option>
               @foreach($examination_name_list as $key => $value)
               <option value="{{$value->examination_name_id }}">{{$value->name}}</option>
               @endforeach
