@@ -5,6 +5,7 @@ $(function () {
   loadDateTimePickerDisablePreviousDay();
   loadDateTimePicker();
   loadDatePicker();
+  loadDatePickerEnd();
   
   var dt_ajax_table = '.datatables-ajax';
 
