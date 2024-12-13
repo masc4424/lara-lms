@@ -59,6 +59,9 @@ class ProgramController extends Controller
                                     'p2.name as promote_from'
                                   ])
                                 ->groupBy('p1.program_id');
+                                if ($request->input('search.value')) {
+                                $programs = $programs->get();
+                                }
         return DataTables::of($programs)
               ->addIndexColumn()
               ->addColumn('name', function($row){
