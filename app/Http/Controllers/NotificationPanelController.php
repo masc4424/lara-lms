@@ -637,7 +637,7 @@ class NotificationPanelController extends Controller
                         <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                         <div class="dropdown-menu dropdown-menu-end m-0">';                            
                         if (permissionCheck(['admin_notification_delete_button','All Permission'])) {
-                            $btn.= '<form class="form-delete" id="form_delete_'.$row->notification_message_id.'" data-title="'.$row->title.'" action="'.route('notification.notification_delete',$row->notification_message_id).'" method="post">
+                            $btn.= '<form class="form-delete" id="form_delete_'.$row->notification_message_id.'" data-title="'.$row->title.'" action="'.route('notification.notification_sent_delete',$row->notification_message_id).'" method="post">
                             '.csrf_field().'
                             <button type="submit" class="dropdown-item text-danger">Delete</button>
                             </form>';
@@ -729,6 +729,43 @@ class NotificationPanelController extends Controller
             $data = NotificationUser::where('notification_user_id',$notification_user_id)
             ->where('user_id',$request->user_id)
             ->where('client_id', Auth::user()->client_id)->first();
+            $data->delete();
+            DB::commit();
+
+            return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>__('Notification')]), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>$request->msgtitle])]);
+        }
+        catch(Exception $e) {
+            DB::rollback();
+            return back();
+        }
+    }
+  }
+  public function notification_sent_delete(Request $request, $notification_message_id)
+  {
+    if($request->ajax())
+    {
+        DB::beginTransaction();
+        try{
+
+
+            $data_check_sentornot = NotificationMessages::where('notification_message_id',$notification_message_id)
+            ->join('adm_trn_notification_headers as nh', 'nh.notification_header_id', '=', 'adm_trn_notification_messages.notification_header_id')
+            ->where('adm_trn_notification_messages.client_id', Auth::user()->client_id)
+            ->select('nh.is_sent as is_sent')
+            ->first();
+
+
+            if(isset($data_check_sentornot->is_sent) && ($data_check_sentornot->is_sent == 'y')){
+                return response()->json(['status' => 'false', 'error' => 'You cannot delete sent messages.']);
+            }
+
+
+
+            $data = NotificationMessages::where('notification_message_id',$notification_message_id)
+            ->join('adm_trn_notification_headers as nh', 'nh.notification_header_id', '=', 'adm_trn_notification_messages.notification_header_id')
+            ->where('adm_trn_notification_messages.client_id', Auth::user()->client_id)
+            ->where('nh.is_sent', 'n')
+            ->first();
             $data->delete();
             DB::commit();
 
