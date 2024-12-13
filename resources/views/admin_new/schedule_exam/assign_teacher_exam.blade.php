@@ -72,7 +72,7 @@
             <li class="nav-item">
               <button
                 type="button"
-                class="nav-link"
+                class="nav-link active"
                 role="tab"
                 data-bs-toggle="tab"
                 data-bs-target="#navs-justified-home"
@@ -86,7 +86,7 @@
             <li class="nav-item">
               <button
                 type="button"
-                class="nav-link active"
+                class="nav-link"
                 role="tab"
                 data-bs-toggle="tab"
                 data-bs-target="#navs-justified-profile"
@@ -98,7 +98,7 @@
             </li>
           </ul>
           <div class="tab-content px-0">
-            <div class="tab-pane" id="navs-justified-home" role="tabpanel">
+            <div class="tab-pane  fade show active" id="navs-justified-home" role="tabpanel">
               <div class="row">
                 <div class="col-md-12 col-xl-12">
                   <div class="card shadow-none bg-transparent border mb-3">
@@ -183,7 +183,7 @@
               </div>
             </div>
 
-            <div class="tab-pane fade show active" id="navs-justified-profile" role="tabpanel">
+            <div class="tab-pane" id="navs-justified-profile" role="tabpanel">
               <form id="exam_configuration_form" method="post" action="{{route('schedule_exam_setup.assignTeacherExam',$per_info->examination_id)}}">
                 {{csrf_field()}}
                 <div class="row">

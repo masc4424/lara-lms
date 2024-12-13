@@ -986,7 +986,7 @@ class ScheduleExamSetupController extends Controller
           $examConfigurationDetailsData = [
             'examination_configuration_id'=>$this->data['per_info']->examination_configuration_id,
             'group_name'=>!empty($request->input('group_name')[$i])?$request->input('group_name')[$i]:NULL,
-            'course_id'=>!empty($request->input('course_id')[$i])?$request->input('course_id')[$i]:NULL,
+            //'course_id'=>!empty($request->input('course_id')[$i])?$request->input('course_id')[$i]:NULL, // temporay off
             'pass_marks'=>!empty($request->input('pass_marks')[$i])?$request->input('pass_marks')[$i]:NULL,
             'question_marks'=>!empty($request->input('question_marks')[$i])?$request->input('question_marks')[$i]:NULL,
             'negative_marks'=>!empty($request->input('negative_marks')[$i])?$request->input('negative_marks')[$i]:NULL,
