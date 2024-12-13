@@ -134,7 +134,7 @@
             <!-- Start date -->
             <div class="col-md-4 mb-4 form-group">
               <label for="start_on" class="form-label">Start date </label>
-              <div class="input-group datepicker datepicker-disable-future" id="datepickerEnd">
+              <div class="input-group datepicker has-end-datepicker datepicker-disable-future" id="datepickerStart" data-enddatepicker=".end-datepicker">
                 <input type="text" id="start_on" name="start_on" class="form-control" placeholder="" value="{{isset($row) ? date('d-m-Y H:i:s', strtotime($row->start_on)) : ''}}" autocomplete="off" data-input>
                 <span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span>
               </div>
@@ -143,7 +143,7 @@
             <!-- End date -->
             <div class="col-md-4 mb-4 form-group">
               <label for="end_at" class="form-label">End date </label>
-              <div class="input-group datepicker datepicker-disable-future" id="datepickerEnd">
+              <div class="input-group datepicker end-datepicker datepicker-disable-future" id="datepickerEnd">
                 <input type="text" id="end_at" name="end_at" class="form-control" placeholder="" value="{{isset($row) ? date('d-m-Y H:i:s', strtotime($row->end_at)) : ''}}" autocomplete="off" data-input>
                 <span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span>
               </div>
