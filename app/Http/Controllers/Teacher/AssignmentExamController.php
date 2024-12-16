@@ -349,7 +349,7 @@ class AssignmentExamController extends Controller
         {
           Session::flash('success','Result Published');
           Session::flash('success_details','Result Published for '.$examination_details->name);
-          return redirect()->route('teacher.assignments.student_summary',$examination_id);
+          return redirect()->route('teacher.assignments');
         }
     }   
     catch(Exception $e) {   

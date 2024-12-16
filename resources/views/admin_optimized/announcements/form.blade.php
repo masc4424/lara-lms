@@ -1,12 +1,15 @@
-@extends(view_admin.'/layouts.master')
+@extends(theme_admin.'/layouts.master')
 @section('breadcrumbs')
 <li class="breadcrumb-item">
   <a href="{{route('announcement.index')}}"> {{ __('adminstaticword.Announcements')}}</a>
 </li>
 @endsection
 @section('title', $title)
+@section('stylesheets')
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/select2/select2.min.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/flatpickr/flatpickr.min.css")}}' />
+@endsection
 @section('body')
-
 @if ($errors->any())
 <div class="alert alert-danger">
     <strong>Whoops!</strong> There were some problems with your input.<br><br>
@@ -17,7 +20,6 @@
     </ul>
 </div>
 @endif
-
 <div class="row">
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mt-2 mb-4">
@@ -25,7 +27,6 @@
     </div>
   </div>
 </div>
-
 <div class="row">
   <div class="col-12">
     <form id="validation-form" class="g-3" method="post" enctype="multipart/form-data">
@@ -63,22 +64,6 @@
                 </select>
               </div>
             </div>
-       {{--     
-            <div class="col-md-4 col-sm-12 mb-2">
-              <label for="dobBackdrop" class="form-label">{{ __('adminstaticword.SubAccount') }} </label>
-              <div class="form-group">
-                <select id="academic_struct_id" name="academic_struct_id" class="form-select select2" data-allow-clear="true" data-placeholder="All" data-next-id="course_id" data-next-url="{{route('course.by_academic_structure')}}" data-next-value="{{isset($row) ? $row->course_id : ''}}">
-                  <option value="">All</option>
-                  @if(isset($row) && $row->academic_struct_id)
-                  @foreach($academic_structure as $struct)
-                    <option value="{{$struct->academic_struct_id}}" {{($row->academic_struct_id == $struct->academic_struct_id) ? 'selected="selected"' : ''}}>{{$struct->struct_name}}</option>
-                  @endforeach
-                  @endif
-                </select>
-              </div>
-            </div>
-        !--}}
-
           <div class="col-md-4 col-sm-12 mb-3">
             <label class="form-label" for="have_grace_time">{{__('adminstaticword.Term')}} <i class="ti ti-help text-muted ti-xs" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="Searching Parameter Only" data-bs-original-title="Searching Parameter Only" aria-describedby="tooltip587254"></i></label>
             <select id="term_id" data-id="term_id" name="term_id" class="form-select filter_multi select2" data-allow-clear="true" data-placeholder="All {{ __('adminstaticword.Term') }}" data-next-url="{{route('ajax.getCourseByTermOrUniversityProgram')}}" data-allow-clear="true" data-next-id="course_id">
@@ -88,8 +73,7 @@
               @endforeach
             </select>
 				  </div>		
-
-            <div class="col-md-4 col-sm-12 mb-3"> {{-- data-next-url="{{route('announcement.getCourseByProgramNew')}}" --}}
+            <div class="col-md-4 col-sm-12 mb-3"> 
               <div class="form-group">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.Program') }} </label>
                 <select id="university_program_id" name="university_program_id" class="form-select filter_multi select2 select2-hidden-accessible" data-next-url="{{route('ajax.getCourseByTermOrUniversityProgram')}}" data-allow-clear="true" data-next-id="course_id" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Program') }}" >
@@ -102,40 +86,25 @@
                 </select>
               </div>
             </div>
-
-
-
-
             <div class="col-md-4 col-sm-12 mb-3">
               <div class="form-group">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.Course') }} </label>
                 <select id="course_id" name="course_id" class="form-select filter_multi select2 select2-hidden-accessible" data-next-url="{{route('ajax.getSectionListByCourse')}}" data-allow-clear="true" data-next-id="section_id" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Course') }}" data-next-value="{{isset($row) ? $row->section_id : ''}}">
                   <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Course') }}</option>
                   @if(isset($row) && $row->course_id)
-
                     @if(isset($university_program_course) && $university_program_course->isNotEmpty())
                       @foreach($university_program_course as $uni_prog)
                         <option value="{{$uni_prog->course_id}}" {{ (!empty($row->course_id) && $uni_prog->course_id==$row->course_id) ? 'selected' : ''}}>{{$uni_prog->course_name}}</option>
                       @endforeach
-
                     @else
                       @foreach($course_list as $crs)
-
                         <option value="{{$crs->id}}" {{ (!empty($row->course_id) && $crs->id==$row->course_id) ? 'selected' : ''}}>{{$crs->title}}</option>
-
                       @endforeach
-
                     @endif
-
-
                   @endif
                 </select>
               </div>
             </div>
-
-
-
-
             <div class="col-md-4 col-sm-12 mb-3">
               <div class="form-group">
                 <label for="course_code" class="form-label">{{ __('adminstaticword.Section') }} </label>
@@ -172,7 +141,6 @@
             <div class="col-md-4 col-sm-12 mb-3">
               <div class="form-group">
                 <label for="announcement_file" class="form-label">{{ __('adminstaticword.Section') }} {{ __('adminstaticword.File') }}</label>
-
                   @if(isset($row) && $row->announcement_file!="" && App\Helpers\ImageHelper::file_exists_check('announcements/'.$row->announcement_file))
                   @php
                       // Get the base name of the file
@@ -189,15 +157,11 @@
                       // Combine truncated name with the extension
                       $truncatedFilename = $name . '.' . $extension;
                   @endphp
-                  {{-- <a href="{{route('course.announcement_download_pdf_file',$row->announcements_id)}}" class="btn btn-xs btn-primary waves-effect waves-light float-end mb-1" title="Download Attachment" target="_blank">
-                    <i class="ti ti-download"></i>
-                  </a> --}}
                   <a href="{{AWS_PATH_SHOW}}/announcements/{{$row->announcement_file}}" id="downloadLink"  class="btn btn-xs btn-primary waves-effect waves-light float-end mb-1" title="Download Attachment" target="_blank">
                     <i class="ti ti-download"></i>
                   </a>
                   <p class = "float-end me-2 mb-0">{{ $truncatedFilename }}</p>
                   @endif
-
                 <div class="input-group">
                   <input type="file" class="form-control" id="inputGroupFile04" name="announcement_file" aria-describedby="inputGroupFileAddon04" aria-label="Upload">
                 </div>
@@ -220,48 +184,39 @@
           @if(!empty($row)) Save Changes @else Save @endif
         </button>
         @endif
-        
         <a href="{{ $route_list }}" class="btn btn-label-primary waves-effect me-2 mt-3 float-end">{{ __('adminstaticword.cancel') }}</a>
       </div>
     </form>
   </div>
 </div>
-
 @endsection
-
+@section('scriptsLib')
+  <script src='{{asset(theme."assets/vendor/libs/select2/select2.min.js")}}'></script>
+  <script src='{{asset(theme."assets/vendor/libs/ckeditor/ckeditor.js")}}'></script>
+  <script src='{{asset(theme."assets/vendor/libs/flatpickr/flatpickr.min.js")}}'></script>
+@endsection
 @section('scripts')
-<script src='{{asset(theme."assets/page/announcements.js?v=".time())}}'></script>
-
-<script type="text/javascript">
-  $(document).ready(function() {
-    
-    $('#downloadLink').click(function() {
-      var fileUrl = $(this).attr('url'); // Replace this with your file URL
-
-        // Create a temporary link element
-        var link = document.createElement('a');
-        link.href = fileUrl;
-
-        // Set the download attribute and filename
-        link.download = fileUrl.split('/').pop();
-
-        // Override the download attribute with the desired filename
-        link.download = "announcement";
-
-        // Append the link to the document body
-        document.body.appendChild(link);
-
-        // Trigger a click on the link
-        link.click();
-
-        // Remove the link from the document body
-        document.body.removeChild(link);
-
-        // Prevent the default anchor behavior
-        return false;
+  <script src='{{asset(theme."assets/page/announcements.js?v=".RELEASE_VERSION)}}'></script>
+  <script type="text/javascript">
+    $(document).ready(function() {
+      $('#downloadLink').click(function() {
+        var fileUrl = $(this).attr('url'); // Replace this with your file URL
+          // Create a temporary link element
+          var link = document.createElement('a');
+          link.href = fileUrl;
+          // Set the download attribute and filename
+          link.download = fileUrl.split('/').pop();
+          // Override the download attribute with the desired filename
+          link.download = "announcement";
+          // Append the link to the document body
+          document.body.appendChild(link);
+          // Trigger a click on the link
+          link.click();
+          // Remove the link from the document body
+          document.body.removeChild(link);
+          // Prevent the default anchor behavior
+          return false;
+      });
     });
-});
-
-</script>
-
+  </script>
 @endsection

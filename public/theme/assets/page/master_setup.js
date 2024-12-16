@@ -2,14 +2,22 @@
 var header_code = $('.card-datatable.active').data('header'),
     page = $('.card-datatable.active').data('page'),
     ajaxUrl = $('.card-datatable.active').data('ajax-url'),
+    emptyTitle = $('.card-datatable.active').data('empty-title'),
+    emptySubTitle = $('.card-datatable.active').data('empty-subtitle'),
     dt_ajax_table = '.datatables-'+header_code;
 
 //Datatable
 $(function () {
-  if (dt_ajax_table.length>0) {
+  if ($(dt_ajax_table).length>0) {
+    var emptyTableHtml  = '<div class="card-body">';
+        emptyTableHtml += (emptyTitle) ? '<h5 class="card-title">'+emptyTitle+'</h5>' : '';
+        emptyTableHtml += (emptySubTitle) ? '<p class="card-text">'+emptySubTitle+'</p>' : '';
+        emptyTableHtml += $('#add_button_'+header_code).html();
+        emptySubTitle  += '</div>';
     var config = {
       url: ajaxUrl,
       language: {
+        emptyTable: emptyTableHtml,
         searchPlaceholder: "Search "+page.toLowerCase()+" here",
       },
       data: {
@@ -180,8 +188,16 @@ $(function () {
     header_code = $(e.target).data("header");
     dt_ajax_table = '.datatables-'+header_code;
     page = $('.card-datatable[data-header="'+header_code+'"]').data('page');
+    emptyTitle = $('.card-datatable[data-header="'+header_code+'"]').data('empty-title');
+    emptySubTitle = $('.card-datatable[data-header="'+header_code+'"]').data('empty-subtitle');
+    var emptyTableHtml  = '<div class="card-body">';
+        emptyTableHtml += (emptyTitle) ? '<h5 class="card-title">'+emptyTitle+'</h5>' : '';
+        emptyTableHtml += (emptySubTitle) ? '<p class="card-text">'+emptySubTitle+'</p>' : '';
+        emptyTableHtml += $('#add_button_'+header_code).html();
+        emptySubTitle  += '</div>';
     config.url = $('.card-datatable[data-header="'+header_code+'"]').data('ajax-url')
     config.language = {
+      emptyTable: emptyTableHtml,
       searchPlaceholder: "Search "+page.toLowerCase()+" here",
     };
     config.data = {
