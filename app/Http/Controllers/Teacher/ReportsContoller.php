@@ -447,11 +447,21 @@ class ReportsContoller extends Controller
             $class_taken_query = "SELECT COUNT(DISTINCT(sa.routine_id)) as total_class_taken 
                                     FROM `adm_trn_student_attendence` sa
                                     INNER JOIN `adm_tran_routine` r ON r.routine_id = sa.routine_id
+
+                                    LEFT JOIN `adm_tran_routine_header` AS trh
+                                    ON
+                                        trh.routine_header_id = r.routine_header_id
+                                    LEFT JOIN `adm_tran_routine_header_section` AS trhs
+                                    ON
+                                        trhs.routine_header_id = trh.routine_header_id
+
+
+
                                     WHERE 
                                         sa.teacher_id = ".Auth::User()->id." AND r.course_id = ".$request->course_id;
             if($request->section_id)
             {
-                $class_taken_query .= " AND r.section_id = ".$request->section_id;
+                $class_taken_query .= " AND trhs.section_id = ".$request->section_id;
             }
 
             $class_taken = DB::select($class_taken_query);
@@ -469,6 +479,14 @@ class ReportsContoller extends Controller
                         INNER JOIN adm_tran_routine r ON
                             r.routine_id = sa.routine_id
 
+
+                        LEFT JOIN `adm_tran_routine_header` AS trh
+                                    ON
+                                        trh.routine_header_id = r.routine_header_id
+                                    LEFT JOIN `adm_tran_routine_header_section` AS trhs
+                                    ON
+                                        trhs.routine_header_id = trh.routine_header_id
+
                         INNER JOIN users u ON
                                     u.id = sa.student_id and u.user_type = 's'
                         WHERE
@@ -476,7 +494,7 @@ class ReportsContoller extends Controller
 
                     if($request->section_id)
                     {
-                        $low_attendance_query .= " AND r.section_id = ".$request->section_id;
+                        $low_attendance_query .= " AND trhs.section_id = ".$request->section_id;
                     }
 
                     $low_attendance_query .= " GROUP BY sa.student_id HAVING total < 75) as t1 INNER JOIN adm_tran_program_student ps ON
@@ -506,12 +524,23 @@ class ReportsContoller extends Controller
                                     adm_trn_student_attendence sa
                                 INNER JOIN adm_tran_routine r ON
                                     r.routine_id = sa.routine_id
+
+
+                                    LEFT JOIN `adm_tran_routine_header` AS trh
+ON
+    trh.routine_header_id = r.routine_header_id
+LEFT JOIN `adm_tran_routine_header_section` AS trhs
+ON
+    trhs.routine_header_id = trh.routine_header_id
+ 
+
+
                                 INNER JOIN users u ON
                                     u.id = sa.student_id and u.user_type = 's'
                                 WHERE
                                     sa.teacher_id = ".Auth::User()->id." AND r.course_id = ".$request->course_id;
             if($request->section_id) {
-                $report_query   .=  " AND r.section_id = ".$request->section_id;
+                $report_query   .=  " AND trhs.section_id = ".$request->section_id;
             }
 
             $report_query .= " GROUP BY
@@ -1818,9 +1847,21 @@ JOIN adm_trn_course_user as cu on cu.course_id = c.id and cu.user_id = ".Auth::U
 JOIN users AS u 
 ON
     u.id = r.user_id and u.user_type = 's'
+
+
+LEFT JOIN `adm_tran_routine_header` AS trh
+ON
+    trh.routine_header_id = r.routine_header_id
+LEFT JOIN `adm_tran_routine_header_section` AS trhs
+ON
+    trhs.routine_header_id = trh.routine_header_id
+ 
+
+
+    
 JOIN adm_mst_section AS se
 ON
-    se.section_id = r.section_id
+    se.section_id = trhs.section_id
 WHERE r.date = CURDATE() ".$costom_condition." AND r.client_id =".Auth::User()->client_id);
 
 
