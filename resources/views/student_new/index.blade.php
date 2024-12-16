@@ -204,7 +204,12 @@ use Carbon\Carbon;
                       @if(($current_time > $end_time))
                         <span class="text-warning">{{ __('adminstaticword.NoMark') }}</span>
                       @else
-                        <span class="btn btn-primary waves-effect waves-light disabled">{{ __('adminstaticword.JoinNow') }}</span>
+                        @if($value->routine_type == 'on')
+                          <span class="btn btn-primary waves-effect waves-light disabled">{{ __('adminstaticword.JoinNow') }}</span>
+                        @else
+                          <span class="btn btn-secondary waves-effect waves-light disabled">{{ __('adminstaticword.JoinNow') }}</span>
+                        @endif   
+
                       @endif
                       </td>
                     @endif

@@ -69,31 +69,33 @@
               <div class="col-12">
                 <div class="d-flex align-items-md-start align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
                   <h5 class="card-header mt-2">{{$header->name}}</h5>
-                  @if($header->code == 'client_setting' || $header->code =='omp')
-                  @elseif($header->code == 'master_setup_faq')
-                    @if(permissionCheck(['faq_change_sequence_button','All Permission'])) 
-                      <a href="{{route('faq.change_sequence')}}" class="btn btn-primary waves-effect waves-light" data-title="{{ __('adminstaticword.Change') }} {{ __('adminstaticword.Sequence') }}">
-                        <i class="ti ti-arrows-down-up me-1"></i>Change Sequence
+                  <div class="create-button d-none" id="add_button_{{$header->code}}">
+                    @if($header->code == 'client_setting' || $header->code =='omp')
+                    @elseif($header->code == 'master_setup_faq')
+                      @if(permissionCheck(['faq_change_sequence_button','All Permission'])) 
+                        <a href="{{route('faq.change_sequence')}}" class="btn btn-primary waves-effect waves-light" data-title="{{ __('adminstaticword.Change') }} {{ __('adminstaticword.Sequence') }}">
+                          <i class="ti ti-arrows-down-up me-1"></i>Change Sequence
+                        </a>
+                      @endif
+                      <a href="{{route('faq.faq_create')}}" class="btn btn-primary waves-effect waves-light" data-title="{{ __('adminstaticword.New') }} {{$header->name}}">
+                        <i class="ti ti-plus me-1"></i>Question
+                      </a>
+                    @elseif($header->code == 'master_setup_po')
+                    <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open pl-3 ps-3" data-action="{{route('master_setup.create_po')}}" >
+                        <i class="ti ti-plus me-1"></i>PO
+                    </a>
+                    @else
+                      <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('master_setup.create')}}" data-title="{{ __('adminstaticword.New') }} {{$header->name}}">
+                        <i class="ti ti-plus me-1"></i>{{$header->name}}
                       </a>
                     @endif
-                    <a href="{{route('faq.faq_create')}}" class="btn btn-primary waves-effect waves-light" data-title="{{ __('adminstaticword.New') }} {{$header->name}}">
-                      <i class="ti ti-plus me-1"></i>Question
-                    </a>
-                  @elseif($header->code == 'master_setup_po')
-                  <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open pl-3 ps-3" data-action="{{route('master_setup.create_po')}}" >
-                      <i class="ti ti-plus me-1"></i>PO
-                  </a>
-                  @else
-                    <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('master_setup.create')}}" data-title="{{ __('adminstaticword.New') }} {{$header->name}}">
-                      <i class="ti ti-plus me-1"></i>{{$header->name}}
-                    </a>
-                  @endif
+                  </div>
                 </div>
               </div>
             </div>
             <div class="card">
               @if($header->code == 'client_setting')
-                <div class="card-datatable table-responsive @if($code==$header->code) active @endif" data-ajax-url="{{route('client_setting.index')}}" data-header="{{$header->code}}" data-page="{{$header->name}}" style="width:100%">
+                <div class="card-datatable table-responsive @if($code==$header->code) active @endif" data-ajax-url="{{route('client_setting.index')}}" data-header="{{$header->code}}" data-page="{{$header->name}}"  data-empty-title="{{$header->empty_title}}"  data-empty-subtitle="{{$header->empty_subtitle}}" style="width:100%">
                   <table class="datatables-{{$header->code}} table">
                     <thead>
                       <tr>
@@ -106,7 +108,7 @@
                   </table>
                 </div>
               @elseif($header->code == 'master_setup_faq')
-                <div class="card-datatable table-responsive @if($code==$header->code) active @endif" data-ajax-url="{{route('master_setup.index')}}" data-header="{{$header->code}}" data-page="{{$header->name}}">
+                <div class="card-datatable table-responsive @if($code==$header->code) active @endif" data-ajax-url="{{route('master_setup.index')}}" data-header="{{$header->code}}" data-page="{{$header->name}}" data-empty-title="{{$header->empty_title}}"  data-empty-subtitle="{{$header->empty_subtitle}}" style="width:100%">
                   <table class="datatables-{{$header->code}} table">
                     <thead>
                       <tr>
@@ -121,7 +123,7 @@
                   </table>
                 </div>
               @elseif($header->code == 'master_setup_po')
-                <div class="card-datatable table-responsive @if($code==$header->code) active @endif" data-ajax-url="{{route('master_setup.index')}}" data-header="{{$header->code}}" data-page="{{$header->name}}">
+                <div class="card-datatable table-responsive @if($code==$header->code) active @endif" data-ajax-url="{{route('master_setup.index')}}" data-header="{{$header->code}}" data-page="{{$header->name}}" data-empty-title="{{$header->empty_title}}"  data-empty-subtitle="{{$header->empty_subtitle}}" style="width:100%">
                   <table class="datatables-{{$header->code}} table">
                     <thead>
                       <tr>
@@ -134,7 +136,7 @@
                   </table>
                 </div>
               @else
-                <div class="card-datatable table-responsive @if($code==$header->code) active @endif" data-ajax-url="{{route('master_setup.index')}}" data-header="{{$header->code}}" data-page="{{$header->name}}" style="width:100%">
+                <div class="card-datatable table-responsive @if($code==$header->code) active @endif" data-ajax-url="{{route('master_setup.index')}}" data-header="{{$header->code}}" data-page="{{$header->name}}" data-empty-title="{{$header->empty_title}}"  data-empty-subtitle="{{$header->empty_subtitle}}" style="width:100%">
                   <table class="datatables-{{$header->code}} table">
                     <thead>
                       <tr>
