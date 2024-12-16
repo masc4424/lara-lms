@@ -50,7 +50,7 @@ class RoutineController extends Controller
     $this->data['teachers'] = User::getTeacher(Auth::User()->client_id);
     $this->data['courses'] = Course::getClientCourse();
     $this->data['sections'] = SectionModel::getClientSection();
-    return view(view_admin.'.routine.index',$this->data);
+    return view(theme_admin.'.routine.index',$this->data);
 
   }
 
@@ -368,7 +368,7 @@ class RoutineController extends Controller
     $this->data['weekdays'] = ['mon','tue','wed','thu','fri','sat','sun'];
     $this->data['venues'] = VenueModel::all();
     //return view('admin.routine.create',$this->data);
-    return view(view_admin.'.routine.form',$this->data);
+    return view(theme_admin.'.routine.form',$this->data);
   }
 
 
@@ -587,7 +587,7 @@ class RoutineController extends Controller
     $this->data['title'] = __('adminstaticword.OnlineClass');
     $this->data['parent_title'] = __('adminstaticword.Routine');
     $this->data['route_list'] = route('routine.index');
-    return view(view_admin.'.routine.join_online_class',$this->data);  
+    return view(theme_admin.'.routine.join_online_class',$this->data);  
   }
 
   public function routeSchedule(Request $request)
@@ -770,7 +770,7 @@ class RoutineController extends Controller
 
 
         $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
-        return view(view_admin.'.routine.shedule', $this->data);
+        return view(theme_admin.'.routine.shedule', $this->data);
     }      
 
   }

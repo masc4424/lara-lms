@@ -219,7 +219,7 @@ class HomeController extends BaseController
       $examTypes = ['q','a'];
 			$results = ExaminationModel::getExaminations(Auth::user()->id, Auth::user()->user_type, $programId, $semesterId, $termId, $courseId, $examTypes, $page, $limit);
 			$this->data = array();
-			foreach($results['examLists_org'] as $result)
+			foreach($results['examLists'] as $result)
 			{
         if($result->exam_status == 'yet_to_start' || $result->exam_status == 'resume_exam')
         {
@@ -259,7 +259,7 @@ class HomeController extends BaseController
           );
         }
 			}
-			return $this->sendResponse($this->data,'', 'array');
+			return $this->sendResponse($this->data,'', 'object');
 		}
 		catch(Exception $e) {   
 			return $this->sendError('Forbidden', 403);
