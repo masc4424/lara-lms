@@ -1834,6 +1834,8 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
 
         Route::post('/notification_delete/{notification_user_id}','NotificationPanelController@notification_delete')->name('notification.notification_delete');
 
+        Route::post('/notification_sent_delete/{notification_message_id}','NotificationPanelController@notification_sent_delete')->name('notification.notification_sent_delete');
+
 
     });
 
