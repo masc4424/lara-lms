@@ -304,6 +304,9 @@ class AdminController extends Controller
            ->join('adm_mst_program as p','p.program_id','c.program_id')
            ->join('adm_trn_term as t','t.term_id','c.term_id')
 
+
+           ->leftjoin('adm_tran_venue as atv','atv.venue_id','adm_tran_routine.location')
+
            ->join('adm_mst_section as se','se.section_id','rhs.section_id')
            ->join('users as u', 'u.id', 'rh.user_id')
            ->join('adm_tran_course_student as cs',function($join) use ($userId){
@@ -319,7 +322,7 @@ class AdminController extends Controller
             })
 
 
-            ->select('adm_tran_routine.*','c.title','p.name as p_name','t.term_name as t_name','se.name as se_name','sa.attendence_type','rh.location')
+            ->select('adm_tran_routine.*','c.title','p.name as p_name','t.term_name as t_name','se.name as se_name','sa.attendence_type','atv.name as location')
             ->selectRaw("full_name as instructor_full_name")
 
             ->where('t.is_active','y')

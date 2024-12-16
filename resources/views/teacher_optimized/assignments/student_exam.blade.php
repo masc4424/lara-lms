@@ -39,7 +39,7 @@
       <div>
         <form method="post" action="{{route('teacher.assignments.publish_result')}}">
           {{csrf_field()}}
-          <input type="hidden" name="examination_id" value="{{$exam_details->name}}"/>
+          <input type="hidden" name="examination_id" value="{{$exam_details->examination_id}}"/>
           <button type="submit" class="btn btn-success">Publish result</button>
         </form>
       </div>
