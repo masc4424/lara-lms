@@ -6390,7 +6390,7 @@ ON
 
          // DB::statement("update  adm_tran_examination  set result_process_status = 'p' WHERE  examination_id ='".$examination_id."'");
 
-          ExaminationResultDetailsModel::prepare_exam_result($examination_id);
+          ExaminationResultDetailsModel::re_process_prepare_exam_result($examination_id);
 
           DB::commit();
           return \Response::json(['status' => 'true', 'success'=> 'Result Process', 'success_details'=> 'Result reprocess status successfully.']);
