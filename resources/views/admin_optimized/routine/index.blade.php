@@ -15,12 +15,12 @@
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/flatpickr/flatpickr.min.css")}}' />
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/select2/select2.min.css")}}' />
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/css/pages/app-calendar.css")}}' />
-<style>
-  .fc-disabled-day {
-    background: #e4dddd;
-    opacity: .6;
-  }
-</style>
+  <style>
+    .fc-disabled-day {
+      background: #e4dddd;
+      opacity: .6;
+    }
+  </style>
 @endsection
 @section('body')
 @if(Session::has('success'))
