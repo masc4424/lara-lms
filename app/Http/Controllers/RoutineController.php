@@ -605,7 +605,9 @@ class RoutineController extends Controller
       {
         sleep(1);
         $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
-        $shedule_list = RoutineHeaderModel::join('adm_trn_term as t','t.term_id','adm_tran_routine_header.term_id')
+        $shedule_list = RoutineHeaderModel::
+        leftjoin('adm_tran_routine as tr','tr.routine_header_id','adm_tran_routine_header.routine_header_id')
+        ->join('adm_trn_term as t','t.term_id','adm_tran_routine_header.term_id')
                           ->leftJoin('adm_mst_program as p','p.program_id','adm_tran_routine_header.program_id') 
                           ->join('courses as c','c.id','adm_tran_routine_header.course_id')
                           ->join('adm_tran_routine_header_section as rhs','rhs.routine_header_id','adm_tran_routine_header.routine_header_id')
@@ -662,7 +664,9 @@ class RoutineController extends Controller
           $shedule_list = $shedule_list->orderByDesc('adm_tran_routine_header.routine_header_id');
 
          // if ($request->input('search.value')) {              
-            $shedule_list = $shedule_list->groupBY('adm_tran_routine_header.routine_header_id')->get();
+            $shedule_list = $shedule_list->groupBY('adm_tran_routine_header.routine_header_id')
+            ->whereNotNull('tr.routine_header_id')
+            ->get();
          // }
       return DataTables::of($shedule_list)
             ->addIndexColumn()

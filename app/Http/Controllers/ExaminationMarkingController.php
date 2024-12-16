@@ -68,6 +68,8 @@ class ExaminationMarkingController extends Controller
       )
       ->first();
 
+
+
       $question_groups =  DB::table('adm_mst_examination_configuration_details as ecd')
             ->join('adm_tran_examination_question as eq', 'eq.examination_configuration_details_id', '=', 'ecd.examination_configuration_details_id')
             ->join('adm_tran_question as q', 'q.question_id', '=', 'eq.question_id')
@@ -113,6 +115,11 @@ class ExaminationMarkingController extends Controller
         )
         ->get();
     } else {
+
+
+
+
+
       $exam_summary = DB::table(function ($query) use($assignExamStudentId) {
         $query->select(
                 'aes.assign_exam_student_id',
@@ -156,6 +163,9 @@ class ExaminationMarkingController extends Controller
               'ess.full_name AS student_name'
           )
           ->first();
+
+
+          
   
           
           $question_groups = DB::table('adm_mst_examination_configuration_details as ecd')
@@ -351,7 +361,7 @@ class ExaminationMarkingController extends Controller
           'examination_id' => $examination_id,
           'exam_configuration_id' => $exam_configuration_id,
           'examination_configuration_details_id' => $question['examination_configuration_details_id'],
-          'student_id' => $assign_exam_student->student_id,
+          'student_id' => $assign_exam_student->student_id ? $assign_exam_student->student_id : 0,
           'question_id' => $question['question_id'],
           'question_type_id' => $question['question_type'],
           'answer_status' => $answer_status,

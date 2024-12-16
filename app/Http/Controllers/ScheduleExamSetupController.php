@@ -986,7 +986,7 @@ class ScheduleExamSetupController extends Controller
           $examConfigurationDetailsData = [
             'examination_configuration_id'=>$this->data['per_info']->examination_configuration_id,
             'group_name'=>!empty($request->input('group_name')[$i])?$request->input('group_name')[$i]:NULL,
-            'course_id'=>!empty($request->input('course_id')[$i])?$request->input('course_id')[$i]:NULL,
+            //'course_id'=>!empty($request->input('course_id')[$i])?$request->input('course_id')[$i]:NULL, // temporay off
             'pass_marks'=>!empty($request->input('pass_marks')[$i])?$request->input('pass_marks')[$i]:NULL,
             'question_marks'=>!empty($request->input('question_marks')[$i])?$request->input('question_marks')[$i]:NULL,
             'negative_marks'=>!empty($request->input('negative_marks')[$i])?$request->input('negative_marks')[$i]:NULL,
@@ -1928,12 +1928,16 @@ class ScheduleExamSetupController extends Controller
    	if($request->ajax()) {
       $from_role_id = $request->from_role_id;
       $assign_role_id = $request->role_id;
+      $subsql = '';
+      if($assign_role_id) {
+        $subsql = "adm_tran_assign_exam_teacher.role_id = '.$assign_role_id.' AND";
+      }
 
       $result = DB::table('users')
       ->select('users.id','users.fname','users.lname','users.email')
       ->selectRaw("users.id as user_id,concat(users.fname,' ',if(users.mname,users.mname,' '),' ',users.lname) as name,users.email")
       ->Join('model_has_roles', 'model_has_roles.model_id', '=', 'users.id')
-      ->leftJoin(DB::raw('(SELECT * FROM adm_tran_assign_exam_teacher WHERE adm_tran_assign_exam_teacher.role_id = '.$assign_role_id.' AND adm_tran_assign_exam_teacher.examination_id = '.$examination_id.') as t1'), function($join) {
+      ->leftJoin(DB::raw('(SELECT * FROM adm_tran_assign_exam_teacher WHERE '.$subsql.' adm_tran_assign_exam_teacher.examination_id = '.$examination_id.') as t1'), function($join) {
           $join->on('t1.teacher_id', '=', 'users.id');
       })
       ->whereNull('t1.teacher_id')

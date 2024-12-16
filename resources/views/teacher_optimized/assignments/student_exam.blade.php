@@ -29,13 +29,53 @@
 
 <div class="row">
   <div class="col-12">
-    <div class="d-flex align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
+    <div class="d-flex align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-2">
       <div>
         <h5 class="card-header">{{$exam_details->name}}</h5>
-        <p class="text-muted mt-1">{{$exam_details->title}} <i class="ti ti-point-filled fs-6"></i> {{(int)$exam_details->total_marks}} Marks</p>
+        <p class="text-muted mt-1">{{$exam_details->title}} <i class="ti ti-point-filled fs-6"></i> {{(int)$exam_details->total_marks}} Marks <i class="ti ti-point-filled fs-6"></i> Published {{ \Carbon\Carbon::parse($exam_details->start_time)->diffForHumans() }}</p>
       </div>
       <div><span class="badge bg-label-warning">{{$result_details->total_student_result_publish}}/{{$exam_details->total_student}} Marked</span></div>
+      @if($exam_details->result_process_status != 'c' && now() > $exam_details->end_at && $exam_details->total_student_give_exam > 0 && $result_details->total_student_result_publish == $exam_details->total_student_give_exam)
+      <div>
+        <form method="post" action="{{route('teacher.assignments.publish_result')}}">
+          {{csrf_field()}}
+          <input type="hidden" name="examination_id" value="{{$exam_details->name}}"/>
+          <button type="submit" class="btn btn-success">Publish result</button>
+        </form>
+      </div>
+      @else
+      <div><button class="btn btn-secondary"><i class="ti ti-info-circle ti-sm me-1" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="Ummarked assignments found" data-bs-original-title="Ummarked assignments found"></i> Publish result</button></div>
+      @endif
     </div>
+  </div>
+</div>
+
+<div class="row justify-content-center1">
+  <div class="col-md-2 mb-4">
+    <select id="sort_by" name="sort_by" class="form-select select2 search-data" data-allow-clear="true" data-placeholder="Sort By">
+      <option value="">Sort By</option>
+      <option value="name_asc">Name -- A to Z</option>
+      <option value="name_desc">Name -- Z to A</option>
+      <option value="score_asc">Score -- Low to High</option>
+      <option value="score_desc">Score -- High to Low</option>
+    </select>
+  </div>
+  <div class="col-md-2 mb-4">
+    <select id="section" name="section" class="form-select select2 search-data" data-allow-clear="true" data-placeholder="Section (All)">
+      <option value="">Section (All)</option>
+      @foreach($sections as $section)
+      <option value="{{$section->section_id}}">{{$section->name}}</option>
+      @endforeach
+    </select>
+  </div>
+  <div class="col-md-2 mb-4">
+    <select id="status" name="status" class="form-select select2 search-data" data-allow-clear="true" data-placeholder="Status">
+      <option value="">Status</option>
+      <option value="m">Marked</option>
+      <option value="um">Unmarked</option>
+      <option value="im">In Progress</option>
+      <option value="ns">Not Submitted</option>
+    </select>
   </div>
 </div>
 
@@ -63,5 +103,5 @@ var page = "{{__('adminstaticword.Examination')}}",
     ajaxUrl = "{{route('teacher.assignments.student_summary',$id)}}",
     ajaxUpdateStatusUrl = "";
 </script>
-<script src='{{asset(theme."assets/page/teacher/assignment_student.js")}}'></script>
+<script src='{{asset(theme."assets/page/teacher/assignment_student.js?v=".time())}}'></script>
 @endsection

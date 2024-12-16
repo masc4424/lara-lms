@@ -50,7 +50,7 @@ evaluation = new function() {
       $('#validation-form').find('.student-marks').each(function() {
         var scoredMarks = $(this).val();
         var questionMarks = $(this).attr('max');
-        if(scoredMarks>questionMarks) {
+        if(Number(scoredMarks)>Number(questionMarks)) {
           error++;
         }
       })

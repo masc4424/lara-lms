@@ -88,7 +88,7 @@ class HolidayController extends Controller
         return redirect()->back()->withErrors(trans('flash.NoPermission'));
       }
       $this->data['title'] = __('adminstaticword.Holidays');
-      return view(view_admin.'.holiday.index', $this->data);
+      return view(theme_admin.'.holiday.index', $this->data);
     }
   }
 
@@ -142,7 +142,7 @@ class HolidayController extends Controller
     } else {
       $this->data = array();
       $this->data['holiday_type'] = DB::table('adm_mst_holy_day_type')->where('client_id',Auth::User()->client_id)->where('is_active','y')->get();
-      $formHtml = view(view_admin.'.holiday.form', $this->data)->render();
+      $formHtml = view(theme_admin.'.holiday.form', $this->data)->render();
       return \Response::json(['html'=>$formHtml, 'action'=>route('holiday.create')]);
     }
   }
@@ -193,7 +193,7 @@ class HolidayController extends Controller
       $this->data['title'] = __('adminstaticword.Update').' '.__('adminstaticword.Holiday');
       $this->data['holiday_type'] = DB::table('adm_mst_holy_day_type')->where('client_id',Auth::User()->client_id)->where('is_active','y')->get();
       $this->data['row'] = HolyDayCalendar::where('client_id',Auth::user()->client_id)->where('holy_day_calendar_id',$id)->first();
-      $formHtml = view(view_admin.'.holiday.form', $this->data)->render();
+      $formHtml = view(theme_admin.'.holiday.form', $this->data)->render();
       return \Response::json(['html'=>$formHtml, 'action'=>route('holiday.update',$id)]);
 
 

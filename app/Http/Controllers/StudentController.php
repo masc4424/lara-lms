@@ -424,7 +424,7 @@ class StudentController extends Controller
           $academic_struct_id = explode(',', Auth::user()->access_to_academic_struct_id);
           $this->data['academic_structure'] = AcademicStructModel::get_acccount_structure();
         }
-        return view(theme_admin.'.user.form',$this->data);
+        return view(view_admin.'.user.form',$this->data);
         //return view('admin.student.adduser',$this->data);
       }
     }
@@ -711,7 +711,7 @@ class StudentController extends Controller
         $this->data['required_role'] = false;
         $this->data['is_edit'] = "y";
         $this->data['gender_list'] = GenderModel::getClientGender();
-        return view(theme_admin.'.user.form',$this->data);
+        return view(view_admin.'.user.form',$this->data);
         //return view('admin.student.edit',$this->data);
       }
 

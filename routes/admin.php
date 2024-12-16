@@ -268,7 +268,7 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
             
             /*==== Program ===*/
             Route::prefix('program')->group(function (){
-                Route::any('/','UniversityProgramController@index')->name('universityprogram.index');
+                Route::any('/list','UniversityProgramController@index')->name('universityprogram.index');
                 Route::any('/create','UniversityProgramController@create')->name('universityprogram.create');
                 Route::any('/update/{id}','UniversityProgramController@update')->name('universityprogram.update');
                 Route::any('/course/{program_id}','UniversityProgramController@courseList')->name('universityprogram.courseList');
@@ -1833,6 +1833,8 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
         Route::post('/change-status','NotificationPanelController@change_status')->name('notification.change_status');
 
         Route::post('/notification_delete/{notification_user_id}','NotificationPanelController@notification_delete')->name('notification.notification_delete');
+
+        Route::post('/notification_sent_delete/{notification_message_id}','NotificationPanelController@notification_sent_delete')->name('notification.notification_sent_delete');
 
 
     });
