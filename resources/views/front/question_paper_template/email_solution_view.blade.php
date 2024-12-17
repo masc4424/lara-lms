@@ -79,9 +79,25 @@ body {
 			</div>
 		</div>
 		<div class="col-md-3">
-			<div class="my-1">Date : {{$exam_session['exam_date']}}</strong></div>
-			<h6 class="my-1">Full Marks : {{round($examination_info->total_marks)}}</h6>
-			{{--<h6 class="my-1">Score : {{round($marks->get_marks)}}</h6>!--}}
+			<div class="my-1">Date : {{$exam_session['exam_date']}}</div>
+			{{--<h6 class="my-1">Full Marks : {{round($examination_info->total_marks)}}</h6>
+			<h6 class="my-1">Score : {{round($marks->get_marks)}}</h6>!--}}
+			<div>
+					<table cellspacing="0" cellpadding="0" border="0" style="font-size: 10px;">
+						<tr>
+							<td><i class="fa fa-check" style="color: #1da30e;" aria-hidden="true"></i></td>
+							<td>&nbsp;Correct answer</td>
+						</tr>
+						<tr>
+							<td><i class="fa fa-check-circle text-success"></i></td>
+							<td>&nbsp;Correct answer given by the student</td>
+						</tr>
+						<tr>
+							<td><i class="fa fa-times-circle text-danger"></i></td>
+							<td>&nbsp;Wrong answer given by the student</td>
+						</tr>
+					</table>
+				</div>
 		</div>
 	</div>
 
@@ -127,23 +143,7 @@ body {
 		Download PDF
 	</button>
 
-				<div>
-					<table cellspacing="0" cellpadding="0" border="0">
-						<tr>
-							<td colspan="8">&nbsp;</td>
-						</tr>
-						<tr>
-							<td><i class="fa fa-check" style="color: #1da30e;" aria-hidden="true"></i></td>
-							<td>&nbsp;Correct answer</td>
-							<td width="20">&nbsp;</td>
-							<td><i class="fa fa-check-circle text-success"></i></td>
-							<td>&nbsp;Correct answer given by the student</td>
-							<td width="20">&nbsp;</td>
-							<td><i class="fa fa-times-circle text-danger"></i></td>
-							<td>&nbsp;Wrong answer given by the student</td>
-						</tr>
-					</table>
-				</div>
+				
 </div>
     <script src="{{ asset('theme/assets/vendor/libs/jquery/jquery.js') }}"></script>
 
