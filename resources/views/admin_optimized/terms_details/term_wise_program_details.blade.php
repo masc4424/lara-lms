@@ -47,6 +47,21 @@
 </div>
 @php Session::forget('error'); @endphp
 @endif
+
+@php
+$active_cls = "";
+$collapsed = "collapsed";
+$aria_expanded = "false";
+@endphp
+@if(isset($university_program_id) && $university_program_id != '' || isset($department_id) && $department_id != '')
+@php
+$active_cls = "active";
+$collapsed = "";
+$aria_expanded = "true";
+@endphp
+@endif
+
+
 <div class="row">
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
@@ -56,18 +71,21 @@
 </div>
 <div class="row g-2 mb-2">
   <div class="accordion mt-2" id="accordionExample">
-    <div class="card accordion-item">
+    <div class="card accordion-item {{$active_cls}}" 
+    >
       <h2 class="accordion-header" id="headingTwo">
         <button
           type="button"
-          class="accordion-button collapsed"
+          class="accordion-button {{$collapsed}}"
           data-bs-toggle="collapse"
           data-bs-target="#accordionTwo"
-          aria-expanded="true"
+          aria-expanded="{{$aria_expanded}}"
           aria-controls="accordionTwo">
           {{ __('adminstaticword.Advance') }} {{ __('adminstaticword.Search') }}
         </button>
       </h2>
+      <form method="get">
+        
       <div
         id="accordionTwo"
         class="accordion-collapse collapse"
@@ -78,22 +96,33 @@
             <div class="col-md-3 mb-2">
               <select id="department_id" name="department_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="Select Department" style="width:100%">
                 <option value="">Select Department</option>
+                @if(isset($departments) && !empty($departments))
+                @foreach($departments as $department)
+                <option value="{{$department->academic_struct_id}}" @if(isset($department_id) && $department_id != '' && $department_id == $department->academic_struct_id) selected @endif>{{$department->name}}</option>                
+                @endforeach
+                @endif
               </select>
             </div>
             <div class="col-md-3 mb-2">
               <select id="university_program_id" name="university_program_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="Select Program" style="width:100%">
                 <option value="">Select Program</option>
+                @if(isset($programs) && !empty($programs))
+                @foreach($programs as $program)
+                <option value="{{$program->university_program_id}}" @if(isset($university_program_id) && $university_program_id != '' && $university_program_id == $program->university_program_id) selected @endif >{{$program->name}}</option>
+                @endforeach
+                @endif
               </select>
             </div>
           </div>
           <div class="justify-content-center mt-3 text-center">
-            <a href="" class="btn btn-label-primary waves-effect">
+            <a href="{{route('terms_details.terms_wise_program_details', $term_id)}}" class="btn btn-label-primary waves-effect">
               Reset
             </a>
-            <button type="button" name="search" id="search" class="btn btn-primary waves-effect waves-light m-1">{{ __('adminstaticword.Search') }}</button>
+            <button type="submit" name="search" id="search" class="btn btn-primary waves-effect waves-light m-1">{{ __('adminstaticword.Search') }}</button>
           </div>
         </div>
       </div>
+      </form>
     </div>
   </div>
 </div>
@@ -154,6 +183,11 @@
 <script>
   var title = "{{ __('adminstaticword.Program') . ' ' . __('adminstaticword.list') }}";
   var columns = [0,1];
+
+@if(isset($university_program_id) && $university_program_id != '' || isset($department_id) && $department_id != '')
+  $('.accordion-button').trigger('click');
+@endif
+  
 </script>
 <script src='{{asset(theme."assets/page/reports.js?v=".RELEASE_VERSION)}}'></script>
 @endsection

@@ -30,7 +30,7 @@
 							<tr>
 								<th>Sr No.</th>
 								<th>{{__('adminstaticword.option')}}</th>
-								<th>{{__('adminstaticword.is_correct')}}</th>
+								<th>{{__('adminstaticword.action')}}</th>
 							</tr>
 						</thead>
 						<tbody class="table-border-bottom-0">
@@ -51,7 +51,7 @@
 								</td>
 								<td>
 									<div class="wizerd-input">
-										<input class="form-check-input" type="radio" name="is_correct" id="inlineRadio1" value="{{$option_number}}" {{$question_array->$correct == 'on' ? 'checked' : ''}} />
+										<input class="form-check-input" type="radio" name="is_correct" id="inlineRadio1" value="{{$option_number}}" {{$question_array->$correct == 'on' ? 'checked' : ''}} /> Mark as correct
 									</div>
 								</td>
 							</tr>
@@ -66,7 +66,7 @@
 								</td>
 								<td>
 									<div class="wizerd-input">
-										<input class="form-check-input" type="radio" name="is_correct" id="inlineRadio1" value="1"/>
+										<input class="form-check-input" type="radio" name="is_correct" id="inlineRadio1" value="1"/>  Mark as correct
 									</div>
 								</td>
 							</tr>
@@ -78,7 +78,7 @@
 									</div>
 								</td>
 								<td>
-									<input class="form-check-input" type="radio" name="is_correct" id="inlineRadio2" value="2"/>
+									<input class="form-check-input" type="radio" name="is_correct" id="inlineRadio2" value="2"/> Mark as correct
 								</td>
 							</tr>
 							<tr>
@@ -90,7 +90,7 @@
 								</td>
 								<td>
 									<div class="wizerd-input">
-										<input class="form-check-input" type="radio" name="is_correct" id="inlineRadio3" value="3"/>
+										<input class="form-check-input" type="radio" name="is_correct" id="inlineRadio3" value="3"/> Mark as correct
 									</div>
 								</td>
 							</tr>
@@ -103,7 +103,7 @@
 								</td>
 								<td>
 									<div class="wizerd-input">
-										<input class="form-check-input" type="radio" name="is_correct" id="inlineRadio4" value="4"/>
+										<input class="form-check-input" type="radio" name="is_correct" id="inlineRadio4" value="4"/> Mark as correct
 									</div>
 								</td>
 							</tr>
