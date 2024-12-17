@@ -701,7 +701,7 @@ class CourseStructureHelper
     if (preg_match($shortUrlRegex, $url, $matches)) {
         $youtube_id = $matches[count($matches) - 1];
     }
-    if(!$youtube_id) return '';
+    if(!isset($youtube_id)) return '';
     else return 'https://www.youtube.com/embed/' . $youtube_id ;
   }
 
