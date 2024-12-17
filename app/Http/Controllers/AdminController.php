@@ -143,6 +143,10 @@ class AdminController extends Controller
             ->join('adm_mst_program as p','p.program_id','c.program_id')
             ->join('adm_trn_term as t','t.term_id','c.term_id')
             //->join('adm_mst_section as se','se.section_id','adm_tran_routine.section_id')
+
+
+            ->leftjoin('adm_tran_venue as atv','atv.venue_id','adm_tran_routine.location')
+
             ->join('adm_tran_routine_header_section as rhs','rhs.routine_header_id','adm_tran_routine.routine_header_id')
 
             ->join('adm_mst_section as se', function($join){ // Updated (AMIT)
@@ -154,7 +158,7 @@ class AdminController extends Controller
             })
             ->where('adm_tran_routine.date',$todayDate)
             ->where('adm_tran_routine.user_id',Auth::User()->id) // Updated (AVIK)
-            ->select('adm_tran_routine.*','c.title','p.name as p_name','t.term_name as t_name',DB::raw('GROUP_CONCAT( DISTINCT se.name) as se_name'),'sa.student_attendence_id','rh.location')
+            ->select('adm_tran_routine.*','c.title','p.name as p_name','t.term_name as t_name',DB::raw('GROUP_CONCAT( DISTINCT se.name) as se_name'),'sa.student_attendence_id','atv.name as location')
 
             ->where('rh.is_deleted','n')
 

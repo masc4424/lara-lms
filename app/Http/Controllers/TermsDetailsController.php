@@ -56,6 +56,7 @@ class TermsDetailsController extends Controller
 	}
 	public function terms_wise_program_details(Request $request,$term_id)
 	{
+    $this->data['term_id'] = $term_id;
     $term_details = Terms::where(['term_id' => $term_id])->first();
 
 		$programs = UniversityProgramModel::Join('adm_tran_academic_struct as as','as.academic_struct_id','adm_mst_university_program.academic_struct_id')
@@ -81,6 +82,14 @@ class TermsDetailsController extends Controller
           {
             $programs = $programs->where('adm_mst_university_program.is_active',$request->status);
           }
+
+          if($request->department_id){
+            $programs = $programs->where('as.academic_struct_id',$request->department_id);
+          }
+          if($request->university_program_id){
+            $programs = $programs->where('adm_mst_university_program.university_program_id',$request->university_program_id);
+          }
+
           $programs = $programs ->select([
         'adm_mst_university_program.university_program_id',
         'adm_mst_university_program.name',
@@ -100,6 +109,21 @@ class TermsDetailsController extends Controller
              //   }
          $this->data['programs_list'] = $programs;
          $this->data['term_details'] = $term_details;
+
+        $childAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);        
+        $department = AcademicStructModel::where(['academic_type_id' => 2, 'client_id' => Auth::user()->client_id, 'is_active' => 'y']);
+        if(!empty($childAccount))
+        {
+          $department = $department->whereIn('academic_struct_id',$childAccount);
+        }
+
+        $this->data['departments'] = $department->select(['name', 'code','academic_struct_id'])->get();
+        $this->data['programs'] = UniversityProgramModel::getClientProgram();
+        $this->data['university_program_id'] = isset($request->university_program_id) ? $request->university_program_id : '';
+        $this->data['department_id'] = isset($request->department_id) ? $request->department_id : '';
+        
+        
+
 				return view(theme_admin.'.terms_details.term_wise_program_details', $this->data);
 		 
 	}
