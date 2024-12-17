@@ -1,148 +1,192 @@
 BEGIN
- SELECT
-    @total_exam := count(sd.ra_pa_schedule_details_id) 
-FROM
-    adm_tran_rapa_schedule_details as sd
- 
-    JOIN  adm_mst_examination_configuration as ec on ec.rapa_schedule_details_id = sd.ra_pa_schedule_details_id
- 
-    JOIN  adm_tran_examination as e on e.exam_configuration_id = ec.examination_configuration_id
-WHERE
-    sd.ra_pa_schedule_details_id = var_ra_pa_schedule_details_id;
+declare var_end_date date;
+declare var_term_id int;
+declare var_client_id int;
+declare var_assign_teacher_id int;
 
-drop table if exists temp_assign_exam_student;
- 
-create temporary table if not exists temp_assign_exam_student
- 
-as   
- 
-SELECT t1.examination_id
-,t2.student_id 
-,t1.client_id
-,t1.created_by
+INSERT into adm_tran_course_content(media_type_id,
+media_title,
+media_content,
+created_by)
+
+select
+tn.media_type_id,
+tn.media_title,
+tn.media_content,
+tn.created_by
+
+from(
+select 
+t2.media_type_id,
+t1.media_title,
+t1.media_content,
+t1.created_by
+FROM
+(
+SELECT if(ex.exam_type='q','quiz','assignment') as media_code,
+ex.name as media_title,
+ex.examination_id as media_content,
+var_created_by as created_by
+FROM adm_tran_examination as ex WHERE ex.examination_id = var_examination_id
+) as t1 
+JOIN adm_mst_media_type as t2 ON t2.code = t1.media_code) as tn
+left join  adm_tran_course_content as cc on cc.media_content = tn.media_content
+where cc.media_content is null; 
+
+
+
+set @course_content_id = (select course_content_id from adm_tran_course_content order BY course_content_id DESC limit 1);
+
+
+insert into adm_tran_course_structure_content_session(
+    course_structure_id,
+    course_content_id,
+    term_id,
+    created_by
+)
+select
+
+tn.course_structure_id,
+tn.course_content_id,
+tn.term_id,
+tn.created_by
+
 from
 (
-SELECT
- 
-    s.`rapa_schedule_id`
- 
-    ,sd.ra_pa_schedule_details_id
- 
-    ,sd.rpa_ra_type
- 
-    ,sd.rapa_exam_type_id
- 
-    ,ret.name
-    ,ec.examination_configuration_id
-    ,e.examination_id
-    ,if(@sl_=0,@sl_:=1,@sl_:=@sl_+1) as sl
-    ,e.client_id
-    ,e.created_by
- 
-FROM
- 
-    `adm_tran_rapa_schedule` AS s
- 
-    JOIN  adm_tran_rapa_schedule_details as sd on sd.rapa_schedule_id = s.rapa_schedule_id
- 
-    JOIN adm_mst_rapa_exam_type as ret on ret.rapa_exam_type_id = sd.rapa_exam_type_id
- 
-    JOIN  adm_mst_examination_configuration as ec on ec.rapa_schedule_details_id = sd.ra_pa_schedule_details_id
- 
-    JOIN  adm_tran_examination as e on e.exam_configuration_id = ec.examination_configuration_id
-    join (SELECT @sl_ :=0) as v
- 
-WHERE
- 
-    sd.ra_pa_schedule_details_id = var_ra_pa_schedule_details_id
-    ) as t1 
-    JOIN 
-    (
-        SELECT
-        s.`rapa_schedule_id`
-        ,sd.ra_pa_schedule_details_id
-        ,sds.student_id
-        ,if(@sl=0 || @sl> @total_exam-1,@sl:=1,@sl:=@sl+1) as sl
- 
-        FROM
-        `adm_tran_rapa_schedule` AS s
-        JOIN  adm_tran_rapa_schedule_details as sd on sd.rapa_schedule_id = s.rapa_schedule_id
-        JOIN adm_tran_rapa_schedule_details_student as sds on sds.ra_pa_schedule_details_id = sd.ra_pa_schedule_details_id
-        JOIN (SELECT @sl:=0) as v
-        WHERE
-        sd.ra_pa_schedule_details_id = var_ra_pa_schedule_details_id
-    ) as t2 on t2.ra_pa_schedule_details_id = t1.ra_pa_schedule_details_id and t1.sl=t2.sl
-    ORDER by t1.examination_id;
- 
- 
-    /*indexing exam time*/
-    drop table if exists temp_exam_time;
- 
-    create temporary table if not exists temp_exam_time
- 
-    as
- 
-    SELECT
- 
-    sd.ra_pa_schedule_details_id
-    ,e.examination_id
-    ,sdet.rapa_schedule_details_exam_time_id
-    ,if(@exam_id = e.examination_id,@sl:=@sl+1,@sl:=1) as sl
-    ,@exam_id := e.examination_id as _examination_id
- 
-    FROM
-    adm_tran_rapa_schedule_details as sd
-    JOIN  adm_mst_examination_configuration as ec on ec.rapa_schedule_details_id = sd.ra_pa_schedule_details_id
-    JOIN  adm_tran_examination as e on e.exam_configuration_id = ec.examination_configuration_id
-    JOIN adm_tran_rapa_schedule_details_exam_time as sdet ON sdet.examination_id = e.examination_id
-    JOIN (SELECT @sl:=0,@exam_id:=0) as v 
-    WHERE
-    sd.ra_pa_schedule_details_id = var_ra_pa_schedule_details_id;
- 
- 
-    /*Student timing indexing*/
- 
-    drop table if exists temp_sti;
- 
-    create temporary table if not exists temp_sti
- 
-    as
- 
-    
-    select t.examination_id,t.student_id,t.client_id
-    ,t.created_by
-    ,if(@exam_id = t.examination_id && @sl<mt.max_st,@sl:=@sl+1,@sl:=1) as sl
-    ,@exam_id := t.examination_id  as _examination_id
-    from temp_assign_exam_student as t
-    JOIN (select @sl:=0,@exam_id:=0) as v
-    left JOIN(
- 
-    SELECT t1.examination_id,max(t1.sl) as max_st
-    from temp_exam_time as t1 
-    GROUP by t1.examination_id
- 
-    ) as mt on mt.examination_id = t.examination_id;
- 
- 
-    
- 
-   
- 
- 
- 
- 
-    
-    INSERT INTO `adm_tran_assign_exam_student`
-    ( `examination_id`, `student_id`, `client_id`, `created_by`,rapa_schedule_details_exam_time_id)
+select 
+var_lib_id as course_structure_id,
+@course_content_id as course_content_id,
+c.term_id as term_id,
+var_created_by as created_by
+from courses as c WHERE c.id = var_course_id) as tn
+left join adm_tran_course_structure_content_session as cscs on cscs.course_content_id = tn.course_content_id and tn.course_structure_id = cscs.course_structure_id and tn.term_id = cscs.term_id
+where cscs.course_structure_content_session_id is null;
 
-    select t.examination_id,t.student_id,t.client_id
-    ,t.created_by,et.rapa_schedule_details_exam_time_id 
-    from temp_sti as t
-    left JOIN temp_exam_time as et on et.examination_id=t.examination_id 
-        and et.sl = t.sl
-    left JOIN adm_tran_assign_exam_student as es 
-     on t.examination_id = es.examination_id
-     and t.student_id = es.student_id
-     where es.assign_exam_student_id is null;
- 
+
+
+
+
+select end_date into var_end_date from courses as c  join adm_trn_term as tt on tt.term_id = c.term_id where c.id= var_course_id limit 1;
+
+
+update adm_tran_examination
+set start_time = NOW(),
+end_at = var_end_date,
+is_publish='on',
+is_examination_paper_generate='on',
+examination_step_complete = 'on'
+
+  where examination_id = var_examination_id;
+  
+  
+  select u.client_id into var_client_id from users as u   where u.id= var_created_by limit 1;
+
+
+
+INSERT into adm_tran_assign_exam_student(examination_id,
+student_id,
+client_id,
+created_by
+)
+
+select
+
+tn.examination_id,
+tn.student_id,
+tn.client_id,
+tn.created_by
+
+from(
+SELECT
+var_examination_id as examination_id,
+`user_id` as student_id,
+var_client_id as client_id,
+var_created_by as created_by
+
+FROM
+`adm_tran_course_student` AS cs
+WHERE cs.course_id = var_course_id) as tn 
+LEFT JOIN adm_tran_assign_exam_student as aes on aes.student_id =tn.student_id and aes.examination_id = tn.examination_id
+where aes.assign_exam_student_id is null;
+
+
+
+INSERT into adm_tran_assign_exam_teacher(
+examination_id,
+teacher_id,
+client_id,
+created_by
+)
+
+select
+
+tn.examination_id,
+tn.user_id,
+tn.client_id,
+tn.created_by 
+
+from
+(
+
+SELECT
+var_examination_id as examination_id,
+cu.user_id,
+var_client_id as client_id,
+var_created_by as created_by 
+FROM
+`adm_trn_course_user` AS cu
+join adm_tran_examination as e on 1=1
+
+
+WHERE
+cu.course_id = var_course_id
+and e.exam_type = 'a'
+and e.examination_id  = var_examination_id) as tn 
+LEFT JOIN adm_tran_assign_exam_teacher as aet on aet.teacher_id = tn.user_id and aet.examination_id = tn.examination_id
+where aet.assign_exam_teacher_id is null
+;
+
+
+
+select cu.assign_exam_teacher_id into var_assign_teacher_id from adm_tran_assign_exam_teacher as cu   where cu.examination_id = var_examination_id limit 1;
+
+
+INSERT into adm_tran_assign_exam_teacher_student(
+    examination_id,
+    assign_exam_teacher__id,
+    assign_exam_student_id,
+    client_id,
+    created_by
+
+    )
+
+select 
+
+    tn.examination_id,
+    tn.assign_exam_teacher__id,
+    tn.assign_exam_student_id,
+    tn.client_id,
+    tn.assign_exam_teacher__id as created_by
+
+from(    
+SELECT
+    var_examination_id as examination_id,
+    var_assign_teacher_id as assign_exam_teacher__id,
+    aes.assign_exam_student_id,
+    var_client_id as client_id
+
+    
+FROM
+    adm_tran_assign_exam_student AS aes
+    JOIN adm_tran_examination as e on aes.examination_id = e.examination_id AND e.exam_type = 'a'
+    
+WHERE
+    aes.examination_id =var_examination_id) as tn
+
+    LEFT JOIN adm_tran_assign_exam_teacher_student as ets on ets.examination_id = tn.examination_id 
+     and  ets.assign_exam_student_id = tn.assign_exam_student_id
+
+    where ets.assign_exam_teacher_student_id is null
+    ;
+
 END

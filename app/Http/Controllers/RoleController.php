@@ -101,7 +101,7 @@ class RoleController extends Controller
       if(!permissionCheck(['role_list','All Permission'])) {
         return redirect()->back()->withErrors(trans('flash.NoPermission'));
       }
-      return view(view_admin.'.role.index');
+      return view(theme_admin.'.role.index');
     }      
   }
 
@@ -304,7 +304,7 @@ class RoleController extends Controller
                                           ->selectRaw("if (roles.system_create = 'y',CONCAT(roles.name),cr.role_name) as role_name")
                                           ->orderBy('roles.system_create','asc')->orderBy('cr.client_role_id','desc')
                                           ->get();
-        $formHtml = view(view_admin.'.role.form_popup',$this->data)->render();
+        $formHtml = view(theme_admin.'.role.form_popup',$this->data)->render();
         return \Response::json(['html'=>$formHtml, 'action'=>route('role.create')]);
     }
   }
@@ -386,7 +386,7 @@ class RoleController extends Controller
 
 
  
-    return view(view_admin.'.role.form', $this->data);
+    return view(theme_admin.'.role.form', $this->data);
     //return view('admin.role.edit',$this->data);
   }
 

@@ -12,6 +12,9 @@
 <hr class="mt-2" />
 <div class="term1-repeater" id="dynamic_course_mapping">
   <div data-repeater-list="group-a" class="box-custom">
+    <div class="col-12 text-warning">
+  Course Mapping :
+</div>
     <div data-repeater-item>
 
       <div class="row">
@@ -82,7 +85,7 @@
           <div class="mb-3 col-lg-4 col-xl-4 col-12 mb-0">
             <label class="form-label" for="form-repeater-1-1">{{ __('adminstaticword.Examination')}} :</label>
             <select class="form-select examination select2" name="examination[1]" id="examination_1" data-row="1">
-              <option value="" selected >Select a {{ __('adminstaticword.Examination')}}</option
+              <option value="" selected >Select a {{ __('adminstaticword.Examination')}}</option>
               @foreach($examination_name_list as $key => $value)
               <option value="{{$value->examination_name_id }}">{{$value->name}}</option>
               @endforeach

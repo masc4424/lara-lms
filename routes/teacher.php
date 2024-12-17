@@ -160,6 +160,13 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 		
 	});
 
+  /* Assignment */
+  Route::prefix('assignments')->group(function () {
+    Route::get('/','AssignmentExamController@index')->name('teacher.assignments');
+	  Route::get('/student_summary/{id}','AssignmentExamController@studentSummary')->name('teacher.assignments.student_summary');
+    Route::post('/publish-result','AssignmentExamController@publishResult')->name('teacher.assignments.publish_result');
+  });
+
 	Route::any('/settings_get_course_by_terms_id','CourseController@settings_get_course_by_terms_id')->name('teacher.settings_get_course_by_terms_id');
 
 	Route::any('/get_section_course_id','CourseController@get_section_course_id_with_separation')->name('teacher.get_section_course_id');
@@ -175,9 +182,9 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 		Route::get('/upcoming','UpcomingExamController@index')->name('teacher.upcoming.index');
 		Route::get('/completed','ExamReportController@index')->name('teacher.completed.index');
 		Route::get('/exam_report','ExamSeriesController@exam_report')->name('teacher.student_exam_report');
+    Route::get('/student_summary/{id}','ExaminationContoller@studentSummary')->name('teacher.examination.student_summary');
 	});
 
-	Route::get('/student_summary/{id}','ExaminationContoller@studentSummary')->name('teacher.examination.student_summary');
 
 	Route::get('/student_summary_from_mytask/{id}','ExaminationContoller@studentSummary_from_mytask')->name('teacher.examination.student_summary_from_mytask');
 
@@ -204,6 +211,8 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 		Route::any('/course-examination','ReportsContoller@examination_report')->name('teacher.reports.examination');
 		Route::any('/term','ReportsContoller@term_report')->name('teacher.reports.term');
 		Route::any('/attendance','ReportsContoller@attendance_report')->name('teacher.reports.attendance');
+		Route::any('/class-allotment','ReportsContoller@class_allotment_report')->name('teacher.reports.class_allotment');
+
 
 		Route::prefix('exam')->group(function (){
 				Route::any('/running-exam','ReportsContoller@running_exam')->name('teacher.reports.exam.running');
@@ -426,6 +435,33 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 
     }); 
 
+	/* Admmision for Program */
+	Route::get('/admission_for_program','AdmissionFormController@index')->name('teacher.programadmission.index');
+	Route::any('/admission_for_program/create','AdmissionFormController@admissionprogram')->name('teacher.programadmission.create');
+	Route::any('/admission_for_program/edit/{program_existing_student_id}', 'AdmissionFormController@edit')->name('teacher.programadmission.edit');
+	Route::post('admission_for_program/delete/{program_existing_student_id}', 'AdmissionFormController@delete')->name('teacher.programadmission.delete');
+	
+
+	// ========= My Class =================
+
+	Route::prefix('myclass')->group(function () {
+
+		// schedule class
+		Route::get('/scheduled', 'MyClassController@schedule_index')->name('teacher.myclass.scheduled.index');
+		Route::get('/scheduled/view_location/{header_id}', 'MyClassController@schedule_form')->name('teacher.myclass.scheduled.view_location');
+
+		// completed class
+		Route::get('/completed', 'MyClassController@completed_index')->name('teacher.myclass.completed.index');
+		Route::get('/completed/view_location', 'MyClassController@completed_form')->name('teacher.myclass.completed.view_location');
+		Route::get('/completed/play_recording/{routine_id}/{omp_transaction_id?}', 'MyClassController@play_recording')->name('teacher.myclass.completed.play_recording');
+		Route::any('/completed/upload_recording/{routine_id}', 'MyClassController@upload_recording')->name('teacher.myclass.completed.upload_recording');
+		Route::any('/completed/attendance_log/{routine_id}', 'MyClassController@attendanceLog')->name('teacher.myclass.completed.attendance_log');
+
+		//Route::any('/attendance', 'MyClassController@attendance')->name('teacher.myclass.scheduled.attendance');
+		
+	});
+
+	
 });
 Route::get('teacher/dashboard', 'TeacherController@index')->name('teacher.dashboard');
 Route::any('teacher/getExamAjax', 'TeacherController@getExamAjax')->name('teacher.getExamAjax');

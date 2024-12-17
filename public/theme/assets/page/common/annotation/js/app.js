@@ -362,9 +362,10 @@ anotation.prototype.clearPages = function () {
       }
       doc.addImage(
         fabricObj.toDataURL({
-          format: 'png',
+          format: 'jpeg',
+          quality: 1,
         }),
-        init.pageImageCompression == 'NONE' ? 'PNG' : 'JPEG',
+        init.pageImageCompression == 'NONE' ? 'JPEG' : 'PNG',
         0,
         0,
         doc.internal.pageSize.getWidth(),
@@ -390,23 +391,23 @@ anotation.prototype.clearPages = function () {
             processData: false, // prevent jQuery from automatically transforming the data into a query string
             contentType: false,
             success: function(data){
-                Swal.fire({title: 'Success!', text: 'File save successfully', className: "swal-back", icon: 'success', confirmButtonText: 'Ok', showConfirmButton: true, showCancelButton: false})
+              toastr.success('Answer File save successfully'); 
             },
             error: function(xhr, status, error){
                 alert('An error occurred: ' + error);
             },
             complete: function() {
-            $('#annotationContainer').block({
-                message: '<div class="spinner-border text-white" role="status"></div>',
-                timeout: 5,
-                css: {
-                    backgroundColor: 'transparent',
-                    border: '0'
-                },
-                overlayCSS: {
-                    opacity: 0.5
-                }
-            });
+            // $('#annotationContainer').block({
+            //     message: '<div class="spinner-border text-white" role="status"></div>',
+            //     timeout: 5,
+            //     css: {
+            //         backgroundColor: 'transparent',
+            //         border: '0'
+            //     },
+            //     overlayCSS: {
+            //         opacity: 0.5
+            //     }
+            // });
             }
         });
         //doc.save(fileName);

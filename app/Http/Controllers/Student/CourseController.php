@@ -257,22 +257,22 @@ class CourseController extends Controller
               {
                 $progress_bar_class = '';
               }
-              elseif(($per >= 1) && ($per <= 30))
+              elseif(($per >= 1) && ($per <= 25))
               {
                 $progress_bar_class = 'progress-bar  bg-danger';
               }
-              elseif(($per >= 31) && ($per <= 50))
+              elseif(($per >= 25) && ($per <= 75))
               {
                 $progress_bar_class = 'progress-bar  bg-warning';
               }
-              elseif(($per >= 51) && ($per <= 75))
-              {
-                $progress_bar_class = 'progress-bar  bg-info';
-              }
-              elseif(($per > 75))
+              elseif(($per >= 75) && ($per <= 100))
               {
                 $progress_bar_class = 'progress-bar  bg-success';
               }
+              // elseif(($per > 75))
+              // {
+              //   $progress_bar_class = 'progress-bar  bg-success';
+              // }
               else
               {
                 $progress_bar_class = 'progress-bar';

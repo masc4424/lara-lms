@@ -1,9 +1,8 @@
-@extends(view_admin.'/layouts.master')
+@extends(theme_admin.'/layouts.master')
 @section('parent_title', __('adminstaticword.Curriculum'))
 @section('parent_url', __('#'))
 @section('title',__('adminstaticword.student_registration'))
 @section('body')
-
 @if(Session::has('success'))
 <div class="alert alert-success alert-dismissible d-flex align-items-baseline" role="alert">
   <span class="alert-icon alert-icon-lg text-success me-2">
@@ -14,14 +13,11 @@
     <p class="mb-0 text-black-50">
       {{Session::get('success')}}
     </p>
-    
     <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
   </div>
 </div>
 @php Session::forget('success'); @endphp
 @endif
-
-
 @if(Session::has('error'))
 <div class="alert alert-danger alert-dismissible d-flex align-items-baseline" role="alert">
   <span class="alert-icon alert-icon-lg text-danger me-2">
@@ -37,7 +33,6 @@
 </div>
 @php Session::forget('error'); @endphp
 @endif
-
 <div class="row">
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
@@ -52,22 +47,8 @@
       @endif
     </div>
   </div>
-  {{-- 
-  @if(isset($active_term))
-  <div class="col-12">
-    <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
-      <h6 class="card-header">{{$active_term->term_name}} | {{date('d-m-Y',strtotime($active_term->start_date))}} to {{date('d-m-Y',strtotime($active_term->end_date))}}</h6>
-    </div>
-  </div>
-  @endif
-  !--}}
 </div>
 <div class="row g-2 mb-2">
-  <!-- <div class="col-md-2 mb-2">
-    <button class="btn btn-primary waves-effect waves-light" type="submit" id="showReport">
-      <i class="ti ti-eye me-1"></i>Show Report
-    </button>
-  </div> -->
   <div class="accordion mt-2" id="accordionExample">
     <div class="card accordion-item">
       <h2 class="accordion-header" id="headingTwo">
@@ -88,13 +69,6 @@
         data-bs-parent="#accordionExample">
         <div class="accordion-body">
           <div class="row justify-content-center1">
-            {{-- <div class="col-md-3 mb-3">
-              <select id="term_id" name="term_id" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.All')}} {{__('adminstaticword.Terms')}}">
-                @foreach($terms as $term)
-                <option value="{{$term->term_id}}" @if($term->is_admission=='y') selected @endif>{{$term->term_name}} @if($term->is_admission=='y') - Current @endif</option>
-                @endforeach
-              </select>
-            </div> --}}
             <div class="col-md-3 mb-3">
               <select id="university_program_id" name="university_program_id" class="form-select select2 filter_data"  data-next-url="{{route('ajax.getSemesterTypeSemListByProgram')}}" data-next-id="semester_program_id" data-next-value="semester_program_id"  data-allow-clear="true" data-placeholder="Select Program">
                 <option value="">{{__('adminstaticword.select')}} {{__('adminstaticword.Programs')}}</option>
@@ -109,13 +83,6 @@
                 
               </select>
             </div>
-            {{--<div class="col-md-3 mb-3">
-              <select id="course_type" name="course_type" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.All')}} {{__('adminstaticword.Course')}} {{__('adminstaticword.Type')}}">
-                <option value="">{{__('adminstaticword.All')}} {{__('adminstaticword.Course')}} {{__('adminstaticword.Type')}}</option>
-                <option value="n">{{__('adminstaticword.Major')}}</option>
-                <option value="y">{{__('adminstaticword.Elective')}}</option>
-              </select>
-            </div> --}}
           </div>
           <div class="justify-content-center mt-3 text-center">
             <a href="" class="btn btn-label-primary waves-effect">
@@ -128,8 +95,6 @@
     </div>
   </div>
 </div>
-
-
 <div class="card">
   <div class="card-datatable table-responsive">
     <table class="datatables-ajax table">
@@ -140,7 +105,6 @@
           <th>{{ __('adminstaticword.Status') }}</th>
           <th>{{ __('adminstaticword.program') }}</th>
           <th>{{ __('adminstaticword.promoted_to') }}</th>
-         
           <th>{{ __('adminstaticword.Email') }}</th>
           <th class="text-center">{{ __('adminstaticword.Action') }}</th>
         </tr>
@@ -149,7 +113,6 @@
   </div>
 </div>
 @endsection
-
 @section('scripts')
 <script>
 var page = "{{__('adminstaticword.student')}}",
@@ -158,7 +121,6 @@ var page = "{{__('adminstaticword.student')}}",
     temp_register_url = "{{route('student-registration.temp_student_registration')}}",
     ur_register_url = "{{route('student-registration.studentUnRegistration')}}"
     ;
-   
 </script>
 <script src='{{asset(theme."assets/page/student_registration.js?v=".time())}}'></script>
 @endsection

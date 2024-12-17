@@ -17,12 +17,8 @@
 				<div class="row">
 					<div class="col-md-3">
 						<div class="logo">
-							@php
-							$setting = App\Setting::first();
-							@endphp
-							<a href="{{ $exam_session['route_exam'] }}">
+							@php $setting = App\Setting::first(); @endphp
 							<img src="{{ asset('images/logo/'.$setting->logo) }}" class="img-fluid" alt="logo">
-							</a>
 						</div>
 					</div>
 					<div class="col-md-6 mt-2">

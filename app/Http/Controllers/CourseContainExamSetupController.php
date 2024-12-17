@@ -193,7 +193,7 @@ class CourseContainExamSetupController extends Controller
       $this->data['exam_publish_ajax_url'] = route('course_contain_exam_setup.publishExam');
 
       $this->data['courses'] = Course::getClientCourse();
-      return view(view_admin.'.course_quiz.index',$this->data);
+      return view(theme_admin.'.course_quiz.index',$this->data);
     }
 		
 	}
@@ -343,8 +343,27 @@ class CourseContainExamSetupController extends Controller
         'question_navigation' => 'required',
         //'shuffle_question' => 'required',
         'exam_review_by_student' => 'required',
+        'publish_date' => 'required',
+        'end_date' => 'required',
       ]);
+      
+      $publishDate = Carbon::createFromFormat('d-m-Y H:i', $request->input('publish_date'));
+      $endDate = Carbon::createFromFormat('d-m-Y H:i', $request->input('end_date'));
 
+      // Check if the end_date is before the publish_date
+      if ($endDate < $publishDate) {
+        $validator->after(function ($validator) {
+            $validator->errors()->add('end_date', 'End date cannot be before the Publish date.');
+        });
+      }
+      
+      // Check if the time parts are the same (same date but different time will be allowed)
+      if ($publishDate->toDateString() == $endDate->toDateString() && $publishDate->toTimeString() == $endDate->toTimeString()) {
+          $validator->after(function ($validator) {
+              $validator->errors()->add('end_date', 'Publish date and End date cannot have the same time.');
+          });
+      }
+      
       if(ExaminationConfigurationModel::where('client_id',Auth::User()->client_id)->where('configuration_name','like','%'.$request->name.'%')->where('is_template','n')->count())
       {
         $validator->after(function ($validator){
@@ -560,13 +579,13 @@ class CourseContainExamSetupController extends Controller
 
   		$this->data['content_list_url'] = route('course.content',$slug[3]);
 
-      return view(view_admin.'.course_quiz.create',$this->data);
+      return view(theme_admin.'.course_quiz.create',$this->data);
   	} else if($request->type == 'assignment') {
   		$this->data['exam_type_text'] = __('adminstaticword.Assignment');
-      return view(view_admin.'.course_quiz.create_assignment',$this->data);
+      return view(theme_admin.'.course_quiz.create_assignment',$this->data);
   	}
 
-  	//return view(view_admin.'.course_quiz.create',$this->data);
+  	//return view(theme_admin.'.course_quiz.create',$this->data);
   }
 
   public function createAssignment(Request $request){
@@ -580,7 +599,27 @@ class CourseContainExamSetupController extends Controller
         'question_navigation' => 'required',
         //'shuffle_question' => 'required',
         'exam_review_by_student' => 'required',
+        'publish_date' => 'required',
+        'end_date' => 'required',
       ]);
+      
+      $publishDate = Carbon::createFromFormat('d-m-Y H:i', $request->input('publish_date'));
+      $endDate = Carbon::createFromFormat('d-m-Y H:i', $request->input('end_date'));
+
+      // Check if the end_date is before the publish_date
+      if ($endDate < $publishDate) {
+        $validator->after(function ($validator) {
+            $validator->errors()->add('end_date', 'End date cannot be before the Publish date.');
+        });
+      }
+      
+      // Check if the time parts are the same (same date but different time will be allowed)
+      if ($publishDate->toDateString() == $endDate->toDateString() && $publishDate->toTimeString() == $endDate->toTimeString()) {
+          $validator->after(function ($validator) {
+              $validator->errors()->add('end_date', 'Publish date and End date cannot have the same time.');
+          });
+      }
+
 
       if(ExaminationConfigurationModel::where('client_id',Auth::User()->client_id)->where('configuration_name','like','%'.$request->name.'%')->where('is_template','n')->count())
       {
@@ -809,7 +848,7 @@ class CourseContainExamSetupController extends Controller
     else
     {
       $this->data['exam_config_ajax_url'] = route('course_contain_exam_setup.examConfiguationAjax');
-      return view(view_admin.'.course_quiz.template',$this->data);
+      return view(theme_admin.'.course_quiz.template',$this->data);
     }
   }
  
@@ -836,7 +875,27 @@ class CourseContainExamSetupController extends Controller
         'question_navigation' => 'required',
         //'shuffle_question' => 'required',
         'exam_review_by_student' => 'required',
+        'publish_date' => 'required',
+        'end_date' => 'required',
       ]);
+      
+      $publishDate = Carbon::createFromFormat('d-m-Y H:i', $request->input('publish_date'));
+      $endDate = Carbon::createFromFormat('d-m-Y H:i', $request->input('end_date'));
+
+      // Check if the end_date is before the publish_date
+      if ($endDate < $publishDate) {
+        $validator->after(function ($validator) {
+            $validator->errors()->add('end_date', 'End date cannot be before the Publish date.');
+        });
+      }
+      
+      // Check if the time parts are the same (same date but different time will be allowed)
+      if ($publishDate->toDateString() == $endDate->toDateString() && $publishDate->toTimeString() == $endDate->toTimeString()) {
+          $validator->after(function ($validator) {
+              $validator->errors()->add('end_date', 'Publish date and End date cannot have the same time.');
+          });
+      }
+
       if(ExaminationConfigurationModel::where('client_id',Auth::User()->client_id)->where('examination_configuration_id','!=',$this->data['per_info']->examination_configuration_id)->where('configuration_name','like','%'.$request->name.'%')->where('is_template','n')->count())
       {
         $validator->after(function ($validator){
@@ -1067,7 +1126,7 @@ class CourseContainExamSetupController extends Controller
 
     if($this->data['per_info']->exam_type == 'q') {
       $this->data['exam_type_text'] = __('adminstaticword.Quiz');
-      return view(view_admin.'.course_quiz.edit',$this->data);
+      return view(theme_admin.'.course_quiz.edit',$this->data);
     } else if($this->data['per_info']->exam_type == 'a') {
       $this->data['exam_type_text'] = __('adminstaticword.Assignment');
 
@@ -1091,7 +1150,7 @@ class CourseContainExamSetupController extends Controller
         }
       }
       //dd($this->data['examination_configuration_details']);
-      return view(view_admin.'.course_quiz.edit-assignment',$this->data);
+      return view(theme_admin.'.course_quiz.edit-assignment',$this->data);
     }
     
   }
@@ -1111,7 +1170,27 @@ class CourseContainExamSetupController extends Controller
         'name' => 'required',
         'question_navigation' => 'required',
         'exam_review_by_student' => 'required',
+        'publish_date' => 'required',
+        'end_date' => 'required',
       ]);
+      
+      $publishDate = Carbon::createFromFormat('d-m-Y H:i', $request->input('publish_date'));
+      $endDate = Carbon::createFromFormat('d-m-Y H:i', $request->input('end_date'));
+
+      // Check if the end_date is before the publish_date
+      if ($endDate < $publishDate) {
+        $validator->after(function ($validator) {
+            $validator->errors()->add('end_date', 'End date cannot be before the Publish date.');
+        });
+      }
+      
+      // Check if the time parts are the same (same date but different time will be allowed)
+      if ($publishDate->toDateString() == $endDate->toDateString() && $publishDate->toTimeString() == $endDate->toTimeString()) {
+          $validator->after(function ($validator) {
+              $validator->errors()->add('end_date', 'Publish date and End date cannot have the same time.');
+          });
+      }
+
 
         
       if(ExaminationConfigurationModel::where('client_id',Auth::User()->client_id)->where('examination_configuration_id','!=',$this->data['per_info']->examination_configuration_id)->where('configuration_name','like','%'.$request->name.'%')->where('is_template','n')->count())
@@ -1406,9 +1485,9 @@ class CourseContainExamSetupController extends Controller
     if($request->exam_config_type && $request->exam_template_type)
     {
       if($request->exam_type == 'q'){
-        $returnHTML = view(view_admin.'.course_quiz.exam_configuration', $this->data)->render();// or method that you prefere to return data + RENDER is the key here
+        $returnHTML = view(theme_admin.'.course_quiz.exam_configuration', $this->data)->render();// or method that you prefere to return data + RENDER is the key here
       } else if($request->exam_type == 'a') {
-        $returnHTML = view(view_admin.'.course_quiz.exam_configuration_for_assignment', $this->data)->render();// or method that you prefere to return data + RENDER is the key here
+        $returnHTML = view(theme_admin.'.course_quiz.exam_configuration_for_assignment', $this->data)->render();// or method that you prefere to return data + RENDER is the key here
       }
       
       return response()->json(array('success' => true, 'html'=>$returnHTML) );
@@ -1422,7 +1501,7 @@ class CourseContainExamSetupController extends Controller
   public function schedule_exam(Request $request)
   {
     $this->data['id'] = $request->id;
-    $returnHTML = view(view_admin.'.course_quiz.schedule_exam', $this->data)->render();// or method that you prefere to return data + RENDER is the key here
+    $returnHTML = view(theme_admin.'.course_quiz.schedule_exam', $this->data)->render();// or method that you prefere to return data + RENDER is the key here
     return response()->json(array('success' => true, 'html'=>$returnHTML, 'action' => route('exam_setup.schedule_exam.update')));
   }
 
@@ -1493,7 +1572,7 @@ class CourseContainExamSetupController extends Controller
   public function publish_exam(Request $request)
   {
     $this->data['id'] = $request->id;
-    $returnHTML = view(view_admin.'.course_quiz.publish_exam', $this->data)->render();// or method that you prefere to return data + RENDER is the key here
+    $returnHTML = view(theme_admin.'.course_quiz.publish_exam', $this->data)->render();// or method that you prefere to return data + RENDER is the key here
     return response()->json(array('success' => true, 'html'=>$returnHTML, 'action' => route('exam_setup.publishExam')));
   }
 
@@ -1710,7 +1789,7 @@ class CourseContainExamSetupController extends Controller
     $this->data['dt_ajax_url'] = route('course_contain_exam_setup.getSssignStudentExamAjax',$examination_id);
     $this->data['dt_ajax_url_new'] = route('course_contain_exam_setup.newSssignStudentExamAjax',$examination_id);
    
-    return view(view_admin.'.course_quiz.assign_student_exam',$this->data);
+    return view(theme_admin.'.course_quiz.assign_student_exam',$this->data);
   }
 
 
@@ -1991,7 +2070,7 @@ class CourseContainExamSetupController extends Controller
     //$this->data['dt_ajax_url_new'] = route('exam_setup.newSssignStudentExamAjax',$examination_id);
    
 
-    return view(view_admin.'.course_quiz.assign_teacher_exam',$this->data);
+    return view(theme_admin.'.course_quiz.assign_teacher_exam',$this->data);
   }
 
   public function assignTeacherExamDelete(Request $request,$assign_exam_teacher_id)
@@ -2665,7 +2744,7 @@ class CourseContainExamSetupController extends Controller
     $this->data['dt_ajax_url_new'] = route('course_contain_exam_setup.assignQuestionSelection',[$examination_id,$examination_configuration_details_id,'new']);
 
 
-    return view(view_admin.'.course_quiz.question_selection',$this->data);
+    return view(theme_admin.'.course_quiz.question_selection',$this->data);
 
 
   }
@@ -2959,7 +3038,7 @@ class CourseContainExamSetupController extends Controller
                                 <div class="dropdown-menu dropdown-menu-end m-0">
                                   <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->question_id.'" </a>
                                   <div class="dropdown-divider"></div>
-                                  <form class="form-delete" id="form_delete_'.$row->examination_question_id.'" data-title="'.$row->examination_question_id.'" action="'.route('course_contain_exam_setup.removeExamQuestion',$row->examination_question_id).'" method="post">
+                                  <form class="form-delete" id="form_delete_'.$row->examination_question_id.'" data-title="'.$row->question_db.'" action="'.route('course_contain_exam_setup.removeExamQuestion',$row->examination_question_id).'" method="post">
                                   '.csrf_field().'
                                   <button type="submit" class="dropdown-item text-danger">Delete</button>
                                   </form>
@@ -3165,7 +3244,7 @@ class CourseContainExamSetupController extends Controller
     $this->data['lid'] = $lid;
 
     
-    return view(view_admin.'.course_quiz.question_selection',$this->data);
+    return view(theme_admin.'.course_quiz.question_selection',$this->data);
   }
 
 
@@ -3840,7 +3919,7 @@ class CourseContainExamSetupController extends Controller
 		$this->data['dt_ajax_url'] = route('course_contain_exam_setup.assignTeacherExamDetailsAjax',$assign_exam_teacher_id);
 		$this->data['dt_ajax_url_new'] = route('course_contain_exam_setup.newassignTeacherExamDetailsAjax',$primary_info->examination_id);
 
-    return view(view_admin.'.course_quiz.view_teacher_student',$this->data);
+    return view(theme_admin.'.course_quiz.view_teacher_student',$this->data);
     
   }
 

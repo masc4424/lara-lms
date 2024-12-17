@@ -58,10 +58,14 @@ class RoutineController extends Controller
     {
       $class_event = DB::table('adm_tran_routine as routine')
                             ->join('adm_tran_routine_header as routine_head','routine.routine_header_id','routine_head.routine_header_id')
-                            ->leftJoin('adm_mst_program as program','routine.program_id','program.program_id')
-                            ->leftJoin('courses','routine.course_id','courses.id')
-                            ->leftJoin('adm_mst_section as section','routine.section_id','section.section_id')
+                            ->join('adm_tran_routine_header_section as rhs','rhs.routine_header_id','routine_head.routine_header_id')
+                            ->Join('courses','routine.course_id','courses.id')
+                            ->Join('adm_mst_section as section','rhs.section_id','section.section_id')
+
                             ->join('users as u', 'u.id', 'routine_head.user_id')
+
+                            ->leftJoin('adm_mst_program as program','routine.program_id','program.program_id')
+                          
                             ->leftJoin('adm_tran_venue as v', 'v.venue_id', 'routine.location')
                             ->where('routine_head.is_deleted','n')
                             ->where('routine.is_active','y');
@@ -103,8 +107,8 @@ class RoutineController extends Controller
                               routine.is_conducted,
                               program.name as program_name,
                               courses.title as course_name,
-                              section.name as section_name
-                          ")->get();
+                              GROUP_CONCAT( DISTINCT section.name) as section_name
+                          ")->groupBy('routine.routine_id')->get();
 
 
 
@@ -171,15 +175,19 @@ class RoutineController extends Controller
 
   public function join_online_class(Request $request, $routine_id)
   {
-
+    
+    $user_id = Auth::user()->id;
     $routine_details = RoutineModel::join('adm_tran_routine_header as rh','rh.routine_header_id','adm_tran_routine.routine_header_id')
     ->leftJoin('adm_tran_omp_details as od','od.omp_details_id','rh.omp_details_id')
     ->leftJoin('adm_mst_omp as omp','omp.omp_id','od.omp_id')
     ->where('adm_tran_routine.routine_id',$routine_id)
-    ->select('adm_tran_routine.*','od.zoom_account_id','od.zoom_client_id','od.zoom_client_secret','od.omp_id','od.omp_details_id');
+    ->select('adm_tran_routine.*','od.zoom_account_id','od.zoom_client_id','od.zoom_client_secret','od.omp_id','od.zoom_user_id','od.omp_details_id');
+
+    //dd($routine_details->count());
     if($routine_details->count())
     {
       $routine_details= $routine_details->first();
+      //dd($routine_details);
       DB::beginTransaction();
       try 
       {
@@ -228,7 +236,7 @@ class RoutineController extends Controller
               CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
               CURLOPT_CUSTOMREQUEST => 'POST',
               CURLOPT_POSTFIELDS =>'{
-                "topic": "The title of your zoom meeting",
+                "topic": "'.$routine_details->description.'",
                 "type": 2,
                 "start_time": "2023-07-10T11:00:00Z",
                 "duration": "45",
@@ -244,6 +252,9 @@ class RoutineController extends Controller
           curl_close($curl);
 
           $response = json_decode($response);
+          //dd($response);
+
+          //dd($client_id_client_secret);
 
           $omp_routine=[
 
@@ -274,10 +285,11 @@ class RoutineController extends Controller
             'zoom_start_url'=>$response->start_url,
             'zoom_join_url'=>$response->join_url,
 
-            'zoom_password'=>$response->password,
-            'zoom_h323_password'=>$response->h323_password,
-            'zoom_pstn_password'=>$response->pstn_password,
-            'zoom_encrypted_password'=>$response->encrypted_password,
+            'zoom_password'=> isset($response->password) ? $response->password : null,
+            'zoom_h323_password'=> isset($response->h323_password) ? $response->h323_password : null,
+            'zoom_pstn_password'=> isset($response->pstn_password) ? $response->pstn_password : null,
+            'zoom_encrypted_password'=> isset($response->encrypted_password) ? $response->encrypted_password : null,
+            'encode_client_idsecret' => $client_id_client_secret
 
           ];
 

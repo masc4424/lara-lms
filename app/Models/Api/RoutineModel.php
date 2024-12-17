@@ -18,19 +18,22 @@ class RoutineModel extends Model
       {
         $classes =  DB::table('adm_tran_routine as routine')
                       ->join('adm_tran_routine_header as routine_head','routine.routine_header_id','routine_head.routine_header_id')
+
+                      ->join('adm_tran_routine_header_section as rhs','rhs.routine_header_id','routine_head.routine_header_id')
+
                       ->join('users as u', 'u.id', 'routine_head.user_id')
                       ->Join('adm_tran_course_student as cs', function ($join) {
                           $join->on('cs.course_id', '=', 'routine.course_id')
                               ->where(function ($query) {
-                                  $query->on('cs.section_id', '=', 'routine.section_id')
-                                      ->orWhere('routine.section_id', '=', null);
+                                  $query->on('cs.section_id', '=', 'rhs.section_id')
+                                      ->orWhere('rhs.section_id', '=', null);
                               })
                               ->orWhereNull('cs.course_id');
                       })                    
                       ->join('courses','routine.course_id','courses.id')
                       ->join('adm_mst_university_program_course as upc','upc.mst_courses_id','courses.mst_courses_id')
                       ->join('adm_mst_university_program as up','up.university_program_id','upc.university_program_id')
-                      ->join('adm_mst_section as section','routine.section_id','section.section_id')
+                      ->join('adm_mst_section as section','rhs.section_id','section.section_id')
                       ->join('adm_trn_term as t','t.term_id','courses.term_id')
                       ->join('adm_tran_program_student as ps',function($join){
                           $join->on('ps.university_program_id', '=', 'up.university_program_id');
@@ -47,10 +50,13 @@ class RoutineModel extends Model
                       ->where('routine.is_active','y')
                       ->where('routine_head.is_deleted','n'); 
       }
-      else if($user_type=='t')
+      else
       {
         $classes =  DB::table('adm_tran_routine as routine')
                       ->join('adm_tran_routine_header as routine_head','routine.routine_header_id','routine_head.routine_header_id')
+
+                      ->join('adm_tran_routine_header_section as rhs','rhs.routine_header_id','routine_head.routine_header_id')
+
                       ->join('users as u', 'u.id', 'routine_head.user_id')
                       ->join('courses','courses.id','routine.course_id')
                       ->join('adm_mst_university_program_course as upc','upc.mst_courses_id','courses.mst_courses_id')
@@ -63,8 +69,8 @@ class RoutineModel extends Model
                       ->join('adm_mst_program as ps','ps.program_id','courses.program_id')
                       ->join('adm_trn_term as t','t.term_id','courses.term_id')
                       ->join('adm_mst_section as section', function($join) { // Updated (AMIT)
-                        $join->on('section.section_id','routine.section_id');
-                        $join->on('cu.section_id', 'section.section_id');
+                        $join->on('section.section_id','rhs.section_id');
+                        //$join->on('cu.section_id', 'section.section_id');
                       })
                       ->leftJoin('adm_tran_venue as venue','routine.location','venue.venue_id')
                       ->leftJoin('adm_trn_student_attendence as sa',function($join){
@@ -146,10 +152,13 @@ class RoutineModel extends Model
 
     public static function getClassStudents($routine_id)
     {
-      return  DB::table('adm_tran_course_student')
-                ->join('adm_tran_routine as r',function($join) use($routine_id) {
+      return  DB::table('adm_tran_routine as r')
+
+                ->join('adm_tran_routine_header_section as rhs','rhs.routine_header_id','r.routine_header_id')
+
+                ->join('adm_tran_course_student',function($join) use($routine_id) {
                   $join->on('r.course_id','adm_tran_course_student.course_id')
-                      ->on('r.section_id','adm_tran_course_student.section_id')
+                      ->on('rhs.section_id','adm_tran_course_student.section_id')
                       ->where('r.routine_id',$routine_id);
                 })
                 ->join('adm_mst_section as s','s.section_id','adm_tran_course_student.section_id')
@@ -190,6 +199,7 @@ class RoutineModel extends Model
       {
         $class_event =  DB::table('adm_tran_routine as routine')
                         ->join('adm_tran_routine_header as routine_head','routine.routine_header_id','routine_head.routine_header_id')
+                        ->join('adm_tran_routine_header_section as rhs','rhs.routine_header_id','routine_head.routine_header_id')
                         ->join('courses','routine.course_id','courses.id')
                         ->join('adm_mst_university_program_course as upc','upc.mst_courses_id','courses.mst_courses_id')
                         ->join('adm_mst_university_program as up','up.university_program_id','upc.university_program_id')
@@ -197,8 +207,8 @@ class RoutineModel extends Model
                         ->Join('adm_tran_course_student as cs', function ($join) {
                           $join->on('cs.course_id', '=', 'routine.course_id')
                               ->where(function ($query) {
-                                  $query->on('cs.section_id', '=', 'routine.section_id')
-                                      ->orWhere('routine.section_id', '=', null);
+                                  $query->on('cs.section_id', '=', 'rhs.section_id');
+                                      //->orWhere('routine.section_id', '=', null);
                               })
                               ->orWhereNull('cs.course_id');
                         })
@@ -216,6 +226,7 @@ class RoutineModel extends Model
                           NULL as eventType,
                           routine_head.description as eventName,
                           IF(routine_head.routine_type = 'on', 'Online', 'Offline') as eventMode,
+                          IF(routine_head.routine_type = 'on', '#ff9f43', '#7367f0') as eventColor,
                           CONCAT(routine.date, 'T', routine_head.start_time) as startDate,
                           CONCAT(routine.date, 'T', routine_head.end_time) as endDate,
                           IFNULL(v.name,NULL) as location,
@@ -241,15 +252,18 @@ class RoutineModel extends Model
                         ->where('e.client_id',$client_id)
                         ->where('aes.student_id',$user_id)
                         ->where('e.exam_type', 'e')
+                        ->where('e.exam_method','on')
                         ->where('courses.term_id',$term_id)
                         ->where('up.university_program_id',$program_id)
                         ->where('courses.program_id', $semester_id)
+                        ->groupBy('e.examination_id')
                         ->selectRaw("
                           e.examination_id as id,
                           'Exam' as eventCategory,
                           NULL as eventType,
                           e.name as eventName,
                           IF(e.exam_method = 'on', 'Online', 'Offline') as eventMode,
+                          '#28c76f' as eventColor,
                           CONCAT(DATE_FORMAT(e.start_time, '%Y-%m-%d'), 'T', TIME_FORMAT(e.start_time, '%H:%i:%s')) as startDate,
                           CONCAT(DATE_FORMAT(e.end_at, '%Y-%m-%d'), 'T', TIME_FORMAT(e.end_at, '%H:%i:%s')) as endDate,
                           NULL as location,
@@ -286,6 +300,7 @@ class RoutineModel extends Model
                           NULL as eventType,
                           routine_head.description as eventName,
                           IF(routine_head.routine_type = 'on', 'Online', 'Offline') as eventMode,
+                          IF(routine_head.routine_type = 'on', '#ff9f43', '#7367f0') as eventColor,
                           CONCAT(routine.date, 'T', routine_head.start_time) as startDate,
                           CONCAT(routine.date, 'T', routine_head.end_time) as endDate,
                           IFNULL(v.name,NULL) as location,
@@ -311,12 +326,15 @@ class RoutineModel extends Model
                         ->where('e.client_id',$client_id)
                         ->where('aet.teacher_id',$user_id)
                         ->where('e.exam_type', 'e')
+                        ->where('e.exam_method','on')
+                        ->groupBy('e.examination_id')
                         ->selectRaw("
                           e.examination_id as id,
                           'Exam' as eventCategory,
                           NULL as eventType,
                           e.name as eventName,
                           IF(e.exam_method = 'on', 'Online', 'Offline') as eventMode,
+                          '#28c76f' as eventColor,
                           CONCAT(DATE_FORMAT(e.start_time, '%Y-%m-%d'), 'T', TIME_FORMAT(e.start_time, '%H:%i:%s')) as startDate,
                           CONCAT(DATE_FORMAT(e.end_at, '%Y-%m-%d'), 'T', TIME_FORMAT(e.end_at, '%H:%i:%s')) as endDate,
                           NULL as location,
@@ -334,9 +352,9 @@ class RoutineModel extends Model
       }
       $holiday_event =  DB::table('adm_tran_holy_day_calendar as t1')
                             ->join('adm_mst_holy_day_type as ht','ht.holy_type_id','t1.holy_type_id')
-                            ->join('adm_incr as t2', function($join) {
-                                $join->whereRaw('t2.id <= DATEDIFF(t1.end_day, t1.start_day) + 1');
-                            })
+                            // ->join('adm_incr as t2', function($join) {
+                            //     $join->whereRaw('t2.id <= DATEDIFF(t1.end_day, t1.start_day) + 1');
+                            // })
                             ->where('t1.client_id', $client_id)
                             ->where('t1.is_active', 'y')
                             ->selectRaw("
@@ -345,6 +363,7 @@ class RoutineModel extends Model
                               ht.name as eventType,
                               t1.name as eventName,
                               NULL as eventMode,
+                              '#ea5455' as eventColor,
                               CONCAT(DATE_FORMAT(t1.start_day, '%Y-%m-%d'), 'T00:00:00') as startDate,
                               CONCAT(DATE_FORMAT(t1.end_day, '%Y-%m-%d'), 'T00:00:00') as endDate,
                               NULL as location,

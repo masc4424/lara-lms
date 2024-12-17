@@ -26,10 +26,11 @@
 		</div>	
 	</div>
 	@endif
-  @if(permissionCheck(['add_co','All Permission']))
-  <div class="col-md-4">
+  	@if(permissionCheck(['add_co','All Permission']))
+  	<div class="col-md-4">
 		<div class="form-group">
-			<label class="form-label">CO :</label>
+			<label class="form-label">CO : 	<a href="javascript:void(0);" data-action="{{route('ajax.getCoWithDesc')}}" class="form-open-co" data-rowid="{{$row}}"><i class="ti ti-help text-muted"></i></a>
+			</label>
 			<select class="form-select select2" id="co_{{$row}}" name="co[{{$row}}][]" data-row="{{$row}}" multiple data-placeholder="No Data Selected">
         @foreach($co_list as $co)
         <option value="{{$co->co_id}}" >{{$co->name}}</option>

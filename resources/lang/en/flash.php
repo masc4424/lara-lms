@@ -100,4 +100,5 @@ return [
     'AddError' => 'Please add data before saving',
     'read'        => ':module - :title Read',
     'unread'        => ':module - :title Unread',
+    'RoleAssignedSuccess' => 'Role Assigned Successful',
 ];

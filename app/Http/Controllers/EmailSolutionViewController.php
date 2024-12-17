@@ -20,6 +20,7 @@ use App\ExaminationModel;
 use App\ExaminationConfigurationDetailsModel;
 use App\AssignExamStudentModel;
 use App\StudentExaminationModel;
+use App\StudentExaminationFinalModel;
 use App\ExaminationResultModel;
 use App\ExaminationResultDetailsModel;
 use App\ExaminationQuestionModel;
@@ -75,8 +76,8 @@ class EmailSolutionViewController extends Controller
 
             $student_assign_exam = AssignExamStudentModel::find($assign_exam_student_id);
 
-           $examination_question_groups = StudentExaminationModel::get_examination_question_group($assign_exam_student_id);
-        $examination_questions = StudentExaminationModel::prepare_examination_questions($student_assign_exam->student_id,$assign_exam_student_id);
+           $examination_question_groups = StudentExaminationFinalModel::get_examination_question_group_final($assign_exam_student_id);
+        $examination_questions = StudentExaminationFinalModel::prepare_examination_questions_final($student_assign_exam->student_id,$assign_exam_student_id);
 
 
            $exam_session['total_marks'] = 0;

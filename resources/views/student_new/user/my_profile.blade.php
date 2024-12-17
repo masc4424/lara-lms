@@ -60,7 +60,7 @@
               href="{{route('user.student_program_details')}}" 
               aria-selected="true" 
               tabindex="-1">
-              <i class="tf-icons ti ti-circle ti-xs me-1"></i>
+              <i class="tf-icons ti ti-stack-2 ti-xs me-1"></i>
               {{ __('adminstaticword.Program') }} {{ __('adminstaticword.Details') }}
             </a>
           </li>
