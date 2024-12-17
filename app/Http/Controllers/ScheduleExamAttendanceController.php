@@ -155,6 +155,8 @@ class ScheduleExamAttendanceController extends Controller
         ;';
 
     $result =  DB::select($sql);
+
+   
       
     $exam_paper = ExamScheduleFoilModel::getExamPaperByFoil($foil_id);
     $select = '<select class="form-select exam_paper" data-allow-clear="true" data-placeholder="Select Select Exam Paper">

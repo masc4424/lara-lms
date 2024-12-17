@@ -1,0 +1,101 @@
+@extends(view_admin.'/layouts.master')
+@section('title', __('adminstaticword.Courses'))
+@section('body')
+@if(Session::has('success'))
+<div class="alert alert-success alert-dismissible d-flex align-items-baseline" role="alert">
+  <span class="alert-icon alert-icon-lg text-success me-2">
+    <i class="ti ti-check ti-sm"></i>
+  </span>
+  <div class="d-flex flex-column ps-1">
+    <h5 class="alert-heading mb-2">{{Session::get('success')}}</h5>
+    @if(Session::has('success_details'))
+    <p class="mb-0 text-black-50">
+      {{Session::get('success_details')}}
+    </p>
+    @php Session::forget('success_details'); @endphp
+    @endif
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+  </div>
+</div>
+@php Session::forget('success'); @endphp
+@endif
+<div class="row">
+  <div class="col-12">
+    <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
+      <h5 class="card-header">{{__('adminstaticword.Courses')}}</h5>
+      <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-2">
+
+         <a href="{{route('department.AssignNewCourse', $program_id)}}" class="btn btn-primary waves-effect waves-light" 
+           
+          data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.course') }} {{ __('adminstaticword.Assign') }}"> 
+            <i class="ti ti-plus me-1"></i> {{ __('adminstaticword.course') }} {{ __("adminstaticword.Assign") }}
+          </a>
+              
+      </div>
+    </div>
+  </div>
+</div>
+
+
+  <div class="col-md">
+    <!-- <small class="text-light fw-medium">Accordion With Border</small> -->
+
+    @if(!empty($course_list))
+    @php $i = 1; @endphp
+    @foreach($course_list as $key => $value)
+     @php $j = 1; @endphp
+    <div class="accordion mt-3 accordion-bordered" id="accordionStyle<?=$i?>">      
+      <div class="accordion-item card active">
+        <h2 class="accordion-header">
+          <button type="button" class="accordion-button " data-bs-toggle="collapse" data-bs-target="#accordionStyle<?=$i?>-<?=$i?>" aria-expanded="false"> <!-- collapsed -->
+            {{$key}}
+          </button>
+        </h2>
+
+        <div id="accordionStyle<?=$i?>-<?=$i?>" class="accordion-collapse collapse show" data-bs-parent="#accordionStyle<?=$i?>" style="">
+          <div class="accordion-body">
+
+          @foreach($value as $course)
+            <div class="demo-inline-spacing mt-3">
+              <div class="list-group">
+                <a href="javascript:void(0);" class="list-group-item list-group-item-action d-flex justify-content-between">
+                  <div class="li-wrapper d-flex justify-content-start align-items-center">
+                    <div class="avatar avatar-sm me-3">
+                      <span class="avatar-initial rounded-circle bg-label-success">{{$j}}</span>
+                    </div>
+                    <div class="list-content">
+                      <h6 class="mb-1">{{$course}}</h6>
+                      <!-- <small class="text-muted">Donec id elit non mi porta.</small> -->
+                    </div>
+                  </div>
+                  <!-- <small>3 days ago</small> -->
+                </a>
+              </div>
+            </div>
+            <?php $j++ ?>
+          @endforeach
+              
+
+          </div>
+        </div>
+      </div>
+    </div>
+    <?php $i++; ?>
+    @endforeach
+
+    @else
+    <div class="accordion mt-3 accordion-bordered">      
+    __('adminstaticword.Courses') are not added yet !
+    </div>
+
+    @endif
+
+  </div>
+
+
+
+@endsection
+
+@section('scripts')
+<script src='{{asset(theme."assets/page/department_program.js?v=".time())}}'></script>
+@endsection

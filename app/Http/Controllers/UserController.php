@@ -218,7 +218,7 @@ class UserController extends Controller
       $this->data['ajaxUrlAccountRole'] = "";
       $this->data['accounts'] = AcademicStructModel::get_structures(Auth::user()->client_id);
 
-      return view(view_admin.'.user.index',$this->data);
+      return view(theme_admin.'.user.index',$this->data);
     }
   }
 
@@ -298,7 +298,7 @@ class UserController extends Controller
           return datatables()->of($users)->make(true);
     }
     $title = Ucfirst($user_type).' Pending Requests';
-    return view(view_admin . '.user.user_pending_request', compact('title','user_type'));
+    return view(theme_admin . '.user.user_pending_request', compact('title','user_type'));
   }
     
 
@@ -520,46 +520,39 @@ class UserController extends Controller
         {
           ModelHasRolesModel::insert(['role_id'=>$request->input('role'),'model_type'=>'App\User','model_id'=>$insertId]);
         }
-        
+        $file_upload = ['status' => 1, 'msg'=> ''];
         if($request->file('user_img')) {
           $file = $request->file('user_img');
-
           //Sync with AI
           $response = AiAttendanceModel::syncProfileImageToAI($id,$file);
+          if($response['success'])
+          {
+            //Upload image
+            $filename = ImageHelper::file_upload($file,'profile_img',$user->user_img);
 
-          //Upload image
-          $filename = ImageHelper::file_upload($file,'profile_img',$user->user_img);
-
-          //Update DB Data
-          $update_data = array(
-            'user_img' => $filename,
-            'user_img_sync_with_ai' => (isset($response['success']) && $response['success']) ? 'y' : 'n',
-            'updated_by' => Auth::user()->id,
-          );
-          //Update Query
-          $user->where('id',$id)->update($update_data);
+            //Update DB Data
+            $update_data = array(
+              'user_img' => $filename,
+              'user_img_sync_with_ai' => (isset($response['success']) && $response['success']==1) ? 'y' : 'n',
+              'updated_by' => Auth::user()->id,
+            );
+            //Update Query
+            $user->where('id',$id)->update($update_data);
+          }
+          else
+          {
+            $file_upload['status'] = 0;
+            $file_upload['msg'] = $response['msg'];
+          }
         }
         if($isUpdate)
         {
-          
-          /*Insert into academic_structure_user_role*/
-          /*$deleteData = AcademicStructureUserRoleModel::where(['academic_struct_id' => $request->academic_struct_id, 'user_id' => $insertId, 'role_id' => $request->input('role')])->delete();
-          
-          $academic_stc_user_role_data['academic_struct_id'] = $request->academic_struct_id;
-          $academic_stc_user_role_data['academic_group_id'] = $request->academic_group_id;
-          $academic_stc_user_role_data['user_id'] = $insertId;
-          $academic_stc_user_role_data['role_id'] = $request->input('role');
-          $academic_stc_user_role_data['client_id'] = Auth::user()->client_id;
-          $academic_stc_user_role_data['updated_by'] = Auth::user()->id;
-
-          $academic_stc_user_role = AcademicStructureUserRoleModel::create($academic_stc_user_role_data);
-          $academic_stc_user_role->save();*/
-          
-
-          DB::commit();
-            
+          DB::commit(); 
           Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Staff')]));
           Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$request->fname.' '.$request->lname]));
+          if(!$file_upload['status']) {
+            return redirect()->route('user.edit', $id)->withErrors($file_upload['msg']);
+          }
           return redirect()->route('user.index');
           
         }
@@ -667,8 +660,8 @@ class UserController extends Controller
       $this->data['required_role'] = ($this->data['row']->user_type == 'op') ? true : false;
       $this->data['ajaxUrlAccountRole'] = route('user.assignedRoleAjax', $id);
       $this->data['account_role_url'] = route('user.assignNewRole', $id);
-      $this->data['profile_leftbar'] = view(view_admin.'.user.user_profile_leftbar', $this->data)->render();
-      return view(view_admin.'.user.profile',$this->data);
+      $this->data['profile_leftbar'] = view(theme_admin.'.user.user_profile_leftbar', $this->data)->render();
+      return view(theme_admin.'.user.profile',$this->data);
     }
 
     /**
@@ -748,8 +741,8 @@ class UserController extends Controller
       $this->data['is_student'] = false;
       $this->data['required_role'] = ($this->data['row']->user_type == 'op') ? true : false;
       $this->data['ajaxUrlAccountRole'] = "";
-      $this->data['profile_leftbar'] = view(view_admin.'.user.user_profile_leftbar', $this->data)->render();
-      return view(view_admin.'.user.security',$this->data);
+      $this->data['profile_leftbar'] = view(theme_admin.'.user.user_profile_leftbar', $this->data)->render();
+      return view(theme_admin.'.user.security',$this->data);
       }
     }
 
@@ -912,29 +905,39 @@ class UserController extends Controller
         $insertData['detail'] = $request->detail;
         $isUpdate = $user->where('id',$id)->update($insertData);
         $insertId = $id;
+        $file_upload = ['status' => 1, 'msg'=> ''];
         if($request->file('user_img')) {
           $file = $request->file('user_img');
-          
           //Sync with AI
-          $response = AiAttendanceModel::syncProfileImageToAI($id,$request->file('user_img'));
-          
-          //Upload image
-          $filename = ImageHelper::file_upload($file,'profile_img',$user->user_img);
-          
-          //Update DB Data
-          $update_data = array(
-            'user_img' => $filename,
-            'user_img_sync_with_ai' => (isset($response['success']) && $response['success']) ? 'y' : 'n',
-            'updated_by' => Auth::user()->id
-          );
-          //Update Query
-          $user->where('id',$id)->update($update_data);
+          $response = AiAttendanceModel::syncProfileImageToAI($id,$file);
+          if($response['success'])
+          {
+            //Upload image
+            $filename = ImageHelper::file_upload($file,'profile_img',$user->user_img);
+
+            //Update DB Data
+            $update_data = array(
+              'user_img' => $filename,
+              'user_img_sync_with_ai' => (isset($response['success']) && $response['success']==1) ? 'y' : 'n',
+              'updated_by' => Auth::user()->id,
+            );
+            //Update Query
+            $user->where('id',$id)->update($update_data);
+          }
+          else
+          {
+            $file_upload['status'] = 0;
+            $file_upload['msg'] = $response['msg'];
+          }
         }
         if($isUpdate)
         {
           DB::commit();
           Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Profile')]));
           Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>'Your Profile']));
+          if(!$file_upload['status']) {
+            return redirect()->route('user.edit_profile')->withErrors($file_upload['msg']);
+          }
           return redirect()->route('admin.index');
         }
         else
@@ -1158,8 +1161,8 @@ class UserController extends Controller
       $this->data['parent_title'] = __('adminstaticword.Admin');
       $this->data['route_list'] = route('user.my_profile');
       $this->data['ajaxUrlAccountRole'] = "";
-      $this->data['profile_leftbar'] = view(view_admin.'.user.profile_leftbar', $this->data)->render();
-      return view(view_admin.'.user.my_profile',$this->data);
+      $this->data['profile_leftbar'] = view(theme_admin.'.user.profile_leftbar', $this->data)->render();
+      return view(theme_admin.'.user.my_profile',$this->data);
     }
   }
 
@@ -1259,8 +1262,8 @@ class UserController extends Controller
         $this->data['route_list'] = route('user.my_profile');
         $this->data['parent_title'] = __('adminstaticword.Admin');
         $this->data['ajaxUrlAccountRole'] = "";
-        $this->data['profile_leftbar'] = view(view_admin.'.user.profile_leftbar', $this->data)->render();
-        return view(view_admin.'.user.my_security',$this->data);
+        $this->data['profile_leftbar'] = view(theme_admin.'.user.profile_leftbar', $this->data)->render();
+        return view(theme_admin.'.user.my_security',$this->data);
 
       }
     }
@@ -1384,7 +1387,7 @@ class UserController extends Controller
       $this->data['user_id'] = $id;
       $this->data['role'] = RoleModel::getClientRole(Auth::User()->client_id,null,null,'y');
       $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
-      $formHtml = view(view_admin.'.user.role_assign_form', $this->data)->render();
+      $formHtml = view(theme_admin.'.user.role_assign_form', $this->data)->render();
       return \Response::json(['html'=>$formHtml, 'action'=>route('adminteacher.assignNewRole',$id)]);
     }
   }
@@ -1485,7 +1488,7 @@ class UserController extends Controller
       $this->data['academic_structure'] = AcademicStructModel::get_structures(Auth::User()->client_id, $this->data['row']->academic_group_id);
       
       //dd($this->data['role']);
-      $formHtml = view(view_admin.'.user.role_assign_form', $this->data)->render();
+      $formHtml = view(theme_admin.'.user.role_assign_form', $this->data)->render();
       return \Response::json(['html'=>$formHtml, 'action'=>route('adminteacher.assignedRoleUpdate',[$id,$user_id])]);
 
     }
@@ -1816,8 +1819,8 @@ class UserController extends Controller
         $this->data['parent_title'] = __('adminstaticword.Admin');
         $this->data['ajaxUrlAccountRole'] = "";
         $this->data['account_change_url'] = route('user.switchRoleAccount');
-        $this->data['profile_leftbar'] = view(view_admin.'.user.profile_leftbar', $this->data)->render();
-        return view(view_admin.'.user.switch_role_account',$this->data);
+        $this->data['profile_leftbar'] = view(theme_admin.'.user.profile_leftbar', $this->data)->render();
+        return view(theme_admin.'.user.switch_role_account',$this->data);
 
       }
     }

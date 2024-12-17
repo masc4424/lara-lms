@@ -22,7 +22,7 @@
 <div class="row">
   <div class="col-12">
     <div class="d-flex align-items-sm-start align-items-center justify-content-start flex-md-row flex-column gap-4 mb-3">
-      <a href="{{route('testGuard.exam_series.assessment',$ra_scdtls_id)}}" class="show-listView"><i class="fas fa-arrow-left"></i></a>
+      <a href="{{route('testGuard.exam_series.assessment',$schedule_detaisl->rapa_schedule_id)}}" class="show-listView"><i class="fas fa-arrow-left"></i></a>
       <div>
         <h5 class="mb-1">Panels</h5>
         <h6>{{$schedule_detaisl->schedule_name}} - {{$schedule_detaisl->rpa_ra_type}}, {{$schedule_detaisl->type_name}}</h6>

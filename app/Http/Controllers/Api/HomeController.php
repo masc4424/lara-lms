@@ -216,38 +216,50 @@ class HomeController extends BaseController
 			$courseId = $request->has('courseId') ? $request->get('courseId') : NULL;
 			$page = $request->has('pageNo') ? $request->get('pageNo') : 1;
 			$limit = $request->has('limit') ? $request->get('limit') : 20;
-			$results = ExaminationModel::getExaminations(Auth::user()->id, Auth::user()->user_type, $programId, $semesterId, $termId, $courseId, $page, $limit);
+      $examTypes = ['q','a'];
+			$results = ExaminationModel::getExaminations(Auth::user()->id, Auth::user()->user_type, $programId, $semesterId, $termId, $courseId, $examTypes, $page, $limit);
 			$this->data = array();
-			$this->data['numberOfPages'] =  ceil($results['total_record']/$limit);
 			foreach($results['examLists'] as $result)
 			{
-				if($result->exam_scheduled_status=='yet_to_start')
-				{
-					$examTypeName = 'Exam';
-					if($result->exam_type == 'q')
-					{
-						$examTypeName = 'Quiz';
-					}
-					else if($result->exam_type == 'a')
-					{
-						$examTypeName = 'Assignment';
-					}
-					$this->data['examLists'][] = array(
-						"examId" => $result->examination_id,
-						"examStudentAssignedId" => $result->assign_exam_student_id,
-						"examName" => $result->exam_name,
-						"examType" => $result->exam_type,
-						"examTypeName" => $examTypeName,
-						"examStart"		=> $result->start_time,
-						"examEnd"		=> $result->end_at,
-						'examDuration' => $result->duration,
-						'examFullMarks' => $result->total_marks,
-						'examAttendanceStatus' => ($result->exam_start_time ? 'true' : 'false'),
-						'examStatus' => $result->exam_scheduled_status
-					);
-				}
+        if($result->exam_status == 'yet_to_start' || $result->exam_status == 'resume_exam')
+        {
+          $examTypeName = 'Exam';
+          if($result->exam_type == 'q') {
+            $examTypeName = 'Quiz';
+          } else if($result->exam_type == 'a') {
+            $examTypeName = 'Assignment';
+          }
+          if($result->exam_status == 'completed') {
+            $resultStatus = "inprogress";
+            if(($result->result_publish_type == 'ba' && $result->result_process_status == 'c') || ($result->result_publish_type != 'ba'))
+            {
+              $resultStatus = "published";
+            }
+          } else {
+            $resultStatus = "";
+          }
+          $this->data['examLists'][] = array(
+            "examId" => (int)$result->examination_id,
+            "examStudentAssignedId" => (int)$result->assign_exam_student_id,
+            "examName" => $result->exam_name,
+            "examType" => $result->exam_type,
+            "examTypeName" => $examTypeName,
+            "courseId" => (int)$result->course_id,
+            "courseName" => $result->course_name,
+            "programName" => $result->program_name,
+            "examStart"		=> $result->start_time,
+            "examEnd"		=> $result->end_at,
+            'examDuration' => $result->duration,
+            'examFullMarks' => $result->total_marks,
+            'examAttendanceStatus' => ($result->exam_start_time ? 'true' : 'false'),
+            'examStatus' => $result->exam_status,
+            'resultStatus' => $resultStatus,
+            'exam_method' =>$result->exam_method,
+            'termName' => $result->term_name
+          );
+        }
 			}
-			return $this->sendResponse($this->data,'', 'array');
+			return $this->sendResponse($this->data,'', 'object');
 		}
 		catch(Exception $e) {   
 			return $this->sendError('Forbidden', 403);

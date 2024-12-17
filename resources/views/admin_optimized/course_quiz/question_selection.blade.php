@@ -1,0 +1,315 @@
+@extends(view_admin.'/layouts.master')
+@section('parent_url', route('course.content',$cid))
+@section('parent_title', __('adminstaticword.Active').' '. __('adminstaticword.Course').' '. __('adminstaticword.Content'))
+@section('title',$per_info->name)
+@section('body')
+
+@if ($errors->any())
+<div class="alert alert-danger">
+    <strong>Whoops!</strong> There were some problems with your input.<br><br>
+    <ul>
+        @foreach ($errors->all() as $error)
+            <li>{{ $error }}</li>
+        @endforeach
+    </ul>
+</div>
+@endif
+
+<div class="row">
+  <div class="col-12">
+    <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mt-2 mb-2">
+      <h5 class="card-header">{{__('adminstaticword.Assign')}} {{__('Question')}}</h5>
+      <div class="float-end">
+        <form id="exam_configuration_form" method="post" action="{{ route('course_contain_exam_setup.assignQuestionSelection',$per_info->examination_id) }}">
+          {{csrf_field()}}
+          <input type="hidden" name="examination_id" value="{{$per_info->examination_id}}">
+          <input type="hidden" name="cid" value="{{$cid}}">
+          <input type="hidden" name="lid" value="{{$lid}}">
+          <button type="submit" name="submit" value="submit" class="btn btn-success"><i class="fa fa-info-circle me-2"></i> Generate {{$exam_type_text}}</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="wizard-validation" class="bs-stepper linear">
+  <div class="bs-stepper-header">
+    <div class="step" data-target="#account-details-validation">
+      <a href="{{ route('course_contain_exam_setup.edit', [$per_info->examination_id,$cid,$lid]) }}" class="step-trigger" aria-selected="false">
+        <span class="bs-stepper-circle">1</span>
+        <span class="bs-stepper-label mt-1">
+          <span class="bs-stepper-title">{{ $exam_type_text }} configuration</span>
+          <span class="bs-stepper-subtitle">Setup {{$exam_type_text}} Settings</span>
+        </span>
+      </a>
+    </div>
+    <div class="line">
+      <i class="ti ti-chevron-right"></i>
+    </div>
+    <div class="step active" data-target="#personal-info-validation">
+      <button type="button" class="step-trigger" aria-selected="true">
+        <span class="bs-stepper-circle">2</span>
+        <span class="bs-stepper-label">
+          <span class="bs-stepper-title">{{ __('adminstaticword.add_questions') }}</span>
+          <span class="bs-stepper-subtitle">Add Questions to exam paper</span>
+        </span>
+      </button>
+    </div>
+  </div>
+  <div class="bs-stepper-content" id="exam_configuration_tab">
+    <div class="nav-align-top mb-4">
+    <ul class="nav nav-pills mb-4" role="tablist">
+      @php
+      $ch = 1;
+      @endphp
+      @foreach($examination_configuration_details_get as $key_psd=>$value_psd)
+      <li class="nav-item" role="presentation">
+        <a href="{{route('course_contain_exam_setup.assignQuestionSelection',[$per_info->examination_id,$cid,$lid,$value_psd->examination_configuration_details_id])}}" class="nav-link @if($value_psd->examination_configuration_details_id==$examination_configuration_details_id) active @endif" role="tab">
+          {{$value_psd->group_name ? $value_psd->group_name : $per_info->name}} ( <small><b> {{count($group_question[$value_psd->examination_configuration_details_id])}} / {{ $value_psd->total_number_question }}</b></small> )
+          <!-- <span class="badge rounded-pill badge-center h-px-20 w-px-20 bg-danger ms-1">12</span> -->
+        </a>
+      </li>
+      @endforeach
+    </ul>
+    </div>
+    <div class="row">
+      <div class="col-xl-12">
+        <div class="nav-align-top  mb-4">
+        <ul class="nav nav-tabs nav-fill" role="tablist">
+          <li class="nav-item">
+            <button
+              type="button"
+              class="nav-link {{$active != 'new' ?  'active' : ''}}"
+              role="tab"
+              data-bs-toggle="tab"
+              data-bs-target="#navs-justified-home"
+              data-table="1"
+              aria-controls="navs-justified-home"
+              aria-selected="true">
+              Assigned Question
+              
+            </button>
+          </li>
+          <li class="nav-item">
+            <button
+              type="button"
+              class="nav-link {{$active == 'new' ?  'active' : ''}}"
+              role="tab"
+              data-bs-toggle="tab"
+              data-bs-target="#navs-justified-profile"
+              data-table="2"
+              aria-controls="navs-justified-profile"
+              aria-selected="false">
+              Add New Question
+            
+          </li>
+        
+        </ul>
+        <div class="tab-content px-0">
+          <div class="tab-pane fade  {{$active != 'new' ?  'show active' : ''}}" id="navs-justified-home" role="tabpanel">
+            <div class="card-datatable table-responsive border">
+              <table class="datatables-ajax-1 table">
+                <thead>
+                  <tr>
+                    <th></th>
+                    <th>{{ __('adminstaticword.question') }}</th>
+                    <th>{{ __('adminstaticword.Type') }}</th>
+                    <th>{{ __('adminstaticword.Marks') }}</th>
+                    <th>{{ __('adminstaticword.Action') }}</th>
+                  </tr>
+                </thead>
+              </table>
+            </div>
+          </div>
+          <div class="tab-pane fade {{$active == 'new' ?  'show active' : ''}}" id="navs-justified-profile" role="tabpanel">
+            
+            
+
+            <!-- ====================== -->
+
+              <div class="row g-2 mb-2">
+                <div class="accordion mt-2" id="accordionExample">
+                <div class="card accordion-item">
+                  <h2 class="accordion-header" id="headingTwo">
+                    <button
+                      type="button"
+                      class="accordion-button collapsed"
+                      data-bs-toggle="collapse"
+                      data-bs-target="#accordionTwo"
+                      aria-expanded="true"
+                      aria-controls="accordionTwo">
+                      Advance Search
+                    </button>
+                  </h2>
+                  <div
+                    id="accordionTwo"
+                    class="accordion-collapse collapse"
+                    aria-labelledby="headingTwo"
+                    data-bs-parent="#accordionExample">
+                    <div class="accordion-body">
+                      <div class="justify-content-center1">
+
+                      
+
+                        <!-- ============================== -->
+
+                        <div class="form-check form-check-inline mt-3 mb-3">
+                          <input
+                            class="form-check-input"
+                            type="radio"
+                            name="inlineRadioOptions"
+                            id="inlineRadio1"
+                            value="option1" checked/>
+                          <label class="form-check-label" for="inlineRadio1">From Question Bank</label>
+                        </div>
+                        <div class="form-check form-check-inline">
+                          <input
+                            class="form-check-input"
+                            type="radio"
+                            name="inlineRadioOptions"
+                            id="inlineRadio2"
+                            value="option2" />
+                          <label class="form-check-label" for="inlineRadio2">From Library</label>
+                        </div>
+
+                        <div class="row">
+                          <div class="col-12">
+                            <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
+                              <div class="col-md-12">
+                                <div class="row">
+
+
+                                  {{--<div class="col-md-3 question">
+                                    <select id="course_id" name="course_id" class="form-select select2" data-allow-clear="true" data-placeholder="Course" style="width:100%">
+                                      <option value="">Course</option>
+
+                                      @foreach($course_list as $key=>$value)
+                                      <option value="{{$value->id}}">{{$value->title}}</option>
+                                      @endforeach
+                                    
+                                    </select>
+                                  </div>--}}
+                                  <div class="col-md-3 question">
+                                    <select id="question_difficulty_id" name="question_difficulty_id" class="form-select select2" data-allow-clear="true" data-placeholder="Difficulty" style="width:100%">
+                                      <option value="">Difficulty</option>
+                                      @foreach($question_difficulty_option as $key=>$value)
+                                      <option value="{{$value->id}}">{{$value->name}}</option>
+                                      @endforeach
+                                    </select>
+                                  </div>
+
+                                  <div class="col-md-3 question">
+                                    <select id="question_type_id" name="question_type_id" class="form-select select2" data-allow-clear="true" data-placeholder="Question Type" style="width:100%">
+                                      <option value="">Question Type</option>
+
+                                      @foreach($question_type_option as $key=>$value)
+                                      <option value="{{$value->id}}">{{$value->name}}</option>
+                                      @endforeach
+                                    
+                                    </select>
+                                  </div>
+
+
+                                  <div class="col-md-3 question">
+                                    
+                                    <input type="text" name="marks" id="marks" value="" placeholder="marks" class="form-control" maxlength="30">
+                                  </div>
+                                  
+
+                                  <div class="col-md-3 library d-none">
+                                    <select id="library_id" name="library_id" class="form-select select2" data-allow-clear="true" data-placeholder="Library" style="width:100%">
+                                      <option value="">Library</option>
+                                      @foreach($library_list as $key=>$value)
+
+                                      <option value="{{$value->id}}">{{$value->name}}</option>
+                                      
+                                      @endforeach
+                                    </select>
+                                  </div>
+
+                                </div>
+                              </div>
+                            
+                            </div>
+                          </div>
+                        </div>
+
+
+
+                      
+                      <!-- ================================== -->
+                      
+                      </div>
+                      <div class="justify-content-center mt-3 text-center">
+                        <a href="" class="btn btn-label-primary waves-effect">
+                          Reset
+                        </a>
+                        <button type="button" name="search" id="search" class="btn btn-primary waves-effect waves-light m-1">Search</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+
+
+            <!-- ====================== -->
+            
+            
+
+
+
+
+
+
+
+          <form action="{{route('course_contain_exam_setup.addQuestionSelection',$examination_configuration_details_id)}}" method="POST" id="createquestionfrom" enctype="multipart/form-data">
+            {{ csrf_field() }}
+            <input type="hidden" name="examination_configuration_details_id" value="{{$examination_configuration_details_id}}">
+            <input type="hidden" name="cid" value="{{$cid}}">
+            <input type="hidden" name="lid" value="{{$lid}}">
+            <div class="card-datatable table-responsive border">
+              <table class="datatables-ajax-2 table">
+                <thead>
+                  <tr>
+                    
+                    <th></th>
+
+                    <th>{{ __('adminstaticword.question') }}</th>
+                    <th>{{ __('adminstaticword.Type') }}</th>
+                    <th>{{ __('adminstaticword.Marks') }}</th>
+                  
+                    <th>{{ __('adminstaticword.Action') }}</th>
+
+                  </tr>
+                </thead>
+              </table>
+            </div>
+            <div class="mt-2 mb-3 float-end">
+              <button type="button" class="btn btn-outline-primary waves-effect">Clear All</button>
+              <button type="submit" id="saveButton" name="submit" value="submit" class="btn btn-primary waves-effect">Save Question</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+@endsection
+@section('scripts')
+
+
+<script>
+var page = "{{__('adminstaticword.Question')}}",
+    //ajaxUrl = "{{route('courseprogram.index')}}",
+    ajaxUrl = "{!! $dt_ajax_url !!}",
+    ajaxUrl2 = "{!! $dt_ajax_url_new !!}",
+    tab_name = "{!! $active !!}",
+    ajaxUpdateStatusUrl = "";
+</script>
+<script src='{{asset(theme."assets/page/course_contain_assign_question_exam.js?v=".time())}}'></script>
+
+
+@endsection  

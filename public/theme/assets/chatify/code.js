@@ -475,7 +475,6 @@ function IDinfo(id) {
           $('#unblock_contact').hide();
         }
 
-
         if(data.user_block_by_you == 'y')
         {
           $('#message-form').hide();
@@ -1867,7 +1866,7 @@ setInterval(() => {
 
 
    // Get Form
-  $(document).on('click', '.form-open', function() {
+  $(document).on('click', '.form-open-old', function() {
 
     let modal_ajax_loader = '<div class="d-flex align-items-center justify-content-md-between justify-content-start flex-column gap-4 mb-3">\
   <div class="sk-wave sk-primary">\
@@ -1928,94 +1927,10 @@ setInterval(() => {
     });   
   });
 
-// $(document).on('click', '.form-open', function() {
-//   $.ajax({
-//     url: url + "/block_user",
-//     method: "GET",
-//     data: { _token: csrfToken},
-//     dataType: "JSON",
-//     success: (data) => {
-//       alert('hi');
-//     },
-//     error: () => {
-//       console.error("Server error, check your response");
-//     }
-//   });
-// })
-// $(document).ready(function () {
-// $(".form-open").on("click", function () {
-//   const id = 1;
-//     $.ajax({
-//       url: url + "/user/chatBlockUser",
-//       method: "GET",
-//       data: {
-//         _token: csrfToken,
-//         id: id
-//       },
-//       dataType: "json",
-//       success: (data) => {
-//         alert('success');
-//       },
-//       error: (error) => {
-//         alert('not success');
-//       }
-//     });
-// });
-// });
 
-  // validation
   
 
-$(function () {
-  // $.validator.setDefaults({
-  //   submitHandler: function(form){
-  //     var data = $(form).serialize();
-
-  //     $.ajax({
-  //       url: $(form).attr('action'),
-
-  //       data: data,
-  //       type: 'POST',
-  //       success: function(response) {
-  //         $('.modal[data-id="commonModal"]').modal('hide');
-  //         if(response.status == 1) {
-
-  //           $('#addAccountButton').removeClass('d-none');
-            
-  //             Swal.fire({
-  //               title: 'Contact Block',
-  //               text:  response.message,
-  //               icon: 'success',
-  //               customClass: {
-  //                 confirmButton: 'btn btn-primary'
-  //               },
-  //               buttonsStyling: false
-  //            }).then(function (result) {
-  //             // if(result.value) {
-  //             //   if($("#is_redirect").length>0 && $("#is_redirect").val()=='y') {
-  //             //     window.location.href = response.readnotification_url;
-  //             //   }
-  //             // }
-  //            });
-            
-  //         } else {
-  //          Swal.fire({
-  //             title: 'Warning',
-  //             html:  response.message,
-  //             icon: 'warning',
-  //             customClass: {
-  //               confirmButton: 'btn btn-primary'
-  //             },
-  //             buttonsStyling: false
-  //           });
-  //         } 
-  //       },
-  //       error: function(XMLHttpRequest, textStatus, errorThrown) {
-  //         toastr.error("Something went wrong! Please try again");
-  //       }
-  //     });
-  //   }
-  // });
+$(function () { 
 
   $('#validation-form-contact-block').validate({
     rules: {
@@ -2113,6 +2028,91 @@ $(function () {
       });
     }
   });
+});
+
+$(function () { 
+  $(document).on('click', '.form-open', function(event) {
+    event.preventDefault();
+    var termText = $(this).data('title'),
+        blocked_user_id = $(this).data('blocked-user-id');
+    Swal.fire({
+      title: 'Are you sure you want to block this contact ?',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Yes',
+      cancelButtonText: 'No',
+      customClass: {
+        confirmButton: 'btn btn-primary me-3',
+        cancelButton: 'btn btn-label-secondary'
+      },
+      buttonsStyling: false
+    }).then(function (result) {
+      if (result.value) {
+        $.ajax({
+          headers: {
+          'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+          },
+          url: url + "/user/updateBlockUser/" + blocked_user_id,
+          data: { block_type: 'y' },
+          type: 'POST',
+          success: function(response) {
+            if(response.status == 1)
+            {
+              $('#message-form button').prop('disabled', false);
+
+            if(response.block_type == 'y')
+            {
+              $('#message-form').hide();
+              $('.block-msg').show();
+              // if(response.reason_for_block!="")
+              // {
+              //   $('.block-msg-under-div').html('[ ' + response.reason_for_block + ' ]');
+              // }
+              // else
+              // {
+              //   $('.block-msg-under-div').html('');
+              // }
+
+              $('#block_contact').hide();
+              $('#unblock_contact').show();
+              
+            }
+            else
+            {
+              $('#message-form').show();
+              $('.block-msg').hide();
+               $('.block-msg-under-div').html('');
+
+              $('#block_contact').show();
+              $('#unblock_contact').hide();
+            }
+
+            $('#addAccountButton').removeClass('d-none');
+
+              //loadDT(dt_ajax_table_role, config_role);
+              Swal.fire({
+                title: 'Contact Block',
+                text:  response.message,
+                icon: 'success',
+                customClass: {
+                  confirmButton: 'btn btn-primary'
+                },
+                buttonsStyling: false
+              }); 
+            }
+            else
+            {
+              toastr.error(response.error);
+            }
+          },
+          error: function(XMLHttpRequest, textStatus, errorThrown) {
+            toastr.error("Something went wrong! Please try again");
+          }
+        });
+      }
+    });    
+  });
+
 
 
   // Listen for click on unblock_contact link

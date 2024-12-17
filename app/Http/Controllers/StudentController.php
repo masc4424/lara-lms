@@ -130,7 +130,7 @@ class StudentController extends Controller
         return DataTables::of($users)
           ->addIndexColumn()
           ->addColumn('full_name', function($row){
-            return '<a href="'.route('student.profile',$row->id).'">'.$row->full_name.'</a>';
+            return '<a href="'.route('student.course_details',$row->id).'">'.$row->full_name.'</a>';
           })
           ->addColumn('email', function($row){
             return '<a href="'.route('student.profile',$row->id).'">'.$row->email.'</a>';
@@ -238,7 +238,7 @@ class StudentController extends Controller
 
 
 
-      return view(view_admin.'.user.index',$this->data);
+      return view(theme_admin.'.user.index',$this->data);
   
       // $users = User::getStudent(Auth::User()->client_id);
       // return view('admin.student.index', compact('users'));
@@ -589,7 +589,7 @@ class StudentController extends Controller
           $this->data['is_student'] = true;
           $this->data['required_role'] = false;
           $this->data['gender_list'] = GenderModel::getClientGender();
-          return view(view_admin.'.user.form',$this->data);
+          return view(theme_admin.'.user.form',$this->data);
           //return view('admin.student.adduser',$this->data);
         }
       }
@@ -650,28 +650,39 @@ class StudentController extends Controller
           //$insertData['role']= $request->role ? $request->role : DB::table('roles')->where('client_id',Auth::User()->client_id)->where('student_specific','y')->orderBy('id','asc')->first()->id;
           $isUpdate = $user->where('id',$id)->update($insertData);
           $insertId = $id;
+          
+          $file_upload = ['status' => 1, 'msg'=> ''];
           if($request->file('user_img')) {
             $file = $request->file('user_img');
-            
             //Sync with AI
-            $response = AiAttendanceModel::syncProfileImageToAI($id,$request->file('user_img'));
-
-            $filename = ImageHelper::file_upload($file,'profile_img',$user->user_img);
-
-            //Update DB Data
-            $update_data = array(
-              'user_img' => $filename,
-              'user_img_sync_with_ai' => (isset($response['success']) && $response['success']) ? 'y' : 'n',
-              'updated_by' => Auth::user()->id
-            );
-            //Update Query
-            $user->where('id',$id)->update($update_data);
+            $response = AiAttendanceModel::syncProfileImageToAI($id,$file);
+            if($response['success'])
+            {
+              //Upload image
+              $filename = ImageHelper::file_upload($file,'profile_img',$user->user_img);
+              //Update DB Data
+              $update_data = array(
+                'user_img' => $filename,
+                'user_img_sync_with_ai' => (isset($response['success']) && $response['success']==1) ? 'y' : 'n',
+                'updated_by' => Auth::user()->id,
+              );
+              //Update Query
+              $user->where('id',$id)->update($update_data);
+            }
+            else
+            {
+              $file_upload['status'] = 0;
+              $file_upload['msg'] = $response['msg'];
+            }
           }
           if($isUpdate)
           {
             DB::commit();
             Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Student')]));
             Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$request->fname.' '.$request->lname]));
+            if(!$file_upload['status']) {
+              return redirect()->route('student.edit', $id)->withErrors($file_upload['msg']);
+            }
             return redirect()->route('student.index');
           }
           else
@@ -746,12 +757,12 @@ class StudentController extends Controller
       $this->data['is_teacher'] = true;
       $this->data['ajaxUrlAccountRole'] = route('user.assignedRoleAjax', $id);
       $this->data['account_role_url'] = route('user.assignNewRole', $id);
-      $this->data['profile_leftbar'] = view(view_admin.'.user.user_profile_leftbar', $this->data)->render();
+      $this->data['profile_leftbar'] = view(theme_admin.'.user.user_profile_leftbar', $this->data)->render();
 
 
       $this->data['program_details'] = route('student.program_details', $id);
 
-      return view(view_admin.'.user.profile',$this->data);
+      return view(theme_admin.'.user.profile',$this->data);
     }
 
     /**
@@ -826,9 +837,9 @@ class StudentController extends Controller
         $this->data['course_details'] = route('student.course_details', $id);
         $this->data['is_student'] = true;
         $this->data['required_role'] = ($this->data['row']->user_type == 'op') ? true : false;
-        $this->data['profile_leftbar'] = view(view_admin.'.user.user_profile_leftbar', $this->data)->render();
+        $this->data['profile_leftbar'] = view(theme_admin.'.user.user_profile_leftbar', $this->data)->render();
         $this->data['program_details'] = route('student.program_details', $id);
-        return view(view_admin.'.user.security',$this->data);
+        return view(theme_admin.'.user.security',$this->data);
       }
     }
 
@@ -1165,13 +1176,13 @@ class StudentController extends Controller
         $this->data['route_security'] = route('student.security', $id);
         $this->data['is_student'] = true;
         $this->data['required_role'] = ($this->data['row']->user_type == 'op') ? true : false;
-        $this->data['profile_leftbar'] = view(view_admin.'.user.user_profile_leftbar', $this->data)->render();
+        $this->data['profile_leftbar'] = view(theme_admin.'.user.user_profile_leftbar', $this->data)->render();
 
         $this->data['program_details'] = route('student.program_details', $id);
 
         $this->data['id'] = $id;
 
-        return view(view_admin.'.user.course_details',$this->data);
+        return view(theme_admin.'.user.course_details',$this->data);
       
     }
 
@@ -1321,12 +1332,12 @@ class StudentController extends Controller
         $this->data['route_security'] = route('student.security', $id);
         $this->data['is_student'] = true;
         $this->data['required_role'] = ($this->data['row']->user_type == 'op') ? true : false;
-        $this->data['profile_leftbar'] = view(view_admin.'.user.user_profile_leftbar', $this->data)->render();
+        $this->data['profile_leftbar'] = view(theme_admin.'.user.user_profile_leftbar', $this->data)->render();
 
         $this->data['program_details'] = route('student.program_details', $id);
 
 
-        return view(view_admin.'.user.program_details',$this->data);
+        return view(theme_admin.'.user.program_details',$this->data);
       }
     }
 
@@ -1401,7 +1412,7 @@ class StudentController extends Controller
 
 
       
-      $formHtml = view(view_admin.'.user.program_details_form', $this->data)->render();
+      $formHtml = view(theme_admin.'.user.program_details_form', $this->data)->render();
       return \Response::json(['html'=>$formHtml, 'action'=>route('student.program_details_update',$id)]);
     }
   }
@@ -1683,14 +1694,14 @@ class StudentController extends Controller
         $this->data['route_security'] = route('student.security', $id);
         $this->data['is_student'] = true;
         $this->data['required_role'] = ($this->data['row']->user_type == 'op') ? true : false;
-        $this->data['profile_leftbar'] = view(view_admin.'.user.user_profile_leftbar', $this->data)->render();
+        $this->data['profile_leftbar'] = view(theme_admin.'.user.user_profile_leftbar', $this->data)->render();
 
         $this->data['id'] = $id;
 
         $this->data['for_action_url'] = route('student.assign_student_courses', [$id,$program_student_id]);
 
         $this->data['program_details'] = route('student.program_details', $id);
-        return view(view_admin.'.user.assign_student_courses',$this->data);
+        return view(theme_admin.'.user.assign_student_courses',$this->data);
       
     }
 

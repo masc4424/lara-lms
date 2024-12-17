@@ -433,9 +433,7 @@ class AjaxController extends Controller
         $i = $request->input('i');
         $question_type = QuestionTypeModel::where('question_type_label_id',$request->input('question_type_label_id'))->first()->question_type_id;
         $new_qua = '';
-
         $question_type_level = QuestionTypeModel::where('question_type_label_id', $request->input('question_type_label_id'))->select('is_numeric_or_single_word')->first();
-
         switch($question_type)
         {
             /* MCQ */
@@ -471,7 +469,7 @@ class AjaxController extends Controller
                 $new_qua .='<tr>';
                 $new_qua .='<td>'.$i.'</td>';
                 $new_qua .='<td><div class="wizerd-input"><textarea required name="option[]" id="editor'.($i+2).'" class="form-control text-editor clear_txt height-34" placeholder="Enter option '.$i.'"/></textarea></div></td>';
-                $new_qua .='<td><div class="wizerd-input"><input class="form-check-input minimal" type="radio" name="is_correct" value="'.$i.'"></div></td>';
+                $new_qua .='<td class="text-center1"><div class="wizerd-input radio"><input class="form-check-input minimal" type="radio" name="is_correct" value="'.$i.'"> Mark as correct</div></td>';
                 $new_qua .='</tr>';
             break;    
 
@@ -479,11 +477,10 @@ class AjaxController extends Controller
             case(5):
                 $new_qua .='<tr>';
                 $new_qua .='<td>'.$i.'</td>';
-
                 if($question_type_level->is_numeric_or_single_word == 'n'){
                     $new_qua .='<td><div class="wizerd-input"><textarea required name="option[]" id="editor'.($i+2).'" class="form-control text-editor clear_txt height-34" placeholder="Enter option '.$i.'"/></textarea></div></td>';
                 } else {
-                    $new_qua .='<td><div class="wizerd-input"><textarea required name="option[]" id="" class="form-control text-editor clear_txt height-34" placeholder="Enter option '.$i.'"/></textarea></div></td>';
+                    $new_qua .='<td><div class="wizerd-input"><input name="option[]" id="number'.($i+2).'" type="number" class="form-control clear_txt height-34" step="any" placeholder="Enter option '.$i.'" /></div></td>';
                 }
                 
                 $new_qua .='</tr>';
@@ -945,6 +942,48 @@ class AjaxController extends Controller
        echo $new_qua;
     }
 
+    public function getCoWithDesc(Request $request)
+    {
+        if(!$request->input('course_id'))
+        {
+            return true;
+        }
+        $course_id = $request->input('course_id');
+        $this->data['row'] = $request->input('row');
+
+        $this->data['course']=$course = Course::find($course_id);
+
+        $this->data['templates'] = CourseTemplateModel::leftJoin('adm_tran_course_template as ct','ct.parent_course_template_id','adm_tran_course_template.course_template_id')
+        ->where('adm_tran_course_template.course_template_header_id',$course->course_template_header_id)
+        ->orderBy('adm_tran_course_template.parent_course_template_id')
+        ->select('adm_tran_course_template.*')
+        ->selectRaw('COALESCE(ct.course_template_id,0) as child_id')
+
+        ->get();
+
+       
+
+        $first_templates_row = CourseTemplateModel::where('course_template_header_id', '=' ,$course->course_template_header_id)->where('parent_course_template_id',0)->first();
+       //$first_templates_row = CourseStructureModel
+
+        $this->data['first_lavel_option'] = array();
+
+       if(CourseTemplateModel::where('course_template_header_id', '=' ,$course->course_template_header_id)->where('parent_course_template_id',0)->count())
+       {
+        $this->data['first_lavel_option'] = CourseStructureModel::where('course_id',$course_id)->where('course_template_id',$first_templates_row->course_template_id)->get();
+       }
+       
+       $this->data['blooms_taxonomy_levels'] = DB::table('adm_mst_blooms_taxonomy_level')->where('client_id',Auth::User()->client_id)->get(['blooms_taxonomy_level_id','name']);
+       $this->data['co_list'] = DB::table('adm_mst_co')->where('mst_courses_id',$course->mst_courses_id)->where('client_id',Auth::User()->client_id)->get(['co_id','name','description']);
+       //dd($this->data['co_list']);
+        
+       // $new_qua = view('admin.course.co_structure', $this->data)->render();
+        
+     //  echo $new_qua;
+        $formHtml = view('admin.course.co_structure', $this->data)->render();
+        return \Response::json(['html'=>$formHtml]);
+    }
+
 
     public function getCourseQuestionType(Request $request)
     {
@@ -1236,6 +1275,22 @@ class AjaxController extends Controller
         $course_users = $course_users->groupBy('users.id')
         ->pluck('users.full_name','users.id')->all();
 
+        return $course_users;
+    }
+
+    public function get_teacher_bysections(Request $request)
+    {
+        $course_id =$request->input('course_id');
+        $section_id =$request->input('section_id');
+        $course_users = DB::table('adm_trn_course_user as cu')
+        ->join('users','users.id','cu.user_id')
+        ->where('cu.client_id',Auth::user()->client_id)
+        ->where('cu.course_id',$course_id);
+        if($section_id)
+        {
+            $course_users = $course_users->whereIn('cu.section_id',$section_id);
+        }
+        $course_users = $course_users->groupBy('users.id')->pluck('users.full_name','users.id')->all();
         return $course_users;
     }
 
@@ -1647,30 +1702,25 @@ class AjaxController extends Controller
         return response()->json($course);
     }
 
-    public function getSectionListByCourse(Request $request){
-
-
-        $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
-
-
-
-        $course_id = $request['course_id'];
-        $section = DB::table('adm_trn_course_user as cu');
-        $section = $section->join('adm_mst_section',function($join) use($parentChildAccount){
-            $join->on('cu.section_id','adm_mst_section.section_id');
-            if(!empty($parentChildAccount))
-            {
-                $join->where(function($con) use($parentChildAccount){
-                    $con->whereIn('adm_mst_section.academic_struct_id',$parentChildAccount)
-                    ->orWhereNull('adm_mst_section.academic_struct_id');
-                });
-            }  
-        });
-
-        $section = $section->where('cu.course_id', $course_id);
-        $section = $section->groupBy('adm_mst_section.section_id');
-        $section = $section->pluck('adm_mst_section.name','adm_mst_section.section_id')->all();
-        return response()->json($section);
+    public function getSectionListByCourse(Request $request)
+    {
+      $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+      $course_id = $request['course_id'];
+      $section = DB::table('adm_trn_course_user as cu');
+      $section = $section->join('adm_mst_section',function($join) use($parentChildAccount){
+          $join->on('cu.section_id','adm_mst_section.section_id');
+          if(!empty($parentChildAccount))
+          {
+              $join->where(function($con) use($parentChildAccount){
+                  $con->whereIn('adm_mst_section.academic_struct_id',$parentChildAccount)
+                  ->orWhereNull('adm_mst_section.academic_struct_id');
+              });
+          }  
+      });
+      $section = $section->where('cu.course_id', $course_id);
+      $section = $section->groupBy('adm_mst_section.section_id');
+      $section = $section->pluck('adm_mst_section.name','adm_mst_section.section_id')->all();
+      return response()->json($section);
     }
 
     public function getProgramListByTerm(Request $request)
@@ -1840,6 +1890,32 @@ class AjaxController extends Controller
     //     $course = $course->pluck('courses.title','courses.id')->all();
     //     return response()->json($course);
     // }
+
+    public function getTeacherByCourseId(Request $request)
+    {
+        $course = $request->input('course_id');
+    
+        // Check if user_type is 's'
+        if (Auth::user()->user_type == 's') {
+            $userId = Auth::user()->is_student_view == 'y' ? Auth::user()->student_view_id : Auth::user()->id;
+            $clientId = Auth::user()->client_id;
+    
+            // Query to get the teacher's full names
+            $teachers = DB::table('adm_tran_course_student as acs')
+                ->join('adm_trn_course_user as acu', function($join) {
+                    $join->on('acs.course_id', '=', 'acu.course_id')
+                         ->on('acs.section_id', '=', 'acu.section_id');
+                })
+                ->join('users as u', 'acu.user_id', '=', 'u.id')
+                ->where('acs.user_id', $userId)
+                ->where('acs.course_id', $course)
+                ->where('acu.client_id', $clientId);
+            $teachers = $teachers->pluck('u.full_name', 'u.id');
+    
+        }
+    
+        return response()->json($teachers);
+    }
 
     public function getSectionByCourse_for_search_student(Request $request)
     {

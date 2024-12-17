@@ -103,4 +103,28 @@ class NotificationController extends BaseController
 		}
 	}
 
+  public function changeNotificationStatus(Request $request)
+  {
+    $validator = Validator::make($request->all(), [
+      'notification_user_id' => 'required'
+    ]);
+    if($validator->fails()) {
+        return $this->sendError('Invalid Input', 403);
+    } else {
+        DB::beginTransaction();
+        try {
+            $data = NotificationUser::findOrFail($request->notification_user_id);
+            $data->is_seen = 'y';
+            $data->save();
+            DB::commit();
+    
+          return $this->sendResponse('','', 'array');
+        }   
+        catch(Exception $e) {   
+            DB::rollback(); 
+            return $this->sendError('Something went wrong!', 403);
+        }
+    }
+  }
+
 }

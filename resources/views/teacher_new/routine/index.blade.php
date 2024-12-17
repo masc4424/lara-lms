@@ -3,7 +3,25 @@
 @section('stylesheets')
 <link rel="stylesheet" href='{{asset(theme."assets/vendor/css/pages/app-calendar.css")}}' />
 @endsection
+<style type="text/css">
+.fc-timeGridWeek-view .fc-event-instructor.fc-sticky,.fc-timeGridDay-view .fc-event-instructor.fc-sticky {
+    display: none;
+}
 
+/*.fc-timeGridWeek-view .fc-event-title,.fc-timeGridDay-view .fc-event-title {
+    display: none;
+}*/
+.fc-event-title.fc-sticky {
+    padding-top: 0px !important;
+}
+a.fc-event.fc-timegrid-event {
+    padding-top: 1px;
+}
+a.btn.btn-primary.btn-xs.waves-effect.waves-light {
+    height: 16px;
+    padding-top: 1px;
+}
+</style>
 @section('body')
 
 @if(Session::has('success'))

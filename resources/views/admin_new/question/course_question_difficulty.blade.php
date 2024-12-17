@@ -206,7 +206,7 @@
 					@if(permissionCheck(['add_co','All Permission']))
           <div class="col-md-4">
             <div class="form-group mb-3">
-              <label class="form-label">CO :</label>
+              <label class="form-label">CO : <a href="javascript:void(0);" data-action="{{route('ajax.getCoWithDesc')}}" class="form-open-co" data-rowid="{{$course_difficulty_key+1}}"><i class="ti ti-help text-muted"></i></a></label>
               <select class="form-select select2" id="co_{{$course_difficulty_key+1}}" name="co[{{$course_difficulty_key+1}}][]" data-row="{{$course_difficulty_key+1}}" multiple data-placeholder="No Data Selected">
                 @foreach($co_array[$course_difficulty_key] as $value)
                 <option value="{{$value->co_id}}" @if(!empty($value->question_co_tagging_id)) selected @endif>{{$value->name}}</option>

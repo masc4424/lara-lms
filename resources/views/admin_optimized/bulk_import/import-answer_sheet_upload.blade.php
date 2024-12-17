@@ -1,0 +1,182 @@
+
+<div class="row">    
+    <ul class="list-group">
+      <li class="list-group-item d-flex justify-content-between flex-column">
+        <div class="row">
+          <div class="col-md-6 mb-2">
+            <label class="form-label" for="formValidationName">{{ __('adminstaticword.Exam') }} {{ __('adminstaticword.Schedule') }}<span class="text-danger">*</span> </label>
+            <div class="form-group">
+              <select id="examschedule_id" name="schedule_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Exam') }} {{ __('adminstaticword.Schedule') }}"  data-row="1"  next-url="{{route('ajax.getHierarchTagging')}}" >
+                <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Exam') }} {{ __('adminstaticword.Schedule') }}</option>
+                 @foreach($schedule_list as $val)
+                <option value="{{$val->examination_schedule_id}}">{{$val->schedule_title}}</option>
+                @endforeach
+              </select>
+            </div>
+          </div>
+
+          <div class="col-md-6 mb-2">
+            <label class="form-label" for="formValidationName">{{ __('adminstaticword.Semester') }}</label>
+            <div class="form-group">
+              <select id="semester_id" name="semester_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Semester') }}"  data-row="1"  next-url="{{route('ajax.getHierarchTagging')}}" >
+                <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Semester') }}</option>
+                
+              </select>
+            </div>
+          </div>
+
+          <div class="col-md-6 mb-2">
+            <label class="form-label" for="formValidationName">{{ __('adminstaticword.Program') }}</label>
+            <div class="form-group">
+              <select id="program_id" name="program_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Program') }}"  data-row="1"  next-url="{{route('ajax.getHierarchTagging')}}" >
+                <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Program') }}</option>
+                
+              </select>
+            </div>
+          </div>
+
+         
+
+        </div>
+        <hr>
+        <div class="row">
+
+    
+          <div class="col-md-6">
+            <div class="form-group">
+              <div class="col-md-12 mb-2">             
+                 <div class="mb-3">
+                    <label for="formFile" class="form-label">Download Template</label>
+                    <a id="exporttemplate" class="form-control btn btn-outline-success waves-effect disablehref" data-ajax-url="{{route('blukexport.getexporturl')}}" href="{{route('blukexport.export',['answer_sheet_upload','answer_sheet_upload'])}}"><i class="fa-solid fa-download"></i>&nbsp;&nbsp; Download Template</a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+         
+          <div class="col-md-6">
+            <div class="form-group">
+              <div class="col-md-12 mb-2">
+                <div class="mb-3">
+                    <label for="formFile" class="form-label">Upload file</label>
+                    <input class="form-control btn btn-outline-info waves-effect"  type="file" id="formFile" name="formFile" required>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+        <hr>
+        <div class="row">
+          <div class="col-md-6">
+            <div class="form-group">
+              <div class="col-md-12 mb-2">             
+                 <div class="mb-3">
+
+                </div>
+              </div>
+            </div>
+          </div>         
+          <div class="col-md-6">
+            <div class="form-group">
+              <div class="col-md-12 mb-2">
+                <div class="mb-3">
+                    <label for="formFile" class="form-label">{{ __('adminstaticword.Uploadyourzipfolder') }}</label>
+                    <input class="form-control btn btn-outline-info waves-effect"  type="file" id="zipfolder" name="zipfolder" required>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </li>
+    </ul>
+</div>
+
+<script>
+$(document).on('change', 'select#examschedule_id', function() {
+    var id =$(this).val();
+    var levelSelector_semester = $('select#semester_id');
+    var levelSelector_program = $('select#program_id');
+    
+    if(id) 
+    {
+      var ajaxUrl = APP_URL+"/bulk-import/get_semester_with_program/"+id;
+      $.ajax({
+        headers: {
+        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+        },
+        url: ajaxUrl,
+        dataType: "json",
+        success:function(data){
+          console.log(data.status);
+          if(data.status == 'true')
+          {
+            var html_semester = "<option value=''>Select Semester</option>";
+            $.each(data.semester_details, function(key, value) {
+              html_semester+= "<option value='"+ value.program_id +"'>"+ value.semester +"</option>"
+            });
+            levelSelector_semester.html(html_semester);
+
+            var html_program = "<option value=''>Select Program</option>";
+            $.each(data.program_details, function(key, value) {
+              html_program+= "<option value='"+ value.university_program_id +"'>"+ value.program +"</option>"
+            });
+            levelSelector_program.html(html_program);
+          }
+          else
+          {
+            var html_semester = "<option value=''>Select Semester</option>";
+            levelSelector_semester.html(html_semester);
+            var html_program = "<option value=''>Select Program</option>";
+            levelSelector_program.html(html_program);
+
+           // generate_url();
+          }
+        },complete: function() {
+              generate_url();
+        }
+      });
+    }
+    else
+    {
+            var html_semester = "<option value=''>Select Semester</option>";
+            levelSelector_semester.html(html_semester);
+            var html_program = "<option value=''>Select Program</option>";
+            levelSelector_program.html(html_program);
+            //generate_url();
+    }
+    
+});
+
+$(document).on('change', '#semester_id, #program_id', function() {
+  generate_url();
+});
+
+
+function generate_url() {
+  var schedule_id=$("select#examschedule_id").find(":selected").val();
+  var semester_id=$("select#semester_id").find(":selected").val();
+  var program_id=$("select#program_id").find(":selected").val();
+
+  var ajaxurl=$("#exporttemplate").data('ajax-url');
+  $.ajax({
+         url: ajaxurl,
+         data: {
+           schedule_id : schedule_id,
+           semester_id : semester_id,
+           program_id : program_id,
+           slug : 'answer_sheet_upload'
+         },
+         type: 'get',
+         success: function(response)
+         {
+            $("#exporttemplate").removeClass('disablehref');
+            $("#exporttemplate").attr('href', response);
+         },
+         error: function(XMLHttpRequest, textStatus, errorThrown) {
+           toastr.error("Something went wrong! Please try again");
+         }
+       });
+}
+ 
+</script>

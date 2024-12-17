@@ -86,6 +86,7 @@ class RapaExamController extends Controller
     }
     $this->data['sc_id'] = $rapa_sc_id;
     $this->data['rapa_schedule'] = RapaScheduleModel::find($rapa_sc_id);
+    //dd($this->data['rapa_schedule']);
     if ($request->ajax()) {
         $type = $request->get('type');
 
