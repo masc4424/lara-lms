@@ -250,14 +250,15 @@ class RoutineController extends Controller
           'start_date'=>Carbon::createFromFormat('d-m-Y',$request->start_date)->format('Y-m-d'),
           'end_date'=>$request->end_date ? Carbon::createFromFormat('d-m-Y',$request->end_date)->format('Y-m-d') : Carbon::createFromFormat('d-m-Y',$request->start_date)->format('Y-m-d'),
           'start_time'=>date("H:i:s", strtotime($request->input('begin_at') . ' +1 seconds')),
-          'end_time'=>date("H:i", strtotime('+'.$request->input('duration').' minutes', $time)),
+          //'end_time'=>date("H:i", strtotime('+'.$request->input('duration').' minutes', $time)),
+          'end_time'=>date("H:i:s", strtotime('+'.$request->input('duration').' minutes +1 seconds', $time)),
           'duration'=>$request->input('duration'),
           'location'=>$request->input('location'),
           'description'=>$description,
           'omp_details_id'=>$omp_details_id,
           'client_id'=>Auth::User()->client_id,
           'created_by'=>Auth::User()->id,
-        ];
+        ];//dd($saveData);
         if($request->isRepetition)
         {
           $saveData['sun']=$request->input('sun') == 'y' ? 'y' : 'n';
