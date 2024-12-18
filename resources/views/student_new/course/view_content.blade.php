@@ -71,12 +71,17 @@
             @endif
           </div>
           @elseif($course_structure_content_session->code=='link')
+            @php $embeddedURL = \App\Helpers\CourseStructureHelper::getYoutubeEmbedUrl($course_structure_content_session->media_content); @endphp
             <div class="mt-4 mb-2 float-end">
               <a class="btn btn-label-primary" href="{!!$course_structure_content_session->media_content!!}" target="_blank">Open URL <i class="ti ti-arrow-up-right"></i></a>
             </div>
             <div class="clearfix"></div>
             <div class="card academy-content shadow-none border p-1">
+              @if($embeddedURL)
+              <iframe width="100%" height="380px" src="{{$embeddedURL}}"></iframe>
+              @else
               <iframe width="100%" height="480px" src="{!!$course_structure_content_session->media_content!!}"></iframe>
+              @endif
             </div>
           @else
             <div class="mt-4 card academy-content shadow-none border p-2">
