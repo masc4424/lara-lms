@@ -157,6 +157,13 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 		Route::any('/image_upload','CourseController@image_upload')->name('teacher.course.image_upload');
 		Route::any('/image_upload_save/{course_id}','CourseController@image_upload_save')->name('teacher.course.image_upload_save');
 
+
+
+		Route::prefix('projects')->group(function (){
+				Route::any('/{id}','CourseProjectController@index')->name('teacher.course.projects')->where('id', '[0-9]+');
+
+		});
+
 		
 	});
 

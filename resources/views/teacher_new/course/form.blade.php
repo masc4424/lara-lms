@@ -74,6 +74,14 @@
           </a>
         </li>
       @endif
+
+       <li class="nav-item">
+          <a href="{{route('teacher.course.projects',$row->id)}}" class="nav-link {{ Nav::isResource('teacher/course-mgt/projects') }}" role="tab">
+            Projects
+          </a>
+        </li>
+
+        
       <li class="nav-item">
         <a href="{{route('teacher.course.announcement',$row->id)}}" class="nav-link {{ Nav::isResource('teacher/course-mgt/announcement') }}" role="tab">
           {{__('adminstaticword.Announcements')}}
