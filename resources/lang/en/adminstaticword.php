@@ -1469,5 +1469,6 @@ return [
 
     'programadmission' => 'Admission For Program ',
     'myclass' => 'My Classes',
-
+    'MarkingScheme' => 'Marking Scheme',
+    'NewMarkingScheme' => 'New Marking Scheme'
 ];

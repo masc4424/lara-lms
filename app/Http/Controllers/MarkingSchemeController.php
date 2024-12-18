@@ -6,7 +6,11 @@ use Illuminate\Http\Request;
 
 class MarkingSchemeController extends Controller
 {
-    public function inbox(Request $request){
-        dd(123123);
+    public function index(Request $request){
+        return view(theme_admin.'.marking-scheme.index');
+    }
+
+    public function create(Request $request){
+        return view(theme_admin.'.marking-scheme.create');
     }
 }
