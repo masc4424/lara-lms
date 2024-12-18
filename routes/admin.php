@@ -1845,6 +1845,10 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
             Route::any('/inbox', 'MarkingSchemeController@inbox')->name('grading-certificate.marking-scheme.inbox');
         });
 
+        Route::prefix('gradebook')->group(function () {
+            Route::any('/', 'GradeBookController@index')->name('grading-certificate.gradebook.index');
+        });
+
     });
 
 

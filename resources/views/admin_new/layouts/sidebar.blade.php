@@ -643,6 +643,14 @@
             <div data-i18n="Marking Scheme">Marking Scheme</div>
           </a>
         </li>
+
+        <li class="menu-item {{ Nav::isRoute('grading-certificate.gradebook.index') }}">
+          <a href="{{route('grading-certificate.gradebook.index')}}" class="menu-link">
+            <i class="menu-icon tf-icons ti ti-stack-2"></i>
+            <div data-i18n="{{ __('adminstaticword.gradebook') }}">{{ __('adminstaticword.gradebook') }}</div>
+          </a>
+        </li>
+
     </ul>
   </li>
 
