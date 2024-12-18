@@ -161,7 +161,7 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 
 		Route::prefix('projects')->group(function (){
 				Route::any('/{id}','CourseProjectController@index')->name('teacher.course.projects')->where('id', '[0-9]+');
-
+        Route::any('/evaluation/{id}','CourseProjectController@evaluation')->name('teacher.course.projects.evaluation');
 		});
 
 		
