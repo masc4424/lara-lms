@@ -1845,6 +1845,11 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
             Route::any('/inbox', 'MarkingSchemeController@inbox')->name('grading-certificate.marking-scheme.inbox');
         });
 
+        Route::prefix('marksheet')->group(function () {
+            Route::any('/', 'MarksheetController@index')->name('grading-student_list_for_marksheet.marksheet.index');
+            Route::any('/student_list_for_marksheet', 'MarksheetController@index')->name('grading-certificate.marksheet.student_list_for_marksheet');
+        });
+
     });
 
 
