@@ -1373,5 +1373,6 @@ return [
     'assessment' => 'Assessment',
     'Invigilator' => 'Invigilator',
     'Invigilators' => 'Invigilators',
+    'Grading_Scheme' => 'Grading Scheme',
 
 ];

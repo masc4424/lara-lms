@@ -1841,10 +1841,13 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
 
 
     Route::prefix('grading-certificate')->group(function () {
-        Route::prefix('marking-scheme')->group(function () {
-            Route::any('/inbox', 'MarkingSchemeController@inbox')->name('grading-certificate.marking-scheme.inbox');
-        });
-
+      Route::prefix('marking-scheme')->group(function () {
+          Route::any('/', 'MarkingSchemeController@index')->name('grading-certificate.marking-scheme.index');
+      });
+      Route::prefix('grading-scheme')->group(function () {
+        Route::any('/', 'GradingSchemeController@index')->name('grading-certificate.grading-scheme.index');
+        Route::any('/edit', 'GradingSchemeController@edit')->name('grading-certificate.grading-scheme.edit');
+      });
     });
 
 

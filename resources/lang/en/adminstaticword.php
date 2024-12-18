@@ -1469,5 +1469,6 @@ return [
 
     'programadmission' => 'Admission For Program ',
     'myclass' => 'My Classes',
+    'Grading_Scheme' => 'Grading Scheme',
 
 ];

@@ -637,10 +637,16 @@
       <div data-i18n="{{ __('adminstaticword.Result') }}">{{ __('adminstaticword.Result') }} </div>
     </a>
     <ul class="menu-sub">
-        <li class="menu-item {{ Nav::hasSegment('grading-certificate') }}">
-          <a href="{{route('grading-certificate.marking-scheme.inbox')}}" class="menu-link">
+        <li class="menu-item {{ Nav::hasSegment('marking-scheme') }}">
+          <a href="{{route('grading-certificate.marking-scheme.index')}}" class="menu-link">
             <i class="menu-icon tf-icons ti ti-stack-2"></i>
             <div data-i18n="Marking Scheme">Marking Scheme</div>
+          </a>
+        </li>
+        <li class="menu-item {{ Nav::hasSegment('grading-scheme', 2, 'active open') }}">
+          <a href="{{route('grading-certificate.grading-scheme.index')}}" class="menu-link">
+            <i class="menu-icon tf-icons ti ti-stack-2"></i>
+            <div data-i18n="Marking Scheme">Grading Scheme</div>
           </a>
         </li>
     </ul>
