@@ -78,6 +78,18 @@ class CourseProjectController extends Controller
     }
   }
 
+  public function student_group_create(Request $request, $id)
+  {
+    if ($request->ajax()) {
+      $user_id = Auth::user()->id;
+    } else {
+      $this->data['row'] = Course::find($id);
+      $this->data['sections'] = SectionModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+      $this->data['custom_js'] = 'course_project.js';
+      return view(view_teacher.'.course.tabs.student_group_create', $this->data);
+    }
+  }
+
   public function project_submissions(Request $request)
   {
     $this->data['route_list'] = '';
