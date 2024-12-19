@@ -99,7 +99,7 @@ class UserController extends BaseController
         }
         else
         {
-          return $this->sendError($response['msg'], 401);
+          return $this->sendError($response['msg'], 415);
         }
 			} else {
 				if(!empty($user->user_img)){
