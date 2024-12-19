@@ -164,8 +164,9 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 				Route::any('/{id}/create','CourseProjectController@create')->name('teacher.course.projects.create')->where('id', '[0-9]+');
 				Route::any('/{id}/student_group_create','CourseProjectController@student_group_create')->name('teacher.course.projects.student_group_create')->where('id', '[0-9]+');
 
-				Route::any('/project_submissions','CourseProjectController@project_submissions')->name('teacher.course.project_submissions');
+				Route::any('{id}/project_submissions','CourseProjectController@project_submissions')->name('teacher.course.project_submissions')->where('id', '[0-9]+');
 
+        Route::any('/evaluation/{id}','CourseProjectController@evaluation')->name('teacher.course.projects.evaluation');
 		});
 
 		
