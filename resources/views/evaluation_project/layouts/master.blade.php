@@ -98,11 +98,11 @@ $client_info = App\ClientModel::getPerInfo();
           <nav class="align-items-center bg-navbar-theme container-xxl d-flex justify-content-between layout-navbar navbar navbar-detached navbar-expand-xl" id="layout-navbar">
             <div class="app-brand demo">
               @if(View::hasSection('back_route'))
-              <a href="@yield('back_route')" class="me-2">
+              <a href="{{route('teacher.course.project_submissions',$row->id)}}" class="me-2">
                 <span class="ti ti-arrow-left"></span>
               </a>
               @endif
-              <a href="{{ route('admin.index') }}" class="app-brand-link">
+              <a href="{{route('teacher.course.project_submissions',$row->id)}}" class="app-brand-link">
                 <span class="app-brand-logo demo">
                   @if($client_info->logo_2)
                   <img title="{{ $project_title }}" src="@if($client_info->logo_2) {{ url('lms_media/client_logo/'.$client_info->logo_2) }} @else {{ url('images/logo/'.$gsetting->logo) }} @endif" alt="{{ $project_title }}"/>
