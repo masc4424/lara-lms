@@ -97,5 +97,14 @@ class CourseProjectController extends Controller
     return view(view_teacher.'.project.project_ubmissions',$this->data);
   }
   
+  public function evaluation(Request $request, $id)
+  {
+    $this->data['pdf_file'] = '/images/lms_media/course_project/v1.pdf';
+    $this->data['exam_method'] = 'on';
+    $this->data['question_groups'] = []; 
+    $this->data['questions'] = []; 
+    return view('evaluation_project.marking',$this->data);
+  }
+  
 
 }
