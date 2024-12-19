@@ -90,7 +90,7 @@ class CourseProjectController extends Controller
     }
   }
 
-  public function project_submissions(Request $request)
+  public function project_submissions(Request $request, $id)
   {
     $this->data['row'] = Course::find($id);
     $this->data['route_list'] = '';
@@ -99,6 +99,7 @@ class CourseProjectController extends Controller
   
   public function evaluation(Request $request, $id)
   {
+    $this->data['row'] = Course::find($id);
     $this->data['pdf_file'] = '/images/lms_media/course_project/v1.pdf';
     $this->data['exam_method'] = 'on';
     $this->data['question_groups'] = []; 
