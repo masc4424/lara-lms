@@ -39,10 +39,16 @@
 @php Session::forget('success'); @endphp
 @endif
 
-<div class="row g-2">
-  <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
-      <h5 class="card-header"><i class="m-2 mt-1 ti ti-arrow-left"></i> Group Project I</h5>   
+
+<div class="row">
+  <div class="col-md-12">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h5 class="card-header d-flex">
+        <a href="" class="waves-effect waves-light text-muted"><i class="fa-solid fa-arrow-left"></i></a> 
+        <span class="ms-2">Group Project I</span>
+      </h5>
     </div>
+  </div>
 </div>
 
 <div class="row">
