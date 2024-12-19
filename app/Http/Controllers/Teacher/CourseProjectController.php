@@ -123,7 +123,7 @@ class CourseProjectController extends Controller
     else
     {
       $this->data['ve'] = 1;
-      $this->data['pdf_file'] = '/images/course_project/v1.pdf';
+      $this->data['pdf_file'] = '/images/course_project/v.pdf';
     }
     
     $this->data['exam_method'] = 'on';
