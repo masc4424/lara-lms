@@ -1374,4 +1374,7 @@ return [
     'Invigilator' => 'Invigilator',
     'Invigilators' => 'Invigilators',
 
+    'Projects' => 'Projects',
+
+
 ];
