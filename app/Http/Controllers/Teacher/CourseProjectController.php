@@ -49,6 +49,12 @@ class CourseProjectController extends Controller
       
     }
   }
+
+  public function project_submissions(Request $request)
+  {
+    $this->data['route_list'] = '';
+    return view(view_teacher.'.project.project_ubmissions',$this->data);
+  }
   
 
 }
