@@ -102,7 +102,7 @@ class CourseProjectController extends Controller
     }
   }
 
-  public function project_submissions(Request $request)
+  public function project_submissions(Request $request,$id)
   {
     $this->data['row'] = Course::find($id);
     $this->data['route_list'] = '';
