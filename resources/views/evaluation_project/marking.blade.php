@@ -87,9 +87,14 @@
 <div class="row g-2">
   <div class="col-md-8">
     <div>
-      <button type="button" class="btn rounded-pill btn-primary waves-effect waves-light mb-2">Latest</button>
-      <button type="button" class="btn rounded-pill btn-icon btn-label-primary waves-effect waves-light mb-2">v2</button>
-      <button type="button" class="btn rounded-pill btn-icon btn-label-primary waves-effect waves-light mb-2">v1</button>
+
+      
+
+      <a  href="{{route('teacher.course.projects.evaluation',[1])}}" class="btn rounded-pill @if($ve == '1') btn-primary @else btn-label-primary @endif waves-effect waves-light mb-2">Latest</a>
+      <a href="{{route('teacher.course.projects.evaluation',[1,'v2'])}}" class="btn rounded-pill @if($ve == 'v2') btn-primary @else btn-label-primary @endif  waves-effect waves-light mb-2">v2</a>
+
+      <a href="{{route('teacher.course.projects.evaluation',[1,'v1'])}}" class="btn rounded-pill @if($ve == 'v1') btn-primary @else btn-label-primary @endif waves-effect waves-light mb-2">v1</a>
+
     </div>
     <div class="nav-align-top mb-3">
       <div class="tab-content p-0">

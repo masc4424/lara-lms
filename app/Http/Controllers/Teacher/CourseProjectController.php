@@ -97,10 +97,23 @@ class CourseProjectController extends Controller
     return view(view_teacher.'.project.project_ubmissions',$this->data);
   }
   
-  public function evaluation(Request $request, $id)
+  public function evaluation(Request $request, $id, $v = '')
   {
     $this->data['row'] = Course::find($id);
-    $this->data['pdf_file'] = '/images/lms_media/course_project/v1.pdf';
+    $this->data['ve'] = $v;
+    if(($v == 'v1'))
+    {
+      $this->data['pdf_file'] = '/images/course_project/v1.pdf';
+    }
+    elseif ($v == 'v2') {
+      $this->data['pdf_file'] = '/images/course_project/v2.pdf';
+    }
+    else
+    {
+      $this->data['ve'] = 1;
+      $this->data['pdf_file'] = '/images/course_project/v1.pdf';
+    }
+    
     $this->data['exam_method'] = 'on';
     $this->data['question_groups'] = []; 
     $this->data['questions'] = []; 
