@@ -1,5 +1,23 @@
 @extends(view_teacher.'/layouts.master')
-@section('title', __('adminstaticword.Course'))
+@section('breadcrumbs')
+<li class="breadcrumb-item">
+  <a href="{{route('teacher.course.index')}}">{{__('adminstaticword.Course')}}</a>
+</li>
+<li class="breadcrumb-item">
+  <a href="#">{{$row->title}}</a>
+</li>
+<li class="breadcrumb-item">
+  <a href="#">Projects</a>
+</li>
+@endsection
+@section('title', 'Submissions')
+@section('stylesheets')
+<style>
+.fs-tiny {
+  font-size: 30% !important;
+}
+</style>
+@endsection
 @section('body')
 
 @if(Session::has('success'))
@@ -29,202 +47,54 @@
 
 <div class="row">
   <div class="col-md mb-4 mb-md-2">
-
     <div class="accordion mb-3" id="accordionExample">
-      <div class="card accordion-item active">
-        <h2 class="accordion-header" id="headingOne">
+      @for($j=1; $j<=4; $j++)
+      <div class="card accordion-item @if($j==1) active @endif">
+        <h2 class="accordion-header" id="heading{{$j}}">
           <button
             type="button"
-            class="accordion-button"
+            class="accordion-button d-flex align-items-center"
             data-bs-toggle="collapse"
-            data-bs-target="#accordionOne"
+            data-bs-target="#accordion{{$j}}"
             aria-expanded="true"
-            aria-controls="accordionOne">
-            <span>Section A</span> <i class="ti ti-circle-filled fs-tiny mt-1 m-2"></i> <span>8 Groups of 6 students</span>
+            aria-controls="accordion{{$j}}">
+            <span class="me-2">Section {{NUMTOALPHACAP[$j]}}</span> <i class="ti ti-circle-filled fs-tiny"></i> <span class="ms-2">8 Groups of 6 students</span>
           </button>
         </h2>
-
-        <div id="accordionOne"
-          class="accordion-collapse collapse show"
+        <div id="accordion{{$j}}"
+          class="accordion-collapse collapse  @if($j==1) show @endif"
           data-bs-parent="#accordionExample">
           <div class="accordion-body">
               <div class="accordion">
-
-                <div class="accordion-item border card" data-course-id="2" data-sorting-type="structure" data-parent-id="0" data-item-id="38">
-                  <div class="accordion-header d-flex justify-content-md-between">
+                @for($i=1; $i<=8; $i++)
+                <div class="accordion-item border card">
+                  <div class="accordion-header d-flex justify-content-md-between py-2 me-3">
                     <div>
-                      <a href="#" class="ms-3"><span>Group 1</span></a>
-                      <i class="ti ti-circle-filled fs-tiny mt-1 m-2"></i>
-                      <button type="button" class="btn btn-label-danger mt-1 mb-1">Pending</button>
+                      <a href="#" class="ms-3"><span>Group {{$i}}</span></a>
+                      <i class="ti ti-circle-filled fs-tiny ms-1"></i>
+                      @if($i==2 || $i==6)
+                      <span class="badge bg-label-success ms-2">Submitted</span>
+                      @else
+                      <span class="badge bg-label-danger ms-2">Pending</span>
+                      @endif
                     </div>
                     <div>
-                      <button type="button" class="btn btn-secondary waves-effect mt-1 m-1">View</button>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="accordion-item border card" data-course-id="2" data-sorting-type="structure" data-parent-id="0" data-item-id="38">
-                  <div class="accordion-header d-flex justify-content-md-between">
-                    <div>
-                      <a href="#" class="ms-3"><span>Group 1</span></a>
-                      <i class="ti ti-circle-filled fs-tiny mt-1 m-2"></i>
-                      <button type="button" class="btn btn-label-success mt-1 mb-1">Submited</button>
-                    </div>
-                    <div>
-                      <button type="button" class="btn btn-primary waves-effect mt-1 m-1">View</button>
+                      @if($i==2 || $i==6)
+                      <a href="#" class="btn btn-primary btn-sm waves-effect">View</a>
+                      @else
+                      <button type="button" class="btn btn-secondary btn-sm waves-effect">View</button>
+                      @endif
+                      
                     </div>
                   </div>
                 </div>
-
-                <div class="accordion-item border card" data-course-id="2" data-sorting-type="structure" data-parent-id="0" data-item-id="38">
-                  <div class="accordion-header d-flex justify-content-md-between">
-                    <div>
-                      <a href="#" class="ms-3"><span>Group 1</span></a>
-                      <i class="ti ti-circle-filled fs-tiny mt-1 m-2"></i>
-                      <button type="button" class="btn btn-label-danger mt-1 mb-1">Pending</button>
-                    </div>
-                    <div>
-                      <button type="button" class="btn btn-secondary waves-effect mt-1 m-1">View</button>
-                    </div>
-                  </div>
-                </div>
-
+                @endfor
               </div>
           </div>
         </div>
       </div>
+      @endfor
     </div>
-
-    <div class="accordion mb-3" id="accordionExample">
-      <div class="card accordion-item">
-        <h2 class="accordion-header" id="headingOne">
-          <button
-            type="button"
-            class="accordion-button"
-            data-bs-toggle="collapse"
-            data-bs-target="#accordion2"
-            aria-expanded="true"
-            aria-controls="accordion2">
-            <span>Section B</span> <i class="ti ti-circle-filled fs-tiny mt-1 m-2"></i> <span>8 Groups of 6 students</span>
-          </button>
-        </h2>
-
-        <div id="accordion2"
-          class="accordion-collapse collapse "
-          data-bs-parent="#accordionExample">
-          <div class="accordion-body">
-              <div class="accordion">
-
-                <div class="accordion-item border card" data-course-id="2" data-sorting-type="structure" data-parent-id="0" data-item-id="38">
-                  <div class="accordion-header d-flex justify-content-md-between">
-                    <div>
-                      <a href="#" class="ms-3"><span>Group 1</span></a>
-                      <i class="ti ti-circle-filled fs-tiny mt-1 m-2"></i>
-                      <button type="button" class="btn btn-label-danger mt-1 mb-1">Pending</button>
-                    </div>
-                    <div>
-                      <button type="button" class="btn btn-secondary waves-effect mt-1 m-1">View</button>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="accordion-item border card" data-course-id="2" data-sorting-type="structure" data-parent-id="0" data-item-id="38">
-                  <div class="accordion-header d-flex justify-content-md-between">
-                    <div>
-                      <a href="#" class="ms-3"><span>Group 1</span></a>
-                      <i class="ti ti-circle-filled fs-tiny mt-1 m-2"></i>
-                      <button type="button" class="btn btn-label-success mt-1 mb-1">Submited</button>
-                    </div>
-                    <div>
-                      <button type="button" class="btn btn-primary waves-effect mt-1 m-1">View</button>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="accordion-item border card" data-course-id="2" data-sorting-type="structure" data-parent-id="0" data-item-id="38">
-                  <div class="accordion-header d-flex justify-content-md-between">
-                    <div>
-                      <a href="#" class="ms-3"><span>Group 1</span></a>
-                      <i class="ti ti-circle-filled fs-tiny mt-1 m-2"></i>
-                      <button type="button" class="btn btn-label-danger mt-1 mb-1">Pending</button>
-                    </div>
-                    <div>
-                      <button type="button" class="btn btn-secondary waves-effect mt-1 m-1">View</button>
-                    </div>
-                  </div>
-                </div>
-
-              </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="accordion mb-3" id="accordionExample">
-      <div class="card accordion-item">
-        <h2 class="accordion-header" id="headingOne">
-          <button
-            type="button"
-            class="accordion-button"
-            data-bs-toggle="collapse"
-            data-bs-target="#accordion3"
-            aria-expanded="true"
-            aria-controls="accordion3">
-            <span>Section C</span> <i class="ti ti-circle-filled fs-tiny mt-1 m-2"></i> <span>8 Groups of 6 students</span>
-          </button>
-        </h2>
-
-        <div id="accordion3"
-          class="accordion-collapse collapse "
-          data-bs-parent="#accordionExample">
-          <div class="accordion-body">
-              <div class="accordion">
-
-                <div class="accordion-item border card" data-course-id="2" data-sorting-type="structure" data-parent-id="0" data-item-id="38">
-                  <div class="accordion-header d-flex justify-content-md-between">
-                    <div>
-                      <a href="#" class="ms-3"><span>Group 1</span></a>
-                      <i class="ti ti-circle-filled fs-tiny mt-1 m-2"></i>
-                      <button type="button" class="btn btn-label-danger mt-1 mb-1">Pending</button>
-                    </div>
-                    <div>
-                      <button type="button" class="btn btn-secondary waves-effect mt-1 m-1">View</button>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="accordion-item border card" data-course-id="2" data-sorting-type="structure" data-parent-id="0" data-item-id="38">
-                  <div class="accordion-header d-flex justify-content-md-between">
-                    <div>
-                      <a href="#" class="ms-3"><span>Group 1</span></a>
-                      <i class="ti ti-circle-filled fs-tiny mt-1 m-2"></i>
-                      <button type="button" class="btn btn-label-success mt-1 mb-1">Submited</button>
-                    </div>
-                    <div>
-                      <button type="button" class="btn btn-primary waves-effect mt-1 m-1">View</button>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="accordion-item border card" data-course-id="2" data-sorting-type="structure" data-parent-id="0" data-item-id="38">
-                  <div class="accordion-header d-flex justify-content-md-between">
-                    <div>
-                      <a href="#" class="ms-3"><span>Group 1</span></a>
-                      <i class="ti ti-circle-filled fs-tiny mt-1 m-2"></i>
-                      <button type="button" class="btn btn-label-danger mt-1 mb-1">Pending</button>
-                    </div>
-                    <div>
-                      <button type="button" class="btn btn-secondary waves-effect mt-1 m-1">View</button>
-                    </div>
-                  </div>
-                </div>
-
-              </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
   </div>
 </div>
 @endsection
