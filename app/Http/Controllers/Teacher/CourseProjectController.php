@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Teacher;
 use App\Http\Controllers\Controller;
+
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -21,8 +22,10 @@ use Cookie;
 use Carbon\Carbon;
 
 use App\AnnouncementModel;
+use App\SectionModel;
 use App\Course;
 use App\Terms;
+use App\CommonModel;
 
 use App\Helpers\ImageHelper;
 
@@ -39,14 +42,39 @@ class CourseProjectController extends Controller
    
   }
 
+  // public function index(Request $request, $id)
+  // {
+  //   dd(2324234);
+  //   if ($request->ajax()) {
+      
+  //   } else {
+      
+      
+  //   }
+  // }
+
   public function index(Request $request, $id)
   {
-    dd(2324234);
     if ($request->ajax()) {
-      
+      $user_id = Auth::user()->id;
+      $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);          
     } else {
-      
-      
+      $this->data['row'] = Course::find($id);
+      $this->data['title'] = __('adminstaticword.Projects');
+      $this->data['custom_js'] = 'course_project.js';
+      $this->data['tab_content'] = view(view_teacher.'.course.tabs.project', $this->data)->render();
+      return view(view_teacher.'.course.form', $this->data);
+    }
+  }
+
+  public function create(Request $request, $id)
+  {
+    if ($request->ajax()) {
+      $user_id = Auth::user()->id;
+    } else {
+      $this->data['row'] = Course::find($id);
+      $this->data['custom_js'] = 'course_project.js';
+      return view(view_teacher.'.course.tabs.project_create', $this->data);
     }
   }
 
