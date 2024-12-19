@@ -52,10 +52,11 @@
   </div>
 </div>
 
+<h6 class="fw-lighter">BASIC SETTINGS</h6>
+
 <!-- Basic Settings -->
 <div class="card mb-4">
   <div class="card-body">
-    <h6 class="mb-3">BASIC SETTINGS</h6>
     <div class="row">
       <div class="col-md-6">
         <label for="title" class="form-label">Title <span class="text-danger">*</span></label>
@@ -67,7 +68,6 @@
         <div class="border border-dashed p-5 rounded text-center">
           <i class="bg-label-secondary btn fs-4 ti ti-upload"></i>
           <p class="mb-0">Drop files here or click to upload</p>
-          <input type="file" name="file" class="form-control border-0" style="opacity:0; position:absolute;">
         </div>
       </div>
     </div>
@@ -76,7 +76,7 @@
 
 
 <div class="d-flex justify-content-between">
-  <h6 class="mb-3">SELECT STUDENT GROUPS</h6>
+  <h6 class="fw-lighter">SELECT STUDENT GROUPS</h6>
   <div class="d-flex justify-content-between gap-1">
     <button type="button" class="btn btn-label-primary btn-sm me-1"><i class="ti ti-plus"></i> Student Group</button>
     <button type="button" class="btn btn-primary btn-sm"><i class="ti ti-plus"></i> Section</button>
@@ -101,49 +101,67 @@
     <div class="border card form-check mb-2 shadow-none">
       <div class="card-body">
         <input type="checkbox" name="groups[]" value="Group " class="form-check-input" id="group" checked>
-        <label class="form-check-label" for="group">Group 1</label><i class="fa-solid fa-circle-chevron-right float-end fs-2 text-primary"></i>
+        <label class="form-check-label" for="group">Group 1</label>
+        <a href="">
+          <img src="{{ asset('images/default/chevron-right.png') }}" alt="chevron-right" class="float-end h-px-30 rounded-circle w-px-30" style="background: #E5E2FF;">
+        </a>
       </div>
     </div>
 
     <div class="border card form-check mb-2 shadow-none">
       <div class="card-body">
         <input type="checkbox" name="groups[]" value="Group " class="form-check-input" id="group" checked>
-        <label class="form-check-label" for="group">Group 2</label><i class="fa-solid fa-circle-chevron-right float-end fs-2 text-primary"></i>
+        <label class="form-check-label" for="group">Group 2</label>
+        <a href="">
+          <img src="{{ asset('images/default/chevron-right.png') }}" alt="chevron-right" class="float-end h-px-30 rounded-circle w-px-30" style="background: #E5E2FF;">
+        </a>
       </div>
     </div>
 
     <div class="border card form-check mb-2 shadow-none">
       <div class="card-body">
         <input type="checkbox" name="groups[]" value="Group " class="form-check-input" id="group" checked>
-        <label class="form-check-label" for="group">Group 3</label><i class="fa-solid fa-circle-chevron-right float-end fs-2 text-primary"></i>
+        <label class="form-check-label" for="group">Group 3</label>
+        <a href="">
+          <img src="{{ asset('images/default/chevron-right.png') }}" alt="chevron-right" class="float-end h-px-30 rounded-circle w-px-30" style="background: #E5E2FF;">
+        </a>
       </div>
     </div>
 
     <div class="border card form-check mb-2 shadow-none">
       <div class="card-body">
         <input type="checkbox" name="groups[]" value="Group " class="form-check-input" id="group" checked>
-        <label class="form-check-label" for="group">Group 4</label><i class="fa-solid fa-circle-chevron-right float-end fs-2 text-primary"></i>
+        <label class="form-check-label" for="group">Group 4</label>
+        <a href="">
+          <img src="{{ asset('images/default/chevron-right.png') }}" alt="chevron-right" class="float-end h-px-30 rounded-circle w-px-30" style="background: #E5E2FF;">
+        </a>
       </div>
     </div>
 
     <div class="border card form-check mb-2 shadow-none">
       <div class="card-body">
         <input type="checkbox" name="groups[]" value="Group " class="form-check-input" id="group" checked>
-        <label class="form-check-label" for="group">Group 5</label><i class="fa-solid fa-circle-chevron-right float-end fs-2 text-primary"></i>
+        <label class="form-check-label" for="group">Group 5</label>
+        <a href="">
+          <img src="{{ asset('images/default/chevron-right.png') }}" alt="chevron-right" class="float-end h-px-30 rounded-circle w-px-30" style="background: #E5E2FF;">
+        </a>
       </div>
     </div>
 
     <div class="border card form-check mb-2 shadow-none">
       <div class="card-body">
         <input type="checkbox" name="groups[]" value="Group " class="form-check-input" id="group" checked>
-        <label class="form-check-label" for="group">Group 6</label><i class="fa-solid fa-circle-chevron-right float-end fs-2 text-primary"></i>
+        <label class="form-check-label" for="group">Group 6</label>
+        <a href="">
+          <img src="{{ asset('images/default/chevron-right.png') }}" alt="chevron-right" class="float-end h-px-30 rounded-circle w-px-30" style="background: #E5E2FF;">
+        </a>
       </div>
     </div>
     
   </div>
 </div>
 
-<h6 class="mb-3">PUBLISH CRITERIA</h6>
+<h6 class="fw-lighter">PUBLISH CRITERIA</h6>
 
 <!-- Publish Criteria -->
 <div class="card mb-4">
