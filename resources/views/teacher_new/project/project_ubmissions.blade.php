@@ -68,7 +68,7 @@
                     <div>
                       <a href="#" class="ms-3"><span>Group 1</span></a>
                       <i class="ti ti-circle-filled fs-tiny mt-1 m-2"></i>
-                      <button type="button" class="btn btn-label-success mt-1 mb-1">Pending</button>
+                      <button type="button" class="btn btn-label-success mt-1 mb-1">Submited</button>
                     </div>
                     <div>
                       <button type="button" class="btn btn-primary waves-effect mt-1 m-1">View</button>
@@ -133,7 +133,7 @@
                     <div>
                       <a href="#" class="ms-3"><span>Group 1</span></a>
                       <i class="ti ti-circle-filled fs-tiny mt-1 m-2"></i>
-                      <button type="button" class="btn btn-label-success mt-1 mb-1">Pending</button>
+                      <button type="button" class="btn btn-label-success mt-1 mb-1">Submited</button>
                     </div>
                     <div>
                       <button type="button" class="btn btn-primary waves-effect mt-1 m-1">View</button>
@@ -198,7 +198,7 @@
                     <div>
                       <a href="#" class="ms-3"><span>Group 1</span></a>
                       <i class="ti ti-circle-filled fs-tiny mt-1 m-2"></i>
-                      <button type="button" class="btn btn-label-success mt-1 mb-1">Pending</button>
+                      <button type="button" class="btn btn-label-success mt-1 mb-1">Submited</button>
                     </div>
                     <div>
                       <button type="button" class="btn btn-primary waves-effect mt-1 m-1">View</button>
