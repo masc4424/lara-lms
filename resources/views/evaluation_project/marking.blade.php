@@ -90,7 +90,7 @@
 
       
 
-      <a  href="{{route('teacher.course.projects.evaluation',[1])}}" class="btn rounded-pill @if($ve == '1') btn-primary @else btn-label-primary @endif waves-effect waves-light mb-2">Latest</a>
+      <a  href="{{route('teacher.course.projects.evaluation',[1])}}" class="btn rounded-pill @if($ve == 'v0') btn-primary @else btn-label-primary @endif waves-effect waves-light mb-2">Latest</a>
       <a href="{{route('teacher.course.projects.evaluation',[1,'v2'])}}" class="btn rounded-pill @if($ve == 'v2') btn-primary @else btn-label-primary @endif  waves-effect waves-light mb-2">v2</a>
 
       <a href="{{route('teacher.course.projects.evaluation',[1,'v1'])}}" class="btn rounded-pill @if($ve == 'v1') btn-primary @else btn-label-primary @endif waves-effect waves-light mb-2">v1</a>
@@ -184,17 +184,21 @@
                 <span class="input-group-text">/ 20</span>
               </div>
             </div>
+            @if($ve=='v0')
             <div class="d-flex">
               <div>
                 <a id="feedback-toggle" href="javascript:void(0)"><span><i class="tf-icons ti ti-plus ti-xs me-1"></i> Feedback</span></a>
               </div>          
             </div>
-            <div id="feedback-content" class="feedback-content" style="display: none;">
+            @endif
+            <div id="feedback-content" class="feedback-content" @if($ve=='v0') style="display: none;" @endif>
+              @if($ve=='v0')
               <div>
                 <label for="exampleFormControlTextarea1" class="form-label">Feedback</label>
                 <textarea class="form-control" rows="5">Good Job!</textarea>
               </div>
-
+              @endif
+              @if($ve=='v0' || $ve=='v2')
               <div class="alert-primary card mt-3">
                 <span><h6 class="alert-heading mt-2 ms-3">Need Improvement</h6></span>
                 <div class="d-flex flex-md-row justify-content-md-between">
@@ -202,7 +206,8 @@
                   <div class="mb-2 me-2">v2</div>
                 </div>       
               </div>
-
+              @endif
+              @if($ve=='v0' || $ve=='v1')
               <div class="alert-primary card mt-3">
                 <span><h6 class="alert-heading mt-2 ms-3">Remember the points mentioned in the class and then design the project.</h6></span>
                 <div class="d-flex flex-md-row justify-content-md-between">
@@ -210,6 +215,7 @@
                   <div class="mb-2 me-2">v1</div>
                 </div>       
               </div>
+              @endif
             </div>
 
             <div id="feedback-content-show" class="feedback-content-show">
@@ -221,8 +227,8 @@
           </div>
         </div>   
         <div class="d-flex justify-content-center mt-2">
-          <button type="button" class="btn btn-label-danger me-2 w-50 waves-effect save-evaluation">Reject</button>
-          <button type="button" class="btn btn-primary w-50 waves-effect waves-light submit-evaluation">Approve</button>
+          <button type="button" class="btn btn-label-danger me-2 w-50 waves-effect reject-evaluation">Reject</button>
+          <button data-title="Evaluation" data-action="{{$route_list}}" type="button" class="btn btn-primary w-50 waves-effect waves-light submit-evaluation">Approve</button>
         </div>
       </form>
     </div>
@@ -243,10 +249,18 @@ $(document).ready(function() {
     $('#feedback-toggle').hide();
   });
 });
+$('.submit-evaluation').on('click', function(e) {
+  e.preventDefault();
+  Swal.fire({title: 'Approved!', text: 'This Project has been approved.', className: "swal-back", icon: 'success', confirmButtonText: 'Ok', showConfirmButton: true, showCancelButton: false})
+});
+
+$('.reject-evaluation').on('click', function(e) {
+  e.preventDefault();
+  Swal.fire({title: 'Rejected!', text: 'This Project has been rejected.', className: "swal-back", icon: 'warning', confirmButtonText: 'Ok', showConfirmButton: true, showCancelButton: false})
+});
 </script>
 <script src='{{asset(theme."assets/page/common/annotation/js/fabric.min.js?v=".time())}}'></script>
 <script src='{{asset(theme."assets/page/common/annotation/js/app.js?v=".time())}}'></script>
 <script src='{{asset(theme."assets/page/common/annotation/js/main.js?v=".time())}}'></script>
 @endif
-<script src='{{asset(theme."assets/page/common/evaluation.js?v=".time())}}'></script>
 @endsection

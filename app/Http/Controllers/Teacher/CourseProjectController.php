@@ -122,14 +122,22 @@ class CourseProjectController extends Controller
     }
     else
     {
-      $this->data['ve'] = 1;
+      $this->data['ve'] = 'v0';
       $this->data['pdf_file'] = '/images/course_project/v1.pdf';
     }
     
     $this->data['exam_method'] = 'on';
     $this->data['question_groups'] = []; 
-    $this->data['questions'] = []; 
+    $this->data['questions'] = [];
+
+    $this->data['route_list'] = route('teacher.course.projects.evaluation_submit');
+
     return view('evaluation_project.marking',$this->data);
+  }
+
+  public function evaluation_submit(Request $request)
+  {
+    return response()->json(['success' => 'Submission Approved', 'success_details' => 'You have approved the submission for Section A -  Group 1']);
   }
   
 
