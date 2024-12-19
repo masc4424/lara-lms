@@ -24,7 +24,7 @@ Route::prefix('arivoo')->group(function (){
 	Route::post('resetPassword', 'Api\Auth\LoginController@resetApi');
 
 	/* App Version */
-	Route::get('getAppVersion','Api\Auth\LoginController@getAppVersion');
+	Route::post('getAppVersion','Api\Auth\LoginController@getAppVersion');
 
 	/* Microsoft Authendication */
 	Route::post('mslogin', 'Api\Auth\MicrosoftAuthController@mslogin');
