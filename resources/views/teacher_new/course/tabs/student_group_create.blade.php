@@ -67,12 +67,16 @@
 <div class="row">
   <div class="col-md-12">
     <div class="d-flex justify-content-between align-items-center mb-3">
-      <h5 class="card-header">
-        <i class="fa-solid fa-arrow-left"></i>
-        <a href="{{ route('teacher.course.projects.create', $row->id) }}" class="waves-effect waves-light text-muted"></a> Student Groups
+      
+
+      <h5 class="card-header d-flex">
+        <a href="{{ route('teacher.course.projects.create', $row->id) }}" class="waves-effect waves-light text-muted"><i class="fa-solid fa-arrow-left m-1"></i></a> 
+        <span class="ms-2">Student Groups</span>
       </h5>
+
+
       <div class="d-flex justify-content-between">
-        <button type="button" class="btn btn-primary btn-sm"><i class="ti ti-plus"></i> Group</button>
+        <a href="{{route('teacher.course.projects.student_group_create',$row->id)}}" class="btn btn-primary btn-sm"><i class="ti ti-plus"></i> Group</a>
       </div>
     </div>
   </div>
