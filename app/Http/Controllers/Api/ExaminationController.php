@@ -374,6 +374,7 @@ class ExaminationController extends BaseController
 			}
 			else
 			{
+        $current_datetime = date('Y-m-d H:i:s');
 				$student_id = Auth::user()->id;
 				$examStudentAssignedId = $request->has('examStudentAssignedId') ? $request->get('examStudentAssignedId') : NULL;
 				$answerComments = $request->has('answerComments') ? $request->get('answerComments') : NULL;
@@ -391,6 +392,7 @@ class ExaminationController extends BaseController
 				$update_data = array(
 						'all_question_one_file_upload' => $filename,
 						'all_question_one_comment' => $answerComments,
+            'end_at' => $current_datetime,
 						'updated_by' => $student_id
 				);
 				//Update Query
