@@ -225,11 +225,13 @@
 
 
           </div>
-        </div>   
+        </div> 
+        @if($ve=='v0')  
         <div class="d-flex justify-content-center mt-2">
           <button type="button" class="btn btn-label-danger me-2 w-50 waves-effect reject-evaluation">Reject</button>
           <button data-title="Evaluation" data-action="{{$route_list}}" type="button" class="btn btn-primary w-50 waves-effect waves-light submit-evaluation">Approve</button>
         </div>
+        @endif
       </form>
     </div>
   </div>
