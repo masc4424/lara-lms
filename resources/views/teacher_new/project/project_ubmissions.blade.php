@@ -86,7 +86,7 @@
                     </div>
                     <div>
                       @if($i==2 || $i==6)
-                      <a href="{{route('teacher.course.projects.evaluation', 1)}}" class="btn btn-primary btn-sm waves-effect">View</a>
+                      <a href="{{route('teacher.course.projects.evaluation', $row->id)}}" class="btn btn-primary btn-sm waves-effect">View</a>
                       @else
                       <button type="button" class="btn btn-secondary btn-sm waves-effect">View</button>
                       @endif
