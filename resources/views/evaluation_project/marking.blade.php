@@ -1,14 +1,11 @@
-@extends('evaluation/layouts.master')
+@extends('evaluation_project/layouts.master')
 @section('title', __('adminstaticword.Examination') .' '.__('adminstaticword.Center'))
-@section('examination_name', 'Examination Name')
+@section('project_name', 'Group Project I')
 @section('full_examination_name', 'Examination Name')
-@section('exam_method','Online')
 @section('back_route', '#')
-@section('schedule_name', 'adad')
-@section('course_name', 'adade')
-@section('full_course_name', 'adade')
+@section('section_name', 'Section A')
 @section('question_paper_set', 'I')
-@section('student_name', 'Avik')
+@section('student_name', 'Group 1')
 @section('total_marks', '10')
 @section('stylesheets')
 <link rel="stylesheet" href='{{asset(theme."assets/page/common/annotation/css/main.css")}}' />
@@ -89,23 +86,12 @@
 @endif
 <div class="row g-2">
   <div class="col-md-8">
+    <div>
+      <button type="button" class="btn rounded-pill btn-primary waves-effect waves-light mb-2">Latest</button>
+      <button type="button" class="btn rounded-pill btn-icon btn-label-primary waves-effect waves-light mb-2">v2</button>
+      <button type="button" class="btn rounded-pill btn-icon btn-label-primary waves-effect waves-light mb-2">v1</button>
+    </div>
     <div class="nav-align-top mb-3">
-      <ul class="nav nav-pills mb-2 nav-fill" role="tablist">
-        @if($pdf_file || $ppt_file || $docx_file || $xlsx_file || $img_file)
-        <li class="nav-item" role="presentation">
-          <button type="button" class="nav-link active" role="tab" data-bs-toggle="tab" data-bs-target="#navs-pills-justified-sheet" aria-controls="navs-pills-justified-home" aria-selected="true">
-            <i class="tf-icons ti ti-file-description ti-xs me-1"></i> Answer Sheet
-          </button>
-        </li>
-        @endif
-        @if($exam_method=='on')
-        <li class="nav-item" role="presentation">
-          <button type="button" class="nav-link @if(!$pdf_file && !$ppt_file && !$docx_file && !$xlsx_file && !$img_file) active @endif" role="tab" data-bs-toggle="tab" data-bs-target="#navs-pills-justified-text" aria-controls="navs-pills-justified-home" aria-selected="true">
-            <i class="tf-icons ti ti-text ti-xs me-1"></i> Text response
-          </button>
-        </li>
-        @endif
-      </ul>
       <div class="tab-content p-0">
         <div class="tab-pane fade active show" id="navs-pills-justified-sheet" role="tabpanel">
           <div id="annotationContainer">
@@ -169,124 +155,12 @@
             </div>
           </div>
         </div>
-        <div class="tab-pane fade @if(!$pdf_file && !$ppt_file && !$docx_file && !$xlsx_file && !$img_file) active show else py-5 @endif" id="navs-pills-justified-text" role="tabpanel">
-          <div class="subjective-response p-4">
-            @foreach($questions as $key=>$value)
-            <div class="scroll-sec">
-              <h5>Answer of Question {!! $value->label_text !!} :</h5>
-              <p>{!! $value->desc_ans1 !!}</p>
-            </div>
-            @endforeach                      
-          </div>
-        </div>
-        <div class="tab-pane fade py-5" id="navs-pills-justified-question" role="tabpanel">
-          <p class="text-center">
-            No Question Paper found
-          </p>
-        </div>
       </div>
     </div>
   </div>
   <div class="col-md-4">
     <div class="marks-division-container">
-      <div class="card mb-2">
-        <div class="card-body px-3">
-          <div class="d-flex justify-content-between mb-4">
-            <div>
-              Marks
-              <span class="badge bg-label-info bg-glow"><span class="studentMarks">4</span> / 10</span>
-            </div>
-            <div class="d-flex align-items-start card-widget-2 border-end">
-              <div class="pe-3">
-                Checked
-                <span class="badge bg-label-info bg-glow"><span class="questionChecked">5</span> / 10</span>
-              </div>
-            </div>
-            <div>
-              <label class="switch">
-                <input type="checkbox" class="switch-input" name="view_type" value="y">
-                <span class="switch-toggle-slider">
-                  <span class="switch-on"></span>
-                  <span class="switch-off"></span>
-                </span>
-                <span class="switch-label">Grid</span>
-              </label>
-            </div>
-          </div>
-          <div class="d-flex justify-content-between">
-            <div>
-              <button type="button" class="btn rounded-pill btn-icon btn-primary waves-effect waves-light w-px-20 h-px-20"></button>
-              Present
-            </div>
-            <div>
-              <button type="button" class="btn rounded-pill btn-icon btn-outline-secondary waves-effect waves-light w-px-20 h-px-20"></button>
-              Not Visited
-            </div>
-            <div>
-              <button type="button" class="btn rounded-pill btn-icon btn-label-success waves-effect waves-light w-px-20 h-px-20"></button>
-              Marked
-            </div>
-            <div>
-            <button type="button" class="btn rounded-pill btn-icon btn-outline-primary waves-effect waves-light w-px-20 h-px-20"></button>
-              Unmarked
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="grid-view d-none">
-        <div class="accordion accordian-marking mt-2" id="accordionExample">
-          @php $bc = 0; $qc = 0; @endphp
-          @foreach($question_groups as $key => $value)
-          @if(isset($value->questions))
-          <div class="card accordion-item border-bottom @if($key==0) active @endif">
-            <h2 class="accordion-header" id="headingOne">
-              <button type="button" class="accordion-button @if($key>0) collapsed @endif" data-bs-toggle="collapse" data-bs-target="#accordion{{$value->examination_configuration_details_id}}" aria-expanded="true" aria-controls="accordion{{$value->examination_configuration_details_id}}">
-                {!! strip_tags($value->group_name) !!}
-              </button>
-            </h2>
-            <div id="accordion{{$value->examination_configuration_details_id}}" class="accordion-collapse collapse  @if($key==0) show @endif" data-bs-parent="#accordionExample">
-              <div class="accordion-body">
-                <div class="progress" style="height: 5px">
-                  <div class="progress-bar" role="progressbar" style="width: 0%" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
-                </div>
-                <div class="content px-4 mb-2">
-                  <div class="slider">
-                    @foreach($value->questions as $key => $question)
-                    @php $bc++; @endphp
-                    <div class="question-switch">
-                      <button type="button" class="btn rounded-pill btn-icon @if($question->question_checked==1) btn-label-success @else @endif btn-outline-secondary @if($bc==1) btn-primary @endif waves-effect waves-light w-px-75 h-px-30 btn-question" data-question-id="{{$question->question_id}}">{{$question->label_text}}</button>
-                    </div>
-                    @endforeach
-
-                  </div> <!-- end slider -->
-                </div> <!-- end content -->
-                @foreach($value->questions as $key => $question)
-                @php $qc++; @endphp
-                <div class="question-container @if($qc==1) active @endif" data-question-id="{{$question->question_id}}">
-                  <div class="align-items-baseline d-flex justify-content-between">
-                    <div class="me-1 ms-1 fw-bold" style="width:30%">Q {{$question->label_text}} :</div>
-                    <div class="d-flex justify-content-between">
-                      <div class="input-group">
-                        <input type="number" class="form-control student-marks" data-question-id="{{$question->question_id}}" value="{{$question->student_score}}" step="any" max="{{$question->weightage}}" placeholder="Enter Marks">
-                        <span class="input-group-text" id="basic-addon13">Out of {{$question->weightage}}</span>
-                      </div>
-                      <div class="ms-2">
-                        <button type="button" class="btn btn-icon btn-label-primary waves-effect view-question" data-title="Question {{$question->label_text}}" data-route="{{route('ajax.getQuestion',$question->question_id)}}">
-                          <i class="ti ti-letter-q"></i>
-                        </button>
-                      </div>
-                    </div>  
-                  </div>
-                </div>
-                @endforeach
-              </div>
-            </div>
-          </div>
-          @endif
-          @endforeach
-        </div>
-      </div>
-      <form class="" id="validation-form" method="post" action="{{route('examination.save_evaluation')}}" enctype="multipart/form-data">
+      <form class="" id="validation-form" method="post" action="" enctype="multipart/form-data">
         {{ csrf_field() }}
         <input type="hidden" name="action_type" value="p">
         <input type="hidden" name="assign_exam_student_id" value="1">
@@ -294,39 +168,56 @@
         <input type="hidden" name="exam_configuration_id" value="3">
         <input type="hidden" name="registration_no" value="5">
         <input type="hidden" name="examination_schedule_details_id" value="5">
-        <div class="list-view">
-          <div class="card">
-            <div class="card-body" style="overflow-y: auto; height: 300px">
-              @php $qc = 0; @endphp
-              @foreach($questions as $key => $question)
-              @php $qc++; @endphp
-              <div class="align-items-baseline d-flex justify-content-between mb-2">
-                <div style="width:30%">
-                <button type="button" class="btn rounded-pill btn-icon @if($question->question_checked==1) btn-label-success @else @endif btn-outline-secondary waves-effect waves-light w-px-75 h-px-30 btn-question" data-question-id="{{$question->question_id}}">{{$question->label_text}}</button>
-                </div>
-                <div class="d-flex justify-content-between">
-                  <input type="hidden" name="questions[{{$key}}][question_id]" value="{{$question->question_id}}">
-                  <input type="hidden" name="questions[{{$key}}][question_type]" value="{{$question->question_type_id}}">
-                  <input type="hidden" name="questions[{{$key}}][examination_configuration_details_id]" value="{{$question->examination_configuration_details_id}}">
-                  <input type="hidden" name="questions[{{$key}}][weightage]" value="{{$question->weightage}}">
-                  <div class="input-group">
-                    <input type="number" class="form-control student-marks" data-question-id="{{$question->question_id}}" name="questions[{{$key}}][question_marks]" value="{{$question->student_score}}" step="any" max="{{$question->weightage}}" placeholder="Enter Marks">
-                    <span class="input-group-text" id="basic-addon13">Out of {{$question->weightage}}</span>
-                  </div>
-                  <div class="ms-2">
-                    <button type="button" class="btn btn-icon btn-label-primary waves-effect view-question" data-title="Question {{$question->label_text}}" data-route="{{route('ajax.getQuestion',$question->question_id)}}">
-                      <i class="ti ti-letter-q"></i>
-                    </button>
-                  </div>
-                </div>  
+        <div class="card mb-2">
+          <div class="card-body px-3">
+            <div class="d-flex justify-content-between mb-4">
+              <div class="input-group w-px-150">                
+                <input
+                  type="text"
+                  class="form-control"
+                  placeholder="Marks" />
+                <span class="input-group-text">/ 20</span>
               </div>
-              @endforeach
             </div>
+            <div class="d-flex">
+              <div>
+                <a id="feedback-toggle" href="javascript:void(0)"><span><i class="tf-icons ti ti-plus ti-xs me-1"></i> Feedback</span></a>
+              </div>          
+            </div>
+            <div id="feedback-content" class="feedback-content" style="display: none;">
+              <div>
+                <label for="exampleFormControlTextarea1" class="form-label">Feedback</label>
+                <textarea class="form-control" rows="5">Good Job!</textarea>
+              </div>
+
+              <div class="alert-primary card mt-3">
+                <span><h6 class="alert-heading mt-2 ms-3">Need Improvement</h6></span>
+                <div class="d-flex flex-md-row justify-content-md-between">
+                  <div class="ms-3 mb-2">3 hrs ago</div>
+                  <div class="mb-2 me-2">v2</div>
+                </div>       
+              </div>
+
+              <div class="alert-primary card mt-3">
+                <span><h6 class="alert-heading mt-2 ms-3">Remember the points mentioned in the class and then design the project.</h6></span>
+                <div class="d-flex flex-md-row justify-content-md-between">
+                  <div class="ms-3 mb-2">1 d ago</div>
+                  <div class="mb-2 me-2">v1</div>
+                </div>       
+              </div>
+            </div>
+
+            <div id="feedback-content-show" class="feedback-content-show">
+                <div class="card-body" style="overflow-y: auto; height: 333px"></div>
+            </div>
+
+
+
           </div>
-        </div>
+        </div>   
         <div class="d-flex justify-content-center mt-2">
-          <button type="button" class="btn btn-label-primary me-2 w-50 waves-effect save-evaluation">Save</button>
-          <button type="button" class="btn btn-primary w-50 waves-effect waves-light submit-evaluation">Submit</button>
+          <button type="button" class="btn btn-label-danger me-2 w-50 waves-effect save-evaluation">Reject</button>
+          <button type="button" class="btn btn-primary w-50 waves-effect waves-light submit-evaluation">Approve</button>
         </div>
       </form>
     </div>
@@ -337,6 +228,16 @@
 @if($pdf_file)
 <script>
   var pdfurl = '{{$pdf_file}}';
+</script>
+<script>
+$(document).ready(function() {
+  $('#feedback-toggle').on('click', function() {
+    // Toggle the visibility of feedback-content and feedback-content-show
+    $('#feedback-content').toggle();  // Toggle feedback-content visibility
+    $('#feedback-content-show').toggle();  // Toggle feedback-content-show visibility
+    $('#feedback-toggle').hide();
+  });
+});
 </script>
 <script src='{{asset(theme."assets/page/common/annotation/js/fabric.min.js?v=".time())}}'></script>
 <script src='{{asset(theme."assets/page/common/annotation/js/app.js?v=".time())}}'></script>

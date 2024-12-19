@@ -115,42 +115,22 @@ $client_info = App\ClientModel::getPerInfo();
             </div>
             <div class="navbar-nav-center d-flex align-items-center">
               <div class="border-end">
-                <div class="me-2 ms-2 fw-bold" data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-original-title="@yield('full_examination_name')">@yield('examination_name')</div>
+                <div class="me-5 ms-2 fw-bold" data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-original-title="@yield('project_name')">@yield('project_name')</div>
               </div>
-              @if(View::hasSection('exam_method') && trim(View::getSection('exam_method')) === 'off')
-              <div class="border-end">
-                <div class="me-2 ms-2 fw-bold">@yield('schedule_name')</div>
-              </div>
-              @endif
-              <div class="border-end">
-                <div class="me-2 ms-2 fw-bold" data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-original-title="@yield('full_course_name')">@yield('course_name')</div>
-              </div>
-              @if(View::hasSection('exam_method') && trim(View::getSection('exam_method')) === 'off')
               <div>
-                <div class="me-2 ms-2 fw-bold">@yield('question_paper_set')</div>
+                <div class="me-2 ms-5 fw-bold" data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-original-title="@yield('section_name')">@yield('section_name')</div>
               </div>
-              @endif
-              @if(View::hasSection('exam_method') && trim(View::getSection('exam_method')) === 'on')
-              <div>
-                <div class="me-2 ms-2 fw-bold">Marks : @yield('total_marks')</div>
-              </div>
-              @endif
             </div>
             <div class="d-flex align-items-center" id="navbar-collapse">
               <ul class="navbar-nav flex-row align-items-center ms-auto">
                 <!-- User -->
                 <li class="nav-item navbar-dropdown dropdown-user dropdown">
                   <div class="d-flex">
-                    <div class="flex-grow-1 align-content-around">
+                    <div class="flex-grow-1 align-content-around me-3">
                       <span class="d-block">You are checking for</span>
                     </div>
-                    <div class="flex-shrink-0 ms-3 me-3">
-                      <div class="avatar">
-                        <img src="{{ Avatar::create(View::getSections()['student_name'])->toBase64() }}" alt class="rounded-circle" />
-                      </div>
-                    </div>
                     <div class="flex-grow-1 align-content-around">
-                      <span class="fw-medium d-block">@yield('student_name')</span>
+                      <span class="fw-medium d-block btn btn-label-info">@yield('student_name')</span>
                     </div>
                   </div>
                 </li>
