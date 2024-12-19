@@ -37,7 +37,6 @@
 </div>
 @php Session::forget('success'); @endphp
 @endif
-
 @if ($errors->any())
 <div class="alert alert-danger">
     <strong>Whoops!</strong> There were some problems with your input.<br><br>
@@ -62,7 +61,6 @@
     </div>
   </div>
 </div>
-
 <div class="card">
   <div class="card-body my-xl-n3">
     <div class="row">
@@ -77,7 +75,6 @@
     </div>
   </div>
 </div>
-
 <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mt-3 mb-3">
   <h5 class="mt-3 my-2">ASSESSMENTS</h5>
   <div class="create-button2">
@@ -86,21 +83,21 @@
         <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.Add") }}
       </button>
       <ul class="dropdown-menu" aria-labelledby="addAssessmentDropdown">
-        <li><a class="dropdown-item" href="javascript:void(0);" data-card="exam-card">{{ __('Exam') }}</a></li>
-        <li><a class="dropdown-item" href="javascript:void(0);" data-card="quizzes-card">{{ __('Quizzes') }}</a></li>
-        <li><a class="dropdown-item" href="javascript:void(0);" data-card="assignments-card">{{ __('Assignments') }}</a></li>
-        <li><a class="dropdown-item" href="javascript:void(0);" data-card="custom-card">{{ __('Custom') }}</a></li>
+        <li><a class="dropdown-item" href="javascript:void(0);" data-action="exam">{{ __('Exam') }}</a></li>
+        <li><a class="dropdown-item" href="javascript:void(0);" data-action="quizzes">{{ __('Quizzes') }}</a></li>
+        <li><a class="dropdown-item" href="javascript:void(0);" data-action="assignments">{{ __('Assignments') }}</a></li>
+        <li><a class="dropdown-item" href="javascript:void(0);" data-action="custom">{{ __('Custom') }}</a></li>
       </ul>
     </div>
   </div>
 </div>
 
-<!-- Cards -->
-<div id="exam-card" class="card mb-3 d-none">
+<!-- Exam Card -->
+<div class="card mb-3" id="examCard">
   <div class="card-body">
     <div class="align-items-center d-flex justify-content-between">
       <button class="btn btn-label-info waves-effect waves-light mb-2 m-1">Exams</button>
-      <i class="fa fa-circle-xmark fs-2 mb-1 text-lighter"></i>
+      <i class="fa fa-circle-xmark fs-2 mb-1 text-lighter cursor-pointer delete-card"></i>
     </div>
     <div class="d-flex text-muted">
       <i class="ti ti-info-circle mx-1"></i>
@@ -125,11 +122,12 @@
   </div>
 </div>
 
-<div id="quizzes-card" class="card mb-3 d-none">
+<!-- Quizzes Card -->
+<div class="card mb-3" id="quizCard">
   <div class="card-body">
     <div class="align-items-center d-flex justify-content-between">
       <button class="btn btn-label-info waves-effect waves-light mb-2 m-1">Quizzes</button>
-      <i class="fa fa-circle-xmark fs-2 mb-1 text-lighter"></i>
+      <i class="fa fa-circle-xmark fs-2 mb-1 text-lighter cursor-pointer delete-card"></i>
     </div>
     <div class="d-flex text-muted">
       <i class="ti ti-info-circle mx-1"></i>
@@ -146,24 +144,18 @@
   </div>
 </div>
 
-<div id="assignments-card" class="card mb-3 d-none">
+<!-- Assignments Card -->
+<div class="card mb-3" id="assignmentCard">
   <div class="card-body">
     <div class="align-items-center d-flex justify-content-between">
       <button class="btn btn-label-info waves-effect waves-light mb-2 m-1">Assignments</button>
-      <i class="fa fa-circle-xmark fs-2 mb-1 text-lighter"></i>
+      <i class="fa fa-circle-xmark fs-2 mb-1 text-lighter cursor-pointer delete-card"></i>
     </div>
     <div class="d-flex text-muted">
       <i class="ti ti-info-circle mx-1"></i>
       <p>The provided weightage will be calculated on the cumulative score of assignments secured by the student.</p>
     </div>
     <div class="row">
-      <div class="col-md-4 mb-3">
-        <div class="form-group">
-          <div class="align-items-center d-flex justify-content-between">
-            <label for="name" class="form-label">Title <span class="text-danger">*</span></label>
-          </div>
-          <input type="text" id="name" name="name" class="form-control w-25" placeholder="Enter a title" value="">
-      </div>
       <div class="col-md-4 mb-3">
         <div class="form-group">
           <label for="" class="form-label">Weightage of total grade <span class="text-danger">*</span></label>
@@ -174,17 +166,24 @@
   </div>
 </div>
 
-<div id="custom-card" class="card mb-3 d-none">
+<!-- Custom Card (Hidden Initially) -->
+<div class="card mb-3 d-none" id="customCard">
   <div class="card-body">
     <div class="align-items-center d-flex justify-content-between">
       <button class="btn btn-label-info waves-effect waves-light mb-2 m-1">Custom</button>
-      <i class="fa fa-circle-xmark fs-2 mb-1 text-lighter"></i>
+      <i class="fa fa-circle-xmark fs-2 mb-1 text-lighter cursor-pointer delete-card"></i>
     </div>
     <div class="d-flex text-muted">
       <i class="ti ti-info-circle mx-1"></i>
-      <p>The provided weightage will be calculated on the cumulative score of custom assessments secured by the student.</p>
+      <p>The provided weightage will be calculated on the score secured by the student.</p>
     </div>
     <div class="row">
+      <div class="col-md-4 mb-3">
+        <div class="form-group">
+          <label for="name" class="form-label">Title <span class="text-danger">*</span></label>
+          <input type="text" id="name" name="name" class="form-control" placeholder="Enter a title" value="">
+        </div>
+      </div>
       <div class="col-md-4 mb-3">
         <div class="form-group">
           <label for="" class="form-label">Weightage of total grade <span class="text-danger">*</span></label>
@@ -201,7 +200,6 @@
     <button type="submit" name="submit" value="submit" class="btn btn-primary">Save</button>
 	</div>
 </div>
-
 @endsection
 @section('scriptsLib')
   <script src='{{asset(theme."assets/vendor/libs/select2/select2.min.js")}}'></script>
@@ -211,5 +209,5 @@
   <script src='{{asset(theme."assets/vendor/libs/toastr/toastr.min.js")}}'></script>
 @endsection
 @section('scripts')
-<script src='{{asset(theme."assets/page/marking-scheme.js?v=".time())}}'></script>
+<script src='{{asset(theme."assets/page/marking-scheme.js?v=".RELEASE_VERSION)}}'></script>
 @endsection
