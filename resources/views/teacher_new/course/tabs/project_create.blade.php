@@ -44,9 +44,9 @@
 <div class="row">
   <div class="col-md-12">
     <div class="d-flex justify-content-between align-items-center mb-3">
-      <h5 class="card-header">
-        <i class="fa-solid fa-arrow-left"></i>
-        <a href="{{ route('teacher.course.projects', $row->id) }}" class="waves-effect waves-light text-muted"></a> New Project
+      <h5 class="card-header d-flex">
+        <a href="{{ route('teacher.course.projects', $row->id) }}" class="waves-effect waves-light text-muted"><i class="fa-solid fa-arrow-left"></i></a> 
+        <span class="ms-2">New Project</span>
       </h5>
     </div>
   </div>
