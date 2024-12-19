@@ -44,7 +44,7 @@
   <div class="col-md-12">
     <div class="d-flex justify-content-between align-items-center mb-3">
       <h5 class="card-header d-flex">
-        <a href="" class="waves-effect waves-light text-muted"><i class="fa-solid fa-arrow-left"></i></a> 
+        <a href="{{ route('teacher.course.projects', $row->id) }}" class="waves-effect waves-light text-muted"><i class="fa-solid fa-arrow-left"></i></a> 
         <span class="ms-2">Group Project I</span>
       </h5>
     </div>
@@ -86,7 +86,7 @@
                     </div>
                     <div>
                       @if($i==2 || $i==6)
-                      <a href="#" class="btn btn-primary btn-sm waves-effect">View</a>
+                      <a href="{{route('teacher.course.projects.evaluation', $row->id)}}" class="btn btn-primary btn-sm waves-effect">View</a>
                       @else
                       <button type="button" class="btn btn-secondary btn-sm waves-effect">View</button>
                       @endif
