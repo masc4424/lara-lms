@@ -45,11 +45,8 @@
         <h6 class="card-title">Group Project I</h6>
         <a href="{{route('teacher.course.projects.student_group_list', $row->id)}}" class="text-primary fw-semibold">4 Sections <i class="ti ti-chevron-right me-1"></i></a>
         <div class="mt-3">
-<<<<<<< HEAD
           <a href="{{route('teacher.course.project_submissions',$row->id)}}" class="btn btn-primary btn-sm w-100">View Submissions <i class="ti ti-chevron-right me-1"></i></a>
-=======
-          <a href="{{route('teacher.course.project_submissions')}}" class="btn btn-primary btn-sm w-100">View Submissions <i class="ti ti-chevron-right me-1"></i></a>
->>>>>>> 5dd9b80b5f27d0340dd866c2cca90e0beb7b43ce
+          
         </div>
       </div>
     </div>
@@ -68,11 +65,8 @@
         <h6 class="card-title">Group Project V</h6>
         <a href="{{route('teacher.course.projects.student_group_list', $row->id)}}" class="text-primary fw-semibold">4 Sections <i class="ti ti-chevron-right me-1"></i></a>
         <div class="mt-3">
-<<<<<<< HEAD
           <a href="{{route('teacher.course.project_submissions',$row->id)}}" class="btn btn-primary btn-sm w-100">View Submissions <i class="ti ti-chevron-right me-1"></i></a>
-=======
-          <a href="{{route('teacher.course.project_submissions')}}" class="btn btn-primary btn-sm w-100">View Submissions <i class="ti ti-chevron-right me-1"></i></a>
->>>>>>> 5dd9b80b5f27d0340dd866c2cca90e0beb7b43ce
+          
         </div>
       </div>
     </div>
