@@ -131,7 +131,8 @@
   </div>
   <div class="col-xl-8 col-lg-7 col-md-7 order-0 order-md-1 mt-4">
     <div class="card">
-    <table class="datatables-ajax table table-bordered">
+      <div class="card-datatable table-responsive" data-page="{{__('adminstaticword.Marksheet')}}">
+        <table class="datatables-ajax table table-bordered">
           <thead>
             <tr>
               <th>Course</th>
@@ -142,138 +143,10 @@
             </tr>
           </thead>
           
-          <tbody>
-              <tr>
-                <td>
-                  <div class="d-flex justify-content-start align-items-center customer-name">
-                    <div class="d-flex flex-column">
-                        <span class="fw-medium">Media & Communication 2025-2029</span>
-                      <small class="text-muted text-nowrap">AU92393</small></div></div>
-                </td>
-              <td>Core</td>
-              <td>
-                6
-              </td>
-              <td>
-                92
-              </td>
-              <td>
-                0
-              </td>
-            </tr>
-            <tr>
-                <td>
-                  <div class="d-flex justify-content-start align-items-center customer-name">
-                    <div class="d-flex flex-column">
-                        <span class="fw-medium">Media & Communication 2025-2029</span>
-                      <small class="text-muted text-nowrap">AU92393</small></div></div>
-                </td>
-              <td>Core</td>
-              <td>
-                6
-              </td>
-              <td>
-                92
-              </td>
-              <td>
-                0
-              </td>
-            </tr>
-            <tr>
-                <td>
-                  <div class="d-flex justify-content-start align-items-center customer-name">
-                    <div class="d-flex flex-column">
-                        <span class="fw-medium">Media & Communication 2025-2029</span>
-                      <small class="text-muted text-nowrap">AU92393</small></div></div>
-                </td>
-              <td>Core</td>
-              <td>
-                6
-              </td>
-              <td>
-                92
-              </td>
-              <td>
-                0
-              </td>
-            </tr>
-            <tr>
-                <td>
-                  <div class="d-flex justify-content-start align-items-center customer-name">
-                    <div class="d-flex flex-column">
-                        <span class="fw-medium">Media & Communication 2025-2029</span>
-                      <small class="text-muted text-nowrap">AU92393</small></div></div>
-                </td>
-              <td>Core</td>
-              <td>
-                6
-              </td>
-              <td>
-                92
-              </td>
-              <td>
-                0
-              </td>
-            </tr>
-            <tr>
-                <td>
-                  <div class="d-flex justify-content-start align-items-center customer-name">
-                    <div class="d-flex flex-column">
-                        <span class="fw-medium">Media & Communication 2025-2029</span>
-                      <small class="text-muted text-nowrap">AU92393</small></div></div>
-                </td>
-              <td>Core</td>
-              <td>
-                6
-              </td>
-              <td>
-                92
-              </td>
-              <td>
-                0
-              </td>
-            </tr>
-            <tr>
-                <td>
-                  <div class="d-flex justify-content-start align-items-center customer-name">
-                    <div class="d-flex flex-column">
-                        <span class="fw-medium">Media & Communication 2025-2029</span>
-                      <small class="text-muted text-nowrap">AU92393</small></div></div>
-                </td>
-              <td>Core</td>
-              <td>
-                6
-              </td>
-              <td>
-                92
-              </td>
-              <td>
-                0
-              </td>
-            </tr>
-            <tr>
-                <td>
-                  <div class="d-flex justify-content-start align-items-center customer-name">
-                    <div class="d-flex flex-column">
-                        <span class="fw-medium">Media & Communication 2025-2029</span>
-                      <small class="text-muted text-nowrap">AU92393</small></div></div>
-                </td>
-              <td>Core</td>
-              <td>
-                6
-              </td>
-              <td>
-                92
-              </td>
-              <td>
-                0
-              </td>
-            </tr>
-          
-            </tbody>
-          </table>
+        
+        </table>
+      </div>
     </div>
-
   </div>
 </div>
 
@@ -288,5 +161,5 @@
   var columns = [0,1];
   var title = '';
 </script>
-<script src='{{asset(theme."assets/page/report_course_students.js?v=".time())}}'></script>
+<script src='{{asset(theme."assets/page/student_marksheet_profile.js?v=".time())}}'></script>
 @endsection

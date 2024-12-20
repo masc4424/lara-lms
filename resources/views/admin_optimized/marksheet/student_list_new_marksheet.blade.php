@@ -108,7 +108,7 @@
 <div class="row">
   <div class="col-md mb-4 mb-md-2">
     <div class="card">
-      <div class="card-datatable table-responsive card-body" data-ajax-url="" data-page="{{__('adminstaticword.Marksheet')}}">
+      <div class="card-datatable table-responsive" data-ajax-url="" data-page="{{__('adminstaticword.Marksheet')}}">
         <table class="datatables-ajax table table-bordered">
           <thead>
             <tr>
@@ -117,7 +117,7 @@
               <th>{{ __('adminstaticword.Marksheet') }}</th>
             </tr>
           </thead>
-          <body>
+      {{--    <body>
             <tr>
               <td>
                 <div class="d-flex justify-content-start align-items-center customer-name">
@@ -128,7 +128,8 @@
                   </div>
                   <div class="d-flex flex-column">
                       <span class="fw-medium">Kabir Sahani</span>
-                    <small class="text-muted text-nowrap">KHD7S6</small></div></div>
+                    <small class="text-muted text-nowrap">KHD7S6</small></div>
+                </div>
               </td>
               <td>Semester I</td>
               <td>
@@ -187,7 +188,7 @@
                 </a>
               </td>
             </tr>
-          </body>
+          </body>!--}}
         </table>
       </div>
     </div>
@@ -205,5 +206,5 @@
   var columns = [0,1];
   var title = '';
 </script>
-<script src='{{asset(theme."assets/page/report_course_students.js?v=".time())}}'></script>
+<script src='{{asset(theme."assets/page/student_list_new_marksheet.js?v=".time())}}'></script>
 @endsection
