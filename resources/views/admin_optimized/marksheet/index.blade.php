@@ -23,81 +23,86 @@
 <div class="row">
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4">
-      <h6 class="card-header"><i class="ti ti-arrow-left me-1"></i>New Marksheets</h6>
+      <h5 class="card-header">Marksheets</h5>
       <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-2">
-                  <a href="#" class="btn btn-secondary waves-effect waves-light">Generate Now</a>
+                  <a href="{{route('grading-certificate.marksheet.new_marksheet')}}" class="btn btn-primary waves-effect waves-light"> <i class="ti ti-plus me-1"></i>Generate</a>
                 
       </div>
     </div>
   </div>
 </div>
 <div class="row">
-  <div class="col-md mb-4 mb-md-2">
-    <div class="accordion mt-3" id="accordionExample">
-      <div class="card accordion-item active">
-        <h2 class="accordion-header" id="headingOne">
-          <button
-            type="button"
-            class="accordion-button"
-            data-bs-toggle="collapse"
-            data-bs-target="#accordionOne"
-            aria-expanded="true"
-            aria-controls="accordionOne">
-            Select the following to get the list of students -
-          </button>
-        </h2>
-
-        <div
-          id="accordionOne"
-          class="accordion-collapse collapse show"
-          data-bs-parent="#accordionExample">
+  <div class="col-md-4">
+    <div class="col-md mt-3 mb-4 mb-md-2">
+      <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-next-id="program_id" data-next-url=""  data-allow-clear="true" data-placeholder="Select Term">
+        <option value="">Select Term</option>
+        @foreach($terms as $key=>$value)
+        <option value="{{$value->term_id}}" {{request()->term_id == $value->term_id ? 'selected' : ''}}>{{$value->term_name}}</option>
+        @endforeach
+      </select>
+    </div>
+  </div>       
+</div>
+<div class="row">
+  <div class="col-md-12">
+    <div class="col-md mt-0 mb-2 mb-md-2">
+        <div id="accordion1" class="accordion-collapse collapse   show " data-bs-parent="#accordionExample">
           <div class="accordion-body">
-            <div class="row justify-content-center1">
-            <div class="col-md-3 mb-3">
-              <label class="form-label" for="formValidationName">Term  <span class="text-danger">*</span></label>
-              <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-next-id="program_id" data-next-url="{{route('ajax.getProgramListByTerm')}}" data-next-value="{{$program_id}}" data-allow-clear="true" data-placeholder="Select Term" style="width:100%">
-                <option value="">Select Term</option>
-                @foreach($terms as $key=>$value)
-                <option value="{{$value->term_id}}" {{request()->term_id == $value->term_id ? 'selected' : ''}}>{{$value->term_name}}</option>
-                @endforeach
-              </select>
-            </div>
-            <div class="col-md-3 mb-3">
-              <label class="form-label" for="formValidationName">Program  <span class="text-danger">*</span></label>
-              <select id="university_program_id" name="university_program_id" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.Select')}} {{__('adminstaticword.Programs')}}">
-                <option value="">{{__('adminstaticword.Select')}} {{__('adminstaticword.Programs')}}</option>
-                @foreach($university_programs as $program)
-                <option value="{{$program->university_program_id}}">{{$program->name}}</option>
-                @endforeach
-              </select>
-            </div>
-            <div class="col-md-3 mb-3">
-              <label class="form-label" for="formValidationName">Semesters  <span class="text-danger">*</span></label>
-              <select id="program_id" name="program_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="Select Semester" style="width:100%">
-                <option value="">Select Semester</option>
-              </select>
-            </div>
+            <div class="accordion">
 
-            {{-- 
-            <div class="col-md-3 mb-3">
-              <select id="course_type" name="course_type" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.All')}} {{__('adminstaticword.Course')}} {{__('adminstaticword.Type')}}">
-                <option value="">{{__('adminstaticword.All')}} {{__('adminstaticword.Course')}} {{__('adminstaticword.Type')}}</option>
-                <option value="n">{{__('adminstaticword.Major')}}</option>
-                <option value="y">{{__('adminstaticword.Elective')}}</option>
-              </select>
-            </div>
-            --}}
+              {{-- ///  Demo Section 1  //// !--}}
+                <div class="accordion-item border card">
+                  <a href="" class="text-black">
+                    <div class="accordion-header d-flex justify-content-md-between py-2 me-3 mt-1">
+                      <div>
+                        <span class="ms-3">B.Tech in Civil Engineering 2025-2029</span>
+                        <i class="ti ti-circle-filled fs-tiny ms-1 mb-1"></i>
+                        <span class="ms-1">All Semesters</span>
+                      </div>
+                      <div>
+                        <i class="ti ti-chevron-right ms-1 mb-1"></i>
+                      </div>
+                    </div>
+                  </a>
+                </div>
 
-          </div>
-          <div class="justify-content-center mt-3 text-center">
-            <a href="" class="btn btn-label-primary waves-effect">
-              Reset
-            </a>
-            <button type="button" name="search" id="search" class="btn btn-primary waves-effect waves-light m-1">Get Students</button>
-          </div>
+              {{-- ///  Demo Section 2  //// !--}}
+                <div class="accordion-item border card">
+                  <a href="" class="text-black">
+                    <div class="accordion-header d-flex justify-content-md-between py-2 me-3 mt-1">
+                      <div>
+                        <span class="ms-3">B.Tech in Mechanical Engineering 2025-2029</span>
+                        <i class="ti ti-circle-filled fs-tiny ms-1 mb-1"></i>
+                        <span class="ms-1">All Semesters</span>
+                      </div>
+                      <div>
+                        <i class="ti ti-chevron-right ms-1 mb-1"></i>
+                      </div>
+                    </div>
+                  </a>
+                </div>
+
+              {{-- ///  Demo Section 3  //// !--}}
+                <div class="accordion-item border card">
+                  <a href="" class="text-black">
+                    <div class="accordion-header d-flex justify-content-md-between py-2 me-3 mt-1">
+                      <div>
+                        <span class="ms-3">MBA in Finance 2025-2026</span>
+                        <i class="ti ti-circle-filled fs-tiny ms-1 mb-1"></i>
+                        <span class="ms-1">All Semesters</span>
+                      </div>
+                      <div>
+                        <i class="ti ti-chevron-right ms-1 mb-1"></i>
+                      </div>
+                    </div>
+                  </a>
+                </div>
+
+
+
+            </div>
           </div>
         </div>
-      </div>
     </div>
   </div>       
 </div>
@@ -116,7 +121,7 @@
     <div class="text-center">
         <img class="w-auto" src="{{ url('images/default/marksheet_blank.png') }}" alt="No Marksheet">
     </div>
-    <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light mt-4" title="Add Generate">
+    <a href="{{route('grading-certificate.marksheet.new_marksheet')}}" class="btn btn-primary waves-effect waves-light mt-4" title="Add Generate">
             <i class="ti ti-plus me-1"></i>Generate
         </a>
   </div>
