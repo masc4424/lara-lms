@@ -38,5 +38,14 @@ class MarksheetController extends Controller
 	    $this->data['program_id'] = $program_id;
 	    $this->data['university_programs'] = UniversityProgramModel::getClientProgram($parentChildAccount);
         return view(theme_admin.'.marksheet.student_list_new_marksheet', $this->data);
+    }    
+    public function student_marksheet_profile(Request $request){
+    	$parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+	    $this->data['title'] = __('adminstaticword.ApplicationCourseForStudent');
+	    $this->data['terms'] = Terms::getClientTerms();
+	    $program_id = ProgramModel::getClientProgram();
+	    $this->data['program_id'] = $program_id;
+	    $this->data['university_programs'] = UniversityProgramModel::getClientProgram($parentChildAccount);
+        return view(theme_admin.'.marksheet.student_marksheet_profile', $this->data);
     }
 }

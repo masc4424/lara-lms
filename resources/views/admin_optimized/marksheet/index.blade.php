@@ -119,7 +119,8 @@
 <div class="card mt-2 text-center">
   <div class="card-body py-5">
     <div class="text-center">
-        <img class="w-auto" src="{{ url('images/default/marksheet_blank.png') }}" alt="No Marksheet">
+      <h5>No marksheets generated yet!</h5>
+        <img class="w-auto" src="{{ url('images/default/Marksheet_1.png') }}" alt="No Marksheet">
     </div>
     <a href="{{route('grading-certificate.marksheet.new_marksheet')}}" class="btn btn-primary waves-effect waves-light mt-4" title="Add Generate">
             <i class="ti ti-plus me-1"></i>Generate

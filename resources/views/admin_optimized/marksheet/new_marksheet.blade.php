@@ -23,7 +23,7 @@
 <div class="row">
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4">
-      <h6 class="card-header"><i class="ti ti-arrow-left me-1"></i>New Marksheets</h6>
+      <a href="{{route('grading-certificate.marksheet.index')}}" class="text-black"><h6 class="card-header"><i class="ti ti-arrow-left me-1"></i>New Marksheets</h6></a>
       <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-2">
                   <a href="#" class="btn btn-secondary waves-effect waves-light">Generate Now</a>
                 

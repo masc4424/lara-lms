@@ -643,7 +643,7 @@
             <div data-i18n="Marking Scheme">Marking Scheme</div>
           </a>
         </li>
-        <li class="menu-item {{ Nav::hasSegment('grading-certificate') }}">
+        <li class="menu-item {{ Nav::hasSegment(['grading-certificate'], 2) }}">
           <a href="{{route('grading-certificate.marksheet.index')}}" class="menu-link">
             <i class="menu-icon tf-icons ti ti-stack-2"></i>
             <div data-i18n="Marking Scheme">Marksheet</div>
