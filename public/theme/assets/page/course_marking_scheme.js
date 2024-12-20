@@ -4,28 +4,25 @@
 $(function () {
  
 
-  // Change Status
-  $(document).on('click', '.change-status', function() {
-    var id = $(this).data('id');
-    var status = $(this).data('inverse-status');
-    var ajaxUpdateStatusUrl = $(this).data('action');
-    if(id && status)
+  $(document).on('change', '#marking_scheme', function() {
+    var id = $(this).val();
+    var course_id = $(this).data('id');
+    var ajaxUrl = $(this).data('action');
+    if(id)
     {
       $.ajax({
         headers: {
         'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
         },
         type:"post",
-        url: ajaxUpdateStatusUrl,
+        url: ajaxUrl,
         dataType : "json",
-        data: {id:id,status:status},
+        data: {id:id,course_id:course_id},
         success:function(response){
-          if(response.error) {
-            toastr.error(response.error);
-          } else { 
-            toastr.success(response.success);
-            loadDT(dt_ajax_table, config);
-          }
+          console.log(response);
+          if(response.success){
+            $('.c_m_s').html(response.html);
+          } 
         },
         error: function(XMLHttpRequest, textStatus, errorThrown) {
           toastr.error("Something went wrong! Please try again");
