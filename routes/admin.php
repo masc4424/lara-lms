@@ -1844,6 +1844,7 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
         Route::prefix('marking-scheme')->group(function () {
             Route::any('/', 'MarkingSchemeController@index')->name('grading-certificate.marking-scheme');
             Route::any('/create', 'MarkingSchemeController@create')->name('grading-certificate.marking-scheme.create');
+            Route::any('/apply_course', 'MarkingSchemeController@course_apply')->name('grading-certificate.marking-scheme.course_apply');
         });
 
     });

@@ -92,108 +92,84 @@
   </div>
 </div>
 
-<!-- Exam Card -->
-<div class="card mb-3" id="examCard">
-  <div class="card-body">
-    <div class="align-items-center d-flex justify-content-between">
-      <button class="btn btn-label-info waves-effect waves-light mb-2 m-1">Exams</button>
-      <i class="fa fa-circle-xmark fs-2 mb-1 text-lighter cursor-pointer delete-card"></i>
-    </div>
-    <div class="d-flex text-muted">
-      <i class="ti ti-info-circle mx-1"></i>
-      <p>The provided weightage will be calculated on the cumulative score of exams secured by the student.</p>
-    </div>
-    <div class="row">
-      <div class="col-md-4 mb-3">
-        <div class="form-group">
-          <label for="" class="form-label">Exam Type <span class="text-danger">*</span></label>
-          <select id="" name="" class="form-select select2" data-allow-clear="true" data-placeholder="Select">
-            <option value="">Select</option>
-          </select>
+<div id="cardContainer">
+  <!-- Exam Card -->
+  <div class="card mb-3" id="examCard">
+    <div class="card-body">
+      <div class="align-items-center d-flex justify-content-between">
+        <button class="btn btn-label-info waves-effect waves-light mb-2 m-1">Exams</button>
+        <i class="fa fa-circle-xmark fs-2 mb-1 text-lighter cursor-pointer delete-card"></i>
+      </div>
+      <div class="d-flex text-muted">
+        <i class="ti ti-info-circle mx-1"></i>
+        <p>The provided weightage will be calculated on the cumulative score of exams secured by the student.</p>
+      </div>
+      <div class="row">
+        <div class="col-md-4 mb-3">
+          <div class="form-group">
+            <label for="examination_name_id" class="form-label">{{ __('adminstaticword.Exam') }} {{ __('adminstaticword.Type') }} <span class="text-danger">*</span></label>
+            <select id="examination_name_id" name="examination_name_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Examination') }} {{ __('adminstaticword.Type') }}">
+              <option value="">Select</option>
+              @foreach($exam_name as $name)
+              <option value="{{$name->examination_name_id }}">{{$name->name}}</option>
+              @endforeach
+            </select>
+          </div>
+        </div>
+        <div class="col-md-4 mb-3">
+          <div class="form-group">
+            <label for="" class="form-label">Weightage of total grade <span class="text-danger">*</span></label>
+            <input type="number" id="" name="" class="form-control" placeholder="00 %" value="">
+          </div>
         </div>
       </div>
-      <div class="col-md-4 mb-3">
-        <div class="form-group">
-          <label for="" class="form-label">Weightage of total grade <span class="text-danger">*</span></label>
-          <input type="number" id="" name="" class="form-control" placeholder="00 %" value="">
+    </div>
+  </div>
+
+  <!-- Quizzes Card -->
+  <div class="card mb-3" id="quizCard">
+    <div class="card-body">
+      <div class="align-items-center d-flex justify-content-between">
+        <button class="btn btn-label-info waves-effect waves-light mb-2 m-1">Quizzes</button>
+        <i class="fa fa-circle-xmark fs-2 mb-1 text-lighter cursor-pointer delete-card"></i>
+      </div>
+      <div class="d-flex text-muted">
+        <i class="ti ti-info-circle mx-1"></i>
+        <p>The provided weightage will be calculated on the cumulative score of quizzes secured by the student.</p>
+      </div>
+      <div class="row">
+        <div class="col-md-4 mb-3">
+          <div class="form-group">
+            <label for="" class="form-label">Weightage of total grade <span class="text-danger">*</span></label>
+            <input type="number" id="" name="" class="form-control" placeholder="00 %" value="">
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Assignments Card -->
+  <div class="card mb-3" id="assignmentCard">
+    <div class="card-body">
+      <div class="align-items-center d-flex justify-content-between">
+        <button class="btn btn-label-info waves-effect waves-light mb-2 m-1">Assignments</button>
+        <i class="fa fa-circle-xmark fs-2 mb-1 text-lighter cursor-pointer delete-card"></i>
+      </div>
+      <div class="d-flex text-muted">
+        <i class="ti ti-info-circle mx-1"></i>
+        <p>The provided weightage will be calculated on the cumulative score of assignments secured by the student.</p>
+      </div>
+      <div class="row">
+        <div class="col-md-4 mb-3">
+          <div class="form-group">
+            <label for="" class="form-label">Weightage of total grade <span class="text-danger">*</span></label>
+            <input type="number" id="" name="" class="form-control" placeholder="00 %" value="">
+          </div>
         </div>
       </div>
     </div>
   </div>
 </div>
-
-<!-- Quizzes Card -->
-<div class="card mb-3" id="quizCard">
-  <div class="card-body">
-    <div class="align-items-center d-flex justify-content-between">
-      <button class="btn btn-label-info waves-effect waves-light mb-2 m-1">Quizzes</button>
-      <i class="fa fa-circle-xmark fs-2 mb-1 text-lighter cursor-pointer delete-card"></i>
-    </div>
-    <div class="d-flex text-muted">
-      <i class="ti ti-info-circle mx-1"></i>
-      <p>The provided weightage will be calculated on the cumulative score of quizzes secured by the student.</p>
-    </div>
-    <div class="row">
-      <div class="col-md-4 mb-3">
-        <div class="form-group">
-          <label for="" class="form-label">Weightage of total grade <span class="text-danger">*</span></label>
-          <input type="number" id="" name="" class="form-control" placeholder="00 %" value="">
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- Assignments Card -->
-<div class="card mb-3" id="assignmentCard">
-  <div class="card-body">
-    <div class="align-items-center d-flex justify-content-between">
-      <button class="btn btn-label-info waves-effect waves-light mb-2 m-1">Assignments</button>
-      <i class="fa fa-circle-xmark fs-2 mb-1 text-lighter cursor-pointer delete-card"></i>
-    </div>
-    <div class="d-flex text-muted">
-      <i class="ti ti-info-circle mx-1"></i>
-      <p>The provided weightage will be calculated on the cumulative score of assignments secured by the student.</p>
-    </div>
-    <div class="row">
-      <div class="col-md-4 mb-3">
-        <div class="form-group">
-          <label for="" class="form-label">Weightage of total grade <span class="text-danger">*</span></label>
-          <input type="number" id="" name="" class="form-control" placeholder="00 %" value="">
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- Custom Card (Hidden Initially) -->
-<div class="card mb-3 d-none" id="customCard">
-  <div class="card-body">
-    <div class="align-items-center d-flex justify-content-between">
-      <button class="btn btn-label-info waves-effect waves-light mb-2 m-1">Custom</button>
-      <i class="fa fa-circle-xmark fs-2 mb-1 text-lighter cursor-pointer delete-card"></i>
-    </div>
-    <div class="d-flex text-muted">
-      <i class="ti ti-info-circle mx-1"></i>
-      <p>The provided weightage will be calculated on the score secured by the student.</p>
-    </div>
-    <div class="row">
-      <div class="col-md-4 mb-3">
-        <div class="form-group">
-          <label for="name" class="form-label">Title <span class="text-danger">*</span></label>
-          <input type="text" id="name" name="name" class="form-control" placeholder="Enter a title" value="">
-        </div>
-      </div>
-      <div class="col-md-4 mb-3">
-        <div class="form-group">
-          <label for="" class="form-label">Weightage of total grade <span class="text-danger">*</span></label>
-          <input type="number" id="" name="" class="form-control" placeholder="00 %" value="">
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
-
 <div class="row float-end">
 	<div class="col-md-12">
     <button type="reset" name="cancel" value="cancel" class="btn btn-label-danger mx-1">Cancel</button>

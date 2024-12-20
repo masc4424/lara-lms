@@ -1374,4 +1374,8 @@ return [
     'Invigilator' => 'Invigilator',
     'Invigilators' => 'Invigilators',
 
+    'MarkingScheme' => 'Marking Scheme',
+    'NewMarkingScheme' => 'New Marking Scheme',
+    'Applytocourses' => 'Apply to courses',
+
 ];

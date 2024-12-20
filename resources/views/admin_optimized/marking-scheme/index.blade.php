@@ -46,26 +46,6 @@
     </ul>
 </div>
 @endif
-
-<!-- <div class="row">
-  <div class="col-12">
-    <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mt-3 mb-3">
-      <h5 class="card-header">{{__('adminstaticword.Holiday')}}</h5>
-      <div class="col-md-2">
-        
-      </div>
-      <div class="create-button2">
-        @if(permissionCheck(['holiday_create']))
-        <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('holiday.create')}}" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.Holiday') }}">
-          <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.Holiday") }}
-        </a>
-        @endif
-      </div>
-    </div>
-  </div>
-</div> -->
-
-
 <div class="card">
   <div class="card-body text-center">
     <h5>No Marking schemes found.</h5>
@@ -73,6 +53,43 @@
     <a href="{{route('grading-certificate.marking-scheme.create')}}" class="btn btn-primary waves-effect waves-light" data-action="{{route('grading-certificate.marking-scheme.create')}}">
       <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.create") }}
     </a>
+  </div>
+</div>
+
+<div class="row">
+  <div class="col-12">
+    <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mt-3 mb-3">
+      <h5 class="card-header">{{__('adminstaticword.MarkingScheme')}}</h5>
+      <div class="col-md-2">
+        
+      </div>
+      <div class="create-button2">
+        @if(permissionCheck(['holiday_create']))
+        <a href="{{route('grading-certificate.marking-scheme.create')}}" class="btn btn-primary waves-effect waves-light" data-action="{{route('grading-certificate.marking-scheme.create')}}" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.MarkingScheme') }}">
+          <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.create") }}
+        </a>
+        @endif
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4 col-sm-12 mb-4">
+    <div class="card">
+      <div class="card-body">
+        <div class="d-flex justify-content-between">
+          <span class="badge btn btn-label-success mb-2">100% allotted</span>
+          <div class="d-flex justify-content-end gap-2">
+            <a href="#" class="text-muted"><i class="ti ti-pencil"></i></a>
+            <a href="#" class="text-muted"><i class="ti ti-trash"></i></a>
+          </div>
+        </div>
+        <h6 class="card-title">Title of Marking Scheme</h6>
+        <a href="#" class="text-muted mb-1"> <i class="ti ti-book"></i> 0</a>
+        <div class="mt-3">
+          <a href="{{route('grading-certificate.marking-scheme.course_apply')}}" class="btn btn-primary btn-sm w-100">Apply to courses <i class="ti ti-chevron-right me-1"></i></a>
+        </div>
+      </div>
+      
+    </div>
   </div>
 </div>
 @endsection
