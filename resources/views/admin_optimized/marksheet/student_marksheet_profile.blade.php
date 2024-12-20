@@ -64,7 +64,7 @@
             <div class="customer-info text-center">
               <h4 class="mb-1">Kabir Sahani</h4>
               <small>AU102938</small><i class="ti ti-circle-filled fs-tiny ms-1 mt-0"></i>
-              <a href="#">O</a>
+              <a href="javascript:void(0);" data-action="{{route('grading-certificate.marksheet.grade_details',1)}}" data-title="Grade Details" class="form-open">O</a>
               <button type="button" class="btn btn-label-success waves-effect btn-sm">Pass</button>
             </div>
           </div>

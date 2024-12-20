@@ -144,6 +144,11 @@ class MarksheetController extends Controller
 		    $this->data['program_id'] = $program_id;
 		    $this->data['university_programs'] = UniversityProgramModel::getClientProgram($parentChildAccount);
 	        return view(theme_admin.'.marksheet.student_marksheet_profile', $this->data);
-	    }
+	    }	    
     }
+    public function grade_details(Request $request,$id){
+	    	$this->data['xyz'] = '';
+	    	$formHtml = view(theme_admin.'.marksheet.grade_details', $this->data)->render();
+      		return \Response::json(['html'=>$formHtml]);
+	}
 }
