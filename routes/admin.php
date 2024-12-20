@@ -1845,6 +1845,10 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
             Route::any('/', 'MarkingSchemeController@index')->name('grading-certificate.marking-scheme');
             Route::any('/create', 'MarkingSchemeController@create')->name('grading-certificate.marking-scheme.create');
             Route::any('/apply_course', 'MarkingSchemeController@course_apply')->name('grading-certificate.marking-scheme.course_apply');
+            Route::any('/new_course', 'MarkingSchemeController@new_course')->name('grading-certificate.marking-scheme.new_course');
+            Route::any('/assign_course', 'MarkingSchemeController@assign_course')->name('grading-certificate.marking-scheme.assign_course');
+            Route::any('/remove_course', 'MarkingSchemeController@remove_course')->name('grading-certificate.marking-scheme.course_remove');
+            Route::any('/delete_scheme', 'MarkingSchemeController@delete_scheme')->name('grading-certificate.marking-scheme.delete_scheme');
         });
 
     });

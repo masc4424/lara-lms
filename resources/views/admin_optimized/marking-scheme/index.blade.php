@@ -79,11 +79,11 @@
           <span class="badge btn btn-label-success mb-2">100% allotted</span>
           <div class="d-flex justify-content-end gap-2">
             <a href="#" class="text-muted"><i class="ti ti-pencil"></i></a>
-            <a href="#" class="text-muted"><i class="ti ti-trash"></i></a>
+            <a href="javascript:void(0);" class="text-muted form-open" data-action="{{route('grading-certificate.marking-scheme.delete_scheme')}}"><i class="ti ti-trash"></i></a>
           </div>
         </div>
         <h6 class="card-title">Title of Marking Scheme</h6>
-        <a href="#" class="text-muted mb-1"> <i class="ti ti-book"></i> 0</a>
+        <a href="#" class="text-muted mb-1"> <i class="ti ti-book mb-1"></i> 0</a>
         <div class="mt-3">
           <a href="{{route('grading-certificate.marking-scheme.course_apply')}}" class="btn btn-primary btn-sm w-100">Apply to courses <i class="ti ti-chevron-right me-1"></i></a>
         </div>

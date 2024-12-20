@@ -89,7 +89,7 @@
               <div class="card-body waves-button">
                 <i class="tf-icons ti ti-clipboard-list"></i>  Mid-Term Examination
                 <button class="btn btn-sm btn-label-success mx-2">30%</button>
-                <a href="">
+                <a data-bs-toggle="offcanvas" data-bs-target="#offcanvasEnd" aria-controls="offcanvasEnd">
                   <img src="{{ asset('images/default/chevron-right.png') }}" alt="chevron-right" class="float-end h-px-30 rounded-circle w-px-30 mx-1" style="background: #E5E2FF;">
                 </a>
               </div>
@@ -98,7 +98,7 @@
               <div class="card-body waves-button">
                 <i class="tf-icons ti ti-clock"></i> Quizzes
                 <button class="btn btn-sm btn-label-success mx-2">15%</button>
-                <a href="">
+                <a data-bs-toggle="offcanvas" data-bs-target="#offcanvasEnd" aria-controls="offcanvasEnd">
                   <img src="{{ asset('images/default/chevron-right.png') }}" alt="chevron-right" class="float-end h-px-30 rounded-circle w-px-30 mx-1" style="background: #E5E2FF;">
                 </a>
               </div>
@@ -107,7 +107,7 @@
               <div class="card-body waves-button">
                 <i class="tf-icons ti ti-writing-sign"></i> Assignments
                 <button class="btn btn-sm btn-label-success mx-2">30%</button>
-                <a href="">
+                <a data-bs-toggle="offcanvas" data-bs-target="#offcanvasEnd" aria-controls="offcanvasEnd">
                   <img src="{{ asset('images/default/chevron-right.png') }}" alt="chevron-right" class="float-end h-px-30 rounded-circle w-px-30 mx-1" style="background: #E5E2FF;">
                 </a>
               </div>
@@ -121,7 +121,7 @@
               <div class="card-body waves-button">
                 <i class="tf-icons ti ti-settings"></i>  Homework
                 <button class="btn btn-sm btn-label-success mx-2">15%</button>
-                <a href="">
+                <a data-bs-toggle="offcanvas" data-bs-target="#offcanvasEnd" aria-controls="offcanvasEnd">
                   <img src="{{ asset('images/default/chevron-right.png') }}" alt="chevron-right" class="float-end h-px-30 rounded-circle w-px-30 mx-1" style="background: #E5E2FF;">
                 </a>
               </div>
@@ -130,7 +130,7 @@
               <div class="card-body waves-button">
                 <i class="tf-icons ti ti-settings"></i> Class Behaviour
                 <button class="btn btn-sm btn-label-success mx-2">10%</button>
-                <a href="">
+                <a data-bs-toggle="offcanvas" data-bs-target="#offcanvasEnd" aria-controls="offcanvasEnd">
                   <img src="{{ asset('images/default/chevron-right.png') }}" alt="chevron-right" class="float-end h-px-30 rounded-circle w-px-30 mx-1" style="background: #E5E2FF;">
                 </a>
               </div>
@@ -196,84 +196,181 @@
         </ul>
         <div class="tab-content px-0">
           <div class="tab-pane fade  {{$active != 'new' ?  'show active' : ''}}" id="navs-justified-home" role="tabpanel">
-            ggg
-          </div>
-          <form action="" method="POST" id="createquestionfrom" enctype="multipart/form-data">
-            {{ csrf_field() }}
-            <input type="hidden" name="examination_configuration_details_id" value="">
-            <div class="accordion mt-2" id="accordionExample">
-              <div class="accordion-item border card d-flex justify-content-between shadow-none">
-                <h2 class="accordion-header" id="headingTwo1">
-                  <button
-                    type="button"
-                    class="accordion-button collapsed"
-                    data-bs-toggle="collapse"
-                    data-bs-target="#accordionTwo1"
-                    aria-expanded="true"
-                    aria-controls="accordionTwo">
-                    <i class="tf-icons ti ti-search"></i>  Jan 2025 - July 2025 (Odd) &bull; All Programs &bull; All Semesters
-                  </button>
-                </h2>
-                <div
-                  id="accordionTwo1"
-                  class="accordion-collapse collapse"
-                  aria-labelledby="headingTwo1"
-                  data-bs-parent="#accordionExample">
-                  <div class="accordion-body">            
-                    <p>Select the following to get the list of active courses</p>
-                    <div class="row">
-                      <div class="col-md-4">
-                        <div class="form-group mb-3">
-                          <label class="form-label" for="formValidationName">{{ __('adminstaticword.Term') }} <span class="text-danger">*</span></label>
-                          <select id="term_id" name="term_id" class="form-select select2">
-                            <option value="">Select Term</option>
-                            @foreach($terms as $key=>$value)
-                            <option value="{{$value->term_id}}" {{request()->term_id == $value->term_id ? 'selected' : ''}}>{{$value->term_name}}</option>
-                            @endforeach
-                          </select>
-                        </div>
-                      </div>
-                      <div class="col-md-4">
-                        <div class="form-group mb-3">
-                          <label class="form-label" for="formValidationName">{{ __('adminstaticword.Programs') }}</label>
-                          <select id="university_program_id" name="university_program_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }}">
-                            <option value="">{{ __('adminstaticword.Select') }}</option>
-                            @foreach ($programs as $program)
-                            <option value="{{ $program->university_program_id }}" {{ (!empty($program_students->university_program_id) && $program->university_program_id==$program_students->university_program_id) ? 'selected' : ''}}>{{ $program->name }}</option>
-                            @endforeach
-                          </select>
-                        </div>
-                      </div>
-                      <div class="col-md-4">
-                        <div class="form-group mb-3">
-                          <label class="form-label" for="formValidationName">{{ __('adminstaticword.Semesters') }}</label>
-                          <select id="program_id" name="program_id" class="form-select select2 required" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }}">
-                            <option value="">{{ __('adminstaticword.Select') }}</option>
-                            @php $selected_program_id = isset($user_semester_term['program_id']) ? $user_semester_term['program_id'] : old('program_id'); @endphp
-                            @if($semester)
-                            @foreach($semester as $value)
-                            <option value="{{$value->program_id}}" {{($selected_program_id==$value->program_id) ? 'selected="selected"' : ''}}>{{$value->name}}</option>
-                            @endforeach
-                            @endif
-                          </select>
-                        </div>
+            <div class="row g-2 mb-2 mt-2">
+              <div class="col">
+                <div class="accordion" id="accordionExample">
+                  <div class="accordion-item border">
+                    <h6 class="accordion-header" id="headingTwo2">
+                      <button type="button" class="accordion-button" data-bs-toggle="collapse" data-bs-target="#accordionTwo2" aria-expanded="true" aria-controls="accordionTwo2">
+                        <span id="accordionHeaderText">Select the following to get the list of active courses</span>
+                      </button>
+                    </h6>
+                    <div id="accordionTwo2" class="accordion-collapse collapse" aria-labelledby="headingTwo" data-bs-parent="#accordionExample">
+                      <div class="accordion-body">
+                          <div class="row justify-content-center">
+                            <div class="col-md-4 mb-2">
+                              <label for="term_id">Term <span class="text-danger">*</span></label>
+                              <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="Select a Term">
+                                  @foreach($terms as $term)
+                                  <option value="{{$term->term_id}}" @if($term->term_id == $lest_term_id) selected @endif>{{$term->term_name}} @if($term->is_admission=='y') - Current @endif</option>
+                                  @endforeach
+                              </select>
+                            </div>
+                            <div class="col-md-4 mb-2">
+                                <label for="university_program_id">Program </label>
+                                <select id="university_program_id" name="university_program_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="Select">
+                                    <option value="">{{__('adminstaticword.All')}} {{__('adminstaticword.Programs')}}</option>
+                                    @foreach($university_programs as $program)
+                                    <option value="{{$program->university_program_id}}">{{$program->name}}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <div class="col-md-4 mb-2">
+                              <div class="form-group mb-3">
+                                <label for="program_id">{{ __('adminstaticword.Semesters') }}</label>
+                                <select id="program_id" name="program_id" class="form-select select2 required" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }}">
+                                  <option value="">{{ __('adminstaticword.Select') }}</option>
+                                  @php $selected_program_id = isset($user_semester_term['program_id']) ? $user_semester_term['program_id'] : old('program_id'); @endphp
+                                  @if($semester)
+                                    @foreach($semester as $value)
+                                    <option value="{{$value->program_id}}" {{($selected_program_id==$value->program_id) ? 'selected="selected"' : ''}}>{{$value->name}}</option>
+                                    @endforeach
+                                  @endif
+                                </select>
+                              </div>
+                            </div>  
+                          </div>
+                          <div class="justify-content-center mt-3 text-center">
+                            <a href="" class="btn btn-label-primary waves-effect">Reset</a>
+                            <button id="get_course" class="btn btn-primary waves-effect waves-light text-white m-1">Get Courses</button>
+                          </div>
                       </div>
                     </div>
-                    <div class="d-flex gap-3 justify-content-center mb-3 mt-2">
-                      <button type="reset" class="btn btn-outline-primary waves-effect">Reset</button>
-                      <button type="submit" name="submit" value="submit" class="btn btn-primary waves-effect">Get Courses</button>
-                    </div>
+                  </div>
+                </div>
+                <div class="d-flex mt-2 mb-2">
+                  <a href="javascript:void(0);" class="btn btn-label-danger waves-effect waves-light form-open" data-action="{{route('grading-certificate.marking-scheme.course_remove')}}">
+                    <i class="ti ti-trash"></i>
+                    {{ __("adminstaticword.remove") }}
+                  </a>
+                </div>
+                <div class="mt-3">
+                  <div class="card-datatable table-responsive border">
+                    <table class="datatables-ajax-1 table">
+                      <thead>
+                        <tr>
+                          <th></th>
+                          <th>{{ __('adminstaticword.Code') }}</th>
+                          <th>{{ __('adminstaticword.Course') }}</th>
+                          <th>{{ __('adminstaticword.Program') }}</th>
+                          <th>{{ __('adminstaticword.Semester') }}</th>
+                        </tr>
+                      </thead>
+                    </table>
                   </div>
                 </div>
               </div>
             </div>
-            <div class="d-flex flex-column align-items-center justify-content-center vh-50 mb-xxl-n5 mt-4">
-              <p>Search again! No Courses Found.</p>
-              <img src="{{ asset('images/default/no_slot.png') }}" alt="No exam series assigned" class="img-fluid w-20 mb-4">
-            </div>
-          </form>
+          </div>
+          <div class="tab-pane fade  {{$active != 'new' ?  'show active' : ''}}" id="navs-justified-profile" role="tabpanel">
+            <form action="" method="POST" id="newfrom" enctype="multipart/form-data">
+              {{ csrf_field() }}
+              <input type="hidden" name="" value="">
+              <div class="row g-2 mb-2 mt-2">
+                <div class="col">
+                  <div class="accordion" id="accordionExample">
+                    <div class="accordion-item border">
+                      <h6 class="accordion-header" id="headingTwo2">
+                        <button type="button" class="accordion-button" data-bs-toggle="collapse" data-bs-target="#accordionTwo" aria-expanded="true" aria-controls="accordionTwo">
+                          <span id="accordionHeaderText">Select the following to get the list of active courses</span>
+                        </button>
+                      </h6>
+                      <div id="accordionTwo2" class="accordion-collapse collapse" aria-labelledby="headingTwo" data-bs-parent="#accordionExample">
+                        <div class="accordion-body">
+                            <div class="row justify-content-center">
+                              <div class="col-md-4 mb-2">
+                                <label for="term_id">Term <span class="text-danger">*</span></label>
+                                <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="Select a Term">
+                                    @foreach($terms as $term)
+                                    <option value="{{$term->term_id}}" @if($term->term_id == $lest_term_id) selected @endif>{{$term->term_name}} @if($term->is_admission=='y') - Current @endif</option>
+                                    @endforeach
+                                </select>
+                              </div>
+                              <div class="col-md-4 mb-2">
+                                  <label for="university_program_id">Program </label>
+                                  <select id="university_program_id" name="university_program_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="Select">
+                                      <option value="">{{__('adminstaticword.All')}} {{__('adminstaticword.Programs')}}</option>
+                                      @foreach($university_programs as $program)
+                                      <option value="{{$program->university_program_id}}">{{$program->name}}</option>
+                                      @endforeach
+                                  </select>
+                              </div>
+                              <div class="col-md-4 mb-2">
+                                <div class="form-group mb-3">
+                                  <label for="program_id">{{ __('adminstaticword.Semesters') }}</label>
+                                  <select id="program_id" name="program_id" class="form-select select2 required" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }}">
+                                    <option value="">{{ __('adminstaticword.Select') }}</option>
+                                    @php $selected_program_id = isset($user_semester_term['program_id']) ? $user_semester_term['program_id'] : old('program_id'); @endphp
+                                    @if($semester)
+                                      @foreach($semester as $value)
+                                      <option value="{{$value->program_id}}" {{($selected_program_id==$value->program_id) ? 'selected="selected"' : ''}}>{{$value->name}}</option>
+                                      @endforeach
+                                    @endif
+                                  </select>
+                                </div>
+                              </div>  
+                            </div>
+                            <div class="justify-content-center mt-3 text-center">
+                              <a href="" class="btn btn-label-primary waves-effect">Reset</a>
+                              <button id="get_course" class="btn btn-primary waves-effect waves-light text-white m-1">Get Courses</button>
+                            </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="d-flex flex-column align-items-center justify-content-center vh-50 mb-xxl-n5 mt-4">
+                    <p>Search again! No Courses Found.</p>
+                    <img src="{{ asset('images/default/no_slot.png') }}" alt="No exam series assigned" class="img-fluid w-20 mb-5">
+                  </div>
+                  <div class="mt-3">
+                    <div class="card-datatable table-responsive">
+                      <table class="datatables-ajax-2 table border">
+                        <thead>
+                          <tr>
+                            <th></th>
+                            <th>{{ __('adminstaticword.Code') }}</th>
+                            <th>{{ __('adminstaticword.Course') }}</th>
+                            <th>{{ __('adminstaticword.Program') }}</th>
+                            <th>{{ __('adminstaticword.Semester') }}</th>
+                          </tr>
+                        </thead>
+                      </table>
+                      <div class="d-flex gap-3 justify-content-end mb-3 mt-2 me-2">
+                        <button type="submit" class="btn btn-outline-primary waves-effect">Clear All</button>
+                        <button type="submit" name="submit" value="submit" class="btn btn-primary waves-effect">Apply</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </form>
+          </div>
         </div>
       </div>
+    </div>
+  </div>
+</div>
+<div class="offcanvas offcanvas-end" tabindex="-1" id="offcanvasEnd" aria-labelledby="offcanvasEndLabel" aria-modal="true" role="dialog">
+  <div class="offcanvas-header">
+    <h5 id="offcanvasEndLabel" class="offcanvas-title"><i class="tf-icons ti ti-clipboard-list"></i> Mid-Term Examination</h5>
+    <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+  </div>
+  <div class="offcanvas-body mx-0 flex-grow-0">
+    <p class="fs-tiny">DESCRIPTION</p>
+    <p><i class="tf-icons ti ti-info-circle"></i> The provided weightage will be calculated on the cumulative score of exams secured by the student.</p>
+    <p><i class="tf-icons ti ti-bulb"></i> If the student has scored 90 & 56 out of 100 & 60 respectively in the examinations, then 30% of 90+56 which is 43.8 will be the score considered for generating gradebook & marksheet.</p>
+    <div class="d-flex justify-content-center">
+      <button type="button" class="btn btn-primary mb-2 d-grid waves-effect waves-light">Okay, understood</button>
     </div>
   </div>
 </div>
@@ -286,5 +383,13 @@
   <script src='{{asset(theme."assets/vendor/libs/toastr/toastr.min.js")}}'></script>
 @endsection
 @section('scripts')
+<script>
+var page = "{{__('adminstaticword.Question')}}",
+    ajaxUrl = "{!! $dt_ajax_url !!}",
+    ajaxUrl2 = "{!! $dt_ajax_url_new !!}",
+    tab_name = "{!! $active !!}",
+    is_new = "{!! $is_new !!}",
+    ajaxUpdateStatusUrl = "";
+</script>
 <script src='{{asset(theme."assets/page/marking-scheme.js?v=".RELEASE_VERSION)}}'></script>
 @endsection
