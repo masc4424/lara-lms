@@ -136,6 +136,12 @@
         </li>
       @endif
 
+       <li class="nav-item">
+        <a href="{{route('course.announcement',$row->id)}}" class="nav-link {{ Nav::isResource('course-mgt/marking_') }}" role="tab">
+          {{__('adminstaticword.Announcements')}}
+        </a>
+      </li>
+
       @if(permissionCheck(['active_course_update','All Permission'])) 
         <li class="nav-item">
           <a href="{{route('course.edit',$row->id)}}" class="nav-link {{ Nav::isResource('course-mgt/settings') }}" role="tab">
