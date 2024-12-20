@@ -19,11 +19,14 @@ class ExaminationModel extends Model
                           ->join("adm_tran_assign_exam_student as asgn_exm", "asgn_exm.examination_id", "=", "exm.examination_id")
                           ->join("adm_mst_examination_name", "adm_mst_examination_name.examination_name_id", "=", "exm.examination_name_id")
                           ->join("adm_mst_examination_configuration as exm_config", "exm_config.examination_configuration_id", "=", "exm.exam_configuration_id")
-                           ->join('adm_mst_examination_configuration_details as ecd', 'ecd.examination_configuration_id', '=', 'exm_config.examination_configuration_id')
+                          ->join('adm_mst_examination_configuration_details as ecd', 'ecd.examination_configuration_id', '=', 'exm_config.examination_configuration_id')
                           ->leftjoin('courses as c', 'c.id', 'ecd.course_id')
                           ->leftjoin('adm_trn_term as t', 't.term_id', 'c.term_id')
                           ->leftJoin('adm_mst_university_program_course as pc','pc.mst_courses_id', 'c.mst_courses_id')
                           ->leftJoin('adm_mst_university_program as up', 'up.university_program_id','pc.university_program_id')
+                          ->leftJoin('adm_tran_course_content as cc','cc.media_content','exm.examination_id')
+                          ->leftJoin('adm_tran_course_structure_content_session AS cscs','cscs.course_content_id','cc.course_content_id')
+                          ->whereRaw("(cc.course_content_id IS NULL OR cscs.is_active = 'y')")
                           ->whereIn('exm.exam_type', $examTypes)
                           ->where('asgn_exm.student_id', $user_id);
       $data = $data->selectRaw("exm.examination_id, exm.exam_method,t.term_name, exm.exam_configuration_id, exm.name as exam_name, exm.start_time, exm.have_grace_time, exm.grace_time, exm.end_at, exm.is_fixed_end_time, exm.instruction, exm.result_publish_type, exm.publish_time, c.id as course_id, c.title as course_name, up.name as program_name,
