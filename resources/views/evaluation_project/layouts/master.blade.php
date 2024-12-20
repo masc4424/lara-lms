@@ -130,7 +130,7 @@ $client_info = App\ClientModel::getPerInfo();
                       <span class="d-block">You are checking for</span>
                     </div>
                     <div class="flex-grow-1 align-content-around">
-                      <span class="fw-medium d-block btn btn-label-info">@yield('student_name')</span>
+                      <a data-bs-toggle="offcanvas" data-bs-target="#offcanvasEnd" aria-controls="offcanvasEnd" class="fw-medium d-block btn btn-label-info">@yield('student_name')</a>
                     </div>
                   </div>
                 </li>
@@ -138,6 +138,147 @@ $client_info = App\ClientModel::getPerInfo();
               </ul>
             </div>
           </nav>
+
+          <div class="offcanvas offcanvas-end w-50" tabindex="-1" id="offcanvasEnd" aria-labelledby="offcanvasEndLabel" aria-modal="true" role="dialog">
+            <div class="offcanvas-header">
+              <h5 id="offcanvasEndLabel" class="offcanvas-title">Group Project I</h5>
+              <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+            </div>
+            <div class="me-2 mx-4 my-xxl-n4 mb-2">
+              <h6>Section A</h6>
+            </div>
+            <div class="offcanvas-body mx-0 flex-grow-0">
+                <div class="accordion mt-2" id="accordionExample1">
+                  <div class="card accordion-item">
+                    <h2 class="accordion-header" id="headingTwo1">
+                      <button
+                        type="button"
+                        class="accordion-button collapsed"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#accordionTwo1"
+                        aria-expanded="true"
+                        aria-controls="accordionTwo">
+                        Group 1
+                      </button>
+                    </h2>
+                    <div
+                      id="accordionTwo1"
+                      class="accordion-collapse"
+                      aria-labelledby="headingTwo1"
+                      data-bs-parent="#accordionExample1">
+                      <div class="accordion-body">
+                        <div class="row justify-content-center1">
+                          <div class="card-datatable table-responsive" data-ajax-url="">
+                            <table class="datatables-ajax border table display nowrap">
+                              <thead>
+                                <tr>
+                                  <th class="w-60">Student Name</th>
+                                  <th>Email</th>
+                                </tr>
+                              </thead>
+                              <tbody>
+                                <tr>
+                                  <td class="d-flex align-items-center">
+                                    <img 
+                                      src="{{ asset('images/default/user.png') }}" 
+                                      alt="Theresa Webb" 
+                                      class="rounded-circle me-3" 
+                                      style="width: 20px; height: 20px; object-fit: cover;">
+                                    <div>
+                                      <div>Theresa Webb</div>
+                                      <small class="text-muted">KHD7S6</small>
+                                    </div>
+                                  </td>
+                                  <td class="text-primary">theresa.webb@organization.com</td>
+                                </tr>
+                                <tr>
+                                  <td class="d-flex align-items-center">
+                                    <img 
+                                      src="{{ asset('images/default/user.png') }}" 
+                                      alt="Leslie Alexander" 
+                                      class="rounded-circle me-3" 
+                                      style="width: 20px; height: 20px; object-fit: cover;">
+                                    <div>
+                                      <div>Leslie Alexander</div>
+                                      <small class="text-muted">KHD7S6</small>
+                                    </div>
+                                  </td>
+                                  <td class="text-primary">
+                                    leslie.alexander@organization.com
+                                  </td>
+                                </tr>
+                                <tr>
+                                  <td class="d-flex align-items-center">
+                                    <img 
+                                      src="{{ asset('images/default/user.png') }}" 
+                                      alt="Eleanor Pena" 
+                                      class="rounded-circle me-3" 
+                                      style="width: 20px; height: 20px; object-fit: cover;">
+                                    <div>
+                                      <div>Eleanor Pena</div>
+                                      <small class="text-muted">KHD7S6</small>
+                                    </div>
+                                  </td>
+                                  <td class="text-primary">eleanor.pena@organization.com</td>
+                                </tr>
+                                <tr>
+                                  <td class="d-flex align-items-center">
+                                    <img 
+                                      src="{{ asset('images/default/user.png') }}" 
+                                      alt="Marvin McKinney" 
+                                      class="rounded-circle me-3" 
+                                      style="width: 20px; height: 20px; object-fit: cover;">
+                                    <div>
+                                      <div>Marvin McKinney</div>
+                                      <small class="text-muted">KHD7S6</small>
+                                    </div>
+                                  </td>
+                                  <td class="text-primary">marvin.mckinney@organization.com</td>
+                                </tr>
+                                <tr>
+                                  <td class="d-flex align-items-center">
+                                    <img 
+                                      src="{{ asset('images/default/user.png') }}" 
+                                      alt="Floyd Miles" 
+                                      class="rounded-circle me-3" 
+                                      style="width: 20px; height: 20px; object-fit: cover;">
+                                    <div>
+                                      <div>Floyd Miles</div>
+                                      <small class="text-muted">KHD7S6</small>
+                                    </div>
+                                  </td>
+                                  <td class="text-primary">
+                                    floyd.miled@organization.com
+                                  </td>
+                                </tr>
+                                <tr>
+                                  <td class="d-flex align-items-center">
+                                    <img 
+                                      src="{{ asset('images/default/user.png') }}" 
+                                      alt="Kristin Watson" 
+                                      class="rounded-circle me-3" 
+                                      style="width: 20px; height: 20px; object-fit: cover;">
+                                    <div>
+                                      <div>Kristin Watson</div>
+                                      <small class="text-muted">KHD7S6</small>
+                                    </div>
+                                  </td>
+                                  <td class="text-primary">kristin.watson@organization.com</td>
+                                </tr>
+                              </tbody>
+                            </table>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+        
+                
+        
+                
+            </div>
+          </div> 
 
           <!-- / Navbar -->
 
