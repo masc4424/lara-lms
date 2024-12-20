@@ -23,18 +23,32 @@ class AiAttendanceModel extends Model
         $filename = $ext_id.'.'.$extension;
         //Upload Image on AI s3
         Storage::disk('s3_ai')->put($aws_sub_bucket.'/'.$filename, file_get_contents($file));
-        //Get Response Status from AI s3
-        $response = $client->get($ai_client->domain.$API_endpoint, [
-          // Optional: Set headers if required
-          'headers' => [
-            'x-api-key' => $ai_client->api_key,
-          ],
-        ]);
-        $responseBody = json_decode($response->getBody()->getContents(),true);
-        if($responseBody && $responseBody['statusCode'] == 200) {
-          return ['success' => 1, 'msg' => 'Profile Image Upload Successfully'];
-        } else {
-          return ['success' => 0, 'msg' => $responseBody['reason']];
+
+        for($i=1; $i<=5;$i++) 
+        {
+          if($i==5) {
+            return ['success' => 0, 'msg' => 'Internal Server Error'];
+          }
+          sleep(1);
+          //Get Response Status from AI s3
+          $response = $client->get($ai_client->domain.$API_endpoint, [
+            // Optional: Set headers if required
+            'headers' => [
+              'x-api-key' => $ai_client->api_key,
+            ],
+          ]);
+          $responseJson = json_decode($response->getBody()->getContents(),true);
+          if($responseJson) {
+            if($responseJson['statusCode']==405) {
+              continue;
+            } else if($responseJson['statusCode'] == 200) {
+              return ['success' => 1, 'msg' => 'Profile Image Upload Successfully'];
+            } else {
+              return ['success' => 0, 'msg' => $responseJson['reason']];
+            }
+          } else {
+            return ['success' => 0, 'msg' => 'Internal Server Error'];
+          }
         }
       } catch (\Exception $e) {
         // Handle exception
