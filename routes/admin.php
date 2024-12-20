@@ -1154,6 +1154,12 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
             
             Route::any('/assign-students','CourseController@assignStudentCourse')->name('course.assignStudentCourse');
 
+            Route::prefix('marking_scheme')->group(function (){
+                Route::any('/{id}','CourseMarkingSchemeController@marking_scheme')->name('course.marking_scheme');
+                
+            });
+
+
 
         });
 
