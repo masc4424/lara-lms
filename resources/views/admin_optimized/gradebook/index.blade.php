@@ -10,6 +10,7 @@
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-responsive-bs5/responsive.bootstrap5.min.css")}}' />
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-select-bs5/select.bootstrap5.min.css")}}' />
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-checkboxes-jquery/datatables.checkboxes.min.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-buttons-bs5/buttons.bootstrap5.min.css")}}' />
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/select2/select2.min.css")}}' />
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/sweetalert2/sweetalert2.min.css")}}' />
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/flatpickr/flatpickr.min.css")}}' />
@@ -26,14 +27,14 @@
 {{-- @if ($scheme == 0) --}}
 <div class="card d-flex align-items-center justify-content-center mb-2">
     
-    
-    <div class="text-center">      
-        <img class="w-75" src="{{ asset('images/default/no_slot.png') }}" alt="">
-    </div>
-    <h5 class="text-center mb-2">
+    <h5 class="text-center mb-2 mt-4">
         You can not view gradebook before applying marking scheme to course
     </h5>
-    <p class="text-center">
+    <div class="text-center mb-2 mt-2">      
+        <img class="w-75" src="{{ asset('images/default/grading_illustration.png') }}" alt="">
+    </div>
+    
+    <p class="text-center mb-4 mt-2">
       <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light"><i class="ti ti-plus me-1"></i>Marking Scheme</a>
     </p>
 </div> 
@@ -94,25 +95,260 @@
                 </div>
             </div>
         </div>
-        <!-- Section Dropdown -->
-        <div id = "sectionDropdown" class="row mt-3 d-none">
-            <div class="col-md-3">
-                <label for="selectedSection">Section<span class="text-danger">*</span></label>
-                <select id="selectedSection" name="selectedSection" class="form-select select2">
-                    <option value="">Select Section</option>
-                    @foreach($sections as $key=>$value)
-                    <option value="{{$value->section_id}}">{{$value->name}}</option>
-                    @endforeach
-                </select>
+        <div class="row">
+            <!-- Section Dropdown -->
+                <div id = "sectionDropdown" class="col-md-3 mt-3 mb-3">
+                    <label for="selectedSection">Section<span class="text-danger">*</span></label>
+                    <select id="selectedSection" name="selectedSection" class="form-select select2">
+                        <option value="">Select Section</option>
+                        @foreach($sections as $key=>$value)
+                        <option value="{{$value->section_id}}">{{$value->name}}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="col-md-5"></div>
+                <div class="card col-md-4 mx-3" style="height: 39px; margin-top: 36px; width: 359px;">
+                    <div class="d-flex m-2">
+                        <div class="d-flex justify-content-between gap-2">
+                            <label class="switch switch-primary switch-sm me-0">
+                                <input type="checkbox" class="switch-input">
+                                <span class="switch-toggle-slider">
+                                    <span class="switch-on"></span>
+                                    <span class="switch-off"></span>
+                                </span>
+                                <span class="switch-label"></span>
+                            </label>
+                            <p class="m-0 me-2">Show Percentage</p> |
+                            <a data-bs-toggle="offcanvas" data-bs-target="#offcanvasEnd" aria-controls="offcanvasEnd" class="text-primary"><i class="ti ti-scale"></i> Schemes
+                            <i class="ti ti-chevron-right"></i></a>
+                        </div>
+                        
+                    </div>
+                </div>
+
+                <div class="offcanvas offcanvas-end w-50" tabindex="-1" id="offcanvasEnd" aria-labelledby="offcanvasEndLabel" aria-modal="true" role="dialog">
+                    <div class="offcanvas-header">
+                        <h5 id="offcanvasEndLabel" class="offcanvas-title">Schemes</h5>
+                        <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+                    </div>
+                    <p class="m-4 mb-0 mt-xxl-n4 text-muted">Media & Communications 2024-2025</p>
+                    <div class="offcanvas-body mx-0 flex-grow-0">                          
+                        <div class="accordion" id="accordionExample1">
+                          <div class="card accordion-item">
+                            <h2 class="accordion-header" id="headingTwo1">
+                              <button
+                                type="button"
+                                class="accordion-button collapsed"
+                                data-bs-toggle="collapse"
+                                data-bs-target="#accordionTwo1"
+                                aria-expanded="true"
+                                aria-controls="accordionTwo">
+                                Marking Scheme
+                              </button>
+                            </h2>
+                            <div
+                              id="accordionTwo1"
+                              class="accordion-collapse collapse"
+                              aria-labelledby="headingTwo1"
+                              data-bs-parent="#accordionExample1">
+                              <div class="accordion-body">
+                                <div class="row justify-content-center1">
+                                    <h6>Title Here</h6>
+                                    <p class="text-muted"><i class="ti ti-ti ti-clipboard-list"></i>EXAM  <i class="ti ti-ti ti-clock"></i>QUIZZES  <i class="ti ti-ti ti-writing"></i>ASSIGNMENTS</p>
+                                    <div class="card-datatable table-responsive" data-ajax-url="">
+                                        <table class="datatables-ajax border table display nowrap">
+                                            <thead>
+                                                <tr>
+                                                <th class="w-60">Type</th>
+                                                <th>Weightage</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr>
+                                                    <td>
+                                                        Mid-Term Examiantion
+                                                    </td>
+                                                    <td >
+                                                        30%
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td>
+                                                    Quizzes
+                                                    </td>
+                                                    <td >
+                                                    15%
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td>
+                                                        Assignments
+                                                    </td>
+                                                    <td >
+                                                        40%
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td>
+                                                        <b>Total</b>
+                                                    </td>
+                                                    <td class="text-success">
+                                                        85%
+                                                    </td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    <p class="text-muted"><i class="ti ti-ti ti-settings"></i>CUSTOM</p>
+                                    <div class="card-datatable table-responsive" data-ajax-url="">
+                                        <table class="datatables-ajax border table display nowrap">
+                                            <thead>
+                                                <tr>
+                                                <th class="w-60">Type</th>
+                                                <th>Weightage</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr>
+                                                    <td>
+                                                        Viva
+                                                    </td>
+                                                    <td >
+                                                        5%
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td>
+                                                    Lab Practicals
+                                                    </td>
+                                                    <td >
+                                                    10%
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td>
+                                                        <b>Total</b>
+                                                    </td>
+                                                    <td class="text-success">
+                                                        15%
+                                                    </td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+              
+                        <div class="accordion mt-2" id="accordionExample2">
+                          <div class="card accordion-item">
+                            <h2 class="accordion-header" id="headingTwo2">
+                              <button
+                                type="button"
+                                class="accordion-button collapsed"
+                                data-bs-toggle="collapse"
+                                data-bs-target="#accordionTwo2"
+                                aria-expanded="true"
+                                aria-controls="accordionTwo">
+                                Grading Scheme
+                              </button>
+                            </h2>
+                            <div
+                              id="accordionTwo2"
+                              class="accordion-collapse collapse"
+                              aria-labelledby="headingTwo2"
+                              data-bs-parent="#accordionExample2">
+                              <div class="accordion-body">
+                                <div class="row justify-content-center1">
+                                  <h6>10 point</h6>
+                                  <div class="card-datatable table-responsive" data-ajax-url="">
+                                    <table class="datatables-ajax border table display nowrap">
+                                      <thead>
+                                        <tr>
+                                          <th>Grade</th>
+                                          <th>Scale</th>
+                                          <th>Point</th>
+                                          <th>Description</th>
+                                        </tr>
+                                      </thead>
+                                      <tbody>
+                                        <tr>
+                                            <td>O</td>
+                                            <td>95-100</td>
+                                            <td>10</td>
+                                            <td>Outstanding</td>
+                                        </tr>
+                                        <tr>
+                                            <td>A+</td>
+                                            <td>85-94</td>
+                                            <td>9</td>
+                                            <td>Excellent</td>
+                                        </tr>
+                                        <tr>
+                                            <td>A</td>
+                                            <td>75-84</td>
+                                            <td>8</td>
+                                            <td>Very Good</td>
+                                        </tr>
+                                        <tr>
+                                            <td>B+</td>
+                                            <td>65-74</td>
+                                            <td>7</td>
+                                            <td>Good</td>
+                                        </tr>
+                                        <tr>
+                                            <td>B</td>
+                                            <td>55-64</td>
+                                            <td>6</td>
+                                            <td>Above Average</td>
+                                        </tr>
+                                        <tr>
+                                            <td>C</td>
+                                            <td>45-54</td>
+                                            <td>5</td>
+                                            <td>Average</td>
+                                        </tr>
+                                        <tr>
+                                            <td>P</td>
+                                            <td>35-44</td>
+                                            <td>4</td>
+                                            <td>Pass</td>
+                                        </tr>
+                                        <tr>
+                                            <td>F</td>
+                                            <td>&lt;35</td>
+                                            <td>3-0</td>
+                                            <td>Fail</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Ab</td>
+                                            <td>Ab</td>
+                                            <td>Absent</td>
+                                            <td>Absent</td>
+                                        </tr>
+                                      </tbody>
+                                    </table>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                    </div>
+                  </div>
             </div>
         </div>
+
+        <h5>Student List</h5>
         <!-- DataTable Card -->
-        <div id="dataTableCard" class="card mt-3 d-none">
+        <div id="dataTableCard" class="card mt-3">
             <div class="card-datatable table-responsive">
-                <table class="datatables-ajax table">
+                <table id="studentTable" class="datatables-basic table">
                     <thead>
                         <tr>
-                            <th>Student</th>
+                            <th>Student Name</th>
                             <th>Physics quiz</th>
                             <th>Numericals</th>
                             <th>Mid Term Examiantion</th>
@@ -125,7 +361,67 @@
                     </thead>
                     <tbody>
                         <tr>
-                            
+                            <td class="d-flex align-items-center">
+                                <img 
+                                src="{{ asset('images/default/user.png') }}" 
+                                alt="Theresa Webb" 
+                                class="rounded-circle me-3" 
+                                style="width: 20px; height: 20px; object-fit: cover;">
+                                <div>
+                                <div>Theresa Webb</div>
+                                <small class="text-muted">KHD7S6</small>
+                                </div>
+                            </td>
+                            <td>24/80</td>
+                            <td>24/80</td>
+                            <td>24/80</td>
+                            <td>24/70</td>
+                            <td>-</td>
+                            <td>-</td>
+                            <td>24</td>
+                            <td>-</td>
+                        </tr>
+                        <tr>
+                            <td class="d-flex align-items-center">
+                                <img 
+                                src="{{ asset('images/default/user.png') }}" 
+                                alt="Theresa Webb" 
+                                class="rounded-circle me-3" 
+                                style="width: 20px; height: 20px; object-fit: cover;">
+                                <div>
+                                <div>Theresa Webb</div>
+                                <small class="text-muted">KHD7S6</small>
+                                </div>
+                            </td>
+                            <td>24/80</td>
+                            <td>24/80</td>
+                            <td>24/80</td>
+                            <td>24/70</td>
+                            <td>-</td>
+                            <td>-</td>
+                            <td>24</td>
+                            <td>-</td>
+                        </tr>
+                        <tr>
+                            <td class="d-flex align-items-center">
+                                <img 
+                                src="{{ asset('images/default/user.png') }}" 
+                                alt="Theresa Webb" 
+                                class="rounded-circle me-3" 
+                                style="width: 20px; height: 20px; object-fit: cover;">
+                                <div>
+                                <div>Theresa Webb</div>
+                                <small class="text-muted">KHD7S6</small>
+                                </div>
+                            </td>
+                            <td>24/80</td>
+                            <td>24/80</td>
+                            <td>24/80</td>
+                            <td>24/70</td>
+                            <td>-</td>
+                            <td>-</td>
+                            <td>24</td>
+                            <td>-</td>
                         </tr>
                     </tbody>
                 </table>
@@ -163,7 +459,6 @@
             }
         }
 
-        // Event listeners for dropdown changes
         termSelect.addEventListener("change", updateAccordionHeader);
         programSelect.addEventListener("change", updateAccordionHeader);
         courseSelect.addEventListener("change", updateAccordionHeader);
@@ -171,7 +466,6 @@
         // Event listener for accordion collapse
         accordionCollapse.addEventListener("hidden.bs.collapse", updateAccordionHeader);
 
-        // Reset header when accordion is expanded
         accordionCollapse.addEventListener("shown.bs.collapse", function () {
             accordionHeaderText.innerHTML = "Select the following to get the list of students -";
         });
@@ -185,31 +479,25 @@
         getStudentsButton.addEventListener("click", function (e) {
             e.preventDefault();
 
-            // Collapse the accordion programmatically
             const bootstrapCollapse = new bootstrap.Collapse(accordionCollapse, {
                 toggle: false
             });
             bootstrapCollapse.hide();
 
-            // Update the accordion header after collapsing
             updateAccordionHeader();
 
-            // Show the section dropdown
             sectionDropdown.classList.remove("d-none");
 
-            // Pre-select the section in the dropdown
             selectedSectionDropdown.value = sectionSelect.value;
 
-            // Show the DataTable card
             dataTableCard.classList.remove("d-none");
         });
     });
 </script>
 
-
 <script>
-var page = "student",
-    // ajaxUrl = "{{route('grading-certificate.gradebook.index')}}";
-</script>
+    var columns = [0,1];
+    var title = '';
+  </script>
 <script src='{{asset(theme."assets/page/gradebook_index.js?v=".RELEASE_VERSION)}}'></script>
 @endsection
