@@ -164,10 +164,10 @@
               density: 5
             },
             direction: isRtl ? 'rtl' : 'ltr'
-          };
+        };
   
-    // Define label positions (corresponding to the slider's range values)
-  const labelPositions = [15, 36, 46, 56, 65, 76, 86, 95, 100];
+  // Define label positions (corresponding to the slider's range values)
+  var labelPositions = [15, 36, 46, 56, 65, 76, 86, 95, 100];
 
   if (sliderPrimary) {
     noUiSlider.create(sliderPrimary, colorOptions);
@@ -197,14 +197,31 @@
     sliderPrimary.noUiSlider.on('update', function (values, handle) {
         inputs[handle].value = values[handle];
         labels[0].textContent = `F (${0} - ${Math.round(values[0])})`;
+        labelPositions[0] = Math.round(Math.round(values[0])/2);
+
         labels[1].textContent = `P (${Math.round(values[0])} - ${Math.round(values[1])})`;
+        labelPositions[1] = Math.round((Math.round(values[0]) + Math.round(values[1]))/2);
+
         labels[2].textContent = `C (${Math.round(values[1])} - ${Math.round(values[2])})`;
+        labelPositions[2] = Math.round((Math.round(values[1]) + Math.round(values[2]))/2);
+
         labels[3].textContent = `B (${Math.round(values[2])} - ${Math.round(values[3])})`;
+        labelPositions[3] = Math.round((Math.round(values[2]) + Math.round(values[3]))/2);
+
         labels[4].textContent = `B+ (${Math.round(values[3])} - ${Math.round(values[4])})`;
+        labelPositions[4] = Math.round((Math.round(values[3]) + Math.round(values[4]))/2);
+
         labels[5].textContent = `A (${Math.round(values[4])} - ${Math.round(values[5])})`;
+        labelPositions[5] = Math.round((Math.round(values[4]) + Math.round(values[5]))/2);
+
         labels[6].textContent = `A+ (${Math.round(values[5])} - ${Math.round(values[6])})`;
+        labelPositions[6] = Math.round((Math.round(values[5]) + Math.round(values[6]))/2);
+
         labels[7].textContent = `O (${Math.round(values[6])} - ${100})`;
-        setTimeout(positionLabels(), 1000);
+        labelPositions[7] = Math.round((Math.round(values[6]) + 100)/2);
+
+        console.log(labelPositions);
+        positionLabels();
     });
 
     // Update slider when inputs change
@@ -213,12 +230,8 @@
             var values = slider.noUiSlider.get();
             values[handle] = this.value;
             slider.noUiSlider.set(values);
-            setTimeout(positionLabels(), 1000);
         });
     });
-
-    // Initialize labels positioning
-    positionLabels();
   }
 
   // Position labels above the slider dynamically
