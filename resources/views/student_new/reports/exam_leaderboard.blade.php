@@ -95,7 +95,7 @@
         <tr>
           <td><div class="d-flex justify-content-start align-items-center">{{$value->student_rank}}</div></td>
           <td>
-            <div class="d-flex justify-content-start align-items-center user-name"><div class="avatar-wrapper"><div class="avatar me-2"></div></div><div class="d-flex flex-column"><span class="emp_name text-truncate">{{$value->fname}} {{$value->mname}} {{$value->lname}}</span></div></div>
+            <div class="d-flex justify-content-start align-items-center user-name"><div class="avatar-wrapper"><div class="avatar me-2"></div></div><div class="d-flex flex-column" style="margin-left: -45px;"><span class="emp_name text-truncate">{{$value->fname}} {{$value->mname}} {{$value->lname}}</span></div></div>
           </td>
           <td><div class="d-flex justify-content-start align-items-center">{{$value->weightage}}</div></td>
         </tr>

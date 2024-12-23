@@ -315,7 +315,7 @@ $(function () {
   shortablecontenttecher();
 });
 
-$(document).on('change', '#question_type_id', function() {
+  /*$(document).on('change', '#question_type_id', function() {
     //var role=$(this).val();
     $("#exporttemplate").addClass('disablehref');
    
@@ -341,7 +341,41 @@ $(document).on('change', '#question_type_id', function() {
       });
     }
     shortablecontenttecher();
+  });*/
+
+    $(document).on('change', '#question_type_id', function() {
+    //var role=$(this).val();
+    $("#exporttemplate").addClass('disablehref');
+    $("#exporttemplate").removeClass('btn-outline-success'); //admin bug 967
+    $("#exporttemplate").addClass('btn-outline-secondary');
+   
+    var question_type_id=$(this).find(":selected").val();
+    var ajaxurl=$("#exporttemplate").data('ajax-url');
+    if(question_type_id)
+    {    
+      $.ajax({
+        url: ajaxurl,
+        data: {
+          question_type_id : question_type_id,
+         
+          slug:'question'
+        },
+        type: 'get',
+        success: function(response) {
+          $("#exporttemplate").removeClass('disablehref');
+          $("#exporttemplate").removeClass('btn-outline-secondary');
+          $("#exporttemplate").addClass('btn-outline-success');
+          $("#exporttemplate").attr('href', response);
+        },
+        error: function(XMLHttpRequest, textStatus, errorThrown) {
+          toastr.error("Something went wrong! Please try again");
+        }
+      });
+    }
   });
+
+shortablecontenttecher();
+
 
 $(document).on('click', '.form-open', function() {
   var title = $(this).data('title'),
