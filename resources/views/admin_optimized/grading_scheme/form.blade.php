@@ -77,7 +77,7 @@
   <div class="card-body">
     <label for="select2Primary" class="form-label">Program</label>
     <div class="select2-primary">
-      <select id="select2Primary" class="select2 form-select" multiple>
+      <select id="select2Primary" class="select2 form-select" multiple data-placeholder="All">
         <option value="1" selected>All</option>
         <option value="2">M.Sc (Microbiology)</option>
         <option value="3">M.Tech (Biotechnology)</option>
@@ -86,9 +86,9 @@
     </div>
     <!-- Scale -->
     <div class="col-12">
-      <h5 class="mt-2">Scale</h5>
-      <div class="card mb-4">
-        <div class="card-body pb-5">
+      <h5 class="mt-2 mb-0">Scale</h5>
+      <div class="card">
+        <div class="card-body pb-4">
           <!-- Labels for the ranges -->
           <div class="slider-labels">
             <div class="slider-label" id="label1">F</div>
@@ -144,7 +144,7 @@
   const sliderPrimary = document.getElementById('slider-primary'),
         label = document.querySelectorAll('.slider-label'),
         colorOptions = {
-            start: [30, 40, 50, 60, 70, 80, 90], // Initial positions of handles
+            start: [20, 40, 50, 60, 70, 80, 95], // Initial positions of handles
             connect: [true, true, true, true, true, true, true, true], // Sections between handles
             behaviour: 'tap-drag',
             step: 5,
@@ -199,29 +199,29 @@
 
     sliderPrimary.noUiSlider.on('update', function (values, handle) {
         inputs[handle].value = values[handle];
-        labels[0].textContent = `F (${0} - ${Math.round(values[0])})`;
+        labels[0].textContent = `F (${0} - ${Math.round(values[0])-1})`;
         labelPositions[0] = Math.round(Math.round(values[0])/2);
 
-        labels[1].textContent = `P (${Math.round(values[0])} - ${Math.round(values[1])})`;
+        labels[1].textContent = `P (${Math.round(values[0])} - ${Math.round(values[1])-1})`;
         labelPositions[1] = Math.round((Math.round(values[0]) + Math.round(values[1]))/2);
 
-        labels[2].textContent = `C (${Math.round(values[1])} - ${Math.round(values[2])})`;
+        labels[2].textContent = `C (${Math.round(values[1])} - ${Math.round(values[2])-1})`;
         labelPositions[2] = Math.round((Math.round(values[1]) + Math.round(values[2]))/2);
 
-        labels[3].textContent = `B (${Math.round(values[2])} - ${Math.round(values[3])})`;
+        labels[3].textContent = `B (${Math.round(values[2])} - ${Math.round(values[3])-1})`;
         labelPositions[3] = Math.round((Math.round(values[2]) + Math.round(values[3]))/2);
 
-        labels[4].textContent = `B+ (${Math.round(values[3])} - ${Math.round(values[4])})`;
+        labels[4].textContent = `B+ (${Math.round(values[3])} - ${Math.round(values[4])-1})`;
         labelPositions[4] = Math.round((Math.round(values[3]) + Math.round(values[4]))/2);
 
-        labels[5].textContent = `A (${Math.round(values[4])} - ${Math.round(values[5])})`;
+        labels[5].textContent = `A (${Math.round(values[4])} - ${Math.round(values[5])-1})`;
         labelPositions[5] = Math.round((Math.round(values[4]) + Math.round(values[5]))/2);
 
-        labels[6].textContent = `A+ (${Math.round(values[5])} - ${Math.round(values[6])})`;
+        labels[6].textContent = `A+ (${Math.round(values[5])} - ${Math.round(values[6])-1})`;
         labelPositions[6] = Math.round((Math.round(values[5]) + Math.round(values[6]))/2);
 
         labels[7].textContent = `O (${Math.round(values[6])} - ${100})`;
-        labelPositions[7] = Math.round((Math.round(values[6]) + 100)/2);
+        labelPositions[7] = Math.round((Math.round(values[6]) + 100)/2)-3;
 
         console.log(labelPositions);
         positionLabels();

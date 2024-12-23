@@ -47,7 +47,7 @@
   <div class="card-header d-flex justify-content-between pb-0">
     <div class="card-title d-flex align-items-center">
       <div>10 Point</div>
-      <div><i class="fa fa-circle me-1 ms-1 align-content-around" style="font-size:4px;vertical-align: middle;"></i></div>
+      <div><i class="fa fa-circle me-2 ms-2 align-content-around" style="font-size:3px;vertical-align: middle;"></i></div>
       <div>Applied to 0 Programs</div>
     </div>
     <a href="{{route('grading-certificate.grading-scheme.edit')}}" class=""><i class="ti ti-pencil ti-sm"></i></a>
