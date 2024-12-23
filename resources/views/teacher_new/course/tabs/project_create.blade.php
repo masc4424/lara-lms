@@ -61,13 +61,15 @@
       <div class="col-md-6">
         <label for="title" class="form-label">Title <span class="text-danger">*</span></label>
         <input type="text" name="title" id="title" class="form-control" placeholder="Group Project III" value="">
+        <label for="title" class="form-label">Total Marks <span class="text-danger">*</span></label>
+        <input type="text" name="title" id="title" class="form-control" placeholder="100" value="">
         <label for="brief" class="form-label">Brief <span class="text-danger">*</span></label>
         <textarea name="brief" id="brief" class="form-control" placeholder="Start typing here..."></textarea>
       </div>
       <div class="col-md-6 mb-3">
         <div class="border border-dashed p-5 rounded text-center">
           <i class="bg-label-secondary btn fs-4 ti ti-upload"></i>
-          <p class="mb-0">Drop files here or click to upload</p>
+          <p class="mb-5">Drop files here or click to upload</p>
         </div>
       </div>
     </div>
