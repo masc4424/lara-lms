@@ -17,7 +17,7 @@
   }
   .slider-label {
       text-align: center;
-      font-size: 14px;
+      font-size: 11px;
       font-weight: bold;
   }
 </style>
@@ -81,21 +81,24 @@
         <option value="4">MCA</option>
       </select>
     </div>
-    <!-- Colors -->
+    <!-- Scale -->
     <div class="col-12">
+      <h5 class="mt-2">Scale</h5>
       <div class="card mb-4">
-        <h5 class="card-header">Colors</h5>
         <div class="card-body pb-5">
           <!-- Labels for the ranges -->
           <div class="slider-labels">
-            <div class="slider-label" id="label1">Group A</div>
-            <div class="slider-label" id="label2">Group B</div>
-            <div class="slider-label" id="label3">Group C</div>
-            <div class="slider-label" id="label4">Group D</div>
-            <div class="slider-label" id="label5">Group E</div>
+            <div class="slider-label" id="label1">F</div>
+            <div class="slider-label" id="label2">P</div>
+            <div class="slider-label" id="label3">C</div>
+            <div class="slider-label" id="label4">B</div>
+            <div class="slider-label" id="label5">B+</div>
+            <div class="slider-label" id="label6">A</div>
+            <div class="slider-label" id="label7">A+</div>
+            <div class="slider-label" id="label8">O</div>
           </div>
-          <div class="noUi-primary mt-4 mb-5" id="slider-primary"></div>
-          <div class="row">
+          <div class="noUi-primary mt-5 mb-5" id="slider-primary"></div>
+          <div class="row d-none">
             <div class="col">
                 <label>Input 1: <input type="number" id="input1" class="form-control" /></label>
             </div>
@@ -107,6 +110,15 @@
             </div>
             <div class="col">
                 <label>Input 4: <input type="number" id="input4" class="form-control" /></label>
+            </div>
+            <div class="col">
+                <label>Input 5: <input type="number" id="input5" class="form-control" /></label>
+            </div>
+            <div class="col">
+                <label>Input 6: <input type="number" id="input6" class="form-control" /></label>
+            </div>
+            <div class="col">
+                <label>Input 7: <input type="number" id="input7" class="form-control" /></label>
             </div>
           </div>
         </div>
@@ -127,31 +139,35 @@
     // colors
   // --------------------------------------------------------------------
   const sliderPrimary = document.getElementById('slider-primary'),
-    colorOptions = {
-      start: [20, 40, 60, 80], // Initial positions of handles
-      connect: [true, true, true, true, true], // Sections between handles
-      behaviour: 'tap-drag',
-      step: 10,
-      tooltips: true,
-      range: {
-        min: 0,
-        max: 100
-      },
-      format: {
-        to: function (value) {
-            return value.toFixed(0); // Round to integer
-        },
-        from: function (value) {
-            return Number(value);
-        }
-      },
-      pips: {
-        mode: 'steps',
-        stepped: true,
-        density: 5
-      },
-      direction: isRtl ? 'rtl' : 'ltr'
-    };
+        label = document.querySelectorAll('.slider-label'),
+        colorOptions = {
+            start: [30, 40, 50, 60, 70, 80, 95], // Initial positions of handles
+            connect: [true, true, true, true, true, true, true, true], // Sections between handles
+            behaviour: 'tap-drag',
+            step: 5,
+            tooltips: true,
+            range: {
+              min: 0,
+              max: 100
+            },
+            format: {
+              to: function (value) {
+                  return value.toFixed(0); // Round to integer
+              },
+              from: function (value) {
+                  return Number(value);
+              }
+            },
+            pips: {
+              mode: 'steps',
+              stepped: true,
+              density: 5
+            },
+            direction: isRtl ? 'rtl' : 'ltr'
+          };
+  
+    // Define label positions (corresponding to the slider's range values)
+  const labelPositions = [15, 36, 46, 56, 65, 76, 86, 95, 100];
 
   if (sliderPrimary) {
     noUiSlider.create(sliderPrimary, colorOptions);
@@ -160,7 +176,10 @@
         document.getElementById('input1'),
         document.getElementById('input2'),
         document.getElementById('input3'),
-        document.getElementById('input4')
+        document.getElementById('input4'),
+        document.getElementById('input5'),
+        document.getElementById('input6'),
+        document.getElementById('input7')
     ];
 
     // Labels for the ranges
@@ -169,16 +188,23 @@
         document.getElementById('label2'),
         document.getElementById('label3'),
         document.getElementById('label4'),
-        document.getElementById('label5')
+        document.getElementById('label5'),
+        document.getElementById('label6'),
+        document.getElementById('label7'),
+        document.getElementById('label8')
     ];
 
     sliderPrimary.noUiSlider.on('update', function (values, handle) {
         inputs[handle].value = values[handle];
-        labels[0].textContent = `Group A (${0} - ${Math.round(values[0])})`;
-        labels[1].textContent = `Group B (${Math.round(values[0])} - ${Math.round(values[1])})`;
-        labels[2].textContent = `Group C (${Math.round(values[1])} - ${Math.round(values[2])})`;
-        labels[3].textContent = `Group D (${Math.round(values[2])} - ${Math.round(values[3])})`;
-        labels[4].textContent = `Group E (${Math.round(values[3])} - ${100})`;
+        labels[0].textContent = `F (${0} - ${Math.round(values[0])})`;
+        labels[1].textContent = `P (${Math.round(values[0])} - ${Math.round(values[1])})`;
+        labels[2].textContent = `C (${Math.round(values[1])} - ${Math.round(values[2])})`;
+        labels[3].textContent = `B (${Math.round(values[2])} - ${Math.round(values[3])})`;
+        labels[4].textContent = `B+ (${Math.round(values[3])} - ${Math.round(values[4])})`;
+        labels[5].textContent = `A (${Math.round(values[4])} - ${Math.round(values[5])})`;
+        labels[6].textContent = `A+ (${Math.round(values[5])} - ${Math.round(values[6])})`;
+        labels[7].textContent = `O (${Math.round(values[6])} - ${100})`;
+        setTimeout(positionLabels(), 1000);
     });
 
     // Update slider when inputs change
@@ -187,8 +213,27 @@
             var values = slider.noUiSlider.get();
             values[handle] = this.value;
             slider.noUiSlider.set(values);
+            setTimeout(positionLabels(), 1000);
         });
     });
+
+    // Initialize labels positioning
+    positionLabels();
+  }
+
+  // Position labels above the slider dynamically
+  function positionLabels() {
+      const sliderRect = sliderPrimary.getBoundingClientRect();
+      const handleWidth = sliderPrimary.querySelector('.noUi-handle').offsetWidth;
+
+      label.forEach((lbl, index) => {
+          var position = ((labelPositions[index] - sliderPrimary.noUiSlider.options.range.min) /
+          (sliderPrimary.noUiSlider.options.range.max -
+            sliderPrimary.noUiSlider.options.range.min)) * 100;
+            lbl.style.position = 'absolute';
+            lbl.style.left = `calc(${position}% - ${handleWidth / 2}px)`;
+            lbl.style.transform = 'translateX(-50%)';
+      });
   }
   </script>
 @endsection
