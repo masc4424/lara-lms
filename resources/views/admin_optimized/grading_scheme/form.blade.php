@@ -20,6 +20,9 @@
       font-size: 11px;
       font-weight: bold;
   }
+  .noUi-primary .noUi-base .noUi-origin .noUi-handle-lower {
+    background: #dc3545 !important;
+  }
 </style>
 @endsection
 <!-- Page CSS -->
@@ -141,7 +144,7 @@
   const sliderPrimary = document.getElementById('slider-primary'),
         label = document.querySelectorAll('.slider-label'),
         colorOptions = {
-            start: [30, 40, 50, 60, 70, 80, 95], // Initial positions of handles
+            start: [30, 40, 50, 60, 70, 80, 90], // Initial positions of handles
             connect: [true, true, true, true, true, true, true, true], // Sections between handles
             behaviour: 'tap-drag',
             step: 5,
