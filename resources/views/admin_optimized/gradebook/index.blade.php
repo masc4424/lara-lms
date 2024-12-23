@@ -109,7 +109,7 @@
                 <div class="col-md-2 mt-4 w-auto">
                     <div class="d-flex col-md-3 border border-label-light mt-1 rounded-3 border-3 w-px-200 bg-white">
                       <a class="nav-link dropdown-toggle hide-arrow mx-2 mt-2" href="javascript:void(0);" data-bs-toggle="dropdown">
-                        <div class="avatar">
+                        <div class="avatar mt-1">
                             {{-- @php
                               $profileImg = $value_t['profile_img'] ?? null;
                               $instructorName = $value_t['teacher_name'] ?? 'User';
@@ -145,7 +145,7 @@
                 <div class="col-md-2 mt-4 w-auto">
                     <div class="d-flex col-md-3 border border-label-light mt-1 rounded-3 border-3 w-px-200 bg-white">
                       <a class="nav-link dropdown-toggle hide-arrow mx-2 mt-2" href="javascript:void(0);" data-bs-toggle="dropdown">
-                        <div class="avatar">
+                        <div class="avatar mt-1">
                             {{-- @php
                               $profileImg = $value_t['profile_img'] ?? null;
                               $instructorName = $value_t['teacher_name'] ?? 'User';
@@ -166,7 +166,7 @@
                                   $shortName = strtoupper(substr($instructorName, 0, 1));
                                   $imagePath = default_user_profile_image($shortName, "rounded-circle pull-up");
                               @endphp
-                              <div class="avatar avatar-sm" data-bs-toggle="tooltip" data-popup="tooltip-custom" data-bs-placement="top" aria-label="{{ $instructorName }}" data-bs-original-title="{{ $instructorName }}">
+                              <div class="avatar avatar-sm " data-bs-toggle="tooltip" data-popup="tooltip-custom" data-bs-placement="top" aria-label="{{ $instructorName }}" data-bs-original-title="{{ $instructorName }}">
                                   {!! $imagePath !!}
                               </div>
                               {{-- <div class="avatar avatar-sm" data-bs-toggle="tooltip" data-popup="tooltip-custom" data-bs-placement="top" aria-label="{{ $instructorName }}" data-bs-original-title="{{ $instructorName }}">
@@ -180,7 +180,7 @@
                 </div>
                 <div class="col-md-1"></div>
                 <div class="card col-md-4" style="height: 39px; margin-top: 36px; width: 350px;">
-                    <div class="d-flex m-2">
+                    <div class="d-flex mt-2">
                         <div class="d-flex justify-content-between gap-2">
                             <label class="switch switch-primary switch-sm me-0">
                                 <input type="checkbox" class="switch-input">
