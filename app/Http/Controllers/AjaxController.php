@@ -1999,6 +1999,14 @@ class AjaxController extends Controller
         $course = Course::getCourseByTermOrUniversityProgram($university_program_id,$term_id);
         return response()->json($course);
     }
+
+
+    public function getMarkingSchemeByAjax(Request $request)
+    {
+        $this->data['course_id'] = 1;
+        $formHtml = view(view_admin.'.course.tabs.course_marking_scheme_ajax', $this->data)->render(); 
+	    return \Response::json(['html'=>$formHtml,'success' => true]);
+    }
     
 } 
 
