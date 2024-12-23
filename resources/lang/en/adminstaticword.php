@@ -1465,10 +1465,9 @@ return [
     'panel' => 'Panel',
     'Block' => 'Block',
     'Unblock' => 'Unblock',
-
-
     'programadmission' => 'Admission For Program ',
     'myclass' => 'My Classes',
     'gradebook' => 'Gradebook',
+    'Grading_Scheme' => 'Grading Scheme',
 
 ];
