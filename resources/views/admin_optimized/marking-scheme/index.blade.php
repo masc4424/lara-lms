@@ -47,9 +47,9 @@
 </div>
 @endif
 <div class="card">
-  <div class="card-body text-center">
+  <div class="card-body text-center d-flex flex-column align-items-center justify-content-center vh-50">
     <h5>No Marking schemes found.</h5>
-    <p>Click on the button below to add your first one.</p>
+    <img src="{{ asset('images/default/marking_scheme.png') }}" alt="No exam series assigned" class="img-fluid w-20 mb-4">
     <a href="{{route('grading-certificate.marking-scheme.create')}}" class="btn btn-primary waves-effect waves-light" data-action="{{route('grading-certificate.marking-scheme.create')}}">
       <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.create") }}
     </a>
@@ -64,11 +64,9 @@
         
       </div>
       <div class="create-button2">
-        @if(permissionCheck(['holiday_create']))
         <a href="{{route('grading-certificate.marking-scheme.create')}}" class="btn btn-primary waves-effect waves-light" data-action="{{route('grading-certificate.marking-scheme.create')}}" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.MarkingScheme') }}">
           <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.create") }}
         </a>
-        @endif
       </div>
     </div>
   </div>
