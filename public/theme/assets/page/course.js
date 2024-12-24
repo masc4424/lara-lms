@@ -71,6 +71,8 @@ $(function () {
       university_program_id : $('#university_program_id').val(),
       program_id : $('#program_id').val(),
       course_type : $('#course_type').val(),
+      name : $('#name').val(),
+      code : $('#code').val(),
       datatable:true
     };
     loadDT(dt_ajax_table, config);
