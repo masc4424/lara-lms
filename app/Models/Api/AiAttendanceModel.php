@@ -120,7 +120,6 @@ class AiAttendanceModel extends Model
           //Get Response Status from AI s3
           for($i=1; $i<=10;$i++) 
           {
-            sleep(1);
             $response = $client->post($ai_client->domain.$API_endpoint, [
               //Set Body
               'body' => json_encode(['batch_id' => $batch_id]),
@@ -137,6 +136,7 @@ class AiAttendanceModel extends Model
             } else if($i==10) {
               $responseBody = ['success' => 0, 'msg' => 'No Profile matched from our database records'];
             }
+            sleep(1);
           }
           $responseBody = ['success' => 0, 'msg' => 'Internal Server Issue'];
           return $responseBody;
