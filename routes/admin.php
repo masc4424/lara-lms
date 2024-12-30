@@ -1852,7 +1852,7 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
         Route::prefix('certificates')->group(function () {
             Route::any('/index', 'CertificatesController@index')->name('grading-certificate.certificates.index');
             Route::any('/template', 'CertificatesController@index')->name('grading-certificate.certificates.template');
-            Route::any('/program_certificate', 'CertificatesController@index')->name('grading-certificate.certificates.program_certificate');
+            Route::any('/program_certificate', 'CertificatesController@program_certificate')->name('grading-certificate.certificates.program_certificate');
             Route::any('/course_certificate', 'CertificatesController@index')->name('grading-certificate.certificates.course_certificate');
 
         });
