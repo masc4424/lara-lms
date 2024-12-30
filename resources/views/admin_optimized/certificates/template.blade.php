@@ -66,31 +66,23 @@
     </ul>
   </div>
 </div>
-{{-- @if ($scheme == 0) --}}
-<div class="card d-flex align-items-center justify-content-center mb-2">
-    
-    <h5 class="text-center mb-2 mt-4">
-      Certificate Template Missing!
-    </h5>
-    <div class="text-center mb-1 mt-2">      
-        <img class="w-75" src="{{ asset('images/default/no_slot.png') }}" alt="">
+<div class="card d-flex align-items-center justify-content-center mb-2"> 
+  <h5 class="text-center mb-2 mt-4">Certificate Template Missing!</h5>
+  <div class="text-center mb-1 mt-2">      
+    <img class="w-75" src="{{ asset('images/default/no_slot.png') }}" alt="">
+  </div>
+  <p class="text-center mb-4 mt-1">
+    <div class="dropdown">
+      <button class="btn btn-primary dropdown-toggle waves-effect waves-light" type="button" id="addAssessmentDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+        <i class="ti ti-plus me-1"></i>Create Template
+      </button>
+      <ul class="dropdown-menu" aria-labelledby="addAssessmentDropdown">
+        <li><a class="dropdown-item" href="{{ route('grading-certificate.certificates.template.create') }}" data-action="program">Program</a></li>
+        <li><a class="dropdown-item" href="javascript:void(0);" data-action="course">Course</a></li>
+      </ul>
     </div>
-    
-    <p class="text-center mb-4 mt-1">
-      <div class="dropdown">
-        <button class="btn btn-primary dropdown-toggle waves-effect waves-light" type="button" id="addAssessmentDropdown" data-bs-toggle="dropdown" aria-expanded="false">
-          <i class="ti ti-plus me-1"></i>Create Template
-        </button>
-        <ul class="dropdown-menu" aria-labelledby="addAssessmentDropdown">
-          <li><a class="dropdown-item" href="javascript:void(0);" data-action="program">Program</a></li>
-          <li><a class="dropdown-item" href="javascript:void(0);" data-action="course">Course</a></li>
-        </ul>
-      </div>   
-    </p>
+  </p>
 </div> 
-{{-- @else --}}
-
-{{-- @endif --}}
 @endsection
 @section('scriptsLib')
   <script src='{{asset(theme."assets/vendor/libs/select2/select2.min.js")}}'></script>
@@ -103,66 +95,5 @@
   <script>
     ajaxUrl = "<?=$segment == "template" ? route('grading-certificate.certificates.template') : route('grading-certificate.certificates.index') ?>",
   </script>
-
-  <script>
-      document.addEventListener("DOMContentLoaded", function () {
-          const termSelect = document.getElementById("term_id");
-          const programSelect = document.getElementById("university_program_id");
-          const courseSelect = document.getElementById("course");
-          const accordionHeaderText = document.getElementById("accordionHeaderText");
-          const accordionCollapse = document.getElementById("accordionTwo");
-
-          function updateAccordionHeader() {
-              // Update only if the accordion is collapsed
-              if (!accordionCollapse.classList.contains("show")) {
-                  const termText = termSelect.options[termSelect.selectedIndex]?.text || "Select a Term";
-                  const programText = programSelect.options[programSelect.selectedIndex]?.text || "Select a Program";
-                  const courseText = courseSelect.options[courseSelect.selectedIndex]?.text || "Select a Course";
-
-                  accordionHeaderText.innerHTML = `${termText} &bull; ${programText} &bull; ${courseText}`;
-              }
-          }
-
-          termSelect.addEventListener("change", updateAccordionHeader);
-          programSelect.addEventListener("change", updateAccordionHeader);
-          courseSelect.addEventListener("change", updateAccordionHeader);
-
-          // Event listener for accordion collapse
-          accordionCollapse.addEventListener("hidden.bs.collapse", updateAccordionHeader);
-
-          accordionCollapse.addEventListener("shown.bs.collapse", function () {
-              accordionHeaderText.innerHTML = "Select the following to get the list of students -";
-          });
-
-          const getStudentsButton = document.getElementById("get_students");
-          const sectionDropdown = document.getElementById("sectionDropdown");
-          const dataTableCard = document.getElementById("dataTableCard");
-          const sectionSelect = document.getElementById("section");
-          const selectedSectionDropdown = document.getElementById("selectedSection");
-
-          getStudentsButton.addEventListener("click", function (e) {
-              e.preventDefault();
-
-              const bootstrapCollapse = new bootstrap.Collapse(accordionCollapse, {
-                  toggle: false
-              });
-              bootstrapCollapse.hide();
-
-              updateAccordionHeader();
-
-              sectionDropdown.classList.remove("d-none");
-
-              selectedSectionDropdown.value = sectionSelect.value;
-
-              dataTableCard.classList.remove("d-none");
-          });
-      });
-  </script>
-
-  <script>
-    var columns = [0,1];
-    var title = '';
-  </script>
-
   <script src='{{asset(theme."assets/page/gradebook_index.js?v=".RELEASE_VERSION)}}'></script>
 @endsection

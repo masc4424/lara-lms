@@ -242,6 +242,7 @@ class CertificatesController extends Controller
                 ]
             ];
 
+
             return Datatables::of($data)
                 ->addIndexColumn()
                 ->addColumn('checkbox', function($row){
@@ -260,7 +261,11 @@ class CertificatesController extends Controller
   
       return view(theme_admin . '.certificates.program.view_students');
     }
-  
+  public function template_create(Request $request)
+    {
+        return view(theme_admin . '.certificates.template_create');
+    }
+
   public function program_certificate(Request $request)
   {
       $this->data['segment'] = $segment = request()->segment(3); 
