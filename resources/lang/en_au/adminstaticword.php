@@ -1376,4 +1376,8 @@ return [
     'gradebook' => 'Gradebook',
     'Grading_Scheme' => 'Grading Scheme',
 
+    'MarkingScheme' => 'Marking Scheme',
+    'NewMarkingScheme' => 'New Marking Scheme',
+    'Applytocourses' => 'Apply to courses',
+
 ];

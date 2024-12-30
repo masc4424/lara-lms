@@ -637,8 +637,9 @@
       <div data-i18n="{{ __('adminstaticword.Result') }}">{{ __('adminstaticword.Result') }} </div>
     </a>
     <ul class="menu-sub">
+
         <li class="menu-item {{ Nav::hasSegment('marking-scheme') }}">
-          <a href="{{route('grading-certificate.marking-scheme.index')}}" class="menu-link">
+          <a href="{{route('grading-certificate.marking-scheme')}}" class="menu-link">
             <i class="menu-icon tf-icons ti ti-stack-2"></i>
             <div data-i18n="Marking Scheme">Marking Scheme</div>
           </a>
