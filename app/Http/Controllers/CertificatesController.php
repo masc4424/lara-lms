@@ -187,6 +187,13 @@ class CertificatesController extends Controller
       return view(theme_admin . '.certificates.course.view_students');
     }
 
+    public function template_create(Request $request)
+    {
+        return view(theme_admin . '.certificates.template_create');
+    }
+
+    
+
     
   
 
