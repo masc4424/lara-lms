@@ -112,14 +112,17 @@ class AiAttendanceModel extends Model
       try {
         if($files)
         {
+          $batch_id = 124;
           foreach ($files as $key => $file) {
             // File Name
             $filename = $file->getClientOriginalName();
             //Upload Image on AI s3
             Storage::disk('s3_ai')->put($aws_sub_bucket.'/'.$batch_id.'/'.$filename, file_get_contents($file));
           }
-          $fileName = $batch_id.'.txt';
-          Storage::disk('s3_ai')->put($aws_sub_bucket2.'/'.$batch_id.'/'.$filename, '', ['visibility' => 'public']); // Store an empty string as the file content
+          $filename2 = $batch_id.'.txt';
+          // Upload the file to S3
+          Storage::disk('s3_ai')->put($aws_sub_bucket2.'/'.$batch_id.'/'.$filename2, '');
+
           //Get Response Status from AI s3
           for($i=1; $i<=60;$i++) 
           {
@@ -141,7 +144,7 @@ class AiAttendanceModel extends Model
             }
             sleep(1);
           }
-          $responseBody = ['success' => 0, 'msg' => 'Internal Server Issue'];
+          $responseBody = ['success' => 0, 'msg' => 'Maximum Time exceeded'];
           return $responseBody;
         } else {
           $responseBody = ['success' => 0, 'msg' => 'No file uploaded'];
@@ -149,6 +152,7 @@ class AiAttendanceModel extends Model
         }
       } catch (\Exception $e) {
         // Handle exception
+        dd($e->message);
         $responseBody = ['success' => 0, 'msg' => 'AI-S3 and API configuration issue found.'];
         return $responseBody; // Output or handle the response as needed
       }

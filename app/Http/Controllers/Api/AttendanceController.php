@@ -171,7 +171,7 @@ class AttendanceController extends BaseController
           }
           else
           {
-            return $this->sendError('Not detected. Internal Server Error', 500);
+            return $this->sendError($response['msg'], 500);
           }
         }
       }
