@@ -50,10 +50,65 @@ class CertificatesController extends Controller
 
     public function course_certificate(Request $request)
     { 
-      $this->data['terms'] = Terms::getActiveCourseRelatedTerms();
-      $this->data['courses'] = Course::getClientCourse();
+        $this->data['terms'] = Terms::getActiveCourseRelatedTerms();
+        $this->data['courses'] = Course::getClientCourse();
   
-      return view(theme_admin . '.certificates.course.generate_certificate', $this->data);
+        if ($request->ajax()) {
+            $data = [
+                [
+                    'id' => 1,
+                    'name' => 'Guy Hawkins',
+                    'avatar' => asset('images/default/user.png'),
+                    'score' => '92%',
+                    'grade' => 'D'
+                ],
+                [
+                    'id' => 2,
+                    'name' => 'Eleanor Pena',
+                    'avatar' => asset('images/default/user.png'),
+                    'score' => '92%',
+                    'grade' => 'A+'
+                ],
+                [
+                    'id' => 3,
+                    'name' => 'Robert Fox',
+                    'avatar' => asset('images/default/user.png'),
+                    'score' => '92%',
+                    'grade' => 'C'
+                ],
+                [
+                    'id' => 4,
+                    'name' => 'Kathryn Murphy',
+                    'avatar' => asset('images/default/user.png'),
+                    'score' => '92%',
+                    'grade' => 'B'
+                ],
+                [
+                    'id' => 5,
+                    'name' => 'Cameron Williamson',
+                    'avatar' => asset('images/default/user.png'),
+                    'score' => '92%',
+                    'grade' => 'A+'
+                ]
+            ];
+
+            return Datatables::of($data)
+                ->addIndexColumn()
+                ->addColumn('checkbox', function($row){
+                    return '<input type="checkbox" class="dt-checkboxes form-check-input" name="student_id[]" value="'.$row['id'].'">';
+                })
+                ->addColumn('name_with_avatar', function($row){
+                    return '<div class="d-flex align-items-center">
+                            <img src="'.$row['avatar'].'" class="rounded-circle me-2" width="32" height="32">
+                            <span>'.$row['name'].'</span>
+                           </div>';
+                })
+                
+                ->rawColumns(['checkbox', 'name_with_avatar'])
+                ->make(true);
+        }
+      
+        return view(theme_admin . '.certificates.course.generate_certificate', $this->data);
     }
 
     public function generate_certificate(Request $request)
@@ -61,6 +116,78 @@ class CertificatesController extends Controller
         $formHtml = view(theme_admin.'.certificates.course.form')->render();
         return \Response::json(['html'=>$formHtml, 'action'=>route('grading-certificate.certificates.course_certificate.generate_certificate')]);
     }
+
+    public function view_students(Request $request)
+    { 
+        if ($request->ajax()) {
+            $data = [
+                [
+                    'id' => 1,
+                    'name' => 'Guy Hawkins',
+                    'avatar' => asset('images/default/user.png'),
+                    'score' => '92%',
+                    'grade' => 'D'
+                ],
+                [
+                    'id' => 2,
+                    'name' => 'Eleanor Pena',
+                    'avatar' => asset('images/default/user.png'),
+                    'score' => '92%',
+                    'grade' => 'A+'
+                ],
+                [
+                    'id' => 3,
+                    'name' => 'Robert Fox',
+                    'avatar' => asset('images/default/user.png'),
+                    'score' => '92%',
+                    'grade' => 'C'
+                ],
+                [
+                    'id' => 4,
+                    'name' => 'Kathryn Murphy',
+                    'avatar' => asset('images/default/user.png'),
+                    'score' => '92%',
+                    'grade' => 'B'
+                ],
+                [
+                    'id' => 5,
+                    'name' => 'Cameron Williamson',
+                    'avatar' => asset('images/default/user.png'),
+                    'score' => '92%',
+                    'grade' => 'A+'
+                ]
+            ];
+
+            return Datatables::of($data)
+                ->addIndexColumn()
+                ->addColumn('checkbox', function($row){
+                    return '<input type="checkbox" class="dt-checkboxes form-check-input" name="student_id[]" value="'.$row['id'].'">';
+                })
+                ->addColumn('name_with_avatar', function($row){
+                    return '<div class="d-flex align-items-center">
+                            <img src="'.$row['avatar'].'" class="rounded-circle me-2" width="32" height="32">
+                            <span>'.$row['name'].'</span>
+                           </div>';
+                })
+                ->addColumn('action', function($row){
+                    return '<div class="d-flex justify-content-center">
+                            <button class="btn btn-primary btn-sm me-2">View</button>
+                            <div class="dropdown">
+                                <button class="btn btn-icon btn-sm dropdown-toggle hide-arrow" data-bs-toggle="dropdown">
+                                    <i class="ti ti-dots-vertical"></i>
+                                </button>
+                                
+                            </div>
+                           </div>';
+                })
+                ->rawColumns(['checkbox', 'name_with_avatar', 'action'])
+                ->make(true);
+        }
+  
+      return view(theme_admin . '.certificates.course.view_students');
+    }
+
+    
   
 
 }

@@ -86,12 +86,67 @@
     </p>
 </div>
 
-<div class="col-xl-4 mt-3">
-  <select id="term_id" data-id="term_id" name="term_id" class="form-select filter_multi select2" data-allow-clear="true" data-placeholder="All {{ __('adminstaticword.Term') }}" data-next-url="{{route('ajax.getCourseByTermOrUniversityProgram')}}" data-allow-clear="true" data-next-id="course_id">
-    @foreach($terms as $term)
-    <option value="{{$term->term_id}}">{{$term->term_name}}</option>
-    @endforeach
-  </select>                 
+<div class="row align-items-center mt-3">
+  <div class="col-xl-4">
+    <select id="term_id" data-id="term_id" name="term_id" 
+            class="form-select filter_multi select2" 
+            data-allow-clear="true" 
+            data-placeholder="All {{ __('adminstaticword.Term') }}" 
+            data-next-url="{{route('ajax.getCourseByTermOrUniversityProgram')}}" 
+            data-next-id="course_id">
+      @foreach($terms as $term)
+      <option value="{{$term->term_id}}">{{$term->term_name}}</option>
+      @endforeach
+    </select>
+  </div>
+  <div class="col-xl-4 offset-xl-4 text-end">
+    <div class="input-group gap-3">
+      <span class="mt-2">Search:</span>
+      <input type="text" class="form-control" placeholder="Search certificates here" aria-label="Search certificates">
+    </div>
+  </div>
+</div>
+
+<div class="d-flex gap-3 mt-3">
+  <div class="col-md-4 mb-4">
+    <div class="card">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-start">
+          <div>
+            <span class="badge btn btn-label-info mb-2">Program</span>
+            <span class="badge btn btn-label-danger mb-2">Unpublished</span>
+          </div>
+          <a href="#" class="text-muted"><i class="ti ti-dots-vertical"></i></a>
+        </div>
+        <h6 class="card-title">B.Tech in Civil Engineering</h6>
+        <a href="#" class="text-muted"><i class="ti ti-file-certificate text-primary"></i> 593</a> &bull;
+        <a href="#">10 points</a><i class="ti ti-chevron-right me-1 text-primary"></i>
+        <div class="mt-2">
+          <a href="" class="btn btn-primary btn-sm w-100">Publish</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-4 mb-4">
+    <div class="card">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-start">
+          <div>
+            <span class="badge btn btn-label-info mb-2">Course</span>
+            <span class="badge btn btn-label-success mb-2">Published</span>
+          </div>
+          <a href="#" class="text-muted"><i class="ti ti-dots-vertical"></i></a>
+        </div>
+        <h6 class="card-title">Advanced Finance</h6>
+        <a href="#" class="text-muted"><i class="ti ti-file-certificate text-primary"></i> 115</a> &bull;
+        <a href="#">10 points</a><i class="ti ti-chevron-right me-1 text-primary"></i>
+        <div class="mt-2">
+          <a href="{{ route('grading-certificate.certificates.course_certificate.view_students') }}" class="btn btn-primary btn-sm w-100 mb-xxl-n1">View Students <i class="ti ti-chevron-right"></i></a>
+        </div>
+      </div>
+    </div>
+  </div>
 </div>
 
 @endsection
