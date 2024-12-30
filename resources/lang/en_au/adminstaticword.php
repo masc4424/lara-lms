@@ -1375,13 +1375,9 @@ return [
     'Invigilators' => 'Invigilators',
     'gradebook' => 'Gradebook',
     'Grading_Scheme' => 'Grading Scheme',
-<<<<<<< HEAD
     'certificates' => 'Certificates',
-=======
-
     'MarkingScheme' => 'Marking Scheme',
     'NewMarkingScheme' => 'New Marking Scheme',
     'Applytocourses' => 'Apply to courses',
 
->>>>>>> 7420adf0b3904d1bcc54e05a7bb95d1c97d630bc
 ];
