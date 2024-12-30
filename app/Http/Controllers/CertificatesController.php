@@ -47,6 +47,20 @@ class CertificatesController extends Controller
           return view(theme_admin . '.certificates.index', $this->data);
       }
   }
+
+    public function course_certificate(Request $request)
+    { 
+      $this->data['terms'] = Terms::getActiveCourseRelatedTerms();
+      $this->data['courses'] = Course::getClientCourse();
+  
+      return view(theme_admin . '.certificates.course.generate_certificate', $this->data);
+    }
+
+    public function generate_certificate(Request $request)
+    {
+        $formHtml = view(theme_admin.'.certificates.course.form')->render();
+        return \Response::json(['html'=>$formHtml, 'action'=>route('grading-certificate.certificates.course_certificate.generate_certificate')]);
+    }
   
 
 }
