@@ -1375,5 +1375,5 @@ return [
     'Invigilators' => 'Invigilators',
     'gradebook' => 'Gradebook',
     'Grading_Scheme' => 'Grading Scheme',
-
+    'certificates' => 'Certificates',
 ];

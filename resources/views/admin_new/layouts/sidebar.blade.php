@@ -651,6 +651,13 @@
           </a>
         </li>
 
+        <li class="menu-item {{ Nav::isRoute('grading-certificate.certificates.index') }}">
+          <a href="{{route('grading-certificate.certificates.index')}}" class="menu-link">
+            <i class="menu-icon tf-icons ti ti-stack-2"></i>
+            <div data-i18n="{{ __('adminstaticword.certificates') }}">{{ __('adminstaticword.certificates') }}</div>
+          </a>
+        </li>
+
         <li class="menu-item {{ Nav::hasSegment('grading-scheme', 2, 'active open') }}">
           <a href="{{route('grading-certificate.grading-scheme.index')}}" class="menu-link">
             <i class="menu-icon tf-icons ti ti-stack-2"></i>

@@ -1849,6 +1849,10 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
             Route::any('/', 'GradeBookController@index')->name('grading-certificate.gradebook.index');
         });
 
+        Route::prefix('certificates')->group(function () {
+          Route::any('/', 'CertificatesController@index')->name('grading-certificate.certificates.index');
+      });
+
         Route::prefix('grading-scheme')->group(function () {
           Route::any('/', 'GradingSchemeController@index')->name('grading-certificate.grading-scheme.index');
           Route::any('/edit', 'GradingSchemeController@edit')->name('grading-certificate.grading-scheme.edit');

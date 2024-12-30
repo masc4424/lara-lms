@@ -1469,5 +1469,6 @@ return [
     'myclass' => 'My Classes',
     'gradebook' => 'Gradebook',
     'Grading_Scheme' => 'Grading Scheme',
+    'certificates'  => 'Certificates',
 
 ];
