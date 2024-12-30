@@ -1471,4 +1471,7 @@ return [
     'Grading_Scheme' => 'Grading Scheme',
     'certificates'  => 'Certificates',
 
+    'MarkingScheme' => 'Marking Scheme',
+    'NewMarkingScheme' => 'New Marking Scheme',
+    'Applytocourses' => 'Apply to courses',
 ];
