@@ -653,9 +653,15 @@
         </li>
 
         <li class="menu-item {{ Nav::hasSegment('grading-scheme', 2, 'active open') }}">
-          <a href="{{route('grading-certificate.grading-scheme.index')}}" class="menu-link">
+            <a href="{{route('grading-certificate.grading-scheme.index')}}" class="menu-link">
             <i class="menu-icon tf-icons ti ti-stack-2"></i>
             <div data-i18n="{{ __('adminstaticword.Grading_Scheme') }}">{{ __('adminstaticword.Grading_Scheme') }}</div>
+            </a>
+        </li>
+        <li class="menu-item {{ Nav::hasSegment(['marksheet'], 1) }}">
+          <a href="{{route('grading-certificate.marksheet.index')}}" class="menu-link">
+            <i class="menu-icon tf-icons ti ti-stack-2"></i>
+            <div data-i18n="Marking Scheme">Marksheet</div>
           </a>
         </li>
     </ul>
