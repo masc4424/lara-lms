@@ -94,6 +94,7 @@ class AiAttendanceModel extends Model
       $ai_client = AiAuthClient::find(1);
       $API_endpoint = '/show-result';
       $aws_sub_bucket = 'test-faces';
+      $aws_sub_bucket2 = 'test-faces-pickle';
       try {
         if($files)
         {
@@ -103,8 +104,10 @@ class AiAttendanceModel extends Model
             //Upload Image on AI s3
             Storage::disk('s3_ai')->put($aws_sub_bucket.'/'.$batch_id.'/'.$filename, file_get_contents($file));
           }
+          $fileName = $batch_id.'.txt';
+          Storage::disk('s3_ai')->put($aws_sub_bucket2.'/'.$batch_id.'/'.$filename, '', ['visibility' => 'public']); // Store an empty string as the file content
           //Get Response Status from AI s3
-          for($i=1; $i<=10;$i++) 
+          for($i=1; $i<=60;$i++) 
           {
             $response = $client->post($ai_client->domain.$API_endpoint, [
               //Set Body
@@ -119,7 +122,7 @@ class AiAttendanceModel extends Model
               $msg = isset($responseJson['data']) ? $responseJson['data'] : [];
               $responseBody = ['success' => 1, 'msg' => $msg];
               return $responseBody;
-            } else if($i==10) {
+            } else if($i==60) {
               $responseBody = ['success' => 0, 'msg' => 'No Profile matched from our database records'];
             }
             sleep(1);
