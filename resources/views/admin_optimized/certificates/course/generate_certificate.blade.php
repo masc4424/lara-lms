@@ -25,7 +25,7 @@
 
 @section('body')
 <div class="d-flex gap-3">
-  <i class="fas fa-arrow-left mt-1"></i>
+  <a href="{{ route('grading-certificate.certificates.index') }}"><i class="fas fa-arrow-left mt-1 text-muted"></i></a>
   <h5>Generate Course Certificates</h5> 
 </div>
 <div class="row g-2 mb-2">
