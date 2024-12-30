@@ -26,7 +26,7 @@
 <div class="row">
   <div class="col-12">
       <div class="d-flex gap-3">
-        <i class="fas fa-arrow-left mt-1"></i>
+        <a href="{{ route('grading-certificate.certificates.index') }}"><i class="fas fa-arrow-left mt-1 text-muted"></i></a>
         <h5>Generate Certificates</h5>
       </div>
   </div>
@@ -109,7 +109,7 @@
             </div>
             <button class="btn btn-label-primary h-100" style="margin-top: 21px;"><i class="ti ti-eye"></i></button>
           </div>
-          <a href="javascript:void(0);" class="btn btn-primary form-open" data-action="">
+          <a href="javascript:void(0);" class="btn btn-primary form-open" data-action="{{route('grading-certificate.certificates.program_certificate.generate_program_certificate')}}">
             Generate Certificates
           </a>
         </div>
@@ -120,12 +120,12 @@
       <p class="px-1" style="font-size: 12px;">You cannot generate certificates for students whose grades are not available or are marked as F & Ab (Failed & absent).</p>
     </div>
 
-    <div id="dataTableCard" class="card mt-3">
-      <div class="card-datatable table-responsive">
+    <div class="card mt-3">
+      <div class="card-datatable table-responsive" data-ajax-url="{{route('grading-certificate.certificates.program_certificate')}}" data-page="{{__('adminstaticword.student')}}">
         <table class="datatables-ajax table">
           <thead>
               <tr>
-                <th><input type="checkbox" class="form-check-input select-all"></th>
+                <th><input type="checkbox" class="form-check-input"></th>
                 <th>Student Name</th>
                 <th>Credits Earned</th>
                 <th>CGPA</th>
@@ -137,199 +137,94 @@
 
         <div class="offcanvas offcanvas-end w-50" tabindex="-1" id="offcanvasEnd1" aria-labelledby="offcanvasEndLabel1" aria-modal="true" role="dialog">
           <div class="offcanvas-header">
-              <h5 id="offcanvasEndLabel" class="offcanvas-title"><i class="ti ti-ti ti-settings"></i>Lab Practicals</h5>
+              <h5 id="offcanvasEndLabel" class="offcanvas-title">10 Point Grading Sceme</h5>
               <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
           </div>
-          <p class="m-4 mb-0 mt-xxl-n4 text-muted">Media & Communications 2024-2025</p>
+          <p class="m-4 mb-0 mt-xxl-n4 text-muted">B.Tech in Civil Engineering 2024-2025</p>
           <div class="offcanvas-body mx-0 flex-grow-0"> 
-              <p class="text-muted">RUBRIC DESCRIPTION</p>                         
-              <div class="accordion" id="accordionExample1">
-                <div class="card accordion-item">
-                  <h2 class="accordion-header" id="headingTwo1">
-                    <button
-                      type="button"
-                      class="accordion-button collapsed"
-                      data-bs-toggle="collapse"
-                      data-bs-target="#accordionTwo1"
-                      aria-expanded="true"
-                      aria-controls="accordionTwo">
-                      Excellent &bull; 5 Points
-                    </button>
-                  </h2>
-                  <div
-                    id="accordionTwo1"
-                    class="accordion-collapse collapse"
-                    aria-labelledby="headingTwo1"
-                    data-bs-parent="#accordionExample1">
-                    <div class="accordion-body">
-                      <div class="row justify-content-center1">
-                          <p class="text-muted">DESCRIPTION</p>
-                          <p>
-                              Lemon drops chocolate cake gummies carrot cake chupa chups muffin topping. 
-                              Sesame snaps icing marzipan gummi bears macaroon dragée danish caramels powder.
-                          </p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-    
-              <div class="accordion mt-2" id="accordionExample2">
-                  <div class="card accordion-item">
-                      <h2 class="accordion-header" id="headingTwo2">
-                        <button
-                          type="button"
-                          class="accordion-button collapsed"
-                          data-bs-toggle="collapse"
-                          data-bs-target="#accordionTwo2"
-                          aria-expanded="true"
-                          aria-controls="accordionTwo">
-                          Good &bull; 4 Points
-                        </button>
-                      </h2>
-                      <div
-                        id="accordionTwo2"
-                        class="accordion-collapse collapse"
-                        aria-labelledby="headingTwo2"
-                        data-bs-parent="#accordionExample2">
-                        <div class="accordion-body">
-                          <div class="row justify-content-center1">
-                              <p class="text-muted">DESCRIPTION</p>
-                              <p>
-                                  Lemon drops chocolate cake gummies carrot cake chupa chups muffin topping. 
-                                  Sesame snaps icing marzipan gummi bears macaroon dragée danish caramels powder.
-                              </p>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-              </div>
-
-              <div class="accordion mt-2" id="accordionExample3">
-                  <div class="card accordion-item">
-                      <h2 class="accordion-header" id="headingTwo3">
-                        <button
-                          type="button"
-                          class="accordion-button collapsed"
-                          data-bs-toggle="collapse"
-                          data-bs-target="#accordionTwo3"
-                          aria-expanded="true"
-                          aria-controls="accordionTwo">
-                          Average &bull; 3 Points
-                        </button>
-                      </h2>
-                      <div
-                        id="accordionTwo3"
-                        class="accordion-collapse collapse"
-                        aria-labelledby="headingTwo3"
-                        data-bs-parent="#accordionExample3">
-                        <div class="accordion-body">
-                          <div class="row justify-content-center1">
-                              <p class="text-muted">DESCRIPTION</p>
-                              <p>
-                                  Lemon drops chocolate cake gummies carrot cake chupa chups muffin topping. 
-                                  Sesame snaps icing marzipan gummi bears macaroon dragée danish caramels powder.
-                              </p>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-              </div>
-
-              <div class="accordion mt-2" id="accordionExample4">
-                  <div class="card accordion-item">
-                      <h2 class="accordion-header" id="headingTwo4">
-                        <button
-                          type="button"
-                          class="accordion-button collapsed"
-                          data-bs-toggle="collapse"
-                          data-bs-target="#accordionTwo4"
-                          aria-expanded="true"
-                          aria-controls="accordionTwo">
-                          Below Average &bull; 2 Points
-                        </button>
-                      </h2>
-                      <div
-                        id="accordionTwo4"
-                        class="accordion-collapse collapse"
-                        aria-labelledby="headingTwo1"
-                        data-bs-parent="#accordionExample4">
-                        <div class="accordion-body">
-                          <div class="row justify-content-center1">
-                              <p class="text-muted">DESCRIPTION</p>
-                              <p>
-                                  Lemon drops chocolate cake gummies carrot cake chupa chups muffin topping. 
-                                  Sesame snaps icing marzipan gummi bears macaroon dragée danish caramels powder.
-                              </p>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-              </div>
-
-              <div class="accordion mt-2" id="accordionExample5">
-                  <div class="card accordion-item">
-                      <h2 class="accordion-header" id="headingTwo5">
-                        <button
-                          type="button"
-                          class="accordion-button collapsed"
-                          data-bs-toggle="collapse"
-                          data-bs-target="#accordionTwo1"
-                          aria-expanded="true"
-                          aria-controls="accordionTwo">
-                          Poor &bull; 1 Point
-                        </button>
-                      </h2>
-                      <div
-                        id="accordionTwo5"
-                        class="accordion-collapse collapse"
-                        aria-labelledby="headingTwo5"
-                        data-bs-parent="#accordionExample5">
-                        <div class="accordion-body">
-                          <div class="row justify-content-center1">
-                              <p class="text-muted">DESCRIPTION</p>
-                              <p>
-                                  Lemon drops chocolate cake gummies carrot cake chupa chups muffin topping. 
-                                  Sesame snaps icing marzipan gummi bears macaroon dragée danish caramels powder.
-                              </p>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-              </div>
-
-              <div class="accordion mt-2" id="accordionExample6">
-                  <div class="card accordion-item">
-                      <h2 class="accordion-header" id="headingTwo6">
-                        <button
-                          type="button"
-                          class="accordion-button collapsed"
-                          data-bs-toggle="collapse"
-                          data-bs-target="#accordionTwo6"
-                          aria-expanded="true"
-                          aria-controls="accordionTwo">
-                          Fail &bull; 0 Points
-                        </button>
-                      </h2>
-                      <div
-                        id="accordionTwo1"
-                        class="accordion-collapse collapse"
-                        aria-labelledby="headingTwo6"
-                        data-bs-parent="#accordionExample6">
-                        <div class="accordion-body">
-                          <div class="row justify-content-center1">
-                              <p class="text-muted">DESCRIPTION</p>
-                              <p>
-                                  Lemon drops chocolate cake gummies carrot cake chupa chups muffin topping. 
-                                  Sesame snaps icing marzipan gummi bears macaroon dragée danish caramels powder.
-                              </p>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-              </div>
+            <div class="card-datatable table-responsive">
+              <table class="datatables-basic border table display nowrap">
+                <thead>
+                    <tr>
+                        <th>GRADE</th>
+                        <th>SCALE</th>
+                        <th>POINT</th>
+                        <th>DESCRIPTION</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>O</td>
+                        <td>95-100</td>
+                        <td>10</td>
+                        <td>Outstanding</td>
+                    </tr>
+                    <tr>
+                        <td>A+</td>
+                        <td>90-94</td>
+                        <td>9</td>
+                        <td>Excellent</td>
+                    </tr>
+                    <tr>
+                        <td>A</td>
+                        <td>85-89</td>
+                        <td>8</td>
+                        <td>Very Good</td>
+                    </tr>
+                    <tr>
+                        <td>B+</td>
+                        <td>80-84</td>
+                        <td>7</td>
+                        <td>Good</td>
+                    </tr>
+                    <tr>
+                        <td>B</td>
+                        <td>70-79</td>
+                        <td>6</td>
+                        <td>Above Average</td>
+                    </tr>
+                    <tr>
+                        <td>C+</td>
+                        <td>60-69</td>
+                        <td>5</td>
+                        <td>Average</td>
+                    </tr>
+                    <tr>
+                        <td>C</td>
+                        <td>50-59</td>
+                        <td>4</td>
+                        <td>Pass</td>
+                    </tr>
+                    <tr>
+                        <td>D</td>
+                        <td>40-49</td>
+                        <td>3</td>
+                        <td>Below Average</td>
+                    </tr>
+                    <tr>
+                        <td>E</td>
+                        <td>30-39</td>
+                        <td>2</td>
+                        <td>Pass</td>
+                    </tr>
+                    <tr>
+                        <td>F</td>
+                        <td>0-29</td>
+                        <td>0</td>
+                        <td>Fail</td>
+                    </tr>
+                    <tr>
+                      <td>Ab</td>
+                      <td>Ab</td>
+                      <td>Absent</td>
+                      <td>Absent</td>
+                    </tr>
+                </tbody>
+              </table>
+            
+            </div>              
           </div>
-      </div>
+        </div>
       </div>
     </div>
   </div>
