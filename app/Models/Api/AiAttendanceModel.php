@@ -112,7 +112,6 @@ class AiAttendanceModel extends Model
       try {
         if($files)
         {
-          $batch_id = 124;
           foreach ($files as $key => $file) {
             // File Name
             $filename = $file->getClientOriginalName();
@@ -152,8 +151,7 @@ class AiAttendanceModel extends Model
         }
       } catch (\Exception $e) {
         // Handle exception
-        dd($e->message);
-        $responseBody = ['success' => 0, 'msg' => 'AI-S3 and API configuration issue found.'];
+        $responseBody = ['success' => 0, 'msg' => $e->getMessage()];
         return $responseBody; // Output or handle the response as needed
       }
     }
