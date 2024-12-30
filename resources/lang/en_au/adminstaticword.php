@@ -1373,10 +1373,7 @@ return [
     'assessment' => 'Assessment',
     'Invigilator' => 'Invigilator',
     'Invigilators' => 'Invigilators',
-<<<<<<< HEAD
-    'gradebook' => 'Gradebook'
-=======
+    'gradebook' => 'Gradebook',
     'Grading_Scheme' => 'Grading Scheme',
->>>>>>> avik-av_grade_certificate_managementUI_18122024
 
 ];
