@@ -10,4 +10,19 @@ class CertificatesController extends Controller
     $this->data = [];
     return view(theme_admin.'.certificates.index',$this->data);
   }
+
+
+
+
+  public function settings(Request $request, $template_id)
+  {
+    $this->data = [];
+    return view(theme_admin.'.certificates.index',$this->data);
+  }
+
+  public function set_parameters(Request $request, $template_id)
+  {
+    $this->data = [];
+    return view(theme_admin.'.certificates.set_parameters',$this->data);
+  }
 }
