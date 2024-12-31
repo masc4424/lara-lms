@@ -121,6 +121,33 @@
           data-bs-parent="#accordionExample">
           <div class="accordion-body">
               <div class="accordion">
+                <div class="d-flex mb-2">                
+                  <div>
+                    <div class="d-flex col-md-3 border border-label-light mt-2 rounded-3 border-3 w-px-200 bg-white">
+                      <a class="nav-link dropdown-toggle hide-arrow mx-2 mt-2" href="javascript:void(0);" data-bs-toggle="dropdown">
+                        <div class="avatar mt-1">  
+                          @php
+                            $instructorName = 'Ananya Srivastava';
+                            $shortName = strtoupper(substr($instructorName, 0, 1));
+                            $imagePath = default_user_profile_image($shortName, "rounded-circle pull-up");
+                          @endphp
+                          <div class="avatar avatar-sm" data-bs-toggle="tooltip" data-popup="tooltip-custom" data-bs-placement="top" aria-label="{{ $instructorName }}" data-bs-original-title="{{ $instructorName }}">
+                              {!! $imagePath !!}
+                          </div>     
+                        </div>
+                      </a>
+                      <div class="mt-1">
+                        <small class="text-muted">MENTORED BY</small>                    
+                        <p class="mb-0">{{ $instructorName }}</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  
+                  <div class="text-end w-100">
+                    <a href="" class="btn btn-primary btn-sm">Send to mentor <i class="ti ti-chevron-right"></i></a>
+                  </div>
+                </div>
                 @for($i=1; $i<=8; $i++)
                 <div class="accordion-item border card">
                   <div class="accordion-header d-flex justify-content-md-between py-2 me-3">

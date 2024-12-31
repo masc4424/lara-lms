@@ -133,52 +133,82 @@
           class="accordion-collapse collapse show"
           data-bs-parent="#accordionExample">
           <div class="accordion-body">
-              <div class="accordion">
-                
-                <div class="accordion-item border card">
-                  <div class="accordion-header d-flex justify-content-md-between py-2 me-3">
-                    <div>
-                      <a href="#" class="ms-3"><span>Group 3</span></a>
-                      <i class="ti ti-circle-filled fs-tiny ms-1"></i>
-                      <span class="badge bg-label-warning ms-2">Not Reviewed</span>
-                    </div>
-                    <div class="d-flex">
-                      NA
-                      <div class="dropdown">
-                        <a href="#" class="text-muted" data-bs-toggle="dropdown" aria-expanded="false">
-                          <i class="ti ti-dots-vertical"></i>
-                        </a>
-                        <ul class="dropdown-menu dropdown-menu-end">
-                          <li><a href="{{route('teacher.course.projects.evaluation', $row->id)}}" class="dropdown-item">View file</a></li>
-                          <li><a class="dropdown-item" href="#">Remove group</a></li>
-                        </ul>
+            <div class="accordion">
+              
+              <div class="d-flex mb-2">                
+                <div>
+                  <div class="d-flex col-md-3 border border-label-light mt-2 rounded-3 border-3 w-px-200 bg-white">
+                    <a class="nav-link dropdown-toggle hide-arrow mx-2 mt-2" href="javascript:void(0);" data-bs-toggle="dropdown">
+                      <div class="avatar mt-1">  
+                        @php
+                          $instructorName = 'Ananya Srivastava';
+                          $shortName = strtoupper(substr($instructorName, 0, 1));
+                          $imagePath = default_user_profile_image($shortName, "rounded-circle pull-up");
+                        @endphp
+                        <div class="avatar avatar-sm" data-bs-toggle="tooltip" data-popup="tooltip-custom" data-bs-placement="top" aria-label="{{ $instructorName }}" data-bs-original-title="{{ $instructorName }}">
+                            {!! $imagePath !!}
+                        </div>     
                       </div>
+                    </a>
+                    <div class="mt-1">
+                      <small class="text-muted">MENTORED BY</small>                    
+                      <p class="mb-0">{{ $instructorName }}</p>
                     </div>
                   </div>
                 </div>
 
-                <div class="accordion-item border card">
-                  <div class="accordion-header d-flex justify-content-md-between py-2 me-3">
-                    <div>
-                      <a href="#" class="ms-3"><span>Group 8</span></a>
-                      <i class="ti ti-circle-filled fs-tiny ms-1"></i>
-                      <span class="badge bg-label-success ms-2">Reviewed</span>
-                    </div>
-                    <div class="d-flex">
-                      <b>16</b>/20
-                      <div class="dropdown">
-                        <a href="#" class="text-muted" data-bs-toggle="dropdown" aria-expanded="false">
-                          <i class="ti ti-dots-vertical"></i>
-                        </a>
-                        <ul class="dropdown-menu dropdown-menu-end">
-                          <li><a href="{{route('teacher.course.projects.evaluation', $row->id)}}" class="dropdown-item">View file</a></li>
-                          <li><a class="dropdown-item" href="#">Remove group</a></li>
-                        </ul>
-                      </div>
+                
+                <div class="text-end w-100">
+                <a href="" class="btn btn-label-primary btn-sm"><i class="ti ti-bell-ringing"></i> Send reminder</a>
+
+                </div>
+              </div>
+
+              <div class="accordion-item border card">
+                <div class="accordion-header d-flex justify-content-md-between py-2 me-3">
+                  <div>
+                    <a href="#" class="ms-3"><span>Group 3</span></a>
+                    <i class="ti ti-circle-filled fs-tiny ms-1"></i>
+                    <span class="badge bg-label-warning ms-2">Not Reviewed</span>
+                  </div>
+                  <div class="d-flex">
+                    NA
+                    <div class="dropdown">
+                      <a href="#" class="text-muted" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="ti ti-dots-vertical"></i>
+                      </a>
+                      <ul class="dropdown-menu dropdown-menu-end">
+                        <li><a href="{{route('teacher.course.projects.evaluation', $row->id)}}" class="dropdown-item">View file</a></li>
+                        <li><a class="dropdown-item" href="#">Remove group</a></li>
+                      </ul>
                     </div>
                   </div>
                 </div>
               </div>
+
+              <div class="accordion-item border card">
+                <div class="accordion-header d-flex justify-content-md-between py-2 me-3">
+                  <div>
+                    <a href="#" class="ms-3"><span>Group 8</span></a>
+                    <i class="ti ti-circle-filled fs-tiny ms-1"></i>
+                    <span class="badge bg-label-success ms-2">Reviewed</span>
+                  </div>
+                  <div class="d-flex">
+                    <b>16</b>/20
+                    <div class="dropdown">
+                      <a href="#" class="text-muted" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="ti ti-dots-vertical"></i>
+                      </a>
+                      <ul class="dropdown-menu dropdown-menu-end">
+                        <li><a href="{{route('teacher.course.projects.evaluation', $row->id)}}" class="dropdown-item">View file</a></li>
+                        <li><a class="dropdown-item" href="#">Remove group</a></li>
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+            </div>
           </div>
         </div>
       </div>
