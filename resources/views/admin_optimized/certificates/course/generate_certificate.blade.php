@@ -79,7 +79,7 @@
             <div>
               <label for="">Template</label>
               <select id="" name="selectedSection" class="form-select select2">
-                <option value="">Title here</option>   
+                <option value="1">Title here</option>   
               </select>
             </div> 
             <button class="btn btn-label-primary h-100" style="margin-top: 21px;"><i class="ti ti-eye"></i></button>
@@ -95,11 +95,11 @@
       <p class="px-1" style="font-size: 12px;">You cannot generate certificates for students whose grades are not available or are marked as F & Ab (Failed & absent).</p>
     </div>
     <div class="card">
-      <div class="card-datatable table-responsive" data-ajax-url="{{route('grading-certificate.certificates.course_certificate')}}" data-page="{{__('adminstaticword.program')}}">
+      <div class="card-datatable table-responsive" data-ajax-url="{{route('grading-certificate.certificates.course_certificate')}}" data-page="{{__('adminstaticword.student')}}">
         <table class="datatables-ajax table">
           <thead>
               <tr>
-                <th><input type="checkbox" class="form-check-input"></th>
+                <th></th>
                 <th>Name</th>
                 <th>Score</th>
                 <th>Grade</th>
@@ -133,7 +133,7 @@
                   const termText = termSelect.options[termSelect.selectedIndex]?.text || "Select a Term";
                   const courseText = courseSelect.options[courseSelect.selectedIndex]?.text || "Select a Course";
 
-                  accordionHeaderText.innerHTML = `${termText} &bull; ${courseText} &bull; <a class="btn btn-label-success btn-sm h-100 mt-xxl-n1 waves-effect" data-bs-toggle="offcanvas" data-bs-target="#offcanvasEnd1" aria-controls="offcanvasEnd1">10 points <i class="ti ti-chevron-right"></i></a>`;
+                  accordionHeaderText.innerHTML = `${termText} &bull; ${courseText} &bull; <a class="btn btn-label-success btn-sm h-100 mt-xxl-n1 waves-effect text-success" data-bs-toggle="offcanvas" data-bs-target="#offcanvasEnd1" aria-controls="offcanvasEnd1">10 Point<i class="ti ti-chevron-right"></i></a>`;
               }
           }
 

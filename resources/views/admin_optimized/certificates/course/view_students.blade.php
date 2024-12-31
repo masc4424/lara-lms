@@ -6,11 +6,8 @@
 <li class="breadcrumb-item">
   <a href="{{route('grading-certificate.certificates.index')}}" class="text-primary">Certificates</a>
 </li>
-<li class="breadcrumb-item">
-  <a href="javascript:void(0);" class="text-black">Program</a>
-</li>
 @endsection
-@section('title',  'Generate')
+@section('title',  'Advance Finance')
 @section('stylesheets')
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-bs5/datatables.bootstrap5.min.css")}}' />
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-responsive-bs5/responsive.bootstrap5.min.css")}}' />
@@ -29,13 +26,13 @@
     <a href="{{ route('grading-certificate.certificates.index') }}"><i class="fas fa-arrow-left mt-1 text-muted"></i></a>
     <h5>View Certificates</h5> 
   </div>
-  <a href="javascript:void(0);" class="btn btn-primary form-open" data-action="{{route('grading-certificate.certificates.course_certificate.generate_certificate')}}">
-    <i class="ti ti-plus"></i>Generate Certificates
+  <a href="javascript:void(0);" class="btn btn-primary dropdown-toggle" data-action="" data-bs-toggle="dropdown" aria-expanded="false">
+    <i class="ti ti-plus"></i>Generate
   </a>
 </div>
 <div class="d-flex gap-2 mx-4">
   <p>Jan 2024 - July 2025 (Odd Term)</p> &bull;
-  <button class="btn btn-label-success btn-sm h-100 mt-xxl-n1 waves-effect">10 points <i class="ti ti-chevron-right"></i></button>
+  <button class="btn btn-label-success btn-sm h-100 mt-xxl-n1 waves-effect">10 Point<i class="ti ti-chevron-right"></i></button>
 </div>
 <div class="row g-2 mb-2">
   <div class="col">
@@ -53,7 +50,6 @@
         <table class="datatables-ajax table">
           <thead>
               <tr>
-                <th><input type="checkbox" class="form-check-input"></th>
                 <th>Name</th>
                 <th>Score</th>
                 <th>Grade</th>

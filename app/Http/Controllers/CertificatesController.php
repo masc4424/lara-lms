@@ -51,9 +51,6 @@ class CertificatesController extends Controller
 
     public function course_certificate(Request $request)
     { 
-        $this->data['terms'] = Terms::getActiveCourseRelatedTerms();
-        $this->data['courses'] = Course::getClientCourse();
-  
         if ($request->ajax()) {
             $data = [
                 [
@@ -100,9 +97,6 @@ class CertificatesController extends Controller
 
             return Datatables::of($data)
                 ->addIndexColumn()
-                ->addColumn('checkbox', function($row){
-                    return '<input type="checkbox" class="dt-checkboxes form-check-input" name="student_id[]" value="'.$row['id'].'">';
-                })
                 ->addColumn('name_with_avatar', function($row){
                   return '<div class="d-flex align-items-center">
                           <img src="'.$row['avatar'].'" class="rounded-circle me-3" width="32" height="32">
@@ -112,11 +106,11 @@ class CertificatesController extends Controller
                           </div>
                          </div>';
                 })
-                
-                ->rawColumns(['checkbox', 'name_with_avatar'])
+                ->rawColumns(['name_with_avatar'])
                 ->make(true);
         }
-      
+        $this->data['terms'] = Terms::getActiveCourseRelatedTerms();
+        $this->data['courses'] = Course::getClientCourse();
         return view(theme_admin . '.certificates.course.generate_certificate', $this->data);
     }
 
@@ -181,9 +175,6 @@ class CertificatesController extends Controller
 
             return Datatables::of($data)
                 ->addIndexColumn()
-                ->addColumn('checkbox', function($row){
-                    return '<input type="checkbox" class="dt-checkboxes form-check-input" name="student_id[]" value="'.$row['id'].'">';
-                })
                 ->addColumn('name_with_avatar', function($row){
                   return '<div class="d-flex align-items-center">
                           <img src="'.$row['avatar'].'" class="rounded-circle me-3" width="32" height="32">
@@ -204,7 +195,7 @@ class CertificatesController extends Controller
                             </div>
                            </div>';
                 })
-                ->rawColumns(['checkbox', 'name_with_avatar', 'action'])
+                ->rawColumns(['name_with_avatar', 'action'])
                 ->make(true);
         }
   

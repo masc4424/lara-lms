@@ -116,7 +116,16 @@
             <span class="badge btn btn-label-info mb-2">Program</span>
             <span class="badge btn btn-label-danger mb-2">Unpublished</span>
           </div>
-          <a href="#" class="text-muted"><i class="ti ti-dots-vertical"></i></a>
+          <div class="dropdown">
+            <a href="#" class="text-muted" data-bs-toggle="dropdown" aria-expanded="false">
+              <i class="ti ti-dots-vertical"></i>
+            </a>
+            <ul class="dropdown-menu dropdown-menu-end">
+              <li><a class="dropdown-item" href="#">Unpublish</a></li>
+              <li><a class="dropdown-item" href="#">View</a></li>
+              <li><a class="dropdown-item text-danger" href="#">Delete</a></li>
+            </ul>
+          </div>
         </div>
         <h6 class="card-title">B.Tech in Civil Engineering</h6>
         <a href="#" class="text-muted"><i class="ti ti-file-certificate text-primary"></i> 593</a> &bull;
@@ -136,7 +145,16 @@
             <span class="badge btn btn-label-info mb-2">Course</span>
             <span class="badge btn btn-label-success mb-2">Published</span>
           </div>
-          <a href="#" class="text-muted"><i class="ti ti-dots-vertical"></i></a>
+          <div class="dropdown">
+            <a href="#" class="text-muted" data-bs-toggle="dropdown" aria-expanded="false">
+              <i class="ti ti-dots-vertical"></i>
+            </a>
+            <ul class="dropdown-menu dropdown-menu-end">
+              <li><a class="dropdown-item" href="#">Unpublish</a></li>
+              <li><a class="dropdown-item" href="#">View</a></li>
+              <li><a class="dropdown-item text-danger" href="#">Delete</a></li>
+            </ul>
+          </div>
         </div>
         <h6 class="card-title">B.Tech in Civil Engineering</h6>
         <a href="#" class="text-muted"><i class="ti ti-file-certificate text-primary"></i> 115</a> &bull;
