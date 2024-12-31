@@ -40,7 +40,6 @@
 </div>
 @endif
 
-
 <div class="row">
   <div class="col-md-12">
     <div class="d-flex justify-content-between align-items-center mb-3">
@@ -94,13 +93,26 @@
   </div>
 </div>
 
-
 <div class="d-flex justify-content-between">
   <h6 class="fw-lighter">SELECT STUDENT GROUPS</h6>
   <div class="d-flex justify-content-between gap-1">
     <a href="{{route('teacher.course.projects.student_group_create',$row->id)}}" class="btn btn-label-primary btn-sm me-1"><i class="ti ti-plus"></i> Student Group</a>
     <button type="button" class="btn btn-primary btn-sm"><i class="ti ti-plus"></i> Section</button>
   </div>
+</div>
+
+<div class="card d-flex align-items-center justify-content-center mb-2 mt-3">
+    <div class="text-center mb-1 mt-2">      
+        <img class="mt-3" src="{{ asset('images/default/students.png') }}" alt="">
+    </div>
+    <h5 class="text-center mb-2 mt-4">
+      No Student Groups created yet !
+    </h5>
+    <p class="text-center mb-4 mt-2">
+      <a href="{{route('teacher.course.projects.student_group_create',$row->id)}}" class="btn btn-primary waves-effect waves-light">
+        <i class="ti ti-plus me-1"></i>Student Groups
+      </a>
+    </p>
 </div>
 <!-- Select Student Groups -->
 <div class="card mb-4 mt-4">
