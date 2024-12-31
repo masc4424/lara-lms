@@ -4,7 +4,7 @@
   <a href="javascript:void(0);" class="text-black">Result</a>
 </li>
 <li class="breadcrumb-item">
-  <a href="javascript:void(0);" class="text-primary">Certificates</a>
+  <a href="{{route('grading-certificate.certificates.index')}}" class="text-primary">Certificates</a>
 </li>
 <li class="breadcrumb-item">
   <a href="javascript:void(0);" class="text-black">Program</a>
@@ -117,7 +117,7 @@
     </div>
     <div class="d-flex text-danger">
       <i class="ti ti-info-circle fs-6"> </i>
-      <p class="px-1" style="font-size: 12px;">You cannot generate certificates for students whose grades are not available or are marked as F & Ab (Failed & absent).</p>
+      <p class="px-1" style="font-size: 12px;">You cannot generate certificates for students whose CGPA is under 3.</p>
     </div>
 
     <div class="card mt-3">
@@ -125,7 +125,7 @@
         <table class="datatables-ajax table">
           <thead>
               <tr>
-                <th><input type="checkbox" class="form-check-input"></th>
+                <th></th>
                 <th>Student Name</th>
                 <th>Credits Earned</th>
                 <th>CGPA</th>
@@ -251,7 +251,7 @@
                   const termText = termSelect.options[termSelect.selectedIndex]?.text || "Select a Term";
                   const programText = programSelect.options[programSelect.selectedIndex]?.text || "Select a Program";
 
-                  accordionHeaderText.innerHTML = `${termText} &bull; ${programText} &bull; <a class="btn btn-label-success btn-sm h-100 mt-xxl-n1 waves-effect" data-bs-toggle="offcanvas" data-bs-target="#offcanvasEnd1" aria-controls="offcanvasEnd1">10 points <i class="ti ti-chevron-right"></i></a>`;
+                  accordionHeaderText.innerHTML = `${termText} &bull; ${programText} &bull; <a class="btn btn-label-success btn-sm h-100 mt-xxl-n1 waves-effect text-success" data-bs-toggle="offcanvas" data-bs-target="#offcanvasEnd1" aria-controls="offcanvasEnd1">10 Point<i class="ti ti-chevron-right"></i></a>`;
               }
           }
 

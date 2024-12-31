@@ -4,7 +4,7 @@
   <a href="javascript:void(0);" class="text-black">Result</a>
 </li>
 <li class="breadcrumb-item">
-  <a href="javascript:void(0);" class="text-black">Certificates</a>
+  <a href="{{route('grading-certificate.certificates.index')}}" class="text-primary">Certificates</a>
 </li>
 <li class="breadcrumb-item">
   <a href="javascript:void(0);" class="text-black">Program</a>
@@ -40,7 +40,6 @@
         <table class="datatables-ajax table">
           <thead>
               <tr>
-                <th><input type="checkbox" class="form-check-input"></th>
                 <th>Name</th>
                 <th>Credits Earned</th>
                 <th>CGPA</th>

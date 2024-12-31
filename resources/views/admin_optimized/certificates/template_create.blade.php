@@ -109,7 +109,7 @@
 <div class="offcanvas offcanvas-end w-50" tabindex="-1" id="offcanvasBackdrop" aria-labelledby="offcanvasBackdropLabel" aria-modal="true" role="dialog">
   <div class="offcanvas-header">
     <h4 class="mb-2">What is a certificate template ?</h4>
-    <a href="" class="show-listView"><i class="ti ti-x text-muted"></i></a>
+    <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
   </div>
   <p class="fw-bold mb-1 mt-xxl-n4 mx-4 text-muted">Description</p>
   <div class="offcanvas-body mt-xxl-n4">
