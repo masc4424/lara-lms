@@ -23,13 +23,19 @@
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/toastr/toastr.min.css")}}' />
 @endsection
 @section('body') 
-<div class="d-flex justify-content-between gap-3">
+<div class="d-flex justify-content-between"> 
   <div class="d-flex gap-3">
     <a href="{{ route('grading-certificate.certificates.program_certificate') }}"><i class="fas fa-arrow-left mt-1 text-muted"></i></a>
-    <h5>Transcripts</h5> 
-    {{-- <a href="" class="btn btn-primary">Print</a> --}}
+    <h5>Transcripts</h5>
+  </div>
+  <div class="d-flex gap-3">
+    <select id="" name="selectedSection" class="form-select select2">
+      <option value="Guy Hawkins">Guy Hawkins</option>   
+    </select>
+    <a href="" class="btn btn-primary w-100"><i class="ti ti-printer"></i> Print</a>
   </div>
 </div>
+
 <div class="d-flex gap-2 mx-4">
   <p>Jan 2024 - July 2025 (Odd Term) &bull; B.Tech in Civil Engineering 2025-2029</p>
 </div>
@@ -361,5 +367,5 @@
   <script src='{{asset(theme."assets/vendor/libs/toastr/toastr.min.js")}}'></script>
 @endsection
 @section('scripts')
-  <script src='{{asset(theme."assets/page/gradebook_index.js?v=".RELEASE_VERSION)}}'></script>
+  <script src='{{asset(theme."assets/page/transcript.js?v=".RELEASE_VERSION)}}'></script>
 @endsection

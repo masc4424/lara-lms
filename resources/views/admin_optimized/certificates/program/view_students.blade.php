@@ -10,7 +10,7 @@
   <a href="javascript:void(0);" class="text-black">Program</a>
 </li>
 @endsection
-@section('title',  'Generate')
+@section('title',  'Non-qualified students')
 @section('stylesheets')
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-bs5/datatables.bootstrap5.min.css")}}' />
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-responsive-bs5/responsive.bootstrap5.min.css")}}' />
@@ -36,7 +36,7 @@
 <div class="row g-2 mb-2">
   <div class="col">
     <div class="card">
-      <div class="card-datatable table-responsive" data-ajax-url="{{route('grading-certificate.certificates.course_certificate.view_students')}}" data-page="{{__('adminstaticword.program')}}">
+      <div class="card-datatable table-responsive" data-ajax-url="{{route('grading-certificate.certificates.program_certificate.view_students')}}" data-page="{{__('adminstaticword.student')}}">
         <table class="datatables-ajax table">
           <thead>
               <tr>
@@ -51,6 +51,12 @@
       </div>
     </div>
   </div>
+</div>
+<div class="col-12">
+  <a href="{{route('grading-certificate.certificates.program_certificate')}}" class="btn btn-primary mt-3 waves-effect waves-light float-end text-white" id="publish-button" type="submit">
+    Generate for others
+  </a>
+  <a href="" class="btn btn-label-primary waves-effect cancel-subscription me-2 mt-3 waves-effect float-end">Cancel</a>
 </div>
 @endsection
 @section('scriptsLib')
