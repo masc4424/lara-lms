@@ -29,8 +29,8 @@
     <a href="{{ route('grading-certificate.certificates.index') }}"><i class="fas fa-arrow-left mt-1 text-muted"></i></a>
     <h5>View Certificates</h5> 
   </div>
-  <a href="javascript:void(0);" class="btn btn-primary form-open" data-action="{{route('grading-certificate.certificates.course_certificate.generate_certificate')}}">
-    <i class="ti ti-plus"></i>Generate Certificates
+  <a href="javascript:void(0);" class="btn btn-primary dropdown-toggle" data-action="" data-bs-toggle="dropdown" aria-expanded="false">
+    <i class="ti ti-plus"></i>Generate
   </a>
 </div>
 <div class="d-flex gap-2 mx-4">
@@ -53,7 +53,6 @@
         <table class="datatables-ajax table">
           <thead>
               <tr>
-                <th><input type="checkbox" class="form-check-input"></th>
                 <th>Name</th>
                 <th>Score</th>
                 <th>Grade</th>

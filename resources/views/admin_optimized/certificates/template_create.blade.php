@@ -4,7 +4,7 @@
   <a href="javascript:void(0);" class="text-black">Result</a>
 </li>
 <li class="breadcrumb-item">
-  <a href="javascript:void(0);" class="text-black">Template</a>
+  <a href="javascript:void(0);" class="text-primary">Template</a>
 </li>
 <li class="breadcrumb-item">
   <a href="javascript:void(0);" class="text-black">Program</a>
@@ -63,28 +63,13 @@
 				<div class="col-md-6">
           <div class="form-group mb-3">
             <label class="form-label" for="name">Title <span class="text-danger">*</span></label>
-            <input type="text" name="name" value="" class="form-control" placeholder="Enter name of the exam">
+            <input type="text" name="name" value="" class="form-control" placeholder="Enter name of the template">
           </div>     
 				</div>
         <div class="d-flex justify-content-between col-md-12">
           <p>CERTIFICATE TEMPLATE</p>
           <a class="text-primary cursor-pointer" data-bs-toggle="offcanvas" data-bs-target="#offcanvasBackdrop"><u>What is a certificate template ?</u></a>
         </div>
-        
-        <!-- <div class="border-1 border-dashed border-label-gray p-5 rounded text-center">
-          <div class="dropzone needsclick" id="dropzone-multi">
-            <div class="needsclick">
-              <label for="attach-doc" class="form-label mb-0">
-                <i class="bg-label-secondary btn fs-4 ti ti-upload ti-sm cursor-pointer mx-3"></i>
-                <p class="mt-3 fs-6">Drop files here or click to upload</p>
-                <p class="text-muted">Tip : Upload a PNG with a transparent background</p>
-              </label>
-            </div>
-            <div class="fallback">
-              <input type="file" id="attach-doc" hidden="">
-            </div>
-          </div>
-			  </div> -->
         <div class="col-12">
           <div class="dropzone needsclick" id="dropzone-multi">
             <div class="dz-message needsclick text-black">Drop files here or click to upload
@@ -108,18 +93,17 @@
 
 <div class="offcanvas offcanvas-end w-50" tabindex="-1" id="offcanvasBackdrop" aria-labelledby="offcanvasBackdropLabel" aria-modal="true" role="dialog">
   <div class="offcanvas-header">
-    <h4 class="mb-2">What is a certificate template ?</h4>
+    <h4 class="mb-2">What is a certificate template ? <br>
+      <p class="fs-6 text-muted">Description</p>
+    </h4> 
     <a href="" class="show-listView"><i class="ti ti-x text-muted"></i></a>
   </div>
-  <p class="fw-bold mb-1 mt-xxl-n4 mx-4 text-muted">Description</p>
-  <div class="offcanvas-body mt-xxl-n4">
-    <div class="mt-2">  
-      <p class="fw-semibold mb-0">It’s a static background image on which student’s certificate details will be mentioned.</p>
-    </div>
+  <div class="offcanvas-body mt-xxl-n5">
+    <p class="fw-semibold mb-0">It’s a static background image on which student’s certificate details will be mentioned.</p>
     <a class="nav-link dropdown-toggle hide-arrow mx-2 mt-2 text-center">
       <img src="{{ asset('images/default/certificate.jpeg') }}" alt="certificate" data-bs-toggle="offcanvas" data-bs-target="#offcanvasBackdrop">
     </a>
-    <p class="mt-3 text-danger">*Your certificates will not be generated as the above shown template. This is just for explaination.</p>
+    <p class="mt-3 text-danger mx-2">*Your certificates will not be generated as the above shown template. This is just for explaination.</p>
   </div>
 </div>
 

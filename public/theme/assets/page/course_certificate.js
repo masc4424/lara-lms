@@ -11,10 +11,25 @@ $(function () {
         searchPlaceholder: "Search " + page.toLowerCase() + " here",
       },
       columns: [
-        {data: 'checkbox', name: 'checkbox', orderable: false, searchable: false, width: '5%'},
-        {data: 'name_with_avatar', name: 'name', width: '10%'},
+        {data: 'id', width: '1%'},
+        {data: 'name_with_avatar', name: 'name', width: '15%'},
         {data: 'score', name: 'score', width: '10%'},
         {data: 'grade', name: 'grade', width: '10%'},
+      ],
+      columnDefs: [
+        {
+          // For Checkboxes
+          targets: 0,
+          searchable: false,
+          orderable: false,
+          render: function (data, type, full, meta) {
+            return '<input type="checkbox" class="dt-checkboxes form-check-input" name="id[]" data-tab="#navs-justified-profile" value="'+data+'">';
+          },
+          checkboxes: {
+            selectRow: false,
+            selectAllRender: '<input type="checkbox" class="form-check-input" data-tab="#navs-justified-profile">'
+          }
+        },
       ],
       order: [],
       
