@@ -221,7 +221,7 @@ class BulkImportContoller extends Controller
       $this->data['terms'] = Terms::getClientTerms();      
       $this->data['slug'] = 'question';
 
-      $formHtml = view(theme_admin.'.bulk_import.import-question', $this->data)->render();
+      $formHtml = view(theme_admin.'.bulk_import.import-question', $this->data)->render(); //theme_admin
       return \Response::json(['html'=>$formHtml,'action' => route('bulkimport.blukImporStaff','question')]);
     }
     

@@ -718,7 +718,7 @@ class ReportsContoller extends Controller
         ");
 
         $this->data['result_my'] = $result_my[0];
-
+        
 
         if(count($result) > 0)
         {

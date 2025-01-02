@@ -57,7 +57,7 @@ class UniversityProgramController extends Controller
         $programs = UniversityProgramModel::leftJoin('adm_tran_academic_struct as as','as.academic_struct_id','adm_mst_university_program.academic_struct_id')
         ->leftJoin('adm_mst_award as a', 'a.award_id', 'adm_mst_university_program.award_id')
         ->leftJoin('adm_mst_program as amp', 'amp.program_id', 'adm_mst_university_program.duration')
-                                ->where('adm_mst_university_program.client_id', '=' , Auth::User()->client_id);
+          ->where('adm_mst_university_program.client_id', '=' , Auth::User()->client_id);
           if(!empty($parentChildAccount))
           {
             $programs = $programs->whereIn('adm_mst_university_program.academic_struct_id',$parentChildAccount);

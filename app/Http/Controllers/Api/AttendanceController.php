@@ -128,7 +128,7 @@ class AttendanceController extends BaseController
             $recognizedStudents = AIfaceAttendanceModel::getClassRecognizedStudents($classId);
             $recognizedStudentsIds = $recognizedStudents->pluck('user_id')->toArray();
             $unrecognizedStudents = AIfaceAttendanceModel::getClassUnRecognizedStudents($classId, $recognizedStudentsIds);
-            //AIfaceAttendanceModel::where('class_id',$classId)->delete();
+            AIfaceAttendanceModel::where('class_id',$classId)->delete();
             $this->data['recognized'] = [];
             $this->data['unrecognized'] = [];
             foreach($recognizedStudents as $student)

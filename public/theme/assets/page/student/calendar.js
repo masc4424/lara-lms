@@ -399,10 +399,6 @@ $( document ).ready(function() {
       },
       eventDidMount: function (info) {
         var eventElement = info.el;
-        var joinBtn = document.createElement('a');
-            joinBtn.setAttribute('href', info.event.extendedProps.joinLink); //info.event.id
-            joinBtn.classList.add('btn', 'btn-xs', 'btn-primary','waves-effect', 'waves-light');
-            joinBtn.append('join');
         while(eventElement.childNodes.length>0)
         {
           if(eventElement.classList.contains('fc-event-main-frame'))
@@ -410,19 +406,9 @@ $( document ).ready(function() {
             var instructorInfo = document.createElement('div');
                 instructorInfo.classList.add('fc-event-instructor', 'fc-sticky');
                 instructorInfo.append(info.event.extendedProps.instructor_name);
-              if(info.event.extendedProps.instructor_name){
-                eventElement.childNodes[1].append(instructorInfo);
-              }
-                let startDiff = moment().diff(info.event.start, 'minutes');
-                let endDiff = moment().diff(info.event.end, 'minutes');
-              if(info.event.extendedProps.routine_type=='on' && info.event.extendedProps.joinLink) {
-                if(startDiff>=0 && endDiff<=0) {
-                  var joinBtnInfo = document.createElement('div');
-                      joinBtnInfo.classList.add('fc-event-join');
-                      joinBtnInfo.append(joinBtn);
-                  eventElement.append(joinBtnInfo);
-                }
-              }      
+            if(info.event.extendedProps.instructor_name){
+              eventElement.childNodes[1].append(instructorInfo);
+            }   
           }
           eventElement = eventElement.childNodes[0];
         }
