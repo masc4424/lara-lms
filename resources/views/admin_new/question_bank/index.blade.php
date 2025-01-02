@@ -121,7 +121,7 @@
             </div>
 
             <div class="col-md-3 mb-3">
-              <select id="course_id" name="course_id" class="form-select hierarch_tagging select2" data-allow-clear="true" data-placeholder="All Courses" data-row="1"  next-url="{{route('ajax.getHierarchTagging')}}" style="width:100%">
+              <select id="course_id" name="course_id" class="form-select hierarch_tagging select2" data-allow-clear="true" data-placeholder="All Courses" data-row="1"  next-url="{{route('ajax.getCourseTagging')}}" style="width:100%">
                 <option value="">Course</option>
 
                 @foreach($courses as $value)

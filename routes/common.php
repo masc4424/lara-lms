@@ -460,6 +460,7 @@ use App\Course;
 
 
         Route::any('/getHierarchTagging', 'AjaxController@getHierarchTagging')->name('ajax.getHierarchTagging');
+        Route::any('/getCourseTagging', 'AjaxController@getCourseTagging')->name('ajax.getCourseTagging');
 
         Route::any('/getCoWithDesc', 'AjaxController@getCoWithDesc')->name('ajax.getCoWithDesc');
 
