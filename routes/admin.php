@@ -1863,15 +1863,35 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
         });
 
         Route::prefix('certificates')->group(function () {
-          Route::any('/', 'CertificatesController@index')->name('grading-certificate.certificates.index');
+            Route::any('/index', 'CertificatesController@index')->name('grading-certificate.certificates.index');
 
-          Route::any('/template/{template_id}/settings', 'CertificatesController@settings')->name('grading-certificate.certificates.settings');
-          Route::any('/template/{template_id}/set-paramters', 'CertificatesController@set_parameters')->name('grading-certificate.certificates.set_parameters');
+            Route::any('/template', 'CertificatesController@index')->name('grading-certificate.certificates.template');
+
+            Route::any('/template/{template_id}/settings', 'CertificatesController@settings')->name('grading-certificate.certificates.settings');
+            Route::any('/template/{template_id}/set-paramters', 'CertificatesController@set_parameters')->name('grading-certificate.certificates.set_parameters');
+
+            Route::any('/program_certificate', 'CertificatesController@program_certificate')->name('grading-certificate.certificates.program_certificate');
+
+            Route::any('/program_certificate/generate_certificate', 'CertificatesController@generate_program_certificate')->name('grading-certificate.certificates.program_certificate.generate_program_certificate');
+
+            Route::any('/program_certificate/view_students', 'CertificatesController@view_program_students')->name('grading-certificate.certificates.program_certificate.view_students');
+
+            Route::any('/program_certificate/view_published_students', 'CertificatesController@view_published_students')->name('grading-certificate.certificates.program_certificate.view_published_students');
+
+            Route::any('/program_certificate/transcript', 'CertificatesController@transcript')->name('grading-certificate.certificates.program_certificate.transcript');
+
+            Route::any('/course_certificate', 'CertificatesController@course_certificate')->name('grading-certificate.certificates.course_certificate');
+
+            Route::any('/course_certificate/generate_certificate', 'CertificatesController@generate_certificate')->name('grading-certificate.certificates.course_certificate.generate_certificate');
+
+            Route::any('/course_certificate/view_students', 'CertificatesController@view_students')->name('grading-certificate.certificates.course_certificate.view_students');
+
+            Route::any('/template/create', 'CertificatesController@template_create')->name('grading-certificate.certificates.template.create');
       });
 
         Route::prefix('grading-scheme')->group(function () {
-          Route::any('/', 'GradingSchemeController@index')->name('grading-certificate.grading-scheme.index');
-          Route::any('/edit', 'GradingSchemeController@edit')->name('grading-certificate.grading-scheme.edit');
+            Route::any('/', 'GradingSchemeController@index')->name('grading-certificate.grading-scheme.index');
+            Route::any('/edit', 'GradingSchemeController@edit')->name('grading-certificate.grading-scheme.edit');
         });
 
         Route::prefix('marksheet')->group(function () {

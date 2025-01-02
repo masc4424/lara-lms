@@ -630,15 +630,40 @@
         </ul>
       </li>
       @endif
-
-
-
-     
-
-
     </ul>
   </li>
   @endif
+
+  <!-- Certificate and grading  -->
+  <li class="menu-item {{ Nav::hasSegment(['grading-certificate','certificate','marking-scheme','gradebook'], 1, 'active open') }}">
+    <a href="javascript:void(0);" class="menu-link menu-toggle">
+      <i class="menu-icon tf-icons ti ti-calendar-stats"></i>
+      <div data-i18n="{{ __('adminstaticword.Result') }}">{{ __('adminstaticword.Result') }} </div>
+    </a>
+    <ul class="menu-sub">
+      <li class="menu-item {{ Nav::isRoute('certificates') }}">
+        <a href="{{route('grading-certificate.certificates.index')}}" class="menu-link">
+          <i class="menu-icon tf-icons ti ti-stack-2"></i>
+          <div data-i18n="certificates">Certificates</div>
+        </a>
+      </li>
+
+      <li class="menu-item {{ Nav::isRoute('marking-scheme') }}">
+        <a href="{{route('grading-certificate.marking-scheme.inbox')}}" class="menu-link">
+          <i class="menu-icon tf-icons ti ti-stack-2"></i>
+          <div data-i18n="Marking Scheme">Marking Scheme</div>
+        </a>
+      </li>
+
+      <li class="menu-item {{ Nav::isRoute('gradebook') }}">
+        <a href="{{route('grading-certificate.gradebook.index')}}" class="menu-link">
+          <i class="menu-icon tf-icons ti ti-stack-2"></i>
+          <div data-i18n="{{ __('adminstaticword.gradebook') }}">{{ __('adminstaticword.gradebook') }}</div>
+        </a>
+      </li>
+
+    </ul>
+  </li>
 
   <!-- Announcement -->
   @if(permissionCheck(['announcement_list','All Permission']))
