@@ -6,133 +6,90 @@ $(function () {
   var dt_ajax_table2 = '.datatables-ajax-2';
   
   if (dt_ajax_table1.length) {
-    var config = {
-      url: ajaxUrl,
-      language: {
-        searchPlaceholder: "Search "+page.toLowerCase()+" here",
-      },
-      columns: [
-        {data: 'id', name: 'id', width: '5%'},
-        {data: 'name', name: 'name', width: '20%'},
-        {data: 'code', name: 'code', width: '20%'},
-        {data: 'program_id', name: 'program_id', width: '20%'},
-        {data: 'semester', name: 'semester', width: '25%'},
-      ],
-      columnDefs  : [
-        {
-          // For Checkboxes
-          targets: 0,
-          searchable: false,
-          orderable: false,
-          render: function (data, type, full, meta) {
-            return '<input type="checkbox" class="dt-checkboxes form-check-input" name="assign_exam_student_id[]" data-tab="#nav-assigned-student" value="'+data+'">';
-          },
-          checkboxes: {
-            selectRow: false,
-            selectAllRender: '<input type="checkbox" class="form-check-input" data-tab="#nav-assigned-student">'
-          }
+    var dt_ajax_table = '.datatables-ajax';
+    if ($(dt_ajax_table).length>0) {
+      var page = $('.card-datatable').data('page'),
+          ajaxUrl = $('.card-datatable').data('ajax-url');
+      var config = {
+        url: ajaxUrl,
+        language: {
+          searchPlaceholder: "Search "+page.toLowerCase()+" here",
         },
-        { 
-          targets: 4, 
-          orderable:  false,
-        }
-      ],
-      order: [],
-      select: {
-        style: 'multi',
-        selector: 'td:first-child .dt-checkboxes'
-      }
-    };
-     var config2 = {
-      url: ajaxUrl2,
-      language: {
-        searchPlaceholder: "Search "+page.toLowerCase()+" here",
-      },
-      columns: [
-        {data: 'id', name: 'id', width: '5%'},
-        {data: 'name', name: 'name', width: '20%'},
-        {data: 'code', name: 'code', width: '20%'},
-        {data: 'program_id', name: 'program_id', width: '20%'},
-        {data: 'semester', name: 'semester', width: '25%'},
-      ],
-      columnDefs  : [
-        {
-          // For Checkboxes
-          targets: 0,
-          searchable: false,
-          orderable: false,
-          render: function (data, type, full, meta) {
-            return '<input type="checkbox" class="dt-checkboxes form-check-input" name="student_id[]" data-tab="#nav-new-assign" value="'+data+'">';
+        columns: [
+          // {data: 'term_id', name: 'term_id', width: '5%'},
+          {data: 'term_serial_id', name: 'term_serial_id', width: '10%'},
+          {data: 'term_name', name: 'term_name', width: '30%'},
+          {data: 'start_on', name: 'start_on', width: '25%'},
+          {data: 'expires_on', name: 'expires_on', width: '20%'},
+          {data: 'semester_type', name: 'semester_type', width: '15%'},
+          {data: 'is_admission', name: 'is_admission', width: '20%'},
+          {data: 'is_active', name: 'is_active', width: '20%'},
+
+          {data: 'action', name: 'action', width: '20%', orderable: false, searchable: false, className: "text-center"}
+        ],
+        columnDefs: [
+          // {
+          //   // For Checkboxes
+          //   targets: 0,
+          //   searchable: false,
+          //   orderable: false,
+          //   render: function (data, type, full, meta) {
+          //     return '<input type="checkbox" class="dt-checkboxes form-check-input" name="term_id[]" data-tab="#navs-justified-profile" value="'+data+'">';
+          //   },
+          //   checkboxes: {
+          //     selectRow: false,
+          //     selectAllRender: '<input type="checkbox" class="form-check-input" data-tab="#navs-justified-profile">'
+          //   }
+          // },
+
+          {
+            targets: 5,
+            render: function (data, type, full, meta) {
+              var $status_number = full['is_admission'];
+              var $status = {
+                'y': { title: 'Active', class: ' bg-label-success' },
+                'n': { title: 'Inactive', class: ' bg-label-danger' },
+              };
+              if (typeof $status[$status_number] === 'undefined') {
+                return data;
+              }
+              return (
+                '<span class="badge ' + $status[$status_number].class + '">' + $status[$status_number].title + '</span>'
+              );
+            }
           },
-          checkboxes: {
-            selectRow: false,
-            selectAllRender: '<input type="checkbox" class="form-check-input" data-tab="#nav-new-assign">'
+
+          {
+            targets: 6,
+            render: function (data, type, full, meta) {
+              var $status_number = full['is_active'];
+              var $status = {
+                'y': { title: 'Active', class: ' bg-label-success' },
+                'n': { title: 'Inactive', class: ' bg-label-danger' },
+              };
+              if (typeof $status[$status_number] === 'undefined') {
+                return data;
+              }
+              return (
+                '<span class="badge ' + $status[$status_number].class + '">' + $status[$status_number].title + '</span>'
+              );
+            }
+          },
+          
+          { 
+            targets: 6, 
+            orderable:  false
           }
-        },
-        { 
-          targets: 4, 
-          orderable:  false,
+        ],
+        order: [],
+        select: {
+          style: 'multi',
+          selector: 'td:first-child .dt-checkboxes'
         }
-      ],
-      order: [],
-      select: {
-        style: 'multi',
-        selector: 'td:first-child .dt-checkboxes'
-      }
-    };
-
-
-    if(is_new == 'assing')
-    {
-      loadDT(dt_ajax_table1, config1);
-    }
-    else
-    {
-      loadDT(dt_ajax_table2, config2);
-    }
-
-    
+      };
+      loadDT(dt_ajax_table, config);
+    }  
   }
-
-
-  $('button[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
-    var table = $(e.target).data("table")
-    var currentTab = $(e.target).data("bs-target");
-    if(table==2) {
-      loadDT(dt_ajax_table2, config2);
-    } else {
-      loadDT(dt_ajax_table1, config1);
-    }
-    btnEnableDisable(currentTab);
-  });
-
-  $(document).on('click', '#assign_student_search', function() {
-
-    config1.data = {
-      //term_id : $('#term_id').val(),
-      course_id : $('#assign_student_course_id').val(),
-      section_id : $('#assign_student_section_id').val(),
-      section_id2 : $('#assign_student_section_id2').val(),
-      section_id3 : $('#assign_student_section_id3').val(),
-      //course_type : $('#course_type').val(),
-      datatable:true
-    };
-    loadDT(dt_ajax_table1, config1);
-  });
-
-  $(document).on('click', '#search', function() {
-
-    config2.data = {
-      //term_id : $('#term_id').val(),
-      course_id : $('#course_id').val(),
-      section_id : $('#section_id').val(),
-      section_id2 : $('#section_id2').val(),
-      section_id3 : $('#section_id3').val(),
-      //course_type : $('#course_type').val(),
-      datatable:true
-    };
-    loadDT(dt_ajax_table2, config2);
-  });
 
 
 

@@ -638,21 +638,8 @@
     </a>
     <ul class="menu-sub">
 
-        <li class="menu-item {{ Nav::hasSegment('marking-scheme') }}">
-          <a href="{{route('grading-certificate.marking-scheme')}}" class="menu-link">
-            <i class="menu-icon tf-icons ti ti-stack-2"></i>
-            <div data-i18n="Marking Scheme">Marking Scheme</div>
-          </a>
-        </li>
-      <li class="menu-item {{ Nav::hasSegment('certificate') }}">
-        <a href="{{route('grading-certificate.certificates.index')}}" class="menu-link">
-          <i class="menu-icon tf-icons ti ti-stack-2"></i>
-          <div data-i18n="certificates">Certificates</div>
-        </a>
-      </li>
-
       <li class="menu-item {{ Nav::hasSegment('marking-scheme') }}">
-        <a href="{{route('grading-certificate.marking-scheme.inbox')}}" class="menu-link">
+        <a href="{{route('grading-certificate.marking-scheme')}}" class="menu-link">
           <i class="menu-icon tf-icons ti ti-stack-2"></i>
           <div data-i18n="Marking Scheme">Marking Scheme</div>
         </a>

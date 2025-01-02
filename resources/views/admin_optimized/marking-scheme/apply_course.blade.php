@@ -49,10 +49,12 @@
 @endif
 <div class="row">
   <div class="col-md-12">
-    <div class="d-flex justify-content-between align-items-center mb-3">
+    <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
       <h5 class="card-header">
-        <i class="fa-solid fa-arrow-left"></i>
-        <a href="" class="waves-effect waves-light text-muted"></a> Apply marking scheme to courses
+        <a href="{{route('grading-certificate.marking-scheme')}}" class="waves-effect waves-light text-muted" data-action="{{route('grading-certificate.marking-scheme')}}">
+          <i class="fa-solid fa-arrow-left"></i>
+        </a> 
+        Apply marking scheme to courses
       </h5>
     </div>
   </div>
@@ -281,11 +283,11 @@
                   <div class="accordion" id="accordionExample">
                     <div class="accordion-item border">
                       <h6 class="accordion-header" id="headingTwo2">
-                        <button type="button" class="accordion-button" data-bs-toggle="collapse" data-bs-target="#accordionTwo" aria-expanded="true" aria-controls="accordionTwo">
+                        <button type="button" class="accordion-button" data-bs-toggle="collapse" data-bs-target="#accordionTwo3" aria-expanded="true" aria-controls="accordionTwo">
                           <span id="accordionHeaderText">Select the following to get the list of active courses</span>
                         </button>
                       </h6>
-                      <div id="accordionTwo2" class="accordion-collapse collapse" aria-labelledby="headingTwo" data-bs-parent="#accordionExample">
+                      <div id="accordionTwo3" class="accordion-collapse collapse" aria-labelledby="headingTwo" data-bs-parent="#accordionExample">
                         <div class="accordion-body">
                             <div class="row justify-content-center">
                               <div class="col-md-4 mb-2">
@@ -391,5 +393,5 @@ var page = "{{__('adminstaticword.Question')}}",
     is_new = "{!! $is_new !!}",
     ajaxUpdateStatusUrl = "";
 </script>
-<script src='{{asset(theme."assets/page/marking-scheme.js?v=".RELEASE_VERSION)}}'></script>
+<script src='{{asset(theme."assets/page/marking-scheme-apply-course.js?v=".RELEASE_VERSION)}}'></script>
 @endsection
