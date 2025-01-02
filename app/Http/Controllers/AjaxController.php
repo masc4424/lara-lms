@@ -44,6 +44,7 @@ use App\UniversityProgramModel;
 use App\CommonModel;
 use App\AcademicStructureUserRoleModel;
 use App\Terms;
+use App\MstCourse;
 
 use App\Helpers\ImageHelper;
 
@@ -945,11 +946,17 @@ class AjaxController extends Controller
 
     public function getCourseTagging(Request $request)
     {
-        if(!$request->input('mst_course_id'))
+        if(!$request->input('course_id') || !$request->input('term_id'))
         {
             return true;
         }
-        $course_id = $request->input('course_id');
+
+        $mst_course_id = $request->input('course_id');
+        $term_id = $request->input('term_id');
+
+        $course_id = Course::where('mst_courses_id',$mst_course_id)
+                            ->where('term_id',$term_id)->first()->id;
+
         $this->data['row'] = $request->input('row');
 
         $this->data['course']=$course = Course::find($course_id);
@@ -969,7 +976,7 @@ class AjaxController extends Controller
 
         $this->data['first_lavel_option'] = array();
 
-       if(CourseTemplateModel::where('course_template_header_id', '=' ,$course->course_template_header_id)->where('parent_course_template_id',0)->count())
+       if(CourseTemplateModel::where('course_template_header_id', '=' ,$course->course_template_header_id)->where('parent_course_template_id',0)->count() && $request->input('term_id'))
        {
         $this->data['first_lavel_option'] = CourseStructureModel::where('course_id',$course_id)->where('course_template_id',$first_templates_row->course_template_id)->get();
        }

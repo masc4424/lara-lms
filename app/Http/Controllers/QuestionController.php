@@ -224,9 +224,9 @@ class QuestionController extends Controller
         
         $this->data['term_list'] = Terms::getClientTerms();
 
-        $this->data['courses'] = Course::getClientCourse();
+        //$this->data['courses'] = Course::getClientCourse();
 
-       // $this->data['courses'] = MstCourse::getClientCourse();
+        $this->data['courses'] = MstCourse::getClientCourse();
 
 
         $this->data['exam_name_list'] = ExaminationNameModel::getClientExaminationName();
