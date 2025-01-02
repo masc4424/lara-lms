@@ -9,24 +9,20 @@
 @section('stylesheets')
 <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/bs-stepper/bs-stepper.min.css")}}' />
 <style>
-        .background-image {
-            position: relative;
-            width: 100%;
-            height:775px;
-            background-image: url("{{url('images/certificates/1.png')}}");
-            background-size: cover;
-            border: 1px solid #ddd;
-        }
+  .background-image {
+    position: relative;
+    width: 100%; /* Or a specific width */
+    background-image: url("{{url('images/certificates/1.png')}}");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+  }
 
-        .draggable {
-            cursor: grab;
-            background-color: #007bff;
-            color: white;
-            padding: 5px 10px;
-            border-radius: 5px;
-            display: inline-block;
-        }
-    </style>
+  .draggable {
+    cursor: move;
+  }
+  
+</style>
 @endsection
 <!-- Page CSS -->
 @section('body')
@@ -95,29 +91,47 @@
   <div class="bs-stepper-content">
     <div class="row">
       <div class="col-sm-12">
+        @if(isset($preview))
+        <div class="card">
+          <div class="card-body mt-2">
+            <div class="background-image" id="dropArea">
+              {!! $preview !!}
+            </div>
+          </div>
+        </div>
+        @else
         <div class="card">
           <div class="card-header d-flex justify-content-between pb-0">
             <div class="card-title">
               Drag and place the components where you to see the below mentioned
             </div>
             <div class="submit-reset-button">
-              <button class="btn btn-label-primary btn-md waves-effect">Undo</button>
-              <button class="btn btn-primary btn-md waves-effect waves-light">Preview</button>
+              <form method="post" id="form-validation">
+                {{csrf_field()}}
+                <textarea name="preview" id="preview" class="d-none"></textarea>
+                <a class="btn btn-label-primary btn-md waves-effect" href="{{route('grading-certificate.certificates.set_parameters',2)}}">Undo</a>
+                <button class="btn btn-primary btn-md waves-effect waves-light" id="preview_submit" type="submit">Preview</button>
+              </form>
             </div>
           </div>
           <div class="card-body mt-2">
             <div class="row">
-              <div class="col-md-12 col-12 mb-md-0 mb-4">
-                <div class="draggable" draggable="true" id="variable1">Variable 1</div>
-                <div class="draggable" draggable="true" id="variable2">Variable 2</div>
+              <div class="col-md-3 col-12 mb-md-0 mb-4">
+                <div class="draggable" draggable="true" id="variable1">STUDENT-NAME</div>
+                <hr>
+                <div class="draggable" draggable="true" id="variable2">PROGRAM-TITLE</div>
+                <hr>
+                <div class="draggable" draggable="true" id="variable3">PROGRAM-DURATION</div>
+                <hr>
+                <div class="draggable" draggable="true" id="variable4">ISSUE-DATE</div>
               </div>
-              <div class="col-md-12 col-12 mb-md-0 mb-4">
-                <div class="background-image" id="dropArea">
-                </div>
+              <div class="col-md-9 col-12 mb-md-0 mb-4">
+                <div class="background-image" id="dropArea"></div>
               </div>
             </div>
           </div>
         </div>
+        @endif
       </div>
     </div>
   </div>
@@ -125,42 +139,120 @@
 @endsection
 @section('scripts')
 <script>
-    const dropArea = document.getElementById('dropArea');
-    const draggables = document.querySelectorAll('.draggable');
+  const dropArea = document.getElementById('dropArea');
+  const originalImage = new Image();
+  originalImage.src = '{{url("images/certificates/1.png")}}'; // Set your image URL
+  // Function to adjust the container height
+  function adjustBackgroundHeight() {
+      // Wait for the image to load
+      originalImage.onload = () => {
+          const aspectRatio = originalImage.height / originalImage.width; // Calculate aspect ratio
+          const containerWidth = dropArea.offsetWidth; // Get container width
+          const containerHeight = containerWidth * aspectRatio; // Calculate appropriate height
+          // Set the container height dynamically
+          dropArea.style.height = `${containerHeight}px`;
+          console.log(`Container adjusted to: ${containerWidth}px (W) x ${containerHeight}px (H)`);
+      };
+  }
+  // Adjust the background image height on window resize
+  window.addEventListener('resize', adjustBackgroundHeight);
 
-    // Handle drag start
-    draggables.forEach(draggable => {
-        draggable.addEventListener('dragstart', event => {
-            event.dataTransfer.setData('text/plain', event.target.id);
-        });
-    });
+  // Adjust on initial load
+  adjustBackgroundHeight();
 
-    // Handle drag over
-    dropArea.addEventListener('dragover', event => {
-        event.preventDefault(); // Allow drop
-    });
 
-    // Handle drop
-    dropArea.addEventListener('drop', event => {
-        event.preventDefault();
-        const variableId = event.dataTransfer.getData('text/plain');
-        const draggedElement = document.getElementById(variableId);
+  const draggables = document.querySelectorAll('.draggable');
 
-        // Calculate the drop position relative to the background image
-        const rect = dropArea.getBoundingClientRect();
-        const x = event.clientX - rect.left;
-        const y = event.clientY - rect.top;
+  // Handle drag start
+  draggables.forEach(draggable => {
+      draggable.addEventListener('dragstart', event => {
+        event.dataTransfer.setData('text/plain', event.target.id);
+      });
+  });
 
-        // Place the element at the dropped position
-        draggedElement.style.position = 'absolute';
-        draggedElement.style.left = `${x}px`;
-        draggedElement.style.top = `${y}px`;
+  // Handle drag over
+  dropArea.addEventListener('dragover', event => {
+      event.preventDefault(); // Allow drop
+  });
 
-        // Append the element to the drop area
-        dropArea.appendChild(draggedElement);
+  var draggedElement;
+  // Store the position of the element during the drag
+  let positionX = 0;
+  let positionY = 0;
+  const step = 10; // Move by 10 pixels per key press
 
-        // Log the position (optional)
-        console.log(`Dropped ${variableId} at X: ${x}, Y: ${y}`);
-    });
+  // Handle drop
+  dropArea.addEventListener('drop', event => {
+    event.preventDefault();
+
+    const variableId = event.dataTransfer.getData('text/plain');
+    
+    draggedElement = document.getElementById(variableId);
+    draggedElement.style.color = '#ffffff';
+    draggedElement.style.fontSize = '21px'
+
+    // Get the rendered dimensions of the dropArea (container)
+    const rect = dropArea.getBoundingClientRect();
+
+    // Get the drop position relative to the container
+    const x = event.clientX - rect.left;
+    const y = event.clientY - rect.top;
+
+    // Calculate the position as a percentage of the container
+    const xPercent = (x / rect.width) * 100;
+    const yPercent = (y / rect.height) * 100;
+
+    // Map percentages to original image dimensions
+    const xOnOriginal = (xPercent / 100) * originalImage.width;
+    const yOnOriginal = (yPercent / 100) * originalImage.height;
+
+    positionX = xOnOriginal;
+    positionY = yOnOriginal;
+
+    // Log the exact positions on the original image
+    console.log(`Dropped ${variableId} at X: ${xOnOriginal}px, Y: ${yOnOriginal}px on the original image.`);
+
+    //Allow to move via keyboard
+    draggedElement.setAttribute('data-dropped','true');
+    // Position the element within the drop area
+    draggedElement.style.position = 'absolute';
+    draggedElement.style.left = `${xPercent}%`;
+    draggedElement.style.top = `${yPercent}%`;
+    dropArea.appendChild(draggedElement);
+  });
+
+  // Allow the element to be dragged by the keyboard after being dropped
+  document.addEventListener('keydown', (event) => {
+    if (draggedElement.getAttribute('data-dropped') === 'true') {
+      if (event.key === 'ArrowLeft') {
+        positionX -= step; // Move left
+        xPercent = (positionX / originalImage.width) * 100;
+        draggedElement.style.left = `${xPercent}%`;
+      }
+      if (event.key === 'ArrowRight') {
+        positionX += step; // Move right
+        xPercent = (positionX / originalImage.width) * 100;
+        draggedElement.style.left = `${xPercent}%`;
+      }
+      if (event.key === 'ArrowUp') {
+        positionY -= step; // Move up (optional)
+        yPercent = (positionY / originalImage.height) * 100;
+        draggedElement.style.top = `${yPercent}%`;
+      }
+      if (event.key === 'ArrowDown') {
+        positionY += step; // Move down (optional)
+        yPercent = (positionY / originalImage.height) * 100;
+        draggedElement.style.top = `${yPercent}%`;
+      }
+    }
+  });
+
+  $('#preview_submit').on('click', function(event) {
+    event.preventDefault();
+    const myTextarea = document.getElementById('preview');
+    console.log(dropArea.innerHTML);
+    myTextarea.value = dropArea.innerHTML;
+    $('#form-validation').submit();
+  })
 </script>
 @endsection
