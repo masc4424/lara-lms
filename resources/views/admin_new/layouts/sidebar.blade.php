@@ -637,8 +637,9 @@
       <div data-i18n="{{ __('adminstaticword.Result') }}">{{ __('adminstaticword.Result') }} </div>
     </a>
     <ul class="menu-sub">
+
         <li class="menu-item {{ Nav::hasSegment('marking-scheme') }}">
-          <a href="{{route('grading-certificate.marking-scheme.index')}}" class="menu-link">
+          <a href="{{route('grading-certificate.marking-scheme')}}" class="menu-link">
             <i class="menu-icon tf-icons ti ti-stack-2"></i>
             <div data-i18n="Marking Scheme">Marking Scheme</div>
           </a>
@@ -651,10 +652,23 @@
           </a>
         </li>
 
+        <li class="menu-item {{ Nav::isRoute('grading-certificate.certificates.index') }}">
+          <a href="{{route('grading-certificate.certificates.index')}}" class="menu-link">
+            <i class="menu-icon tf-icons ti ti-stack-2"></i>
+            <div data-i18n="{{ __('adminstaticword.certificates') }}">{{ __('adminstaticword.certificates') }}</div>
+          </a>
+        </li>
+
         <li class="menu-item {{ Nav::hasSegment('grading-scheme', 2, 'active open') }}">
-          <a href="{{route('grading-certificate.grading-scheme.index')}}" class="menu-link">
+            <a href="{{route('grading-certificate.grading-scheme.index')}}" class="menu-link">
             <i class="menu-icon tf-icons ti ti-stack-2"></i>
             <div data-i18n="{{ __('adminstaticword.Grading_Scheme') }}">{{ __('adminstaticword.Grading_Scheme') }}</div>
+            </a>
+        </li>
+        <li class="menu-item {{ Nav::hasSegment(['marksheet'], 1) }}">
+          <a href="{{route('grading-certificate.marksheet.index')}}" class="menu-link">
+            <i class="menu-icon tf-icons ti ti-stack-2"></i>
+            <div data-i18n="Marking Scheme">Marksheet</div>
           </a>
         </li>
     </ul>

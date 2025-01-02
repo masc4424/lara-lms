@@ -1154,6 +1154,12 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
             
             Route::any('/assign-students','CourseController@assignStudentCourse')->name('course.assignStudentCourse');
 
+            Route::prefix('marking_scheme')->group(function (){
+                Route::any('/{id}','CourseMarkingSchemeController@marking_scheme')->name('course.marking_scheme');
+                
+            });
+
+
 
         });
 
@@ -1841,17 +1847,40 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
 
 
     Route::prefix('grading-certificate')->group(function () {
+
         Route::prefix('marking-scheme')->group(function () {
-            Route::any('/index', 'MarkingSchemeController@inbox')->name('grading-certificate.marking-scheme.index');
+            Route::any('/', 'MarkingSchemeController@index')->name('grading-certificate.marking-scheme');
+            Route::any('/create', 'MarkingSchemeController@create')->name('grading-certificate.marking-scheme.create');
+            Route::any('/apply_course', 'MarkingSchemeController@course_apply')->name('grading-certificate.marking-scheme.course_apply');
+            Route::any('/new_course', 'MarkingSchemeController@new_course')->name('grading-certificate.marking-scheme.new_course');
+            Route::any('/assign_course', 'MarkingSchemeController@assign_course')->name('grading-certificate.marking-scheme.assign_course');
+            Route::any('/remove_course', 'MarkingSchemeController@remove_course')->name('grading-certificate.marking-scheme.course_remove');
+            Route::any('/delete_scheme', 'MarkingSchemeController@delete_scheme')->name('grading-certificate.marking-scheme.delete_scheme');
         });
 
         Route::prefix('gradebook')->group(function () {
             Route::any('/', 'GradeBookController@index')->name('grading-certificate.gradebook.index');
         });
 
+        Route::prefix('certificates')->group(function () {
+          Route::any('/', 'CertificatesController@index')->name('grading-certificate.certificates.index');
+
+          Route::any('/template/{template_id}/settings', 'CertificatesController@settings')->name('grading-certificate.certificates.settings');
+          Route::any('/template/{template_id}/set-paramters', 'CertificatesController@set_parameters')->name('grading-certificate.certificates.set_parameters');
+      });
+
         Route::prefix('grading-scheme')->group(function () {
           Route::any('/', 'GradingSchemeController@index')->name('grading-certificate.grading-scheme.index');
           Route::any('/edit', 'GradingSchemeController@edit')->name('grading-certificate.grading-scheme.edit');
+        });
+
+        Route::prefix('marksheet')->group(function () {
+            Route::any('/', 'MarksheetController@index')->name('grading-certificate.marksheet.index');
+            Route::any('/new_marksheet', 'MarksheetController@new_marksheet')->name('grading-certificate.marksheet.new_marksheet');
+            Route::any('/student_list_new_marksheet', 'MarksheetController@student_list_new_marksheet')->name('grading-certificate.marksheet.student_list_for_marksheet');
+            Route::any('/student_marksheet_profile', 'MarksheetController@student_marksheet_profile')->name('grading-certificate.marksheet.student_marksheet_profile');
+
+            Route::any('/grade_details/{id}', 'MarksheetController@grade_details')->name('grading-certificate.marksheet.grade_details');
         });
 
     });
