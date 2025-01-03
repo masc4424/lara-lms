@@ -21,7 +21,7 @@ class CertificatesController extends Controller
   {
     $this->data = [];
     if($request->isMethod('post')) {
-      $preview = str_replace("STUDENT-NAME","Kaustav Bhattacharya",$request->preview);
+      $preview = str_replace("STUDENT-NAME","Kaustav Sengupta Chowdhury Bhattacharya",$request->preview);
       $preview = str_replace("ISSUE-DATE","01.01.2025",$preview);
       $this->data['preview'] = $preview;
     }

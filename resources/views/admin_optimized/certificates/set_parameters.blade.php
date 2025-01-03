@@ -20,6 +20,14 @@
 
   .draggable {
     cursor: move;
+    border: 2px dashed #dbdade;
+    text-align: center;
+    resize: both;
+    padding:5px;
+    margin-bottom:5px;
+  }
+  .draggable-content {
+    text-align:center;
   }
   
 </style>
@@ -117,13 +125,51 @@
           <div class="card-body mt-2">
             <div class="row">
               <div class="col-md-3 col-12 mb-md-0 mb-4">
-                <div class="draggable" draggable="true" id="variable1">STUDENT-NAME</div>
+                <h5>Certificate Parameters</h5>
                 <hr>
-                <div class="draggable" draggable="true" id="variable2">PROGRAM-TITLE</div>
-                <hr>
+                <div class="draggable" draggable="true" id="variable1"><div class="draggable-content">STUDENT-NAME</div></div>
+                <div class="draggable" draggable="true" id="variable2"><div class="draggable-content">PROGRAM-TITLE</div></div>
                 <div class="draggable" draggable="true" id="variable3">PROGRAM-DURATION</div>
-                <hr>
                 <div class="draggable" draggable="true" id="variable4">ISSUE-DATE</div>
+                <h5 class="mt-3">Parameters Settings</h5>
+                <hr>
+                <div class="input-group mb-3">
+                  <span class="input-group-text" id="basic-addon11">Length:</span>
+                  <input type="number" class="form-control" id="increaseSize" step="1" min="0">
+                  <span class="input-group-text" id="basic-addon11">px</span>
+                </div>
+                <div class="d-flex">
+                  <div class="col-md mb-md-0 mb-2">
+                    <div class="form-check custom-option custom-option-image custom-option-image-radio">
+                      <label class="form-check-label custom-option-content text-center" for="customRadioImg1">
+                        <span class="custom-option-body">
+                          Left
+                        </span>
+                      </label>
+                      <input name="customRadioImage" class="form-check-input" type="radio" value="left" id="customRadioImg1">
+                    </div>
+                  </div>
+                  <div class="col-md mb-md-0 mb-2">
+                    <div class="form-check custom-option custom-option-image custom-option-image-radio">
+                      <label class="form-check-label custom-option-content text-center" for="customRadioImg2">
+                        <span class="custom-option-body">
+                          Center
+                        </span>
+                      </label>
+                      <input name="customRadioImage" class="form-check-input" type="radio" value="center" id="customRadioImg2" checked="">
+                    </div>
+                  </div>
+                  <div class="col-md">
+                    <div class="form-check custom-option custom-option-image custom-option-image-radio checked">
+                      <label class="form-check-label custom-option-content text-center" for="customRadioImg3">
+                        <span class="custom-option-body">
+                          Right
+                        </span>
+                      </label>
+                      <input name="customRadioImage" class="form-check-input" type="radio" value="right" id="customRadioImg3">
+                    </div>
+                  </div>
+                </div>
               </div>
               <div class="col-md-9 col-12 mb-md-0 mb-4">
                 <div class="background-image" id="dropArea"></div>
@@ -138,121 +184,17 @@
 </div>
 @endsection
 @section('scripts')
+<script src='{{asset(theme."assets/page/certificates_draggable.js?v=1.0")}}'></script>
 <script>
-  const dropArea = document.getElementById('dropArea');
-  const originalImage = new Image();
-  originalImage.src = '{{url("images/certificates/1.png")}}'; // Set your image URL
-  // Function to adjust the container height
-  function adjustBackgroundHeight() {
-      // Wait for the image to load
-      originalImage.onload = () => {
-          const aspectRatio = originalImage.height / originalImage.width; // Calculate aspect ratio
-          const containerWidth = dropArea.offsetWidth; // Get container width
-          const containerHeight = containerWidth * aspectRatio; // Calculate appropriate height
-          // Set the container height dynamically
-          dropArea.style.height = `${containerHeight}px`;
-          console.log(`Container adjusted to: ${containerWidth}px (W) x ${containerHeight}px (H)`);
-      };
-  }
-  // Adjust the background image height on window resize
-  window.addEventListener('resize', adjustBackgroundHeight);
-
-  // Adjust on initial load
-  adjustBackgroundHeight();
-
-
-  const draggables = document.querySelectorAll('.draggable');
-
-  // Handle drag start
-  draggables.forEach(draggable => {
-      draggable.addEventListener('dragstart', event => {
-        event.dataTransfer.setData('text/plain', event.target.id);
-      });
-  });
-
-  // Handle drag over
-  dropArea.addEventListener('dragover', event => {
-      event.preventDefault(); // Allow drop
-  });
-
-  var draggedElement;
-  // Store the position of the element during the drag
-  let positionX = 0;
-  let positionY = 0;
-  const step = 10; // Move by 10 pixels per key press
-
-  // Handle drop
-  dropArea.addEventListener('drop', event => {
-    event.preventDefault();
-
-    const variableId = event.dataTransfer.getData('text/plain');
-    
-    draggedElement = document.getElementById(variableId);
-    draggedElement.style.color = '#ffffff';
-    draggedElement.style.fontSize = '21px'
-
-    // Get the rendered dimensions of the dropArea (container)
-    const rect = dropArea.getBoundingClientRect();
-
-    // Get the drop position relative to the container
-    const x = event.clientX - rect.left;
-    const y = event.clientY - rect.top;
-
-    // Calculate the position as a percentage of the container
-    const xPercent = (x / rect.width) * 100;
-    const yPercent = (y / rect.height) * 100;
-
-    // Map percentages to original image dimensions
-    const xOnOriginal = (xPercent / 100) * originalImage.width;
-    const yOnOriginal = (yPercent / 100) * originalImage.height;
-
-    positionX = xOnOriginal;
-    positionY = yOnOriginal;
-
-    // Log the exact positions on the original image
-    console.log(`Dropped ${variableId} at X: ${xOnOriginal}px, Y: ${yOnOriginal}px on the original image.`);
-
-    //Allow to move via keyboard
-    draggedElement.setAttribute('data-dropped','true');
-    // Position the element within the drop area
-    draggedElement.style.position = 'absolute';
-    draggedElement.style.left = `${xPercent}%`;
-    draggedElement.style.top = `${yPercent}%`;
-    dropArea.appendChild(draggedElement);
-  });
-
-  // Allow the element to be dragged by the keyboard after being dropped
-  document.addEventListener('keydown', (event) => {
-    if (draggedElement.getAttribute('data-dropped') === 'true') {
-      if (event.key === 'ArrowLeft') {
-        positionX -= step; // Move left
-        xPercent = (positionX / originalImage.width) * 100;
-        draggedElement.style.left = `${xPercent}%`;
-      }
-      if (event.key === 'ArrowRight') {
-        positionX += step; // Move right
-        xPercent = (positionX / originalImage.width) * 100;
-        draggedElement.style.left = `${xPercent}%`;
-      }
-      if (event.key === 'ArrowUp') {
-        positionY -= step; // Move up (optional)
-        yPercent = (positionY / originalImage.height) * 100;
-        draggedElement.style.top = `${yPercent}%`;
-      }
-      if (event.key === 'ArrowDown') {
-        positionY += step; // Move down (optional)
-        yPercent = (positionY / originalImage.height) * 100;
-        draggedElement.style.top = `${yPercent}%`;
-      }
-    }
-  });
-
-  $('#preview_submit').on('click', function(event) {
-    event.preventDefault();
-    const myTextarea = document.getElementById('preview');
-    console.log(dropArea.innerHTML);
-    myTextarea.value = dropArea.innerHTML;
-    $('#form-validation').submit();
-  })
+  // Initialize the DragDropHandler class
+const dragDrop = new DragDropHandler(
+  'dropArea', 
+  'undoButton', 
+  '{{url("images/certificates/1.png")}}', 
+  'increaseSize', 
+  'customRadioImage',
+  'preview_submit'
+)
 </script>
+<!-- <script src='{{asset(theme."assets/page/certificates_draggable.js?v=".RELEASE_VERSION)}}'></script> -->
 @endsection
