@@ -946,16 +946,20 @@ class AjaxController extends Controller
 
     public function getCourseTagging(Request $request)
     {
-        if(!$request->input('course_id') || !$request->input('term_id'))
+        if(!$request->input('course_id') )
         {
             return true;
         }
 
         $mst_course_id = $request->input('course_id');
-        $term_id = $request->input('term_id');
 
-        $course_id = Course::where('mst_courses_id',$mst_course_id)
-                            ->where('term_id',$term_id)->first()->id;
+        if(!$request->input('course_id') || !$request->input('term_id'))
+        {
+            $term_id = $request->input('term_id');
+
+            $course_id = Course::where('mst_courses_id',$mst_course_id)
+                                ->where('term_id',$term_id)->first()->id;
+        }
 
         $this->data['row'] = $request->input('row');
 
