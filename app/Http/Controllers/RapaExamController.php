@@ -23,6 +23,7 @@ use App\SubjectModel;
 use App\TopicModel;
 use App\QuestionDifficultyModel;
 use App\QuestionTypeModel;
+use App\MstCourse;
 
 use App\QuestionModel;
 use App\QuestionOptionModel;
@@ -2124,13 +2125,16 @@ class RapaExamController extends Controller
 				  });
 				}
 				$questions = $questions->Join('adm_tran_question_tagging as tqt','tqt.question_id','adm_tran_question.question_id');
+        $questions = $questions->leftJoin('courses as c','c.id','tqt.courses_id');
+
 				$examination_configuration_id = $examination_configuration_details->examination_configuration_id;
 				if($examination_configuration_details->course_id)
 				{
 				  $questions = $questions->Join('adm_mst_examination_configuration_details as ecd',function($join) use($examination_configuration_details_id){
                                         $join->on('ecd.course_id','tqt.courses_id')
                                         ->where('ecd.examination_configuration_details_id',$examination_configuration_details_id);
-                                      });
+                                      })
+                                      ->join('courses as c', 'c.id', '=', 'ecd.course_id');
 				}
 				$questions = $questions->leftJoin('adm_mst_question_type as qutype','qutype.question_type_id','adm_tran_question.question_type_id');
 				$questions = $questions->leftJoin('adm_tran_examination_question as eq',function($join) use ($examination_id){
@@ -2152,7 +2156,7 @@ class RapaExamController extends Controller
 				}
 				if($request->input('course_id'))
 				{
-				  $questions = $questions->where('tqt.courses_id',$request->input('course_id'));
+				  $questions = $questions->where('c.mst_courses_id',$request->input('course_id'));
 				}
 				if($request->input('examination_name_id'))
 				{
@@ -2235,6 +2239,7 @@ class RapaExamController extends Controller
   			  });
   			}
 			  $questions = $questions->Join('adm_tran_question_tagging as tqt','tqt.question_id','adm_tran_question.question_id');
+        $questions = $questions->leftJoin('courses as c','c.id','tqt.courses_id');
 
 			  $examination_configuration_id = $examination_configuration_details->examination_configuration_id;
 			  $questions = $questions->leftJoin('adm_mst_question_type as qutype','qutype.question_type_id','adm_tran_question.question_type_id');
@@ -2249,7 +2254,7 @@ class RapaExamController extends Controller
   			}
   			if($request->input('course_id'))
   			{
-  			  $questions = $questions->where('tqt.courses_id',$request->input('course_id'));
+				  $questions = $questions->where('c.mst_courses_id',$request->input('course_id'));
   			}
   			if($request->input('question_type_id'))
   			{
@@ -2389,7 +2394,8 @@ class RapaExamController extends Controller
     }
     $this->data['question_type_option'] = QuestionTypeModel::getSelectOption();
     $this->data['question_difficulty_option'] = QuestionDifficultyModel::getSelectOptionQBank();
-    $this->data['course_list'] = Course::getInfo();
+    // $this->data['course_list'] = Course::getInfo();
+    $this->data['course_list'] = MstCourse::getClientCourse();
     $this->data['library_list']=LibraryModel::getSelectOption();
 
     $this->data['examinations_list'] = ExaminationNameModel::getClientExaminationNameActive();

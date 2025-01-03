@@ -124,6 +124,9 @@
               <select id="course_id" name="course_id" class="form-select hierarch_tagging select2" data-allow-clear="true" data-placeholder="All Courses" data-row="1"  next-url="{{route('ajax.getCourseTagging')}}" style="width:100%">
                 <option value="">Course</option>
 
+                @foreach($courses as $value)
+                  <option value="{{$value->mst_courses_id}}">{{$value->title}}</option>
+                @endforeach
               </select>
             </div>
 

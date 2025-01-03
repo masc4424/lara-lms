@@ -107,7 +107,7 @@ class QuestionController extends Controller
         
           if($request->course_id)
           {
-            $questions =$questions->where('tqt.courses_id',$request->course_id);
+            $questions =$questions->where('c.mst_courses_id',$request->course_id);
           }
           /*question label checking*/
           if($request->input('label0'))
@@ -227,7 +227,7 @@ class QuestionController extends Controller
         //$this->data['courses'] = Course::getClientCourse();
 
         $this->data['courses'] = MstCourse::getClientCourse();
-
+        // dd($this->data['courses']);
 
         $this->data['exam_name_list'] = ExaminationNameModel::getClientExaminationName();
 
