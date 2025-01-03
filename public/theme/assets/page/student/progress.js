@@ -17,6 +17,7 @@ $(function () {
         $('.modal[data-id="commonModal"] .modal-title').html(title);
         $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled',true);
         $('.modal[data-id="commonModal"] .modal-body').html(modal_ajax_loader);
+        $('.modal[data-id="commonModal"] .modal-footer').hide();
         $('.modal[data-id="commonModal"]').modal('show');
       },
       success:function(data){
@@ -27,6 +28,7 @@ $(function () {
           $('.modal[data-id="commonModal"] form').attr('action',data.action)
           $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled',false);
           $('.modal[data-id="commonModal"] .modal-body').html(data.html);
+          $('.modal[data-id="commonModal"] .modal-footer').hide();
           $('.modal[data-id="commonModal"]').modal('show');
           loadDateTimePicker();
         }

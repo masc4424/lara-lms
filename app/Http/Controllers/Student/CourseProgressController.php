@@ -41,7 +41,7 @@ class CourseProgressController extends Controller
     return view(view_student.'.course.form', $this->data);
   }
 
-  public function view_question(Request $request, $id = null)
+  public function view_question(Request $request, $id)
   {
     $formHtml = view(view_student.'.course.tabs.view_question')->render();
     return \Response::json(['html'=>$formHtml, 'action'=>route('student.course.view_question', ['id', $id])]);
