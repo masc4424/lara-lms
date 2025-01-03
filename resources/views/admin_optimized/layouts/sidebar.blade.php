@@ -636,49 +636,49 @@
 
   <!-- Certificate and grading  -->
   @if(permissionCheck(['under_development','All Permission']))
-      <li class="menu-item {{ Nav::hasSegment(['grading-certificate','certificate','marking-scheme','gradebook'], 1, 'active open') }}">
-        <a href="javascript:void(0);" class="menu-link menu-toggle">
+    <li class="menu-item {{ Nav::hasSegment(['grading-certificate'], 1, 'active open') }}">
+      <a href="javascript:void(0);" class="menu-link menu-toggle">
           <i class="menu-icon tf-icons ti ti-calendar-stats"></i>
           <div data-i18n="{{ __('adminstaticword.Result') }}">{{ __('adminstaticword.Result') }} </div>
-        </a>
-        <ul class="menu-sub">
-
-          <li class="menu-item {{ Nav::hasSegment('marking-scheme') }}">
-            <a href="{{route('grading-certificate.marking-scheme')}}" class="menu-link">
-              <i class="menu-icon tf-icons ti ti-stack-2"></i>
-              <div data-i18n="Marking Scheme">Marking Scheme</div>
-            </a>
+      </a>
+      <ul class="menu-sub">
+          <li class="menu-item {{ Nav::hasSegment(['marking-scheme'], 2) }}">
+              <a href="{{route('grading-certificate.marking-scheme')}}" class="menu-link">
+                  <i class="menu-icon tf-icons ti ti-stack-2"></i>
+                  <div data-i18n="Marking Scheme">Marking Scheme</div>
+              </a>
           </li>
 
-          <li class="menu-item {{ Nav::hasSegment('gradebook') }}">
-            <a href="{{route('grading-certificate.gradebook.index')}}" class="menu-link">
-              <i class="menu-icon tf-icons ti ti-stack-2"></i>
-              <div data-i18n="{{ __('adminstaticword.gradebook') }}">{{ __('adminstaticword.gradebook') }}</div>
-            </a>
+          <li class="menu-item {{ Nav::hasSegment(['gradebook'], 2) }}">
+              <a href="{{route('grading-certificate.gradebook.index')}}" class="menu-link">
+                  <i class="menu-icon tf-icons ti ti-stack-2"></i>
+                  <div data-i18n="{{ __('adminstaticword.gradebook') }}">{{ __('adminstaticword.gradebook') }}</div>
+              </a>
           </li>
 
-            <li class="menu-item {{ Nav::isRoute('grading-certificate.certificates.index') }}">
+          <li class="menu-item {{ Nav::hasSegment(['certificates'], 2) }}">
               <a href="{{route('grading-certificate.certificates.index')}}" class="menu-link">
-                <i class="menu-icon tf-icons ti ti-stack-2"></i>
-                <div data-i18n="{{ __('adminstaticword.certificates') }}">{{ __('adminstaticword.certificates') }}</div>
+                  <i class="menu-icon tf-icons ti ti-stack-2"></i>
+                  <div data-i18n="{{ __('adminstaticword.certificates') }}">{{ __('adminstaticword.certificates') }}</div>
               </a>
-            </li>
+          </li>
 
-            <li class="menu-item {{ Nav::hasSegment('grading-scheme', 2, 'active open') }}">
-                <a href="{{route('grading-certificate.grading-scheme.index')}}" class="menu-link">
-                <i class="menu-icon tf-icons ti ti-stack-2"></i>
-                <div data-i18n="{{ __('adminstaticword.Grading_Scheme') }}">{{ __('adminstaticword.Grading_Scheme') }}</div>
-                </a>
-            </li>
-            <li class="menu-item {{ Nav::hasSegment(['marksheet'], 1) }}">
-              <a href="{{route('grading-certificate.marksheet.index')}}" class="menu-link">
-                <i class="menu-icon tf-icons ti ti-stack-2"></i>
-                <div data-i18n="Marking Scheme">Marksheet</div>
+          <li class="menu-item {{ Nav::hasSegment(['grading-scheme'], 2) }}">
+              <a href="{{route('grading-certificate.grading-scheme.index')}}" class="menu-link">
+                  <i class="menu-icon tf-icons ti ti-stack-2"></i>
+                  <div data-i18n="{{ __('adminstaticword.Grading_Scheme') }}">{{ __('adminstaticword.Grading_Scheme') }}</div>
               </a>
-            </li>
-        </ul>
-      </li>
-    @endif
+          </li>
+
+          <li class="menu-item {{ Nav::hasSegment(['marksheet'], 2) }}">
+              <a href="{{route('grading-certificate.marksheet.index')}}" class="menu-link">
+                  <i class="menu-icon tf-icons ti ti-stack-2"></i>
+                  <div data-i18n="Marking Scheme">Marksheet</div>
+              </a>
+          </li>
+      </ul>
+    </li>
+  @endif
 
   <!-- Announcement -->
   @if(permissionCheck(['announcement_list','All Permission']))
