@@ -112,11 +112,13 @@ class DragDropHandler {
         this.draggedElement.style.left = `${xPercent}%`;
       }
       if (event.key === 'ArrowUp') {
+        event.preventDefault(); // Stop website scrolling
         this.positionY -= this.step;
         yPercent = (this.positionY / this.originalImage.height) * 100;
         this.draggedElement.style.top = `${yPercent}%`;
       }
       if (event.key === 'ArrowDown') {
+        event.preventDefault(); // Stop website scrolling
         this.positionY += this.step;
         yPercent = (this.positionY / this.originalImage.height) * 100;
         this.draggedElement.style.top = `${yPercent}%`;

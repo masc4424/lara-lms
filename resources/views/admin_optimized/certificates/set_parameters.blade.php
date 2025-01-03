@@ -102,15 +102,6 @@
   <div class="bs-stepper-content">
     <div class="row">
       <div class="col-sm-12">
-        @if(isset($preview))
-        <div class="card">
-          <div class="card-body mt-2">
-            <div class="background-image preview-screen" id="dropArea">
-              {!! $preview !!}
-            </div>
-          </div>
-        </div>
-        @else
         <div class="card">
           <div class="card-header d-flex justify-content-between pb-0">
             <div class="card-title">
@@ -132,14 +123,14 @@
                 <hr>
                 <div class="draggable" draggable="true" id="variable1"><div class="draggable-content">STUDENT-NAME</div></div>
                 <div class="draggable" draggable="true" id="variable2"><div class="draggable-content">PROGRAM-TITLE</div></div>
-                <div class="draggable" draggable="true" id="variable3">PROGRAM-DURATION</div>
-                <div class="draggable" draggable="true" id="variable4">ISSUE-DATE</div>
+                <div class="draggable" draggable="true" id="variable3"><div class="draggable-content">PROGRAM-DURATION</div></div>
+                <div class="draggable" draggable="true" id="variable4"><div class="draggable-content">ISSUE-DATE</div></div>
                 <h5 class="mt-3">Parameters Settings</h5>
                 <hr>
                 <div class="input-group mb-3">
                   <span class="input-group-text" id="basic-addon11">Length:</span>
                   <input type="number" class="form-control" id="increaseSize" step="1" min="0">
-                  <span class="input-group-text" id="basic-addon11">px</span>
+                  <span class="input-group-text" id="basic-addon11">%</span>
                 </div>
                 <div class="d-flex">
                   <div class="col-md mb-md-0 mb-2">
@@ -180,7 +171,6 @@
             </div>
           </div>
         </div>
-        @endif
       </div>
     </div>
   </div>

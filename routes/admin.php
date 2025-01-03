@@ -1867,6 +1867,7 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
 
           Route::any('/template/{template_id}/settings', 'CertificatesController@settings')->name('grading-certificate.certificates.settings');
           Route::any('/template/{template_id}/set-paramters', 'CertificatesController@set_parameters')->name('grading-certificate.certificates.set_parameters');
+          Route::any('/template/{template_id}/preview', 'CertificatesController@preview')->name('grading-certificate.certificates.preview');
       });
 
         Route::prefix('grading-scheme')->group(function () {
