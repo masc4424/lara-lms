@@ -128,8 +128,12 @@ class DragDropHandler {
 
   // Handle the change of size (increased size)
   handleSizeChange() {
-    var w = Number(this.increasedSize.value);
-    this.draggedElement.style.width = `${this.width + w}%`;
+    if(!this.draggedElement) {
+      toastr.error('Please drag a parameter first');
+    } else {
+      var w = Number(this.increasedSize.value);
+      this.draggedElement.style.width = `${this.width + w}%`;
+    }
   }
 
   // Setup radio button change event listener
@@ -137,8 +141,12 @@ class DragDropHandler {
     const radioButtons = document.querySelectorAll(`input[name="${this.radioButtonName}"]`);
     radioButtons.forEach(radio => {
       radio.addEventListener('change', event => {
-        const selectedValue = event.target.value;
-        this.draggedElement.querySelector('.draggable-content').style.textAlign = selectedValue;
+        if(!this.draggedElement) {
+          toastr.error('Please drag a parameter first');
+        } else {
+          const selectedValue = event.target.value;
+          this.draggedElement.querySelector('.draggable-content').style.textAlign = selectedValue;
+        }
       });
     });
   }

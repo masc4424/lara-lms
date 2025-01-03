@@ -8,6 +8,7 @@
 <!-- Page CSS -->
 @section('stylesheets')
 <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/bs-stepper/bs-stepper.min.css")}}' />
+<link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/toastr/toastr.min.css")}}' />
 <style>
   .background-image {
     position: relative;
@@ -125,6 +126,8 @@
                 <div class="draggable" draggable="true" id="variable2"><div class="draggable-content">PROGRAM-TITLE</div></div>
                 <div class="draggable" draggable="true" id="variable3"><div class="draggable-content">PROGRAM-DURATION</div></div>
                 <div class="draggable" draggable="true" id="variable4"><div class="draggable-content">ISSUE-DATE</div></div>
+                <div class="draggable" draggable="true" id="variable5"><div class="draggable-content">CERTIFICATE-ID</div></div>
+                <div class="draggable" draggable="true" id="variable6"><div class="draggable-content">VERIFICATION-URL</div></div>
                 <h5 class="mt-3">Parameters Settings</h5>
                 <hr>
                 <div class="input-group mb-3">
@@ -175,6 +178,9 @@
     </div>
   </div>
 </div>
+@endsection
+@section('scriptsLib')
+<script src='{{asset(theme."assets/vendor/libs/toastr/toastr.min.js")}}'></script>
 @endsection
 @section('scripts')
 <script src='{{asset(theme."assets/page/certificates_draggable.js?v=1.0")}}'></script>
