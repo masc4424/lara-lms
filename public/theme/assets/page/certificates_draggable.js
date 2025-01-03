@@ -1,7 +1,11 @@
+/**
+ * DragDropHandler
+ * Author : Avik Basak (Senior Software Engineer)
+ */
+
 class DragDropHandler {
-  constructor(dropAreaId, undoButtonId, originalImageUrl, increasedSizeId, radioButtonName, previewSubmitId) {
+  constructor(dropAreaId, originalImageUrl, increasedSizeId, radioButtonName, previewSubmitId) {
     this.dropArea = document.getElementById(dropAreaId);
-    this.undoButton = document.getElementById(undoButtonId);
     this.originalImage = new Image();
     this.originalImage.src = originalImageUrl;
     this.increasedSize = document.getElementById(increasedSizeId);

@@ -26,6 +26,9 @@
     padding:5px;
     margin-bottom:5px;
   }
+  .preview-screen .draggable {
+    border:none !important;
+  } 
   .draggable-content {
     text-align:center;
   }
@@ -102,7 +105,7 @@
         @if(isset($preview))
         <div class="card">
           <div class="card-body mt-2">
-            <div class="background-image" id="dropArea">
+            <div class="background-image preview-screen" id="dropArea">
               {!! $preview !!}
             </div>
           </div>
@@ -188,8 +191,7 @@
 <script>
   // Initialize the DragDropHandler class
 const dragDrop = new DragDropHandler(
-  'dropArea', 
-  'undoButton', 
+  'dropArea',
   '{{url("images/certificates/1.png")}}', 
   'increaseSize', 
   'customRadioImage',
