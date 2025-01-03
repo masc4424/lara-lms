@@ -133,7 +133,7 @@
     </h6>
     <div id="accordionTwo" class="accordion-collapse" aria-labelledby="headingTwo" data-bs-parent="#accordionExample">
       <div class="accordion-body">
-        <a href="javascript:void(0);" class="form-open" data-action="{{route('student.course.view_question')}}" data-title="view question"><i class="ti ti-info-circle"></i></a> Tap the score badge to view question.
+        <a href="javascript:void(0);" class="form-open" data-action="{{route('student.course.view_question', ['id' => 1])}}" data-title="view question"><i class="ti ti-info-circle"></i></a> Tap the score badge to view question.
         <div>
           <p class="fw-bold">1. Basic Physics Numericals (0/56)</p>
           <small class="text-muted mt-2">SCORES</small>
