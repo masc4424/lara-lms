@@ -116,6 +116,11 @@ Route::middleware(['is_active', 'auth'])->group(function () {
 
 	});
 
+  // ============== Marksheet =================
+  Route::prefix('marksheet')->group(function () {
+    Route::get('/','MarksheetController@index')->name('student.marksheet');
+    Route::get('/view/{id}','MarksheetController@view')->name('student.marksheet.view');
+  });
 });
 
 
