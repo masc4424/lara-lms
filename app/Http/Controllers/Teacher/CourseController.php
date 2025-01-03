@@ -1712,7 +1712,7 @@ class CourseController extends Controller
       $this->data['title'] = __('adminstaticword.Settings');
       $this->data['custom_js'] = 'settings_course_import_export.js';
       $this->data['tab_content'] = view(view_teacher.'.course.tabs.course_import_export', $this->data)->render();
-      return view(view_teacher.'.course.course_import_export', $this->data);
+      return view(view_teacher.'.course.form', $this->data);
     }
 
     public function settings_get_term_by_program(Request $request)

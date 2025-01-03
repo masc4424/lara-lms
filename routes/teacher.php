@@ -119,6 +119,21 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 
 		});
 
+
+		Route::prefix('evaluation_marking_scheme')->group(function (){
+                Route::any('/{id}','CourseMarkingSchemeController@evaluation_marking')->name('teacher.course.evaluation_marking');
+
+                Route::any('/create_rubric/{id}','CourseMarkingSchemeController@create_rubric')->name('teacher.course.create_rubric');
+
+
+                Route::any('/getRubricRowTemplate/{id}','CourseMarkingSchemeController@getRubricRowTemplate')->name('teacher.course.getRubricRowTemplate');
+
+
+
+                
+                
+        });
+
 		Route::prefix('co_po')->group(function (){
 			Route::any('/{id}','CourseCoPoController@index')->name('teacher.course.copo');
 			Route::any('/co_po_edit/{id}/{university_program_id}','CourseCoPoController@co_po_edit')->name('teacher.course.co_po_edit');

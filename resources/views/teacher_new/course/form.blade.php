@@ -79,6 +79,16 @@
           {{__('adminstaticword.Announcements')}}
         </a>
       </li>
+
+      {{--     @if(permissionCheck(['admin_announcement_view','All Permission']))  !--}}
+
+        <li class="nav-item">
+          <a href="{{route('teacher.course.evaluation_marking',$row->id)}}" class="nav-link {{ Nav::isResource('course-mgt/evaluation_marking_scheme') }}" role="tab">
+            Marking Scheme
+          </a>
+        </li>
+     {{--   @endif  !--}}
+
       <li class="nav-item">
         <a href="{{route('teacher.course.page',$row->id)}}" class="nav-link {{ Nav::isResource('teacher/course-mgt/pages') }}" role="tab">
           {{__('adminstaticword.Pages')}}
@@ -126,6 +136,7 @@
 
 @section('scripts')
 <script>
+  var routegetRubricRowTemplate = "{{route('teacher.course.getRubricRowTemplate',$row->id)}}";
 var ajaxPageUrl = "{{route('teacher.course.page',$row->id)}}";
 var ajaxAnnouncementUrl = "{{route('teacher.course.announcement',$row->id)}}";
 var ajaxUpdateStatusUrl = "{{route('teacher.course.change_status')}}";
