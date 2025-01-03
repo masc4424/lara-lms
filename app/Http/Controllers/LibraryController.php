@@ -40,7 +40,7 @@ use App\PaperStructureModel;
 use App\PaperStructureDetailsModel;
 
 use App\LibraryCourseModel;
-
+use App\MstCourse;
 
 
 class LibraryController extends Controller
@@ -137,8 +137,8 @@ class LibraryController extends Controller
   public function Create(Request $request)
   {
 
-    $this->data['course_list'] = Course::getInfo();
-
+    //$this->data['course_list'] = Course::getInfo();
+    $this->data['course_list'] = MstCourse::getClientCourse();
  
    
 
@@ -256,7 +256,8 @@ class LibraryController extends Controller
     $this->data['per_info'] = LibraryModel::getInfo($library_id);
 
     $this->data['course_subject'] = LibraryCourseModel::getInfo($library_id);
-    $this->data['course_list'] = Course::getInfo();
+    // $this->data['course_list'] = Course::getInfo();
+    $this->data['course_list'] = MstCourse::getClientCourse();
 
     if($request->isMethod('post')) {
    
@@ -715,9 +716,9 @@ class LibraryController extends Controller
 
 
 
-    $this->data['course_list'] = LibraryCourseModel::getCourseList($library_id);
+    // $this->data['course_list'] = LibraryCourseModel::getCourseList($library_id);
 
-
+    $this->data['course_list'] = LibraryCourseModel::getMstCourseList($library_id);
 
 
     $this->data['dt_ajax_url'] = route('library.integrated-question-ajax',[$library_id,'assing']);
@@ -765,6 +766,9 @@ class LibraryController extends Controller
      
       $questions =$questions->leftJoin('adm_mst_question_type as qutype','qutype.question_type_id','adm_tran_question.question_type_id')
         ->Join('adm_tran_question_tagging as tqt','tqt.question_id','adm_tran_question.question_id');
+        
+      $questions = $questions->leftJoin('courses as c','c.id','tqt.courses_id');
+
 
 
 
@@ -794,7 +798,7 @@ class LibraryController extends Controller
       {
 
 
-        $questions = $questions->where('lcs.courses_id',$request->input('courseId'));
+        $questions = $questions->where('c.mst_courses_id',$request->input('courseId'));
       }
 
 
@@ -810,40 +814,6 @@ class LibraryController extends Controller
       else
       {
         $questions =$questions->whereNull('qpiq.library_integrate_question_id');
-      }
-
-      /*question label checking*/
-      if($request->input('label0'))
-      {
-        $questions =$questions->where('label-0',$request->input('label0'));
-      }
-      if($request->input('label1'))
-      {
-        $questions =$questions->where('label-1',$request->input('label1'));
-      }
-      if($request->input('label2'))
-      {
-        $questions =$questions->where('label-2',$request->input('label2'));
-      }
-      if($request->input('label3'))
-      {
-        $questions =$questions->where('label-3',$request->input('label3'));
-      }
-      if($request->input('label4'))
-      {
-        $questions =$questions->where('label-4',$request->input('label4'));
-      }
-      if($request->input('label5'))
-      {
-        $questions =$questions->where('label-5',$request->input('label5'));
-      }
-      if($request->input('label6'))
-      {
-        $questions =$questions->where('label-6',$request->input('label6'));
-      }
-      if($request->input('label7'))
-      {
-        $questions =$questions->where('label-7',$request->input('label7'));
       }
 
       $questions = $questions->where('adm_tran_question.client_id', Auth::user()->client_id);
