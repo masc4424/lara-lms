@@ -65,6 +65,10 @@ Route::middleware(['is_active', 'auth'])->group(function () {
       Route::prefix('assignment')->group(function (){
         Route::any('/{id}','CourseAssignmentController@index')->name('student.course.assignment');  
       });
+      Route::prefix('progress')->group(function (){
+        Route::any('/{id}','CourseProgressController@index')->name('student.course.progress');
+        Route::any('/view_question','CourseProgressController@view_question')->name('student.course.view_question');
+      });
     });
     Route::any('/examination','StudentExaminationController@index')->name('myexams.show');
     Route::any('/examination-enrolment','ExamEnrolmentController@index')->name('examenrolment.show');
