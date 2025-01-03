@@ -904,9 +904,10 @@ class AjaxController extends Controller
 
     public function getHierarchTagging(Request $request)
     {
+        
         if(!$request->input('course_id'))
         {
-            return true;
+            return '';
         }
         $course_id = $request->input('course_id');
         $this->data['row'] = $request->input('row');
@@ -937,8 +938,8 @@ class AjaxController extends Controller
        $this->data['co_list'] = DB::table('adm_mst_co')->where('mst_courses_id',$course->mst_courses_id)->where('client_id',Auth::User()->client_id)->get(['co_id','name']);
 
         
-        $new_qua = view('admin.course.course_stucture_opt', $this->data)->render();
-        
+       $new_qua = view('admin.course.course_stucture_opt', $this->data)->render();
+       
        echo $new_qua;
     }
 
@@ -1993,11 +1994,19 @@ class AjaxController extends Controller
 
 
     public function getCourseByTermOrUniversityProgram(Request $request){
-
+       
         $university_program_id = $request['university_program_id'];
         $term_id = $request['term_id'];
         $course = Course::getCourseByTermOrUniversityProgram($university_program_id,$term_id);
         return response()->json($course);
+    }
+
+
+    public function getMarkingSchemeByAjax(Request $request)
+    {
+        $this->data['course_id'] = 1;
+        $formHtml = view(view_admin.'.course.tabs.course_marking_scheme_ajax', $this->data)->render(); 
+	    return \Response::json(['html'=>$formHtml,'success' => true]);
     }
     
 } 

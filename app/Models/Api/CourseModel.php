@@ -162,6 +162,7 @@ class CourseModel extends Model
                             if($userType=='s') {
                               $courseStructure = $courseStructure->where('cs.is_active','y');
                             }
+      $courseStructure = $courseStructure->orderBy('cs.ordering', 'asc');
       $courseStructure = $courseStructure->get([
         'cs.course_structure_id',
         'cs.course_template_id',
@@ -201,6 +202,8 @@ class CourseModel extends Model
                               $query->where('cs.section_id', $sectionId);
                           });
                   })
+                  ->groupBy('adm_tran_course_structure_content_session.course_structure_content_session_id')
+                  ->orderBy('adm_tran_course_structure_content_session.ordering', 'asc')
                   ->get([
                       'adm_tran_course_structure_content_session.course_structure_content_session_id',
                       'adm_tran_course_structure_content_session.course_structure_id',

@@ -126,6 +126,12 @@
                 @endforeach
               </select>
             </div>
+            <div class="col-md-3 mb-3">
+              <input type="text" name="name" id="name" value="" placeholder="Name" class="form-control" maxlength="30">
+            </div>
+            <div class="col-md-3 mb-3">
+              <input type="text" name="code" id="code" value="" placeholder="code" class="form-control" maxlength="15">
+            </div>
           </div>
           <div class="justify-content-center mt-3 text-center">
             <a href="" class="btn btn-label-primary waves-effect">

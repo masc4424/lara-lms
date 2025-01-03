@@ -393,10 +393,6 @@ $( document ).ready(function() {
       },
       eventDidMount: function (info) {
         var eventElement = info.el;
-        var joinBtn = document.createElement('a');
-            joinBtn.setAttribute('href', APP_URL+"/routine/mark-attendance/"+info.event.id); //info.event.id
-            joinBtn.classList.add('btn', 'btn-xs', 'btn-primary','waves-effect', 'waves-light');
-            joinBtn.append('join');
         while(eventElement.childNodes.length>0)
         {
           if(eventElement.classList.contains('fc-event-main-frame'))
@@ -404,12 +400,7 @@ $( document ).ready(function() {
             var instructorInfo = document.createElement('div');
                 instructorInfo.classList.add('fc-event-instructor', 'fc-sticky');
                 instructorInfo.append(info.event.extendedProps.instructor_name);
-            eventElement.childNodes[1].append(instructorInfo);
-
-            var joinBtnInfo = document.createElement('div');
-                joinBtnInfo.classList.add('fc-event-join');
-                joinBtnInfo.append(joinBtn);
-            eventElement.append(joinBtnInfo);
+                eventElement.childNodes[1].append(instructorInfo);
           }
           eventElement = eventElement.childNodes[0];
         }

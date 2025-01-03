@@ -157,6 +157,24 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 		Route::any('/image_upload','CourseController@image_upload')->name('teacher.course.image_upload');
 		Route::any('/image_upload_save/{course_id}','CourseController@image_upload_save')->name('teacher.course.image_upload_save');
 
+
+
+		Route::prefix('projects')->group(function (){
+				Route::any('/{id}','CourseProjectController@index')->name('teacher.course.projects')->where('id', '[0-9]+');
+				Route::any('/{id}/create','CourseProjectController@create')->name('teacher.course.projects.create')->where('id', '[0-9]+');
+				Route::any('/{id}/student_group_create','CourseProjectController@student_group_create')->name('teacher.course.projects.student_group_create')->where('id', '[0-9]+');
+
+				Route::any('/{id}/student_group_list','CourseProjectController@student_group_list')->name('teacher.course.projects.student_group_list')->where('id', '[0-9]+');
+
+				//Route::any('/project_submissions','CourseProjectController@project_submissions')->name('teacher.course.project_submissions');
+				Route::any('{id}/project_submissions','CourseProjectController@project_submissions')->name('teacher.course.project_submissions')->where('id', '[0-9]+');
+				Route::any('{id}/project_submissions_mentor','CourseProjectController@project_submissions')->name('teacher.course.project_submissions_mentor')->where('id', '[0-9]+');
+
+
+        	Route::any('/evaluation/{id}/{v?}','CourseProjectController@evaluation')->name('teacher.course.projects.evaluation');
+        	Route::any('/evaluation_submit','CourseProjectController@evaluation_submit')->name('teacher.course.projects.evaluation_submit');
+		});
+
 		
 	});
 
