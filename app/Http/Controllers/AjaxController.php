@@ -948,11 +948,12 @@ class AjaxController extends Controller
     {
         if(!$request->input('course_id') )
         {
-            return true;
+            return '';
         }
 
         $mst_course_id = $request->input('course_id');
 
+<<<<<<< HEAD
         if(!$request->input('course_id') || !$request->input('term_id'))
         {
             $term_id = $request->input('term_id');
@@ -960,8 +961,13 @@ class AjaxController extends Controller
             $course_id = Course::where('mst_courses_id',$mst_course_id)
                                 ->where('term_id',$term_id)->first()->id;
         }
+=======
+        $course_id = Course::where('mst_courses_id',$mst_course_id)
+                            ->where('term_id',$term_id)->first()->id;
+        // dd($course_id);
+>>>>>>> f2191493fd0fffd73995dfcb00ad4b06266c8ea9
 
-        $this->data['row'] = $request->input('row');
+        $this->data['row'] = '1';
 
         $this->data['course']=$course = Course::find($course_id);
 
@@ -980,7 +986,7 @@ class AjaxController extends Controller
 
         $this->data['first_lavel_option'] = array();
 
-       if(CourseTemplateModel::where('course_template_header_id', '=' ,$course->course_template_header_id)->where('parent_course_template_id',0)->count() && $request->input('term_id'))
+       if(CourseTemplateModel::where('course_template_header_id', '=' ,$course->course_template_header_id)->where('parent_course_template_id',0)->count())
        {
         $this->data['first_lavel_option'] = CourseStructureModel::where('course_id',$course_id)->where('course_template_id',$first_templates_row->course_template_id)->get();
        }
@@ -1285,6 +1291,34 @@ class AjaxController extends Controller
         //$term_id =$request->input('term_id');
         //$program_id =$request->input('program_id');
         $result = Course::programTearmCourse($program_id,$term_id);
+        
+       
+        return response()->json($result);
+
+    }
+
+    public function programTermMstCourse(Request $request)
+    {
+        if($request->program_term_id)
+        {
+            $program_term = explode('###',$request['program_term_id']);
+
+          
+
+            $program_id = $program_term[0];
+            $term_id = $program_term[1];
+        }
+        else
+        {
+
+            $program_id = $request['program_id'];
+            $term_id = $request['term_id'];
+
+        }
+
+        //$term_id =$request->input('term_id');
+        //$program_id =$request->input('program_id');
+        $result = Course::programTermMstCourse($program_id,$term_id);
         
        
         return response()->json($result);

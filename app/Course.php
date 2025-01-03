@@ -206,6 +206,52 @@ class Course extends Model
 
     }
 
+    public static function programTermMstCourse($program_id = null,$term_id=null)
+    {
+        $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+        $sql = new Course();
+
+        if(Auth::User()->user_type == 't')
+        {
+            $results = $results->join('adm_trn_course_user as cu',function($join){
+                $join->on('cu.course_id','courses.id')
+                ->where('courses.user_id',Auth::User()->id);
+            });
+        }
+
+
+        $sql = $sql->join('adm_mst_university_program_course as upc','upc.mst_courses_id','courses.mst_courses_id');
+
+        $sql = $sql->join('adm_mst_university_program_course_semester as upcs','upcs.university_program_course_id','upc.university_program_course_id');
+
+
+        $sql = $sql->join('adm_mst_university_program as up','up.university_program_id','upc.university_program_id');
+
+        if(!empty($parentChildAccount))
+        {
+        $sql = $sql->whereIn('up.academic_struct_id',$parentChildAccount);
+        }  
+        if($program_id)
+        {
+            $sql = $sql->where('upcs.program_id',$program_id);
+
+        }
+        if($term_id)
+        {
+            $sql = $sql->where('courses.term_id',$term_id);
+        }
+        $sql = $sql->where('courses.client_id',Auth::User()->client_id);
+        $sql = $sql->where('courses.is_active','y');
+
+        $sql= $sql->pluck('courses.title','courses.mst_courses_id');
+        $result = $sql->all();
+
+        
+        return $result;
+
+
+    }
+
 
     public static function randCourseStudent($course_id)
     {
