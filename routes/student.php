@@ -65,6 +65,19 @@ Route::middleware(['is_active', 'auth'])->group(function () {
       Route::prefix('assignment')->group(function (){
         Route::any('/{id}','CourseAssignmentController@index')->name('student.course.assignment');  
       });
+
+      Route::prefix('projects')->group(function (){
+				Route::any('/{id}','CourseProjectController@index')->name('student.course.projects')->where('id', '[0-9]+');
+				Route::any('/{id}/project_upload','CourseProjectController@project_upload')->name('student.course.projects.project_upload')->where('id', '[0-9]+');
+        Route::any('/{id}/project_feedback','CourseProjectController@project_upload')->name('student.course.projects.project_feedback')->where('id', '[0-9]+');
+				Route::any('/{id}/project_performance','CourseProjectController@project_performance')->name('student.course.projects.project_performance')->where('id', '[0-9]+');
+			});
+
+
+
+
+
+
     });
     Route::any('/examination','StudentExaminationController@index')->name('myexams.show');
     Route::any('/examination-enrolment','ExamEnrolmentController@index')->name('examenrolment.show');
