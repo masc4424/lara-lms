@@ -73,10 +73,10 @@ Route::middleware(['is_active', 'auth'])->group(function () {
 				Route::any('/{id}/project_performance','CourseProjectController@project_performance')->name('student.course.projects.project_performance')->where('id', '[0-9]+');
 			});
 
-
-
-
-
+      Route::prefix('progress')->group(function (){
+        Route::any('/{id}','CourseProgressController@index')->name('student.course.progress');
+        Route::any('/{id}/view_question','CourseProgressController@view_question')->name('student.course.view_question');
+      });
 
     });
     Route::any('/examination','StudentExaminationController@index')->name('myexams.show');
@@ -129,6 +129,11 @@ Route::middleware(['is_active', 'auth'])->group(function () {
 
 	});
 
+  // ============== Marksheet =================
+  Route::prefix('marksheet')->group(function () {
+    Route::get('/','MarksheetController@index')->name('student.marksheet');
+    Route::get('/view/{id}','MarksheetController@view')->name('student.marksheet.view');
+  });
 });
 
 
