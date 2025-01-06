@@ -225,42 +225,6 @@ $(function () {
   loadSelect2();
 });
 
-$('#validation-form').validate({
-  rules: {
-    name: {
-      required: true,
-    },
-    examination_name_id: {
-      required: true,
-    },
-    weightage: {
-      required: true,
-    },
-  },
-  messages: {
-    name: {
-      required: "Please enter title",
-    },
-    examination_name_id: {
-      required: "Please choose at least one examination type",
-    },
-    weightage: {
-      required: "Please enter weightage",
-    }
-  },
-  errorElement: 'span',
-  errorPlacement: function (error, element) {
-    error.addClass('invalid-feedback');
-    element.closest('.form-group').append(error);
-  },
-  highlight: function (element, errorClass, validClass) {
-    $(element).addClass('is-invalid');
-  },
-  unhighlight: function (element, errorClass, validClass) {
-    $(element).removeClass('is-invalid');
-  }
-});
-
 document.addEventListener("DOMContentLoaded", function () {
   const form = document.querySelector("#validation-form");
 

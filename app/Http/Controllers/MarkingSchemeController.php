@@ -11,6 +11,7 @@ use DB;
 use DataTables;
 use App\Course;
 use App\CommonModel;
+use Validator;
 use App\RemarkSearchKeyModel;
 use App\Models\MarkingScheme;
 use App\Models\MarkingSchemeHeader;
@@ -28,6 +29,7 @@ class MarkingSchemeController extends Controller
   public function create(Request $request)
   {
     if ($request->isMethod('post')) {
+      // dd($request->all());
       $validator = Validator::make($request->all(), [
         'name' => 'required',
         'cards' => 'required',
@@ -64,31 +66,29 @@ class MarkingSchemeController extends Controller
               'created_by' => Auth::user()->id,
           ]);
 
+          $card_data=json_decode($request->cards);
           // Insert marking scheme details (cards)
-          foreach ($request->cards as $card) {
-              $markingschemeData = [
-                  'gc_marking_scheme_header_id' => $markingschemeHeader->gc_marking_scheme_header_id,
-                  'nevigate_type' => $card['type'],
-                  'weightage' => $card['weightage'],
-                  'client_id' => Auth::user()->client_id,
-                  'created_by' => Auth::user()->id,
-              ];
+          foreach ($card_data as $card) {
+            $markingschemeData = [
+              'gc_marking_scheme_header_id' => $markingschemeHeader->gc_marking_scheme_header_id,
+              'nevigate_type' => $card->type,
+              'weightage' => $card->weightage,
+              'client_id' => Auth::user()->client_id,
+              'created_by' => Auth::user()->id,
+            ];
 
-              if ($card['type'] === 'e') {
-                  $markingschemeData['examination_name_id'] = $card['examination_name_id'];
-              } elseif ($card['type'] === 'c') {
-                  $markingschemeData['custom_name'] = $card['custom_name'];
-              }
-
-              MarkingScheme::create($markingschemeData);
+            if ($card->type === 'e') {
+                $markingschemeData['examination_name_id'] = $card->examination_name_id;
+            } elseif ($card->type === 'c') {
+                $markingschemeData['custom_name'] = $card->custom_name;
+            }
+            MarkingScheme::create($markingschemeData);
           }
 
           DB::commit();
-          return response()->json([
-              'status' => true,
-              'message' => 'Marking scheme created successfully',
-          ]);
+          return redirect()->route('grading-certificate.marking-scheme')->with('success', 'Marking scheme created successfully.');
       } catch (\Exception $e) {
+        dd($e);
           DB::rollback();
           return response()->json([
               'status' => false,

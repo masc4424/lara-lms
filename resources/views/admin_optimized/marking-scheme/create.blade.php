@@ -61,44 +61,45 @@
     </div>
   </div>
 </div>
-<div class="card">
-  <div class="card-body my-xl-n3">
-    <div class="row">
-      <div class="mb-3">
-        <div class="form-group">
-          <div class="align-items-center d-flex justify-content-between">
-            <label for="name" class="form-label">Title <span class="text-danger">*</span></label>
-          </div>
-          <input type="text" id="name" name="name" class="form-control w-25" placeholder="Enter a title" value="">
-          <div class="float-end my-xl-n4">
-            <p class="mb-0 weightage"></p>
-            <p class="btn btn-label-danger btn-sm">0% allotted</p>
+<form id="validation-form" method="POST" action="{{route('grading-certificate.marking-scheme.create')}}" enctype="multipart/form-data">
+  {{csrf_field()}}
+  <div class="card">
+    <div class="card-body my-xl-n3">
+      <div class="row">
+        <div class="mb-3">
+          <div class="form-group">
+            <div class="align-items-center d-flex justify-content-between">
+              <label for="name" class="form-label">Title <span class="text-danger">*</span></label>
+            </div>
+            <input type="text" id="name" name="name" class="form-control w-25" placeholder="Enter a title" value="">
+            <div class="float-end my-xl-n4">
+              <p class="mb-0 weightage"></p>
+              <p class="btn btn-label-danger btn-sm">0% allotted</p>
+            </div>
           </div>
         </div>
       </div>
     </div>
   </div>
-</div>
-<div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mt-3 mb-3">
-  <h5 class="mt-3 my-2">ASSESSMENTS</h5>
-  <div class="create-button2">
-    <div class="dropdown">
-      <button class="btn btn-primary dropdown-toggle waves-effect waves-light" type="button" id="addAssessmentDropdown" data-bs-toggle="dropdown" aria-expanded="false">
-        <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.Add") }}
-      </button>
-      <ul class="dropdown-menu" aria-labelledby="addAssessmentDropdown">
-        <li><a class="dropdown-item" href="javascript:void(0);" data-action="exam">{{ __('Exam') }}</a></li>
-        <li><a class="dropdown-item" href="javascript:void(0);" data-action="quizzes">{{ __('Quizzes') }}</a></li>
-        <li><a class="dropdown-item" href="javascript:void(0);" data-action="assignments">{{ __('Assignments') }}</a></li>
-        <li><a class="dropdown-item" href="javascript:void(0);" data-action="custom">{{ __('Custom') }}</a></li>
-      </ul>
+  <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mt-3 mb-3">
+    <h5 class="mt-3 my-2">ASSESSMENTS</h5>
+    <div class="create-button2">
+      <div class="dropdown">
+        <button class="btn btn-primary dropdown-toggle waves-effect waves-light" type="button" id="addAssessmentDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+          <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.Add") }}
+        </button>
+        <ul class="dropdown-menu" aria-labelledby="addAssessmentDropdown">
+          <li><a class="dropdown-item" href="javascript:void(0);" data-action="exam">{{ __('Exam') }}</a></li>
+          <li><a class="dropdown-item" href="javascript:void(0);" data-action="quizzes">{{ __('Quizzes') }}</a></li>
+          <li><a class="dropdown-item" href="javascript:void(0);" data-action="assignments">{{ __('Assignments') }}</a></li>
+          <li><a class="dropdown-item" href="javascript:void(0);" data-action="custom">{{ __('Custom') }}</a></li>
+        </ul>
+      </div>
     </div>
   </div>
-</div>
 
-<form id="validation-form" method="POST" action="{{route('grading-certificate.marking-scheme.create')}}" enctype="multipart/form-data">
-  {{csrf_field()}}
   <input type="hidden" name="cards" id="cardsData">
+  
   <div id="cardContainer">
     <!-- Exam Card -->
     <div class="card mb-3" id="examCard">
