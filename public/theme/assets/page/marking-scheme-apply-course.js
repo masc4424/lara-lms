@@ -1,7 +1,6 @@
 'use strict';
 
 $(function () {
-
   var dt_ajax_table1 = '.datatables-ajax-1';
   var dt_ajax_table2 = '.datatables-ajax-2';
   
@@ -78,8 +77,6 @@ $(function () {
       }
     };
 
-    var table2;
-
     if(tab_name == 'new')
       {
         loadDT(dt_ajax_table2, config2);
@@ -93,47 +90,26 @@ $(function () {
     
   }
 
-
-  $('button[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
-    var table = $(e.target).data("table")
-    // var currentTab = $(e.target).data("bs-target");
-    if(table==2) {
-      loadDT(dt_ajax_table2, config2);
-    } else {
-      loadDT(dt_ajax_table1, config1);
-    }
-    // btnEnableDisable(currentTab);
-  });
-
-  // $(document).on('click', '#assign_student_search', function() {
-
-  //   config1.data = {
-  //     //term_id : $('#term_id').val(),
-  //     course_id : $('#assign_student_course_id').val(),
-  //     section_id : $('#assign_student_section_id').val(),
-  //     section_id2 : $('#assign_student_section_id2').val(),
-  //     section_id3 : $('#assign_student_section_id3').val(),
-  //     //course_type : $('#course_type').val(),
-  //     datatable:true
-  //   };
-  //   loadDT(dt_ajax_table1, config1);
-  // });
-
   $(document).on('click', '#search', function() {
 
     config2.data = {
-      //term_id : $('#term_id').val(),
-      course_id : $('#course_id').val(),
-      section_id : $('#section_id').val(),
-      section_id2 : $('#section_id2').val(),
-      section_id3 : $('#section_id3').val(),
-      //course_type : $('#course_type').val(),
+      term_id : $('#term_id').val(),
+      university_program_id : $('#university_program_id').val(),
+      program_id : $('#program_id').val(),
+      
       datatable:true
     };
     loadDT(dt_ajax_table2, config2);
   });
 
-
+  $('button[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
+    var table = $(e.target).data("table")
+    if(table==2) {
+      loadDT(dt_ajax_table2, config2);
+    } else {
+      loadDT(dt_ajax_table1, config1);
+    }
+  });
 
   // Change Status
   $(document).on('click', '.change-status', function() {

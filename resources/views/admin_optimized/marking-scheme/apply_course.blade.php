@@ -200,56 +200,6 @@
             <div class="tab-pane fade  {{$active != 'new' ?  'show active' : ''}}" id="navs-justified-home" role="tabpanel">
               <div class="row g-2 mb-2 mt-2">
                 <div class="col">
-                  {{-- <div class="accordion" id="accordionExample">
-                    <div class="accordion-item border">
-                      <h6 class="accordion-header" id="headingTwo2">
-                        <button type="button" class="accordion-button" data-bs-toggle="collapse" data-bs-target="#accordionTwo2" aria-expanded="true" aria-controls="accordionTwo2">
-                          <span id="accordionHeaderText">Select the following to get the list of active courses</span>
-                        </button>
-                      </h6>
-                      <div id="accordionTwo2" class="accordion-collapse collapse" aria-labelledby="headingTwo" data-bs-parent="#accordionExample">
-                        <div class="accordion-body">
-                            <div class="row justify-content-center">
-                              <div class="col-md-4 mb-2">
-                                <label for="term_id">Term <span class="text-danger">*</span></label>
-                                <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="Select a Term">
-                                    @foreach($terms as $term)
-                                    <option value="{{$term->term_id}}" @if($term->term_id == $lest_term_id) selected @endif>{{$term->term_name}} @if($term->is_admission=='y') - Current @endif</option>
-                                    @endforeach
-                                </select>
-                              </div>
-                              <div class="col-md-4 mb-2">
-                                  <label for="university_program_id">Program </label>
-                                  <select id="university_program_id" name="university_program_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="Select">
-                                      <option value="">{{__('adminstaticword.All')}} {{__('adminstaticword.Programs')}}</option>
-                                      @foreach($university_programs as $program)
-                                      <option value="{{$program->university_program_id}}">{{$program->name}}</option>
-                                      @endforeach
-                                  </select>
-                              </div>
-                              <div class="col-md-4 mb-2">
-                                <div class="form-group mb-3">
-                                  <label for="program_id">{{ __('adminstaticword.Semesters') }}</label>
-                                  <select id="program_id" name="program_id" class="form-select select2 required" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }}">
-                                    <option value="">{{ __('adminstaticword.Select') }}</option>
-                                    @php $selected_program_id = isset($user_semester_term['program_id']) ? $user_semester_term['program_id'] : old('program_id'); @endphp
-                                    @if($semester)
-                                      @foreach($semester as $value)
-                                      <option value="{{$value->program_id}}" {{($selected_program_id==$value->program_id) ? 'selected="selected"' : ''}}>{{$value->name}}</option>
-                                      @endforeach
-                                    @endif
-                                  </select>
-                                </div>
-                              </div>  
-                            </div>
-                            <div class="justify-content-center mt-3 text-center">
-                              <a href="" class="btn btn-label-primary waves-effect">Reset</a>
-                              <button id="get_course" class="btn btn-primary waves-effect waves-light text-white m-1">Get Courses</button>
-                            </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div> --}}
                   <div class="d-flex mt-2 mb-2">
                     <a href="javascript:void(0);" class="btn btn-label-danger waves-effect waves-light form-open" data-action="{{route('grading-certificate.marking-scheme.course_remove')}}">
                       <i class="ti ti-trash"></i>
@@ -391,6 +341,7 @@ var page = "Courses",
     ajaxUrl = "{!! $dt_ajax_url !!}",
     ajaxUrl2 = "{!! $dt_ajax_url_new !!}",
     tab_name = "{!! $active !!}",
+    type = "{!! $active !!}"
     ajaxUpdateStatusUrl = "";
 </script>
 <script src='{{asset(theme."assets/page/marking-scheme-apply-course.js?v=".RELEASE_VERSION)}}'></script>
