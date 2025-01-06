@@ -139,6 +139,17 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
             Route::any('/edit/{id}', 'GradeBookController@edit_gradebook')->name('teacher.gradebook.edit');
         });
 
+        Route::prefix('marksheet')->group(function () {
+            Route::any('/', 'MarksheetController@index')->name('grading-certificate.marksheet.index');
+            Route::any('/new_marksheet', 'MarksheetController@new_marksheet')->name('grading-certificate.marksheet.new_marksheet');
+            Route::any('/student_list_new_marksheet', 'MarksheetController@student_list_new_marksheet')->name('grading-certificate.marksheet.student_list_for_marksheet');
+            Route::any('/student_marksheet_profile', 'MarksheetController@student_marksheet_profile')->name('grading-certificate.marksheet.student_marksheet_profile');
+
+            Route::any('/grade_details/{id}', 'MarksheetController@grade_details')->name('grading-certificate.marksheet.grade_details');
+        });
+
+        
+
 		Route::prefix('co_po')->group(function (){
 			Route::any('/{id}','CourseCoPoController@index')->name('teacher.course.copo');
 			Route::any('/co_po_edit/{id}/{university_program_id}','CourseCoPoController@co_po_edit')->name('teacher.course.co_po_edit');
