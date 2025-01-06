@@ -89,7 +89,7 @@ if($marking_scheme->total_weightage == "100.00"){
         <h6 class="card-title">{{$marking_scheme->name}}</h6>
         <a href="#" class="text-muted mb-1"> <i class="ti ti-book mb-1"></i> {{$marking_scheme->total_course}}</a>
         <div class="mt-3">
-          <a href="{{route('grading-certificate.marking-scheme.course_apply')}}" class="btn btn-primary btn-sm w-100">Apply to courses <i class="ti ti-chevron-right me-1"></i></a>
+          <a href="{{route('grading-certificate.marking-scheme.course_apply', $marking_scheme->gc_marking_scheme_header_id)}}" class="btn btn-primary btn-sm w-100">Apply to courses <i class="ti ti-chevron-right me-1"></i></a>
         </div>
       </div>      
     </div>
