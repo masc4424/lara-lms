@@ -71,6 +71,7 @@ class ResultFormateMarksDivisionController extends Controller
 						'marks_to' 									=> $request->marks_to,
 						'name' 											=> $request->name,
 						'credit' 										=> $request->credit,
+            'description' 							=> $request->description,
 						'updated_by'								=> Auth::User()->id,
 						'client_id'									=> Auth::User()->client_id
 					);

@@ -3,8 +3,11 @@
 <li class="breadcrumb-item">
   <a href="javascript:void(0);" class="text-black">{{__('adminstaticword.Result')}}</a>
 </li>
+<li class="breadcrumb-item">
+  <a href="{{route('grading-certificate.grading-scheme.index')}}" class="text-black">{{__('adminstaticword.Grading_Scheme')}}</a>
+</li>
 @endsection
-@section('title', __('adminstaticword.Grading_Scheme'))
+@section('title', $grading_scheme->name)
 <!-- Page CSS -->
 @section('stylesheets')
 <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/select2/select2.min.css")}}' />
@@ -56,14 +59,6 @@
 </div>
 @endif
 
-<div class="row">
-  <div class="col-12">
-    <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
-      <h5 class="card-header">{{__('adminstaticword.Grading_Scheme')}}</h5>
-    </div>
-  </div>
-</div>
-
 <div class="card">
   <div class="card-header d-flex justify-content-between pb-0">
     <div class="card-title">
@@ -91,38 +86,20 @@
         <div class="card-body pb-4">
           <!-- Labels for the ranges -->
           <div class="slider-labels">
-            <div class="slider-label" id="label1">F</div>
-            <div class="slider-label" id="label2">P</div>
-            <div class="slider-label" id="label3">C</div>
-            <div class="slider-label" id="label4">B</div>
-            <div class="slider-label" id="label5">B+</div>
-            <div class="slider-label" id="label6">A</div>
-            <div class="slider-label" id="label7">A+</div>
-            <div class="slider-label" id="label8">O</div>
+            @foreach($marks_divisions as $key => $marks_division)
+            <div class="slider-label" id="label{{$key+1}}"></div>
+            <div class="slider-label-original d-none" id="label{{$key+1}}">{{$marks_division->name}}</div>
+            @endforeach
           </div>
           <div class="noUi-primary mt-5 mb-5" id="slider-primary"></div>
-          <div class="row d-none">
+          <div class="row">
+            @foreach($marks_divisions as $key => $marks_division)
+            @if($key>0)
             <div class="col">
-                <label>Input 1: <input type="number" id="input1" class="form-control" /></label>
+              <label>Input {{$key}}: <input type="number" id="input{{$key}}" class="form-control slider-input" value="{{$marks_division->marks_from}}" /></label>
             </div>
-            <div class="col">
-                <label>Input 2: <input type="number" id="input2" class="form-control" /></label>
-            </div>
-            <div class="col">
-                <label>Input 3: <input type="number" id="input3" class="form-control" /></label>
-            </div>
-            <div class="col">
-                <label>Input 4: <input type="number" id="input4" class="form-control" /></label>
-            </div>
-            <div class="col">
-                <label>Input 5: <input type="number" id="input5" class="form-control" /></label>
-            </div>
-            <div class="col">
-                <label>Input 6: <input type="number" id="input6" class="form-control" /></label>
-            </div>
-            <div class="col">
-                <label>Input 7: <input type="number" id="input7" class="form-control" /></label>
-            </div>
+            @endif
+            @endforeach
           </div>
         </div>
       </div>
@@ -141,11 +118,27 @@
     loadSelect2();
     // colors
   // --------------------------------------------------------------------
-  const sliderPrimary = document.getElementById('slider-primary'),
-        label = document.querySelectorAll('.slider-label'),
-        colorOptions = {
-            start: [20, 40, 50, 60, 70, 80, 95], // Initial positions of handles
-            connect: [true, true, true, true, true, true, true, true], // Sections between handles
+  document.addEventListener('DOMContentLoaded', () => {
+    // Select all input elements with the class 'slider-input'
+    const inputs = Array.from(document.querySelectorAll('.slider-input'));
+
+    // Select all Orginal Label elements with the class 'slider-label'
+    const OrginalLabels = Array.from(document.querySelectorAll('.slider-label-original'));
+
+    // Select all Label elements with the class 'slider-label'
+    const labels = Array.from(document.querySelectorAll('.slider-label'));
+
+    // Extract values from the inputs and convert them to numbers
+    const startValues = inputs.map(input => Number(input.value));
+
+    // Create the connect array dynamically
+    const connect = Array(startValues.length + 1).fill(true);
+
+    const sliderPrimary = document.getElementById('slider-primary'),
+          label = document.querySelectorAll('.slider-label'),
+          sliderOptions = {
+            start: startValues, // Initial positions of handles
+            connect: connect, // Sections between handles
             behaviour: 'tap-drag',
             step: 5,
             tooltips: true,
@@ -168,80 +161,37 @@
             },
             direction: isRtl ? 'rtl' : 'ltr'
         };
-  
-  // Define label positions (corresponding to the slider's range values)
-  var labelPositions = [15, 36, 46, 56, 65, 76, 86, 95, 100];
-
-  if (sliderPrimary) {
-    noUiSlider.create(sliderPrimary, colorOptions);
-    // Link inputs to slider handles
-    var inputs = [
-        document.getElementById('input1'),
-        document.getElementById('input2'),
-        document.getElementById('input3'),
-        document.getElementById('input4'),
-        document.getElementById('input5'),
-        document.getElementById('input6'),
-        document.getElementById('input7')
-    ];
-
-    // Labels for the ranges
-    var labels = [
-        document.getElementById('label1'),
-        document.getElementById('label2'),
-        document.getElementById('label3'),
-        document.getElementById('label4'),
-        document.getElementById('label5'),
-        document.getElementById('label6'),
-        document.getElementById('label7'),
-        document.getElementById('label8')
-    ];
-
-    sliderPrimary.noUiSlider.on('update', function (values, handle) {
+    // Define label positions (corresponding to the slider's range values)
+    var labelPositions = [];
+    if (sliderPrimary) {
+      noUiSlider.create(sliderPrimary, sliderOptions);
+      sliderPrimary.noUiSlider.on('update', function (values, handle) {
         inputs[handle].value = values[handle];
-        labels[0].textContent = `F (${0} - ${Math.round(values[0])-1})`;
-        labelPositions[0] = Math.round(Math.round(values[0])/2);
-
-        labels[1].textContent = `P (${Math.round(values[0])} - ${Math.round(values[1])-1})`;
-        labelPositions[1] = Math.round((Math.round(values[0]) + Math.round(values[1]))/2);
-
-        labels[2].textContent = `C (${Math.round(values[1])} - ${Math.round(values[2])-1})`;
-        labelPositions[2] = Math.round((Math.round(values[1]) + Math.round(values[2]))/2);
-
-        labels[3].textContent = `B (${Math.round(values[2])} - ${Math.round(values[3])-1})`;
-        labelPositions[3] = Math.round((Math.round(values[2]) + Math.round(values[3]))/2);
-
-        labels[4].textContent = `B+ (${Math.round(values[3])} - ${Math.round(values[4])-1})`;
-        labelPositions[4] = Math.round((Math.round(values[3]) + Math.round(values[4]))/2);
-
-        labels[5].textContent = `A (${Math.round(values[4])} - ${Math.round(values[5])-1})`;
-        labelPositions[5] = Math.round((Math.round(values[4]) + Math.round(values[5]))/2);
-
-        labels[6].textContent = `A+ (${Math.round(values[5])} - ${Math.round(values[6])-1})`;
-        labelPositions[6] = Math.round((Math.round(values[5]) + Math.round(values[6]))/2);
-
-        labels[7].textContent = `O (${Math.round(values[6])} - ${100})`;
-        labelPositions[7] = Math.round((Math.round(values[6]) + 100)/2)-3;
-
-        console.log(labelPositions);
+        for(index=0; index<labels.length; index++)
+        {
+          console.log(index);
+          if(index==0) {
+            labels[index].textContent = `${OrginalLabels[0].textContent} (${0} - ${Math.round(values[index])-1})`;
+            labelPositions[index] = Math.round(Math.round(values[index])/2);
+          }
+          else if(index == labels.length-1) {
+            labels[index].textContent = `${OrginalLabels[index].textContent} (${Math.round(values[index-1])} - ${100})`;
+            labelPositions[index] = Math.round((Math.round(values[index-1]) + 100)/2)-3;
+          }
+          else {
+            labels[index].textContent = `${OrginalLabels[index].textContent} (${Math.round(values[index-1])} - ${Math.round(values[index])-1})`;
+            labelPositions[index] = Math.round((Math.round(values[index-1]) + Math.round(values[index]))/2);
+          }
+        }
         positionLabels();
-    });
-
-    // Update slider when inputs change
-    inputs.forEach(function (input, handle) {
-        input.addEventListener('change', function () {
-            var values = slider.noUiSlider.get();
-            values[handle] = this.value;
-            slider.noUiSlider.set(values);
-        });
-    });
-  }
-
-  // Position labels above the slider dynamically
-  function positionLabels() {
+      });
+    }
+    
+    // Position labels above the slider dynamically
+    function positionLabels() 
+    {
       const sliderRect = sliderPrimary.getBoundingClientRect();
       const handleWidth = sliderPrimary.querySelector('.noUi-handle').offsetWidth;
-
       label.forEach((lbl, index) => {
           var position = ((labelPositions[index] - sliderPrimary.noUiSlider.options.range.min) /
           (sliderPrimary.noUiSlider.options.range.max -
@@ -250,6 +200,9 @@
             lbl.style.left = `calc(${position}% - ${handleWidth / 2}px)`;
             lbl.style.transform = 'translateX(-50%)';
       });
-  }
+    }
+  });
+
+  
   </script>
 @endsection
