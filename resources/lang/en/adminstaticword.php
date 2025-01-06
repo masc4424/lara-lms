@@ -1476,4 +1476,5 @@ return [
     'MarkingScheme' => 'Marking Scheme',
     'NewMarkingScheme' => 'New Marking Scheme',
     'Applytocourses' => 'Apply to courses',
+    'Marksheet' => 'Marksheet',
 ];
