@@ -6,16 +6,16 @@ $(function () {
   var dt_ajax_table2 = '.datatables-ajax-2';
   
   if (dt_ajax_table1.length) {
-    var config = {
+    var config1 = {
       url: ajaxUrl,
       language: {
         searchPlaceholder: "Search "+page.toLowerCase()+" here",
       },
       columns: [
         {data: 'id', name: 'id', width: '5%'},
-        {data: 'name', name: 'name', width: '20%'},
         {data: 'code', name: 'code', width: '20%'},
-        {data: 'program_id', name: 'program_id', width: '20%'},
+        {data: 'name', name: 'name', width: '20%'},
+        {data: 'university_program', name: 'university_program', width: '20%'},
         {data: 'semester', name: 'semester', width: '25%'},
       ],
       columnDefs  : [
@@ -32,10 +32,7 @@ $(function () {
             selectAllRender: '<input type="checkbox" class="form-check-input" data-tab="#nav-assigned-student">'
           }
         },
-        { 
-          targets: 4, 
-          orderable:  false,
-        }
+        
       ],
       order: [],
       select: {
@@ -50,9 +47,9 @@ $(function () {
       },
       columns: [
         {data: 'id', name: 'id', width: '5%'},
-        {data: 'name', name: 'name', width: '20%'},
         {data: 'code', name: 'code', width: '20%'},
-        {data: 'program_id', name: 'program_id', width: '20%'},
+        {data: 'name', name: 'name', width: '20%'},
+        {data: 'university_program', name: 'university_program', width: '20%'},
         {data: 'semester', name: 'semester', width: '25%'},
       ],
       columnDefs  : [
@@ -82,14 +79,15 @@ $(function () {
     };
 
 
-    if(is_new == 'assing')
-    {
-      loadDT(dt_ajax_table1, config1);
-    }
-    else
-    {
-      loadDT(dt_ajax_table2, config2);
-    }
+    if(tab_name == 'new')
+      {
+        loadDT(dt_ajax_table2, config2);
+  
+      }
+      else
+      {
+        loadDT(dt_ajax_table1, config1);
+      }
 
     
   }
@@ -97,13 +95,13 @@ $(function () {
 
   $('button[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
     var table = $(e.target).data("table")
-    var currentTab = $(e.target).data("bs-target");
+    // var currentTab = $(e.target).data("bs-target");
     if(table==2) {
       loadDT(dt_ajax_table2, config2);
     } else {
       loadDT(dt_ajax_table1, config1);
     }
-    btnEnableDisable(currentTab);
+    // btnEnableDisable(currentTab);
   });
 
   $(document).on('click', '#assign_student_search', function() {
@@ -155,7 +153,7 @@ $(function () {
             toastr.error(response.error);
           } else { 
             toastr.success(response.success);
-            loadDT(dt_ajax_table, config);
+            loadDT(dt_ajax_table1, config1);
           }
         },
         error: function(XMLHttpRequest, textStatus, errorThrown) {
@@ -203,7 +201,7 @@ $(function () {
             if(response.error) {
               toastr.error(response.error);
             } else {
-              loadDT(dt_ajax_table, config);
+              loadDT(dt_ajax_table1, config1);
               Swal.fire({
                 title: response.success,
                 text:  response.success_details,
