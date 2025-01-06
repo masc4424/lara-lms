@@ -58,56 +58,57 @@
     </ul>
 </div>
 @endif
-
-<div class="card">
-  <div class="card-header d-flex justify-content-between pb-0">
-    <div class="card-title">
-      Edit 10 point grading scale
+<form id="form-validation" method="post">
+  {{ csrf_field() }}
+  <div class="card">
+    <div class="card-header d-flex justify-content-between pb-0">
+      <div class="card-title">
+        Edit {{$grading_scheme->name}} grading scale
+      </div>
+      <div class="submit-reset-button">
+        <a class="btn btn-label-primary btn-sm" href="{{route('grading-certificate.grading-scheme.edit',$grading_scheme->result_formate_header_id)}}">Reset to Default</a>
+        <button class="btn btn-primary btn-sm" type="submit">Save</button>
+      </div>
     </div>
-    <div class="submit-reset-button">
-      <button class="btn btn-label-primary btn-sm">Reset to Default</button>
-      <button class="btn btn-primary btn-sm">Save</button>
-    </div>
-  </div>
-  <div class="card-body">
-    <label for="select2Primary" class="form-label">Program</label>
-    <div class="select2-primary">
-      <select id="select2Primary" class="select2 form-select" multiple data-placeholder="All">
-        <option value="1" selected>All</option>
-        <option value="2">M.Sc (Microbiology)</option>
-        <option value="3">M.Tech (Biotechnology)</option>
-        <option value="4">MCA</option>
-      </select>
-    </div>
-    <!-- Scale -->
-    <div class="col-12">
-      <h5 class="mt-2 mb-0">Scale</h5>
-      <div class="card">
-        <div class="card-body pb-4">
-          <!-- Labels for the ranges -->
-          <div class="slider-labels">
-            @foreach($marks_divisions as $key => $marks_division)
-            <div class="slider-label" id="label{{$key+1}}"></div>
-            <div class="slider-label-original d-none" id="label{{$key+1}}">{{$marks_division->name}}</div>
-            @endforeach
-          </div>
-          <div class="noUi-primary mt-5 mb-5" id="slider-primary"></div>
-          <div class="row">
-            @foreach($marks_divisions as $key => $marks_division)
-            @if($key>0)
-            <div class="col">
-              <label>Input {{$key}}: <input type="number" id="input{{$key}}" class="form-control slider-input" value="{{$marks_division->marks_from}}" /></label>
+    <div class="card-body">
+      <label for="select2Primary" class="form-label">Program</label>
+      <div class="select2-primary">
+        <select id="select2Primary" class="select2 form-select" multiple data-placeholder="All">
+          <option value="1" selected>All</option>
+          <option value="2">M.Sc (Microbiology)</option>
+          <option value="3">M.Tech (Biotechnology)</option>
+          <option value="4">MCA</option>
+        </select>
+      </div>
+      <!-- Scale -->
+      <div class="col-12">
+        <h5 class="mt-2 mb-0">Scale</h5>
+        <div class="card">
+          <div class="card-body pb-4">
+            <!-- Labels for the ranges -->
+            <div class="slider-labels">
+              @foreach($marks_divisions as $key => $marks_division)
+              <div class="slider-label" id="label{{$key+1}}"></div>
+              <div class="slider-label-original d-none" id="label{{$key+1}}">{{$marks_division->name}}</div>
+              @endforeach
             </div>
-            @endif
-            @endforeach
+            <div class="noUi-primary mt-5 mb-5" id="slider-primary"></div>
+            <div class="row">
+              @foreach($marks_divisions as $key => $marks_division)
+              <div class="col">
+                <input type="hidden" name="result_formate_marks[{{$key}}][result_formate_marks_divition_id]" class="form-control" value="{{$marks_division->result_formate_marks_divition_id}}" />
+                <input type="hidden" name="result_formate_marks[{{$key}}][marks_from]" id="@if($key>0) input{{$key}} @else input_mf{{$key}} @endif" class="form-control @if($key>0) slider-input @endif" value="{{ rtrim(rtrim($marks_division->marks_from, '0'), '.') }}" />
+                <input type="hidden" name="result_formate_marks[{{$key}}][marks_to]" id="input_mt{{$key}}" class="form-control" value="{{ rtrim(rtrim($marks_division->marks_to, '0'), '.') }}" />
+              </div>
+              @endforeach
+            </div>
           </div>
         </div>
       </div>
+      <!-- /Colors -->
     </div>
-    <!-- /Colors -->
   </div>
-</div>
-
+</form>
 @endsection
 @section('scriptsLib')
 <script src='{{asset(theme."assets/vendor/libs/select2/select2.min.js")}}'></script>
@@ -169,10 +170,10 @@
         inputs[handle].value = values[handle];
         for(index=0; index<labels.length; index++)
         {
-          console.log(index);
           if(index==0) {
             labels[index].textContent = `${OrginalLabels[0].textContent} (${0} - ${Math.round(values[index])-1})`;
             labelPositions[index] = Math.round(Math.round(values[index])/2);
+            document.getElementById('input_mt'+index).value = Math.round(values[index])-1;
           }
           else if(index == labels.length-1) {
             labels[index].textContent = `${OrginalLabels[index].textContent} (${Math.round(values[index-1])} - ${100})`;
@@ -181,6 +182,7 @@
           else {
             labels[index].textContent = `${OrginalLabels[index].textContent} (${Math.round(values[index-1])} - ${Math.round(values[index])-1})`;
             labelPositions[index] = Math.round((Math.round(values[index-1]) + Math.round(values[index]))/2);
+            document.getElementById('input_mt'+index).value = Math.round(values[index])-1;
           }
         }
         positionLabels();

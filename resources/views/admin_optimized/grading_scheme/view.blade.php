@@ -45,7 +45,7 @@
       <div><i class="fa fa-circle me-2 ms-2 align-content-around" style="font-size:3px;vertical-align: middle;"></i></div>
       <div>Applied to 0 Programs</div>
     </div>
-    <a href="{{route('grading-certificate.grading-scheme.edit', 1)}}" class=""><i class="ti ti-pencil ti-sm"></i></a>
+    <a href="{{route('grading-certificate.grading-scheme.edit', $grading_scheme->result_formate_header_id)}}" class=""><i class="ti ti-pencil ti-sm"></i></a>
   </div>
   <div class="card-header pt-0"><span class="badge rounded-pill bg-label-primary"><i class="ti ti-check ti-sm"></i> 32 Programs</span></div>
   <div class="card-body">
