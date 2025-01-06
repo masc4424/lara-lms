@@ -46,15 +46,9 @@
     </ul>
 </div>
 @endif
-<div class="card">
-  <div class="card-body text-center d-flex flex-column align-items-center justify-content-center vh-50">
-    <h5>No Marking schemes found.</h5>
-    <img src="{{ asset('images/default/marking_scheme.png') }}" alt="No exam series assigned" class="img-fluid w-20 mb-4">
-    <a href="{{route('grading-certificate.marking-scheme.create')}}" class="btn btn-primary waves-effect waves-light" data-action="{{route('grading-certificate.marking-scheme.create')}}">
-      <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.create") }}
-    </a>
-  </div>
-</div>
+
+
+@if (isset($marking_schemes) && !empty($marking_schemes))
 
 <div class="row">
   <div class="col-12">
@@ -70,25 +64,54 @@
       </div>
     </div>
   </div>
+
+
+@foreach ($marking_schemes as $key => $marking_scheme)
+
+@php
+if($marking_scheme->total_weightage == "100.00"){
+  $class = "btn-label-success";
+} else {
+  $class = "btn-label-warning";
+}
+@endphp
+
   <div class="col-md-4 col-sm-12 mb-4">
     <div class="card">
       <div class="card-body">
         <div class="d-flex justify-content-between">
-          <span class="badge btn btn-label-success mb-2">100% allotted</span>
+          <span class="badge btn {{$class}} mb-2">{{$marking_scheme->total_weightage}}% allotted</span>
           <div class="d-flex justify-content-end gap-2">
             <a href="#" class="text-muted"><i class="ti ti-pencil"></i></a>
             <a href="javascript:void(0);" class="text-muted form-open" data-action="{{route('grading-certificate.marking-scheme.delete_scheme')}}"><i class="ti ti-trash"></i></a>
           </div>
         </div>
-        <h6 class="card-title">Title of Marking Scheme</h6>
-        <a href="#" class="text-muted mb-1"> <i class="ti ti-book mb-1"></i> 0</a>
+        <h6 class="card-title">{{$marking_scheme->name}}</h6>
+        <a href="#" class="text-muted mb-1"> <i class="ti ti-book mb-1"></i> {{$marking_scheme->total_course}}</a>
         <div class="mt-3">
           <a href="{{route('grading-certificate.marking-scheme.course_apply')}}" class="btn btn-primary btn-sm w-100">Apply to courses <i class="ti ti-chevron-right me-1"></i></a>
         </div>
-      </div>
-      
+      </div>      
     </div>
   </div>
+
+  @endforeach
+
+  @else
+  <div class="card">
+    <div class="card-body text-center d-flex flex-column align-items-center justify-content-center vh-50">
+      <h5>No Marking schemes found.</h5>
+      <img src="{{ asset('images/default/marking_scheme.png') }}" alt="No exam series assigned" class="img-fluid w-20 mb-4">
+      <a href="{{route('grading-certificate.marking-scheme.create')}}" class="btn btn-primary waves-effect waves-light" data-action="{{route('grading-certificate.marking-scheme.create')}}">
+        <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.create") }}
+      </a>
+    </div>
+  </div>
+
+
+  @endif
+
+
 </div>
 @endsection
 @section('scriptsLib')

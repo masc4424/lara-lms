@@ -12,13 +12,17 @@ use DataTables;
 use App\Course;
 use App\CommonModel;
 use App\RemarkSearchKeyModel;
+use App\Models\MarkingScheme;
+use App\Models\MarkingSchemeHeader;
 
 use Illuminate\Http\Request;
 
 class MarkingSchemeController extends Controller
 {
     public function index(Request $request){
-        return view(theme_admin.'.marking-scheme.index');
+        $this->data['marking_schemes'] = MarkingSchemeHeader::getMarkingScheme();
+        //dd($this->data['marking_schemes']);
+        return view(theme_admin.'.marking-scheme.index', $this->data);
     }
 
     public function create(Request $request){
