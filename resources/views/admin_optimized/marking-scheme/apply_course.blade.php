@@ -200,7 +200,7 @@
           <div class="tab-pane fade  {{$active != 'new' ?  'show active' : ''}}" id="navs-justified-home" role="tabpanel">
             <div class="row g-2 mb-2 mt-2">
               <div class="col">
-                <div class="accordion" id="accordionExample">
+                {{-- <div class="accordion" id="accordionExample">
                   <div class="accordion-item border">
                     <h6 class="accordion-header" id="headingTwo2">
                       <button type="button" class="accordion-button" data-bs-toggle="collapse" data-bs-target="#accordionTwo2" aria-expanded="true" aria-controls="accordionTwo2">
@@ -249,7 +249,7 @@
                       </div>
                     </div>
                   </div>
-                </div>
+                </div> --}}
                 <div class="d-flex mt-2 mb-2">
                   <a href="javascript:void(0);" class="btn btn-label-danger waves-effect waves-light form-open" data-action="{{route('grading-certificate.marking-scheme.course_remove')}}">
                     <i class="ti ti-trash"></i>
@@ -274,7 +274,7 @@
               </div>
             </div>
           </div>
-          <div class="tab-pane fade  {{$active != 'new' ?  'show active' : ''}}" id="navs-justified-profile" role="tabpanel">
+          <div class="tab-pane fade  {{$active = 'new' ?  'show active' : ''}}" id="navs-justified-profile" role="tabpanel">
             <form action="" method="POST" id="newfrom" enctype="multipart/form-data">
               {{ csrf_field() }}
               <input type="hidden" name="" value="">
@@ -292,7 +292,7 @@
                             <div class="row justify-content-center">
                               <div class="col-md-4 mb-2">
                                 <label for="term_id">Term <span class="text-danger">*</span></label>
-                                <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="Select a Term">
+                                <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="Select a Term" data-next-id="university_program_id" data-next-url="{{route('ajax.getUniversityProgramByTerm')}}">
                                     @foreach($terms as $term)
                                     <option value="{{$term->term_id}}" @if($term->term_id == $lest_term_id) selected @endif>{{$term->term_name}} @if($term->is_admission=='y') - Current @endif</option>
                                     @endforeach
@@ -300,7 +300,7 @@
                               </div>
                               <div class="col-md-4 mb-2">
                                   <label for="university_program_id">Program </label>
-                                  <select id="university_program_id" name="university_program_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="Select">
+                                  <select id="university_program_id" name="university_program_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="Select" data-next-id="program_id" data-next-url="{{route('ajax.getSemesterTypeSemListByProgram')}}">
                                       <option value="">{{__('adminstaticword.All')}} {{__('adminstaticword.Programs')}}</option>
                                       @foreach($university_programs as $program)
                                       <option value="{{$program->university_program_id}}">{{$program->name}}</option>
@@ -324,16 +324,16 @@
                             </div>
                             <div class="justify-content-center mt-3 text-center">
                               <a href="" class="btn btn-label-primary waves-effect">Reset</a>
-                              <button id="get_course" class="btn btn-primary waves-effect waves-light text-white m-1">Get Courses</button>
+                              <button id="search" name="search" class="btn btn-primary waves-effect waves-light text-white m-1">Get Courses</button>
                             </div>
                         </div>
                       </div>
                     </div>
                   </div>
-                  <div class="d-flex flex-column align-items-center justify-content-center vh-50 mb-xxl-n5 mt-4">
+                  {{-- <div class="d-flex flex-column align-items-center justify-content-center vh-50 mb-xxl-n5 mt-4">
                     <p>Search again! No Courses Found.</p>
                     <img src="{{ asset('images/default/no_slot.png') }}" alt="No exam series assigned" class="img-fluid w-20 mb-5">
-                  </div>
+                  </div> --}}
                   <div class="mt-3">
                     <div class="card-datatable table-responsive">
                       <table class="datatables-ajax-2 table border">
@@ -386,11 +386,10 @@
 @endsection
 @section('scripts')
 <script>
-var page = "{{__('adminstaticword.Question')}}",
+var page = "Courses",
     ajaxUrl = "{!! $dt_ajax_url !!}",
     ajaxUrl2 = "{!! $dt_ajax_url_new !!}",
     tab_name = "{!! $active !!}",
-    is_new = "{!! $is_new !!}",
     ajaxUpdateStatusUrl = "";
 </script>
 <script src='{{asset(theme."assets/page/marking-scheme-apply-course.js?v=".RELEASE_VERSION)}}'></script>
