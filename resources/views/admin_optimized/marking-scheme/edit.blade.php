@@ -126,59 +126,58 @@
           </div>
           <div class="d-flex text-muted">
             <i class="ti ti-info-circle mx-1"></i>
-            <p>The provided weightage will be calculated on the cumulative score of 
-              @switch($scheme->nevigate_type)
-                @case('e')
-                  {{ __('Exam') }}
-                  @break
-                @case('q')
-                  {{ __('Quiz') }}
-                  @break
-                @case('a')
-                  {{ __('Assignment') }}
-                  @break
-                @case('c')
-                  {{ __('Custom') }}
-                  @break
-                @default
-                  {{ __('Unknown Type') }}
-              @endswitch
-            secured by the student.
-          </p>
-          </div>
-          <div class="row">
-            @if($scheme->nevigate_type === 'e')
-                <div class="col-md-4 mb-3">
-                    <div class="form-group">
-                        <label for="examination_name_id" class="form-label">{{ __('adminstaticword.Exam') }} {{ __('adminstaticword.Type') }} <span class="text-danger">*</span></label>
-                        <select id="examination_name_id" name="examination_name_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Examination') }} {{ __('adminstaticword.Type') }}">
-                            <option value="">Select</option>
-                            @foreach($exam_name as $name)
-                                <option value="{{ $name->examination_name_id }}" {{ $scheme->examination_name_id == $name->examination_name_id ? 'selected' : '' }}>{{ $name->name }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-                </div>
-                @elseif($scheme->nevigate_type === 'c')
-                <div class="col-md-4 mb-3">
-                  <div class="form-group">
-                    <label for="custom_name" class="form-label">Title <span class="text-danger">*</span></label>
-                    <input type="text" id="custom_name" name="custom_name" class="form-control" placeholder="Enter a title" value="{{ $scheme->custom_name }}">
-                  </div>
-                </div>
+            @if(in_array($scheme->nevigate_type, ['e', 'q', 'a']))
+                <p>
+                    The provided weightage will be calculated on the cumulative score of 
+                    @switch($scheme->nevigate_type)
+                        @case('e')
+                            exams
+                            @break
+                        @case('q')
+                            quizzes
+                            @break
+                        @case('a')
+                            assignments
+                            @break
+                    @endswitch
+                    secured by the student.
+                </p>
+            @elseif($scheme->nevigate_type === 'c')
+                <p>The provided weightage will be calculated on the score secured by the student.</p>
             @endif
+        </div>
+        <div class="row">
+          @if($scheme->nevigate_type === 'e')
             <div class="col-md-4 mb-3">
                 <div class="form-group">
-                    <label for="weightage" class="form-label">Weightage of total grade <span class="text-danger">*</span></label>
-                    <input type="number" id="weightage" name="weightage[{{ $scheme->tran_gc_marking_scheme_id }}]" class="form-control" placeholder="00 %" value="{{ $scheme->weightage }}">
+                    <label for="examination_name_id" class="form-label">{{ __('adminstaticword.Exam') }} {{ __('adminstaticword.Type') }} <span class="text-danger">*</span></label>
+                    <select id="examination_name_id" name="examination_name_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Examination') }} {{ __('adminstaticword.Type') }}">
+                        <option value="">Select</option>
+                        @foreach($exam_name as $name)
+                            <option value="{{ $name->examination_name_id }}" {{ $scheme->examination_name_id == $name->examination_name_id ? 'selected' : '' }}>{{ $name->name }}</option>
+                        @endforeach
+                    </select>
                 </div>
             </div>
+            @elseif($scheme->nevigate_type === 'c')
+            <div class="col-md-4 mb-3">
+              <div class="form-group">
+                <label for="custom_name" class="form-label">Title <span class="text-danger">*</span></label>
+                <input type="text" id="custom_name" name="custom_name" class="form-control" placeholder="Enter a title" value="{{ $scheme->custom_name }}">
+              </div>
+            </div>
+          @endif
+          <div class="col-md-4 mb-3">
+              <div class="form-group">
+                  <label for="weightage" class="form-label">Weightage of total grade <span class="text-danger">*</span></label>
+                  <input type="number" id="weightage" name="weightage[{{ $scheme->tran_gc_marking_scheme_id }}]" class="form-control" placeholder="00 %" value="{{ $scheme->weightage }}">
+              </div>
           </div>
         </div>
       </div>
+      </div>
     @endforeach
   </div>
-
   <div class="row float-end">
     <div class="col-md-12">
       <button type="reset" name="cancel" value="cancel" class="btn btn-label-danger mx-1">Cancel</button>

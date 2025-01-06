@@ -141,32 +141,31 @@ class MarkingSchemeController extends Controller
             
             // Loop through each card (both existing and new)
             foreach ($cards as $card) {
-                $markingschemeData = [
-                    'nevigate_type' => $card->type,
-                    'weightage' => $card->weightage,
-                    'updated_by' => Auth::user()->id,
-                    'gc_marking_scheme_header_id' => $id,
-                    'client_id' => Auth::user()->client_id,
-                ];
-
-                if ($card->type === 'e') {
-                    $markingschemeData['examination_name_id'] = $card->examination_name_id;
-                } elseif ($card->type === 'c') {
-                    $markingschemeData['custom_name'] = $card->custom_name;
-                }
-
-                // If card has an ID, it's an existing record - update it
-                if (isset($card->id)) {
-                    $existingScheme = $existingSchemes->where('tran_gc_marking_scheme_id', $card->id)->first();
-                    if ($existingScheme) {
-                        $existingScheme->update($markingschemeData);
-                    }
-                } else {
-                    // This is a new record - create it
-                    $markingschemeData['created_by'] = Auth::user()->id;
-                    MarkingScheme::create($markingschemeData);
-                }
-            }
+              $markingschemeData = [
+                'nevigate_type' => $card->type,
+                'weightage' => $card->weightage,
+                'gc_marking_scheme_header_id' => $id,
+                'client_id' => Auth::user()->client_id,
+              ];
+          
+              if ($card->type === 'e') {
+                  $markingschemeData['examination_name_id'] = $card->examination_name_id;
+              } elseif ($card->type === 'c') {
+                  $markingschemeData['custom_name'] = $card->custom_name;
+              }
+          
+              if (isset($card->id)) {
+                  $existingScheme = $existingSchemes->where('tran_gc_marking_scheme_id', $card->id)->first();
+                  if ($existingScheme) {
+                    $markingschemeData['updated_by'] = Auth::user()->id;
+                    MarkingScheme::update($markingschemeData);
+                  }
+              } else {
+                  $markingschemeData['created_by'] = Auth::user()->id;
+                  MarkingScheme::create($markingschemeData);
+              }
+          }
+          
 
             DB::commit();
             return redirect()->route('grading-certificate.marking-scheme')
