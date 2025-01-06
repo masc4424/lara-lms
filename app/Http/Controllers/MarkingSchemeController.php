@@ -37,9 +37,6 @@ class MarkingSchemeController extends Controller
         if($request->ajax()) {
           if($type == 'new')
           {
-            // $examination_configuration_details = ExaminationConfigurationDetailsModel::where('examination_configuration_details_id',$examination_configuration_details_id)->first();
-            // $marks = $examination_configuration_details->question_marks ? $examination_configuration_details->question_marks : 100;
-            //$marks = $examination_configuration_details->question_marks ? $examination_configuration_details->question_marks : null;
             $courses = new Course;
             
             $courses = $courses->join('adm_trn_term','adm_trn_term.term_id','courses.term_id')

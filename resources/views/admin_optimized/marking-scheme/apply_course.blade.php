@@ -158,126 +158,123 @@
     <div class="row">
       <div class="col-xl-12">
         <div class="nav-align-top  mb-4">
-        <ul class="nav nav-tabs nav-fill" role="tablist">
-          <li class="nav-item">
-            <button
-              type="button"
-              class="nav-link {{$active != 'new' ?  'active' : ''}}"
-              role="tab"
-              data-bs-toggle="tab"
-              data-bs-target="#navs-justified-home"
-              data-table="1"
-              aria-controls="navs-justified-home"
-              aria-selected="true">
-              Assigned courses (0)  
-            </button>
-          </li>
-          <li class="nav-item">
-            <button
-              type="button"
-              class="nav-link {{$active == 'new' ?  'active' : ''}}"
-              role="tab"
-              data-bs-toggle="tab"
-              data-bs-target="#navs-justified-profile"
-              data-table="2"
-              aria-controls="navs-justified-profile"
-              aria-selected="false">
-              Select New Courses
-            </button>
-          </li>
-          <li class="nav-item"></li>
-          <li class="nav-item"></li>
-          <li class="nav-item"></li>
-          <li class="nav-item"></li>
-          <li class="nav-item"></li>
-          <li class="nav-item"></li>
-          <li class="nav-item"></li>
-          <li class="nav-item"></li>
-          <li class="nav-item"></li>
-          <li class="nav-item"></li>
-        </ul>
-        <div class="tab-content px-0">
-          <div class="tab-pane fade  {{$active != 'new' ?  'show active' : ''}}" id="navs-justified-home" role="tabpanel">
-            <div class="row g-2 mb-2 mt-2">
-              <div class="col">
-                {{-- <div class="accordion" id="accordionExample">
-                  <div class="accordion-item border">
-                    <h6 class="accordion-header" id="headingTwo2">
-                      <button type="button" class="accordion-button" data-bs-toggle="collapse" data-bs-target="#accordionTwo2" aria-expanded="true" aria-controls="accordionTwo2">
-                        <span id="accordionHeaderText">Select the following to get the list of active courses</span>
-                      </button>
-                    </h6>
-                    <div id="accordionTwo2" class="accordion-collapse collapse" aria-labelledby="headingTwo" data-bs-parent="#accordionExample">
-                      <div class="accordion-body">
-                          <div class="row justify-content-center">
-                            <div class="col-md-4 mb-2">
-                              <label for="term_id">Term <span class="text-danger">*</span></label>
-                              <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="Select a Term">
-                                  @foreach($terms as $term)
-                                  <option value="{{$term->term_id}}" @if($term->term_id == $lest_term_id) selected @endif>{{$term->term_name}} @if($term->is_admission=='y') - Current @endif</option>
-                                  @endforeach
-                              </select>
-                            </div>
-                            <div class="col-md-4 mb-2">
-                                <label for="university_program_id">Program </label>
-                                <select id="university_program_id" name="university_program_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="Select">
-                                    <option value="">{{__('adminstaticword.All')}} {{__('adminstaticword.Programs')}}</option>
-                                    @foreach($university_programs as $program)
-                                    <option value="{{$program->university_program_id}}">{{$program->name}}</option>
+          <ul class="nav nav-tabs nav-fill" role="tablist">
+            <li class="nav-item">
+              <button
+                type="button"
+                class="nav-link {{$active != 'new' ?  'active' : ''}}"
+                role="tab"
+                data-bs-toggle="tab"
+                data-bs-target="#navs-justified-home"
+                data-table="1"
+                aria-controls="navs-justified-home"
+                aria-selected="true">
+                Assigned courses (0)  
+              </button>
+            </li>
+            <li class="nav-item">
+              <button
+                type="button"
+                class="nav-link {{$active == 'new' ?  'active' : ''}}"
+                role="tab"
+                data-bs-toggle="tab"
+                data-bs-target="#navs-justified-profile"
+                data-table="2"
+                aria-controls="navs-justified-profile"
+                aria-selected="false">
+                Select New Courses
+              </button>
+            </li>
+            <li class="nav-item"></li>
+            <li class="nav-item"></li>
+            <li class="nav-item"></li>
+            <li class="nav-item"></li>
+            <li class="nav-item"></li>
+            <li class="nav-item"></li>
+            <li class="nav-item"></li>
+            <li class="nav-item"></li>
+            <li class="nav-item"></li>
+            <li class="nav-item"></li>
+          </ul>
+          <div class="tab-content px-0">
+            <div class="tab-pane fade  {{$active != 'new' ?  'show active' : ''}}" id="navs-justified-home" role="tabpanel">
+              <div class="row g-2 mb-2 mt-2">
+                <div class="col">
+                  {{-- <div class="accordion" id="accordionExample">
+                    <div class="accordion-item border">
+                      <h6 class="accordion-header" id="headingTwo2">
+                        <button type="button" class="accordion-button" data-bs-toggle="collapse" data-bs-target="#accordionTwo2" aria-expanded="true" aria-controls="accordionTwo2">
+                          <span id="accordionHeaderText">Select the following to get the list of active courses</span>
+                        </button>
+                      </h6>
+                      <div id="accordionTwo2" class="accordion-collapse collapse" aria-labelledby="headingTwo" data-bs-parent="#accordionExample">
+                        <div class="accordion-body">
+                            <div class="row justify-content-center">
+                              <div class="col-md-4 mb-2">
+                                <label for="term_id">Term <span class="text-danger">*</span></label>
+                                <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="Select a Term">
+                                    @foreach($terms as $term)
+                                    <option value="{{$term->term_id}}" @if($term->term_id == $lest_term_id) selected @endif>{{$term->term_name}} @if($term->is_admission=='y') - Current @endif</option>
                                     @endforeach
-                                </select>
-                            </div>
-                            <div class="col-md-4 mb-2">
-                              <div class="form-group mb-3">
-                                <label for="program_id">{{ __('adminstaticword.Semesters') }}</label>
-                                <select id="program_id" name="program_id" class="form-select select2 required" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }}">
-                                  <option value="">{{ __('adminstaticword.Select') }}</option>
-                                  @php $selected_program_id = isset($user_semester_term['program_id']) ? $user_semester_term['program_id'] : old('program_id'); @endphp
-                                  @if($semester)
-                                    @foreach($semester as $value)
-                                    <option value="{{$value->program_id}}" {{($selected_program_id==$value->program_id) ? 'selected="selected"' : ''}}>{{$value->name}}</option>
-                                    @endforeach
-                                  @endif
                                 </select>
                               </div>
-                            </div>  
-                          </div>
-                          <div class="justify-content-center mt-3 text-center">
-                            <a href="" class="btn btn-label-primary waves-effect">Reset</a>
-                            <button id="get_course" class="btn btn-primary waves-effect waves-light text-white m-1">Get Courses</button>
-                          </div>
+                              <div class="col-md-4 mb-2">
+                                  <label for="university_program_id">Program </label>
+                                  <select id="university_program_id" name="university_program_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="Select">
+                                      <option value="">{{__('adminstaticword.All')}} {{__('adminstaticword.Programs')}}</option>
+                                      @foreach($university_programs as $program)
+                                      <option value="{{$program->university_program_id}}">{{$program->name}}</option>
+                                      @endforeach
+                                  </select>
+                              </div>
+                              <div class="col-md-4 mb-2">
+                                <div class="form-group mb-3">
+                                  <label for="program_id">{{ __('adminstaticword.Semesters') }}</label>
+                                  <select id="program_id" name="program_id" class="form-select select2 required" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }}">
+                                    <option value="">{{ __('adminstaticword.Select') }}</option>
+                                    @php $selected_program_id = isset($user_semester_term['program_id']) ? $user_semester_term['program_id'] : old('program_id'); @endphp
+                                    @if($semester)
+                                      @foreach($semester as $value)
+                                      <option value="{{$value->program_id}}" {{($selected_program_id==$value->program_id) ? 'selected="selected"' : ''}}>{{$value->name}}</option>
+                                      @endforeach
+                                    @endif
+                                  </select>
+                                </div>
+                              </div>  
+                            </div>
+                            <div class="justify-content-center mt-3 text-center">
+                              <a href="" class="btn btn-label-primary waves-effect">Reset</a>
+                              <button id="get_course" class="btn btn-primary waves-effect waves-light text-white m-1">Get Courses</button>
+                            </div>
+                        </div>
                       </div>
                     </div>
+                  </div> --}}
+                  <div class="d-flex mt-2 mb-2">
+                    <a href="javascript:void(0);" class="btn btn-label-danger waves-effect waves-light form-open" data-action="{{route('grading-certificate.marking-scheme.course_remove')}}">
+                      <i class="ti ti-trash"></i>
+                      {{ __("adminstaticword.remove") }}
+                    </a>
                   </div>
-                </div> --}}
-                <div class="d-flex mt-2 mb-2">
-                  <a href="javascript:void(0);" class="btn btn-label-danger waves-effect waves-light form-open" data-action="{{route('grading-certificate.marking-scheme.course_remove')}}">
-                    <i class="ti ti-trash"></i>
-                    {{ __("adminstaticword.remove") }}
-                  </a>
-                </div>
-                <div class="mt-3">
-                  <div class="card-datatable table-responsive border">
-                    <table class="datatables-ajax-1 table">
-                      <thead>
-                        <tr>
-                          <th></th>
-                          <th>{{ __('adminstaticword.Code') }}</th>
-                          <th>{{ __('adminstaticword.Course') }}</th>
-                          <th>{{ __('adminstaticword.Program') }}</th>
-                          <th>{{ __('adminstaticword.Semester') }}</th>
-                        </tr>
-                      </thead>
-                    </table>
+                  <div class="mt-3">
+                    <div class="card-datatable table-responsive border">
+                      <table class="datatables-ajax-1 table">
+                        <thead>
+                          <tr>
+                            <th></th>
+                            <th>{{ __('adminstaticword.Code') }}</th>
+                            <th>{{ __('adminstaticword.Course') }}</th>
+                            <th>{{ __('adminstaticword.Program') }}</th>
+                            <th>{{ __('adminstaticword.Semester') }}</th>
+                          </tr>
+                        </thead>
+                      </table>
+                    </div>
                   </div>
                 </div>
               </div>
             </div>
-          </div>
-          <div class="tab-pane fade  {{$active = 'new' ?  'show active' : ''}}" id="navs-justified-profile" role="tabpanel">
-            <form action="" method="POST" id="newfrom" enctype="multipart/form-data">
-              {{ csrf_field() }}
-              <input type="hidden" name="" value="">
+            <div class="tab-pane fade  {{$active == 'new' ?  'show active' : ''}}" id="navs-justified-profile" role="tabpanel">
               <div class="row g-2 mb-2 mt-2">
                 <div class="col">
                   <div class="accordion" id="accordionExample">
@@ -324,7 +321,7 @@
                             </div>
                             <div class="justify-content-center mt-3 text-center">
                               <a href="" class="btn btn-label-primary waves-effect">Reset</a>
-                              <button id="search" name="search" class="btn btn-primary waves-effect waves-light text-white m-1">Get Courses</button>
+                              <button type="button" id="search" name="search" class="btn btn-primary waves-effect waves-light text-white m-1">Get Courses</button>
                             </div>
                         </div>
                       </div>
@@ -335,27 +332,31 @@
                     <img src="{{ asset('images/default/no_slot.png') }}" alt="No exam series assigned" class="img-fluid w-20 mb-5">
                   </div> --}}
                   <div class="mt-3">
-                    <div class="card-datatable table-responsive">
-                      <table class="datatables-ajax-2 table border">
-                        <thead>
-                          <tr>
-                            <th></th>
-                            <th>{{ __('adminstaticword.Code') }}</th>
-                            <th>{{ __('adminstaticword.Course') }}</th>
-                            <th>{{ __('adminstaticword.Program') }}</th>
-                            <th>{{ __('adminstaticword.Semester') }}</th>
-                          </tr>
-                        </thead>
-                      </table>
+                    <form action="" method="POST" id="newfrom" enctype="multipart/form-data">
+                      {{ csrf_field() }}
+                      <input type="hidden" name="" value="">
+                      <div class="card-datatable table-responsive">
+                        <table class="datatables-ajax-2 table border">
+                          <thead>
+                            <tr>
+                              <th></th>
+                              <th>{{ __('adminstaticword.Code') }}</th>
+                              <th>{{ __('adminstaticword.Course') }}</th>
+                              <th>{{ __('adminstaticword.Program') }}</th>
+                              <th>{{ __('adminstaticword.Semester') }}</th>
+                            </tr>
+                          </thead>
+                        </table>
+                      </div>
                       <div class="d-flex gap-3 justify-content-end mb-3 mt-2 me-2">
                         <button type="submit" class="btn btn-outline-primary waves-effect">Clear All</button>
                         <button type="submit" name="submit" value="submit" class="btn btn-primary waves-effect">Apply</button>
                       </div>
-                    </div>
+                    </form>
                   </div>
                 </div>
               </div>
-            </form>
+            </div>
           </div>
         </div>
       </div>
