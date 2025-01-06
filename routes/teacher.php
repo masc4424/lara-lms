@@ -134,6 +134,11 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
                 
         });
 
+        Route::prefix('gradebook')->group(function () {
+            Route::any('/{id}', 'GradeBookController@index')->name('teacher.gradebook.index');
+            Route::any('/edit/{id}', 'GradeBookController@edit_gradebook')->name('teacher.gradebook.edit');
+        });
+
 		Route::prefix('co_po')->group(function (){
 			Route::any('/{id}','CourseCoPoController@index')->name('teacher.course.copo');
 			Route::any('/co_po_edit/{id}/{university_program_id}','CourseCoPoController@co_po_edit')->name('teacher.course.co_po_edit');
