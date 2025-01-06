@@ -100,7 +100,7 @@ class MarkingSchemeController extends Controller
     return view(theme_admin . '.marking-scheme.create', $this->data);
   }
 
-  public function course_apply(Request $request,$type=null)
+  public function course_apply(Request $request, $mch_id = null, $type=null)
   {
       $this->data['remark_search_key_list'] = RemarkSearchKeyModel::where('client_id',Auth::user()->client_id)->get();
 
