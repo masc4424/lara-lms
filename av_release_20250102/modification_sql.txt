@@ -1,0 +1,14 @@
+1. ALTER TABLE `adm_tran_rubric` ADD `tran_gc_marking_scheme_id` INT NULL DEFAULT NULL AFTER `section_id`;
+2.ALTER TABLE `adm_mst_result_formate_marks_divition` ADD `description` VARCHAR(255) NOT NULL AFTER `credit`;
+
+
+
+
+
+
+
+
+
+===========================remainder migration=============
+
+1.adm_tran_rubric table modified
