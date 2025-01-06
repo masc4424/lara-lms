@@ -78,6 +78,7 @@ $(function () {
       }
     };
 
+    var table2;
 
     if(tab_name == 'new')
       {
@@ -104,19 +105,19 @@ $(function () {
     // btnEnableDisable(currentTab);
   });
 
-  $(document).on('click', '#assign_student_search', function() {
+  // $(document).on('click', '#assign_student_search', function() {
 
-    config1.data = {
-      //term_id : $('#term_id').val(),
-      course_id : $('#assign_student_course_id').val(),
-      section_id : $('#assign_student_section_id').val(),
-      section_id2 : $('#assign_student_section_id2').val(),
-      section_id3 : $('#assign_student_section_id3').val(),
-      //course_type : $('#course_type').val(),
-      datatable:true
-    };
-    loadDT(dt_ajax_table1, config1);
-  });
+  //   config1.data = {
+  //     //term_id : $('#term_id').val(),
+  //     course_id : $('#assign_student_course_id').val(),
+  //     section_id : $('#assign_student_section_id').val(),
+  //     section_id2 : $('#assign_student_section_id2').val(),
+  //     section_id3 : $('#assign_student_section_id3').val(),
+  //     //course_type : $('#course_type').val(),
+  //     datatable:true
+  //   };
+  //   loadDT(dt_ajax_table1, config1);
+  // });
 
   $(document).on('click', '#search', function() {
 

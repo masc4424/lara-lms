@@ -124,23 +124,57 @@ class MarkingSchemeController extends Controller
           
           if($request->input('term_id'))
           {
-            $courses = $courses->where('courses.term_id',$request->input('term_id'));
-          }
-          if($request->input('university_program_id'))
-          {
-            $courses = $courses->where('upc.university_program_id',$request->input('university_program_id'));
-          }
-          if($request->input('program_id'))
-          {
-            $courses = $courses->where('courses.program_id',$request->input('program_id'));
-          }
-          
-          $programs = $courses->selectRaw('courses.course_code as code, courses.title as name, up.name as university_program,p.name as semester');
-          return DataTables::of($programs)
-                    // ->addColumn('marks', function($row){
-                    //     $btn = '<input type="text" class="form-control" name="weightage['.$row->question_id.']" value="'.$row->marks.'">';
-  
-  
+            $courses = new Course;
+            
+            $courses = $courses->join('adm_trn_term','adm_trn_term.term_id','courses.term_id')
+                              ->join('adm_mst_university_program_course as upc','upc.mst_courses_id','courses.mst_courses_id')
+                              ->join('adm_mst_university_program as up','up.university_program_id','upc.university_program_id')
+                              ->leftJoin('adm_trn_course_user as cu','cu.course_id','courses.id')
+                              ->leftJoin('adm_mst_program as p','p.program_id','courses.program_id')
+                              ->leftJoin('users as u','cu.user_id','u.id')
+                              
+                              ->where('courses.client_id', '=' , Auth::User()->client_id)
+                              ->where('adm_trn_term.is_active','y');
+            
+            if($request->input('term_id'))
+            {
+              $courses = $courses->where('courses.term_id',$request->input('term_id'));
+            }
+            if($request->input('university_program_id'))
+            {
+              $courses = $courses->where('upc.university_program_id',$request->input('university_program_id'));
+            }
+            if($request->input('program_id'))
+            {
+              $courses = $courses->where('courses.program_id',$request->input('program_id'));
+            }
+            
+            $programs = $courses->selectRaw('courses.course_code as code, courses.title as name, up.name as university_program,p.name as semester');
+            return DataTables::of($programs)
+                      // ->addColumn('marks', function($row){
+                      //     $btn = '<input type="text" class="form-control" name="weightage['.$row->question_id.']" value="'.$row->marks.'">';
+    
+    
+                          
+                      //     return $btn;
+                      // })
+                    //  ->addColumn('question', function($row){
+                    //       $btn = Utils::getReadModeStrOnly(strip_tags($row->question_db)).'</div>';
+                          
+                    //       return $btn;
+                    //   })
+                    // ->addColumn('action', function($row){
+                    //     $btn = '<div class="d-inline-block">
+                    //               <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+                    //               <div class="dropdown-menu dropdown-menu-end m-0">
+                    //                 <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->question_id.'" </a>
+                    //                 <div class="dropdown-divider"></div>
+    
+                    //                 <a href="javascript:void(0);" class="dropdown-item form-open_question_show" data-action="'.route("ajax.viewQuestion",$row->question_id).'" data-title="'.__('adminstaticword.View').' '.__('adminstaticword.Question').'"><i class="text-primary ti ti-eye"></i> view Question</a>
+    
+                                  
+                    //               </div>
+                    //             </div>';
                         
                     //     return $btn;
                     // })
