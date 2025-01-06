@@ -413,6 +413,7 @@ class MarkingSchemeController extends Controller
 
       return view(theme_admin . '.marking-scheme.apply_course', $this->data);
   }
+  
 
   public function remove_course(Request $request)
   {
