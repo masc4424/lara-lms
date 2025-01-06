@@ -70,7 +70,11 @@
             <label for="name" class="form-label">Title <span class="text-danger">*</span></label>
           </div>
           <input type="text" id="name" name="name" class="form-control w-25" placeholder="Enter a title" value="">
-        <div class="btn btn-label-danger btn-sm float-end my-xl-n4">0% allotted</div></div>
+          <div class="float-end my-xl-n4">
+            <p class="mb-0 weightage"></p>
+            <p class="btn btn-label-danger btn-sm">0% allotted</p>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -92,90 +96,92 @@
   </div>
 </div>
 
-<div id="cardContainer">
-  <!-- Exam Card -->
-  <div class="card mb-3" id="examCard">
-    <div class="card-body">
-      <div class="align-items-center d-flex justify-content-between">
-        <button class="btn btn-label-info waves-effect waves-light mb-2 m-1">Exams</button>
-        <i class="fa fa-circle-xmark fs-2 mb-1 text-lighter cursor-pointer delete-card"></i>
-      </div>
-      <div class="d-flex text-muted">
-        <i class="ti ti-info-circle mx-1"></i>
-        <p>The provided weightage will be calculated on the cumulative score of exams secured by the student.</p>
-      </div>
-      <div class="row">
-        <div class="col-md-4 mb-3">
-          <div class="form-group">
-            <label for="examination_name_id" class="form-label">{{ __('adminstaticword.Exam') }} {{ __('adminstaticword.Type') }} <span class="text-danger">*</span></label>
-            <select id="examination_name_id" name="examination_name_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Examination') }} {{ __('adminstaticword.Type') }}">
-              <option value="">Select</option>
-              @foreach($exam_name as $name)
-              <option value="{{$name->examination_name_id }}">{{$name->name}}</option>
-              @endforeach
-            </select>
+<form id="validation-form" method="POST" action="{{route('grading-certificate.marking-scheme.create')}}" enctype="multipart/form-data">
+  {{csrf_field()}}
+  <input type="hidden" name="cards" id="cardsData">
+  <div id="cardContainer">
+    <!-- Exam Card -->
+    <div class="card mb-3" id="examCard">
+      <div class="card-body">
+        <div class="align-items-center d-flex justify-content-between">
+          <button class="btn btn-label-info waves-effect waves-light mb-2 m-1">Exams</button>
+          <i class="fa fa-circle-xmark fs-2 mb-1 text-lighter cursor-pointer delete-card"></i>
+        </div>
+        <div class="d-flex text-muted">
+          <i class="ti ti-info-circle mx-1"></i>
+          <p>The provided weightage will be calculated on the cumulative score of exams secured by the student.</p>
+        </div>
+        <div class="row">
+          <div class="col-md-4 mb-3">
+            <div class="form-group">
+              <label for="examination_name_id" class="form-label">{{ __('adminstaticword.Exam') }} {{ __('adminstaticword.Type') }} <span class="text-danger">*</span></label>
+              <select id="examination_name_id" name="examination_name_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Examination') }} {{ __('adminstaticword.Type') }}">
+                <option value="">Select</option>
+                @foreach($exam_name as $name)
+                <option value="{{$name->examination_name_id }}">{{$name->name}}</option>
+                @endforeach
+              </select>
+            </div>
+          </div>
+          <div class="col-md-4 mb-3">
+            <div class="form-group">
+              <label for="weightage" class="form-label">Weightage of total grade <span class="text-danger">*</span></label>
+              <input type="number" id="weightage" name="weightage" class="form-control" placeholder="00 %" value="">
+            </div>
           </div>
         </div>
-        <div class="col-md-4 mb-3">
-          <div class="form-group">
-            <label for="" class="form-label">Weightage of total grade <span class="text-danger">*</span></label>
-            <input type="number" id="" name="" class="form-control" placeholder="00 %" value="">
+      </div>
+    </div>
+    <!-- Quizzes Card -->
+    <div class="card mb-3" id="quizCard">
+      <div class="card-body">
+        <div class="align-items-center d-flex justify-content-between">
+          <button class="btn btn-label-info waves-effect waves-light mb-2 m-1">Quizzes</button>
+          <i class="fa fa-circle-xmark fs-2 mb-1 text-lighter cursor-pointer delete-card"></i>
+        </div>
+        <div class="d-flex text-muted">
+          <i class="ti ti-info-circle mx-1"></i>
+          <p>The provided weightage will be calculated on the cumulative score of quizzes secured by the student.</p>
+        </div>
+        <div class="row">
+          <div class="col-md-4 mb-3">
+            <div class="form-group">
+              <label for="weightage" class="form-label">Weightage of total grade <span class="text-danger">*</span></label>
+              <input type="number" id="weightage" name="weightage" class="form-control" placeholder="00 %" value="">
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- Assignments Card -->
+    <div class="card mb-3" id="assignmentCard">
+      <div class="card-body">
+        <div class="align-items-center d-flex justify-content-between">
+          <button class="btn btn-label-info waves-effect waves-light mb-2 m-1">Assignments</button>
+          <i class="fa fa-circle-xmark fs-2 mb-1 text-lighter cursor-pointer delete-card"></i>
+        </div>
+        <div class="d-flex text-muted">
+          <i class="ti ti-info-circle mx-1"></i>
+          <p>The provided weightage will be calculated on the cumulative score of assignments secured by the student.</p>
+        </div>
+        <div class="row">
+          <div class="col-md-4 mb-3">
+            <div class="form-group">
+              <label for="weightage" class="form-label">Weightage of total grade <span class="text-danger">*</span></label>
+              <input type="number" id="weightage" name="weightage" class="form-control" placeholder="00 %" value="">
+            </div>
           </div>
         </div>
       </div>
     </div>
   </div>
-
-  <!-- Quizzes Card -->
-  <div class="card mb-3" id="quizCard">
-    <div class="card-body">
-      <div class="align-items-center d-flex justify-content-between">
-        <button class="btn btn-label-info waves-effect waves-light mb-2 m-1">Quizzes</button>
-        <i class="fa fa-circle-xmark fs-2 mb-1 text-lighter cursor-pointer delete-card"></i>
-      </div>
-      <div class="d-flex text-muted">
-        <i class="ti ti-info-circle mx-1"></i>
-        <p>The provided weightage will be calculated on the cumulative score of quizzes secured by the student.</p>
-      </div>
-      <div class="row">
-        <div class="col-md-4 mb-3">
-          <div class="form-group">
-            <label for="" class="form-label">Weightage of total grade <span class="text-danger">*</span></label>
-            <input type="number" id="" name="" class="form-control" placeholder="00 %" value="">
-          </div>
-        </div>
-      </div>
+  <div class="row float-end">
+    <div class="col-md-12">
+      <button type="reset" name="cancel" value="cancel" class="btn btn-label-danger mx-1">Cancel</button>
+      <button type="submit" value="submit" class="btn btn-primary">Save</button>
     </div>
   </div>
-
-  <!-- Assignments Card -->
-  <div class="card mb-3" id="assignmentCard">
-    <div class="card-body">
-      <div class="align-items-center d-flex justify-content-between">
-        <button class="btn btn-label-info waves-effect waves-light mb-2 m-1">Assignments</button>
-        <i class="fa fa-circle-xmark fs-2 mb-1 text-lighter cursor-pointer delete-card"></i>
-      </div>
-      <div class="d-flex text-muted">
-        <i class="ti ti-info-circle mx-1"></i>
-        <p>The provided weightage will be calculated on the cumulative score of assignments secured by the student.</p>
-      </div>
-      <div class="row">
-        <div class="col-md-4 mb-3">
-          <div class="form-group">
-            <label for="" class="form-label">Weightage of total grade <span class="text-danger">*</span></label>
-            <input type="number" id="" name="" class="form-control" placeholder="00 %" value="">
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
-<div class="row float-end">
-	<div class="col-md-12">
-    <button type="reset" name="cancel" value="cancel" class="btn btn-label-danger mx-1">Cancel</button>
-    <button type="submit" name="submit" value="submit" class="btn btn-primary">Save</button>
-	</div>
-</div>
+</form>
 @endsection
 @section('scriptsLib')
   <script src='{{asset(theme."assets/vendor/libs/select2/select2.min.js")}}'></script>

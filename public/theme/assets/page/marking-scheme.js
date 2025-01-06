@@ -225,9 +225,151 @@ $(function () {
   loadSelect2();
 });
 
-
+$('#validation-form').validate({
+  rules: {
+    name: {
+      required: true,
+    },
+    examination_name_id: {
+      required: true,
+    },
+    weightage: {
+      required: true,
+    },
+  },
+  messages: {
+    name: {
+      required: "Please enter title",
+    },
+    examination_name_id: {
+      required: "Please choose at least one examination type",
+    },
+    weightage: {
+      required: "Please enter weightage",
+    }
+  },
+  errorElement: 'span',
+  errorPlacement: function (error, element) {
+    error.addClass('invalid-feedback');
+    element.closest('.form-group').append(error);
+  },
+  highlight: function (element, errorClass, validClass) {
+    $(element).addClass('is-invalid');
+  },
+  unhighlight: function (element, errorClass, validClass) {
+    $(element).removeClass('is-invalid');
+  }
+});
 
 document.addEventListener("DOMContentLoaded", function () {
+  const form = document.querySelector("#validation-form");
+
+  function calculateTotalWeightage() {
+    let total = 0;
+    const weightageInputs = document.querySelectorAll('input[name="weightage"]');
+    weightageInputs.forEach(input => {
+      total += parseFloat(input.value || 0);
+    });
+    return total;
+  }
+
+  function updateWeightageDisplay() {
+    const weightages = Array.from(document.querySelectorAll('input[name="weightage"]'));
+    const weightageValues = weightages
+      .map((input) => input.value.trim())
+      .filter((value) => value !== '');
+    
+    const weightageDisplay = weightageValues.length > 0 ? weightageValues.join(' + ') : '';
+    const total = calculateTotalWeightage();
+
+    document.querySelector('.weightage').textContent = weightageDisplay;
+    document.querySelector('.btn-label-danger').textContent = `${total}% allotted`;
+    
+  }  
+  
+  // Attach event listeners to weightage inputs
+  document.querySelectorAll('input[name="weightage"]').forEach((input) => {
+    input.addEventListener('input', updateWeightageDisplay);
+  });
+  
+
+  function validateForm() {
+    const errors = [];
+
+    const cards = document.querySelectorAll('.card[id$="Card"]');
+    if (cards.length === 0) {
+      errors.push('At least one assessment type is required');
+      return false;
+    }
+
+    const totalWeightage = calculateTotalWeightage();
+    if (totalWeightage > 100 && totalWeightage !== 0) {
+      toastr.error(`Weightage cannot be more than 100%.`);
+      return false;
+    }
+
+    return true;
+  }
+
+  function prepareFormData() {
+    const cardsData = [];
+
+    // Collect exam card data
+    document.querySelectorAll('#examCard').forEach(card => {
+      cardsData.push({
+        type: 'e',
+        examination_name_id: card.querySelector('select').value,
+        weightage: card.querySelector('input[type="number"]').value
+      });
+    });
+
+    document.querySelectorAll('#quizCard').forEach(card => {
+      cardsData.push({
+        type: 'q',
+        weightage: card.querySelector('input[type="number"]').value
+      });
+    });
+
+    // Collect assignment card data
+    document.querySelectorAll('#assignmentCard').forEach(card => {
+      cardsData.push({
+        type: 'a',
+        weightage: card.querySelector('input[type="number"]').value
+      });
+    });
+
+    // Collect custom card data
+    document.querySelectorAll('#customCard').forEach(card => {
+      cardsData.push({
+        type: 'c',
+        custom_name: card.querySelector('input[type="text"]').value,
+        weightage: card.querySelector('input[type="number"]').value
+      });
+    });
+
+    return cardsData;
+  }
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    
+    if (!validateForm()) {
+      return;
+    }
+
+    const cardsData = prepareFormData();
+    document.getElementById('cardsData').value = JSON.stringify(cardsData);
+    
+    // Submit the form
+    this.submit();
+  });
+
+  document.addEventListener('input', function(e) {
+    if (e.target.matches('input[type="number"]')) {
+      updateWeightageDisplay();
+    }
+  });
+
   const cardTemplateMap = {
     exam: `
       <div class="card mb-3" id="examCard">
@@ -243,16 +385,19 @@ document.addEventListener("DOMContentLoaded", function () {
           <div class="row">
             <div class="col-md-4 mb-3">
               <div class="form-group">
-                <label for="" class="form-label">Exam Type <span class="text-danger">*</span></label>
-                <select id="" name="" class="form-select select2" data-allow-clear="true" data-placeholder="Select">
+                <label for="examination_name_id" class="form-label">Exam Type <span class="text-danger">*</span></label>
+                <select id="examination_name_id" name="examination_name_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Examination') }} {{ __('adminstaticword.Type') }}">
                   <option value="">Select</option>
+                  @foreach($exam_name as $name)
+                    <option value="{{$name->examination_name_id }}">{{$name->name}}</option>
+                  @endforeach
                 </select>
               </div>
             </div>
             <div class="col-md-4 mb-3">
               <div class="form-group">
-                <label for="" class="form-label">Weightage of total grade <span class="text-danger">*</span></label>
-                <input type="number" id="" name="" class="form-control" placeholder="00 %" value="">
+                <label for="weightage" class="form-label">Weightage of total grade <span class="text-danger">*</span></label>
+                <input type="number" id="weightage" name="weightage" class="form-control" placeholder="00 %" value="">
               </div>
             </div>
           </div>
@@ -272,8 +417,8 @@ document.addEventListener("DOMContentLoaded", function () {
           <div class="row">
             <div class="col-md-4 mb-3">
               <div class="form-group">
-                <label for="" class="form-label">Weightage of total grade <span class="text-danger">*</span></label>
-                <input type="number" id="" name="" class="form-control" placeholder="00 %" value="">
+                <label for="weightage" class="form-label">Weightage of total grade <span class="text-danger">*</span></label>
+                <input type="number" id="weightage" name="weightage" class="form-control" placeholder="00 %" value="">
               </div>
             </div>
           </div>
@@ -293,8 +438,8 @@ document.addEventListener("DOMContentLoaded", function () {
           <div class="row">
             <div class="col-md-4 mb-3">
               <div class="form-group">
-                <label for="" class="form-label">Weightage of total grade <span class="text-danger">*</span></label>
-                <input type="number" id="" name="" class="form-control" placeholder="00 %" value="">
+                <label for="weightage" class="form-label">Weightage of total grade <span class="text-danger">*</span></label>
+                <input type="number" id="weightage" name="weightage" class="form-control" placeholder="00 %" value="">
               </div>
             </div>
           </div>
@@ -314,14 +459,14 @@ document.addEventListener("DOMContentLoaded", function () {
           <div class="row">
             <div class="col-md-4 mb-3">
               <div class="form-group">
-                <label for="name" class="form-label">Title <span class="text-danger">*</span></label>
-                <input type="text" id="name" name="name" class="form-control" placeholder="Enter a title" value="">
+                <label for="custom_name" class="form-label">Title <span class="text-danger">*</span></label>
+                <input type="text" id="custom_name" name="custom_name" class="form-control" placeholder="Enter a title" value="">
               </div>
             </div>
             <div class="col-md-4 mb-3">
               <div class="form-group">
-                <label for="" class="form-label">Weightage of total grade <span class="text-danger">*</span></label>
-                <input type="number" id="" name="" class="form-control" placeholder="00 %" value="">
+                <label for="weightage" class="form-label">Weightage of total grade <span class="text-danger">*</span></label>
+                <input type="number" id="weightage" name="weightage" class="form-control" placeholder="00 %" value="">
               </div>
             </div>
           </div>
@@ -358,6 +503,7 @@ document.addEventListener("DOMContentLoaded", function () {
         const card = this.closest(".card");
         if (card) {
           card.remove();
+          updateWeightageDisplay();
         }
       });
     });
@@ -372,4 +518,5 @@ document.addEventListener("DOMContentLoaded", function () {
   });
 
   attachDeleteEventListeners();
+  updateWeightageDisplay();
 });
