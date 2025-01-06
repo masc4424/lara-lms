@@ -340,7 +340,7 @@ document.addEventListener("DOMContentLoaded", function () {
         <div class="card-body">
           <div class="align-items-center d-flex justify-content-between">
             <button class="btn btn-label-info waves-effect waves-light mb-2 m-1">Exams</button>
-            <i class="fa fa-circle-xmark fs-2 mb-1 text-lighter delete-card"></i>
+            <i class="fa fa-circle-xmark fs-2 mb-1 text-lighter cursor-pointer delete-card"></i>
           </div>
           <div class="d-flex text-muted">
             <i class="ti ti-info-circle mx-1"></i>
@@ -372,7 +372,7 @@ document.addEventListener("DOMContentLoaded", function () {
         <div class="card-body">
           <div class="align-items-center d-flex justify-content-between">
             <button class="btn btn-label-info waves-effect waves-light mb-2 m-1">Quizzes</button>
-            <i class="fa fa-circle-xmark fs-2 mb-1 text-lighter delete-card"></i>
+            <i class="fa fa-circle-xmark fs-2 mb-1 text-lighter cursor-pointer delete-card"></i>
           </div>
           <div class="d-flex text-muted">
             <i class="ti ti-info-circle mx-1"></i>
@@ -393,7 +393,7 @@ document.addEventListener("DOMContentLoaded", function () {
         <div class="card-body">
           <div class="align-items-center d-flex justify-content-between">
             <button class="btn btn-label-info waves-effect waves-light mb-2 m-1">Assignments</button>
-            <i class="fa fa-circle-xmark fs-2 mb-1 text-lighter delete-card"></i>
+            <i class="fa fa-circle-xmark fs-2 mb-1 text-lighter cursor-pointer delete-card"></i>
           </div>
           <div class="d-flex text-muted">
             <i class="ti ti-info-circle mx-1"></i>
@@ -414,7 +414,7 @@ document.addEventListener("DOMContentLoaded", function () {
         <div class="card-body">
           <div class="align-items-center d-flex justify-content-between">
             <button class="btn btn-label-info waves-effect waves-light mb-2 m-1">Custom</button>
-            <i class="fa fa-circle-xmark fs-2 mb-1 text-lighter delete-card"></i>
+            <i class="fa fa-circle-xmark fs-2 mb-1 text-lighter cursor-pointer delete-card"></i>
           </div>
           <div class="d-flex text-muted">
             <i class="ti ti-info-circle mx-1"></i>
@@ -484,3 +484,4 @@ document.addEventListener("DOMContentLoaded", function () {
   attachDeleteEventListeners();
   updateWeightageDisplay();
 });
+
