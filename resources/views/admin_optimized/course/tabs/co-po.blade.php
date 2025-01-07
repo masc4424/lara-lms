@@ -32,7 +32,7 @@
                 <td width="10%" class="text-center">{{$co}} <i class="ti ti-info-circle" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="" data-bs-original-title="{{$result[$key]['co_description'][$key_co]}}"></i>
                 </td>
                 @foreach($value['po'] as $key_co_po=>$co_po)
-                <td class="text-center" style="width: {{round($colwith)}}%;">
+                <td class="text-center" width="{{round($colwith)}}%">
                   @if(array_key_exists($co_po, $result[$key]['co_po'][$co]) && !empty($result[$key]['co_po'][$co][$co_po]))
                       {{$result[$key]['co_po'][$co][$co_po]}}
                   @else
