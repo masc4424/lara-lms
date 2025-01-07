@@ -1,6 +1,9 @@
+<form id="validation-form" class="row g-1" method="post" enctype="multipart/form-data" novalidate="novalidate">
+@csrf
+<div class="col-md-8 mt-3">
 <input type="hidden" id="i" value="1">
 <input type="hidden" id="id" name="id" value="{{$id}}">
-<div  id="dynamic_table" class="mb-4">
+<div  id="dynamic_table" class="mb-4 ">
   <div class="card academy-content shadow-none border p-3" id="rubric_1">
 
     <div class="row">
@@ -35,8 +38,18 @@
       <i class="ti ti-plus me-1"></i>
       <span class="align-middle">Add</span>
     </button>
+</div>
 
-{{--  <button type="button" name="btn_rem" id="rem_qua" class="btn bg-label-primary btn-sm waves-effect waves-light" data-repeater-create="">
-      <i class="ti ti-x me-1"></i>
-      <span class="align-middle">Remove</span>
-    </button> !--}}
+
+
+<div class="col-8 text-center">
+          
+          <a href="{{route('teacher.course.evaluation_marking',$id)}}" class="btn bg-label-primary cancel-subscription me-2 mt-3 waves-effect">Cancel</a>
+
+          <button id="import-export-button" class="btn btn-primary mt-3 waves-effect waves-light">
+            Save
+          </button>
+</div>
+
+
+</form>

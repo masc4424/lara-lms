@@ -83,12 +83,21 @@ class CourseMarkingSchemeController extends Controller
 
   public function create_rubric(Request $request, $id)
   {
+
     if($request->isMethod('post')) {
       dd($request);
-    } else {
+    }
+    else
+    {
       $this->data['id'] = $id;
-      $formHtml = view(view_teacher.'.course.tabs.form_rubric', $this->data)->render();
-      return \Response::json(['html'=>$formHtml, 'action'=>route('teacher.course.create_rubric', $id)]);
+      $cor = Course::find($id);
+      $this->data['row'] = $cor;
+      $this->data['title'] = __('adminstaticword.Settings');
+      $this->data['custom_js'] = 'course_marking_rubric.js';
+
+
+      $this->data['tab_content'] = view(view_teacher.'.course.tabs.form_rubric', $this->data)->render();
+      return view(view_teacher.'.course.form', $this->data);
     }
   }
 

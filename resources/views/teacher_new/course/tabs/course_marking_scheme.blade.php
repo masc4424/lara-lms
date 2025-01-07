@@ -68,7 +68,7 @@
                   <span class="badge badge-center rounded-pill bg-label-primary bg-glow"><i class="ti ti-eye"></i></span>
                 </a>
 
-                <a href="javascript:void(0);" class="form-open" data-action="{{route('teacher.course.create_rubric',$id)}}" data-title="Add Rubric"><span class="badge badge-center rounded-pill bg-primary bg-glow"><i class="ti ti-plus"></i></span></a>
+                <a href="{{route('teacher.course.create_rubric',$id)}}" data-title="Add Rubric"><span class="badge badge-center rounded-pill bg-primary bg-glow"><i class="ti ti-plus"></i></span></a>
 
 
                 <a data-bs-toggle="offcanvas" data-bs-target="#offcanvasEnd" aria-controls="offcanvasEnd">
@@ -85,7 +85,7 @@
                   <span class="badge badge-center rounded-pill bg-label-primary bg-glow"><i class="ti ti-eye"></i></span>
                 </a>
 
-                <a href="javascript:void(0);" class="form-open" data-action="{{route('teacher.course.create_rubric',$id)}}" data-title="Add Rubric">
+                <a href="{{route('teacher.course.create_rubric',$id)}}" data-title="Add Rubric">
                 <span class="badge badge-center rounded-pill bg-primary bg-glow"><i class="ti ti-plus"></i></span>
               </a>
 
