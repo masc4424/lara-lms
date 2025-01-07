@@ -101,6 +101,8 @@ class AttendanceController extends BaseController
           $files = $request->file('face');
           //Call AI API to Sync with AI
           $response = AiAttendanceModel::detectUserImageFromAI($classId,$files);
+          // Start time
+          $startTime = microtime(true);
           $classStudents = RoutineModel::getClassStudents($classId);
           //dd($response);
           $classStudentsIds = $classStudents->pluck('user_id')->toArray();
@@ -167,11 +169,16 @@ class AttendanceController extends BaseController
                 "present" => (string)$student->attendence_type
               ]; 
             }
+            // End time
+            $endTime = microtime(true);
+
+            // Calculate execution time
+            $this->data['executionTime'] = $endTime - $startTime;
             return $this->sendResponse($this->data,'', 'array');
           }
           else
           {
-            return $this->sendError($response['msg'], 500);
+            return $this->sendError('Not detected. Internal Server Error', 500);
           }
         }
       }
