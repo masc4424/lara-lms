@@ -178,7 +178,7 @@
   </div>
   <div class="row float-end">
     <div class="col-md-12">
-      <button type="reset" name="cancel" value="cancel" class="btn btn-label-danger mx-1">Cancel</button>
+      <a href="{{route('grading-certificate.marking-scheme.create')}}" class="btn btn-label-danger mx-1">Cancel</a>      
       <button type="submit" value="submit" class="btn btn-primary">Save</button>
     </div>
   </div>
