@@ -10,11 +10,19 @@
       </div>
       <div id="accordionStyle-inner-{{$key}}" class="accordion-collapse collapse accordion-inner-show @if($i == 1) show @else  @endif" data-bs-parent="#accordionStyle{{$key}}" style="">
         <div class="accordion-body">
-          <table class="table table-bordered mb-2" border="0" cellpadding="0" cellspacing="0">
+          @php
+          $width = 90;
+          $po_count = count($value['po']);
+          $colwith = $width / $po_count;
+          @endphp
+
+
+
+          <table class="table table-bordered mb-2" border="0" cellpadding="0" cellspacing="0" width="100%">
             <thead>
                 <th  class="text-center"><b>CO/PO</b></th>
                 @foreach($value['po'] as $key_po=>$po)
-                <th  class="text-center">{{$po}} <i class="ti ti-info-circle" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="" data-bs-original-title="{{$result[$key]['po_description'][$key_po]}}"></i>
+                <th  class="text-center" width="{{round($colwith)}}%">{{$po}}<br/><i class="ti ti-info-circle" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="" data-bs-original-title="{{$result[$key]['po_description'][$key_po]}}"></i>
               </th>
                 @endforeach
             </thead>
@@ -24,7 +32,7 @@
                 <td width="10%" class="text-center">{{$co}} <i class="ti ti-info-circle" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="" data-bs-original-title="{{$result[$key]['co_description'][$key_co]}}"></i>
                 </td>
                 @foreach($value['po'] as $key_co_po=>$co_po)
-                <td class="text-center">
+                <td class="text-center" style="width: {{round($colwith)}}%;">
                   @if(array_key_exists($co_po, $result[$key]['co_po'][$co]) && !empty($result[$key]['co_po'][$co][$co_po]))
                       {{$result[$key]['co_po'][$co][$co_po]}}
                   @else
