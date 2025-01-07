@@ -1,6 +1,11 @@
 1. ALTER TABLE `adm_tran_rubric` ADD `tran_gc_marking_scheme_id` INT NULL DEFAULT NULL AFTER `section_id`;
 2.ALTER TABLE `adm_mst_result_formate_marks_divition` ADD `description` VARCHAR(255) NOT NULL AFTER `credit`;
 
+2.ALTER TABLE `adm_mst_result_formate_marks_divition` CHANGE `result_formate_header_id` `result_formate_header_id` INT NULL DEFAULT NULL;
+ 
+ALTER TABLE `adm_mst_result_formate_marks_divition` ADD `course_id` INT NULL DEFAULT NULL COMMENT 'this is an active course' AFTER `result_formate_header_id`;
+ 
+
 
 
 
