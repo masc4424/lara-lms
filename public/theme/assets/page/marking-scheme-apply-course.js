@@ -158,12 +158,23 @@ $(function () {
     
   }
 
-  $(document).on('click', '#search', function() {
+  $(document).on('click', '#get_courses', function() {
 
     config2.data = {
       term_id : $('#term_id').val(),
       university_program_id : $('#university_program_id').val(),
       program_id : $('#program_id').val(),
+      
+      datatable:true
+    };
+    loadDT(dt_ajax_table2, config2);
+  });
+
+  $(document).on('click', '#search', function() {
+
+    config2.data = {
+      name : $('#name').val(),
+      
       
       datatable:true
     };

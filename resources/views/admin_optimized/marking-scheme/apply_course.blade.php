@@ -169,7 +169,7 @@
                 data-table="1"
                 aria-controls="navs-justified-home"
                 aria-selected="true">
-                Assigned courses (0)  
+                Assigned courses ({{$assignedcoursescount}})  
               </button>
             </li>
             <li class="nav-item">
@@ -275,7 +275,7 @@
                             </div>
                             <div class="justify-content-center mt-3 text-center">
                               <a href="" class="btn btn-label-primary waves-effect">Reset</a>
-                              <button type="button" id="search" name="search" class="btn btn-primary waves-effect waves-light text-white m-1">Get Courses</button>
+                              <button type="button" id="get_courses" name="get_courses" class="btn btn-primary waves-effect waves-light text-white m-1">Get Courses</button>
                             </div>
                         </div>
                       </div>
@@ -347,6 +347,12 @@ var page = "Courses",
     tab_name = "{!! $active !!}",
     type = "{!! $active !!}"
     ajaxUpdateStatusUrl = "";
+
+    document.getElementById('get_courses').addEventListener('click', function(e) {
+    e.preventDefault(); // Prevent form submission if it's in a form
+    
+    document.getElementById('results-container').style.display = 'block';
+  });
 </script>
 <script src='{{asset(theme."assets/page/marking-scheme-apply-course.js?v=".RELEASE_VERSION)}}'></script>
 @endsection
