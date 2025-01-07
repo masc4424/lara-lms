@@ -62,6 +62,10 @@ class GradingSchemeController extends Controller
       $this->data['marks_divisions_desc'] = $this->data['marks_divisions']->sortByDesc('marks_to');
       return view(theme_admin.'.grading_scheme.form',$this->data);
     }
+  }
+
+  public function apply_course(Request $request, $id)
+  {
     
   }
 }
