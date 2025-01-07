@@ -40,73 +40,6 @@ $(function () {
       }
     };
 
-    // $('#delete-courses-form').on('submit', function (e) {
-    //   e.preventDefault();
-
-    //   var form = $(this);
-    //   $.ajax({
-    //       url: form.attr('action'),
-    //       type: 'POST',
-    //       data: form.serialize(),
-    //       beforeSend: function () {
-    //           // Optional: Show a loading spinner or disable the button
-    //       },
-    //       success: function (response) {
-    //           if (response.success) {
-    //               toastr.success(response.message);
-    //               table.ajax.reload();
-    //           } else {
-                
-    //               toastr.error(response.message || 'An error occurred.');
-    //           }
-    //       },
-    //       error: function () {
-    //           toastr.error('Something went wrong! Please try again.');
-    //       }
-    //   });
-    // });
-
-  //   $('#delete-courses-form').on('submit', function (e) {
-  //     e.preventDefault();
-  //     console.log('Form submission prevented.');
-  
-  //     var form = $(this);
-  //     console.log('Form object:', form);
-  
-  //     $.ajax({
-  //         url: form.attr('action'),
-  //         type: 'POST',
-  //         data: form.serialize(),
-  //         beforeSend: function () {
-  //             console.log('AJAX request is about to be sent.');
-  //             // Optional: Show a loading spinner or disable the button
-  //         },
-  //         success: function (response) {
-  //             console.log('AJAX request succeeded.');
-  //             console.log('Response:', response);
-  
-  //             if (response.success) {
-  //                 console.log('Response indicates success.');
-  //                 toastr.success(response.message);
-  //                 console.log('Reloading DataTable.');
-  //                 table.ajax.reload();
-  //             } else {
-  //                 console.log('Response indicates failure.');
-  //                 console.log('Error message:', response.message);
-  //                 toastr.error(response.message || 'An error occurred.');
-  //             }
-  //         },
-  //         error: function (xhr, status, error) {
-  //             console.log('AJAX request failed.');
-  //             console.log('XHR object:', xhr);
-  //             console.log('Status:', status);
-  //             console.log('Error:', error);
-  //             toastr.error('Something went wrong! Please try again.');
-  //         }
-  //     });
-  // });
-  
-
      var config2 = {
       url: ajaxUrl2,
       language: {
@@ -184,7 +117,7 @@ $(function () {
   $('button[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
     var table = $(e.target).data("table")
     if(table==2) {
-      loadDT(dt_ajax_table2, config2);
+      //loadDT(dt_ajax_table2, config2);
     } else {
       loadDT(dt_ajax_table1, config1);
     }

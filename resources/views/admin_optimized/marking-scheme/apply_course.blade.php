@@ -373,10 +373,8 @@ var page = "Courses",
     tab_name = "{!! $active !!}",
     type = "{!! $active !!}"
     ajaxUpdateStatusUrl = "";
-
     document.getElementById('get_courses').addEventListener('click', function(e) {
-    e.preventDefault(); // Prevent form submission if it's in a form
-    
+    e.preventDefault(); 
     document.getElementById('results-container').style.display = 'block';
   });
 </script>
