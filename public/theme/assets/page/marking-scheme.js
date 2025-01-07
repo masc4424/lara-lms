@@ -352,9 +352,9 @@ document.addEventListener("DOMContentLoaded", function () {
                 <label for="examination_name_id" class="form-label">Exam Type <span class="text-danger">*</span></label>
                 <select id="examination_name_id" name="examination_name_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Examination') }} {{ __('adminstaticword.Type') }}">
                   <option value="">Select</option>
-                  @foreach($exam_name as $name)
-                    <option value="{{$name->examination_name_id }}">{{$name->name}}</option>
-                  @endforeach
+                  ${examData.map(exam => `
+                    <option value="${exam.examination_name_id}">${exam.name}</option>
+                  `).join('')}
                 </select>
               </div>
             </div>
