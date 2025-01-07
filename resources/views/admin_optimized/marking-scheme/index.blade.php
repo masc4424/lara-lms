@@ -82,7 +82,7 @@ if($marking_scheme->total_weightage == "100.00"){
         <div class="d-flex justify-content-between">
           <span class="badge btn {{$class}} mb-2">{{$marking_scheme->total_weightage}}% allotted</span>
           <div class="d-flex justify-content-end gap-2">
-            <a href="#" class="text-muted"><i class="ti ti-pencil"></i></a>
+            <a href="{{route('grading-certificate.marking-scheme.edit', $marking_scheme->gc_marking_scheme_header_id) }}" class="text-muted"><i class="ti ti-pencil"></i></a>
             <a href="javascript:void(0);" class="text-muted form-open" data-action="{{route('grading-certificate.marking-scheme.delete_scheme')}}"><i class="ti ti-trash"></i></a>
           </div>
         </div>

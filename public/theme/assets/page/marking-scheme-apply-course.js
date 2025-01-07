@@ -1,7 +1,6 @@
 'use strict';
 
 $(function () {
-
   var dt_ajax_table1 = '.datatables-ajax-1';
   var dt_ajax_table2 = '.datatables-ajax-2';
   
@@ -25,11 +24,11 @@ $(function () {
           searchable: false,
           orderable: false,
           render: function (data, type, full, meta) {
-            return '<input type="checkbox" class="dt-checkboxes form-check-input" name="assign_exam_student_id[]" data-tab="#nav-assigned-student" value="'+data+'">';
+            return '<input type="checkbox" class="dt-checkboxes form-check-input" name="gc_marking_scheme_course_id[]" value="'+full.id+'">';
           },
           checkboxes: {
             selectRow: false,
-            selectAllRender: '<input type="checkbox" class="form-check-input" data-tab="#nav-assigned-student">'
+            selectAllRender: '<input type="checkbox" class="form-check-input">'
           }
         },
         
@@ -40,6 +39,74 @@ $(function () {
         selector: 'td:first-child .dt-checkboxes'
       }
     };
+
+    // $('#delete-courses-form').on('submit', function (e) {
+    //   e.preventDefault();
+
+    //   var form = $(this);
+    //   $.ajax({
+    //       url: form.attr('action'),
+    //       type: 'POST',
+    //       data: form.serialize(),
+    //       beforeSend: function () {
+    //           // Optional: Show a loading spinner or disable the button
+    //       },
+    //       success: function (response) {
+    //           if (response.success) {
+    //               toastr.success(response.message);
+    //               table.ajax.reload();
+    //           } else {
+                
+    //               toastr.error(response.message || 'An error occurred.');
+    //           }
+    //       },
+    //       error: function () {
+    //           toastr.error('Something went wrong! Please try again.');
+    //       }
+    //   });
+    // });
+
+  //   $('#delete-courses-form').on('submit', function (e) {
+  //     e.preventDefault();
+  //     console.log('Form submission prevented.');
+  
+  //     var form = $(this);
+  //     console.log('Form object:', form);
+  
+  //     $.ajax({
+  //         url: form.attr('action'),
+  //         type: 'POST',
+  //         data: form.serialize(),
+  //         beforeSend: function () {
+  //             console.log('AJAX request is about to be sent.');
+  //             // Optional: Show a loading spinner or disable the button
+  //         },
+  //         success: function (response) {
+  //             console.log('AJAX request succeeded.');
+  //             console.log('Response:', response);
+  
+  //             if (response.success) {
+  //                 console.log('Response indicates success.');
+  //                 toastr.success(response.message);
+  //                 console.log('Reloading DataTable.');
+  //                 table.ajax.reload();
+  //             } else {
+  //                 console.log('Response indicates failure.');
+  //                 console.log('Error message:', response.message);
+  //                 toastr.error(response.message || 'An error occurred.');
+  //             }
+  //         },
+  //         error: function (xhr, status, error) {
+  //             console.log('AJAX request failed.');
+  //             console.log('XHR object:', xhr);
+  //             console.log('Status:', status);
+  //             console.log('Error:', error);
+  //             toastr.error('Something went wrong! Please try again.');
+  //         }
+  //     });
+  // });
+  
+
      var config2 = {
       url: ajaxUrl2,
       language: {
@@ -59,11 +126,11 @@ $(function () {
           searchable: false,
           orderable: false,
           render: function (data, type, full, meta) {
-            return '<input type="checkbox" class="dt-checkboxes form-check-input" name="student_id[]" data-tab="#nav-new-assign" value="'+data+'">';
+            return '<input type="checkbox" class="dt-checkboxes form-check-input" name="course_id[]" value="'+full.id+'">';
           },
           checkboxes: {
             selectRow: false,
-            selectAllRender: '<input type="checkbox" class="form-check-input" data-tab="#nav-new-assign">'
+            selectAllRender: '<input type="checkbox" class="form-check-input">'
           }
         },
         { 
@@ -78,8 +145,6 @@ $(function () {
       }
     };
 
-    var table2;
-
     if(tab_name == 'new')
       {
         loadDT(dt_ajax_table2, config2);
@@ -93,47 +158,37 @@ $(function () {
     
   }
 
-
-  $('button[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
-    var table = $(e.target).data("table")
-    // var currentTab = $(e.target).data("bs-target");
-    if(table==2) {
-      loadDT(dt_ajax_table2, config2);
-    } else {
-      loadDT(dt_ajax_table1, config1);
-    }
-    // btnEnableDisable(currentTab);
-  });
-
-  // $(document).on('click', '#assign_student_search', function() {
-
-  //   config1.data = {
-  //     //term_id : $('#term_id').val(),
-  //     course_id : $('#assign_student_course_id').val(),
-  //     section_id : $('#assign_student_section_id').val(),
-  //     section_id2 : $('#assign_student_section_id2').val(),
-  //     section_id3 : $('#assign_student_section_id3').val(),
-  //     //course_type : $('#course_type').val(),
-  //     datatable:true
-  //   };
-  //   loadDT(dt_ajax_table1, config1);
-  // });
-
-  $(document).on('click', '#search', function() {
+  $(document).on('click', '#get_courses', function() {
 
     config2.data = {
-      //term_id : $('#term_id').val(),
-      course_id : $('#course_id').val(),
-      section_id : $('#section_id').val(),
-      section_id2 : $('#section_id2').val(),
-      section_id3 : $('#section_id3').val(),
-      //course_type : $('#course_type').val(),
+      term_id : $('#term_id').val(),
+      university_program_id : $('#university_program_id').val(),
+      program_id : $('#program_id').val(),
+      
       datatable:true
     };
     loadDT(dt_ajax_table2, config2);
   });
 
+  $(document).on('click', '#search', function() {
 
+    config2.data = {
+      name : $('#name').val(),
+      
+      
+      datatable:true
+    };
+    loadDT(dt_ajax_table2, config2);
+  });
+
+  $('button[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
+    var table = $(e.target).data("table")
+    if(table==2) {
+      loadDT(dt_ajax_table2, config2);
+    } else {
+      loadDT(dt_ajax_table1, config1);
+    }
+  });
 
   // Change Status
   $(document).on('click', '.change-status', function() {
