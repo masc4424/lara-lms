@@ -24,11 +24,11 @@ $(function () {
           searchable: false,
           orderable: false,
           render: function (data, type, full, meta) {
-            return '<input type="checkbox" class="dt-checkboxes form-check-input" name="assign_exam_student_id[]" data-tab="#nav-assigned-student" value="'+data+'">';
+            return '<input type="checkbox" class="dt-checkboxes form-check-input" name="gc_marking_scheme_course_id[]" value="'+full.id+'">';
           },
           checkboxes: {
             selectRow: false,
-            selectAllRender: '<input type="checkbox" class="form-check-input" data-tab="#nav-assigned-student">'
+            selectAllRender: '<input type="checkbox" class="form-check-input">'
           }
         },
         
@@ -39,6 +39,74 @@ $(function () {
         selector: 'td:first-child .dt-checkboxes'
       }
     };
+
+    // $('#delete-courses-form').on('submit', function (e) {
+    //   e.preventDefault();
+
+    //   var form = $(this);
+    //   $.ajax({
+    //       url: form.attr('action'),
+    //       type: 'POST',
+    //       data: form.serialize(),
+    //       beforeSend: function () {
+    //           // Optional: Show a loading spinner or disable the button
+    //       },
+    //       success: function (response) {
+    //           if (response.success) {
+    //               toastr.success(response.message);
+    //               table.ajax.reload();
+    //           } else {
+                
+    //               toastr.error(response.message || 'An error occurred.');
+    //           }
+    //       },
+    //       error: function () {
+    //           toastr.error('Something went wrong! Please try again.');
+    //       }
+    //   });
+    // });
+
+  //   $('#delete-courses-form').on('submit', function (e) {
+  //     e.preventDefault();
+  //     console.log('Form submission prevented.');
+  
+  //     var form = $(this);
+  //     console.log('Form object:', form);
+  
+  //     $.ajax({
+  //         url: form.attr('action'),
+  //         type: 'POST',
+  //         data: form.serialize(),
+  //         beforeSend: function () {
+  //             console.log('AJAX request is about to be sent.');
+  //             // Optional: Show a loading spinner or disable the button
+  //         },
+  //         success: function (response) {
+  //             console.log('AJAX request succeeded.');
+  //             console.log('Response:', response);
+  
+  //             if (response.success) {
+  //                 console.log('Response indicates success.');
+  //                 toastr.success(response.message);
+  //                 console.log('Reloading DataTable.');
+  //                 table.ajax.reload();
+  //             } else {
+  //                 console.log('Response indicates failure.');
+  //                 console.log('Error message:', response.message);
+  //                 toastr.error(response.message || 'An error occurred.');
+  //             }
+  //         },
+  //         error: function (xhr, status, error) {
+  //             console.log('AJAX request failed.');
+  //             console.log('XHR object:', xhr);
+  //             console.log('Status:', status);
+  //             console.log('Error:', error);
+  //             toastr.error('Something went wrong! Please try again.');
+  //         }
+  //     });
+  // });
+  
+
      var config2 = {
       url: ajaxUrl2,
       language: {
@@ -58,11 +126,11 @@ $(function () {
           searchable: false,
           orderable: false,
           render: function (data, type, full, meta) {
-            return '<input type="checkbox" class="dt-checkboxes form-check-input" name="student_id[]" data-tab="#nav-new-assign" value="'+data+'">';
+            return '<input type="checkbox" class="dt-checkboxes form-check-input" name="course_id[]" value="'+full.id+'">';
           },
           checkboxes: {
             selectRow: false,
-            selectAllRender: '<input type="checkbox" class="form-check-input" data-tab="#nav-new-assign">'
+            selectAllRender: '<input type="checkbox" class="form-check-input">'
           }
         },
         { 

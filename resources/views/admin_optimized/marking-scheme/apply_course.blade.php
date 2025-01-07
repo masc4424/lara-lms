@@ -200,28 +200,32 @@
             <div class="tab-pane fade  {{$active != 'new' ?  'show active' : ''}}" id="navs-justified-home" role="tabpanel">
               <div class="row g-2 mb-2 mt-2">
                 <div class="col">
-                  <div class="d-flex mt-2 mb-2">
-                    <a href="javascript:void(0);" class="btn btn-label-danger waves-effect waves-light form-open" data-action="{{route('grading-certificate.marking-scheme.course_remove')}}">
-                      <i class="ti ti-trash"></i>
-                      {{ __("adminstaticword.remove") }}
-                    </a>
-                  </div>
-                  <div class="mt-3">
-                    <div class="card-datatable table-responsive border">
-                      <table class="datatables-ajax-1 table">
-                        <thead>
-                          <tr>
-                            <th></th>
-                            <th>{{ __('adminstaticword.Code') }}</th>
-                            <th>{{ __('adminstaticword.Course') }}</th>
-                            <th>{{ __('adminstaticword.Program') }}</th>
-                            <th>{{ __('adminstaticword.Semester') }}</th>
-                          </tr>
-                        </thead>
-                      </table>
-                    </div>
-                  </div>
+                  <form id="delete-courses-form" method="POST" action="{{ route('grading-certificate.marking-scheme.course_delete', $mch_id) }}">
+                      @csrf
+                      <div class="d-flex mt-2 mb-2">
+                          <button type="submit" class="btn btn-label-danger waves-effect waves-light float-end">
+                              <i class="ti ti-trash"></i>
+                              {{ __("adminstaticword.remove") }}
+                          </button>
+                      </div>
+                      <div class="mt-3">
+                          <div class="card-datatable table-responsive border">
+                              <table class="datatables-ajax-1 table">
+                                  <thead>
+                                      <tr>
+                                          <th></th>
+                                          <th>{{ __('adminstaticword.Code') }}</th>
+                                          <th>{{ __('adminstaticword.Course') }}</th>
+                                          <th>{{ __('adminstaticword.Program') }}</th>
+                                          <th>{{ __('adminstaticword.Semester') }}</th>
+                                      </tr>
+                                  </thead>
+                              </table>
+                          </div>
+                      </div>
+                  </form>
                 </div>
+              
               </div>
             </div>
             <div class="tab-pane fade  {{$active == 'new' ?  'show active' : ''}}" id="navs-justified-profile" role="tabpanel">
@@ -281,10 +285,10 @@
                     <p>Search again! No Courses Found.</p>
                     <img src="{{ asset('images/default/no_slot.png') }}" alt="No exam series assigned" class="img-fluid w-20 mb-5">
                   </div> --}}
-                  <div class="mt-3">
-                    <form action="" method="POST" id="newfrom" enctype="multipart/form-data">
+                  <div class="mt-3" id="results-container" style="display: none;">
+                    <form action="{{route('grading-certificate.marking-scheme.assign_course', $mch_id) }}" method="POST" id="newfrom" enctype="multipart/form-data">
                       {{ csrf_field() }}
-                      <input type="hidden" name="" value="">
+                      <input type="hidden" name="gc_marking_scheme_header_id" value="{{$mch_id}}">
                       <div class="card-datatable table-responsive">
                         <table class="datatables-ajax-2 table border">
                           <thead>
