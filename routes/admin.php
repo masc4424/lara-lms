@@ -1873,7 +1873,6 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
         Route::prefix('grading-scheme')->group(function () {
           Route::any('/', 'GradingSchemeController@index')->name('grading-certificate.grading-scheme.index');
           Route::any('/edit/{id}', 'GradingSchemeController@edit')->name('grading-certificate.grading-scheme.edit');
-          Route::any('/view/{id}', 'GradingSchemeController@view')->name('grading-certificate.grading-scheme.view');
         });
 
         Route::prefix('marksheet')->group(function () {

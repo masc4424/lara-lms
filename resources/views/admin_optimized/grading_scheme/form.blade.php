@@ -58,55 +58,84 @@
     </ul>
 </div>
 @endif
+<div class="row">
+  <div class="col-12">
+    <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
+      <h5 class="card-header">{{__('adminstaticword.Edit')}} {{$grading_scheme->name}} {{__('adminstaticword.Grading_Scheme')}}</h5>
+    </div>
+  </div>
+</div>
 <form id="form-validation" method="post">
   {{ csrf_field() }}
   <div class="card">
-    <div class="card-header d-flex justify-content-between pb-0">
-      <div class="card-title">
-        Edit {{$grading_scheme->name}} grading scale
-      </div>
-      <div class="submit-reset-button">
-        <a class="btn btn-label-primary btn-sm" href="{{route('grading-certificate.grading-scheme.edit',$grading_scheme->result_formate_header_id)}}">Reset to Default</a>
-        <button class="btn btn-primary btn-sm" type="submit">Save</button>
-      </div>
-    </div>
     <div class="card-body">
-      <label for="select2Primary" class="form-label">Program</label>
-      <div class="select2-primary">
-        <select id="select2Primary" class="select2 form-select" multiple data-placeholder="All">
-          <option value="1" selected>All</option>
-          <option value="2">M.Sc (Microbiology)</option>
-          <option value="3">M.Tech (Biotechnology)</option>
-          <option value="4">MCA</option>
-        </select>
-      </div>
       <!-- Scale -->
       <div class="col-12">
-        <h5 class="mt-2 mb-0">Scale</h5>
-        <div class="card">
-          <div class="card-body pb-4">
-            <!-- Labels for the ranges -->
-            <div class="slider-labels">
-              @foreach($marks_divisions as $key => $marks_division)
-              <div class="slider-label" id="label{{$key+1}}"></div>
-              <div class="slider-label-original d-none" id="label{{$key+1}}">{{$marks_division->name}}</div>
-              @endforeach
-            </div>
-            <div class="noUi-primary mt-5 mb-5" id="slider-primary"></div>
-            <div class="row">
-              @foreach($marks_divisions as $key => $marks_division)
-              <div class="col">
-                <input type="hidden" name="result_formate_marks[{{$key}}][result_formate_marks_divition_id]" class="form-control" value="{{$marks_division->result_formate_marks_divition_id}}" />
-                <input type="hidden" name="result_formate_marks[{{$key}}][marks_from]" id="@if($key>0) input{{$key}} @else input_mf{{$key}} @endif" class="form-control @if($key>0) slider-input @endif" value="{{ rtrim(rtrim($marks_division->marks_from, '0'), '.') }}" />
-                <input type="hidden" name="result_formate_marks[{{$key}}][marks_to]" id="input_mt{{$key}}" class="form-control" value="{{ rtrim(rtrim($marks_division->marks_to, '0'), '.') }}" />
-              </div>
-              @endforeach
-            </div>
+        <!-- Labels for the ranges -->
+        <div class="slider-labels">
+          @foreach($marks_divisions as $key => $marks_division)
+          <div class="slider-label" id="label{{$key+1}}"></div>
+          <div class="slider-label-original d-none" id="label{{$key+1}}">{{$marks_division->name}}</div>
+          @endforeach
+        </div>
+        <div class="noUi-primary mt-5 mb-5" id="slider-primary"></div>
+        <div class="row">
+          @foreach($marks_divisions as $key => $marks_division)
+          <div class="col">
+            <input type="hidden" name="result_formate_marks[{{$key}}][result_formate_marks_divition_id]" class="form-control" value="{{$marks_division->result_formate_marks_divition_id}}" />
+            <input type="hidden" name="result_formate_marks[{{$key}}][marks_from]" id="@if($key>0) input{{$key}} @else input_mf{{$key}} @endif" class="form-control @if($key>0) slider-input @endif" value="{{ rtrim(rtrim($marks_division->marks_from, '0'), '.') }}" />
+            <input type="hidden" name="result_formate_marks[{{$key}}][marks_to]" id="input_mt{{$key}}" class="form-control" value="{{ rtrim(rtrim($marks_division->marks_to, '0'), '.') }}" />
           </div>
+          @endforeach
+        </div>
+        <h6 class="mt-3 text-uppercase">Last Updated</h6>
+        <div class="table-responsive text-nowrap">
+          <table class="table table-bordered">
+            <thead>
+              <tr>
+                <th>{{ __('adminstaticword.Grade') }}</th>
+                <th>{{ __('adminstaticword.Scale') }}</th>
+                <th>{{ __('adminstaticword.Point') }}</th>
+                <th>{{ __('adminstaticword.Description') }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @foreach($marks_divisions_desc as $marks_division)
+              <tr>
+                <td>{{$marks_division->name}}</td>
+                <td>
+                  @if((int)$marks_division->marks_from == 0)
+                  < {{ rtrim(rtrim($marks_division->marks_to, '0'), '.')+1 }}
+                  @else
+                  {{ rtrim(rtrim($marks_division->marks_from, '0'), '.') }}-{{ rtrim(rtrim($marks_division->marks_to, '0'), '.') }}
+                  @endif
+                </td>
+                <td>
+                  @if((int)$marks_division->marks_from == 0)
+                  {{ rtrim(rtrim($marks_division->credit, '0'), '.') }} - 0
+                  @else
+                  {{ rtrim(rtrim($marks_division->credit, '0'), '.') }}
+                  @endif
+                </td>
+                <td>{{$marks_division->description}}</td>
+              </tr>
+              @endforeach
+              <tr>
+                <td>Ab</td>
+                <td>Absent</td>
+                <td>Absent</td>
+                <td>Absent</td>
+              </tr>
+            </tbody>
+          </table>
         </div>
       </div>
       <!-- /Colors -->
     </div>
+  </div>
+  <div class="float-end mt-2 submit-reset-button">
+    <a class="btn btn-label-danger" href="{{route('grading-certificate.grading-scheme.edit',$grading_scheme->result_formate_header_id)}}">Cancel</a>
+    <button class="btn btn-primary" type="submit">Save</button>
   </div>
 </form>
 @endsection
@@ -204,7 +233,5 @@
       });
     }
   });
-
-  
   </script>
 @endsection

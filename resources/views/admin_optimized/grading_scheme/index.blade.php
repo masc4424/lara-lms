@@ -56,9 +56,9 @@
             <!-- <a href="javascript:void(0);" class="text-muted form-open"><i class="ti ti-trash"></i></a> -->
           </div>
         </div>
-        <span class="text-muted mb-1"> 0 Program Assigned</span>
+        <span class="text-primary mb-1"> <i class="ti ti-book mb-1"></i> 0</span>
         <div class="mt-3">
-          <a href="{{route('grading-certificate.grading-scheme.view',$grading_scheme->result_formate_header_id)}}" class="btn btn-primary btn-sm w-100 waves-effect waves-light">View Scheme <i class="ti ti-chevron-right me-1"></i></a>
+          <a href="javascript:void(0);" class="btn btn-primary btn-sm w-100 waves-effect waves-light">Apply To Courses <i class="ti ti-chevron-right me-1"></i></a>
         </div>
       </div>
     </div>

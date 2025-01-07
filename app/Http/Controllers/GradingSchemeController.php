@@ -24,10 +24,11 @@ class GradingSchemeController extends Controller
 
   public function edit(Request $request, $id)
   {
-    $this->data['grading_scheme'] = DB::table('adm_mst_result_formate_header')
-                                      ->where('client_id',Auth::User()->client_id)
-                                      ->where('result_formate_header_id',$id)
-                                      ->first();
+    $grading_scheme = DB::table('adm_mst_result_formate_header')->where('client_id',Auth::User()->client_id)->where('result_formate_header_id',$id);
+    if(!$grading_scheme->exists()) {
+      return redirect()->route('grading-certificate.grading-scheme.index');
+    }
+    $this->data['grading_scheme'] = $grading_scheme->first();
     if($request->isMethod('post')) {
       $rule  =  array(
 				'result_formate_marks' => 'required|Array'
@@ -49,7 +50,7 @@ class GradingSchemeController extends Controller
         DB::commit();
         Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Grading_Scheme')]));
         Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$this->data['grading_scheme']->name]));
-        return redirect()->route('grading-certificate.grading-scheme.view',$id);
+        return redirect()->route('grading-certificate.grading-scheme.index');
       }
     } else {
       $this->data['marks_divisions'] =DB::table('adm_mst_result_formate_marks_divition')
@@ -57,22 +58,10 @@ class GradingSchemeController extends Controller
                                         ->where('result_formate_header_id',$id)
                                         ->orderBy('marks_to','asc')
                                         ->get();
+      // Reorder the collection by marks_to in descending order
+      $this->data['marks_divisions_desc'] = $this->data['marks_divisions']->sortByDesc('marks_to');
       return view(theme_admin.'.grading_scheme.form',$this->data);
     }
     
-  }
-
-  public function view(Request $request, $id)
-  {
-    $this->data['grading_scheme'] = DB::table('adm_mst_result_formate_header')
-                                      ->where('client_id',Auth::User()->client_id)
-                                      ->where('result_formate_header_id',$id)
-                                      ->first();
-    $this->data['marks_divisions'] =DB::table('adm_mst_result_formate_marks_divition')
-                                      ->where('client_id',Auth::User()->client_id)
-                                      ->where('result_formate_header_id',$id)
-                                      ->orderBy('marks_to','desc')
-                                      ->get();
-    return view(theme_admin.'.grading_scheme.view',$this->data);
   }
 }
