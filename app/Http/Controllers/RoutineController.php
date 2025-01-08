@@ -367,7 +367,8 @@ class RoutineController extends Controller
     $this->data['parent_title'] = __('adminstaticword.Routine');
     $this->data['route_list'] = route('routine.index');
     $this->data['weekdays'] = ['mon','tue','wed','thu','fri','sat','sun'];
-    $this->data['venues'] = VenueModel::all();
+    // $this->data['venues'] = VenueModel::all();
+    $this->data['venues'] = VenueModel::where('client_id',Auth::User()->client_id)->get();
     //return view('admin.routine.create',$this->data);
     return view(theme_admin.'.routine.form',$this->data);
   }
