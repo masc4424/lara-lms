@@ -1471,5 +1471,6 @@ return [
     'myclass' => 'My Classes',
 
     'Projects' => 'Projects',
+    'Done' => 'Done',
 
 ];

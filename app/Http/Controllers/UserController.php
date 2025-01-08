@@ -110,6 +110,10 @@ class UserController extends Controller
         {
           $users =$users->where('users.status',$request->status);
         } 
+        if($request->verified!='')
+        {
+          $users =$users->where('users.verified',$request->verified);
+        }
        // $users =$users->limit(7);         
         $users =$users->orderBy('users.fname');
         $users =$users->groupBy('users.id')

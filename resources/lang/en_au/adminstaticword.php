@@ -1375,6 +1375,7 @@ return [
     'Invigilators' => 'Invigilators',
 
     'Projects' => 'Projects',
+    'Done' => 'Done',
 
 
 ];
