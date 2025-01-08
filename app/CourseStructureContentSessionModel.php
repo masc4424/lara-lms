@@ -35,6 +35,7 @@ class CourseStructureContentSessionModel extends Model
                         });
                 })
                 ->orderBy('adm_tran_course_structure_content_session.ordering', 'asc')
+                ->orderBy('adm_tran_course_structure_content_session.course_structure_content_session_id', 'asc')
                 ->get([
                     'adm_tran_course_structure_content_session.*',
                     'cc.media_type_id',
@@ -62,6 +63,7 @@ class CourseStructureContentSessionModel extends Model
                         });
                 })
                 ->orderBy('adm_tran_course_structure_content_session.ordering', 'asc')
+                ->orderBy('adm_tran_course_structure_content_session.course_structure_content_session_id', 'asc')
                 ->get([
                     'adm_tran_course_structure_content_session.*',
                     'cc.media_type_id',
@@ -149,7 +151,7 @@ class CourseStructureContentSessionModel extends Model
               JOIN adm_tran_course_content as cc ON cc.course_content_id = cscs.course_content_id
               JOIN adm_mst_media_type as mt ON mt.media_type_id = cc.media_type_id
               WHERE h.course_id = ".$course_id." AND cscs.is_active='y'
-              ORDER BY h.root_structure_id, h.depth, cscs.ordering;";
+              ORDER BY h.root_structure_id, h.depth, cscs.ordering, cscs.course_structure_content_session_id;";
     }
     else
     {
@@ -193,7 +195,7 @@ class CourseStructureContentSessionModel extends Model
                 JOIN adm_tran_course_content as cc ON cc.course_content_id = cscs.course_content_id
                 JOIN adm_mst_media_type as mt ON mt.media_type_id = cc.media_type_id
                 WHERE h.course_id = ".$course_id."
-                ORDER BY h.root_structure_id, h.depth, cscs.ordering;";
+                ORDER BY h.root_structure_id, h.depth, cscs.ordering, cscs.course_structure_content_session_id;";
     }
     return DB::select($query);
   }
