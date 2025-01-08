@@ -107,6 +107,8 @@ class CourseStructureContentSessionModel extends Model
               ]);
   }
 
+  
+
   public Static function getCourseContentsByParentChildStructure($user_type = 'op', $course_id, $section_id=NULL)
   {
     $client_id = Auth::User()->client_id;
