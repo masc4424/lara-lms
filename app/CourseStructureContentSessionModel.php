@@ -49,28 +49,18 @@ class CourseStructureContentSessionModel extends Model
     }
     else
     {
-      $result =  CourseStructureContentSessionModel::join('adm_tran_course_structure as cs','cs.course_structure_id','adm_tran_course_structure_content_session.course_structure_id')
-                ->join('courses as c','c.id','cs.course_id')
-                ->join('adm_tran_course_content as cc', 'cc.course_content_id', '=', 'adm_tran_course_structure_content_session.course_content_id')
-                ->join('adm_mst_media_type as mt', 'mt.media_type_id', '=', 'cc.media_type_id')
-                ->where('c.client_id', Auth::User()->client_id);
-                $result = $result->where('cs.course_id', $course_id)
-                ->where(function($query) use ($section_id) {
+      $result = CourseStructureContentSessionModel::join('adm_tran_course_structure as cs','cs.course_structure_id','adm_tran_course_structure_content_session.course_structure_id')
+                                                  ->join('courses as c','c.id','cs.course_id')
+                                                  ->join('adm_tran_course_content as cc', 'cc.course_content_id', '=', 'adm_tran_course_structure_content_session.course_content_id')
+                                                  ->join('adm_mst_media_type as mt', 'mt.media_type_id', '=', 'cc.media_type_id')
+                                                  ->where('c.client_id', Auth::User()->client_id)
+                                                  ->where('cs.course_id', $course_id);
+      $result = $result->where(function($query) use ($section_id) {
                   $query->where('c.contain_seperation', 'y')
                         ->orWhere(function($query) use ($section_id) {
-                            $query->where('cs.section_id', $section_id);
+                          $query->where('cs.section_id', $section_id);
                         });
                 })
-
-                ->where(function ($query) use ($user_id) {
-                    // Apply the condition based on `created_by`
-                    $query->where('adm_tran_course_structure_content_session.created_by', $user_id)
-                          ->orWhere(function ($query) use ($user_id) {
-                              $query->where('adm_tran_course_structure_content_session.created_by', '!=', $user_id)
-                                    ->where('adm_tran_course_structure_content_session.is_active', 'y');
-                          });
-                })
-
                 ->orderBy('adm_tran_course_structure_content_session.ordering', 'asc')
                 ->get([
                     'adm_tran_course_structure_content_session.*',
