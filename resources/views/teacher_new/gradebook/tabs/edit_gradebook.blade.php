@@ -272,8 +272,8 @@
 
         <!-- DataTable Card -->
         <div id="dataTableCard" class="card mt-3">
-            <div class="card-datatable table-responsive">
-                <table id="studentTable" class="datatables-basic table">
+            <div class="card-datatable-list table-responsive" data-ajax-url="{{route('teacher.gradebook.edit1',$id)}}" data-page="{{__('adminstaticword.Marksheet')}}">
+                <table id="studentTable" class="datatables-ajax-list table">
                     <thead>
                         <tr>
                             <th>Student Name</th>
