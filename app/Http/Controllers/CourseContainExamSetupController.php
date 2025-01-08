@@ -1006,7 +1006,9 @@ class CourseContainExamSetupController extends Controller
           'publish_time'=> !empty($request->input('publish_time')) ? date('Y-m-d H:i:s', strtotime($request->input('publish_time'))) : null,
 
           'client_id'=>Auth::User()->client_id,
-           'created_by'=>Auth::User()->id
+           'created_by'=>Auth::User()->id,
+           'is_graded_exam' => $request->input('is_graded_exam') === 'y' ? 'y' : 'n',
+
         ];
       
         //Insert exam data and return insert id
