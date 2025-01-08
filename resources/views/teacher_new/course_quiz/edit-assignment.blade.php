@@ -90,6 +90,40 @@ $question_marks = isset($examination_configuration_details['question_marks']) ? 
 				<div class="card card-hover-border-gray mb-3">
 					<div class="card-body">
 
+						<div class="col-md-12">
+							<div class="form-group mb-3">
+								<label class="form-label" for="name">{{ __('adminstaticword.Title') }} <span class="text-danger">*</span></label>
+								<input type="text" name="name" value="{{$per_info->name}}" class="form-control" placeholder="{{ __('adminstaticword.exam_title_placeholder')}} {{$exam_type_text}}">
+							</div>
+						</div>
+
+						<div class="col-md-12">
+							<div class="form-group mb-3" id="exam_graded_type_container">
+									<small>BASIC SETTINGS</small>
+									<br>
+									<div class="form-check form-check-inline">
+											<input 
+													class="form-check-input" 
+													type="radio" 
+													name="is_graded_exam" 
+													id="inlineRadio1" 
+													value="y" 
+													{{ old('is_graded_exam', $per_info->is_graded_exam) === 'y' ? 'checked' : '' }}>
+											<label class="form-check-label" for="inlineRadio1">Graded</label>
+									</div>
+									<div class="form-check form-check-inline">
+											<input 
+													class="form-check-input" 
+													type="radio" 
+													name="is_graded_exam" 
+													id="inlineRadio2" 
+													value="n" 
+													{{ old('is_graded_exam', $per_info->is_graded_exam) === 'n' ? 'checked' : '' }}>
+											<label class="form-check-label" for="inlineRadio2">Non-Graded</label>
+									</div>
+							</div>
+						</div>
+
 						<div class="col-md-12 d-none">
 							<div class="form-group mb-3" id="exam_config_type_container">
 								<div class="form-check form-check-inline">
@@ -111,13 +145,6 @@ $question_marks = isset($examination_configuration_details['question_marks']) ? 
 									<option value="{{$value->id}}">{{$value->name}}</option>
 									@endforeach
 								</select>
-							</div>
-						</div>
-
-						<div class="col-md-12">
-							<div class="form-group mb-3">
-								<label class="form-label" for="name">{{ __('adminstaticword.Title') }} <span class="text-danger">*</span></label>
-								<input type="text" name="name" value="{{$per_info->name}}" class="form-control" placeholder="{{ __('adminstaticword.exam_title_placeholder')}} {{$exam_type_text}}">
 							</div>
 						</div>
 
