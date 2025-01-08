@@ -136,6 +136,16 @@ $question_marks = isset($examination_configuration_details['question_marks']) ? 
 								</div>
 							</div>
 						</div>
+
+						<div class="col-md-12 mt-2">
+							<div class="form-group mb-3 online_off_line">
+								<div class="form-check-inline">
+									<input class="form-check-input me-1" type="checkbox" name="attachment_allow_for_subjective_exam" id="attachment_allow_for_subjective_exam" value="y" checked/>
+									<label class="form-check-label" for="attachment_allow_for_subjective_exam"> {{ __('adminstaticword.allowed_subjective_questions') }} ?</label>
+								</div>
+							</div>
+						</div>
+						
 						<div class="col-md-12">
 							<div class="form-group mb-2 d-none" id="from_template">
 								<label class="form-label" for="template_name">Select Template</label>

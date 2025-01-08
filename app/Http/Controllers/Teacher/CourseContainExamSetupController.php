@@ -1084,8 +1084,7 @@ class CourseContainExamSetupController extends Controller
 
 
   public function assignmentEdit(Request $request,$examination_id = null,$cid = null,$lid = null){
-    //dd($cid);
-    $this->data['per_info'] = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')->select('adm_tran_examination.*','ec.examination_configuration_id','ec.exam_template_type','ec.map_template_id','ec.schedule_type','ec.total_marks','ec.publish_date','ec.end_date','ec.submission_type')->find($examination_id);
+    $this->data['per_info'] = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')->select('adm_tran_examination.*','ec.examination_configuration_id','ec.exam_template_type','ec.map_template_id','ec.schedule_type','ec.total_marks','ec.publish_date','ec.end_date','ec.submission_type','ec.is_graded_exam')->find($examination_id);
 
      $sum_of_duration = $request->input('duration') ? array_sum($request->input('duration')) : null;
 
@@ -1095,6 +1094,7 @@ class CourseContainExamSetupController extends Controller
         'examination_name_id' => 'required',
         'exam_template_type' => 'required',
         'name' => 'required',
+        'is_graded_exam' => 'required',
         'question_navigation' => 'required',
         'exam_review_by_student' => 'required',
       ]);
@@ -1165,7 +1165,7 @@ class CourseContainExamSetupController extends Controller
           'is_fixed_end_time'=>!empty($request->input('is_fixed_end_time'))?$request->input('is_fixed_end_time'):'off',
 
           //'is_template'=>'y',
-
+          'is_graded_exam'=> $request->input('is_graded_exam'),
           'publish_date'=> !empty($request->input('publish_date')) ? date('Y-m-d H:i:s', strtotime($request->input('publish_date'))) : null,
           'end_date'=> !empty($request->input('end_date')) ? date('Y-m-d H:i:s', strtotime($request->input('end_date'))) : null,
 
