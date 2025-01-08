@@ -44,6 +44,17 @@ class CourseStructureModel extends Model
     ]);
     return $data;
   }
+  public Static function getAllStructuresByLastNode($last_node)
+  {
+    $query = "WITH RECURSIVE parent_cte AS (
+                SELECT course_structure_id,parent_course_structure_id FROM adm_tran_course_structure WHERE course_structure_id = $last_node
+                UNION ALL
+                SELECT t.course_structure_id,t.parent_course_structure_id FROM adm_tran_course_structure t 
+                INNER JOIN parent_cte p ON t.course_structure_id = p.parent_course_structure_id
+              )
+              SELECT * FROM parent_cte;";
+    return DB::select($query);
+  }
 }
 
 
