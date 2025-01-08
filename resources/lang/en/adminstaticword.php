@@ -1478,4 +1478,7 @@ return [
     'Applytocourses' => 'Apply to courses',
     'Marksheet' => 'Marksheet',
     'EditMarkingScheme' => 'Edit Marking Scheme',
+    'Graded' => 'Graded',
+    'NonGraded' => 'Non-Graded',
+    'allowed_subjective_questions' => 'Attachment allowed for subjective questions',
 ];
