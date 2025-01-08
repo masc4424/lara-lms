@@ -32,7 +32,7 @@ $(function () {
           render: function (data, type, full, meta) {
             if(full.result_formate_marks_divition_id>0) {
               if(full.marks_from == '0.00') {
-                return '<= ' + parseFloat(full.marks_to)
+                return '< ' + parseFloat(Number(full.marks_to)+1)
               } else {
                 return parseFloat(full.marks_from)+' - '+parseFloat(full.marks_to);
               }
