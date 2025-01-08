@@ -23,8 +23,14 @@
 				<label class="text-uppercase float-start" for="exampleInputDetails">{{ __('adminstaticword.options') }} :</label>
 				<div class="box-tools pull-right text-end mb-2">
 					<input type="hidden" id="i" @if(isset($question_array->maxoption)) value="{{$question_array->maxoption}}" @else value="2" @endif>
-					<button type="button" name="btn_rem" id="rem_qua" class="btn btn-danger bW" title="Remove Option" disabled><i class="fa fa-minus" aria-hidden="true"></i></button>
-					<button type="button" name="btn_add" id="add_qua" class="btn btn-success bW" title="Add New Option"><i class="fa fa-plus" aria-hidden="true"></i></button>
+					<button type="button" name="btn_add" id="add_qua" class="btn btn-primary btn-sm waves-effect waves-light" data-repeater-create>
+            <i class="ti ti-plus me-1"></i>
+            <span class="align-middle">{{__('adminstaticword.Add')}} {{__('adminstaticword.More')}}</span>
+          </button>
+          <button type="button" name="btn_rem" id="rem_qua" class="btn btn-warning btn-sm waves-effect waves-light" data-repeater-create>
+            <i class="ti ti-x me-1"></i>
+            <span class="align-middle">{{__('adminstaticword.remove')}}</span>
+          </button>
 				</div>
 			</div>
 			<div class="box-body">
@@ -50,11 +56,11 @@
 							<tr>
 								<td>{{$option_number}}</td>
 								<td>
-									<textarea name="option[]" id="editor{{$i+2}}" class="form-control editor clear_txt height-34" placeholder="Enter option {{$option_number}}" required>{{$question_array->$option}}</textarea>
+									<textarea name="option[]" id="editor{{$i+2}}" class="form-control text-editor clear_txt height-34" placeholder="Enter option {{$option_number}}" required>{{$question_array->$option}}</textarea>
 								</td>
 								<td class="text-center1">
 									<div class="radio">
-										<label><input type="radio" name="is_correct" value="1" @if($question_array->$correct=='on') checked @endif> Mark as correct</label>
+										<label><input class="form-check-input" type="radio" name="is_correct" id="inlineRadio{{$i}}" value="{{$option_number}}" @if($question_array->$correct=='on') checked @endif> Mark as correct</label>
 									</div>
 								</td>
 							</tr>
@@ -67,7 +73,7 @@
 								</td>
 								<td class="text-center1">
 									<div class="radio">
-										<label><input type="radio" name="is_correct" value="1" checked> Mark as correct</label>
+										<label><input class="form-check-input" type="radio" name="is_correct" id="inlineRadio1" value="1" checked> Mark as correct</label>
 									</div>
 								</td>
 							</tr>
@@ -78,7 +84,7 @@
 								</td>
 								<td class="text-center1">
 									<div class="radio">
-										<label><input type="radio" name="is_correct" value="2"> Mark as correct</label>
+										<label><input class="form-check-input" type="radio" name="is_correct" id="inlineRadio2" value="2"> Mark as correct</label>
 									</div>
 								</td>
 							</tr>
