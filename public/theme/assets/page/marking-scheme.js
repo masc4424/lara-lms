@@ -226,11 +226,11 @@ $(function () {
 });
 
 document.addEventListener("DOMContentLoaded", function () {
-  const form = document.querySelector("#validation-form");
+  //const form = document.querySelector("#validation-form");
 
   function calculateTotalWeightage() {
     let total = 0;
-    const weightageInputs = document.querySelectorAll('input[name="weightage"]');
+    const weightageInputs = document.querySelectorAll('.weightage_number');
     weightageInputs.forEach(input => {
       total += parseFloat(input.value || 0);
     });
@@ -238,7 +238,7 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 
   function updateWeightageDisplay() {
-    const weightages = Array.from(document.querySelectorAll('input[name="weightage"]'));
+    const weightages = Array.from(document.querySelectorAll('.weightage_number'));
     const weightageValues = weightages
       .map((input) => input.value.trim())
       .filter((value) => value !== '');
@@ -247,12 +247,17 @@ document.addEventListener("DOMContentLoaded", function () {
     const total = calculateTotalWeightage();
 
     document.querySelector('.weightage').textContent = weightageDisplay;
-    document.querySelector('.btn-label-danger').textContent = `${total}% allotted`;
+    document.querySelector('.weightage_per').textContent = `${total}% allotted`;
+    if(total == 100){
+      $(".weightage_per").removeClass("btn-label-danger").addClass("btn-label-success");
+    } else {
+      $(".weightage_per").removeClass("btn-label-success").addClass("btn-label-danger");
+    }
     
   }  
   
   // Attach event listeners to weightage inputs
-  document.querySelectorAll('input[name="weightage"]').forEach((input) => {
+  document.querySelectorAll('.weightage_number').forEach((input) => {
     input.addEventListener('input', updateWeightageDisplay);
   });
   
@@ -314,19 +319,19 @@ document.addEventListener("DOMContentLoaded", function () {
     return cardsData;
   }
 
-  form.addEventListener("submit", function (e) {
+  /*form.addEventListener("submit", function (e) {
     e.preventDefault();
     
     if (!validateForm()) {
-      return;
+      return false;
     }
 
     const cardsData = prepareFormData();
     document.getElementById('cardsData').value = JSON.stringify(cardsData);
-    
+    console.log(cardsData);
     // Submit the form
     this.submit();
-  });
+  });*/
 
   document.addEventListener('input', function(e) {
     if (e.target.matches('input[type="number"]')) {
@@ -350,7 +355,7 @@ document.addEventListener("DOMContentLoaded", function () {
             <div class="col-md-4 mb-3">
               <div class="form-group">
                 <label for="examination_name_id" class="form-label">Exam Type <span class="text-danger">*</span></label>
-                <select id="examination_name_id" name="examination_name_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Examination') }} {{ __('adminstaticword.Type') }}">
+                <select id="examination_name_id" name="examination_name_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Examination') }} {{ __('adminstaticword.Type') }}" required>
                   <option value="">Select</option>
                   ${examData.map(exam => `
                     <option value="${exam.examination_name_id}">${exam.name}</option>
@@ -361,7 +366,7 @@ document.addEventListener("DOMContentLoaded", function () {
             <div class="col-md-4 mb-3">
               <div class="form-group">
                 <label for="weightage" class="form-label">Weightage of total grade <span class="text-danger">*</span></label>
-                <input type="number" id="weightage" name="weightage" class="form-control" placeholder="00 %" value="">
+                <input type="number" id="weightage" name="e_weightage" class="form-control weightage_number" placeholder="00 %" value="" required>
               </div>
             </div>
           </div>
@@ -382,7 +387,7 @@ document.addEventListener("DOMContentLoaded", function () {
             <div class="col-md-4 mb-3">
               <div class="form-group">
                 <label for="weightage" class="form-label">Weightage of total grade <span class="text-danger">*</span></label>
-                <input type="number" id="weightage" name="weightage" class="form-control" placeholder="00 %" value="">
+                <input type="number" id="weightage" name="q_weightage" class="form-control weightage_number" placeholder="00 %" value="" required>
               </div>
             </div>
           </div>
@@ -403,7 +408,7 @@ document.addEventListener("DOMContentLoaded", function () {
             <div class="col-md-4 mb-3">
               <div class="form-group">
                 <label for="weightage" class="form-label">Weightage of total grade <span class="text-danger">*</span></label>
-                <input type="number" id="weightage" name="weightage" class="form-control" placeholder="00 %" value="">
+                <input type="number" id="weightage" name="a_weightage" class="form-control weightage_number" placeholder="00 %" value="" required>
               </div>
             </div>
           </div>
@@ -424,13 +429,13 @@ document.addEventListener("DOMContentLoaded", function () {
             <div class="col-md-4 mb-3">
               <div class="form-group">
                 <label for="custom_name" class="form-label">Title <span class="text-danger">*</span></label>
-                <input type="text" id="custom_name" name="custom_name" class="form-control" placeholder="Enter a title" value="">
+                <input type="text" id="custom_name" name="custom_name" class="form-control" placeholder="Enter a title" value="" required>
               </div>
             </div>
             <div class="col-md-4 mb-3">
               <div class="form-group">
                 <label for="weightage" class="form-label">Weightage of total grade <span class="text-danger">*</span></label>
-                <input type="number" id="weightage" name="weightage" class="form-control" placeholder="00 %" value="">
+                <input type="number" id="weightage" name="c_weightage" class="form-control weightage_number" placeholder="00 %" value="" required>
               </div>
             </div>
           </div>
@@ -482,6 +487,89 @@ document.addEventListener("DOMContentLoaded", function () {
   });
 
   attachDeleteEventListeners();
-  updateWeightageDisplay();
+  
+  setTimeout((e) => {
+    updateWeightageDisplay();
+  }, 500);
+  
+
+
+
+  $.validator.setDefaults({
+    submitHandler: function(form, event){
+      event.preventDefault();
+      if(calculateTotalWeightage() > 100)
+      {
+        toastr.error("The total allotted weightage should not exceed 100");
+        $('#create-button').prop('disabled', false);
+        return false;
+      }
+      const cardsData = prepareFormData();
+      document.getElementById('cardsData').value = JSON.stringify(cardsData);
+      var formData = new FormData(form);
+      $.ajax({
+        url: $(form).attr('action'),
+        data: formData,
+        processData: false,
+        contentType: false,
+        type: 'POST',
+        success: function(response) {
+          
+          if(response.errors) {
+            $('#create-button').prop('disabled', false);
+            Swal.fire({
+              title: 'Warning',
+              html:  ajaxError(response.errors),
+              icon: 'warning',
+              customClass: {
+                confirmButton: 'btn btn-primary'
+              },
+              buttonsStyling: false
+            });
+          } else {            
+            $('#create-button').prop('disabled', false);
+            Swal.fire({
+              title: response.success,
+              text:  response.success_details,
+              icon: 'success',
+              customClass: {
+                confirmButton: 'btn btn-primary'
+              },
+              buttonsStyling: false
+            }).then(function() {
+              if(response.success)
+              {
+                window.location = create_url;
+              }
+              
+            });
+          } 
+        },
+        error: function(XMLHttpRequest, textStatus, errorThrown) {
+          toastr.error("Something went wrong! Please try again");
+          $('#create-button').prop('disabled', false);
+        }
+      });
+    }
+  });
+  $('#validation-form').validate({
+    rules: {
+     
+    },
+    
+    errorElement: 'span',
+    errorPlacement: function (error, element) {
+      error.addClass('invalid-feedback');
+      element.closest('.form-group').append(error);
+    },
+    highlight: function (element, errorClass, validClass) {
+      $(element).addClass('is-invalid');
+    },
+    unhighlight: function (element, errorClass, validClass) {
+      $(element).removeClass('is-invalid');
+    }
+  });
+
+
 });
 

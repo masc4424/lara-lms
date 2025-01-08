@@ -29,10 +29,10 @@ class MarkingSchemeController extends Controller
       return view(theme_admin.'.marking-scheme.index', $this->data);
   }
 
-  public function create(Request $request)
+  public function create(Request $request, $id = null)
   {
     if ($request->isMethod('post')) {
-      // dd($request->all());
+      //dd($request->all());
       $validator = Validator::make($request->all(), [
         'name' => 'required',
         'cards' => 'required',
@@ -43,10 +43,19 @@ class MarkingSchemeController extends Controller
       ]);
 
       // Check if the name already exists for the current client
-      if (MarkingSchemeHeader::where('client_id', Auth::user()->client_id)
-          ->where('name', 'like', '%' . $request->name . '%')
-          ->exists()
-      ) {
+      $duplicate = MarkingSchemeHeader::where('client_id', Auth::user()->client_id);
+      if($request->gc_marking_scheme_header_id){
+
+        $duplicate = $duplicate->where('name', 'like', '%' . $request->name . '%')->where('gc_marking_scheme_header_id','!=', $request->gc_marking_scheme_header_id);
+      } else {
+        $duplicate = $duplicate->where('name', 'like', '%' . $request->name . '%');
+      }
+      
+
+      $duplicate = $duplicate->exists();
+      //dd($duplicate);
+
+      if ($duplicate) {
           $validator->after(function ($validator) {
               $validator->errors()->add('name', 'Name already exists.');
           });
@@ -62,18 +71,30 @@ class MarkingSchemeController extends Controller
 
       DB::beginTransaction();
       try {
-          // Insert marking scheme header
-          $markingschemeHeader = MarkingSchemeHeader::create([
+          // Insert / Update marking scheme header
+          if($request->gc_marking_scheme_header_id){
+            $markingSchemeHeader = MarkingSchemeHeader::findOrFail($request->gc_marking_scheme_header_id);
+            $markingSchemeHeader->update([
+                'name' => $request->name,
+                'updated_by' => Auth::user()->id,
+            ]);
+
+          // Delete existing data //
+          $deleteMC = MarkingScheme::where('gc_marking_scheme_header_id', $request->gc_marking_scheme_header_id)->delete();
+          } else {
+            $markingschemeHeader = MarkingSchemeHeader::create([
               'name' => $request->name,
               'client_id' => Auth::user()->client_id,
               'created_by' => Auth::user()->id,
-          ]);
+            ]);
+          }
+          
 
           $card_data=json_decode($request->cards);
           // Insert marking scheme details (cards)
           foreach ($card_data as $card) {
             $markingschemeData = [
-              'gc_marking_scheme_header_id' => $markingschemeHeader->gc_marking_scheme_header_id,
+              'gc_marking_scheme_header_id' => isset($request->gc_marking_scheme_header_id) && $request->gc_marking_scheme_header_id != '' ? $request->gc_marking_scheme_header_id : $markingschemeHeader->gc_marking_scheme_header_id,
               'nevigate_type' => $card->type,
               'weightage' => $card->weightage,
               'client_id' => Auth::user()->client_id,
@@ -89,15 +110,26 @@ class MarkingSchemeController extends Controller
           }
 
           DB::commit();
-          return redirect()->route('grading-certificate.marking-scheme')->with('success', 'Marking scheme created successfully.');
+          //return redirect()->route('grading-certificate.marking-scheme')->with('success', 'Marking scheme created successfully.');
+          if($request->gc_marking_scheme_header_id){
+            return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated',['module'=>__('adminstaticword.Grading_Scheme')]), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>$request->name])]);
+          }else{
+            return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.Grading_Scheme')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$request->name])]);
+          }
+
       } catch (\Exception $e) {
-        dd($e);
           DB::rollback();
           return response()->json([
               'status' => false,
               'message' => 'An error occurred: ' . $e->getMessage(),
           ], 500);
       }
+    }
+    if($id != null){
+      $this->data['id'] = $id;
+      $this->data['markingSchemeHeader'] = MarkingSchemeHeader::findOrFail($id);
+      $this->data['markingScheme'] = MarkingScheme::where('gc_marking_scheme_header_id', $id)->select('adm_tran_gc_marking_scheme.*')->selectRaw('SUM(adm_tran_gc_marking_scheme.weightage) OVER () as total_weightage')->get();
+      //dd($this->data['markingScheme']);
     }
     $this->data['exam_name'] = ExaminationNameModel::getClientExaminationName();
     return view(theme_admin . '.marking-scheme.create', $this->data);
