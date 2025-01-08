@@ -450,7 +450,9 @@ class CourseContainExamSetupController extends Controller
 
 
     			'client_id'=>Auth::User()->client_id,
-          'created_by'=>Auth::User()->id
+          'created_by'=>Auth::User()->id,
+          'is_graded_exam' => $request->input('is_graded_exam', 'n')
+
     		];
         //Insert exam configuration data and return insert id
         $examConfigurationId = ExaminationConfigurationModel::insertGetId($examConfigurationData);
@@ -703,7 +705,10 @@ class CourseContainExamSetupController extends Controller
 
 
     			'client_id'=>Auth::User()->client_id,
-          'created_by'=>Auth::User()->id
+          'created_by'=>Auth::User()->id,
+          'is_graded_exam' => $request->input('is_graded_exam', 'n'),
+          'attachment_allow_for_subjective_exam' => !empty($request->input('attachment_allow_for_subjective_exam')) ? 'y' : 'n',
+
     		];
         //Insert exam configuration data and return insert id
         $examConfigurationId = ExaminationConfigurationModel::insertGetId($examConfigurationData);
@@ -854,7 +859,7 @@ class CourseContainExamSetupController extends Controller
  
   public function edit(Request $request,$examination_id = null,$cid = null,$lid = null)
   {
-    $this->data['per_info'] = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')->select('adm_tran_examination.*','ec.examination_configuration_id','ec.exam_template_type','ec.map_template_id','ec.schedule_type','ec.total_marks','ec.publish_date','ec.end_date','ec.submission_type')->find($examination_id);
+    $this->data['per_info'] = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')->select('adm_tran_examination.*','ec.examination_configuration_id','ec.exam_template_type','ec.map_template_id','ec.schedule_type','ec.total_marks','ec.publish_date','ec.end_date','ec.submission_type','ec.attachment_allow_for_subjective_exam','ec.is_graded_exam')->find($examination_id);
 
     //dd($this->data['per_info']);
 
@@ -968,7 +973,7 @@ class CourseContainExamSetupController extends Controller
           //'map_template_id'=>$request->input('template_name'),
           'duration' =>$sum_of_duration,
           'client_id'=>Auth::User()->client_id,
-          'created_by'=>Auth::User()->id
+          'created_by'=>Auth::User()->id,
         ];
 
 
@@ -1267,7 +1272,9 @@ class CourseContainExamSetupController extends Controller
           //'map_template_id'=>$request->input('template_name'),
           'duration' =>$sum_of_duration,
           'client_id'=>Auth::User()->client_id,
-          'created_by'=>Auth::User()->id
+          'created_by'=>Auth::User()->id,
+          'attachment_allow_for_subjective_exam' =>$request->input('attachment_allow_for_subjective_exam') ? 'y' : 'n',
+          'is_graded_exam' => $request->input('is_graded_exam') === 'y' ? 'y' : 'n',
         ];
 
 

@@ -78,8 +78,6 @@
 				<input type="hidden" name="exam_type" value="{{$exam_type_arr[$exam_type]}}">
 				<div class="card card-hover-border-gray mb-3">
 					<div class="card-body">
-
-						
 						<div class="col-md-12 d-none">
 							<div class="form-group mb-3" id="exam_config_type_container">
 								<div class="form-check form-check-inline">
@@ -112,6 +110,19 @@
 							</div>
 						</div>
 
+						<div class="col-md-12">
+							<label for="" class="mb-1" style="font-size:11px;">BASIC SETTINGS</label>
+							<div class="form-group mb-3" id="exam_grade_container">
+								<div class="form-check form-check-inline">
+									<input class="form-check-input" type="radio" name="is_graded_exam" id="inlineRadio3" value="y">
+									<label class="form-check-label" for="inlineRadio3">{{ __('adminstaticword.Graded') }}</label>
+								</div>
+								<div class="form-check form-check-inline">
+									<input class="form-check-input" type="radio" name="is_graded_exam" id="inlineRadio4" value="n" checked>
+									<label class="form-check-label" for="inlineRadio4">{{ __('adminstaticword.NonGraded') }}</label>
+								</div>
+							</div>
+						</div>
 
 						<div class="col-md-12">
 							<div class="form-group mb-3">
