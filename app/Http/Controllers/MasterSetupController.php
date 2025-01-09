@@ -250,7 +250,14 @@ class MasterSetupController extends Controller
             else if($header_code=='master_setup_faq') {
               return '<div class="truncate"><a href="'.route("faq.master_setupfaq_details",[$row->faq_id]).'">'.$row->name.'</a></div>';
             } else {
-              return $row->name;
+              if($master_setup->has_details=='y') 
+              {
+                return '<a href="'.route("master_setup.details",[$master_setup->id,$row->$primary_key]).'" class="text-body">'.$row->name.'</a>';
+              }
+              else
+              {
+                return $row->name;
+              }
             }
         })
         ->addColumn('academic_struct_name', function($row) use($primary_key, $master_setup, $header_code) {
