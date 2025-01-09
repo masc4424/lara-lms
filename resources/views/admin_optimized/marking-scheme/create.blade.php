@@ -7,7 +7,12 @@
   <a href="javascript:void(0);" class="text-black">{{__('adminstaticword.MarkingScheme')}}</a>
 </li>
 @endsection
+@if(isset($id) && $id != '')
+@section('title', __('adminstaticword.EditMarkingScheme'))
+@else
 @section('title', __('adminstaticword.NewMarkingScheme'))
+@endif
+
 @section('stylesheets')
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-bs5/datatables.bootstrap5.min.css")}}' />
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-responsive-bs5/responsive.bootstrap5.min.css")}}' />

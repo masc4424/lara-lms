@@ -46,9 +46,9 @@ class MarkingSchemeController extends Controller
       $duplicate = MarkingSchemeHeader::where('client_id', Auth::user()->client_id);
       if($request->gc_marking_scheme_header_id){
 
-        $duplicate = $duplicate->where('name', 'like', '%' . $request->name . '%')->where('gc_marking_scheme_header_id','!=', $request->gc_marking_scheme_header_id);
+        $duplicate = $duplicate->where('name', '=',trim($request->name))->where('gc_marking_scheme_header_id','!=', $request->gc_marking_scheme_header_id);
       } else {
-        $duplicate = $duplicate->where('name', 'like', '%' . $request->name . '%');
+        $duplicate = $duplicate->where('name', '=',trim($request->name));
       }
       
 
@@ -75,39 +75,44 @@ class MarkingSchemeController extends Controller
           if($request->gc_marking_scheme_header_id){
             $markingSchemeHeader = MarkingSchemeHeader::findOrFail($request->gc_marking_scheme_header_id);
             $markingSchemeHeader->update([
-                'name' => $request->name,
+                'name' => trim($request->name),
                 'updated_by' => Auth::user()->id,
             ]);
-
           // Delete existing data //
           $deleteMC = MarkingScheme::where('gc_marking_scheme_header_id', $request->gc_marking_scheme_header_id)->delete();
           } else {
             $markingschemeHeader = MarkingSchemeHeader::create([
-              'name' => $request->name,
+              'name' => trim($request->name),
               'client_id' => Auth::user()->client_id,
               'created_by' => Auth::user()->id,
             ]);
           }
           
 
-          $card_data=json_decode($request->cards);
+          $card_data=json_decode($request->cards); $markingschemeDataSet = array(); $is_weightage = true; 
           // Insert marking scheme details (cards)
           foreach ($card_data as $card) {
-            $markingschemeData = [
+            if(empty($card->weightage) || isset($card->custom_name) && empty($card->custom_name)){
+              $is_weightage = false;
+            }
+            $markingschemeDataSet[] = [
               'gc_marking_scheme_header_id' => isset($request->gc_marking_scheme_header_id) && $request->gc_marking_scheme_header_id != '' ? $request->gc_marking_scheme_header_id : $markingschemeHeader->gc_marking_scheme_header_id,
               'nevigate_type' => $card->type,
               'weightage' => $card->weightage,
               'client_id' => Auth::user()->client_id,
               'created_by' => Auth::user()->id,
-            ];
-
-            if ($card->type === 'e') {
-                $markingschemeData['examination_name_id'] = $card->examination_name_id;
-            } elseif ($card->type === 'c') {
-                $markingschemeData['custom_name'] = $card->custom_name;
-            }
-            MarkingScheme::create($markingschemeData);
+              'examination_name_id' => isset($card->type) && $card->type === 'e' ? $card->examination_name_id : null,
+              'custom_name' => isset($card->custom_name) && !empty($card->custom_name) ? $card->custom_name : null,
+            ];           
+            
           }
+          //dd($markingschemeDataSet);
+          if(isset($markingschemeDataSet) && !empty($markingschemeDataSet) && $is_weightage == true){
+            MarkingScheme::insert($markingschemeDataSet);
+          } else {
+            DB::rollback();            
+            return response()->json(['errors' => "All the fields are mandatory!"]);
+          }         
 
           DB::commit();
           //return redirect()->route('grading-certificate.marking-scheme')->with('success', 'Marking scheme created successfully.');
@@ -135,99 +140,6 @@ class MarkingSchemeController extends Controller
     return view(theme_admin . '.marking-scheme.create', $this->data);
   }
 
-
-  public function edit(Request $request, $id)
-  {
-    if ($request->isMethod('post')) {
-        $validator = Validator::make($request->all(), [
-            'name' => 'required',
-            'cards' => 'required',
-        ]);
-
-        if (MarkingSchemeHeader::where('client_id', Auth::user()->client_id)
-            ->where('name', $request->name)
-            ->where('gc_marking_scheme_header_id', '!=', $id)
-            ->exists()
-        ) {
-            $validator->after(function ($validator) {
-                $validator->errors()->add('name', 'Name already exists.');
-            });
-        }
-
-        if ($validator->fails()) {
-            if ($request->ajax()) {
-                return response()->json(['errors' => $validator->errors()->all()]);
-            } else {
-                return redirect()->back()->withErrors($validator)->withInput();
-            }
-        }
-
-        DB::beginTransaction();
-        try {
-            // Update marking scheme header
-            $markingSchemeHeader = MarkingSchemeHeader::findOrFail($id);
-            $markingSchemeHeader->update([
-                'name' => $request->name,
-                'updated_by' => Auth::user()->id,
-            ]);
-
-            // Get existing schemes
-            $existingSchemes = MarkingScheme::where('gc_marking_scheme_header_id', $id)->get();
-            $cards = json_decode($request->cards);
-            
-            // Loop through each card (both existing and new)
-            foreach ($cards as $card) {
-              $markingschemeData = [
-                'nevigate_type' => $card->type,
-                'weightage' => $card->weightage,
-                'gc_marking_scheme_header_id' => $id,
-                'client_id' => Auth::user()->client_id,
-              ];
-          
-              if ($card->type === 'e') {
-                  $markingschemeData['examination_name_id'] = $card->examination_name_id;
-              } elseif ($card->type === 'c') {
-                  $markingschemeData['custom_name'] = $card->custom_name;
-              }
-          
-              if (isset($card->id)) {
-                  $existingScheme = $existingSchemes->where('tran_gc_marking_scheme_id', $card->id)->first();
-                  if ($existingScheme) {
-                    $markingschemeData['updated_by'] = Auth::user()->id;
-                    MarkingScheme::update($markingschemeData);
-                  }
-              } else {
-                  $markingschemeData['created_by'] = Auth::user()->id;
-                  MarkingScheme::create($markingschemeData);
-              }
-          }
-          
-
-            DB::commit();
-            return redirect()->route('grading-certificate.marking-scheme')
-                ->with('success', 'Marking scheme updated successfully.');
-
-        } catch (\Exception $e) {
-            DB::rollback();
-            return response()->json([
-                'status' => false,
-                'message' => 'An error occurred: ' . $e->getMessage(),
-            ], 500);
-        }
-    }
-
-    // Load edit view with existing data
-    $markingSchemeHeader = MarkingSchemeHeader::findOrFail($id);
-    $markingScheme = MarkingScheme::where('gc_marking_scheme_header_id', $id)->get();
-    $exam_name = ExaminationNameModel::getClientExaminationName();
-
-    return view(theme_admin . '.marking-scheme.edit', [
-        'markingSchemeHeader' => $markingSchemeHeader,
-        'markingScheme' => $markingScheme,
-        'exam_name' => $exam_name,
-        'id' => $id,
-    ]);
-  }
 
   public function course_apply(Request $request, $mch_id, $type=null)
   {
