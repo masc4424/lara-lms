@@ -4,7 +4,7 @@
 $(function () {
  
 
-  $(document).on('change', '#marking_scheme', function() {
+  $(document).on('change', '#gc_marking_scheme_header_id', function() {
     var id = $(this).val();
     var course_id = $(this).data('id');
     var ajaxUrl = $(this).data('action');
@@ -31,6 +31,55 @@ $(function () {
     }   
   })
 
+  $(document).on('click', '.save-marking-scheme', function (e) {
+    e.preventDefault();
+    console.log("Button clicked");
+    
+    const ajaxUrl = $(this).data('action');
+    const courseId = $(this).data('id');
+    const markingScheme = $('#gc_marking_scheme_header_id').val();
+
+    console.log('ajaxUrl:', ajaxUrl);
+    console.log('courseId:', courseId);
+    console.log('markingScheme:' ,markingScheme);
+
+    $.ajax({
+        headers: {
+            'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+        },
+        type: "POST",
+        url: ajaxUrl,
+        dataType: "json",
+        data: {
+            gc_marking_scheme_header_id: markingScheme,
+            course_id: courseId
+        },
+        beforeSend: function() {
+          console.log('Request Data:', {
+              url: ajaxUrl,
+              markingScheme: markingScheme,
+              courseId: courseId
+          });
+        },
+        success:function(response){
+          console.log('Response:', response);
+          if(response.error) {
+            toastr.error(response.error);
+          } else { 
+            toastr.success(response.success);
+          }
+        },
+        error: function(XMLHttpRequest, textStatus, errorThrown) {
+          toastr.error("Something went wrong! Please try again");
+      },      
+    });
+  })
+
+  
+
+
+  // Add this JavaScript code to course_marking_scheme.js
+  // Handle save button click
 
 
   // Filter form control to default size
@@ -113,8 +162,8 @@ $(function () {
       $(element).removeClass('is-invalid');
     }
   });
-
-
-
-
 });
+
+  
+
+

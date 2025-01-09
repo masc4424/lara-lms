@@ -11,7 +11,7 @@
         <i class="tf-icons ti ti-clipboard-list"></i>  Mid-Term Examination
         <button class="btn btn-sm btn-label-success mx-2">30%</button>
         <a data-bs-toggle="offcanvas" data-bs-target="#offcanvasEnd" aria-controls="offcanvasEnd">
-          <img src="{{ asset('images/default/chevron-right.png') }}" alt="chevron-right" class="float-end h-px-30 rounded-circle w-px-30 mx-1" style="background: #E5E2FF;">
+           <i class="fs-3 rounded-circle ti ti-chevron-right" style="color: #7367F0; background: #E5E2FF;"></i>
         </a>
         <div class="d-flex mx-4"><a href="{{route('exam_setup')}}">0<i class="ti ti-chevron-right mt-xxl-n1"></i></a></div>
       </div>
@@ -21,7 +21,7 @@
         <i class="tf-icons ti ti-clock"></i> Quizzes
         <button class="btn btn-sm btn-label-success mx-2">15%</button>
         <a data-bs-toggle="offcanvas" data-bs-target="#offcanvasEnd" aria-controls="offcanvasEnd">
-          <img src="{{ asset('images/default/chevron-right.png') }}" alt="chevron-right" class="float-end h-px-30 rounded-circle w-px-30 mx-1" style="background: #E5E2FF;">
+          <i class="fs-3 rounded-circle ti ti-chevron-right" style="color: #7367F0; background: #E5E2FF;"></i>
         </a>
         <div class="d-flex mx-4"><a href="{{route('course.quizzes', $course_id)}}">0<i class="ti ti-chevron-right mt-xxl-n1"></i></a></div>
       </div>
@@ -31,7 +31,7 @@
         <i class="tf-icons ti ti-writing-sign"></i> Assignments
         <button class="btn btn-sm btn-label-success mx-2">30%</button>
         <a data-bs-toggle="offcanvas" data-bs-target="#offcanvasEnd" aria-controls="offcanvasEnd">
-          <img src="{{ asset('images/default/chevron-right.png') }}" alt="chevron-right" class="float-end h-px-30 rounded-circle w-px-30 mx-1" style="background: #E5E2FF;">
+          <i class="fs-3 rounded-circle ti ti-chevron-right" style="color: #7367F0; background: #E5E2FF;"></i>
         </a>
         <div class="d-flex mx-4"><a href="{{route('course.assignment', $course_id)}}">0<i class="ti ti-chevron-right mt-xxl-n1"></i></a></div>
       </div>
@@ -46,7 +46,7 @@
         <i class="tf-icons ti ti-settings"></i>  Homework
         <button class="btn btn-sm btn-label-success mx-2">15%</button>
         <a data-bs-toggle="offcanvas" data-bs-target="#offcanvasEnd" aria-controls="offcanvasEnd">
-          <img src="{{ asset('images/default/chevron-right.png') }}" alt="chevron-right" class="float-end h-px-30 rounded-circle w-px-30 mx-1" style="background: #E5E2FF;">
+          <i class="fs-3 rounded-circle ti ti-chevron-right" style="color: #7367F0; background: #E5E2FF;"></i>
         </a>
       </div>
     </div>
@@ -55,7 +55,7 @@
         <i class="tf-icons ti ti-settings"></i> Class Behaviour
         <button class="btn btn-sm btn-label-success mx-2">10%</button>
         <a data-bs-toggle="offcanvas" data-bs-target="#offcanvasEnd" aria-controls="offcanvasEnd">
-          <img src="{{ asset('images/default/chevron-right.png') }}" alt="chevron-right" class="float-end h-px-30 rounded-circle w-px-30 mx-1" style="background: #E5E2FF;">
+          <i class="fs-3 rounded-circle ti ti-chevron-right" style="color: #7367F0; background: #E5E2FF;"></i>
         </a>
       </div>
     </div>
