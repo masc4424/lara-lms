@@ -1481,4 +1481,8 @@ return [
     'Graded' => 'Graded',
     'NonGraded' => 'Non-Graded',
     'allowed_subjective_questions' => 'Attachment allowed for subjective questions',
+    'Grade' => 'Grade',
+    'Scale' => 'Scale',
+    'Point' => 'Point',
+    'Gradebook' => 'Gradebook',
 ];

@@ -140,7 +140,7 @@ $question_marks = isset($examination_configuration_details['question_marks']) ? 
 						<div class="col-md-12 mt-2">
 							<div class="form-group mb-3">
 								<div class="form-check-inline">
-									<input class="form-check-input me-1" type="checkbox" name="attachment_allow_for_subjective_exam" id="attachment_allow_for_subjective_exam" value="y" {{$per_info->attachment_allow_for_subjective_exam == 'y' ? 'checked' : ''}}/>
+									<input class="form-check-input me-1" type="checkbox" name="attachment_allow_for_subjective_exam" id="attachment_allow_for_subjective_exam" value="y" {{ old('attachment_allow_for_subjective_exam', $per_info->attachment_allow_for_subjective_exam) === 'y' ? 'checked' : ''}}/>
 									<label class="form-check-label" for="attachment_allow_for_subjective_exam"> {{ __('adminstaticword.allowed_subjective_questions') }} ?</label>
 								</div>
 							</div>

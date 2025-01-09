@@ -6,136 +6,71 @@ $(function () {
   if ($(dt_ajax_table).length) {
     var page = $('.card-datatable').data('page'),
         ajaxUrl = $('.card-datatable').data('ajax-url'),
+        mid = $('.card-datatable').data('mid'),
         hid = $('.card-datatable').data('hid');
     var config = {
       url: ajaxUrl,
-      data:{hid:hid},
+      data:{mid:mid,hid:hid},
       language: {
         searchPlaceholder: "Search "+page.toLowerCase()+" here",
       },
+      lengthChange:false,
+      searching:false,
+      info:false,
+      paging:false,
+      ordering:false,
       columns: [
-        {data: 'result_formate_marks_divition_id', width: '5%', visible:false},
-        {data: 'marks_from', name: 'marks_from', width: '16%'},
-        {data: 'marks_to', name: 'marks_to', width: '16%'},
         {data: 'name', name: 'name', width: '15%'},
+        {data: 'marks_to', name: 'marks_to', width: '16%'},
         {data: 'credit', name: 'credit', width: '18%'},
-        {data: 'is_active', name: 'is_active', width: '20%'},
+        {data: 'description', name: 'description', width: '20%'},
         {data: 'action', name: 'action', width: '20%', orderable: false, searchable: false, className: "text-center"}
       ],
       columnDefs  : [
-        {
-          targets: 0,
-          searchable: false,
-          orderable: false,
+        { 
+          targets: 1, 
           render: function (data, type, full, meta) {
-            return '<input type="checkbox" class="dt-checkboxes form-check-input" name="user_id[]" value="'+full.id+'">';
-          },
-          checkboxes: {
-            selectRow: true,
-            selectAllRender: '<input type="checkbox" class="form-check-input">'
-          }
-        },
-        {
-          targets: 5,
-          render: function (data, type, full, meta) {
-            var $status_number = full['is_active'];
-            var $status = {
-              'y': { title: 'Active', class: ' bg-label-success' },
-              'n': { title: 'Inactive', class: ' bg-label-danger' },
-            };
-            if (typeof $status[$status_number] === 'undefined') {
+            if(full.result_formate_marks_divition_id>0) {
+              if(full.marks_from == '0.00') {
+                return '< ' + parseFloat(Number(full.marks_to)+1)
+              } else {
+                return parseFloat(full.marks_from)+' - '+parseFloat(full.marks_to);
+              }
+            } else  {
               return data;
             }
-            return (
-              '<span class="badge ' + $status[$status_number].class + '">' + $status[$status_number].title + '</span>'
-            );
           }
         },
         { 
-          targets: 6, 
-          orderable:  false
+          targets: 2, 
+          render: function (data, type, full, meta) {
+            if(full.result_formate_marks_divition_id>0) {
+              if(full.marks_from == '0.00') {
+                return parseFloat(data)+' - 0'
+              } else {
+                return parseFloat(data);
+              }
+            } else  {
+              return data;
+            }
+          }
+        },
+        { 
+          targets: 4, 
+          render: function (data, type, full, meta) {
+            if(full.result_formate_marks_divition_id>0) {
+              return data;
+            } else  {
+              return '';
+            }
+          },
         }
       ],
       order: [],
-      select: {
-        style: 'multi'
-      }
     };
     loadDT(dt_ajax_table, config);
   }
 
-  // Change Status
-
-  $(document).on('click', '.change-status', function() {
-    var id = $(this).data('id'),
-        status = $(this).data('inverse-status'),
-        ajaxUpdateStatusUrl = $(this).data('action');
-    if(id && status)
-    {
-      $.ajax({
-        headers: {
-        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-        },
-        type:"post",
-        url: ajaxUpdateStatusUrl,
-        dataType : "json",
-        data: {id:id,status:status},
-        success:function(data){ 
-          toastr.success(data.success);
-          loadDT(dt_ajax_table, config);
-        },
-        error: function(XMLHttpRequest, textStatus, errorThrown) {
-          toastr.error("Something went wrong! Please try again");
-        }
-      });
-    }   
-  })
-
-  $(document).on('submit', '.form-delete', function(event) {
-    event.preventDefault();
-    var termText = $(this).data('title'),
-        data = $(this).serialize(),
-        action = $(this).attr('action');
-    Swal.fire({
-      title: 'Are you sure you want to delete '+termText+' ?',
-      icon: 'warning',
-      showCancelButton: true,
-      confirmButtonText: 'Yes',
-      cancelButtonText: 'No',
-      customClass: {
-        confirmButton: 'btn btn-primary me-3',
-        cancelButton: 'btn btn-label-secondary'
-      },
-      buttonsStyling: false
-    }).then(function (result) {
-      if (result.value) {
-        $.ajax({
-          url: action,
-          data: data,
-          type: 'POST',
-          success: function(response) {
-            if(response.error) {
-              toastr.error(response.error);
-            } else {
-              loadDT(dt_ajax_table, config);
-              Swal.fire({
-                title: response.success,
-                text:  response.success_details,
-                icon: 'success',
-                customClass: {
-                  confirmButton: 'btn btn-primary'
-                },
-                buttonsStyling: false
-              }); 
-            }
-          },
-          error: function(XMLHttpRequest, textStatus, errorThrown) {
-            toastr.error("Something went wrong! Please try again");
-          }
-        });
-      }
-    });    
-  });
 
   // on key up from input field
   $('input.dt-input').on('keyup', function () {
@@ -193,49 +128,16 @@ $(function () {
   // validation
   $.validator.setDefaults({
     submitHandler: function (form) {
-      var data = $(form).serialize();
-      $.ajax({
-        url: $(form).attr('action'),
-        data: data,
-        type: 'POST',
-        success: function(response) {
-          $('.modal[data-id="commonModal"]').modal('hide');
-          loadDT(dt_ajax_table, config);
-          Swal.fire({
-            title: response.success,
-            text:  response.success_details,
-            icon: 'success',
-            customClass: {
-              confirmButton: 'btn btn-primary'
-            },
-            buttonsStyling: false
-          }); 
-        },
-        error: function(XMLHttpRequest, textStatus, errorThrown) {
-          toastr.error("Something went wrong! Please try again");
-        }
-      });
+      return true;
     }
   });
   $('#validation-form').validate({
     rules: {
-      marks_from: {
-        required: true,
-      },
-      marks_to: {
-        required: true,
-      },
       name: {
         required: true,
       }
     },
     messages: {
-      marks_from: {
-        required: "Please enter marks from",
-      },
-      marks_to: {
-        required: "Please enter marks to",
-      },
       name: {
         required: "Please enter name",
       }
@@ -252,4 +154,90 @@ $(function () {
       $(element).removeClass('is-invalid');
     }
   });
+
+  // Select all input elements with the class 'slider-input'
+  const inputs = Array.from(document.querySelectorAll('.slider-input'));
+
+  // Select all Orginal Label elements with the class 'slider-label'
+  const OrginalLabels = Array.from(document.querySelectorAll('.slider-label-original'));
+
+  // Select all Label elements with the class 'slider-label'
+  const labels = Array.from(document.querySelectorAll('.slider-label'));
+
+  // Extract values from the inputs and convert them to numbers
+  const startValues = inputs.map(input => Number(input.value));
+
+  // Create the connect array dynamically
+  const connect = Array(startValues.length + 1).fill(true);
+
+  let index;
+
+  const sliderPrimary = document.getElementById('slider-primary'),
+        label = document.querySelectorAll('.slider-label'),
+        sliderOptions = {
+          start: startValues, // Initial positions of handles
+          connect: connect, // Sections between handles
+          behaviour: 'tap-drag',
+          step: 5,
+          tooltips: true,
+          range: {
+            min: 0,
+            max: 100
+          },
+          format: {
+            to: function (value) {
+                return value.toFixed(0); // Round to integer
+            },
+            from: function (value) {
+                return Number(value);
+            }
+          },
+          pips: {
+            mode: 'steps',
+            stepped: true,
+            density: 5
+          },
+          direction: isRtl ? 'rtl' : 'ltr'
+      };
+  // Define label positions (corresponding to the slider's range values)
+  var labelPositions = [];
+  if (sliderPrimary) {
+    noUiSlider.create(sliderPrimary, sliderOptions);
+    sliderPrimary.noUiSlider.on('update', function (values, handle) {
+      inputs[handle].value = values[handle];
+      for(index=0; index<labels.length; index++)
+      {
+        if(index==0) {
+          labels[index].textContent = `${OrginalLabels[0].textContent} (${0} - ${Math.round(values[index])-1})`;
+          labelPositions[index] = Math.round(Math.round(values[index])/2);
+          document.getElementById('input_mt'+index).value = Math.round(values[index])-1;
+        }
+        else if(index == labels.length-1) {
+          labels[index].textContent = `${OrginalLabels[index].textContent} (${Math.round(values[index-1])} - ${100})`;
+          labelPositions[index] = Math.round((Math.round(values[index-1]) + 100)/2)-3;
+        }
+        else {
+          labels[index].textContent = `${OrginalLabels[index].textContent} (${Math.round(values[index-1])} - ${Math.round(values[index])-1})`;
+          labelPositions[index] = Math.round((Math.round(values[index-1]) + Math.round(values[index]))/2);
+          document.getElementById('input_mt'+index).value = Math.round(values[index])-1;
+        }
+      }
+      positionLabels();
+    });
+  }
+  
+  // Position labels above the slider dynamically
+  function positionLabels() 
+  {
+    const sliderRect = sliderPrimary.getBoundingClientRect();
+    const handleWidth = sliderPrimary.querySelector('.noUi-handle').offsetWidth;
+    label.forEach((lbl, index) => {
+        var position = ((labelPositions[index] - sliderPrimary.noUiSlider.options.range.min) /
+        (sliderPrimary.noUiSlider.options.range.max -
+          sliderPrimary.noUiSlider.options.range.min)) * 100;
+          lbl.style.position = 'absolute';
+          lbl.style.left = `calc(${position}% - ${handleWidth / 2}px)`;
+          lbl.style.transform = 'translateX(-50%)';
+    });
+  }
 });

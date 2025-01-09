@@ -119,6 +119,38 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 
 		});
 
+
+		Route::prefix('evaluation_marking_scheme')->group(function (){
+                Route::any('/{id}','CourseMarkingSchemeController@evaluation_marking')->name('teacher.course.evaluation_marking');
+
+                Route::any('/create_rubric/{id}','CourseMarkingSchemeController@create_rubric')->name('teacher.course.create_rubric');
+
+
+                Route::any('/getRubricRowTemplate/{id}','CourseMarkingSchemeController@getRubricRowTemplate')->name('teacher.course.getRubricRowTemplate');
+
+
+
+                
+                
+        });
+
+        Route::prefix('gradebook')->group(function () {
+            Route::any('/{id}', 'GradeBookController@index')->name('teacher.gradebook.index');
+            Route::any('/edit/{id}', 'GradeBookController@edit_gradebook')->name('teacher.gradebook.edit');
+            Route::any('/edit1/{id}', 'GradeBookController@edit_gradebook_1')->name('teacher.gradebook.edit1');
+        });
+
+        Route::prefix('marksheet')->group(function () {
+            Route::any('/', 'MarksheetController@index')->name('grading-certificate.marksheet.index');
+            Route::any('/new_marksheet', 'MarksheetController@new_marksheet')->name('grading-certificate.marksheet.new_marksheet');
+            Route::any('/student_list_new_marksheet', 'MarksheetController@student_list_new_marksheet')->name('grading-certificate.marksheet.student_list_for_marksheet');
+            Route::any('/student_marksheet_profile', 'MarksheetController@student_marksheet_profile')->name('grading-certificate.marksheet.student_marksheet_profile');
+
+            Route::any('/grade_details/{id}', 'MarksheetController@grade_details')->name('grading-certificate.marksheet.grade_details');
+        });
+
+        
+
 		Route::prefix('co_po')->group(function (){
 			Route::any('/{id}','CourseCoPoController@index')->name('teacher.course.copo');
 			Route::any('/co_po_edit/{id}/{university_program_id}','CourseCoPoController@co_po_edit')->name('teacher.course.co_po_edit');
