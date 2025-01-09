@@ -1890,11 +1890,6 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
             Route::any('/template/create', 'CertificatesController@template_create')->name('grading-certificate.certificates.template.create');
       });
 
-        Route::prefix('grading-scheme')->group(function () {
-            Route::any('/', 'GradingSchemeController@index')->name('grading-certificate.grading-scheme.index');
-            Route::any('/edit', 'GradingSchemeController@edit')->name('grading-certificate.grading-scheme.edit');
-        });
-
         Route::prefix('marksheet')->group(function () {
             Route::any('/', 'MarksheetController@index')->name('grading-certificate.marksheet.index');
             Route::any('/new_marksheet', 'MarksheetController@new_marksheet')->name('grading-certificate.marksheet.new_marksheet');
