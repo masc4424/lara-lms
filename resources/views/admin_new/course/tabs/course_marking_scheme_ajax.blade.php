@@ -102,7 +102,7 @@
     @elseif($scheme['nevigate_type'] == 'a')
     <div class="border card mt-2 shadow-none">
       <div class="card-body waves-button">
-        <i class="tf-icons ti ti-clipboard-list"></i> Assignments
+      <i class="tf-icons ti ti-writing-sign"></i> Assignments
         <button class="btn btn-sm btn-label-success mx-2">{{ $scheme['weightage'] }}</button>
         <a data-bs-toggle="offcanvas" data-bs-target="#offcanvasEnd" aria-controls="offcanvasEnd">
           <i class="fs-3 rounded-circle ti ti-chevron-right" style="color: #7367F0; background: #E5E2FF;"></i>
@@ -115,7 +115,7 @@
     @elseif($scheme['nevigate_type'] == 'q')
     <div class="border card mt-2 shadow-none">
       <div class="card-body waves-button">
-        <i class="tf-icons ti ti-clipboard-list"></i> Quizzes
+        <i class="tf-icons ti ti-clock"></i> Quizzes
         <button class="btn btn-sm btn-label-success mx-2">{{ $scheme['weightage'] }}</button>
         <a data-bs-toggle="offcanvas" data-bs-target="#offcanvasEnd" aria-controls="offcanvasEnd">
           <i class="fs-3 rounded-circle ti ti-chevron-right" style="color: #7367F0; background: #E5E2FF;"></i>
