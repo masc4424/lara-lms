@@ -1,3 +1,4 @@
+@if(count($marks_divisions)>0)
 <form id="slider-form" method="post" action="{{route('course.grading_scheme.update_scale',$row->id)}}">
   {{ csrf_field() }}
   <div class="card">
@@ -40,3 +41,22 @@
     <button class="btn btn-primary" type="submit">Save</button>
   </div>
 </form>
+@else
+<form id="slider-form" method="post" action="{{route('course.grading_scheme.update_scale',$row->id)}}">
+  {{ csrf_field() }}
+  <div class="card">
+    <div class="card-body text-center d-flex flex-column align-items-center justify-content-center vh-50">
+      <h5>No {{__('adminstaticword.Grading_Scheme')}} found.</h5>
+      <img src="{{ asset('images/default/marking_scheme.png') }}" alt="No {{__('adminstaticword.Grading_Scheme')}} found" class="img-fluid w-20 mb-4">
+      <div class="d-flex w-px-350">
+        <select class="form-select" id="inputGroupSelect04">
+          <option selected>Choose {{__('adminstaticword.Grading_Scheme')}}</option>
+          <option value="1">10 Point</option>
+          <option value="2">5 Point</option>
+        </select>
+        <button class="btn btn-primary w-50" type="button">Generate</button>
+      </div>
+    </div>
+  </div>
+</form>
+@endif

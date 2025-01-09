@@ -37,7 +37,7 @@ class CourseGradingSchemeController extends Controller
     } else {
       $this->data['row'] = Course::find($id);
       $this->data['marks_divisions'] = ResultFormateMarksDivision::where('client_id',Auth::User()->client_id)->where('course_id',$id)->whereNull('result_formate_header_id')->orderBy('marks_to','asc')->get();
-      $this->data['title'] = __('adminstaticword.MarkingScheme');
+      $this->data['title'] = __('adminstaticword.Grading_Scheme');
       $this->data['custom_js'] = 'course_grading_scheme.js';
       $this->data['tab_content'] = view(theme_admin.'.course.tabs.grading_scheme', $this->data)->render();
       return view(theme_admin.'.course.form', $this->data);

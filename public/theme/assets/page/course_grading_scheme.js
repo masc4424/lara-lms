@@ -3,7 +3,7 @@
 $(function () {
   var dt_ajax_table = '.datatables-ajax';
   // Ajax Sourced Server-side
-  if ($(dt_ajax_table).length) {
+  if ($(dt_ajax_table).length>0) {
     var page = $('.card-datatable').data('page'),
         ajaxUrl = $('.card-datatable').data('ajax-url');
     var config = {
@@ -67,6 +67,8 @@ $(function () {
     };
     loadDT(dt_ajax_table, config);
   }
+
+  loadSelect2();
 
 
   // on key up from input field
