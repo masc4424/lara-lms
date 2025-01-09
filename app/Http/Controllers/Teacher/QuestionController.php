@@ -49,7 +49,7 @@ use App\RemarkSearchKeyModel;
 use App\CommonModel;
 use App\UniversityProgramModel;
 use App\Terms;
-
+use App\MstCourse;
 
 
 
@@ -74,8 +74,10 @@ class QuestionController extends Controller
         /*$programs = ProgramModel::where('client_id', '=' , Auth::User()->client_id)
                                 ->selectRaw("program_id, name as question, is_active, 'Semister II +5 more' AS question_type")
                                 ->get();*/
-
-        $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+        try
+        {
+          sleep(1);
+          $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
 
           $questions = new QuestionModel;
           $questions = $questions->join('adm_tran_question_tagging as tqt','tqt.question_id','adm_tran_question.question_id');
@@ -103,7 +105,7 @@ class QuestionController extends Controller
         
           if($request->course_id)
           {
-            $questions =$questions->where('tqt.courses_id',$request->course_id);
+            $questions =$questions->where('c.mst_courses_id',$request->course_id);
           }
           /*question label checking*/
           if($request->input('label0'))
@@ -207,13 +209,25 @@ class QuestionController extends Controller
                 })
                 ->rawColumns(['action','checkbox','question'])
                 ->make(true);
-        } else {
+        }
+        catch(Exception $e)
+        {
+          return null;
+
+        } 
+      } 
+        else {
+          $this->data['programs'] = ProgramModel::getClientProgram();
+        
+        $this->data['term_list'] = Terms::getUserTerms('t');
+
+        $this->data['courses'] = MstCourse::getClientCourse();
+
+        $this->data['exam_name_list'] = ExaminationNameModel::getClientExaminationName();
         
         $this->data['courses'] = Course::all();
         return view(view_teacher.'.question_bank.index', $this->data);
       }
-
-
     }
 
 

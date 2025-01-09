@@ -42,7 +42,105 @@
     </div>
   </div>
 </div>
+<div class="row g-2 mb-2">
+  <div class="accordion mt-2" id="accordionExample">
+    <div class="card accordion-item">
+      <h2 class="accordion-header" id="headingTwo">
+        <button
+          type="button"
+          class="accordion-button collapsed"
+          data-bs-toggle="collapse"
+          data-bs-target="#accordionTwo"
+          aria-expanded="true"
+          aria-controls="accordionTwo">
+          Advance Search
+        </button>
+      </h2>
+      <div
+        id="accordionTwo"
+        class="accordion-collapse collapse"
+        aria-labelledby="headingTwo"
+        data-bs-parent="#accordionExample">
+        <div class="accordion-body">
+          <div class="row justify-content-center1">
 
+
+            <div class="col-md-3 mb-3">
+              
+
+              <select id="examination_name_id" name="examination_name_id" class="form-select select2" data-next-id="examination_name_id" data-allow-clear="true" data-placeholder="All Examinations" style="width:100%">
+
+
+                <option value="">Select Examination Name</option>
+
+                @foreach($exam_name_list as $value)
+                  <option value="{{$value->examination_name_id}}">{{$value->name}}</option>
+                @endforeach
+
+               
+              </select>
+            </div>
+
+          
+
+            <div class="col-md-3 mb-3">
+              
+
+              <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-next-id="program_id" data-allow-clear="true" data-placeholder="All Terms" style="width:100%" data-next-url="{{route('ajax.getProgramListByTerm')}}">
+
+
+                <option value="">Term</option>
+
+                @foreach($term_list as $value)
+                  <option value="{{$value->term_id}}">{{$value->term_name}}</option>
+                @endforeach
+
+               
+              </select>
+            </div>
+
+
+
+            <div class="col-md-3 mb-3">
+              <select id="program_id" name="program_id" class="form-select select2 filter_multi" data-next-id="course_id" data-allow-clear="true" data-placeholder="All Semesters" style="width:100%" data-next-url="{{route('ajax.program_term_mst_course')}}">
+                <option value="">Programme</option>
+
+                @foreach($programs as $value)
+                  <option value="{{$value->program_id}}">{{$value->name}}</option>
+                @endforeach
+
+
+               
+              </select>
+            </div>
+
+            <div class="col-md-3 mb-3">
+              <select id="course_id" name="course_id" class="form-select hierarch_tagging select2" data-allow-clear="true" data-placeholder="All Courses" data-row="1"  next-url="{{route('ajax.getCourseTagging')}}" style="width:100%">
+                <option value="">Course</option>
+
+                @foreach($courses as $value)
+                  <option value="{{$value->mst_courses_id}}">{{$value->title}}</option>
+                @endforeach
+              </select>
+            </div>
+
+
+            <div id="dynamic_course_Structure">
+
+
+            </div>
+          </div>
+          <div class="justify-content-center mt-3 text-center">
+            <a href="" class="btn btn-label-primary waves-effect">
+              Reset
+            </a>
+            <button type="button" name="search" id="search" class="btn btn-primary waves-effect waves-light m-1">Search</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
 <div class="card">
   <div class="card-datatable table-responsive">
     <table class="datatables-ajax table">

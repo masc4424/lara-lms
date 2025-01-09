@@ -953,19 +953,19 @@ class AjaxController extends Controller
 
         $mst_course_id = $request->input('course_id');
 
-<<<<<<< HEAD
-        if(!$request->input('course_id') || !$request->input('term_id'))
-        {
+        // if(!$request->input('course_id') || !$request->input('term_id'))
+        // {
             $term_id = $request->input('term_id');
 
-            $course_id = Course::where('mst_courses_id',$mst_course_id)
-                                ->where('term_id',$term_id)->first()->id;
-        }
-=======
-        $course_id = Course::where('mst_courses_id',$mst_course_id)
-                            ->where('term_id',$term_id)->first()->id;
-        // dd($course_id);
->>>>>>> f2191493fd0fffd73995dfcb00ad4b06266c8ea9
+            $course_id = Course::where('mst_courses_id',$mst_course_id);
+            if($request->input('term_id'))
+            {
+                $course_id = $course_id->where('term_id',$term_id);
+            }
+                $course_id = $course_id->orderBy('id','DESC')->first()->id;
+        // else{
+        //     $course_id = '0';
+        // }
 
         $this->data['row'] = '1';
 
