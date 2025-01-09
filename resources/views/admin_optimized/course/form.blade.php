@@ -16,6 +16,12 @@
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/select2/select2.min.css")}}' />
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/sweetalert2/sweetalert2.min.css")}}' />
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/toastr/toastr.min.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/nouislider/nouislider.css")}}' />
+  <style>
+    .slider-labels {display: flex;justify-content: space-between;margin-top: 10px;}
+    .slider-label {text-align: center;font-size: 11px;font-weight: bold;}
+    .noUi-primary .noUi-base .noUi-origin .noUi-handle-lower {background: #dc3545 !important;}
+  </style>
 @endsection
 @section('body')
 @if(Session::has('success'))
@@ -103,9 +109,15 @@
         </li>
       @endif
 
-       <li class="nav-item">
+      <li class="nav-item">
         <a href="{{route('course.marking_scheme',$row->id)}}" class="nav-link {{ Nav::isResource('course-mgt/marking_scheme') }}" role="tab">
          Marking Scheme
+        </a>
+      </li>
+
+      <li class="nav-item">
+        <a href="{{route('course.grading_scheme',$row->id)}}" class="nav-link {{ Nav::isResource('course-mgt/grading-scheme') }}" role="tab">
+        {{__('adminstaticword.Grading_Scheme')}}
         </a>
       </li>
 
@@ -146,6 +158,7 @@
   <script src='{{asset(theme."assets/vendor/libs/toastr/toastr.min.js")}}'></script>
   <script src='{{asset(theme."assets/vendor/libs/ckeditor/ckeditor.js")}}'></script>
   <script src='{{asset(theme."assets/vendor/libs/sortablejs/sortable.min.js")}}'></script>
+  <script src='{{asset(theme."assets/vendor/libs/nouislider/nouislider.js")}}'></script>
 @endsection
 @section('scripts')
 <script>
