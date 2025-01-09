@@ -384,7 +384,9 @@ class RapaExamController extends Controller
           'rapa_schedule_id' => $request->input('rapa_schedule_id'),
           'rapa_schedule_details_id' => $request->input('rapa_schedule_details_id'),
           'proctoring_type' => $request->input('proctoring_type'),
-          'no_student_per_invigilator' => $request->input('no_student_per_invigilator')
+          'no_student_per_invigilator' => $request->input('no_student_per_invigilator'),
+          'is_graded_exam' => $request->input('is_graded_exam', 'n'),
+          'attachment_allow_for_subjective_exam' => !empty($request->input('attachment_allow_for_subjective_exam')) ? 'y' : 'n',
     		];
         //Insert exam configuration data and return insert id
 
@@ -635,7 +637,10 @@ class RapaExamController extends Controller
           'rapa_schedule_id' => $rapa_sc_id,
           'rapa_schedule_details_id' => $rapa_scdetails_id,
           'proctoring_type' => $request->input('proctoring_type'),
-          'no_student_per_invigilator' => $request->input('no_student_per_invigilator')
+          'no_student_per_invigilator' => $request->input('no_student_per_invigilator'),
+          'is_graded_exam' => $request->input('is_graded_exam', 'n'),
+          'attachment_allow_for_subjective_exam' => !empty($request->input('attachment_allow_for_subjective_exam')) ? 'y' : 'n',
+    		
 
         ];
 
