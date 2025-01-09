@@ -43,85 +43,37 @@
   </div>
 </div>
 
-<div class="card">
-  <div class="card-header d-flex justify-content-between pb-0">
-    <div class="card-title d-flex align-items-center">
-      <div>10 Point</div>
-      <div><i class="fa fa-circle me-2 ms-2 align-content-around" style="font-size:3px;vertical-align: middle;"></i></div>
-      <div>Applied to 0 Programs</div>
+@if(count($grading_schemes)>0)
+<div class="row">
+  @foreach($grading_schemes as $grading_scheme)
+  <div class="col-md-4 col-sm-12 mb-4">
+    <div class="card">
+      <div class="card-body">
+        <div class="d-flex justify-content-between">
+          <h6 class="card-title">{{$grading_scheme->name}}</h6>
+          <div class="d-flex justify-content-end gap-2">
+            <a href="{{route('grading-certificate.grading-scheme.edit',$grading_scheme->result_formate_header_id)}}" class="text-muted"><i class="ti ti-pencil"></i></a>
+            <!-- <a href="javascript:void(0);" class="text-muted form-open"><i class="ti ti-trash"></i></a> -->
+          </div>
+        </div>
+        <span class="text-primary mb-1"> <i class="ti ti-book mb-1"></i> 0</span>
+        <div class="mt-3">
+          <a href="javascript:void(0);" class="btn btn-primary btn-sm w-100 waves-effect waves-light">Apply To Courses <i class="ti ti-chevron-right me-1"></i></a>
+        </div>
+      </div>
     </div>
-    <a href="{{route('grading-certificate.grading-scheme.edit')}}" class=""><i class="ti ti-pencil ti-sm"></i></a>
   </div>
-  <div class="card-header pt-0"><span class="badge rounded-pill bg-label-primary"><i class="ti ti-check ti-sm"></i> 32 Programs</span></div>
-  <div class="card-body">
-    <div class="table-responsive text-nowrap">
-      <table class="table table-bordered">
-        <thead>
-          <tr>
-            <th>Grade</th>
-            <th>Scale</th>
-            <th>Point</th>
-            <th>Description</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>O</td>
-            <td>95-100</td>
-            <td>10</td>
-            <td>Outstanding</td>
-          </tr>
-          <tr>
-            <td>A+</td>
-            <td>80-94</td>
-            <td>9</td>
-            <td>Excellent</td>
-          </tr>
-          <tr>
-            <td>A</td>
-            <td>70-79</td>
-            <td>8</td>
-            <td>Very Good</td>
-          </tr>
-          <tr>
-            <td>B+</td>
-            <td>60-69</td>
-            <td>7</td>
-            <td>Good</td>
-          </tr>
-          <tr>
-            <td>B</td>
-            <td>50-59</td>
-            <td>6</td>
-            <td>Above Average</td>
-          </tr>
-          <tr>
-            <td>C</td>
-            <td>40-49</td>
-            <td>5</td>
-            <td>Average</td>
-          </tr>
-          <tr>
-            <td>P</td>
-            <td>30-39</td>
-            <td>4</td>
-            <td>Pass</td>
-          </tr>
-          <tr>
-            <td>F</td>
-            <td><i class="ti ti-math-lower ti-xs"></i>30</td>
-            <td>3-0</td>
-            <td>Fail</td>
-          </tr>
-          <tr>
-            <td>Ab</td>
-            <td>Absent</td>
-            <td>Absent</td>
-            <td>Absent</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+  @endforeach
+</div>
+@else
+<div class="card">
+  <div class="card-body text-center d-flex flex-column align-items-center justify-content-center vh-50">
+    <h5>No Grading Schemes found.</h5>
+    <img src="{{ asset('images/default/grading_illustration.png') }}" alt="No exam series assigned" class="img-fluid w-20 mb-4">
+    <a href="{{route('master_setup.index')}}?code=master_setup_result_formate_header" class="btn btn-primary waves-effect waves-light">
+      <i class="ti ti-plus me-1"></i>Create
+    </a>
   </div>
 </div>
+@endif
 @endsection

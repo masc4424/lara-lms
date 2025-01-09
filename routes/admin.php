@@ -420,11 +420,9 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
 
         /*==== Result Formate Header ===*/
         Route::prefix('result-formate-marks-division')->group(function (){
-            Route::any('/','ResultFormateMarksDivisionController@index')->name('result_formate_marks_division.index');
-            Route::any('/create/{hid}','ResultFormateMarksDivisionController@create')->name('result_formate_marks_division.create');
-            Route::any('/edit/{id}','ResultFormateMarksDivisionController@update')->name('result_formate_marks_division.update');
-            Route::any('/delete/{id}','ResultFormateMarksDivisionController@delete')->name('result_formate_marks_division.delete');
-            Route::post('/change-status','ResultFormateMarksDivisionController@change_status')->name('result_formate_marks_division.change_status');
+          Route::any('/','ResultFormateMarksDivisionController@index')->name('result_formate_marks_division.index');
+          Route::any('/edit/{mid}/{hid}/{id}','ResultFormateMarksDivisionController@update')->name('result_formate_marks_division.update');
+          Route::any('/edit-scale/{hid}/{id}','ResultFormateMarksDivisionController@update_scale')->name('result_formate_marks_division.update_scale');
         });
 
 
@@ -1871,6 +1869,7 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
 
             Route::any('/template/{template_id}/settings', 'CertificatesController@settings')->name('grading-certificate.certificates.settings');
             Route::any('/template/{template_id}/set-paramters', 'CertificatesController@set_parameters')->name('grading-certificate.certificates.set_parameters');
+            Route::any('/template/{template_id}/preview', 'CertificatesController@preview')->name('grading-certificate.certificates.preview');
 
             Route::any('/program_certificate', 'CertificatesController@program_certificate')->name('grading-certificate.certificates.program_certificate');
 
