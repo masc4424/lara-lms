@@ -77,8 +77,8 @@ class CourseMarkingSchemeController extends Controller
       $this->data['row'] = Course::find($id);
       $this->data['title'] = __('adminstaticword.MarkingScheme');
       $this->data['custom_js'] = 'course_marking_scheme.js';
-      $this->data['tab_content'] = view(view_admin.'.course.tabs.course_marking_scheme', $this->data)->render();
-      return view(view_admin.'.course.form', $this->data);
+      $this->data['tab_content'] = view(theme_admin.'.course.tabs.course_marking_scheme', $this->data)->render();
+      return view(theme_admin.'.course.form', $this->data);
     }
   }
 
@@ -107,6 +107,7 @@ class CourseMarkingSchemeController extends Controller
         // dd($view_data);
         
         $html = view(view_admin.'.course.tabs.course_marking_scheme_ajax', $view_data)->render();
+        
         return response()->json([
             'success' => true,
             'html' => $html
