@@ -169,15 +169,10 @@
     </div>
   </div>
 </div>
-<div class="card">
-  <div class="card-body text-center">
-    <h5>No Term found.</h5>
-    <p>You need to add a term before applying marking scheme to a course.</p>
-    <a href="{{route('grading-certificate.marking-scheme.create')}}" class="btn btn-primary waves-effect waves-light" data-action="{{route('grading-certificate.marking-scheme.create')}}">
-      <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.Term") }}
-    </a>
-  </div>
-</div>
+
+
+
+@if(isset($terms) && !empty($terms))
 <h6 class="fw-lighter mt-2">COURSES</h6>
 <div class="card px-4">
   <div class="card-body mb-xl-n4">
@@ -229,7 +224,7 @@
                   <form id="delete-courses-form" method="POST" action="{{ route('grading-certificate.marking-scheme.course_delete', $mch_id) }}">
                       @csrf
                       <div class="d-flex mt-2 mb-2">
-                          <button type="submit" class="btn btn-label-danger waves-effect waves-light float-end">
+                          <button type="submit" class="btn btn-label-danger waves-effect waves-light float-end" id="remove_coursebtn">
                               <i class="ti ti-trash"></i>
                               {{ __("adminstaticword.remove") }}
                           </button>
@@ -343,6 +338,19 @@
     </div>
   </div>
 </div>
+@else
+<div class="card">
+  <div class="card-body text-center">
+    <h5>No Term found.</h5>
+    <p>You need to add a term before applying marking scheme to a course.</p>
+    <a href="{{route('terms.index')}}" class="btn btn-primary waves-effect waves-light" data-action="{{route('terms.index')}}">
+      <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.Term") }}
+    </a>
+  </div>
+</div>
+@endif
+
+
 <div class="offcanvas offcanvas-end" tabindex="-1" id="offcanvasEnd" aria-labelledby="offcanvasEndLabel" aria-modal="true" role="dialog">
   <div class="offcanvas-header">
     <h5 id="offcanvasEndLabel" class="offcanvas-title"><i class="tf-icons ti ti-clipboard-list"></i> Mid-Term Examination</h5>
@@ -357,6 +365,7 @@
     </div>
   </div>
 </div>
+
 @endsection
 @section('scriptsLib')
   <script src='{{asset(theme."assets/vendor/libs/select2/select2.min.js")}}'></script>
