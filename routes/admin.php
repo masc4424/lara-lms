@@ -1155,7 +1155,7 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
             Route::prefix('marking_scheme')->group(function (){
                 Route::any('/{id}','CourseMarkingSchemeController@marking_scheme')->name('course.marking_scheme');
                 Route::post('/ajax/get-marking-scheme', 'CourseMarkingSchemeController@getMarkingSchemeByAjax')->name('ajax.getMarkingSchemeByAjax');
-                Route::any('/save-marking-scheme', 'CourseMarkingSchemeController@saveMarkingScheme')->name('course.save_marking_scheme');
+                Route::any('/active-course/save-marking-scheme', 'CourseMarkingSchemeController@saveMarkingScheme')->name('course.save_marking_scheme');
 
             });
 
