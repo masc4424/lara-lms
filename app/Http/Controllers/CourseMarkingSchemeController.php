@@ -82,27 +82,36 @@ class CourseMarkingSchemeController extends Controller
     }
   }
 
-  public function getMarkingSchemeByAjax(Request $request)
+  public function getMarkingSchemeByAjax(Request $request) 
   {
     try {
       if ($request->ajax()) {
         $gc_marking_scheme_header_id = $request->id;
         $course_id = $request->course_id;
-
+        $examination_name = $request->examination_name;
+        $custom_name = $request->custom_name;
+        $weightage = $request->weightage;
+        $nevigate_type = $request->nevigate_type;
+        
         $marking_scheme_data = MarkingScheme::getMarschemeDetails($gc_marking_scheme_header_id);
-
+        
         $view_data = [
             'marking_scheme' => $marking_scheme_data,
-            'course_id' => $course_id
+            'course_id' => $course_id,
+            'examination_name' => $examination_name,
+            'custom_name' => $request->custom_name,
+            'weightage' => $request->weightage,
+            'nevigate_type' => $request->nevigate_type,
         ];
 
+        // dd($view_data);
+        
         $html = view(view_admin.'.course.tabs.course_marking_scheme_ajax', $view_data)->render();
-
         return response()->json([
             'success' => true,
             'html' => $html
         ]);
-      }
+    }
       
       return response()->json([
           'success' => false,
@@ -118,7 +127,7 @@ class CourseMarkingSchemeController extends Controller
 
   public function saveMarkingScheme(Request $request)
   {
-      dd(123);
+      // dd(123);
       try {
           $validated = $request->validate([
               'gc_marking_scheme_header_id' => 'required',
