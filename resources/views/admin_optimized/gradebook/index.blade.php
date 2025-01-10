@@ -52,38 +52,32 @@
                     <div class="accordion-body">
                         <div class="row justify-content-center1">
                             <div class="col-md-6 mb-2">
-                                <label for="term_id">Term<span class="text-danger">*</span></label>
-                                <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="Select a Term">
+                                <label for="term_id">Term <span class="text-danger">*</span></label>
+                                <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="Select a Term" data-next-id="university_program_id" data-next-url="{{route('ajax.getUniversityProgramByTerm')}}">
                                     @foreach($terms as $term)
                                     <option value="{{$term->term_id}}" @if($term->term_id == $lest_term_id) selected @endif>{{$term->term_name}} @if($term->is_admission=='y') - Current @endif</option>
                                     @endforeach
                                 </select>
                             </div>
                             <div class="col-md-6 mb-2">
-                                <label for="university_program_id">Program<span class="text-danger">*</span></label>
-                                <select id="university_program_id" name="university_program_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="Select">
+                                <label for="university_program_id">Program <span class="text-danger">*</span></label>
+                                <select id="university_program_id" name="university_program_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="Select" data-next-id="course_id" data-next-url="{{route('ajax.getCourseByTermOrUniversityProgram')}}">
                                     <option value="">{{__('adminstaticword.All')}} {{__('adminstaticword.Programs')}}</option>
-                                    @foreach($university_programs as $program)
-                                    <option value="{{$program->university_program_id}}">{{$program->name}}</option>
-                                    @endforeach
+                                    
                                 </select>
                             </div>
                             <div class="col-md-6 mb-2">
-                                <label for="course">Course<span class="text-danger">*</span></label>
-                                <select id="course" name="course" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="Select">
+                                <label for="course">Course <span class="text-danger">*</span></label>
+                                <select id="course_id" name="course_id" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="Select" data-next-id="section_id" data-next-url="{{route('ajax.getSectionListByCourse')}}">
                                     <option value="">Course</option>
-                                    @foreach($courses as $key=>$value)
-                                    <option value="{{$value->id}}">{{$value->title}}</option>
-                                    @endforeach
+                                    
                                 </select>
                             </div>
                             <div class="col-md-6 mb-2">
-                                <label for="section">Section<span class="text-danger">*</span></label>
-                                <select id="section" name="section" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="All">
-                                    <option value="">All</option>
-                                    @foreach($sections as $key=>$value)
-                                    <option value="{{$value->section_id}}">{{$value->name}}</option>
-                                    @endforeach
+                                <label for="section_id">Section </label>
+                                <select id="section_id" name="section_id" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="All">
+                                  <option value="">All</option>
+                                    
                                 </select>
                             </div>
                         </div>
@@ -99,11 +93,9 @@
             <!-- Section Dropdown -->
                 <div id = "sectionDropdown" class="col-md-3 mt-3 mb-3">
                     <label for="selectedSection">Section<span class="text-danger">*</span></label>
-                    <select id="selectedSection" name="selectedSection" class="form-select select2">
-                        <option value="">Select Section</option>
-                        @foreach($sections as $key=>$value)
-                        <option value="{{$value->section_id}}">{{$value->name}}</option>
-                        @endforeach
+                    <select id="section_id" name="section_id" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="All">
+                      <option value="">All</option>
+                        
                     </select>
                 </div>
                 <div class="col-md-2 mt-4 w-auto">
@@ -712,7 +704,7 @@
     document.addEventListener("DOMContentLoaded", function () {
         const termSelect = document.getElementById("term_id");
         const programSelect = document.getElementById("university_program_id");
-        const courseSelect = document.getElementById("course");
+        const courseSelect = document.getElementById("course_id");
         const accordionHeaderText = document.getElementById("accordionHeaderText");
         const accordionCollapse = document.getElementById("accordionTwo");
 

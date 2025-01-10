@@ -12,11 +12,7 @@ use DateTime;
 use DataTables;
 use Mail;
 use App\CommonModel;
-use App\UniversityProgramModel;
-use App\ProgramModel;
 use App\Terms;
-use App\Course;
-use App\SectionModel;
 
 class GradeBookController extends Controller
 {
@@ -41,14 +37,13 @@ class GradeBookController extends Controller
         } 
         else 
         {
+
             $this->data['scheme'] = 0;
-            $this->data['university_programs'] = UniversityProgramModel::getClientProgram($parentChildAccount);
-            $this->data['programs'] = ProgramModel::getClientProgram();
             $this->data['terms'] = Terms::getActiveCourseRelatedTerms();
-            $this->data['courses'] = Course::getClientCourse();
-            $this->data['sections'] = SectionModel::getClientSection();
+    
             return view(theme_admin.'.gradebook.index', $this->data);
         }   
     }
+
 
 }
