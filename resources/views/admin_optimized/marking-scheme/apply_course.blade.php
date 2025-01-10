@@ -51,7 +51,7 @@
   <div class="col-md-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
       <h5 class="card-header">
-        <a href="{{route('grading-certificate.marking-scheme')}}" class="waves-effect waves-light text-muted" data-action="{{route('grading-certificate.marking-scheme')}}">
+        <a href="{{route('grading-certificate.marking-scheme')}}" class="waves-effect waves-light text-muted " data-action="{{route('grading-certificate.marking-scheme')}}">
           <i class="fa-solid fa-arrow-left"></i>
         </a> 
         Apply marking scheme to courses
@@ -102,8 +102,8 @@
                   @endif
 
                   <button class="btn btn-sm btn-label-success mx-2">{{$val['weightage']}}%</button>
-
-                  <a data-bs-toggle="offcanvas" data-bs-target="#offcanvasEnd" aria-controls="offcanvasEnd">
+ 
+                  <a aria-controls="offcanvasEnd" class="side_modal_open"  data-action="{{route("grading-certificate.marking-scheme.scheme-details-info", $val['tran_gc_marking_scheme_id'])}}?nevigate_type={{$val['nevigate_type']}}">
                     <img src="{{ asset('images/default/chevron-right.png') }}" alt="chevron-right" class="float-end h-px-30 rounded-circle w-px-30 mx-1" style="background: #E5E2FF;">
                   </a>
                 </div>
@@ -144,7 +144,7 @@
               <div class="card-body waves-button">
                 <i class="tf-icons ti ti-settings"></i>  {{$val['custom_name']}}
                 <button class="btn btn-sm btn-label-success mx-2">{{$val['weightage']}}%</button>
-                <a data-bs-toggle="offcanvas" data-bs-target="#offcanvasEnd" aria-controls="offcanvasEnd">
+                <a class="side_modal_open" data-action="{{route("grading-certificate.marking-scheme.scheme-details-info", $val['tran_gc_marking_scheme_id'])}}?nevigate_type={{$val['nevigate_type']}}">
                   <img src="{{ asset('images/default/chevron-right.png') }}" alt="chevron-right" class="float-end h-px-30 rounded-circle w-px-30 mx-1" style="background: #E5E2FF;">
                 </a>
               </div>
@@ -169,15 +169,10 @@
     </div>
   </div>
 </div>
-<div class="card">
-  <div class="card-body text-center">
-    <h5>No Term found.</h5>
-    <p>You need to add a term before applying marking scheme to a course.</p>
-    <a href="{{route('grading-certificate.marking-scheme.create')}}" class="btn btn-primary waves-effect waves-light" data-action="{{route('grading-certificate.marking-scheme.create')}}">
-      <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.Term") }}
-    </a>
-  </div>
-</div>
+
+
+
+@if(isset($terms) && !empty($terms))
 <h6 class="fw-lighter mt-2">COURSES</h6>
 <div class="card px-4">
   <div class="card-body mb-xl-n4">
@@ -226,10 +221,10 @@
             <div class="tab-pane fade  {{$active != 'new' ?  'show active' : ''}}" id="navs-justified-home" role="tabpanel">
               <div class="row g-2 mb-2 mt-2">
                 <div class="col">
-                  <form id="delete-courses-form" method="POST" action="{{ route('grading-certificate.marking-scheme.course_delete', $mch_id) }}">
+                  <form id="delete-courses-form" method="POST" action="{{ route('grading-certificate.marking-scheme.course_delete', $mch_id) }}" data-title="Remove Marking Scheme from Course">
                       @csrf
                       <div class="d-flex mt-2 mb-2">
-                          <button type="submit" class="btn btn-label-danger waves-effect waves-light float-end">
+                          <button type="submit" class="btn btn-label-danger waves-effect waves-light float-end action-button" id="remove_coursebtn" disabled>
                               <i class="ti ti-trash"></i>
                               {{ __("adminstaticword.remove") }}
                           </button>
@@ -330,7 +325,7 @@
                       </div>
                       <div class="d-flex gap-3 justify-content-end mb-3 mt-2 me-2">
                         <button type="submit" class="btn btn-outline-primary waves-effect">Clear All</button>
-                        <button type="submit" name="submit" value="submit" class="btn btn-primary waves-effect">Apply</button>
+                        <button type="submit" name="submit" value="submit" class="btn btn-primary waves-effect action-button" disabled>Apply</button>
                       </div>
                     </form>
                   </div>
@@ -343,20 +338,21 @@
     </div>
   </div>
 </div>
-<div class="offcanvas offcanvas-end" tabindex="-1" id="offcanvasEnd" aria-labelledby="offcanvasEndLabel" aria-modal="true" role="dialog">
-  <div class="offcanvas-header">
-    <h5 id="offcanvasEndLabel" class="offcanvas-title"><i class="tf-icons ti ti-clipboard-list"></i> Mid-Term Examination</h5>
-    <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
-  </div>
-  <div class="offcanvas-body mx-0 flex-grow-0">
-    <p class="fs-tiny">DESCRIPTION</p>
-    <p><i class="tf-icons ti ti-info-circle"></i> The provided weightage will be calculated on the cumulative score of exams secured by the student.</p>
-    <p><i class="tf-icons ti ti-bulb"></i> If the student has scored 90 & 56 out of 100 & 60 respectively in the examinations, then 30% of 90+56 which is 43.8 will be the score considered for generating gradebook & marksheet.</p>
-    <div class="d-flex justify-content-center">
-      <button type="button" class="btn btn-primary mb-2 d-grid waves-effect waves-light">Okay, understood</button>
-    </div>
+@else
+<div class="card">
+  <div class="card-body text-center">
+    <h5>No Term found.</h5>
+    <p>You need to add a term before applying marking scheme to a course.</p>
+    <a href="{{route('terms.index')}}" class="btn btn-primary waves-effect waves-light" data-action="{{route('terms.index')}}">
+      <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.Term") }}
+    </a>
   </div>
 </div>
+@endif
+
+
+
+
 @endsection
 @section('scriptsLib')
   <script src='{{asset(theme."assets/vendor/libs/select2/select2.min.js")}}'></script>
