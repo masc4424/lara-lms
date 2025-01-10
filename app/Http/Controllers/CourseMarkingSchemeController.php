@@ -75,6 +75,22 @@ class CourseMarkingSchemeController extends Controller
     } else {
       $this->data['scheme'] = MarkingSchemeHeader::where(['client_id' => Auth::User()->client_id, 'is_active' => 'y'])->get();
       $this->data['row'] = Course::find($id);
+      $this->data['selected_marking_scheme'] = MarkingSchemeCourse::select(
+        'adm_gc_marking_scheme_course.*',
+        'adm_mst_gc_marking_scheme_header.name as scheme_name'
+      )
+      ->join('adm_mst_gc_marking_scheme_header', 'adm_gc_marking_scheme_course.gc_marking_scheme_header_id', '=', 'adm_mst_gc_marking_scheme_header.gc_marking_scheme_header_id')
+      ->where('course_id', $id)
+      ->first();
+
+      if ($this->data['selected_marking_scheme']) {
+        $marking_scheme_data = MarkingScheme::getMarschemeDetails($this->data['selected_marking_scheme']->gc_marking_scheme_header_id);
+        $this->data['initial_marking_scheme'] = view(theme_admin.'.course.tabs.course_marking_scheme_ajax', [
+            'marking_scheme' => $marking_scheme_data,
+            'course_id' => $id,
+        ])->render();
+      }
+
       $this->data['title'] = __('adminstaticword.MarkingScheme');
       $this->data['custom_js'] = 'course_marking_scheme.js';
       $this->data['tab_content'] = view(theme_admin.'.course.tabs.course_marking_scheme', $this->data)->render();
@@ -103,10 +119,11 @@ class CourseMarkingSchemeController extends Controller
             'weightage' => $request->weightage,
             'nevigate_type' => $request->nevigate_type,
         ];
+        
 
         // dd($view_data);
         
-        $html = view(view_admin.'.course.tabs.course_marking_scheme_ajax', $view_data)->render();
+        $html = view(theme_admin.'.course.tabs.course_marking_scheme_ajax', $view_data)->render();
         
         return response()->json([
             'success' => true,
@@ -128,33 +145,45 @@ class CourseMarkingSchemeController extends Controller
 
   public function saveMarkingScheme(Request $request)
   {
-      // dd(123);
-      try {
-          $validated = $request->validate([
-              'gc_marking_scheme_header_id' => 'required',
-              'course_id' => 'required',
-          ]);
-  
-          MarkingSchemeCourse::create([
-            'gc_marking_scheme_header_id'=>$request->input('gc_marking_scheme_header_id'),
-            'course_id' =>$request->input('course_id'),
-            'client_id' => Auth::user()->client_id,
-            'is_active' => 'y',
-            'created_by' => Auth::user()->id,
-          ]);
-  
-          return response()->json([
-              'success' => true,
-              'message' => 'Marking scheme saved successfully'
-          ]);
-          
-      
-      } catch (\Exception $e) {
-          return response()->json([
-              'success' => false,
-              'message' => 'Failed to save marking scheme'
-          ], 500);
-      }
-  }
+    // dd(123);
+    try {
+      $validated = $request->validate([
+          'gc_marking_scheme_header_id' => 'required',
+          'course_id' => 'required',
+      ]);
 
+      $existingScheme = MarkingSchemeCourse::where('course_id', $request->input('course_id'))->first();
+
+      if ($existingScheme) {
+        $existingScheme->update([
+          'gc_marking_scheme_header_id' => $request->input('gc_marking_scheme_header_id'),
+          'updated_by' => Auth::user()->id,
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Marking scheme updated successfully'
+        ]);
+      } else {
+        MarkingSchemeCourse::create([
+          'gc_marking_scheme_header_id'=>$request->input('gc_marking_scheme_header_id'),
+          'course_id' =>$request->input('course_id'),
+          'client_id' => Auth::user()->client_id,
+          'is_active' => 'y',
+          'created_by' => Auth::user()->id,
+        ]);
+
+        return response()->json([
+          'success' => true,
+          'message' => 'Marking scheme saved successfully'
+        ]);
+      }
+    
+    } catch (\Exception $e) {
+        return response()->json([
+          'success' => false,
+          'message' => 'Failed to save marking scheme'
+        ], 500);
+    }
+  }
 }

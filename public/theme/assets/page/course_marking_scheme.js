@@ -8,39 +8,51 @@ $(function () {
     var id = $(this).val();
     var course_id = $(this).data('id');
     var ajaxUrl = $(this).data('action');
-    if(id)
-    {
-      $.ajax({
-        headers: {
-        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-        },
-        type:"post",
-        url: ajaxUrl,
-        dataType : "json",
-        data: {id:id,course_id:course_id},
-        success:function(response){
-          console.log(response);
-          if(response.success){
-            $('.c_m_s').html(response.html);
-          } 
-        },
-        error: function(XMLHttpRequest, textStatus, errorThrown) {
-          toastr.error("Something went wrong! Please try again");
-        }
-      });
+    
+    if(id) {
+        $.ajax({
+            headers: {
+              'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+            },
+            type: "post",
+            url: ajaxUrl,
+            dataType: "json",
+            data: {id:id, course_id:course_id},
+            success: function(response){
+                console.log(response);
+                if(response.success){
+                    $('.c_m_s').html(response.html);
+                } 
+            },
+            error: function(XMLHttpRequest, textStatus, errorThrown) {
+                toastr.error("Something went wrong! Please try again");
+            }
+        });
+    } else {
+        $('.c_m_s').html('');
     }   
-  })
+  });
 
-  $(document).on('click', '.save-marking-scheme', function (e) {
+  $(document).on('click', '#editButton', function (e) {
     e.preventDefault();
     
+    $('#markingSchemeNameContainer').hide();
+    $('#dropdownContainer').show(); 
+    $('#gc_marking_scheme_header_id').prop('disabled', false);
+    $('#saveEditContainer').removeClass('d-none');
+    $('#editContainer').addClass('d-none');
+  });
+  
+  $(document).on('click', '#saveButton', function (e) {
+    e.preventDefault();
+  
     const ajaxUrl = $(this).data('action');
     const courseId = $(this).data('id');
     const markingScheme = $('#gc_marking_scheme_header_id').val();
-
+  
     $.ajax({
         headers: {
-            'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+          'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
         },
         type: "POST",
         url: ajaxUrl,
@@ -50,17 +62,26 @@ $(function () {
             course_id: courseId
         },
         success:function(response){
-          if(response.error) {
-            toastr.error(response.error);
-          } else { 
-            toastr.success("Marking scheme saved successfully");
+          if(response.success) {
+            toastr.success(response.message);
+            const selectedName = $('#gc_marking_scheme_header_id option:selected').text();
+            $('#markingSchemeName').text(selectedName);  
+            $('#markingSchemeNameContainer').show();    
+            $('#dropdownContainer').hide();            
+            $('#saveEditContainer').addClass('d-none');
+            $('#editContainer').removeClass('d-none');
+  
+            // Disable the dropdown after save
+            $('#gc_marking_scheme_header_id').prop('disabled', true);
+          } else {
+            toastr.error(response.message);
           }
         },
         error: function(XMLHttpRequest, textStatus, errorThrown) {
           toastr.error("Something went wrong! Please try again");
       },      
     });
-  })
+  });
 
   // Filter form control to default size
   // ? setTimeout used for multilingual table initialization
@@ -144,6 +165,12 @@ $(function () {
   });
 });
 
-  
+
+
+
+
+
+
+
 
 
