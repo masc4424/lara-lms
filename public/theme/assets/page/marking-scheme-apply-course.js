@@ -298,8 +298,7 @@ $(function () {
       type:"get",
       url: ajaxFormUrl,
       dataType : "json",
-      beforeSend:function(){ 
-        
+      beforeSend:function(){         
         $('.side_modal[data-id="common_sideModal"]').offcanvas('show');
       },
       success:function(data){
@@ -308,10 +307,8 @@ $(function () {
           $('.side_modal[data-id="common_sideModal"]').offcanvas('hide');
         } else {
           $('.side_modal[data-id="common_sideModal"] .side_modal_body').html(data.html);
-          $('.side_modal[data-id="common_sideModal"]').offcanvas('show');
-          
+          $('.side_modal[data-id="common_sideModal"]').offcanvas('show');          
         }
-
       },
       error: function(XMLHttpRequest, textStatus, errorThrown) {
         toastr.error("Something went wrong! Please try again");

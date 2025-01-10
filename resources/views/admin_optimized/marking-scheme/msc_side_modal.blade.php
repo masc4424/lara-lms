@@ -1,7 +1,7 @@
 <div class="offcanvas-header">
   <h5 id="offcanvasEndLabel" class="offcanvas-title"><i class="tf-icons ti ti-clipboard-list"></i> 
   @if(isset($singleMscDetails) && !empty($singleMscDetails->exam_type_mame))
-  $singleMscDetails->exam_type_mame
+  {{$singleMscDetails->exam_type_mame}}
   @elseif($singleMscDetails->nevigate_type == "q")
   Quiz
   @elseif($singleMscDetails->nevigate_type == "a")
