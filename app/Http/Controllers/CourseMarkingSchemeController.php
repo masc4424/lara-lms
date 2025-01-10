@@ -104,20 +104,12 @@ class CourseMarkingSchemeController extends Controller
       if ($request->ajax()) {
         $gc_marking_scheme_header_id = $request->id;
         $course_id = $request->course_id;
-        $examination_name = $request->examination_name;
-        $custom_name = $request->custom_name;
-        $weightage = $request->weightage;
-        $nevigate_type = $request->nevigate_type;
         
         $marking_scheme_data = MarkingScheme::getMarschemeDetails($gc_marking_scheme_header_id);
         
         $view_data = [
             'marking_scheme' => $marking_scheme_data,
             'course_id' => $course_id,
-            'examination_name' => $examination_name,
-            'custom_name' => $request->custom_name,
-            'weightage' => $request->weightage,
-            'nevigate_type' => $request->nevigate_type,
         ];
         
 
