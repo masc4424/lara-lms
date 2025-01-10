@@ -166,7 +166,6 @@ var page = "{{__('adminstaticword.Question')}} {{__('adminstaticword.Bank')}}",
     ajaxUrl = "{{route('teacher.question.index')}}",
     ajaxUpdateStatusUrl = "";
 </script>
-<script src='{{asset(theme."assets/page/question_bank.js")}}'></script>
 <script type="text/javascript">
   // Get Form
   $(document).on('click', '.form-open', function() {
@@ -317,4 +316,5 @@ var page = "{{__('adminstaticword.Question')}} {{__('adminstaticword.Bank')}}",
     }
   });
 </script>
+<script src='{{asset(theme."assets/page/question_bank.js")}}'></script>
 @endsection

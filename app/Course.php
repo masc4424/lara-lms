@@ -167,9 +167,9 @@ class Course extends Model
 
         if(Auth::User()->user_type == 't')
         {
-            $results = $results->join('adm_trn_course_user as cu',function($join){
+            $sql = $sql->join('adm_trn_course_user as cu',function($join){
                 $join->on('cu.course_id','courses.id')
-                ->where('courses.user_id',Auth::User()->id);
+                ->where('cu.user_id',Auth::User()->id);
             });
         }
 
@@ -213,9 +213,9 @@ class Course extends Model
 
         if(Auth::User()->user_type == 't')
         {
-            $results = $results->join('adm_trn_course_user as cu',function($join){
+            $sql = $sql->join('adm_trn_course_user as cu',function($join){
                 $join->on('cu.course_id','courses.id')
-                ->where('courses.user_id',Auth::User()->id);
+                ->where('cu.user_id',Auth::User()->id);
             });
         }
 
@@ -226,6 +226,8 @@ class Course extends Model
 
 
         $sql = $sql->join('adm_mst_university_program as up','up.university_program_id','upc.university_program_id');
+
+        $sql = $sql->join('adm_mst_courses as mc','mc.mst_courses_id','courses.mst_courses_id');
 
         if(!empty($parentChildAccount))
         {
@@ -243,7 +245,7 @@ class Course extends Model
         $sql = $sql->where('courses.client_id',Auth::User()->client_id);
         $sql = $sql->where('courses.is_active','y');
 
-        $sql= $sql->pluck('courses.title','courses.mst_courses_id');
+        $sql= $sql->pluck('mc.course_name','mc.mst_courses_id');
         $result = $sql->all();
 
         

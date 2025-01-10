@@ -962,10 +962,13 @@ class AjaxController extends Controller
             {
                 $course_id = $course_id->where('term_id',$term_id);
             }
-                $course_id = $course_id->orderBy('id','DESC')->first()->id;
+                $course_id = $course_id->orderBy('id','DESC')->count() ? $course_id->first()->id : 0;
         // else{
         //     $course_id = '0';
         // }
+
+        if($course_id!=0)
+        {
 
         $this->data['row'] = '1';
 
@@ -998,6 +1001,10 @@ class AjaxController extends Controller
         $new_qua = view('admin.course.course_stucture_opt', $this->data)->render();
         
        echo $new_qua;
+        }
+        else{
+            echo '';
+        }
     }
 
     public function getCoWithDesc(Request $request)

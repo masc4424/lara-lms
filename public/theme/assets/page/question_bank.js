@@ -65,11 +65,82 @@ $(function () {
 
 
   $(document).on('click', '#search', function() {
+    if($('[data-parent="0"]').length>0)
+      {
+        var fls0 = $('[data-parent="0"]').attr('id');
+        var label0 = $('#'+fls0).val();
+
+        var label1 = '';
+        var label2 = '';
+        var label3 = '';
+        var label4 = '';
+        var label5 = '';
+        var label6 = '';
+        var label7 = '';
+
+        if($('[data-parent="0"]').attr('data-child') > 0)
+        {
+          var fls1 = 'label_1_'+$('#'+fls0).attr('data-child');
+          label1 = $('#'+fls1).val();
+
+          if($('#'+fls1).attr('data-child')>0)
+          {
+          var fls2 = 'label_1_'+$('#'+fls1).attr('data-child');
+          label2 = $('#'+fls2).val();
+
+          if($('#'+fls2).attr('data-child')>0)
+          {
+          var fls3 = 'label_1_'+$('#'+fls2).attr('data-child');
+          label3 = $('#'+fls3).val();
+
+
+          if($('#'+fls3).attr('data-child')>0)
+          {
+          var fls4 = 'label_1_'+$('#'+fls3).attr('data-child');
+          label4 = $('#'+fls4).val();
+
+
+          if($('#'+fls4).attr('data-child')>0)
+          {
+          var fls5 = 'label_1_'+$('#'+fls4).attr('data-child');
+          label5 = $('#'+fls5).val();
+
+          if($('#'+fls5).attr('data-child')>0)
+          {
+          var fls6 = 'label_1_'+$('#'+fls5).attr('data-child');
+          label6 = $('#'+fls6).val();
+
+          if($('#'+fls6).attr('data-child')>0)
+          {
+
+          var fls7 = 'label_1_'+$('#'+fls6).attr('data-child');
+          label7 = $('#'+fls7).val();
+          }
+          }
+          }
+          }
+          }
+
+          }
+
+        }
+      }
+
     config.data = {
       term_id: $('#term_id').val(),
       program_id: $('#program_id').val(),
       course_id: $('#course_id').val(),
       examination_name_id: $('#examination_name_id').val(),
+
+      label0 : label0,
+      label1 : label1,
+      label2 : label2,
+      label3 : label3,
+
+      label4 : label4,
+      label5 : label5,
+      label6 : label6,
+      label7 : label7,
     
       datatable:true
     };
