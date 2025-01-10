@@ -124,6 +124,33 @@ $(function () {
     $(".title").html('Edit '+page);
   });
 
+  $(document).on('click', '#saveScheme', function() {
+    var action = $(this).val();
+    $('#action').val(action);
+    document.getElementById('slider-form').submit();
+  });
+
+  $(document).on('click', '#deleteScheme', function() {
+    var action = $(this).val();
+    Swal.fire({
+      title: 'Are you sure you want to delete Grading Scheme ?',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Yes',
+      cancelButtonText: 'No',
+      customClass: {
+        confirmButton: 'btn btn-primary me-3',
+        cancelButton: 'btn btn-label-secondary'
+      },
+      buttonsStyling: false
+    }).then(function (result) {
+      if (result.value) {
+        $('#action').val(action);
+        document.getElementById('slider-form').submit();
+      }
+    });
+  });
+
   // validation
   $.validator.setDefaults({
     submitHandler: function (form) {
@@ -134,11 +161,17 @@ $(function () {
     rules: {
       name: {
         required: true,
+      },
+      result_formate_header_id: {
+        required: true
       }
     },
     messages: {
       name: {
         required: "Please enter name",
+      },
+      result_formate_header_id: {
+        required: "Please choose one grading scheme"
       }
     },
     errorElement: 'span',
