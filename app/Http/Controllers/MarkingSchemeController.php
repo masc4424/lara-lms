@@ -320,168 +320,6 @@ class MarkingSchemeController extends Controller
     }
   }
 
-  // public function delete_courses(Request $request, $mch_id)
-  // {
-  //   if($request->isMethod('post')) {
-  //     $validator = Validator::make($request->all(), [
-  //         'course_id' => 'required|array|min:1',
-  //     ]);
-
-  //     if ($validator->fails()) {
-  //       if($request->ajax())
-  //       {
-  //         return response()->json(['error' => $validator->errors()->all()]);
-  //       }
-  //       else
-  //       {
-  //         return redirect()->back()->withErrors($validator)->withInput();
-  //       }
-  //     }
-
-  //     DB::beginTransaction();
-  //     try {
-  //         $deleted = MarkingSchemeCourse::where('gc_marking_scheme_header_id', $mch_id)
-  //             ->whereIn('course_id', $request->course_id)
-  //             ->delete();
-
-  //         if ($deleted) {
-  //           DB::commit();
-  //           if($request->ajax()) {
-  //             return true;
-  //           }   
-  //           else {
-  //             // $text_course = count($course_id_array)>1 ? __('adminstaticword.Courses') : __('adminstaticword.Course');
-  //             Session::flash('success',trans('flash.Assigned',['module'=>'Course']));
-  //             Session::flash('success_details',trans('flash.DeletedSuccessfully',['title'=>'Course']));
-  //             return redirect(Route('grading-certificate.marking-scheme.course_apply',[$mch_id, 'new']));
-  //           }         
-  //         } 
-  //         else {
-  //             // DB::rollBack();
-  //             // return response()->json(['success' => false, 'message' => 'Failed to delete courses.']);
-  //             Session::flash('error',trans('flash.DeleteErorr'));
-  //             return redirect(Route('grading-certificate.marking-scheme.course_apply',[$mch_id, 'new']));
-  //         }
-  //     } catch (\Throwable $e) {
-  //         DB::rollBack();
-  //         Session::flash('error',trans('flash.AddErorr'));
-  //       return redirect(Route('grading-certificate.marking-scheme.course_apply', [$mch_id, 'new']));
-  //         //return response()->json(['success' => false, 'message' => 'An error occurred.']);
-  //     }
-  //   } 
-  //   else
-  //   {
-	// 		return redirect()
-	// 		->back();
-  //   }
-  // }
-
-  // public function delete_courses(Request $request, $mch_id)
-  // {
-  //     $validator = Validator::make($request->all(), [
-  //         'course_id' => 'required|array|min:1',
-  //     ]);
-
-  //     if ($validator->fails()) {
-  //         return response()->json(['success' => false, 'message' => $validator->errors()->first()]);
-  //     }
-
-  //     DB::beginTransaction();
-  //     try {
-  //         $deleted = MarkingSchemeCourse::where('gc_marking_scheme_header_id', $mch_id)
-  //             ->whereIn('course_id', $request->course_id)
-  //             ->delete();
-          
-  //         if ($deleted) {
-  //             DB::commit();
-  //             return response()->json(['success' => true, 'message' => 'Selected courses deleted successfully.']);
-  //         } else {
-  //             DB::rollBack();
-  //             return response()->json(['success' => false, 'message' => 'Failed to delete courses.']);
-  //         }
-  //     } catch (\Throwable $e) {
-  //         DB::rollBack();
-  //         return response()->json(['success' => false, 'message' => 'An error occurred.']);
-  //     }
-  // }
-
-//   public function delete_courses(Request $request, $mch_id)
-// {
-//     // Validate the incoming request
-//     $validator = Validator::make($request->all(), [
-//         'course_id' => 'required|array|min:1',
-//     ]);
-
-//     if ($validator->fails()) {
-//         return response()->json([
-//             'success' => false,
-//             'message' => $validator->errors()->first(),
-//         ]);
-//     }
-
-//     try {
-//         // Use a transaction to ensure data consistency
-//         DB::transaction(function () use ($request, $mch_id) {
-//             MarkingSchemeCourse::where('gc_marking_scheme_header_id', $mch_id)
-//                 ->whereIn('course_id', $request->course_id)
-//                 ->delete();
-//         });
-
-//         // Return success response
-//         return response()->json([
-//             'success' => true,
-//             'message' => 'Selected courses deleted successfully.',
-//         ]);
-//     } catch (\Exception $e) {
-//         // Handle exceptions and rollback automatically
-//         return response()->json([
-//             'success' => false,
-//             'message' => 'An error occurred while deleting courses: ' . $e->getMessage(),
-//         ]);
-//     }
-// }
-
-  // public function delete_courses(Request $request, $mch_id)
-  // {
-  //     $validator = Validator::make($request->all(), [
-  //         'gc_marking_scheme_course_id' => 'required|array|min:1',
-  //     ]);
-
-  //     if ($validator->fails()) {
-  //         return response()->json([
-  //             'success' => false,
-  //             'message' => $validator->errors()->first(),
-  //         ]);
-  //     }
-
-  //     try {
-  //         $coursesToDelete = MarkingSchemeCourse::where('gc_marking_scheme_header_id', $mch_id)
-  //             ->whereIn('gc_marking_scheme_course_id', $request->gc_marking_scheme_course_id)
-  //             ->get();
-
-  //         if ($coursesToDelete->isEmpty()) {
-  //             return response()->json([
-  //                 'success' => false,
-  //                 'message' => 'No matching courses found to delete.',
-  //             ]);
-  //         }
-
-  //         // Perform the deletion
-  //         MarkingSchemeCourse::where('gc_marking_scheme_header_id', $mch_id)
-  //             ->whereIn('gc_marking_scheme_course_id', $request->gc_marking_scheme_course_id)
-  //             ->delete();
-
-  //         return response()->json([
-  //             'success' => true,
-  //             'message' => 'Selected courses deleted successfully.',
-  //         ]);
-  //     } catch (\Exception $e) {
-  //         return response()->json([
-  //             'success' => false,
-  //             'message' => 'An error occurred: ' . $e->getMessage(),
-  //         ]);
-  //     }
-  // }
 
   public function delete_courses(Request $request, $mch_id)
 {
@@ -496,10 +334,6 @@ class MarkingSchemeController extends Controller
 
     DB::beginTransaction();
     try {
-        // Fetch courses to delete
-        // $coursesToDelete = MarkingSchemeCourse::where('gc_marking_scheme_header_id', $mch_id)
-        //     ->whereIn('gc_marking_scheme_course_id', $request->gc_marking_scheme_course_id)
-        //     ->get();
 
         $coursesToDelete = MarkingSchemeCourse::whereIn('gc_marking_scheme_course_id', $request->gc_marking_scheme_course_id) 
                           ->get();
@@ -508,9 +342,6 @@ class MarkingSchemeController extends Controller
             Session::flash('error', 'No matching courses found to delete.');
             return redirect(Route('grading-certificate.marking-scheme.course_apply', [$mch_id]));
         }
-
-        //dd($coursesToDelete);
-
         // Perform the deletion
         $deleted = MarkingSchemeCourse::whereIn('gc_marking_scheme_course_id', $request->gc_marking_scheme_course_id)
             ->delete();
@@ -525,11 +356,25 @@ class MarkingSchemeController extends Controller
             return redirect(Route('grading-certificate.marking-scheme.course_apply', [$mch_id]));
         }
     } catch (\Throwable $e) {
-      dd($e);
         DB::rollBack();
         Session::flash('error', 'An error occurred: ' . $e->getMessage());
         return redirect(Route('grading-certificate.marking-scheme.course_apply', [$mch_id]));
       }
+}
+
+
+public function schemeDetailsInfo(Request $request, $msc_id= null){
+  try {
+    $nevigate_type = $request->nevigate_type;
+    $this->data['singleMscDetails'] = MarkingScheme::singleMscDetails($msc_id,$nevigate_type);
+    //dd($this->data['singleMscDetails']);
+    $returnHTML = view(theme_admin.'.marking-scheme.msc_side_modal', $this->data)->render();
+    return response()->json(array('success' => true, 'html'=>$returnHTML) );
+  } catch (\Throwable $e) {    
+    return response()->json(['errors' => "Some error occurred!"]);
+  }
+
+
 }
 
 
