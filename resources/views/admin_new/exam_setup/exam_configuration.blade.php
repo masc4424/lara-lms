@@ -309,7 +309,7 @@ $exam_method = $exam_method;
 						</div>
 					</div>
 					<div class="form-group mt-2 px-1">
-						<input class="form-control effect_on question-marks" type="number" step="0.01" name="question_marks[{{$i}}]" value="{{$question_marks}}" placeholder="Enter the marks for each question" {{$have_same_marks != 'on' ? 'disabled' : ''}} oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)"/>
+						<input class="form-control effect_on question-marks" type="number" step="1" min="1" name="question_marks[{{$i}}]" value="{{$question_marks}}" placeholder="Enter the marks for each question" {{$have_same_marks != 'on' ? 'disabled' : ''}} oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)"/>
 					</div>
 				</div>
 			</div>
@@ -457,7 +457,7 @@ $exam_method = $exam_method;
 						</div>
 					</div>
 					<div class="form-group mt-2 px-1">
-						<input class="form-control effect_on question-marks" type="number" step="0.01" name="question_marks[{{$i}}]" value="{{$question_marks}}" placeholder="Enter the marks for each question" {{$have_same_marks != 'on' ? 'disabled' : ''}} oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)"/>
+						<input class="form-control effect_on question-marks" type="number" step="1" min="1" name="question_marks[{{$i}}]" value="{{$question_marks}}" placeholder="Enter the marks for each question" {{$have_same_marks != 'on' ? 'disabled' : ''}} oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)"/>
 					</div>
 				</div>
 			</div>
