@@ -16,7 +16,7 @@ class CourseGradingSchemeController extends Controller
   public function grading_scheme(Request $request, $id)
   {
     if ($request->ajax()) {
-			$results = ResultFormateMarksDivision::where('client_id',Auth::User()->client_id)->where('course_id',$id)->whereNull('result_formate_header_id')->orderBy('marks_to','desc')->get();
+			$results = ResultFormateMarksDivision::where('client_id',Auth::User()->client_id)->where('course_id',$id)->orderBy('marks_to','desc')->get();
       // Add a static row at the end
       $staticRow = [
         'result_formate_marks_divition_id' => -1,
@@ -41,7 +41,7 @@ class CourseGradingSchemeController extends Controller
                               ->where('c.id',$id)
                               ->first(['c.id','c.mst_courses_id','c.title','cm.result_formate_header_id']);
       $this->data['grading_schemes'] = ResultFormateHeaderModel::where('client_id',Auth::User()->client_id)->get();
-      $this->data['marks_divisions'] = ResultFormateMarksDivision::where('client_id',Auth::User()->client_id)->where('course_id',$id)->whereNull('result_formate_header_id')->orderBy('marks_to','asc')->get();
+      $this->data['marks_divisions'] = ResultFormateMarksDivision::where('client_id',Auth::User()->client_id)->where('course_id',$id)->orderBy('marks_to','asc')->get();
       $this->data['title'] = __('adminstaticword.Grading_Scheme');
       $this->data['custom_js'] = 'course_grading_scheme.js';
       $this->data['tab_content'] = view(theme_admin.'.course.tabs.grading_scheme', $this->data)->render();
@@ -76,7 +76,7 @@ class CourseGradingSchemeController extends Controller
 					ResultFormateMarksDivision::where('result_formate_marks_divition_id',$id)->update($input);
 					DB::commit();
           Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Grading_Scheme')]));
-          Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$course->title]));
+          Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>__('adminstaticword.Grading_Scheme').' for '.$course->title]));
           return redirect()->route('course.grading_scheme',$cid);
 				}
 				catch(Exception $e) {
@@ -107,7 +107,7 @@ class CourseGradingSchemeController extends Controller
         {
           $success = 'flash.Deleted';
           $success_details = 'flash.DeletedSuccessfully';
-          ResultFormateMarksDivision::where('course_id',$cid)->whereNull('result_formate_header_id')->delete();
+          ResultFormateMarksDivision::where('course_id',$cid)->delete();
         }
         else
         {
@@ -145,7 +145,6 @@ class CourseGradingSchemeController extends Controller
         $course = Course::find($cid);
         $query = DB::statement("INSERT INTO `adm_mst_result_formate_marks_divition`
                   (
-                    `result_formate_marks_divition_id`,
                     `result_formate_header_id`,
                     `course_id`,
                     `marks_from`,
@@ -157,23 +156,27 @@ class CourseGradingSchemeController extends Controller
                     `is_active`,
                     `created_by`
                   )
+                  select t1.* FROM
+                  (
                   SELECT
-                      NULL,
-                      NULL,
-                      ".$cid.",
-                      `marks_from`,
-                      `marks_to`,
-                      `name`,
-                      `credit`,
-                      `description`,
-                      `client_id`,
-                      `is_active`,
-                      ".Auth::User()->id."
+                      ".$request->result_formate_header_id." as result_formate_header_id,
+                      ".$cid." as course_id,
+                      rfmd.`marks_from`,
+                      rfmd.`marks_to`,
+                      rfmd.`name`,
+                      rfmd.`credit`,
+                      rfmd.`description`,
+                      rfmd.`client_id`,
+                      rfmd.`is_active`,
+                      ".Auth::User()->id." as created_by
                   FROM
-                    `adm_mst_result_formate_marks_divition`
+                    `adm_mst_result_formate_marks_divition` as rfmd
+
                   WHERE
-                    `result_formate_header_id` = $request->result_formate_header_id
-                ");
+                    rfmd.`result_formate_header_id` = ".$request->result_formate_header_id." and rfmd.course_id is null
+                      ) as t1 
+                      LEFT JOIN adm_mst_result_formate_marks_divition as t2 on t2.result_formate_header_id = t1.result_formate_header_id and t2.course_id = t1.course_id and t2.course_id = ".$cid."
+                      where t2.result_formate_marks_divition_id is null");
         DB::commit();
         Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Grading_Scheme')]));
         Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>__('adminstaticword.Grading_Scheme').' for '.$course->title]));
@@ -181,5 +184,4 @@ class CourseGradingSchemeController extends Controller
       }
     }
   }
-
 }

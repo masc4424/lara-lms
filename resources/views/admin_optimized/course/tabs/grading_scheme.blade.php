@@ -49,14 +49,16 @@
     <div class="card-body d-flex flex-column align-items-center justify-content-center mb-4">
       <h5>No {{__('adminstaticword.Grading_Scheme')}} found.</h5>
       <img src="{{ asset('images/default/marking_scheme.png') }}" alt="No {{__('adminstaticword.Grading_Scheme')}} found" class="img-fluid w-20 mb-4">
-      <div class="d-flex w-px-350">
+      <div class="d-flex justify-content-center w-px-500">
+        <div class="form-group">
         <select class="form-select" id="result_formate_header_id" name="result_formate_header_id">
-          <option selected>Choose {{__('adminstaticword.Grading_Scheme')}}</option>
+          <option value="">Choose {{__('adminstaticword.Grading_Scheme')}}</option>
           @foreach($grading_schemes as $key => $grading_scheme)
           <option value="{{$grading_scheme->result_formate_header_id}}" @if($row->result_formate_header_id==$grading_scheme->result_formate_header_id) selected @endif>{{$grading_scheme->name}}</option>
           @endforeach
         </select>
-        <button class="btn btn-primary w-50" type="submit" name="apply">Apply</button>
+        </div>
+        <button class="btn btn-primary h-px-40 w-px-100" type="submit" name="apply">Apply</button>
       </div>
     </div>
   </div>
