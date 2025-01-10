@@ -1162,7 +1162,9 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
             Route::prefix('grading-scheme')->group(function (){
               Route::any('/{cid}','CourseGradingSchemeController@grading_scheme')->name('course.grading_scheme');
               Route::any('/edit/{cid}/{id}','CourseGradingSchemeController@update')->name('course.grading_scheme.update');
-              Route::any('/edit-scale/{cid}','CourseGradingSchemeController@update_scale')->name('course.grading_scheme.update_scale');  
+              Route::any('/edit-scale/{cid}','CourseGradingSchemeController@update_scale')->name('course.grading_scheme.update_scale'); 
+              Route::any('/apply/{cid}','CourseGradingSchemeController@apply')->name('course.grading_scheme.apply');
+              Route::any('/delete/{cid}','CourseGradingSchemeController@delete')->name('course.grading_scheme.delete'); 
             });
 
         });

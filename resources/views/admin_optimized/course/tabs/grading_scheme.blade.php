@@ -37,24 +37,28 @@
     </div>
   </div>
   <div class="submit-reset-button mt-2 float-end">
-    <a class="btn btn-label-danger" href="{{route('course.grading_scheme',$row->id)}}">Cancel</a>
-    <button class="btn btn-primary" type="submit">Save</button>
+    <input type="hidden" id="action" name="action"/>
+    <button class="btn btn-label-danger" type="button" id="deleteScheme" value="delete">Delete</button>
+    <button class="btn btn-primary" type="button" id="saveScheme" value="save">Save</button>
   </div>
 </form>
 @else
-<form id="slider-form" method="post" action="{{route('course.grading_scheme.update_scale',$row->id)}}">
+<form id="validation-form" method="post" action="{{route('course.grading_scheme.apply',$row->id)}}">
   {{ csrf_field() }}
   <div class="card">
-    <div class="card-body text-center d-flex flex-column align-items-center justify-content-center vh-50">
+    <div class="card-body d-flex flex-column align-items-center justify-content-center mb-4">
       <h5>No {{__('adminstaticword.Grading_Scheme')}} found.</h5>
       <img src="{{ asset('images/default/marking_scheme.png') }}" alt="No {{__('adminstaticword.Grading_Scheme')}} found" class="img-fluid w-20 mb-4">
-      <div class="d-flex w-px-350">
-        <select class="form-select" id="inputGroupSelect04">
-          <option selected>Choose {{__('adminstaticword.Grading_Scheme')}}</option>
-          <option value="1">10 Point</option>
-          <option value="2">5 Point</option>
+      <div class="d-flex justify-content-center w-px-500">
+        <div class="form-group">
+        <select class="form-select" id="result_formate_header_id" name="result_formate_header_id">
+          <option value="">Choose {{__('adminstaticword.Grading_Scheme')}}</option>
+          @foreach($grading_schemes as $key => $grading_scheme)
+          <option value="{{$grading_scheme->result_formate_header_id}}" @if($row->result_formate_header_id==$grading_scheme->result_formate_header_id) selected @endif>{{$grading_scheme->name}}</option>
+          @endforeach
         </select>
-        <button class="btn btn-primary w-50" type="button">Generate</button>
+        </div>
+        <button class="btn btn-primary h-px-40 w-px-100" type="submit" name="apply">Apply</button>
       </div>
     </div>
   </div>
