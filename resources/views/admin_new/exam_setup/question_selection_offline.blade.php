@@ -237,7 +237,7 @@ use App\common\Utils;
                                         </div>
 
 
-                                        <div id="dynamic_course_Structure_1">
+                                        <div id="dynamic_course_Structure">
 
 
                                         </div>
