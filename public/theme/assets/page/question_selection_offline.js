@@ -159,10 +159,12 @@ $(function () {
     }
 
     config2.data = {
- 
+      term_id: $('#term_id').val(),
+      program_id: $('#program_id').val(),
       course_id : $('#course_id').val(),
       question_difficulty_id : $('#question_difficulty_id').val(),
       question_type_id : $('#question_type_id').val(),
+      marks : $('#marks').val(),
      
       library_id : $('#library_id').val(),
       examination_name_id : $('#examination_name_id').val(),

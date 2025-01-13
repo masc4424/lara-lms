@@ -3951,8 +3951,9 @@ class ScheduleExamSetupController extends Controller
         if($type == 'new')
         {
 
-          $examination_configuration_details = ExaminationConfigurationDetailsModel::where('examination_configuration_details_id',$examination_configuration_details_id)->first();
+          $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
 
+          $examination_configuration_details = ExaminationConfigurationDetailsModel::where('examination_configuration_details_id',$examination_configuration_details_id)->first();
           $marks = $examination_configuration_details->question_marks ? $examination_configuration_details->question_marks : 100;
           $questions = new QuestionModel;
           if($request->input('library_id'))
@@ -3978,11 +3979,11 @@ class ScheduleExamSetupController extends Controller
             $questions = $questions->Join('adm_mst_examination_configuration_details as ecd',function($join) use($examination_configuration_details_id){
               $join->on('ecd.course_id','tqt.courses_id')
               ->where('ecd.examination_configuration_details_id',$examination_configuration_details_id);
-            });
+            })
+            ->join('courses as c', 'c.id', '=', 'ecd.course_id');
           }
 
           $questions = $questions->leftJoin('adm_mst_question_type_label as qutype','qutype.question_type_label_id','adm_tran_question.question_type_label_id');
-
           $questions = $questions->leftJoin('adm_tran_examination_question as eq',function($join) use ($examination_id){
           $join->on('eq.question_id','adm_tran_question.question_id')->where('eq.examination_id',$examination_id);
           });
@@ -4058,6 +4059,10 @@ class ScheduleExamSetupController extends Controller
           if($request->search['value'])
           {
             $programs = $programs->Where('adm_tran_question.question_txt', 'like', '%' . $request->search['value'] . '%');
+          }
+
+          if ($request->input('search.value')) {
+            $programs = $programs->get();
           }
 
           return DataTables::of($programs)
