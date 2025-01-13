@@ -20,7 +20,12 @@
   <div class="col-md-6 mb-3">
     <div class="form-group">
       <label for="name" class="form-label">{{ __('adminstaticword.Point') }} <span class="text-danger"></span></label>
-      <input type="number" id="credit" name="credit" class="form-control" placeholder="Enter {{ __('adminstaticword.Point') }}" value="{{isset($row) ? $row->credit : ''}}">
+      <select id="credit" name="credit" class="form-select">
+        <option>Choose {{ __('adminstaticword.Point') }}</option>
+        @for($i=1; $i<=10; $i++)
+        <option value="{{$i}}" {{(isset($row) && (int)$row->credit==$i) ? 'selected' : ''}}>{{$i}}</option>
+        @endfor
+      </select>
     </div>
   </div>
   <div class="col-md-12 mb-3">
