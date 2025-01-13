@@ -39,7 +39,6 @@
 @php Session::forget('success'); @endphp
 @endif
 
-
 <div class="row">
   <div class="col-md-12">
     <div class="d-flex justify-content-between align-items-center mb-3">
@@ -48,6 +47,56 @@
         <span class="ms-2">Group Project I</span>
       </h5>
     </div>
+  </div>
+</div>
+
+<div class="col-xl-12 mb-2">
+  <div class="nav-align-top nav-tabs-shadow">
+    <ul class="nav nav-tabs nav-fill" role="tablist">
+      <li class="nav-item">
+        <a href="{{ route('teacher.course.project_submissions', $row->id) }}" 
+           class="nav-link {{ Request::segment(5) === 'project_submissions' ? 'active' : '' }}" 
+           role="tab">
+            You
+        </a>
+      </li>
+      <li class="nav-item">
+          <a href="{{ route('teacher.course.project_submissions_mentor', $row->id) }}" 
+            class="nav-link {{ Request::segment(5) === 'project_submissions_mentor' ? 'active' : '' }}" 
+            role="tab">
+              Mentor
+          </a>
+      </li>
+    
+      <li class="nav-item">        
+      </li>
+      <li class="nav-item">        
+      </li>
+      <li class="nav-item">        
+      </li>
+      <li class="nav-item">        
+      </li>
+      <li class="nav-item">       
+      </li>
+      <li class="nav-item">        
+      </li>
+      <li class="nav-item">        
+      </li>
+      <li class="nav-item">        
+      </li>
+      <li class="nav-item">        
+      </li>
+      <li class="nav-item">       
+      </li> 
+      <li class="nav-item">        
+      </li>
+      <li class="nav-item">       
+      </li> 
+      <li class="nav-item">        
+      </li>
+      <li class="nav-item">       
+      </li>  
+    </ul>
   </div>
 </div>
 
@@ -72,24 +121,58 @@
           data-bs-parent="#accordionExample">
           <div class="accordion-body">
               <div class="accordion">
+                <div class="d-flex mb-2">                
+                  <div>
+                    <div class="d-flex col-md-3 border border-label-light mt-2 rounded-3 border-3 w-px-200 bg-white">
+                      <a class="nav-link dropdown-toggle hide-arrow mx-2 mt-2" href="javascript:void(0);" data-bs-toggle="dropdown">
+                        <div class="avatar mt-1">  
+                          @php
+                            $instructorName = 'Ananya Srivastava';
+                            $shortName = strtoupper(substr($instructorName, 0, 1));
+                            $imagePath = default_user_profile_image($shortName, "rounded-circle pull-up");
+                          @endphp
+                          <div class="avatar avatar-sm" data-bs-toggle="tooltip" data-popup="tooltip-custom" data-bs-placement="top" aria-label="{{ $instructorName }}" data-bs-original-title="{{ $instructorName }}">
+                              {!! $imagePath !!}
+                          </div>     
+                        </div>
+                      </a>
+                      <div class="mt-1">
+                        <small class="text-muted">MENTORED BY</small>                    
+                        <p class="mb-0">{{ $instructorName }}</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  
+                  <div class="text-end w-100">
+                    <a href="" class="btn btn-primary btn-sm">Send to mentor <i class="ti ti-chevron-right"></i></a>
+                  </div>
+                </div>
                 @for($i=1; $i<=8; $i++)
                 <div class="accordion-item border card">
                   <div class="accordion-header d-flex justify-content-md-between py-2 me-3">
                     <div>
-                      <a href="#" class="ms-3"><span>Group {{$i}}</span></a>
+                      <input type="checkbox" name="groups[]" value="Group " class="form-check-input ms-3" id="group">
+                      <a href="#" class="ms-1"><span>Group {{$i}}</span></a>
                       <i class="ti ti-circle-filled fs-tiny ms-1"></i>
-                      @if($i==2 || $i==6)
-                      <span class="badge bg-label-success ms-2">Submitted</span>
+                      @if($i==1 ||$i==2 || $i==5 || $i==6)
+                        <span class="badge bg-label-warning ms-2">Unchecked</span>
+                      @elseif($i==3 || $i==8)
+                        <span class="badge bg-label-success ms-2">Checked</span>
                       @else
-                      <span class="badge bg-label-danger ms-2">Pending</span>
+                        <span class="badge bg-label-danger ms-2">Not Submitted</span>
                       @endif
                     </div>
                     <div>
-                      @if($i==2 || $i==6)
-                      <a href="{{route('teacher.course.projects.evaluation', $row->id)}}" class="btn btn-primary btn-sm waves-effect">View</a>
-                      @else
-                      <button type="button" class="btn btn-secondary btn-sm waves-effect">View</button>
-                      @endif
+                    @if($i==1 || $i==5)
+                      <a href="{{route('teacher.course.projects.evaluation', $row->id)}}" class="btn btn-primary btn-sm waves-effect">Check</a>
+                    @elseif($i==2 || $i==6)
+                      <i class="fa-solid fa-circle-exclamation text-warning me-1"></i><a href="{{route('teacher.course.projects.evaluation', $row->id)}}" class="btn btn-primary btn-sm waves-effect">Check</a>
+                    @elseif($i==3 || $i==8)
+                      <a href="{{route('teacher.course.projects.evaluation', $row->id)}}" class="btn btn-label-primary btn-sm waves-effect">Re-check</a>
+                    @else
+                      <button type="button" class="btn btn-secondary btn-sm waves-effect">Check</button>
+                    @endif
                       
                     </div>
                   </div>
