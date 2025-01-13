@@ -178,4 +178,30 @@ class CourseMarkingSchemeController extends Controller
         ], 500);
     }
   }
+
+  public function create_rubric(Request $request, $id)
+  {
+    
+    if($request->isMethod('post')) {
+      dd($request);
+    }
+    else
+    {
+      $this->data['id'] = $id;
+      $cor = Course::find($id);
+      $this->data['row'] = $cor;
+      $this->data['title'] = __('adminstaticword.Settings');
+      $this->data['custom_js'] = 'course_marking_rubric.js';
+
+
+      $this->data['tab_content'] = view(theme_admin.'.course.tabs.form_rubric', $this->data)->render();
+      return view(theme_admin.'.course.form', $this->data);
+    }
+  }
+  public function getRubricRowTemplate(Request $request, $id)
+  {
+    $this->data['i'] = $request->i;
+    $this->data['id'] = $id;
+    return view(theme_admin.'.course.tabs.get_rubric_row_template', $this->data);
+  }
 }

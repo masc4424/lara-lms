@@ -162,6 +162,7 @@
 @endsection
 @section('scripts')
 <script>
+  var routegetRubricRowTemplate = "{{route('teacher.course.getRubricRowTemplate',$row->id)}}";
 var ajaxPageUrl = "{{route('course.page',$row->id)}}";
 var ajaxAnnouncementUrl = "{{route('course.announcement',$row->id)}}";
 var ajaxUpdateStatusUrl = "{{route('course.change_status')}}";
