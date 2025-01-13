@@ -29,6 +29,7 @@ class MarkingScheme extends Model
         ->select('msh.name','adm_tran_gc_marking_scheme.custom_name','adm_tran_gc_marking_scheme.nevigate_type','adm_tran_gc_marking_scheme.weightage','en.name as exam_type_mame','adm_tran_gc_marking_scheme.tran_gc_marking_scheme_id'
         
         );
+        
         $query = $query->where('msh.client_id', $client_id)->where('adm_tran_gc_marking_scheme.gc_marking_scheme_header_id',$msh_id);        
         $result = $query->get();
 
@@ -55,6 +56,7 @@ class MarkingScheme extends Model
         ->select('msh.name','adm_tran_gc_marking_scheme.custom_name','adm_tran_gc_marking_scheme.nevigate_type','adm_tran_gc_marking_scheme.weightage','en.name as exam_type_mame','adm_tran_gc_marking_scheme.tran_gc_marking_scheme_id'
         
         );
+        
         $query = $query->where('msh.client_id', $client_id)->where('adm_tran_gc_marking_scheme.tran_gc_marking_scheme_id',$msc_id);        
         $result = $query->first();       
 
