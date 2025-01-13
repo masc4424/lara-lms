@@ -104,9 +104,15 @@ class CourseProjectController extends Controller
 
   public function project_submissions(Request $request, $id)
   {
+    $this->data['segment'] = $segment = request()->segment(5); 
     $this->data['row'] = Course::find($id);
     $this->data['route_list'] = '';
-    return view(view_teacher.'.project.project_ubmissions',$this->data);
+
+    if ($segment === 'project_submissions_mentor') {
+      return view(view_teacher.'.project.project_ubmissions_mentor',$this->data);
+    } else {
+      return view(view_teacher.'.project.project_ubmissions',$this->data);
+    }
   }
   
   public function evaluation(Request $request, $id, $v = '')

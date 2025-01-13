@@ -235,7 +235,7 @@ class ReportsContoller extends Controller
 
     public function student_activity_attandance(Request $request)
     {
-
+        
 
         $this->data['term_id'] = isset($request->term_id) ? $request->term_id : NULL;
         $this->data['program_id'] = isset($request->program_id) ? $request->program_id : NULL;

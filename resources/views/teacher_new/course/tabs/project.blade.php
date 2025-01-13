@@ -1,3 +1,17 @@
+<div class="card d-flex align-items-center justify-content-center mb-2 mt-3">
+    <div class="text-center mb-1 mt-2">      
+        <img class="mt-3" src="{{ asset('images/default/book.png') }}" alt="">
+    </div>
+    <h5 class="text-center mb-2 mt-4">
+      No projects created yet !  
+    </h5>
+    <p class="text-center mb-4 mt-2">
+      <a href="{{route('teacher.course.projects.create',$row->id)}}" class="btn btn-primary waves-effect waves-light">
+        <i class="ti ti-plus me-1"></i>Create
+      </a>
+    </p>
+</div>
+
 <div class="row">
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mt-3 mb-3">
