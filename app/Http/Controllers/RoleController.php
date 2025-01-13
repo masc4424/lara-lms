@@ -1188,6 +1188,7 @@ class RoleController extends Controller
     $user_id =  Auth::User()->id;
 
     $data = Role::where('id',$sur_info->role_id)->first();
+    $new_data = ClientRoleModel::where('spatie_unique_name', $data->name)->first();
     $user_type = 'op';
 
     if($data->is_teacher_spacific == 'y')
@@ -1208,7 +1209,7 @@ class RoleController extends Controller
     User::where('id',$user_id)->update(['last_login_role'=>$data->name,'last_login_auth_struct'=>$sur_info->academic_struct_id,'user_type'=>$user_type]);
 
     //dd();
-    Session::flash('success', trans('flash.UpdatedSuccessfully',['title'=>$data['name']]));
+    Session::flash('success', trans('flash.UpdatedSuccessfully',['title'=>$new_data['role_name']]));
     return redirect(Route('admin.index'));
   }
        
