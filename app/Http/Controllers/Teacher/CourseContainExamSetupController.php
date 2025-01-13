@@ -33,6 +33,7 @@ use App\Exports\ChancellorExport;
 use App\QuestionPaperMasterModel;
 use App\Batch;
 use App\User;
+use App\Terms;
 
 use App\ExaminationModel;
 use App\ExaminationConfigurationModel;
@@ -2736,6 +2737,17 @@ class CourseContainExamSetupController extends Controller
 				  $questions = $questions->where('tqt.courses_id',$cid);
 				}
 
+        if ($request->input('term_id')) {
+          $filteredCourse = DB::table('courses as c')
+              ->join('courses as s_c', 'c.mst_courses_id', '=', 's_c.mst_courses_id')
+              ->join('adm_trn_term as t', 't.term_id', '=', 's_c.term_id')
+              ->where('c.id', $cid)
+              ->where('t.term_id', $request->input('term_id'))
+              ->pluck('s_c.id'); 
+      
+          $questions = $questions->whereIn('tqt.courses_id', $filteredCourse);
+        }
+
 				if($request->input('question_type_id'))
 				{
 				  $questions = $questions->where('adm_tran_question.question_type_id',$request->input('question_type_id'));
@@ -3149,6 +3161,7 @@ class CourseContainExamSetupController extends Controller
 
     $this->data['cid'] = $cid;
     $this->data['lid'] = $lid;
+    $this->data['terms'] = Terms::getUserTerms('t');
 
     //dd(1111111);
     return view(view_teacher.'.course_quiz.question_selection',$this->data);
