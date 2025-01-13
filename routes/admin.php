@@ -1910,6 +1910,8 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
             Route::any('/grade_details/{id}', 'MarksheetController@grade_details')->name('grading-certificate.marksheet.grade_details');
         });
 
+        Route::any('/datatable', 'DatatableController@index')->name('grading-certificate.datatable');
+
     });
 
 
