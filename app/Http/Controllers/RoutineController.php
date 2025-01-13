@@ -132,7 +132,7 @@ class RoutineController extends Controller
 
 
           $exam_event = array();            
-         /*$exam_event = DB::table('adm_tran_examination')->join('adm_mst_examination_configuration_details', 'adm_mst_examination_configuration_details.examination_configuration_id', '=', 'adm_tran_examination.exam_configuration_id')
+         $exam_event = DB::table('adm_tran_examination')->join('adm_mst_examination_configuration_details', 'adm_mst_examination_configuration_details.examination_configuration_id', '=', 'adm_tran_examination.exam_configuration_id')
 
         ->leftJoin('courses', 'courses.id', '=', 'adm_mst_examination_configuration_details.course_id')
         
@@ -157,7 +157,7 @@ class RoutineController extends Controller
         $exam_event = $exam_event->where('adm_tran_examination.client_id',Auth::User()->client_id)
                                  ->where('adm_tran_examination.exam_type', 'e')
                                  ->groupBy('adm_tran_examination.examination_id')
-                                 ->get(); */                     
+                                 ->get();                     
         $calendar_events = $class_event->merge($exam_event);                       
 
 
@@ -367,7 +367,8 @@ class RoutineController extends Controller
     $this->data['parent_title'] = __('adminstaticword.Routine');
     $this->data['route_list'] = route('routine.index');
     $this->data['weekdays'] = ['mon','tue','wed','thu','fri','sat','sun'];
-    $this->data['venues'] = VenueModel::all();
+    // $this->data['venues'] = VenueModel::all();
+    $this->data['venues'] = VenueModel::where('client_id',Auth::User()->client_id)->get();
     //return view('admin.routine.create',$this->data);
     return view(theme_admin.'.routine.form',$this->data);
   }

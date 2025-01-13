@@ -50,5 +50,9 @@
   <script src='{{asset(theme."assets/vendor/libs/ckeditor/ckeditor.js")}}'></script>
 @endsection
 @section('scripts')
+<script>
+  var page = "{{__('adminstaticword.Notification')}}",
+      ajaxUrl = "{{route('notification.default')}}";
+</script>
 <script src='{{asset(theme."assets/page/notificationpanel.js?v=".RELEASE_VERSION)}}'></script>
 @endsection
