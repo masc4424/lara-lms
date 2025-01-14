@@ -40,11 +40,69 @@
 </div>
 @endif
 
-<div class="row">
+<div class="row g-2 mb-2">
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
       <h5 class="card-header">{{__('adminstaticword.Examination')}}</h5>
      
+    </div>
+  </div>
+  <div class="accordion mt-2" id="accordionExample">
+    <div class="card accordion-item">
+      <h2 class="accordion-header" id="headingTwo">
+        <button
+          type="button"
+          class="accordion-button collapsed"
+          data-bs-toggle="collapse"
+          data-bs-target="#accordionTwo"
+          aria-expanded="true"
+          aria-controls="accordionTwo">
+          Advance Search
+        </button>
+      </h2>
+      <div
+        id="accordionTwo"
+        class="accordion-collapse collapse"
+        aria-labelledby="headingTwo"
+        data-bs-parent="#accordionExample">
+        <div class="accordion-body">
+          <div class="row justify-content-center1">
+
+          
+            <div class="col-md-3">
+              <select id="sort_by" name="sort_by" class="form-select select2 announcement_search" data-allow-clear="true" data-placeholder="Sort By" style="width:100%">
+                <option value="">Sort By</option>
+                <option value="id_desc">Relevance</option>
+                <option value="date_asc">Date (Old to Recent)</option>
+                <option value="date_desc">Date (Recent to Old)</option>
+              </select>
+            </div>
+
+            <div class="col-md-3">
+              <select id="status" name="status" class="form-select select2 announcement_search" data-allow-clear="true" data-placeholder="All Statuses" style="width:100%">
+              
+                <option value="">All Statuses</option>
+                <option value="c">Marked For All</option>
+                <option value="n">Incomplete</option>
+                <option value="p">Unmarked</option>
+              </select>
+            </div>
+
+        
+
+            <div class="col-md-3 mb-3">
+              <input type="text" name="exam_name" id="exam_name" value="" placeholder="Examination Name" class="form-control">
+            </div>
+  
+          </div>
+          <div class="justify-content-center mt-3 text-center">
+            <a href="" class="btn btn-label-primary waves-effect">
+              Reset
+            </a>
+            <button type="button" name="search" id="search" class="btn btn-primary waves-effect waves-light m-1">Search</button>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 </div>

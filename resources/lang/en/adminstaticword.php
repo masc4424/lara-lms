@@ -1472,6 +1472,7 @@ return [
     'certificates'  => 'Certificates',
 
     'Projects' => 'Projects',
+    'Done' => 'Done',
 
     'MarkingScheme' => 'Marking Scheme',
     'NewMarkingScheme' => 'New Marking Scheme',
