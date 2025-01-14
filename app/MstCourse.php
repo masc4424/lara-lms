@@ -46,7 +46,7 @@ class MstCourse extends Model
     {
         $client_id = Auth::User()->client_id;
 
-        $result = Course::where('client_id',$client_id)->where('is_active','y')->get();
+        $result = MstCourse::where('client_id',$client_id)->where('is_active','y')->get();
 
         return $result;
 

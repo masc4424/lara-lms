@@ -385,9 +385,11 @@ $(document).on('click', '.form-open_question_show', function() {
 /*get hierarch_tagging*/
 $('.hierarch_tagging').on('change',function() {
   var hierarch_tagging = $(this);
-  var row = $(this).attr('data-row');
+ // var row = $(this).attr('data-row');
 
-  $('#dynamic_course_Structure_'+row).html('');
+ var term_id = $('#term_id').val();
+
+  $('#dynamic_course_Structure').html('');
 
   var dataSet = '';
 
@@ -403,11 +405,12 @@ $('.hierarch_tagging').on('change',function() {
     },
     type:"GET",
     url: urlLike,
-    data: {course_id:course_id,row:row},
+    data: {course_id:course_id,term_id:term_id},
     success:function(data) {
       
-     $('#dynamic_course_Structure_'+row).append(data);
+     $('#dynamic_course_Structure').append(data);
       
+     loadSelect2();
     },
     error: function(XMLHttpRequest, textStatus, errorThrown) {
       console.log(XMLHttpRequest);
