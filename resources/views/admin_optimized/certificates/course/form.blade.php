@@ -1,0 +1,5 @@
+<div class="text-center">
+  <h4 class="text-danger">Warning</h4>
+  <p>Certificates will not be generated for the following 3 students - </p>
+  <p class="text-primary fw-semibold">View Students <i class="ti-sm ti ti-chevron-right"></i></p>
+</div>

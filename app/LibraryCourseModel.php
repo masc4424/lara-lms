@@ -51,6 +51,21 @@ class LibraryCourseModel extends Model
 
 	}
 
+	public Static function getMstCourseList($library_id=null)
+	{
+
+		$sql = new MstCourse();
+		$sql = $sql->leftJoin('adm_tran_library_course as lcs','lcs.courses_id','adm_mst_courses.mst_courses_id');
+		if($library_id)
+		{
+			$sql = $sql->where('lcs.library_id',$library_id);
+		}
+		$sql = $sql->select('lcs.library_course_id','adm_mst_courses.*');
+
+		return $sql->get();
+
+	}
+
 	// public function getSubjectList($library_id)
 	// {
 
