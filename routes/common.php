@@ -460,6 +460,7 @@ use App\Course;
 
 
         Route::any('/getHierarchTagging', 'AjaxController@getHierarchTagging')->name('ajax.getHierarchTagging');
+        Route::any('/getCourseTagging', 'AjaxController@getCourseTagging')->name('ajax.getCourseTagging');
 
         Route::any('/getCoWithDesc', 'AjaxController@getCoWithDesc')->name('ajax.getCoWithDesc');
 
@@ -478,6 +479,8 @@ use App\Course;
         Route::any('/image-uploader', 'AjaxController@image_uploader')->name('ckeditor.image_uploader');
 
         Route::any('/program_term_course', 'AjaxController@programTearmCourse')->name('ajax.program_term_course');
+        Route::any('/program_term_mst_course', 'AjaxController@programTermMstCourse')->name('ajax.program_term_mst_course');
+
 
         Route::any('/courseSection', 'AjaxController@courseSection')->name('ajax.courseSection');
 
@@ -534,7 +537,7 @@ use App\Course;
 
         // Route::any('/get-course-by-academic_group_id','AjaxController@getCourseByAcademicGroupId')->name('ajax.getCourseByAcademicGroupId');
 
-
+        Route::any('/getMarkingSchemeByAjax','AjaxController@getMarkingSchemeByAjax')->name('ajax.getMarkingSchemeByAjax');
         
     
 
