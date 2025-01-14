@@ -246,7 +246,8 @@
         </div>
 
         
-
+<!-- DataTable Card -->
+        <div id="dataTableCard" class="card mt-3">
 
         <div class="d-flex justify-content-between">
             <div>
@@ -270,10 +271,9 @@
         </div>
 
 
-        <!-- DataTable Card -->
-        <div id="dataTableCard" class="card mt-3">
+        
             <div class="card-datatable-list table-responsive" data-ajax-url="{{route('teacher.gradebook.edit1',$id)}}" data-page="{{__('adminstaticword.Marksheet')}}">
-                <table id="studentTable" class="datatables-ajax-list table">
+                <table id="studentTable" class="datatables-ajax-list table table-bordered">
                     <thead>
                         <tr>
                             <th>Student Name</th>
@@ -281,126 +281,14 @@
                             <th>Numericals</th>
                             <th>Mid Term Examiantion</th>
                             <th>Biology quiz</th>
-                            <th class="w-60">Viva <i class="ti ti-info-circle"</th>
+                            <th class="w-60">Viva <i class="ti ti-info-circle"></i></th>
                             <th class="w-50">Lab Practicals <a data-bs-toggle="offcanvas" data-bs-target="#offcanvasEnd1" aria-controls="offcanvasEnd1" class="text-primary"><i class="ti ti-info-circle text-muted"></i></a></th>
                             <th>Total Percentage</th>
                             <th>Grade</th>
                         </tr>
                     </thead>
                     <tbody>
-                        <tr>
-                            <td class="d-flex align-items-center">
-                                <img 
-                                src="{{ asset('images/default/user.png') }}" 
-                                alt="Theresa Webb" 
-                                class="rounded-circle me-3" 
-                                style="width: 20px; height: 20px; object-fit: cover;">
-                                <div>
-                                <div>Theresa Webb</div>
-                                <small class="text-muted">KHD7S6</small>
-                                </div>
-                            </td>
-                            <td>24/80</td>
-                            <td>24/80</td>
-                            <td>24/80</td>
-                            <td>24/70</td>
-                            <td>
-                                <div class="input-group">
-                                    <input type="text" class="form-control" value="4" />
-                                    <span class="input-group-text">/7</span>
-                                </div>
-                            </td>
-                            <td>
-                                <div class="input-group">
-                                    <input type="text" class="form-control" value="4" />
-                                    <span class="input-group-text">/5</span>
-                                </div>
-                            </td>
-                            <td>24</td>
-                            <td>
-                                <select id="select2Basic" class="select2 form-select">
-                                    <option value="">Choose</option>
-                                    <option value="1">O</option>
-                                    <option value="2">A+</option>
-                                    <option value="3">A</option>
-                                    <option value="4">B</option>
-                                    <option value="5">B+</option>
-                                </select>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td class="d-flex align-items-center">
-                                <img 
-                                src="{{ asset('images/default/user.png') }}" 
-                                alt="Theresa Webb" 
-                                class="rounded-circle me-3" 
-                                style="width: 20px; height: 20px; object-fit: cover;">
-                                <div>
-                                <div>Theresa Webb</div>
-                                <small class="text-muted">KHD7S6</small>
-                                </div>
-                            </td>
-                            <td>24/80</td>
-                            <td>24/80</td>
-                            <td>24/80</td>
-                            <td>24/70</td>
-                            <td>
-                                <div class="input-group">
-                                    <input type="text" class="form-control" value="4" />
-                                    <span class="input-group-text">/7</span>
-                                </div>
-                            </td>
-                            <td>
-                                <div class="input-group">
-                                    <input type="text" class="form-control" value="0" />
-                                    <span class="input-group-text">/5</span>
-                                </div>
-                            </td>
-                            <td>24</td>
-                            <td>
-                                A+
-                            </td>
-                        </tr>
-                        <tr>
-                            <td class="d-flex align-items-center">
-                                <img 
-                                src="{{ asset('images/default/user.png') }}" 
-                                alt="Theresa Webb" 
-                                class="rounded-circle me-3" 
-                                style="width: 20px; height: 20px; object-fit: cover;">
-                                <div>
-                                <div>Theresa Webb</div>
-                                <small class="text-muted">KHD7S6</small>
-                                </div>
-                            </td>
-                            <td>24/80</td>
-                            <td>24/80</td>
-                            <td>24/80</td>
-                            <td>24/70</td>
-                            <td>
-                                <div class="input-group">
-                                    <input type="text" class="form-control" value="4" />
-                                    <span class="input-group-text">/7</span>
-                                </div>
-                            </td>
-                            <td>
-                                <div class="input-group">
-                                    <input type="text" class="form-control" value="2" />
-                                    <span class="input-group-text">/5</span>
-                                </div>
-                            </td>
-                            <td>24</td>
-                            <td>
-                                <select id="select2Basic" class="select2 form-select">
-                                    <option value="">Choose</option>
-                                    <option value="1">O</option>
-                                    <option value="2">A+</option>
-                                    <option value="3">A</option>
-                                    <option value="4">B</option>
-                                    <option value="5">B+</option>
-                                </select>
-                            </td>
-                        </tr>
+
                     </tbody>
                 </table>
 
