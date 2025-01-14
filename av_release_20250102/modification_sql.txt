@@ -19,6 +19,8 @@ ALTER TABLE `adm_mst_courses` ADD `result_formate_header_id` INT NULL DEFAULT NU
 
 8.ALTER TABLE `adm_tran_ind_grade_book` CHANGE `tran_gc_marking_scheme_id` `tran_gc_marking_scheme_id` INT NULL DEFAULT NULL;
 
+9.ALTER TABLE `adm_mst_examination_configuration` ADD `integrated_course_id` INT NOT NULL COMMENT 'when grading exam create for a course in out side' AFTER `is_graded_exam`;
+
 
 
 
