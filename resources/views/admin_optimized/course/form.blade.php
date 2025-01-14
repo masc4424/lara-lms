@@ -109,18 +109,13 @@
         </li>
       @endif
 
-      <li class="nav-item">
-        <a href="{{route('course.marking_scheme',$row->id)}}" class="nav-link {{ Nav::isResource('course-mgt/marking_scheme') }}" role="tab">
-         Marking Scheme
-        </a>
+      <li class="nav-item dropdown">
+        <a class="nav-link dropdown-toggle {{ Nav::isResource('course-mgt/marking_scheme',NULL,'show') }} {{ Nav::isResource('course-mgt/grading-scheme',NULL,'show') }}" data-bs-toggle="dropdown" href="#" role="button">Schemes</a>
+        <ul class="dropdown-menu {{ Nav::isResource('course-mgt/marking_scheme',NULL,'show') }} {{ Nav::isResource('course-mgt/grading-scheme',NULL,'show') }}">
+          <li><a class="dropdown-item {{ Nav::isResource('course-mgt/marking_scheme') }}" href="{{route('course.marking_scheme',$row->id)}}">Marking Scheme</a></li>
+          <li><a class="dropdown-item {{ Nav::isResource('course-mgt/grading-scheme') }}" href="{{route('course.grading_scheme',$row->id)}}">{{__('adminstaticword.Grading_Scheme')}}</a></li>
+        </ul>
       </li>
-
-      <li class="nav-item">
-        <a href="{{route('course.grading_scheme',$row->id)}}" class="nav-link {{ Nav::isResource('course-mgt/grading-scheme') }}" role="tab">
-        {{__('adminstaticword.Grading_Scheme')}}
-        </a>
-      </li>
-
       
       @if(permissionCheck(['active_course_update','All Permission'])) 
         <li class="nav-item">
