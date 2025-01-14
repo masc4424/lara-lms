@@ -104,7 +104,7 @@
                   <button class="btn btn-sm btn-label-success mx-2">{{$val['weightage']}}%</button>
  
                   <a aria-controls="offcanvasEnd" class="side_modal_open"  data-action="{{route("grading-certificate.marking-scheme.scheme-details-info", $val['tran_gc_marking_scheme_id'])}}?nevigate_type={{$val['nevigate_type']}}">
-                    <img src="{{ asset('images/default/chevron-right.png') }}" alt="chevron-right" class="float-end h-px-30 rounded-circle w-px-30 mx-1" style="background: #E5E2FF;">
+                    <span class="badge badge-center rounded-pill bg-label-primary"><i class="ti ti-chevron-right"></i></span>
                   </a>
                 </div>
               </div>
@@ -112,24 +112,7 @@
             
             @endif
 
-            {{-- <div class="border card mt-2 shadow-none">
-              <div class="card-body waves-button">
-                <i class="tf-icons ti ti-clock"></i> Quizzes
-                <button class="btn btn-sm btn-label-success mx-2">15%</button>
-                <a data-bs-toggle="offcanvas" data-bs-target="#offcanvasEnd" aria-controls="offcanvasEnd">
-                  <img src="{{ asset('images/default/chevron-right.png') }}" alt="chevron-right" class="float-end h-px-30 rounded-circle w-px-30 mx-1" style="background: #E5E2FF;">
-                </a>
-              </div>
-            </div>
-            <div class="border card mt-2 shadow-none">
-              <div class="card-body waves-button">
-                <i class="tf-icons ti ti-writing-sign"></i> Assignments
-                <button class="btn btn-sm btn-label-success mx-2">30%</button>
-                <a data-bs-toggle="offcanvas" data-bs-target="#offcanvasEnd" aria-controls="offcanvasEnd">
-                  <img src="{{ asset('images/default/chevron-right.png') }}" alt="chevron-right" class="float-end h-px-30 rounded-circle w-px-30 mx-1" style="background: #E5E2FF;">
-                </a>
-              </div>
-            </div> --}}
+            
 
 
           </div>
@@ -145,22 +128,14 @@
                 <i class="tf-icons ti ti-settings"></i>  {{$val['custom_name']}}
                 <button class="btn btn-sm btn-label-success mx-2">{{$val['weightage']}}%</button>
                 <a class="side_modal_open" data-action="{{route("grading-certificate.marking-scheme.scheme-details-info", $val['tran_gc_marking_scheme_id'])}}?nevigate_type={{$val['nevigate_type']}}">
-                  <img src="{{ asset('images/default/chevron-right.png') }}" alt="chevron-right" class="float-end h-px-30 rounded-circle w-px-30 mx-1" style="background: #E5E2FF;">
+                  <span class="badge badge-center rounded-pill bg-label-primary"><i class="ti ti-chevron-right"></i></span>
                 </a>
               </div>
             </div>
             @endforeach
             @endif
 
-            {{--<div class="border card mt-2 shadow-none">
-              <div class="card-body waves-button">
-                <i class="tf-icons ti ti-settings"></i> Class Behaviour
-                <button class="btn btn-sm btn-label-success mx-2">10%</button>
-                <a data-bs-toggle="offcanvas" data-bs-target="#offcanvasEnd" aria-controls="offcanvasEnd">
-                  <img src="{{ asset('images/default/chevron-right.png') }}" alt="chevron-right" class="float-end h-px-30 rounded-circle w-px-30 mx-1" style="background: #E5E2FF;">
-                </a>
-              </div>
-            </div>--}}
+           
 
           </div>
 
