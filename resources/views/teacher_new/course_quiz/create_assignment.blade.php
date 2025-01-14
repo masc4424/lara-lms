@@ -170,7 +170,7 @@ $have_same_marks = isset($examination_configuration_details) ? ($examination_con
 							<div class="card m-1">
 									<div class="card-body px-2 py-2">
 											<div class="d-flex align-items-md-center justify-content-md-between justify-content-start flex-md-row flex-column">
-													<label class="form-label" for="have_same_marks">Same marks for all questions <span class="text-danger">*</span></label>
+													<label class="form-label" for="have_same_marks">Same Marks for all Questions <span class="text-danger">*</span></label>
 													<div class="btn-group have-same-marks" role="group" aria-label="Basic radio toggle button group">
 															<input type="radio" class="btn-check" name="have_same_marks[0]" id="have_same_marks00" value="on" onclick="document.querySelector('.question-marks').removeAttribute('disabled')" {{$have_same_marks == 'on' ? 'checked' : ''}}>
 															<label class="btn btn-outline-primary waves-effect" for="have_same_marks00">{{ __('adminstaticword.Yes') }}</label>
