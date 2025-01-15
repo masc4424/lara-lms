@@ -161,9 +161,9 @@ class MyClassController extends Controller
       $search_param['end_at'] = $request->input('end_at');
       $search_param['type'] = $request->input('type');
 
-      //$schedule_class = RoutineModel::getStudentClass($is_scheduled = false, $search_param);
+      $schedule_class = RoutineModel::getStudentClass($is_scheduled = false, $search_param);
 
-      $schedule_class = RoutineModel::getStudentClass($is_scheduled = false);
+      // $schedule_class = RoutineModel::getStudentClass($is_scheduled = false);
 
       return DataTables::of(collect($schedule_class))
           ->addIndexColumn()
