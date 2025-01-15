@@ -16,26 +16,29 @@
     <div class="poll-question @if($key==0) active @endif" data-question-number="{{$key+1}}" data-poll-content-id="{{$question->poll_content_id}}">
       <form class="examination" id="poll_{{$key+1}}" action="{{route('student.poll.submit')}}" method="post">
         <div class="card">
-          <div class="card-header">
-            <div class="d-flex justify-content-between">
-              <div class="d-flex">
-                <a href="{{route('student.course.content',$row->id)}}"><i class="ti ti-arrow-left ti-sm me-2"></i></a>
-                <h5>Poll</h5>
-                @if($pollExpired)
-                  <span class="badge bg-danger ms-2">Expired</span>
-                @endif
-              </div>
-              <div>
-                {!!$content_navigation!!}
-              </div>
+        <div class="card-header">
+          <div class="d-flex justify-content-between">
+            <div class="d-flex">
+              <a href="{{ route('student.course.content', $row->id) }}"><i class="ti ti-arrow-left ti-sm me-2"></i></a>
+              <h5>Poll</h5>
+              @if(!$isPollExpired)
+                <span class="btn btn-label-primary btn-sm h-75 ms-2">{{ $pollExpirationMessage }}</p>
+              @else
+               <span class="btn btn-label-secondary btn-sm h-75 ms-2">Expired</span>
+              @endif
             </div>
-            <div class="d-flex justify-content-center">
-              <a class="prev-poll" href="jvascript:void(0);"><i class="ti ti-chevron-left ti-sm"></i></a>
-              <div class="current-poll px-3">{{$key+1}}/{{$pollTotalQuestions}}</div>
-              <a class="next-poll" href="jvascript:void(0);"><i class="ti ti-chevron-right ti-sm"></i></a>
+            <div>
+              {!! $content_navigation !!}
             </div>
           </div>
-          <div class="card-body">
+          <div class="d-flex justify-content-center">
+            <a class="prev-poll" href="javascript:void(0);"><i class="ti ti-chevron-left ti-sm"></i></a>
+            <div class="current-poll px-3">{{ $key + 1 }}/{{ $pollTotalQuestions }}</div>
+            <a class="next-poll" href="javascript:void(0);"><i class="ti ti-chevron-right ti-sm"></i></a>
+          </div>
+        </div>
+
+          <!-- <div class="card-body">
             <div class="mb-2 gap-1">
               <div class="me-1">
                 <h5 class="mb-1">{{$question->question_txt}}</h5>
@@ -178,7 +181,78 @@
                   @break
               @endswitch
             </div>
+          </div> -->
+          <div class="card-body">
+            <div class="mb-2 gap-1">
+              <div class="me-1">
+                <h5 class="mb-1">{{$question->question_txt}}</h5>
+              </div>
+              @switch($question->question_type)
+                @case('mcq')
+                  <p class="mt-4">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.anyoneofthefollowing') }}-</p>
+                  <div class="w-100">
+                    @for($i = 1; $i <= $question->maxoption; $i++)
+                      @php
+                        $option_id = 'option_id_' . $i;
+                        $option_value = 'option_' . $i;
+                        $option_checked = 'option_checked_' . $i;
+                      @endphp
+                      <div class="plan-statistics mt-3">
+                        <div class="d-flex justify-content-between">
+                          <div class="form-check">
+                            <input
+                              class="form-check-input answer-option"
+                              type="radio"
+                              value="{{$question->$option_id}}"
+                              name="answer_option[{{$question->poll_content_id}}]"
+                              id="pollAns{{$question->$option_id}}"
+                              @if($question->$option_checked) checked="checked" @endif
+                              @if($isPollExpired) disabled @endif
+                            >
+                            <label class="form-check-label" for="pollAns{{$question->$option_id}}">
+                              {{$question->$option_value}}
+                            </label>
+                          </div>
+                        </div>
+                      </div>
+                    @endfor
+                  </div>
+                  @break
+
+                @case('msq')
+                  <p class="mt-4">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.oneormoreoptions') }}-</p>
+                  <div class="w-100">
+                    @for($i = 1; $i <= $question->maxoption; $i++)
+                      @php
+                        $option_id = 'option_id_' . $i;
+                        $option_value = 'option_' . $i;
+                        $option_checked = 'option_checked_' . $i;
+                      @endphp
+                      <div class="plan-statistics mt-3">
+                        <div class="d-flex justify-content-between">
+                          <div class="form-check">
+                            <input
+                              class="form-check-input answer-option"
+                              type="checkbox"
+                              value="{{$question->$option_id}}"
+                              name="answer_option[{{$question->poll_content_id}}][]"
+                              id="pollAns{{$question->$option_id}}"
+                              @if($question->$option_checked) checked="checked" @endif
+                              @if($isPollExpired) disabled @endif
+                            >
+                            <label class="form-check-label" for="pollAns{{$question->$option_id}}">
+                              {{$question->$option_value}}
+                            </label>
+                          </div>
+                        </div>
+                      </div>
+                    @endfor
+                  </div>
+                  @break
+              @endswitch
+            </div>
           </div>
+
         </div>
       </form>
     </div>
