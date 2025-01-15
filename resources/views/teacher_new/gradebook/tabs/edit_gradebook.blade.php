@@ -306,11 +306,11 @@
 
 
         
-            <div class="card-datatable-list table-responsive" data-ajax-url="{{route('teacher.gradebook.edit', ['cid' => $id, 'msh_id' => $msh_id])}}" data-page="{{__('adminstaticword.Marksheet')}}">
-                <table id="studentTable" class="datatables-ajax-list table border datatables-basic">
+            <div class="card-datatable-list table-responsive" data-page="{{__('adminstaticword.Marksheet')}}">
+                <table id="studentTable" class="table border datatables-basic">
                     <thead>
                         <tr>
-                            <th>Student Name</th>
+                            {{--<th>Student Name</th>
                             <th>Physics quiz</th>
                             <th>Numericals</th>
                             <th>Mid Term Examiantion</th>
@@ -318,15 +318,32 @@
                             <th class="w-60">Viva <i class="ti ti-info-circle"></i></th>
                             <th class="w-50">Lab Practicals <a data-bs-toggle="offcanvas" data-bs-target="#offcanvasEnd1" aria-controls="offcanvasEnd1" class="text-primary"><i class="ti ti-info-circle text-muted"></i></a></th>
                             <th>Total Percentage</th>
-                            <th>Grade</th>
+                            <th>Grade</th> --}}
+                          @if(isset($header_data) && !empty($header_data))
+                          @foreach ($header_data as $header)
+                            
+                          @if($msh_details->is_show_in_details == 'y')
+                            <th>{{$header->hader_name != null ? $header->hader_name : $header->mc_hader_name }}
+                              @if($header->nevigate_type == "c") 
+                              <a aria-controls="offcanvasEnd1" class="text-primary side_modal_open"><i class="ti ti-info-circle text-muted"></i></a>
+                              @endif 
+                            </th>
+                          @else
+                          <th>{{ $header->mc_hader_name }}</th>
+                          @endif
+                          @endforeach
+                          @endif
+
                         </tr>
                     </thead>
                     <tbody>
-
+                      
                     </tbody>
                 </table>
 
-                <div class="offcanvas offcanvas-end w-50" tabindex="-1" id="offcanvasEnd1" aria-labelledby="offcanvasEndLabel1" aria-modal="true" role="dialog">
+                
+                
+                {{--<div class="offcanvas offcanvas-end w-50" tabindex="-1" id="offcanvasEnd1" aria-labelledby="offcanvasEndLabel1" aria-modal="true" role="dialog">
                     <div class="offcanvas-header">
                         <h5 id="offcanvasEndLabel" class="offcanvas-title"><i class="ti ti-ti ti-settings"></i>Lab Practicals</h5>
                         <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
@@ -520,7 +537,9 @@
                               </div>
                         </div>
                     </div>
-                </div>
+                </div>--}}
+
+
             </div>
         </form>
 

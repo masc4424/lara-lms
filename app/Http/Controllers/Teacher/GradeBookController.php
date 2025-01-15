@@ -17,8 +17,10 @@ use App\UniversityProgramModel;
 use App\ProgramModel;
 use App\Terms;
 use App\Course;
+use App\Models\MarkingSchemeHeader;
 use App\SectionModel;
 use App\Models\ResultFormateMarksDivision;
+use App\Models\MarkingSchemeCourse;
 
 class GradeBookController extends Controller
 {
@@ -28,7 +30,7 @@ class GradeBookController extends Controller
         $user_id = Auth::user()->id;
         $this->data['lest_term_id']=$lest_term_id = Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->orderBy('ordering_key','DESC')->count() ? Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->orderBy('ordering_key','DESC')->first()->term_id : -1;
 
-        $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+        $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);       
 
         if ($request->ajax()) 
         {
@@ -48,14 +50,27 @@ class GradeBookController extends Controller
             $this->data['row'] = Course::find($id);
             $this->data['title'] = __('adminstaticword.Gradebook');
             $this->data['custom_js'] = 'course_marking_scheme.js';
-             $this->data['gd_scheme'] = ResultFormateMarksDivision::where('course_id', $id)->count();
+            $this->data['gd_scheme'] = ResultFormateMarksDivision::where('course_id', $id)->count();
             $this->data['university_programs'] = UniversityProgramModel::getClientProgram($parentChildAccount);
             $this->data['programs'] = ProgramModel::getClientProgram();
             $this->data['terms'] = Terms::getActiveCourseRelatedTerms();
             $this->data['courses'] = Course::getClientCourse();
             $this->data['sections'] = SectionModel::getClientSection();
-            //return view(view_teacher.'.gradebook.index', $this->data);
+            //return view(view_teacher.'.gradebook.index', $this->data);            
 
+            $this->data['msh_details'] = MarkingSchemeCourse::where('course_id', $id)->first();
+            $this->data['msh_details'] = MarkingSchemeHeader::join('adm_gc_marking_scheme_course as msc','msc.gc_marking_scheme_header_id','adm_mst_gc_marking_scheme_header.gc_marking_scheme_header_id')->where('msc.course_id', $id)->first();
+            
+            $this->data['header_data'] = DB::select('call active_course_grade_book_info('.$id.')');
+
+            $grade_student_data = DB::select('call active_course_indi_grade_book_info('.$id.')');
+            $groupedData = array();
+            if(isset($grade_student_data) && !empty($grade_student_data)){
+                $dataCollection = collect($grade_student_data);
+                // Group by `user_id`
+                $groupedData = $dataCollection->groupBy('user_id');
+            }
+            $this->data['gd_student_list'] = $groupedData;
             $this->data['tab_content'] = view(view_teacher.'.gradebook.tabs.list_gradebook', $this->data)->render();
             return view(view_teacher.'.gradebook.gradebook_form', $this->data);
         }   
@@ -110,12 +125,20 @@ class GradeBookController extends Controller
 
         $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
 
+        
+        $this->data['msh_details'] = MarkingSchemeHeader::join('adm_gc_marking_scheme_course as msc','msc.gc_marking_scheme_header_id','adm_mst_gc_marking_scheme_header.gc_marking_scheme_header_id')->where('msc.course_id', $cid)->first();
+
+        $this->data['header_data'] = DB::select('call active_course_grade_book_info('.$cid.')');
+
+        $grade_student_data = DB::select('call active_course_indi_grade_book_info('.$cid.')');
+
+        //dd($this->data['header_data']);
         if($request->ajax()) 
         {
             try 
             {                
                 $data = DB::select('call active_course_grade_book_info('.$cid.')');
-                dd($data);
+                //dd($data);
                 return DataTables::of($data)
                     ->addIndexColumn()
                     ->addColumn('student_name', function($row) {

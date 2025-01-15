@@ -274,7 +274,7 @@
               </div>
               
               <div>
-                  <a href="{{route('teacher.gradebook.edit', ['cid' => 51, 'msh_id' => 1])}}" class="btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>
+                  <a href="{{route('teacher.gradebook.edit', ['cid' => $id, 'msh_id' => $msh_details->gc_marking_scheme_header_id])}}" class="btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>
               </div>
             </div>
 
@@ -283,19 +283,35 @@
                 <table id="studentTable" class="datatables-basic table">
                     <thead>
                         <tr>
-                            <th>Student Name</th>
-                            <th>Physics quiz</th>
-                            <th>Numericals</th>
-                            <th>Mid Term Examiantion</th>
-                            <th>Biology quiz</th>
-                            <th class="w-25">Viva <i class="ti ti-info-circle"></i></th>
-                            <th class="w-60">Lab Practicals <a data-bs-toggle="offcanvas" data-bs-target="#offcanvasEnd1" aria-controls="offcanvasEnd1" class="text-primary"><i class="ti ti-info-circle text-muted"></i></a></th>
-                            <th>Total Percentage</th>
-                            <th>Grade</th>
+                          @if(isset($header_data) && !empty($header_data))
+                          @foreach ($header_data as $header)
+                            
+                          @if($msh_details->is_show_in_details == 'y')
+                            <th>{{$header->hader_name != null ? $header->hader_name : $header->mc_hader_name }}
+                              @if($header->nevigate_type == "c") 
+                              <a aria-controls="offcanvasEnd1" class="text-primary side_modal_open"><i class="ti ti-info-circle text-muted"></i></a>
+                              @endif 
+                            </th>
+                          @else
+                          <th>{{ $header->mc_hader_name }}</th>
+                          @endif
+                          @endforeach
+                          @endif
                         </tr>
                     </thead>
                     <tbody>
+                        @if(isset($gd_student_list) && !empty($gd_student_list))
+                        @foreach ($gd_student_list as $students)
                         <tr>
+                          
+                          @foreach ($students as $value)
+
+                            @if ($value->nevigate_type == 'stu')
+                            @php  
+                            $studen_info = explode('|', $value->igd_get_score); 
+                            
+                            @endphp
+
                             <td class="d-flex align-items-center">
                                 <img 
                                 src="{{ asset('images/default/user.png') }}" 
@@ -303,61 +319,22 @@
                                 class="rounded-circle me-3" 
                                 style="width: 20px; height: 20px; object-fit: cover;">
                                 <div>
-                                <div>Theresa Webb</div>
-                                <small class="text-muted">KHD7S6</small>
+                                <div>{{$studen_info[0]}}</div>
+                                <small class="text-muted">{{$studen_info[1]}}</small>
                                 </div>
                             </td>
-                            <td>24/80</td>
-                            <td>24/80</td>
-                            <td>24/80</td>
-                            <td>24/70</td>
-                            <td>-</td>
-                            <td>-</td>
-                            <td>24</td>
-                            <td>-</td>
+
+
+                            @else
+                            <td>{{ $value->igd_get_score != null ? $value->igd_get_score : "--" }}</td>
+                            @endif
+
+                          @endforeach
+
                         </tr>
-                        <tr>
-                            <td class="d-flex align-items-center">
-                                <img 
-                                src="{{ asset('images/default/user.png') }}" 
-                                alt="Theresa Webb" 
-                                class="rounded-circle me-3" 
-                                style="width: 20px; height: 20px; object-fit: cover;">
-                                <div>
-                                <div>Theresa Webb</div>
-                                <small class="text-muted">KHD7S6</small>
-                                </div>
-                            </td>
-                            <td>24/80</td>
-                            <td>24/80</td>
-                            <td>24/80</td>
-                            <td>24/70</td>
-                            <td>-</td>
-                            <td>-</td>
-                            <td>24</td>
-                            <td>-</td>
-                        </tr>
-                        <tr>
-                            <td class="d-flex align-items-center">
-                                <img 
-                                src="{{ asset('images/default/user.png') }}" 
-                                alt="Theresa Webb" 
-                                class="rounded-circle me-3" 
-                                style="width: 20px; height: 20px; object-fit: cover;">
-                                <div>
-                                <div>Theresa Webb</div>
-                                <small class="text-muted">KHD7S6</small>
-                                </div>
-                            </td>
-                            <td>24/80</td>
-                            <td>24/80</td>
-                            <td>24/80</td>
-                            <td>24/70</td>
-                            <td>-</td>
-                            <td>-</td>
-                            <td>24</td>
-                            <td>-</td>
-                        </tr>
+                        @endforeach
+                        @endif
+                        
                     </tbody>
                 </table>
 
