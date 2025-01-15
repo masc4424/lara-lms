@@ -38,8 +38,22 @@ $(function () {
       ],
       order: []
     };
-    loadDT(dt_ajax_table, config);
+    loadDT(dt_ajax_table, config);  
   }
+
+  $(document).on('click', '#search', function() {
+    config.data = {
+ 
+      exam_name: $('#exam_name').val(),
+      sortby: $('#sort_by').val(),
+      status : $('#status').val(),
+    
+      datatable:true
+    };
+    console.log('Search params:', config.data);
+    loadDT(dt_ajax_table, config);
+  });
+
 
   // on key up from input field
   $('input.dt-input').on('keyup', function () {

@@ -57,8 +57,45 @@ class AssignmentExamController extends Controller
       })
       ->where('e.exam_type', '=', 'a')
       ->where('aet.teacher_id', '=', Auth::User()->id)
-      ->where('e.client_id', '=', Auth::User()->client_id)
-      ->groupBy('e.examination_id');
+      ->where('e.client_id', '=', Auth::User()->client_id);
+
+      if($request->exam_name)
+      {
+        $results = $results->where('e.name','like','%'.$request->exam_name.'%')
+        ->whereNotNull('e.name');
+      }
+
+      // if($request->status){
+      //   if($request->status == 'c') {
+
+      //     $results = $results->where('e.result_process_status','c');
+      //   } elseif($request->status == 'p') {
+      //     $results = $results->where('e.result_process_status','p');
+      //   } else {
+      //     $results = $results->where('e.result_process_status','i');
+      //   }
+      // }
+
+      if($request->status){
+        if($request->status == 'on') {
+
+          $results = $results->where('e.status','on');
+        } else {
+          $results = $results->where('e.status','off');
+        }
+      }
+
+      if($request->sortby){
+        if($request->sortby == 'date_asc') {
+          $results = $results->orderBy('e.start_time', 'asc');
+        } else if($request->sortby == 'date_dsc') {
+          $results = $results->orderBy('e.start_time', 'desc');
+        } else {
+          $results = $results->orderBy('e.start_time', 'desc');
+        }
+      }
+
+      $results = $results->groupBy('e.examination_id');
 
       $examinations = DB::table(DB::raw("({$results->toSql()}) as t1"))
       ->mergeBindings($results) // Ensures bindings are carried over
@@ -69,6 +106,9 @@ class AssignmentExamController extends Controller
       ')
       ->groupBy('t1.examination_id')
       ->get();
+
+      
+
       return DataTables::of($examinations)
               ->addIndexColumn()
               ->addColumn('examination_name', function($row){

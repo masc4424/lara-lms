@@ -86,6 +86,14 @@
                 <option value="off">In Progress</option>
               </select>
             </div>
+            <!-- <div class="col-md-3">
+              <select id="status" name="status" class="form-select select2 announcement_search" data-allow-clear="true" data-placeholder="All Statuses" style="width:100%">
+                <option value="">All Statuses</option>
+                <option value="c">Published</option>
+                <option value="i">Unpublished</option>
+                <option value="p">In Progress</option>
+              </select>
+            </div> -->
             <div class="col-md-3 mb-3">
               <input type="text" name="exam_name" id="exam_name" value="" placeholder="Assignment Name" class="form-control">
             </div>
