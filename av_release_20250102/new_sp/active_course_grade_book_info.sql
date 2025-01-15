@@ -22,7 +22,30 @@ FROM
     JOIN adm_tran_gc_marking_scheme as mc on mc.gc_marking_scheme_header_id = msc.gc_marking_scheme_header_id
     
 WHERE
-    msc.course_id = var_active_course_id;
+    msc.course_id = var_active_course_id
+
+union
+
+select 
+    '0' as gc_marking_scheme_header_id,
+    51 as course_id,
+    -1*id as tran_gc_marking_scheme_id,
+    case id 
+    WHEN 1 THEN 'stu'
+    WHEN 2 THEN 'tot'
+    WHEN 3 THEN 'gre'
+    END AS nevigate_type,
+    null as examination_name_id,
+    case id 
+    WHEN 1 THEN 'Student'
+    WHEN 2 THEN 'Total Marks'
+    WHEN 3 THEN 'Grade'
+    END AS custom_name,
+    null as custom_nevigate_id,
+    0 as weightage
+
+    from adm_incr where id < 4;    
+
  
     
 
@@ -118,6 +141,9 @@ if(temp_mc_info.nevigate_type='c',temp_mc_info.custom_name,
     WHEN 'q' THEN 'Quiz'
     WHEN 'a' THEN 'Assessment'
     WHEN 'e' THEN 'Examination'
+    WHEN 'stu' THEN 'Student'
+    WHEN 'tot' THEN 'Total Marks'
+    WHEN 'gre' THEN 'Grade'
     else '' end ) as mc_hader_name,
 
 -- if(temp_mc_info.nevigate_type = 'c',temp_mc_info.custom_name,temp_exam_list.exam_name) as header_name,
@@ -125,7 +151,8 @@ temp_exam_list.examination_id,
 temp_exam_list.total_marks
 
 from temp_mc_info
-left JOIN temp_exam_list on temp_exam_list.exam_type = temp_mc_info.nevigate_type;
+left JOIN temp_exam_list on temp_exam_list.exam_type = temp_mc_info.nevigate_type
+ORDER BY FIELD(temp_mc_info.nevigate_type, 'stu','q', 'a', 'e', 'c','tot','gre');
 
 
 
