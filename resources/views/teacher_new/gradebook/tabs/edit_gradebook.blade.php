@@ -245,17 +245,51 @@
                 </div>
         </div>
 
-        
-<!-- DataTable Card -->
-        <div id="dataTableCard" class="card mt-3">
-
         <div class="d-flex justify-content-between">
             <div>
-                <h5>Student List</h5>
+                <h5 class="mt-2">Students</h5>
+            </div>
+            <div>
+                <label class="switch switch-primary switch-sm me-0 mt-2"></label>                
+            </div>
+            <div>
+
+                <div class="btn-group">
+                      <button type="button" class="btn btn-label-primary"><i class="ti ti-file-export me-sm-1"></i> 
+                        <span class="d-none d-sm-inline-block">Export</span></button>
+                      <button
+                        type="button"
+                        class="btn btn-label-primary dropdown-toggle dropdown-toggle-split"
+                        data-bs-toggle="dropdown"
+                        aria-expanded="false">
+                      </button>
+                      <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="javascript:void(0);"><span><i class="ti ti-printer me-1"></i>Print</span></a></li>
+                        <li><a class="dropdown-item" href="javascript:void(0);"><span><i class="ti ti-file-text me-1"></i>Csv</span></a></li>
+                        <li><a class="dropdown-item" href="javascript:void(0);"><span><i class="ti ti-file-spreadsheet me-1"></i>Excel</span></a></li>
+                        <li>
+                          <hr class="dropdown-divider" />
+                        </li>
+                        <li><a class="dropdown-item" href="javascript:void(0);"><span><i class="ti ti-file-spreadsheet me-1"></i>Excel</span></a></li>
+                      </ul>
+                    </div>
+
+
+            </div>
+        </div>
+
+        
+<!-- DataTable Card -->
+        <div id="dataTableCard" class="card mt-3 p-2">
+            <form id="validation-form" method="post" action="{{route('teacher.gradebook.updatebook',$id)}}" enctype="multipart/form-data">
+        {{ csrf_field() }} 
+        <div class="d-flex justify-content-between">
+            <div>
+                <h5></h5>
             </div>
             <div>
                 <label class="switch switch-primary switch-sm me-0 mt-2">
-                                <input type="checkbox" class="switch-input">
+                                <input type="checkbox" class="switch-input" name="apply_grades_automatically">
                                 <span class="switch-toggle-slider">
                                     <span class="switch-on"></span>
                                     <span class="switch-off"></span>
@@ -266,14 +300,14 @@
             </div>
             <div>
                 <a href="" class="btn btn-label-primary waves-effect">Cancel</a>
-                <button id="get_students" class="btn btn-primary waves-effect waves-light text-white m-1">Save</button>
+                <button type="submit" id="get_students" class="btn btn-primary waves-effect waves-light text-white m-1">Save</button>
             </div>
         </div>
 
 
         
             <div class="card-datatable-list table-responsive" data-ajax-url="{{route('teacher.gradebook.edit1',$id)}}" data-page="{{__('adminstaticword.Marksheet')}}">
-                <table id="studentTable" class="datatables-ajax-list table table-bordered">
+                <table id="studentTable" class="datatables-ajax-list table border datatables-basic">
                     <thead>
                         <tr>
                             <th>Student Name</th>
@@ -488,6 +522,8 @@
                     </div>
                 </div>
             </div>
+        </form>
+
         </div>
     </div>
 </div>

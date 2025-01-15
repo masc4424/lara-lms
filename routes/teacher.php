@@ -138,6 +138,7 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
             Route::any('/{id}', 'GradeBookController@index')->name('teacher.gradebook.index');
             Route::any('/edit/{id}', 'GradeBookController@edit_gradebook')->name('teacher.gradebook.edit');
             Route::any('/edit1/{id}', 'GradeBookController@edit_gradebook_1')->name('teacher.gradebook.edit1');
+            Route::any('/updatebook/{id}', 'GradeBookController@updatebook')->name('teacher.gradebook.updatebook');
         });
 
         Route::prefix('marksheet')->group(function () {

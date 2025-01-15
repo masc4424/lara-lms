@@ -120,7 +120,7 @@ class GradeBookController extends Controller
                     ->addIndexColumn()
                     ->addColumn('student_name', function($row) {
                         $btn = '';
-                        $btn .= '<img 
+                        $btn .= '<div class="d-flex align-items-center"><img 
                                 src="../../../../images/default/user.png" 
                                 alt="Theresa Webb" 
                                 class="rounded-circle me-3" 
@@ -128,7 +128,7 @@ class GradeBookController extends Controller
                                 <div>
                                 <div>Theresa Webb</div>
                                 <small class="text-muted">KHD7S6</small>
-                                </div>';
+                                </div></div>';
                         return $btn;
                     })
                     ->addColumn('physics_quiz', function($row) {
@@ -136,10 +136,15 @@ class GradeBookController extends Controller
                         $btn .= '24/80';
                         return $btn;
                     })
+                    ->addColumn('numericals', function($row) {
+                        $btn = '';
+                        $btn .= '24 <a href="#" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+                        return $btn;
+                    })
                     ->addColumn('viva', function($row) {
                         $btn = '';
                         $btn .= '<div class="input-group">
-                                    <input type="text" class="form-control" value="4" />
+                                    <input type="text" name="viva[]" class="form-control" value="4" />
                                     <span class="input-group-text">/7</span>
                                 </div>';
                         return $btn;
@@ -147,7 +152,7 @@ class GradeBookController extends Controller
                     ->addColumn('lab_practicals', function($row) {
                         $btn = '';
                         $btn .= '<div class="input-group">
-                                    <input type="text" class="form-control" value="4" />
+                                    <input type="text" name="lab_practicals[]" class="form-control" value="4" />
                                     <span class="input-group-text">/5</span>
                                 </div>';
                         return $btn;
@@ -159,7 +164,7 @@ class GradeBookController extends Controller
                     })
                     ->addColumn('grade', function($row) {
                         $btn = '';
-                        $btn .= '<select id="select2Basic" class="select2 form-select">
+                        $btn .= '<select id="select2Basic" name="grade[]" class="select2 form-select">
                                     <option value="">Choose</option>
                                     <option value="1">O</option>
                                     <option value="2">A+</option>
@@ -169,7 +174,7 @@ class GradeBookController extends Controller
                                 </select>';
                         return $btn;
                     })
-                    ->rawColumns(['marksheet','student_name','physics_quiz','semester','viva','lab_practicals','lab_practicals','total_percentage','grade'])
+                    ->rawColumns(['marksheet','student_name','physics_quiz','numericals','semester','viva','lab_practicals','lab_practicals','total_percentage','grade'])
                     ->make(true);
             }
             catch(Exception $e)
@@ -197,6 +202,15 @@ class GradeBookController extends Controller
             $this->data['tab_content'] = view(view_teacher.'.gradebook.tabs.edit_gradebook', $this->data)->render();
             return view(view_teacher.'.gradebook.gradebook_form', $this->data);
         }   
+    }
+
+    public function updatebook(Request $request,$id)
+    {
+        if($request->isMethod('post'))
+        {
+            dd($request);
+            return \Response::json(['status' => 'true', 'redirect_url' => route('teacher.gradebook.updatebook',$id), 'success'=> trans('flash.Added',['module'=>'Grade book']), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'test'])]);
+        } 
     }
 
 }
