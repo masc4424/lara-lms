@@ -1,3 +1,10 @@
+<div class="row">
+  <div class="col-12">
+    <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mt-3 mb-3">
+      <h6 class="card-header mt-2">{{ __('adminstaticword.Grading_Scheme') }}</h6>
+    </div>
+  </div>
+</div>
 @if(count($marks_divisions)>0)
 <form id="slider-form" method="post" action="{{route('course.grading_scheme.update_scale',$row->id)}}">
   {{ csrf_field() }}
