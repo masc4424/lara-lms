@@ -362,6 +362,14 @@ class CourseContentController extends Controller
       $this->data['pollTotalQuestions'] = count($this->data['pollQuestions']);
       $this->data['peer_response'] = $pollSettings->peer_response;
       $this->data['custom_js'] = 'poll_response.js';
+
+      $pollExpired = false;
+      if (strtotime($pollSettings->expires_at) <= time()) {
+          $pollExpired = true;
+      }
+
+      $this->data['pollExpired'] = $pollExpired;
+      
       return view(view_student.'.course.view_poll', $this->data);
     }
     else
