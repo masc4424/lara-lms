@@ -1,5 +1,5 @@
  
-{{-- @if ($scheme == 0) --}}
+ @if ($gd_scheme == 0)
 <div class="card d-flex align-items-center justify-content-center mb-2 mt-2">
     
     <h5 class="text-center mb-2 mt-4">
@@ -9,11 +9,11 @@
         <img class="w-75" src="{{ asset('images/default/no_slot.png') }}" alt="">
     </div>
     
-    <p class="text-center mb-4 mt-2">
+    <!-- <p class="text-center mb-4 mt-2">
       <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light"><i class="ti ti-plus me-1"></i>Gradebook</a>
-    </p>
+    </p> -->
 </div> 
-{{-- @else --}}
+@else 
 <div class="row g-2 mb-2">
     <div class="col-12">
 
@@ -263,7 +263,22 @@
 
         <h5>Student List</h5>
         <!-- DataTable Card -->
+
+        
+
         <div id="dataTableCard" class="card mt-3">
+
+            <div class="d-flex justify-content-between">
+              <div>
+                  <h5></h5>
+              </div>
+              
+              <div>
+                  <a href="{{route('teacher.gradebook.edit', ['cid' => 51, 'msh_id' => 1])}}" class="btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>
+              </div>
+            </div>
+
+
             <div class="card-datatable table-responsive">
                 <table id="studentTable" class="datatables-basic table">
                     <thead>
@@ -273,7 +288,7 @@
                             <th>Numericals</th>
                             <th>Mid Term Examiantion</th>
                             <th>Biology quiz</th>
-                            <th class="w-25">Viva <i class="ti ti-info-circle"</th>
+                            <th class="w-25">Viva <i class="ti ti-info-circle"></i></th>
                             <th class="w-60">Lab Practicals <a data-bs-toggle="offcanvas" data-bs-target="#offcanvasEnd1" aria-controls="offcanvasEnd1" class="text-primary"><i class="ti ti-info-circle text-muted"></i></a></th>
                             <th>Total Percentage</th>
                             <th>Grade</th>
@@ -541,7 +556,11 @@
                         </div>
                     </div>
                 </div>
+
+
+                
             </div>
         </div>
     </div>
 </div>
+@endif

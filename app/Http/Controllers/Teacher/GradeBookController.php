@@ -18,6 +18,7 @@ use App\ProgramModel;
 use App\Terms;
 use App\Course;
 use App\SectionModel;
+use App\Models\ResultFormateMarksDivision;
 
 class GradeBookController extends Controller
 {
@@ -43,13 +44,11 @@ class GradeBookController extends Controller
         else 
         {
 
-          $this->data['id'] = $id;
-          $this->data['row'] = Course::find($id);
-          $this->data['title'] = __('adminstaticword.Gradebook');
-          $this->data['custom_js'] = 'course_marking_scheme.js';
-
-
-            $this->data['scheme'] = 0;
+            $this->data['id'] = $id;
+            $this->data['row'] = Course::find($id);
+            $this->data['title'] = __('adminstaticword.Gradebook');
+            $this->data['custom_js'] = 'course_marking_scheme.js';
+             $this->data['gd_scheme'] = ResultFormateMarksDivision::where('course_id', $id)->count();
             $this->data['university_programs'] = UniversityProgramModel::getClientProgram($parentChildAccount);
             $this->data['programs'] = ProgramModel::getClientProgram();
             $this->data['terms'] = Terms::getActiveCourseRelatedTerms();
@@ -62,7 +61,7 @@ class GradeBookController extends Controller
         }   
     }
 
-    public function edit_gradebook(Request $request,$id)
+    /*public function edit_gradebook(Request $request,$id)
     {
         $client_id = Auth::user()->client_id;
         $user_id = Auth::user()->id;
@@ -101,9 +100,9 @@ class GradeBookController extends Controller
             $this->data['tab_content'] = view(view_teacher.'.gradebook.tabs.edit_gradebook', $this->data)->render();
             return view(view_teacher.'.gradebook.gradebook_form', $this->data);
         }   
-    }
+    }*/
 
-    public function edit_gradebook_1(Request $request,$id)
+    public function edit_gradebook(Request $request,$cid = null, $msh_id = null)
     {
         $client_id = Auth::user()->client_id;
         $user_id = Auth::user()->id;
@@ -115,7 +114,8 @@ class GradeBookController extends Controller
         {
             try 
             {                
-                $data = User::get();
+                $data = DB::select('call active_course_grade_book_info('.$cid.')');
+                dd($data);
                 return DataTables::of($data)
                     ->addIndexColumn()
                     ->addColumn('student_name', function($row) {
@@ -185,13 +185,12 @@ class GradeBookController extends Controller
         else 
         {
 
-          $this->data['id'] = $id;
-          $this->data['row'] = Course::find($id);
-          $this->data['title'] = __('adminstaticword.Gradebook');
-          $this->data['custom_js'] = 'edit_gradebook.js';
-
-
-            $this->data['scheme'] = 0;
+            $this->data['id'] = $cid;
+            $this->data['msh_id'] = $msh_id;
+            $this->data['row'] = Course::find($cid);
+            $this->data['title'] = __('adminstaticword.Gradebook');
+            $this->data['custom_js'] = 'edit_gradebook.js';
+            $this->data['gd_scheme'] = ResultFormateMarksDivision::where('course_id', $cid)->count();
             $this->data['university_programs'] = UniversityProgramModel::getClientProgram($parentChildAccount);
             $this->data['programs'] = ProgramModel::getClientProgram();
             $this->data['terms'] = Terms::getActiveCourseRelatedTerms();

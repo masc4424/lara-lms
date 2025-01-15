@@ -306,7 +306,7 @@
 
 
         
-            <div class="card-datatable-list table-responsive" data-ajax-url="{{route('teacher.gradebook.edit1',$id)}}" data-page="{{__('adminstaticword.Marksheet')}}">
+            <div class="card-datatable-list table-responsive" data-ajax-url="{{route('teacher.gradebook.edit', ['cid' => $id, 'msh_id' => $msh_id])}}" data-page="{{__('adminstaticword.Marksheet')}}">
                 <table id="studentTable" class="datatables-ajax-list table border datatables-basic">
                     <thead>
                         <tr>
