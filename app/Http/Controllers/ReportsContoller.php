@@ -1130,7 +1130,7 @@ ON
   public function completed_exam(Request $request)
   {
 
-    $this->data['title'] = "completed Exam";
+    $this->data['title'] = "Completed Exam";
     $this->data['term_id'] = isset($request->term_id) ? $request->term_id : NULL;
     $this->data['program_id'] = isset($request->program_id) ? $request->program_id : NULL;
     $this->data['course_id'] = isset($request->course_id) ? $request->course_id : NULL;
