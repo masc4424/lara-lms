@@ -45,6 +45,9 @@ use App\CommonModel;
 use App\AcademicStructureUserRoleModel;
 use App\Terms;
 use App\MstCourse;
+use App\Models\MarkingSchemeCourse;
+use App\Models\MarkingSchemeHeader;
+use App\Models\MarkingScheme;
 
 use App\Helpers\ImageHelper;
 
@@ -2099,6 +2102,19 @@ class AjaxController extends Controller
         $this->data['course_id'] = 1;
         $formHtml = view(view_admin.'.course.tabs.course_marking_scheme_ajax', $this->data)->render(); 
 	    return \Response::json(['html'=>$formHtml,'success' => true]);
+    }
+
+
+    public function getMarkingSchemeRubrics(Request $request, $msc_id= null){
+    try {
+        
+        $this->data['rubrics_details'] = array();
+        $returnHTML = view(theme_admin.'.marking-scheme.msc_rubrics_side_modal', $this->data)->render();
+        return response()->json(array('success' => true, 'html'=>$returnHTML) );
+        } catch (\Throwable $e) {
+            dd($e);    
+            return response()->json(['errors' => "Some error occurred!"]);
+        }
     }
     
 } 
