@@ -32,6 +32,12 @@ $(function () {
                 confirmButton: 'btn btn-primary'
               },
               buttonsStyling: false
+            }).then(function() {
+              if(response.success)
+              {
+                window.location = response.redirect_url;
+              }
+              
             });
           }
         },

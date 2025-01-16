@@ -314,15 +314,7 @@
                 <table id="studentTable" class="table border datatables-basic">
                     <thead>
                         <tr>
-                            {{--<th>Student Name</th>
-                            <th>Physics quiz</th>
-                            <th>Numericals</th>
-                            <th>Mid Term Examiantion</th>
-                            <th>Biology quiz</th>
-                            <th class="w-60">Viva <i class="ti ti-info-circle"></i></th>
-                            <th class="w-50">Lab Practicals <a data-bs-toggle="offcanvas" data-bs-target="#offcanvasEnd1" aria-controls="offcanvasEnd1" class="text-primary"><i class="ti ti-info-circle text-muted"></i></a></th>
-                            <th>Total Percentage</th>
-                            <th>Grade</th> --}}
+                            
                           @if(isset($header_data) && !empty($header_data))
                           @foreach ($header_data as $header)
                             
@@ -369,7 +361,7 @@
                             @elseif($value->nevigate_type == 'c')
                             <td>
                               <div class="input-group" style="width: 118px;">
-                                  <input type="text" name="custom_score[{{$value->user_id}}][{{$value->tran_gc_marking_scheme_id}}][]" class="form-control" value="{{$value->igd_get_score}}" required placeholder="0"/>
+                                  <input type="text" name="custom_score[{{$value->user_id}}][{{$value->tran_gc_marking_scheme_id}}][]" class="form-control" value="{{$value->igd_get_score}}" placeholder="0"/>
                                   <span class="input-group-text">/{{$value->weightage}}</span>                                  
 
                               </div>
@@ -378,7 +370,7 @@
                             @elseif($value->nevigate_type == 'gre')
 
                             <td>
-                              <select id="select2Basic" name="grade[{{$value->user_id}}][{{$value->gc_marking_scheme_header_id}}][]" class="select2 form-select" style="width: 118px;" > 
+                              <select id="select2Basic" name="grade[{{$value->user_id}}][{{$value->gc_marking_scheme_header_id}}][]" class="select2 form-select" style="width: 118px;" {{ $msh_details->grading_process == "i" ? 'disabled' : '' }}> 
                                 @if(isset($get_course_grade) && !empty($get_course_grade)) 
                                   <option value="">Grade</option>          
                                   @foreach($get_course_grade as $cg)
