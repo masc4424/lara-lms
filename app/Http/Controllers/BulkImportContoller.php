@@ -1069,6 +1069,8 @@ class BulkImportContoller extends Controller
 
   $is_unique_check = BulkImportDetailsModel::isUniqueCheck($slug,$rand_number_is_unique);
 
+  $relevent_data_check = BulkImportDetailsModel::releventDataCheck($slug,$rand_number_is_unique);
+
   
   $details_data = BulkImportDetailsModel::where('bulk_import_header_id', $header_id)->first();
 
