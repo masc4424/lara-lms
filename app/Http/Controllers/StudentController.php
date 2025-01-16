@@ -52,6 +52,9 @@ use App\CommonModel;
 use App\SectionModel;
 use App\Models\Api\AiAttendanceModel;
 
+use Maatwebsite\Excel\Facades\Excel;
+use App\Exports\StudentReportExport;
+
 use App\Helpers\ImageHelper;
 
 class StudentController extends Controller
@@ -1710,6 +1713,25 @@ class StudentController extends Controller
         return view(theme_admin.'.user.assign_student_courses',$this->data);
       
     }
+
+    public function export_criteria(Request $request)
+    {
+      $this->data['columns'] = [
+        'full_name' => 'Name',
+        'identification_number' => 'Student ID'
+      ];
+      $formHtml = view(theme_admin.'.user.export_criteria', $this->data)->render();
+			return \Response::json(['html'=>$formHtml, 'action'=>route('student.export')]);
+    }
+
+    public function export(Request $request)
+    {
+      dd($request->columns);
+      $client_id = Auth::User()->client_id;
+      $file_name="student_report_".time().".csv";
+      return Excel::download(new StudentReportExport($client_id, $request->columns), $file_name);
+    }
+
 
 
 

@@ -365,15 +365,11 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
           Route::get('assigned-program/{id}','StudentController@assignedProgram')->name('student.assigned_program');
           Route::any('assign-course/{id}','StudentController@assignCourse')->name('student.assign_course');
           Route::any('course_details/{id}','StudentController@courseDetails')->name('student.course_details');
-
-
           Route::any('program_details/{id}','StudentController@program_details')->name('student.program_details');
-
           Route::any('/program_details_update/{id}','StudentController@program_details_update')->name('student.program_details_update');
-
-
           Route::any('assign_student_courses/{id}/{program_student_id}','StudentController@assign_student_courses')->name('student.assign_student_courses');
-
+          Route::any('/export-criteria','StudentController@export_criteria')->name('student.export_criteria');
+          Route::any('/export','StudentController@export')->name('student.export');
         });
 
 

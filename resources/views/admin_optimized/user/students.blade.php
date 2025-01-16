@@ -56,6 +56,22 @@
             </button>
           </form>
         @endif
+        <button type="button" class="btn btn-label-primary waves-effect form-export" data-title="Export Students as xls file" data-action="{{route('student.export_criteria')}}"><i class="ti ti-file-export me-1"></i> Export Students</button>
+        <!-- <div class="btn-group" role="group">
+          <button id="btnGroupDrop1" type="button" class="btn btn-label-primary dropdown-toggle waves-effect" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+          <i class="ti ti-file-export me-1"></i> Export as
+          </button>
+          <div class="dropdown-menu" aria-labelledby="btnGroupDrop1" style="">
+            <button class="dropdown-item" type="submit">XLS</button>
+            <button class="dropdown-item" type="submit">CSV</button>
+          </div>
+        </div> -->
+        @if($bulk_import)
+        <a href="{{route('bulkimport.index')}}" class="btn btn-label-primary waves-effect waves-light"><i class="ti ti-upload me-1"></i> {{ __('adminstaticword.Bulk') }} {{ __('adminstaticword.Upload') }}</a>
+        @endif
+        @if(permissionCheck(['view_pending_request','All Permission'])) 
+          <a href="{{ route('user.user-pending-request', $user_type) }}" class="btn btn-label-warning waves-effect waves-light"><i class="ti ti-info-circle me-1"></i>View Pending Request</a>
+        @endif
         @if($route_create != null)
           <a href="{{ $route_create }}" class="btn btn-primary waves-effect waves-light" 
             data-bs-toggle="popover"
@@ -64,12 +80,6 @@
             title='{{ __("adminstaticword.Add") }} {{ $title }}'>
             <i class="ti ti-plus me-1"></i>{{ $title }}
           </a>
-        @endif
-        @if($bulk_import)
-        <a href="{{route('bulkimport.index')}}" class="btn btn-label-primary waves-effect waves-light"><i class="ti ti-upload me-1"></i> {{ __('adminstaticword.Bulk') }} {{ __('adminstaticword.Upload') }}</a>
-        @endif
-        @if(permissionCheck(['view_pending_request','All Permission'])) 
-          <a href="{{ route('user.user-pending-request', $user_type) }}" class="btn btn-label-primary waves-effect waves-light"><i class="ti ti-info-circle me-1"></i>View Pending Request</a>
         @endif
       </div>
     </div>
@@ -176,13 +186,10 @@
         <tr>
           <th></th>
           <th>{{ __('adminstaticword.Name') }}</th>
-          <th>{{ __('adminstaticword.Email') }}</th>
-          <th>{{ __('adminstaticword.Mobile') }}</th>
-          <th>{{ __('adminstaticword.DOB') }}</th>
-          <th>{{ __('adminstaticword.Department') }} {{ __('adminstaticword.Name') }}</th>
-          <th>{{ __('adminstaticword.Program') }} {{ __('adminstaticword.Name') }}</th>
-          <th>{{ __('adminstaticword.Semester') }} {{ __('adminstaticword.Name') }}</th>
           <th>{{ __('adminstaticword.Role') }}</th>
+          <th>{{ __('adminstaticword.Email') }}</th>
+          <th>{{ __('adminstaticword.DOB') }}</th>
+          <th>{{ __('adminstaticword.Mobile') }}</th>
           <th>{{ __('adminstaticword.Verification') }}</th>
           <th>{{ __('adminstaticword.Status') }}</th>
           <th class="text-center">{{ __('adminstaticword.Action') }}</th>

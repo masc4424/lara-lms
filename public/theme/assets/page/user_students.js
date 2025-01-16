@@ -12,17 +12,14 @@ $(function () {
         searchPlaceholder: "Search "+page.toLowerCase()+" here",
       },
       columns: [
-        {data: 'id', name: 'id', searchable: false, orderable: false},
-        {data: 'full_name', name: 'users.full_name'},
-        {data: 'email', name: 'users.email'},
-        {data: 'mobile', name: 'users.mobile'},
-        {data: 'dob', name: 'users.dob'},
-        {data: 'department_name', name: 'ast.name'},
-        {data: 'program_name', name: 'up.name'},
-        {data: 'semester_name', name: 'p.name'},
-        {data: 'role_name', name: 'role_name', searchable: false},
-        {data: 'verified', searchable: false},
-        {data: 'status', searchable: false},
+        {data: 'id', name: 'id', width: '5%', searchable: false, orderable: false},
+        {data: 'full_name', name: 'users.full_name', width: '20%'},
+        {data: 'role_name', name: 'role_name', width: '10%', searchable: false},
+        {data: 'email', name: 'users.email', width: '20%'},
+        {data: 'dob', name: 'dob', width: '10%'},
+        {data: 'mobile', name: 'users.mobile', width: '10%'},
+        {data: 'verified', width: '10%', searchable: false},
+        {data: 'status', width: '10%', searchable: false},
         {data: 'action', width: '10%', visible:isActionVisible, orderable: false, searchable: false, className: "text-center"}
       ],
       columnDefs: [
@@ -37,7 +34,7 @@ $(function () {
           }
         },
         {
-          targets: 8,
+          targets: 2,
           render: function ( data, type, row ) {
             if(data) {
               var role_array = data.split(',');
@@ -48,7 +45,7 @@ $(function () {
           }
         },
         {
-          targets: 9,
+          targets: 6,
           render: function (data, type, full, meta) {
             var $status_number = full['verified'];
             var $status = {
@@ -64,7 +61,7 @@ $(function () {
           }
         },
         {
-          targets: 10,
+          targets: 7,
           render: function (data, type, full, meta) {
             var $status_number = full['status'];
             var $status = {
@@ -87,40 +84,6 @@ $(function () {
       }
     };
     loadDT(dt_ajax_table, config);
-  }
-
-
-  // Datatable for Account & Role //
-
-    var dt_ajax_table_role = '.datatables-ajax-a';
-
-  if ($(dt_ajax_table_role).length>0) {
-    var columnsConfig = [
-      { data: 'account_name', name: 'account_name', width: '13%' },
-      { data: 'role_name', name: 'role_name', width: '5%' }
-    ];
-    if (!isStudent) {
-      columnsConfig.push({
-        data: 'action',
-        width: '10%',
-        orderable: false,
-        searchable: false,
-        className: "text-center"
-      });
-    }
-    var config_role = {
-      searching: false,
-      paging: false,
-      ordering: false,
-      info:false,
-      lengthChange:false,
-      url: ajaxUrlAccountRole,
-      columns: columnsConfig,
-        
-      columnDefs: [
-      ],
-    };
-    loadDT(dt_ajax_table_role, config_role);
   }
 
   //====== END Account Role=========//
@@ -170,320 +133,9 @@ $(function () {
   loadDatePicker();
   loadPophover();
 
-  let accountUserImage = document.getElementById('uploadedAvatar');
-  const fileInput = document.querySelector('.account-file-input'),
-    resetFileInput = document.querySelector('.account-image-reset');
-
-  if (accountUserImage) {
-    const resetImage = accountUserImage.src;
-    fileInput.onchange = () => {
-      if (fileInput.files[0]) {
-        accountUserImage.src = window.URL.createObjectURL(fileInput.files[0]);
-        resetFileInput.classList.remove('d-none');
-      }
-    };
-    resetFileInput.onclick = () => {
-      fileInput.value = '';
-      accountUserImage.src = resetImage;
-      resetFileInput.classList.add('d-none');
-    };
-  }
-
-  // validation
-  $.validator.setDefaults({
-    submitHandler: function(form){
-      if($(form).attr('id') == 'validation-form-2' && validateForm == false)
-      {
-        Swal.fire({
-          title: "Are you sure you want to deactivate your account?",
-          text: 'Once you deactivate your account, there is no going back. Please be certain.',
-          icon: 'warning',
-          showCancelButton: true,
-          confirmButtonText: 'Yes',
-          cancelButtonText: 'No',
-          customClass: {
-            confirmButton: 'btn btn-primary me-3',
-            cancelButton: 'btn btn-label-secondary'
-          },
-          buttonsStyling: false
-        }).then(function (result) {
-          if (result.value) {
-            validateForm = true;
-            $(form).submit();
-          } else {
-            $('button[type="submit"]').prop('disabled', false);
-          }
-        });
-      }
-      else
-      {
-        return true;
-      }
-    }
-  });
-
-
-  $('#validation-form-1').validate({
-    rules: {
-      fname: {
-        required: true,
-        lettersonly: true
-      },
-      mname: {
-        lettersonly: true
-      },
-      lname: {
-        required: true,
-        lettersonly: true
-      },
-      gender: {
-        required: true,
-      },
-      email: {
-        required: true,
-        email: true,
-        // remote: "/check-unique-email/"
-      },
-      mobile: {
-        required: true,
-        digits:true,
-        minlength:10,
-        maxlength:10,
-      },
-      dob: {
-        required: true,
-      },
-      roll_no: {
-        required: (isStudent) ? true : false,
-      },
-      role: {
-        required: (requiredRole) ? true : false,
-      },
-      academic_struct_id: {
-        required: true,
-      },
-      term_id: {
-        required: (isStudent) ? true : false,
-      },
-      university_program_id: {
-        required: (isStudent) ? true : false,
-      },
-      program_id: {
-        required: (isStudent) ? true : false,
-      },
-      // employee_id: {
-      //   required: (!isStudent) ? true : false,
-      // },
-      pin_code: {
-        number: true
-      },
-      rpin_code: {
-        number: true
-      },
-      identification_number:{
-        required: true
-      }
-    },
-    messages: {
-      fname: {
-        required: "Please enter first name",
-        lettersonly: "Name field should allow only charecters"
-      },
-      mname: {
-        lettersonly: "Name field should allow only charecters"
-      },
-      lname: {
-        required: "Please enter last name",
-        lettersonly: "Name field should allow only charecters"
-      },
-      gender: {
-        required: "Please choose gender",
-      },
-      email: {
-        required: "Please enter email id",
-        email: "Please enter a valid email",
-        // remote: "Email Id already Exists"
-      },
-      mobile: {
-        required: "Please enter mobile number",
-        digits: "Please enter 10 digit mobile number",
-        minlength: "Please enter 10 digit mobile number",
-        maxlength: "Please enter 10 digit mobile number"
-      },
-      dob: {
-        required: "Please enter date of birth",
-      },
-      roll_no: {
-        required: "Please enter student id",
-      },
-      role: {
-        required: "Please select a role",
-      },
-      academic_struct_id: {
-        required: "Please select an account",
-      },
-      term_id: {
-        required: "Please select a term",
-      },
-      university_program_id: {
-        required: "Please select a program",
-      },
-      program_id: {
-        required: "Please select a semester",
-      },
-      // employee_id: {
-      //   required: "Please enter an employee id",
-      // },
-      pin_code: {
-        number: "Pincode should allow only number"
-      },
-      rpin_code: {
-        number: "Pincode should allow only number"
-      },
-      identification_number:{
-        required: "Please enter Student Identification Number"
-      }
-    },
-    errorElement: 'span',
-    errorPlacement: function (error, element) {
-      error.addClass('invalid-feedback');
-      element.closest('.form-group').append(error);
-    },
-    highlight: function (element, errorClass, validClass) {
-      $(element).addClass('is-invalid');
-    },
-    unhighlight: function (element, errorClass, validClass) {
-      $(element).removeClass('is-invalid');
-    }
-  });
-
-  $('#validation-form-2').validate({
-    rules: {
-      accountActivation: {
-        required: true,
-      }
-    },
-    messages: {
-      accountActivation: {
-        required: "Please confirm you want to deactivate account",
-      }
-    },
-    errorElement: 'span',
-    errorPlacement: function (error, element) {
-      error.addClass('invalid-feedback');
-      element.closest('.form-group').append(error);
-    },
-    highlight: function (element, errorClass, validClass) {
-      $(element).addClass('is-invalid');
-    },
-    unhighlight: function (element, errorClass, validClass) {
-      $(element).removeClass('is-invalid');
-    }
-  });
-
-  $('#validation-form-3').validate({
-    rules: {
-      new_password: {
-          required: true,
-          minlength: 8,
-          pattern: /(?=.*[a-z])(?=.*[0-9!@#$%^&*(),.?":{}|<>])/
-      },
-      confirm_password: {
-          required: true,
-          equalTo: "#newPassword"
-      },
-      current_password: {
-        required: true,
-      },
-    },
-    
-    messages: {
-      new_password: {
-          required: "Please enter new password",
-          minlength: "Password must be at least 8 characters long.",
-          pattern: "Password must contain at least one lowercase character and one number or special character."
-      },
-      confirm_password: {
-          required: "Please confirm your new password.",
-          equalTo: "The new password and its confirm are not the same"
-      },
-      current_password: {
-        required: "Please enter your current password",
-      },
-    },
-    errorElement: 'span',
-    errorPlacement: function (error, element) {
-      error.addClass('invalid-feedback');
-      element.closest('.form-group').append(error);
-    },
-    highlight: function (element, errorClass, validClass) {
-      $(element).addClass('is-invalid');
-    },
-    unhighlight: function (element, errorClass, validClass) {
-      $(element).removeClass('is-invalid');
-    }
-  });
-
-  $('#validation-form').validate({
-    rules: {
-    },
-    messages: {},
-    errorElement: 'span',
-    errorPlacement: function (error, element) {
-      error.addClass('invalid-feedback');
-      element.closest('.form-group').append(error);
-    },
-    highlight: function (element, errorClass, validClass) {
-      $(element).addClass('is-invalid');
-    },
-    unhighlight: function (element, errorClass, validClass) {
-      $(element).removeClass('is-invalid');
-    },
-    submitHandler: function(form){
-      var data = $(form).serialize();
-      $.ajax({
-        url: $(form).attr('action'),
-        data: data,
-        type: 'POST',
-        success: function(response) {
-          console.log(response);
-          $('.modal[data-id="commonModal"]').modal('hide');
-          loadDT(dt_ajax_table_role, config_role);
-          if(response.status == "true"){
-            Swal.fire({
-              title: "Roles & Account",
-              text:  response.success_details,
-              icon: 'success',
-              customClass: {
-                confirmButton: 'btn btn-primary'
-              },
-              buttonsStyling: false
-            }); 
-          } else {
-            Swal.fire({
-              title: "Roles & Account",
-              text:  response.success_details,
-              icon: 'error',
-              customClass: {
-                confirmButton: 'btn btn-primary'
-              },
-              buttonsStyling: false
-            }); 
-          }
-          
-        },
-        error: function(XMLHttpRequest, textStatus, errorThrown) {
-          toastr.error("Something went wrong! Please try again");
-        }
-      });
-    }
-
-  });
-
-  $(document).on('click', '.form-open', function() {
+  $(document).on('click', '.form-export', function() {
     var title = $(this).data('title'),
         ajaxFormUrl = $(this).data('action');
-        console.log(ajaxFormUrl);
     $.ajax({
       headers: {
       'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
@@ -643,84 +295,5 @@ $(function () {
     };
     loadDT(dt_ajax_table, config);
   });
-
-
-  $(document).on('submit', '.form-delete-role', function(event) {
-    event.preventDefault();
-    var termText = $(this).data('title'),
-        data = $(this).serialize(),
-        action = $(this).attr('action');
-    Swal.fire({
-      title: 'Are you sure you want to delete '+termText+' ?',
-      icon: 'warning',
-      showCancelButton: true,
-      confirmButtonText: 'Yes',
-      cancelButtonText: 'No',
-      customClass: {
-        confirmButton: 'btn btn-primary me-3',
-        cancelButton: 'btn btn-label-secondary'
-      },
-      buttonsStyling: false
-    }).then(function (result) {
-      if (result.value) {
-        $.ajax({
-          url: action,
-          data: data,
-          type: 'POST',
-          success: function(response) {
-            if(response.error) {
-              toastr.error(response.error);
-            } else {
-              loadDT(dt_ajax_table_role, config_role);
-              Swal.fire({
-                title: response.success,
-                text:  response.success_details,
-                icon: 'success',
-                customClass: {
-                  confirmButton: 'btn btn-primary'
-                },
-                buttonsStyling: false
-              }); 
-            }
-          },
-          error: function(XMLHttpRequest, textStatus, errorThrown) {
-            toastr.error("Something went wrong! Please try again");
-          }
-        });
-      }
-    });    
-  });
-
-
-    // Change Status
-  $(document).on('click','.switch_account', function(e){
-    var struct_id = $(this).data('struct_id');
-    var role_id = $(this).data('role');
-    var group_id = $(this).data('group_id');
-    //console.log(role_id);
-    $.ajax({
-      headers: {
-      'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-      },
-      type:"post",
-      url: switch_account_url,
-      dataType : "json",
-      data: {struct_id:struct_id,group_id:group_id,role_id:role_id},
-      success:function(response){
-        if(response.error) {
-          toastr.error(response.error);
-        } else { 
-          toastr.success(response.success);
-          setTimeout(function(){
-            location.reload(true);
-          }, 1000);
-        }
-      },
-      error: function(XMLHttpRequest, textStatus, errorThrown) {
-        toastr.error("Something went wrong! Please try again");
-      }
-    });
-  })
-
 
 });
