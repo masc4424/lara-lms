@@ -179,7 +179,7 @@ class GradeBookController extends Controller
             $course_id = $request->course_id;
             $gc_marking_scheme_header_id = $request->gc_marking_scheme_header_id;
             $apply_grades_automatically = $request->apply_grades_automatically;
-
+            //dd($custom_score);
             if(isset($apply_grades_automatically) && $apply_grades_automatically != null){
                 if($apply_grades_automatically == 'on'){
                     $grading_porcess = 's';
@@ -198,17 +198,17 @@ class GradeBookController extends Controller
                 foreach($custom_score as $key => $value){
                     $student_id = $key;
                     foreach($value as $key1 => $val){
+                        $get_score = isset($val[0]) && $val[0] != null ? $val[0] : 0;
+
                         $gd_data_set['student_id'] = $student_id;
                         $gd_data_set['tran_gc_marking_scheme_id'] = $key1;
-                        $gd_data_set['get_score'] = $val[0];
+                        $gd_data_set['get_score'] = $get_score;
                         $gd_data_set['course_id'] = $course_id;
-                        $gd_data_set['data_origin'] = $data_origin;
-
-                        
+                        $gd_data_set['data_origin'] = $data_origin;                        
 
                         $checkBuplicate = IndGradeBook::where(['student_id' => $student_id, 'tran_gc_marking_scheme_id' => $key1, 'course_id' => $course_id])->exists();
                         if($checkBuplicate){ // update
-                            IndGradeBook::where(['student_id' => $student_id, 'tran_gc_marking_scheme_id' => $key1, 'course_id' => $course_id])->update(['get_score' => $val[0]]);
+                            IndGradeBook::where(['student_id' => $student_id, 'tran_gc_marking_scheme_id' => $key1, 'course_id' => $course_id])->update(['get_score' => $get_score]);
                         } else { // insert
                             IndGradeBook::insert($gd_data_set);
                         }
@@ -245,7 +245,7 @@ class GradeBookController extends Controller
 
             DB::commit();
             
-            return \Response::json(['status' => 'true', 'redirect_url' => route('teacher.gradebook.updatebook',$id), 'success'=> trans('flash.Added',['module'=>'Grade book']), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Gradebook'])]);
+            return \Response::json(['status' => 'true', 'redirect_url' => route('teacher.gradebook.index',$course_id), 'success'=> trans('flash.Added',['module'=>'Grade book']), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Gradebook'])]);
         } 
 
         } catch (\Throwable $e) {   
