@@ -66,9 +66,10 @@
                   <span class="badge badge-center rounded-pill bg-label-primary bg-glow"><i class="ti ti-eye"></i></span>
                 </a>
 
-          <a href="{{route('course.create_rubric',1)}}" data-title="Add Rubric">
-                <span class="badge badge-center rounded-pill bg-primary bg-glow"><i class="ti ti-plus"></i></span>
-              </a>
+                <a href="{{ route('course.create_rubric', ['id' => $course_id, 'tran_gc_marking_scheme_id' => $tran_gc_marking_scheme_id]) }}" data-title="Add Rubric">
+                  <span class="badge badge-center rounded-pill bg-primary bg-glow"><i class="ti ti-plus"></i></span>
+                </a>
+
 
 
           
