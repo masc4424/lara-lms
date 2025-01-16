@@ -90,7 +90,7 @@ class CourseMarkingSchemeController extends Controller
             'course_id' => $id,
         ])->render();
       }
-
+      $this->data['marking_scheme_count'] = MarkingSchemeHeader::where(['client_id' => Auth::User()->client_id])->count();
       $this->data['title'] = __('adminstaticword.MarkingScheme');
       $this->data['custom_js'] = 'course_marking_scheme.js';
       $this->data['tab_content'] = view(theme_admin.'.course.tabs.course_marking_scheme', $this->data)->render();
