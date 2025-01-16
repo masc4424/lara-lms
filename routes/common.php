@@ -539,7 +539,7 @@ use App\Course;
 
         Route::any('/getMarkingSchemeByAjax','AjaxController@getMarkingSchemeByAjax')->name('ajax.getMarkingSchemeByAjax');
         
-    
+        Route::any('/getMarkingSchemeRubrics/{msc_id}','AjaxController@getMarkingSchemeRubrics')->name('ajax.getMarkingSchemeRubrics');
 
     
 

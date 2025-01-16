@@ -325,7 +325,7 @@
                           @if($msh_details->is_show_in_details == 'y')
                             <th>{{$header->hader_name != null ? $header->hader_name : $header->mc_hader_name }}
                               @if($header->nevigate_type == "c") 
-                              <a aria-controls="offcanvasEnd1" class="text-primary side_modal_open"><i class="ti ti-info-circle text-muted"></i></a>
+                              <a href="javascript:void(0);" data-action="{{route('ajax.getMarkingSchemeRubrics', $header->tran_gc_marking_scheme_id)}}" class="text-primary side_modal_open"><i class="ti ti-info-circle text-muted"></i></a>
                               @endif 
                             </th>
                           @else
@@ -337,6 +337,56 @@
                         </tr>
                     </thead>
                     <tbody>
+
+                      @if(isset($gd_student_list) && !empty($gd_student_list))
+                        @foreach ($gd_student_list as $students)
+                        <tr>
+                          
+                          @foreach ($students as $value)
+
+                            @if ($value->nevigate_type == 'stu')
+                            @php  
+                            $studen_info = explode('|', $value->igd_get_score); 
+                            
+                            @endphp
+
+                            <td class="d-flex align-items-center">
+                                <img 
+                                src="{{ asset('images/default/user.png') }}" 
+                                alt="Theresa Webb" 
+                                class="rounded-circle me-3" 
+                                style="width: 20px; height: 20px; object-fit: cover;">
+                                <div>
+                                <div>{{$studen_info[0]}}</div>
+                                <small class="text-muted">{{$studen_info[1]}}</small>
+                                </div>
+                            </td>
+
+                            @elseif($value->nevigate_type == 'c')
+                            <td>
+                              <div class="input-group" style="width: 118px;">
+                                  <input type="text" name="lab_practicals[]" class="form-control" value="{{$value->igd_get_score}}" />
+                                  <span class="input-group-text">/{{$value->weightage}}</span>
+                              </div>
+                            </td>
+
+                            @elseif($value->nevigate_type == 'gre')
+
+                            <td>
+                              <select id="select2Basic" name="grade[]" class="select2 form-select" style="width: 118px;">
+                                <?=$grade_html?>
+                              </select>
+                            </td>
+
+                            @else
+                            <td>{{ $value->igd_get_score != null ? $value->igd_get_score : "--" }}</td>
+                            @endif
+
+                          @endforeach
+
+                        </tr>
+                        @endforeach
+                        @endif
                       
                     </tbody>
                 </table>
