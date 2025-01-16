@@ -83,6 +83,20 @@ class ReportsContoller extends Controller
 
         }
 
+        if($request->input('status')) {
+            switch($request->input('status')) {
+                case '1': // Running
+                    $costom_condition .= " AND NOW() BETWEEN c.start_time AND c.end_at ";
+                    break;
+                case '2': // Upcoming
+                    $costom_condition .= " AND now() <= c.start_time ";
+                    break;
+                case '3': // Completed
+                    $costom_condition .= " AND now() >= c.end_at ";
+                    break;
+            }
+        }
+
 
 
         $this->data['running_exam_list'] = DB::Select("
@@ -166,6 +180,16 @@ class ReportsContoller extends Controller
         if ($request->ajax()) {
             try {
                 $programs = UniversityProgramModel::getClientProgram();
+
+                if($request->academic_struct_id)
+                {
+                    $programs = $programs->where('academic_struct_id',$request->academic_struct_id);
+                }
+
+                if($request->university_program_id)
+                {
+                    $programs = $programs->where('university_program_id',$request->university_program_id);
+                }
 
                 return DataTables::of($programs)
                     ->addIndexColumn()
