@@ -143,9 +143,7 @@ use Carbon\Carbon;
                 @if($roll)
                 <div class="navbar-nav m-0 flex-row align-items-center roll-nav">
                   <a class="btn text-primary waves-effect" href="javascript:void(0);" data-bs-toggle="dropdown">
-                    <p class="fs-tiny mb-1 text-muted">CURRENT ROLE</p>
-                    {{-- {{ \Illuminate\Support\Str::limit(session('current_academic_struct'), 10) }}  --}}
-                      
+                    <p class="fs-tiny mb-1 text-muted">CURRENT ROLE</p>                      
                     {{ session('current_role') }} 
                     <i class="fas fa-chevron-down" style="margin-left: 5px;"></i>
                   </a>
@@ -157,12 +155,14 @@ use Carbon\Carbon;
                       @php
                       $cou++;
                       $isCurrentRole = session('current_role') === $roll_val->role_name;
+                      $isCurrentAccountStructure = session('current_academic_struct') === $roll_val->ac_name;
+                      $isActive = $isCurrentRole && $isCurrentAccountStructure;
                       @endphp                     
                       <li>
-                        <a class="dropdown-item {{ $isCurrentRole ? 'bg-primary text-white' : '' }}" href="{{route('role.updateUserLastlogin',$roll_val->academic_structure_user_role_id)}}">
+                        <a class="dropdown-item {{ $isActive ? 'bg-primary text-white' : '' }}" href="{{route('role.updateUserLastlogin',$roll_val->academic_structure_user_role_id)}}">
                           <span >
                             {{-- {{ \Illuminate\Support\Str::limit($roll_val->ac_name, 30, '...') . ' - ' . \Illuminate\Support\Str::limit($roll_val->role_name, 30, '...') }} --}}
-                            @if($isCurrentRole)
+                            @if($isActive)
                               <i class="fas fa-check text-white"></i>
                             @endif
                             <span class="align-middle">
