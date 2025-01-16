@@ -1,3 +1,5 @@
+DELIMITER $$
+CREATE DEFINER=`root`@`localhost` PROCEDURE `active_course_indi_grade_book_info`(IN `var_active_course_id` INT)
 BEGIN
 
 SET @var_gc_marking_scheme_header_id = (
@@ -166,12 +168,19 @@ from temp_mc_info
 left JOIN temp_exam_list on temp_exam_list.exam_type = temp_mc_info.nevigate_type
 ORDER BY FIELD(temp_mc_info.nevigate_type, 'stu','q', 'a', 'e', 'c','tot','gre');
 
-
-
 select cs.user_id,igd.total_marks as igd_total_marks,
-if(temp_header_info.nevigate_type = 'gre',acsg.name,igd.get_score) as igd_get_score,
+-- if(temp_header_info.nevigate_type = 'tot',acsg_.actual_get_score,igd.get_score) as actual_get_score,
+case temp_header_info.nevigate_type 
+when 'gre' then acsg.name
+when 'tot' then acsg.actual_get_score
+when 'stu' THEN CONCAT(u.full_name,' | ',u.identification_number)
+else
+igd.get_score
+
+end as igd_get_score,
 temp_header_info.* from temp_header_info
 JOIN adm_tran_course_student as cs on cs.course_id=var_active_course_id and 1=1
+JOIN users as u on u.id = cs.user_id
 left JOIN adm_tran_ind_grade_book as igd on CASE temp_header_info.nevigate_type
 when 'c'  then temp_header_info.tran_gc_marking_scheme_id = igd.tran_gc_marking_scheme_id
 else igd.examination_id = temp_header_info.examination_id
@@ -180,11 +189,16 @@ and igd.course_id = temp_header_info.course_id and igd.student_id = cs.user_id
 left JOIN adm_tran_active_course_student_grade as acsg on 
 acsg.gc_marking_scheme_header_id = temp_header_info.gc_marking_scheme_header_id
 and acsg.course_id=temp_header_info.course_id
-and acsg.student_id=cs.user_id and temp_header_info.nevigate_type = 'gre'  
+and acsg.student_id=cs.user_id and (temp_header_info.nevigate_type = 'gre' or temp_header_info.nevigate_type = 'tot') 
+
+
+
 ORDER BY cs.user_id,FIELD(temp_header_info.nevigate_type, 'stu','q', 'a', 'e', 'c','tot','gre')
 ;
 
 
 
 
-END
+
+END$$
+DELIMITER ;
