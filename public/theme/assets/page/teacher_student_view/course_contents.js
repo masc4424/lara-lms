@@ -1,6 +1,8 @@
 'use strict';
-var globalCourseId, globalTemplateId, globalStructId;
+var globalCourseId, globalTemplateId=0, globalStructId=0;
 $(function () {
+  globalCourseId = $('#courseStructure0').data('course-id');
+  globalCourseId = $('#courseId').val();
   initProgressChart();
   if($('#courseStructure0').length>0)
   {
@@ -126,7 +128,7 @@ $(function () {
 
     // Search API AJAX call
     var searchData = $.ajax({
-      url: '/search-content/' + globalCourseId, //? Use your own search api instead
+      url: '/search-content-teacher-student/' + globalCourseId, //? Use your own search api instead
       dataType: 'json',
       async: false
     }).responseJSON;
