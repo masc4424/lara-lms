@@ -1,3 +1,21 @@
+@if($marking_scheme_count == 0)
+<div class="card mt-2">
+  <div id="rpa-blnk" class="">
+    <div class="text-center mb-3">
+      <div class="card-body">
+        <div class="d-flex flex-column align-items-center justify-content-center vh-50">
+          <img src="{{ asset('images/default/no_slot.png') }}" alt="No marking scheme" class="img-fluid w-20 mb-4">
+          <h5 class="card-text">Click on the button below to add your first marking scheme.</h5>
+        </div>
+        
+        <a href="{{route('grading-certificate.marking-scheme')}}" class="btn btn-primary waves-effect waves-light mt-3"> 
+          <i class="ti ti-plus me-1"></i> {{__('adminstaticword.create')}} 
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+@else
 <div class="row g-2 mb-2 m-0"> 
   <div class="accordion mt-2" id="accordionExample">
     <div class="card accordion-item d-flex justify-content-between">
@@ -49,6 +67,7 @@
     </div>
   </div>
 </div>
+@endif
 <div class="offcanvas offcanvas-end" tabindex="-1" id="offcanvasEnd" aria-labelledby="offcanvasEndLabel" aria-modal="true" role="dialog">
   <div class="offcanvas-header">
     <h5 id="offcanvasEndLabel" class="offcanvas-title"><i class="tf-icons ti ti-clipboard-list"></i> Mid-Term Examination</h5>
