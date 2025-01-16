@@ -21,6 +21,8 @@ use App\Models\MarkingSchemeHeader;
 use App\SectionModel;
 use App\Models\ResultFormateMarksDivision;
 use App\Models\MarkingSchemeCourse;
+use App\Models\IndGradeBook;
+use App\Models\ActiveCourseStudentGrade;
 
 class GradeBookController extends Controller
 {
@@ -127,7 +129,7 @@ class GradeBookController extends Controller
 
         
         $this->data['msh_details'] = MarkingSchemeHeader::join('adm_gc_marking_scheme_course as msc','msc.gc_marking_scheme_header_id','adm_mst_gc_marking_scheme_header.gc_marking_scheme_header_id')->where('msc.course_id', $cid)->first();
-
+        //dd($this->data['msh_details']);
         $this->data['header_data'] = DB::select('call active_course_grade_book_info('.$cid.')');
 
         $grade_student_data = DB::select('call active_course_indi_grade_book_info('.$cid.')');
@@ -143,12 +145,8 @@ class GradeBookController extends Controller
 
 
         $grade_html = '<option>Grade</option>';
-        $get_course_grade = ResultFormateMarksDivision::where('course_id', $cid)->orderBy('name', 'asc')->get('name');
-        if(isset($get_course_grade) && !empty($get_course_grade)){            
-            foreach($get_course_grade as $value){
-                $grade_html .= '<option>'.$value->name.'</option>';
-            }
-        }
+        $this->data['get_course_grade'] = ResultFormateMarksDivision::where('course_id', $cid)->orderBy('name', 'asc')->get('name');
+        
         //dd($grade_html);
         $this->data['grade_html'] = $grade_html;
         $this->data['id'] = $cid;
@@ -170,12 +168,92 @@ class GradeBookController extends Controller
     }
 
     public function updatebook(Request $request,$id)
-    {
+    {   
+        try { 
         if($request->isMethod('post'))
-        {
-            dd($request);
-            return \Response::json(['status' => 'true', 'redirect_url' => route('teacher.gradebook.updatebook',$id), 'success'=> trans('flash.Added',['module'=>'Grade book']), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'test'])]);
+        { 
+            DB::beginTransaction();
+             
+            $custom_score = $request->custom_score;
+            $grade = $request->grade;
+            $course_id = $request->course_id;
+            $gc_marking_scheme_header_id = $request->gc_marking_scheme_header_id;
+            $apply_grades_automatically = $request->apply_grades_automatically;
+
+            if(isset($apply_grades_automatically) && $apply_grades_automatically != null){
+                if($apply_grades_automatically == 'on'){
+                    $grading_porcess = 's';
+                    $data_origin = 's';
+                } else {
+                    $grading_porcess = 'm';
+                    $data_origin = 'm';
+                }
+            } else {
+                $grading_porcess = 's';
+                $data_origin = 's';
+            }
+
+            $gd_data_set = array();
+            if(isset($custom_score) && !empty($custom_score)){
+                foreach($custom_score as $key => $value){
+                    $student_id = $key;
+                    foreach($value as $key1 => $val){
+                        $gd_data_set['student_id'] = $student_id;
+                        $gd_data_set['tran_gc_marking_scheme_id'] = $key1;
+                        $gd_data_set['get_score'] = $val[0];
+                        $gd_data_set['course_id'] = $course_id;
+                        $gd_data_set['data_origin'] = $data_origin;
+
+                        
+
+                        $checkBuplicate = IndGradeBook::where(['student_id' => $student_id, 'tran_gc_marking_scheme_id' => $key1, 'course_id' => $course_id])->exists();
+                        if($checkBuplicate){ // update
+                            IndGradeBook::where(['student_id' => $student_id, 'tran_gc_marking_scheme_id' => $key1, 'course_id' => $course_id])->update(['get_score' => $val[0]]);
+                        } else { // insert
+                            IndGradeBook::insert($gd_data_set);
+                        }
+
+                    }
+                }
+            }
+            $grade_data = array();
+            if(isset($grade) && !empty($grade)){
+                foreach($grade as $key => $gd){
+                    $student_id = $key;                    
+                    foreach($gd as $key2 => $val){
+                        $grade_data['student_id'] = $student_id;
+                        $grade_data['gc_marking_scheme_header_id'] = $key2;
+                        $grade_data['name'] = $val[0];
+                        $grade_data['course_id'] = $course_id;
+                        $grade_data['data_origin'] = $data_origin;
+
+                        $checkBuplicateGrade = ActiveCourseStudentGrade::where(['student_id' => $student_id, 'gc_marking_scheme_header_id' => $key2, 'course_id' => $course_id])->exists();
+                        if($checkBuplicateGrade){ // update
+                            ActiveCourseStudentGrade::where(['student_id' => $student_id, 'gc_marking_scheme_header_id' => $key2, 'course_id' => $course_id])->update(['name' => $val[0]]);
+                        } else { // insert
+                            ActiveCourseStudentGrade::insert($grade_data);
+                        }
+                    }                    
+                }
+            }
+
+            MarkingSchemeCourse::where(['gc_marking_scheme_header_id' => $gc_marking_scheme_header_id, 'course_id' => $course_id])->update(['grading_process' => $grading_porcess]);
+
+            // SP Call (if system grade generate is enabled) //
+
+            //================================================//
+
+            DB::commit();
+            
+            return \Response::json(['status' => 'true', 'redirect_url' => route('teacher.gradebook.updatebook',$id), 'success'=> trans('flash.Added',['module'=>'Grade book']), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Gradebook'])]);
         } 
+
+        } catch (\Throwable $e) {   
+            DB::rollBack(); 
+            return response()->json(['errors' => "Some error occurred!"]);
+        }
+
+        
     }
 
 }

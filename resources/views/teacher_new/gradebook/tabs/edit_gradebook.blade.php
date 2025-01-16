@@ -1,3 +1,4 @@
+
 <div class="row g-2 mb-2">
     <div class="col-12">
 
@@ -16,7 +17,7 @@
                     <div class="d-flex mt-2">
                         <div class="d-flex justify-content-between gap-2">
                             <label class="switch switch-primary switch-sm me-0">
-                                <input type="checkbox" class="switch-input">
+                                <input type="checkbox" class="switch-input" >
                                 <span class="switch-toggle-slider">
                                     <span class="switch-on"></span>
                                     <span class="switch-off"></span>
@@ -283,19 +284,22 @@
         <div id="dataTableCard" class="card mt-3 p-2">
             <form id="validation-form" method="post" action="{{route('teacher.gradebook.updatebook',$id)}}" enctype="multipart/form-data">
         {{ csrf_field() }} 
+        <input type="hidden" name="course_id" value="{{$id}}">
+        <input type="hidden" name="gc_marking_scheme_header_id" value="{{$msh_id}}">
         <div class="d-flex justify-content-between">
             <div>
                 <h5></h5>
             </div>
             <div>
                 <label class="switch switch-primary switch-sm me-0 mt-2">
-                                <input type="checkbox" class="switch-input" name="apply_grades_automatically">
-                                <span class="switch-toggle-slider">
-                                    <span class="switch-on"></span>
-                                    <span class="switch-off"></span>
-                                </span>
-                                <p class="switch-label">Apply grades automatically</p>
-                            </label>
+                  <input type="checkbox" class="switch-input" name="apply_grades_automatically" {{ $msh_details->grading_process == "i" ? 'disabled ' . ' checked' : '' }}>
+                  <span class="switch-toggle-slider">
+                      <span class="switch-on"></span>
+                      <span class="switch-off"></span>
+                  </span>
+                  <p class="switch-label">Apply grades automatically</p>
+              </label>
+              
                 
             </div>
             <div>
@@ -365,16 +369,22 @@
                             @elseif($value->nevigate_type == 'c')
                             <td>
                               <div class="input-group" style="width: 118px;">
-                                  <input type="text" name="lab_practicals[]" class="form-control" value="{{$value->igd_get_score}}" />
-                                  <span class="input-group-text">/{{$value->weightage}}</span>
+                                  <input type="text" name="custom_score[{{$value->user_id}}][{{$value->tran_gc_marking_scheme_id}}][]" class="form-control" value="{{$value->igd_get_score}}" required placeholder="0"/>
+                                  <span class="input-group-text">/{{$value->weightage}}</span>                                  
+
                               </div>
                             </td>
 
                             @elseif($value->nevigate_type == 'gre')
 
                             <td>
-                              <select id="select2Basic" name="grade[]" class="select2 form-select" style="width: 118px;">
-                                <?=$grade_html?>
+                              <select id="select2Basic" name="grade[{{$value->user_id}}][{{$value->gc_marking_scheme_header_id}}][]" class="select2 form-select" style="width: 118px;" > 
+                                @if(isset($get_course_grade) && !empty($get_course_grade)) 
+                                  <option value="">Grade</option>          
+                                  @foreach($get_course_grade as $cg)
+                                      <option value="{{$cg->name}}" {{ $cg->name ==  $value->igd_get_score ? "selected" : '' }}>{{$cg->name}}</option>
+                                  @endforeach
+                                @endif
                               </select>
                             </td>
 
