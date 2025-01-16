@@ -83,53 +83,55 @@ class StudentController extends Controller
                              ->where('ps.is_active','y');
                       })
                       ->join('adm_mst_university_program as up','up.university_program_id','ps.university_program_id')
+                      ->leftJoin('adm_mst_program as p','ps.program_id','p.program_id')
+                      ->leftJoin('adm_tran_academic_struct as ast','ast.academic_struct_id','ps.academic_struct_id')
                       ->leftJoin('adm_trn_client_role as cr','cr.client_role_id','r.client_role_id')
                       ->where('users.is_deleted','n')
-                      ->where('users.client_id',Auth::User()->client_id);
-                      if($request->term_id)
-                      {
-                        $users = $users->where('ps.term_id',$request->term_id);
-                      }
-
-                      if($request->program_id)
-                      {
-                        $users = $users->where('ps.program_id',$request->program_id);
-                      }
-                      
-                      if($request->university_program_id)
-                      {
-                        $users = $users->where('up.university_program_id',$request->university_program_id);
-                      }
-                      
-
-
-                      if(!empty($parentChildAccount))
-                      {
-                        $users = $users->whereIn('up.academic_struct_id',$parentChildAccount);
-                      }
-                      if($request->mobile_no)
-                      {
-                        $users =$users->where('users.mobile','like','%'.$request->mobile_no.'%');
-                      }
-                      if($request->email)
-                      {
-                        $users =$users->where('users.email','like','%'.$request->email.'%');
-                      }
-                      if($request->role)
-                      {
-                        $users =$users->where('r.id',$request->role);
-                      } 
-                      if($request->status!='')
-                      {
-                        $users =$users->where('users.status',$request->status);
-                      }
-                      if($request->verified!='')
-                      {
-                        $users =$users->where('users.verified',$request->verified);
-                      }
-        $users = $users->select('users.*')
-                       ->selectRaw("GROUP_CONCAT(if(r.system_create='y',r.name,cr.role_name) SEPARATOR ',') as role_name")
-                       ->groupBy('users.id');
+                      ->where('users.client_id',Auth::User()->client_id)
+                      // Apply condition if 'Term' filter is provided
+                      ->when($request->term_id, function($q) use ($request) {
+                          $q->where('ps.term_id', $request->term_id);
+                      })
+                      // Apply condition if 'Program' filter is provided
+                      ->when($request->university_program_id, function($q) use ($request) {
+                        $q->where('up.university_program_id', $request->university_program_id);
+                      })
+                      // Apply condition if 'Semester' filter is provided
+                      ->when($request->program_id, function($q) use ($request) {
+                        $q->where('ps.program_id', $request->program_id);
+                      })
+                      // Apply condition if 'Email' filter is provided
+                      ->when($request->email, function($q) use ($request) {
+                        $q->where('users.email','like','%'.$request->email.'%');
+                      })
+                      // Apply condition if 'Mobile' filter is provided
+                      ->when($request->mobile_no, function($q) use ($request) {
+                        $q->where('users.mobile','like','%'.$request->mobile_no.'%');
+                      })
+                      // Apply condition if 'Role' filter is provided
+                      ->when($request->role, function($q) use ($request) {
+                        $q->where('r.id',$request->role);
+                      })
+                      // Apply condition if 'verified' filter is 1/0
+                      ->when($request->filled('verified') && in_array($request->verified, [0, 1]), function ($q) use ($request) {
+                        $q->where('users.verified', $request->verified);
+                      })
+                      // Apply condition if 'status' filter is 1/0
+                      ->when($request->filled('status') && in_array($request->status, [0, 1]), function ($q) use ($request) {
+                        $q->where('users.status', $request->status);
+                      })
+                      // Apply condition if 'Account' filter is provided
+                      ->when($parentChildAccount, function($q) use ($parentChildAccount) {
+                        $q->whereIn('up.academic_struct_id',$parentChildAccount);
+                      })
+                      ->select('users.*')
+                      ->selectRaw("
+                        GROUP_CONCAT(if(r.system_create='y',r.name,cr.role_name) SEPARATOR ',') as role_name,
+                        GROUP_CONCAT(DISTINCT ast.name SEPARATOR '|') AS department_name,
+                        GROUP_CONCAT(DISTINCT up.name SEPARATOR '|') AS program_name,
+                        GROUP_CONCAT(DISTINCT p.name SEPARATOR '|') AS semester_name
+                      ")
+                      ->groupBy('users.id');
        
         return DataTables::of($users)
           ->addIndexColumn()
@@ -242,7 +244,7 @@ class StudentController extends Controller
 
 
 
-      return view(theme_admin.'.user.index',$this->data);
+      return view(theme_admin.'.user.students',$this->data);
   
       // $users = User::getStudent(Auth::User()->client_id);
       // return view('admin.student.index', compact('users'));
