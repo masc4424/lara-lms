@@ -42,6 +42,8 @@ use App\ProgramStudentModel;
 use App\AcademicStructureUserRoleModel;
 use App\AcademicStructModel;
 use App\GenderModel;
+use App\Terms;
+use App\UniversityProgramModel;
 use App\Models\Api\AiAttendanceModel;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Log;
@@ -270,8 +272,11 @@ class UserController extends Controller
 
   public function pending_request(Request $request, $user_type)
   {
+    $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+
     if ($request->ajax()) {
-          $query = User::select('users.id', 'users.fname', 'users.lname', 'users.email', 'users.dob', 'users.mobile', 'users.user_type', 'users.suppot_user_type', 'users.verified', 'users.status', 'users.has_onboarding_mail_sent')
+          $query = User::leftJoin('adm_tran_program_student AS ps','ps.user_id', 'users.id')
+          ->select('users.id', 'users.fname', 'users.lname', 'users.email', 'users.dob', 'users.mobile', 'users.user_type', 'users.suppot_user_type', 'users.verified', 'users.status', 'users.has_onboarding_mail_sent')
               ->selectRaw("CONCAT(users.fname, ' ', users.lname) as full_name")
               ->where('users.has_onboarding_mail_sent', 'n')
               ->where('users.verified', '0')
@@ -289,7 +294,18 @@ class UserController extends Controller
                   $query->where('users.user_type', 't');
                   break;
               case 'student':
-                  $query->where('users.user_type', 's');
+                  $query->where('users.user_type', 's')
+                  // Apply condition if 'Term' filter is provided
+                    ->when($request->term_id, function($q) use ($request) {
+                    $q->where('ps.term_id', $request->term_id);
+                    })
+                    ->when($request->program_id, function($q) use ($request) {
+                      $q->where('ps.program_id', $request->program_id);
+                    })
+                    // Apply condition if 'Program' filter is provided
+                    ->when($request->university_program_id, function($q) use ($request) {
+                      $q->where('ps.university_program_id', $request->university_program_id);
+                    });
                   break;
               default:
                   $query->where('users.user_type', $requestedUserType);
@@ -301,8 +317,14 @@ class UserController extends Controller
           $users = $query->get();
           return datatables()->of($users)->make(true);
     }
-    $title = Ucfirst($user_type).' Pending Requests';
-    return view(theme_admin . '.user.user_pending_request', compact('title','user_type'));
+    $this->data['title'] = Ucfirst($user_type).' Pending Requests';
+
+      $this->data['terms'] = Terms::getClientTerms();
+      $program_id = ProgramModel::getClientProgram();
+      $this->data['program_id'] = $program_id;
+      $this->data['user_type'] =  $user_type;
+      $this->data['university_programs'] = UniversityProgramModel::getClientProgram($parentChildAccount);
+    return view(theme_admin . '.user.user_pending_request', $this->data);
   }
     
 
