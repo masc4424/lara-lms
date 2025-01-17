@@ -170,7 +170,7 @@ class Bulkimport implements ToModel, WithHeadingRow, WithMultipleSheets, WithEve
 
         }
 
-        else if($per_info->module_name == 'question_type')
+        else if($per_info->module_name == 'question')
         {
 
             $per_info=DB::table('adm_tran_bulk_question_tagging')->where('bulk_import_header_id',$per_info->bulk_import_header_id)->first();
