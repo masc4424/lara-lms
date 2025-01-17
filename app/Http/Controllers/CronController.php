@@ -19,7 +19,7 @@ class CronController extends Controller
       $user_type = 'student';
       try{
        $bcc_recipients = DB::table('users')->where('has_onboarding_mail_sent','n')->where('user_type','s')->limit(200)->pluck('email')->toArray();
-       dd($bcc_recipients);
+       //dd($bcc_recipients);
 
         $mail_status = User::sendBulkOnboardEmailByCron($bcc_recipients,$user_type);
         User::whereIn('email',$bcc_recipients)->update(['has_onboarding_mail_sent' => 'y']);
