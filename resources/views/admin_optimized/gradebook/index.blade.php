@@ -86,8 +86,7 @@
       </div>
     </form>
     @if(isset($header_data) && !empty($header_data))
-      <div class="row">
-        <!-- Section Dropdown -->
+      <div class="d-flex justify-content-between mb-3 gap-1">
         <div id = "sectionDropdown" class="col-md-3" style="margin-top: 37px;">
           <select id="selectedSection" name="selectedSection" class="form-select select2">
             <option value="">Select Section</option>
@@ -96,80 +95,45 @@
             @endforeach
           </select>
         </div>
-        <div class="col-md-2 mt-4 w-auto">
-            <div class="d-flex col-md-3 border border-label-light mt-1 rounded-3 border-3 w-px-200 bg-white">
+
+        @foreach($instructors as $instructor)
+        <div class="mt-4 w-auto">
+          <div class="d-flex col-md-3 border border-label-light mt-1 rounded-3 border-3 w-px-200 bg-white">
               <a class="nav-link dropdown-toggle hide-arrow mx-2 mt-2" href="javascript:void(0);" data-bs-toggle="dropdown">
                 <div class="avatar mt-1">
-                    {{-- @php
-                      $profileImg = $value_t['profile_img'] ?? null;
-                      $instructorName = $value_t['teacher_name'] ?? 'User';
-
-                    @endphp --}}
-
-                    {{-- @if($profileImg && ImageHelper::file_exists_check('profile_img/' . $profileImg))
+                  <div class="avatar avatar-sm" data-bs-toggle="tooltip" data-popup="tooltip-custom" data-bs-placement="top">
                       @php
-                          $imagePath = AWS_PATH_SHOW . '/profile_img/' . $profileImg;
-                      @endphp
-                      <div class="avatar avatar-sm" data-bs-toggle="tooltip" data-popup="tooltip-custom" data-bs-placement="top" aria-label="{{ $instructorName }}" data-bs-original-title="{{ $instructorName }}">
-                          <img src="{{ $imagePath }}" alt="Avatar" class="rounded-circle pull-up">
-                      </div>
-                    @else --}}
+                        // Extract the profile image and teacher name
+                        $profileImg = $value_t['profile_img'] ?? null;
+                        $instructorName = $instructor->full_name  ?? 'User';
+                        
+                    @endphp
 
-                      @php
-                        $instructorName = 'Ananya Srivastava';
-                          $shortName = strtoupper(substr($instructorName, 0, 1));
-                          $imagePath = default_user_profile_image($shortName, "rounded-circle pull-up");
-                      @endphp
-                      <div class="avatar avatar-sm" data-bs-toggle="tooltip" data-popup="tooltip-custom" data-bs-placement="top" aria-label="{{ $instructorName }}" data-bs-original-title="{{ $instructorName }}">
-                          {!! $imagePath !!}
-                      </div>
-                      {{-- <div class="avatar avatar-sm" data-bs-toggle="tooltip" data-popup="tooltip-custom" data-bs-placement="top" aria-label="{{ $instructorName }}" data-bs-original-title="{{ $instructorName }}">
-                        {!! $imagePath !!}
-                    </div> --}}
-                  {{-- @endif --}}
+                    @if($profileImg && ImageHelper::file_exists_check('profile_img/' . $profileImg))
+                        @php
+                            $imagePath = AWS_PATH_SHOW . '/profile_img/' . $profileImg;
+                        @endphp
+                        <div class="avatar avatar-sm" data-bs-toggle="tooltip" data-popup="tooltip-custom" data-bs-placement="top">
+                            <img src="{{ $imagePath }}" alt="Avatar" class="rounded-circle pull-up">
+                        </div>
+                    @else
+                        @php
+                            $shortName = strtoupper(substr($instructorName, 0, 1));
+                            $imagePath = default_user_profile_image($shortName, "rounded-circle pull-up");
+                        @endphp
+                        <div class="avatar avatar-sm" data-bs-toggle="tooltip" data-popup="tooltip-custom" data-bs-placement="top">
+                            {!! $imagePath !!}
+                        </div>
+                    @endif
+                  </div>
                 </div>
               </a>
-              <p class="mt-3">{{ $instructorName }}</p>
-            </div>
+              <p class="mt-3" id="instructorName">{{ $instructor->full_name }}</p>
+          </div>
         </div>
-        <div class="col-md-2 mt-4 w-auto">
-            <div class="d-flex col-md-3 border border-label-light mt-1 rounded-3 border-3 w-px-200 bg-white">
-              <a class="nav-link dropdown-toggle hide-arrow mx-2 mt-2" href="javascript:void(0);" data-bs-toggle="dropdown">
-                <div class="avatar mt-1">
-                    {{-- @php
-                      $profileImg = $value_t['profile_img'] ?? null;
-                      $instructorName = $value_t['teacher_name'] ?? 'User';
+        @endforeach
 
-                    @endphp --}}
-
-                    {{-- @if($profileImg && ImageHelper::file_exists_check('profile_img/' . $profileImg))
-                      @php
-                          $imagePath = AWS_PATH_SHOW . '/profile_img/' . $profileImg;
-                      @endphp
-                      <div class="avatar avatar-sm" data-bs-toggle="tooltip" data-popup="tooltip-custom" data-bs-placement="top" aria-label="{{ $instructorName }}" data-bs-original-title="{{ $instructorName }}">
-                          <img src="{{ $imagePath }}" alt="Avatar" class="rounded-circle pull-up">
-                      </div>
-                    @else --}}
-
-                      @php
-                        $instructorName = 'Ananya Srivastava';
-                          $shortName = strtoupper(substr($instructorName, 0, 1));
-                          $imagePath = default_user_profile_image($shortName, "rounded-circle pull-up");
-                      @endphp
-                      <div class="avatar avatar-sm " data-bs-toggle="tooltip" data-popup="tooltip-custom" data-bs-placement="top" aria-label="{{ $instructorName }}" data-bs-original-title="{{ $instructorName }}">
-                          {!! $imagePath !!}
-                      </div>
-                      {{-- <div class="avatar avatar-sm" data-bs-toggle="tooltip" data-popup="tooltip-custom" data-bs-placement="top" aria-label="{{ $instructorName }}" data-bs-original-title="{{ $instructorName }}">
-                        {!! $imagePath !!}
-                    </div> --}}
-                  {{-- @endif --}}
-                </div>
-              </a>
-              <p class="mt-3">{{ $instructorName }}</p>
-            </div>
-        </div>
-        <div class="col-md-1"></div>
-        <div class="card col-md-4" style="height: 39px; margin-top: 36px; width: 350px;">
+        <div class="card me-3" style="height: 39px; margin-top: 36px; width: 334px;">
             <div class="d-flex mt-2">
                 <div class="d-flex justify-content-between gap-2">
                     <label class="switch switch-primary switch-sm me-0">
