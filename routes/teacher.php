@@ -121,18 +121,12 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 
 
 		Route::prefix('evaluation_marking_scheme')->group(function (){
-                Route::any('/{id}','CourseMarkingSchemeController@evaluation_marking')->name('teacher.course.evaluation_marking');
-
-                Route::any('/create_rubric/{id}','CourseMarkingSchemeController@create_rubric')->name('teacher.course.create_rubric');
-
-
-                Route::any('/getRubricRowTemplate/{id}','CourseMarkingSchemeController@getRubricRowTemplate')->name('teacher.course.getRubricRowTemplate');
-
-
-
-                
-                
-        });
+			Route::any('/{id}','CourseMarkingSchemeController@evaluation_marking')->name('teacher.course.evaluation_marking');
+			Route::any('/create-rubric/{id}/{tran_gc_marking_scheme_id}','CourseMarkingSchemeController@create_rubric')->name('teacher.course.create_rubric');
+			Route::any('/getRubricRowTemplate/{id}','CourseMarkingSchemeController@getRubricRowTemplate')->name('teacher.course.getRubricRowTemplate'); 
+			Route::any('/scheme-rubric-details-info/{msc_id}', 'CourseMarkingSchemeController@rubricDetailsInfo')->name('teacher.grading-certificate.marking-scheme.scheme-rubric-details-info');    
+			Route::any('/scheme-details-info/{id?}', 'CourseMarkingSchemeController@schemeDetailsInfo')->name('teacher.grading-certificate.marking-scheme.scheme-details-info');     
+    });
 
         Route::prefix('gradebook')->group(function () {
             Route::any('/{id}', 'GradeBookController@index')->name('teacher.gradebook.index');

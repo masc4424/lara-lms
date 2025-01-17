@@ -15,43 +15,34 @@ use DB;
 use DataTables;
 use Log;
 use App\RubricModel;
-
-
 use Illuminate\Http\Request;
 
 class CourseMarkingSchemeController extends Controller
 {
   public function marking_scheme(Request $request, $id)
   {
-    
-      $this->data['scheme'] = MarkingSchemeHeader::where(['client_id' => Auth::User()->client_id, 'is_active' => 'y'])->get();
-      $this->data['row'] = Course::find($id);
-      $this->data['selected_marking_scheme'] = MarkingSchemeCourse::select(
-        'adm_gc_marking_scheme_course.*',
-        'adm_mst_gc_marking_scheme_header.name as scheme_name'
-      )
-      ->join('adm_mst_gc_marking_scheme_header', 'adm_gc_marking_scheme_course.gc_marking_scheme_header_id', '=', 'adm_mst_gc_marking_scheme_header.gc_marking_scheme_header_id')
-      ->where('course_id', $id)
-      ->first();
+    $this->data['scheme'] = MarkingSchemeHeader::where(['client_id' => Auth::User()->client_id, 'is_active' => 'y'])->get();
+    $this->data['row'] = Course::find($id);
+    $this->data['selected_marking_scheme'] = MarkingSchemeCourse::select(
+      'adm_gc_marking_scheme_course.*',
+      'adm_mst_gc_marking_scheme_header.name as scheme_name'
+    )
+    ->join('adm_mst_gc_marking_scheme_header', 'adm_gc_marking_scheme_course.gc_marking_scheme_header_id', '=', 'adm_mst_gc_marking_scheme_header.gc_marking_scheme_header_id')
+    ->where('course_id', $id)
+    ->first();
 
-      if ($this->data['selected_marking_scheme']) {
-        $marking_scheme_data = MarkingScheme::getMarschemeDetails($this->data['selected_marking_scheme']->gc_marking_scheme_header_id);
-        $tran_gc_marking_scheme_id = DB::table('adm_tran_gc_marking_scheme')
-          ->where('gc_marking_scheme_header_id', $this->data['selected_marking_scheme']->gc_marking_scheme_header_id)
-          ->value('tran_gc_marking_scheme_id');
-    
-        $this->data['initial_marking_scheme'] = view(theme_admin.'.course.tabs.course_marking_scheme_ajax', [
-            'marking_scheme' => $marking_scheme_data,
-            'course_id' => $id,
-            'tran_gc_marking_scheme_id' => $tran_gc_marking_scheme_id,
-        ])->render();
-      }
-      $this->data['marking_scheme_count'] = MarkingSchemeHeader::where(['client_id' => Auth::User()->client_id])->count();
-      $this->data['title'] = __('adminstaticword.MarkingScheme');
-      $this->data['custom_js'] = 'course_marking_scheme.js';
-      $this->data['tab_content'] = view(theme_admin.'.course.tabs.course_marking_scheme', $this->data)->render();
-      return view(theme_admin.'.course.form', $this->data);
-    
+    if ($this->data['selected_marking_scheme']) {
+      $marking_scheme_data = MarkingScheme::getMarschemeDetails($this->data['selected_marking_scheme']->gc_marking_scheme_header_id);
+      $this->data['initial_marking_scheme'] = view(theme_admin.'.course.tabs.course_marking_scheme_ajax', [
+          'marking_scheme' => $marking_scheme_data,
+          'course_id' => $id,
+      ])->render();
+    }
+    $this->data['marking_scheme_count'] = MarkingSchemeHeader::where(['client_id' => Auth::User()->client_id])->count();
+    $this->data['title'] = __('adminstaticword.MarkingScheme');
+    $this->data['custom_js'] = 'course_marking_scheme.js';
+    $this->data['tab_content'] = view(theme_admin.'.course.tabs.course_marking_scheme', $this->data)->render();
+    return view(theme_admin.'.course.form', $this->data);
   }
 
   public function getMarkingSchemeByAjax(Request $request) 
@@ -67,18 +58,13 @@ class CourseMarkingSchemeController extends Controller
             'marking_scheme' => $marking_scheme_data,
             'course_id' => $course_id,
         ];
-        
-
         // dd($view_data);
-        
         $html = view(theme_admin.'.course.tabs.course_marking_scheme_ajax', $view_data)->render();
-        
         return response()->json([
             'success' => true,
             'html' => $html
         ]);
-    }
-      
+      } 
       return response()->json([
           'success' => false,
           'message' => 'Invalid request'
@@ -196,59 +182,38 @@ class CourseMarkingSchemeController extends Controller
     return view(theme_admin.'.course.tabs.get_rubric_row_template', $this->data);
   }
 
-  // public function schemeDetailsInfo(Request $request, $msc_id= null){
-  //   try {
-  //     $nevigate_type = $request->nevigate_type;
-  //     $this->data['singleMscDetails'] = MarkingScheme::singleMscDetails($msc_id,$nevigate_type);
-  //     $this->data['rubricDetails'] = RubricModel::where('tran_gc_marking_scheme_id', $this->data['singleMscDetails']->tran_gc_marking_scheme_id)->get();
-  //     // dd($this->data['rubricDetails']);
-  //     //dd($this->data['singleMscDetails']);
-  //     $returnHTML = view(theme_admin.'.marking-scheme.msc_rubrics_side_modal', $this->data)->render();
-  //     return response()->json(array('success' => true, 'html'=>$returnHTML) );
-  //   } catch (\Throwable $e) {    
-  //     \Log::error($e->getMessage());
-  //     return response()->json(['errors' => "Some error occurred!"]);
-  //   }
-  // }
-
   public function schemeDetailsInfo(Request $request, $msc_id = null)
-{
+  {
     try {
-        // Get navigation type from request
         $nevigate_type = $request->nevigate_type;
-
-        // Query to get marking scheme with rubrics
         $singleMscDetails = MarkingScheme::singleMscDetails($msc_id, $nevigate_type);
-
-        // Get all rubrics for this marking scheme
         $rubrics = DB::table('adm_tran_rubric')
-            ->where('tran_gc_marking_scheme_id', $msc_id)
-            ->select(
-                'rubric_id',
-                'name',
-                'description',
-                'points'
-            )
-            ->get();
+          ->where('tran_gc_marking_scheme_id', $msc_id)
+          ->select(
+              'rubric_id',
+              'name',
+              'description',
+              'points'
+          )
+          ->get();
 
-        // Check if rubrics exist
         if ($rubrics->isEmpty()) {
-            $returnHTML = view(theme_admin.'.marking-scheme.msc_rubrics_side_modal', [
-                'singleMscDetails' => $singleMscDetails,
-                'rubrics' => collect([])
-            ])->render();
+          $returnHTML = view(theme_admin.'.marking-scheme.msc_rubrics_side_modal', [
+              'singleMscDetails' => $singleMscDetails,
+              'rubrics' => collect([])
+          ])->render();
         } else {
-            $returnHTML = view(theme_admin.'.marking-scheme.msc_rubrics_side_modal', [
-                'singleMscDetails' => $singleMscDetails,
-                'rubrics' => $rubrics
-            ])->render();
+          $returnHTML = view(theme_admin.'.marking-scheme.msc_rubrics_side_modal', [
+              'singleMscDetails' => $singleMscDetails,
+              'rubrics' => $rubrics
+          ])->render();
         }
 
         return response()->json([
-            'success' => true,
-            'html' => $returnHTML,
-            'marking_scheme' => $singleMscDetails,
-            'rubrics' => $rubrics
+          'success' => true,
+          'html' => $returnHTML,
+          'marking_scheme' => $singleMscDetails,
+          'rubrics' => $rubrics
         ]);
 
     } catch (Exception $e) {
@@ -258,7 +223,5 @@ class CourseMarkingSchemeController extends Controller
             'errors' => "An error occurred while fetching scheme details."
         ], 500);
     }
-}
-
-  
+  }
 }
