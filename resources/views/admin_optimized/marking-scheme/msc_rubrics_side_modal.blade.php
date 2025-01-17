@@ -15,7 +15,7 @@
 <div class="offcanvas-body mx-0 flex-grow-0">
   <p class="fs-tiny">RUBRIC DESCRIPTION</p> 
   @if($rubrics->isEmpty())
-    <div class="alert alert-info"></div>
+    <div></div>
   @else
     <div class="accordion mt-3" id="accordionExample">
         @foreach($rubrics as $rubric)
