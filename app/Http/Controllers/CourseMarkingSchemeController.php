@@ -14,6 +14,8 @@ use App\Models\MarkingSchemeCourse;
 use DB;
 use DataTables;
 use Log;
+use App\RubricModel;
+
 
 use Illuminate\Http\Request;
 
@@ -21,58 +23,7 @@ class CourseMarkingSchemeController extends Controller
 {
   public function marking_scheme(Request $request, $id)
   {
-    if ($request->ajax()) {
-      // $pages = DB::table('adm_trn_course_page as cp')
-      //                 ->join('users as u','u.id','cp.created_by')
-      //                 ->where('cp.client_id', Auth::User()->client_id)
-      //                 ->where('cp.course_id', $id)
-      //                 ->select(['course_page_id', 'course_id', 'title', 'content', 'is_active','publish_on'])
-      //                 ->selectRaw("CONCAT(u.fname, ' ', u.lname) AS created_by");
-      // if($request->sortby){
-      //   if($request->sortby == 'id_desc') {
-      //     $pages = $pages->orderBy('cp.course_page_id', 'desc');
-      //   } else if($request->sortby == 'date_asc') {
-      //     $pages = $pages->orderBy('cp.publish_on', 'asc');
-      //   } else {
-      //     $pages = $pages->orderBy('cp.publish_on', 'desc');
-      //   }
-      // }
-
-      // if($request->input('search.value')){
-      //   $pages = $pages->get();
-      // }
-      // //$pages = $pages->get();
-      // return DataTables::of($pages)
-      //       ->addIndexColumn()
-      //       ->addColumn('publish_on', function($row){
-      //         return date('d-M-Y',strtotime($row->publish_on));
-      //       })
-      //       ->addColumn('action', function($row){
-      //         $btn='';
-      //         if(permissionCheck(['course_page_delete','All Permission'])) {
-      //           $btn = '<div class="d-inline-block">
-      //                   <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
-      //                   <div class="dropdown-menu dropdown-menu-end m-0">
-      //                       <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->course_page_id.'" data-action="'.route('course.page_change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Activate" : "Inactivate").'</a>
-      //                       <div class="dropdown-divider"></div>
-      //                       <a href="'.route('pages.viewpage', ['id' => $row->course_page_id, 'course_id' => $row->course_id]).'" class="dropdown-item">View Page </a>
-      //                       <div class="dropdown-divider"></div>
-      //                       <form class="form-delete" id="form_delete_'.$row->course_page_id.'" data-title="'.$row->title.'" action="'.route("course.delete_page",$row->course_page_id).'" method="post">
-      //                       '.csrf_field().'
-      //                       <button type="submit" class="dropdown-item text-danger">Delete</button>
-      //                       </form>
-      //                   </div>
-      //                   </div>';
-      //         }
-      //         if(permissionCheck(['course_page_edit','All Permission'])) {
-      //           $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route('course.update_page', [$row->course_id,$row->course_page_id]).'" data-title="'.__('adminstaticword.Edit').' '.__('adminstaticword.Page').'"><i class="text-primary ti ti-pencil"></i></a>';
-                
-      //         }
-      //         return $btn;
-      //       })
-      //       ->rawColumns(['publish_on','action'])
-      //       ->make(true);
-    } else {
+    
       $this->data['scheme'] = MarkingSchemeHeader::where(['client_id' => Auth::User()->client_id, 'is_active' => 'y'])->get();
       $this->data['row'] = Course::find($id);
       $this->data['selected_marking_scheme'] = MarkingSchemeCourse::select(
@@ -85,10 +36,14 @@ class CourseMarkingSchemeController extends Controller
 
       if ($this->data['selected_marking_scheme']) {
         $marking_scheme_data = MarkingScheme::getMarschemeDetails($this->data['selected_marking_scheme']->gc_marking_scheme_header_id);
+        $tran_gc_marking_scheme_id = DB::table('adm_tran_gc_marking_scheme')
+          ->where('gc_marking_scheme_header_id', $this->data['selected_marking_scheme']->gc_marking_scheme_header_id)
+          ->value('tran_gc_marking_scheme_id');
+    
         $this->data['initial_marking_scheme'] = view(theme_admin.'.course.tabs.course_marking_scheme_ajax', [
             'marking_scheme' => $marking_scheme_data,
             'course_id' => $id,
-            'tran_gc_marking_scheme_id' => $this->data['selected_marking_scheme']->gc_marking_scheme_header_id,
+            'tran_gc_marking_scheme_id' => $tran_gc_marking_scheme_id,
         ])->render();
       }
       $this->data['marking_scheme_count'] = MarkingSchemeHeader::where(['client_id' => Auth::User()->client_id])->count();
@@ -96,7 +51,7 @@ class CourseMarkingSchemeController extends Controller
       $this->data['custom_js'] = 'course_marking_scheme.js';
       $this->data['tab_content'] = view(theme_admin.'.course.tabs.course_marking_scheme', $this->data)->render();
       return view(theme_admin.'.course.form', $this->data);
-    }
+    
   }
 
   public function getMarkingSchemeByAjax(Request $request) 
@@ -240,4 +195,70 @@ class CourseMarkingSchemeController extends Controller
     $this->data['id'] = $id;
     return view(theme_admin.'.course.tabs.get_rubric_row_template', $this->data);
   }
+
+  // public function schemeDetailsInfo(Request $request, $msc_id= null){
+  //   try {
+  //     $nevigate_type = $request->nevigate_type;
+  //     $this->data['singleMscDetails'] = MarkingScheme::singleMscDetails($msc_id,$nevigate_type);
+  //     $this->data['rubricDetails'] = RubricModel::where('tran_gc_marking_scheme_id', $this->data['singleMscDetails']->tran_gc_marking_scheme_id)->get();
+  //     // dd($this->data['rubricDetails']);
+  //     //dd($this->data['singleMscDetails']);
+  //     $returnHTML = view(theme_admin.'.marking-scheme.msc_rubrics_side_modal', $this->data)->render();
+  //     return response()->json(array('success' => true, 'html'=>$returnHTML) );
+  //   } catch (\Throwable $e) {    
+  //     \Log::error($e->getMessage());
+  //     return response()->json(['errors' => "Some error occurred!"]);
+  //   }
+  // }
+
+  public function schemeDetailsInfo(Request $request, $msc_id = null)
+{
+    try {
+        // Get navigation type from request
+        $nevigate_type = $request->nevigate_type;
+
+        // Query to get marking scheme with rubrics
+        $singleMscDetails = MarkingScheme::singleMscDetails($msc_id, $nevigate_type);
+
+        // Get all rubrics for this marking scheme
+        $rubrics = DB::table('adm_tran_rubric')
+            ->where('tran_gc_marking_scheme_id', $msc_id)
+            ->select(
+                'rubric_id',
+                'name',
+                'description',
+                'points'
+            )
+            ->get();
+
+        // Check if rubrics exist
+        if ($rubrics->isEmpty()) {
+            $returnHTML = view(theme_admin.'.marking-scheme.msc_rubrics_side_modal', [
+                'singleMscDetails' => $singleMscDetails,
+                'rubrics' => collect([])
+            ])->render();
+        } else {
+            $returnHTML = view(theme_admin.'.marking-scheme.msc_rubrics_side_modal', [
+                'singleMscDetails' => $singleMscDetails,
+                'rubrics' => $rubrics
+            ])->render();
+        }
+
+        return response()->json([
+            'success' => true,
+            'html' => $returnHTML,
+            'marking_scheme' => $singleMscDetails,
+            'rubrics' => $rubrics
+        ]);
+
+    } catch (Exception $e) {
+        \Log::error('SchemeDetailsInfo Error: ' . $e->getMessage());
+        return response()->json([
+            'success' => false,
+            'errors' => "An error occurred while fetching scheme details."
+        ], 500);
+    }
+}
+
+  
 }
