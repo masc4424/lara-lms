@@ -29,7 +29,7 @@
             <th>{{ __('adminstaticword.Student') }} {{ __('adminstaticword.Name') }}</th>
             <th>{{ __('adminstaticword.Email') }}</th>
             <th>Unique id</th>
-            <!-- <th class="text-center">{{ __('adminstaticword.Action') }}</th> -->
+            <th class="text-center">{{ __('adminstaticword.Action') }}</th>
           </tr>
         </thead>
       </table>

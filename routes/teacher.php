@@ -99,6 +99,10 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 	        Route::any('/{id}/section/{sid}','CourseController@section_student')->name('teacher.course.section_student');
 	    });
 
+			Route::any('/{id}','CourseProgressController@index')->name('teacher.course.progress');
+      Route::any('/{id}/view_question','CourseProgressController@view_question')->name('teacher.course.view_question');
+
+
 
 		Route::prefix('pages')->group(function (){
 				Route::any('/{id}','CourseController@page')->name('teacher.course.page')->where('id', '[0-9]+');
