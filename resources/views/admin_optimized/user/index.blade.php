@@ -81,7 +81,7 @@
       <h2 class="accordion-header" id="headingTwo">
         <button
           type="button"
-          class="accordion-button collapsed"
+          class="accordion-button"
           data-bs-toggle="collapse"
           data-bs-target="#accordionTwo"
           aria-expanded="true"
@@ -91,7 +91,7 @@
       </h2>
       <div
         id="accordionTwo"
-        class="accordion-collapse collapse"
+        class="accordion-collapse"
         aria-labelledby="headingTwo"
         data-bs-parent="#accordionExample">
         <div class="accordion-body">
@@ -108,6 +108,9 @@
             </div>
             <div class="col-md-3 mb-4">
               <input type="text" name="email" id="email" value="" placeholder="{{ __('adminstaticword.Email') }}" class="form-control">
+            </div>
+            <div class="col-md-3 mb-4">
+              <input type="text" name="full_name" id="full_name" value="" placeholder="Full Name" class="form-control">
             </div>
             @if(($is_student))
             <div class="col-md-3 mb-2">
