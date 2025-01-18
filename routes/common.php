@@ -541,6 +541,8 @@ use App\Course;
         
         Route::any('/getMarkingSchemeRubrics/{msc_id}','AjaxController@getMarkingSchemeRubrics')->name('ajax.getMarkingSchemeRubrics');
 
+        Route::any('/course-schemes/{cid}/{msh_id}','AjaxController@getCourseSchemes')->name('ajax.getCourseSchemes');
+
     
 
 

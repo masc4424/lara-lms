@@ -25,8 +25,16 @@
                                 <span class="switch-label"></span>
                             </label>
                             <p class="m-0 me-2">Show Percentage</p> |
+                            
                             <a data-bs-toggle="offcanvas" data-bs-target="#offcanvasEnd" aria-controls="offcanvasEnd" class="text-primary"><i class="ti ti-scale"></i> Schemes
                             <i class="ti ti-chevron-right"></i></a>
+
+
+
+                            {{--<a href="javascript:void(0);" data-action="{{route('ajax.getCourseSchemes', ['cid' => $id, 'msh_id' => $msh_id])}}" class="text-primary side_modal_open"><i class="ti ti-scale"></i> Schemes
+                            <i class="ti ti-chevron-right"></i></i></a>--}}
+
+
                         </div>
                         
                     </div>

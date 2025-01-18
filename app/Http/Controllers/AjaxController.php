@@ -48,6 +48,7 @@ use App\MstCourse;
 use App\Models\MarkingSchemeCourse;
 use App\Models\MarkingSchemeHeader;
 use App\Models\MarkingScheme;
+use App\Models\ResultFormateMarksDivision;
 
 use App\Helpers\ImageHelper;
 
@@ -2116,6 +2117,22 @@ class AjaxController extends Controller
             return response()->json(['errors' => "Some error occurred!"]);
         }
     }
+
+    public function getCourseSchemes(Request $request, $cid = null, $msh_id= null){
+    try {
+        
+        $this->data['marking_schemes'] = MarkingSchemeHeader::getMarkingScheme($msh_id);
+        $this->data['grading_schemes'] = ResultFormateMarksDivision::where('client_id',Auth::User()->client_id)->where('course_id',$cid);
+
+        $returnHTML = view(theme_admin.'.marking-scheme.msc_rubrics_side_modal', $this->data)->render();
+        
+        return response()->json(array('success' => true, 'html'=>$returnHTML) );
+        } catch (\Throwable $e) {
+            dd($e);    
+            return response()->json(['errors' => "Some error occurred!"]);
+        }
+    }
+    
     
 } 
 

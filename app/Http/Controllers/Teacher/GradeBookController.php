@@ -55,7 +55,7 @@ class GradeBookController extends Controller
         
         $this->data['header_data'] = DB::select('call active_course_grade_book_info('.$id.')');
 
-        $grade_student_data = DB::select('call active_course_indi_grade_book_info('.$id.')');
+        $grade_student_data = DB::select('call active_course_indi_grade_book_info('.$id.',0)');
         $groupedData = array();
         if(isset($grade_student_data) && !empty($grade_student_data)){
             $dataCollection = collect($grade_student_data);
@@ -120,14 +120,14 @@ class GradeBookController extends Controller
         if(isset($request->percent)){
             $this->data['percent'] = $request->percent;
         } 
-        
+
         $this->data['msh_details'] = MarkingSchemeHeader::join('adm_gc_marking_scheme_course as msc','msc.gc_marking_scheme_header_id','adm_mst_gc_marking_scheme_header.gc_marking_scheme_header_id')->where('msc.course_id', $cid)->first();
         //dd($this->data['msh_details']);
         $this->data['header_data'] = DB::select('call active_course_grade_book_info('.$cid.')');
 
-        $grade_student_data = DB::select('call active_course_indi_grade_book_info('.$cid.')');
+        //$grade_student_data = DB::select('call active_course_indi_grade_book_info('.$cid.')');
 
-        $grade_student_data = DB::select('call active_course_indi_grade_book_info('.$cid.')');
+        $grade_student_data = DB::select('call active_course_indi_grade_book_info('.$cid.',0)');
         $groupedData = array();
         if(isset($grade_student_data) && !empty($grade_student_data)){
             $dataCollection = collect($grade_student_data);
@@ -172,6 +172,8 @@ class GradeBookController extends Controller
             $course_id = $request->course_id;
             $gc_marking_scheme_header_id = $request->gc_marking_scheme_header_id;
             $apply_grades_automatically = $request->apply_grades_automatically;
+
+            $client_id = Auth::user()->client_id; $user_id = Auth::user()->id;
             //dd($custom_score);
             if(isset($apply_grades_automatically) && $apply_grades_automatically != null){
                 if($apply_grades_automatically == 'on'){
@@ -197,7 +199,9 @@ class GradeBookController extends Controller
                         $gd_data_set['tran_gc_marking_scheme_id'] = $key1;
                         $gd_data_set['get_score'] = $get_score;
                         $gd_data_set['course_id'] = $course_id;
-                        $gd_data_set['data_origin'] = $data_origin;                        
+                        $gd_data_set['data_origin'] = $data_origin;
+                        $gd_data_set['client_id'] = $client_id;   
+                        $gd_data_set['created_by'] = $user_id;             
 
                         $checkBuplicate = IndGradeBook::where(['student_id' => $student_id, 'tran_gc_marking_scheme_id' => $key1, 'course_id' => $course_id])->exists();
                         if($checkBuplicate){ // update
@@ -222,6 +226,8 @@ class GradeBookController extends Controller
                             $grade_data['name'] = $val[0];
                             $grade_data['course_id'] = $course_id;
                             $grade_data['data_origin'] = $data_origin;
+                            $grade_data['client_id'] = $client_id;
+                            $grade_data['created_by'] = $user_id;     
 
                             $checkBuplicateGrade = ActiveCourseStudentGrade::where(['student_id' => $student_id, 'gc_marking_scheme_header_id' => $key2, 'course_id' => $course_id])->exists();
                             if($checkBuplicateGrade){ // update
