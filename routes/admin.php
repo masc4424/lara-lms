@@ -1157,8 +1157,10 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
                 Route::post('/ajax/get-marking-scheme', 'CourseMarkingSchemeController@getMarkingSchemeByAjax')->name('ajax.getMarkingSchemeByAjax');
                 Route::any('/active-course/save-marking-scheme', 'CourseMarkingSchemeController@saveMarkingScheme')->name('course.save_marking_scheme');
 
-                Route::any('/create_rubric/{id}','CourseMarkingSchemeController@create_rubric')->name('course.create_rubric');
+                Route::any('/create_rubric/{id}/{tran_gc_marking_scheme_id}', 'CourseMarkingSchemeController@create_rubric')->name('course.create_rubric');
                 Route::any('/getRubricRowTemplate/{id}','CourseMarkingSchemeController@getRubricRowTemplate')->name('course.getRubricRowTemplate');
+
+                Route::any('/scheme-rubric-details-info/{msc_id}', 'CourseMarkingSchemeController@schemeDetailsInfo')->name('grading-certificate.marking-scheme.scheme-rubric-details-info');
 
 
 

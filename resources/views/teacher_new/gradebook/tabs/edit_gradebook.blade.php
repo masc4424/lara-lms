@@ -1,3 +1,4 @@
+
 <div class="row g-2 mb-2">
     <div class="col-12">
 
@@ -16,7 +17,7 @@
                     <div class="d-flex mt-2">
                         <div class="d-flex justify-content-between gap-2">
                             <label class="switch switch-primary switch-sm me-0">
-                                <input type="checkbox" class="switch-input">
+                                <input type="checkbox" class="switch-input" id="gd_is_percentage" data-url="{{route('teacher.gradebook.edit', ['cid' => $id, 'msh_id' => $msh_id])}}" {{ isset($percent) && $percent == "yes" ? 'checked' : '' }} >
                                 <span class="switch-toggle-slider">
                                     <span class="switch-on"></span>
                                     <span class="switch-off"></span>
@@ -24,8 +25,16 @@
                                 <span class="switch-label"></span>
                             </label>
                             <p class="m-0 me-2">Show Percentage</p> |
+                            
                             <a data-bs-toggle="offcanvas" data-bs-target="#offcanvasEnd" aria-controls="offcanvasEnd" class="text-primary"><i class="ti ti-scale"></i> Schemes
                             <i class="ti ti-chevron-right"></i></a>
+
+
+
+                            {{--<a href="javascript:void(0);" data-action="{{route('ajax.getCourseSchemes', ['cid' => $id, 'msh_id' => $msh_id])}}" class="text-primary side_modal_open"><i class="ti ti-scale"></i> Schemes
+                            <i class="ti ti-chevron-right"></i></i></a>--}}
+
+
                         </div>
                         
                     </div>
@@ -245,50 +254,106 @@
                 </div>
         </div>
 
-        
-
-
         <div class="d-flex justify-content-between">
             <div>
-                <h5>Student List</h5>
+                <h5 class="mt-2">Students</h5>
+            </div>
+            <div>
+                <label class="switch switch-primary switch-sm me-0 mt-2"></label>                
+            </div>
+            <div>
+
+                <div class="btn-group">
+                      <button type="button" class="btn btn-label-primary"><i class="ti ti-file-export me-sm-1"></i> 
+                        <span class="d-none d-sm-inline-block">Export</span></button>
+                      <button
+                        type="button"
+                        class="btn btn-label-primary dropdown-toggle dropdown-toggle-split"
+                        data-bs-toggle="dropdown"
+                        aria-expanded="false">
+                      </button>
+                      <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="javascript:void(0);"><span><i class="ti ti-printer me-1"></i>Print</span></a></li>
+                        <li><a class="dropdown-item" href="javascript:void(0);"><span><i class="ti ti-file-text me-1"></i>Csv</span></a></li>
+                        <li><a class="dropdown-item" href="javascript:void(0);"><span><i class="ti ti-file-spreadsheet me-1"></i>Excel</span></a></li>
+                        <li>
+                          <hr class="dropdown-divider" />
+                        </li>
+                        <li><a class="dropdown-item" href="javascript:void(0);"><span><i class="ti ti-file-spreadsheet me-1"></i>Excel</span></a></li>
+                      </ul>
+                    </div>
+
+
+            </div>
+        </div>
+
+        
+<!-- DataTable Card -->
+        <div id="dataTableCard" class="card mt-3 p-2">
+            <form id="validation-form" method="post" action="{{route('teacher.gradebook.updatebook',$id)}}" enctype="multipart/form-data">
+        {{ csrf_field() }} 
+        <input type="hidden" name="course_id" value="{{$id}}">
+        <input type="hidden" name="gc_marking_scheme_header_id" value="{{$msh_id}}">
+        <div class="d-flex justify-content-between">
+            <div>
+                <h5></h5>
             </div>
             <div>
                 <label class="switch switch-primary switch-sm me-0 mt-2">
-                                <input type="checkbox" class="switch-input">
-                                <span class="switch-toggle-slider">
-                                    <span class="switch-on"></span>
-                                    <span class="switch-off"></span>
-                                </span>
-                                <p class="switch-label">Apply grades automatically</p>
-                            </label>
+                  <input type="checkbox" class="switch-input" name="apply_grades_automatically" {{ $msh_details->grading_process == "i" ? 'disabled ' . ' checked' : '' }}>
+                  <span class="switch-toggle-slider">
+                      <span class="switch-on"></span>
+                      <span class="switch-off"></span>
+                  </span>
+                  <p class="switch-label">Apply grades automatically</p>
+              </label>
+              
                 
             </div>
             <div>
                 <a href="" class="btn btn-label-primary waves-effect">Cancel</a>
-                <button id="get_students" class="btn btn-primary waves-effect waves-light text-white m-1">Save</button>
+                <button type="submit" id="get_students" class="btn btn-primary waves-effect waves-light text-white m-1">Save</button>
             </div>
         </div>
 
 
-        <!-- DataTable Card -->
-        <div id="dataTableCard" class="card mt-3">
-            <div class="card-datatable-list table-responsive" data-ajax-url="{{route('teacher.gradebook.edit1',$id)}}" data-page="{{__('adminstaticword.Marksheet')}}">
-                <table id="studentTable" class="datatables-ajax-list table">
+        
+            <div class="card-datatable-list table-responsive" data-page="{{__('adminstaticword.Marksheet')}}">
+                <table id="studentTable" class="table border datatables-basic">
                     <thead>
                         <tr>
-                            <th>Student Name</th>
-                            <th>Physics quiz</th>
-                            <th>Numericals</th>
-                            <th>Mid Term Examiantion</th>
-                            <th>Biology quiz</th>
-                            <th class="w-60">Viva <i class="ti ti-info-circle"</th>
-                            <th class="w-50">Lab Practicals <a data-bs-toggle="offcanvas" data-bs-target="#offcanvasEnd1" aria-controls="offcanvasEnd1" class="text-primary"><i class="ti ti-info-circle text-muted"></i></a></th>
-                            <th>Total Percentage</th>
-                            <th>Grade</th>
+                            
+                          @if(isset($header_data) && !empty($header_data))
+                          @foreach ($header_data as $header)
+                            
+                          @if($msh_details->is_show_in_details == 'y')
+                            <th>{{$header->hader_name != null ? $header->hader_name : $header->mc_hader_name }}
+                              @if($header->nevigate_type == "c") 
+                              <a href="javascript:void(0);" data-action="{{route('ajax.getMarkingSchemeRubrics', $header->tran_gc_marking_scheme_id)}}" class="text-primary side_modal_open"><i class="ti ti-info-circle text-muted"></i></a>
+                              @endif 
+                            </th>
+                          @else
+                          <th>{{ $header->mc_hader_name }}</th>
+                          @endif
+                          @endforeach
+                          @endif
+
                         </tr>
                     </thead>
                     <tbody>
+
+                      @if(isset($gd_student_list) && !empty($gd_student_list))
+                        @foreach ($gd_student_list as $students)
                         <tr>
+                          
+                          @foreach ($students as $value)
+
+                            @if ($value->nevigate_type == 'stu')
+                            @php  
+                            $studen_info = explode('|', $value->igd_get_score); 
+                            
+                            @endphp
+
                             <td class="d-flex align-items-center">
                                 <img 
                                 src="{{ asset('images/default/user.png') }}" 
@@ -296,115 +361,74 @@
                                 class="rounded-circle me-3" 
                                 style="width: 20px; height: 20px; object-fit: cover;">
                                 <div>
-                                <div>Theresa Webb</div>
-                                <small class="text-muted">KHD7S6</small>
+                                <div>{{$studen_info[0]}}</div>
+                                <small class="text-muted">{{$studen_info[1]}}</small>
                                 </div>
                             </td>
-                            <td>24/80</td>
-                            <td>24/80</td>
-                            <td>24/80</td>
-                            <td>24/70</td>
+
+                            @elseif($value->nevigate_type == 'c')
                             <td>
-                                <div class="input-group">
-                                    <input type="text" class="form-control" value="4" />
-                                    <span class="input-group-text">/7</span>
-                                </div>
+                              <div class="input-group" style="width: 118px;">
+                                  <input type="text" name="custom_score[{{$value->user_id}}][{{$value->tran_gc_marking_scheme_id}}][]" class="form-control" value="{{$value->igd_get_score}}" placeholder="0"/>
+                                  <span class="input-group-text">/{{$value->weightage}}</span>                                  
+
+                              </div>
                             </td>
+
+                            @elseif($value->nevigate_type == 'gre')
+
                             <td>
-                                <div class="input-group">
-                                    <input type="text" class="form-control" value="4" />
-                                    <span class="input-group-text">/5</span>
-                                </div>
+                              <select id="select2Basic" name="grade[{{$value->user_id}}][{{$value->gc_marking_scheme_header_id}}][]" class="select2 form-select" style="width: 118px;" {{ $msh_details->grading_process == "i" ? 'disabled' : '' }}> 
+                                @if(isset($get_course_grade) && !empty($get_course_grade)) 
+                                  <option value="">Grade</option>          
+                                  @foreach($get_course_grade as $cg)
+                                      <option value="{{$cg->name}}" {{ $cg->name ==  $value->igd_get_score ? "selected" : '' }}>{{$cg->name}}</option>
+                                  @endforeach
+                                @endif
+                              </select>
                             </td>
-                            <td>24</td>
+
+                            @else
+
+
+
                             <td>
-                                <select id="select2Basic" class="select2 form-select">
-                                    <option value="">Choose</option>
-                                    <option value="1">O</option>
-                                    <option value="2">A+</option>
-                                    <option value="3">A</option>
-                                    <option value="4">B</option>
-                                    <option value="5">B+</option>
-                                </select>
+                              
+                              @if($value->nevigate_type == "tot")
+                              {{ $value->igd_get_score != null ? $value->igd_get_score : "--" }}
+
+                              @elseif($value->nevigate_type == "gre")
+                              {{ $value->igd_get_score != null ? $value->igd_get_score : "--" }}
+                            
+                              @else
+
+                                @if(isset($percent) && $percent == 'yes')                               
+
+                                  {{ $value->igd_get_score != null ? ($value->igd_get_score*100)/$value->weightage .'%' : "--" }}
+
+                                @else
+                                  {{ $value->igd_get_score != null ? $value->igd_get_score.'/'.$value->weightage : "--" }}
+                                @endif
+
+                              @endif
+
                             </td>
+
+
+                            @endif
+
+                          @endforeach
+
                         </tr>
-                        <tr>
-                            <td class="d-flex align-items-center">
-                                <img 
-                                src="{{ asset('images/default/user.png') }}" 
-                                alt="Theresa Webb" 
-                                class="rounded-circle me-3" 
-                                style="width: 20px; height: 20px; object-fit: cover;">
-                                <div>
-                                <div>Theresa Webb</div>
-                                <small class="text-muted">KHD7S6</small>
-                                </div>
-                            </td>
-                            <td>24/80</td>
-                            <td>24/80</td>
-                            <td>24/80</td>
-                            <td>24/70</td>
-                            <td>
-                                <div class="input-group">
-                                    <input type="text" class="form-control" value="4" />
-                                    <span class="input-group-text">/7</span>
-                                </div>
-                            </td>
-                            <td>
-                                <div class="input-group">
-                                    <input type="text" class="form-control" value="0" />
-                                    <span class="input-group-text">/5</span>
-                                </div>
-                            </td>
-                            <td>24</td>
-                            <td>
-                                A+
-                            </td>
-                        </tr>
-                        <tr>
-                            <td class="d-flex align-items-center">
-                                <img 
-                                src="{{ asset('images/default/user.png') }}" 
-                                alt="Theresa Webb" 
-                                class="rounded-circle me-3" 
-                                style="width: 20px; height: 20px; object-fit: cover;">
-                                <div>
-                                <div>Theresa Webb</div>
-                                <small class="text-muted">KHD7S6</small>
-                                </div>
-                            </td>
-                            <td>24/80</td>
-                            <td>24/80</td>
-                            <td>24/80</td>
-                            <td>24/70</td>
-                            <td>
-                                <div class="input-group">
-                                    <input type="text" class="form-control" value="4" />
-                                    <span class="input-group-text">/7</span>
-                                </div>
-                            </td>
-                            <td>
-                                <div class="input-group">
-                                    <input type="text" class="form-control" value="2" />
-                                    <span class="input-group-text">/5</span>
-                                </div>
-                            </td>
-                            <td>24</td>
-                            <td>
-                                <select id="select2Basic" class="select2 form-select">
-                                    <option value="">Choose</option>
-                                    <option value="1">O</option>
-                                    <option value="2">A+</option>
-                                    <option value="3">A</option>
-                                    <option value="4">B</option>
-                                    <option value="5">B+</option>
-                                </select>
-                            </td>
-                        </tr>
+                        @endforeach
+                        @endif
+                      
                     </tbody>
                 </table>
 
-                <div class="offcanvas offcanvas-end w-50" tabindex="-1" id="offcanvasEnd1" aria-labelledby="offcanvasEndLabel1" aria-modal="true" role="dialog">
+                
+                
+                {{--<div class="offcanvas offcanvas-end w-50" tabindex="-1" id="offcanvasEnd1" aria-labelledby="offcanvasEndLabel1" aria-modal="true" role="dialog">
                     <div class="offcanvas-header">
                         <h5 id="offcanvasEndLabel" class="offcanvas-title"><i class="ti ti-ti ti-settings"></i>Lab Practicals</h5>
                         <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
@@ -598,8 +622,12 @@
                               </div>
                         </div>
                     </div>
-                </div>
+                </div>--}}
+
+
             </div>
+        </form>
+
         </div>
     </div>
 </div>

@@ -407,6 +407,64 @@ FROM
 		DB::statement("update  adm_tran_examination  set result_process_status = 'c' WHERE  examination_id ='".$examination_id."'");
 
 		//DB::statement("update  adm_tran_examination  set result_process_status = 'c' WHERE  examination_id ='".$examination_id."'");	
+
+		DB::statement("DELETE
+							    igb.*
+							FROM
+							    adm_tran_ind_grade_book AS igb
+							JOIN(
+							    SELECT
+							        rd.`examination_id`,
+							        aes.student_id,
+							        ec.integrated_course_id,
+							        ec.total_marks,
+							        SUM(rd.weightage) AS get_score,
+							        ec.client_id,
+							        ec.client_id AS created_by
+							    FROM
+							        `adm_tran_result_details` AS rd
+							    JOIN adm_mst_examination_configuration AS ec
+							    ON
+							        ec.examination_configuration_id = rd.exam_configuration_id
+							    JOIN adm_tran_assign_exam_student AS aes
+							    ON
+							        aes.assign_exam_student_id = rd.assign_exam_student_id
+							    WHERE
+							        rd.examination_id = $examination_id
+							    GROUP BY
+							        rd.assign_exam_student_id
+							) AS t1
+							ON
+							    t1.examination_id = igb.examination_id AND t1.student_id = igb.student_id AND t1.integrated_course_id = igb.course_id;
+							INSERT INTO `adm_tran_ind_grade_book`(
+							    `examination_id`,
+							    `student_id`,
+							    `course_id`,
+							    `total_marks`,
+							    `get_score`,
+							    `client_id`,
+							    `created_by`
+							)
+							SELECT
+							    rd.`examination_id`,
+							    aes.student_id,
+							    ec.integrated_course_id,
+							    ec.total_marks,
+							    SUM(rd.weightage) AS get_score,
+							    ec.client_id,
+							    ec.client_id
+							FROM
+							    `adm_tran_result_details` AS rd
+							JOIN adm_mst_examination_configuration AS ec
+							ON
+							    ec.examination_configuration_id = rd.exam_configuration_id
+							JOIN adm_tran_assign_exam_student AS aes
+							ON
+							    aes.assign_exam_student_id = rd.assign_exam_student_id
+							WHERE
+							    rd.examination_id = $examination_id
+							GROUP BY
+							    rd.assign_exam_student_id");
 	}
 
 
@@ -591,7 +649,66 @@ FROM
 
 		DB::statement("update  adm_tran_examination  set result_process_status = 'c' WHERE  examination_id ='".$examination_id."'");
 
-		//DB::statement("update  adm_tran_examination  set result_process_status = 'c' WHERE  examination_id ='".$examination_id."'");	
+		//DB::statement("update  adm_tran_examination  set result_process_status = 'c' WHERE  examination_id ='".$examination_id."'");
+
+		DB::statement("DELETE
+							    igb.*
+							FROM
+							    adm_tran_ind_grade_book AS igb
+							JOIN(
+							    SELECT
+							        rd.`examination_id`,
+							        aes.student_id,
+							        ec.integrated_course_id,
+							        ec.total_marks,
+							        SUM(rd.weightage) AS get_score,
+							        ec.client_id,
+							        ec.client_id AS created_by
+							    FROM
+							        `adm_tran_result_details` AS rd
+							    JOIN adm_mst_examination_configuration AS ec
+							    ON
+							        ec.examination_configuration_id = rd.exam_configuration_id
+							    JOIN adm_tran_assign_exam_student AS aes
+							    ON
+							        aes.assign_exam_student_id = rd.assign_exam_student_id
+							    WHERE
+							        rd.examination_id = $examination_id
+							    GROUP BY
+							        rd.assign_exam_student_id
+							) AS t1
+							ON
+							    t1.examination_id = igb.examination_id AND t1.student_id = igb.student_id AND t1.integrated_course_id = igb.course_id;
+							INSERT INTO `adm_tran_ind_grade_book`(
+							    `examination_id`,
+							    `student_id`,
+							    `course_id`,
+							    `total_marks`,
+							    `get_score`,
+							    `client_id`,
+							    `created_by`
+							)
+							SELECT
+							    rd.`examination_id`,
+							    aes.student_id,
+							    ec.integrated_course_id,
+							    ec.total_marks,
+							    SUM(rd.weightage) AS get_score,
+							    ec.client_id,
+							    ec.client_id
+							FROM
+							    `adm_tran_result_details` AS rd
+							JOIN adm_mst_examination_configuration AS ec
+							ON
+							    ec.examination_configuration_id = rd.exam_configuration_id
+							JOIN adm_tran_assign_exam_student AS aes
+							ON
+							    aes.assign_exam_student_id = rd.assign_exam_student_id
+							WHERE
+							    rd.examination_id = $examination_id
+							GROUP BY
+							    rd.assign_exam_student_id");
+		
 	}
 
 

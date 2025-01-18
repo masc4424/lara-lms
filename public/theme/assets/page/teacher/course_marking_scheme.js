@@ -192,7 +192,55 @@ $(function () {
   $('#rubric_' + rowId).fadeOut(500, function() {
     $(this).remove();
   });
+
 });
+
+
+ // Side Modal //
+  $(document).on('click', '.side_modal_open', function() {
+    //var title = $(this).data('title'),
+    var ajaxFormUrl = $(this).data('action');
+    $.ajax({
+      headers: {
+      'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+      },
+      type:"get",
+      url: ajaxFormUrl,
+      dataType : "json",
+      beforeSend:function(){         
+        $('.side_modal[data-id="common_sideModal"]').offcanvas('show');
+      },
+      success:function(data){
+        if(data.error) {
+          toastr.error(data.error);
+          $('.side_modal[data-id="common_sideModal"]').offcanvas('hide');
+        } else {
+          $('.side_modal[data-id="common_sideModal"] .side_modal_body').html(data.html);
+          $('.side_modal[data-id="common_sideModal"]').offcanvas('show');          
+        }
+      },
+      error: function(XMLHttpRequest, textStatus, errorThrown) {
+        toastr.error("Something went wrong! Please try again");
+      }
+    });   
+  })
+
+
+  $('#gd_is_percentage').on('click', function(e){
+    var is_percentage = $(this).val();
+    var url = $(this).data('url');
+    console.log(is_percentage);
+    var is_percentage = $(this).is(':checked') ? 1 : 0;
+    var url = $(this).data('url');
+    console.log(url);
+
+    if (is_percentage) {
+        window.location.href = url+'?percent=yes';
+    } else {
+        window.location.href = url+'?percent=no';
+    }
+
+  });
 
 
 

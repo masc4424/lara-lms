@@ -99,6 +99,13 @@
         </li>
      {{--   @endif  !--}}
 
+
+      <li class="nav-item">
+        <a href="{{route('teacher.gradebook.index',$row->id)}}" class="nav-link {{ Nav::isResource('course-mgt/grading-scheme') }}" role="tab">
+        {{__('adminstaticword.Grading_Scheme')}}
+        </a>
+      </li>
+
       <li class="nav-item">
         <a href="{{route('teacher.course.page',$row->id)}}" class="nav-link {{ Nav::isResource('teacher/course-mgt/pages') }}" role="tab">
           {{__('adminstaticword.Pages')}}

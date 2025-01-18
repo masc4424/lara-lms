@@ -99,6 +99,10 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 	        Route::any('/{id}/section/{sid}','CourseController@section_student')->name('teacher.course.section_student');
 	    });
 
+			Route::any('/{id}','CourseProgressController@index')->name('teacher.course.progress');
+      Route::any('/{id}/view_question','CourseProgressController@view_question')->name('teacher.course.view_question');
+
+
 
 		Route::prefix('pages')->group(function (){
 				Route::any('/{id}','CourseController@page')->name('teacher.course.page')->where('id', '[0-9]+');
@@ -121,23 +125,18 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 
 
 		Route::prefix('evaluation_marking_scheme')->group(function (){
-                Route::any('/{id}','CourseMarkingSchemeController@evaluation_marking')->name('teacher.course.evaluation_marking');
-
-                Route::any('/create_rubric/{id}','CourseMarkingSchemeController@create_rubric')->name('teacher.course.create_rubric');
-
-
-                Route::any('/getRubricRowTemplate/{id}','CourseMarkingSchemeController@getRubricRowTemplate')->name('teacher.course.getRubricRowTemplate');
-
-
-
-                
-                
-        });
+			Route::any('/{id}','CourseMarkingSchemeController@evaluation_marking')->name('teacher.course.evaluation_marking');
+			Route::any('/create-rubric/{id}/{tran_gc_marking_scheme_id}','CourseMarkingSchemeController@create_rubric')->name('teacher.course.create_rubric');
+			Route::any('/getRubricRowTemplate/{id}','CourseMarkingSchemeController@getRubricRowTemplate')->name('teacher.course.getRubricRowTemplate'); 
+			Route::any('/scheme-rubric-details-info/{msc_id}', 'CourseMarkingSchemeController@rubricDetailsInfo')->name('teacher.grading-certificate.marking-scheme.scheme-rubric-details-info');    
+			Route::any('/scheme-details-info/{id?}', 'CourseMarkingSchemeController@schemeDetailsInfo')->name('teacher.grading-certificate.marking-scheme.scheme-details-info');     
+    });
 
         Route::prefix('gradebook')->group(function () {
             Route::any('/{id}', 'GradeBookController@index')->name('teacher.gradebook.index');
-            Route::any('/edit/{id}', 'GradeBookController@edit_gradebook')->name('teacher.gradebook.edit');
-            Route::any('/edit1/{id}', 'GradeBookController@edit_gradebook_1')->name('teacher.gradebook.edit1');
+            //Route::any('/edit/{id}', 'GradeBookController@edit_gradebook')->name('teacher.gradebook.edit');
+            Route::any('/edit/{cid}/{msh_id}', 'GradeBookController@edit_gradebook')->name('teacher.gradebook.edit');
+            Route::any('/updatebook/{id}', 'GradeBookController@updatebook')->name('teacher.gradebook.updatebook');
         });
 
         Route::prefix('marksheet')->group(function () {

@@ -31,6 +31,49 @@ $(function () {
     }   
   })
 
+  $(document).on('submit', '#rubric-form', function(e) {
+    e.preventDefault();
+  
+    let form = $(this);
+  
+    $.ajax({
+      url: form.attr('action'),
+      method: form.attr('method'),
+      data: form.serialize(),
+      success: function(response) {
+        if (response.success) {
+          Swal.fire({
+            title: 'Success',
+            text: response.message,
+            icon: 'success',
+            confirmButtonText: 'OK'
+          }).then((result) => {
+            if (result.isConfirmed) {
+              window.location = response.redirect_url;
+            }
+          });
+        } else {
+          Swal.fire({
+            title: 'Error',
+            text: response.message,
+            icon: 'error',
+            confirmButtonText: 'OK'
+          });
+        }
+      },
+      error: function(xhr) {
+        // Handle errors
+        Swal.fire({
+          title: 'Error',
+          text: 'Something went wrong. Please try again.',
+          icon: 'error',
+          confirmButtonText: 'OK'
+        });
+      }
+    });
+  });
+  
+
 
 
   // Filter form control to default size
@@ -64,6 +107,8 @@ $(function () {
                 confirmButton: 'btn btn-primary'
               },
               buttonsStyling: false
+            }).then(() => {
+              window.location.reload();
             });
           } else {
             loadDT(dt_ajax_table, config);

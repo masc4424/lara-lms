@@ -1,5 +1,5 @@
  
-{{-- @if ($scheme == 0) --}}
+ @if ($gd_scheme == 0)
 <div class="card d-flex align-items-center justify-content-center mb-2 mt-2">
     
     <h5 class="text-center mb-2 mt-4">
@@ -9,11 +9,11 @@
         <img class="w-75" src="{{ asset('images/default/no_slot.png') }}" alt="">
     </div>
     
-    <p class="text-center mb-4 mt-2">
+    <!-- <p class="text-center mb-4 mt-2">
       <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light"><i class="ti ti-plus me-1"></i>Gradebook</a>
-    </p>
+    </p> -->
 </div> 
-{{-- @else --}}
+@else 
 <div class="row g-2 mb-2">
     <div class="col-12">
 
@@ -32,7 +32,7 @@
                     <div class="d-flex mt-2">
                         <div class="d-flex justify-content-between gap-2">
                             <label class="switch switch-primary switch-sm me-0">
-                                <input type="checkbox" class="switch-input">
+                                <input type="checkbox" class="switch-input" id="gd_is_percentage" data-url="{{route('teacher.gradebook.index', $id)}}" {{ isset($percent) && $percent == "yes" ? 'checked' : '' }}>
                                 <span class="switch-toggle-slider">
                                     <span class="switch-on"></span>
                                     <span class="switch-off"></span>
@@ -263,24 +263,55 @@
 
         <h5>Student List</h5>
         <!-- DataTable Card -->
+
+        
+
         <div id="dataTableCard" class="card mt-3">
+
+            <div class="d-flex justify-content-between">
+              <div>
+                  <h5></h5>
+              </div>
+              
+              <div>
+                  <a href="{{route('teacher.gradebook.edit', ['cid' => $id, 'msh_id' => $msh_details->gc_marking_scheme_header_id])}}" class="btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>
+              </div>
+            </div>
+
+
             <div class="card-datatable table-responsive">
                 <table id="studentTable" class="datatables-basic table">
                     <thead>
                         <tr>
-                            <th>Student Name</th>
-                            <th>Physics quiz</th>
-                            <th>Numericals</th>
-                            <th>Mid Term Examiantion</th>
-                            <th>Biology quiz</th>
-                            <th class="w-25">Viva <i class="ti ti-info-circle"</th>
-                            <th class="w-60">Lab Practicals <a data-bs-toggle="offcanvas" data-bs-target="#offcanvasEnd1" aria-controls="offcanvasEnd1" class="text-primary"><i class="ti ti-info-circle text-muted"></i></a></th>
-                            <th>Total Percentage</th>
-                            <th>Grade</th>
+                          @if(isset($header_data) && !empty($header_data))
+                          @foreach ($header_data as $header)
+                            
+                          @if($msh_details->is_show_in_details == 'y')
+                            <th>{{$header->hader_name != null ? $header->hader_name : $header->mc_hader_name }}
+                              @if($header->nevigate_type == "c") 
+                              <a href="javascript:void(0);" data-action="{{route('ajax.getMarkingSchemeRubrics', $header->tran_gc_marking_scheme_id)}}" class="text-primary side_modal_open"><i class="ti ti-info-circle text-muted"></i></a>
+                              @endif 
+                            </th>
+                          @else
+                          <th>{{ $header->mc_hader_name }}</th>
+                          @endif
+                          @endforeach
+                          @endif
                         </tr>
                     </thead>
                     <tbody>
+                        @if(isset($gd_student_list) && !empty($gd_student_list))
+                        @foreach ($gd_student_list as $students)
                         <tr>
+                          
+                          @foreach ($students as $value)
+
+                            @if ($value->nevigate_type == 'stu')
+                            @php  
+                            $studen_info = explode('|', $value->igd_get_score); 
+                            
+                            @endphp
+
                             <td class="d-flex align-items-center">
                                 <img 
                                 src="{{ asset('images/default/user.png') }}" 
@@ -288,61 +319,40 @@
                                 class="rounded-circle me-3" 
                                 style="width: 20px; height: 20px; object-fit: cover;">
                                 <div>
-                                <div>Theresa Webb</div>
-                                <small class="text-muted">KHD7S6</small>
+                                <div>{{$studen_info[0]}}</div>
+                                <small class="text-muted">{{$studen_info[1]}}</small>
                                 </div>
                             </td>
-                            <td>24/80</td>
-                            <td>24/80</td>
-                            <td>24/80</td>
-                            <td>24/70</td>
-                            <td>-</td>
-                            <td>-</td>
-                            <td>24</td>
-                            <td>-</td>
-                        </tr>
-                        <tr>
-                            <td class="d-flex align-items-center">
-                                <img 
-                                src="{{ asset('images/default/user.png') }}" 
-                                alt="Theresa Webb" 
-                                class="rounded-circle me-3" 
-                                style="width: 20px; height: 20px; object-fit: cover;">
-                                <div>
-                                <div>Theresa Webb</div>
-                                <small class="text-muted">KHD7S6</small>
-                                </div>
+
+
+                            @else
+                            <td>
+                            @if($value->nevigate_type == "tot")
+                              {{ $value->igd_get_score != null ? $value->igd_get_score : "--" }}
+
+                              @elseif($value->nevigate_type == "gre")
+                              {{ $value->igd_get_score != null ? $value->igd_get_score : "--" }}
+                            
+                            @else
+
+                              @if(isset($percent) && $percent == 'yes')                               
+
+                                {{ $value->igd_get_score != null ? ($value->igd_get_score*100)/$value->weightage .'%' : "--" }}
+
+                              @else
+                                {{ $value->igd_get_score != null ? $value->igd_get_score.'/'.$value->weightage : "--" }}
+                              @endif
+
+                            @endif
                             </td>
-                            <td>24/80</td>
-                            <td>24/80</td>
-                            <td>24/80</td>
-                            <td>24/70</td>
-                            <td>-</td>
-                            <td>-</td>
-                            <td>24</td>
-                            <td>-</td>
+                            @endif
+
+                          @endforeach
+
                         </tr>
-                        <tr>
-                            <td class="d-flex align-items-center">
-                                <img 
-                                src="{{ asset('images/default/user.png') }}" 
-                                alt="Theresa Webb" 
-                                class="rounded-circle me-3" 
-                                style="width: 20px; height: 20px; object-fit: cover;">
-                                <div>
-                                <div>Theresa Webb</div>
-                                <small class="text-muted">KHD7S6</small>
-                                </div>
-                            </td>
-                            <td>24/80</td>
-                            <td>24/80</td>
-                            <td>24/80</td>
-                            <td>24/70</td>
-                            <td>-</td>
-                            <td>-</td>
-                            <td>24</td>
-                            <td>-</td>
-                        </tr>
+                        @endforeach
+                        @endif
+                        
                     </tbody>
                 </table>
 
@@ -541,7 +551,11 @@
                         </div>
                     </div>
                 </div>
+
+
+                
             </div>
         </div>
     </div>
 </div>
+@endif

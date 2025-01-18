@@ -2,39 +2,105 @@
 //Datatable
 $(function () {
   var dt_ajax_table = '.datatables-ajax-list';
-  if ($(dt_ajax_table).length>0) {
-    var page = $('.card-datatable-list').data('page'),
-        ajaxUrl = $('.card-datatable-list').data('ajax-url');
-    var config = {
-      url: ajaxUrl,
-      language: {
-        searchPlaceholder: "Search "+page.toLowerCase()+" here",
-      },
-      columns: [
-        {data: 'student_name', name: 'student_name', width: '10%'},
-        {data: 'physics_quiz', name: 'physics_quiz', width: '10%'},
-        {data: 'physics_quiz', name: 'physics_quiz', width: '10%'},
-        {data: 'physics_quiz', name: 'physics_quiz', width: '10%'},
-        {data: 'physics_quiz', name: 'physics_quiz', width: '10%'},
-        {data: 'viva', name: 'viva', width: '10%'},
-        {data: 'lab_practicals', name: 'lab_practicals', width: '10%'},
-        {data: 'total_percentage', name: 'total_percentage', width: '10%'},
-        {data: 'grade', name: 'grade', width: '10%', orderable: false, searchable: false, className: "text-center"}
-      ],
-      columnDefs: [        
-        { 
-          targets: 1, 
-          orderable:  false
+
+
+    $.validator.setDefaults({
+    submitHandler: function(form){
+      var data = $(form).serialize();
+      $.ajax({
+        url: $(form).attr('action'),
+        data: data,
+        type: 'POST',
+        success: function(response) {
+          $('.modal[data-id="commonModal"]').modal('hide');
+          if(response.errors) {
+            Swal.fire({
+              title: 'Warning',
+              html:  ajaxError(response.errors),
+              icon: 'warning',
+              customClass: {
+                confirmButton: 'btn btn-primary'
+              },
+              buttonsStyling: false
+            });
+          } else {
+            Swal.fire({
+              title: response.success,
+              text:  response.success_details,
+              icon: 'success',
+              customClass: {
+                confirmButton: 'btn btn-primary'
+              },
+              buttonsStyling: false
+            }).then(function() {
+              if(response.success)
+              {
+                window.location = response.redirect_url;
+              }
+              
+            });
+          }
+        },
+        error: function(XMLHttpRequest, textStatus, errorThrown) {
+          toastr.error("Something went wrong! Please try again");
         }
-      ],
-      order: [],
-      select: {
-        style: 'multi',
-        selector: 'td:first-child .dt-checkboxes'
+      });
+    }
+  });
+  
+  $('#validation-form').validate({
+    rules: {
+      term_name: {
+        required: true,
+      },
+      semester_type_id: {
+        required: true,
+      },
+      academic_group_id: {
+        required: true,
+      },
+      academic_struct_id: {
+        required: true,
+      },
+      start_date: {
+        required: true,
+      },
+      end_date: {
+        required: true,
       }
-    };
-    loadDT(dt_ajax_table, config);
-  }
+    },
+    messages: {
+      term_name: {
+        required: "Please enter a title for the term",
+      },
+      semester_type_id: {
+        required: "Select atleast one semester type",
+      },
+      academic_group_id: {
+        required: "Select atleast one group",
+      },
+      academic_struct_id: {
+        required: "Select atleast one level",
+      },
+      start_date: {
+        required: "Choose term start date",
+      },
+      end_date: {
+        required: "Choose term end date",
+      }
+    },
+    errorElement: 'span',
+    errorPlacement: function (error, element) {
+      error.addClass('invalid-feedback');
+      element.closest('.form-group').append(error);
+    },
+    highlight: function (element, errorClass, validClass) {
+      $(element).addClass('is-invalid');
+    },
+    unhighlight: function (element, errorClass, validClass) {
+      $(element).removeClass('is-invalid');
+    }
+  });
 
 
   $(document).on('click', '#search', function() {
@@ -44,6 +110,51 @@ $(function () {
       datatable:true
     };
     loadDT(dt_ajax_table, config);
+  });
+
+   // Side Modal //
+  $(document).on('click', '.side_modal_open', function() {
+    //var title = $(this).data('title'),
+    var ajaxFormUrl = $(this).data('action');
+    $.ajax({
+      headers: {
+      'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+      },
+      type:"get",
+      url: ajaxFormUrl,
+      dataType : "json",
+      beforeSend:function(){         
+        $('.side_modal[data-id="common_sideModal"]').offcanvas('show');
+      },
+      success:function(data){
+        if(data.error) {
+          toastr.error(data.error);
+          $('.side_modal[data-id="common_sideModal"]').offcanvas('hide');
+        } else {
+          $('.side_modal[data-id="common_sideModal"] .side_modal_body').html(data.html);
+          $('.side_modal[data-id="common_sideModal"]').offcanvas('show');          
+        }
+      },
+      error: function(XMLHttpRequest, textStatus, errorThrown) {
+        toastr.error("Something went wrong! Please try again");
+      }
+    });   
+  })
+
+  $('#gd_is_percentage').on('click', function(e){
+    var is_percentage = $(this).val();
+    var url = $(this).data('url');
+    console.log(is_percentage);
+    var is_percentage = $(this).is(':checked') ? 1 : 0;
+    var url = $(this).data('url');
+    console.log(url);
+
+    if (is_percentage) {
+        window.location.href = url+'?percent=yes';
+    } else {
+        window.location.href = url+'?percent=no';
+    }
+
   });
 
 });
