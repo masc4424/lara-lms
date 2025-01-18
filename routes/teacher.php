@@ -99,7 +99,8 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 	        Route::any('/{id}/section/{sid}','CourseController@section_student')->name('teacher.course.section_student');
 	    });
 
-			Route::any('/{id}','CourseProgressController@index')->name('teacher.course.progress');
+			Route::any('student-progress/{cid}/{student_id}','CourseProgressController@index')->name('teacher.course.student_progress');
+			Route::any('fetch-student-progress','CourseProgressController@fetch_student_progress')->name('teacher.course.fetch_student_progress');
       Route::any('/{id}/view_question','CourseProgressController@view_question')->name('teacher.course.view_question');
 
 

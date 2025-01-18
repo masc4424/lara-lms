@@ -329,7 +329,7 @@
                           @if($msh_details->is_show_in_details == 'y')
                             <th>{{$header->hader_name != null ? $header->hader_name : $header->mc_hader_name }}
                               @if($header->nevigate_type == "c") 
-                              <a href="javascript:void(0);" data-action="{{route('ajax.getMarkingSchemeRubrics', $header->tran_gc_marking_scheme_id)}}" class="text-primary side_modal_open"><i class="ti ti-info-circle text-muted"></i></a>
+                              <a href="javascript:void(0);" data-action="{{route('teacher.grading-certificate.marking-scheme.scheme-rubric-details-info', $header->tran_gc_marking_scheme_id)}}" class="text-primary side_modal_open"><i class="ti ti-info-circle text-muted"></i></a>
                               @endif 
                             </th>
                           @else
