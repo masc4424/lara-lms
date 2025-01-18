@@ -24,6 +24,7 @@ class MarkingScheme extends Model
 
     public static function getMarschemeDetails($msh_id = null){
         $client_id = Auth::user()->client_id;
+        
         $query = MarkingScheme::join('adm_mst_gc_marking_scheme_header as msh','msh.gc_marking_scheme_header_id', 'adm_tran_gc_marking_scheme.gc_marking_scheme_header_id')
         ->leftJoin('adm_mst_examination_name as en','en.examination_name_id','adm_tran_gc_marking_scheme.examination_name_id')
         ->select('msh.name','adm_tran_gc_marking_scheme.custom_name','adm_tran_gc_marking_scheme.nevigate_type','adm_tran_gc_marking_scheme.weightage','en.name as exam_type_mame','adm_tran_gc_marking_scheme.tran_gc_marking_scheme_id'

@@ -17,7 +17,7 @@
                     <div class="d-flex mt-2">
                         <div class="d-flex justify-content-between gap-2">
                             <label class="switch switch-primary switch-sm me-0">
-                                <input type="checkbox" class="switch-input" >
+                                <input type="checkbox" class="switch-input" id="gd_is_percentage" data-url="{{route('teacher.gradebook.edit', ['cid' => $id, 'msh_id' => $msh_id])}}" {{ isset($percent) && $percent == "yes" ? 'checked' : '' }} >
                                 <span class="switch-toggle-slider">
                                     <span class="switch-on"></span>
                                     <span class="switch-off"></span>
@@ -25,8 +25,16 @@
                                 <span class="switch-label"></span>
                             </label>
                             <p class="m-0 me-2">Show Percentage</p> |
+                            
                             <a data-bs-toggle="offcanvas" data-bs-target="#offcanvasEnd" aria-controls="offcanvasEnd" class="text-primary"><i class="ti ti-scale"></i> Schemes
                             <i class="ti ti-chevron-right"></i></a>
+
+
+
+                            {{--<a href="javascript:void(0);" data-action="{{route('ajax.getCourseSchemes', ['cid' => $id, 'msh_id' => $msh_id])}}" class="text-primary side_modal_open"><i class="ti ti-scale"></i> Schemes
+                            <i class="ti ti-chevron-right"></i></i></a>--}}
+
+
                         </div>
                         
                     </div>
@@ -381,7 +389,32 @@
                             </td>
 
                             @else
-                            <td>{{ $value->igd_get_score != null ? $value->igd_get_score : "--" }}</td>
+
+
+
+                            <td>
+                              
+                              @if($value->nevigate_type == "tot")
+                              {{ $value->igd_get_score != null ? $value->igd_get_score : "--" }}
+
+                              @elseif($value->nevigate_type == "gre")
+                              {{ $value->igd_get_score != null ? $value->igd_get_score : "--" }}
+                            
+                              @else
+
+                                @if(isset($percent) && $percent == 'yes')                               
+
+                                  {{ $value->igd_get_score != null ? ($value->igd_get_score*100)/$value->weightage .'%' : "--" }}
+
+                                @else
+                                  {{ $value->igd_get_score != null ? $value->igd_get_score.'/'.$value->weightage : "--" }}
+                                @endif
+
+                              @endif
+
+                            </td>
+
+
                             @endif
 
                           @endforeach

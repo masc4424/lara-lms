@@ -192,6 +192,7 @@ $(function () {
   $('#rubric_' + rowId).fadeOut(500, function() {
     $(this).remove();
   });
+
 });
 
 
@@ -223,6 +224,23 @@ $(function () {
       }
     });   
   })
+
+
+  $('#gd_is_percentage').on('click', function(e){
+    var is_percentage = $(this).val();
+    var url = $(this).data('url');
+    console.log(is_percentage);
+    var is_percentage = $(this).is(':checked') ? 1 : 0;
+    var url = $(this).data('url');
+    console.log(url);
+
+    if (is_percentage) {
+        window.location.href = url+'?percent=yes';
+    } else {
+        window.location.href = url+'?percent=no';
+    }
+
+  });
 
 
 
