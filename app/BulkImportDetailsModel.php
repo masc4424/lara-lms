@@ -136,13 +136,20 @@ class BulkImportDetailsModel extends Model
                 }
                 else
                 {
+                    DB::select("DELETE ivis.* FROM `adm_tran_bulk_import_details` as t1 JOIN adm_trn_bulk_import_validation_ind_status as ivis on ivis.bulk_import_details_id = t1.bulk_import_details_id JOIN adm_trn_bulk_import_validation as biv on biv.fieldvalidation_id = ivis.fieldvalidation_id and biv.rule_id = 5 WHERE t1.`bulk_import_details_id` = $qu_val->bulk_import_details_id");
 
-                 
-                    BulkImportDetailsModel::where('bulk_import_details_id',$qu_val->bulk_import_details_id)->update(['record_status'=>'y']);
-
-
-
-                    DB::select("DELETE ivis.* FROM `adm_tran_bulk_import_details` as t1 JOIN adm_trn_bulk_import_validation_ind_status as ivis on ivis.bulk_import_details_id = t1.bulk_import_details_id JOIN adm_trn_bulk_import_validation as biv on biv.fieldvalidation_id = ivis.fieldvalidation_id WHERE t1.`bulk_import_details_id` = $qu_val->bulk_import_details_id");
+                    $have_other_error_data = DB::table('adm_trn_bulk_import_validation_ind_status as ivis')
+                    ->join('adm_trn_bulk_import_validation as biv', function ($join) {         
+                        $join->on('biv.fieldvalidation_id', '=', 'ivis.fieldvalidation_id')
+                        ->where('biv.status', '=', 'y');
+                        })
+                    ->where('ivis.bulk_import_details_id', $qu_val->bulk_import_details_id)->count();
+                    if($have_other_error_data == 0)
+                    {
+                       BulkImportDetailsModel::where('bulk_import_details_id',$qu_val->bulk_import_details_id)->update(['record_status'=>'y']); 
+                    }
+                    
+                    
                 }
                 
             }
@@ -163,6 +170,84 @@ class BulkImportDetailsModel extends Model
             return false;
         }
         
+    }
+
+
+    public static function releventDataCheck($slug=null,$rand_number=null)
+    {
+        if($slug!=null && $rand_number != null)
+        {
+            /* fined is unique recode */
+            $set_is_unique_validation =BulkImportDetailsModel::select('adm_tran_bulk_import_details.*','bivis.field_name')
+            ->join('adm_trn_bulk_import_validation_ind_status as bivis', 'adm_tran_bulk_import_details.bulk_import_details_id', '=', 'bivis.bulk_import_details_id')
+            ->join('adm_trn_bulk_import_validation as biv', function ($join) {
+            $join->on('biv.fieldvalidation_id', '=', 'bivis.fieldvalidation_id')
+            ->where('biv.status','y')
+            ->where('biv.rule_id', '=', 6);
+            })
+            ->where('rand_upload_lock', '=', $rand_number)
+            ->get();
+
+
+           // dd($set_is_unique_validation);
+
+            foreach($set_is_unique_validation as $qu_key=>$qu_val)
+            {
+
+                $field_name = $qu_val->field_name;
+
+                $ch_val = 0;
+             
+                if($slug == 'staff')
+                {
+                    // for gender chaking
+                    if($qu_val->$field_name == 'c4' &&
+                        $is_correct_value_checked = DB::table('adm_mst_gender as t1')
+                        ->select('t1.name')
+                        ->where('t1.name',$qu_val->$field_name)
+                        ->count() ==1)
+                    {
+
+                        DB::table('adm_trn_bulk_import_validation_ind_status')
+                        ->where('field_name',$qu_val->$field_name)
+                        ->where('bulk_import_details_id',$qu_val->bulk_import_details_id)
+                        ->delete();
+
+
+                    }
+                    
+
+                }
+                else if($slug == 'student')
+                {
+                    
+                    //add your code
+                }
+                else
+                {
+                   
+                    return false;
+                }
+
+
+                $have_other_error_data = DB::table('adm_trn_bulk_import_validation_ind_status as ivis')
+                ->join('adm_trn_bulk_import_validation as biv', function ($join) {         
+                    $join->on('biv.fieldvalidation_id', '=', 'ivis.fieldvalidation_id')
+                    ->where('biv.status', '=', 'y');
+                    })
+                ->where('ivis.bulk_import_details_id', $qu_val->bulk_import_details_id)->count();
+                if($have_other_error_data == 0)
+                {
+                   BulkImportDetailsModel::where('bulk_import_details_id',$qu_val->bulk_import_details_id)->update(['record_status'=>'y']); 
+                }
+
+            }
+            return false;
+        }
+        else
+        {
+            return false;
+        }
     } 
 
     

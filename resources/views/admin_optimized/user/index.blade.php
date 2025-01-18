@@ -150,6 +150,13 @@
                 @endforeach
               </select>
             </div>
+            <div class="col-md-3 mb-4">
+              <select id="verified" name="verified" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Verification') }}">
+                <option value="">{{ __('adminstaticword.Verification') }}</option>
+                <option value="0">{{ __('adminstaticword.Pending') }}</option>
+                <option value="1">{{ __('adminstaticword.Done') }}</option>
+              </select>
+            </div>
           </div>
           <div class="justify-content-center mt-3 text-center">
             <a href="" class="btn btn-label-primary waves-effect">

@@ -128,7 +128,7 @@ class AttendanceController extends BaseController
             $recognizedStudents = AIfaceAttendanceModel::getClassRecognizedStudents($classId);
             $recognizedStudentsIds = $recognizedStudents->pluck('user_id')->toArray();
             $unrecognizedStudents = AIfaceAttendanceModel::getClassUnRecognizedStudents($classId, $recognizedStudentsIds);
-            AIfaceAttendanceModel::where('class_id',$classId)->delete();
+            //AIfaceAttendanceModel::where('class_id',$classId)->delete();
             $this->data['recognized'] = [];
             $this->data['unrecognized'] = [];
             foreach($recognizedStudents as $student)
@@ -171,7 +171,7 @@ class AttendanceController extends BaseController
           }
           else
           {
-            return $this->sendError($response['msg'], 500);
+            return $this->sendError('Not detected. Internal Server Error', 500);
           }
         }
       }
