@@ -2633,6 +2633,15 @@ ON
               ->where('adm_tran_program_student.is_active','y')
               ->select('users.*','p.name as program_name','adm_tran_program_student.program_student_id');
 
+              if ($request->has('search') && $request->get('search')['value']) {
+                    $searchValue = $request->get('search')['value'];
+                    $users->where(function($query) use ($searchValue) {
+                        $query->where('users.full_name', 'like', "%{$searchValue}%")
+                            ->orWhere('users.email', 'like', "%{$searchValue}%")
+                            ->orWhere('p.name', 'like', "%{$searchValue}%");
+                    });
+                }
+
                 if($request->mobile_no)
                 {
                     $users =$users->where('users.mobile','like','%'.$request->mobile_no.'%');
