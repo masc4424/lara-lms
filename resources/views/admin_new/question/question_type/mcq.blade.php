@@ -51,7 +51,7 @@
 								</td>
 								<td>
 									<div class="wizerd-input">
-										<input class="form-check-input" type="radio" name="is_correct" id="inlineRadio1" value="{{$option_number}}" {{$question_array->$correct == 'on' ? 'checked' : ''}} /> Mark as correct
+										<input class="form-check-input" type="radio" name="is_correct" id="inlineRadio{{$i}}" value="{{$option_number}}" {{$question_array->$correct == 'on' ? 'checked' : ''}} /> Mark as correct
 									</div>
 								</td>
 							</tr>

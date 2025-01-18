@@ -106,6 +106,10 @@ class AdminTeacherController extends Controller
                     if($request->status!='')
                     {
                       $users =$users->where('users.status',$request->status);
+                    }
+                    if($request->verified!='')
+                    {
+                      $users =$users->where('users.verified',$request->verified);
                     }   
                     $users = $users->select('users.*')
                     //->selectRaw("r.name as role_name")

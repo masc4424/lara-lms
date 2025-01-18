@@ -38,7 +38,7 @@
       <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-2">
         @if(permissionCheck(['course.assign_active_course','All Permission']))
         <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('courseprogram.assign_course',$programs_details->program_id)}}" data-title="{{ __('adminstaticword.Assign') }} {{ __('adminstaticword.Term') }} -> {{ __('adminstaticword.Course') }}">
-          <i class="ti ti-plus me-1"></i>{{__('adminstaticword.Assign')}} {{ __("adminstaticword.Course") }}
+          <i class="ti ti-plus me-1"></i>Assign New {{ __("adminstaticword.Course") }}
         </a>
         @endif
         @if(permissionCheck(['bulkimport','All Permission']))

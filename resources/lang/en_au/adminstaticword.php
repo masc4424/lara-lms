@@ -1381,6 +1381,7 @@ return [
     'Applytocourses' => 'Apply to courses',
 
     'Projects' => 'Projects',
+    'Done' => 'Done',
 
 
 ];
