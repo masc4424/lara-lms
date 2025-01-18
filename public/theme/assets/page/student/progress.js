@@ -38,5 +38,17 @@ $(function () {
         toastr.error("Something went wrong! Please try again");
       }
     });   
-  })
+  });
+
+  fetchStudentProgess(1);
+
+  
+
 });
+
+function fetchStudentProgess(student_id){
+    //alert(1);
+  }
+
+
+
