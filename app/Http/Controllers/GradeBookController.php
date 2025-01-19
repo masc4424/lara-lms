@@ -48,7 +48,9 @@ class GradeBookController extends Controller
         if ($course_id) {
             $this->data['header_data'] = DB::select('call active_course_grade_book_info(?)', [$course_id]);
     
-            $grade_student_data = DB::select('call active_course_indi_grade_book_info(?)', [$course_id]);
+            // $grade_student_data = DB::select('call active_course_indi_grade_book_info(?)', [$course_id]);
+            $grade_student_data = DB::select('call active_course_indi_grade_book_info('.$course_id.',0)');
+
             $groupedData = array();
             if (isset($grade_student_data) && !empty($grade_student_data)) {
                 $dataCollection = collect($grade_student_data);
@@ -56,6 +58,10 @@ class GradeBookController extends Controller
                 $groupedData = $dataCollection->groupBy('user_id');
             }
             $this->data['gd_student_list'] = $groupedData;
+        }
+
+        if(isset($request->percent)){
+            $this->data['percent'] = $request->percent;
         }
         
         $this->data['terms'] = Terms::getActiveCourseRelatedTerms();

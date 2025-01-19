@@ -78,6 +78,7 @@ function fetchStudentProgess(student_id, course_id){
     }
   }); 
 
+  loadSelect2();
 }
 
 

@@ -6,13 +6,21 @@
   <div class="d-flex gap-2">
     <button class="btn btn-secondary h-px-40"><i class="ti ti-eye"></i> Certificate</button>
     <div class="mb-2">
-      <select id="section_id" name="section_id" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="All">
-        <option value="">All</option>
+      <select id="section_id" name="section_id" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="Select a section">
+        <option value="">Select a section</option>
+        @foreach($sections as $section)
+          <option value="{{$section->section_id}}">{{$section->name}}</option>
+        @endforeach
       </select>
     </div>
     <div class="mb-2">
-      <select id="section_id" name="section_id" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="All">
-        <option value="">All</option>
+      <select id="student_id" name="student_id" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="Select a student">
+        <option value="">Select a student</option>
+        @foreach($students as $student)
+          <option value="{{ $student->user_id }}" {{ $student->user_id == $student_id ? 'selected' : '' }}>
+            {{ $student->full_name }}
+          </option>
+        @endforeach
       </select>
     </div>
   </div>
@@ -28,4 +36,5 @@
   var course_id = "{{$cid}}";
   var std_progress_url = "{{route('teacher.course.fetch_student_progress')}}"
 </script>
+<script src='{{asset(theme."assets/page/teacher".$custom_js."?v=".time())}}'></script>
 

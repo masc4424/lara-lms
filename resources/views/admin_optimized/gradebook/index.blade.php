@@ -50,7 +50,7 @@
                           <label for="term_id">Term <span class="text-danger">*</span></label>
                           <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="Select a Term" data-next-id="university_program_id" data-next-url="{{route('ajax.getUniversityProgramByTerm')}}">
                               @foreach($terms as $term)
-                              <option value="{{$term->term_id}}" @if($term->term_id == $lest_term_id) selected @endif>{{$term->term_name}} @if($term->is_admission=='y') - Current @endif</option>
+                              <option value="{{$term->term_id}}" >{{$term->term_name}} @if($term->is_admission=='y') - Current @endif</option>
                               @endforeach
                           </select>
                       </div>
@@ -134,22 +134,21 @@
         @endforeach
 
         <div class="card me-3" style="height: 39px; margin-top: 36px; width: 334px;">
-            <div class="d-flex mt-2">
-                <div class="d-flex justify-content-between gap-2">
-                    <label class="switch switch-primary switch-sm me-0">
-                        <input type="checkbox" class="switch-input">
-                        <span class="switch-toggle-slider">
-                            <span class="switch-on"></span>
-                            <span class="switch-off"></span>
-                        </span>
-                        <span class="switch-label"></span>
-                    </label>
-                    <p class="m-0 me-2">Show Percentage</p> |
-                    <a data-bs-toggle="offcanvas" data-bs-target="#offcanvasEnd" aria-controls="offcanvasEnd" class="text-primary"><i class="ti ti-scale"></i> Schemes
-                    <i class="ti ti-chevron-right"></i></a>
-                </div>
-
+          <div class="d-flex mt-2">
+            <div class="d-flex justify-content-between gap-2">
+              <label class="switch switch-primary switch-sm me-0">
+                  <input type="checkbox" class="switch-input" id="gd_is_percentage" data-url="{{route('grading-certificate.gradebook.index')}}" {{ isset($percent) && $percent == "yes" ? 'checked' : '' }}>
+                  <span class="switch-toggle-slider">
+                  <span class="switch-on"></span>
+                  <span class="switch-off"></span>
+                </span>
+                <span class="switch-label"></span>
+              </label>
+              <p class="m-0 me-2">Show Percentage</p> |
+              <a data-bs-toggle="offcanvas" data-bs-target="#offcanvasEnd" aria-controls="offcanvasEnd" class="text-primary"><i class="ti ti-scale"></i> Schemes
+              <i class="ti ti-chevron-right"></i></a>
             </div>
+          </div>
         </div>
 
         <div class="offcanvas offcanvas-end w-50" tabindex="-1" id="offcanvasEnd" aria-labelledby="offcanvasEndLabel" aria-modal="true" role="dialog">
@@ -433,7 +432,26 @@
 
 
                         @else
-                        <td>{{ $value->igd_get_score != null ? $value->igd_get_score : "--" }}</td>
+                        <!-- <td>{{ $value->igd_get_score != null ? $value->igd_get_score : "--" }}</td> -->
+                        <td>
+                          @if($value->nevigate_type == "tot")
+                            {{ $value->igd_get_score != null ? $value->igd_get_score : "--" }}
+
+                            @elseif($value->nevigate_type == "gre")
+                            {{ $value->igd_get_score != null ? $value->igd_get_score : "--" }}
+                          
+                          @else
+
+                            @if(isset($percent) && $percent == 'yes')                               
+
+                              {{ $value->igd_get_score != null ? ($value->igd_get_score*100)/$value->weightage .'%' : "--" }}
+
+                            @else
+                              {{ $value->igd_get_score != null ? $value->igd_get_score.'/'.$value->weightage : "--" }}
+                            @endif
+
+                          @endif
+                        </td>
                         @endif
 
                       @endforeach
