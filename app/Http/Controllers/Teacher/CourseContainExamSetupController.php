@@ -412,6 +412,7 @@ class CourseContainExamSetupController extends Controller
           'map_template_id'=>$request->input('template_name'),
 
           'total_marks'=>$request->input('total_marks'),
+          'integrated_course_id'=>$slug[4],
 
           'publish_date'=> !empty($request->input('publish_date')) ? date('Y-m-d H:i:s', strtotime($request->input('publish_date'))) : null,
           'end_date'=> !empty($request->input('end_date')) ? date('Y-m-d H:i:s', strtotime($request->input('end_date'))) : null,
@@ -643,6 +644,7 @@ class CourseContainExamSetupController extends Controller
           'map_template_id'=>$request->input('template_name'),
 
           'total_marks'=>$request->input('total_marks'),
+          'integrated_course_id'=>$slug[4],
 
           'publish_date'=> !empty($request->input('publish_date')) ? date('Y-m-d H:i:s', strtotime($request->input('publish_date'))) : null,
           'end_date'=> !empty($request->input('end_date')) ? date('Y-m-d H:i:s', strtotime($request->input('end_date'))) : null,
