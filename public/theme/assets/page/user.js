@@ -11,6 +11,7 @@ $(function () {
       language: {
         searchPlaceholder: "Search "+page.toLowerCase()+" here",
       },
+      searching: false,
       columns: [
         {data: 'id', name: 'id', width: '5%', searchable: false, orderable: false},
         {data: 'full_name', name: 'users.full_name', width: '20%'},
@@ -629,6 +630,7 @@ $(function () {
     config.data = {
       mobile_no: $('#mobile_no').val(),
       email : $('#email').val(),
+      full_name : $('#full_name').val(),
       role : $('#role').val(),
       status : $('#status').val(),
       verified : $('#verified').val(),

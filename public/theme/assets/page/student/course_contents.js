@@ -1,6 +1,8 @@
 'use strict';
-var globalCourseId, globalTemplateId, globalStructId;
+var globalCourseId, globalTemplateId=0, globalStructId=0;
 $(function () {
+  globalCourseId = $('#courseStructure0').data('course-id');
+  globalCourseId = $('#courseId').val();
   initProgressChart();
   if($('#courseStructure0').length>0)
   {

@@ -83,6 +83,20 @@ class ReportsContoller extends Controller
 
         }
 
+        if($request->input('status')) {
+            switch($request->input('status')) {
+                case '1': // Running
+                    $costom_condition .= " AND NOW() BETWEEN c.start_time AND c.end_at ";
+                    break;
+                case '2': // Upcoming
+                    $costom_condition .= " AND now() <= c.start_time ";
+                    break;
+                case '3': // Completed
+                    $costom_condition .= " AND now() >= c.end_at ";
+                    break;
+            }
+        }
+
 
 
         $this->data['running_exam_list'] = DB::Select("
@@ -166,6 +180,16 @@ class ReportsContoller extends Controller
         if ($request->ajax()) {
             try {
                 $programs = UniversityProgramModel::getClientProgram();
+
+                if($request->academic_struct_id)
+                {
+                    $programs = $programs->where('academic_struct_id',$request->academic_struct_id);
+                }
+
+                if($request->university_program_id)
+                {
+                    $programs = $programs->where('university_program_id',$request->university_program_id);
+                }
 
                 return DataTables::of($programs)
                     ->addIndexColumn()
@@ -2524,6 +2548,14 @@ ON
                 ->where('upc.university_program_id', $id)
                 ->groupBy('u.id')
                 ->select('u.*');
+
+                if ($request->has('search') && $request->get('search')['value']) {
+                    $searchValue = $request->get('search')['value'];
+                    $users->where(function($query) use ($searchValue) {
+                        $query->where('u.full_name', 'like', "%{$searchValue}%")
+                            ->orWhere('u.email', 'like', "%{$searchValue}%");
+                    });
+                }
           
                 if($request->mobile_no)
                 {
@@ -2608,6 +2640,15 @@ ON
               ->where('adm_tran_program_student.university_program_id',$id)
               ->where('adm_tran_program_student.is_active','y')
               ->select('users.*','p.name as program_name','adm_tran_program_student.program_student_id');
+
+              if ($request->has('search') && $request->get('search')['value']) {
+                    $searchValue = $request->get('search')['value'];
+                    $users->where(function($query) use ($searchValue) {
+                        $query->where('users.full_name', 'like', "%{$searchValue}%")
+                            ->orWhere('users.email', 'like', "%{$searchValue}%")
+                            ->orWhere('p.name', 'like', "%{$searchValue}%");
+                    });
+                }
 
                 if($request->mobile_no)
                 {
