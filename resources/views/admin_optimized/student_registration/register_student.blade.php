@@ -34,7 +34,7 @@
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
       <div class="d-flex gap-2">
-        <a class="btn btn-label-secondary waves-effect waves-light"><i class="ti ti-arrow-left me-1"></i></a>
+        <a href="{{route('student-registration.index')}}" class="btn btn-label-secondary waves-effect waves-light"><i class="ti ti-arrow-left me-1"></i></a>
       </div>
       <h5 class="card-header">{{__('adminstaticword.register')}} {{__('adminstaticword.student')}} </h5>
     </div>
@@ -96,7 +96,7 @@
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
      <h5 class="card-header"></h5>
       <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-2 m-3">
-          <a href="javascript:void(0);" class="btn btn-label-primary waves-effect waves-light" >
+          <a href="{{route('student-registration.index')}}" class="btn btn-label-primary waves-effect waves-light" >
             Cancel
           </a>
           <button type="submit" class="btn btn-primary waves-effect waves-light"  data-title="">
