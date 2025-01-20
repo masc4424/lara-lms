@@ -2711,7 +2711,7 @@ class ExamSetupController extends Controller
                                         $join->on('ecd.course_id','tqt.courses_id')
                                         ->where('ecd.examination_configuration_details_id',$examination_configuration_details_id);
                                       })
-                                      ->join('courses as c', 'c.id', '=', 'ecd.course_id');
+                                      ->join('courses as c1', 'c1.id', '=', 'ecd.course_id');
 				}
 				$questions = $questions->leftJoin('adm_mst_question_type as qutype','qutype.question_type_id','adm_tran_question.question_type_id');
 				$questions = $questions->leftJoin('adm_tran_examination_question as eq',function($join) use ($examination_id){
