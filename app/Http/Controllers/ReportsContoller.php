@@ -2548,6 +2548,14 @@ ON
                 ->where('upc.university_program_id', $id)
                 ->groupBy('u.id')
                 ->select('u.*');
+
+                if ($request->has('search') && $request->get('search')['value']) {
+                    $searchValue = $request->get('search')['value'];
+                    $users->where(function($query) use ($searchValue) {
+                        $query->where('u.full_name', 'like', "%{$searchValue}%")
+                            ->orWhere('u.email', 'like', "%{$searchValue}%");
+                    });
+                }
           
                 if($request->mobile_no)
                 {
