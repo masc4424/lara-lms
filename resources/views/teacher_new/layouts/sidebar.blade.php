@@ -16,7 +16,7 @@
   </li>
   @endif
   
-  <li class="menu-item {{ Nav::isRoute(['teacher.custom-marks.index']) }}">
+  <li class="menu-item {{ Nav::isRoute(['teacher.custom-marks.index','teacher.custom-marks.assessment']) }}">
     <a href="{{route('teacher.custom-marks.index')}}" class="menu-link">
       <i class="menu-icon tf-icons ti ti-list-numbers" aria-hidden="true"></i>
       <div data-i18n="{{  __('adminstaticword.custommarks') }}">{{ __('adminstaticword.custommarks') }}</div>
