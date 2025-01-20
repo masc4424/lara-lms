@@ -25,23 +25,23 @@
       <div class="d-flex justify-content-start gap-2">
         <i class="fa fa-arrow-left my-2"></i> 
         <div class="">
-          <h5 class="mb-0">VIVA</h5>
-          <small class="text-muted">{{$courseName}}</small>
+          <h4 class="mb-0">{{ $custom_name }}</h4>
+          <small class="text-muted">{{$course_title}}</small>
         </div>
       </div>
     </div>
     <div class="col-md-3">
-      <select name="" id="" class="form-select select2">
-        <option value="">Select Section</option>
+      <select id="section_id" name="section_id" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="Select a section" data-next-url="{{route('ajax.getStudentBySection')}}" data-next-id="student_id">
+        <option value="">Select a section</option>
+        @foreach($sections as $section)
+          <option value="{{$section->section_id}}">{{$section->name}}</option>
+        @endforeach
       </select>
     </div>
-    {{-- <div class="col-md-3"> --}}
-      <a href="javascript:(0)" class="btn btn-primary waves-effect waves-light"><i class="ti ti-upload me-1"></i> {{ __('adminstaticword.Bulk') }} upload marks</a>
-    {{-- </div> --}}
   </div>
 </div>
 <div class="card">
-  <div class="card-datatable table-responsive" data-page="{{__('adminstaticword.course')}}">
+  <div class="card-datatable table-responsive">
     <table class="datatables-basic table">
       <thead>
         <tr>
@@ -50,27 +50,33 @@
         </tr>
       </thead>
       <tbody>
-        <tr>
-          <td>Aman Verma</td>
-          <td>
-            <input type="text" name="" id="" class="form-control" placeholder="0">
-          </td>
-        </tr>
-        <tr>
-          <td>Aman Verma</td>
-          <td>
-            <input type="text" name="" id="" class="form-control" placeholder="0">
-          </td>
-        </tr>
-        <tr>
-          <td>Aman Verma</td>
-          <td>
-            <input type="text" name="" id="" class="form-control" placeholder="0">
-          </td>
-        </tr>
+        @if(isset($gd_student_list) && !empty($gd_student_list))
+          @foreach ($gd_student_list as $students)
+            <tr>
+              @foreach ($students as $value)
+                @if ($value->nevigate_type == 'stu')
+                  @php
+                    $studen_info = explode('|', $value->igd_get_score);
+                  @endphp
+                  <td>{{$studen_info[0]}}</td>
+                @endif
+              @endforeach
+              <td>
+                <div class="input-group">
+                  <input type="text" class="form-control" placeholder="0">
+                  <span class="input-group-text">/5</span>
+                </div>
+              </td>
+            </tr>
+          @endforeach
+        @endif
       </tbody>
     </table>
   </div>
+</div>
+<div class="d-flex justify-content-end gap-2 mt-4">
+  <button class="btn btn-label-danger">Cancel</button>
+  <button class="btn btn-primary">Submit</button>
 </div>
 @endsection
 @section('scripts')

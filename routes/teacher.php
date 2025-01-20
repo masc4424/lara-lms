@@ -518,8 +518,7 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 
 	Route::prefix('custom-marks')->group(function () {
 		Route::any('/', 'CustomMarksController@index')->name('teacher.custom-marks.index');
-		Route::any('/assesment', 'CustomMarksController@assessment')->name('teacher.custom-marks.assessment');
-		Route::any('/assesment_student', 'CustomMarksController@assessment_student')->name('teacher.custom-marks.assesment_student');
+		Route::any('/assesment_student/{cid}/{mshid}/{msid}', 'CustomMarksController@assessment_student')->name('teacher.custom-marks.assesment_student');
 		Route::any('/assesment/{cid}/{mshid}', 'CustomMarksController@assessment')->name('teacher.custom-marks.assessment');
 	});
 

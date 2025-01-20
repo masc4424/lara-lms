@@ -23,7 +23,7 @@ use App\OMPRoutineModel;
 use App\Terms;
 use App\SemesterTypeModel;
 use App\Models\MarkingScheme;
-
+use App\SectionModel;
 
 class CustomMarksController extends Controller
 {
@@ -66,8 +66,6 @@ class CustomMarksController extends Controller
           $courses = $courses->get();
         }
 
-
-
         return DataTables::of($courses)
         ->addIndexColumn()
         ->addColumn('code', function ($row) {
@@ -87,8 +85,6 @@ class CustomMarksController extends Controller
     {
       $client_id = auth()->user()->client_id;
       $this->data['terms'] = Terms::getActiveCourseRelatedTerms();
-      //$this->data['semesters'] = SemesterTypeModel::where(['client_id' => $client_id, 'is_active' => 'y'])->get();
-
       return view(view_teacher.'.custom_marks.index', $this->data);
     }
   }
@@ -101,18 +97,18 @@ class CustomMarksController extends Controller
         ->where('nevigate_type', 'c')
         ->get();
       
-      return DataTables::of($courses)
+        return DataTables::of($courses)
         ->addIndexColumn()
         ->addColumn('assessment_name', function ($row) {
             return $row->custom_name;
         })
-        ->addColumn('action', function ($row) {
-            $btn = '<a href="'.route('teacher.custom-marks.assesment_student', ['course_id' => $row->id]).'" class="btn btn-primary">View</a>';
-
+        ->addColumn('action', function ($row) use ($cid, $mshid) {
+            $btn = '<a href="'.route('teacher.custom-marks.assesment_student', ['cid' => $cid, 'mshid' => $mshid, 'msid' => $row->tran_gc_marking_scheme_id]).'" class="btn btn-primary">View</a>';
             return $btn;
         })
         ->rawColumns(['action'])
         ->make(true);
+    
     }
     else 
     {
@@ -124,34 +120,32 @@ class CustomMarksController extends Controller
     }
   }
 
-  public function assessment_student(Request $request)
+  public function assessment_student(Request $request, $cid=Null, $mshid=Null, $msid=Null)
   {
-    // if ($request->ajax()) 
-    // {
-    //   $courses = Course::all();
+    $course = Course::find($cid);
+    $marking_scheme = DB::table('adm_tran_gc_marking_scheme')
+      ->where('tran_gc_marking_scheme_id', $msid)
+      ->first();
 
-    //   return DataTables::of($courses)
-    //     ->addIndexColumn()
-    //     ->addColumn('assessment_name', function ($row) {
-    //         return $row->title;
-    //     })
-    //     ->addColumn('status', function ($row) {
-    //         return $row->status;
-    //     })
-    //     ->addColumn('action', function ($row) {
-    //         $btn = '<a href="'.route('teacher.custom-marks.assessment', ['course_id' => $row->id]).'" class="btn btn-primary">View</a>';
-    //         return $btn;
-    //     })
-    //     ->rawColumns(['action'])
-    //     ->make(true);
-    // }
-    // else 
-    // {
-      $courseId = $request->input('course_id');
-      $selectedCourse = Course::find($courseId);
-      $this->data['courseName'] = $selectedCourse->title;
+    $this->data['cid'] = $cid;
+    $this->data['mshid'] = $mshid;
+    $this->data['msid'] = $msid;
+    $this->data['marking_scheme'] = $marking_scheme;
 
-      return view(view_teacher.'.custom_marks.assessment_student', $this->data);
-    // }
+    $grade_student_data = DB::select('call active_course_indi_grade_book_info(?, 0)', [$cid]);
+    
+    $groupedData = array();
+    if (isset($grade_student_data) && !empty($grade_student_data)) {
+        $dataCollection = collect($grade_student_data);
+        // Group by `user_id`
+        $groupedData = $dataCollection->groupBy('user_id');
+    }
+
+    $this->data['gd_student_list'] = $groupedData;
+    $this->data['course_title'] = $course->title;
+    $this->data['custom_name'] = $marking_scheme->custom_name;
+    $this->data['sections'] = SectionModel::courseSection($cid);
+
+    return view(view_teacher.'.custom_marks.assessment_student', $this->data);
   }
 }
