@@ -43,40 +43,29 @@ class CustomMarksController extends Controller
             'msc.gc_marking_scheme_header_id'
         )
         ->where('cu.user_id',Auth::User()->id)
-        ->where('courses.client_id', '=' , Auth::User()->client_id)
-        ->groupBy('courses.id');
+        ->where('courses.client_id', '=' , Auth::User()->client_id);
 
+        if($request->term_id)
+        {
+          $courses =$courses->where('courses.term_id',$request->term_id);
+        }
+        if($request->university_program_id)
+        {
+          $courses =$courses->where('up.university_program_id',$request->university_program_id);
+        }
+        if($request->program_id)
+        {
+          $courses =$courses->where('courses.program_id',$request->program_id);
+        }
         
+        $courses = $courses->groupBy('courses.id');
 
         if($request->input('search.value')){
           $courses = $courses->get();
         }
-        // ->get();
-
-        // dd($courses);
-        // if($request->is_elective_course)
-        // {
-        //   $courses =$courses->where('courses.is_elective_course',$request->is_elective_course);
-        // }
-
-        // if(!empty($parentChildAccount))
-        // {
-        //   $courses = $courses->whereIn('courses.academic_struct_id',$parentChildAccount);
-        // }
-                    
-                    
-        // $courses =  $courses->select(['courses.id', 'course_code', 'title', 'courses.is_active'])
-        //   ->selectRaw("'' as instructors")
-        //   ->groupBy('courses.id');
-
-          // if($request->input('search.value')){
-          //   $courses = $courses->get();
-          // }
 
 
-      // $courses = Course::all();
-
-      return DataTables::of($courses)
+        return DataTables::of($courses)
         ->addIndexColumn()
         ->addColumn('code', function ($row) {
             return $row->course_code;
@@ -85,7 +74,6 @@ class CustomMarksController extends Controller
             return $row->title;
         })
         ->addColumn('action', function ($row) {
-            // $btn = '<a href="'.route('teacher.custom-marks.assessment', $row->id).'" class="btn btn-primary" data-id="'.$row->id.'" data-action="'.route('teacher.custom-marks.assessment', $row->id).'">View</a>';\
             $btn = '<a href="'.route('teacher.custom-marks.assessment', ['cid' => $row->course_id, 'mshid' => $row->gc_marking_scheme_header_id]).'" class="btn btn-primary">View</a>';
             return $btn;
         })
@@ -96,7 +84,7 @@ class CustomMarksController extends Controller
     {
       $client_id = auth()->user()->client_id;
       $this->data['terms'] = Terms::getActiveCourseRelatedTerms();
-      $this->data['semesters'] = SemesterTypeModel::where(['client_id' => $client_id, 'is_active' => 'y'])->get();
+      //$this->data['semesters'] = SemesterTypeModel::where(['client_id' => $client_id, 'is_active' => 'y'])->get();
 
       return view(view_teacher.'.custom_marks.index', $this->data);
     }

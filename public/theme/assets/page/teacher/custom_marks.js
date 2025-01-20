@@ -24,8 +24,9 @@ $(function () {
 
   $(document).on('click', '#search', function() {
     config.data = {
-      holiday_name: $('#holiday_name').val(),
-      sort_by : $('#sort_by').val(),
+      term_id: $('#term_id').val(),
+      university_program_id : $('#university_program_id').val(),
+      program_id: $('#university_program_id').val(),
       datatable:true
     };
     loadDT(dt_ajax_table, config);
