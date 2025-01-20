@@ -99,6 +99,10 @@ class AdminTeacherController extends Controller
                     {
                     $users =$users->where('users.email','like','%'.$request->email.'%');
                     }
+                    if($request->full_name)
+                    {
+                      $users =$users->where('users.full_name','like','%'.$request->full_name.'%');
+                    }
                     if($request->role)
                     {
                     $users =$users->where('r.id',$request->role);
@@ -550,7 +554,10 @@ class AdminTeacherController extends Controller
             ->leftJoin('adm_tran_program_student as ps','ps.user_id','users.id')
             ->leftJoin('adm_mst_university_program as up','up.university_program_id','ps.university_program_id')
             ->leftJoin('adm_mst_program as p','p.program_id','ps.program_id')
-            ->leftJoin('adm_trn_term as t','t.term_id','ps.term_id')
+            ->leftJoin('adm_trn_term as t', function($join){
+                $join->on('t.term_id','=','ps.term_id')
+                      ->where('t.is_active','y');
+              })
             ->where('users.id',$id);
     if(Auth::User()->user_type=='s' && Auth::User()->suppot_user_type!='c')
     {
@@ -635,7 +642,10 @@ class AdminTeacherController extends Controller
               ->leftJoin('adm_tran_program_student as ps','ps.user_id','users.id')
               ->leftJoin('adm_mst_university_program as up','up.university_program_id','ps.university_program_id')
               ->leftJoin('adm_mst_program as p','p.program_id','ps.program_id')
-              ->leftJoin('adm_trn_term as t','t.term_id','ps.term_id')
+              ->leftJoin('adm_trn_term as t',function($join){
+                  $join->on('t.term_id','=','ps.term_id')
+                      ->where('t.is_active','y');
+                })
               ->where('users.id',$id);
       if(Auth::User()->user_type=='s' && Auth::User()->suppot_user_type!='c')
       {

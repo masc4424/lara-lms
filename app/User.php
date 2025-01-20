@@ -306,6 +306,32 @@ class User extends Authenticatable implements MustVerifyEmail
       return 3;
     }
 
+    public static function sendBulkOnboardEmailByCron($mail_users, $user_type='staff')
+    {
+      //if(checkMailConfiguration('bulk_user_onboarding_mail') == 'y') {
+        try{
+          //$client = DB::table('adm_mst_client')->where('client_id', Auth::User()->client_id)->first();
+          if($user_type=='teacher') $fname = 'Professor';
+          elseif($user_type=='student') $fname = 'Student';
+          else $fname = 'Admin';
+          $mail_data = [
+            'fname' => $fname,
+            'user_type' => $user_type,
+          //  'client_name'=> $client->name,
+            'client_name'=> 'Adamas University',
+            'action' => 'bulk'
+          ];
+          $mail_status = Mail::bcc($mail_users)->send(new WelcomeOnboard($mail_data));
+          User::whereIn('email',$mail_users)->update(['has_onboarding_mail_sent' => 'y']);
+          return 1;
+        }
+        catch(\Swift_TransportException $e){
+          return 2;
+        }
+     // }
+     // return 3;
+    }
+
     public function country()
     {
       return $this->belongsTo('App\Allcountry','country_id', 'id');

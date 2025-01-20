@@ -24,6 +24,7 @@ use App\TopicModel;
 use App\QuestionDifficultyModel;
 use App\QuestionTypeModel;
 use App\MstCourse;
+use App\CommonModel;
 
 use App\QuestionModel;
 use App\QuestionOptionModel;
@@ -161,6 +162,7 @@ class ScheduleExamSetupController extends Controller
         $exam_schedule = $exam_schedule->where('es.examination_schedule_id', $request->input('schedule_id'));
       }
       $exam_schedule = $exam_schedule->groupBy('adm_tran_examination_schedule_details.examination_schedule_details_id');
+      $exam_schedule = $exam_schedule->where('t.is_active', 'y');
 
       if($request->input('search.value')){
           $exam_schedule = $exam_schedule->get();
@@ -3939,9 +3941,6 @@ class ScheduleExamSetupController extends Controller
   }
 
   public function assignQuestionSelectionOffline(Request $request,$examination_id,$examination_configuration_details_id=null,$sl_id,$lable_id=null,$type=null){
-
-     
-
       $this->data['per_info'] = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')->find($examination_id);
       $examination_configuration_id = $this->data['per_info']->examination_configuration_id;
 
@@ -4267,7 +4266,7 @@ class ScheduleExamSetupController extends Controller
       $this->data['offline_question_url'] = route('exam_setup.assignOfflineQuestion');
       
       return view(view_admin.'.exam_setup.question_selection_offline', $this->data);
-    }
+  }
 
 
   public function QuestionLebelCreate(Request $request)

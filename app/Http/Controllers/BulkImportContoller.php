@@ -1069,6 +1069,8 @@ class BulkImportContoller extends Controller
 
   $is_unique_check = BulkImportDetailsModel::isUniqueCheck($slug,$rand_number_is_unique);
 
+  $relevent_data_check = BulkImportDetailsModel::releventDataCheck($slug,$rand_number_is_unique);
+
   
   $details_data = BulkImportDetailsModel::where('bulk_import_header_id', $header_id)->first();
 
@@ -1445,6 +1447,7 @@ class BulkImportContoller extends Controller
       $this->data['term'] = DB::table('adm_trn_term as t1')
       ->select('t1.term_name')
       ->where('t1.client_id',$client_id)
+      ->where('t1.is_active','y')
       ->get();
 
       $this->data['row'] = DB::table('adm_tran_bulk_import_details as atbid')

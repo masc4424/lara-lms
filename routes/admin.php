@@ -365,15 +365,11 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
           Route::get('assigned-program/{id}','StudentController@assignedProgram')->name('student.assigned_program');
           Route::any('assign-course/{id}','StudentController@assignCourse')->name('student.assign_course');
           Route::any('course_details/{id}','StudentController@courseDetails')->name('student.course_details');
-
-
           Route::any('program_details/{id}','StudentController@program_details')->name('student.program_details');
-
           Route::any('/program_details_update/{id}','StudentController@program_details_update')->name('student.program_details_update');
-
-
           Route::any('assign_student_courses/{id}/{program_student_id}','StudentController@assign_student_courses')->name('student.assign_student_courses');
-
+          Route::any('/export-criteria','StudentController@export_criteria')->name('student.export_criteria');
+          Route::any('/export','StudentController@export')->name('student.export');
         });
 
 
@@ -1950,6 +1946,12 @@ Route::any('/autoAssignActiveCourse/{term_id}','TermsController@autoAssignActive
 //Route::any('/aisPasswordChange','StudentPasswordChangeController@aisPasswordChange')->name('aisPasswordChange');
 
 
+
+Route::any('aisPasswordChange','StudentController@aisPasswordChange')->name('student.aisPasswordChange');
+
+
+});
+
 Route::any('/paper_view/{assign_exam_student_id}','EmailSolutionViewController@index')->name('emailsolutionview.paper_view');
 
 Route::any('/user_check/{exam_id}','EmailSolutionViewController@user_check')->name('emailsolutionview.user_check');
@@ -1957,7 +1959,3 @@ Route::any('/user_check/{exam_id}','EmailSolutionViewController@user_check')->na
 Route::any('/user_check_submit/{exam_id}','EmailSolutionViewController@user_check_submit')->name('emailsolutionview.user_check_submit');
 
 Route::any('/showMailView/{exam_id}','ExamSetupController@showMailView')->name('emailsolutionview.showMailView');
-Route::any('aisPasswordChange','StudentController@aisPasswordChange')->name('student.aisPasswordChange');
-
-
-});

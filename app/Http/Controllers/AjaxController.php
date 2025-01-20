@@ -1617,10 +1617,45 @@ class AjaxController extends Controller
         ]);
         $content_array = [];
         foreach($contents as $content) {
+            $url = '';
+            if(Auth::User()->user_type == 's') {
+                $url = route('student.course.view_content', [$id, $content->course_structure_content_session_id]);
+            } elseif(Auth::User()->user_type == 't') {
+                $url = route('teacher.course.view_content', [$id, $content->course_structure_content_session_id]);
+            } else {
+                $url = route('course.view_content', [$id, $content->course_structure_content_session_id]);
+            }
             $content_array[] = array(
                 'name' => $content->media_title,
                 'icon' => 'ti-'.$content->icon,
-                'url'  => route('course.view_content',[$id,$content->course_structure_content_session_id])
+                'url'  => $url
+            ); 
+        }
+        $search_data = [
+        "content" => $content_array 
+        ];
+        return response()->json($search_data);
+    }
+
+    public function content_search_teacher_student(Request $request, $id)
+    {
+        $contents = CourseStructureContentSessionModel::join('adm_tran_course_content', 'adm_tran_course_structure_content_session.course_content_id', '=', 'adm_tran_course_content.course_content_id')
+        ->join('adm_mst_media_type', 'adm_tran_course_content.media_type_id', '=', 'adm_mst_media_type.media_type_id')
+        ->join('adm_tran_course_structure', 'adm_tran_course_structure_content_session.course_structure_id', '=', 'adm_tran_course_structure.course_structure_id')
+        ->where('adm_tran_course_structure.course_id', '=', $id)->get(
+        [
+        'course_structure_content_session_id',
+        'adm_tran_course_content.media_title',
+        'adm_mst_media_type.icon'
+        ]);
+        $content_array = [];
+        foreach($contents as $content) {
+            $url = '';
+            $url = route('teacher_student_view.course.view_content', [$id, $content->course_structure_content_session_id]);
+            $content_array[] = array(
+                'name' => $content->media_title,
+                'icon' => 'ti-'.$content->icon,
+                'url'  => $url
             ); 
         }
         $search_data = [

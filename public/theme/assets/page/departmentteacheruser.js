@@ -7,6 +7,8 @@ $(function () {
   
   if (dt_ajax_table.length) {
     var config = {
+      processing: true,
+      serverSide: true,
       url: ajaxUrl,
       language: {
         searchPlaceholder: "Search "+page.toLowerCase()+" here",
