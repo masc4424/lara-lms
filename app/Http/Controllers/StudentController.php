@@ -414,6 +414,7 @@ class StudentController extends Controller
         ->join('courses','courses.mst_courses_id','upc.mst_courses_id')
         ->Join('adm_trn_term as t','courses.term_id','t.term_id')
         ->where('t.is_admission','y')
+        ->where('t.is_active','y')
         ->where('adm_mst_university_program.client_id', '=' , Auth::User()->client_id)
         ->where('adm_mst_university_program.is_active','y')
         ->select('adm_mst_university_program.*')
@@ -743,7 +744,10 @@ class StudentController extends Controller
             ->leftJoin('adm_tran_program_student as ps','ps.user_id','users.id')
             ->leftJoin('adm_mst_university_program as up','up.university_program_id','ps.university_program_id')
             ->leftJoin('adm_mst_program as p','p.program_id','ps.program_id')
-            ->leftJoin('adm_trn_term as t','t.term_id','ps.term_id')
+            ->leftJoin('adm_trn_term as t',function($join){
+              $join->on('t.term_id','=','ps.term_id')
+                    ->where('t.is_active','y');
+              })
             ->where('users.id',$id)
             ->where('ps.is_active','y'); 
       $user = $user->select('users.*','up.name as program_name','p.name as semester_name','as.name as account_name','conloc.nicename as country_name')
@@ -828,9 +832,12 @@ class StudentController extends Controller
             ->leftJoin('adm_tran_program_student as ps','ps.user_id','users.id')
             ->leftJoin('adm_mst_university_program as up','up.university_program_id','ps.university_program_id')
             ->leftJoin('adm_mst_program as p','p.program_id','ps.program_id')
-            ->leftJoin('adm_trn_term as t','t.term_id','ps.term_id')
+            ->leftJoin('adm_trn_term as t',function($join){
+              $join->on('t.term_id','=','ps.term_id')
+                    ->where('t.is_active','y');
+              })
             ->where('users.id',$id)
-            ->where('ps.is_active','y');  
+            ->where('ps.is_active','y');
             $user = $user->select('users.*','up.name as program_name','p.name as semester_name','as.name as account_name','conloc.nicename as country_name')
                           ->first();
         $this->data['row'] = $user; 
@@ -1075,7 +1082,10 @@ class StudentController extends Controller
     {
         $result = DB::table('users AS u')
                     ->join('adm_tran_program_student AS ps', 'ps.user_id', '=', 'u.id')
-                    ->join('adm_trn_term AS t', 't.term_id', '=', 'ps.term_id')
+                    ->join('adm_trn_term AS t',function($join){
+                        $join->on('t.term_id','=','ps.term_id')
+                            ->where('t.is_active','y');
+                      })
                     ->join('adm_mst_program AS p', 'p.program_id', '=', 'ps.program_id')
                     ->join('adm_mst_university_program AS up', 'up.university_program_id', '=', 'ps.university_program_id')
                     ->join('adm_tran_course_student AS cs', function ($join) use ($id) {
@@ -1144,6 +1154,7 @@ class StudentController extends Controller
                          ->select('courses.id as courses_id','courses.title as course','term.term_id','term.term_name as term','program.university_program_id','program.name as program')
                          ->where('atcs.user_id', '=' , $id)
                          ->where('atcs.client_id', '=' , Auth::User()->client_id)
+                         ->where('term.is_active', 'y')
                          //->groupBy('courses.id')
                          ->get();
                          //->toSql();
@@ -1166,7 +1177,10 @@ class StudentController extends Controller
             ->leftJoin('adm_tran_program_student as ps','ps.user_id','users.id')
             ->leftJoin('adm_mst_university_program as up','up.university_program_id','ps.university_program_id')
             ->leftJoin('adm_mst_program as p','p.program_id','ps.program_id')
-            ->leftJoin('adm_trn_term as t','t.term_id','ps.term_id')
+            ->leftJoin('adm_trn_term as t',function($join){
+              $join->on('t.term_id','=','ps.term_id')
+                    ->where('t.is_active','y');
+              })
             ->where('users.id',$id)
             ->where('ps.is_active','y');  
             $user = $user->select('users.*','up.name as program_name','p.name as semester_name','as.name as account_name','conloc.nicename as country_name')
@@ -1299,6 +1313,7 @@ class StudentController extends Controller
                          ->select('courses.id as courses_id','courses.title as course','term.term_id','term.term_name as term','program.university_program_id','program.name as program')
                          ->where('atcs.user_id', '=' , $id)
                          ->where('atcs.client_id', '=' , Auth::User()->client_id)
+                         ->where('term.is_active', 'y')
                          //->groupBy('courses.id')
                          ->get();
                          //->toSql();
@@ -1321,9 +1336,13 @@ class StudentController extends Controller
             ->leftJoin('adm_tran_program_student as ps','ps.user_id','users.id')
             ->leftJoin('adm_mst_university_program as up','up.university_program_id','ps.university_program_id')
             ->leftJoin('adm_mst_program as p','p.program_id','ps.program_id')
-            ->leftJoin('adm_trn_term as t','t.term_id','ps.term_id')
+            ->leftJoin('adm_trn_term as t',function($join){
+                $join->on('t.term_id','=','ps.term_id')
+                    ->where('t.is_active','y');
+              })
             ->where('users.id',$id)
             ->where('ps.is_active','y');  
+            
             $user = $user->select('users.*','up.name as program_name','p.name as semester_name','as.name as account_name','conloc.nicename as country_name')
                           ->first();
         $this->data['row'] = $user; 
@@ -1439,7 +1458,8 @@ class StudentController extends Controller
     ->join('users as u','u.id','tps.user_id')
     ->leftJoin('adm_mst_program as p','p.program_id','tps.program_id')
     ->leftJoin('adm_trn_term as t','t.term_id','tps.term_id')
-    ->where('tps.is_active','y')  
+    ->where('tps.is_active','y')
+    ->where('t.is_active', 'y')
     ->select(
         'u.full_name AS student_name',
         'u.email AS email',
@@ -1673,7 +1693,10 @@ class StudentController extends Controller
             ->leftJoin('adm_tran_program_student as ps','ps.user_id','users.id')
             ->leftJoin('adm_mst_university_program as up','up.university_program_id','ps.university_program_id')
             ->leftJoin('adm_mst_program as p','p.program_id','ps.program_id')
-            ->leftJoin('adm_trn_term as t','t.term_id','ps.term_id')
+            ->leftJoin('adm_trn_term as t',function($join){
+                $join->on('t.term_id','=','ps.term_id')
+                    ->where('t.is_active','y');
+              })
             ->where('users.id',$id)
             ->where('ps.is_active','y');  
             $user = $user->select('users.*','up.name as program_name','p.name as semester_name','as.name as account_name','conloc.nicename as country_name','up.university_program_id','t.term_id','p.program_id')
