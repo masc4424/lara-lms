@@ -161,6 +161,9 @@ $(function () {
           $('.modal[data-id="commonModal"]').modal('show');
           loadModalSelect2();
           loadDatePicker();
+          $('#accordionTwo').find('.form-select, .form-control').each(function() {
+            $('#export_'+$(this).attr('id')).val($(this).val());
+          })
         }
 
       },
