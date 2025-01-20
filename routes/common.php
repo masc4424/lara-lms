@@ -522,7 +522,7 @@ use App\Course;
         Route::any('/getUserByRole','AjaxController@getUserByRole')->name('ajax.getUserByRole');
 
 
-
+        Route::any('/getStudentBySection','AjaxController@getStudentBySection')->name('ajax.getStudentBySection');        
 
         Route::get('/get-section-by-course_for_search_student','AjaxController@getSectionByCourse_for_search_student')->name('ajax.section_by_course_for_search_student');
 
