@@ -20,7 +20,15 @@
       <div class="card">
         <div class="card-header">
           <div class="d-flex justify-content-between">
-            <div><a href="{{route('course.content',$row->id)}}"><i class="ti ti-arrow-left ti-sm me-2"></i></a></div>
+            <div class="d-flex">
+              <a href="{{route('course.content',$row->id)}}"><i class="ti ti-arrow-left ti-sm me-2"></i></a>
+              <h5>Poll</h5>
+              @if(!$isPollExpired)
+                <span class="btn btn-label-primary btn-sm h-75 ms-2">{{ $pollExpirationMessage }}</p>
+              @else
+               <span class="btn btn-label-secondary btn-sm h-75 ms-2">Expired for students</span>
+              @endif
+            </div>
             <div>
               {!!$content_navigation!!}
             </div>

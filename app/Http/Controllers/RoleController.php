@@ -1176,41 +1176,115 @@ class RoleController extends Controller
     
   }
 
-  public function updateUserLastlogin(Request $request,$academic_structure_user_role_id)
-  {
+  // public function updateUserLastlogin(Request $request,$academic_structure_user_role_id)
+  // {
 
-   // dd($academic_structure_user_role_id);
+  //  // dd($academic_structure_user_role_id);
 
-    $sur_info=DB::table('adm_trn_academic_structure_user_role as sur')->where('sur.academic_structure_user_role_id',$academic_structure_user_role_id)->first();
-   // dd($sur_info);
+  //   $sur_info=DB::table('adm_trn_academic_structure_user_role as sur')->where('sur.academic_structure_user_role_id',$academic_structure_user_role_id)->first();
+  //  // dd($sur_info);
 
 
-    $user_id =  Auth::User()->id;
+  //   $user_id =  Auth::User()->id;
 
-    $data = Role::where('id',$sur_info->role_id)->first();
-    $new_data = ClientRoleModel::where('spatie_unique_name', $data->name)->first();
-    $user_type = 'op';
+  //   $data = Role::where('id',$sur_info->role_id)->first();
+  //   $new_data = ClientRoleModel::where('spatie_unique_name', $data->name)->first();
+  //   $user_type = 'op';
 
-    if($data->is_teacher_spacific == 'y')
-    {
-      $user_type = 't';
-    }
-    else if($data->student_specific == 'y')
-    {
-      $user_type = 's';
-    }
-
-    
-    //$user = User::find($user_id);
-
-    //dd(['last_login_role'=>$data->name,'last_login_auth_struct'=>$sur_info->academic_struct_id]);
+  //   if($data->is_teacher_spacific == 'y')
+  //   {
+  //     $user_type = 't';
+  //   }
+  //   else if($data->student_specific == 'y')
+  //   {
+  //     $user_type = 's';
+  //   }
 
     
-    User::where('id',$user_id)->update(['last_login_role'=>$data->name,'last_login_auth_struct'=>$sur_info->academic_struct_id,'user_type'=>$user_type]);
+  //   //$user = User::find($user_id);
 
-    //dd();
-    Session::flash('success', trans('flash.UpdatedSuccessfully',['title'=>$new_data['role_name']]));
-    return redirect(Route('admin.index'));
-  }
+  //   //dd(['last_login_role'=>$data->name,'last_login_auth_struct'=>$sur_info->academic_struct_id]);
+
+    
+  //   User::where('id',$user_id)->update(['last_login_role'=>$data->name,'last_login_auth_struct'=>$sur_info->academic_struct_id,'user_type'=>$user_type]);
+
+  //   //dd();
+  //   Session::flash('success', trans('flash.UpdatedSuccessfully',['title'=>$new_data['role_name']]));
+  //   return redirect(Route('admin.index'));
+  // }
+
+  public function updateUserLastlogin(Request $request, $academic_structure_user_role_id)
+{
+    DB::beginTransaction();
+    try {
+        $user_id = Auth::User()->id;
+        $user = User::where('id', $user_id)->first();
+        $user_type = Auth::user()->user_type;
+        $suppot_user_type = Auth::user()->suppot_user_type;
+        
+        $sur_info = DB::table('adm_trn_academic_structure_user_role as sur')
+            ->where('sur.academic_structure_user_role_id', $academic_structure_user_role_id)
+            ->first();
+
+        if (!$sur_info) {
+            throw new Exception('Academic structure user role not found');
+        }
+
+        $role = Role::where('id', $sur_info->role_id)->first();
+        $new_data = ClientRoleModel::where('spatie_unique_name', $role->name)->first();
+
+        $input = array(
+            'last_login_auth_struct' => $sur_info->academic_struct_id,
+            'last_login_role' => $role->name,
+        );
+
+        if ($user_type == "c" || $suppot_user_type == "c") {
+            $input['suppot_user_type'] = "c";
+        }
+
+        // Check role nature
+        if (RoleModel::where('id', $sur_info->role_id)->where('student_specific', 'y')->count()) {
+            $input['user_type'] = 's';
+        } else if (RoleModel::where('id', $sur_info->role_id)->where('is_teacher_spacific', 'y')->count()) {
+            $input['user_type'] = 't';
+        } else {
+            $input['user_type'] = 'op';
+        }
+
+        $isUpdate = $user->update($input);
+
+        if ($isUpdate) {
+            DB::commit();
+            
+            // Call stored procedure
+            DB::select('call parent_to_child_account_structure(' . Auth::User()->id . ')');
+
+            if (Auth::User()) {
+                $result = User::select('users.last_login_role', 'cr.role_name', 'ats.name')
+                    ->join('roles as r', DB::raw('BINARY r.name'), '=', DB::raw('BINARY users.last_login_role'))
+                    ->join('adm_trn_client_role as cr', 'cr.client_role_id', '=', 'r.client_role_id')
+                    ->join('adm_tran_academic_struct as ats', 'ats.academic_struct_id', '=', 'users.last_login_auth_struct')
+                    ->where('users.id', Auth::User()->id);
+
+                if ($result->count() > 0) {
+                    $result = $result->first();
+                    Session::put('current_role', $result->role_name);
+                    Session::put('current_academic_struct', $result->name);
+                } else {
+                    session(['current_role' => 'Client']);
+                }
+            }
+
+            Session::flash('success', trans('flash.UpdatedSuccessfully', ['title' => $new_data['role_name']]));
+            return redirect(Route('admin.index'));
+        } else {
+            throw new Exception('Failed to update user');
+        }
+    } catch (Exception $e) {
+        DB::rollback();
+        Session::flash('error', $e->getMessage());
+        return back();
+    }
+}
        
 }

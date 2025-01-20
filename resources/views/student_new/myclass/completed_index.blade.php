@@ -115,7 +115,7 @@
             <div class="col-md-4 mb-4">
               <div class="form-group">
                 <label for="course_id" class="form-label">Course</label>
-               <select id="course" name="course" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="{{__('adminstaticword.Course')}}" data-next-id="teacher" data-next-url="{{route('ajax.getTeacherByCourse')}}" data-next-value="teacher">
+               <select id="course_id" name="course_id" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="{{__('adminstaticword.Course')}}" data-next-id="teacher" data-next-url="{{route('ajax.getTeacherByCourse')}}" data-next-value="teacher">
                   <option value="">{{__('adminstaticword.Course')}}</option>
                   @foreach($courses as $key=>$value)
                   <option value="{{$value->id}}">{{$value->title}}</option>
@@ -135,7 +135,7 @@
             <div class="col-md-4 mb-4 form-group">
               <label for="start_on" class="form-label">Start date </label>
               <div class="input-group datepicker has-end-datepicker datepicker-disable-future" id="datepickerStart" data-enddatepicker=".end-datepicker">
-                <input type="text" id="start_on" name="start_on" class="form-control" placeholder="" value="{{isset($row) ? date('d-m-Y H:i:s', strtotime($row->start_on)) : ''}}" autocomplete="off" data-input>
+                <input type="text" id="start_on" name="start_on" class="form-control" placeholder="dd-mm-yyyy" value="{{isset($row) ? date('d-m-Y H:i:s', strtotime($row->start_on)) : ''}}" autocomplete="off" data-input>
                 <span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span>
               </div>
             </div>
@@ -144,7 +144,7 @@
             <div class="col-md-4 mb-4 form-group">
               <label for="end_at" class="form-label">End date </label>
               <div class="input-group datepicker end-datepicker datepicker-disable-future" id="datepickerEnd">
-                <input type="text" id="end_at" name="end_at" class="form-control" placeholder="" value="{{isset($row) ? date('d-m-Y H:i:s', strtotime($row->end_at)) : ''}}" autocomplete="off" data-input>
+                <input type="text" id="end_at" name="end_at" class="form-control" placeholder="dd-mm-yyyy" value="{{isset($row) ? date('d-m-Y H:i:s', strtotime($row->end_at)) : ''}}" autocomplete="off" data-input>
                 <span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span>
               </div>
             </div>
