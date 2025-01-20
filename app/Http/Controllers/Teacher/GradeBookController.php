@@ -49,30 +49,8 @@ class GradeBookController extends Controller
         $this->data['terms'] = Terms::getActiveCourseRelatedTerms();
         $this->data['courses'] = Course::getClientCourse();
         $this->data['sections'] = SectionModel::getClientSection();
-        //return view(view_teacher.'.gradebook.index', $this->data);            
 
-        $this->data['msh_details'] = MarkingSchemeCourse::where('course_id', $id)->first();
         $this->data['msh_details'] = MarkingSchemeHeader::join('adm_gc_marking_scheme_course as msc','msc.gc_marking_scheme_header_id','adm_mst_gc_marking_scheme_header.gc_marking_scheme_header_id')->where('msc.course_id', $id)->first();
-
-        $this->data['scheme'] = MarkingSchemeHeader::join('adm_gc_marking_scheme_course as msc', 
-        'msc.gc_marking_scheme_header_id', '=', 'adm_mst_gc_marking_scheme_header.gc_marking_scheme_header_id')
-        ->join('adm_tran_gc_marking_scheme as ms', 
-            'ms.gc_marking_scheme_header_id', '=', 'adm_mst_gc_marking_scheme_header.gc_marking_scheme_header_id')
-        ->leftJoin('adm_mst_examination_name as en', 
-            'en.examination_name_id', '=', 'ms.examination_name_id')
-        ->where('adm_mst_gc_marking_scheme_header.client_id', $client_id)
-        ->where('msc.course_id', $id)
-        ->where('adm_mst_gc_marking_scheme_header.is_active', 'y')
-        ->select(
-            'ms.tran_gc_marking_scheme_id',
-            'ms.nevigate_type',
-            'ms.custom_name',
-            'ms.weightage',
-            'en.name as examination_name',
-            'adm_mst_gc_marking_scheme_header.name as header_name',
-            'adm_mst_gc_marking_scheme_header.gc_marking_scheme_header_id'
-        )
-        ->get();
 
         $this->data['header_data'] = DB::select('call active_course_grade_book_info('.$id.')');
 
@@ -144,26 +122,6 @@ class GradeBookController extends Controller
 
         $this->data['msh_details'] = MarkingSchemeHeader::join('adm_gc_marking_scheme_course as msc','msc.gc_marking_scheme_header_id','adm_mst_gc_marking_scheme_header.gc_marking_scheme_header_id')->where('msc.course_id', $cid)->first();
 
-        $this->data['scheme'] = MarkingSchemeHeader::join('adm_gc_marking_scheme_course as msc', 
-        'msc.gc_marking_scheme_header_id', '=', 'adm_mst_gc_marking_scheme_header.gc_marking_scheme_header_id')
-        ->join('adm_tran_gc_marking_scheme as ms', 
-            'ms.gc_marking_scheme_header_id', '=', 'adm_mst_gc_marking_scheme_header.gc_marking_scheme_header_id')
-        ->leftJoin('adm_mst_examination_name as en', 
-            'en.examination_name_id', '=', 'ms.examination_name_id')
-        ->where('adm_mst_gc_marking_scheme_header.client_id', $client_id)
-        ->where('msc.course_id', $cid)
-        ->where('adm_mst_gc_marking_scheme_header.is_active', 'y')
-        ->select(
-            'ms.tran_gc_marking_scheme_id',
-            'ms.nevigate_type',
-            'ms.custom_name',
-            'ms.weightage',
-            'en.name as examination_name',
-            'adm_mst_gc_marking_scheme_header.name as header_name',
-            'adm_mst_gc_marking_scheme_header.gc_marking_scheme_header_id'
-        )
-        ->get();
-        //dd($this->data['msh_details']);
         $this->data['header_data'] = DB::select('call active_course_grade_book_info('.$cid.')');
 
         //$grade_student_data = DB::select('call active_course_indi_grade_book_info('.$cid.')');
@@ -216,7 +174,10 @@ class GradeBookController extends Controller
 
             $client_id = Auth::user()->client_id; $user_id = Auth::user()->id;
             //dd($custom_score);
-            if(isset($apply_grades_automatically) && $apply_grades_automatically != null){
+            $grading_process = $request->grading_process;
+
+
+            if(isset($grading_process) && $grading_process != 'i'){
                 if($apply_grades_automatically == 'on'){
                     $grading_porcess = 's';
                     $data_origin = 's';
@@ -228,6 +189,9 @@ class GradeBookController extends Controller
                 $grading_porcess = 's';
                 $data_origin = 's';
             }
+
+           
+            //dd($apply_grades_automatically);
 
             $gd_data_set = array();
             if(isset($custom_score) && !empty($custom_score)){
@@ -255,8 +219,7 @@ class GradeBookController extends Controller
                 }
             }
 
-            if(isset($apply_grades_automatically) && $apply_grades_automatically != null && $apply_grades_automatically == "m"){
-
+            if($grading_porcess == "m"){
                 $grade_data = array();
                 if(isset($grade) && !empty($grade)){
                     foreach($grade as $key => $gd){
@@ -279,16 +242,18 @@ class GradeBookController extends Controller
                         }                    
                     }
                 }
-            } else {
-                // SP Call (if system grade generate is enabled) //
-                $auto_course_student_grade = DB::select('call auto_course_student_grade('.$course_id.')');
-            }
+            } 
 
             //
-
+            
             MarkingSchemeCourse::where(['gc_marking_scheme_header_id' => $gc_marking_scheme_header_id, 'course_id' => $course_id])->update(['grading_process' => $grading_porcess]);
 
             DB::commit();
+
+            if($grading_porcess == 's' || $grading_porcess == 'i'){
+                // SP Call (if system grade generate is enabled) //
+                $auto_course_student_grade = DB::select('call auto_course_student_grade('.$course_id.')');
+            }            
             
             return \Response::json(['status' => 'true', 'redirect_url' => route('teacher.gradebook.index',$course_id), 'success'=> trans('flash.Added',['module'=>'Grade book']), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Gradebook'])]);
         } 

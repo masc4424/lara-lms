@@ -25,29 +25,11 @@
                                 <span class="switch-label"></span>
                             </label>
                             <p class="m-0 me-2">Show Percentage</p> |
-                            
-                            @php
-                                $uniqueSchemes = [];
-                            @endphp
-                            @foreach($scheme as $scheme)
-                                @if(!in_array($scheme->gc_marking_scheme_header_id, $uniqueSchemes))
-                                    @php
-                                        $uniqueSchemes[] = $scheme->gc_marking_scheme_header_id;
-                                    @endphp
-                                    <a aria-controls="offcanvasEnd" 
-                                        class="side_modal_open text-primary"  
-                                        data-action="{{ route('teacher.grading-certificate.gradebook.scheme-details-info', ['header_id' => $scheme->gc_marking_scheme_header_id, 'course_id' => $id]) }}">
-                                        <i class="ti ti-scale"></i> Schemes<i class="ti ti-chevron-right cursor-pointer"></i>
-                                    </a>
-                                @endif
-                            @endforeach
-
-
-
-                            {{--<a href="javascript:void(0);" data-action="{{route('ajax.getCourseSchemes', ['cid' => $id, 'msh_id' => $msh_id])}}" class="text-primary side_modal_open"><i class="ti ti-scale"></i> Schemes
-                            <i class="ti ti-chevron-right"></i></i></a>--}}
-
-
+                            <a aria-controls="offcanvasEnd" 
+                                class="side_modal_open text-primary"  
+                                data-action="{{ route('teacher.grading-certificate.gradebook.scheme-details-info', ['header_id' => $msh_id, 'course_id' => $id]) }}">
+                                <i class="ti ti-scale"></i> Schemes<i class="ti ti-chevron-right cursor-pointer"></i>
+                            </a>
                         </div>
                         
                     </div>
@@ -320,6 +302,8 @@
                   </span>
                   <p class="switch-label">Apply grades automatically</p>
               </label>
+
+              <input type="hidden" value="{{$msh_details->grading_process}}" name="grading_process">
               
                 
             </div>
