@@ -216,7 +216,10 @@ class GradeBookController extends Controller
 
             $client_id = Auth::user()->client_id; $user_id = Auth::user()->id;
             //dd($custom_score);
-            if(isset($apply_grades_automatically) && $apply_grades_automatically != null){
+            $grading_process = $request->grading_process;
+
+
+            if(isset($grading_process) && $grading_process != 'i'){
                 if($apply_grades_automatically == 'on'){
                     $grading_porcess = 's';
                     $data_origin = 's';
@@ -228,6 +231,9 @@ class GradeBookController extends Controller
                 $grading_porcess = 's';
                 $data_origin = 's';
             }
+
+           
+            //dd($apply_grades_automatically);
 
             $gd_data_set = array();
             if(isset($custom_score) && !empty($custom_score)){
@@ -255,8 +261,7 @@ class GradeBookController extends Controller
                 }
             }
 
-            if(isset($apply_grades_automatically) && $apply_grades_automatically != null && $apply_grades_automatically == "m"){
-
+            if($grading_porcess == "m"){
                 $grade_data = array();
                 if(isset($grade) && !empty($grade)){
                     foreach($grade as $key => $gd){
@@ -279,16 +284,18 @@ class GradeBookController extends Controller
                         }                    
                     }
                 }
-            } else {
-                // SP Call (if system grade generate is enabled) //
-                $auto_course_student_grade = DB::select('call auto_course_student_grade('.$course_id.')');
-            }
+            } 
 
             //
-
+            
             MarkingSchemeCourse::where(['gc_marking_scheme_header_id' => $gc_marking_scheme_header_id, 'course_id' => $course_id])->update(['grading_process' => $grading_porcess]);
 
             DB::commit();
+
+            if($grading_porcess == 's' || $grading_porcess == 'i'){
+                // SP Call (if system grade generate is enabled) //
+                $auto_course_student_grade = DB::select('call auto_course_student_grade('.$course_id.')');
+            }            
             
             return \Response::json(['status' => 'true', 'redirect_url' => route('teacher.gradebook.index',$course_id), 'success'=> trans('flash.Added',['module'=>'Grade book']), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Gradebook'])]);
         } 

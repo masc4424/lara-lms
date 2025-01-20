@@ -320,6 +320,8 @@
                   </span>
                   <p class="switch-label">Apply grades automatically</p>
               </label>
+
+              <input type="hidden" value="{{$msh_details->grading_process}}" name="grading_process">
               
                 
             </div>
