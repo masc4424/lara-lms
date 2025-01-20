@@ -13,16 +13,10 @@ $(function () {
       },
       columns: [
         {data: 'assessment_name', name: 'assessment_name', width: '25%'},
-        {data: 'status', name: 'status', width: '25%'},
         {data: 'action', name: 'action', width: '5%'},
       ],
       columnDefs: [
-        {
-          targets: 1,
-          render: function (data, type, row) {
-            return `<span class="btn btn-label-primary btn-sm">0/72 marked</span>`;
-          }
-        }
+        
       ],
       order: []
     };

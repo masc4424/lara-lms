@@ -24,7 +24,7 @@
     <a href="{{route('teacher.custom-marks.index')}}">
       <i class="fa fa-arrow-left my-2 text-muted"></i> 
     </a>
-    <h5>Introduction to Computer Science (UQU 2SEC 1T)</h5>
+    <h5>{{$course_title}}</h5>
   </div>
 </div>
 <div class="card">
@@ -33,7 +33,6 @@
       <thead>
         <tr>
           <th>Assessment</th>
-          <th>{{ __('adminstaticword.Status') }}</th>          
           <th>{{ __('adminstaticword.Action') }}</th>
         </tr>
       </thead>
