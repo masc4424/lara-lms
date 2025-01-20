@@ -47,21 +47,19 @@ class CustomMarksController extends Controller
         ->where('courses.client_id', '=' , Auth::User()->client_id)
         ->groupBy('courses.id');
 
+        if($request->term_id)
+        {
+          $courses =$courses->where('courses.term_id',$request->term_id);
+        }
+
+        if($request->university_program_id)
+        {
+          $courses =$courses->where('up.university_program_id',$request->university_program_id);
+        }
+
         if($request->input('search.value')){
           $courses = $courses->get();
         }
-        // ->get();
-
-        // dd($courses);
-        // if($request->is_elective_course)
-        // {
-        //   $courses =$courses->where('courses.is_elective_course',$request->is_elective_course);
-        // }
-
-        // if(!empty($parentChildAccount))
-        // {
-        //   $courses = $courses->whereIn('courses.academic_struct_id',$parentChildAccount);
-        // }
 
       return DataTables::of($courses)
         ->addIndexColumn()
