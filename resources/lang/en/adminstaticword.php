@@ -1486,4 +1486,5 @@ return [
     'Scale' => 'Scale',
     'Point' => 'Point',
     'Gradebook' => 'Gradebook',
+    'custommarks' => 'Custom Marks',
 ];
