@@ -22,6 +22,7 @@ use App\Helpers\ImageHelper;
 use App\OMPRoutineModel;
 use App\Terms;
 use App\SemesterTypeModel;
+use App\Models\MarkingScheme;
 
 
 class CustomMarksController extends Controller
@@ -46,8 +47,6 @@ class CustomMarksController extends Controller
         ->where('courses.client_id', '=' , Auth::User()->client_id)
         ->groupBy('courses.id');
 
-        
-
         if($request->input('search.value')){
           $courses = $courses->get();
         }
@@ -63,18 +62,6 @@ class CustomMarksController extends Controller
         // {
         //   $courses = $courses->whereIn('courses.academic_struct_id',$parentChildAccount);
         // }
-                    
-                    
-        // $courses =  $courses->select(['courses.id', 'course_code', 'title', 'courses.is_active'])
-        //   ->selectRaw("'' as instructors")
-        //   ->groupBy('courses.id');
-
-          // if($request->input('search.value')){
-          //   $courses = $courses->get();
-          // }
-
-
-      // $courses = Course::all();
 
       return DataTables::of($courses)
         ->addIndexColumn()
@@ -85,7 +72,6 @@ class CustomMarksController extends Controller
             return $row->title;
         })
         ->addColumn('action', function ($row) {
-            // $btn = '<a href="'.route('teacher.custom-marks.assessment', $row->id).'" class="btn btn-primary" data-id="'.$row->id.'" data-action="'.route('teacher.custom-marks.assessment', $row->id).'">View</a>';\
             $btn = '<a href="'.route('teacher.custom-marks.assessment', ['cid' => $row->course_id, 'mshid' => $row->gc_marking_scheme_header_id]).'" class="btn btn-primary">View</a>';
             return $btn;
         })
@@ -106,15 +92,14 @@ class CustomMarksController extends Controller
   {
     if ($request->ajax()) 
     {
-      $courses = Course::all();
-
+      $courses = MarkingScheme::where('gc_marking_scheme_header_id', $mshid)
+        ->where('nevigate_type', 'c')
+        ->get();
+      
       return DataTables::of($courses)
         ->addIndexColumn()
         ->addColumn('assessment_name', function ($row) {
-            return $row->title;
-        })
-        ->addColumn('status', function ($row) {
-            return $row->status;
+            return $row->custom_name;
         })
         ->addColumn('action', function ($row) {
             $btn = '<a href="" class="btn btn-primary">View</a>';
@@ -125,11 +110,10 @@ class CustomMarksController extends Controller
     }
     else 
     {
-
+      $course = Course::find($cid);
       $this->data['cid'] = $cid;
       $this->data['mshid'] = $mshid;
-      
-
+      $this->data['course_title'] = $course->title;
       return view(view_teacher.'.custom_marks.assessment', $this->data);
     }
   }
