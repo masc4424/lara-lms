@@ -40,30 +40,13 @@
                                 <span class="switch-label"></span>
                             </label>
                             <p class="m-0 me-2">Show Percentage</p> |
-                            {{-- <a data-bs-toggle="offcanvas" data-bs-target="#offcanvasEnd" aria-controls="offcanvasEnd" class="text-primary side_modal_open"><i class="ti ti-scale"></i> Schemes --}}
-                            {{-- <a aria-controls="offcanvasEnd" class="side_modal_open text-primary"  data-action="{{route("teacher.grading-certificate.gradebook.scheme-details-info", $scheme['tran_gc_marking_scheme_id'])}}"><i class="ti ti-scale"></i> Schemes
-                            <i class="ti ti-chevron-right"></i></a> --}}
-                            {{-- @foreach ($scheme as $item) --}}
-                            {{-- <a aria-controls="offcanvasEnd" 
+                            
+                            <a aria-controls="offcanvasEnd" 
                                 class="side_modal_open text-primary"  
-                                data-action="{{ route('teacher.grading-certificate.gradebook.scheme-details-info', $item->tran_gc_marking_scheme_id)}}">
-                                    <i class="ti ti-scale"></i> Schemes<i class="ti ti-chevron-right"></i>
-                            </a> --}}
-                            @php
-                                $uniqueSchemes = [];
-                            @endphp
-                            @foreach($scheme as $scheme)
-                                @if(!in_array($scheme->gc_marking_scheme_header_id, $uniqueSchemes))
-                                    @php
-                                        $uniqueSchemes[] = $scheme->gc_marking_scheme_header_id;
-                                    @endphp
-                                    <a aria-controls="offcanvasEnd" 
-                                        class="side_modal_open text-primary"  
-                                        data-action="{{ route('teacher.grading-certificate.gradebook.scheme-details-info', ['header_id' => $scheme->gc_marking_scheme_header_id, 'course_id' => $id]) }}">
-                                        <i class="ti ti-scale"></i> Schemes<i class="ti ti-chevron-right cursor-pointer"></i>
-                                    </a>
-                                @endif
-                            @endforeach
+                                data-action="{{ route('teacher.grading-certificate.gradebook.scheme-details-info', ['header_id' => $msh_details->gc_marking_scheme_header_id, 'course_id' => $id]) }}">
+                                <i class="ti ti-scale"></i> Schemes<i class="ti ti-chevron-right cursor-pointer"></i>
+                            </a>
+                                
                         </div>
                     </div>
                 </div>
