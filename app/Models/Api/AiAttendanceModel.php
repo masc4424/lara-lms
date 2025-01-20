@@ -106,12 +106,37 @@ class AiAttendanceModel extends Model
     if(checkMailConfiguration('user_attendance_with_ai') == 'y') {
       $client = new GuzzleHttp\Client();
       $ai_client = AiAuthClient::find(1);
+      $API_endpoint1 = '/upload-files';
       $API_endpoint = '/show-result';
       $aws_sub_bucket = 'test-faces';
       $aws_sub_bucket2 = 'test-faces-pickle';
       try {
         if($files)
         {
+          // Prepare the multipart form data for the files
+          $filenames = [];
+          foreach ($files as $key => $file) {
+            $filename = $file['filename'];
+            $data = base64_decode($file['data']);
+            file_put_contents("$ai_client->domain.$API_endpoint1.'/'.$filename", $data);
+
+            $filenames[] = [
+              'name'     => 'file', // Name of the input field in the form
+              'contents' => fopen($file->getPathname(), 'r'),
+              'filename' => $file->getClientOriginalName(), // Optional: set a filename
+            ];
+          }
+          $response = $client->post($ai_client->domain.$API_endpoint1, [
+            'body' => json_encode(['prefix' => $aws_sub_bucket.'/'.$batch_id, 'filenames' => $filenames]),
+            // Optional: Set headers if required
+            'headers' => [
+              'x-api-key' => $ai_client->api_key,
+            ],
+          ]);
+          $responseJson = json_decode($response->getBody()->getContents(),true);
+          dd($responseJson);
+
+
           foreach ($files as $key => $file) {
             // File Name
             $filename = $file->getClientOriginalName();
@@ -151,6 +176,7 @@ class AiAttendanceModel extends Model
         }
       } catch (\Exception $e) {
         // Handle exception
+        dd($e->getMessage());
         $responseBody = ['success' => 0, 'msg' => $e->getMessage()];
         return $responseBody; // Output or handle the response as needed
       }
