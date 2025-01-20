@@ -2032,6 +2032,19 @@ class AjaxController extends Controller
         return response()->json($course);
     }
 
+    public function getStudentBySection(Request $request)
+    {
+        $section_id = $request->input('section_id');
+        $user = User::join('adm_tran_course_student as cs', 'cs.user_id', '=', 'users.id')
+        ->where('cs.client_id', Auth::user()->client_id);
+        if($section_id){
+            $user = $user->where('cs.section_id', $section_id);
+        }
+
+        $user = $user->pluck('users.full_name', 'users.id')->all();
+        return response()->json($user);
+
+    }
 
     public function getUserByRole(Request $request){
         $role = $request->input('role_id');
