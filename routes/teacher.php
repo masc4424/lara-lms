@@ -140,7 +140,10 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
             //Route::any('/edit/{id}', 'GradeBookController@edit_gradebook')->name('teacher.gradebook.edit');
             Route::any('/edit/{cid}/{msh_id}', 'GradeBookController@edit_gradebook')->name('teacher.gradebook.edit');
             Route::any('/updatebook/{id}', 'GradeBookController@updatebook')->name('teacher.gradebook.updatebook');
-        });
+						Route::get('/scheme-details-info/{header_id}/{course_id}', 'GradeBookController@schemeDetailsInfo')
+						->where('header_id', '[0-9]+')  
+						->name('teacher.grading-certificate.gradebook.scheme-details-info');
+					});
 
         Route::prefix('marksheet')->group(function () {
             Route::any('/', 'MarksheetController@index')->name('grading-certificate.marksheet.index');

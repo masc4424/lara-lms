@@ -40,222 +40,30 @@
                                 <span class="switch-label"></span>
                             </label>
                             <p class="m-0 me-2">Show Percentage</p> |
-                            <a data-bs-toggle="offcanvas" data-bs-target="#offcanvasEnd" aria-controls="offcanvasEnd" class="text-primary"><i class="ti ti-scale"></i> Schemes
-                            <i class="ti ti-chevron-right"></i></a>
-                        </div>
-                        
-                    </div>
-                </div>
-
-                <div class="offcanvas offcanvas-end w-50" tabindex="-1" id="offcanvasEnd" aria-labelledby="offcanvasEndLabel" aria-modal="true" role="dialog">
-                    <div class="offcanvas-header">
-                        <h5 id="offcanvasEndLabel" class="offcanvas-title">Schemes</h5>
-                        <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
-                    </div>
-                    <p class="m-4 mb-0 mt-xxl-n4 text-muted">Media & Communications 2024-2025</p>
-                    <div class="offcanvas-body mx-0 flex-grow-0">                          
-                        <div class="accordion" id="accordionExample1">
-                          <div class="card accordion-item">
-                            <h2 class="accordion-header" id="headingTwo1">
-                              <button
-                                type="button"
-                                class="accordion-button collapsed"
-                                data-bs-toggle="collapse"
-                                data-bs-target="#accordionTwo1"
-                                aria-expanded="true"
-                                aria-controls="accordionTwo">
-                                Marking Scheme
-                              </button>
-                            </h2>
-                            <div
-                              id="accordionTwo1"
-                              class="accordion-collapse collapse"
-                              aria-labelledby="headingTwo1"
-                              data-bs-parent="#accordionExample1">
-                              <div class="accordion-body">
-                                <div class="row justify-content-center1">
-                                    <h6>Title Here</h6>
-                                    <p class="text-muted"><i class="ti ti-ti ti-clipboard-list"></i>EXAM  <i class="ti ti-ti ti-clock"></i>QUIZZES  <i class="ti ti-ti ti-writing"></i>ASSIGNMENTS</p>
-                                    <div class="card-datatable table-responsive" data-ajax-url="">
-                                        <table class="datatables-ajax border table display nowrap">
-                                            <thead>
-                                                <tr>
-                                                <th class="w-60">Type</th>
-                                                <th>Weightage</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                <tr>
-                                                    <td>
-                                                        Mid-Term Examiantion
-                                                    </td>
-                                                    <td >
-                                                        30%
-                                                    </td>
-                                                </tr>
-                                                <tr>
-                                                    <td>
-                                                    Quizzes
-                                                    </td>
-                                                    <td >
-                                                    15%
-                                                    </td>
-                                                </tr>
-                                                <tr>
-                                                    <td>
-                                                        Assignments
-                                                    </td>
-                                                    <td >
-                                                        40%
-                                                    </td>
-                                                </tr>
-                                                <tr>
-                                                    <td>
-                                                        <b>Total</b>
-                                                    </td>
-                                                    <td class="text-success">
-                                                        85%
-                                                    </td>
-                                                </tr>
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                    <p class="text-muted"><i class="ti ti-ti ti-settings"></i>CUSTOM</p>
-                                    <div class="card-datatable table-responsive" data-ajax-url="">
-                                        <table class="datatables-ajax border table display nowrap">
-                                            <thead>
-                                                <tr>
-                                                <th class="w-60">Type</th>
-                                                <th>Weightage</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                <tr>
-                                                    <td>
-                                                        Viva
-                                                    </td>
-                                                    <td >
-                                                        5%
-                                                    </td>
-                                                </tr>
-                                                <tr>
-                                                    <td>
-                                                    Lab Practicals
-                                                    </td>
-                                                    <td >
-                                                    10%
-                                                    </td>
-                                                </tr>
-                                                <tr>
-                                                    <td>
-                                                        <b>Total</b>
-                                                    </td>
-                                                    <td class="text-success">
-                                                        15%
-                                                    </td>
-                                                </tr>
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-              
-                        <div class="accordion mt-2" id="accordionExample2">
-                          <div class="card accordion-item">
-                            <h2 class="accordion-header" id="headingTwo2">
-                              <button
-                                type="button"
-                                class="accordion-button collapsed"
-                                data-bs-toggle="collapse"
-                                data-bs-target="#accordionTwo2"
-                                aria-expanded="true"
-                                aria-controls="accordionTwo">
-                                Grading Scheme
-                              </button>
-                            </h2>
-                            <div
-                              id="accordionTwo2"
-                              class="accordion-collapse collapse"
-                              aria-labelledby="headingTwo2"
-                              data-bs-parent="#accordionExample2">
-                              <div class="accordion-body">
-                                <div class="row justify-content-center1">
-                                  <h6>10 point</h6>
-                                  <div class="card-datatable table-responsive" data-ajax-url="">
-                                    <table class="datatables-ajax border table display nowrap">
-                                      <thead>
-                                        <tr>
-                                          <th>Grade</th>
-                                          <th>Scale</th>
-                                          <th>Point</th>
-                                          <th>Description</th>
-                                        </tr>
-                                      </thead>
-                                      <tbody>
-                                        <tr>
-                                            <td>O</td>
-                                            <td>95-100</td>
-                                            <td>10</td>
-                                            <td>Outstanding</td>
-                                        </tr>
-                                        <tr>
-                                            <td>A+</td>
-                                            <td>85-94</td>
-                                            <td>9</td>
-                                            <td>Excellent</td>
-                                        </tr>
-                                        <tr>
-                                            <td>A</td>
-                                            <td>75-84</td>
-                                            <td>8</td>
-                                            <td>Very Good</td>
-                                        </tr>
-                                        <tr>
-                                            <td>B+</td>
-                                            <td>65-74</td>
-                                            <td>7</td>
-                                            <td>Good</td>
-                                        </tr>
-                                        <tr>
-                                            <td>B</td>
-                                            <td>55-64</td>
-                                            <td>6</td>
-                                            <td>Above Average</td>
-                                        </tr>
-                                        <tr>
-                                            <td>C</td>
-                                            <td>45-54</td>
-                                            <td>5</td>
-                                            <td>Average</td>
-                                        </tr>
-                                        <tr>
-                                            <td>P</td>
-                                            <td>35-44</td>
-                                            <td>4</td>
-                                            <td>Pass</td>
-                                        </tr>
-                                        <tr>
-                                            <td>F</td>
-                                            <td>&lt;35</td>
-                                            <td>3-0</td>
-                                            <td>Fail</td>
-                                        </tr>
-                                        <tr>
-                                            <td>Ab</td>
-                                            <td>Ab</td>
-                                            <td>Absent</td>
-                                            <td>Absent</td>
-                                        </tr>
-                                      </tbody>
-                                    </table>
-                                  </div>
-                                </div>
-                              </div>
-                            </div>
-                          </div>
+                            {{-- <a data-bs-toggle="offcanvas" data-bs-target="#offcanvasEnd" aria-controls="offcanvasEnd" class="text-primary side_modal_open"><i class="ti ti-scale"></i> Schemes --}}
+                            {{-- <a aria-controls="offcanvasEnd" class="side_modal_open text-primary"  data-action="{{route("teacher.grading-certificate.gradebook.scheme-details-info", $scheme['tran_gc_marking_scheme_id'])}}"><i class="ti ti-scale"></i> Schemes
+                            <i class="ti ti-chevron-right"></i></a> --}}
+                            {{-- @foreach ($scheme as $item) --}}
+                            {{-- <a aria-controls="offcanvasEnd" 
+                                class="side_modal_open text-primary"  
+                                data-action="{{ route('teacher.grading-certificate.gradebook.scheme-details-info', $item->tran_gc_marking_scheme_id)}}">
+                                    <i class="ti ti-scale"></i> Schemes<i class="ti ti-chevron-right"></i>
+                            </a> --}}
+                            @php
+                                $uniqueSchemes = [];
+                            @endphp
+                            @foreach($scheme as $scheme)
+                                @if(!in_array($scheme->gc_marking_scheme_header_id, $uniqueSchemes))
+                                    @php
+                                        $uniqueSchemes[] = $scheme->gc_marking_scheme_header_id;
+                                    @endphp
+                                    <a aria-controls="offcanvasEnd" 
+                                        class="side_modal_open text-primary"  
+                                        data-action="{{ route('teacher.grading-certificate.gradebook.scheme-details-info', ['header_id' => $scheme->gc_marking_scheme_header_id, 'course_id' => $id]) }}">
+                                        <i class="ti ti-scale"></i> Schemes<i class="ti ti-chevron-right cursor-pointer"></i>
+                                    </a>
+                                @endif
+                            @endforeach
                         </div>
                     </div>
                 </div>
