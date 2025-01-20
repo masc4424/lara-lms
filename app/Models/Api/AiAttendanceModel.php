@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Storage;
 use App\Models\Api\AiAuth\AiAuthClient;
 use DB;
 use GuzzleHttp;
+use Mimey\MimeTypes;
 
 class AiAttendanceModel extends Model
 {
@@ -106,27 +107,22 @@ class AiAttendanceModel extends Model
     if(checkMailConfiguration('user_attendance_with_ai') == 'y') {
       $client = new GuzzleHttp\Client();
       $ai_client = AiAuthClient::find(1);
-      $API_endpoint1 = '/upload-files';
+      $API_endpoint_pre = '/upload-files';
+      $API_endpoint_post = '/start-attendance';
       $API_endpoint = '/show-result';
       $aws_sub_bucket = 'test-faces';
-      $aws_sub_bucket2 = 'test-faces-pickle';
       try {
         if($files)
         {
-          // Prepare the multipart form data for the files
+          //Blank Array of FileName
           $filenames = [];
           foreach ($files as $key => $file) {
-            $filename = $file['filename'];
-            $data = base64_decode($file['data']);
-            file_put_contents("$ai_client->domain.$API_endpoint1.'/'.$filename", $data);
-
-            $filenames[] = [
-              'name'     => 'file', // Name of the input field in the form
-              'contents' => fopen($file->getPathname(), 'r'),
-              'filename' => $file->getClientOriginalName(), // Optional: set a filename
-            ];
+            $extension = $file->getClientOriginalExtension();
+            // File Name
+            $filenames[] = ($key+1).'.'.$extension;
           }
-          $response = $client->post($ai_client->domain.$API_endpoint1, [
+          //Call API to get presigned_url
+          $response = $client->post($ai_client->domain.$API_endpoint_pre, [
             'body' => json_encode(['prefix' => $aws_sub_bucket.'/'.$batch_id, 'filenames' => $filenames]),
             // Optional: Set headers if required
             'headers' => [
@@ -134,49 +130,82 @@ class AiAttendanceModel extends Model
             ],
           ]);
           $responseJson = json_decode($response->getBody()->getContents(),true);
-          dd($responseJson);
-
-
-          foreach ($files as $key => $file) {
-            // File Name
-            $filename = $file->getClientOriginalName();
-            //Upload Image on AI s3
-            Storage::disk('s3_ai')->put($aws_sub_bucket.'/'.$batch_id.'/'.$filename, file_get_contents($file));
-          }
-          $filename2 = $batch_id.'.txt';
-          // Upload the file to S3
-          Storage::disk('s3_ai')->put($aws_sub_bucket2.'/'.$batch_id.'/'.$filename2, '');
-
-          //Get Response Status from AI s3
-          for($i=1; $i<=60;$i++) 
+          if($responseJson && $responseJson['statusCode'] == 200) 
           {
-            $response = $client->post($ai_client->domain.$API_endpoint, [
-              //Set Body
-              'body' => json_encode(['batch_id' => $batch_id]),
+            $urlMap = [];
+            foreach($responseJson['presigned_urls'] as $presigned_urls)
+            {
+              $urlMap[$presigned_urls['file_name']] = $presigned_urls;
+            }
+            foreach ($files as $key => $file) 
+            {
+              $extension = $file->getClientOriginalExtension();
+              $filename = ($key+1).'.'.$extension;
+              $presignedUrl = $urlMap[$filename]['presigned_url'] ?? null;
+              if($presignedUrl) {
+                //Upload image into presigned_url
+                $response2 = $client->put($presignedUrl, [
+                  'body' => fopen($file->getPathname(), 'r'),  // Read file directly
+                  'headers' => [
+                      'Content-Type' => $urlMap[$filename]['content_type'],
+                      'x-amz-acl' => 'public-read'
+                  ],
+                ]);
+                $responseJson2[] = json_decode($response2->getBody()->getContents(),true);
+              }  
+            }
+            //Start Attendance API
+            $response3 = $client->get($ai_client->domain.$API_endpoint_post."?batch_id=".$batch_id, [
               // Optional: Set headers if required
               'headers' => [
+                'Content-Type' => 'application/json',
                 'x-api-key' => $ai_client->api_key,
               ],
             ]);
-            $responseJson = json_decode($response->getBody()->getContents(),true);
-            if($responseJson && $responseJson['statusCode'] == 200) {
-              $msg = isset($responseJson['data']) ? $responseJson['data'] : [];
-              $responseBody = ['success' => 1, 'msg' => $msg];
+            $responseJson3 = json_decode($response3->getBody()->getContents(),true);
+            if($responseJson3 && $responseJson3['statusCode'] == 200) 
+            {
+              //Get Response Status from AI s3
+              for($i=1; $i<=60;$i++) 
+              {
+                $response = $client->post($ai_client->domain.$API_endpoint, [
+                  //Set Body
+                  'body' => json_encode(['batch_id' => $batch_id]),
+                  // Optional: Set headers if required
+                  'headers' => [
+                    'x-api-key' => $ai_client->api_key,
+                  ],
+                ]);
+                $responseJson = json_decode($response->getBody()->getContents(),true);
+                if($responseJson && $responseJson['statusCode'] == 200) {
+                  $msg = isset($responseJson['data']) ? $responseJson['data'] : [];
+                  $responseBody = ['success' => 1, 'msg' => $msg];
+                  return $responseBody;
+                } else if($i==60) {
+                  $responseBody = ['success' => 0, 'msg' => 'No Profile matched from our database records'];
+                }
+                sleep(1);
+              }
+              $responseBody = ['success' => 0, 'msg' => 'Maximum Time exceeded'];
               return $responseBody;
-            } else if($i==60) {
-              $responseBody = ['success' => 0, 'msg' => 'No Profile matched from our database records'];
             }
-            sleep(1);
+            else
+            {
+              $responseBody = ['success' => 0, 'msg' => 'AI Attendance failed'];
+              return $responseBody; // Output or handle the response as needed
+            }
           }
-          $responseBody = ['success' => 0, 'msg' => 'Maximum Time exceeded'];
-          return $responseBody;
+          else
+          {
+            $responseBody = ['success' => 0, 'msg' => 'No presigned URL found from AI'];
+            return $responseBody; // Output or handle the response as needed
+          }
         } else {
           $responseBody = ['success' => 0, 'msg' => 'No file uploaded'];
           return $responseBody; // Output or handle the response as needed
         }
       } catch (\Exception $e) {
         // Handle exception
-        dd($e->getMessage());
         $responseBody = ['success' => 0, 'msg' => $e->getMessage()];
         return $responseBody; // Output or handle the response as needed
       }
