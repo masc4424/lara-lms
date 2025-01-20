@@ -143,6 +143,26 @@ class GradeBookController extends Controller
         } 
 
         $this->data['msh_details'] = MarkingSchemeHeader::join('adm_gc_marking_scheme_course as msc','msc.gc_marking_scheme_header_id','adm_mst_gc_marking_scheme_header.gc_marking_scheme_header_id')->where('msc.course_id', $cid)->first();
+
+        $this->data['scheme'] = MarkingSchemeHeader::join('adm_gc_marking_scheme_course as msc', 
+        'msc.gc_marking_scheme_header_id', '=', 'adm_mst_gc_marking_scheme_header.gc_marking_scheme_header_id')
+        ->join('adm_tran_gc_marking_scheme as ms', 
+            'ms.gc_marking_scheme_header_id', '=', 'adm_mst_gc_marking_scheme_header.gc_marking_scheme_header_id')
+        ->leftJoin('adm_mst_examination_name as en', 
+            'en.examination_name_id', '=', 'ms.examination_name_id')
+        ->where('adm_mst_gc_marking_scheme_header.client_id', $client_id)
+        ->where('msc.course_id', $cid)
+        ->where('adm_mst_gc_marking_scheme_header.is_active', 'y')
+        ->select(
+            'ms.tran_gc_marking_scheme_id',
+            'ms.nevigate_type',
+            'ms.custom_name',
+            'ms.weightage',
+            'en.name as examination_name',
+            'adm_mst_gc_marking_scheme_header.name as header_name',
+            'adm_mst_gc_marking_scheme_header.gc_marking_scheme_header_id'
+        )
+        ->get();
         //dd($this->data['msh_details']);
         $this->data['header_data'] = DB::select('call active_course_grade_book_info('.$cid.')');
 
@@ -327,9 +347,7 @@ class GradeBookController extends Controller
                         'weightage' => $item->weightage
                     ];
                 });
-    
-                // $course_id = $id;
-                // dd($course_id);  
+
         
             $gradingSchemes = ResultFormateMarksDivision::where('course_id', $course_id)->get();
 

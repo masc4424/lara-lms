@@ -60,7 +60,7 @@
                                     <a aria-controls="offcanvasEnd" 
                                         class="side_modal_open text-primary"  
                                         data-action="{{ route('teacher.grading-certificate.gradebook.scheme-details-info', ['header_id' => $scheme->gc_marking_scheme_header_id, 'course_id' => $id]) }}">
-                                        <i class="ti ti-scale"></i> Schemes<i class="ti ti-chevron-right"></i>
+                                        <i class="ti ti-scale"></i> Schemes<i class="ti ti-chevron-right cursor-pointer"></i>
                                     </a>
                                 @endif
                             @endforeach

@@ -145,8 +145,21 @@
                 <span class="switch-label"></span>
               </label>
               <p class="m-0 me-2">Show Percentage</p> |
-              <a data-bs-toggle="offcanvas" data-bs-target="#offcanvasEnd" aria-controls="offcanvasEnd" class="text-primary"><i class="ti ti-scale"></i> Schemes
-              <i class="ti ti-chevron-right"></i></a>
+              {{-- <a data-bs-toggle="offcanvas" data-bs-target="#offcanvasEnd" aria-controls="offcanvasEnd" class="text-primary"><i class="ti ti-scale"></i> Schemes --}}
+                @php
+                  $uniqueSchemes = [];
+                @endphp
+                @foreach($scheme as $scheme)
+                    @if(!in_array($scheme->gc_marking_scheme_header_id, $uniqueSchemes))
+                        @php
+                            $uniqueSchemes[] = $scheme->gc_marking_scheme_header_id;
+                        @endphp
+                        <a class="side_modal_open text-primary"  
+                            data-action="{{ route('grading-certificate.gradebook.scheme-details-info', ['header_id' => $scheme->gc_marking_scheme_header_id, 'course_id' => $course_id]) }}">
+                            <i class="ti ti-scale"></i> Schemes<i class="ti ti-chevron-right cursor-pointer"></i>
+                        </a>
+                    @endif
+                @endforeach
             </div>
           </div>
         </div>
