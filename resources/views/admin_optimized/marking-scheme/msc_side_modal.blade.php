@@ -1,12 +1,16 @@
 <div class="offcanvas-header">
-  <h5 id="offcanvasEndLabel" class="offcanvas-title"><i class="tf-icons ti ti-clipboard-list"></i> 
+  <h5 id="offcanvasEndLabel" class="offcanvas-title">
   @if(isset($singleMscDetails) && !empty($singleMscDetails->exam_type_mame))
+  <i class="tf-icons ti ti-clipboard-list"></i> 
   {{$singleMscDetails->exam_type_mame}}
   @elseif($singleMscDetails->nevigate_type == "q")
+  <i class="tf-icons ti ti-clock"></i> 
   Quiz
   @elseif($singleMscDetails->nevigate_type == "a")
+  <i class="tf-icons ti ti-writing-sign"></i> 
   Assignment
   @else
+  <i class="tf-icons ti ti-settings"></i> 
   {{$singleMscDetails->custom_name}}
   @endif
   </h5>
