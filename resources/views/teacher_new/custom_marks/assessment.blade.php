@@ -21,7 +21,9 @@
 @endif
 <div class="row g-2 mb-2">
   <div class="d-flex justify-content-start gap-2">
-    <i class="fa fa-arrow-left my-2"></i> 
+    <a href="{{route('teacher.custom-marks.index')}}">
+      <i class="fa fa-arrow-left my-2 text-muted"></i> 
+    </a>
     <h5>{{ $courseName }}</h5>
   </div>
 </div>

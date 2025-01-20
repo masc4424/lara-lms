@@ -30,7 +30,31 @@ class CustomMarksController extends Controller
   {
     if ($request->ajax()) 
     {
-      $courses = Course::all();
+      $courses = Course::where('courses.client_id', '=' , Auth::User()->client_id)
+        ->Join('adm_trn_course_user as cu','cu.course_id','courses.id')
+        ->join('users as u','cu.user_id','u.id')
+        ->where('cu.user_id',Auth::User()->id);
+        if($request->is_elective_course)
+        {
+          $courses =$courses->where('courses.is_elective_course',$request->is_elective_course);
+        }
+
+        if(!empty($parentChildAccount))
+        {
+          $courses = $courses->whereIn('courses.academic_struct_id',$parentChildAccount);
+        }
+                    
+                    
+        $courses =  $courses->select(['courses.id', 'course_code', 'title', 'courses.is_active'])
+          ->selectRaw("'' as instructors")
+          ->groupBy('courses.id');
+
+          if($request->input('search.value')){
+            $courses = $courses->get();
+          }
+
+
+      // $courses = Course::all();
 
       return DataTables::of($courses)
         ->addIndexColumn()
