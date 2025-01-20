@@ -1,5 +1,5 @@
 DELIMITER $$
-CREATE DEFINER=`root`@`localhost` PROCEDURE `active_course_indi_grade_book_info`(IN `var_active_course_id` INT)
+CREATE DEFINER=`root`@`localhost` PROCEDURE `active_course_indi_grade_book_info`(IN `var_active_course_id` INT, IN `var_student_id` INT)
 BEGIN
 
 SET @var_gc_marking_scheme_header_id = (
@@ -179,7 +179,7 @@ igd.get_score
 
 end as igd_get_score,
 temp_header_info.* from temp_header_info
-JOIN adm_tran_course_student as cs on cs.course_id=var_active_course_id and 1=1
+JOIN adm_tran_course_student as cs on cs.course_id=var_active_course_id and if(var_student_id =0,1=1,cs.user_id = var_student_id)
 JOIN users as u on u.id = cs.user_id
 left JOIN adm_tran_ind_grade_book as igd on CASE temp_header_info.nevigate_type
 when 'c'  then temp_header_info.tran_gc_marking_scheme_id = igd.tran_gc_marking_scheme_id
