@@ -60,19 +60,17 @@
             <!-- Program -->
             <div class="col-md-4 mb-2">
               <label for="university_program_id">Program </label>
-              <select id="university_program_id" name="university_program_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="Select">
+              <select id="university_program_id" name="university_program_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="Select" data-next-url="{{route("ajax.getSemesterTypeSemListByProgram")}}" data-next-id="program_id">
                   <option value="">{{__('adminstaticword.All')}} {{__('adminstaticword.Programs')}}</option>
 
               </select>
             </div>
 
             <div class="col-md-4 mb-2">
-              <label for="university_program_id">Semester</label>
-              <select id="semester_id" name="semester_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="Select Semester">
+              <label for="program_id">Semester</label>
+              <select id="program_id" name="program_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select Semester">
                 <option value="">{{__('adminstaticword.All')}} {{__('adminstaticword.Semester')}}</option>
-                  @foreach($semesters as $semester)
-                    <option value="{{$semester->semester_type_id}}" >{{$semester->name}}</option>
-                  @endforeach
+                  
               </select>
             </div>
 

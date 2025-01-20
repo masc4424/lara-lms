@@ -22,6 +22,7 @@ use App\Helpers\ImageHelper;
 use App\OMPRoutineModel;
 use App\Terms;
 use App\SemesterTypeModel;
+use App\Models\MarkingScheme;
 
 
 class CustomMarksController extends Controller
@@ -30,9 +31,44 @@ class CustomMarksController extends Controller
   {
     if ($request->ajax()) 
     {
-      $courses = Course::all();
+      $courses = Course::Join('adm_trn_course_user as cu','cu.course_id','courses.id')
+        ->join('users as u','cu.user_id','u.id')
+        ->join('adm_gc_marking_scheme_course as msc', 'msc.course_id', '=', 'courses.id')
+        ->join('adm_mst_university_program_course as upc', 'upc.mst_courses_id', '=', 'courses.mst_courses_id')
+        ->join('adm_mst_university_program as up', 'up.university_program_id', '=', 'upc.university_program_id')
+        ->select(
+            'courses.id as course_id',
+            'courses.title',
+            'courses.course_code',
+            'msc.gc_marking_scheme_course_id',
+            'msc.gc_marking_scheme_header_id'
+        )
+        ->where('cu.user_id',Auth::User()->id)
+        ->where('courses.client_id', '=' , Auth::User()->client_id);
 
-      return DataTables::of($courses)
+        if($request->term_id)
+        {
+          $courses =$courses->where('courses.term_id',$request->term_id);
+        }
+
+        if($request->university_program_id)
+        {
+          $courses =$courses->where('up.university_program_id',$request->university_program_id);
+        }
+        if($request->program_id)
+        {
+          $courses =$courses->where('courses.program_id',$request->program_id);
+        }
+        
+        $courses = $courses->groupBy('courses.id');
+
+        if($request->input('search.value')){
+          $courses = $courses->get();
+        }
+
+
+
+        return DataTables::of($courses)
         ->addIndexColumn()
         ->addColumn('code', function ($row) {
             return $row->course_code;
@@ -41,8 +77,7 @@ class CustomMarksController extends Controller
             return $row->title;
         })
         ->addColumn('action', function ($row) {
-            // $btn = '<a href="'.route('teacher.custom-marks.assessment', $row->id).'" class="btn btn-primary" data-id="'.$row->id.'" data-action="'.route('teacher.custom-marks.assessment', $row->id).'">View</a>';\
-            $btn = '<a href="'.route('teacher.custom-marks.assessment', ['course_id' => $row->id]).'" class="btn btn-primary">View</a>';
+            $btn = '<a href="'.route('teacher.custom-marks.assessment', ['cid' => $row->course_id, 'mshid' => $row->gc_marking_scheme_header_id]).'" class="btn btn-primary">View</a>';
             return $btn;
         })
         ->rawColumns(['action'])
@@ -52,28 +87,28 @@ class CustomMarksController extends Controller
     {
       $client_id = auth()->user()->client_id;
       $this->data['terms'] = Terms::getActiveCourseRelatedTerms();
-      $this->data['semesters'] = SemesterTypeModel::where(['client_id' => $client_id, 'is_active' => 'y'])->get();
+      //$this->data['semesters'] = SemesterTypeModel::where(['client_id' => $client_id, 'is_active' => 'y'])->get();
 
       return view(view_teacher.'.custom_marks.index', $this->data);
     }
   }
 
-  public function assessment(Request $request)
+  public function assessment(Request $request, $cid=Null, $mshid=Null)
   {
     if ($request->ajax()) 
     {
-      $courses = Course::all();
-
+      $courses = MarkingScheme::where('gc_marking_scheme_header_id', $mshid)
+        ->where('nevigate_type', 'c')
+        ->get();
+      
       return DataTables::of($courses)
         ->addIndexColumn()
         ->addColumn('assessment_name', function ($row) {
-            return $row->title;
-        })
-        ->addColumn('status', function ($row) {
-            return $row->status;
+            return $row->custom_name;
         })
         ->addColumn('action', function ($row) {
             $btn = '<a href="'.route('teacher.custom-marks.assesment_student', ['course_id' => $row->id]).'" class="btn btn-primary">View</a>';
+
             return $btn;
         })
         ->rawColumns(['action'])
@@ -81,10 +116,10 @@ class CustomMarksController extends Controller
     }
     else 
     {
-      $courseId = $request->input('course_id');
-      $selectedCourse = Course::find($courseId);
-      $this->data['courseName'] = $selectedCourse->title;
-
+      $course = Course::find($cid);
+      $this->data['cid'] = $cid;
+      $this->data['mshid'] = $mshid;
+      $this->data['course_title'] = $course->title;
       return view(view_teacher.'.custom_marks.assessment', $this->data);
     }
   }
