@@ -14,7 +14,7 @@ $(function () {
       columns: [
         {data: 'code', name: 'code', width: '25%'},
         {data: 'course_name', name: 'course_name', width: '25%'},
-        {data: 'action', name: 'action', width: '25%'},
+        {data: 'action', name: 'action', width: '5%'},
       ],
       columnDefs: [],
       order: []
