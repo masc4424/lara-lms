@@ -24,11 +24,11 @@
     <a href="{{route('teacher.custom-marks.index')}}">
       <i class="fa fa-arrow-left my-2 text-muted"></i> 
     </a>
-    <h5>{{ $courseName }}</h5>
+    <h5>Introduction to Computer Science (UQU 2SEC 1T)</h5>
   </div>
 </div>
 <div class="card">
-  <div class="card-datatable table-responsive" data-ajax-url="{{route('teacher.custom-marks.assessment',1)}}" data-page="{{__('adminstaticword.course')}}">
+  <div class="card-datatable table-responsive" data-ajax-url="{{ route('teacher.custom-marks.assessment', ['cid' => $cid, 'mshid' => $mshid]) }}" data-page="{{__('adminstaticword.course')}}">
     <table class="datatables-ajax table">
       <thead>
         <tr>

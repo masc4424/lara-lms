@@ -86,7 +86,7 @@ class CustomMarksController extends Controller
         })
         ->addColumn('action', function ($row) {
             // $btn = '<a href="'.route('teacher.custom-marks.assessment', $row->id).'" class="btn btn-primary" data-id="'.$row->id.'" data-action="'.route('teacher.custom-marks.assessment', $row->id).'">View</a>';\
-            $btn = '<a href="'.route('teacher.custom-marks.assessment', ['cid' => $row->id, 'mshid' => $row->gc_marking_scheme_header_id]).'" class="btn btn-primary">View</a>';
+            $btn = '<a href="'.route('teacher.custom-marks.assessment', ['cid' => $row->course_id, 'mshid' => $row->gc_marking_scheme_header_id]).'" class="btn btn-primary">View</a>';
             return $btn;
         })
         ->rawColumns(['action'])
@@ -117,7 +117,7 @@ class CustomMarksController extends Controller
             return $row->status;
         })
         ->addColumn('action', function ($row) {
-            $btn = '<a href="'.route('teacher.custom-marks.assessment', ['course_id' => $row->id]).'" class="btn btn-primary">View</a>';
+            $btn = '<a href="" class="btn btn-primary">View</a>';
             return $btn;
         })
         ->rawColumns(['action'])
@@ -125,9 +125,10 @@ class CustomMarksController extends Controller
     }
     else 
     {
-      $courseId = $request->input('course_id');
-      $selectedCourse = Course::find($courseId);
-      $this->data['courseName'] = $selectedCourse->title;
+
+      $this->data['cid'] = $cid;
+      $this->data['mshid'] = $mshid;
+      
 
       return view(view_teacher.'.custom_marks.assessment', $this->data);
     }
