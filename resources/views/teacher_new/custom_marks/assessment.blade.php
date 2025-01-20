@@ -22,7 +22,7 @@
 <div class="row g-2 mb-2">
   <div class="d-flex justify-content-start gap-2">
     <i class="fa fa-arrow-left my-2"></i> 
-    <h5>Media & Communication 1</h5>
+    <h5>{{ $courseName }}</h5>
   </div>
 </div>
 <div class="card">
