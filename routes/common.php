@@ -572,3 +572,6 @@ Route::middleware(['is_active', 'auth'])->group(function () {
     Route::any('/upload-evaluation-annotation','ExaminationMarkingController@upload_annotation')->name('examination.upload_annotation');
 });
 
+Route::prefix('cron')->group(function (){
+    Route::any('/onBoardStudentEmail','CronController@onBoardStudentEmail');
+});
