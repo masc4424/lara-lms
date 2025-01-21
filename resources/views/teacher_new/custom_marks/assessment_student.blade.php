@@ -19,24 +19,29 @@
 </div>
 @php Session::forget('success'); @endphp
 @endif
-<div class="row g-2 mb-2">
-  <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
-    <div class="col-md-6">
+<div>
+  <div class="d-flex justify-content-between gap-4 mb-3">
+    <div>
       <div class="d-flex justify-content-start gap-2">
-        <i class="fa fa-arrow-left my-2"></i> 
+        <a href="{{route('teacher.custom-marks.assessment', ['cid' => $cid, 'mshid' => $mshid])}}">
+          <i class="fa fa-arrow-left my-2 text-muted"></i> 
+        </a>
         <div class="">
           <h4 class="mb-0">{{ $custom_name }}</h4>
           <small class="text-muted">{{$course_title}}</small>
         </div>
       </div>
     </div>
-    <div class="col-md-3">
-      <select id="section_id" name="section_id" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="Select a section" data-next-url="{{route('ajax.getStudentBySection')}}" data-next-id="student_id">
-        <option value="">Select a section</option>
-        @foreach($sections as $section)
-          <option value="{{$section->section_id}}">{{$section->name}}</option>
-        @endforeach
-      </select>
+    <div class="d-flex gap-3">
+      <div>
+        <select id="section_id" name="section_id" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="Select a section" data-next-url="{{route('ajax.getStudentBySection')}}" data-next-id="student_id">
+          <option value="">Select a section</option>
+          @foreach($sections as $section)
+            <option value="{{$section->section_id}}">{{$section->name}}</option>
+          @endforeach
+        </select>
+      </div>
+      <a href="javascript:(0)" class="btn btn-primary waves-effect waves-light h-75"><i class="ti ti-upload me-1"></i> {{ __('adminstaticword.Bulk') }} upload marks</a>
     </div>
   </div>
 </div>
@@ -63,8 +68,7 @@
               @endforeach
               <td>
                 <div class="input-group">
-                  <input type="text" class="form-control" placeholder="0">
-                  <span class="input-group-text">/5</span>
+                  <input type="number" class="form-control" placeholder="0">
                 </div>
               </td>
             </tr>
