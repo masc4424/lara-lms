@@ -209,7 +209,7 @@ $exam_method = $exam_method;
 					<div class="card m-1">
 						<div class="card-body px-2 py-2">
 							<div class="d-flex align-items-md-center justify-content-md-between justify-content-start flex-md-row flex-column">
-								<label class="form-label" for="have_same_marks">Same marks for all questions <span class="text-danger">*</span></label>
+								<label class="form-label" for="have_same_marks">Same Marks for all Questions <span class="text-danger">*</span></label>
 								<div class="btn-group have-same-marks" role="group" aria-label="Basic radio toggle button group">
 									<input type="radio" class="btn-check" name="have_same_marks[{{$i}}]" id="have_same_marks0{{$i}}" value="on" {{$have_same_marks == 'on' ? 'checked' : ''}}>
 									<label class="btn btn-outline-primary btn-sm waves-effect" for="have_same_marks0{{$i}}">{{ __('adminstaticword.Yes') }}</label>
@@ -333,7 +333,7 @@ $exam_method = $exam_method;
 					<div class="card m-1">
 						<div class="card-body px-2 py-2">
 							<div class="d-flex align-items-md-center justify-content-md-between justify-content-start flex-md-row flex-column">
-								<label class="form-label" for="have_same_marks">Same marks for all questions</label>
+								<label class="form-label" for="have_same_marks">Same Marks for all Questions</label>
 								<div class="btn-group have-same-marks" role="group" aria-label="Basic radio toggle button group">
 									<input type="radio" class="btn-check" name="have_same_marks[{{$i}}]" id="have_same_marks0{{$i}}" value="on" {{$have_same_marks == 'on' ? 'checked' : ''}}>
 									<label class="btn btn-outline-primary btn-sm waves-effect" for="have_same_marks0{{$i}}">{{ __('adminstaticword.Yes') }}</label>

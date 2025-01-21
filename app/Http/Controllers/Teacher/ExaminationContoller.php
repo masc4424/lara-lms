@@ -113,7 +113,7 @@ class ExaminationContoller extends Controller
 
 
 
-      $examinations = DB::select("
+      $rawExaminations = DB::select("
 
       SELECT
       ec.examination_configuration_id,
@@ -155,16 +155,37 @@ class ExaminationContoller extends Controller
 
               
       ");
-                
+              
+      $examinations = collect($rawExaminations);
 
+      if($request->exam_name) {
+        $search = strtolower($request->exam_name);
+        $examinations = $examinations->filter(function($item) use ($search) {
+            return str_contains(strtolower($item->name), $search);
+        });
+    }
 
+      if($request->status) {
+        $examinations = $examinations->filter(function($item) use ($request) {
+            return $item->is_active === $request->status;
+        });
+    }
 
-
-
+    if ($request->sort_by) {
+      if ($request->sort_by == 'date_asc') {
+          $examinations = $examinations->sortBy('schedule'); 
+      } elseif ($request->sort_by == 'date_dsc') {
+          $examinations = $examinations->sortByDesc('schedule'); 
+      } else {
+          $examinations = $examinations->sortByDesc('schedule'); 
+      }
+    } else {
+      $examinations = $examinations->sortByDesc('schedule') 
+          ->sortByDesc('examination_id'); 
+    }
+    
     return DataTables::of($examinations)
       ->addIndexColumn()
-
- 
 
       ->addColumn('action', function($row){
         $btn = '';

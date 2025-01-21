@@ -40,6 +40,7 @@ class ExamScheduleController extends Controller
         $exam_schedules = ExamScheduleModel::join('adm_trn_term as term', 'term.term_id', 'adm_tran_examination_schedule.term_id')
                                            ->leftJoin('adm_mst_degree_type as dt', 'dt.degree_type_id','adm_tran_examination_schedule.degree_type_id')
                                            ->where('adm_tran_examination_schedule.client_id', '=' , Auth::User()->client_id)
+                                           ->where('term.is_active', 'y')
                                            ->select('adm_tran_examination_schedule.*','term.term_name', 'dt.name as degree');
 
                                            if($request->input('search.value')){
@@ -207,14 +208,20 @@ class ExamScheduleController extends Controller
      } else {
       $this->data['title'] = __('adminstaticword.Schedule').' '.__('adminstaticword.Detail');
       $this->data['exam_schedule'] = ExamScheduleModel::join('adm_mst_examination_name as exam_name', 'exam_name.examination_name_id', 'adm_tran_examination_schedule.examination_name_id')
-                                        ->join('adm_trn_term as term', 'term.term_id', 'adm_tran_examination_schedule.term_id')
+                                        // ->join('adm_trn_term as term', 'term.term_id', 'adm_tran_examination_schedule.term_id')
+                                        ->join('adm_trn_term as term', function($join){
+                                          $join->on('term.term_id','=','adm_tran_examination_schedule.term_id')
+                                                ->where('term.is_active','y');
+                                        })
                                         ->leftJoin('adm_mst_degree_type as dt', 'dt.degree_type_id','adm_tran_examination_schedule.degree_type_id')
                                         ->where('adm_tran_examination_schedule.client_id', Auth::User()->client_id)
                                         ->where('adm_tran_examination_schedule.examination_schedule_id', $sid)
                                         ->select('adm_tran_examination_schedule.*','exam_name.name as examination_name','term.term_name', 'dt.name as degree')
                                         ->first();
 
-
+      if (!$this->data['exam_schedule']) {
+        return redirect()->back()->withErrors(__('No exam schedule found for the provided ID.'));
+      }
                                    
 
 

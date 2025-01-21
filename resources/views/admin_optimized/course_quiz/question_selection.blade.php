@@ -179,16 +179,14 @@
                                 <div class="row">
 
 
-                                  {{--<div class="col-md-3 question">
-                                    <select id="course_id" name="course_id" class="form-select select2" data-allow-clear="true" data-placeholder="Course" style="width:100%">
-                                      <option value="">Course</option>
-
-                                      @foreach($course_list as $key=>$value)
-                                      <option value="{{$value->id}}">{{$value->title}}</option>
+                                  <div class="col-md-3 question">
+                                    <select id="term_id" name="term_id" class="form-select select2" data-allow-clear="true" data-placeholder="Term" style="width:100%">
+                                      <option value="">Term</option>
+                                      @foreach($terms as $key=>$value)
+                                      <option value="{{$value->term_id}}">{{$value->term_name}}</option>
                                       @endforeach
-                                    
                                     </select>
-                                  </div>--}}
+                                  </div>
                                   <div class="col-md-3 question">
                                     <select id="question_difficulty_id" name="question_difficulty_id" class="form-select select2" data-allow-clear="true" data-placeholder="Difficulty" style="width:100%">
                                       <option value="">Difficulty</option>
@@ -212,7 +210,7 @@
 
                                   <div class="col-md-3 question">
                                     
-                                    <input type="text" name="marks" id="marks" value="" placeholder="marks" class="form-control" maxlength="30">
+                                    <input type="text" name="marks" id="marks" value="" placeholder="Marks" class="form-control" maxlength="30">
                                   </div>
                                   
 

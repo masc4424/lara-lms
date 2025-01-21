@@ -71,6 +71,8 @@ class StudentMarksheetPrintController extends Controller
 
       //$result =  DB::select($sql);
         //dd($result);
+        $exam_schedules = $exam_schedules->where('term.is_active', 'y');
+
         return DataTables::of($exam_schedules)
         ->addIndexColumn()
         ->addColumn('action', function($row){

@@ -85,7 +85,7 @@
           <th>Course Name</th>
           <th>Section</th>
           <th>Semester</th>
-          <th>Number of Teachers</th>
+          <th>Number of Co-Teacher</th>
           <th>Co-Teachers</th>
         
          

@@ -42,6 +42,11 @@
           {{ __('adminstaticword.Course') }} {{ __('adminstaticword.Content') }}
         </a>
       </li>
+      <li class="nav-item">
+        <a href="{{route('student.course.progress',$row->id)}}" class="nav-link {{ Nav::isResource('student/course/progress') }}" role="tab">
+          {{ __('adminstaticword.Progress') }}
+        </a>
+      </li>
       <!-- <li class="nav-item">
         <button type="button" class="nav-link" role="tab" data-bs-toggle="tab" data-bs-target="#navs-justified-examination" aria-controls="navs-justified-home" aria-selected="true">
           Examinations

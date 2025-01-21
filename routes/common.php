@@ -460,6 +460,7 @@ use App\Course;
 
 
         Route::any('/getHierarchTagging', 'AjaxController@getHierarchTagging')->name('ajax.getHierarchTagging');
+        Route::any('/getCourseTagging', 'AjaxController@getCourseTagging')->name('ajax.getCourseTagging');
 
         Route::any('/getCoWithDesc', 'AjaxController@getCoWithDesc')->name('ajax.getCoWithDesc');
 
@@ -478,6 +479,8 @@ use App\Course;
         Route::any('/image-uploader', 'AjaxController@image_uploader')->name('ckeditor.image_uploader');
 
         Route::any('/program_term_course', 'AjaxController@programTearmCourse')->name('ajax.program_term_course');
+        Route::any('/program_term_mst_course', 'AjaxController@programTermMstCourse')->name('ajax.program_term_mst_course');
+
 
         Route::any('/courseSection', 'AjaxController@courseSection')->name('ajax.courseSection');
 
@@ -496,6 +499,7 @@ use App\Course;
 
         Route::get('/sectionTeacher','AjaxController@sectionTeacher')->name('ajax.sectionTeacher');
         Route::any('/search-content/{id}','AjaxController@content_search')->name('ajax.content_search')->where('id', '[0-9]+');
+        Route::any('/search-content-teacher-student/{id}', 'AjaxController@content_search_teacher_student')->name('ajax.content_search_teacher_student')->where('id', '[0-9]+');
 
 
         Route::get('/get_teacher_bysection','AjaxController@get_teacher_bysection')->name('ajax.get_teacher_bysection');
@@ -569,3 +573,6 @@ Route::middleware(['is_active', 'auth'])->group(function () {
     Route::any('/upload-evaluation-annotation','ExaminationMarkingController@upload_annotation')->name('examination.upload_annotation');
 });
 
+Route::prefix('cron')->group(function (){
+    Route::any('/onBoardStudentEmail','CronController@onBoardStudentEmail');
+});

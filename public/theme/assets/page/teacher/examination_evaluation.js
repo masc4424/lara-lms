@@ -14,8 +14,8 @@ $(function () {
         {data: 'name', name: 'name', width: '25%'},
         {data: 'schedule', name: 'schedule', width: '20%'},
         {data: 'is_active', name: 'is_active', width: '10%'},
-        {data: 'duration', name: 'duration', width: '10%', visible:false},
-        {data: 'marks', name: 'marks', width: '10%', visible:false},
+        {data: 'duration', name: 'duration', width: '10%'},
+        {data: 'marks', name: 'marks', width: '10%'},
         {data: 'action', name: 'action', width: '25%', orderable: false, searchable: false, className: "text-center"}
       ],
       columnDefs  : [

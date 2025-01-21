@@ -19,6 +19,7 @@ use App\CourseStudentModel;
 use App\Models\PollSettingsModel;
 use App\Models\PollContentModel;
 use App\SectionModel;
+use Carbon\Carbon;
 
 use App\Helpers\ImageHelper;
 
@@ -178,6 +179,31 @@ class CourseContentController extends Controller
       //dd($this->data['pollQuestions']);
       $this->data['pollTotalQuestions'] = count($this->data['pollQuestions']);
       $this->data['custom_js'] = 'poll_response.js';
+
+      $expirationDate = Carbon::parse($pollSettings->expires_at);
+      $isPollExpired = Carbon::parse($pollSettings->expires_at)->lessThanOrEqualTo(Carbon::now());
+      $this->data['isPollExpired'] = $isPollExpired;
+
+      if (!$isPollExpired) {
+        $remainingTime = $expirationDate->diff(Carbon::now());
+    
+        if ($remainingTime->y > 0) {
+            $this->data['pollExpirationMessage'] = "Expiring for students in " . $remainingTime->y . " year(s)";
+        } elseif ($remainingTime->m > 0) {
+            $this->data['pollExpirationMessage'] = "Expiring for students in " . $remainingTime->m . " month(s)";
+        } elseif ($remainingTime->d > 0) {
+            $this->data['pollExpirationMessage'] = "Expiring for students in " . $remainingTime->d . " day(s)";
+        } elseif ($remainingTime->h > 0) {
+            $this->data['pollExpirationMessage'] = "Expiring for students in " . $remainingTime->h . " hour(s)";
+        } elseif ($remainingTime->i > 0) {
+            $this->data['pollExpirationMessage'] = "Expiring for students in " . $remainingTime->i . " minute(s)";
+        } else {
+            $this->data['pollExpirationMessage'] = "Expiring soon!";
+        }
+      } else {
+        $this->data['pollExpirationMessage'] = "Expired for students";
+      }
+
       return view(view_teacher.'.course.view_poll', $this->data);
     }
     else

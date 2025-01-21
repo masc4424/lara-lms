@@ -44,6 +44,7 @@ use App\UniversityProgramModel;
 use App\CommonModel;
 use App\AcademicStructureUserRoleModel;
 use App\Terms;
+use App\MstCourse;
 
 use App\Helpers\ImageHelper;
 
@@ -943,6 +944,69 @@ class AjaxController extends Controller
        echo $new_qua;
     }
 
+    public function getCourseTagging(Request $request)
+    {
+        if(!$request->input('course_id') )
+        {
+            return '';
+        }
+
+        $mst_course_id = $request->input('course_id');
+
+        // if(!$request->input('course_id') || !$request->input('term_id'))
+        // {
+            $term_id = $request->input('term_id');
+
+            $course_id = Course::where('mst_courses_id',$mst_course_id);
+            if($request->input('term_id'))
+            {
+                $course_id = $course_id->where('term_id',$term_id);
+            }
+                $course_id = $course_id->orderBy('id','DESC')->count() ? $course_id->first()->id : 0;
+        // else{
+        //     $course_id = '0';
+        // }
+
+        if($course_id!=0)
+        {
+
+        $this->data['row'] = '1';
+
+        $this->data['course']=$course = Course::find($course_id);
+
+        $this->data['templates'] = CourseTemplateModel::leftJoin('adm_tran_course_template as ct','ct.parent_course_template_id','adm_tran_course_template.course_template_id')
+        ->where('adm_tran_course_template.course_template_header_id',$course->course_template_header_id)
+        ->orderBy('adm_tran_course_template.parent_course_template_id')
+        ->select('adm_tran_course_template.*')
+        ->selectRaw('COALESCE(ct.course_template_id,0) as child_id')
+
+        ->get();
+
+       
+
+        $first_templates_row = CourseTemplateModel::where('course_template_header_id', '=' ,$course->course_template_header_id)->where('parent_course_template_id',0)->first();
+       //$first_templates_row = CourseStructureModel
+
+        $this->data['first_lavel_option'] = array();
+
+       if(CourseTemplateModel::where('course_template_header_id', '=' ,$course->course_template_header_id)->where('parent_course_template_id',0)->count())
+       {
+        $this->data['first_lavel_option'] = CourseStructureModel::where('course_id',$course_id)->where('course_template_id',$first_templates_row->course_template_id)->get();
+       }
+       
+       $this->data['blooms_taxonomy_levels'] = DB::table('adm_mst_blooms_taxonomy_level')->where('client_id',Auth::User()->client_id)->get(['blooms_taxonomy_level_id','name']);
+       $this->data['co_list'] = DB::table('adm_mst_co')->where('mst_courses_id',$course->mst_courses_id)->where('client_id',Auth::User()->client_id)->get(['co_id','name']);
+
+        
+        $new_qua = view('admin.course.course_stucture_opt', $this->data)->render();
+        
+       echo $new_qua;
+        }
+        else{
+            echo '';
+        }
+    }
+
     public function getCoWithDesc(Request $request)
     {
         if(!$request->input('course_id'))
@@ -1240,6 +1304,34 @@ class AjaxController extends Controller
 
     }
 
+    public function programTermMstCourse(Request $request)
+    {
+        if($request->program_term_id)
+        {
+            $program_term = explode('###',$request['program_term_id']);
+
+          
+
+            $program_id = $program_term[0];
+            $term_id = $program_term[1];
+        }
+        else
+        {
+
+            $program_id = $request['program_id'];
+            $term_id = $request['term_id'];
+
+        }
+
+        //$term_id =$request->input('term_id');
+        //$program_id =$request->input('program_id');
+        $result = Course::programTermMstCourse($program_id,$term_id);
+        
+       
+        return response()->json($result);
+
+    }
+
 
     public function courseSection(Request $request)
     {
@@ -1525,10 +1617,45 @@ class AjaxController extends Controller
         ]);
         $content_array = [];
         foreach($contents as $content) {
+            $url = '';
+            if(Auth::User()->user_type == 's') {
+                $url = route('student.course.view_content', [$id, $content->course_structure_content_session_id]);
+            } elseif(Auth::User()->user_type == 't') {
+                $url = route('teacher.course.view_content', [$id, $content->course_structure_content_session_id]);
+            } else {
+                $url = route('course.view_content', [$id, $content->course_structure_content_session_id]);
+            }
             $content_array[] = array(
                 'name' => $content->media_title,
                 'icon' => 'ti-'.$content->icon,
-                'url'  => route('course.view_content',[$id,$content->course_structure_content_session_id])
+                'url'  => $url
+            ); 
+        }
+        $search_data = [
+        "content" => $content_array 
+        ];
+        return response()->json($search_data);
+    }
+
+    public function content_search_teacher_student(Request $request, $id)
+    {
+        $contents = CourseStructureContentSessionModel::join('adm_tran_course_content', 'adm_tran_course_structure_content_session.course_content_id', '=', 'adm_tran_course_content.course_content_id')
+        ->join('adm_mst_media_type', 'adm_tran_course_content.media_type_id', '=', 'adm_mst_media_type.media_type_id')
+        ->join('adm_tran_course_structure', 'adm_tran_course_structure_content_session.course_structure_id', '=', 'adm_tran_course_structure.course_structure_id')
+        ->where('adm_tran_course_structure.course_id', '=', $id)->get(
+        [
+        'course_structure_content_session_id',
+        'adm_tran_course_content.media_title',
+        'adm_mst_media_type.icon'
+        ]);
+        $content_array = [];
+        foreach($contents as $content) {
+            $url = '';
+            $url = route('teacher_student_view.course.view_content', [$id, $content->course_structure_content_session_id]);
+            $content_array[] = array(
+                'name' => $content->media_title,
+                'icon' => 'ti-'.$content->icon,
+                'url'  => $url
             ); 
         }
         $search_data = [
