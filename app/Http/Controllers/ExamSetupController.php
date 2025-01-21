@@ -736,6 +736,7 @@ class ExamSetupController extends Controller
           'map_template_id'=>$request->input('template_name'),
 
           'total_marks'=>$request->input('total_marks'),
+          'integrated_course_id'=>!empty($request->input('integrated_course_id'))?$request->input('integrated_course_id'):NULL,
 
           'number_of_set'=>$request->input('number_of_set'),
           'number_of_suffle_set'=>$request->input('number_of_suffle_set'),
@@ -1024,6 +1025,7 @@ class ExamSetupController extends Controller
 
 
           'total_marks'=>$request->input('total_marks'),
+          'integrated_course_id'=>!empty($request->input('integrated_course_id'))?$request->input('integrated_course_id'):NULL,
           
           //'map_template_id'=>$request->input('template_name'),
           'duration' =>$sum_of_duration,
@@ -2717,7 +2719,7 @@ class ExamSetupController extends Controller
                                         $join->on('ecd.course_id','tqt.courses_id')
                                         ->where('ecd.examination_configuration_details_id',$examination_configuration_details_id);
                                       })
-                                      ->join('courses as c', 'c.id', '=', 'ecd.course_id');
+                                      ->join('courses as c1', 'c1.id', '=', 'ecd.course_id');
 				}
 				$questions = $questions->leftJoin('adm_mst_question_type as qutype','qutype.question_type_id','adm_tran_question.question_type_id');
 				$questions = $questions->leftJoin('adm_tran_examination_question as eq',function($join) use ($examination_id){
