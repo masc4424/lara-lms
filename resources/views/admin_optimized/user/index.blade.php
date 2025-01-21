@@ -56,8 +56,8 @@
             </button>
           </form>
         @endif
-        @if(permissionCheck(['under_development','All Permission']))
-        <button type="button" class="btn btn-label-primary waves-effect form-export" data-title="Export {{ $title }} as csv file" data-action="{{$route_export}}"><i class="ti ti-file-export me-1"></i> Export {{ $title }}</button>
+        @if($route_export != null)
+          <button type="button" class="btn btn-label-primary waves-effect form-export" data-title="Export {{ $title }} as csv file" data-action="{{$route_export}}"><i class="ti ti-file-export me-1"></i> Export {{ $title }}</button>
         @endif
         @if($bulk_import)
         <a href="{{route('bulkimport.index')}}" class="btn btn-label-primary waves-effect waves-light"><i class="ti ti-upload me-1"></i> {{ __('adminstaticword.Bulk') }} {{ __('adminstaticword.Upload') }}</a>
