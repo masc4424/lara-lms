@@ -1,192 +1,187 @@
 BEGIN
-declare var_end_date date;
-declare var_term_id int;
-declare var_client_id int;
-declare var_assign_teacher_id int;
 
-INSERT into adm_tran_course_content(media_type_id,
-media_title,
-media_content,
-created_by)
-
-select
-tn.media_type_id,
-tn.media_title,
-tn.media_content,
-tn.created_by
-
-from(
-select 
-t2.media_type_id,
-t1.media_title,
-t1.media_content,
-t1.created_by
-FROM
-(
-SELECT if(ex.exam_type='q','quiz','assignment') as media_code,
-ex.name as media_title,
-ex.examination_id as media_content,
-var_created_by as created_by
-FROM adm_tran_examination as ex WHERE ex.examination_id = var_examination_id
-) as t1 
-JOIN adm_mst_media_type as t2 ON t2.code = t1.media_code) as tn
-left join  adm_tran_course_content as cc on cc.media_content = tn.media_content
-where cc.media_content is null; 
-
-
-
-set @course_content_id = (select course_content_id from adm_tran_course_content order BY course_content_id DESC limit 1);
-
-
-insert into adm_tran_course_structure_content_session(
-    course_structure_id,
-    course_content_id,
-    term_id,
-    created_by
-)
-select
-
-tn.course_structure_id,
-tn.course_content_id,
-tn.term_id,
-tn.created_by
-
-from
-(
-select 
-var_lib_id as course_structure_id,
-@course_content_id as course_content_id,
-c.term_id as term_id,
-var_created_by as created_by
-from courses as c WHERE c.id = var_course_id) as tn
-left join adm_tran_course_structure_content_session as cscs on cscs.course_content_id = tn.course_content_id and tn.course_structure_id = cscs.course_structure_id and tn.term_id = cscs.term_id
-where cscs.course_structure_content_session_id is null;
+SET @var_gc_marking_scheme_header_id = (
+    SELECT gc_marking_scheme_header_id
+    FROM adm_gc_marking_scheme_course
+    WHERE course_id = var_active_course_id
+    LIMIT 1
+);
 
 
 
 
-
-select end_date into var_end_date from courses as c  join adm_trn_term as tt on tt.term_id = c.term_id where c.id= var_course_id limit 1;
-
-
-update adm_tran_examination
-set start_time = NOW(),
-end_at = var_end_date,
-is_publish='on',
-is_examination_paper_generate='on',
-examination_step_complete = 'on'
-
-  where examination_id = var_examination_id;
-  
-  
-  select u.client_id into var_client_id from users as u   where u.id= var_created_by limit 1;
-
-
-
-INSERT into adm_tran_assign_exam_student(examination_id,
-student_id,
-client_id,
-created_by
-)
-
-select
-
-tn.examination_id,
-tn.student_id,
-tn.client_id,
-tn.created_by
-
-from(
-SELECT
-var_examination_id as examination_id,
-`user_id` as student_id,
-var_client_id as client_id,
-var_created_by as created_by
-
-FROM
-`adm_tran_course_student` AS cs
-WHERE cs.course_id = var_course_id) as tn 
-LEFT JOIN adm_tran_assign_exam_student as aes on aes.student_id =tn.student_id and aes.examination_id = tn.examination_id
-where aes.assign_exam_student_id is null;
-
-
-
-INSERT into adm_tran_assign_exam_teacher(
-examination_id,
-teacher_id,
-client_id,
-created_by
-)
-
-select
-
-tn.examination_id,
-tn.user_id,
-tn.client_id,
-tn.created_by 
-
-from
-(
+drop table if exists temp_mc_info;
+CREATE TEMPORARY TABLE temp_mc_info
 
 SELECT
-var_examination_id as examination_id,
-cu.user_id,
-var_client_id as client_id,
-var_created_by as created_by 
+    
+    msc.gc_marking_scheme_header_id,
+    msc.course_id,
+    mc.tran_gc_marking_scheme_id,
+    mc.nevigate_type,
+    mc.examination_name_id,
+    mc.custom_name,
+    mc.custom_nevigate_id,
+    mc.weightage
+    
 FROM
-`adm_trn_course_user` AS cu
-join adm_tran_examination as e on 1=1
-
-
+    `adm_gc_marking_scheme_course` AS msc
+    JOIN adm_tran_gc_marking_scheme as mc on mc.gc_marking_scheme_header_id = msc.gc_marking_scheme_header_id
+    
 WHERE
-cu.course_id = var_course_id
-and e.exam_type = 'a'
-and e.examination_id  = var_examination_id) as tn 
-LEFT JOIN adm_tran_assign_exam_teacher as aet on aet.teacher_id = tn.user_id and aet.examination_id = tn.examination_id
-where aet.assign_exam_teacher_id is null
+    msc.course_id = var_active_course_id;    
+
+ 
+    
+
+
+
+/*Quize,Assessment list*/
+
+drop table if exists temp_exam_list;
+CREATE TEMPORARY TABLE temp_exam_list
+
+SELECT
+    c.id,
+    cc.media_title as exam_name,
+    ec.total_marks,
+    e.exam_type,
+    e.examination_id
+FROM
+    `courses` AS c
+JOIN adm_tran_course_structure AS cs
+ON
+    cs.course_id = c.id
+JOIN adm_tran_course_structure_content_session AS cscs
+ON
+    cscs.course_structure_id = cs.course_structure_id
+JOIN adm_tran_course_content AS cc
+ON
+    cc.course_content_id = cscs.course_content_id
+JOIN adm_tran_examination AS e
+ON
+    e.examination_id = cc.media_content AND e.result_process_status = 'c'
+JOIN adm_mst_examination_configuration AS ec
+ON
+    ec.examination_configuration_id = e.exam_configuration_id AND ec.is_graded_exam
+WHERE
+    c.id = var_active_course_id
+
+
+/*out side exam create for grading exam*/
+
+union
+
+SELECT
+    ec.integrated_course_id as id,
+    e.name as exam_name, 
+    ec.total_marks,
+    e.exam_type,
+    e.examination_id
+FROM
+    `adm_tran_examination` as e
+    JOIN adm_mst_examination_configuration as ec on ec.examination_configuration_id =e.exam_configuration_id
+ WHERE 
+    ec.is_graded_exam = 'y' 
+    and ec.integrated_course_id = var_active_course_id
+
+/*Shedule exam*/
+
+union
+
+SELECT
+    esd.courses_id AS id,
+    en.name as exam_name,
+    ec.total_marks,
+    e.exam_type,
+    e.examination_id
+FROM
+    `adm_tran_examination` AS e
+JOIN adm_mst_examination_configuration AS ec
+ON
+    ec.examination_configuration_id = e.exam_configuration_id
+JOIN adm_tran_examination_schedule_details AS esd
+ON
+    esd.examination_schedule_details_id = ec.examination_schedule_details_id
+JOIN adm_mst_examination_name AS en
+ON
+    en.examination_name_id = ec.examination_name_id
+WHERE
+    ec.is_graded_exam = 'y' 
+    AND esd.courses_id = var_active_course_id; 
+
+drop table if exists temp_header_info;
+CREATE TEMPORARY TABLE temp_header_info
+select 
+temp_mc_info.tran_gc_marking_scheme_id,
+temp_mc_info.gc_marking_scheme_header_id,
+temp_mc_info.course_id,
+temp_mc_info.nevigate_type, 
+temp_mc_info.examination_name_id,
+temp_mc_info.custom_nevigate_id,
+temp_mc_info.weightage, 
+if(temp_mc_info.nevigate_type='c',temp_mc_info.custom_name,temp_exam_list.exam_name) as hader_name,
+if(temp_mc_info.nevigate_type='c',temp_mc_info.custom_name,
+    CASE temp_mc_info.nevigate_type
+    WHEN 'q' THEN 'Quiz'
+    WHEN 'a' THEN 'Assessment'
+    WHEN 'e' THEN 'Examination'
+    WHEN 'stu' THEN 'Student'
+    WHEN 'tot' THEN 'Total Marks'
+    WHEN 'gre' THEN 'Grade'
+    else '' end ) as mc_hader_name,
+
+-- if(temp_mc_info.nevigate_type = 'c',temp_mc_info.custom_name,temp_exam_list.exam_name) as header_name,
+temp_exam_list.examination_id,
+temp_exam_list.total_marks
+
+from temp_mc_info
+left JOIN temp_exam_list on temp_exam_list.exam_type = temp_mc_info.nevigate_type
+ORDER BY FIELD(temp_mc_info.nevigate_type, 'stu','q', 'a', 'e', 'c','tot','gre');
+
+
+
+
+drop table if exists temp_basic_cal_data;
+CREATE TEMPORARY TABLE temp_basic_cal_data
+select cs.user_id,igd.total_marks as igd_total_marks,
+-- if(temp_header_info.nevigate_type = 'tot',acsg_.actual_get_score,igd.get_score) as actual_get_score,
+case temp_header_info.nevigate_type 
+when 'gre' then acsg.name
+when 'tot' then acsg.actual_get_score
+when 'stu' THEN CONCAT(u.full_name,' | ',u.identification_number)
+else
+igd.get_score
+
+end as igd_get_score,
+temp_header_info.* from temp_header_info
+JOIN adm_tran_course_student as cs on cs.course_id=var_active_course_id and 1=1
+JOIN users as u on u.id = cs.user_id
+left JOIN adm_tran_ind_grade_book as igd on CASE temp_header_info.nevigate_type
+when 'c'  then temp_header_info.tran_gc_marking_scheme_id = igd.tran_gc_marking_scheme_id
+else igd.examination_id = temp_header_info.examination_id
+end
+and igd.course_id = temp_header_info.course_id and igd.student_id = cs.user_id 
+left JOIN adm_tran_active_course_student_grade as acsg on 
+acsg.gc_marking_scheme_header_id = temp_header_info.gc_marking_scheme_header_id
+and acsg.course_id=temp_header_info.course_id
+and acsg.student_id=cs.user_id and (temp_header_info.nevigate_type = 'gre' or temp_header_info.nevigate_type = 'tot') 
+
+ORDER BY cs.user_id,FIELD(temp_header_info.nevigate_type, 'stu','q', 'a', 'e', 'c','tot','gre')
 ;
 
+select t1.*,fmd.name,fmd.client_id from( 
+select gc_marking_scheme_header_id,course_id,user_id,sum(coalesce(mc_actual_get_score,0)) as actual_get_score
+from(
+select user_id,sum(igd_total_marks) as total_marks,
+sum(igd_get_score) as get_score,tran_gc_marking_scheme_id,gc_marking_scheme_header_id,course_id,
+weightage, sum(igd_get_score)/sum(igd_total_marks)*weightage as mc_actual_get_score
+from temp_basic_cal_data 
+GROUP by tran_gc_marking_scheme_id,user_id) as t1 GROUP by user_id 
+) as t1 
+JOIN adm_mst_result_formate_marks_divition as fmd on fmd.course_id=t1.course_id
+and t1.actual_get_score between fmd.marks_from and fmd.marks_to;
 
 
-select cu.assign_exam_teacher_id into var_assign_teacher_id from adm_tran_assign_exam_teacher as cu   where cu.examination_id = var_examination_id limit 1;
-
-
-INSERT into adm_tran_assign_exam_teacher_student(
-    examination_id,
-    assign_exam_teacher__id,
-    assign_exam_student_id,
-    client_id,
-    created_by
-
-    )
-
-select 
-
-    tn.examination_id,
-    tn.assign_exam_teacher__id,
-    tn.assign_exam_student_id,
-    tn.client_id,
-    tn.assign_exam_teacher__id as created_by
-
-from(    
-SELECT
-    var_examination_id as examination_id,
-    var_assign_teacher_id as assign_exam_teacher__id,
-    aes.assign_exam_student_id,
-    var_client_id as client_id
-
-    
-FROM
-    adm_tran_assign_exam_student AS aes
-    JOIN adm_tran_examination as e on aes.examination_id = e.examination_id AND e.exam_type = 'a'
-    
-WHERE
-    aes.examination_id =var_examination_id) as tn
-
-    LEFT JOIN adm_tran_assign_exam_teacher_student as ets on ets.examination_id = tn.examination_id 
-     and  ets.assign_exam_student_id = tn.assign_exam_student_id
-
-    where ets.assign_exam_teacher_student_id is null
-    ;
 
 END

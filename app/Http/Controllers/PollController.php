@@ -152,6 +152,24 @@ class PollController extends Controller
     $this->data['ccid'] = isset($slug[5]) && !empty($slug[5]) ? $slug[5] : NULL;
     $pollSettingsData = PollSettingsModel::where('poll_settings_id',$poll_settings_id)->first();
     if($request->isMethod('post')) {    
+      $publish_on = date('Y-m-d H:i:s', strtotime($request->publish_on));
+      $expires_at = date('Y-m-d H:i:s', strtotime($request->expires_at));
+
+      // Check if the end_date is before the publish_date
+      if ($expires_at < $publish_on) {
+          return redirect()->back()
+              ->withInput()
+              ->withErrors(['expires_at' => 'The expiration date must be after the publish date.']);
+      }
+
+      // Check if the time parts are the same (same date but different time allowed)
+      $publish_date = date('Y-m-d', strtotime($publish_on));
+      $expires_date = date('Y-m-d', strtotime($expires_at));
+      if ($publish_date == $expires_date && strtotime($publish_on) == strtotime($expires_at)) {
+          return redirect()->back()
+              ->withInput()
+              ->withErrors(['expires_at' => 'The expiration date and time cannot be exactly the same as the publish date and time.']);
+      }
       $input_data = [
         'publish_on'              =>  date('Y-m-d H:i:s',strtotime($request->publish_on)),
         'expires_at'              =>  date('Y-m-d H:i:s',strtotime($request->expires_at)),

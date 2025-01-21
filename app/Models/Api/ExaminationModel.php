@@ -5,6 +5,7 @@ namespace App\Models\Api;
 use Illuminate\Database\Eloquent\Model;
 use DB;
 use Illuminate\Support\Facades\URL;
+use App\Helpers\ImageHelper;
 
 class ExaminationModel extends Model
 {
@@ -560,7 +561,7 @@ class ExaminationModel extends Model
       ->get(['ques_grp.examination_configuration_details_id','ques_grp.group_name','ques_grp.duration_in_minutes','ques_grp.total_marks','ques_grp.max_attempt_question']);
   }
 
-  public Static  function prepare_examination_questions($student_id,$assign_exam_student_id)
+  public Static  function prepare_examination_questions($student_id,$assign_exam_student_id,$result_published=false)
   {
     $examination_questions = array();
     $sql = "SELECT MAX(temp.num_option) AS max_option FROM ( SELECT atq.question_id, COUNT(qop.question_id) AS num_option FROM adm_tran_student_examination as se JOIN adm_tran_question AS atq on se.question_id=atq.question_id JOIN adm_tran_question_option AS qop ON atq.question_id = qop.question_id where se.assign_exam_student_id=".$assign_exam_student_id." and se.student_id=".$student_id." GROUP BY atq.question_id ) AS temp";
@@ -577,7 +578,7 @@ class ExaminationModel extends Model
       $get_max_matching = 0;
     }
 
-    $sub_sql = 'SELECT mst.name as question_type_name,pc.contain,atq.*,ateq.weightage,ateq.negative_marks,mst.description as question_type_desc,se.examination_configuration_details_id,se.student_examination_id,se.sequence_number,rd.answer_status as student_give_ans_status,se.is_student_answered,ans1,ans2,ans3,ans4,ans5,desc_ans1,desc_ans2,student_remark,'.$get_max_option.' as maxoption, '.$get_max_matching.' as maxmatching ';
+    $sub_sql = 'SELECT mst.name as question_type_name,pc.contain,atq.*,ateq.weightage,ateq.negative_marks,mst.description as question_type_desc,se.examination_configuration_details_id,se.student_examination_id,se.sequence_number,rd.weightage as student_marks,rd.answer_status as student_give_ans_status,se.is_student_answered,ans1,ans2,ans3,ans4,ans5,desc_ans1,desc_ans2,student_remark,'.$get_max_option.' as maxoption, '.$get_max_matching.' as maxmatching ';
     $option_number ='option_';
     $option_id ='option_id_';
     $is_correct ='is_correct_';
@@ -594,8 +595,8 @@ class ExaminationModel extends Model
       $sub_sql .=', MAX( IF( tmo.sequence_number = '.$i.', tmo.left_option, NULL ) ) AS '.$left_matching.$i;
       $sub_sql .=', MAX( IF( tmo.sequence_number = '.$i.', tmo.right_option, NULL ) ) AS '.$right_matching.$i;
     }
-
-    $details_sql = $sub_sql.' '." FROM adm_tran_student_examination as se JOIN adm_tran_examination_question AS ateq on se.examination_configuration_details_id=ateq.examination_configuration_details_id and se.question_id=ateq.question_id JOIN adm_tran_question AS atq on se.question_id=atq.question_id LEFT JOIN adm_tran_result_details as rd on rd.question_id = se.question_id and  se.assign_exam_student_id = rd.assign_exam_student_id  JOIN `adm_mst_question_type` AS mst ON atq.question_type_id = mst.question_type_id LEFT JOIN `adm_tran_student_examination_option` as seo on atq.question_id = seo.question_id AND seo.assign_exam_student_id=".$assign_exam_student_id." and seo.student_id=".$student_id."  LEFT JOIN  `adm_tran_question_option` as tqo on seo.question_option_id = tqo.question_option_id AND seo.question_id = tqo.question_id LEFT JOIN `adm_tran_matching_option` as tmo on seo.question_id = tmo.question_id LEFT JOIN adm_tran_paragraph_contain as pc on pc.paragraph_contain_id  = atq.paragraph_contain_id where se.assign_exam_student_id=".$assign_exam_student_id." and se.student_id=".$student_id." GROUP BY se.question_id order by se.sequence_number asc ";
+    $table_name = ($result_published) ? 'adm_tran_student_examination_final' : 'adm_tran_student_examination';
+    $details_sql = $sub_sql.' '." FROM ".$table_name." as se JOIN adm_tran_examination_question AS ateq on se.examination_configuration_details_id=ateq.examination_configuration_details_id and se.question_id=ateq.question_id JOIN adm_tran_question AS atq on se.question_id=atq.question_id LEFT JOIN adm_tran_result_details as rd on rd.question_id = se.question_id and  se.assign_exam_student_id = rd.assign_exam_student_id  JOIN `adm_mst_question_type` AS mst ON atq.question_type_id = mst.question_type_id LEFT JOIN `adm_tran_student_examination_option` as seo on atq.question_id = seo.question_id AND seo.assign_exam_student_id=".$assign_exam_student_id." and seo.student_id=".$student_id."  LEFT JOIN  `adm_tran_question_option` as tqo on seo.question_option_id = tqo.question_option_id AND seo.question_id = tqo.question_id LEFT JOIN `adm_tran_matching_option` as tmo on seo.question_id = tmo.question_id LEFT JOIN adm_tran_paragraph_contain as pc on pc.paragraph_contain_id  = atq.paragraph_contain_id where se.assign_exam_student_id=".$assign_exam_student_id." and se.student_id=".$student_id." GROUP BY se.question_id order by se.sequence_number asc ";
     $examination_questions = DB::select($details_sql);
     return $examination_questions;
   }
@@ -781,10 +782,12 @@ class ExaminationModel extends Model
                                   c.start_time,c.end_at,c.name,
                                   if(ec.schedule_type='nt','No timer',if(ec.schedule_type='npt' ,'No Pause Time','Pause Time')) as schedule_type,
                                   if(ec.exam_template_type='ns','Non-Sectional',if(ec.exam_template_type='st' ,'Sectional With Time','Sectional with out time')) as exam_template_type,
-                                  ec.duration,sum(cd.pass_marks) as pass_marks,sum(cd.max_attempt_question) as max_attempt_question,sum(cd.total_number_question) as total_number_question 
+                                  ec.duration,sum(cd.pass_marks) as pass_marks,sum(cd.max_attempt_question) as max_attempt_question,sum(cd.total_number_question) as total_number_question,sum(if(q.question_type_id=6,1,0)) as total_number_subjective_question 
                                   FROM adm_tran_examination AS c
                                   JOIN adm_mst_examination_configuration as ec on ec.examination_configuration_id = c.exam_configuration_id
                                   JOIN adm_mst_examination_configuration_details as cd on cd.examination_configuration_id = ec.examination_configuration_id
+                                  JOIN adm_tran_examination_question as eq on eq.examination_configuration_details_id = cd.examination_configuration_details_id
+                                  LEFT JOIN adm_tran_question as q ON q.question_id = eq.question_id AND q.question_type_id = 6
                                   LEFT JOIN courses as c1 on c1.id = cd.course_id
                                   LEFT JOIN adm_mst_program as p on p.program_id = c1.program_id
                                   WHERE c.examination_id = ".$examination_id." group by c.examination_id having c.examination_id is not null Limit 1"
@@ -823,7 +826,7 @@ class ExaminationModel extends Model
                                         ON ec.examination_configuration_id = ecd.examination_configuration_id
                                       JOIN adm_tran_examination_question AS eq
                                         ON eq.examination_id = rd.examination_id AND eq.question_id = rd.question_id
-                                      JOIN adm_tran_student_examination AS se
+                                      JOIN adm_tran_student_examination_final AS se
                                         ON se.examination_configuration_details_id = rd.examination_configuration_details_id AND se.assign_exam_student_id = rd.assign_exam_student_id AND se.question_id = rd.question_id
                                         JOIN users as u on u.id = rd.student_id
                                       WHERE rd.examination_id = ".$examination_id."
@@ -857,7 +860,7 @@ class ExaminationModel extends Model
                                             JOIN adm_tran_examination_question AS eq
                                             ON
                                                 eq.examination_id = rd.examination_id AND eq.question_id = rd.question_id
-                                            JOIN adm_tran_student_examination AS se
+                                            JOIN adm_tran_student_examination_final AS se
                                             ON
                                                 se.examination_configuration_details_id = rd.examination_configuration_details_id AND se.assign_exam_student_id = rd.assign_exam_student_id AND se.question_id = rd.question_id
                                             JOIN users as u on u.id=rd.student_id    
@@ -897,13 +900,90 @@ class ExaminationModel extends Model
               'myAttempts' => $my_rank->attempted,
               'maxAttempts' => $examInfo->max_attempt_question,
               'correct' => $my_rank->get_correct,
-              'incorrect' => $my_rank->get_incorrect
+              'incorrect' => $my_rank->get_incorrect,
+              'isSectionalExam' => $examInfo->exam_template_type=='Non-Sectional' ? 'false' : 'true',
+              'isSubjectiveExam' => $examInfo->total_number_subjective_question>0 ? 'true' : 'false'
             ];
+            
+            if($examInfo->total_number_subjective_question>0)
+            {
+              $data['annotatedFile'] = NULL;
+              $data['annotatedFileExtension'] = NULL;
+              $my_exam_summary = DB::table('adm_tran_assign_exam_student as aes')->where('assign_exam_student_id',$examStudentAssignedId)->first();
+              if(!empty($my_exam_summary->annoted_file) && ImageHelper::file_exists_check('student_ans_files/'.$my_exam_summary->annoted_file)){
+                $data['annotatedFile'] = AWS_PATH_SHOW . '/student_ans_files/' . $my_exam_summary->annoted_file;
+                $data['annotatedFileExtension'] = strtolower(pathinfo($my_exam_summary->annoted_file, PATHINFO_EXTENSION));
+              }
+              else if(!empty($my_exam_summary->all_question_one_file_upload) && ImageHelper::file_exists_check('student_ans_files/'.$my_exam_summary->all_question_one_file_upload)){
+                $data['annotatedFile'] = AWS_PATH_SHOW . '/student_ans_files/' . $my_exam_summary->all_question_one_file_upload;
+                $data['annotatedFileExtension'] = strtolower(pathinfo($my_exam_summary->all_question_one_file_upload, PATHINFO_EXTENSION));
+              }
+              $questions = ExaminationModel::prepare_examination_questions($studentId,$examStudentAssignedId,true);
+              $individual_results = [];
+              foreach($questions as $question) {
+                $individual_results[] = array(
+                  'questionTitle' => $question->question_txt,
+                  'questionPositiveMarks' => $question->weightage,
+                  'questionNegetiveMarks' => $question->negative_marks,
+                  'myMarks' => $question->student_marks
+                 );
+              }
+              $data['individual_results'] = $individual_results;
+            }
+
+            if($examInfo->exam_template_type != 'Non-Sectional')
+            {
+              $sectional_exam_results = ExaminationModel::get_sectional_examination_result($examStudentAssignedId);
+              $sectional_results = [];
+              foreach($sectional_exam_results as $sectional_exam_result)
+              {
+                /*Get Percentage*/
+                $percentage = $sectional_exam_result->total_marks ? ($sectional_exam_result->get_marks /  $sectional_exam_result->total_marks * 100) : 0;
+                /*Get Accuracy*/
+                $attempted = $sectional_exam_result->total_question - $sectional_exam_result->not_attempted;
+                $accuracy =  $attempted ?  $sectional_exam_result->get_correct * 100 / $attempted : 0 ;
+                
+                $sectional_results[] = array(
+                  'group_name' => $sectional_exam_result->group_name,
+                  'myScore' => $sectional_exam_result->get_marks,
+                  'totalScore' => $sectional_exam_result->total_marks,
+                  'percentile' => round($percentage).'%',
+                  'accuracy' => round($accuracy).'%',
+                  'myAttempts' => $attempted
+                );
+              }
+              $data['sectional_exam_results'] = $sectional_results;
+            }
           }                             
         }
       }
     }
     return $data;
+  }
+
+  public Static function get_sectional_examination_result($assign_exam_student_id)
+  {
+    $sql =  "SELECT ecd.group_name,
+                    ec.configuration_name,
+                    sum(COALESCE(rd.negative_marks)) as negative_marks,
+                    sum(COALESCE(rd.weightage)) - sum(COALESCE(rd.negative_marks)) as get_marks,
+                    if(ecd.question_marks,ecd.question_marks * ecd.max_attempt_question ,sum(COALESCE(eq.weightage))) as total_marks,
+                    sum(if(rd.answer_status='c',1,0)) as get_correct,
+                    sum(if(rd.answer_status='p',1,0)) as get_pertial_correct,
+                    ecd.max_attempt_question - sum(if(rd.answer_status in('c','p','i'),1,0)) as not_attempted,
+                    ecd.max_attempt_question as total_question,
+                    sum(if(rd.answer_status='i',1,0))  as get_incorrect,
+                    ecd.pass_marks,
+                    rd.examination_configuration_details_id
+            FROM  `adm_tran_result_details` as rd
+            JOIN adm_mst_examination_configuration_details as ecd on ecd.examination_configuration_details_id =rd.examination_configuration_details_id
+            JOIN adm_mst_examination_configuration ec on ec.examination_configuration_id = ecd.examination_configuration_id
+            JOIN adm_tran_examination_question as eq on eq.examination_id = rd.examination_id and eq.question_id = rd.question_id
+            JOIN adm_tran_student_examination_final as se on se.examination_configuration_details_id = rd.examination_configuration_details_id and se.assign_exam_student_id = rd.assign_exam_student_id and se.question_id = rd.question_id
+		        WHERE rd.`assign_exam_student_id` = ".$assign_exam_student_id."
+		        GROUP BY rd.examination_configuration_details_id";
+		$result = DB::select($sql);
+		return $result;
   }
 
   public Static  function clear_exam_records($client_id,$student_id,$examination_id)

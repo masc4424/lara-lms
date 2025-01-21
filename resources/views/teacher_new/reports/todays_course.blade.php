@@ -31,15 +31,6 @@
 
         <div class="row">         
            
-          {{--<div class="col-md-6">
-            <select id="program_id" name="program_id" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="Semester" style="width:100%">
-              <option value="">Select Semester</option>
-              @foreach($program_list as $key=>$value)
-              <option value="{{$value->program_id}}" {{request()->program_id == $value->program_id ? 'selected' : ''}}>{{$value->name}}</option>
-              @endforeach
-          
-            </select>
-          </div>--}}
           <div class="col-md-6">
             <select id="term_id" name="term_id" data-id="id" class="form-select select2 filter_data" data-next-id="course_id" data-next-url="{{route('teacher.course_by_term')}}" data-allow-clear="true" data-placeholder="Term" style="width:100%">
               <option value="">Select Term</option>

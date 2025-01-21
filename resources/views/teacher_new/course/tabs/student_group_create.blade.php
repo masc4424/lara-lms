@@ -82,10 +82,9 @@
 </div>
 
 <div class="card mb-4">
-  <div class="card-header">
+  <div class="card-header p-2">
     <div class="d-flex float-end">
-      {{-- <i class="ti ti-pencil"></i> --}}
-      <i class="ti ti-trash"></i>
+      <i class="me-3 mt-1 ti ti-trash"></i>
     </div>
   </div>
   <div class="card-body">

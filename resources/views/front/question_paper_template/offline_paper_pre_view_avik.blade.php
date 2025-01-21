@@ -244,9 +244,9 @@ $met = App\Setting::first();
 <script src='{{asset(theme."assets/vendor/libs/jquery-validation/additional-methods.min.js")}}'></script>
 <script src='{{asset(theme."assets/vendor/libs/toastr/toastr.js")}}'></script>
 <script src='{{asset(theme."assets/vendor/libs/ckeditor/ckeditor.js")}}'></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.4/MathJax.js?config=TeX-AMS_HTML"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.4/MathJax.js?config=TeX-MML-AM_CHTML"></script>
 <script> var matheditor_enable = '{{$met->matheditor_enable}}'; </script>
-<script src='{{asset(theme."assets/js/main.js")}}'></script>
+<script src='{{asset(theme."assets/js/main.js")}TeX-MML-AM_CHTML
 <script type="text/javascript">
 
   // validation

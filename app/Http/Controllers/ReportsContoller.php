@@ -83,6 +83,20 @@ class ReportsContoller extends Controller
 
         }
 
+        if($request->input('status')) {
+            switch($request->input('status')) {
+                case '1': // Running
+                    $costom_condition .= " AND NOW() BETWEEN c.start_time AND c.end_at ";
+                    break;
+                case '2': // Upcoming
+                    $costom_condition .= " AND now() <= c.start_time ";
+                    break;
+                case '3': // Completed
+                    $costom_condition .= " AND now() >= c.end_at ";
+                    break;
+            }
+        }
+
 
 
         $this->data['running_exam_list'] = DB::Select("
@@ -167,6 +181,16 @@ class ReportsContoller extends Controller
             try {
                 $programs = UniversityProgramModel::getClientProgram();
 
+                if($request->academic_struct_id)
+                {
+                    $programs = $programs->where('academic_struct_id',$request->academic_struct_id);
+                }
+
+                if($request->university_program_id)
+                {
+                    $programs = $programs->where('university_program_id',$request->university_program_id);
+                }
+
                 return DataTables::of($programs)
                     ->addIndexColumn()
                     ->addColumn('name', function($row) {
@@ -235,7 +259,7 @@ class ReportsContoller extends Controller
 
     public function student_activity_attandance(Request $request)
     {
-
+        
 
         $this->data['term_id'] = isset($request->term_id) ? $request->term_id : NULL;
         $this->data['program_id'] = isset($request->program_id) ? $request->program_id : NULL;
@@ -1130,7 +1154,7 @@ ON
   public function completed_exam(Request $request)
   {
 
-    $this->data['title'] = "completed Exam";
+    $this->data['title'] = "Completed Exam";
     $this->data['term_id'] = isset($request->term_id) ? $request->term_id : NULL;
     $this->data['program_id'] = isset($request->program_id) ? $request->program_id : NULL;
     $this->data['course_id'] = isset($request->course_id) ? $request->course_id : NULL;
@@ -2524,6 +2548,14 @@ ON
                 ->where('upc.university_program_id', $id)
                 ->groupBy('u.id')
                 ->select('u.*');
+
+                if ($request->has('search') && $request->get('search')['value']) {
+                    $searchValue = $request->get('search')['value'];
+                    $users->where(function($query) use ($searchValue) {
+                        $query->where('u.full_name', 'like', "%{$searchValue}%")
+                            ->orWhere('u.email', 'like', "%{$searchValue}%");
+                    });
+                }
           
                 if($request->mobile_no)
                 {
@@ -2608,6 +2640,15 @@ ON
               ->where('adm_tran_program_student.university_program_id',$id)
               ->where('adm_tran_program_student.is_active','y')
               ->select('users.*','p.name as program_name','adm_tran_program_student.program_student_id');
+
+              if ($request->has('search') && $request->get('search')['value']) {
+                    $searchValue = $request->get('search')['value'];
+                    $users->where(function($query) use ($searchValue) {
+                        $query->where('users.full_name', 'like', "%{$searchValue}%")
+                            ->orWhere('users.email', 'like', "%{$searchValue}%")
+                            ->orWhere('p.name', 'like', "%{$searchValue}%");
+                    });
+                }
 
                 if($request->mobile_no)
                 {

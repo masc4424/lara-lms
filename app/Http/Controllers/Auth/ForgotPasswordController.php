@@ -142,27 +142,32 @@ class ForgotPasswordController extends Controller
         if(!$user) {
           return redirect()->back()->withErrors(['email'=>__('passwords.user')]);
         } else {
-          // Create a password reset token for the user
-          $token = Password::broker()->createToken($user); 
-          $resetUrl = URL::temporarySignedRoute(
-            'password.reset',
-            Carbon::now()->addMinutes(config('auth.passwords.users.expire')),
-            ['token' => $token, 'email' => $user->email]
-          );
-          $mail_data = [
-            'fname' => $user->fname,
-            'client_name'=> "Adamas University's",
-            'resetUrl' => $resetUrl
-          ];
-          try{
-            Mail::to($user->email)->send(new ResetPasswordNotification($mail_data));
-            Session::flash('status',trans('passwords.sent'));
-            return redirect()->back();
+          if($user->verified == 0) {
+            return redirect()->back()->withErrors(['email'=>__('passwords.verify')]);
+          } else {
+            // Create a password reset token for the user
+            $token = Password::broker()->createToken($user); 
+            $resetUrl = URL::temporarySignedRoute(
+              'password.reset',
+              Carbon::now()->addMinutes(config('auth.passwords.users.expire')),
+              ['token' => $token, 'email' => $user->email]
+            );
+            $mail_data = [
+              'fname' => $user->fname,
+              'client_name'=> "Adamas University's",
+              'resetUrl' => $resetUrl
+            ];
+            try{
+              Mail::to($user->email)->send(new ResetPasswordNotification($mail_data));
+              Session::flash('status',trans('passwords.sent'));
+              return redirect()->back();
+            }
+            catch(\Swift_TransportException $e){
+              DB::rollback();
+              return back()->withInput();
+            }
           }
-          catch(\Swift_TransportException $e){
-            DB::rollback();
-            return back()->withInput();
-          }
+          
         }
       }
     }

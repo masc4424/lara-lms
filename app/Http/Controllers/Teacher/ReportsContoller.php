@@ -1794,86 +1794,146 @@ ON
 
   /*Course Report*/
 
-  public function todays_course(Request $request)
-  {
-    $this->data['title'] = "Today's Classes";
+//   public function todays_course(Request $request)
+//   {
+//     $this->data['title'] = "Today's Classes";
 
 
 
-   $costom_condition = '';
+//    $costom_condition = '';
 
-    if($request->input('program_id'))
-    {
-        $costom_condition .= ' AND c.program_id='.$request->input('program_id');
+//     if($request->input('program_id'))
+//     {
+//         $costom_condition .= ' AND c.program_id='.$request->input('program_id');
 
-    }
+//     }
 
-    if($request->input('course_id'))
-    {
+//     if($request->input('course_id'))
+//     {
 
-        $costom_condition .= ' AND c.id='.$request->input('course_id');
+//         $costom_condition .= ' AND c.id='.$request->input('course_id');
 
-    }
+//     }
 
-    if($request->input('term_id'))
-    {
+//     if($request->input('term_id'))
+//     {
 
-        $costom_condition .= ' AND c.term_id = '.$request->input('term_id');
+//         $costom_condition .= ' AND c.term_id = '.$request->input('term_id');
 
-    }
-
-
-
-    $this->data['running_exam_list'] = DB::Select("SELECT
-    c.id,
-    se.section_id,
-    r.routine_id,
-    r.date,
-    r.start_time,
-    r.end_time,
-    r.routine_type,
-    r.location,
-    c.title,
-    u.fname,
-    u.mname,
-    u.lname,
-    se.name AS section
-FROM
-    `adm_tran_routine` AS r
-JOIN courses AS c
-ON
-    c.id = r.course_id
-JOIN adm_trn_course_user as cu on cu.course_id = c.id and cu.user_id = ".Auth::User()->id."    
-JOIN users AS u 
-ON
-    u.id = r.user_id and u.user_type = 's'
+//     }
 
 
-LEFT JOIN `adm_tran_routine_header` AS trh
-ON
-    trh.routine_header_id = r.routine_header_id
-LEFT JOIN `adm_tran_routine_header_section` AS trhs
-ON
-    trhs.routine_header_id = trh.routine_header_id
+
+//     $this->data['running_exam_list'] = DB::Select("SELECT
+//     c.id,
+//     se.section_id,
+//     r.routine_id,
+//     r.date,
+//     r.start_time,
+//     r.end_time,
+//     r.routine_type,
+//     r.location,
+//     c.title,
+//     u.fname,
+//     u.mname,
+//     u.lname,
+//     se.name AS section
+// FROM
+//     `adm_tran_routine` AS r
+// JOIN courses AS c
+// ON
+//     c.id = r.course_id
+// JOIN adm_trn_course_user as cu on cu.course_id = c.id and cu.user_id = ".Auth::User()->id."    
+// JOIN users AS u 
+// ON
+//     u.id = r.user_id and u.user_type = 's'
+
+
+// LEFT JOIN `adm_tran_routine_header` AS trh
+// ON
+//     trh.routine_header_id = r.routine_header_id
+// LEFT JOIN `adm_tran_routine_header_section` AS trhs
+// ON
+//     trhs.routine_header_id = trh.routine_header_id
  
 
 
     
-JOIN adm_mst_section AS se
-ON
-    se.section_id = trhs.section_id
-WHERE r.date = CURDATE() ".$costom_condition." AND r.client_id =".Auth::User()->client_id);
+// JOIN adm_mst_section AS se
+// ON
+//     se.section_id = trhs.section_id
+// WHERE r.date = CURDATE() ".$costom_condition." AND r.client_id =".Auth::User()->client_id);
 
 
 
 
   
+//     $this->data['program_list'] = ProgramModel::getClientProgram();
+//     $this->data['course_list'] = Course::getTeacherCourses();
+//     $this->data['term_list'] = Terms::getClientTerms();
+
+//     return view(view_teacher.'.reports.todays_course', $this->data);
+//   }
+
+public function todays_course(Request $request)
+{
+    $this->data['title'] = "Today's Classes";
+
+    $request->validate([
+        // 'program_id' => 'nullable|integer',
+        'course_id' => 'nullable|integer',
+        'term_id' => 'nullable|integer',
+    ]);
+
+    $costom_condition = '';
+
+    // if ($request->filled('program_id')) {
+    //     $costom_condition .= ' AND c.program_id = ' . intval($request->input('program_id'));
+    // }
+
+    if ($request->filled('course_id')) {
+        $costom_condition .= ' AND c.id = ' . intval($request->input('course_id'));
+    }
+
+    if ($request->filled('term_id')) {
+        $costom_condition .= ' AND c.term_id = ' . intval($request->input('term_id'));
+    }
+
+    $this->data['running_exam_list'] = DB::select("
+        SELECT
+            c.id,
+            se.section_id,
+            r.routine_id,
+            DATE(r.date) AS date,
+            r.start_time,
+            r.end_time,
+            r.routine_type,
+            r.location,
+            c.title,
+            u.fname,
+            u.mname,
+            u.lname,
+            se.name AS section
+        FROM
+            `adm_tran_routine` AS r
+            JOIN courses AS c ON c.id = r.course_id
+            JOIN adm_trn_course_user AS cu ON cu.course_id = c.id AND cu.user_id = " . Auth::user()->id . "
+            JOIN users AS u ON u.id = r.user_id
+            LEFT JOIN `adm_tran_routine_header` AS trh ON trh.routine_header_id = r.routine_header_id
+            LEFT JOIN `adm_tran_routine_header_section` AS trhs ON trhs.routine_header_id = trh.routine_header_id
+            JOIN adm_mst_section AS se ON se.section_id = trhs.section_id
+            WHERE r.date = CURDATE() 
+            $costom_condition
+            AND r.client_id = " . Auth::user()->client_id
+    );
+
     $this->data['program_list'] = ProgramModel::getClientProgram();
-    $this->data['course_list'] = Course::getClientCourseByProgramTermUser();
+    $this->data['course_list'] = Course::getTeacherCourses();
     $this->data['term_list'] = Terms::getClientTerms();
 
     return view(view_teacher.'.reports.todays_course', $this->data);
-  }
+}
+
 
 
   public function student_course(Request $request)

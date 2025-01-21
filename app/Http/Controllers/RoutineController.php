@@ -61,9 +61,13 @@ class RoutineController extends Controller
 
     $class_event = DB::table('adm_tran_routine as routine')
                           ->join('adm_tran_routine_header as routine_head','routine.routine_header_id','routine_head.routine_header_id')
+<<<<<<< HEAD
 
                             ->join('adm_tran_routine_header_section as rhs','rhs.routine_header_id','routine_head.routine_header_id')
 
+=======
+                          ->join('adm_trn_term as term', 'term.term_id', 'routine_head.term_id')
+>>>>>>> arivoo-active-term-effect20241106
                           ->join('adm_mst_section as section',function($join) use($parentChildAccount){
                               $join->on('section.section_id','rhs.section_id');
                               if(!empty($parentChildAccount))
@@ -79,7 +83,8 @@ class RoutineController extends Controller
                           ->leftJoin('courses','routine.course_id','courses.id')
                           ->leftJoin('adm_tran_venue as v', 'v.venue_id', 'routine.location')
                           ->where('routine_head.is_deleted','n')
-                          ->where('routine.is_active','y');
+                          ->where('routine.is_active','y')
+                          ->where('term.is_active', 'y');
                           if($request->programId)
                           {
                            
@@ -132,7 +137,7 @@ class RoutineController extends Controller
 
 
           $exam_event = array();            
-         /*$exam_event = DB::table('adm_tran_examination')->join('adm_mst_examination_configuration_details', 'adm_mst_examination_configuration_details.examination_configuration_id', '=', 'adm_tran_examination.exam_configuration_id')
+         $exam_event = DB::table('adm_tran_examination')->join('adm_mst_examination_configuration_details', 'adm_mst_examination_configuration_details.examination_configuration_id', '=', 'adm_tran_examination.exam_configuration_id')
 
         ->leftJoin('courses', 'courses.id', '=', 'adm_mst_examination_configuration_details.course_id')
         
@@ -157,7 +162,7 @@ class RoutineController extends Controller
         $exam_event = $exam_event->where('adm_tran_examination.client_id',Auth::User()->client_id)
                                  ->where('adm_tran_examination.exam_type', 'e')
                                  ->groupBy('adm_tran_examination.examination_id')
-                                 ->get(); */                     
+                                 ->get();                     
         $calendar_events = $class_event->merge($exam_event);                       
 
 
@@ -367,7 +372,8 @@ class RoutineController extends Controller
     $this->data['parent_title'] = __('adminstaticword.Routine');
     $this->data['route_list'] = route('routine.index');
     $this->data['weekdays'] = ['mon','tue','wed','thu','fri','sat','sun'];
-    $this->data['venues'] = VenueModel::all();
+    // $this->data['venues'] = VenueModel::all();
+    $this->data['venues'] = VenueModel::where('client_id',Auth::User()->client_id)->get();
     //return view('admin.routine.create',$this->data);
     return view(theme_admin.'.routine.form',$this->data);
   }
@@ -623,7 +629,8 @@ class RoutineController extends Controller
                               }  
                           })
                           ->join('users','users.id','adm_tran_routine_header.user_id')
-                          ->where('adm_tran_routine_header.is_deleted','n');
+                          ->where('adm_tran_routine_header.is_deleted','n')
+                          ->where('t.is_active', 'y');
           if($request->term_id)
           {
             $shedule_list =$shedule_list->where('t.term_id',$request->term_id);

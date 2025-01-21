@@ -23,6 +23,8 @@ use App\SubjectModel;
 use App\TopicModel;
 use App\QuestionDifficultyModel;
 use App\QuestionTypeModel;
+use App\MstCourse;
+use App\CommonModel;
 
 use App\QuestionModel;
 use App\QuestionOptionModel;
@@ -160,6 +162,7 @@ class ScheduleExamSetupController extends Controller
         $exam_schedule = $exam_schedule->where('es.examination_schedule_id', $request->input('schedule_id'));
       }
       $exam_schedule = $exam_schedule->groupBy('adm_tran_examination_schedule_details.examination_schedule_details_id');
+      $exam_schedule = $exam_schedule->where('t.is_active', 'y');
 
       if($request->input('search.value')){
           $exam_schedule = $exam_schedule->get();
@@ -3938,9 +3941,6 @@ class ScheduleExamSetupController extends Controller
   }
 
   public function assignQuestionSelectionOffline(Request $request,$examination_id,$examination_configuration_details_id=null,$sl_id,$lable_id=null,$type=null){
-
-     
-
       $this->data['per_info'] = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')->find($examination_id);
       $examination_configuration_id = $this->data['per_info']->examination_configuration_id;
 
@@ -3950,8 +3950,9 @@ class ScheduleExamSetupController extends Controller
         if($type == 'new')
         {
 
-          $examination_configuration_details = ExaminationConfigurationDetailsModel::where('examination_configuration_details_id',$examination_configuration_details_id)->first();
+          $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
 
+          $examination_configuration_details = ExaminationConfigurationDetailsModel::where('examination_configuration_details_id',$examination_configuration_details_id)->first();
           $marks = $examination_configuration_details->question_marks ? $examination_configuration_details->question_marks : 100;
           $questions = new QuestionModel;
           if($request->input('library_id'))
@@ -3963,6 +3964,8 @@ class ScheduleExamSetupController extends Controller
             });
           }
           $questions = $questions->Join('adm_tran_question_tagging as tqt','tqt.question_id','adm_tran_question.question_id');
+          $questions = $questions->leftJoin('courses as c','c.id','tqt.courses_id');
+
           $examination_configuration_id = $examination_configuration_details->examination_configuration_id;
           /*$questions = $questions->Join('adm_mst_examination_configuration as ec',function($join) use($examination_configuration_id){
             $join->on('ec.examination_name_id','tqt.examination_name_id')
@@ -3975,11 +3978,11 @@ class ScheduleExamSetupController extends Controller
             $questions = $questions->Join('adm_mst_examination_configuration_details as ecd',function($join) use($examination_configuration_details_id){
               $join->on('ecd.course_id','tqt.courses_id')
               ->where('ecd.examination_configuration_details_id',$examination_configuration_details_id);
-            });
+            })
+            ->join('courses as c', 'c.id', '=', 'ecd.course_id');
           }
 
           $questions = $questions->leftJoin('adm_mst_question_type_label as qutype','qutype.question_type_label_id','adm_tran_question.question_type_label_id');
-
           $questions = $questions->leftJoin('adm_tran_examination_question as eq',function($join) use ($examination_id){
           $join->on('eq.question_id','adm_tran_question.question_id')->where('eq.examination_id',$examination_id);
           });
@@ -3993,9 +3996,13 @@ class ScheduleExamSetupController extends Controller
           {
             $questions = $questions->where('tqt.question_difficulty_id',$request->input('question_difficulty_id'));
           }
+          if($request->term_id)
+          {
+            $questions =$questions->where('c.term_id',$request->term_id);
+          }
           if($request->input('course_id'))
           {
-            $questions = $questions->where('tqt.courses_id',$request->input('course_id'));
+            $questions = $questions->where('c.mst_courses_id',$request->input('course_id'));
           }
           if($request->input('examination_name_id'))
           {
@@ -4038,7 +4045,24 @@ class ScheduleExamSetupController extends Controller
           {
             $questions =$questions->where('tqt.label-7',$request->input('label7'));
           }
-          $programs = $questions->selectRaw('adm_tran_question.question_txt as question_db,qutype.name as type,adm_tran_question.question_id,if('.$marks.' <> 100,'.$marks.',tqt.marks) as marks');         
+          $questions = $questions->where('adm_tran_question.client_id',Auth::User()->client_id);
+          $questions = $questions->where('adm_tran_question.question_type_id','!=',11);
+
+          if(!empty($parentChildAccount))
+          {
+            $questions = $questions->whereIn('c.academic_struct_id',$parentChildAccount);
+          }
+
+          $programs = $questions->selectRaw('adm_tran_question.question_txt as question_db,qutype.name as type,adm_tran_question.question_id,if('.$marks.' <> 100,'.$marks.',tqt.marks) as marks');   
+          
+          if($request->search['value'])
+          {
+            $programs = $programs->Where('adm_tran_question.question_txt', 'like', '%' . $request->search['value'] . '%');
+          }
+
+          if ($request->input('search.value')) {
+            $programs = $programs->get();
+          }
 
           return DataTables::of($programs)
             
@@ -4081,6 +4105,8 @@ class ScheduleExamSetupController extends Controller
             });
           }
           $questions = $questions->Join('adm_tran_question_tagging as tqt','tqt.question_id','adm_tran_question.question_id');
+          $questions = $questions->leftJoin('courses as c','c.id','tqt.courses_id');
+
           $examination_configuration_id = $examination_configuration_details->examination_configuration_id;
           /*
           $questions = $questions->Join('adm_mst_examination_configuration as ec',function($join) use($examination_configuration_id){
@@ -4088,7 +4114,7 @@ class ScheduleExamSetupController extends Controller
             ->where('ec.examination_configuration_id',$examination_configuration_id);
           });
           */
-          $questions = $questions->leftJoin('adm_mst_question_type as qutype','qutype.question_type_id','adm_tran_question.question_type_id');
+            $questions = $questions->leftJoin('adm_mst_question_type as qutype','qutype.question_type_id','adm_tran_question.question_type_id');
             $questions = $questions->leftJoin('adm_tran_examination_question as eq',function($join) use ($examination_id){
             $join->on('eq.question_id','adm_tran_question.question_id')->where('eq.examination_id',$examination_id);
           });
@@ -4101,7 +4127,7 @@ class ScheduleExamSetupController extends Controller
 
           if($request->input('course_id'))
           {
-            $questions = $questions->where('tqt.courses_id',$request->input('course_id'));
+            $questions = $questions->where('c.mst_courses_id',$request->input('course_id'));
           }
           if($request->input('question_type_id'))
           {
@@ -4185,7 +4211,7 @@ class ScheduleExamSetupController extends Controller
     
       $this->data['question_type_option'] = QuestionTypeModel::getSelectOption();
       $this->data['question_difficulty_option'] = QuestionDifficultyModel::getSelectOptionQBank();
-      $this->data['course_list'] = Course::getInfo();
+      $this->data['course_list'] = MstCourse::getClientCourse();
       $this->data['library_list']=LibraryModel::getSelectOption();
 
       $this->data['examinations_list'] = ExaminationNameModel::getClientExaminationNameActive();
@@ -4240,7 +4266,7 @@ class ScheduleExamSetupController extends Controller
       $this->data['offline_question_url'] = route('exam_setup.assignOfflineQuestion');
       
       return view(view_admin.'.exam_setup.question_selection_offline', $this->data);
-    }
+  }
 
 
   public function QuestionLebelCreate(Request $request)

@@ -1373,8 +1373,15 @@ return [
     'assessment' => 'Assessment',
     'Invigilator' => 'Invigilator',
     'Invigilators' => 'Invigilators',
+    'gradebook' => 'Gradebook',
+    'Grading_Scheme' => 'Grading Scheme',
+    'certificates' => 'Certificates',
+    'MarkingScheme' => 'Marking Scheme',
+    'NewMarkingScheme' => 'New Marking Scheme',
+    'Applytocourses' => 'Apply to courses',
 
     'Projects' => 'Projects',
+    'Done' => 'Done',
 
 
 ];
