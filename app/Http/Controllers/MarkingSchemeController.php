@@ -209,7 +209,7 @@ class MarkingSchemeController extends Controller
       }
       
       $this->data['mc_details'] = MarkingScheme::getMarschemeDetails($mch_id);
-      $this->data['marking_schemes'] = MarkingSchemeHeader::where('gc_marking_scheme_header_id', $mch_id)->first();
+      
 
       //dd($this->data['marking_schemes']);
 
@@ -229,6 +229,11 @@ class MarkingSchemeController extends Controller
       $this->data['programs'] = ProgramModel::getClientProgram();
       $this->data['terms'] = Terms::getActiveCourseRelatedTerms();
       $this->data['mch_id'] = $mch_id;
+
+      $markingSchemeName = DB::table('adm_mst_gc_marking_scheme_header')
+      ->where('gc_marking_scheme_header_id', $mch_id)
+      ->value('name');
+      $this->data['markingSchemeName'] = $markingSchemeName;
 
       return view(theme_admin . '.marking-scheme.apply_course', $this->data);
   }
