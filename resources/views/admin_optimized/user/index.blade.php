@@ -56,6 +56,15 @@
             </button>
           </form>
         @endif
+        @if(permissionCheck(['under_development','All Permission']))
+        <button type="button" class="btn btn-label-primary waves-effect form-export" data-title="Export {{ $title }} as csv file" data-action="{{$route_export}}"><i class="ti ti-file-export me-1"></i> Export {{ $title }}</button>
+        @endif
+        @if($bulk_import)
+        <a href="{{route('bulkimport.index')}}" class="btn btn-label-primary waves-effect waves-light"><i class="ti ti-upload me-1"></i> {{ __('adminstaticword.Bulk') }} {{ __('adminstaticword.Upload') }}</a>
+        @endif
+        @if(permissionCheck(['view_pending_request','All Permission'])) 
+          <a href="{{ route('user.user-pending-request', $user_type) }}" class="btn btn-label-warning waves-effect waves-light"><i class="ti ti-info-circle me-1"></i>View Pending Request</a>
+        @endif
         @if($route_create != null)
           <a href="{{ $route_create }}" class="btn btn-primary waves-effect waves-light" 
             data-bs-toggle="popover"
@@ -64,12 +73,6 @@
             title='{{ __("adminstaticword.Add") }} {{ $title }}'>
             <i class="ti ti-plus me-1"></i>{{ $title }}
           </a>
-        @endif
-        @if($bulk_import)
-        <a href="{{route('bulkimport.index')}}" class="btn btn-label-primary waves-effect waves-light"><i class="ti ti-upload me-1"></i> {{ __('adminstaticword.Bulk') }} {{ __('adminstaticword.Upload') }}</a>
-        @endif
-        @if(permissionCheck(['view_pending_request','All Permission'])) 
-          <a href="{{ route('user.user-pending-request', $user_type) }}" class="btn btn-label-primary waves-effect waves-light"><i class="ti ti-info-circle me-1"></i>View Pending Request</a>
         @endif
       </div>
     </div>

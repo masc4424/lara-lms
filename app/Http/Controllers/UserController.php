@@ -51,6 +51,9 @@ use DataTables;
 
 use App\Helpers\ImageHelper;
 
+use Maatwebsite\Excel\Facades\Excel;
+use App\Exports\StaffReportExport;
+
 class UserController extends Controller
 {
   public function __construct()
@@ -208,6 +211,8 @@ class UserController extends Controller
       } else {
         $this->data['bulk_import'] = false;
       }
+
+      $this->data['route_export'] = route('user.export_criteria');
       
       if(permissionCheck(['staff_update','staff_delete','send_onboarding_mail','All Permission'])){
         $this->data['action_column'] = true;
@@ -1935,6 +1940,29 @@ class UserController extends Controller
         return view(view_student.'.user.student_program_details',$this->data);
       }
     }
+  }
+
+  public function export_criteria(Request $request)
+  {
+    $this->data['columns'] = [
+      'user_name'             => 'Name',
+      'identification_number' => 'Employee ID',
+      'email'                 => 'Email',
+      'dob'                   => 'DOB',
+      'mobile'                => 'Mobile',
+      'account'               => 'Account',
+      'roles'                 => 'Roles',
+      'verification_status'   => 'Verification Status',
+      'profile_status'        => 'Profile Status'
+    ];
+    $formHtml = view(theme_admin.'.user.export_criteria', $this->data)->render();
+    return \Response::json(['html'=>$formHtml, 'action'=>route('user.export')]);
+  }
+
+  public function export(Request $request)
+  {
+    $file_name="staff_report_".time().".csv";
+    return Excel::download(new StaffReportExport($request), $file_name);
   }
 
 }

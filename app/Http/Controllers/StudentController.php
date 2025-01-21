@@ -226,6 +226,8 @@ class StudentController extends Controller
         $this->data['bulk_import'] = false;
       }
 
+      $this->data['route_export'] = route('student.export_criteria');
+
       if(permissionCheck(['student_update','student_delete','send_onboarding_mail','All Permission'])){
         $this->data['action_column'] = true;
       } else{
@@ -247,7 +249,7 @@ class StudentController extends Controller
 
 
 
-      return view(theme_admin.'.user.students',$this->data);
+      return view(theme_admin.'.user.index',$this->data);
   
       // $users = User::getStudent(Auth::User()->client_id);
       // return view('admin.student.index', compact('users'));
@@ -1727,7 +1729,7 @@ class StudentController extends Controller
         'term'                  => 'Term',
         'semester'              => 'Semester',
         'verification_status'   => 'Verification Status',
-        'student_status'        => 'Student Status'
+        'profile_status'        => 'Profile Status'
       ];
       $formHtml = view(theme_admin.'.user.export_criteria', $this->data)->render();
 			return \Response::json(['html'=>$formHtml, 'action'=>route('student.export')]);

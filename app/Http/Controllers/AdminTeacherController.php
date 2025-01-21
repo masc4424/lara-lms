@@ -47,6 +47,9 @@ use App\CommonModel;
 
 use App\Helpers\ImageHelper;
 
+use Maatwebsite\Excel\Facades\Excel;
+use App\Exports\TeacherReportExport;
+
 class AdminTeacherController extends Controller
 {
   public function __construct()
@@ -208,6 +211,8 @@ class AdminTeacherController extends Controller
       } else {
         $this->data['bulk_import'] = false;
       }
+
+      $this->data['route_export'] = route('adminteacher.export_criteria');
 
       if(permissionCheck(['teacher_update','teacher_delete','send_onboarding_mail','All Permission'])){
         $this->data['action_column'] = true;
@@ -933,5 +938,28 @@ class AdminTeacherController extends Controller
         DB::rollback(); 
         return back();
     }
-  }  
+  } 
+  
+  public function export_criteria(Request $request)
+  {
+    $this->data['columns'] = [
+      'user_name'             => 'Name',
+      'identification_number' => 'Teacher ID',
+      'email'                 => 'Email',
+      'dob'                   => 'DOB',
+      'mobile'                => 'Mobile',
+      'department'            => 'Department',
+      'roles'                 => 'Roles',
+      'verification_status'   => 'Verification Status',
+      'profile_status'        => 'Profile Status'
+    ];
+    $formHtml = view(theme_admin.'.user.export_criteria', $this->data)->render();
+    return \Response::json(['html'=>$formHtml, 'action'=>route('adminteacher.export')]);
+  }
+
+  public function export(Request $request)
+  {
+    $file_name="teacher_report_".time().".csv";
+    return Excel::download(new TeacherReportExport($request), $file_name);
+  }
 }

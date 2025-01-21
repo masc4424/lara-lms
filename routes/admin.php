@@ -348,6 +348,8 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
           Route::any('/assigned-role-update/{id}/{user_id?}','UserController@assignedRoleUpdate')->name('user.assignedRoleUpdate');
           Route::any('/assignedRoleAjax/{id}','UserController@assignedRoleAjax')->name('user.assignedRoleAjax');
           Route::post('delete-role/{id}','UserController@deleteRole')->name('user.deleteRole');
+          Route::any('/export-criteria','UserController@export_criteria')->name('user.export_criteria');
+          Route::any('/export','UserController@export')->name('user.export');
         });
 
         /*Student*/
@@ -388,6 +390,8 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
             Route::any('/assigned-role-update/{id}/{user_id?}','AdminTeacherController@assignedRoleUpdate')->name('adminteacher.assignedRoleUpdate');
             Route::any('/assignedRoleAjax/{id}','AdminTeacherController@assignedRoleAjax')->name('adminteacher.assignedRoleAjax');
             Route::post('delete-role/{id}','AdminTeacherController@deleteRole')->name('adminteacher.deleteRole');
+            Route::any('/export-criteria','AdminTeacherController@export_criteria')->name('adminteacher.export_criteria');
+            Route::any('/export','AdminTeacherController@export')->name('adminteacher.export');
         });
 
 
