@@ -71,7 +71,7 @@
           data-bs-target="#accordionTwo"
           aria-expanded="true"
           aria-controls="accordionTwo">
-          Title of Marking Scheme
+          {{isset($marking_schemes) && !empty($marking_schemes) ? $marking_schemes->name : ''}}
         </button>
       </h2>
       <div

@@ -285,7 +285,7 @@
         
 <!-- DataTable Card -->
         <div id="dataTableCard" class="card mt-3 p-2">
-            <form id="validation-form" method="post" action="{{route('teacher.gradebook.updatebook',$id)}}" enctype="multipart/form-data">
+        <form id="validation-form" method="post" action="{{route('teacher.gradebook.updatebook',$id)}}" enctype="multipart/form-data">
         {{ csrf_field() }} 
         <input type="hidden" name="course_id" value="{{$id}}">
         <input type="hidden" name="gc_marking_scheme_header_id" value="{{$msh_id}}">
@@ -365,8 +365,8 @@
 
                             @elseif($value->nevigate_type == 'c')
                             <td>
-                              <div class="input-group" style="width: 118px;">
-                                  <input type="text" name="custom_score[{{$value->user_id}}][{{$value->tran_gc_marking_scheme_id}}][]" class="form-control" value="{{$value->igd_get_score}}" placeholder="0"/>
+                              <div class="input-group w-px-150">
+                                  <input type="text" name="custom_score[{{$value->user_id}}][{{$value->tran_gc_marking_scheme_id}}][]" class="form-control" value="{{$value->igd_get_score}}" placeholder="0" disabled/>
                                   <span class="input-group-text">/{{$value->weightage}}</span>                                  
 
                               </div>
@@ -423,207 +423,8 @@
                     </tbody>
                 </table>
 
-                
-                
-                {{--<div class="offcanvas offcanvas-end w-50" tabindex="-1" id="offcanvasEnd1" aria-labelledby="offcanvasEndLabel1" aria-modal="true" role="dialog">
-                    <div class="offcanvas-header">
-                        <h5 id="offcanvasEndLabel" class="offcanvas-title"><i class="ti ti-ti ti-settings"></i>Lab Practicals</h5>
-                        <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
-                    </div>
-                    <p class="m-4 mb-0 mt-xxl-n4 text-muted">Media & Communications 2024-2025</p>
-                    <div class="offcanvas-body mx-0 flex-grow-0"> 
-                        <p class="text-muted">RUBRIC DESCRIPTION</p>                         
-                        <div class="accordion" id="accordionExample1">
-                          <div class="card accordion-item">
-                            <h2 class="accordion-header" id="headingTwo1">
-                              <button
-                                type="button"
-                                class="accordion-button collapsed"
-                                data-bs-toggle="collapse"
-                                data-bs-target="#accordionTwo1"
-                                aria-expanded="true"
-                                aria-controls="accordionTwo">
-                                Excellent &bull; 5 Points
-                              </button>
-                            </h2>
-                            <div
-                              id="accordionTwo1"
-                              class="accordion-collapse collapse"
-                              aria-labelledby="headingTwo1"
-                              data-bs-parent="#accordionExample1">
-                              <div class="accordion-body">
-                                <div class="row justify-content-center1">
-                                    <p class="text-muted">DESCRIPTION</p>
-                                    <p>
-                                        Lemon drops chocolate cake gummies carrot cake chupa chups muffin topping. 
-                                        Sesame snaps icing marzipan gummi bears macaroon dragée danish caramels powder.
-                                    </p>
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-              
-                        <div class="accordion mt-2" id="accordionExample2">
-                            <div class="card accordion-item">
-                                <h2 class="accordion-header" id="headingTwo2">
-                                  <button
-                                    type="button"
-                                    class="accordion-button collapsed"
-                                    data-bs-toggle="collapse"
-                                    data-bs-target="#accordionTwo2"
-                                    aria-expanded="true"
-                                    aria-controls="accordionTwo">
-                                    Good &bull; 4 Points
-                                  </button>
-                                </h2>
-                                <div
-                                  id="accordionTwo2"
-                                  class="accordion-collapse collapse"
-                                  aria-labelledby="headingTwo2"
-                                  data-bs-parent="#accordionExample2">
-                                  <div class="accordion-body">
-                                    <div class="row justify-content-center1">
-                                        <p class="text-muted">DESCRIPTION</p>
-                                        <p>
-                                            Lemon drops chocolate cake gummies carrot cake chupa chups muffin topping. 
-                                            Sesame snaps icing marzipan gummi bears macaroon dragée danish caramels powder.
-                                        </p>
-                                    </div>
-                                  </div>
-                                </div>
-                              </div>
-                        </div>
-
-                        <div class="accordion mt-2" id="accordionExample3">
-                            <div class="card accordion-item">
-                                <h2 class="accordion-header" id="headingTwo3">
-                                  <button
-                                    type="button"
-                                    class="accordion-button collapsed"
-                                    data-bs-toggle="collapse"
-                                    data-bs-target="#accordionTwo3"
-                                    aria-expanded="true"
-                                    aria-controls="accordionTwo">
-                                    Average &bull; 3 Points
-                                  </button>
-                                </h2>
-                                <div
-                                  id="accordionTwo3"
-                                  class="accordion-collapse collapse"
-                                  aria-labelledby="headingTwo3"
-                                  data-bs-parent="#accordionExample3">
-                                  <div class="accordion-body">
-                                    <div class="row justify-content-center1">
-                                        <p class="text-muted">DESCRIPTION</p>
-                                        <p>
-                                            Lemon drops chocolate cake gummies carrot cake chupa chups muffin topping. 
-                                            Sesame snaps icing marzipan gummi bears macaroon dragée danish caramels powder.
-                                        </p>
-                                    </div>
-                                  </div>
-                                </div>
-                              </div>
-                        </div>
-
-                        <div class="accordion mt-2" id="accordionExample4">
-                            <div class="card accordion-item">
-                                <h2 class="accordion-header" id="headingTwo4">
-                                  <button
-                                    type="button"
-                                    class="accordion-button collapsed"
-                                    data-bs-toggle="collapse"
-                                    data-bs-target="#accordionTwo4"
-                                    aria-expanded="true"
-                                    aria-controls="accordionTwo">
-                                    Below Average &bull; 2 Points
-                                  </button>
-                                </h2>
-                                <div
-                                  id="accordionTwo4"
-                                  class="accordion-collapse collapse"
-                                  aria-labelledby="headingTwo1"
-                                  data-bs-parent="#accordionExample4">
-                                  <div class="accordion-body">
-                                    <div class="row justify-content-center1">
-                                        <p class="text-muted">DESCRIPTION</p>
-                                        <p>
-                                            Lemon drops chocolate cake gummies carrot cake chupa chups muffin topping. 
-                                            Sesame snaps icing marzipan gummi bears macaroon dragée danish caramels powder.
-                                        </p>
-                                    </div>
-                                  </div>
-                                </div>
-                              </div>
-                        </div>
-
-                        <div class="accordion mt-2" id="accordionExample5">
-                            <div class="card accordion-item">
-                                <h2 class="accordion-header" id="headingTwo5">
-                                  <button
-                                    type="button"
-                                    class="accordion-button collapsed"
-                                    data-bs-toggle="collapse"
-                                    data-bs-target="#accordionTwo1"
-                                    aria-expanded="true"
-                                    aria-controls="accordionTwo">
-                                    Poor &bull; 1 Point
-                                  </button>
-                                </h2>
-                                <div
-                                  id="accordionTwo5"
-                                  class="accordion-collapse collapse"
-                                  aria-labelledby="headingTwo5"
-                                  data-bs-parent="#accordionExample5">
-                                  <div class="accordion-body">
-                                    <div class="row justify-content-center1">
-                                        <p class="text-muted">DESCRIPTION</p>
-                                        <p>
-                                            Lemon drops chocolate cake gummies carrot cake chupa chups muffin topping. 
-                                            Sesame snaps icing marzipan gummi bears macaroon dragée danish caramels powder.
-                                        </p>
-                                    </div>
-                                  </div>
-                                </div>
-                              </div>
-                        </div>
-
-                        <div class="accordion mt-2" id="accordionExample6">
-                            <div class="card accordion-item">
-                                <h2 class="accordion-header" id="headingTwo6">
-                                  <button
-                                    type="button"
-                                    class="accordion-button collapsed"
-                                    data-bs-toggle="collapse"
-                                    data-bs-target="#accordionTwo6"
-                                    aria-expanded="true"
-                                    aria-controls="accordionTwo">
-                                    Fail &bull; 0 Points
-                                  </button>
-                                </h2>
-                                <div
-                                  id="accordionTwo1"
-                                  class="accordion-collapse collapse"
-                                  aria-labelledby="headingTwo6"
-                                  data-bs-parent="#accordionExample6">
-                                  <div class="accordion-body">
-                                    <div class="row justify-content-center1">
-                                        <p class="text-muted">DESCRIPTION</p>
-                                        <p>
-                                            Lemon drops chocolate cake gummies carrot cake chupa chups muffin topping. 
-                                            Sesame snaps icing marzipan gummi bears macaroon dragée danish caramels powder.
-                                        </p>
-                                    </div>
-                                  </div>
-                                </div>
-                              </div>
-                        </div>
-                    </div>
-                </div>--}}
-
-
             </div>
-        </form>
+          </form>
 
         </div>
     </div>
