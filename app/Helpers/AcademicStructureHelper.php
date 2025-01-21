@@ -38,6 +38,7 @@ class AcademicStructureHelper
                                                           '.$itemBranch['name'].' ('.$itemBranch['total_sub_account'].')
                                                          <span class="text-muted">'.$struct_name.'</span></div>
                                                       </div>';
+            if (permissionCheck(['academic_structure_create', 'All Permission'])) {
               AcademicStructureHelper::$html .= '     <button type="button"
                                                         class="btn btn-label-primary btn-sm me-1 form-open d-inline-flex px-4"
                                                         data-action="'.route('academic_structure.create').'"
@@ -50,6 +51,7 @@ class AcademicStructureHelper
                                                         data-title="'.__('adminstaticword.New').' Sub Account">
                                                         <i class="ti ti-plus"></i>
                                                       </button>';
+            }
               AcademicStructureHelper::$html .= '     <div class="d-inline-block me-3">
                                                         <a href="javascript:void(0);" class="dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots"></i></a>
                                                         <div class="dropdown-menu dropdown-menu-end m-0">';
