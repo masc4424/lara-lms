@@ -62,3 +62,4 @@ DROP PROCEDURE parent_to_child_account_structure_mobile;
 DROP PROCEDURE parent_to_child_account_structure_name_by_id;
 
 DROP PROCEDURE testGuardAutoStudentExamAssign;
+DROP PROCEDURE rapa_exam_student_assign;

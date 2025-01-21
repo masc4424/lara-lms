@@ -99,7 +99,8 @@ class ExamPaperAllotmentController extends Controller
       }
 
       $exam_schedule = $exam_schedule->groupBy('adm_tran_examination_schedule_details.examination_schedule_details_id');
-      
+      $exam_schedule = $exam_schedule->where('t.is_active', 'y');
+
       if ($request->input('search.value')) {
         $exam_schedule = $exam_schedule->get();
       }
@@ -171,6 +172,8 @@ class ExamPaperAllotmentController extends Controller
 
   public function scheduleDetailsWisePaper(Request $request,$examination_schedule_details_id)
   {
+
+   
     if(!permissionCheck(['exam_setup','All Permission'])){
       return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
     }

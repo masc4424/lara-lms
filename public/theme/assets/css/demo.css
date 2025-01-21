@@ -568,4 +568,61 @@ ul.bulk-errors-show {
   .user-profile-details {
     width: 237px;
   }
-  
+
+  .height-34 {
+    height: 34px;
+  }
+
+  a.fc-event-primary {
+    padding-right: 0px !important;
+    padding-left: 0px !important;
+}
+.fc-event-main {
+    padding: 1px 0 0px 3px !important;
+}
+.fc-event-title.fc-sticky {
+    font-size: 10px !important;
+}
+.fc-event-instructor.fc-sticky {
+  font-size: 10px !important;
+}
+.fc-event-time {
+    line-height: 9px;
+}
+.fc-event-title-container {
+    line-height: 9px;
+}
+.fc-timeGridWeek-view .fc-event-title,.fc-event-instructor {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 70px;
+    
+}
+ .fc-event-title,.fc-event-instructor {
+    padding-bottom: 5px;
+ }
+
+a.fc-timegrid-event {
+    min-height: 46px;
+}
+.fc-timegrid-event-short .fc-event-main-frame {
+    flex-direction: column;
+}
+.fc-timegrid-axis-cushion.fc-scrollgrid-shrink-cushion.fc-scrollgrid-sync-inner {
+    visibility: hidden;
+}
+
+.fc-timegrid-axis-cushion.fc-scrollgrid-shrink-cushion.fc-scrollgrid-sync-inner::after {
+    content: "All-Day";
+    visibility: visible;
+}
+.fc .fc-timegrid-axis-cushion {
+    flex-shrink: 0;
+    max-width: none;
+}
+.fc-day-today .fc-list-day-text::after {
+    content: "  Today";
+    font-weight: bold; 
+    color: red;
+}

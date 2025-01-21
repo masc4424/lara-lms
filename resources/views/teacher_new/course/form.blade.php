@@ -74,6 +74,16 @@
           </a>
         </li>
       @endif
+
+      @if(permissionCheck(['under_development','All Permission']))
+       <li class="nav-item">
+          <a href="{{route('teacher.course.projects',$row->id)}}" class="nav-link {{ Nav::isResource('teacher/course-mgt/projects') }}" role="tab">
+            Projects
+          </a>
+        </li>
+      @endif
+
+        
       <li class="nav-item">
         <a href="{{route('teacher.course.announcement',$row->id)}}" class="nav-link {{ Nav::isResource('teacher/course-mgt/announcement') }}" role="tab">
           {{__('adminstaticword.Announcements')}}
@@ -191,4 +201,20 @@ $(document).on('click', '.img-upload', function() {
 })
 </script>
 <script src='{{asset(theme."assets/page/teacher/".$custom_js."?v=".time())}}'></script>
+<script type="text/javascript">
+var studentViewUrl = "{{route('teacher_student_view.course.content',$row->id)}}";
+$(document).on('click', '.student_view', function() {
+  var section_id = $("#section_id").val();
+  if(typeof section_id !== 'undefined' && section_id !== "")
+  {
+    var newurl = studentViewUrl + '/' + section_id;
+    window.location.href = newurl;
+  }
+  else
+  {
+    var newurl = studentViewUrl;
+    window.location.href = newurl;
+  }
+});
+</script>
 @endsection

@@ -3,13 +3,65 @@
 namespace App\Models\Api;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Storage;
 use App\Models\Api\AiAuth\AiAuthClient;
 use DB;
 use GuzzleHttp;
 
 class AiAttendanceModel extends Model
 {
-  public static function syncProfileImageToAI($ext_id,$image)
+  public static function syncProfileImageToAI($ext_id,$file)
+  {
+    if(checkMailConfiguration('user_img_sync_with_ai') == 'y') {
+      try {
+        $client = new GuzzleHttp\Client();
+        $ai_client = AiAuthClient::find(1);
+        $API_endpoint = '/validate-train-status?ExternalImageId='.$ext_id;
+        $aws_sub_bucket = 'train-faces';
+        $extension = $file->getClientOriginalExtension();
+        // File Name
+        $filename = $ext_id.'.'.$extension;
+        //Upload Image on AI s3
+        Storage::disk('s3_ai')->put($aws_sub_bucket.'/'.$filename, file_get_contents($file));
+
+        for($i=1; $i<=5;$i++) 
+        {
+          if($i==5) {
+            return ['success' => 0, 'msg' => 'Internal Server Error'];
+          }
+          sleep(1);
+          //Get Response Status from AI s3
+          $response = $client->get($ai_client->domain.$API_endpoint, [
+            // Optional: Set headers if required
+            'headers' => [
+              'x-api-key' => $ai_client->api_key,
+            ],
+          ]);
+          $responseJson = json_decode($response->getBody()->getContents(),true);
+          if($responseJson) {
+            if($responseJson['statusCode']==405) {
+              continue;
+            } else if($responseJson['statusCode'] == 200) {
+              return ['success' => 1, 'msg' => 'Profile Image Upload Successfully'];
+            } else {
+              return ['success' => 0, 'msg' => $responseJson['reason']];
+            }
+          } else {
+            return ['success' => 0, 'msg' => 'Internal Server Error'];
+          }
+        }
+      } catch (\Exception $e) {
+        // Handle exception
+        $responseBody = ['success' => 0, 'msg' => $e->getMessage()];
+        return $responseBody; // Output or handle the response as needed
+      }
+    } else {
+      $responseBody = ['success' => 2, 'msg' => 'Sync with AI disabled'];
+      return $responseBody;
+    }
+  }
+
+  public static function syncProfileImageToAI_bkp($ext_id,$image)
   {
     if(checkMailConfiguration('user_img_sync_with_ai') == 'y') {
       $client = new GuzzleHttp\Client();
@@ -49,7 +101,63 @@ class AiAttendanceModel extends Model
     }
   }
 
-  public static function detectUserImageFromAI($images)
+  public static function detectUserImageFromAI($batch_id,$files)
+  {
+    if(checkMailConfiguration('user_attendance_with_ai') == 'y') {
+      $client = new GuzzleHttp\Client();
+      $ai_client = AiAuthClient::find(1);
+      $API_endpoint = '/show-result';
+      $aws_sub_bucket = 'test-faces';
+      $aws_sub_bucket2 = 'test-faces-pickle';
+      try {
+        if($files)
+        {
+          foreach ($files as $key => $file) {
+            // File Name
+            $filename = $file->getClientOriginalName();
+            //Upload Image on AI s3
+            Storage::disk('s3_ai')->put($aws_sub_bucket.'/'.$batch_id.'/'.$filename, file_get_contents($file));
+          }
+          $filename2 = $batch_id.'.txt';
+          // Upload the file to S3
+          Storage::disk('s3_ai')->put($aws_sub_bucket2.'/'.$batch_id.'/'.$filename2, '');
+
+          //Get Response Status from AI s3
+          for($i=1; $i<=60;$i++) 
+          {
+            $response = $client->post($ai_client->domain.$API_endpoint, [
+              //Set Body
+              'body' => json_encode(['batch_id' => $batch_id]),
+              // Optional: Set headers if required
+              'headers' => [
+                'x-api-key' => $ai_client->api_key,
+              ],
+            ]);
+            $responseJson = json_decode($response->getBody()->getContents(),true);
+            if($responseJson && $responseJson['statusCode'] == 200) {
+              $msg = isset($responseJson['data']) ? $responseJson['data'] : [];
+              $responseBody = ['success' => 1, 'msg' => $msg];
+              return $responseBody;
+            } else if($i==60) {
+              $responseBody = ['success' => 0, 'msg' => 'No Profile matched from our database records'];
+            }
+            sleep(1);
+          }
+          $responseBody = ['success' => 0, 'msg' => 'Maximum Time exceeded'];
+          return $responseBody;
+        } else {
+          $responseBody = ['success' => 0, 'msg' => 'No file uploaded'];
+          return $responseBody; // Output or handle the response as needed
+        }
+      } catch (\Exception $e) {
+        // Handle exception
+        $responseBody = ['success' => 0, 'msg' => $e->getMessage()];
+        return $responseBody; // Output or handle the response as needed
+      }
+    }
+  }
+
+  public static function detectUserImageFromAI_bkp($images)
   {
     if(checkMailConfiguration('user_attendance_with_ai') == 'y') {
       $client = new GuzzleHttp\Client();

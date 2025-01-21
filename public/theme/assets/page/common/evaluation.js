@@ -46,19 +46,32 @@ evaluation = new function() {
 
   this.saveEvaluation = async function () {
     return new Promise(function(resolve, reject) {
-      $.ajax({
-        url: $('#validation-form').attr('action'),
-        headers: {'X-CSRF-Token': $('meta[name="csrf-token"]').attr('content')},
-        type: 'POST',
-        data: $("#validation-form").serialize(),
-        dataType: 'JSON',
-        success: function (data) {
-          resolve(data.success);
-        },
-        error: function(xhr) { //if error occured
-          Swal.fire({title: 'Warning!',text: "Error occured.please try again",icon: 'warning',confirmButtonText: 'Ok'})
-        },
+      var error = 0;
+      $('#validation-form').find('.student-marks').each(function() {
+        var scoredMarks = $(this).val();
+        var questionMarks = $(this).attr('max');
+        if(Number(scoredMarks)>Number(questionMarks)) {
+          error++;
+        }
       })
+      if(error>0) {
+        Swal.fire({title: 'Warning!',text: "Scored Marks should not be greater than Question Marks",icon: 'warning',confirmButtonText: 'Ok'})
+      } else {
+        $.ajax({
+          url: $('#validation-form').attr('action'),
+          headers: {'X-CSRF-Token': $('meta[name="csrf-token"]').attr('content')},
+          type: 'POST',
+          data: $("#validation-form").serialize(),
+          dataType: 'JSON',
+          success: function (data) {
+            resolve(data.success);
+            saveme();
+          },
+          error: function(xhr) { //if error occured
+            Swal.fire({title: 'Warning!',text: "Error occured.please try again",icon: 'warning',confirmButtonText: 'Ok'})
+          },
+        })
+      }
     })
   }
 }
@@ -159,46 +172,144 @@ $('.view-question').on('click', function() {
 $('.save-evaluation').on('click', function() {
   evaluation.saveEvaluation().then(
     function(value) {
-      Swal.fire({title: 'Success!', text: 'You have successfully evaluated marks', className: "swal-back", icon: 'success', confirmButtonText: 'Ok', showConfirmButton: true, showCancelButton: false})
+      if(value) {
+        Swal.fire({title: 'Success!', text: 'You have successfully evaluated marks', className: "swal-back", icon: 'success', confirmButtonText: 'Ok', showConfirmButton: true, showCancelButton: false})
+      }
     }
   );
 })
 
+// $('.submit-evaluation').on('click', function() {
+//   var title = $(this).data('title'),
+//       ajaxFormUrl = $(this).data('action');
+//   evaluation.saveEvaluation().then(
+//     function(value) {
+//       if(value)
+//       {
+//         $.ajax({
+//           headers: {
+//           'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+//           },
+//           type:"get",
+//           url: ajaxFormUrl,
+//           dataType : "json",
+//           beforeSend:function(){ 
+//             $('.modal[data-id="commonModal"] .modal-title').html(title);
+//             $('.modal[data-id="commonModal"] .modal-footer button').removeClass('d-none');
+//             $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled',true);
+//             $('.modal[data-id="commonModal"] .modal-body').html(modal_ajax_loader);
+//             $('.modal[data-id="commonModal"]').modal('show');
+//           },
+//           success:function(data){
+//             if(data.error) {
+//               toastr.error(data.error);
+//               $('.modal[data-id="commonModal"]').modal('hide');
+//             } else {
+//               $('.modal[data-id="commonModal"] form').attr('action',data.action)
+//               $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled',false);
+//               $('.modal[data-id="commonModal"] .modal-body').html(data.html);
+//               evaluation.checkVisitedQuestion();
+//             }
+    
+//           },
+//           error: function(XMLHttpRequest, textStatus, errorThrown) {
+//             toastr.error("Something went wrong! Please try again");
+//           }
+//         });
+//       }
+//     }
+//   );
+// })
+
+$(document).on('input', '.student-marks', function() {
+  if (this.value < 0) {
+    this.value = 0;
+  }
+  
+  var qid = $(this).data('question-id');
+  var qm = $(this).val();
+  
+  if($(this).parents('.grid-view').length > 0) {
+    $('.list-view').find('.student-marks[data-question-id="' + qid + '"]').val(qm);
+  } else if($(this).parents('.list-view').length > 0) {
+    $('.grid-view').find('.student-marks[data-question-id="' + qid + '"]').val(qm);
+  }
+  
+  if(qm) {
+    $('.btn-question[data-question-id="' + qid + '"]').removeClass('btn-outline-secondary btn-outline-primary').addClass('btn-label-success');
+  } else {
+    $('.btn-question[data-question-id="' + qid + '"]').removeClass('btn-label-success');
+    if(!$('.btn-question[data-question-id="' + qid + '"]').hasClass('btn-primary')) {
+      $('.btn-question[data-question-id="' + qid + '"]').addClass('btn-outline-primary');
+    }
+  }
+  
+  evaluation.checkVisitedQuestion();
+});
+
+
 $('.submit-evaluation').on('click', function() {
   var title = $(this).data('title'),
       ajaxFormUrl = $(this).data('action');
-  evaluation.saveEvaluation().then(
-    function(value) {
-      $.ajax({
-        headers: {
-        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-        },
-        type:"get",
-        url: ajaxFormUrl,
-        dataType : "json",
-        beforeSend:function(){ 
-          $('.modal[data-id="commonModal"] .modal-title').html(title);
-          $('.modal[data-id="commonModal"] .modal-footer button').removeClass('d-none');
-          $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled',true);
-          $('.modal[data-id="commonModal"] .modal-body').html(modal_ajax_loader);
-          $('.modal[data-id="commonModal"]').modal('show');
-        },
-        success:function(data){
-          if(data.error) {
-            toastr.error(data.error);
-            $('.modal[data-id="commonModal"]').modal('hide');
-          } else {
-            $('.modal[data-id="commonModal"] form').attr('action',data.action)
-            $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled',false);
-            $('.modal[data-id="commonModal"] .modal-body').html(data.html);
-            evaluation.checkVisitedQuestion();
-          }
   
-        },
-        error: function(XMLHttpRequest, textStatus, errorThrown) {
-          toastr.error("Something went wrong! Please try again");
-        }
-      });
+  var error = 0;
+  var formData = new FormData($('#validation-form')[0]);
+  
+  $('#validation-form').find('.student-marks').each(function() {
+    var scoredMarks = $(this).val();
+    var questionMarks = $(this).attr('max');
+    if(Number(scoredMarks) > Number(questionMarks)) {
+      error++;
     }
-  );
-})
+  });
+
+  if(error > 0) {
+    Swal.fire({
+      title: 'Warning!',
+      text: "Scored Marks should not be greater than Question Marks",
+      icon: 'warning',
+      confirmButtonText: 'Ok'
+    });
+    return;
+  }
+
+  $.ajax({
+    headers: {
+      'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+    },
+    type: "POST",
+    url: ajaxFormUrl,
+    data: formData,
+    processData: false,
+    contentType: false,
+    dataType: "json",
+    beforeSend: function(){ 
+      $('.modal[data-id="commonModal"] .modal-title').html(title);
+      $('.modal[data-id="commonModal"] .modal-footer button').removeClass('d-none');
+      $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled', false);
+      $('.modal[data-id="commonModal"] .modal-body').html(modal_ajax_loader);
+      $('.modal[data-id="commonModal"]').modal('show');
+    },
+    success: function(data){
+      if(data.error) {
+        toastr.error(data.error);
+        $('.modal[data-id="commonModal"]').modal('hide');
+      } else {
+        $('.modal[data-id="commonModal"] form').attr('action', data.action);
+        $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled', false);
+        $('.modal[data-id="commonModal"] .modal-body').html(data.html);
+        
+        $('#validation-form').find('.student-marks').each(function() {
+          var qid = $(this).data('question-id');
+          var value = $(this).val();
+          $('.modal[data-id="commonModal"]').find('.student-marks[data-question-id="' + qid + '"]').val(value);
+        });
+        
+        evaluation.checkVisitedQuestion();
+      }
+    },
+    error: function(XMLHttpRequest, textStatus, errorThrown) {
+      toastr.error("Something went wrong! Please try again");
+    }
+  });
+});

@@ -76,31 +76,34 @@ class UserController extends BaseController
 		try {
 			$user = User::whereId(Auth::user()->id)->first();
 			if($request->file('profile_image')) {
-
 				$file = $request->file('profile_image');
-				
         //Sync with AI
-        $response = AiAttendanceModel::syncProfileImageToAI(Auth::user()->id,$request->file('profile_image'));
-        //Upload image
-        $filename = ImageHelper::file_upload($file,'profile_img',$user->user_img);
-				
-				//Update DB Data
-				$updateData = array(
-					'user_img' => $filename,
-          'user_img_sync_with_ai' => (isset($response['success']) && $response['success']) ? 'y' : 'n',
-					'updated_by' => Auth::user()->id
-				);
-				//Update Query
-				if($user){
-					$user->update($updateData);
-					$user->save();
-					return $this->sendResponse('','', 'array');
-				}
+        $response = AiAttendanceModel::syncProfileImageToAI(Auth::user()->id,$file);
+        if($response['success'])
+        {
+          //Upload image
+          $filename = ImageHelper::file_upload($file,'profile_img',$user->user_img);
+          
+          //Update DB Data
+          $updateData = array(
+            'user_img' => $filename,
+            'user_img_sync_with_ai' => ($response['success']==1) ? 'y' : 'n',
+            'updated_by' => Auth::user()->id
+          );
+          //Update Query
+          if($user){
+            $user->update($updateData);
+            $user->save();
+            return $this->sendResponse('','', 'array');
+          }
+        }
+        else
+        {
+          return $this->sendError($response['msg'], 415);
+        }
 			} else {
 				if(!empty($user->user_img)){
-					if(file_exists(AWS_PATH.'/profile_img/'.$user->user_img)){
-						unlink(AWS_PATH.'/profile_img/'.$user->user_img);
-					}
+          ImageHelper::file_remove('profile_img',$user->user_img);
 				}
 				//Update DB Data
 				$updateData = array(

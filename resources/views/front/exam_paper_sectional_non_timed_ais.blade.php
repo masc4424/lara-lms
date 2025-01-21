@@ -6,27 +6,75 @@
     cursor: pointer;
     display: flex;
 }
+.exam-instruction .logo .img-fluid {
+    width: 99px;
+    height: 51px;
+}
+.border-end {
+    border-right: 1px solid #dbdade !important;
+}
+.badge.bg-label-danger {
+  background-color: #fce5e6 !important;
+  color: #ea5455 !important;
+  padding: 9px 10px;
+}
+.upload-btn-wrapper {
+    margin-top: 0px;
+    position: relative;
+    right: 0;
+    cursor: pointer;
+}
 </style>
 <section class="exam-instruction pb-3" id="exam_panel" data-exam-route="{{$exam_session['route_exam']}}" data-qnavigation="{{$exam_settings->question_navigation}}" data-exam-id="{{$exam_session['examination_id']}}" data-exam-type="snt" data-paused="{{$exam_session['is_paused']}}"  data-proctoring="{{$exam_session['is_proctoring_exam']}}" data-manual-submit="{{$exam_session['has_manual_submit']}}">
 	<div class="bg-white">
 		<div class="card">
 			<div class="card-header bg-white">
-				<div class="row">
+      <div class="row">
 					<div class="col-md-3">
-            <div class="logo">
-							@php $setting = App\Setting::first(); @endphp
+						<div class="logo">
+							@php
+							$setting = App\Setting::first();
+							@endphp
+							<!-- <a href="{{ $exam_session['route_exam'] }}"> -->
 							<img src="{{ asset('images/logo/'.$setting->logo) }}" class="img-fluid" alt="logo">
+							<!-- </a> -->
 						</div>
 					</div>
-					<div class="col-md-6 mt-2">
-						<div class="exam-information text-center">
-							<p>
-								<strong class="text-uppercase">{{$exam_session['exam_name']}}</strong>
-								<span id="exam_timer_container"><span class="ml-3" id="exam_timer">{{$exam_session['duration']}}</span> mins left</span>
-							</p>
+					<div class="col-md-7 mt-2">
+						<div class="exam-information">
+              <div class="row gy-4 gy-sm-1">
+                <div class="col-md-8">
+                  <div class="row">
+                    <div class="col-md-6 border-end pr-2">
+                      <h5 class="mb-2">{{$exam_session['exam_name']}}</h5>
+                    </div>
+                    <div class="col-md-3 border-end pr-2 pl-2">
+                      <h5 class="mb-2">{{(int)$exam_config_details->total_marks}}</h5>
+                      <p class="fw-medium mb-0 text-secondary">Total Marks</p>
+                    </div>
+                    @if($exam_settings->schedule_type !='nt')
+                    <div class="col-md-3 pl-2">
+                      <span class="badge bg-label-danger" id="exam_timer_container">Expiring in <span id="exam_timer">{{$exam_session['duration']}}</span></span>
+                    </div>
+                    @endif
+                  </div>
+                  <hr class="d-none d-sm-block d-lg-none me-4">
+                </div>
+                <div class="col-md-4">
+                  <div class="upload-btn-wrapper d-none pull-right">
+                    <button type="button" class="btn btn-primary btn-question-action" id="btn_upload_modal" data-loading-text="<i class='fa fa-spinner fa-spin'></i> Uploading">
+											@if($all_question_one_file_upload)
+											<i class="fa fa-exchange mr-2"></i> Change file
+											@else
+											<i class="fa fa-upload mr-2"></i> Answer File
+											@endif	
+											</button>
+									</div>
+                </div>
+              </div>
 						</div>
 					</div>
-					<div class="col-md-3 mt-3 mt-md-0 text-md-right text-sm-center">
+					<div class="col-md-2 mt-3 mt-md-0 text-md-right text-sm-center">
 						<div class="student-information">
 							<p>
 								@if(Auth::User()['user_img'] != null && Auth::User()['user_img'] !='' && @file_get_contents('images/user_img/'.Auth::user()['user_img']))
@@ -55,15 +103,6 @@
 
 								</li>
 								@endforeach
-								<li>
-									<div class="upload-btn-wrapper d-none">
-										<form class="examination" id="examination_file_upload" name="examination_file_upload" method="post" action="{{ route('myexams.upload_answer_file') }}" enctype="multipart/form-data">
-											<button type="button" class="btn btn-primary btn-question-action" id="btn_file_upload" data-loading-text="<i class='fa fa-spinner fa-spin'></i> Uploading"><i class="fa fa-upload"></i> Upload a file</button>
-											<div class="text-center" id="uploaded_file"></div>
-											<input class="exam-upload-file" name="all_question_one_file_upload" type="file">
-										</form>
-									</div>
-								</li>
 							</ul>
 							<div class="tab-content">
 								@php $sequence_number = 1; $sn = 1; @endphp
@@ -195,6 +234,82 @@
 			</div>
 			<div class="modal-footer">
 				<button type="button" class="btn btn-secondary btn-question-action" data-dismiss="modal"><i class="fa fa-close mr-1"></i> {{ __('frontstaticword.close') }}</button>
+			</div>
+		</div>
+	</div>
+</div>
+
+<div class="modal fade" id="modalUploadFile" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+	<div class="modal-dialog modal-lg" role="document" style="max-width:1028px">
+		<div class="modal-content">
+			<div class="modal-header">
+				<h4 class="modal-title" id="exampleModalLabel">Upload your Answer File</h4>
+				<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+					<span aria-hidden="true">&times;</span>
+				</button>
+			</div>
+			<div class="modal-body">
+				<section class="exam-instruction pb-3">
+					<div class="bg-white">
+						<div class="card">
+							<div class="card-body">
+                <div class="row">
+                  <div class="col-md-6 border-end pr-2">
+                    <ol class="timeline">
+                      <li class="timeline-item">
+                        <span class="timeline-item-icon | faded-icon">
+                          Step 1
+                        </span>
+                        <div class="timeline-item-description">
+                          <span>Click on the 'Upload File' </span>
+                        </div>
+                      </li>
+                      <li class="timeline-item">
+                        <span class="timeline-item-icon | faded-icon">
+                          Step 2
+                        </span>
+                        <div class="timeline-item-description">
+                          <span>Ensure your file is a pdf, jpg, png, doc, xls and ppt</span>
+                        </div>
+                      </li>
+                      <li class="timeline-item">
+                        <span class="timeline-item-icon | faded-icon">
+                          Step 3
+                        </span>
+                        <div class="timeline-item-description">
+                          <span>Select your answer file from device</span>
+                        </div>
+                      </li> 
+                    </ol>
+                  </div>
+                  <div class="col-md-6 pr-2 pl-2">
+                    <div class="upload-btn-wrapper">
+                      <form class="examination custom-uploaded-button pt-4 @if(!$all_question_one_file_upload) d-none @endif" id="examination_file_delete" name="examination_file_delete" method="post" enctype="multipart/form-data">
+                        <i class="fa fa-4x fa-check-circle text-success"></i>
+                        <div class="text-center mt-2 mb-2" id="uploaded_file">{{$all_question_one_file_upload}}</div>
+                        <div class="mt-3">
+                          <a href="javascript:void(0);" id="btn_remove" class="text-danger" data-loading-text="<i class='fa fa-spinner fa-spin mr-2'></i>" data-action="{{ route('myexams.remove_answer_file') }}"><i class="fa fa-trash fs-19 mr-2"></i></a>
+                        </div>
+                      </form>
+                      <form class="examination custom-upload-button @if($all_question_one_file_upload) d-none @endif" id="examination_file_upload" name="examination_file_upload" method="post" action="{{ route('myexams.upload_answer_file') }}" enctype="multipart/form-data">
+                        <button type="button" class="btn btn-primary btn-question-action-5" id="btn_file_upload" data-loading-text="<i class='fa fa-spinner fa-spin mr-2'></i> Uploading">
+                        <i class="fa fa-upload fa-2x mr-2"></i><br>Upload File	
+                        </button>
+                        <input class="exam-upload-file" name="all_question_one_file_upload" type="file" style="left:146px">
+                        <div class="mt-2">Supported format - pdf, jpg, png, doc, xls and ppt</div>
+                        <div class="mt-2">Only <b>1 file</b> upload is allowed</div>
+                      </form>
+                    </div>
+                  </div>
+                </div>
+							</div>
+						</div>
+					</div>
+				</section>
+			</div>
+			<div class="modal-footer d-block">
+        <div class="text-center">
+				<button type="button" class="btn btn-secondary btn-question-action" data-dismiss="modal">Back to Exam</button></div>
 			</div>
 		</div>
 	</div>

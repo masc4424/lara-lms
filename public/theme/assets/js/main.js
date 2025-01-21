@@ -387,7 +387,7 @@ if (document.getElementById('layout-menu')) {
   $(document).on('input', '.only-number', function() {
     var value = $(this).val();
     var dataLength = parseInt($(this).attr('data-length'));
-    var onlyNumberValue = value.replace(/[a-zA-Z`~!@#$%^&*()_|+\-=?;:'",.<>\{\}\[\]\\\/]/gi, '');
+    var onlyNumberValue = value.replace(/[a-zA-Z`~!@#$%^&*()_|+\-=?;:'",<>\{\}\[\]\\\/]/gi, '');
     $(this).val(onlyNumberValue);
   
     if ($.trim($(this).val()).length >= dataLength) {
@@ -425,7 +425,7 @@ if (document.getElementById('layout-menu')) {
   });
 
   window.setTimeout(function(){
-    $(".alert").fadeTo(300,0).slideUp(500, function(){
+    $(".alert").fadeTo(300,0).slideUp(2000, function(){
       $(this).remove();
     });
   },5000);

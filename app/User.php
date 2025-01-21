@@ -18,6 +18,7 @@ use Spatie\Translatable\HasTranslations;
 use App\Mail\WelcomeOnboard;
 use App\Setting;
 use Carbon\Carbon;
+use DB;
 
 
 
@@ -258,6 +259,7 @@ class User extends Authenticatable implements MustVerifyEmail
       if(checkMailConfiguration('single_user_onboarding_mail') == 'y') {
         try{
           $user = User::where('email', $mail_data['email'])->where('is_deleted', 'n')->first();
+          $client = DB::table('adm_mst_client')->where('client_id', Auth::User()->client_id)->first();
           // Create a password reset token for the user
           $token = Password::broker()->createToken($user); 
           $resetUrl = URL::temporarySignedRoute(
@@ -265,7 +267,7 @@ class User extends Authenticatable implements MustVerifyEmail
             Carbon::now()->addMinutes(config('auth.passwords.users.activation_expire')),
             ['token' => $token, 'email' => $user->email]
           );
-          $mail_data['client_name'] = "Adamas University's";
+          $mail_data['client_name'] = $client->name;
           $mail_data['resetUrl'] = $resetUrl;
           $mail_data['action'] = 'single';
           $mail_status = Mail::to($mail_data['email'])->send(new WelcomeOnboard($mail_data));
@@ -283,13 +285,14 @@ class User extends Authenticatable implements MustVerifyEmail
     {
       if(checkMailConfiguration('bulk_user_onboarding_mail') == 'y') {
         try{
+          $client = DB::table('adm_mst_client')->where('client_id', Auth::User()->client_id)->first();
           if($user_type=='teacher') $fname = 'Professor';
           elseif($user_type=='student') $fname = 'Student';
           else $fname = 'Admin';
           $mail_data = [
             'fname' => $fname,
             'user_type' => $user_type,
-            'client_name'=> "Adamas University's",
+            'client_name'=> $client->name,
             'action' => 'bulk'
           ];
           $mail_status = Mail::bcc($mail_users)->send(new WelcomeOnboard($mail_data));
@@ -301,6 +304,32 @@ class User extends Authenticatable implements MustVerifyEmail
         }
       }
       return 3;
+    }
+
+    public static function sendBulkOnboardEmailByCron($mail_users, $user_type='staff')
+    {
+      //if(checkMailConfiguration('bulk_user_onboarding_mail') == 'y') {
+        try{
+          //$client = DB::table('adm_mst_client')->where('client_id', Auth::User()->client_id)->first();
+          if($user_type=='teacher') $fname = 'Professor';
+          elseif($user_type=='student') $fname = 'Student';
+          else $fname = 'Admin';
+          $mail_data = [
+            'fname' => $fname,
+            'user_type' => $user_type,
+          //  'client_name'=> $client->name,
+            'client_name'=> 'Adamas University',
+            'action' => 'bulk'
+          ];
+          $mail_status = Mail::bcc($mail_users)->send(new WelcomeOnboard($mail_data));
+          User::whereIn('email',$mail_users)->update(['has_onboarding_mail_sent' => 'y']);
+          return 1;
+        }
+        catch(\Swift_TransportException $e){
+          return 2;
+        }
+     // }
+     // return 3;
     }
 
     public function country()

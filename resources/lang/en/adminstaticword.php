@@ -1344,7 +1344,7 @@ return [
     'Minimumcharacters' => 'Minimum 8 characters long - the more, the better',
     'Atleast' => 'At least one lowercase character',
     'Atleastone' => 'At least one number, symbol, or whitespace character',
-    'Details' => 'DETAILS',
+    'Details' => 'Details',
     'Chooseanaccount' => 'Choose an account',
     'BacktoClient' => 'Back to Client',
     'YourClasses' => 'Your Classes',
@@ -1456,6 +1456,7 @@ return [
     'Po' => 'Po',
     'POs' => 'POs',
     'Outcomes' => 'Outcomes',
+
     'examseries' => 'Exam Series',
     'assessment' => 'Assessment',
     'Invigilator' => 'Invigilator',
@@ -1465,4 +1466,18 @@ return [
     'Block' => 'Block',
     'Unblock' => 'Unblock',
 
+    'programadmission' => 'Admission For Program ',
+    'myclass' => 'My Classes',
+    'gradebook' => 'Gradebook',
+    'Grading_Scheme' => 'Grading Scheme',
+    'certificates'  => 'Certificates',
+
+    'Projects' => 'Projects',
+    'Done' => 'Done',
+
+
+    'MarkingScheme' => 'Marking Scheme',
+    'NewMarkingScheme' => 'New Marking Scheme',
+    'Applytocourses' => 'Apply to courses',
+    'Marksheet' => 'Marksheet',
 ];

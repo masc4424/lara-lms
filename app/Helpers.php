@@ -9,6 +9,7 @@
     use App\ClientSettingsValueModel;
     use Illuminate\Support\Facades\Auth;
     use Illuminate\Support\Facades\DB;
+    use Carbon\Carbon;
 
 
 
@@ -304,3 +305,103 @@
         
         return $data;
     }
+
+    function formatMinutes($totalMinutes) {
+      $seconds = $totalMinutes * 60;
+      
+      $days = floor($seconds / 86400); // 86400 seconds in a day
+      $seconds %= 86400;
+  
+      $hours = floor($seconds / 3600); // 3600 seconds in an hour
+      $seconds %= 3600;
+  
+      $minutes = floor($seconds / 60); // 60 seconds in a minute
+      $seconds %= 60;
+  
+      $formattedTime = '';
+  
+      if ($days > 0) {
+          $formattedTime .= $days . ' days';
+          if ($hours > 0) {
+              $formattedTime .= ', ' . $hours . ' hours';
+          }
+      } elseif ($hours > 0) {
+          $formattedTime .= $hours . ' hours';
+      }
+  
+      if ($minutes > 0 || (!$formattedTime && $seconds > 0)) {
+          $formattedTime .= ($formattedTime ? ', ' : '') . $minutes . ' minutes';
+      }
+  
+      if ($seconds > 0) {
+          $formattedTime .= ($formattedTime ? ', ' : '') . $seconds . ' seconds';
+      }
+  
+      return $formattedTime;
+  }
+
+//   function formatTimeDifference($startDateTime, $endDateTime) {
+//     // Parse the start and end datetime strings into DateTime objects
+//     $start = new DateTime($startDateTime);
+//     $end = new DateTime($endDateTime);
+
+//     // Calculate the difference
+//     $interval = $start->diff($end);
+
+//     // Extract the difference into days, hours, minutes, and seconds
+//     $days = $interval->d;
+//     $hours = $interval->h;
+//     $minutes = $interval->i;
+//     $seconds = $interval->s;
+
+//     // Build the formatted time difference
+//     $formattedTime = '';
+
+//     if ($days > 0) {
+//         $formattedTime .= $days . ' days';
+//         if ($hours > 0) {
+//             $formattedTime .= ' ' . $hours . ' hrs';
+//         }
+//     } elseif ($hours > 0) {
+//         $formattedTime .= $hours . ' hrs';
+//     }
+
+//     if ($minutes > 0 || (!$formattedTime && $seconds > 0)) {
+//         $formattedTime .= ($formattedTime ? ' ' : '') . $minutes . ' mins';
+//     }
+
+//     // if ($seconds > 0) {
+//     //     $formattedTime .= ($formattedTime ? ', ' : '') . $seconds . ' seconds';
+//     // }
+
+//     return $formattedTime;
+// }
+
+function formatTimeDifference($startDateTime, $endDateTime) {
+    // Parse the start and end datetime strings into DateTime objects
+    $start = new DateTime($startDateTime);
+    $end = new DateTime($endDateTime);
+    
+    // Calculate the difference
+    $interval = $start->diff($end);
+    
+    // Extract the difference into days, hours, minutes, and seconds
+    $days = $interval->d;
+    $hours = $interval->h;
+    $minutes = $interval->i;
+    $seconds = $interval->s;
+    
+    // Build the formatted time difference
+    if ($interval->days >= 1) {
+        return $days . ' day' . ($days > 1 ? 's' : '');
+    } else {
+        $formattedTime = [];
+        if ($hours > 0) {
+            $formattedTime[] = $hours . ' hr' . ($hours > 1 ? 's' : '');
+        }
+        if ($minutes > 0) {
+            $formattedTime[] = $minutes . ' min' . ($minutes > 1 ? 's' : '');
+        }
+        return implode(' ', $formattedTime);
+    }
+}

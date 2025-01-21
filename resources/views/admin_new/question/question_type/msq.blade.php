@@ -2,7 +2,7 @@
 
 <div class="col-md-12">
 	<div class="form-group mb-3 wizerd-input">
-		<label class="form-label" for="detail">{{ __('adminstaticword.Question') }} <span class="text-danger">*</span></label>
+		<h6>{{ __('adminstaticword.Question') }} <span class="text-danger">*</span></h6>
 		<textarea id="editor1" name="question_txt" rows="2" class="form-control text-editor clear_txt" placeholder="" required>@if(isset($question_header->question_txt)) {{$question_header->question_txt}} @endif</textarea>
 	</div>
 </div>

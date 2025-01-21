@@ -24,7 +24,7 @@ Route::prefix('arivoo')->group(function (){
 	Route::post('resetPassword', 'Api\Auth\LoginController@resetApi');
 
 	/* App Version */
-	Route::get('getAppVersion','Api\Auth\LoginController@getAppVersion');
+	Route::post('getAppVersion','Api\Auth\LoginController@getAppVersion');
 
 	/* Microsoft Authendication */
 	Route::post('mslogin', 'Api\Auth\MicrosoftAuthController@mslogin');
@@ -106,6 +106,14 @@ Route::prefix('arivoo')->group(function (){
 		Route::get('getNotification', 'Api\NotificationController@getNotification');
 		Route::any('getExamLeaderboard', 'Api\ExaminationController@getExamLeaderboard');
 		Route::any('getStudentPerformance', 'Api\ExaminationController@getStudentPerformance');
+
+
+		// Notification Status update //
+		Route::any('changeNotificationStatus', 'Api\NotificationController@changeNotificationStatus');
+
+		// Announcement Status update //
+		Route::any('changeAnnouncementStatus', 'Api\AnnouncementController@changeAnnouncementStatus');
+
 
     /* Load Testing */
     Route::post('loadTest', 'Api\LoadTestController@index');

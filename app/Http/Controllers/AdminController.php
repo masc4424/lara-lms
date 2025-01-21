@@ -143,8 +143,14 @@ class AdminController extends Controller
             ->join('adm_mst_program as p','p.program_id','c.program_id')
             ->join('adm_trn_term as t','t.term_id','c.term_id')
             //->join('adm_mst_section as se','se.section_id','adm_tran_routine.section_id')
+
+
+            ->leftjoin('adm_tran_venue as atv','atv.venue_id','adm_tran_routine.location')
+
+            ->join('adm_tran_routine_header_section as rhs','rhs.routine_header_id','adm_tran_routine.routine_header_id')
+
             ->join('adm_mst_section as se', function($join){ // Updated (AMIT)
-                $join->on('se.section_id','adm_tran_routine.section_id');
+                $join->on('se.section_id','rhs.section_id');
                 $join->on('cu.section_id', 'se.section_id');
             })
             ->leftJoin('adm_trn_student_attendence as sa',function($join){
@@ -152,7 +158,7 @@ class AdminController extends Controller
             })
             ->where('adm_tran_routine.date',$todayDate)
             ->where('adm_tran_routine.user_id',Auth::User()->id) // Updated (AVIK)
-            ->select('adm_tran_routine.*','c.title','p.name as p_name','t.term_name as t_name','se.name as se_name','sa.student_attendence_id','rh.location')
+            ->select('adm_tran_routine.*','c.title','p.name as p_name','t.term_name as t_name',DB::raw('GROUP_CONCAT( DISTINCT se.name) as se_name'),'sa.student_attendence_id','atv.name as location')
 
             ->where('rh.is_deleted','n')
 
@@ -298,13 +304,18 @@ class AdminController extends Controller
             $this->data['acive_course_count'] = count($this->data['teacher_course']);
             $this->data['today_class'] = RoutineModel::join('courses as c','c.id','adm_tran_routine.course_id')
             ->join('adm_tran_routine_header as rh','rh.routine_header_id','adm_tran_routine.routine_header_id')
+            ->join('adm_tran_routine_header_section as rhs','rhs.routine_header_id','rh.routine_header_id')
            ->join('adm_mst_program as p','p.program_id','c.program_id')
            ->join('adm_trn_term as t','t.term_id','c.term_id')
-           ->join('adm_mst_section as se','se.section_id','adm_tran_routine.section_id')
+
+
+           ->leftjoin('adm_tran_venue as atv','atv.venue_id','adm_tran_routine.location')
+
+           ->join('adm_mst_section as se','se.section_id','rhs.section_id')
            ->join('users as u', 'u.id', 'rh.user_id')
            ->join('adm_tran_course_student as cs',function($join) use ($userId){
             $join->on('cs.course_id','adm_tran_routine.course_id')
-            ->on('cs.section_id','adm_tran_routine.section_id')
+            ->on('cs.section_id','rhs.section_id')
             ->where('cs.user_id',$userId);
           
             })
@@ -315,8 +326,8 @@ class AdminController extends Controller
             })
 
 
-            ->select('adm_tran_routine.*','c.title','p.name as p_name','t.term_name as t_name','se.name as se_name','sa.attendence_type','rh.location')
-            ->selectRaw("concat(u.fname,' ',u.lname) as instructor_full_name")
+            ->select('adm_tran_routine.*','c.title','p.name as p_name','t.term_name as t_name','se.name as se_name','sa.attendence_type','atv.name as location')
+            ->selectRaw("full_name as instructor_full_name")
 
             ->where('t.is_active','y')
             ->where('cs.user_id',$userId)
@@ -324,8 +335,11 @@ class AdminController extends Controller
             ->where('rh.is_deleted','n')
 
             ->where('date',date('Y-m-d'))
+            ->groupBy('adm_tran_routine.routine_id')
            
             ->get();
+
+            //dd(321);
             //echo $this->data['today_class'];dd();
             //dd($this->data['today_class']->toArray());
 
@@ -334,55 +348,182 @@ class AdminController extends Controller
 
 
 
-            $upcoming_task_count = DB::table('adm_tran_examination as e')
-            ->join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','e.exam_configuration_id')
-            ->join('adm_tran_assign_exam_student as aet','aet.examination_id','e.examination_id')
-            ->join('adm_mst_examination_configuration_details as ecd','ecd.examination_configuration_id','ec.examination_configuration_id')
-            ->join('courses as c','c.id','ecd.course_id');
+        //     $upcoming_task_count = DB::table('adm_tran_examination as e')
+        //     ->join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','e.exam_configuration_id')
+        //     ->join('adm_tran_assign_exam_student as aet','aet.examination_id','e.examination_id')
+        //     ->join('adm_mst_examination_configuration_details as ecd','ecd.examination_configuration_id','ec.examination_configuration_id')
+        //     ->join('courses as c','c.id','ecd.course_id');
 
-            $upcoming_task_count = $upcoming_task_count->join('adm_trn_term as t', function($join){
-              $join->on('t.term_id', 'c.term_id')
-              ->where('t.is_active','y');
-            });
+        //     $upcoming_task_count = $upcoming_task_count->join('adm_trn_term as t', function($join){
+        //       $join->on('t.term_id', 'c.term_id')
+        //       ->where('t.is_active','y');
+        //     });
 
-            $upcoming_task_count = $upcoming_task_count->select('e.*','ec.configuration_name','ec.end_date')
-            ->selectRaw('GROUP_CONCAT( c.title, " ;") as title')
-            ->where('aet.student_id',$userId)
-            ->where('e.is_active','y')
-         //   ->whereDate('e.start_time', '=', now()->format('Y-m-d')) // Filter for today's date or later
-            //->where('e.start_time','>=',date('Y-m-d H:m:d'))
-            ->groupBy('e.examination_id')
+        //     $upcoming_task_count = $upcoming_task_count->select('e.*','ec.configuration_name','ec.end_date')
+        //     ->selectRaw('GROUP_CONCAT( c.title, " ;") as title')
+        //     ->where('aet.student_id',$userId)
+        //     ->where('e.is_active','y')
+        //  //   ->whereDate('e.start_time', '=', now()->format('Y-m-d')) // Filter for today's date or later
+        //     //->where('e.start_time','>=',date('Y-m-d H:m:d'))
+        //     ->groupBy('e.examination_id')
         
-            ->get()->count();
+        //     ->get()->count();
 
-            $this->data['upcoming_task_count'] = $upcoming_task_count;
+        //     $this->data['upcoming_task_count'] = $upcoming_task_count;
 
-            $upcoming_task = DB::table('adm_tran_examination as e')
-            ->join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','e.exam_configuration_id')
-            ->join('adm_tran_assign_exam_student as aet','aet.examination_id','e.examination_id')
-            ->join('adm_mst_examination_configuration_details as ecd','ecd.examination_configuration_id','ec.examination_configuration_id')
-            ->join('courses as c','c.id','ecd.course_id');
+        //     $upcoming_task = DB::table('adm_tran_examination as e')
+        //     ->join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','e.exam_configuration_id')
+        //     ->join('adm_tran_assign_exam_student as aet','aet.examination_id','e.examination_id')
+        //     ->join('adm_mst_examination_configuration_details as ecd','ecd.examination_configuration_id','ec.examination_configuration_id')
+        //     ->join('courses as c','c.id','ecd.course_id');
 
 
-            $upcoming_task = $upcoming_task->join('adm_trn_term as t', function($join){
-              $join->on('t.term_id', 'c.term_id')
-              ->where('t.is_active','y');
-            });
+        //     $upcoming_task = $upcoming_task->join('adm_trn_term as t', function($join){
+        //       $join->on('t.term_id', 'c.term_id')
+        //       ->where('t.is_active','y');
+        //     });
 
-            $upcoming_task = $upcoming_task->select('e.*','ec.configuration_name','ec.end_date')
-            ->selectRaw('GROUP_CONCAT( c.title, " ;") as title')
-            ->where('aet.student_id',$userId)
-            ->where('e.is_active','y')
-         //   ->whereDate('e.start_time', '=', now()->format('Y-m-d')) // Filter for today's date or later
-           // ->where('e.start_time','>=',date('Y-m-d H:m:d'))
-            ->groupBy('e.examination_id')
-            ->orderBy('e.examination_id','DESC')
+        //     $upcoming_task = $upcoming_task->select('e.*','ec.configuration_name','ec.end_date')
+        //     ->selectRaw('GROUP_CONCAT( c.title, " ;") as title')
+        //     ->where('aet.student_id',$userId)
+        //     ->where('e.is_active','y')
+        //  //   ->whereDate('e.start_time', '=', now()->format('Y-m-d')) // Filter for today's date or later
+        //    // ->where('e.start_time','>=',date('Y-m-d H:m:d'))
+        //     ->groupBy('e.examination_id')
+        //     ->orderBy('e.examination_id','DESC')
 
-            ->skip(0)
-            ->take(3)
+        //     ->skip(0)
+        //     ->take(3)
             
-            ->get();
+        //     ->get();
 
+//         $upcoming_task_count = DB::table('adm_tran_examination as e')
+//     ->join('adm_mst_examination_configuration as ec', 'ec.examination_configuration_id', 'e.exam_configuration_id')
+//     ->join('adm_tran_assign_exam_student as aet', 'aet.examination_id', 'e.examination_id')
+//     ->join('adm_mst_examination_configuration_details as ecd', 'ecd.examination_configuration_id', 'ec.examination_configuration_id')
+//     ->join('courses as c', 'c.id', 'ecd.course_id')
+//     ->join('adm_trn_term as t', function($join) {
+//         $join->on('t.term_id', 'c.term_id')
+//              ->where('t.is_active', 'y');
+//     })
+//     ->leftJoin('adm_tran_course_content as acc', 'acc.media_content', '=', 'e.examination_id')
+//     ->leftJoin('adm_tran_course_structure_content_session as cscs', 'cscs.course_content_id', '=', 'acc.course_content_id')
+//     ->where(function ($query) {
+//         $query->where(function ($subQuery) {
+//             $subQuery->where('e.exam_type', 'q')
+//                      ->orWhere('e.exam_type', 'a')
+//                      ->where('cscs.is_active', 'y');
+//         })
+//         ->orWhere('e.exam_type', 'e'); 
+//     })
+//     ->whereNotNull('e.start_time')
+//     ->whereNotNull('e.end_at')
+//     ->select('e.*', 'ec.configuration_name', 'ec.end_date')
+//     ->selectRaw('GROUP_CONCAT(c.title, " ;") as title')
+//     ->where('aet.student_id', $userId)
+//     ->where('e.is_active', 'y')
+//     ->groupBy('e.examination_id')
+//     ->get()
+//     ->count();
+
+// $this->data['upcoming_task_count'] = $upcoming_task_count;
+
+// $upcoming_task = DB::table('adm_tran_examination as e')
+//     ->join('adm_mst_examination_configuration as ec', 'ec.examination_configuration_id', 'e.exam_configuration_id')
+//     ->join('adm_tran_assign_exam_student as aet', 'aet.examination_id', 'e.examination_id')
+//     ->join('adm_mst_examination_configuration_details as ecd', 'ecd.examination_configuration_id', 'ec.examination_configuration_id')
+//     ->join('courses as c', 'c.id', 'ecd.course_id')
+//     ->join('adm_trn_term as t', function($join) {
+//         $join->on('t.term_id', 'c.term_id')
+//              ->where('t.is_active', 'y');
+//     })
+//     ->leftJoin('adm_tran_course_content as acc', 'acc.media_content', '=', 'e.examination_id')
+//     ->leftJoin('adm_tran_course_structure_content_session as cscs', 'cscs.course_content_id', '=', 'acc.course_content_id')
+//     ->where(function ($query) {
+//         $query->where(function ($subQuery) {
+//             $subQuery->where('e.exam_type', 'q')
+//                      ->orWhere('e.exam_type', 'a')
+//                      ->where('cscs.is_active', 'y');
+//         })
+//         ->orWhere('e.exam_type', 'e'); 
+//     })
+//     ->whereNotNull('ec.publish_date')
+//     ->whereNotNull('ec.end_date')
+//     ->select('e.*', 'ec.configuration_name', 'ec.end_date')
+//     ->selectRaw('GROUP_CONCAT(c.title, " ;") as title')
+//     ->where('aet.student_id', $userId)
+//     ->where('e.is_active', 'y')
+//     ->groupBy('e.examination_id')
+//     ->orderBy('e.examination_id', 'DESC')
+//     ->skip(0)
+//     ->take(3)
+//     ->get();
+
+$upcoming_task_count = DB::table('adm_tran_examination as e')
+    ->join('adm_mst_examination_configuration as ec', 'ec.examination_configuration_id', 'e.exam_configuration_id')
+    ->join('adm_tran_assign_exam_student as aet', 'aet.examination_id', 'e.examination_id')
+    ->join('adm_mst_examination_configuration_details as ecd', 'ecd.examination_configuration_id', 'ec.examination_configuration_id')
+    ->join('courses as c', 'c.id', 'ecd.course_id')
+    ->join('adm_trn_term as t', function ($join) {
+        $join->on('t.term_id', 'c.term_id')
+             ->where('t.is_active', 'y');
+    })
+    ->leftJoin('adm_tran_course_content as acc', 'acc.media_content', '=', 'e.examination_id')
+    ->leftJoin('adm_tran_course_structure_content_session as cscs', 'cscs.course_content_id', '=', 'acc.course_content_id')
+    ->where(function ($query) {
+        // Logic for `q` and `a`
+        $query->where(function ($subQuery) {
+            $subQuery->whereIn('e.exam_type', ['q', 'a'])
+                     ->where('cscs.is_active', 'y');
+        })
+        // Include `e` without additional conditions
+        ->orWhere('e.exam_type', 'e');
+    })
+    ->whereNotNull('e.start_time')
+    ->whereNotNull('e.end_at')
+    ->where('aet.student_id', $userId)
+    ->where('e.is_active', 'y')
+    ->select('e.*', 'ec.configuration_name', 'ec.end_date')
+    ->selectRaw('GROUP_CONCAT(c.title, " ;") as title')
+    ->groupBy('e.examination_id')
+    ->get()
+    ->count();
+
+$this->data['upcoming_task_count'] = $upcoming_task_count;
+
+// Query for Upcoming Tasks
+$upcoming_task = DB::table('adm_tran_examination as e')
+->join('adm_mst_examination_configuration as ec', 'ec.examination_configuration_id', 'e.exam_configuration_id')
+->join('adm_tran_assign_exam_student as aet', 'aet.examination_id', 'e.examination_id')
+->join('adm_mst_examination_configuration_details as ecd', 'ecd.examination_configuration_id', 'ec.examination_configuration_id')
+->join('courses as c', 'c.id', 'ecd.course_id')
+->join('adm_trn_term as t', function ($join) {
+    $join->on('t.term_id', 'c.term_id')
+         ->where('t.is_active', 'y');
+})
+->leftJoin('adm_tran_course_content as acc', 'acc.media_content', '=', 'e.examination_id')
+->leftJoin('adm_tran_course_structure_content_session as cscs', 'cscs.course_content_id', '=', 'acc.course_content_id')
+->where(function ($query) {
+    // Logic for `q` and `a`
+    $query->where(function ($subQuery) {
+        $subQuery->whereIn('e.exam_type', ['q', 'a'])
+                 ->where('cscs.is_active', 'y');
+    })
+    // Include `e` without additional conditions
+    ->orWhere('e.exam_type', 'e');
+})
+->whereNotNull('e.start_time')
+->whereNotNull('e.end_at')
+->where('aet.student_id', $userId)
+->where('e.is_active', 'y')
+->select('e.*', 'ec.configuration_name', 'ec.end_date')
+->selectRaw('GROUP_CONCAT(c.title, " ;") as title')
+->groupBy('e.examination_id')
+->skip(0)
+->take(3)
+->get();
+
+    //dd($upcoming_task);
 
             $this->data['upcoming_task'] = $upcoming_task;
 

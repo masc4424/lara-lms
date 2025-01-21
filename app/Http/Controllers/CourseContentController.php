@@ -20,6 +20,7 @@ use App\Models\PollSettingsModel;
 use App\Models\PollContentModel;
 use App\SectionModel;
 use App\CommonModel;
+use Carbon\Carbon;
 
 use App\ExaminationModel;
 
@@ -89,8 +90,8 @@ class CourseContentController extends Controller
       }
       $this->data['templates'] = $templates->get();
       $this->data['custom_js'] = 'course_contents.js';
-      $this->data['tab_content'] = view(view_admin.'.course.tabs.contents', $this->data)->render();
-      return view(view_admin.'.course.form', $this->data);
+      $this->data['tab_content'] = view(theme_admin.'.course.tabs.contents', $this->data)->render();
+      return view(theme_admin.'.course.form', $this->data);
     }
   }
 
@@ -432,8 +433,8 @@ class CourseContentController extends Controller
       $this->data['templates'] = $templates->get();
       $this->data['custom_js'] = 'course_contents.js';
       //dd($this->data);
-      $this->data['tab_content'] = view(view_admin.'.course.tabs.contents', $this->data)->render();
-      return view(view_admin.'.course.form', $this->data);
+      $this->data['tab_content'] = view(theme_admin.'.course.tabs.contents', $this->data)->render();
+      return view(theme_admin.'.course.form', $this->data);
     }
   }
 
@@ -443,7 +444,7 @@ class CourseContentController extends Controller
     if($sid){
       $this->data['row'] = CourseStructureModel::findOrFail($sid);
     }
-    $formHtml = view(view_admin.'.course.tabs.form_structure', $this->data)->render();
+    $formHtml = view(theme_admin.'.course.tabs.form_structure', $this->data)->render();
     return \Response::json(['html'=>$formHtml, 'action'=>route('coursestructure.store')]);
   }
 
@@ -541,7 +542,7 @@ class CourseContentController extends Controller
     } else {
       $this->data['media_types'] = MediaTypeModel::where('code', '=', $request->type)->first();
     }
-    $formHtml = view(view_admin.'.course.tabs.form_content', $this->data)->render();
+    $formHtml = view(theme_admin.'.course.tabs.form_content', $this->data)->render();
     return \Response::json(['type'=>$request->type,'html'=>$formHtml, 'action'=>route('coursestructure.store_content',$id)]);
   }
 
@@ -569,30 +570,26 @@ class CourseContentController extends Controller
       return redirect()->route('admin.index')->withErrors(trans('flash.NoPermission'));
     }
     $section_id = $course_structure_content_session->section_id;
-    $structure = CourseStructureModel::find($course_structure_content_session->course_structure_id);
-    $parent_course_structure_id = $structure->parent_course_structure_id;
-    $structure_hierarchy[] = $structure->course_structure_id;
-    while($parent_course_structure_id>0) {
-      $temp_structure = CourseStructureModel::find($parent_course_structure_id);
-      $parent_course_structure_id = $temp_structure->parent_course_structure_id;
-      $structure_hierarchy[] = $temp_structure->course_structure_id;
-    }
-    //dd(array_reverse($structure_hierarchy));    
+    $results = CourseStructureModel::getAllStructuresByLastNode($course_structure_content_session->course_structure_id);
+    // Convert the results into an array of course_structure_id
+    $structure_hierarchy = array_map(function ($row) {
+      return $row->course_structure_id;
+    }, $results);    
     $this->data['row'] = $course;
     $this->data['title'] = __('adminstaticword.Contents');
-    $this->data['course'] = Course::find($structure->course_id);
-    //$this->data['breadcrumbs'] = array_reverse($structure_hierarchy);
+    $this->data['course'] = $course;
     $this->data['course_structure_content_session'] = $course_structure_content_session;
 
     //Get All Course Structure By Course ID and Section ID (When course.contain_seperation = 'n')
     $structures = CourseStructureModel::getCourseStructures('op', $id, $section_id);
 
     //Get All Course Content By Course ID and Section ID (When course.contain_seperation = 'n')
-    $contents = CourseStructureContentSessionModel::getCourseContents('op', $id, $section_id);
-    
-    $this->data['structure_hierarchy'] = CourseStructureHelper::get_structure_tree($id, $structures->toArray(), array(), $contents->toArray(), $structure_hierarchy, $cid, 'op');
-
     $navigation_contents = CourseStructureContentSessionModel::getCourseContentsByParentChildStructure('op', $id, $section_id);
+    $contents = array_map(function ($item) {
+      return (array) $item;
+    }, $navigation_contents);
+    
+    $this->data['structure_hierarchy'] = CourseStructureHelper::get_structure_tree($id, $structures->toArray(), array(), $contents, $structure_hierarchy, $cid, 'op');    
     $this->data['content_navigation'] = CourseStructureHelper::get_content_navigation($id, $navigation_contents, $cid, 'op');
     if($course_structure_content_session->code == 'poll')
     {
@@ -602,11 +599,36 @@ class CourseContentController extends Controller
       //dd($this->data['pollQuestions']);
       $this->data['pollTotalQuestions'] = count($this->data['pollQuestions']);
       $this->data['custom_js'] = 'poll_response.js';
-      return view(view_admin.'.course.view_poll', $this->data);
+
+      $expirationDate = Carbon::parse($pollSettings->expires_at);
+      $isPollExpired = Carbon::parse($pollSettings->expires_at)->lessThanOrEqualTo(Carbon::now());
+      $this->data['isPollExpired'] = $isPollExpired;
+
+      if (!$isPollExpired) {
+        $remainingTime = $expirationDate->diff(Carbon::now());
+    
+        if ($remainingTime->y > 0) {
+            $this->data['pollExpirationMessage'] = "Expiring for students in " . $remainingTime->y . " year(s)";
+        } elseif ($remainingTime->m > 0) {
+            $this->data['pollExpirationMessage'] = "Expiring for students in " . $remainingTime->m . " month(s)";
+        } elseif ($remainingTime->d > 0) {
+            $this->data['pollExpirationMessage'] = "Expiring for students in " . $remainingTime->d . " day(s)";
+        } elseif ($remainingTime->h > 0) {
+            $this->data['pollExpirationMessage'] = "Expiring for students in " . $remainingTime->h . " hour(s)";
+        } elseif ($remainingTime->i > 0) {
+            $this->data['pollExpirationMessage'] = "Expiring for students in " . $remainingTime->i . " minute(s)";
+        } else {
+            $this->data['pollExpirationMessage'] = "Expiring soon!";
+        }
+      } else {
+        $this->data['pollExpirationMessage'] = "Expired for students";
+      }
+
+      return view(theme_admin.'.course.view_poll', $this->data);
     }
     else
     {
-      return view(view_admin.'.course.view_content', $this->data);
+      return view(theme_admin.'.course.view_content', $this->data);
     }
   }
 
@@ -767,7 +789,7 @@ class CourseContentController extends Controller
                         ->get();
       $this->data['title'] = 'Copy Content';
       $this->data['action'] = 'copy';
-      return view(view_admin.'.course.copy_move_content', $this->data);
+      return view(theme_admin.'.course.copy_move_content', $this->data);
     }
   }
 
@@ -839,7 +861,7 @@ class CourseContentController extends Controller
                         ->get();
       $this->data['title'] = 'Move Content';
       $this->data['action'] = 'move';
-      return view(view_admin.'.course.copy_move_content', $this->data);
+      return view(theme_admin.'.course.copy_move_content', $this->data);
     }
   }
 

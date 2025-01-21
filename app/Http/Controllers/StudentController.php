@@ -52,6 +52,9 @@ use App\CommonModel;
 use App\SectionModel;
 use App\Models\Api\AiAttendanceModel;
 
+use Maatwebsite\Excel\Facades\Excel;
+use App\Exports\StudentReportExport;
+
 use App\Helpers\ImageHelper;
 
 class StudentController extends Controller
@@ -83,6 +86,8 @@ class StudentController extends Controller
                              ->where('ps.is_active','y');
                       })
                       ->join('adm_mst_university_program as up','up.university_program_id','ps.university_program_id')
+                      ->leftJoin('adm_mst_program as p','ps.program_id','p.program_id')
+                      ->leftJoin('adm_tran_academic_struct as ast','ast.academic_struct_id','ps.academic_struct_id')
                       ->leftJoin('adm_trn_client_role as cr','cr.client_role_id','r.client_role_id')
                       ->where('users.is_deleted','n')
                       ->where('users.client_id',Auth::User()->client_id);
@@ -115,6 +120,10 @@ class StudentController extends Controller
                       {
                         $users =$users->where('users.email','like','%'.$request->email.'%');
                       }
+                      if($request->full_name)
+                      {
+                        $users =$users->where('users.full_name','like','%'.$request->full_name.'%');
+                      }
                       if($request->role)
                       {
                         $users =$users->where('r.id',$request->role);
@@ -123,6 +132,10 @@ class StudentController extends Controller
                       {
                         $users =$users->where('users.status',$request->status);
                       }
+                      if($request->verified!='')
+                      {
+                        $users =$users->where('users.verified',$request->verified);
+                      }
         $users = $users->select('users.*')
                        ->selectRaw("GROUP_CONCAT(if(r.system_create='y',r.name,cr.role_name) SEPARATOR ',') as role_name")
                        ->groupBy('users.id');
@@ -130,7 +143,7 @@ class StudentController extends Controller
         return DataTables::of($users)
           ->addIndexColumn()
           ->addColumn('full_name', function($row){
-            return '<a href="'.route('student.profile',$row->id).'">'.$row->full_name.'</a>';
+            return '<a href="'.route('student.course_details',$row->id).'">'.$row->full_name.'</a>';
           })
           ->addColumn('email', function($row){
             return '<a href="'.route('student.profile',$row->id).'">'.$row->email.'</a>';
@@ -238,7 +251,7 @@ class StudentController extends Controller
 
 
 
-      return view(view_admin.'.user.index',$this->data);
+      return view(theme_admin.'.user.students',$this->data);
   
       // $users = User::getStudent(Auth::User()->client_id);
       // return view('admin.student.index', compact('users'));
@@ -401,6 +414,7 @@ class StudentController extends Controller
         ->join('courses','courses.mst_courses_id','upc.mst_courses_id')
         ->Join('adm_trn_term as t','courses.term_id','t.term_id')
         ->where('t.is_admission','y')
+        ->where('t.is_active','y')
         ->where('adm_mst_university_program.client_id', '=' , Auth::User()->client_id)
         ->where('adm_mst_university_program.is_active','y')
         ->select('adm_mst_university_program.*')
@@ -589,7 +603,7 @@ class StudentController extends Controller
           $this->data['is_student'] = true;
           $this->data['required_role'] = false;
           $this->data['gender_list'] = GenderModel::getClientGender();
-          return view(view_admin.'.user.form',$this->data);
+          return view(theme_admin.'.user.form',$this->data);
           //return view('admin.student.adduser',$this->data);
         }
       }
@@ -650,28 +664,39 @@ class StudentController extends Controller
           //$insertData['role']= $request->role ? $request->role : DB::table('roles')->where('client_id',Auth::User()->client_id)->where('student_specific','y')->orderBy('id','asc')->first()->id;
           $isUpdate = $user->where('id',$id)->update($insertData);
           $insertId = $id;
+          
+          $file_upload = ['status' => 1, 'msg'=> ''];
           if($request->file('user_img')) {
             $file = $request->file('user_img');
-            
             //Sync with AI
-            $response = AiAttendanceModel::syncProfileImageToAI($id,$request->file('user_img'));
-
-            $filename = ImageHelper::file_upload($file,'profile_img',$user->user_img);
-
-            //Update DB Data
-            $update_data = array(
-              'user_img' => $filename,
-              'user_img_sync_with_ai' => (isset($response['success']) && $response['success']) ? 'y' : 'n',
-              'updated_by' => Auth::user()->id
-            );
-            //Update Query
-            $user->where('id',$id)->update($update_data);
+            $response = AiAttendanceModel::syncProfileImageToAI($id,$file);
+            if($response['success'])
+            {
+              //Upload image
+              $filename = ImageHelper::file_upload($file,'profile_img',$user->user_img);
+              //Update DB Data
+              $update_data = array(
+                'user_img' => $filename,
+                'user_img_sync_with_ai' => (isset($response['success']) && $response['success']==1) ? 'y' : 'n',
+                'updated_by' => Auth::user()->id,
+              );
+              //Update Query
+              $user->where('id',$id)->update($update_data);
+            }
+            else
+            {
+              $file_upload['status'] = 0;
+              $file_upload['msg'] = $response['msg'];
+            }
           }
           if($isUpdate)
           {
             DB::commit();
             Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Student')]));
             Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$request->fname.' '.$request->lname]));
+            if(!$file_upload['status']) {
+              return redirect()->route('student.edit', $id)->withErrors($file_upload['msg']);
+            }
             return redirect()->route('student.index');
           }
           else
@@ -719,7 +744,10 @@ class StudentController extends Controller
             ->leftJoin('adm_tran_program_student as ps','ps.user_id','users.id')
             ->leftJoin('adm_mst_university_program as up','up.university_program_id','ps.university_program_id')
             ->leftJoin('adm_mst_program as p','p.program_id','ps.program_id')
-            ->leftJoin('adm_trn_term as t','t.term_id','ps.term_id')
+            ->leftJoin('adm_trn_term as t',function($join){
+              $join->on('t.term_id','=','ps.term_id')
+                    ->where('t.is_active','y');
+              })
             ->where('users.id',$id)
             ->where('ps.is_active','y'); 
       $user = $user->select('users.*','up.name as program_name','p.name as semester_name','as.name as account_name','conloc.nicename as country_name')
@@ -746,12 +774,12 @@ class StudentController extends Controller
       $this->data['is_teacher'] = true;
       $this->data['ajaxUrlAccountRole'] = route('user.assignedRoleAjax', $id);
       $this->data['account_role_url'] = route('user.assignNewRole', $id);
-      $this->data['profile_leftbar'] = view(view_admin.'.user.user_profile_leftbar', $this->data)->render();
+      $this->data['profile_leftbar'] = view(theme_admin.'.user.user_profile_leftbar', $this->data)->render();
 
 
       $this->data['program_details'] = route('student.program_details', $id);
 
-      return view(view_admin.'.user.profile',$this->data);
+      return view(theme_admin.'.user.profile',$this->data);
     }
 
     /**
@@ -804,9 +832,12 @@ class StudentController extends Controller
             ->leftJoin('adm_tran_program_student as ps','ps.user_id','users.id')
             ->leftJoin('adm_mst_university_program as up','up.university_program_id','ps.university_program_id')
             ->leftJoin('adm_mst_program as p','p.program_id','ps.program_id')
-            ->leftJoin('adm_trn_term as t','t.term_id','ps.term_id')
+            ->leftJoin('adm_trn_term as t',function($join){
+              $join->on('t.term_id','=','ps.term_id')
+                    ->where('t.is_active','y');
+              })
             ->where('users.id',$id)
-            ->where('ps.is_active','y');  
+            ->where('ps.is_active','y');
             $user = $user->select('users.*','up.name as program_name','p.name as semester_name','as.name as account_name','conloc.nicename as country_name')
                           ->first();
         $this->data['row'] = $user; 
@@ -826,9 +857,9 @@ class StudentController extends Controller
         $this->data['course_details'] = route('student.course_details', $id);
         $this->data['is_student'] = true;
         $this->data['required_role'] = ($this->data['row']->user_type == 'op') ? true : false;
-        $this->data['profile_leftbar'] = view(view_admin.'.user.user_profile_leftbar', $this->data)->render();
+        $this->data['profile_leftbar'] = view(theme_admin.'.user.user_profile_leftbar', $this->data)->render();
         $this->data['program_details'] = route('student.program_details', $id);
-        return view(view_admin.'.user.security',$this->data);
+        return view(theme_admin.'.user.security',$this->data);
       }
     }
 
@@ -1051,7 +1082,10 @@ class StudentController extends Controller
     {
         $result = DB::table('users AS u')
                     ->join('adm_tran_program_student AS ps', 'ps.user_id', '=', 'u.id')
-                    ->join('adm_trn_term AS t', 't.term_id', '=', 'ps.term_id')
+                    ->join('adm_trn_term AS t',function($join){
+                        $join->on('t.term_id','=','ps.term_id')
+                            ->where('t.is_active','y');
+                      })
                     ->join('adm_mst_program AS p', 'p.program_id', '=', 'ps.program_id')
                     ->join('adm_mst_university_program AS up', 'up.university_program_id', '=', 'ps.university_program_id')
                     ->join('adm_tran_course_student AS cs', function ($join) use ($id) {
@@ -1120,6 +1154,7 @@ class StudentController extends Controller
                          ->select('courses.id as courses_id','courses.title as course','term.term_id','term.term_name as term','program.university_program_id','program.name as program')
                          ->where('atcs.user_id', '=' , $id)
                          ->where('atcs.client_id', '=' , Auth::User()->client_id)
+                         ->where('term.is_active', 'y')
                          //->groupBy('courses.id')
                          ->get();
                          //->toSql();
@@ -1142,7 +1177,10 @@ class StudentController extends Controller
             ->leftJoin('adm_tran_program_student as ps','ps.user_id','users.id')
             ->leftJoin('adm_mst_university_program as up','up.university_program_id','ps.university_program_id')
             ->leftJoin('adm_mst_program as p','p.program_id','ps.program_id')
-            ->leftJoin('adm_trn_term as t','t.term_id','ps.term_id')
+            ->leftJoin('adm_trn_term as t',function($join){
+              $join->on('t.term_id','=','ps.term_id')
+                    ->where('t.is_active','y');
+              })
             ->where('users.id',$id)
             ->where('ps.is_active','y');  
             $user = $user->select('users.*','up.name as program_name','p.name as semester_name','as.name as account_name','conloc.nicename as country_name')
@@ -1165,13 +1203,13 @@ class StudentController extends Controller
         $this->data['route_security'] = route('student.security', $id);
         $this->data['is_student'] = true;
         $this->data['required_role'] = ($this->data['row']->user_type == 'op') ? true : false;
-        $this->data['profile_leftbar'] = view(view_admin.'.user.user_profile_leftbar', $this->data)->render();
+        $this->data['profile_leftbar'] = view(theme_admin.'.user.user_profile_leftbar', $this->data)->render();
 
         $this->data['program_details'] = route('student.program_details', $id);
 
         $this->data['id'] = $id;
 
-        return view(view_admin.'.user.course_details',$this->data);
+        return view(theme_admin.'.user.course_details',$this->data);
       
     }
 
@@ -1275,6 +1313,7 @@ class StudentController extends Controller
                          ->select('courses.id as courses_id','courses.title as course','term.term_id','term.term_name as term','program.university_program_id','program.name as program')
                          ->where('atcs.user_id', '=' , $id)
                          ->where('atcs.client_id', '=' , Auth::User()->client_id)
+                         ->where('term.is_active', 'y')
                          //->groupBy('courses.id')
                          ->get();
                          //->toSql();
@@ -1297,9 +1336,13 @@ class StudentController extends Controller
             ->leftJoin('adm_tran_program_student as ps','ps.user_id','users.id')
             ->leftJoin('adm_mst_university_program as up','up.university_program_id','ps.university_program_id')
             ->leftJoin('adm_mst_program as p','p.program_id','ps.program_id')
-            ->leftJoin('adm_trn_term as t','t.term_id','ps.term_id')
+            ->leftJoin('adm_trn_term as t',function($join){
+                $join->on('t.term_id','=','ps.term_id')
+                    ->where('t.is_active','y');
+              })
             ->where('users.id',$id)
             ->where('ps.is_active','y');  
+            
             $user = $user->select('users.*','up.name as program_name','p.name as semester_name','as.name as account_name','conloc.nicename as country_name')
                           ->first();
         $this->data['row'] = $user; 
@@ -1321,12 +1364,12 @@ class StudentController extends Controller
         $this->data['route_security'] = route('student.security', $id);
         $this->data['is_student'] = true;
         $this->data['required_role'] = ($this->data['row']->user_type == 'op') ? true : false;
-        $this->data['profile_leftbar'] = view(view_admin.'.user.user_profile_leftbar', $this->data)->render();
+        $this->data['profile_leftbar'] = view(theme_admin.'.user.user_profile_leftbar', $this->data)->render();
 
         $this->data['program_details'] = route('student.program_details', $id);
 
 
-        return view(view_admin.'.user.program_details',$this->data);
+        return view(theme_admin.'.user.program_details',$this->data);
       }
     }
 
@@ -1401,7 +1444,7 @@ class StudentController extends Controller
 
 
       
-      $formHtml = view(view_admin.'.user.program_details_form', $this->data)->render();
+      $formHtml = view(theme_admin.'.user.program_details_form', $this->data)->render();
       return \Response::json(['html'=>$formHtml, 'action'=>route('student.program_details_update',$id)]);
     }
   }
@@ -1415,7 +1458,8 @@ class StudentController extends Controller
     ->join('users as u','u.id','tps.user_id')
     ->leftJoin('adm_mst_program as p','p.program_id','tps.program_id')
     ->leftJoin('adm_trn_term as t','t.term_id','tps.term_id')
-    ->where('tps.is_active','y')  
+    ->where('tps.is_active','y')
+    ->where('t.is_active', 'y')
     ->select(
         'u.full_name AS student_name',
         'u.email AS email',
@@ -1649,7 +1693,10 @@ class StudentController extends Controller
             ->leftJoin('adm_tran_program_student as ps','ps.user_id','users.id')
             ->leftJoin('adm_mst_university_program as up','up.university_program_id','ps.university_program_id')
             ->leftJoin('adm_mst_program as p','p.program_id','ps.program_id')
-            ->leftJoin('adm_trn_term as t','t.term_id','ps.term_id')
+            ->leftJoin('adm_trn_term as t',function($join){
+                $join->on('t.term_id','=','ps.term_id')
+                    ->where('t.is_active','y');
+              })
             ->where('users.id',$id)
             ->where('ps.is_active','y');  
             $user = $user->select('users.*','up.name as program_name','p.name as semester_name','as.name as account_name','conloc.nicename as country_name','up.university_program_id','t.term_id','p.program_id')
@@ -1683,16 +1730,35 @@ class StudentController extends Controller
         $this->data['route_security'] = route('student.security', $id);
         $this->data['is_student'] = true;
         $this->data['required_role'] = ($this->data['row']->user_type == 'op') ? true : false;
-        $this->data['profile_leftbar'] = view(view_admin.'.user.user_profile_leftbar', $this->data)->render();
+        $this->data['profile_leftbar'] = view(theme_admin.'.user.user_profile_leftbar', $this->data)->render();
 
         $this->data['id'] = $id;
 
         $this->data['for_action_url'] = route('student.assign_student_courses', [$id,$program_student_id]);
 
         $this->data['program_details'] = route('student.program_details', $id);
-        return view(view_admin.'.user.assign_student_courses',$this->data);
+        return view(theme_admin.'.user.assign_student_courses',$this->data);
       
     }
+
+    public function export_criteria(Request $request)
+    {
+      $this->data['columns'] = [
+        'full_name' => 'Name',
+        'identification_number' => 'Student ID'
+      ];
+      $formHtml = view(theme_admin.'.user.export_criteria', $this->data)->render();
+			return \Response::json(['html'=>$formHtml, 'action'=>route('student.export')]);
+    }
+
+    public function export(Request $request)
+    {
+      dd($request->columns);
+      $client_id = Auth::User()->client_id;
+      $file_name="student_report_".time().".csv";
+      return Excel::download(new StudentReportExport($client_id, $request->columns), $file_name);
+    }
+
 
 
 

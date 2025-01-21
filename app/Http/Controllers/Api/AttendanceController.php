@@ -100,8 +100,7 @@ class AttendanceController extends BaseController
         if($request->file('face')) {
           $files = $request->file('face');
           //Call AI API to Sync with AI
-          $response = AiAttendanceModel::detectUserImageFromAI($files);
-          return $this->sendResponse($response,'', 'array');
+          $response = AiAttendanceModel::detectUserImageFromAI($classId,$files);
           $classStudents = RoutineModel::getClassStudents($classId);
           //dd($response);
           $classStudentsIds = $classStudents->pluck('user_id')->toArray();
@@ -114,12 +113,10 @@ class AttendanceController extends BaseController
               foreach($detectedUsers as $val){
                 $ins_dataset[] = array(
                   'class_id' => $classId,
-                  'box_area' => $val['box_area'],
-                  'conf_score' => $val['conf_score'],
-                  'ext_img_id' => $val['ext_img_id'],
-                  'is_present' => $val['present'],
-                  'recognized' => $val['recognized'],
-                  'unrecognized' => $val['unrecognized'],
+                  'ext_img_id' => $val['matched_face_ExternalImageId'],
+                  'is_present' => $val['attendance_status'],
+                  'recognized' => ($val['attendance_status']==true) ? $val['matched_registered_face_s3'] : '',
+                  'unrecognized' => ($val['attendance_status']==false) ? $val['detected_face_s3'] : '',
                   'client_id' => $client_id,
                   'created_by' => $userid
                 );
@@ -128,11 +125,10 @@ class AttendanceController extends BaseController
                 $insert = AIfaceAttendanceModel::insert($ins_dataset);
               }          
             }
-
             $recognizedStudents = AIfaceAttendanceModel::getClassRecognizedStudents($classId);
             $recognizedStudentsIds = $recognizedStudents->pluck('user_id')->toArray();
             $unrecognizedStudents = AIfaceAttendanceModel::getClassUnRecognizedStudents($classId, $recognizedStudentsIds);
-            AIfaceAttendanceModel::where('class_id',$classId)->delete();
+            //AIfaceAttendanceModel::where('class_id',$classId)->delete();
             $this->data['recognized'] = [];
             $this->data['unrecognized'] = [];
             foreach($recognizedStudents as $student)

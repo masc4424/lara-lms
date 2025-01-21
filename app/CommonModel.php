@@ -102,6 +102,7 @@ class CommonModel extends Model
 	public static function childAccountStructure($academic_struct_id=NULL)
 	{
 		$uniqueValues = [];
+		
 		if($academic_struct_id)
 		{
 			$child_id = DB::select('call parent_to_child_account_structure_by_id('.$academic_struct_id.')');
@@ -112,6 +113,7 @@ class CommonModel extends Model
 				$uniqueValues = array_unique($values2);
 			}
 		}
+
 
 		if(isset($uniqueValues[0]) && $uniqueValues[0]) {
 			return $uniqueValues;

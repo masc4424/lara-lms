@@ -4,7 +4,15 @@ $(function () {
     var counter = 1;
 
     var dt_static_table = '.datatables-static'
-    loadStaticDT(dt_static_table, config)
+
+    if (dt_static_table.length>0) {
+      var config = {
+        language: {
+          searchPlaceholder: "Search "+page.toLowerCase()+" here",
+        },
+      };
+      loadStaticDT(dt_static_table, config)
+    }
 
     initCkeditor('basic-default-message')
 

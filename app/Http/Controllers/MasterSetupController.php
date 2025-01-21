@@ -44,11 +44,82 @@ class MasterSetupController extends Controller
    */
 
   public function index(Request $request)
-  {//dd(Auth::user());
+  {
     if(!permissionCheck($this->permissions)){
       return redirect()->back()->withErrors(trans('flash.NoPermission'));
     }
     if ($request->ajax()) {
+      return $this->master_setup_data($request);
+    }
+    $headers = DB::table('master_setup_header')
+        ->where('is_active', 'y')
+        ->where('master_setup_group_code', 'examination')
+        ->orderBy('ordering', 'asc')
+        ->get();
+    $this->data['headers'] = [];
+    foreach($headers as $key => $header)
+    {
+      if(permissionCheck([$header->code,'All Permission'])) {
+        $this->data['headers'][] = $header;
+      }
+    }
+
+    $group_headers = DB::table('master_setup_header_group')->where('is_active','y')->orderBy('ordering','asc')->get();
+    $this->data['group_headers'] = [];
+    foreach($group_headers as $key1 => $group_header)
+    {
+        $this->data['group_headers'][] = $group_header;
+    }
+    $this->data['code'] = $request->has('code') ? $request->get('code') : $this->data['headers'][0]->code;
+    $this->data['group_code'] = $request->has('group_code') ? $request->get('group_code') : $this->data['group_headers'][0]->group_code;
+
+    return view(theme_admin.'.master_setup.index',$this->data);
+  }
+
+  public function group(Request $request, $group_code)
+  {
+    if(!permissionCheck($this->permissions)){
+      return redirect()->back()->withErrors(trans('flash.NoPermission'));
+    }
+    
+    if ($request->ajax()) {
+      return $this->master_setup_data($request);
+    }
+
+    $headers = DB::table('master_setup_header')
+        //->join('master_setup_header_group', 'master_setup_header.master_setup_group_code', '=', 'master_setup_header_group.group_code')
+        // ->where('master_setup_header.group_code', $group_code)
+        // ->where('master_setup_header.is_active', 'y')
+        // ->orderBy('master_setup_header.ordering', 'asc')
+        ->where('is_active', 'y')
+        ->where('master_setup_group_code', $group_code)
+        ->orderBy('ordering', 'asc')
+        ->get();
+
+    $this->data['headers'] = [];
+    foreach($headers as $key => $header)
+    {
+      if(permissionCheck([$header->code,'All Permission'])) {
+        $this->data['headers'][] = $header;
+      }
+    }
+
+    $group_headers = DB::table('master_setup_header_group')->where('is_active','y')->orderBy('ordering','asc')->get();
+    $this->data['group_headers'] = [];
+    foreach($group_headers as $key1 => $group_header)
+    {
+        $this->data['group_headers'][] = $group_header;
+    }
+
+    $this->data['code'] = $request->has('code') ? $request->get('code') : $this->data['headers'][0]->code;
+    $this->data['group_code'] = $request->has('group_code') ? $request->get('group_code') : $this->data['group_headers'][0]->group_code;
+
+    return view(theme_admin.'.master_setup.index',$this->data);
+  }
+
+  public function master_setup_data(Request $request)
+  {
+    // if ($request->ajax()) {
       $header_code = $request->header_code;
       $master_setup = DB::table('master_setup_header')->where('code',$header_code)->first();
       $model_name = $master_setup->model_name;
@@ -99,7 +170,6 @@ class MasterSetupController extends Controller
 
       /////////////////////////////// Start For CO PO Section ///////////////////////
       else if($header_code=='master_setup_po'){
-
         $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
 
         $results = DB::table('adm_mst_po AS ampo')
@@ -378,18 +448,7 @@ class MasterSetupController extends Controller
         })
         ->rawColumns(['name','action','academic_struct_name'])
         ->make(true);
-    } else {
-      $headers = DB::table('master_setup_header')->where('is_active','y')->orderBy('ordering','asc')->get();
-      $this->data['headers'] = [];
-      foreach($headers as $key => $header)
-      {
-        if(permissionCheck([$header->code,'All Permission'])) {
-          $this->data['headers'][] = $header;
-        }
-      }
-      $this->data['code'] = $request->has('code') ? $request->get('code') : $this->data['headers'][0]->code;
-      return view(view_admin.'.master_setup.index',$this->data);
-    }
+    //}
   }
   /**
    * Master Setup Create
@@ -451,7 +510,7 @@ class MasterSetupController extends Controller
         $this->data['semester_nature'] = SemesterNatureModel::where('client_id',Auth::User()->client_id)->where('is_active','y')->get();
       }
       $this->data['academic_structure'] = AcademicStructModel::get_acccount_structure();
-			$formHtml = view(view_admin.'.master_setup.form', $this->data)->render();
+			$formHtml = view(theme_admin.'.master_setup.form', $this->data)->render();
 			return \Response::json(['html'=>$formHtml, 'action'=>route('master_setup.create')]);
 		}
 	}
@@ -517,7 +576,7 @@ class MasterSetupController extends Controller
         $this->data['semester_nature'] = SemesterNatureModel::where('client_id',Auth::User()->client_id)->where('is_active','y')->get();
       }
       $this->data['academic_structure'] = AcademicStructModel::get_acccount_structure();
-			$formHtml = view(view_admin.'.master_setup.form', $this->data)->render();
+			$formHtml = view(theme_admin.'.master_setup.form', $this->data)->render();
 			return \Response::json(['html'=>$formHtml, 'action'=>route('master_setup.update', $id)]);
 		}
 	}
@@ -541,7 +600,7 @@ class MasterSetupController extends Controller
     $master_setup_details = app("App\\".$model_name)::where($primary_key,$id)->first();
     $this->data['master_setup'] = $master_setup;
     $this->data['master_setup_details'] = $master_setup_details;
-    return view(view_admin.'.master_setup.'.$master_setup->code, $this->data);
+    return view(theme_admin.'.master_setup.'.$master_setup->code, $this->data);
   }
 
   /**
@@ -691,7 +750,7 @@ class MasterSetupController extends Controller
       $this->data['name'] = $new_name;
       $this->data['po_order'] = $po_new_order;
       $this->data['academic_structure'] = AcademicStructModel::get_acccount_structure();
-      $formHtml = view(view_admin.'.master_setup.create_po_form', $this->data)->render();
+      $formHtml = view(theme_admin.'.master_setup.create_po_form', $this->data)->render();
       return \Response::json(['html'=>$formHtml, 'action'=>route('master_setup.create_po')]);
     }
   }
@@ -871,7 +930,7 @@ class MasterSetupController extends Controller
       $this->data['results'] = $results;
       $this->data['results_po_account'] = $results_po_account;
       $this->data['academic_structure'] = AcademicStructModel::get_acccount_structure();
-      $formHtml = view(view_admin.'.master_setup.edit_po_form', $this->data)->render();
+      $formHtml = view(theme_admin.'.master_setup.edit_po_form', $this->data)->render();
       return \Response::json(['html'=>$formHtml, 'action'=>route('master_setup.edit_po',$po_id)]);
     }
   }    

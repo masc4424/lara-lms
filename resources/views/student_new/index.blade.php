@@ -137,6 +137,23 @@ use Carbon\Carbon;
                 </thead>
                 <tbody class="table-border-bottom-0">
                   @if(isset($today_class) && count($today_class) > 0)
+                  @php
+                    // Sort the $today_class collection based on status in the desired order
+                    $today_class = collect($today_class)->sortBy(function ($class) {
+                        $current_time = str_replace(':', '', date("H:i:s"));
+                        $start_time = str_replace(':', '', $class->start_time);
+                        $end_time = str_replace(':', '', $class->end_time);
+
+                        if (($current_time > $start_time) && ($current_time < $end_time)) {
+                            return 1;
+                        } elseif ($current_time < $start_time) {
+                            return 2;
+                        } else {
+                            return 3;
+                        }
+                    })->values();
+                  @endphp
+                  
                   @foreach($today_class as $key=>$value)
                   <tr>
                     <td>
@@ -187,7 +204,12 @@ use Carbon\Carbon;
                       @if(($current_time > $end_time))
                         <span class="text-warning">{{ __('adminstaticword.NoMark') }}</span>
                       @else
-                        <span class="btn btn-primary waves-effect waves-light disabled">{{ __('adminstaticword.JoinNow') }}</span>
+                        @if($value->routine_type == 'on')
+                          <span class="btn btn-primary waves-effect waves-light disabled">{{ __('adminstaticword.JoinNow') }}</span>
+                        @else
+                          <span class="btn btn-secondary waves-effect waves-light disabled">{{ __('adminstaticword.JoinNow') }}</span>
+                        @endif   
+
                       @endif
                       </td>
                     @endif
@@ -244,14 +266,14 @@ use Carbon\Carbon;
   <div class="col-lg-4 col-md-4 col-sm-12 col-xs-12 mb-4">
     <h5 class="card-header mb-3">{{ __('adminstaticword.MyTasks') }} 
       @if(isset($upcoming_task) && count($upcoming_task) > 0)
-    ({{$upcoming_task_count}})
+      ({{$upcoming_task_count}})
 
-    @endif
+      @endif
 
-    @if(isset($upcoming_task) && count($upcoming_task) > 0)
-    <a href="{{ route('student.mytask.index') }}" class="float-end link-info">View all</a>
-    @endif
-  </h5>
+      @if(isset($upcoming_task) && count($upcoming_task) > 0)
+      <a href="{{ route('student.mytask.index') }}" class="float-end link-info">View all</a>
+      @endif
+    </h5>
 
     
 
@@ -331,129 +353,129 @@ use Carbon\Carbon;
 </div>
 
 @if(isset($upcoming_course) && count($upcoming_course)>0)
-<div class="mb-4">
-  <div class="card-header d-flex flex-wrap justify-content-between gap-3">
-    <div class="card-title mb-2 me-1">
-      <h5 class="mb-4 mt-3">{{ __('adminstaticword.My') }} {{ __('adminstaticword.Courses') }}</h5>
+  <div class="mb-4">
+    <div class="card-header d-flex flex-wrap justify-content-between gap-3">
+      <div class="card-title mb-2 me-1">
+        <h5 class="mb-4 mt-3">{{ __('adminstaticword.My') }} {{ __('adminstaticword.Courses') }}</h5>
+      </div>
     </div>
-  </div>
-  <div class="card-body">
-    <div class="row gy-4 mb-4">
-      @foreach($upcoming_course as $key=>$value)
-      <div class="col-sm-6 col-lg-3">
-        <div class="card h-100 shadow">
-          <div class="rounded-2 text-center mb-3 h-px-180 course-img-height">
-              <a href="{{route('student.course.content',$value->id)}}">
-                @if(!empty($value->preview_image)  && App\Helpers\ImageHelper::file_exists_check('course/'.$value->preview_image))
-                <img class="img-fluid h-100 rounded-top " src="{{AWS_PATH_SHOW}}/course/{{$value->preview_image}}" alt="{{$value->title}}"/>
-                @else
-               
-
-                {!! default_course_image('img-fluid h-100 rounded-top rounded-0') !!}
-
-                @endif
-              </a>
-          </div>
-          <div class="card-body p-3 pb-0 pt-2">
-            <a href="{{route('student.course.content',$value->id)}}" class="h6 mb-1" style="width: 100%;display: block; white-space: nowrap; text-overflow: ellipsis; overflow: hidden;">
-
-              {{ str_limit($value->title, 170, '...') }}
-
-
-            </a>
-            <p class="h6 fs-tiny mb-0">{{$value->course_code}}</p>
-
-            @php
-            $new_array = array();
-if(isset($value->instructors)) { 
-$new_array = explode(',',$value->instructors);
-}
-
-            @endphp
-
-
-              @if(count($new_array) > 1)
-              <div class="h-px-25">
-                <div class="dropdown h-25">
-                <small class="mb-1">By - {{ str_limit($new_array[0], 16, '..') }} </small>
-               
-                <small type="button" class="text-primary" 
-                                  id="dropdownLabelOne"
-                                  data-bs-toggle="dropdown"
-                                  aria-haspopup="true"
-                                  aria-expanded="false">
-                                  & {{ count($new_array)-1 }} More
-                                </small>
-                                <div  style="z-index: 10000;" class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdownLabelOne">
-                                @if (is_array($new_array) && count($new_array) > 0)
-                                  @foreach($new_array as $info)
-                                  <a class="dropdown-item" href="javascript:void(0)">
-                                    <i class="badge badge-dot bg-success me-1"></i>
-                                    <span class="align-middle">{{$info}}</span>
-                                  </a>
-                                  @endforeach
-                                @endif
-                                </div>
+    <div class="card-body">
+      <div class="row gy-4 mb-4">
+        @foreach($upcoming_course as $key=>$value)
+        <div class="col-sm-6 col-lg-3">
+          <div class="card h-100 shadow">
+            <div class="rounded-2 text-center mb-3 h-px-180 course-img-height">
+                <a href="{{route('student.course.content',$value->id)}}">
+                  @if(!empty($value->preview_image)  && App\Helpers\ImageHelper::file_exists_check('course/'.$value->preview_image))
+                  <img class="img-fluid h-100 rounded-top " src="{{AWS_PATH_SHOW}}/course/{{$value->preview_image}}" alt="{{$value->title}}"/>
+                  @else
                 
+
+                  {!! default_course_image('img-fluid h-100 rounded-top rounded-0') !!}
+
+                  @endif
+                </a>
+            </div>
+            <div class="card-body p-3 pb-0 pt-2">
+              <a href="{{route('student.course.content',$value->id)}}" class="h6 mb-1" style="width: 100%;display: block; white-space: nowrap; text-overflow: ellipsis; overflow: hidden;">
+
+                {{ str_limit($value->title, 170, '...') }}
+
+
+              </a>
+              <p class="h6 fs-tiny mb-0">{{$value->course_code}}</p>
+
+              @php
+              $new_array = array();
+    if(isset($value->instructors)) { 
+    $new_array = explode(',',$value->instructors);
+    }
+
+              @endphp
+
+
+                @if(count($new_array) > 1)
+                <div class="h-px-25">
+                  <div class="dropdown h-25">
+                  <small class="mb-1">By - {{ str_limit($new_array[0], 16, '..') }} </small>
+                
+                  <small type="button" class="text-primary" 
+                                    id="dropdownLabelOne"
+                                    data-bs-toggle="dropdown"
+                                    aria-haspopup="true"
+                                    aria-expanded="false">
+                                    & {{ count($new_array)-1 }} More
+                                  </small>
+                                  <div  style="z-index: 10000;" class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdownLabelOne">
+                                  @if (is_array($new_array) && count($new_array) > 0)
+                                    @foreach($new_array as $info)
+                                    <a class="dropdown-item" href="javascript:void(0)">
+                                      <i class="badge badge-dot bg-success me-1"></i>
+                                      <span class="align-middle">{{$info}}</span>
+                                    </a>
+                                    @endforeach
+                                  @endif
+                                  </div>
+                  
+                  </div>
                 </div>
+                @elseif(count($new_array) == 1)
+                <div class="h-px-25"><small class="mb-1">By - {{ str_limit($new_array[0], 15, '...') }} </small></div>
+                @else
+                <div class="h-px-25 course-height-user-name"><small class="mb-1"></small></div>
+                @endif
+
+
+              <div class="container-progress-bar mb-3 mt-3"> 
+
+              @php
+              $per = round($value->total_red_performance_percentage);
+              if($per == 0)
+              {
+                $progress_bar_class = '';
+              }
+              elseif(($per >= 1) && ($per <= 30))
+              {
+                $progress_bar_class = 'progress-bar  bg-danger';
+              }
+              elseif(($per >= 31) && ($per <= 50))
+              {
+                $progress_bar_class = 'progress-bar  bg-warning';
+              }
+              elseif(($per >= 51) && ($per <= 75))
+              {
+                $progress_bar_class = 'progress-bar  bg-info';
+              }
+              elseif(($per > 75))
+              {
+                $progress_bar_class = 'progress-bar  bg-success';
+              }
+              else
+              {
+                $progress_bar_class = 'progress-bar';
+              }
+              @endphp
+              <p class="mb-1 float-end">{{round($value->total_red_performance_percentage)}}% </p>
+              <div class="clearfix"></div>
+              <div class="progress mb-1" style="height: 8px">
+                <div style="width: {{$per}}%;" 
+                  class="{{$progress_bar_class}} w-{{$per}}"
+                  role="progressbar"
+                  aria-valuenow="25"
+                  aria-valuemin="0"
+                  aria-valuemax="100"></div>
               </div>
-              @elseif(count($new_array) == 1)
-              <div class="h-px-25"><small class="mb-1">By - {{ str_limit($new_array[0], 15, '...') }} </small></div>
-              @else
-              <div class="h-px-25 course-height-user-name"><small class="mb-1"></small></div>
-              @endif
 
-
-            <div class="container-progress-bar mb-3 mt-3"> 
-
-            @php
-            $per = round($value->total_red_performance_percentage);
-            if($per == 0)
-            {
-              $progress_bar_class = '';
-            }
-            elseif(($per >= 1) && ($per <= 30))
-            {
-              $progress_bar_class = 'progress-bar  bg-danger';
-            }
-            elseif(($per >= 31) && ($per <= 50))
-            {
-              $progress_bar_class = 'progress-bar  bg-warning';
-            }
-            elseif(($per >= 51) && ($per <= 75))
-            {
-              $progress_bar_class = 'progress-bar  bg-info';
-            }
-            elseif(($per > 75))
-            {
-              $progress_bar_class = 'progress-bar  bg-success';
-            }
-            else
-            {
-              $progress_bar_class = 'progress-bar';
-            }
-            @endphp
-            <p class="mb-1 float-end">{{round($value->total_red_performance_percentage)}}% </p>
-            <div class="clearfix"></div>
-            <div class="progress mb-1" style="height: 8px">
-              <div style="width: {{$per}}%;" 
-                class="{{$progress_bar_class}} w-{{$per}}"
-                role="progressbar"
-                aria-valuenow="25"
-                aria-valuemin="0"
-                aria-valuemax="100"></div>
             </div>
 
-          </div>
 
-
+            </div>
           </div>
         </div>
+        @endforeach
       </div>
-      @endforeach
     </div>
   </div>
-</div>
 @endif
 
 @endsection

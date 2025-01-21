@@ -20,7 +20,7 @@
       <select class="form-select select2 select2-hidden-accessible" data-allow-clear="true" name="courses_id[]" multiple >
       <option  disabled="none" value="">Select Course</option>
       @foreach($course_list as $key=>$value)
-      <option value="{{$value->id}}"> {{$value->title}} </option>
+      <option value="{{$value->mst_courses_id}}"> {{$value->title}} </option>
       @endforeach
     </div>
   </div>

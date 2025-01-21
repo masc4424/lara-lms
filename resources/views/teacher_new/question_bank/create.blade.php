@@ -154,8 +154,8 @@ $paragraph_contain_id = isset($contain_info) ? $contain_info->paragraph_contain_
             {!!$course_question_difficulty_html!!}
           </div>
           <div class="col-12 d-flex justify-content-between">
-            <button class="btn btn-label-secondary btn-prev waves-effect" type="button">
-              <i class="ti ti-arrow-left me-sm-1 me-0"></i>
+            <button class="btn btn-primary btn-prev waves-effect" type="button">
+              <i class="ti ti-arrow-left me-sm-1 me-btn-primary0"></i>
               <span class="align-middle d-sm-inline-block d-none">Previous</span>
             </button>
             <button class="btn btn-primary btn-next waves-effect waves-light" type="button">
@@ -170,7 +170,7 @@ $paragraph_contain_id = isset($contain_info) ? $contain_info->paragraph_contain_
         <div class="row g-3">
           <div id="question_body"></div>
           <div class="col-12 d-flex justify-content-between">
-            <button class="btn btn-label-secondary btn-prev waves-effect" type="button">
+            <button class="btn btn-primary btn-prev waves-effect" type="button">
               <i class="ti ti-arrow-left me-sm-1 me-0"></i>
               <span class="align-middle d-sm-inline-block d-none">Previous</span>
             </button>

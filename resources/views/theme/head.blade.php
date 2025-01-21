@@ -41,7 +41,7 @@ $rtl = array('ar','he','ur', 'arc', 'az', 'dv', 'ku', 'fa'); //make a list of rt
 <link rel="stylesheet" href="{{url('admin/bower_components/font-awesome/css/font-awesome.min.css')}}"><!-- fontawesome css -->
 <link rel="stylesheet" href="{{ url('css/select2.min.css') }}"> <!-- select2 css -->
 <link rel="stylesheet" type="text/css" href="{{ url('css/protip.css') }}" /> <!-- protip css -->
-<link rel="stylesheet" href="{{ asset('css/custom-style.css?v=1.2') }}"/>
+<link rel="stylesheet" href="{{ asset('css/custom-style.css?v='.RELEASE_VERSION) }}"/>
 <link rel="stylesheet" href="{{ asset('css/venom-button.min.css') }}" />
 <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/toastr/toastr.css")}}' />
 

@@ -19,6 +19,8 @@ use App\RoutineModel;
 use App\ProgramModel;
 use App\Terms;
 use App\User;
+use App\UniversityProgramModel;
+use App\CommonModel;
 
 class ReportsContoller extends Controller
 {
@@ -445,11 +447,21 @@ class ReportsContoller extends Controller
             $class_taken_query = "SELECT COUNT(DISTINCT(sa.routine_id)) as total_class_taken 
                                     FROM `adm_trn_student_attendence` sa
                                     INNER JOIN `adm_tran_routine` r ON r.routine_id = sa.routine_id
+
+                                    LEFT JOIN `adm_tran_routine_header` AS trh
+                                    ON
+                                        trh.routine_header_id = r.routine_header_id
+                                    LEFT JOIN `adm_tran_routine_header_section` AS trhs
+                                    ON
+                                        trhs.routine_header_id = trh.routine_header_id
+
+
+
                                     WHERE 
                                         sa.teacher_id = ".Auth::User()->id." AND r.course_id = ".$request->course_id;
             if($request->section_id)
             {
-                $class_taken_query .= " AND r.section_id = ".$request->section_id;
+                $class_taken_query .= " AND trhs.section_id = ".$request->section_id;
             }
 
             $class_taken = DB::select($class_taken_query);
@@ -467,6 +479,14 @@ class ReportsContoller extends Controller
                         INNER JOIN adm_tran_routine r ON
                             r.routine_id = sa.routine_id
 
+
+                        LEFT JOIN `adm_tran_routine_header` AS trh
+                                    ON
+                                        trh.routine_header_id = r.routine_header_id
+                                    LEFT JOIN `adm_tran_routine_header_section` AS trhs
+                                    ON
+                                        trhs.routine_header_id = trh.routine_header_id
+
                         INNER JOIN users u ON
                                     u.id = sa.student_id and u.user_type = 's'
                         WHERE
@@ -474,7 +494,7 @@ class ReportsContoller extends Controller
 
                     if($request->section_id)
                     {
-                        $low_attendance_query .= " AND r.section_id = ".$request->section_id;
+                        $low_attendance_query .= " AND trhs.section_id = ".$request->section_id;
                     }
 
                     $low_attendance_query .= " GROUP BY sa.student_id HAVING total < 75) as t1 INNER JOIN adm_tran_program_student ps ON
@@ -504,12 +524,23 @@ class ReportsContoller extends Controller
                                     adm_trn_student_attendence sa
                                 INNER JOIN adm_tran_routine r ON
                                     r.routine_id = sa.routine_id
+
+
+                                    LEFT JOIN `adm_tran_routine_header` AS trh
+ON
+    trh.routine_header_id = r.routine_header_id
+LEFT JOIN `adm_tran_routine_header_section` AS trhs
+ON
+    trhs.routine_header_id = trh.routine_header_id
+ 
+
+
                                 INNER JOIN users u ON
                                     u.id = sa.student_id and u.user_type = 's'
                                 WHERE
                                     sa.teacher_id = ".Auth::User()->id." AND r.course_id = ".$request->course_id;
             if($request->section_id) {
-                $report_query   .=  " AND r.section_id = ".$request->section_id;
+                $report_query   .=  " AND trhs.section_id = ".$request->section_id;
             }
 
             $report_query .= " GROUP BY
@@ -1763,74 +1794,146 @@ class ReportsContoller extends Controller
 
   /*Course Report*/
 
-  public function todays_course(Request $request)
-  {
-    $this->data['title'] = "Today's Classes";
+//   public function todays_course(Request $request)
+//   {
+//     $this->data['title'] = "Today's Classes";
 
 
 
-   $costom_condition = '';
+//    $costom_condition = '';
 
-    if($request->input('program_id'))
-    {
-        $costom_condition .= ' AND c.program_id='.$request->input('program_id');
+//     if($request->input('program_id'))
+//     {
+//         $costom_condition .= ' AND c.program_id='.$request->input('program_id');
 
-    }
+//     }
 
-    if($request->input('course_id'))
-    {
+//     if($request->input('course_id'))
+//     {
 
-        $costom_condition .= ' AND c.id='.$request->input('course_id');
+//         $costom_condition .= ' AND c.id='.$request->input('course_id');
 
-    }
+//     }
 
-    if($request->input('term_id'))
-    {
+//     if($request->input('term_id'))
+//     {
 
-        $costom_condition .= ' AND c.term_id = '.$request->input('term_id');
+//         $costom_condition .= ' AND c.term_id = '.$request->input('term_id');
 
-    }
+//     }
 
 
 
-    $this->data['running_exam_list'] = DB::Select("SELECT
-    c.id,
-    se.section_id,
-    r.routine_id,
-    r.date,
-    r.start_time,
-    r.end_time,
-    r.routine_type,
-    r.location,
-    c.title,
-    u.fname,
-    u.mname,
-    u.lname,
-    se.name AS section
-FROM
-    `adm_tran_routine` AS r
-JOIN courses AS c
-ON
-    c.id = r.course_id
-JOIN adm_trn_course_user as cu on cu.course_id = c.id and cu.user_id = ".Auth::User()->id."    
-JOIN users AS u 
-ON
-    u.id = r.user_id and u.user_type = 's'
-JOIN adm_mst_section AS se
-ON
-    se.section_id = r.section_id
-WHERE r.date = CURDATE() ".$costom_condition." AND r.client_id =".Auth::User()->client_id);
+//     $this->data['running_exam_list'] = DB::Select("SELECT
+//     c.id,
+//     se.section_id,
+//     r.routine_id,
+//     r.date,
+//     r.start_time,
+//     r.end_time,
+//     r.routine_type,
+//     r.location,
+//     c.title,
+//     u.fname,
+//     u.mname,
+//     u.lname,
+//     se.name AS section
+// FROM
+//     `adm_tran_routine` AS r
+// JOIN courses AS c
+// ON
+//     c.id = r.course_id
+// JOIN adm_trn_course_user as cu on cu.course_id = c.id and cu.user_id = ".Auth::User()->id."    
+// JOIN users AS u 
+// ON
+//     u.id = r.user_id and u.user_type = 's'
+
+
+// LEFT JOIN `adm_tran_routine_header` AS trh
+// ON
+//     trh.routine_header_id = r.routine_header_id
+// LEFT JOIN `adm_tran_routine_header_section` AS trhs
+// ON
+//     trhs.routine_header_id = trh.routine_header_id
+ 
+
+
+    
+// JOIN adm_mst_section AS se
+// ON
+//     se.section_id = trhs.section_id
+// WHERE r.date = CURDATE() ".$costom_condition." AND r.client_id =".Auth::User()->client_id);
 
 
 
 
   
+//     $this->data['program_list'] = ProgramModel::getClientProgram();
+//     $this->data['course_list'] = Course::getTeacherCourses();
+//     $this->data['term_list'] = Terms::getClientTerms();
+
+//     return view(view_teacher.'.reports.todays_course', $this->data);
+//   }
+
+public function todays_course(Request $request)
+{
+    $this->data['title'] = "Today's Classes";
+
+    $request->validate([
+        // 'program_id' => 'nullable|integer',
+        'course_id' => 'nullable|integer',
+        'term_id' => 'nullable|integer',
+    ]);
+
+    $costom_condition = '';
+
+    // if ($request->filled('program_id')) {
+    //     $costom_condition .= ' AND c.program_id = ' . intval($request->input('program_id'));
+    // }
+
+    if ($request->filled('course_id')) {
+        $costom_condition .= ' AND c.id = ' . intval($request->input('course_id'));
+    }
+
+    if ($request->filled('term_id')) {
+        $costom_condition .= ' AND c.term_id = ' . intval($request->input('term_id'));
+    }
+
+    $this->data['running_exam_list'] = DB::select("
+        SELECT
+            c.id,
+            se.section_id,
+            r.routine_id,
+            DATE(r.date) AS date,
+            r.start_time,
+            r.end_time,
+            r.routine_type,
+            r.location,
+            c.title,
+            u.fname,
+            u.mname,
+            u.lname,
+            se.name AS section
+        FROM
+            `adm_tran_routine` AS r
+            JOIN courses AS c ON c.id = r.course_id
+            JOIN adm_trn_course_user AS cu ON cu.course_id = c.id AND cu.user_id = " . Auth::user()->id . "
+            JOIN users AS u ON u.id = r.user_id
+            LEFT JOIN `adm_tran_routine_header` AS trh ON trh.routine_header_id = r.routine_header_id
+            LEFT JOIN `adm_tran_routine_header_section` AS trhs ON trhs.routine_header_id = trh.routine_header_id
+            JOIN adm_mst_section AS se ON se.section_id = trhs.section_id
+            WHERE r.date = CURDATE() 
+            $costom_condition
+            AND r.client_id = " . Auth::user()->client_id
+    );
+
     $this->data['program_list'] = ProgramModel::getClientProgram();
-    $this->data['course_list'] = Course::getClientCourseByProgramTermUser();
+    $this->data['course_list'] = Course::getTeacherCourses();
     $this->data['term_list'] = Terms::getClientTerms();
 
     return view(view_teacher.'.reports.todays_course', $this->data);
-  }
+}
+
 
 
   public function student_course(Request $request)
@@ -2192,5 +2295,22 @@ WHERE
     $this->data['title'] = 'Running Exam Attendance';
     return view(view_teacher.'.reports.running_exam', $this->data);
   }
+
+    public function class_allotment_report(Request $request)
+    {
+        // $ChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+        // $ParentAccount = CommonModel::parentAccountStructure(Auth::User()->last_login_auth_struct);
+        $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+
+        $this->data['title'] = "Class Allotment";
+        $this->data['term_id'] = isset($request->term_id) ? $request->term_id : NULL;
+        $this->data['course_id'] = isset($request->course_id) ? $request->course_id : NULL;
+        $this->data['section_id'] = isset($request->section_id) ? $request->section_id : NULL;
+        $this->data['university_programs'] = UniversityProgramModel::getClientProgram($parentChildAccount);
+        $this->data['programs'] = ProgramModel::getClientProgram();
+        $this->data['terms'] = Terms::getUserTerms(Auth::User()->user_type);
+
+        return view(view_teacher.'.reports.class_allotment', $this->data);
+    }
 
 }

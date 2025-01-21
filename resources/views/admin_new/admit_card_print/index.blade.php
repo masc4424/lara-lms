@@ -37,7 +37,6 @@
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
       <h5 class="card-header">{{ __('adminstaticword.Print') }} {{ __('adminstaticword.Admit') }} {{__('adminstaticword.Card') }}</h5>
       <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-2">
-        @if(!permissionCheck(['exam.schedule.create','All Permission']))
     {{--    <a href="" class="btn btn-primary waves-effect waves-light form-open" 
           data-bs-toggle="popover"
           data-bs-placement="bottom"
@@ -45,7 +44,6 @@
           data-action="" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.Venue') }} {{ __('adminstaticword.Foil') }}">
           <i class="ti ti-plus me-1"></i>{{ __('adminstaticword.New') }} {{ __('adminstaticword.Venue') }} {{ __('adminstaticword.Foil') }}
         </a> --}}
-        @endif
       </div>
     </div>
   </div>

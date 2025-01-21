@@ -83,6 +83,20 @@ class ReportsContoller extends Controller
 
         }
 
+        if($request->input('status')) {
+            switch($request->input('status')) {
+                case '1': // Running
+                    $costom_condition .= " AND NOW() BETWEEN c.start_time AND c.end_at ";
+                    break;
+                case '2': // Upcoming
+                    $costom_condition .= " AND now() <= c.start_time ";
+                    break;
+                case '3': // Completed
+                    $costom_condition .= " AND now() >= c.end_at ";
+                    break;
+            }
+        }
+
 
 
         $this->data['running_exam_list'] = DB::Select("
@@ -167,6 +181,16 @@ class ReportsContoller extends Controller
             try {
                 $programs = UniversityProgramModel::getClientProgram();
 
+                if($request->academic_struct_id)
+                {
+                    $programs = $programs->where('academic_struct_id',$request->academic_struct_id);
+                }
+
+                if($request->university_program_id)
+                {
+                    $programs = $programs->where('university_program_id',$request->university_program_id);
+                }
+
                 return DataTables::of($programs)
                     ->addIndexColumn()
                     ->addColumn('name', function($row) {
@@ -235,7 +259,7 @@ class ReportsContoller extends Controller
 
     public function student_activity_attandance(Request $request)
     {
-
+        
 
         $this->data['term_id'] = isset($request->term_id) ? $request->term_id : NULL;
         $this->data['program_id'] = isset($request->program_id) ? $request->program_id : NULL;
@@ -256,10 +280,24 @@ class ReportsContoller extends Controller
             $class_taken_query = "SELECT COUNT(DISTINCT(sa.routine_id)) as total_class_taken 
                                     FROM `adm_trn_student_attendence` sa
                                     INNER JOIN `adm_tran_routine` r ON r.routine_id = sa.routine_id
+
+
+
+
+                                    LEFT JOIN `adm_tran_routine_header` AS trh
+                                    ON
+                                        trh.routine_header_id = r.routine_header_id
+                                    LEFT JOIN `adm_tran_routine_header_section` AS trhs
+                                    ON
+                                        trhs.routine_header_id = trh.routine_header_id
+
+
+
+
                                     WHERE r.course_id = ".$request->course_id;
             if($request->section_id)
             {
-                $class_taken_query .= " AND r.section_id = ".$request->section_id;
+                $class_taken_query .= " AND trhs.section_id = ".$request->section_id;
             }
 
             $class_taken = DB::select($class_taken_query);
@@ -278,6 +316,18 @@ class ReportsContoller extends Controller
                         INNER JOIN adm_tran_routine r ON
                             r.routine_id = sa.routine_id
 
+
+
+                        LEFT JOIN `adm_tran_routine_header` AS trh
+                        ON
+                            trh.routine_header_id = r.routine_header_id
+                        LEFT JOIN `adm_tran_routine_header_section` AS trhs
+                        ON
+                            trhs.routine_header_id = trh.routine_header_id
+
+
+
+
                         INNER JOIN users u ON
                             u.id = sa.student_id and u.user_type = 's'
                         WHERE
@@ -285,7 +335,7 @@ class ReportsContoller extends Controller
 
                     if($request->section_id)
                     {
-                        $low_attendance_query .= " AND r.section_id = ".$request->section_id;
+                        $low_attendance_query .= " AND trhs.section_id = ".$request->section_id;
                     }
 
                     //$low_attendance_query .= " GROUP BY sa.student_id HAVING total < 75) as t1";
@@ -317,14 +367,27 @@ class ReportsContoller extends Controller
                                     adm_trn_student_attendence sa
                                 INNER JOIN adm_tran_routine r ON
                                     r.routine_id = sa.routine_id
+
+
+
+
+                                LEFT JOIN `adm_tran_routine_header` AS trh
+                                ON
+                                    trh.routine_header_id = r.routine_header_id
+                                LEFT JOIN `adm_tran_routine_header_section` AS trhs
+                                ON
+                                    trhs.routine_header_id = trh.routine_header_id
+
+
+
                                 INNER JOIN adm_mst_section s ON
-                                    s.section_id = r.section_id
+                                    s.section_id = trhs.section_id
                                 INNER JOIN users u ON
                                     u.id = sa.student_id and u.user_type = 's'
                                 WHERE
                                    r.course_id = ".$request->course_id;
             if($request->section_id) {
-                $report_query   .=  " AND r.section_id = ".$request->section_id;
+                $report_query   .=  " AND trhs.section_id = ".$request->section_id;
             }
 
             $report_query .= " GROUP BY
@@ -363,10 +426,22 @@ class ReportsContoller extends Controller
             $class_taken_query = "SELECT COUNT(DISTINCT(sa.routine_id)) as total_class_taken 
                                     FROM `adm_trn_student_attendence` sa
                                     INNER JOIN `adm_tran_routine` r ON r.routine_id = sa.routine_id
+
+
+                                    LEFT JOIN `adm_tran_routine_header` AS trh
+                                    ON
+                                        trh.routine_header_id = r.routine_header_id
+                                    LEFT JOIN `adm_tran_routine_header_section` AS trhs
+                                    ON
+                                        trhs.routine_header_id = trh.routine_header_id
+
+
+
+
                                     WHERE r.course_id = ".$request->course_id;
             if($request->section_id)
             {
-                $class_taken_query .= " AND r.section_id = ".$request->section_id;
+                $class_taken_query .= " AND trhs.section_id = ".$request->section_id;
             }
 
             $class_taken = DB::select($class_taken_query);
@@ -383,12 +458,24 @@ class ReportsContoller extends Controller
                             adm_trn_student_attendence sa
                         INNER JOIN adm_tran_routine r ON
                             r.routine_id = sa.routine_id
+
+
+
+                        LEFT JOIN `adm_tran_routine_header` AS trh
+                        ON
+                            trh.routine_header_id = r.routine_header_id
+                        LEFT JOIN `adm_tran_routine_header_section` AS trhs
+                        ON
+                            trhs.routine_header_id = trh.routine_header_id
+
+
+
                         WHERE
                             r.course_id = ".$request->course_id;
 
                     if($request->section_id)
                     {
-                        $low_attendance_query .= " AND r.section_id = ".$request->section_id;
+                        $low_attendance_query .= " AND trhs.section_id = ".$request->section_id;
                     }
 
                     $low_attendance_query .= " GROUP BY sa.student_id HAVING total < 75) as t1";
@@ -439,12 +526,23 @@ class ReportsContoller extends Controller
                 ,c.course_code
                 ,c.id   
                 ,r.date
-                ,r.section_id 
+                ,trhs.section_id 
                 ,se.name as section_name
                 FROM
                 `adm_tran_routine` as r
                 JOIN courses as c on c.id=r.course_id
-                JOIN adm_mst_section as se on se.section_id = r.section_id    
+
+
+                LEFT JOIN `adm_tran_routine_header` AS trh
+ON
+    trh.routine_header_id = r.routine_header_id
+LEFT JOIN `adm_tran_routine_header_section` AS trhs
+ON
+    trhs.routine_header_id = trh.routine_header_id
+
+
+
+                JOIN adm_mst_section as se on se.section_id = trhs.section_id    
                 WHERE
                 NOW() >= r.`date` and c.term_id=".$request->term_id." and r.user_id=".$request->teacher_id."
 
@@ -458,6 +556,17 @@ class ReportsContoller extends Controller
                 FROM
                 `adm_tran_routine` as r
                 JOIN courses as c on c.id=r.course_id
+
+
+LEFT JOIN `adm_tran_routine_header` AS trh
+ON
+    trh.routine_header_id = r.routine_header_id
+LEFT JOIN `adm_tran_routine_header_section` AS trhs
+ON
+    trhs.routine_header_id = trh.routine_header_id
+
+
+
                 JOIN adm_trn_student_attendence as sa on sa.routine_id = r.routine_id
 
                 WHERE
@@ -1045,7 +1154,7 @@ class ReportsContoller extends Controller
   public function completed_exam(Request $request)
   {
 
-    $this->data['title'] = "completed Exam";
+    $this->data['title'] = "Completed Exam";
     $this->data['term_id'] = isset($request->term_id) ? $request->term_id : NULL;
     $this->data['program_id'] = isset($request->program_id) ? $request->program_id : NULL;
     $this->data['course_id'] = isset($request->course_id) ? $request->course_id : NULL;
@@ -1913,7 +2022,23 @@ class ReportsContoller extends Controller
 
 
 
-    $this->data['running_exam_list'] = DB::Select("SELECT c.id,se.section_id ,r.routine_id, r.date ,r.start_time,r.end_time ,r.routine_type ,r.location ,c.title ,u.fname ,u.mname ,u.lname ,se.name as section FROM `adm_tran_routine` as r JOIN courses as c on c.id = r.course_id JOIN users as u on u.id = r.user_id JOIN adm_mst_section as se on se.section_id = r.section_id WHERE r.date = CURDATE() ".$costom_condition." AND r.client_id =".Auth::User()->client_id);
+    $this->data['running_exam_list'] = DB::Select("SELECT c.id,se.section_id ,r.routine_id, r.date ,r.start_time,r.end_time ,r.routine_type ,r.location ,c.title ,u.fname ,u.mname ,u.lname ,se.name as section 
+        FROM `adm_tran_routine` as r 
+        JOIN courses as c on c.id = r.course_id 
+        JOIN users as u on u.id = r.user_id 
+
+
+        LEFT JOIN `adm_tran_routine_header` AS trh
+ON
+    trh.routine_header_id = r.routine_header_id
+LEFT JOIN `adm_tran_routine_header_section` AS trhs
+ON
+    trhs.routine_header_id = trh.routine_header_id
+
+
+
+        JOIN adm_mst_section as se on se.section_id = trhs.section_id 
+        WHERE r.date = CURDATE() ".$costom_condition." AND r.client_id =".Auth::User()->client_id);
 
 
 
@@ -2129,7 +2254,20 @@ class ReportsContoller extends Controller
     FROM `adm_trn_student_attendence` as sa 
     JOIN adm_tran_routine as r on r.routine_id = sa.routine_id 
     JOIN courses as c on c.id = r.course_id -- and c.program_id = r.program_id 
-    JOIN adm_mst_section as se on se.section_id = r.section_id 
+
+
+
+    LEFT JOIN `adm_tran_routine_header` AS trh
+ON
+    trh.routine_header_id = r.routine_header_id
+LEFT JOIN `adm_tran_routine_header_section` AS trhs
+ON
+    trhs.routine_header_id = trh.routine_header_id
+    
+
+
+
+    JOIN adm_mst_section as se on se.section_id = trhs.section_id 
     JOIN adm_mst_program as p on p.program_id = c.program_id 
     WHERE sa.client_id = ".Auth::User()->client_id." " .$costom_condition. " GROUP BY c.id,c.program_id,se.section_id");
 
@@ -2150,7 +2288,16 @@ class ReportsContoller extends Controller
   {
 
     $this->data['per_info'] =$per_info= Course::find($course_id);
-    $this->data['title'] = "Day to Day Attendence of ".$per_info->title;
+
+    if(isset($per_info->title))
+    {
+       $this->data['title'] = "Day to Day Attendence of ".$per_info->title; 
+    }
+    else
+    {
+        $this->data['title'] = "";
+    }
+    
 
 
 
@@ -2191,7 +2338,18 @@ class ReportsContoller extends Controller
         FROM `adm_trn_student_attendence` as sa 
         JOIN adm_tran_routine as r on r.routine_id = sa.routine_id 
         JOIN courses as c on c.id = r.course_id -- and c.program_id = r.program_id 
-        JOIN adm_mst_section as se on se.section_id = r.section_id 
+
+
+        LEFT JOIN `adm_tran_routine_header` AS trh
+ON
+    trh.routine_header_id = r.routine_header_id
+LEFT JOIN `adm_tran_routine_header_section` AS trhs
+ON
+    trhs.routine_header_id = trh.routine_header_id    
+
+
+
+        JOIN adm_mst_section as se on se.section_id = trhs.section_id 
         JOIN adm_mst_program as p on p.program_id = c.program_id 
         WHERE sa.client_id = ".Auth::User()->client_id." ". $costom_condition." and c.id=".$course_id." GROUP BY c.id,c.program_id,se.section_id,r.routine_id;");
 
@@ -2272,9 +2430,22 @@ class ReportsContoller extends Controller
         JOIN courses AS c
         ON
             c.id = r.course_id
+
+
+LEFT JOIN `adm_tran_routine_header` AS trh
+ON
+    trh.routine_header_id = r.routine_header_id
+LEFT JOIN `adm_tran_routine_header_section` AS trhs
+ON
+    trhs.routine_header_id = trh.routine_header_id
+    
+
+
+
+
         JOIN adm_tran_course_student AS cs
         ON
-            cs.course_id = c.id and cs.section_id = r.section_id
+            cs.course_id = c.id and cs.section_id = trhs.section_id
         JOIN users AS u
         ON
             u.id = cs.user_id and u.user_type = 's'
@@ -2377,6 +2548,14 @@ class ReportsContoller extends Controller
                 ->where('upc.university_program_id', $id)
                 ->groupBy('u.id')
                 ->select('u.*');
+
+                if ($request->has('search') && $request->get('search')['value']) {
+                    $searchValue = $request->get('search')['value'];
+                    $users->where(function($query) use ($searchValue) {
+                        $query->where('u.full_name', 'like', "%{$searchValue}%")
+                            ->orWhere('u.email', 'like', "%{$searchValue}%");
+                    });
+                }
           
                 if($request->mobile_no)
                 {
@@ -2461,6 +2640,15 @@ class ReportsContoller extends Controller
               ->where('adm_tran_program_student.university_program_id',$id)
               ->where('adm_tran_program_student.is_active','y')
               ->select('users.*','p.name as program_name','adm_tran_program_student.program_student_id');
+
+              if ($request->has('search') && $request->get('search')['value']) {
+                    $searchValue = $request->get('search')['value'];
+                    $users->where(function($query) use ($searchValue) {
+                        $query->where('users.full_name', 'like', "%{$searchValue}%")
+                            ->orWhere('users.email', 'like', "%{$searchValue}%")
+                            ->orWhere('p.name', 'like', "%{$searchValue}%");
+                    });
+                }
 
                 if($request->mobile_no)
                 {

@@ -38,6 +38,7 @@ use App\LibraryIntegrateQuestionModel;
 use App\LibraryModel;
 use App\ExaminationNameModel;
 use App\QuestionCategoriesModel;
+use App\MstCourse;
 
 use App\Terms;
 
@@ -106,7 +107,7 @@ class QuestionController extends Controller
         
           if($request->course_id)
           {
-            $questions =$questions->where('tqt.courses_id',$request->course_id);
+            $questions =$questions->where('c.mst_courses_id',$request->course_id);
           }
           /*question label checking*/
           if($request->input('label0'))
@@ -223,7 +224,10 @@ class QuestionController extends Controller
         
         $this->data['term_list'] = Terms::getClientTerms();
 
-        $this->data['courses'] = Course::getClientCourse();
+        //$this->data['courses'] = Course::getClientCourse();
+
+        $this->data['courses'] = MstCourse::getClientCourse();
+        // dd($this->data['courses']);
 
         $this->data['exam_name_list'] = ExaminationNameModel::getClientExaminationName();
 
@@ -1481,26 +1485,10 @@ class QuestionController extends Controller
       if($request->isMethod('post'))
       {
 
-
+        
         DB::beginTransaction();
         try {
-
-          $have_in_exampaper = DB::table('adm_tran_examination_question as q')->where('q.question_id',$question_id)->count();
-
-          //dd($have_in_exampaper);
-          if($have_in_exampaper>0)
-          {
-            //Session::flash('error','You can not delete question because this question have in question paper');
-            //return redirect(Route('question.index'));
-
-
-            return response()->json(['error' =>  'You can not delete question because this question have in question paper']);
-          }
-
-
           $is_delete = QuestionModel::deleteQuestion($question_id);
-
-
 
           if($is_delete)
           {
@@ -1524,7 +1512,7 @@ class QuestionController extends Controller
 
         }
         catch(\Throwable  $e){ 
-          //dd($e);
+       
           DB::rollback(); 
           return back();
         }

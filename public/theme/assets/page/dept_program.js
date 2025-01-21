@@ -26,8 +26,8 @@ $(function () {
 
     $(document).on('click', '#search', function () {
         config.data = {
-            name: $('#name').val(),
-            program_name: $('#program_name').val(),
+            academic_struct_id: $('#academic_struct_id').val(),
+            university_program_id: $('#university_program_id').val(),
             hod: $('#hod').val(),
             datatable: true
         };

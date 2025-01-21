@@ -98,7 +98,8 @@ class ManualResultEntryController extends Controller
       }
 
       $exam_schedule = $exam_schedule->groupBy('adm_tran_examination_schedule_details.examination_schedule_details_id'); //->get();
-      
+      $exam_schedule = $exam_schedule->where('t.is_active', 'y');
+
       //dd($exam_schedule);
 
       if ($request->input('search.value')) {

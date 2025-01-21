@@ -1177,6 +1177,7 @@ return [
     'okay' => 'Okay',
     'close' => 'Close',
     'ckeditor_image_upload_as_base64' => 'Editor Image upload as base64',
+    'Done' => 'Done',
 
 
 ];

@@ -89,7 +89,7 @@ class AnnouncementsContoller extends Controller
               if(permissionCheck(['admin_announcement_view','admin_announcement_inactivate','announcement_update','announcement_delete','All Permission'])) {
                 $btn = '<div class="d-inline-block">
                       <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
-                      <div class="dropdown-menu dropdown-menu-end m-0 position-fixed">';
+                      <div class="dropdown-menu dropdown-menu-end m-0">';
                       if(permissionCheck(['admin_announcement_view'])){ 
                         $btn.= '<a href="'.route('announcement.view', $row->announcements_id).'" class="dropdown-item">'.__('adminstaticword.View').' '.__('adminstaticword.Announcements').'</a>';
                       }
@@ -128,7 +128,7 @@ class AnnouncementsContoller extends Controller
       }
       $this->data['title'] = __('adminstaticword.Announcements');
       $this->data['courses'] = Course::getClientCourse();
-      return view(view_admin.'.announcements.index',$this->data);
+      return view(theme_admin.'.announcements.index',$this->data);
     } 
   }
 
@@ -208,7 +208,7 @@ class AnnouncementsContoller extends Controller
       $this->data['title'] = __('adminstaticword.New').' '.__('adminstaticword.Announcement');
       $this->data['parent_title'] = __('adminstaticword.Announcements');
       $this->data['route_list'] = route('announcement.index');
-      return view(view_admin.'.announcements.form',$this->data);
+      return view(theme_admin.'.announcements.form',$this->data);
     }
   }
 
@@ -335,7 +335,7 @@ class AnnouncementsContoller extends Controller
       $this->data['title'] = __('adminstaticword.Edit').' '.__('adminstaticword.Announcements');
       $this->data['parent_title'] = __('adminstaticword.Announcements');
       $this->data['route_list'] = route('announcement.index');
-      return view(view_admin.'.announcements.form',$this->data);
+      return view(theme_admin.'.announcements.form',$this->data);
     }
   }
 
@@ -352,7 +352,7 @@ class AnnouncementsContoller extends Controller
     $this->data['title'] = __('adminstaticword.Edit').' '.__('adminstaticword.Announcements');
     $this->data['parent_title'] = __('adminstaticword.Announcements');
     $this->data['route_list'] = route('announcement.index');
-    return view(view_admin.'.announcements.view',$this->data);
+    return view(theme_admin.'.announcements.view',$this->data);
   }
 
   public function download(Request $request, $id)

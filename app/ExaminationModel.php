@@ -127,7 +127,7 @@ class ExaminationModel extends Model
 		JOIN adm_mst_examination_configuration_details as ecd on ecd.examination_configuration_details_id =rd.examination_configuration_details_id
 		JOIN adm_mst_examination_configuration ec on ec.examination_configuration_id = ecd.examination_configuration_id
 		JOIN adm_tran_examination_question as eq on eq.examination_id = rd.examination_id and eq.question_id = rd.question_id
-		JOIN adm_tran_student_examination as se on se.examination_configuration_details_id = rd.examination_configuration_details_id and se.assign_exam_student_id = rd.assign_exam_student_id and se.question_id = rd.question_id
+		JOIN adm_tran_student_examination_final as se on se.examination_configuration_details_id = rd.examination_configuration_details_id and se.assign_exam_student_id = rd.assign_exam_student_id and se.question_id = rd.question_id
 		WHERE
 		rd.`assign_exam_student_id` = ".$assign_exam_student_id."
 		GROUP BY rd.examination_configuration_details_id";
@@ -168,7 +168,7 @@ class ExaminationModel extends Model
 		JOIN adm_mst_examination_configuration_details as ecd on ecd.examination_configuration_details_id =rd.examination_configuration_details_id
 		JOIN adm_mst_examination_configuration ec on ec.examination_configuration_id = ecd.examination_configuration_id
 		JOIN adm_tran_examination_question as eq on eq.examination_id = rd.examination_id and eq.question_id = rd.question_id
-		JOIN adm_tran_student_examination as se on se.examination_configuration_details_id = rd.examination_configuration_details_id and se.assign_exam_student_id = rd.assign_exam_student_id and se.question_id = rd.question_id
+		JOIN adm_tran_student_examination_final as se on se.examination_configuration_details_id = rd.examination_configuration_details_id and se.assign_exam_student_id = rd.assign_exam_student_id and se.question_id = rd.question_id
 		WHERE
 		rd.examination_id = $examination_id
 		-- rd.`assign_exam_student_id` = 26
@@ -241,12 +241,13 @@ class ExaminationModel extends Model
 		JOIN adm_mst_examination_configuration_details as ecd on ecd.examination_configuration_details_id =rd.examination_configuration_details_id
 		JOIN adm_mst_examination_configuration ec on ec.examination_configuration_id = ecd.examination_configuration_id
 		JOIN adm_tran_examination_question as eq on eq.examination_id = rd.examination_id and eq.question_id = rd.question_id
-		JOIN adm_tran_student_examination as se on se.examination_configuration_details_id = rd.examination_configuration_details_id and se.assign_exam_student_id = rd.assign_exam_student_id and se.question_id = rd.question_id
+		JOIN adm_tran_student_examination_final as se on se.examination_configuration_details_id = rd.examination_configuration_details_id and se.assign_exam_student_id = rd.assign_exam_student_id and se.question_id = rd.question_id
 		WHERE
 		rd.examination_id = $examination_id
 		-- rd.`assign_exam_student_id` = 26
 
-		GROUP BY rd.examination_configuration_details_id,rd.assign_exam_student_id) as t1 on t1.assign_exam_student_id = t2.assign_exam_student_id
+		GROUP BY rd.examination_configuration_details_id,rd.assign_exam_student_id) as t1 on t1.assign_exam_student_id = t2.assign_exam_student_id 
+			AND t2.start_time IS NOT NULL 
 		GROUP BY t1.assign_exam_student_id ORDER BY actual_total_get_marks DESC;");
 
 		$final_result = array();
