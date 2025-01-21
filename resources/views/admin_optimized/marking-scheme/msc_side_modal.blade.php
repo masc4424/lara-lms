@@ -1,17 +1,21 @@
 <div class="offcanvas-header">
   <h5 id="offcanvasEndLabel" class="offcanvas-title">
   @if(isset($singleMscDetails) && !empty($singleMscDetails->exam_type_mame))
-  <i class="tf-icons ti ti-clipboard-list"></i> 
+  <i class="tf-icons ti ti-clipboard-list"></i>
   {{$singleMscDetails->exam_type_mame}}
+  <button class="btn btn-sm btn-label-success mx-2">{{ $singleMscDetails->weightage }}%</button>
   @elseif($singleMscDetails->nevigate_type == "q")
   <i class="tf-icons ti ti-clock"></i> 
-  Quiz
+  Quizzes
+  <button class="btn btn-sm btn-label-success mx-2">{{ $singleMscDetails->weightage }}%</button>
   @elseif($singleMscDetails->nevigate_type == "a")
   <i class="tf-icons ti ti-writing-sign"></i> 
   Assignment
+  <button class="btn btn-sm btn-label-success mx-2">{{ $singleMscDetails->weightage }}%</button>
   @else
   <i class="tf-icons ti ti-settings"></i> 
   {{$singleMscDetails->custom_name}}
+  <button class="btn btn-sm btn-label-success mx-2">{{ $singleMscDetails->weightage }}%</button>
   @endif
   </h5>
   <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>

@@ -229,6 +229,11 @@ class MarkingSchemeController extends Controller
       $this->data['terms'] = Terms::getActiveCourseRelatedTerms();
       $this->data['mch_id'] = $mch_id;
 
+      $markingSchemeName = DB::table('adm_mst_gc_marking_scheme_header')
+      ->where('gc_marking_scheme_header_id', $mch_id)
+      ->value('name');
+      $this->data['markingSchemeName'] = $markingSchemeName;
+
       return view(theme_admin . '.marking-scheme.apply_course', $this->data);
   }
 
