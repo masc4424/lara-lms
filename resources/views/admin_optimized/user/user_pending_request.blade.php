@@ -150,6 +150,10 @@ $(document).ready(function() {
                   targets: 0,
                   render: function (data, type, full, meta) {
                       return '<input type="checkbox" class="dt-checkboxes form-check-input" name="email[]" value="'+full.email+'">';
+                  },
+                  checkboxes: {
+                      selectRow: false,
+                      selectAllRender: '<input type="checkbox" class="form-check-input">'
                   }
                 },
                 {
