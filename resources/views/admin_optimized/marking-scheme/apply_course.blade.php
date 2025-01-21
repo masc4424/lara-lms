@@ -239,7 +239,7 @@
                             <div class="row justify-content-center">
                               <div class="col-md-4 mb-2">
                                 <label for="term_id">Term <span class="text-danger">*</span></label>
-                                <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="Select a Term" data-next-id="university_program_id" data-next-url="{{route('ajax.getUniversityProgramByTerm')}}">
+                                <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="Select a Term" data-id="term_id" data-next-id="university_program_id" data-next-url="{{route('ajax.getUniversityProgramByTerm')}}">
                                     @foreach($terms as $term)
                                     <option value="{{$term->term_id}}" @if($term->term_id == $lest_term_id) selected @endif>{{$term->term_name}} @if($term->is_admission=='y') - Current @endif</option>
                                     @endforeach
@@ -258,7 +258,7 @@
                                 <div class="form-group mb-3">
                                   <label for="program_id">{{ __('adminstaticword.Semesters') }}</label>
                                   <select id="program_id" name="program_id" class="form-select select2 required" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }}">
-                                    <option value="">{{ __('adminstaticword.Select') }}</option>
+                                    <option value="">All Semesters</option>
                                     @php $selected_program_id = isset($user_semester_term['program_id']) ? $user_semester_term['program_id'] : old('program_id'); @endphp
                                     @if($semester)
                                       @foreach($semester as $value)
@@ -338,7 +338,7 @@
 @endsection
 @section('scripts')
 <script>
-var page = "Courses",
+  var page = "Courses",
     ajaxUrl = "{!! $dt_ajax_url !!}",
     ajaxUrl2 = "{!! $dt_ajax_url_new !!}",
     tab_name = "{!! $active !!}",
@@ -350,56 +350,53 @@ var page = "Courses",
   });
 
   document.addEventListener("DOMContentLoaded", function () {
-      const termSelect = document.getElementById("term_id");
-      const programSelect = document.getElementById("university_program_id");
-      const courseSelect = document.getElementById("course");
-      const accordionHeaderText = document.getElementById("accordionHeaderText");
-      const accordionCollapse = document.getElementById("accordionTwo");
+    const termSelect = document.getElementById("term_id");
+    const programSelect = document.getElementById("university_program_id");
+    const semesterSelect = document.getElementById("program_id");
+    const accordionHeaderText = document.getElementById("accordionHeaderText");
+    const accordionCollapse = document.getElementById("accordionTwo3");
 
-      function updateAccordionHeader() {
-          // Update only if the accordion is collapsed
-          if (!accordionCollapse.classList.contains("show")) {
-              const termText = termSelect.options[termSelect.selectedIndex]?.text || "Select a Term";
-              const programText = programSelect.options[programSelect.selectedIndex]?.text || "Select a Program";
-              const courseText = courseSelect.options[courseSelect.selectedIndex]?.text || "Select a Course";
+    // Function to update the accordion header text
+    function updateAccordionHeader() {
+        const termText = termSelect.options[termSelect.selectedIndex]?.text || "Select a Term";
+        const programText = programSelect.options[programSelect.selectedIndex]?.text || "Select a Program";
+        const semesterText = semesterSelect.options[semesterSelect.selectedIndex]?.text || "Select a Semester";
 
-              accordionHeaderText.innerHTML = `${termText} &bull; ${programText} &bull; ${courseText}`;
-          }
-      }
+        // Update the header text
+        accordionHeaderText.innerHTML = `${termText} &bull; ${programText} &bull; ${semesterText}`;
+    }
 
-      termSelect.addEventListener("change", updateAccordionHeader);
-      programSelect.addEventListener("change", updateAccordionHeader);
-      courseSelect.addEventListener("change", updateAccordionHeader);
+    // Event listeners for dropdown changes
+    termSelect.addEventListener("change", updateAccordionHeader);
+    programSelect.addEventListener("change", updateAccordionHeader);
+    semesterSelect.addEventListener("change", updateAccordionHeader);
 
-      // Event listener for accordion collapse
-      accordionCollapse.addEventListener("hidden.bs.collapse", updateAccordionHeader);
+    // Event listener for accordion collapse
+    accordionCollapse.addEventListener("hidden.bs.collapse", updateAccordionHeader);
 
-      accordionCollapse.addEventListener("shown.bs.collapse", function () {
-          accordionHeaderText.innerHTML = "Select the following to get the list of students -";
+    // Event listener for accordion expand
+    accordionCollapse.addEventListener("shown.bs.collapse", function () {
+        accordionHeaderText.innerHTML = "Select the following to get the list of active courses";
+    });
+
+    const getCoursesButton = document.getElementById("get_courses");
+    getCoursesButton.addEventListener("click", function (e) {
+      e.preventDefault();
+
+      const bootstrapCollapse = new bootstrap.Collapse(accordionCollapse, {
+          toggle: false
       });
+      bootstrapCollapse.hide();
 
-      const getStudentsButton = document.getElementById("get_students");
-      const sectionDropdown = document.getElementById("sectionDropdown");
-      const dataTableCard = document.getElementById("dataTableCard");
-      const sectionSelect = document.getElementById("section");
-      const selectedSectionDropdown = document.getElementById("selectedSection");
+      updateAccordionHeader();
 
-      getStudentsButton.addEventListener("click", function (e) {
-          e.preventDefault();
+      sectionDropdown.classList.remove("d-none");
 
-          const bootstrapCollapse = new bootstrap.Collapse(accordionCollapse, {
-              toggle: false
-          });
-          bootstrapCollapse.hide();
+      selectedSectionDropdown.value = sectionSelect.value;
 
-          updateAccordionHeader();
+      dataTableCard.classList.remove("d-none");
+    });
 
-          sectionDropdown.classList.remove("d-none");
-
-          selectedSectionDropdown.value = sectionSelect.value;
-
-          dataTableCard.classList.remove("d-none");
-      });
   });
 </script>
 <script src='{{asset(theme."assets/page/marking-scheme-apply-course.js?v=".RELEASE_VERSION)}}'></script>
