@@ -348,6 +348,59 @@ var page = "Courses",
     e.preventDefault(); 
     document.getElementById('results-container').style.display = 'block';
   });
+
+  document.addEventListener("DOMContentLoaded", function () {
+      const termSelect = document.getElementById("term_id");
+      const programSelect = document.getElementById("university_program_id");
+      const courseSelect = document.getElementById("course");
+      const accordionHeaderText = document.getElementById("accordionHeaderText");
+      const accordionCollapse = document.getElementById("accordionTwo");
+
+      function updateAccordionHeader() {
+          // Update only if the accordion is collapsed
+          if (!accordionCollapse.classList.contains("show")) {
+              const termText = termSelect.options[termSelect.selectedIndex]?.text || "Select a Term";
+              const programText = programSelect.options[programSelect.selectedIndex]?.text || "Select a Program";
+              const courseText = courseSelect.options[courseSelect.selectedIndex]?.text || "Select a Course";
+
+              accordionHeaderText.innerHTML = `${termText} &bull; ${programText} &bull; ${courseText}`;
+          }
+      }
+
+      termSelect.addEventListener("change", updateAccordionHeader);
+      programSelect.addEventListener("change", updateAccordionHeader);
+      courseSelect.addEventListener("change", updateAccordionHeader);
+
+      // Event listener for accordion collapse
+      accordionCollapse.addEventListener("hidden.bs.collapse", updateAccordionHeader);
+
+      accordionCollapse.addEventListener("shown.bs.collapse", function () {
+          accordionHeaderText.innerHTML = "Select the following to get the list of students -";
+      });
+
+      const getStudentsButton = document.getElementById("get_students");
+      const sectionDropdown = document.getElementById("sectionDropdown");
+      const dataTableCard = document.getElementById("dataTableCard");
+      const sectionSelect = document.getElementById("section");
+      const selectedSectionDropdown = document.getElementById("selectedSection");
+
+      getStudentsButton.addEventListener("click", function (e) {
+          e.preventDefault();
+
+          const bootstrapCollapse = new bootstrap.Collapse(accordionCollapse, {
+              toggle: false
+          });
+          bootstrapCollapse.hide();
+
+          updateAccordionHeader();
+
+          sectionDropdown.classList.remove("d-none");
+
+          selectedSectionDropdown.value = sectionSelect.value;
+
+          dataTableCard.classList.remove("d-none");
+      });
+  });
 </script>
 <script src='{{asset(theme."assets/page/marking-scheme-apply-course.js?v=".RELEASE_VERSION)}}'></script>
 @endsection
