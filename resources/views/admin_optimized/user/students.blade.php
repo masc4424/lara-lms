@@ -57,7 +57,7 @@
           </form>
         @endif
         @if(permissionCheck(['under_development','All Permission']))
-        <button type="button" class="btn btn-label-primary waves-effect form-export" data-title="Export Students as xls file" data-action="{{route('student.export_criteria')}}"><i class="ti ti-file-export me-1"></i> Export Students</button>
+        <button type="button" class="btn btn-label-primary waves-effect form-export" data-title="Export Students as csv file" data-action="{{route('student.export_criteria')}}"><i class="ti ti-file-export me-1"></i> Export Students</button>
         @endif
         <!-- <div class="btn-group" role="group">
           <button id="btnGroupDrop1" type="button" class="btn btn-label-primary dropdown-toggle waves-effect" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
