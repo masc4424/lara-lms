@@ -226,7 +226,11 @@ class StudentController extends Controller
         $this->data['bulk_import'] = false;
       }
 
+      if(permissionCheck(['student_export','All Permission'])){
       $this->data['route_export'] = route('student.export_criteria');
+      } else{
+        $this->data['route_export'] = null;
+      }
 
       if(permissionCheck(['student_update','student_delete','send_onboarding_mail','All Permission'])){
         $this->data['action_column'] = true;
