@@ -67,46 +67,7 @@ class GradeBookController extends Controller
           
     }
 
-    /*public function edit_gradebook(Request $request,$id)
-    {
-        $client_id = Auth::user()->client_id;
-        $user_id = Auth::user()->id;
-        $this->data['lest_term_id']=$lest_term_id = Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->orderBy('ordering_key','DESC')->count() ? Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->orderBy('ordering_key','DESC')->first()->term_id : -1;
-
-        $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
-
-        if ($request->ajax()) 
-        {
-            try 
-            {                
-               
-            }
-            catch(Exception $e)
-            {
-                return null;
-            }     
-        } 
-        else 
-        {
-
-          $this->data['id'] = $id;
-          $this->data['row'] = Course::find($id);
-          $this->data['title'] = __('adminstaticword.Gradebook');
-          $this->data['custom_js'] = 'course_marking_scheme.js';
-
-
-            $this->data['scheme'] = 0;
-            $this->data['university_programs'] = UniversityProgramModel::getClientProgram($parentChildAccount);
-            $this->data['programs'] = ProgramModel::getClientProgram();
-            $this->data['terms'] = Terms::getActiveCourseRelatedTerms();
-            $this->data['courses'] = Course::getClientCourse();
-            $this->data['sections'] = SectionModel::getClientSection();
-            //return view(view_teacher.'.gradebook.index', $this->data);
-
-            $this->data['tab_content'] = view(view_teacher.'.gradebook.tabs.edit_gradebook', $this->data)->render();
-            return view(view_teacher.'.gradebook.gradebook_form', $this->data);
-        }   
-    }*/
+ 
 
     public function edit_gradebook(Request $request,$cid = null, $msh_id = null)
     {
@@ -192,7 +153,7 @@ class GradeBookController extends Controller
 
            
             //dd($apply_grades_automatically);
-
+            // will delete this custom marks code //
             $gd_data_set = array();
             if(isset($custom_score) && !empty($custom_score)){
                 foreach($custom_score as $key => $value){
@@ -218,6 +179,7 @@ class GradeBookController extends Controller
                     }
                 }
             }
+            // will delete this code //
 
             if($grading_porcess == "m"){
                 $grade_data = array();
@@ -266,17 +228,7 @@ class GradeBookController extends Controller
         
     }
 
-    // public function schemeDetailsInfo(Request $request, $msc_id= null){
-    //     try {
-    //         $nevigate_type = $request->nevigate_type;
-    //         $this->data['singleMscDetails'] = MarkingScheme::singleMscDetails($msc_id,$nevigate_type);
-    //         //dd($this->data['singleMscDetails']);
-    //         $returnHTML = view(view_teacher.'.course.tabs.gradebook_side_modal', $this->data)->render();
-    //         return response()->json(array('success' => true, 'html'=>$returnHTML) );
-    //     } catch (\Throwable $e) {    
-    //         return response()->json(['errors' => "Some error occurred!"]);
-    //     }
-    // }
+
 
     public function schemeDetailsInfo(Request $request, $header_id=null, $course_id=null) {
         try {
