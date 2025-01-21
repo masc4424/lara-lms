@@ -45,7 +45,9 @@ $(function () {
 
   $('#student_id').on('change', function(){
     var student_id = $(this).val();
-    fetchStudentProgess(student_id,course_id);
+    if (student_id) {
+      fetchStudentProgess(student_id, course_id);
+    }
   });
 
   
