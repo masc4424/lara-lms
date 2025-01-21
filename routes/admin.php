@@ -1027,6 +1027,8 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
 
             Route::any('/image_upload','CourseMasterController@image_upload')->name('course.image_upload');
             Route::any('/image_upload_save/{course_id}','CourseMasterController@image_upload_save')->name('course.image_upload_save');
+            Route::any('/export-criteria','CourseMasterController@export_criteria')->name('course-mst.export_criteria');
+            Route::any('/export','CourseMasterController@export')->name('course-mst.export');
 
 
         });
