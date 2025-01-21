@@ -1,21 +1,20 @@
 'use strict';
 
 $(function () {
-
   var dt_ajax_table1 = '.datatables-ajax-1';
   var dt_ajax_table2 = '.datatables-ajax-2';
   
   if (dt_ajax_table1.length) {
-    var config = {
+    var config1 = {
       url: ajaxUrl,
       language: {
         searchPlaceholder: "Search "+page.toLowerCase()+" here",
       },
       columns: [
         {data: 'id', name: 'id', width: '5%'},
-        {data: 'name', name: 'name', width: '20%'},
         {data: 'code', name: 'code', width: '20%'},
-        {data: 'program_id', name: 'program_id', width: '20%'},
+        {data: 'name', name: 'name', width: '20%'},
+        {data: 'university_program', name: 'university_program', width: '20%'},
         {data: 'semester', name: 'semester', width: '25%'},
       ],
       columnDefs  : [
@@ -25,34 +24,33 @@ $(function () {
           searchable: false,
           orderable: false,
           render: function (data, type, full, meta) {
-            return '<input type="checkbox" class="dt-checkboxes form-check-input" name="assign_exam_student_id[]" data-tab="#nav-assigned-student" value="'+data+'">';
+            return '<input type="checkbox" class="dt-checkboxes form-check-input" name="gc_marking_scheme_course_id[]" value="'+full.id+'" data-tab="#navs-justified-home">';
           },
           checkboxes: {
             selectRow: false,
-            selectAllRender: '<input type="checkbox" class="form-check-input" data-tab="#nav-assigned-student">'
+            selectAllRender: '<input type="checkbox" class="form-check-input" data-tab="#navs-justified-home">'
           }
         },
-        { 
-          targets: 4, 
-          orderable:  false,
-        }
+        
       ],
       order: [],
       select: {
         style: 'multi',
         selector: 'td:first-child .dt-checkboxes'
-      }
+      },
+      
     };
-     var config2 = {
+
+    var config2 = {
       url: ajaxUrl2,
       language: {
         searchPlaceholder: "Search "+page.toLowerCase()+" here",
       },
       columns: [
         {data: 'id', name: 'id', width: '5%'},
-        {data: 'name', name: 'name', width: '20%'},
         {data: 'code', name: 'code', width: '20%'},
-        {data: 'program_id', name: 'program_id', width: '20%'},
+        {data: 'name', name: 'name', width: '20%'},
+        {data: 'university_program', name: 'university_program', width: '20%'},
         {data: 'semester', name: 'semester', width: '25%'},
       ],
       columnDefs  : [
@@ -62,11 +60,11 @@ $(function () {
           searchable: false,
           orderable: false,
           render: function (data, type, full, meta) {
-            return '<input type="checkbox" class="dt-checkboxes form-check-input" name="student_id[]" data-tab="#nav-new-assign" value="'+data+'">';
+            return '<input type="checkbox" class="dt-checkboxes form-check-input" name="course_id[]" value="'+full.id+'" data-tab="#navs-justified-profile">';
           },
           checkboxes: {
             selectRow: false,
-            selectAllRender: '<input type="checkbox" class="form-check-input" data-tab="#nav-new-assign">'
+            selectAllRender: '<input type="checkbox" class="form-check-input" data-tab="#navs-justified-profile">'
           }
         },
         { 
@@ -78,63 +76,53 @@ $(function () {
       select: {
         style: 'multi',
         selector: 'td:first-child .dt-checkboxes'
-      }
+      },
     };
 
-
-    if(is_new == 'assing')
+    if(tab_name == 'new')
     {
-      loadDT(dt_ajax_table1, config1);
+      loadDT(dt_ajax_table2, config2);
+
     }
     else
     {
-      loadDT(dt_ajax_table2, config2);
+      loadDT(dt_ajax_table1, config1);
     }
-
+    
     
   }
 
-
-  $('button[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
-    var table = $(e.target).data("table")
-    var currentTab = $(e.target).data("bs-target");
-    if(table==2) {
-      loadDT(dt_ajax_table2, config2);
-    } else {
-      loadDT(dt_ajax_table1, config1);
-    }
-    btnEnableDisable(currentTab);
-  });
-
-  $(document).on('click', '#assign_student_search', function() {
-
-    config1.data = {
-      //term_id : $('#term_id').val(),
-      course_id : $('#assign_student_course_id').val(),
-      section_id : $('#assign_student_section_id').val(),
-      section_id2 : $('#assign_student_section_id2').val(),
-      section_id3 : $('#assign_student_section_id3').val(),
-      //course_type : $('#course_type').val(),
-      datatable:true
-    };
-    loadDT(dt_ajax_table1, config1);
-  });
-
-  $(document).on('click', '#search', function() {
+  $(document).on('click', '#get_courses', function() {
 
     config2.data = {
-      //term_id : $('#term_id').val(),
-      course_id : $('#course_id').val(),
-      section_id : $('#section_id').val(),
-      section_id2 : $('#section_id2').val(),
-      section_id3 : $('#section_id3').val(),
-      //course_type : $('#course_type').val(),
+      term_id : $('#term_id').val(),
+      university_program_id : $('#university_program_id').val(),
+      program_id : $('#program_id').val(),
+      
       datatable:true
     };
     loadDT(dt_ajax_table2, config2);
   });
 
+  $(document).on('click', '#search', function() {
 
+    config2.data = {
+      name : $('#name').val(),
+      
+      
+      datatable:true
+    };
+    loadDT(dt_ajax_table2, config2);
+  });
+
+  $('button[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
+    var table = $(e.target).data("table")
+    if(table==2) {
+      //loadDT(dt_ajax_table2, config2);
+    } else {
+      loadDT(dt_ajax_table1, config1);
+    }
+  });
 
   // Change Status
   $(document).on('click', '.change-status', function() {
@@ -155,7 +143,7 @@ $(function () {
             toastr.error(response.error);
           } else { 
             toastr.success(response.success);
-            loadDT(dt_ajax_table, config);
+            loadDT(dt_ajax_table1, config1);
           }
         },
         error: function(XMLHttpRequest, textStatus, errorThrown) {
@@ -203,7 +191,7 @@ $(function () {
             if(response.error) {
               toastr.error(response.error);
             } else {
-              loadDT(dt_ajax_table, config);
+              loadDT(dt_ajax_table1, config1);
               Swal.fire({
                 title: response.success,
                 text:  response.success_details,
@@ -266,153 +254,89 @@ $(function () {
   })
 
   loadSelect2();
-});
 
-
-
-document.addEventListener("DOMContentLoaded", function () {
-  const cardTemplateMap = {
-    exam: `
-      <div class="card mb-3" id="examCard">
-        <div class="card-body">
-          <div class="align-items-center d-flex justify-content-between">
-            <button class="btn btn-label-info waves-effect waves-light mb-2 m-1">Exams</button>
-            <i class="fa fa-circle-xmark fs-2 mb-1 text-lighter delete-card"></i>
-          </div>
-          <div class="d-flex text-muted">
-            <i class="ti ti-info-circle mx-1"></i>
-            <p>The provided weightage will be calculated on the cumulative score of exams secured by the student.</p>
-          </div>
-          <div class="row">
-            <div class="col-md-4 mb-3">
-              <div class="form-group">
-                <label for="" class="form-label">Exam Type <span class="text-danger">*</span></label>
-                <select id="" name="" class="form-select select2" data-allow-clear="true" data-placeholder="Select">
-                  <option value="">Select</option>
-                </select>
-              </div>
-            </div>
-            <div class="col-md-4 mb-3">
-              <div class="form-group">
-                <label for="" class="form-label">Weightage of total grade <span class="text-danger">*</span></label>
-                <input type="number" id="" name="" class="form-control" placeholder="00 %" value="">
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>`,
-    quizzes: `
-      <div class="card mb-3" id="quizCard">
-        <div class="card-body">
-          <div class="align-items-center d-flex justify-content-between">
-            <button class="btn btn-label-info waves-effect waves-light mb-2 m-1">Quizzes</button>
-            <i class="fa fa-circle-xmark fs-2 mb-1 text-lighter delete-card"></i>
-          </div>
-          <div class="d-flex text-muted">
-            <i class="ti ti-info-circle mx-1"></i>
-            <p>The provided weightage will be calculated on the cumulative score of quizzes secured by the student.</p>
-          </div>
-          <div class="row">
-            <div class="col-md-4 mb-3">
-              <div class="form-group">
-                <label for="" class="form-label">Weightage of total grade <span class="text-danger">*</span></label>
-                <input type="number" id="" name="" class="form-control" placeholder="00 %" value="">
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>`,
-    assignments: `
-      <div class="card mb-3" id="assignmentCard">
-        <div class="card-body">
-          <div class="align-items-center d-flex justify-content-between">
-            <button class="btn btn-label-info waves-effect waves-light mb-2 m-1">Assignments</button>
-            <i class="fa fa-circle-xmark fs-2 mb-1 text-lighter delete-card"></i>
-          </div>
-          <div class="d-flex text-muted">
-            <i class="ti ti-info-circle mx-1"></i>
-            <p>The provided weightage will be calculated on the cumulative score of assignments secured by the student.</p>
-          </div>
-          <div class="row">
-            <div class="col-md-4 mb-3">
-              <div class="form-group">
-                <label for="" class="form-label">Weightage of total grade <span class="text-danger">*</span></label>
-                <input type="number" id="" name="" class="form-control" placeholder="00 %" value="">
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>`,
-    custom: `
-      <div class="card mb-3" id="customCard">
-        <div class="card-body">
-          <div class="align-items-center d-flex justify-content-between">
-            <button class="btn btn-label-info waves-effect waves-light mb-2 m-1">Custom</button>
-            <i class="fa fa-circle-xmark fs-2 mb-1 text-lighter delete-card"></i>
-          </div>
-          <div class="d-flex text-muted">
-            <i class="ti ti-info-circle mx-1"></i>
-            <p>The provided weightage will be calculated on the score secured by the student.</p>
-          </div>
-          <div class="row">
-            <div class="col-md-4 mb-3">
-              <div class="form-group">
-                <label for="name" class="form-label">Title <span class="text-danger">*</span></label>
-                <input type="text" id="name" name="name" class="form-control" placeholder="Enter a title" value="">
-              </div>
-            </div>
-            <div class="col-md-4 mb-3">
-              <div class="form-group">
-                <label for="" class="form-label">Weightage of total grade <span class="text-danger">*</span></label>
-                <input type="number" id="" name="" class="form-control" placeholder="00 %" value="">
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>`,
-  };
-
-  const handleDropdownAction = (action) => {
-    const cardContainer = document.querySelector("#cardContainer");
-    const cardIdMap = {
-      exam: "examCard",
-      quizzes: "quizCard",
-      assignments: "assignmentCard",
-    };
-
-    const cardId = cardIdMap[action];
-    const existingCard = document.getElementById(cardId);
-
-    if (!existingCard) {
-      // Only append if the card does not already exist
-      cardContainer.insertAdjacentHTML("beforeend", cardTemplateMap[action]);
-      attachDeleteEventListeners();
-    } else {
-      // Dynamically change the error message based on the selected card type
-      const cardName = action.charAt(0).toUpperCase() + action.slice(1); // Capitalizes the first letter of the action
-      toastr.error(`${cardName} card already exists.`);
-    }
-  };
-
-  const attachDeleteEventListeners = () => {
-    const deleteButtons = document.querySelectorAll(".delete-card");
-    deleteButtons.forEach((button) => {
-      button.addEventListener("click", function () {
-        const card = this.closest(".card");
-        if (card) {
-          card.remove();
-        }
-      });
-    });
-  };
-
-  const dropdownItems = document.querySelectorAll(".dropdown-item");
-  dropdownItems.forEach((item) => {
-    item.addEventListener("click", function () {
-      const action = this.dataset.action;
-      handleDropdownAction(action);
-    });
+  $(document).on('change','.form-check-input', function() {
+    var currentTab = $(this).data('tab');
+    btnEnableDisable(currentTab);
   });
 
-  attachDeleteEventListeners();
+
+  $(document).on('submit', '#delete-courses-form', function(event) {
+    event.preventDefault();
+    const form = this; 
+    Swal.fire({
+      title: 'Are you sure ? The course marking scheme will have a reset and the gradebook will be deleted.',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Yes',
+      cancelButtonText: 'No',
+      customClass: {
+        confirmButton: 'btn btn-primary me-3',
+        cancelButton: 'btn btn-label-secondary'
+      },
+      buttonsStyling: false
+    }).then(function (result) {
+        if (result.isConfirmed) {
+            // If confirmed, submit the form programmatically
+            form.submit();
+        } else {
+            // Re-enable the button if the user cancels
+            $('#remove_coursebtn').prop('disabled', false);
+        }
+    });   
+       
+  });
+
+  // Side Modal //
+  $(document).on('click', '.side_modal_open', function() {
+    //var title = $(this).data('title'),
+    var ajaxFormUrl = $(this).data('action');
+    $.ajax({
+      headers: {
+      'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+      },
+      type:"get",
+      url: ajaxFormUrl,
+      dataType : "json",
+      beforeSend:function(){         
+        $('.side_modal[data-id="common_sideModal"]').offcanvas('show');
+      },
+      success:function(data){
+        if(data.error) {
+          toastr.error(data.error);
+          $('.side_modal[data-id="common_sideModal"]').offcanvas('hide');
+        } else {
+          $('.side_modal[data-id="common_sideModal"] .side_modal_body').html(data.html);
+          $('.side_modal[data-id="common_sideModal"]').offcanvas('show');          
+        }
+      },
+      error: function(XMLHttpRequest, textStatus, errorThrown) {
+        toastr.error("Something went wrong! Please try again");
+      }
+    });   
+  })
+
+
+
+
 });
+
+
+
+
+function btnEnableDisable(currentTab)
+{
+  if($(currentTab).find('input.dt-checkboxes:checked').length>0) {
+    if($(currentTab).find('.action-button').hasClass('btn-secondary')) {
+      $(currentTab).find('.action-button').removeClass('btn-secondary').addClass('btn-primary');
+    }
+    $(currentTab).find('.action-button').prop('disabled', false);
+  } else {
+    if($(currentTab).find('.action-button').hasClass('btn-primary')) {
+      $(currentTab).find('.action-button').removeClass('btn-primary').addClass('btn-secondary');
+    }
+    $(currentTab).find('.action-button').prop('disabled', true);
+  }
+}
+
+

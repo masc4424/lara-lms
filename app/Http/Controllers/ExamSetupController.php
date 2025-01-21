@@ -745,7 +745,11 @@ class ExamSetupController extends Controller
 
 
     			'client_id'=>Auth::User()->client_id,
-          'created_by'=>Auth::User()->id
+          'created_by'=>Auth::User()->id,
+          'is_graded_exam' => $request->input('is_graded_exam', 'n'),
+          'attachment_allow_for_subjective_exam' => !empty($request->input('attachment_allow_for_subjective_exam')) ? 'y' : 'n',
+
+
     		];
         //Insert exam configuration data and return insert id
 
@@ -941,9 +945,8 @@ class ExamSetupController extends Controller
   {
 
 
-    $this->data['per_info'] = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')->select('adm_tran_examination.*','ec.examination_configuration_id','ec.exam_template_type','ec.map_template_id','ec.schedule_type','ec.total_marks','ec.examination_schedule_id','ec.examination_schedule_details_id','ec.number_of_set','ec.number_of_suffle_set')->find($examination_id);
+    $this->data['per_info'] = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')->select('adm_tran_examination.*','ec.examination_configuration_id','ec.exam_template_type','ec.map_template_id','ec.schedule_type','ec.total_marks','ec.examination_schedule_id','ec.examination_schedule_details_id','ec.number_of_set','ec.number_of_suffle_set','ec.attachment_allow_for_subjective_exam','ec.is_graded_exam')->find($examination_id);
     $sum_of_duration = $request->input('duration') ? array_sum($request->input('duration')) : null;
-
 
     if($request->ajax()) {
       $validator = Validator::make($request->all(), [
@@ -1013,6 +1016,7 @@ class ExamSetupController extends Controller
           'exam_review_by_student'=>$request->input('exam_review_by_student'),
 
           'have_grace_time'=>!empty($request->input('have_grace_time'))?$request->input('have_grace_time'):'off',
+
           'grace_time'=>(!empty($request->input('have_grace_time')) && $request->input('have_grace_time')=='on')?$request->input('grace_time'):null,
           'is_fixed_end_time'=>!empty($request->input('is_fixed_end_time'))?$request->input('is_fixed_end_time'):'off',
 
@@ -1036,7 +1040,8 @@ class ExamSetupController extends Controller
           'number_of_suffle_set'=>$request->input('number_of_suffle_set'),
           'examination_schedule_id'=>!empty($request->input('examination_schedule_id'))?$request->input('examination_schedule_id'): null,
           'examination_schedule_details_id'=>!empty($request->input('examination_schedule_details_id'))?$request->input('examination_schedule_details_id'): null,
-
+          'attachment_allow_for_subjective_exam' =>$request->input('attachment_allow_for_subjective_exam') ? 'y' : 'n',
+          'is_graded_exam' => $request->input('is_graded_exam') === 'y' ? 'y' : 'n',
         ];
 
 
@@ -1052,6 +1057,7 @@ class ExamSetupController extends Controller
           'exam_method'=>$request->input('exam_method'),
           'require_attendance_in_centre'=>($request->input('exam_method')=='on' && $request->input('require_attendance_in_centre')) ? 'y' : 'n',
           'has_manual_submit' => !empty($request->input('has_manual_submit')) ? 'y' : 'n',
+          
           //'exam_type'=>$request->input('exam_type'),
           'name'=>$request->input('name'),
           'have_grace_time'=>!empty($request->input('have_grace_time'))?$request->input('have_grace_time'):'off',

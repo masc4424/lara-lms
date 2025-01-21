@@ -133,8 +133,8 @@ class CourseAnnouncementController extends Controller
 
 
       $this->data['custom_js'] = 'course_announcements.js';
-      $this->data['tab_content'] = view(view_admin.'.course.tabs.announcements', $this->data)->render();
-      return view(view_admin.'.course.form', $this->data);
+      $this->data['tab_content'] = view(theme_admin.'.course.tabs.announcements', $this->data)->render();
+      return view(theme_admin.'.course.form', $this->data);
     }
   }
 
@@ -199,7 +199,7 @@ class CourseAnnouncementController extends Controller
                                     ->groupBy('cu.section_id')
                                     ->select(['cu.course_user_id','cu.section_id','sec.name']);
       $this->data['course_sections'] = $course_sections->get();
-      $formHtml = view(view_admin.'.course.tabs.form_announcement', $this->data)->render();
+      $formHtml = view(theme_admin.'.course.tabs.form_announcement', $this->data)->render();
       return \Response::json(['html'=>$formHtml, 'action'=>route('course.create_announcement', $id)]);
     }
   }
@@ -259,7 +259,7 @@ class CourseAnnouncementController extends Controller
                                     ->select(['cu.course_user_id','cu.section_id','sec.name']);
       $this->data['course_sections'] = $course_sections->get();
       $this->data['row'] = AnnouncementModel::findOrFail($pid);
-      $formHtml = view(view_admin.'.course.tabs.form_announcement', $this->data)->render();
+      $formHtml = view(theme_admin.'.course.tabs.form_announcement', $this->data)->render();
       return \Response::json(['html'=>$formHtml, 'action'=>route('course.update_announcement', [$id, $pid])]);
     }
   }

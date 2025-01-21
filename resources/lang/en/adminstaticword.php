@@ -1478,4 +1478,13 @@ return [
     'NewMarkingScheme' => 'New Marking Scheme',
     'Applytocourses' => 'Apply to courses',
     'Marksheet' => 'Marksheet',
+    'EditMarkingScheme' => 'Edit Marking Scheme',
+    'Graded' => 'Graded',
+    'NonGraded' => 'Non-Graded',
+    'allowed_subjective_questions' => 'Attachment allowed for subjective questions',
+    'Grade' => 'Grade',
+    'Scale' => 'Scale',
+    'Point' => 'Point',
+    'Gradebook' => 'Gradebook',
+    'custommarks' => 'Custom Marks',
 ];

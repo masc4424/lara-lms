@@ -523,7 +523,7 @@ use App\Course;
         Route::any('/getUserByRole','AjaxController@getUserByRole')->name('ajax.getUserByRole');
 
 
-
+        Route::any('/getStudentBySection','AjaxController@getStudentBySection')->name('ajax.getStudentBySection');        
 
         Route::get('/get-section-by-course_for_search_student','AjaxController@getSectionByCourse_for_search_student')->name('ajax.section_by_course_for_search_student');
 
@@ -540,7 +540,9 @@ use App\Course;
 
         Route::any('/getMarkingSchemeByAjax','AjaxController@getMarkingSchemeByAjax')->name('ajax.getMarkingSchemeByAjax');
         
-    
+        Route::any('/getMarkingSchemeRubrics/{msc_id}','AjaxController@getMarkingSchemeRubrics')->name('ajax.getMarkingSchemeRubrics');
+
+        Route::any('/course-schemes/{cid}/{msh_id}','AjaxController@getCourseSchemes')->name('ajax.getCourseSchemes');
 
     
 

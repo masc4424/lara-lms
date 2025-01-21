@@ -49,6 +49,27 @@
 			<div class="col-md-6 col-xs-12 ">
 				<div class="card card-hover-border-gray mb-3">
 					<div class="card-body">
+						<div class="col-md-12">
+							<div class="form-group mb-3">
+								<label class="form-label" for="name">{{ __('adminstaticword.Title') }} <span class="text-danger">*</span></label>
+								<input type="text" name="name" value="{{$per_info->configuration_name}}" class="form-control" placeholder="{{ __('adminstaticword.exam_title_placeholder')}} {{$exam_type_text}}">
+							</div>
+						</div>
+
+						<div class="col-md-12">
+							<label for="" class="mb-1" style="font-size:11px;">BASIC SETTINGS</label>
+							<div class="form-group mb-3" id="exam_grade_container">
+								<div class="form-check form-check-inline">
+									<input class="form-check-input" type="radio" name="is_graded_exam" id="inlineRadio3" value="y" {{$per_info->is_graded_exam == 'y' ? 'checked' : ''}}>
+									<label class="form-check-label" for="inlineRadio3">{{ __('adminstaticword.Graded') }}</label>
+								</div>
+								<div class="form-check form-check-inline">
+									<input class="form-check-input" type="radio" name="is_graded_exam" id="inlineRadio4" value="n" {{$per_info->is_graded_exam == 'n' ? 'checked' : ''}}>
+									<label class="form-check-label" for="inlineRadio4">{{ __('adminstaticword.NonGraded') }}</label>
+								</div>
+							</div>
+						</div>
+
 						<div class="col-md-12 d-none">
 							<div class="form-group mb-3" id="exam_config_type_container">
 								<div class="form-check form-check-inline">
@@ -72,12 +93,7 @@
 								</select>
 							</div>
 						</div>
-						<div class="col-md-12">
-							<div class="form-group mb-3">
-								<label class="form-label" for="name">{{ __('adminstaticword.Title') }} <span class="text-danger">*</span></label>
-								<input type="text" name="name" value="{{$per_info->configuration_name}}" class="form-control" placeholder="{{ __('adminstaticword.exam_title_placeholder')}} {{$exam_type_text}}">
-							</div>
-						</div>
+						
 
 
 						<div class="row d-none">
@@ -133,6 +149,15 @@
                 </div>
               </div>
             </div>
+
+						<div class="col-md-12 mt-2">
+							<div class="form-group mb-3">
+								<div class="form-check-inline">
+									<input class="form-check-input me-1" type="checkbox" name="attachment_allow_for_subjective_exam" id="attachment_allow_for_subjective_exam" value="y" {{$per_info->attachment_allow_for_subjective_exam == 'y' ? 'checked' : ''}}/>
+									<label class="form-check-label" for="attachment_allow_for_subjective_exam"> {{ __('adminstaticword.allowed_subjective_questions') }} ?</label>
+								</div>
+							</div>
+						</div>
 
 						<div class="row d-none">
 
