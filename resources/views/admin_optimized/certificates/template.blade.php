@@ -82,6 +82,79 @@
       </ul>
     </div>
   </p>
+</div>
+<div class="row">
+  <div class="col-12">
+    <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mt-3 mb-3">
+      <div class="col-md-4">
+       <h5 class="card-header">Template</h5>
+      </div>
+      <div class="dropdown">
+        <button class="btn btn-primary dropdown-toggle waves-effect waves-light" type="button" id="addAssessmentDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+          <i class="ti ti-plus me-1"></i>Create
+        </button>
+        <ul class="dropdown-menu" aria-labelledby="addAssessmentDropdown">
+          <li><a class="dropdown-item" href="{{ route('grading-certificate.certificates.template.create') }}" data-action="program">Program</a></li>
+          <li><a class="dropdown-item" href="javascript:void(0);" data-action="course">Course</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="d-flex gap-3 mt-3">
+  <div class="col-md-4 mb-4">
+    <div class="card">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-start">
+          <div>
+            <span class="badge btn btn-label-info mb-2">Program</span>
+            <span class="badge btn btn-label-danger mb-2">Inactive</span>
+          </div>
+          <div class="dropdown">
+            <a href="#" class="text-muted" data-bs-toggle="dropdown" aria-expanded="false">
+              <i class="ti ti-dots-vertical"></i>
+            </a>
+            <ul class="dropdown-menu dropdown-menu-end">
+              <li><a class="dropdown-item" href="#">Unpublish</a></li>
+              <li><a class="dropdown-item" href="#">View</a></li>
+              <li><a class="dropdown-item text-danger" href="#">Delete</a></li>
+            </ul>
+          </div>
+        </div>
+        <h6 class="card-title">Template 01</h6>
+        <div class="mt-2">
+          <a href="{{ route('grading-certificate.certificates.course_certificate.view_students') }}" class="btn btn-primary btn-sm w-100 mb-xxl-n1">Preview <i class="ti ti-chevron-right"></i></a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-4 mb-4">
+    <div class="card">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-start">
+          <div>
+            <span class="badge btn btn-label-info mb-2">Course</span>
+            <span class="badge btn btn-label-success mb-2">Active</span>
+          </div>
+          <div class="dropdown">
+            <a href="#" class="text-muted" data-bs-toggle="dropdown" aria-expanded="false">
+              <i class="ti ti-dots-vertical"></i>
+            </a>
+            <ul class="dropdown-menu dropdown-menu-end">
+              <li><a class="dropdown-item" href="#">Unpublish</a></li>
+              <li><a class="dropdown-item" href="#">View</a></li>
+              <li><a class="dropdown-item text-danger" href="#">Delete</a></li>
+            </ul>
+          </div>
+        </div>
+        <h6 class="card-title">Template 02</h6>
+        <div class="mt-2">
+          <a href="{{ route('grading-certificate.certificates.course_certificate.view_students') }}" class="btn btn-primary btn-sm w-100 mb-xxl-n1">Preview <i class="ti ti-chevron-right"></i></a>
+        </div>
+      </div>
+    </div>
+  </div>
 </div> 
 @endsection
 @section('scriptsLib')
