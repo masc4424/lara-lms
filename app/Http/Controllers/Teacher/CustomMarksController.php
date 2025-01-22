@@ -24,6 +24,7 @@ use App\Terms;
 use App\SemesterTypeModel;
 use App\Models\MarkingScheme;
 use App\SectionModel;
+use App\Models\IndGradeBook;
 
 class CustomMarksController extends Controller
 {
@@ -141,6 +142,8 @@ class CustomMarksController extends Controller
         $groupedData = $dataCollection->groupBy('user_id');
     }
 
+    //dd($groupedData);
+
     $this->data['gd_student_list'] = $groupedData;
     $this->data['course_title'] = $course->title;
     $this->data['custom_name'] = $marking_scheme->custom_name;
@@ -148,4 +151,55 @@ class CustomMarksController extends Controller
 
     return view(view_teacher.'.custom_marks.assessment_student', $this->data);
   }
+
+  public function individualMarksUpdate(Request $request){
+    try { 
+        if($request->isMethod('post'))
+        { 
+            DB::beginTransaction();
+             
+            $custom_score = $request->custom_score;
+            $course_id = $request->course_id;
+            $gc_marking_scheme_header_id = $request->gc_marking_scheme_header_id;
+            $client_id = Auth::user()->client_id; $user_id = Auth::user()->id;
+
+            $gd_data_set = array();
+            if(isset($custom_score) && !empty($custom_score)){
+                foreach($custom_score as $key => $value){
+                    $student_id = $key;
+                    foreach($value as $key1 => $val){
+                        $get_score = isset($val[0]) && $val[0] != null ? $val[0] : 0;
+
+                        $gd_data_set['student_id'] = $student_id;
+                        $gd_data_set['tran_gc_marking_scheme_id'] = $key1;
+                        $gd_data_set['get_score'] = $get_score;
+                        $gd_data_set['course_id'] = $course_id;
+                        $gd_data_set['data_origin'] = 'm';
+                        $gd_data_set['client_id'] = $client_id;   
+                        $gd_data_set['created_by'] = $user_id;             
+
+                        $checkBuplicate = IndGradeBook::where(['student_id' => $student_id, 'tran_gc_marking_scheme_id' => $key1, 'course_id' => $course_id])->exists();
+                        if($checkBuplicate){ // update
+                            IndGradeBook::where(['student_id' => $student_id, 'tran_gc_marking_scheme_id' => $key1, 'course_id' => $course_id])->update(['get_score' => $get_score]);
+                        } else { // insert
+                            IndGradeBook::insert($gd_data_set);
+                        }
+
+                    }
+                }
+            }
+
+            DB::commit();
+            
+            return \Response::json(['status' => 'true', 'redirect_url' => route('teacher.custom-marks.assessment',['cid' => $course_id, 'mshid'=>$gc_marking_scheme_header_id]), 'success'=> trans('flash.Added',['module'=>'Grade book']), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Gradebook'])]);
+        } 
+
+        } catch (\Throwable $e) {   
+            DB::rollBack(); 
+            return response()->json(['errors' => "Some error occurred!"]);
+        }
+  }
+
+
+
 }

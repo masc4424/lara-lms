@@ -209,8 +209,9 @@ class MarkingSchemeController extends Controller
       }
       
       $this->data['mc_details'] = MarkingScheme::getMarschemeDetails($mch_id);
+      
 
-      //dd($this->data['mc_details']);
+      //dd($this->data['marking_schemes']);
 
       $this->data['dt_ajax_url'] = route('grading-certificate.marking-scheme.course_apply',[$mch_id,'assing']);
       $this->data['dt_ajax_url_new'] = route('grading-certificate.marking-scheme.course_apply',[$mch_id,'new']);

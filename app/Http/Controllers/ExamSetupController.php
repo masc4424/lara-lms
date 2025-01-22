@@ -736,6 +736,7 @@ class ExamSetupController extends Controller
           'map_template_id'=>$request->input('template_name'),
 
           'total_marks'=>$request->input('total_marks'),
+          'integrated_course_id'=>!empty($request->input('integrated_course_id'))?$request->input('integrated_course_id'):NULL,
 
           'number_of_set'=>$request->input('number_of_set'),
           'number_of_suffle_set'=>$request->input('number_of_suffle_set'),
@@ -945,7 +946,7 @@ class ExamSetupController extends Controller
   {
 
 
-    $this->data['per_info'] = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')->select('adm_tran_examination.*','ec.examination_configuration_id','ec.exam_template_type','ec.map_template_id','ec.schedule_type','ec.total_marks','ec.examination_schedule_id','ec.examination_schedule_details_id','ec.number_of_set','ec.number_of_suffle_set','ec.attachment_allow_for_subjective_exam','ec.is_graded_exam')->find($examination_id);
+    $this->data['per_info'] = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')->select('adm_tran_examination.*','ec.examination_configuration_id','ec.exam_template_type','ec.map_template_id','ec.schedule_type','ec.total_marks','ec.examination_schedule_id','ec.examination_schedule_details_id','ec.number_of_set','ec.number_of_suffle_set','ec.attachment_allow_for_subjective_exam','ec.is_graded_exam', 'ec.integrated_course_id')->find($examination_id);
     $sum_of_duration = $request->input('duration') ? array_sum($request->input('duration')) : null;
 
     if($request->ajax()) {
@@ -1024,6 +1025,7 @@ class ExamSetupController extends Controller
 
 
           'total_marks'=>$request->input('total_marks'),
+          'integrated_course_id'=>!empty($request->input('integrated_course_id'))?$request->input('integrated_course_id'):NULL,
           
           //'map_template_id'=>$request->input('template_name'),
           'duration' =>$sum_of_duration,
