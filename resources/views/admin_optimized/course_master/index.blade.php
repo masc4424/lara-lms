@@ -34,7 +34,9 @@
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
       <h5 class="card-header">{{__('adminstaticword.Course')}} Master</h5>
       <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-2">
+        @if(permissionCheck(['course_master_export','All Permission']))
         <button type="button" class="btn btn-label-primary waves-effect form-export" data-title="Export {{__('adminstaticword.Course')}} as csv file" data-action="{{route('course-mst.export_criteria')}}"><i class="ti ti-file-export me-1"></i> Export {{__('adminstaticword.Course')}}</button>
+        @endif
         @if(permissionCheck(['bulkimport','All Permission']))
         <a href="{{route('bulkimport.index')}}" class="btn btn-label-primary waves-effect waves-light"><i class="ti ti-upload me-1"></i> Bulk Upload</a>
         @endif
