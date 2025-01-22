@@ -27,8 +27,8 @@
 @section('body') 
 <div class="row">
   <div class="col-12">
-    <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-start flex-md-row flex-column gap-4 mt-2 mb-4">
-      <a href="{{ route('grading-certificate.certificates.index') }}"><i class="fas fa-arrow-left mt-1 text-muted"></i></a>
+    <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-start flex-md-row flex-column gap-3 mt-2 mb-4">
+      <a href="{{ route('grading-certificate.certificates.template') }}"><i class="fas fa-arrow-left mt-1 text-muted"></i></a>
       <h5 class="card-header">{{__('adminstaticword.New')}} Program Template</h5>
     </div>
   </div>

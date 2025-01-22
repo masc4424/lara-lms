@@ -86,6 +86,25 @@
     </p>
 </div>
 
+<div class="row">
+  <div class="col-12">
+    <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mt-3 mb-3">
+      <div class="col-md-4">
+       <h5 class="card-header">Certificates</h5>
+      </div>
+      <div class="dropdown">
+        <button class="btn btn-primary dropdown-toggle waves-effect waves-light" type="button" id="addAssessmentDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+          <i class="ti ti-plus me-1"></i>Generate Certificates
+        </button>
+        <ul class="dropdown-menu" aria-labelledby="addAssessmentDropdown">
+          <li><a class="dropdown-item" href="{{ route('grading-certificate.certificates.program_certificate') }}" data-action="program">Program</a></li>
+          <li><a class="dropdown-item" href="{{ route('grading-certificate.certificates.course_certificate') }}" data-action="course">Course</a></li>
+        </ul>
+      </div> 
+    </div>
+  </div>
+</div>
+
 <div class="row align-items-center mt-3">
   <div class="col-xl-4">
     <select id="term_id" data-id="term_id" name="term_id" 

@@ -26,7 +26,7 @@
     <a href="{{ route('grading-certificate.certificates.index') }}"><i class="fas fa-arrow-left mt-1 text-muted"></i></a>
     <h5>View Certificates</h5> 
   </div>
-  <a href="javascript:void(0);" class="btn btn-primary form-open" data-action="{{route('grading-certificate.certificates.program_certificate.generate_program_certificate')}}">
+  <a href="{{route('grading-certificate.certificates.program_certificate')}}" class="btn btn-primary" data-action="">
     <i class="ti ti-plus"></i>Generate more
   </a>
 </div>

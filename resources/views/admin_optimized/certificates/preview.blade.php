@@ -4,7 +4,7 @@
   <a href="javascript:void(0);" class="text-black">{{__('adminstaticword.Result')}}</a>
 </li>
 <li class="breadcrumb-item">
-  <a href="javascript:void(0);" class="text-black">{{__('adminstaticword.certificates')}}</a>
+  <a href="javascript:void(0);" class="text-black">Templates</a>
 </li>
 @endsection
 @section('title', 'Preview')

@@ -7,7 +7,7 @@
   <a href="{{route('grading-certificate.certificates.index')}}" class="text-primary">Certificates</a>
 </li>
 <li class="breadcrumb-item">
-  <a href="javascript:void(0);" class="text-black">Program</a>
+  <a href="javascript:void(0);" class="text-black">Course</a>
 </li>
 @endsection
 @section('title',  'Generate')
