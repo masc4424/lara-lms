@@ -17,39 +17,72 @@ class AiAttendanceModel extends Model
       try {
         $client = new GuzzleHttp\Client();
         $ai_client = AiAuthClient::find(1);
+        $API_endpoint_pre = '/upload-files';
         $API_endpoint = '/validate-train-status?ExternalImageId='.$ext_id;
         $aws_sub_bucket = 'train-faces';
         $extension = $file->getClientOriginalExtension();
         // File Name
-        $filename = $ext_id.'.'.$extension;
-        //Upload Image on AI s3
-        Storage::disk('s3_ai')->put($aws_sub_bucket.'/'.$filename, file_get_contents($file));
-
-        for($i=1; $i<=5;$i++) 
+        $filenames[] = $ext_id.'.'.$extension;
+        //Call API to get presigned_url
+        $response = $client->post($ai_client->domain.$API_endpoint_pre, [
+          'body' => json_encode(['prefix' => $aws_sub_bucket, 'filenames' => $filenames]),
+          // Optional: Set headers if required
+          'headers' => [
+            'x-api-key' => $ai_client->api_key,
+          ],
+        ]);
+        $responseJson = json_decode($response->getBody()->getContents(),true);
+        if($responseJson && $responseJson['statusCode'] == 200) 
         {
-          if($i==5) {
-            return ['success' => 0, 'msg' => 'Internal Server Error'];
+          $urlMap = [];
+          foreach($responseJson['presigned_urls'] as $presigned_urls)
+          {
+            $urlMap[$presigned_urls['file_name']] = $presigned_urls;
           }
-          sleep(1);
-          //Get Response Status from AI s3
-          $response = $client->get($ai_client->domain.$API_endpoint, [
-            // Optional: Set headers if required
-            'headers' => [
-              'x-api-key' => $ai_client->api_key,
-            ],
-          ]);
-          $responseJson = json_decode($response->getBody()->getContents(),true);
-          if($responseJson) {
-            if($responseJson['statusCode']==405) {
-              continue;
-            } else if($responseJson['statusCode'] == 200) {
-              return ['success' => 1, 'msg' => 'Profile Image Upload Successfully'];
-            } else {
-              return ['success' => 0, 'msg' => $responseJson['reason']];
+          $filename = $ext_id.'.'.$extension;
+          $presignedUrl = $urlMap[$filename]['presigned_url'] ?? null;
+          if($presignedUrl) {
+            //Upload image into presigned_url
+            $response2 = $client->put($presignedUrl, [
+              'body' => fopen($file->getPathname(), 'r'),  // Read file directly
+              'headers' => [
+                  'Content-Type' => $urlMap[$filename]['content_type'],
+                  'x-amz-acl' => 'public-read'
+              ],
+            ]);
+            $responseJson2 = json_decode($response2->getBody()->getContents(),true);
+            for($i=1; $i<=5;$i++) 
+            {
+              if($i==5) {
+                return ['success' => 0, 'msg' => 'Internal Server Error'];
+              }
+              sleep(1);
+              //Get Response Status from AI s3
+              $response = $client->get($ai_client->domain.$API_endpoint, [
+                // Optional: Set headers if required
+                'headers' => [
+                  'x-api-key' => $ai_client->api_key,
+                ],
+              ]);
+              $responseJson3 = json_decode($response->getBody()->getContents(),true);
+              if($responseJson3) {
+                if($responseJson3['statusCode']==405) {
+                  continue;
+                } else if($responseJson['statusCode'] == 200) {
+                  return ['success' => 1, 'msg' => 'Profile Image Upload Successfully'];
+                } else {
+                  return ['success' => 0, 'msg' => $responseJson3['reason']];
+                }
+              } else {
+                return ['success' => 0, 'msg' => 'Internal Server Error'];
+              }
             }
-          } else {
-            return ['success' => 0, 'msg' => 'Internal Server Error'];
           }
+        }
+        else
+        {
+          $responseBody = ['success' => 0, 'msg' => 'No presigned URL found from AI'];
+          return $responseBody; // Output or handle the response as needed
         }
       } catch (\Exception $e) {
         // Handle exception
@@ -59,46 +92,6 @@ class AiAttendanceModel extends Model
     } else {
       $responseBody = ['success' => 2, 'msg' => 'Sync with AI disabled'];
       return $responseBody;
-    }
-  }
-
-  public static function syncProfileImageToAI_bkp($ext_id,$image)
-  {
-    if(checkMailConfiguration('user_img_sync_with_ai') == 'y') {
-      $client = new GuzzleHttp\Client();
-      $ai_client = AiAuthClient::find(1);
-      $API_endpoint = '/insert_into_collection';
-      try {
-        $response = $client->post($ai_client->domain.$API_endpoint, [
-          'multipart' => [
-            [
-              'name'     => 'ext_id', // Text input name
-              'contents' => $ext_id, // The text value for ext_id
-            ],
-            [
-              'name'     => 'image_type', // Text input name
-              'contents' => 'file', // The text value for ext_id
-            ],
-            [
-              'name'     => 'image', // The form field name expected by the API
-              'contents' => fopen($image->getPathname(), 'r'), // Read the file content
-              'filename' => $image->getClientOriginalName(), // Optional: set the file name
-            ],
-          ],
-          // Optional: Set headers if required
-          'headers' => [
-            'CLIENT-ID' => $ai_client->client_id,
-            'AI-FACERECOG-KEY' => $ai_client->facerecog_key
-          ],
-        ]);
-        // Get the response body
-        $responseBody = json_decode($response->getBody()->getContents(),true);
-        return $responseBody; // Output or handle the response as needed
-      } catch (\Exception $e) {
-        // Handle exception
-        $responseBody = ['success' => false, 'msg' => 'Invalid API endpoint'];
-        return $responseBody; // Output or handle the response as needed
-      }
     }
   }
 
@@ -212,42 +205,82 @@ class AiAttendanceModel extends Model
     }
   }
 
-  public static function detectUserImageFromAI_bkp($images)
-  {
-    if(checkMailConfiguration('user_attendance_with_ai') == 'y') {
-      $client = new GuzzleHttp\Client();
-      $ai_client = AiAuthClient::find(1);
-      $API_endpoint = '/detect_and_search_image';
-      try {
-        // Prepare the multipart form data for the files
-        $multipart = [];
-        foreach ($images as $key => $image) {
-            $multipart[] = [
-                'name'     => 'target_image_or_video', // Name of the input field in the form
-                'contents' => fopen($image->getPathname(), 'r'),
-                'filename' => $image->getClientOriginalName(), // Optional: set a filename
-            ];
-        }
-        $multipart[] = [
-          'name'     => 'image_type', // Name of the input field in the form
-          'contents' => 'file',
-        ];
-        $response = $client->post($ai_client->domain.$API_endpoint, [
-          'multipart' => $multipart,
-          // Optional: Set headers if required
-          'headers' => [
-            'CLIENT-ID' => $ai_client->client_id,
-            'AI-FACERECOG-KEY' => $ai_client->facerecog_key
-          ],
-        ]);
-        // Get the response body
-        $responseBody = json_decode($response->getBody()->getContents(),true);
-        return $responseBody; // Output or handle the response as needed
-      } catch (\Exception $e) {
-        // Handle exception
-        $responseBody = ['success' => false, 'msg' => 'Invalid API endpoint'];
-        return $responseBody; // Output or handle the response as needed
-      }
-    }
-  }
+  // public static function syncProfileImageToAI_bkp($ext_id,$image)
+  // {
+  //   if(checkMailConfiguration('user_img_sync_with_ai') == 'y') {
+  //     $client = new GuzzleHttp\Client();
+  //     $ai_client = AiAuthClient::find(1);
+  //     $API_endpoint = '/insert_into_collection';
+  //     try {
+  //       $response = $client->post($ai_client->domain.$API_endpoint, [
+  //         'multipart' => [
+  //           [
+  //             'name'     => 'ext_id', // Text input name
+  //             'contents' => $ext_id, // The text value for ext_id
+  //           ],
+  //           [
+  //             'name'     => 'image_type', // Text input name
+  //             'contents' => 'file', // The text value for ext_id
+  //           ],
+  //           [
+  //             'name'     => 'image', // The form field name expected by the API
+  //             'contents' => fopen($image->getPathname(), 'r'), // Read the file content
+  //             'filename' => $image->getClientOriginalName(), // Optional: set the file name
+  //           ],
+  //         ],
+  //         // Optional: Set headers if required
+  //         'headers' => [
+  //           'CLIENT-ID' => $ai_client->client_id,
+  //           'AI-FACERECOG-KEY' => $ai_client->facerecog_key
+  //         ],
+  //       ]);
+  //       // Get the response body
+  //       $responseBody = json_decode($response->getBody()->getContents(),true);
+  //       return $responseBody; // Output or handle the response as needed
+  //     } catch (\Exception $e) {
+  //       // Handle exception
+  //       $responseBody = ['success' => false, 'msg' => 'Invalid API endpoint'];
+  //       return $responseBody; // Output or handle the response as needed
+  //     }
+  //   }
+  // }
+
+  // public static function detectUserImageFromAI_bkp($images)
+  // {
+  //   if(checkMailConfiguration('user_attendance_with_ai') == 'y') {
+  //     $client = new GuzzleHttp\Client();
+  //     $ai_client = AiAuthClient::find(1);
+  //     $API_endpoint = '/detect_and_search_image';
+  //     try {
+  //       // Prepare the multipart form data for the files
+  //       $multipart = [];
+  //       foreach ($images as $key => $image) {
+  //           $multipart[] = [
+  //               'name'     => 'target_image_or_video', // Name of the input field in the form
+  //               'contents' => fopen($image->getPathname(), 'r'),
+  //               'filename' => $image->getClientOriginalName(), // Optional: set a filename
+  //           ];
+  //       }
+  //       $multipart[] = [
+  //         'name'     => 'image_type', // Name of the input field in the form
+  //         'contents' => 'file',
+  //       ];
+  //       $response = $client->post($ai_client->domain.$API_endpoint, [
+  //         'multipart' => $multipart,
+  //         // Optional: Set headers if required
+  //         'headers' => [
+  //           'CLIENT-ID' => $ai_client->client_id,
+  //           'AI-FACERECOG-KEY' => $ai_client->facerecog_key
+  //         ],
+  //       ]);
+  //       // Get the response body
+  //       $responseBody = json_decode($response->getBody()->getContents(),true);
+  //       return $responseBody; // Output or handle the response as needed
+  //     } catch (\Exception $e) {
+  //       // Handle exception
+  //       $responseBody = ['success' => false, 'msg' => 'Invalid API endpoint'];
+  //       return $responseBody; // Output or handle the response as needed
+  //     }
+  //   }
+  // }
 }
