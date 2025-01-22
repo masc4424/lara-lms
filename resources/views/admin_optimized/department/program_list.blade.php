@@ -6,9 +6,6 @@
 <li class="breadcrumb-item">
   <a href="{{route('department.index')}}">Department</a>
 </li>
-<li class="breadcrumb-item">
-  <a href="javascript:void(0);" class="text-black">{{$department_name}}</a>
-</li>
 @endsection
 @section('stylesheets')
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-bs5/datatables.bootstrap5.min.css")}}' />
@@ -39,10 +36,9 @@
 @endif
 <div class="row">
   <div class="col-12">
-    <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
-      <h5 class="card-header">{{__('adminstaticword.university_program')}}</h5>
-      <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-2">     
-      </div>
+    <div class="d-flex justify-content-start gap-2 mb-3">
+      <a href="{{route('department.index')}}" class="show-listView"><i class="fas fa-arrow-left text-muted"></i></a>
+      <h5 class="card-header">{{$department_name}}</h5>
     </div>
   </div>
 </div>
