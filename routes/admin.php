@@ -281,22 +281,16 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
                 Route::any('/assign-student/{id}','UniversityProgramController@assignStudent')->name('universityprogram.assignStudent');
                 Route::any('/term-assign-student','UniversityProgramController@assignStudentIntoTerm')->name('universityprogram.assignStudentIntoTerm');
                 Route::any('/course/assign-new_course/{program_id}','DepartmentController@AssignNewCourse')->name('universityprogram.AssignNewCourse');
-
                 Route::any('/course/assign_course_delete/{university_program_course_id}','UniversityProgramController@AssignCourseDelete')->name('universityprogram.AssignCourseDelete');
-
                 Route::prefix('program-outcomes')->group(function (){
-                    Route::any('/{university_program_id}','UniversityProgramController@po')->name('program.po');
-                    Route::any('/pso_create/{university_program_id}','UniversityProgramController@pso_create')->name('program.pso.pso_create');
-
-
-                    Route::any('/getPSOExamAjax/{id}','UniversityProgramController@getPSOExamAjax')->name('program.pso.getPSOExamAjax');
-
-                    Route::any('/newPOExamAjax/{id}','UniversityProgramController@newPOExamAjax')->name('program.pso.newPOExamAjax');
-
-                    Route::any('/assignProgramOutcomes/{university_program_id}','UniversityProgramController@assignProgramOutcomes')->name('program.pso.assignProgramOutcomes');
-
-
+                  Route::any('/{university_program_id}','UniversityProgramController@po')->name('program.po');
+                  Route::any('/pso_create/{university_program_id}','UniversityProgramController@pso_create')->name('program.pso.pso_create');
+                  Route::any('/getPSOExamAjax/{id}','UniversityProgramController@getPSOExamAjax')->name('program.pso.getPSOExamAjax');
+                  Route::any('/newPOExamAjax/{id}','UniversityProgramController@newPOExamAjax')->name('program.pso.newPOExamAjax');
+                  Route::any('/assignProgramOutcomes/{university_program_id}','UniversityProgramController@assignProgramOutcomes')->name('program.pso.assignProgramOutcomes');
                 });
+                Route::any('/export-criteria','UniversityProgramController@export_criteria')->name('universityprogram.export_criteria');
+                Route::any('/export','UniversityProgramController@export')->name('universityprogram.export');
             });
         });
 

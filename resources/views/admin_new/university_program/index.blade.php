@@ -42,6 +42,7 @@
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
       <h5 class="card-header">{{__('adminstaticword.university_program')}}</h5>
       <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-2">
+        <button type="button" class="btn btn-label-primary waves-effect form-export" data-title="Export {{__('adminstaticword.university_program')}} as csv file" data-action="{{route('universityprogram.export_criteria')}}"><i class="ti ti-file-export me-1"></i> Export {{__('adminstaticword.university_program')}}</button>
         @if(permissionCheck(['program_create','All Permission']))
         <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" 
           data-bs-toggle="popover"
