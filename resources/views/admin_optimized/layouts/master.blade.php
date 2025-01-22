@@ -410,7 +410,7 @@
               </div>
               <div class="modal fade" data-id="exportModal" data-bs-backdrop="static" tabindex="-1" style="display: none;" aria-hidden="true">
                 <div class="modal-dialog modal-lg modal-dialog-centered">
-                  <form class="modal-content" id="validation-form" method="post" action="" enctype="multipart/form-data">
+                  <form class="modal-content" id="export-form" method="post" action="" enctype="multipart/form-data">
                     {{ csrf_field() }}
                     <div class="modal-header justify-content-center">
                       <h5 class="modal-title text-center" id="backDropModalTitle"></h5>
@@ -420,7 +420,7 @@
                       
                     </div>
                     <div class="modal-footer justify-content-center">
-                      <button type="submit" class="btn btn-primary waves-effect waves-light">{{ __('adminstaticword.Submit') }}</button>
+                      <button type="submit" class="btn btn-primary waves-effect waves-light">Download Now</button>
                       <button type="button" class="btn btn-label-primary waves-effect" data-bs-dismiss="modal">
                         {{ __('adminstaticword.cancel') }}
                       </button>

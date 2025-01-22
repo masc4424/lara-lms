@@ -1067,6 +1067,9 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
 
             Route::any('/get_all_course','CourseController@get_all_course')->name('course.get_all_course');
 
+            Route::any('/export-criteria','CourseController@export_criteria')->name('course.export_criteria');
+            Route::any('/export','CourseController@export')->name('course.export');
+
 
             Route::prefix('contents')->group(function (){
                 Route::any('/{id}','CourseContentController@content')->name('course.content')->where('id', '[0-9]+');

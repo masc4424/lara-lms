@@ -878,25 +878,27 @@ class CourseMasterController extends Controller
   }
   
   public function export_criteria(Request $request)
-    {
-      $this->data['columns'] = [
-        'course_title'    => 'Course Title',
-        'course_code'     => 'Course Code',
-        'course_credits'  => 'Course Credits',
-        'account'         => 'Account',
-        'l'               => 'L',
-        't'               => 'T',
-        'p'               => 'P',
-        'number_of_co'    => 'Number of COs'
-      ];
-      $formHtml = view(theme_admin.'.course_master.export_criteria', $this->data)->render();
-			return \Response::json(['html'=>$formHtml, 'action'=>route('course-mst.export')]);
-    }
+  {
+    $this->data['columns'] = [
+      'course_code'     => 'Code',
+      'course_title'    => 'Title',
+      'course_type'     => 'Course Type',
+      'course_credits'  => 'Credits',
+      'account'         => 'Account',
+      'l'               => 'L',
+      't'               => 'T',
+      'p'               => 'P',
+      'elective'        => 'Elective',
+      'number_of_co'    => 'Number of COs'
+    ];
+    $formHtml = view(theme_admin.'.course_master.export_criteria', $this->data)->render();
+    return \Response::json(['html'=>$formHtml, 'action'=>route('course-mst.export')]);
+  }
 
-    public function export(Request $request)
-    {
-      $file_name="course_report_".time().".csv";
-      return Excel::download(new CourseMasterReportExport($request), $file_name);
-    }
+  public function export(Request $request)
+  {
+    $file_name="course_report_".time().".csv";
+    return Excel::download(new CourseMasterReportExport($request), $file_name);
+  }
 
 }

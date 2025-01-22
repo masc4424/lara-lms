@@ -23,14 +23,15 @@ class CourseMasterReportExport implements FromCollection, WithHeadings, WithCust
     $this->inputs = $request;
     // Define the mapping of column names to display names
     $this->mapping = [
-      'course_title'    => 'Course Title',
-      'course_code'     => 'Course Code',
-      'course_credits'  => 'Course Credits',
+      'course_code'     => 'Code',
+      'course_title'    => 'Title',
+      'course_type'     => 'Course Type',
+      'course_credits'  => 'Credits',
       'account'         => 'Account',
       'l'               => 'L',
       't'               => 'T',
       'p'               => 'P',
-      'is_elective'     => 'Elective',
+      'elective'        => 'Elective',
       'number_of_co'    => 'Number of COs'
     ];
   }
@@ -43,15 +44,16 @@ class CourseMasterReportExport implements FromCollection, WithHeadings, WithCust
     $client_id = Auth::User()->client_id;
     // Define the SQL for each column
     $availableColumns = [
-      "user_name" => "CONCAT(users.fname, ' ', COALESCE(users.mname, ''), ' ', users.lname) AS user_name",
-      "identification_number" => "users.employee_id",
-      "email" => "users.email",
-      "dob" => "DATE_FORMAT(users.dob, '%d-%m-%Y') as dob",
-      "mobile" => "users.mobile",
-      "account" => "GROUP_CONCAT(DISTINCT ast.name SEPARATOR '|') AS account_name",
-      "roles" => "GROUP_CONCAT(if(r.system_create='y',r.name,cr.role_name) SEPARATOR ',') as role_name",
-      "verification_status" => "IF(users.verified = 1,'Verified','Unverified') AS verification_status",
-      "profile_status" => "IF(users.status = 1, 'Active', 'Inactive') AS profile_status"
+      "course_code"     => "adm_mst_courses.course_code",
+      "course_title"    => "REPLACE(adm_mst_courses.course_name,',',' ') AS course_title",
+      "course_type"     => "ct.name as course_type",
+      "course_credits"  => "adm_mst_courses.course_credits",
+      "account"         => "ast.name AS account_name",
+      "l"               => "adm_mst_courses.l",
+      "t"               => "adm_mst_courses.t",
+      "p"               => "adm_mst_courses.p",
+      "elective"        => "IF(adm_mst_courses.is_elective_course = 'y','Yes','No') AS elective",
+      "number_of_co"    => "COUNT(co.co_id) AS number_of_co"
     ];
     // Filter the SQL columns based on selected columns
     $queryColumns = array_intersect_key($availableColumns, array_flip($this->columns));
@@ -60,7 +62,10 @@ class CourseMasterReportExport implements FromCollection, WithHeadings, WithCust
     $selectedColumns = implode(", ", $queryColumns);
 
     $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
-    return  MstCourse::where('adm_mst_courses.client_id', '=' , Auth::User()->client_id)
+    return  MstCourse::leftJoin('adm_tran_academic_struct as ast','ast.academic_struct_id','adm_mst_courses.academic_struct_id')
+                    ->leftJoin('adm_mst_co as co','co.mst_courses_id','adm_mst_courses.mst_courses_id')
+                    ->leftJoin('adm_mst_course_type as ct','ct.course_type_id','adm_mst_courses.course_type_id')
+                    ->where('adm_mst_courses.client_id', '=' , Auth::User()->client_id)
                     ->where('adm_mst_courses.is_deleted', '!=', 'y')
                     // Apply condition if 'Name' filter is provided
                     ->when($request->name, function($q) use ($request) {
@@ -78,6 +83,7 @@ class CourseMasterReportExport implements FromCollection, WithHeadings, WithCust
                     ->when($parentChildAccount, function($q) use ($parentChildAccount) {
                       $q->whereIn('adm_mst_courses.academic_struct_id',$parentChildAccount);
                     })
+                    ->groupBy('adm_mst_courses.mst_courses_id')
                     ->selectRaw($selectedColumns)
                     ->get();
   }
