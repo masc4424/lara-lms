@@ -24,7 +24,7 @@
 @endsection
 @section('body') 
 <div class="d-flex justify-content-between"> 
-  <div class="d-flex gap-3">
+  <div class="d-flex gap-2">
     <a href="{{ route('grading-certificate.certificates.program_certificate') }}"><i class="fas fa-arrow-left mt-1 text-muted"></i></a>
     <h5>Transcripts</h5>
   </div>

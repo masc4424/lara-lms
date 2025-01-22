@@ -140,9 +140,8 @@
               <i class="ti ti-dots-vertical"></i>
             </a>
             <ul class="dropdown-menu dropdown-menu-end">
-              <li><a class="dropdown-item" href="#">Unpublish</a></li>
-              <li><a class="dropdown-item" href="#">View</a></li>
-              <li><a class="dropdown-item text-danger" href="#">Delete</a></li>
+              <li><a class="dropdown-item" href="#">Publish</a></li>
+              <li><a class="dropdown-item" href="{{route('grading-certificate.certificates.program_certificate.view_students')}}">View</a></li>       
             </ul>
           </div>
         </div>
@@ -170,8 +169,8 @@
             </a>
             <ul class="dropdown-menu dropdown-menu-end">
               <li><a class="dropdown-item" href="#">Unpublish</a></li>
-              <li><a class="dropdown-item" href="#">View</a></li>
-              <li><a class="dropdown-item text-danger" href="#">Delete</a></li>
+              <li><a class="dropdown-item" href="{{route('grading-certificate.certificates.program_certificate.view_students')}}">View</a></li>
+              
             </ul>
           </div>
         </div>
@@ -199,8 +198,8 @@
             </a>
             <ul class="dropdown-menu dropdown-menu-end">
               <li><a class="dropdown-item" href="#">Unpublish</a></li>
-              <li><a class="dropdown-item" href="#">View</a></li>
-              <li><a class="dropdown-item text-danger" href="#">Delete</a></li>
+              <li><a class="dropdown-item" href="{{route('grading-certificate.certificates.program_certificate.view_students')}}">View</a></li>
+              
             </ul>
           </div>
         </div>

@@ -189,11 +189,11 @@ class CertificatesController extends Controller
                 ->addColumn('action', function($row){
                     return '<div class="d-flex justify-content-center">
                             <button class="btn btn-primary btn-sm me-2">View</button>
-                            <div class="dropdown">
-                                <button class="btn btn-icon btn-sm dropdown-toggle hide-arrow" data-bs-toggle="dropdown">
-                                    <i class="ti ti-dots-vertical"></i>
-                                </button>
-                                
+                            <div class="d-inline-block">
+                              <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+                              <div class="dropdown-menu dropdown-menu-end m-0 p-3">
+                                <a href="">'.__('adminstaticword.View').' '.__('adminstaticword.Profile').'</a>
+                              </div>
                             </div>
                            </div>';
                 })
@@ -446,24 +446,19 @@ class CertificatesController extends Controller
                       </div>
                      </div>';
           })
-            ->addColumn('action', function($row){
-              $btn = '';
-              $btn= '<a href="'.route('grading-certificate.certificates.program_certificate.transcript').'" class="btn btn-sm btn-primary">Transcript</a>';
-
-                $btn.= '<div class="d-inline-block">
-                      <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
-                      <div class="dropdown-menu dropdown-menu-end m-0">';
-                        
-
-                    
-                    
-                    
-                    $btn.= '</div>
-                      </div>';
-                  
+            ->addColumn('action', function($row) {
+              $btn = '<a href="'.route('grading-certificate.certificates.program_certificate.transcript').'" class="btn btn-sm btn-primary">Transcript</a>';
               
+              $btn .= '<div class="d-inline-block">
+                          <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+                          <div class="dropdown-menu dropdown-menu-end m-0 p-3">
+                            <a href="">'.__('adminstaticword.View').' '.__('adminstaticword.Profile').'</a>
+                          </div>
+                      </div>';
+          
               return $btn;
             })
+        
             
             ->rawColumns(['name_with_avatar','action'])
             ->make(true);
