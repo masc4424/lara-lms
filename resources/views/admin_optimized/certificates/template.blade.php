@@ -123,7 +123,7 @@
         </div>
         <h6 class="card-title">Template 01</h6>
         <div class="mt-2">
-          <a href="{{ route('grading-certificate.certificates.course_certificate.view_students') }}" class="btn btn-primary btn-sm w-100 mb-xxl-n1">Preview <i class="ti ti-chevron-right"></i></a>
+          <a href="{{ route('grading-certificate.certificates.preview','1') }}" class="btn btn-primary btn-sm w-100 mb-xxl-n1">Preview <i class="ti ti-chevron-right"></i></a>
         </div>
       </div>
     </div>
@@ -150,7 +150,7 @@
         </div>
         <h6 class="card-title">Template 02</h6>
         <div class="mt-2">
-          <a href="{{ route('grading-certificate.certificates.course_certificate.view_students') }}" class="btn btn-primary btn-sm w-100 mb-xxl-n1">Preview <i class="ti ti-chevron-right"></i></a>
+          <a href="{{ route('grading-certificate.certificates.preview','1') }}" class="btn btn-primary btn-sm w-100 mb-xxl-n1">Preview <i class="ti ti-chevron-right"></i></a>
         </div>
       </div>
     </div>

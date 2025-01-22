@@ -3,8 +3,14 @@
 <li class="breadcrumb-item">
   <a href="javascript:void(0);" class="text-black">{{__('adminstaticword.Result')}}</a>
 </li>
+<li class="breadcrumb-item">
+  <a href="{{route('grading-certificate.certificates.template')}}" class="text-primary">Templates</a>
+</li>
+<li class="breadcrumb-item">
+  <a href="javascript:void(0);" class="text-black">Program</a>
+</li>
 @endsection
-@section('title', __('adminstaticword.certificates'))
+@section('title',  'New')
 <!-- Page CSS -->
 @section('stylesheets')
 <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/bs-stepper/bs-stepper.min.css")}}' />
@@ -68,10 +74,9 @@
 @endif
 
 <div class="row">
-  <div class="col-12">
-    <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
-      <h5 class="card-header">{{__('adminstaticword.certificates')}}</h5>
-    </div>
+  <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-start flex-md-row flex-column gap-3 mt-2 mb-4">
+    <a href="{{ route('grading-certificate.certificates.template') }}"><i class="fas fa-arrow-left mt-1 text-muted"></i></a>
+    <h5 class="card-header">{{__('adminstaticword.New')}} Program Template</h5>
   </div>
 </div>
 
@@ -106,7 +111,7 @@
         <div class="card">
           <div class="card-header d-flex justify-content-between pb-0">
             <div class="card-title">
-              Drag and place the components where you to see the below mentioned
+              Drag and place the components where you to see the below mentioned details
             </div>
             <div class="submit-reset-button">
               <form method="post" id="form-validation">

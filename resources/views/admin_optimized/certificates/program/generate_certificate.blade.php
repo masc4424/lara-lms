@@ -102,7 +102,7 @@
         <div class="d-flex mt-3 align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-2">
           <div class="d-flex gap-2">
             <div>
-              <label for="">Signatory</label>
+              <label for="">Template</label>
               <select id="" name="selectedSection" class="form-select select2">
                 <option value="">Title here</option>   
               </select>
