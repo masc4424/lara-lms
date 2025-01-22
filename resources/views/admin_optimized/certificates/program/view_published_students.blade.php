@@ -26,9 +26,15 @@
     <a href="{{ route('grading-certificate.certificates.index') }}"><i class="fas fa-arrow-left mt-1 text-muted"></i></a>
     <h5>View Certificates</h5> 
   </div>
-  <a href="{{route('grading-certificate.certificates.program_certificate')}}" class="btn btn-primary" data-action="">
-    <i class="ti ti-plus"></i>Generate more
-  </a>
+  <div class="dropdown">
+    <button class="btn btn-primary dropdown-toggle waves-effect waves-light" type="button" id="addAssessmentDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+      <i class="ti ti-plus me-1"></i>Generate
+    </button>
+    <ul class="dropdown-menu" aria-labelledby="addAssessmentDropdown">
+      <li><a class="dropdown-item" href="{{ route('grading-certificate.certificates.program_certificate') }}" data-action="program">Program</a></li>
+      <li><a class="dropdown-item" href="{{ route('grading-certificate.certificates.course_certificate') }}" data-action="course">Course</a></li>
+    </ul>
+  </div> 
 </div>
 <div class="d-flex gap-2 mx-4">
   <p>Jan 2024 - July 2025 (Odd Term)</p> &bull;

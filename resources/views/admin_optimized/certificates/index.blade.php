@@ -169,7 +169,7 @@
             </a>
             <ul class="dropdown-menu dropdown-menu-end">
               <li><a class="dropdown-item" href="#">Unpublish</a></li>
-              <li><a class="dropdown-item" href="{{route('grading-certificate.certificates.program_certificate.view_students')}}">View</a></li>
+              <li><a class="dropdown-item" href="{{route('grading-certificate.certificates.course_certificate.view_students')}}">View</a></li>
               
             </ul>
           </div>
