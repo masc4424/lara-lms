@@ -35,6 +35,9 @@ use App\PoModel;
 use App\PoProgramModel;
 use App\PoAccountModel;
 
+use Maatwebsite\Excel\Facades\Excel;
+use App\Exports\ProgramReportExport;
+
 class UniversityProgramController extends Controller
 {
   /**
@@ -1218,6 +1221,30 @@ WHERE po.is_active = 'y' AND ((po.is_pso = 'n' AND  pop.po_program_id IS null) O
     }
 
     
+  }
+
+  public function export_criteria(Request $request)
+  {
+    $this->data['columns'] = [
+      'program_id'      => 'Program ID',
+      'program_title'   => 'Program Title',
+      'level_of_study'  => 'Level of Study',
+      'degree_type'     => 'Degree Type',
+      'duration'        => 'Duration',
+      'department'      => 'Department',
+      'department_code' => 'Department Code',
+      'school'          => 'School',
+      'school_code'     => 'School Code',
+      'status'          => 'Status'
+    ];
+    $formHtml = view(view_admin.'.university_program.export_criteria', $this->data)->render();
+    return \Response::json(['html'=>$formHtml, 'action'=>route('universityprogram.export')]);
+  }
+
+  public function export(Request $request)
+  {
+    $file_name="program_report_".time().".csv";
+    return Excel::download(new ProgramReportExport($request), $file_name);
   }
 
 
