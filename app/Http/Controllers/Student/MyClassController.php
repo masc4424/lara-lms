@@ -81,15 +81,33 @@ class MyClassController extends Controller
                   }*/
 
               })
-              ->addColumn('time', function ($row) {
-                  return '<div>' . date("h:i A", strtotime($row->start_time)) . '</div>';
+              ->addColumn('time', function ($row) {                      
+                  $currentDateTime = Carbon::now();
+                  // Combining the date and start_time from the response
+                  $routineDateTime = Carbon::createFromFormat('Y-m-d H:i:s', $row->date . ' ' . $row->start_time);
+                  // Calculating the difference
+                  $diffInSeconds = $routineDateTime->diffInSeconds($currentDateTime);
+                  $diffInDays = floor($diffInSeconds / (60 * 60 * 24));
+                  $diffInHours = floor(($diffInSeconds % (60 * 60 * 24)) / (60 * 60));
+                  $diffInMinutes = floor(($diffInSeconds % (60 * 60)) / 60);
+                  $countdown = '';
+                  if ($diffInDays > 0) {
+                      $countdown .= "$diffInDays day" . ($diffInDays > 1 ? 's' : '');
+                  }
+                  if ($diffInHours > 0) {
+                      $countdown .= ($countdown ? ' ' : '') . "$diffInHours hour" . ($diffInHours > 1 ? 's' : '');
+                  }
+                  if ($diffInMinutes > 0 || (!$diffInDays && !$diffInHours)) {
+                      $countdown .= ($countdown ? ' ' : '') . "$diffInMinutes minute" . ($diffInMinutes > 1 ? 's' : '');
+                  }
+                  return '<div>' . $countdown . ' Left </div>';
               })
               ->addColumn('class_type', function($row) {
                   return $row->routine_type == "on" ? 'Online' : 'Offline';
               })
               ->addColumn('schedule', function($row) {
                   return '<div>' . date('d-m-Y', strtotime($row->date)) . '</div>
-                          <small class="text-muted">' . date("h:i A", strtotime($row->start_time)) . '</small>';
+                          <small class="text-muted">' . date("h:i A", strtotime($row->start_time)) . ' - ' . date("h:i A", strtotime($row->end_time)) . '</small>';
               })
               ->addColumn('action', function ($row) {
                   $current_time = str_replace(':', '', date("H:i:s"));
@@ -190,7 +208,7 @@ class MyClassController extends Controller
       $search_param['type'] = $request->input('type');
 
       $schedule_class = RoutineModel::getStudentClass($is_scheduled = false, $search_param);
-      //dd($schedule_class->toArray());
+      //dd(count($schedule_class->toArray()));
       // $schedule_class = RoutineModel::getStudentClass($is_scheduled = false);
 
       return DataTables::of(collect($schedule_class))
