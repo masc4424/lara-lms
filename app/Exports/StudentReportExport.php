@@ -33,7 +33,7 @@ class StudentReportExport implements FromCollection, WithHeadings, WithCustomCsv
       "term" => "Term",
       "semester" => "Semester",
       "verification_status" => "Verification Status",
-      "student_status" => "Student Status",
+      "profile_status" => "Profile Status"
     ];
   }
   /**
@@ -55,7 +55,7 @@ class StudentReportExport implements FromCollection, WithHeadings, WithCustomCsv
       "term" => "t.term_name",
       "semester" => "GROUP_CONCAT(DISTINCT p.name SEPARATOR '|') AS semester_name",
       "verification_status" => "IF(users.verified = 1,'Verified','Unverified') AS verification_status",
-      "student_status" => "IF(users.status = 1, 'Active', 'Inactive') AS student_status",
+      "profile_status" => "IF(users.status = 1, 'Active', 'Inactive') AS profile_status"
     ];
     // Filter the SQL columns based on selected columns
     $queryColumns = array_intersect_key($availableColumns, array_flip($this->columns));
