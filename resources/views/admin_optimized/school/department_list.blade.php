@@ -40,11 +40,16 @@
 @endif
 <div class="row">
   <div class="col-12">
-    <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
-      <h5 class="card-header">{{__('adminstaticword.Department')}}</h5>
+    <div class="d-flex justify-content-between gap-2 mb-3">
+      <div class="d-flex justify-content-start gap-2 mb-3">
+        <a href="{{route('school.index')}}" class="show-listView">
+          <i class="fas fa-arrow-left text-muted"></i>
+        </a>
+        <h5 class="card-header">{{$centre_name}}</h5>
+      </div>
       <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-2">
         @if(permissionCheck(['academic_structure_create','All Permission']))
-        <a href="{{route('academic_structure.group.index')}}" class="btn btn-primary waves-effect waves-light" 
+        <a href="{{route('academic_structure.group.index')}}" class="btn btn-primary waves-effect waves-light"
           data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.Department') }}">
           <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.Department") }}
         </a>

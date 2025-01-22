@@ -718,6 +718,7 @@ ON
             $report_query .=  " AND cs.section_id = ".$request->section_id;
         }
         $this->data['report_data'] = DB::select($report_query);
+        $this->data['course_title'] = Course::where('id', $course_id)->value('title');
         return view(view_admin.'.reports.course_student_lists', $this->data);
     }
 

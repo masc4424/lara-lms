@@ -258,6 +258,8 @@ class StudentController extends Controller
     }
   }
 
+
+
     /**
      * Show the form for creating a new resource.
      *
@@ -1088,17 +1090,18 @@ class StudentController extends Controller
                       })
                     ->join('adm_mst_program AS p', 'p.program_id', '=', 'ps.program_id')
                     ->join('adm_mst_university_program AS up', 'up.university_program_id', '=', 'ps.university_program_id')
-                    ->join('adm_tran_course_student AS cs', function ($join) use ($id) {
+                    ->leftjoin('adm_tran_course_student AS cs', function ($join) use ($id) {
                         $join->on('cs.term_id', '=', 'ps.term_id')
                              ->where('cs.user_id', '=', $id);
                     })
-                    ->join('courses AS c', function ($join) {
+                    ->leftjoin('courses AS c', function ($join) {
                         $join->on('c.id', '=', 'cs.course_id')
                              ->on('c.program_id', '=', 'ps.program_id')
                              ->on('c.term_id', '=', 'ps.term_id');
                     })
                     ->select(
                         'ps.program_student_id',
+                        'cs.course_student_id',
                         't.term_id',
                         'up.university_program_id',
                         'p.program_id',
@@ -1112,6 +1115,8 @@ class StudentController extends Controller
                     ->get();
 
 
+                    //dd($result);
+ 
                     $this->data['result'] = array();
 
 
@@ -1744,8 +1749,17 @@ class StudentController extends Controller
     public function export_criteria(Request $request)
     {
       $this->data['columns'] = [
-        'full_name' => 'Name',
-        'identification_number' => 'Student ID'
+        'user_name'             => 'Name',
+        'identification_number' => 'Student ID',
+        'email'                 => 'Email',
+        'dob'                   => 'DOB',
+        'mobile'                => 'Mobile',
+        'department'            => 'Department',
+        'program'               => 'Program',
+        'term'                  => 'Term',
+        'semester'              => 'Semester',
+        'verification_status'   => 'Verification Status',
+        'student_status'        => 'Student Status'
       ];
       $formHtml = view(theme_admin.'.user.export_criteria', $this->data)->render();
 			return \Response::json(['html'=>$formHtml, 'action'=>route('student.export')]);
@@ -1753,12 +1767,26 @@ class StudentController extends Controller
 
     public function export(Request $request)
     {
-      dd($request->columns);
-      $client_id = Auth::User()->client_id;
       $file_name="student_report_".time().".csv";
-      return Excel::download(new StudentReportExport($client_id, $request->columns), $file_name);
+      return Excel::download(new StudentReportExport($request), $file_name);
     }
 
+    public function delete_course(Request $request, $id)
+    {
+      if($request->ajax()) {
+        DB::beginTransaction();
+        try {
+            $data = CourseStudentModel::findOrFail($id);
+            $data->delete();
+            DB::commit();
+            return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>__('adminstaticword.Course')]), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>'Course'])]);
+        }   
+        catch(Exception $e) {   
+            DB::rollback(); 
+            return back();
+        }
+      }
+    } 
 
 
 

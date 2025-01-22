@@ -370,6 +370,9 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
           Route::any('assign_student_courses/{id}/{program_student_id}','StudentController@assign_student_courses')->name('student.assign_student_courses');
           Route::any('/export-criteria','StudentController@export_criteria')->name('student.export_criteria');
           Route::any('/export','StudentController@export')->name('student.export');
+
+          Route::post('delete_course/{id}','StudentController@delete_course')->name('student.course_details.delete');
+
         });
 
 
