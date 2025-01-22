@@ -45,6 +45,10 @@
     </div>
   </div>
 </div>
+<form id="validation-form" method="post" action="{{route('teacher.custom-marks.individualMarksUpdate')}}" enctype="multipart/form-data">
+  {{ csrf_field() }} 
+  <input type="hidden" name="course_id" value="{{$cid}}">
+  <input type="hidden" name="gc_marking_scheme_header_id" value="{{$mshid}}">
 <div class="card">
   <div class="card-datatable table-responsive">
     <table class="datatables-basic table">
@@ -65,12 +69,21 @@
                   @endphp
                   <td>{{$studen_info[0]}}</td>
                 @endif
+
+                @if($value->nevigate_type == 'c' && $value->tran_gc_marking_scheme_id == $marking_scheme->tran_gc_marking_scheme_id)
+                <td>
+
+                  <div class="input-group" >
+                    <input type="text" name="custom_score[{{$value->user_id}}][{{$value->tran_gc_marking_scheme_id}}][]" class="form-control" value="{{$value->igd_get_score}}" placeholder="0" required/>
+                    <span class="input-group-text">/{{$value->weightage}}</span> 
+                  </div>
+                  
+                </td>
+                @endif
+
+
               @endforeach
-              <td>
-                <div class="input-group">
-                  <input type="number" class="form-control" placeholder="0">
-                </div>
-              </td>
+              
             </tr>
           @endforeach
         @endif
@@ -80,8 +93,9 @@
 </div>
 <div class="d-flex justify-content-end gap-2 mt-4">
   <button class="btn btn-label-danger">Cancel</button>
-  <button class="btn btn-primary">Submit</button>
+  <button type="submit" id="get_students" class="btn btn-primary waves-effect waves-light text-white m-1">Save</button>
 </div>
+</form>
 @endsection
 @section('scripts')
 <script src='{{asset(theme."assets/page/teacher/assessment_student.js")}}'></script>
