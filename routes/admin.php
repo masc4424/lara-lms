@@ -368,6 +368,8 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
 
           Route::any('assign_student_courses/{id}/{program_student_id}','StudentController@assign_student_courses')->name('student.assign_student_courses');
 
+          Route::post('delete_course/{id}','StudentController@delete_course')->name('student.course_details.delete');
+
         });
 
 
