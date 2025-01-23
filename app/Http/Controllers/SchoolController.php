@@ -24,6 +24,7 @@ use App\DegreeTypeModel;
 use App\SpecializationModel;
 use App\Setting;
 use App\Models\UniversityProgramCourseModel;
+use App\CommonModel;
 
 
 class SchoolController extends Controller
@@ -35,10 +36,20 @@ class SchoolController extends Controller
    */
   public function index(Request $request)
   {
+
+
     if ($request->ajax()) {
+
+      $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+
       try
       {
-        $school = AcademicStructModel::where(['academic_type_id' => 1, 'client_id' => Auth::user()->client_id, 'is_active' => 'y'])->select(['academic_type_id','name as school_name', 'code','academic_struct_id as school_id']);
+        $school = AcademicStructModel::where(['academic_type_id' => 1, 'client_id' => Auth::user()->client_id, 'is_active' => 'y']);
+        if(!empty($parentChildAccount))
+        {
+          $school = $school->whereIn('academic_struct_id',$parentChildAccount);
+        }
+        $school = $school->select(['academic_type_id','name as school_name', 'code','academic_struct_id as school_id']);
         
         if($request->input('search.value')){
           $school = $school->get();

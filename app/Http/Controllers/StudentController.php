@@ -1744,8 +1744,17 @@ class StudentController extends Controller
     public function export_criteria(Request $request)
     {
       $this->data['columns'] = [
-        'full_name' => 'Name',
-        'identification_number' => 'Student ID'
+        'user_name'             => 'Name',
+        'identification_number' => 'Student ID',
+        'email'                 => 'Email',
+        'dob'                   => 'DOB',
+        'mobile'                => 'Mobile',
+        'department'            => 'Department',
+        'program'               => 'Program',
+        'term'                  => 'Term',
+        'semester'              => 'Semester',
+        'verification_status'   => 'Verification Status',
+        'student_status'        => 'Student Status'
       ];
       $formHtml = view(theme_admin.'.user.export_criteria', $this->data)->render();
 			return \Response::json(['html'=>$formHtml, 'action'=>route('student.export')]);
@@ -1753,10 +1762,8 @@ class StudentController extends Controller
 
     public function export(Request $request)
     {
-      dd($request->columns);
-      $client_id = Auth::User()->client_id;
       $file_name="student_report_".time().".csv";
-      return Excel::download(new StudentReportExport($client_id, $request->columns), $file_name);
+      return Excel::download(new StudentReportExport($request), $file_name);
     }
 
 
