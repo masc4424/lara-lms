@@ -1,7 +1,7 @@
 @extends(theme_admin.'/layouts.master')
 @section('breadcrumbs')
 <li class="breadcrumb-item">
-  <a href="javascript:void(0);" class="text-black">Result</a>
+  <a href="javascript:void(0);" class="text-black">{{__('adminstaticword.Results')}}</a>
 </li>
 <li class="breadcrumb-item">
   <a href="{{route('grading-certificate.certificates.index')}}" class="text-primary">Certificates</a>

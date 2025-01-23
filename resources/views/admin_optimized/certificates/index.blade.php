@@ -1,7 +1,7 @@
 @extends(theme_admin.'/layouts.master')
 @section('breadcrumbs')
 <li class="breadcrumb-item">
-  <a href="javascript:void(0);" class="text-black">Result</a>
+  <a href="javascript:void(0);" class="text-black">{{__('adminstaticword.Results')}}</a>
 </li>
 @endsection
 @section('title',  'Certificates')
@@ -66,6 +66,8 @@
     </ul>
   </div>
 </div>
+
+@if($gradebook == 0)
 <div class="card d-flex align-items-center justify-content-center mb-2">
     <h5 class="text-center mb-2 mt-4">
       No Certificates Generated Yet.
@@ -85,12 +87,12 @@
       </div>   
     </p>
 </div>
-
+@else
 <div class="row">
   <div class="col-12">
-    <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mt-3 mb-3">
+    <div class="d-flex justify-content-md-between mt-3">
       <div class="col-md-4">
-       <h5 class="card-header">Certificates</h5>
+       <h4 class="card-header">Certificates</h4>
       </div>
       <div class="dropdown">
         <button class="btn btn-primary dropdown-toggle waves-effect waves-light" type="button" id="addAssessmentDropdown" data-bs-toggle="dropdown" aria-expanded="false">
@@ -104,7 +106,7 @@
     </div>
   </div>
 </div>
-
+@endif
 <div class="row align-items-center mt-3">
   <div class="col-xl-4">
     <select id="term_id" data-id="term_id" name="term_id" 

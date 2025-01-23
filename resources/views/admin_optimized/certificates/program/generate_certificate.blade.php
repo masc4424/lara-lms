@@ -1,7 +1,7 @@
 @extends(theme_admin.'/layouts.master')
 @section('breadcrumbs')
 <li class="breadcrumb-item">
-  <a href="javascript:void(0);" class="text-black">Result</a>
+  <a href="javascript:void(0);" class="text-black">{{__('adminstaticword.Results')}}</a>
 </li>
 <li class="breadcrumb-item">
   <a href="{{route('grading-certificate.certificates.index')}}" class="text-primary">Certificates</a>
@@ -46,47 +46,46 @@
             <div id="accordionTwo" class="accordion-collapse show" aria-labelledby="headingTwo" data-bs-parent="#accordionExample">
                 <div class="accordion-body">
                     <div class="row justify-content-center1">
-                        <div class="col-md-6 mb-2">
-                            <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="Select a Term">
-                                @foreach($terms as $term)
-                                <option value="{{$term->term_id}}" @if($term->term_id == $lest_term_id) selected @endif>{{$term->term_name}} @if($term->is_admission=='y') - Current @endif</option>
-                                @endforeach
-                            </select>
-                        </div>
-                        <div class="col-md-6 mb-2">
-                            
-                        </div>
-                        <div class="col-md-6 mb-2">
-                          <select id="centre_id" name="centre_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="Select Centre">
-                            <option value="">Select Centre</option>
-                            @foreach($centres as $centre)
-                            <option value="{{$centre->academic_struct_id}}">{{$centre->struct_name}}</option>
-                            @endforeach                              
-                          </select>
-                        </div>
-                        <div class="col-md-6 mb-2">
-                          <select id="account" name="account" class="form-select select2" data-allow-clear="true" data-placeholder="Select Department" style="width:100%">
-                            <option value="">Select Department</option>
-                            @foreach($departments as $department)
-                            <option value="{{$department->academic_struct_id}}">{{$department->struct_name}}</option>
-                            @endforeach
-                          </select>
-                        </div>
-                        <div class="col-md-6 mb-2">
-                          <select id="university_program_id" name="university_program_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="Select Program">
-                            <option value="">{{__('adminstaticword.All')}} {{__('adminstaticword.Programs')}}</option>
-                            @foreach($university_programs as $program)
-                            <option value="{{$program->university_program_id}}">{{$program->name}}</option>
-                            @endforeach
-                          </select>
-                        </div>
-                        <div class="col-md-6 mb-2 form-group select2-primary">
-                          <select id="program_id" name="program_id[]" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="Choose Semesters" multiple>
-                            @foreach($programs as $value)
-                              <option value="{{$value->program_id}}">{{$value->name}}</option>
-                            @endforeach
-                          </select>
-                        </div>
+                      <div class="col-md-6 mb-2">
+                        <label for="term_id">Term <span class="text-danger">*</span></label>
+                        <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="Select a Term" data-next-id="university_program_id" data-next-url="{{route('ajax.getUniversityProgramByTerm')}}">
+                          @foreach($terms as $term)
+                          <option value="{{$term->term_id}}" >{{$term->term_name}} @if($term->is_admission=='y') - Current @endif</option>
+                          @endforeach
+                        </select>
+                      </div>
+                      <div class="col-md-6 mb-2">
+                          
+                      </div>
+                      <div class="col-md-6 mb-2">
+                        <select id="centre_id" name="centre_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="Select Centre">
+                          <option value="">Select Centre</option>
+                          @foreach($centres as $centre)
+                          <option value="{{$centre->academic_struct_id}}">{{$centre->struct_name}}</option>
+                          @endforeach                              
+                        </select>
+                      </div>
+                      <div class="col-md-6 mb-2">
+                        <select id="account" name="account" class="form-select select2" data-allow-clear="true" data-placeholder="Select Department" style="width:100%">
+                          <option value="">Select Department</option>
+                          @foreach($departments as $department)
+                          <option value="{{$department->academic_struct_id}}">{{$department->struct_name}}</option>
+                          @endforeach
+                        </select>
+                      </div>
+                      <div class="col-md-6 mb-2">
+                        <select id="university_program_id" name="university_program_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="Select Program">
+                          <option value="">{{__('adminstaticword.All')}} {{__('adminstaticword.Programs')}}</option>
+                          
+                        </select>
+                      </div>
+                      <div class="col-md-6 mb-2 form-group select2-primary">
+                        <select id="program_id" name="program_id[]" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="Choose Semesters" multiple>
+                          @foreach($programs as $value)
+                            <option value="{{$value->program_id}}">{{$value->name}}</option>
+                          @endforeach
+                        </select>
+                      </div>
                     </div>
                     <div class="justify-content-center mt-3 text-center">
                         <a href="" class="btn btn-label-primary waves-effect">Reset</a>

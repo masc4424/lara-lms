@@ -43,7 +43,8 @@ class CertificatesController extends Controller
       $this->data['terms'] = Terms::getActiveCourseRelatedTerms();
       $this->data['courses'] = Course::getClientCourse();
       $this->data['sections'] = SectionModel::getClientSection();
-  
+      $this->data['gradebook'] = SectionModel::where(['client_id' => Auth::User()->client_id])->count();
+
       if ($segment === 'template') {
           return view(theme_admin . '.certificates.template', $this->data);
       } else {
