@@ -230,6 +230,12 @@ class StudentController extends Controller
         $this->data['bulk_import'] = false;
       }
 
+      if(permissionCheck(['student_export','All Permission'])){
+      $this->data['route_export'] = route('student.export_criteria');
+      } else{
+        $this->data['route_export'] = null;
+      }
+
       if(permissionCheck(['student_update','student_delete','send_onboarding_mail','All Permission'])){
         $this->data['action_column'] = true;
       } else{
@@ -251,12 +257,14 @@ class StudentController extends Controller
 
 
 
-      return view(theme_admin.'.user.students',$this->data);
+      return view(theme_admin.'.user.index',$this->data);
   
       // $users = User::getStudent(Auth::User()->client_id);
       // return view('admin.student.index', compact('users'));
     }
   }
+
+
 
     /**
      * Show the form for creating a new resource.
@@ -1088,17 +1096,18 @@ class StudentController extends Controller
                       })
                     ->join('adm_mst_program AS p', 'p.program_id', '=', 'ps.program_id')
                     ->join('adm_mst_university_program AS up', 'up.university_program_id', '=', 'ps.university_program_id')
-                    ->join('adm_tran_course_student AS cs', function ($join) use ($id) {
+                    ->leftjoin('adm_tran_course_student AS cs', function ($join) use ($id) {
                         $join->on('cs.term_id', '=', 'ps.term_id')
                              ->where('cs.user_id', '=', $id);
                     })
-                    ->join('courses AS c', function ($join) {
+                    ->leftjoin('courses AS c', function ($join) {
                         $join->on('c.id', '=', 'cs.course_id')
                              ->on('c.program_id', '=', 'ps.program_id')
                              ->on('c.term_id', '=', 'ps.term_id');
                     })
                     ->select(
                         'ps.program_student_id',
+                        'cs.course_student_id',
                         't.term_id',
                         'up.university_program_id',
                         'p.program_id',
@@ -1112,6 +1121,8 @@ class StudentController extends Controller
                     ->get();
 
 
+                    //dd($result);
+ 
                     $this->data['result'] = array();
 
 
@@ -1754,7 +1765,7 @@ class StudentController extends Controller
         'term'                  => 'Term',
         'semester'              => 'Semester',
         'verification_status'   => 'Verification Status',
-        'student_status'        => 'Student Status'
+        'profile_status'        => 'Profile Status'
       ];
       $formHtml = view(theme_admin.'.user.export_criteria', $this->data)->render();
 			return \Response::json(['html'=>$formHtml, 'action'=>route('student.export')]);
@@ -1766,6 +1777,22 @@ class StudentController extends Controller
       return Excel::download(new StudentReportExport($request), $file_name);
     }
 
+    public function delete_course(Request $request, $id)
+    {
+      if($request->ajax()) {
+        DB::beginTransaction();
+        try {
+            $data = CourseStudentModel::findOrFail($id);
+            $data->delete();
+            DB::commit();
+            return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>__('adminstaticword.Course')]), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>'Course'])]);
+        }   
+        catch(Exception $e) {   
+            DB::rollback(); 
+            return back();
+        }
+      }
+    } 
 
 
 
