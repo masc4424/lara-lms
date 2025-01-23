@@ -122,9 +122,9 @@ class MyClassController extends Controller
         
             if ($row->routine_type == 'on') {
                 if (($current_time > $start_time) && ($current_time < $end_time) && $row->date == date('Y-m-d')) {
-                    $btn .= '<a href="' . route('teacher.routine.join_online_class', $row->routine_id) . '" class="btn btn-danger p-2 me-2" data-id="">Join Now</a>';
+                    $btn .= '<a href="' . route('teacher.routine.join_online_class', $row->routine_id) . '" class="btn btn-danger p-2 me-2" data-id="">Join</a>';
                 } else {
-                    $btn .= '<a href="javascript:void(0);" class="btn btn-secondary me-2" data-id="">Join Now</a>';
+                    $btn .= '<a href="javascript:void(0);" class="btn btn-secondary me-2" data-id="">Join</a>';
                 }
         
                 $btn .= '<a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false">
@@ -138,7 +138,7 @@ class MyClassController extends Controller
                                 <i class="text-primary ti ti-dots-vertical"></i>
                             </a>
                             <div class="dropdown-menu dropdown-menu-end m-0">
-                                <a href="' . route("teacher.attandance", $row->routine_id) . '" class="dropdown-item">Edit Attendance</a>
+                                <a href="' . route("teacher.attandance", $row->routine_id) . '" class="dropdown-item">Mark Attendance</a>
                                 <a href="javascript:void(0)" class="dropdown-item form-open" data-action="' . route('teacher.myclass.scheduled.view_location', $row->routine_header_id) . '" data-title="' . $row->title . '">View Location</a>
                             </div>
                           </div>';

@@ -3,6 +3,7 @@
   <input type="hidden" name="status" id="export_status" />
   <input type="hidden" name="mobile_no" id="export_mobile_no" />
   <input type="hidden" name="email" id="export_email" />
+  <input type="hidden" name="role" id="export_role" />
   <input type="hidden" name="term_id" id="export_term_id" />
   <input type="hidden" name="university_program_id" id="export_university_program_id" />
   <input type="hidden" name="program_id" id="export_program_id" />

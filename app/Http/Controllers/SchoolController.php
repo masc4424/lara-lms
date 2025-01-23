@@ -121,6 +121,9 @@ class SchoolController extends Controller
         return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
       }
       $this->data['school_id'] = $school_id;
+      $this->data['school'] = AcademicStructModel::where(['academic_type_id' => 1, 'academic_struct_id' => $school_id ,'client_id' => Auth::user()->client_id, 'is_active' => 'y'])->first();
+      $centre_name = $this->data['school']->name;
+      $this->data['centre_name'] = $centre_name;
       $this->data['parent_title'] = __('adminstaticword.School');
       $this->data['route_list'] = route('school.index');
       return view(theme_admin.'.school.department_list',$this->data);
