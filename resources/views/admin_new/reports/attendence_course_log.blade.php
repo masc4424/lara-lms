@@ -72,7 +72,7 @@
         <tr>
           <th>Student Name</th>
           <th>Email</th>
-          <th>Attendence Status</th>
+          <th>Attendance Status</th>
           
 
          

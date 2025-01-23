@@ -84,7 +84,7 @@
 
           <th>Semester</th>
           <th>Student Number</th>
-          <th>Student Attendence</th>
+          <th>Student Attendance</th>
          
           
         </tr>
