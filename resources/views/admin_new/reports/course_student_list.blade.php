@@ -29,21 +29,20 @@
       <div class="row">
         <div class="col-12">
           <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 ">
-            <div class="col-md-6">
+            <div class="col-md-12">
               <div class="row m-2">
-                <div class="col-md-6">
-
-                  <input type="text" id="mobile" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Mobile') }}" name="mobile" maxlength="32"  value="{{request()->mobile }}"/>
-
-                  
+                <div class="col-md-4">
+                  <input type="number" id="mobile" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Mobile') }}" name="mobile" maxlength="32"  value="{{request()->mobile }}"/>
                 </div>
-
-             
-
+                <div class="col-md-4">
+                  <input type="text" id="full_name" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} Full Name" name="full_name" value="{{request()->full_name }}"/>
+                </div>
+                <div class="col-md-4">
+                  <input type="email" id="email" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} Email" name="email" value="{{request()->email }}"/>
+                </div>
 
               </div>
             </div>
-
           </div>
 
           
