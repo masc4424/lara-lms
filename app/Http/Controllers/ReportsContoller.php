@@ -2214,7 +2214,7 @@ ON
 
   public function attendence_course_list(Request $request)
   {
-    $this->data['title'] = "Course Attendance";
+    $this->data['title'] = "Student Attendance";
 
     $this->data['term_id'] = isset($request->term_id) ? $request->term_id : NULL;
     $this->data['program_id'] = isset($request->program_id) ? $request->program_id : NULL;
