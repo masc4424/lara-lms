@@ -2404,7 +2404,17 @@ ON
 
         }
 
+        if($request->input('full_name'))
+        {
+            $costom_condition .= " AND u.full_name like '%".$request->input('full_name')."%'";
 
+        }
+
+        if($request->input('email'))
+        {
+            $costom_condition .= " AND u.email like '%".$request->input('email')."%'";
+
+        }
 
         $this->data['running_exam_list'] = DB::Select("
 
@@ -2415,6 +2425,7 @@ ON
             u.mname,
             u.lname,
             u.email,
+            u.full_name,
             IF(
                 sa.student_attendence_id,
                 if(sa.attendence_type='1','p','a'),
