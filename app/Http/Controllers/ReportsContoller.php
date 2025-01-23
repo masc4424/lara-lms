@@ -21,6 +21,7 @@ use App\AssignExamStudentModel;
 use App\Terms;
 use App\User;
 use App\RoleModel;
+use App\SectionModel;
 
 use App\CommonModel;
 use App\ProgramStudentModel;
@@ -2305,24 +2306,15 @@ ON
 
     $costom_condition = '';
 
-    if($request->input('program_id'))
+    if($request->input('section_id'))
     {
-        $costom_condition .= ' AND c.program_id='.$request->input('program_id');
+        $costom_condition .= ' AND trhs.section_id='.$request->input('section_id');
 
     }
 
-    if($request->input('course_id'))
+    if($request->input('date')) 
     {
-
-        $costom_condition .= ' AND c.id='.$request->input('course_id');
-
-    }
-
-    if($request->input('term_id'))
-    {
-
-        $costom_condition .= ' AND c.term_id = '.$request->input('term_id');
-
+        $costom_condition .= " AND DATE(r.date) = '". $request->input('date') ."'";
     }
 
 
@@ -2358,6 +2350,8 @@ ON
     $this->data['program_list'] = ProgramModel::getClientProgram();
     $this->data['course_list'] = Course::getClientCourse();
     $this->data['term_list'] = Terms::getClientTerms();  
+    $this->data['section_list'] = SectionModel::getClientSection();
+    $this->data['course_id'] = $course_id;
 
     return view(view_admin.'.reports.attendence_course', $this->data);
   }
