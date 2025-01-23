@@ -64,7 +64,7 @@
                         <div class="row">
                             
                             <div class="col-md-2">
-                                <label class="form-label" for="type">status</label>
+                                <label class="form-label" for="type">Status</label>
                                 <select id="is_sent" name="is_sent" data-allow-clear="true" data-placeholder="Status" class="select2 form-select">
                                     <option value="">Select status</option>
                                     <option value="y">Sent</option>
