@@ -23,7 +23,8 @@ class MarkingSchemeHeader extends Model
     $query = $query->leftJoin('adm_gc_marking_scheme_course as msc', 'msc.gc_marking_scheme_header_id','adm_mst_gc_marking_scheme_header.gc_marking_scheme_header_id');
     $query = $query->select('adm_mst_gc_marking_scheme_header.*','ms.tran_gc_marking_scheme_id');
     $query = $query->selectRaw('COUNT(DISTINCT msc.course_id) as total_course');
-    $query = $query->selectRaw('SUM(ms.weightage) as total_weightage');
+    // $query = $query->selectRaw('SUM(ms.weightage) as total_weightage');
+    $query = $query->selectRaw('ROUND(SUM(ms.weightage), 0) as total_weightage');
 
     $result = $query->where('adm_mst_gc_marking_scheme_header.client_id', $client_id)
     ->groupBy('ms.gc_marking_scheme_header_id')

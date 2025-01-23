@@ -119,20 +119,21 @@
                             @else
                             <td>
                             @if($value->nevigate_type == "tot")
-                              {{ $value->igd_get_score != null ? $value->igd_get_score : "--" }}
+                              {{ $value->igd_get_score != null ? $value->igd_get_score : "-" }}
 
                               @elseif($value->nevigate_type == "gre")
-                              {{ $value->igd_get_score != null ? $value->igd_get_score : "--" }}
+                              {{ $value->igd_get_score != null ? $value->igd_get_score : "Not Applied" }}
                             
                             @else
 
                               @if(isset($percent) && $percent == 'yes')                               
 
-                                {{ $value->igd_get_score != null ? ($value->igd_get_score*100)/$value->weightage .'%' : "--" }}
+                                {{ $value->igd_get_score != null ? ($value->igd_get_score*100)/$value->weightage .'%' : "-" }}
 
                               @else
-                                {{ $value->igd_get_score != null ? $value->igd_get_score.'/'.$value->weightage : "--" }}
-                              @endif
+                                <!-- {{ $value->igd_get_score != null ? $value->igd_get_score.'/'.$value->weightage : "-" }} -->
+                                {!! $value->igd_get_score != null ? '<div style="font-size: 18px; display: inline-block;">'.$value->igd_get_score.'</div><span>/'.round($value->weightage).'</span>' : "-" !!}
+                                @endif
 
                             @endif
                             </td>

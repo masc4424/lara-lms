@@ -26,7 +26,7 @@
         <div class="accordion-body">
           <div class="row justify-content-center1">
               {{-- <h6>Title Here</h6> --}}
-              <p class="text-muted"><i class="ti ti-ti ti-clipboard-list"></i>EXAM  <i class="ti ti-ti ti-clock"></i>QUIZZES  <i class="ti ti-ti ti-writing"></i>ASSIGNMENTS</p>
+              <p class="text-muted" style="font-size: 11px;"><i class="ti ti-ti ti-clipboard-list"></i>EXAM  <i class="ti ti-ti ti-clock"></i>QUIZZES  <i class="ti ti-ti ti-writing"></i>ASSIGNMENTS</p>
               <div class="card-datatable table-responsive" data-ajax-url="">
                 <table class="datatables-ajax border table display nowrap">
                   <thead>
@@ -49,7 +49,7 @@
                   </tbody>
               </table>
               </div>
-              <p class="text-muted"><i class="ti ti-ti ti-settings"></i>CUSTOM</p>
+              <p class="text-muted my-xxl-n1" style="font-size: 11px;"><i class="ti ti-ti ti-settings"></i>CUSTOM</p>
               <div class="card-datatable table-responsive" data-ajax-url="">
                 <table class="datatables-ajax border table display nowrap mt-4">
                   <thead>

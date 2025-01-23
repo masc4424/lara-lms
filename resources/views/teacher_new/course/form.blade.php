@@ -51,7 +51,7 @@
       </li>
       </li>
       <li class="nav-item">
-        <a href="{{route('teacher.course.student',$row->id)}}" class="nav-link {{ Nav::isResource('teacher/course-mgt/students') }}" role="tab">
+        <a href="{{route('teacher.course.student',$row->id)}}" class="nav-link {{ Nav::isResource('teacher/course-mgt/students') }} {{Nav::isResource('teacher/course-mgt/student-progress')}}" role="tab">
           Students
         </a>
       </li>
@@ -102,7 +102,7 @@
 
       <li class="nav-item">
         <a href="{{route('teacher.gradebook.index',$row->id)}}" class="nav-link {{ Nav::isResource('course-mgt/grading-scheme') }}" role="tab">
-        {{__('adminstaticword.Grading_Scheme')}}
+        {{__('adminstaticword.Gradebook')}}
         </a>
       </li>
 

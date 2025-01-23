@@ -217,7 +217,7 @@ class GradeBookController extends Controller
                 $auto_course_student_grade = DB::select('call auto_course_student_grade('.$course_id.')');
             }            
             
-            return \Response::json(['status' => 'true', 'redirect_url' => route('teacher.gradebook.index',$course_id), 'success'=> trans('flash.Added',['module'=>'Grade book']), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Gradebook'])]);
+            return \Response::json(['status' => 'true', 'redirect_url' => route('teacher.gradebook.index',$course_id), 'success'=> trans('flash.Updated',['module'=>'Gradebook']), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>'Gradebook'])]);
         } 
 
         } catch (\Throwable $e) {   
@@ -273,7 +273,7 @@ class GradeBookController extends Controller
                     'name' => $item->name,
                     'marks_from' => $item->marks_from,
                     'marks_to' => $item->marks_to,
-                    'credit' => $item->credit,
+                    'credit' => round($item->credit),
                     'description' => $item->description,
                 ];
             });

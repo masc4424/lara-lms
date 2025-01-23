@@ -27,7 +27,7 @@
                             aria-expanded="false" 
                             aria-controls="accordion{{ $rubric->rubric_id }}">
                         {{ $rubric->name }}
-                        <span class="badge badge-dot bg-success m-2 bg-gradient-dark"></span>
+                        <span class="my-1 small ti ti-point-filled"></span>
                         {{ $rubric->points }} Points
                     </button>
                 </h2>

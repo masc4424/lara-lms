@@ -133,7 +133,7 @@ class GradeBookController extends Controller
                     'name' => $item->name,
                     'marks_from' => $item->marks_from,
                     'marks_to' => $item->marks_to,
-                    'credit' => $item->credit,
+                    'credit' => round($item->credit),
                     'description' => $item->description,
                 ];
             });

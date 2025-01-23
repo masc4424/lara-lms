@@ -1,7 +1,7 @@
 @extends(theme_admin.'/layouts.master')
 @section('breadcrumbs')
 <li class="breadcrumb-item">
-  <a href="javascript:void(0);" class="text-black">Examination</a>
+  <a href="javascript:void(0);" class="text-black">Results</a>
 </li>
 <li class="breadcrumb-item">
   <a href="javascript:void(0);" class="text-black">{{__('adminstaticword.MarkingScheme')}}</a>
@@ -49,12 +49,12 @@
 @endif
 <div class="row">
   <div class="col-12">
-    <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
-      <h5 class="card-header">
+    <div class="d-flex justify-content-start gap-1">
+      
       <a href="{{route('grading-certificate.marking-scheme')}}" class="waves-effect waves-light my-xl-n2 text-muted" data-action="{{route('grading-certificate.marking-scheme')}}">
         <i class="fa-solid fa-arrow-left"></i>
       </a>
-      {{__('adminstaticword.MarkingScheme')}}</h5>
+      <h4>{{__('adminstaticword.MarkingScheme')}}</h4>
       <div class="col-md-2">
         
       </div>
