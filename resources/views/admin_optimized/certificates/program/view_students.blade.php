@@ -53,7 +53,7 @@
 </div>
 <div class="col-12">
   <a href="{{route('grading-certificate.certificates.program_certificate')}}" class="btn btn-primary mt-3 waves-effect waves-light float-end text-white" id="publish-button" type="submit">
-    Generate for others
+    Generate for qualified students
   </a>
   <a href="" class="btn btn-label-primary waves-effect cancel-subscription me-2 mt-3 waves-effect float-end">Cancel</a>
 </div>

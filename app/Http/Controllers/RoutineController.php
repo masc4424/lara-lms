@@ -61,13 +61,10 @@ class RoutineController extends Controller
 
     $class_event = DB::table('adm_tran_routine as routine')
                           ->join('adm_tran_routine_header as routine_head','routine.routine_header_id','routine_head.routine_header_id')
-<<<<<<< HEAD
 
                             ->join('adm_tran_routine_header_section as rhs','rhs.routine_header_id','routine_head.routine_header_id')
 
-=======
                           ->join('adm_trn_term as term', 'term.term_id', 'routine_head.term_id')
->>>>>>> arivoo-active-term-effect20241106
                           ->join('adm_mst_section as section',function($join) use($parentChildAccount){
                               $join->on('section.section_id','rhs.section_id');
                               if(!empty($parentChildAccount))

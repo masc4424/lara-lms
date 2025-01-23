@@ -65,7 +65,7 @@ $(document).on('click', '.form-open', function() {
         $('.modal[data-id="commonModal"] .modal-body').html(data.html);
         $('.modal[data-id="commonModal"] .modal-footer').html(`
             <button type="button" class="btn btn-label-primary" data-bs-dismiss="modal">Cancel</button>
-            <button type="submit" class="btn btn-primary">Generate for others</button>
+            <button type="submit" class="btn btn-primary">Generate for qualified students</button>
         `);
         $('.modal[data-id="commonModal"]').modal('show');
       }

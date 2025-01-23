@@ -1062,8 +1062,23 @@ class ClientController extends Controller
 
           $per_formance = DB::select('call sp_DefaultDataSetClient('.$getUser->client_id.')');
 
-
-
+          DB::statement("
+            delete p.* from
+ 
+            role_has_permissions as p
+            join roles as r on p.role_id = r.id and r.client_id=".$client_id ."
+            left join(
+            
+            
+            SELECT
+            p.role_id as role_id_,p.permission_id as permission_id_
+            FROM
+                `roles` as r
+                JOIN role_has_permissions as p on p.role_id =r.id
+            WHERE
+                r.name = '".$client_id."') as t1 on t1.permission_id_=p.permission_id 
+                where t1.permission_id_ is null;
+          ");
 
           if($request->ajax())
           {
