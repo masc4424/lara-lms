@@ -34,7 +34,7 @@ class OnlineExaminationController extends Controller
   {
     $this->middleware(function ($request, $next) {
       if(Auth::user()->user_type == 's')
-        $this->route_exam = 'student.assignments';
+        $this->route_exam = 'myexams.show';
       else if(Auth::user()->user_type == 't')
         $this->route_exam = 'teacher.examination.index';
       else
@@ -599,13 +599,24 @@ class OnlineExaminationController extends Controller
     if($result_publish_type == 'i') {
         ExaminationResultDetailsModel::prepare_student_exam_result($assign_exam_student_id);
         AssignExamStudentModel::where('assign_exam_student_id', '=', $assign_exam_student_id)->update(['is_result_publish'=>'y']);
-        //return redirect()->route('myexams.result',$assign_exam_student_id);
-        $data['redirect_url'] = route('myexams.result',$assign_exam_student_id);
+        $data['redirect_url'] = route('admin.index');
+        if(Auth::User()->user_type == 's') {
+          $data['redirect_url'] = route('myexams.result',$assign_exam_student_id);
+        }
         $data['publish_type'] = "i";
     } else {
-        $data['redirect_url'] = $exam_session['exam_type']=='a' ? route('student.assignments') : route($this->route_exam);
-        $data['publish_type'] = "ba";
-        $data['message'] = "Please come back once result is published by Admin!";
+      $data['redirect_url'] = route('admin.index');
+      if(Auth::User()->user_type == 's') {
+        if($exam_session['exam_type']=='a') {
+          $data['redirect_url'] = route('student.assignments');
+        } else if($exam_session['exam_type']=='q') {
+          $data['redirect_url'] = route('student.course.index');
+        } else {
+          $data['redirect_url'] = route($this->route_exam);
+        } 
+     }
+      $data['publish_type'] = "ba";
+      $data['message'] = "Please come back once result is published by Admin!";
     }
     return Response::json($data); 
   }
