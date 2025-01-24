@@ -4,7 +4,7 @@
 
     <div class="d-flex align-items-center gap-1 mb-4 justify-content-center">
       <h6 class="btn btn-sm btn-label-success">Completed</h6>
-      <i class="text-light ti ti-point-filled ti-sm mt-1 mb-3"></i>
+      <span class="text-light mt-1 mb-3">&bull;</span>
       <h6>Conducted 2d ago </h6>
     </div>
 

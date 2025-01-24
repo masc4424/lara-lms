@@ -20,7 +20,7 @@
 
 
       <h6 class="btn btn-sm btn-label-warning">{{$status}}</h6>
-      <i class="text-light ti ti-point-filled ti-sm mt-1 mb-3"></i>
+      <span class="text-light mt-1 mb-3">&bull;</span>
       <h6>{{date("h:i A", strtotime($routin_data->start_time))}}</h6>
     </div>
 

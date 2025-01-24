@@ -70,17 +70,27 @@
         data-bs-parent="#accordionExample">
         <div class="accordion-body">
           <div class="row justify-content-center1">
-            <div class="col-md-4 mb-4">
+            <div class="col-md-3 mb-4">
               <input type="text" name="name" id="name" value="" placeholder="Name" class="form-control" maxlength="30">
             </div>
-            <div class="col-md-4 mb-4">
-              <input type="text" name="code" id="code" value="" placeholder="code" class="form-control" maxlength="15">
+            <div class="col-md-3 mb-4">
+              <input type="text" name="code" id="code" value="" placeholder="Code" class="form-control" maxlength="15">
             </div>
-            <div class="col-md-4 mb-4">
+            <div class="col-md-3 mb-4">
               <select id="course_type" name="course_type" data-allow-clear="true" data-placeholder="All Course Types" class="form-select select2">
                 <option value="">All Course Types</option>
                 <option value="y">Elective Course</option>
                 <option value="n">Major Course</option>
+              </select>
+            </div>
+            <div class="col-md-3 mb-4">
+              <select id="academic_struct_id" name="academic_struct_id" data-allow-clear="true" data-placeholder="All Accounts" class="form-select select2">
+                <option value="">All Accounts</option>
+                @if(isset($academic_structure) && !empty($academic_structure))
+                  @foreach($academic_structure as $strc)
+                  <option value="{{$strc->academic_struct_id}}" {{(isset($row) && ($strc->academic_struct_id==$row->academic_struct_id)) ? 'selected="selected"' : ''}}>{{$strc->name}}</option>
+                  @endforeach
+                @endif
               </select>
             </div> 
           </div>

@@ -52,14 +52,32 @@
           </div>
           @endif
           <div class="row">
-            <div class="col-md-12">
+
+
+            <div class="col-md-6">
               <div class="form-group mb-3">
-                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Title') }} </label>
+                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Department') }} </label>
+                
+
+                <select id="c7" name="c7" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Department') }}" >
+                <option value="">Select {{ __('adminstaticword.Department') }}</option>
+                @foreach($department as $value)
+                <option value="{{$value->name}}" {{(isset($row) && ($value->name==$row->c7)) ? 'selected="selected"' : ''}}>{{$value->name}}</option>
+                @endforeach
+                </select>
+
+              </div>
+            </div>
+
+
+            <div class="col-md-6">
+              <div class="form-group mb-3">
+                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Program') }} </label>
                 <input type="text" id="c1" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Semester') }} {{ __('adminstaticword.Name') }}" name="c1" maxlength="32" @if(!empty($row->c1)) value="{{$row->c1}}" @else value="{{old('c1')}}" @endif />
               </div>
             </div>
 
-            <div class="col-md-12">
+            <div class="col-md-6">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.Award') }} </label>
                 
@@ -77,7 +95,7 @@
               </div>
             </div>
 
-            <div class="col-md-12">
+            <div class="col-md-6">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.Degree_Type') }} </label>
                 
@@ -92,7 +110,7 @@
               </div>
             </div>
 
-            <div class="col-md-12">
+            <div class="col-md-6">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.Code') }} </label>
                 
@@ -102,12 +120,16 @@
               </div>
             </div>
 
-            <div class="col-md-12">
+            <div class="col-md-6">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.Duration') }} </label>
-                <input class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Duration') }}" id="c5" name="c5" value="{{isset($row) ? $row->c5 : ''}}">
                 
-
+                <select id="c5" name="c5" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Duration') }}" >
+                <option value="">Select {{ __('adminstaticword.Duration') }}</option>
+                @foreach($semester as $value)
+                <option value="{{$value->name}}" {{(isset($row) && ($value->name==$row->c5)) ? 'selected="selected"' : ''}}>{{$value->name}}</option>
+                @endforeach
+                </select>
                 
               </div>
             </div>

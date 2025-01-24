@@ -118,7 +118,7 @@
                     <thead>
                       <tr class="text-nowrap">
                         <th style="width:65%">{{ __('adminstaticword.Student') }}</th>
-                        <th style="text-align: center;">{{ __('adminstaticword.Attendence') }}</th>
+                        <th style="text-align: center;">Attendance</th>
                       </tr>
                     </thead>
                     <tbody class="table-border-bottom-0">

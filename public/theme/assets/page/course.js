@@ -71,6 +71,7 @@ $(function () {
       university_program_id : $('#university_program_id').val(),
       program_id : $('#program_id').val(),
       course_type : $('#course_type').val(),
+      academic_struct_id : $('#academic_struct_id').val(),
       name : $('#name').val(),
       code : $('#code').val(),
       datatable:true

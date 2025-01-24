@@ -111,7 +111,7 @@
           <th>Start Time</th>
 
           <th>End Time</th>        
-          <th>Number of Attendence</th>
+          <th>Number of Attendance</th>
           <th>Details</th>
 
          
