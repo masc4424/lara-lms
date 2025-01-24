@@ -78,7 +78,7 @@ class RoutineController extends Controller
                           })
                           ->join('users as u', 'u.id', 'routine_head.user_id')
                           ->leftJoin('adm_mst_program as program','routine.program_id','program.program_id')
-                          ->leftJoin('courses',function($join) use($parentChildAccount){
+                          ->Join('courses',function($join) use($parentChildAccount){
                             $join->on('routine.course_id','courses.id');
                              if(!empty($parentChildAccount))
                               {
