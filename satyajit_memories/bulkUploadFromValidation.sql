@@ -207,22 +207,242 @@ DELETE t1.* FROM adm_trn_bulk_import_validation_ind_status as t1
 
 END IF;
 
+
+
+
+
+
 /*List value  validation*/
 
 CASE(@staff)
 WHEN 'staff' THEN
-select @staff;
+
+/*Gender Check*/
+
+DELETE
+    ivis.*
+FROM
+    `adm_tran_bulk_import_details` AS bid
+LEFT JOIN adm_mst_gender AS cr
+ON
+    cr.name = bid.c4
+LEFT JOIN adm_trn_bulk_import_validation_ind_status AS ivis
+ON
+    ivis.bulk_import_details_id = bid.bulk_import_details_id AND ivis.field_name = 'c4'
+WHERE
+    `bulk_import_header_id` = @bulk_import_header_id AND cr.gender_id IS NOT NULL AND ivis.status IS NOT NULL;
+
+/*Role Check*/
+
+DELETE
+    ivis.*
+FROM
+    `adm_tran_bulk_import_details` AS bid
+LEFT JOIN adm_trn_client_role AS cr
+ON
+    cr.role_name = bid.c8
+LEFT JOIN adm_trn_bulk_import_validation_ind_status AS ivis
+ON
+    ivis.bulk_import_details_id = bid.bulk_import_details_id AND ivis.field_name = 'c8'
+WHERE
+    `bulk_import_header_id` = @bulk_import_header_id AND cr.client_role_id IS NOT NULL AND ivis.status IS NOT NULL;
+
+
+/*Account Check*/
+
+DELETE
+    ivis.*
+FROM
+    `adm_tran_bulk_import_details` AS bid
+LEFT JOIN adm_tran_academic_struct AS cr
+ON
+    cr.name = bid.c10
+LEFT JOIN adm_trn_bulk_import_validation_ind_status AS ivis
+ON
+    ivis.bulk_import_details_id = bid.bulk_import_details_id AND ivis.field_name = 'c10'
+WHERE
+    `bulk_import_header_id` = @bulk_import_header_id AND cr.name IS NOT NULL AND ivis.status IS NOT NULL;
+
+
+
 WHEN 'teacher' THEN
-select @staff;
+
+
+/*Gender Check*/
+
+DELETE
+    ivis.*
+FROM
+    `adm_tran_bulk_import_details` AS bid
+LEFT JOIN adm_mst_gender AS cr
+ON
+    cr.name = bid.c4
+LEFT JOIN adm_trn_bulk_import_validation_ind_status AS ivis
+ON
+    ivis.bulk_import_details_id = bid.bulk_import_details_id AND ivis.field_name = 'c4'
+WHERE
+    `bulk_import_header_id` = @bulk_import_header_id AND cr.gender_id IS NOT NULL AND ivis.status IS NOT NULL;
+
+/*Role Check*/
+
+DELETE
+    ivis.*
+FROM
+    `adm_tran_bulk_import_details` AS bid
+LEFT JOIN adm_trn_client_role AS cr
+ON
+    cr.role_name = bid.c8
+LEFT JOIN adm_trn_bulk_import_validation_ind_status AS ivis
+ON
+    ivis.bulk_import_details_id = bid.bulk_import_details_id AND ivis.field_name = 'c8'
+WHERE
+    `bulk_import_header_id` = @bulk_import_header_id AND cr.client_role_id IS NOT NULL AND ivis.status IS NOT NULL;
+
+
+/*Account Check*/
+
+DELETE
+    ivis.*
+FROM
+    `adm_tran_bulk_import_details` AS bid
+LEFT JOIN adm_tran_academic_struct AS cr
+ON
+    cr.name = bid.c10
+LEFT JOIN adm_trn_bulk_import_validation_ind_status AS ivis
+ON
+    ivis.bulk_import_details_id = bid.bulk_import_details_id AND ivis.field_name = 'c10'
+WHERE
+    `bulk_import_header_id` = @bulk_import_header_id AND cr.name IS NOT NULL AND ivis.status IS NOT NULL;
+
+
+
+WHEN 'student' THEN
+
+
+
+/*Gender Check*/
+
+DELETE
+    ivis.*
+FROM
+    `adm_tran_bulk_import_details` AS bid
+LEFT JOIN adm_mst_gender AS cr
+ON
+    cr.name = bid.c4
+LEFT JOIN adm_trn_bulk_import_validation_ind_status AS ivis
+ON
+    ivis.bulk_import_details_id = bid.bulk_import_details_id AND ivis.field_name = 'c4'
+WHERE
+    `bulk_import_header_id` = @bulk_import_header_id AND cr.gender_id IS NOT NULL AND ivis.status IS NOT NULL;
+
+
+/*Un Program*/
+
+DELETE
+    ivis.*
+FROM
+    `adm_tran_bulk_import_details` AS bid
+LEFT JOIN adm_mst_university_program AS cr
+ON
+    cr.name = bid.c8
+LEFT JOIN adm_trn_bulk_import_validation_ind_status AS ivis
+ON
+    ivis.bulk_import_details_id = bid.bulk_import_details_id AND ivis.field_name = 'c8'
+WHERE
+    `bulk_import_header_id` = @bulk_import_header_id AND cr.name IS NOT NULL AND ivis.status IS NOT NULL;
+
+
+
+/*Admission Term*/
+
+
+DELETE
+    ivis.*
+FROM
+    `adm_tran_bulk_import_details` AS bid
+LEFT JOIN adm_trn_term AS cr
+ON
+    cr.term_name = bid.c9
+LEFT JOIN adm_trn_bulk_import_validation_ind_status AS ivis
+ON
+    ivis.bulk_import_details_id = bid.bulk_import_details_id AND ivis.field_name = 'c9'
+WHERE
+    `bulk_import_header_id` = @bulk_import_header_id AND cr.term_name IS NOT NULL AND ivis.status IS NOT NULL;
+
+
+
+/*Semester*/
+
+
+DELETE
+    ivis.*
+FROM
+    `adm_tran_bulk_import_details` AS bid
+LEFT JOIN adm_mst_program AS cr
+ON
+    cr.name = bid.c10
+LEFT JOIN adm_trn_bulk_import_validation_ind_status AS ivis
+ON
+    ivis.bulk_import_details_id = bid.bulk_import_details_id AND ivis.field_name = 'c10'
+WHERE
+    `bulk_import_header_id` = @bulk_import_header_id AND cr.name IS NOT NULL AND ivis.status IS NOT NULL;
+
+
+
+
+/*Section*/
+
+DELETE
+    ivis.*
+FROM
+    `adm_tran_bulk_import_details` AS bid
+LEFT JOIN adm_mst_section AS cr
+ON
+    cr.name = bid.c11
+LEFT JOIN adm_trn_bulk_import_validation_ind_status AS ivis
+ON
+    ivis.bulk_import_details_id = bid.bulk_import_details_id AND ivis.field_name = 'c11'
+WHERE
+    `bulk_import_header_id` = @bulk_import_header_id AND cr.name IS NOT NULL AND ivis.status IS NOT NULL;
+
+
+
+WHEN 'program' THEN
+
+
+
+/*Department not complete*/
+
+
+DELETE
+    ivis.*
+FROM
+    `adm_tran_bulk_import_details` AS bid
+LEFT JOIN adm_mst_section AS cr
+ON
+    cr.name = bid.c11
+LEFT JOIN adm_trn_bulk_import_validation_ind_status AS ivis
+ON
+    ivis.bulk_import_details_id = bid.bulk_import_details_id AND ivis.field_name = 'c11'
+WHERE
+    `bulk_import_header_id` = @bulk_import_header_id AND cr.name IS NOT NULL AND ivis.status IS NOT NULL;
+
+
+
+/*Level Of Study*/
+
+/*Degree Type*/
+
+/*Duration*/
+
 else
-select @staff;
+select 'satyajit' as name;
 end CASE;
 
 
 
 
-
-
+/*List value  validation End*/
 
 
 update adm_tran_bulk_import_details
