@@ -238,14 +238,3 @@
 
 
 <hr />
-
-<script>
-  $(document).ready(function() {
-    $('.select2').select2({
-        dropdownParent: $('#academic_struct_id').parent()
-    });
-  });
-</script>
-
-
-
