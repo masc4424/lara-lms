@@ -84,7 +84,7 @@
 
           <th>Location</th>
           <th>Teacher</th>
-          <th>Student Attendence</th>
+          <th>Student Attendance</th>
           
         </tr>
       </thead>
