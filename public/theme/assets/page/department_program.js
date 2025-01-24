@@ -13,7 +13,7 @@ $(function () {
       },
       columns: [
         {data: 'university_program_id', width: '10%'},
-        {data: 'name', name: 'name', width: '25%'},
+        {data: 'name', name: 'adm_mst_university_program.name', width: '25%'},
         {data: 'award_name', name: 'a.name', width: '15%'},
         {data: 'duration', name: 'duration', width: '20%'},      
         {data: 'is_active', name: 'is_active', width: '10%'},
