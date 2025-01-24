@@ -129,6 +129,23 @@
                 <input type="text" id="c8" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.EmployeeId') }}" name="c8" maxlength="16" @if(!empty($row->c8)) value="{{$row->c8}}" @else value="{{old('c8')}}" @endif />
               </div>
             </div>
+
+            <div class="col-md-4">
+              <div class="form-group mb-3">
+                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Account') }} </label>
+                
+
+                <select id="c10" name="c10" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Account') }}" >
+                <option value="">Select {{ __('adminstaticword.Account') }}</option>
+                @foreach($account as $value)
+                <option value="{{$value->name}}" {{(isset($row) && ($value->name==$row->c10)) ? 'selected="selected"' : ''}}>{{$value->name}}</option>
+                @endforeach
+                </select>
+
+              </div>
+            </div>
+
+            
            
           </div>
 
