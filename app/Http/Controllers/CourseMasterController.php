@@ -72,6 +72,8 @@ use App\CommonModel;
 use App\CoModel;
 
 use App\Helpers\ImageHelper;
+use Maatwebsite\Excel\Facades\Excel;
+use App\Exports\CourseMasterReportExport;
 
 class CourseMasterController extends Controller
 {
@@ -83,6 +85,7 @@ class CourseMasterController extends Controller
   public function index(Request $request)
   {
 
+    $this->data['academic_structure'] = AcademicStructModel::get_acccount_structure();
     $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
 
 
@@ -111,6 +114,11 @@ class CourseMasterController extends Controller
         {
           $courses =$courses->where('is_elective_course','like','%'.$request->course_type.'%');
         }
+        if($request->academic_struct_id)
+        {
+          $courses =$courses->where('academic_struct_id',$request->academic_struct_id);
+        }
+
         $courses = $courses->select(['adm_mst_courses.mst_courses_id', 'adm_mst_courses.course_code', 'adm_mst_courses.title', 'adm_mst_courses.is_active','adm_mst_courses.academic_struct_id'])
                           ->selectRaw('ROW_NUMBER() OVER(ORDER BY adm_mst_courses.created_at DESC) as Serial');
                            
@@ -178,7 +186,7 @@ class CourseMasterController extends Controller
         if(!permissionCheck(['course_master_list','All Permission'])){
           return redirect()->back()->withErrors(trans('flash.NoPermission'));
         }
-        return view(theme_admin.'.course_master.index');
+        return view(theme_admin.'.course_master.index', $this->data);
     }
   }
 
@@ -873,6 +881,30 @@ class CourseMasterController extends Controller
       $formHtml = view(theme_admin.'.course_master.edit_co_form', $this->data)->render();
       return \Response::json(['html'=>$formHtml, 'action'=>route('course.co.edit_co',$co_id)]);
     }
-  } 
+  }
+  
+  public function export_criteria(Request $request)
+  {
+    $this->data['columns'] = [
+      'course_code'     => 'Code',
+      'course_title'    => 'Title',
+      'course_type'     => 'Course Type',
+      'course_credits'  => 'Credits',
+      'account'         => 'Account',
+      'l'               => 'L',
+      't'               => 'T',
+      'p'               => 'P',
+      'elective'        => 'Elective',
+      'number_of_co'    => 'Number of COs'
+    ];
+    $formHtml = view(theme_admin.'.course_master.export_criteria', $this->data)->render();
+    return \Response::json(['html'=>$formHtml, 'action'=>route('course-mst.export')]);
+  }
+
+  public function export(Request $request)
+  {
+    $file_name="course_report_".time().".csv";
+    return Excel::download(new CourseMasterReportExport($request), $file_name);
+  }
 
 }

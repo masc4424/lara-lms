@@ -19,6 +19,7 @@ use App\UniversityProgramModel;
 use App\ProgramModel;
 use App\User;
 use App\Models\UniversityProgramCourseModel;
+use App\StudentAttendenceModel;
 
 use Illuminate\Http\Request;
 
@@ -53,7 +54,23 @@ class MyClassController extends Controller
                   $start_time = str_replace(':', '', $row->start_time);
                   $end_time = str_replace(':', '', $row->end_time);
 
+                if(Carbon::parse($row->date)->isToday())
+                {
                   if ($current_time > $start_time && $current_time < $end_time) {
+                    return '<span class="badge bg-label-danger me-1">Ongoing</span>';
+                  } elseif ($current_time > $end_time) {
+                    return '<span class="badge bg-label-success me-1">Finished</span>';
+                  } elseif ($current_time < $start_time) {
+                    return '<span class="badge bg-label-warning me-1">Not Started</span>';
+                  } else {
+                    return '<span class="badge bg-label-info me-1">--</span>';
+                  }
+
+                } else {
+                  return '<span class="badge bg-label-warning me-1">Upcoming</span>';
+                }
+
+                  /*if ($current_time > $start_time && $current_time < $end_time) {
                       return '<span class="badge bg-label-danger me-1">Ongoing</span>';
                   } elseif ($current_time > $end_time) {
                       return '<span class="badge bg-label-success me-1">Finished</span>';
@@ -61,17 +78,36 @@ class MyClassController extends Controller
                       return '<span class="badge bg-label-warning me-1">Not Started</span>';
                   } else {
                       return '<span class="badge bg-label-info me-1">--</span>';
-                  }
+                  }*/
+
               })
-              ->addColumn('time', function ($row) {
-                  return '<div>' . date("h:i A", strtotime($row->start_time)) . '</div>';
+              ->addColumn('time', function ($row) {                      
+                  $currentDateTime = Carbon::now();
+                  // Combining the date and start_time from the response
+                  $routineDateTime = Carbon::createFromFormat('Y-m-d H:i:s', $row->date . ' ' . $row->start_time);
+                  // Calculating the difference
+                  $diffInSeconds = $routineDateTime->diffInSeconds($currentDateTime);
+                  $diffInDays = floor($diffInSeconds / (60 * 60 * 24));
+                  $diffInHours = floor(($diffInSeconds % (60 * 60 * 24)) / (60 * 60));
+                  $diffInMinutes = floor(($diffInSeconds % (60 * 60)) / 60);
+                  $countdown = '';
+                  if ($diffInDays > 0) {
+                      $countdown .= "$diffInDays day" . ($diffInDays > 1 ? 's' : '');
+                  }
+                  if ($diffInHours > 0) {
+                      $countdown .= ($countdown ? ' ' : '') . "$diffInHours hour" . ($diffInHours > 1 ? 's' : '');
+                  }
+                  if ($diffInMinutes > 0 || (!$diffInDays && !$diffInHours)) {
+                      $countdown .= ($countdown ? ' ' : '') . "$diffInMinutes minute" . ($diffInMinutes > 1 ? 's' : '');
+                  }
+                  return '<div>' . $countdown . ' Left </div>';
               })
               ->addColumn('class_type', function($row) {
                   return $row->routine_type == "on" ? 'Online' : 'Offline';
               })
               ->addColumn('schedule', function($row) {
                   return '<div>' . date('d-m-Y', strtotime($row->date)) . '</div>
-                          <small class="text-muted">' . date("h:i A", strtotime($row->start_time)) . '</small>';
+                          <small class="text-muted">' . date("h:i A", strtotime($row->start_time)) . ' - ' . date("h:i A", strtotime($row->end_time)) . '</small>';
               })
               ->addColumn('action', function ($row) {
                   $current_time = str_replace(':', '', date("H:i:s"));
@@ -79,17 +115,27 @@ class MyClassController extends Controller
                   $end_time = str_replace(':', '', $row->end_time);
 
                   if ($row->routine_type == 'on') {
-                      if(($current_time > $start_time)&&($current_time < $end_time) && $row->date==date('Y-m-d') ){
+
+                    if(Carbon::parse($row->date)->isToday())
+                    {
+                      if(($current_time > $start_time)&&($current_time < $end_time) ){
                           return '<a href="' . route('student.routine.join_online_class', $row->routine_id) . '" class="btn btn-primary">
-                                      Join Here
+                                      Join
                                   </a>';
-                      } elseif ($current_time > $end_time) {
-                          return '<span class="text-warning">No Mark</span>';
-                      } else {
-                          return '<span class="btn btn-primary disabled">Join Now</span>';
+                      } 
+                      else {
+                        return '<span class="btn btn-primary disabled">Join</span>';
                       }
+                    } else {
+                     return $btn = '<div class="d-inline-block">
+                        <a href="javascript:void(0);" class="btn btn-secondary" >Join</a>
+                      </div>';
+                    }
+
                   } else {
-                      return '<span class="text-danger">Absent</span>';
+                      return $btn = '<div class="d-inline-block">
+                          <a href="javascript:void(0);" class="btn btn-primary form-open" data-action="'.route("student.myclass.completed.view_location", array($row->routine_header_id, $row->routine_id)).'?type=upcoming">Location</a>
+                        </div>';
                   }
               })
             ->rawColumns(['class_name', 'status', 'action', 'time', 'schedule', 'class_type', 'program'])
@@ -162,7 +208,7 @@ class MyClassController extends Controller
       $search_param['type'] = $request->input('type');
 
       $schedule_class = RoutineModel::getStudentClass($is_scheduled = false, $search_param);
-
+      //dd(count($schedule_class->toArray()));
       // $schedule_class = RoutineModel::getStudentClass($is_scheduled = false);
 
       return DataTables::of(collect($schedule_class))
@@ -179,7 +225,7 @@ class MyClassController extends Controller
             $start_time = str_replace(':', '', $row->start_time);
             $end_time = str_replace(':', '', $row->end_time);
 
-            if ($row->routine_type == 'on') {
+            /*if ($row->routine_type == 'on') {
               if ($row->attendence_type == 1) { 
                 return '<span class="text-info">Present</span>';
             } elseif ($row->attendence_type == null) { 
@@ -190,6 +236,18 @@ class MyClassController extends Controller
             } 
             else {
                 return '<span class="badge bg-label-danger me-1">Absent</span>';
+            }*/
+
+
+            if ($row->student_attendence_id != null) {
+              if ($row->attendence_type == 1) { 
+                return '<span class="text-success">Present</span>';
+              }  else { 
+                  return '<span class="text-danger">Absent</span>';
+              }
+            } 
+            else {
+                return '<span class="badge bg-label-warning me-1">Not Marked</span>';
             }
             // if ($row->routine_type == 'on') {
             //   return '<span class="text-warning">No Mark</span>';    
@@ -209,13 +267,13 @@ class MyClassController extends Controller
           })
           ->addColumn('schedule', function($row) {
             return '<div>' . date('d-m-Y', strtotime($row->date)) . '</div>
-                    <small class="text-muted">' . date("h:i A", strtotime($row->start_time)) . '</small>';
+                    <small class="text-muted">' . date("h:i A", strtotime($row->start_time)) .' - '. date("h:i A", strtotime($row->end_time)) . '</small>';
           })
           ->addColumn('action', function ($row) {
 
               if ($row['routine_type'] === 'off') {
                 $btn = '<div class="d-inline-block">
-                          <a href="javascript:void(0);" class="btn btn-primary form-open" data-action="'.route("student.myclass.completed.view_location").'">Location</a>
+                          <a href="javascript:void(0);" class="btn btn-primary form-open" data-action="'.route("student.myclass.completed.view_location", array($row->routine_header_id, $row->routine_id)).'?type=completed">Location</a>
                         </div>';
               } else {
 
@@ -228,11 +286,11 @@ class MyClassController extends Controller
                           </a>
                         </div>';
                 } else {
-                  $btn = '<div class="d-inline-block">
-                      <a href="javascript:void(0);" data-bs-toggle="tooltip" title="">
-                        --
-                      </a>
-                    </div>';
+                  $btn = '<div class="d-inline-block">                          
+                          <button type="button" class="btn rounded-pill btn-icon btn-secondary waves-effect waves-light" title="No Recording available for this class">
+                            <span class="ti ti-player-play-filled"></span>
+                          </button>
+                        </div>';
                 }
                 
               }
@@ -257,10 +315,50 @@ class MyClassController extends Controller
     }
   }
 
-  public function completed_form(Request $request)
+  public function completed_form(Request $request, $routine_header_id = null,  $routine_id = null)
   {
-    $formHtml = view(view_student . '.myclass.completed_view_location_form')->render();
-    return response()->json(['html' => $formHtml, 'action' => route('student.myclass.completed.view_location')]);
+    $user_id = Auth::user()->id;
+    $client_id = Auth::user()->client_id;
+    $offline_routine_data = RoutineModel::getOfflineRoutineData($routine_header_id, $routine_id);
+    
+    // Getting the current date and time
+    $currentDateTime = Carbon::now();
+
+    // Combining the date and start_time from the response
+    $routineDateTime = Carbon::createFromFormat('Y-m-d H:i:s', $offline_routine_data->date . ' ' . $offline_routine_data->start_time);    
+
+    // Calculating the difference
+    $diffInSeconds = $routineDateTime->diffInSeconds($currentDateTime);
+    $diffInDays = floor($diffInSeconds / (60 * 60 * 24));
+    $diffInHours = floor(($diffInSeconds % (60 * 60 * 24)) / (60 * 60));
+    $diffInMinutes = floor(($diffInSeconds % (60 * 60)) / 60);
+
+    
+    $result = '';
+    if ($diffInDays > 0) {
+        $result .= "$diffInDays day" . ($diffInDays > 1 ? 's' : '');
+    }
+    if ($diffInHours > 0) {
+        $result .= ($result ? ' ' : '') . "$diffInHours hour" . ($diffInHours > 1 ? 's' : '');
+    }
+    if ($diffInMinutes > 0 || (!$diffInDays && !$diffInHours)) {
+        $result .= ($result ? ' ' : '') . "$diffInMinutes minute" . ($diffInMinutes > 1 ? 's' : '');
+    }
+
+    $this->data['is_conducted'] = $result;
+
+
+
+    $this->data['meeting_desc'] = $offline_routine_data->description;
+    $this->data['location'] = $offline_routine_data->location;
+    $this->data['class_status'] = $offline_routine_data->is_conducted;
+    $this->data['type'] = $request->type;
+
+    $this->data['student_attendance'] = StudentAttendenceModel::where(['routine_id' => $routine_id, 'student_id' => $user_id, 'client_id' => $client_id])->first();
+    //dd($this->data['student_attendance']);
+
+    $formHtml = view(view_student . '.myclass.completed_view_location_form', $this->data)->render();
+    return response()->json(['html' => $formHtml, 'action' => route('student.myclass.completed.view_location', array($routine_header_id,$routine_id))]);
   }
 
   // public function play_recording(Request $request)

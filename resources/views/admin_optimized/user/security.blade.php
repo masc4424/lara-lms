@@ -66,7 +66,7 @@
               href="{{$program_details}}" 
               aria-selected="true" 
               tabindex="-1">
-              <i class="tf-icons ti ti-circle ti-xs me-1"></i>
+              <i class="tf-icons ti ti-school ti-xs me-1"></i>
               {{ __('adminstaticword.Program') }} {{ __('adminstaticword.Detail') }}
             </a>
           </li>
