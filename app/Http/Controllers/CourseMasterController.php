@@ -223,7 +223,6 @@ class CourseMasterController extends Controller
         //'slug' => 'required|unique:courses,slug',
         // 'academic_group_id' => 'required',
         'academic_struct_id' => 'required',
-        'department_id' => 'required',
         'course_template_header_id' => 'required',
       );
       $validator = Validator::make($request->all(),$rule,[]);
@@ -317,7 +316,6 @@ class CourseMasterController extends Controller
         //'slug' => 'required|unique:courses,slug',
         // 'academic_group_id' => 'required',
         'academic_struct_id' => 'required',
-        'department_id' => 'required',
         'course_template_header_id' => 'required',
       );
       $validator = Validator::make($request->all(),$rule);
