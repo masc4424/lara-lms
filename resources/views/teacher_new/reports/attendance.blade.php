@@ -125,7 +125,7 @@
 <div class="card mt-2 text-center">
   <div class="card-body py-5">
     <h5 class="card-title">No Course Activity report lined up!</h5>
-    <p class="card-text">Please select a Term, Course & Section to view your attendence reports !</p>
+    <p class="card-text">Please select a Term, Course & Section to view your attendance reports !</p>
   </div>
 </div>
 @endif

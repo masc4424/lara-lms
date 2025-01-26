@@ -16,14 +16,14 @@ $(function () {
          {data: 'term', name: 'term', width: '15%'},
         {data: 'assign_course', name: 'assign_course', width: '65%'},
        
-        {data: 'action', name: 'action', width: '10%', orderable: false, searchable: false, className: "text-center"}
+        // {data: 'action', name: 'action', width: '10%', orderable: false, searchable: false, className: "text-center"}
       ],
       columnDefs: [
       
-        { 
-          targets: 3, 
-          orderable:  false
-        }
+        // { 
+        //   targets: 3, 
+        //   orderable:  false
+        // }
       ],
       order: []
     };
