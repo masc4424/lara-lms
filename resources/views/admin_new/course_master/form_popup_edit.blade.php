@@ -242,18 +242,3 @@
 
 
 <hr />
-
-<script>
-  $(document).ready(function() {
-    $('.select2').select2({
-        dropdownParent: $('#academic_struct_id').parent()
-    });
-});
-
-</script>
-
-{{--<div class="col-md-12">
-  <div class="form-group">
-    <textarea id="detail" rows="3" class="form-control" placeholder="Write a brief description for this course"  name="short_detail"> {{$per_info->short_detail}} </textarea>
-  </div>
-</div>!--}}
