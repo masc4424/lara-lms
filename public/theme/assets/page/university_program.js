@@ -65,6 +65,8 @@ $(function () {
 
   $(document).on('click', '#search', function() {
   config.data = {
+    academic_struct_id : $('#academic_struct_id').val(),
+    award_id : $('#award_id').val(),
     name: $('#name').val(),
     status : $('#status').val(),
     datatable:true

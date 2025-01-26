@@ -85,7 +85,7 @@ class CourseMasterController extends Controller
   public function index(Request $request)
   {
 
-    $this->data['academic_structure'] = AcademicStructModel::get_acccount_structure();
+    $this->data['academic_structure'] = AcademicStructModel::get_acccount_structure();   
     $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
 
 
@@ -205,6 +205,17 @@ class CourseMasterController extends Controller
     // Add the line to fetch academic structure data
     $this->data['academic_structure'] = AcademicStructModel::get_acccount_structure();
 
+    $childAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+
+    $departments = AcademicStructModel::where(['academic_type_id' => 2, 'client_id' => Auth::user()->client_id, 'is_active' => 'y']);
+
+    if(!empty($childAccount))
+    {
+      $departments = $departments->whereIn('academic_struct_id',$childAccount);
+    }
+
+    $this->data['departments'] = $departments ->get();
+
     if($request->isMethod('post')) {
       $rule  =  array(
         'title' => 'required',
@@ -212,6 +223,7 @@ class CourseMasterController extends Controller
         //'slug' => 'required|unique:courses,slug',
         // 'academic_group_id' => 'required',
         'academic_struct_id' => 'required',
+        'department_id' => 'required',
         'course_template_header_id' => 'required',
       );
       $validator = Validator::make($request->all(),$rule,[]);
@@ -305,6 +317,7 @@ class CourseMasterController extends Controller
         //'slug' => 'required|unique:courses,slug',
         // 'academic_group_id' => 'required',
         'academic_struct_id' => 'required',
+        'department_id' => 'required',
         'course_template_header_id' => 'required',
       );
       $validator = Validator::make($request->all(),$rule);
@@ -375,6 +388,17 @@ class CourseMasterController extends Controller
         $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
 
       }
+
+    $childAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+
+      $departments = AcademicStructModel::where(['academic_type_id' => 2, 'client_id' => Auth::user()->client_id, 'is_active' => 'y']);
+
+      if(!empty($childAccount))
+      {
+        $departments = $departments->whereIn('academic_struct_id',$childAccount);
+      }
+
+      $this->data['departments'] = $departments ->get();
       
       $this->data['course_type_list'] = CourseTypeModel::where('client_id', '=' ,Auth::User()->client_id)->get();
       $this->data['award_list'] = AwardModel::where('client_id', '=' ,Auth::User()->client_id)->get();
