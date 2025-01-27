@@ -124,11 +124,11 @@ class MyClassController extends Controller
                                   </a>';
                       } 
                       else {
-                        return '<span class="btn btn-primary disabled">Join Now</span>';
+                        return '<span class="btn btn-secondary disabled">Join Now</span>';
                       }
                     } else {
                      return $btn = '<div class="d-inline-block">
-                        <a href="javascript:void(0);" class="btn btn-secondary" >Join Here</a>
+                        <a href="javascript:void(0);" class="btn btn-secondary" >Join Now</a>
                       </div>';
                     }
 
