@@ -27,9 +27,9 @@
       </select>
     </div>
   </div>
-  <!-- <div class="col md-4">
+  <div class="col md-4">
     <div class="form-group">
-      <label class="form-label">Department <span class="text-danger">*</span></label>
+      <label class="form-label">Department </label>
       <select id="department_id" name="department_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} Department">
         <option value="">{{ __('adminstaticword.Select') }} Department</option>
         @if(isset($departments) && !empty($departments))
@@ -39,7 +39,7 @@
         @endif
       </select>
     </div>
-  </div> -->
+  </div>
 </div>
 <div class="row">
   <div class="col mb-3">
