@@ -1575,7 +1575,8 @@ class BulkImportContoller extends Controller
             'c4' => 'Template',
             'c5' => 'Level of Study',
             'c6' => 'Course Type',
-            'c15' => 'Account'
+            'c15' => 'Account',
+            'c16' => 'Department',
           );
       }
       elseif($slug == 'question')
@@ -1802,7 +1803,8 @@ class BulkImportContoller extends Controller
             'c4' => 'Template',
             'c5' => 'Level of Study',
             'c6' => 'Course Type',
-            'c15' => 'Account'
+            'c15' => 'Account',
+            'c16' => 'Department',
           );
       }
       elseif($slug == 'question')
@@ -2075,8 +2077,9 @@ class BulkImportContoller extends Controller
       $role=$_REQUEST['role'];
       $academic_group_id=$_REQUEST['academic_group_id'];
       $academic_struct_id=$_REQUEST['academic_struct_id'];
+      $department_id=$_REQUEST['department_id'];
       $blukexport=route('blukexport.export',[$slug,$role]);
-      $blukexport = $blukexport . '/?academic_group_id='.$academic_group_id.'&academic_struct_id='.$academic_struct_id;
+      $blukexport = $blukexport . '/?academic_group_id='.$academic_group_id.'&academic_struct_id='.$academic_struct_id.'&department_id='.$department_id;
     }
 
     
@@ -2678,7 +2681,7 @@ class BulkImportContoller extends Controller
           $insertData['c5'] = $request->c5;
           $insertData['c6'] = $request->c6;
           $insertData['c15'] = $request->c15;
-        
+          $insertData['c16'] = $request->c16;
        
           $insertData['updated_at'] = date('Y-m-d H:i:s');
           $isUpdate = $user->where('bulk_import_details_id',$id)->update($insertData);
@@ -3649,7 +3652,8 @@ class BulkImportContoller extends Controller
             'c4' => 'Template',
             'c5' => 'Level of Study',
             'c6' => 'Course Type',
-            'c15' => 'Account'
+            'c15' => 'Account',
+            'c16' => 'Department',
           );
       }
       elseif($slug == 'question')
