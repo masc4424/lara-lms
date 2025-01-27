@@ -120,16 +120,14 @@ class MyClassController extends Controller
                     {
                       if(($current_time > $start_time)&&($current_time < $end_time) ){
                           return '<a href="' . route('student.routine.join_online_class', $row->routine_id) . '" class="btn btn-primary">
-                                      Join
+                                      Join Here
                                   </a>';
                       } 
                       else {
-                        return '<span class="btn btn-primary disabled">Join</span>';
+                        return '<span class="btn btn-secondary disabled">Join</span>';
                       }
                     } else {
-                     return $btn = '<div class="d-inline-block">
-                        <a href="javascript:void(0);" class="btn btn-secondary" >Join</a>
-                      </div>';
+                     return '<span class="btn btn-secondary disabled">Join</span>';
                     }
 
                   } else {
@@ -320,7 +318,7 @@ class MyClassController extends Controller
     $user_id = Auth::user()->id;
     $client_id = Auth::user()->client_id;
     $offline_routine_data = RoutineModel::getOfflineRoutineData($routine_header_id, $routine_id);
-    
+
     // Getting the current date and time
     $currentDateTime = Carbon::now();
 
