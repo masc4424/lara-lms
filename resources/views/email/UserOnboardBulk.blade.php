@@ -148,6 +148,14 @@
                   </table>
                 </td>
               </tr>
+              <tr>
+                <td colspan="2" class="pad" style="padding-bottom:10px;padding-left:40px;padding-right:45px;">
+                  <div style="color:#FFFFFF;font-family:Arial, 'Helvetica Neue', Helvetica, sans-serif;font-size:14px;line-height:150%;text-align:left;mso-line-height-alt:21px;">
+                    <p style="margin: 0; word-break: break-word;">If the {{ __('email.get_started_btn') }} button does not work, please copy and paste the following link into a new tab of your browser:</p>
+                    <p style="margin: 0; word-break: break-word;"><a href="{{ route('new_password.email') }}" style="color:#FFFFFF;">{{ route('new_password.email') }}</a></p>
+                  </div>
+                </td>
+              </tr>
             </tbody>
           </table>
         </td>
