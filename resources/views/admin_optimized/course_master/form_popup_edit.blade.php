@@ -14,7 +14,7 @@
         </div>
     </div>
   </div>
-  <div class="col-md-4">
+  <div class="col mb-3">
     <label for="dobBackdrop" class="form-label">{{ __('adminstaticword.Account') }} <span class="text-danger">*</span></label>
     <div class="form-group">
       <select id="academic_struct_id" name="academic_struct_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Account') }}">
@@ -27,7 +27,7 @@
       </select>
     </div>
   </div>
-  <div class="col md-4">
+  <!-- <div class="col md-4">
     <div class="form-group">
       <label class="form-label">Department <span class="text-danger">*</span></label>
       <select id="department_id" name="department_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} Department">
@@ -39,7 +39,7 @@
         @endif
       </select>
     </div>
-  </div>
+  </div> -->
 </div>
 <div class="row">
   <div class="col mb-3">
