@@ -39,6 +39,12 @@ $(function () {
   }
 });
 
+if($('#course_id').val()) {
+  $('#course_id').change()
+} else if($('#term_id').val()) {
+  $('#term_id').change()
+}
+
 $(document).on('click', '.form-open', function() {
   var title = $(this).data('title'),
       ajaxFormUrl = $(this).data('action');
@@ -76,3 +82,33 @@ $(document).on('click', '.form-open', function() {
     }
   });   
 })
+
+ // Side Modal //
+ $(document).on('click', '.side_modal_open', function() {
+  //var title = $(this).data('title'),
+  var ajaxFormUrl = $(this).data('action');
+  $.ajax({
+    headers: {
+    'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+    },
+    type:"get",
+    url: ajaxFormUrl,
+    dataType : "json",
+    beforeSend:function(){         
+      $('.side_modal[data-id="common_sideModal"]').offcanvas('show');
+    },
+    success:function(data){
+      if(data.error) {
+        toastr.error(data.error);
+        $('.side_modal[data-id="common_sideModal"]').offcanvas('hide');
+      } else {
+        $('.side_modal[data-id="common_sideModal"] .side_modal_body').html(data.html);
+        $('.side_modal[data-id="common_sideModal"]').offcanvas('show');          
+      }
+    },
+    error: function(XMLHttpRequest, textStatus, errorThrown) {
+      toastr.error("Something went wrong! Please try again");
+    }
+  });   
+})
+

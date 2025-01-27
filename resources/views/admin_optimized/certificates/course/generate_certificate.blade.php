@@ -41,26 +41,16 @@
               <div class="accordion-body">
                 <div class="row justify-content-center1">
                     <div class="col-md-6 mb-2">
-                      <select id="term_id" data-id="term_id" name="term_id" class="form-select filter_multi select2" data-allow-clear="true" data-placeholder="All {{ __('adminstaticword.Term') }}" data-next-url="{{route('ajax.getCourseByTermOrUniversityProgram')}}" data-allow-clear="true" data-next-id="course_id">
+                      <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="Select a Term" data-next-id="course_id" data-next-url="{{route('ajax.getCourseByTermOrUniversityProgram')}}">
                         @foreach($terms as $term)
-                        <option value="{{$term->term_id}}">{{$term->term_name}}</option>
+                        <option value="{{$term->term_id}}" >{{$term->term_name}} @if($term->is_admission=='y') - Current @endif</option>
                         @endforeach
                       </select>
                     </div>
                     <div class="col-md-6 mb-2">
-                      <select id="course_id" name="course_id" class="form-select filter_multi select2 select2-hidden-accessible" data-next-url="{{route('ajax.getSectionListByCourse')}}" data-allow-clear="true" data-next-id="section_id" data-placeholder="{{ __('adminstaticword.Select') }} an active course" data-next-value="{{isset($row) ? $row->section_id : ''}}">
+                      <select id="course_id" name="course_id" class="form-select filter_multi select2 select2-hidden-accessible" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} an active course">
                         <option value="">{{ __('adminstaticword.Select') }} an active course</option>
-                        @if(isset($row) && $row->course_id)
-                          @if(isset($university_program_course) && $university_program_course->isNotEmpty())
-                            @foreach($university_program_course as $uni_prog)
-                              <option value="{{$uni_prog->course_id}}" {{ (!empty($row->course_id) && $uni_prog->course_id==$row->course_id) ? 'selected' : ''}}>{{$uni_prog->course_name}}</option>
-                            @endforeach
-                          @else
-                            @foreach($course_list as $crs)
-                              <option value="{{$crs->id}}" {{ (!empty($row->course_id) && $crs->id==$row->course_id) ? 'selected' : ''}}>{{$crs->title}}</option>
-                            @endforeach
-                          @endif
-                        @endif
+                        
                       </select>
                     </div>
                 </div>
@@ -111,97 +101,6 @@
   </div>
 </div>
 
-<div class="offcanvas offcanvas-end w-50" tabindex="-1" id="offcanvasEnd1" aria-labelledby="offcanvasEndLabel1" aria-modal="true" role="dialog">
-  <div class="offcanvas-header">
-      <h5 id="offcanvasEndLabel" class="offcanvas-title">10 Point Grading Sceme</h5>
-      <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
-  </div>
-  <p class="m-4 mb-0 mt-xxl-n4 text-muted">B.Tech in Civil Engineering 2024-2025</p>
-  <div class="offcanvas-body mx-0 flex-grow-0"> 
-    <div class="card-datatable table-responsive">
-      <table class="datatables-basic border table display nowrap">
-        <thead>
-            <tr>
-                <th>GRADE</th>
-                <th>SCALE</th>
-                <th>POINT</th>
-                <th>DESCRIPTION</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr>
-                <td>O</td>
-                <td>95-100</td>
-                <td>10</td>
-                <td>Outstanding</td>
-            </tr>
-            <tr>
-                <td>A+</td>
-                <td>90-94</td>
-                <td>9</td>
-                <td>Excellent</td>
-            </tr>
-            <tr>
-                <td>A</td>
-                <td>85-89</td>
-                <td>8</td>
-                <td>Very Good</td>
-            </tr>
-            <tr>
-                <td>B+</td>
-                <td>80-84</td>
-                <td>7</td>
-                <td>Good</td>
-            </tr>
-            <tr>
-                <td>B</td>
-                <td>70-79</td>
-                <td>6</td>
-                <td>Above Average</td>
-            </tr>
-            <tr>
-                <td>C+</td>
-                <td>60-69</td>
-                <td>5</td>
-                <td>Average</td>
-            </tr>
-            <tr>
-                <td>C</td>
-                <td>50-59</td>
-                <td>4</td>
-                <td>Pass</td>
-            </tr>
-            <tr>
-                <td>D</td>
-                <td>40-49</td>
-                <td>3</td>
-                <td>Below Average</td>
-            </tr>
-            <tr>
-                <td>E</td>
-                <td>30-39</td>
-                <td>2</td>
-                <td>Pass</td>
-            </tr>
-            <tr>
-                <td>F</td>
-                <td>0-29</td>
-                <td>0</td>
-                <td>Fail</td>
-            </tr>
-            <tr>
-              <td>Ab</td>
-              <td>Ab</td>
-              <td>Absent</td>
-              <td>Absent</td>
-            </tr>
-        </tbody>
-      </table>
-    
-    </div>              
-  </div>
-</div>
-
 @endsection
 @section('scriptsLib')
   <script src='{{asset(theme."assets/vendor/libs/select2/select2.min.js")}}'></script>
@@ -224,7 +123,7 @@
                   const termText = termSelect.options[termSelect.selectedIndex]?.text || "Select a Term";
                   const courseText = courseSelect.options[courseSelect.selectedIndex]?.text || "Select a Course";
 
-                  accordionHeaderText.innerHTML = `${termText} &bull; ${courseText} &bull; <a class="btn btn-label-success btn-sm h-100 mt-xxl-n1 waves-effect text-success" data-bs-toggle="offcanvas" data-bs-target="#offcanvasEnd1" aria-controls="offcanvasEnd1">10 Point<i class="ti ti-chevron-right"></i></a>`;
+                  accordionHeaderText.innerHTML = `${termText} &bull; ${courseText} &bull; <a class="btn btn-label-success btn-sm h-100 mt-xxl-n1 waves-effect text-success side_modal_open" aria-controls="offcanvasEnd" data-action="{{ route('grading-certificate.certificates.scheme-details-info')}}">10 Point<i class="ti ti-chevron-right"></i></a>`;
               }
           }
 

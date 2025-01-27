@@ -250,7 +250,7 @@
                   const termText = termSelect.options[termSelect.selectedIndex]?.text || "Select a Term";
                   const programText = programSelect.options[programSelect.selectedIndex]?.text || "Select a Program";
 
-                  accordionHeaderText.innerHTML = `${termText} &bull; ${programText} &bull; <a class="btn btn-label-success btn-sm h-100 mt-xxl-n1 waves-effect text-success" data-bs-toggle="offcanvas" data-bs-target="#offcanvasEnd1" aria-controls="offcanvasEnd1">10 Point<i class="ti ti-chevron-right"></i></a>`;
+                  accordionHeaderText.innerHTML = `${termText} &bull; ${courseText} &bull; <a class="btn btn-label-success btn-sm h-100 mt-xxl-n1 waves-effect text-success side_modal_open" aria-controls="offcanvasEnd" data-action="{{ route('grading-certificate.certificates.scheme-details-info')}}">10 Point<i class="ti ti-chevron-right"></i></a>`;
               }
           }
 

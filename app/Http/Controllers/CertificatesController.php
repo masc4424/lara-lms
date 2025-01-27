@@ -54,67 +54,73 @@ class CertificatesController extends Controller
 
     public function course_certificate(Request $request)
     { 
-        if ($request->ajax()) {
-            $data = [
-                [
-                    'id' => 1,
-                    'name' => 'Guy Hawkins',
-                    'avatar' => asset('images/default/user.png'),
-                    'roll' => '29384',
-                    'score' => '92%',
-                    'grade' => 'D'
-                ],
-                [
-                    'id' => 2,
-                    'name' => 'Eleanor Pena',
-                    'avatar' => asset('images/default/user.png'),
-                    'roll' => '29384',
-                    'score' => '92%',
-                    'grade' => 'A+'
-                ],
-                [
-                    'id' => 3,
-                    'name' => 'Robert Fox',
-                    'avatar' => asset('images/default/user.png'),
-                    'roll' => '29384',
-                    'score' => '92%',
-                    'grade' => 'C'
-                ],
-                [
-                    'id' => 4,
-                    'name' => 'Kathryn Murphy',
-                    'avatar' => asset('images/default/user.png'),
-                    'roll' => '29384',
-                    'score' => '92%',
-                    'grade' => 'B'
-                ],
-                [
-                    'id' => 5,
-                    'name' => 'Cameron Williamson',
-                    'avatar' => asset('images/default/user.png'),
-                    'roll' => '29384',
-                    'score' => '92%',
-                    'grade' => 'A+'
-                ]
-            ];
+      if ($request->ajax()) {
+          $data = [
+              [
+                  'id' => 1,
+                  'name' => 'Guy Hawkins',
+                  'avatar' => asset('images/default/user.png'),
+                  'roll' => '29384',
+                  'score' => '92%',
+                  'grade' => 'D'
+              ],
+              [
+                  'id' => 2,
+                  'name' => 'Eleanor Pena',
+                  'avatar' => asset('images/default/user.png'),
+                  'roll' => '29384',
+                  'score' => '92%',
+                  'grade' => 'A+'
+              ],
+              [
+                  'id' => 3,
+                  'name' => 'Robert Fox',
+                  'avatar' => asset('images/default/user.png'),
+                  'roll' => '29384',
+                  'score' => '92%',
+                  'grade' => 'C'
+              ],
+              [
+                  'id' => 4,
+                  'name' => 'Kathryn Murphy',
+                  'avatar' => asset('images/default/user.png'),
+                  'roll' => '29384',
+                  'score' => '92%',
+                  'grade' => 'B'
+              ],
+              [
+                  'id' => 5,
+                  'name' => 'Cameron Williamson',
+                  'avatar' => asset('images/default/user.png'),
+                  'roll' => '29384',
+                  'score' => '92%',
+                  'grade' => 'A+'
+              ]
+          ];
 
-            return Datatables::of($data)
-                ->addIndexColumn()
-                ->addColumn('name_with_avatar', function($row){
-                  return '<div class="d-flex align-items-center">
-                          <img src="'.$row['avatar'].'" class="rounded-circle me-3" width="32" height="32">
-                          <div>
-                            <div>'.$row['name'].'</div>
-                            <small class="text-muted">'.$row['roll'].'</small>
-                          </div>
-                         </div>';
-                })
-                ->rawColumns(['name_with_avatar'])
-                ->make(true);
-        }
-        $this->data['terms'] = Terms::getActiveCourseRelatedTerms();
-        $this->data['courses'] = Course::getClientCourse();
-        return view(theme_admin . '.certificates.course.generate_certificate', $this->data);
+          return Datatables::of($data)
+              ->addIndexColumn()
+              ->addColumn('name_with_avatar', function($row){
+                return '<div class="d-flex align-items-center">
+                        <img src="'.$row['avatar'].'" class="rounded-circle me-3" width="32" height="32">
+                        <div>
+                          <div>'.$row['name'].'</div>
+                          <small class="text-muted">'.$row['roll'].'</small>
+                        </div>
+                        </div>';
+              })
+              ->rawColumns(['name_with_avatar'])
+              ->make(true);
+      }
+      $this->data['terms'] = Terms::getActiveCourseRelatedTerms();
+      return view(theme_admin . '.certificates.course.generate_certificate', $this->data);
+    }
+
+    public function schemeDetailsInfo(Request $request) 
+    {
+      $returnHTML = view(theme_admin.'.certificates.side_modal')->render();
+      return response()->json(['success' => true, 'html' => $returnHTML]);
+      
     }
 
     public function generate_certificate(Request $request)

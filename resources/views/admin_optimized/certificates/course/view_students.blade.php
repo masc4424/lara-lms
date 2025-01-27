@@ -38,7 +38,7 @@
 </div>
 <div class="d-flex gap-2 mx-4">
   <p>Jan 2024 - July 2025 (Odd Term)</p> &bull;
-  <button class="btn btn-label-success btn-sm h-100 mt-xxl-n1 waves-effect" data-bs-toggle="offcanvas" data-bs-target="#offcanvasEnd1" aria-controls="offcanvasEnd1">10 Point<i class="ti ti-chevron-right"></i></button>
+  <button class="btn btn-label-success btn-sm h-100 mt-xxl-n1 waves-effect side_modal_open" aria-controls="offcanvasEnd" data-action="{{ route('grading-certificate.certificates.scheme-details-info')}}">10 Point<i class="ti ti-chevron-right"></i></button>
 </div>
 <div class="row g-2 mb-2">
   <div class="col">
@@ -65,96 +65,6 @@
         </table>
       </div>
     </div>
-  </div>
-</div>
-<div class="offcanvas offcanvas-end w-50" tabindex="-1" id="offcanvasEnd1" aria-labelledby="offcanvasEndLabel1" aria-modal="true" role="dialog">
-  <div class="offcanvas-header">
-      <h5 id="offcanvasEndLabel" class="offcanvas-title">10 Point Grading Sceme</h5>
-      <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
-  </div>
-  <p class="m-4 mb-0 mt-xxl-n4 text-muted">B.Tech in Civil Engineering 2024-2025</p>
-  <div class="offcanvas-body mx-0 flex-grow-0"> 
-    <div class="card-datatable table-responsive">
-      <table class="datatables-basic border table display nowrap">
-        <thead>
-            <tr>
-                <th>GRADE</th>
-                <th>SCALE</th>
-                <th>POINT</th>
-                <th>DESCRIPTION</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr>
-                <td>O</td>
-                <td>95-100</td>
-                <td>10</td>
-                <td>Outstanding</td>
-            </tr>
-            <tr>
-                <td>A+</td>
-                <td>90-94</td>
-                <td>9</td>
-                <td>Excellent</td>
-            </tr>
-            <tr>
-                <td>A</td>
-                <td>85-89</td>
-                <td>8</td>
-                <td>Very Good</td>
-            </tr>
-            <tr>
-                <td>B+</td>
-                <td>80-84</td>
-                <td>7</td>
-                <td>Good</td>
-            </tr>
-            <tr>
-                <td>B</td>
-                <td>70-79</td>
-                <td>6</td>
-                <td>Above Average</td>
-            </tr>
-            <tr>
-                <td>C+</td>
-                <td>60-69</td>
-                <td>5</td>
-                <td>Average</td>
-            </tr>
-            <tr>
-                <td>C</td>
-                <td>50-59</td>
-                <td>4</td>
-                <td>Pass</td>
-            </tr>
-            <tr>
-                <td>D</td>
-                <td>40-49</td>
-                <td>3</td>
-                <td>Below Average</td>
-            </tr>
-            <tr>
-                <td>E</td>
-                <td>30-39</td>
-                <td>2</td>
-                <td>Pass</td>
-            </tr>
-            <tr>
-                <td>F</td>
-                <td>0-29</td>
-                <td>0</td>
-                <td>Fail</td>
-            </tr>
-            <tr>
-              <td>Ab</td>
-              <td>Ab</td>
-              <td>Absent</td>
-              <td>Absent</td>
-            </tr>
-        </tbody>
-      </table>
-    
-    </div>              
   </div>
 </div>
 @endsection
