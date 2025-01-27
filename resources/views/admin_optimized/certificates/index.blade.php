@@ -128,7 +128,7 @@
   </div>
 </div>
 
-<div class="d-flex gap-3 mt-3">
+<div class="row d-flex mt-3">
   <div class="col-md-4 mb-4">
     <div class="card">
       <div class="card-body">
