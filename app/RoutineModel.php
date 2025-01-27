@@ -115,6 +115,7 @@ class RoutineModel extends Model
         );
 
         if($routine_id != null){
+            //dd($routine_id);
            $result = $result->where('adm_tran_routine.routine_id', $routine_id);
         }
 

@@ -57,7 +57,8 @@ class RoutineController extends Controller
   public function fetch_events(Request $request)
   {
 
-    $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+    $ChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+    $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
 
     $class_event = DB::table('adm_tran_routine as routine')
                           ->join('adm_tran_routine_header as routine_head','routine.routine_header_id','routine_head.routine_header_id')
@@ -65,19 +66,28 @@ class RoutineController extends Controller
                             ->join('adm_tran_routine_header_section as rhs','rhs.routine_header_id','routine_head.routine_header_id')
 
                           ->join('adm_trn_term as term', 'term.term_id', 'routine_head.term_id')
-                          ->join('adm_mst_section as section',function($join) use($parentChildAccount){
+                          ->join('adm_mst_section as section',function($join) use($ChildAccount){
                               $join->on('section.section_id','rhs.section_id');
-                              if(!empty($parentChildAccount))
+                              if(!empty($ChildAccount))
                               {
-                              $join->where(function($con) use($parentChildAccount){
-                              $con->whereIn('section.academic_struct_id',$parentChildAccount)
+                              $join->where(function($con) use($ChildAccount){
+                              $con->whereIn('section.academic_struct_id',$ChildAccount)
                               ->orWhereNull('section.academic_struct_id');
                               });
                               }  
                           })
                           ->join('users as u', 'u.id', 'routine_head.user_id')
                           ->leftJoin('adm_mst_program as program','routine.program_id','program.program_id')
-                          ->leftJoin('courses','routine.course_id','courses.id')
+                          ->Join('courses',function($join) use($parentChildAccount){
+                            $join->on('routine.course_id','courses.id');
+                             if(!empty($parentChildAccount))
+                              {
+                                $join->where(function($con) use($parentChildAccount){
+                                $con->whereIn('courses.academic_struct_id',$parentChildAccount)
+                                  ->orWhereNull('courses.academic_struct_id');
+                                });
+                              }
+                            })
                           ->leftJoin('adm_tran_venue as v', 'v.venue_id', 'routine.location')
                           ->where('routine_head.is_deleted','n')
                           ->where('routine.is_active','y')
@@ -133,10 +143,24 @@ class RoutineController extends Controller
                       ->get();
 
 
-          $exam_event = array();            
+         $exam_event = array();            
          $exam_event = DB::table('adm_tran_examination')->join('adm_mst_examination_configuration_details', 'adm_mst_examination_configuration_details.examination_configuration_id', '=', 'adm_tran_examination.exam_configuration_id')
 
-        ->leftJoin('courses', 'courses.id', '=', 'adm_mst_examination_configuration_details.course_id')
+        //->leftJoin('courses', 'courses.id', '=', 'adm_mst_examination_configuration_details.course_id')
+
+        ->leftjoin('courses',function($join) use($parentChildAccount)
+        {
+          $join->on('adm_mst_examination_configuration_details.course_id','courses.id');
+
+          if(!empty($parentChildAccount))
+          {
+            $join->where(function($con) use($parentChildAccount){
+            $con->whereIn('courses.academic_struct_id',$parentChildAccount)
+              ->orWhereNull('courses.academic_struct_id');
+            });
+          }
+
+        })
         
         ->leftJoin('adm_mst_program', 'adm_mst_program.program_id', '=', 'courses.program_id')
         ->leftJoin('adm_tran_assign_exam_teacher', 'adm_tran_assign_exam_teacher.examination_id', '=', 'adm_tran_examination.examination_id')
@@ -596,6 +620,8 @@ class RoutineController extends Controller
 
   public function routeSchedule(Request $request)
   {
+
+
     $AWS_PATH_SHOW = AWS_PATH_SHOW;
     // dd($AWS_PATH_SHOW);
     $AWS_PATH = AWS_PATH;
@@ -608,19 +634,31 @@ class RoutineController extends Controller
       try
       {
         sleep(1);
-        $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+        $ChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+
+        $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+
         $shedule_list = RoutineHeaderModel::
         leftjoin('adm_tran_routine as tr','tr.routine_header_id','adm_tran_routine_header.routine_header_id')
         ->join('adm_trn_term as t','t.term_id','adm_tran_routine_header.term_id')
                           ->leftJoin('adm_mst_program as p','p.program_id','adm_tran_routine_header.program_id') 
-                          ->join('courses as c','c.id','adm_tran_routine_header.course_id')
-                          ->join('adm_tran_routine_header_section as rhs','rhs.routine_header_id','adm_tran_routine_header.routine_header_id')
-                          ->join('adm_mst_section as s',function($join) use($parentChildAccount){
-                              $join->on('s.section_id','rhs.section_id');
-                              if(!empty($parentChildAccount))
+                          ->join('courses as c',function($join) use($parentChildAccount){
+                            $join->on('c.id','adm_tran_routine_header.course_id');
+                            if(!empty($parentChildAccount))
                               {
                                 $join->where(function($con) use($parentChildAccount){
-                                $con->whereIn('s.academic_struct_id',$parentChildAccount)
+                                $con->whereIn('c.academic_struct_id',$parentChildAccount)
+                                  ->orWhereNull('c.academic_struct_id');
+                                });
+                            }
+                          })
+                          ->join('adm_tran_routine_header_section as rhs','rhs.routine_header_id','adm_tran_routine_header.routine_header_id')
+                          ->join('adm_mst_section as s',function($join) use($ChildAccount){
+                              $join->on('s.section_id','rhs.section_id');
+                              if(!empty($ChildAccount))
+                              {
+                                $join->where(function($con) use($ChildAccount){
+                                $con->whereIn('s.academic_struct_id',$ChildAccount)
                                   ->orWhereNull('s.academic_struct_id');
                                 });
                               }  
@@ -628,6 +666,7 @@ class RoutineController extends Controller
                           ->join('users','users.id','adm_tran_routine_header.user_id')
                           ->where('adm_tran_routine_header.is_deleted','n')
                           ->where('t.is_active', 'y');
+
           if($request->term_id)
           {
             $shedule_list =$shedule_list->where('t.term_id',$request->term_id);

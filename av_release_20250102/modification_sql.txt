@@ -26,6 +26,9 @@ ALTER TABLE `adm_mst_courses` ADD `result_formate_header_id` INT NULL DEFAULT NU
 11. ALTER TABLE `adm_tran_ind_grade_book` ADD `data_origin` ENUM('s','m') NOT NULL DEFAULT 's' COMMENT '\'s\'->system genarated;\'m\'->menual' AFTER `get_score`;
 
 
+12.ALTER TABLE `adm_mst_courses` ADD `department_id` INT NULL DEFAULT NULL AFTER `academic_struct_id`;
+
+
 
 
 

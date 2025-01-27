@@ -90,6 +90,7 @@ class CourseController extends Controller
 
   public function index(Request $request, $param = null)
   { 
+    $this->data['academic_structure'] = AcademicStructModel::get_acccount_structure();
 
     $this->data['segment'] = request()->segment(2);
 
@@ -152,13 +153,19 @@ class CourseController extends Controller
         {
           $courses =$courses->where('courses.program_id',$request->program_id);
         }
+
+        if ($request->academic_struct_id) {
+          $courses = $courses->join('adm_mst_courses as amc', 'amc.mst_courses_id', '=', 'courses.mst_courses_id')
+                            ->where('amc.academic_struct_id', $request->academic_struct_id);
+        }
+
         if($this->data['segment'] == "elective")
         {
-          $courses =$courses->where('is_elective_course','like','%y%');
+          $courses =$courses->where('courses.is_elective_course','like','%y%');
         } else {
-          $courses =$courses->where('is_elective_course','like','%n%');
+          $courses =$courses->where('courses.is_elective_course','like','%n%');
         }
-        $courses = $courses->select(['courses.id','courses.academic_struct_id' ,'p.name','course_code', 'title', 'term_name', 'courses.is_active', DB::raw("group_concat(DISTINCT CONCAT(u.id,'-',u.full_name,'-',if(u.user_img,u.user_img,'df.png'))) as instructors")])
+        $courses = $courses->select(['courses.id','courses.academic_struct_id' ,'p.name','courses.course_code', 'courses.title', 'term_name', 'courses.is_active', DB::raw("group_concat(DISTINCT CONCAT(u.id,'-',u.full_name,'-',if(u.user_img,u.user_img,'df.png'))) as instructors")])
         ->orWhere('courses.term_id','DESC')
         ->groupBy('courses.id');
 

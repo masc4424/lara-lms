@@ -69,6 +69,7 @@ $(function () {
       name: $('#name').val(),
       code: $('#code').val(),
       course_type : $('#course_type').val(),
+      academic_struct_id : $('#academic_struct_id').val(),
     
       datatable:true
     };
