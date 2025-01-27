@@ -48,7 +48,7 @@ class TeacherReportExport implements FromCollection, WithHeadings, WithCustomCsv
       "email" => "users.email",
       "dob" => "DATE_FORMAT(users.dob, '%d-%m-%Y') as dob",
       "mobile" => "users.mobile",
-      "department" => "GROUP_CONCAT(DISTINCT ast.name SEPARATOR '|') AS department_name",
+      "department" => "GROUP_CONCAT(DISTINCT REPLACE(ast.name,',',' ') SEPARATOR '|') AS department_name",
       "roles" => "GROUP_CONCAT(if(r.system_create='y',r.name,cr.role_name) SEPARATOR ',') as role_name",
       "verification_status" => "IF(users.verified = 1,'Verified','Unverified') AS verification_status",
       "profile_status" => "IF(users.status = 1, 'Active', 'Inactive') AS profile_status"

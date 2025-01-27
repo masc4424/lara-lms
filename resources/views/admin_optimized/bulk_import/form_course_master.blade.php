@@ -130,6 +130,21 @@
               </div>
             </div>
 
+            <div class="col-md-6">
+              <div class="form-group mb-3">
+                <label class="form-label" for="formValidationName">Department </label>
+                
+
+                <select id="c16" name="c16" class="form-select select2" data-allow-clear="true" data-placeholder="Select Department" >
+                <option value="">Select Department</option>
+                @foreach($department as $value)
+                <option value="{{$value->name}}" {{(isset($row) && ($value->name==$row->c16)) ? 'selected="selected"' : ''}}>{{$value->name}}</option>
+                @endforeach
+                </select>
+
+              </div>
+            </div>
+
           </div>            
         </div>
       </div>

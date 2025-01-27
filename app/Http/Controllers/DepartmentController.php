@@ -169,25 +169,14 @@ class DepartmentController extends Controller
         $this->data['course_name'] = '';
         $this->data['code'] = '';
         $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
-        $term = Terms::where(['is_active' => 'y', 'is_admission' => 'y', 'client_id' => Auth::user()->client_id])->first('term_id');
-        if(empty($term)){
-          $term = Terms::where(['client_id' => Auth::user()->client_id])->orderBy('term_id','desc')->first('term_id');
-        }
-        
-        $term = Terms::where(['is_active' => 'y', 'is_admission' => 'y', 'client_id' => Auth::user()->client_id])->first('term_id');
-        if(empty($term)){
-          $term = Terms::where(['client_id' => Auth::user()->client_id])->orderBy('term_id','desc')->first('term_id');
-        }
+   
         
         $query = DB::table('adm_mst_courses as mc')
         ->leftJoin('adm_mst_university_program_course as upc', function($join) use ($program_id) {
             $join->on('upc.mst_courses_id', '=', 'mc.mst_courses_id')
                 ->where('upc.university_program_id', '=', $program_id);
         })
-        ->leftJoin('adm_mst_university_program as up', function($join) use ($program_id) {
-            $join->on('up.university_program_id', '=', 'upc.university_program_id')
-                ->where('up.university_program_id', '=', $program_id);
-        })
+   
         ->whereNull('upc.mst_courses_id')
         ->where('mc.client_id', '=', Auth::user()->client_id)
         ->where('mc.is_deleted', '!=', 'y')
@@ -209,22 +198,6 @@ class DepartmentController extends Controller
         ->select('mc.*', 'mc.mst_courses_id', 'mc.course_name as course_name', 'mc.course_code')
         ->get();
 
-        /*$sql = 'SELECT
-          mc.*
-          ,mc.mst_courses_id
-          ,mc.course_name as course_name
-          ,mc.course_code      
-      FROM
-          `adm_mst_courses` as mc
-          LEFT JOIN  adm_mst_university_program_course as upc on upc.mst_courses_id = mc.mst_courses_id and upc.university_program_id ='.$program_id.'
-          LEFT JOIN adm_mst_university_program as up on up.university_program_id = upc.university_program_id and up.university_program_id ='.$program_id.'
-      WHERE
-          upc.mst_courses_id is null AND mc.client_id = '.Auth::user()->client_id.' AND mc.is_deleted != "y" ' . $custom_cond . '
-        GROUP BY
-              mc.mst_courses_id';
-        $result = DB::select($sql);*/
-
-        //Sampurna 10/8/24 program_list dropdown will be based on semester type (bug 843) 
         $semesterNatureId = DB::table('adm_mst_program as p')
             ->join('adm_mst_university_program as up', 'p.program_id', '=', 'up.duration')
             ->join('adm_mst_semester_type as st', 'p.semester_type_id', '=', 'st.semester_type_id')
@@ -240,18 +213,26 @@ class DepartmentController extends Controller
             ->pluck('semester_type_id')
             ->toArray();
 
-        //dd($semesterTypeId);
-        //dd($this->data);
+     
         $this->data['course_list'] = $query;
         $this->data['program_id'] = $program_id;
         
-        //$this->data['programList'] = ProgramModel::where('is_active','y')->where('client_id',Auth::user()->client_id)->get();   
-        //Sampurna 10/8/24 program_list dropdown will be based on semester type (bug 843) 
-        $this->data['programList'] = DB::table('adm_mst_program')
+      
+        $programList = DB::table('adm_mst_program')
               ->whereIn('semester_type_id', $semesterTypeIds)
               ->where('client_id', Auth::user()->client_id)
               ->where('is_active', 'y')
               ->get();
+              $opt  = "<option value=''>Select Semester</option>";
+              foreach($programList as $key=>$value)
+              {
+                $opt .= "<option value=".$value->program_id.">".$value->name."</option>";
+              }
+              $this->data['opt']=$opt;
+
+
+
+
 
         return view(theme_admin.'.department.assign_new_course', $this->data);
       }
