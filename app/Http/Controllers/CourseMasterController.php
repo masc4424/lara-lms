@@ -263,6 +263,7 @@ class CourseMasterController extends Controller
           $input['course_type_id'] = $request->input('course_type_id');
 
           $input['award_id'] = $request->input('award_id');
+          $input['department_id'] = $request->input('department_id');
 
 
           $input['l'] = $request->input('Periods_per_week_L');
@@ -358,6 +359,7 @@ class CourseMasterController extends Controller
           $input['internal_marks'] = (!empty($request->input('have_internal_marks')) && $request->input('have_internal_marks')=='on')?$request->input('internal_marks'):null;
           $input['course_type_id'] = $request->input('course_type_id');
           $input['award_id'] = $request->input('award_id');
+          $input['department_id'] = $request->input('department_id');
 
           $input['l'] = $request->input('Periods_per_week_L');
           $input['t'] = $request->input('Periods_per_week_T');
