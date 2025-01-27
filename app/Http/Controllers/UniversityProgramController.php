@@ -53,6 +53,9 @@ class UniversityProgramController extends Controller
     }
 
     $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+    $client_id = Auth::User()->client_id;
+    $this->data['academic_structure'] = AcademicStructModel::get_acccount_structure();
+    $this->data['awards'] = AwardModel::getAwardList($client_id);
 
     if ($request->ajax()) {
       try
@@ -68,6 +71,14 @@ class UniversityProgramController extends Controller
           if($request->name)
           {
             $programs = $programs->where('adm_mst_university_program.name','like','%'.$request->name.'%');
+          }
+          if($request->academic_struct_id)
+          {
+            $programs = $programs->where('adm_mst_university_program.academic_struct_id',$request->academic_struct_id);
+          }
+          if($request->award_id)
+          {
+            $programs = $programs->where('adm_mst_university_program.award_id',$request->award_id);
           }
           if($request->status!='')
           {

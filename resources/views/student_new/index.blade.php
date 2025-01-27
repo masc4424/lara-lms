@@ -129,9 +129,9 @@ use Carbon\Carbon;
                   <tr>
                     <th>{{ __('adminstaticword.TITLE') }}</th>
                     <th>{{ __('adminstaticword.STATUS') }}</th>
-                    <th>{{ __('adminstaticword.TIME') }}</th>
-                    <th>{{ __('adminstaticword.SECTION') }}</th>
-                    <th>{{ __('adminstaticword.Location') }}</th>
+                    <th>{{ __('adminstaticword.Schedule') }}</th>
+                    <!--<th>{{ __('adminstaticword.SECTION') }}</th>
+                    <th>{{ __('adminstaticword.Location') }}</th> -->
                     <th>{{ __('adminstaticword.ACTION') }}</th>                    
                   </tr>
                 </thead>
@@ -158,7 +158,15 @@ use Carbon\Carbon;
                   <tr>
                     <td>
                     <div>{{$value->title}}</div>
-                      <small class="text-muted">{{$value->p_name}} - {{$value->t_name}}</small>
+                      <!-- <small class="text-muted">{{$value->p_name}} - {{$value->t_name}}</small> -->
+                      <small class="text-muted">
+                        @if($value->routine_type == 'on')
+                          {{ __('Online') }}
+                        @elseif($value->routine_type == 'off')
+                          {{ __('Offline') }}
+                        @else
+                        @endif
+                      </small>
                     </td>
                     @php
                       $current_time = str_replace(':','',date("H:i:s"));
@@ -174,16 +182,20 @@ use Carbon\Carbon;
                       @else
                       <td><span class="badge bg-label-info me-1">--</span></td>
                     @endif
-                    <td>{{date("h:i A", strtotime($value->start_time))}}</td>
-
-                    <td><div>{{$value->se_name}}</div><small class="text-muted">{{ __('adminstaticword.Teacher') }} : {{$value->instructor_full_name}}</small></td>
+                    <!-- <td>{{date("h:i A", strtotime($value->start_time))}}</td> -->
                     <td>
+                      <div>{{date('d-m-Y', strtotime($value->date))}}</div>
+                      <small class="text-muted">{{date("h:i A", strtotime($value->start_time))}} - {{date("h:i A", strtotime($value->end_time))}}</small>
+                    </td>
+
+                    <!-- <td><div>{{$value->se_name}}</div><small class="text-muted">{{ __('adminstaticword.Teacher') }} : {{$value->instructor_full_name}}</small></td> -->
+                    <!-- <td>
                       @if($value->location != "")
                         {{$value->location}}
                       @else
                         <span>--</span>
                       @endif
-                    </td>
+                    </td> -->
 
                     @if($value->attendence_type == 1)                     
                       
@@ -194,7 +206,7 @@ use Carbon\Carbon;
                     @if(($current_time > $start_time) && ($current_time < $end_time) && ($value->routine_type == 'on'))
                       <td>
 
-                        <a class="btn btn-primary waves-effect waves-light " href="{{route('student.routine.join_online_class',$value->routine_id)}}" style="float: right">{{ __('adminstaticword.Joinhere') }}</a>
+                        <a class="btn btn-primary waves-effect waves-light " href="{{route('student.routine.join_online_class',$value->routine_id)}}" >{{ __('adminstaticword.Joinhere') }}</a>
 
                       </td>
 
@@ -202,12 +214,27 @@ use Carbon\Carbon;
 
                      <td>
                       @if(($current_time > $end_time))
-                        <span class="text-warning">{{ __('adminstaticword.NoMark') }}</span>
+                        <!-- <span class="text-warning">{{ __('adminstaticword.NoMark') }}</span> -->
+
+                        <a class="btn btn-primary waves-effect waves-light form-open" 
+                          href="javascript:void(0);"
+                          data-action="{{ route('student.myclass.completed.view_location', ['routine_header_id' => $value->routine_header_id, 'routine_id' => $value->routine_id]) }}">
+                          {{ __('adminstaticword.View') }} {{ __('adminstaticword.Location') }}
+                        </a>
                       @else
                         @if($value->routine_type == 'on')
-                          <span class="btn btn-primary waves-effect waves-light disabled">{{ __('adminstaticword.JoinNow') }}</span>
+                          @if($current_time > $end_time)
+                            <span class="btn btn-primary waves-effect waves-light disabled">{{ __('adminstaticword.JoinNow') }}</span>
+                          @else
+                            <span class="btn btn-secondary waves-effect waves-light disabled">{{ __('adminstaticword.JoinNow') }}</span>
+                          @endif
                         @else
-                          <span class="btn btn-secondary waves-effect waves-light disabled">{{ __('adminstaticword.JoinNow') }}</span>
+                          <!-- <span class="btn btn-secondary waves-effect waves-light disabled">{{ __('adminstaticword.JoinNow') }}</span> -->
+                          <a class="btn btn-primary waves-effect waves-light form-open" 
+                            href="javascript:void(0);"
+                            data-action="{{ route('student.myclass.completed.view_location', ['routine_header_id' => $value->routine_header_id, 'routine_id' => $value->routine_id]) }}">
+                            {{ __('adminstaticword.View') }} {{ __('adminstaticword.Location') }}
+                          </a>
                         @endif   
 
                       @endif
@@ -217,9 +244,15 @@ use Carbon\Carbon;
                     
                     @else
 
-                    <td>
+                    <!-- <td>
                       <span class="text-danger">{{ __('adminstaticword.Absent') }}</span>
-                    </td>
+                    </td> -->
+
+                    <a class="btn btn-primary waves-effect waves-light form-open" 
+                      href="javascript:void(0);"
+                      data-action="{{ route('student.myclass.completed.view_location', ['routine_header_id' => $value->routine_header_id, 'routine_id' => $value->routine_id]) }}">
+                      {{ __('adminstaticword.View') }} {{ __('adminstaticword.Location') }}
+                    </a>
                     
                     @endif
 
@@ -482,5 +515,41 @@ use Carbon\Carbon;
 
 @section('scripts')
 <script>
+    $(document).on('click', '.form-open', function() {
+    var title = $(this).data('title'),
+        ajaxFormUrl = $(this).data('action');
+    $.ajax({
+      headers: {
+      'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+      },
+      type:"get",
+      url: ajaxFormUrl,
+      dataType : "json",
+      beforeSend:function(){ 
+        $('.modal[data-id="commonModal"] .modal-title').html(title);
+        // $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled',true);
+        $('.modal[data-id="commonModal"] .modal-footer button').hide();
+        $('.modal[data-id="commonModal"] .modal-footer button.okay-button').show();
+        $('.modal[data-id="commonModal"] .modal-body').html(modal_ajax_loader);
+        $('.modal[data-id="commonModal"]').modal('show');
+      },
+      success:function(data){
+        if(data.error) {
+          toastr.error(data.error);
+          $('.modal[data-id="commonModal"]').modal('hide');
+        } else {
+          $('.modal[data-id="commonModal"] form').attr('action',data.action)
+          $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled',false);
+          $('.modal[data-id="commonModal"] .modal-body').html(data.html);
+          $('.modal[data-id="commonModal"]').modal('show');
+          loadModalSelect2();
+        }
+
+      },
+      error: function(XMLHttpRequest, textStatus, errorThrown) {
+        toastr.error("Something went wrong! Please try again");
+      }
+    });   
+  });
 </script>
 @endsection
