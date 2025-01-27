@@ -117,6 +117,8 @@
         {{ csrf_field() }}
         <input type="hidden" name="university_program_id" id="university_program_id" value="{{$program_id}}">
         <div class="list-group" id="courseCheck">
+
+
           @foreach($course_list as $course)
           <div class="list-group-item list-group-item-action d-flex align-items-center cursor-pointer">
             <div class="w-100">
@@ -128,11 +130,8 @@
                 </div>
                 <div class="add-btn w-25">
                   <select id="program_id_{{$course->mst_courses_id}}" name="program_id[{{$course->mst_courses_id}}][]" class="form-select select2" data-allow-clear="true" data-placeholder="{{__('adminstaticword.Select')}} {{__('adminstaticword.Semester')}}" multiple>
-                    <option value="">{{__('adminstaticword.Select')}} {{__('adminstaticword.Semester')}}</option>
-                    @foreach($programList as $key=>$value)
-                      <option value="{{$value->program_id}}">{{$value->name}}</option>
-                    @endforeach
-                  </select>
+                    {!! $opt !!}
+                  </select> 
                 </div>
               </div>
             </div>
