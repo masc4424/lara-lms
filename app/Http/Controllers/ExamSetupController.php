@@ -467,6 +467,10 @@ class ExamSetupController extends Controller
                     }
                   }
 
+                  if(permissionCheck(['exam_setup.exam.prod_edit_exam','All Permission'])) {
+                        $btn.= '<a href="'.route("exam_setup.edit",$row->examination_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+                  }
+
 
 
 
