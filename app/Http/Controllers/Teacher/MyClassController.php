@@ -471,10 +471,15 @@ class MyClassController extends Controller
           
           ->addColumn('class_name', function($row) {
             $btn = '<div>'.$row->title.'</div>';
+            if($row->is_conducted == 'y' && $row->recording == null && $row->routine_type == 'on'){
+              $btn .= '<small class="text-danger">Class recording missing!</small>';
+            }
+            
             return $btn;
           })
           ->addColumn('program', function($row) {
             $btn = '<div>'.$row->p_name.'</div>';
+            
             return $btn;
           })
 
