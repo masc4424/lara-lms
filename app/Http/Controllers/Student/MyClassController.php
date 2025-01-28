@@ -95,7 +95,7 @@ class MyClassController extends Controller
                   if(Carbon::parse($row->date)->isToday())
                   {
                    if ($current_time > $start_time && $current_time < $end_time) {
-                    return '<div>-</div>';
+                    return '<div>' . $countdown . ' ago</div>';
                    } else {
                     return '<div>' . $countdown . ' Left </div>';
                    } 
@@ -367,12 +367,12 @@ class MyClassController extends Controller
     if(Carbon::parse($offline_routine_data->date)->isToday())
     {
       if ($current_time > $start_time && $current_time < $end_time) {
-        $this->data['time_duration'] = '0 Min';
+        $this->data['time_duration'] = $result . ' ago';
       } else {
-        $this->data['time_duration'] = $result;
+        $this->data['time_duration'] = $request->type == "completed" ? $result . ' ago' : $result . ' left';
       }
     } else {
-      $this->data['time_duration'] = $result;
+      $this->data['time_duration'] = $request->type == "completed" ? $result . ' ago' : $result . ' left';
     }
 
     $this->data['meeting_desc'] = $offline_routine_data->description;
