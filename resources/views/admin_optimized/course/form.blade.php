@@ -103,11 +103,14 @@
         </li>
       @endif
 
-       <li class="nav-item">
-        <a href="{{route('course.marking_scheme',$row->id)}}" class="nav-link {{ Nav::isResource('course-mgt/marking_scheme') }}" role="tab">
-         Marking Scheme
-        </a>
-      </li>
+
+      @if(permissionCheck(['under_development','All Permission']))
+        <li class="nav-item">
+          <a href="{{route('course.marking_scheme',$row->id)}}" class="nav-link {{ Nav::isResource('course-mgt/marking_scheme') }}" role="tab">
+          Marking Scheme
+          </a>
+        </li>
+      @endif
 
       
       @if(permissionCheck(['active_course_update','All Permission'])) 
