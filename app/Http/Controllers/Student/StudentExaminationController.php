@@ -642,7 +642,7 @@ class StudentExaminationController extends Controller
 
     public function exam_result(Request $request, $assign_exam_student_id)
     {
-        
+           
         $chartData = array();
 
         $student_id = Auth::User()->is_student_view == 'y' ? Auth::User()->student_view_id : Auth::User()->id;
