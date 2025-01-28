@@ -380,6 +380,8 @@ class MyClassController extends Controller
     $this->data['class_status'] = $offline_routine_data->is_conducted;
     $this->data['type'] = $request->type;
 
+    $this->data['student_attendance'] = StudentAttendenceModel::where(['routine_id' => $routine_id, 'student_id' => $user_id, 'client_id' => $client_id])->first();
+
     $formHtml = view(view_student . '.myclass.completed_view_location_form', $this->data)->render();
     return response()->json(['html' => $formHtml, 'action' => route('student.myclass.completed.view_location', array($routine_header_id,$routine_id))]);
   }
