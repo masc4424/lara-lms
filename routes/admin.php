@@ -809,6 +809,8 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
 
             Route::any('/newSssignTeacherExamAjax/{id}','ExamSetupController@newSssignTeacherExamAjax')->name('exam_setup.newSssignTeacherExamAjax');
 
+            Route::any('/delete_exam/{id}','ExamSetupController@delete_exam')->name('exam_setup.delete_exam');
+
             Route::prefix('schedule-exam')->group(function (){
                 Route::any('/','ExamSetupController@schedule_exam')->name('exam_setup.schedule_exam');
                 Route::any('/update','ExamSetupController@schedule_exam_update')->name('exam_setup.schedule_exam.update');
