@@ -131,9 +131,7 @@
                 <div class="add-btn w-25">
                   <select id="program_id_{{$course->mst_courses_id}}" name="program_id[{{$course->mst_courses_id}}][]" class="form-select select2" data-allow-clear="true" data-placeholder="{{__('adminstaticword.Select')}} {{__('adminstaticword.Semester')}}" multiple>
                     {!! $opt !!}
-                   
-                  </select>
-                    
+                  </select> 
                 </div>
               </div>
             </div>
