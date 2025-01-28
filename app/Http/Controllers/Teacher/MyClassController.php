@@ -200,7 +200,7 @@ class MyClassController extends Controller
                   if(Carbon::parse($row->date)->isToday())
                   {
                    if ($current_time > $start_time && $current_time < $end_time) {
-                    return '<div>-</div>';
+                    return '<div>' . $countdown . ' ago</div>';
                    } else {
                     return '<div>' . $countdown . ' Left </div>';
                    } 
