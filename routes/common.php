@@ -520,6 +520,7 @@ use App\Course;
         Route::any('/get-teacher-by-courseId','AjaxController@getTeacherByCourseId')->name('ajax.getTeacherByCourseId');
 
         Route::any('/getUniversityProgramByTerm','AjaxController@getUniversityProgramByTerm')->name('ajax.getUniversityProgramByTerm');
+        Route::any('/getUniversityProgramByTermOrDepartment','AjaxController@getUniversityProgramByTermOrDepartment')->name('ajax.getUniversityProgramByTermOrDepartment');
         Route::any('/getUserByRole','AjaxController@getUserByRole')->name('ajax.getUserByRole');
 
 

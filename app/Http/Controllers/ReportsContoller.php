@@ -749,6 +749,34 @@ ON
         return view(view_admin.'.reports.course_teachers', $this->data);
     }
 
+    public function course_engagement_content(Request $request)
+    {
+      $this->data['term_id'] = isset($request->term_id) ? $request->term_id : NULL;
+      $this->data['department_id'] = isset($request->department_id) ? $request->department_id : NULL;
+      $this->data['program_id'] = isset($request->program_id) ? $request->program_id : NULL;
+      $this->data['semester_id'] = isset($request->semester_id) ? $request->semester_id : NULL;
+      $this->data['qparam'] = '';
+      if((isset($request->term_id) && $request->term_id) && (isset($request->department_id) && $request->department_id)) {
+          $this->data['qparam'] = '?term_id='.$request->term_id.'&department_id='.$request->department_id;
+          if(isset($request->program_id) && $request->program_id) {
+            $this->data['qparam'] .= '&program_id='.$request->program_id;
+          }
+          if(isset($request->semester_id) && $request->semester_id) {
+            $this->data['qparam'] .= '&semester_id='.$request->semester_id;
+          }
+      }
+      $this->data['terms'] = Terms::getClientTerms(Auth::User()->user_type);
+
+      $childAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);        
+      $department = AcademicStructModel::where(['academic_type_id' => 2, 'client_id' => Auth::user()->client_id, 'is_active' => 'y']);
+      if(!empty($childAccount))
+      {
+        $department = $department->whereIn('academic_struct_id',$childAccount);
+      }    
+      $this->data['departments'] = $department->select(['name', 'code','academic_struct_id'])->get();
+      return view(view_admin.'.reports.course_engagement_content', $this->data);
+    }
+
 
 
 
