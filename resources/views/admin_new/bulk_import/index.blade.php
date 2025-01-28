@@ -155,7 +155,7 @@
         </tr>
         @endif
 
-        @if(permissionCheck(['bulkimport_student_reg','All Permission']))
+        @if(permissionCheck(['under_development','All Permission']))
         <tr>
           <td><div class="ms-4">Student Registration</div></td>
           <td class="text-center">
