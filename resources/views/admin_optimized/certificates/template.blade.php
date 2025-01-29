@@ -66,6 +66,7 @@
     </ul>
   </div>
 </div>
+@if($template=0)
 <div class="card d-flex align-items-center justify-content-center mb-2"> 
   <h5 class="text-center mb-2 mt-4">Certificate Template Missing!</h5>
   <div class="text-center mb-1 mt-2">      
@@ -83,11 +84,12 @@
     </div>
   </p>
 </div>
+@else
 <div class="row">
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mt-3 mb-3">
       <div class="col-md-4">
-       <h5 class="card-header">Template</h5>
+       <h4 class="card-header">Template</h4>
       </div>
       <div class="dropdown">
         <button class="btn btn-primary dropdown-toggle waves-effect waves-light" type="button" id="addAssessmentDropdown" data-bs-toggle="dropdown" aria-expanded="false">
@@ -101,7 +103,8 @@
     </div>
   </div>
 </div>
-<div class="d-flex gap-3 mt-3">
+@endif
+<div class="d-flex gap-3">
   <div class="col-md-4 mb-4">
     <div class="card">
       <div class="card-body">
@@ -116,7 +119,7 @@
             </a>
             <ul class="dropdown-menu dropdown-menu-end">
               <li><a class="dropdown-item" href="#">Unpublish</a></li>
-              <li><a class="dropdown-item" href="#">View</a></li>
+              <li><a class="dropdown-item" href="{{ route('grading-certificate.certificates.preview','1') }}">View</a></li>
               <li><a class="dropdown-item text-danger" href="#">Delete</a></li>
             </ul>
           </div>
@@ -128,7 +131,6 @@
       </div>
     </div>
   </div>
-
   <div class="col-md-4 mb-4">
     <div class="card">
       <div class="card-body">
@@ -143,7 +145,7 @@
             </a>
             <ul class="dropdown-menu dropdown-menu-end">
               <li><a class="dropdown-item" href="#">Unpublish</a></li>
-              <li><a class="dropdown-item" href="#">View</a></li>
+              <li><a class="dropdown-item" href="{{ route('grading-certificate.certificates.preview','1') }}">View</a></li>
               <li><a class="dropdown-item text-danger" href="#">Delete</a></li>
             </ul>
           </div>

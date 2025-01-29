@@ -24,13 +24,17 @@
 @endsection
 
 @section('body')
-<div class="d-flex justify-content-between">
-  <div class="d-flex gap-3">
-    <a href="{{ route('grading-certificate.certificates.program_certificate') }}"><i class="fas fa-arrow-left mt-1 text-muted"></i></a>
-    <h5>Non-qualified students for certificates (25)</h5> 
+<div class="row">
+  <div class="col-12">
+    <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
+      <h4 class="card-header">
+        <a href="{{ route('grading-certificate.certificates.program_certificate') }}"><i class="fas fa-arrow-left mt-2 text-muted"></i></a>
+        Non-qualified students for certificates (25)
+      </h4>
+    </div>
   </div>
 </div>
-<div class="d-flex gap-2 mx-4">
+<div class="d-flex gap-2 mx-4 my-xxl-n2">
   <p>Jan 2024 - July 2025 (Odd Term) &bull; B.Tech in Civil Engineering 2025-2029</p>
 </div>
 <div class="row g-2 mb-2">

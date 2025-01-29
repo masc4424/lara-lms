@@ -67,15 +67,17 @@
     </ul>
 </div>
 @endif
-
 <div class="row">
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
-      <h5 class="card-header"><a href="{{route('grading-certificate.certificates.set_parameters',1)}}" class="text-body"><i class="ti ti-arrow-left ti-sm"></i></a> Preview</h5>
+      <div class="col-md-4">
+        <h4 class="card-header">
+          <a href="{{route('grading-certificate.certificates.set_parameters',1)}}" class="text-body"><i class="fas fa-arrow-left mt-1 text-muted"></i></a> Preview
+        </h4>
+      </div>
     </div>
   </div>
 </div>
-
 <!-- Main content -->
 <form method="post" id="form-validation">
   {{csrf_field()}}
@@ -92,7 +94,7 @@
           </div>
         </div>
         <div class="submit-reset-button mt-2 text-end">
-          <button class="btn btn-label-danger btn-md waves-effect waves-light" type="button">Cancel</button>
+          <a href="{{route('grading-certificate.certificates.set_parameters',1)}}" class="btn btn-label-danger btn-md waves-effect waves-light" type="button">Cancel</a>
           <button class="btn btn-primary btn-md waves-effect waves-light" type="submit">Save</button>
         </div>
         @endif

@@ -2,43 +2,41 @@
 
 //Datatable
 $(function () {
-
   loadSelect2();
-
-    const previewTemplate = `<div class="dz-preview dz-file-preview">
-      <div class="dz-details">
-        <div class="dz-thumbnail">
-          <img data-dz-thumbnail>
-          <span class="dz-nopreview">No preview</span>
-          <div class="dz-success-mark"></div>
-          <div class="dz-error-mark"></div>
-          <div class="dz-error-message"><span data-dz-errormessage></span></div>
-          <div class="progress">
-            <div class="progress-bar progress-bar-primary" role="progressbar" aria-valuemin="0" aria-valuemax="100" data-dz-uploadprogress></div>
-          </div>
+  const previewTemplate = `<div class="dz-preview dz-file-preview">
+    <div class="dz-details">
+      <div class="dz-thumbnail">
+        <img data-dz-thumbnail>
+        <span class="dz-nopreview">No preview</span>
+        <div class="dz-success-mark"></div>
+        <div class="dz-error-mark"></div>
+        <div class="dz-error-message"><span data-dz-errormessage></span></div>
+        <div class="progress">
+          <div class="progress-bar progress-bar-primary" role="progressbar" aria-valuemin="0" aria-valuemax="100" data-dz-uploadprogress></div>
         </div>
-        <div class="dz-filename" data-dz-name></div>
-        <div class="dz-size" data-dz-size></div>
       </div>
-      </div>`;
+      <div class="dz-filename" data-dz-name></div>
+      <div class="dz-size" data-dz-size></div>
+    </div>
+    </div>`;
 
-      var myDropzone = new Dropzone("#dropzone-multi", {
-      url: "/upload",
-      //autoProcessQueue: false, // Prevents automatic upload
-      // Add other Dropzone configurations as needed
-      previewTemplate: previewTemplate,
-      parallelUploads: 1,
-      maxFilesize: 5,
-      maxFiles: 1,
-      addRemoveLinks: true,
-      init: function() {
-        this.on("maxfilesexceeded", function(file) {
-          this.removeFile(file);
-          toastr.error("You can only upload one file.");          
-        });
-      }
+    var myDropzone = new Dropzone("#dropzone-multi", {
+    url: "/upload",
+    //autoProcessQueue: false, // Prevents automatic upload
+    // Add other Dropzone configurations as needed
+    previewTemplate: previewTemplate,
+    parallelUploads: 1,
+    maxFilesize: 5,
+    maxFiles: 1,
+    addRemoveLinks: true,
+    init: function() {
+      this.on("maxfilesexceeded", function(file) {
+        this.removeFile(file);
+        toastr.error("You can only upload one file.");          
+      });
+    }
 
-    });
+  });
 
   // validation
   $.validator.setDefaults({
@@ -222,6 +220,34 @@ $(function () {
       }
     });    
   });
+
+  $(document).on('click', '.side_modal_open', function() {
+    //var title = $(this).data('title'),
+    var ajaxFormUrl = $(this).data('action');
+    $.ajax({
+      headers: {
+      'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+      },
+      type:"get",
+      url: ajaxFormUrl,
+      dataType : "json",
+      beforeSend:function(){         
+        $('.side_modal[data-id="common_sideModal"]').offcanvas('show');
+      },
+      success:function(data){
+        if(data.error) {
+          toastr.error(data.error);
+          $('.side_modal[data-id="common_sideModal"]').offcanvas('hide');
+        } else {
+          $('.side_modal[data-id="common_sideModal"] .side_modal_body').html(data.html);
+          $('.side_modal[data-id="common_sideModal"]').offcanvas('show');          
+        }
+      },
+      error: function(XMLHttpRequest, textStatus, errorThrown) {
+        toastr.error("Something went wrong! Please try again");
+      }
+    });   
+  })
 
 
 
