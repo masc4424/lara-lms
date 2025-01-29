@@ -51,7 +51,7 @@
 @section('body') 
 <div class="row">
   <div class="col-12">
-    <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mt-3 mb-3">
+    <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
       <div class="col-md-4">
        <h4 class="card-header">
           <a href="{{ route('grading-certificate.certificates.template') }}"><i class="fas fa-arrow-left mt-1 text-muted"></i>          </a>
@@ -113,9 +113,9 @@
 	  </div>
   </div>
   <div class="col-12">
-    <button class="btn btn-primary mt-3 waves-effect waves-light float-end" id="publish-button" type="submit">
+    <a href="{{route('grading-certificate.certificates.set_parameters',1)}}" class="btn btn-primary mt-3 waves-effect waves-light float-end" id="publish-button" type="submit">
       Proceed
-    </button>
+    </a>
     <a href="{{route('grading-certificate.certificates.template')}}" class="btn btn-label-danger waves-effect cancel-subscription me-2 mt-3 waves-effect float-end">Cancel</a>
   </div>
 </form>

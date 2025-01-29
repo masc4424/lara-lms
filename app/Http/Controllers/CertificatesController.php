@@ -542,4 +542,43 @@ class CertificatesController extends Controller
     $this->data['preview'] = $certificate_preview;
     return view(theme_admin.'.certificates.preview',$this->data);
   }
+
+  public function course_template_create(Request $request)
+  {
+    return view(theme_admin . '.certificates.course_template_create');
+  }
+
+  public function course_set_parameters(Request $request, $template_id)
+  {
+    $this->data = [];
+    if($request->isMethod('post')) {
+      $preview = str_replace("STUDENT-NAME","Kaustav Chowdhury Bhattacharya",$request->preview);
+      $preview = str_replace("COURSE-TITLE","Advanced Data Analysis",$preview);
+      $preview = str_replace("COURSE-ID","DSH10102",$preview);
+      $preview = str_replace("ISSUE-DATE","01.01.2025",$preview);
+      $preview = str_replace("CERTIFICATE-ID","1001-9001",$preview);
+      $preview = str_replace("GRADE","A",$preview);
+      Session::put('course_certificate_preview', $preview);
+      return redirect()->route('grading-certificate.certificates.course_preview',2);
+    }
+    return view(theme_admin.'.certificates.course_set_parameters',$this->data);
+  }
+
+  public function course_preview(Request $request, $template_id)
+  {
+    $this->data = [];
+    if($request->isMethod('post')) {
+      $preview = str_replace("STUDENT-NAME","Kaustav Chowdhury Bhattacharya",$request->preview);
+      $preview = str_replace("COURSE-TITLE","Advanced Data Analysis",$preview);
+      $preview = str_replace("COURSE-ID","DSH10102",$preview);
+      $preview = str_replace("ISSUE-DATE","01.01.2025",$preview);
+      $preview = str_replace("CERTIFICATE-ID","1001-9001",$preview);
+      $preview = str_replace("GRADE","A",$preview);
+      Session::put('course_certificate_preview', $preview);
+      return redirect()->route('grading-certificate.certificates.course_preview',2);
+    }
+    $certificate_preview = Session::get('course_certificate_preview');
+    $this->data['preview'] = $certificate_preview;
+    return view(theme_admin.'.certificates.course_preview',$this->data);
+  }
 }

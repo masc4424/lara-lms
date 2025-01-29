@@ -74,7 +74,7 @@
 @endif
 <div class="row">
   <div class="col-12">
-    <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mt-3 mb-3">
+    <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
       <div class="col-md-4">
        <h4 class="card-header">
           <a href="{{ route('grading-certificate.certificates.template') }}"><i class="fas fa-arrow-left mt-1 text-muted"></i></a>
@@ -88,7 +88,7 @@
 <div id="wizard-validation" class="bs-stepper mt-2 linear">
   <div class="bs-stepper-header">
     <div class="step" data-target="#account-details-validation">
-      <a href="{{ route('grading-certificate.certificates.template.create') }}" class="step-trigger" aria-selected="false">
+      <a href="{{ route('grading-certificate.certificates.template.program_create') }}" class="step-trigger" aria-selected="false">
         <button type="button" class="step-trigger" aria-selected="true">
           <span class="bs-stepper-circle">1</span>
           <span class="bs-stepper-label mt-1">

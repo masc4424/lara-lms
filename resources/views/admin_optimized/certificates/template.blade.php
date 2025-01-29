@@ -79,7 +79,7 @@
       </button>
       <ul class="dropdown-menu" aria-labelledby="addAssessmentDropdown">
         <li><a class="dropdown-item" href="{{ route('grading-certificate.certificates.template.create') }}" data-action="program">Program</a></li>
-        <li><a class="dropdown-item" href="javascript:void(0);" data-action="course">Course</a></li>
+        <li><a class="dropdown-item" href="{{ route('grading-certificate.certificates.template.course_create') }}" data-action="course">Course</a></li>
       </ul>
     </div>
   </p>
@@ -87,7 +87,7 @@
 @else
 <div class="row">
   <div class="col-12">
-    <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mt-3 mb-3">
+    <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
       <div class="col-md-4">
        <h4 class="card-header">Template</h4>
       </div>
@@ -96,8 +96,8 @@
           <i class="ti ti-plus me-1"></i>Create
         </button>
         <ul class="dropdown-menu" aria-labelledby="addAssessmentDropdown">
-          <li><a class="dropdown-item" href="{{ route('grading-certificate.certificates.template.create') }}" data-action="program">Program</a></li>
-          <li><a class="dropdown-item" href="javascript:void(0);" data-action="course">Course</a></li>
+          <li><a class="dropdown-item" href="{{ route('grading-certificate.certificates.template.program_create') }}" data-action="program">Program</a></li>
+          <li><a class="dropdown-item" href="{{ route('grading-certificate.certificates.template.course_create') }}" data-action="course">Course</a></li>
         </ul>
       </div>
     </div>
@@ -152,7 +152,7 @@
         </div>
         <h6 class="card-title">Template 02</h6>
         <div class="mt-2">
-          <a href="{{ route('grading-certificate.certificates.preview','1') }}" class="btn btn-primary btn-sm w-100 mb-xxl-n1">Preview <i class="ti ti-chevron-right"></i></a>
+          <a href="{{ route('grading-certificate.certificates.course_preview','2') }}" class="btn btn-primary btn-sm w-100 mb-xxl-n1">Preview <i class="ti ti-chevron-right"></i></a>
         </div>
       </div>
     </div>
