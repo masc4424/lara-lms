@@ -63,3 +63,10 @@ DROP PROCEDURE parent_to_child_account_structure_name_by_id;
 
 DROP PROCEDURE testGuardAutoStudentExamAssign;
 DROP PROCEDURE rapa_exam_student_assign;
+
+
+DROP PROCEDURE active_course_grade_book_info;
+
+DROP PROCEDURE active_course_indi_grade_book_info;
+DROP PROCEDURE auto_course_student_grade;
+
