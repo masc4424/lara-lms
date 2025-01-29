@@ -417,11 +417,9 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
 
         /*==== Result Formate Header ===*/
         Route::prefix('result-formate-marks-division')->group(function (){
-            Route::any('/','ResultFormateMarksDivisionController@index')->name('result_formate_marks_division.index');
-            Route::any('/create/{hid}','ResultFormateMarksDivisionController@create')->name('result_formate_marks_division.create');
-            Route::any('/edit/{id}','ResultFormateMarksDivisionController@update')->name('result_formate_marks_division.update');
-            Route::any('/delete/{id}','ResultFormateMarksDivisionController@delete')->name('result_formate_marks_division.delete');
-            Route::post('/change-status','ResultFormateMarksDivisionController@change_status')->name('result_formate_marks_division.change_status');
+          Route::any('/','ResultFormateMarksDivisionController@index')->name('result_formate_marks_division.index');
+          Route::any('/edit/{mid}/{hid}/{id}','ResultFormateMarksDivisionController@update')->name('result_formate_marks_division.update');
+          Route::any('/edit-scale/{hid}/{id}','ResultFormateMarksDivisionController@update_scale')->name('result_formate_marks_division.update_scale');
         });
 
 
@@ -1160,10 +1158,25 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
 
             Route::prefix('marking_scheme')->group(function (){
                 Route::any('/{id}','CourseMarkingSchemeController@marking_scheme')->name('course.marking_scheme');
-                
+                Route::post('/ajax/get-marking-scheme', 'CourseMarkingSchemeController@getMarkingSchemeByAjax')->name('ajax.getMarkingSchemeByAjax');
+                Route::any('/active-course/save-marking-scheme', 'CourseMarkingSchemeController@saveMarkingScheme')->name('course.save_marking_scheme');
+
+                Route::any('/create_rubric/{id}/{tran_gc_marking_scheme_id}', 'CourseMarkingSchemeController@create_rubric')->name('course.create_rubric');
+                Route::any('/getRubricRowTemplate/{id}','CourseMarkingSchemeController@getRubricRowTemplate')->name('course.getRubricRowTemplate');
+
+                Route::any('/scheme-rubric-details-info/{msc_id}', 'CourseMarkingSchemeController@schemeDetailsInfo')->name('grading-certificate.marking-scheme.scheme-rubric-details-info');
+
+
+
             });
 
-
+            Route::prefix('grading-scheme')->group(function (){
+              Route::any('/{cid}','CourseGradingSchemeController@grading_scheme')->name('course.grading_scheme');
+              Route::any('/edit/{cid}/{id}','CourseGradingSchemeController@update')->name('course.grading_scheme.update');
+              Route::any('/edit-scale/{cid}','CourseGradingSchemeController@update_scale')->name('course.grading_scheme.update_scale'); 
+              Route::any('/apply/{cid}','CourseGradingSchemeController@apply')->name('course.grading_scheme.apply');
+              Route::any('/delete/{cid}','CourseGradingSchemeController@delete')->name('course.grading_scheme.delete'); 
+            });
 
         });
 
@@ -1854,16 +1867,24 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
 
         Route::prefix('marking-scheme')->group(function () {
             Route::any('/', 'MarkingSchemeController@index')->name('grading-certificate.marking-scheme');
-            Route::any('/create', 'MarkingSchemeController@create')->name('grading-certificate.marking-scheme.create');
-            Route::any('/apply_course', 'MarkingSchemeController@course_apply')->name('grading-certificate.marking-scheme.course_apply');
+            Route::any('/create/{id?}', 'MarkingSchemeController@create')->name('grading-certificate.marking-scheme.create');
+            //Route::any('/edit/{id}', 'MarkingSchemeController@create')->name('grading-certificate.marking-scheme.create');
+            Route::any('/apply_course/{mch_id}/{type?}', 'MarkingSchemeController@course_apply')->name('grading-certificate.marking-scheme.course_apply');
             Route::any('/new_course', 'MarkingSchemeController@new_course')->name('grading-certificate.marking-scheme.new_course');
-            Route::any('/assign_course', 'MarkingSchemeController@assign_course')->name('grading-certificate.marking-scheme.assign_course');
-            Route::any('/remove_course', 'MarkingSchemeController@remove_course')->name('grading-certificate.marking-scheme.course_remove');
+            Route::any('/assign_course/{id}', 'MarkingSchemeController@assign_course')->name('grading-certificate.marking-scheme.assign_course');
+            Route::any('/delete_course/{id}', 'MarkingSchemeController@delete_courses')->name('grading-certificate.marking-scheme.course_delete');
+            Route::any('/remove_course/{id}', 'MarkingSchemeController@remove_course')->name('grading-certificate.marking-scheme.course_remove');
             Route::any('/delete_scheme', 'MarkingSchemeController@delete_scheme')->name('grading-certificate.marking-scheme.delete_scheme');
+
+            Route::any('/scheme-details-info/{id?}', 'MarkingSchemeController@schemeDetailsInfo')->name('grading-certificate.marking-scheme.scheme-details-info');
+
         });
 
         Route::prefix('gradebook')->group(function () {
             Route::any('/', 'GradeBookController@index')->name('grading-certificate.gradebook.index');
+            Route::get('/scheme-details-info/{header_id}/{course_id}', 'GradeBookController@schemeDetailsInfo')
+						->where('header_id', '[0-9]+')  
+						->name('grading-certificate.gradebook.scheme-details-info');
         });
 
         Route::prefix('certificates')->group(function () {
@@ -1873,6 +1894,7 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
 
             Route::any('/template/{template_id}/settings', 'CertificatesController@settings')->name('grading-certificate.certificates.settings');
             Route::any('/template/{template_id}/set-paramters', 'CertificatesController@set_parameters')->name('grading-certificate.certificates.set_parameters');
+            Route::any('/template/{template_id}/preview', 'CertificatesController@preview')->name('grading-certificate.certificates.preview');
 
             Route::any('/program_certificate', 'CertificatesController@program_certificate')->name('grading-certificate.certificates.program_certificate');
 
@@ -1893,11 +1915,6 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
             Route::any('/template/create', 'CertificatesController@template_create')->name('grading-certificate.certificates.template.create');
       });
 
-        Route::prefix('grading-scheme')->group(function () {
-            Route::any('/', 'GradingSchemeController@index')->name('grading-certificate.grading-scheme.index');
-            Route::any('/edit', 'GradingSchemeController@edit')->name('grading-certificate.grading-scheme.edit');
-        });
-
         Route::prefix('marksheet')->group(function () {
             Route::any('/', 'MarksheetController@index')->name('grading-certificate.marksheet.index');
             Route::any('/new_marksheet', 'MarksheetController@new_marksheet')->name('grading-certificate.marksheet.new_marksheet');
@@ -1906,6 +1923,8 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
 
             Route::any('/grade_details/{id}', 'MarksheetController@grade_details')->name('grading-certificate.marksheet.grade_details');
         });
+
+        Route::any('/datatable', 'DatatableController@index')->name('grading-certificate.datatable');
 
     });
 

@@ -650,7 +650,7 @@
     <li class="menu-item {{ Nav::hasSegment(['grading-certificate'], 1, 'active open') }}">
       <a href="javascript:void(0);" class="menu-link menu-toggle">
           <i class="menu-icon tf-icons ti ti-calendar-stats"></i>
-          <div data-i18n="{{ __('adminstaticword.Result') }}">{{ __('adminstaticword.Result') }} </div>
+          <div data-i18n="{{ __('adminstaticword.Results') }}">{{ __('adminstaticword.Results') }} </div>
       </a>
       <ul class="menu-sub">
           <li class="menu-item {{ Nav::hasSegment(['marking-scheme'], 2) }}">
@@ -671,13 +671,6 @@
               <a href="{{route('grading-certificate.certificates.index')}}" class="menu-link">
                   <i class="menu-icon tf-icons ti ti-stack-2"></i>
                   <div data-i18n="{{ __('adminstaticword.certificates') }}">{{ __('adminstaticword.certificates') }}</div>
-              </a>
-          </li>
-
-          <li class="menu-item {{ Nav::hasSegment(['grading-scheme'], 2) }}">
-              <a href="{{route('grading-certificate.grading-scheme.index')}}" class="menu-link">
-                  <i class="menu-icon tf-icons ti ti-stack-2"></i>
-                  <div data-i18n="{{ __('adminstaticword.Grading_Scheme') }}">{{ __('adminstaticword.Grading_Scheme') }}</div>
               </a>
           </li>
 

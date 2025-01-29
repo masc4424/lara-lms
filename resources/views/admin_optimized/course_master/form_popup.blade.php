@@ -93,6 +93,17 @@
       </div>
     </div>
   </div>
+  <div class="col-md-6 mb-0">
+    <label for="emailBackdrop" class="form-label">{{ __('adminstaticword.Grading_Scheme') }} </label>
+    <div class="form-group mb-2">
+      <select id="result_formate_header_id" name="result_formate_header_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Grading_Scheme') }}">
+        <option value="">Select {{ __('adminstaticword.Grading_Scheme') }}</option>
+        @foreach($grading_schemes as $grading_scheme)
+        <option value="{{$grading_scheme->result_formate_header_id}}">{{$grading_scheme->name}}</option>
+        @endforeach
+      </select>
+    </div>
+  </div>
 </div>
 <div class="row">
   <div class="col mb-3">

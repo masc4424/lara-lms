@@ -992,18 +992,19 @@ class CourseController extends Controller
                       ->where('cs.course_id', $id)
                       ->where('cs.section_id', $sid)
                       ->groupBy('cs.user_id')
-                      ->select(['course_student_id','email','identification_number as roll_no'])
+                      ->select(['course_student_id','email','identification_number as roll_no','u.id as student_id','cu.course_id'])
                       ->selectRaw("CONCAT(u.fname, ' ', u.lname) AS student_name")->get();
+                      //dd($students);
           return DataTables::of($students)
           ->addIndexColumn()
           ->addColumn('action', function($row){
             $btn = '<div class="d-inline-block">
-                    <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false" disabled="disabled"><i class="text-primary ti ti-dots-vertical"></i></a>
+                    <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                     <div class="dropdown-menu dropdown-menu-end m-0">
-                        <form class="form-delete" id="form_delete_'.$row->course_student_id.'" data-title="'.$row->student_name.'" action="'.route("course.destroy",$row->course_student_id).'" method="post">
-                        '.csrf_field().'
-                        <button type="submit" class="dropdown-item text-danger">Delete</button>
-                        </form>
+                      <form action="'.route('teacher.course.student_progress', ['cid' => $row->course_id, 'student_id'=>$row->student_id]).'" method="post">
+                      '.csrf_field().'
+                      <button type="submit" class="dropdown-item text-primary">View Progress</button>
+                      </form>
                     </div>
                     </div>';
             return $btn;
@@ -1712,7 +1713,7 @@ class CourseController extends Controller
       $this->data['title'] = __('adminstaticword.Settings');
       $this->data['custom_js'] = 'settings_course_import_export.js';
       $this->data['tab_content'] = view(view_teacher.'.course.tabs.course_import_export', $this->data)->render();
-      return view(view_teacher.'.course.course_import_export', $this->data);
+      return view(view_teacher.'.course.form', $this->data);
     }
 
     public function settings_get_term_by_program(Request $request)

@@ -3,9 +3,9 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Jan 06, 2025 at 07:08 AM
+-- Generation Time: Jan 29, 2025 at 10:25 AM
 -- Server version: 8.0.35
--- PHP Version: 8.2.12
+-- PHP Version: 8.1.17
 
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
 START TRANSACTION;
@@ -18,19 +18,18 @@ SET time_zone = "+00:00";
 /*!40101 SET NAMES utf8mb4 */;
 
 --
--- Database: `lms_dev_250103`
+-- Database: `lms_arivoo_62`
 --
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `adm_tran_ind_grade_book`
+-- Table structure for table `adm_mst_ind_student_custom_marking_scheme_val`
 --
 
-CREATE TABLE `adm_tran_ind_grade_book` (
-  `ind_grade_book_id` int NOT NULL,
+CREATE TABLE `adm_mst_ind_student_custom_marking_scheme_val` (
+  `ind_student_custom_marking_scheme_val_id` int NOT NULL,
   `tran_gc_marking_scheme_id` int NOT NULL,
-  `examination_id` int DEFAULT NULL,
   `student_id` int NOT NULL,
   `course_id` int NOT NULL COMMENT 'active course',
   `get_score` decimal(10,2) NOT NULL,
@@ -47,10 +46,10 @@ CREATE TABLE `adm_tran_ind_grade_book` (
 --
 
 --
--- Indexes for table `adm_tran_ind_grade_book`
+-- Indexes for table `adm_mst_ind_student_custom_marking_scheme_val`
 --
-ALTER TABLE `adm_tran_ind_grade_book`
-  ADD PRIMARY KEY (`ind_grade_book_id`),
+ALTER TABLE `adm_mst_ind_student_custom_marking_scheme_val`
+  ADD PRIMARY KEY (`ind_student_custom_marking_scheme_val_id`),
   ADD KEY `client_id` (`client_id`),
   ADD KEY `is_active` (`is_active`);
 
@@ -59,10 +58,10 @@ ALTER TABLE `adm_tran_ind_grade_book`
 --
 
 --
--- AUTO_INCREMENT for table `adm_tran_ind_grade_book`
+-- AUTO_INCREMENT for table `adm_mst_ind_student_custom_marking_scheme_val`
 --
-ALTER TABLE `adm_tran_ind_grade_book`
-  MODIFY `ind_grade_book_id` int NOT NULL AUTO_INCREMENT;
+ALTER TABLE `adm_mst_ind_student_custom_marking_scheme_val`
+  MODIFY `ind_student_custom_marking_scheme_val_id` int NOT NULL AUTO_INCREMENT;
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;

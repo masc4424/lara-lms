@@ -3,9 +3,9 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Jan 06, 2025 at 07:04 AM
+-- Generation Time: Jan 29, 2025 at 10:27 AM
 -- Server version: 8.0.35
--- PHP Version: 8.2.12
+-- PHP Version: 8.1.17
 
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
 START TRANSACTION;
@@ -18,42 +18,41 @@ SET time_zone = "+00:00";
 /*!40101 SET NAMES utf8mb4 */;
 
 --
--- Database: `lms_dev_250103`
+-- Database: `lms_arivoo_62`
 --
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `adm_mst_gc_marking_scheme_header`
+-- Table structure for table `adm_tran_ind_grade_book`
 --
 
-CREATE TABLE `adm_mst_gc_marking_scheme_header` (
-  `gc_marking_scheme_header_id` int NOT NULL,
-  `name` varchar(255) COLLATE utf8mb4_general_ci NOT NULL,
+CREATE TABLE `adm_tran_ind_grade_book` (
+  `ind_grade_book_id` int NOT NULL,
+  `tran_gc_marking_scheme_id` int DEFAULT NULL,
+  `examination_id` int DEFAULT NULL,
+  `student_id` int NOT NULL,
+  `course_id` int DEFAULT NULL COMMENT 'active course',
+  `total_marks` int DEFAULT NULL,
+  `get_score` decimal(10,2) NOT NULL,
+  `data_origin` enum('s','m') COLLATE utf8mb4_general_ci NOT NULL DEFAULT 's' COMMENT '''s''->system genarated;''m''->menual',
   `client_id` int NOT NULL,
   `is_active` enum('y','n') CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL DEFAULT 'y',
   `created_by` int NOT NULL,
   `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `updated_at` timestamp NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP,
+  `updated_at` timestamp NULL DEFAULT NULL,
   `updated_by` int DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
---
--- Dumping data for table `adm_mst_gc_marking_scheme_header`
---
-
-INSERT INTO `adm_mst_gc_marking_scheme_header` (`gc_marking_scheme_header_id`, `name`, `client_id`, `is_active`, `created_by`, `created_at`, `updated_at`, `updated_by`) VALUES
-(1, 'GCMC1', 76, 'y', 76, '2025-01-03 07:40:37', NULL, NULL);
 
 --
 -- Indexes for dumped tables
 --
 
 --
--- Indexes for table `adm_mst_gc_marking_scheme_header`
+-- Indexes for table `adm_tran_ind_grade_book`
 --
-ALTER TABLE `adm_mst_gc_marking_scheme_header`
-  ADD PRIMARY KEY (`gc_marking_scheme_header_id`),
+ALTER TABLE `adm_tran_ind_grade_book`
+  ADD PRIMARY KEY (`ind_grade_book_id`),
   ADD KEY `client_id` (`client_id`),
   ADD KEY `is_active` (`is_active`);
 
@@ -62,10 +61,10 @@ ALTER TABLE `adm_mst_gc_marking_scheme_header`
 --
 
 --
--- AUTO_INCREMENT for table `adm_mst_gc_marking_scheme_header`
+-- AUTO_INCREMENT for table `adm_tran_ind_grade_book`
 --
-ALTER TABLE `adm_mst_gc_marking_scheme_header`
-  MODIFY `gc_marking_scheme_header_id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+ALTER TABLE `adm_tran_ind_grade_book`
+  MODIFY `ind_grade_book_id` int NOT NULL AUTO_INCREMENT;
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;

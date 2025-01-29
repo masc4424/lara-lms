@@ -3,9 +3,9 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Jan 06, 2025 at 07:06 AM
+-- Generation Time: Jan 29, 2025 at 10:23 AM
 -- Server version: 8.0.35
--- PHP Version: 8.2.12
+-- PHP Version: 8.1.17
 
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
 START TRANSACTION;
@@ -18,7 +18,7 @@ SET time_zone = "+00:00";
 /*!40101 SET NAMES utf8mb4 */;
 
 --
--- Database: `lms_dev_250103`
+-- Database: `lms_arivoo_62`
 --
 
 -- --------------------------------------------------------
@@ -52,13 +52,6 @@ CREATE TABLE `adm_tran_rubric` (
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1;
 
 --
--- Dumping data for table `adm_tran_rubric`
---
-
-INSERT INTO `adm_tran_rubric` (`rubric_id`, `client_id`, `program_id`, `term_id`, `university_program_id`, `academic_group_id`, `academic_struct_id`, `course_id`, `section_id`, `tran_gc_marking_scheme_id`, `name`, `points`, `description`, `announcement_file`, `is_rapa`, `rapa_schedule_details_id`, `created_at`, `created_by`, `is_active`, `updated_at`, `updated_by`) VALUES
-(1, 76, NULL, NULL, NULL, NULL, NULL, 806, NULL, 4, 'Mc-attendence', 4, 'test contain', NULL, 'n', NULL, '2025-01-03 10:11:06', 76, 'y', NULL, NULL);
-
---
 -- Indexes for dumped tables
 --
 
@@ -87,7 +80,7 @@ ALTER TABLE `adm_tran_rubric`
 -- AUTO_INCREMENT for table `adm_tran_rubric`
 --
 ALTER TABLE `adm_tran_rubric`
-  MODIFY `rubric_id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+  MODIFY `rubric_id` int NOT NULL AUTO_INCREMENT;
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;

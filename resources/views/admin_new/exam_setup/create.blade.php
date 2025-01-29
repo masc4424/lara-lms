@@ -72,6 +72,39 @@
 					<div class="card border mb-3">
 						<div class="card-body">
 							<div class="col-md-12">
+								<div class="form-group mb-3">
+									<label class="form-label" for="name">{{ __('adminstaticword.Title') }} <span class="text-danger">*</span></label>
+									<input type="text" name="name" value="" class="form-control" placeholder="{{ __('adminstaticword.exam_title_placeholder')}} {{$exam_type_text}}">
+								</div>
+							</div>
+							<div class="col-md-12">
+								<label for="" class="mb-1" style="font-size:11px;">BASIC SETTINGS</label>
+								<div class="form-group mb-3" id="exam_grade_container">
+									<div class="form-check form-check-inline">
+										<input class="form-check-input" type="radio" name="is_graded_exam" id="inlineRadio3" value="y">
+										<label class="form-check-label" for="inlineRadio3">{{ __('adminstaticword.Graded') }}</label>
+									</div>
+									<div class="form-check form-check-inline">
+										<input class="form-check-input" type="radio" name="is_graded_exam" id="inlineRadio4" value="n" checked>
+										<label class="form-check-label" for="inlineRadio4">{{ __('adminstaticword.NonGraded') }}</label>
+									</div>
+								</div>
+							</div>
+
+							<div class="col-md-12">
+								<div class="form-group mb-2 d-none" id="integrated_course">
+									<label class="form-label" for="integrated_course_id">Select Course <span class="text-danger">*</span></label>
+									<select id="select_course" name="integrated_course_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select Course">
+										<option value="">Select Course</option>
+										@foreach($course_list as $key=>$value)
+										<option value="{{$value->id}}">{{$value->title}}</option>
+										@endforeach
+									</select>
+								</div>
+							</div>
+
+							<div class="col-md-12">
+								<label for="" class="mb-1" style="font-size:11px;">CREATION METHOD</label>
 								<div class="form-group mb-3" id="exam_config_type_container">
 									<div class="form-check form-check-inline">
 										<input class="form-check-input" type="radio" name="exam_config_type" id="inlineRadio1" value="M" checked>
@@ -95,12 +128,7 @@
 								</div>
 							</div>
 
-							<div class="col-md-12">
-								<div class="form-group mb-3">
-									<label class="form-label" for="name">{{ __('adminstaticword.Title') }} <span class="text-danger">*</span></label>
-									<input type="text" name="name" value="" class="form-control" placeholder="{{ __('adminstaticword.exam_title_placeholder')}} {{$exam_type_text}}">
-								</div>
-							</div>
+							
 
 
 							<div class="row d-none" >
@@ -153,6 +181,14 @@
                   <div class="form-check-inline">
                     <input class="form-check-input me-1" type="checkbox" name="has_manual_submit" id="has_manual_submit" value="y" checked/>
                     <label class="form-check-label" for="has_manual_submit"> {{ __('adminstaticword.has_manual_submit') }} ?</label>
+                  </div>
+                </div>
+              </div>
+							<div class="col-md-12 mt-2">
+                <div class="form-group mb-3 online_off_line">
+                  <div class="form-check-inline">
+                    <input class="form-check-input me-1" type="checkbox" name="attachment_allow_for_subjective_exam" id="attachment_allow_for_subjective_exam" value="y" checked/>
+                    <label class="form-check-label" for="attachment_allow_for_subjective_exam"> {{ __('adminstaticword.allowed_subjective_questions') }} ?</label>
                   </div>
                 </div>
               </div>
