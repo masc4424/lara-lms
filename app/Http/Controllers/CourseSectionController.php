@@ -322,8 +322,8 @@ class CourseSectionController extends Controller
 
       $this->data['title'] = __('adminstaticword.Sections');
       $this->data['custom_js'] = 'course_sections.js';
-      $this->data['tab_content'] = view(view_admin.'.course.tabs.sections', $this->data)->render();
-      return view(view_admin.'.course.form', $this->data);
+      $this->data['tab_content'] = view(theme_admin.'.course.tabs.sections', $this->data)->render();
+      return view(theme_admin.'.course.form', $this->data);
     }
   }
  
@@ -367,7 +367,7 @@ class CourseSectionController extends Controller
       
       $this->data['sections'] = $section_list;
 
-    $formHtml = view(view_admin.'.course.tabs.form_section', $this->data)->render();
+    $formHtml = view(theme_admin.'.course.tabs.form_section', $this->data)->render();
     return \Response::json(['html'=>$formHtml, 'action'=>route('course.create')]);
   }
 

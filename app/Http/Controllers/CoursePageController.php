@@ -89,8 +89,8 @@ class CoursePageController extends Controller
       $this->data['row'] = Course::find($id);
       $this->data['title'] = __('adminstaticword.Pages');
       $this->data['custom_js'] = 'course_pages.js';
-      $this->data['tab_content'] = view(view_admin.'.course.tabs.pages', $this->data)->render();
-      return view(view_admin.'.course.form', $this->data);
+      $this->data['tab_content'] = view(theme_admin.'.course.tabs.pages', $this->data)->render();
+      return view(theme_admin.'.course.form', $this->data);
     }
   }
 
@@ -101,7 +101,7 @@ class CoursePageController extends Controller
     $this->data['title'] = __('adminstaticword.Edit').' '.__('adminstaticword.Pages');
     $this->data['parent_title'] = __('adminstaticword.Pages');
     $this->data['route_list'] = route('course.page',$request->course_id);
-    return view(view_admin.'.course.viewpage', $this->data);
+    return view(theme_admin.'.course.viewpage', $this->data);
   }
   
   public function create(Request $request, $id)
@@ -137,7 +137,7 @@ class CoursePageController extends Controller
       }
     } else {
       $this->data['id'] = $id;
-      $formHtml = view(view_admin.'.course.tabs.form_page', $this->data)->render();
+      $formHtml = view(theme_admin.'.course.tabs.form_page', $this->data)->render();
       return \Response::json(['html'=>$formHtml, 'action'=>route('course.create_page', $id)]);
     }
     
@@ -176,7 +176,7 @@ class CoursePageController extends Controller
     } else {
       $this->data['id'] = $id;
       $this->data['row'] = CoursePageModel::findOrFail($pid);
-      $formHtml = view(view_admin.'.course.tabs.form_page', $this->data)->render();
+      $formHtml = view(theme_admin.'.course.tabs.form_page', $this->data)->render();
       return \Response::json(['html'=>$formHtml, 'action'=>route('course.update_page', [$id, $pid])]);
     }
   }

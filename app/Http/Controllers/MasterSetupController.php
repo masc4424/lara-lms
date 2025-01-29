@@ -250,7 +250,14 @@ class MasterSetupController extends Controller
             else if($header_code=='master_setup_faq') {
               return '<div class="truncate"><a href="'.route("faq.master_setupfaq_details",[$row->faq_id]).'">'.$row->name.'</a></div>';
             } else {
-              return $row->name;
+              if($master_setup->has_details=='y') 
+              {
+                return '<a href="'.route("master_setup.details",[$master_setup->id,$row->$primary_key]).'" class="text-body">'.$row->name.'</a>';
+              }
+              else
+              {
+                return $row->name;
+              }
             }
         })
         ->addColumn('academic_struct_name', function($row) use($primary_key, $master_setup, $header_code) {
@@ -600,6 +607,12 @@ class MasterSetupController extends Controller
     $master_setup_details = app("App\\".$model_name)::where($primary_key,$id)->first();
     $this->data['master_setup'] = $master_setup;
     $this->data['master_setup_details'] = $master_setup_details;
+    $this->data['hid'] = $hid;
+    $this->data['id'] = $id;
+    if($master_setup->code == 'master_setup_result_formate_header')
+    {
+      $this->data['marks_divisions'] = DB::table('adm_mst_result_formate_marks_divition')->where('client_id',Auth::User()->client_id)->where('result_formate_header_id',$id)->whereNull('course_id')->orderBy('marks_to','asc')->get();
+    }
     return view(theme_admin.'.master_setup.'.$master_setup->code, $this->data);
   }
 

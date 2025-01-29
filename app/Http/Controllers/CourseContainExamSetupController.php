@@ -443,6 +443,7 @@ class CourseContainExamSetupController extends Controller
           'map_template_id'=>$request->input('template_name'),
 
           'total_marks'=>$request->input('total_marks'),
+          'integrated_course_id'=>isset($slug[3]) && !empty($slug[3]) ? $slug[3] : NULL,
 
           'publish_date'=> !empty($request->input('publish_date')) ? date('Y-m-d H:i:s', strtotime($request->input('publish_date'))) : null,
           'end_date'=> !empty($request->input('end_date')) ? date('Y-m-d H:i:s', strtotime($request->input('end_date'))) : null,
@@ -451,7 +452,9 @@ class CourseContainExamSetupController extends Controller
 
 
     			'client_id'=>Auth::User()->client_id,
-          'created_by'=>Auth::User()->id
+          'created_by'=>Auth::User()->id,
+          'is_graded_exam' => $request->input('is_graded_exam', 'n')
+
     		];
         //Insert exam configuration data and return insert id
         $examConfigurationId = ExaminationConfigurationModel::insertGetId($examConfigurationData);
@@ -696,6 +699,7 @@ class CourseContainExamSetupController extends Controller
           'map_template_id'=>$request->input('template_name'),
 
           'total_marks'=>$request->input('total_marks'),
+          'integrated_course_id'=>isset($slug[3]) && !empty($slug[3]) ? $slug[3] : NULL,
 
           'publish_date'=> !empty($request->input('publish_date')) ? date('Y-m-d H:i:s', strtotime($request->input('publish_date'))) : null,
           'end_date'=> !empty($request->input('end_date')) ? date('Y-m-d H:i:s', strtotime($request->input('end_date'))) : null,
@@ -704,7 +708,10 @@ class CourseContainExamSetupController extends Controller
 
 
     			'client_id'=>Auth::User()->client_id,
-          'created_by'=>Auth::User()->id
+          'created_by'=>Auth::User()->id,
+          'is_graded_exam' => $request->input('is_graded_exam', 'n'),
+          'attachment_allow_for_subjective_exam' => !empty($request->input('attachment_allow_for_subjective_exam')) ? 'y' : 'n',
+
     		];
         //Insert exam configuration data and return insert id
         $examConfigurationId = ExaminationConfigurationModel::insertGetId($examConfigurationData);
@@ -855,7 +862,7 @@ class CourseContainExamSetupController extends Controller
  
   public function edit(Request $request,$examination_id = null,$cid = null,$lid = null)
   {
-    $this->data['per_info'] = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')->select('adm_tran_examination.*','ec.examination_configuration_id','ec.exam_template_type','ec.map_template_id','ec.schedule_type','ec.total_marks','ec.publish_date','ec.end_date','ec.submission_type')->find($examination_id);
+    $this->data['per_info'] = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')->select('adm_tran_examination.*','ec.examination_configuration_id','ec.exam_template_type','ec.map_template_id','ec.schedule_type','ec.total_marks','ec.publish_date','ec.end_date','ec.submission_type','ec.attachment_allow_for_subjective_exam','ec.is_graded_exam')->find($examination_id);
 
     //dd($this->data['per_info']);
 
@@ -873,6 +880,8 @@ class CourseContainExamSetupController extends Controller
         'exam_template_type' => 'required',
         'name' => 'required',
         //'schedule_type' => 'required',
+        'is_graded_exam' => 'required',
+
         'question_navigation' => 'required',
         //'shuffle_question' => 'required',
         'exam_review_by_student' => 'required',
@@ -965,18 +974,20 @@ class CourseContainExamSetupController extends Controller
           'end_date'=> !empty($request->input('end_date')) ? date('Y-m-d H:i:s', strtotime($request->input('end_date'))) : null,
 
           //'is_template'=>'y',
+          'is_graded_exam' => $request->input('is_graded_exam'),
+
           'total_marks'=>$request->input('total_marks'),          
           //'map_template_id'=>$request->input('template_name'),
           'duration' =>$sum_of_duration,
           'client_id'=>Auth::User()->client_id,
-          'created_by'=>Auth::User()->id
+          'created_by'=>Auth::User()->id,
         ];
 
 
         //Insert exam configuration data and return insert id
         $examConfigurationId = ExaminationConfigurationModel::where('examination_configuration_id',$this->data['per_info']->examination_configuration_id)->update($examConfigurationData);
 
-
+        //dd($examConfigurationData);
 
         //Set exam data
         $examData = [
@@ -1002,7 +1013,7 @@ class CourseContainExamSetupController extends Controller
           'publish_time'=> !empty($request->input('publish_time')) ? date('Y-m-d H:i:s', strtotime($request->input('publish_time'))) : null,
 
           'client_id'=>Auth::User()->client_id,
-           'created_by'=>Auth::User()->id
+           'created_by'=>Auth::User()->id,
         ];
       
         //Insert exam data and return insert id
@@ -1268,7 +1279,9 @@ class CourseContainExamSetupController extends Controller
           //'map_template_id'=>$request->input('template_name'),
           'duration' =>$sum_of_duration,
           'client_id'=>Auth::User()->client_id,
-          'created_by'=>Auth::User()->id
+          'created_by'=>Auth::User()->id,
+          'attachment_allow_for_subjective_exam' =>$request->input('attachment_allow_for_subjective_exam') ? 'y' : 'n',
+          'is_graded_exam' => $request->input('is_graded_exam') === 'y' ? 'y' : 'n',
         ];
 
 

@@ -118,8 +118,8 @@ class CourseQuizzesController extends Controller
       $this->data['id'] = $id;
       $this->data['title'] = __('adminstaticword.Quizzes');
       $this->data['custom_js'] = 'course_quizzes.js';
-      $this->data['tab_content'] = view(view_admin.'.course.tabs.quizzes', $this->data)->render();
-      return view(view_admin.'.course.form', $this->data);
+      $this->data['tab_content'] = view(theme_admin.'.course.tabs.quizzes', $this->data)->render();
+      return view(theme_admin.'.course.form', $this->data);
     }
   }
   

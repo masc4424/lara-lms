@@ -38,5 +38,48 @@ $(function () {
         toastr.error("Something went wrong! Please try again");
       }
     });   
-  })
+  });
+
+  fetchStudentProgess(student_id,course_id);
+
+
+  $('#student_id').on('change', function(){
+    var student_id = $(this).val();
+    fetchStudentProgess(student_id,course_id);
+  });
+
+  
+
 });
+
+function fetchStudentProgess(student_id, course_id){
+  $.ajax({
+    headers: {
+    'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+    },
+    type:"post",
+    url: std_progress_url,
+    data:{student_id:student_id,course_id:course_id},
+    dataType : "json",
+    beforeSend:function(){ 
+      // loader
+    },
+    success:function(data){
+      if(data.error) {
+        toastr.error(data.error);
+      } else {
+        // load data
+        $('#std_progress').html(data.html);
+      }
+
+    },
+    error: function(XMLHttpRequest, textStatus, errorThrown) {
+      toastr.error("Something went wrong! Please try again");
+    }
+  }); 
+
+  loadSelect2();
+}
+
+
+
