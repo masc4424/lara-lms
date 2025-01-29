@@ -92,7 +92,7 @@
               <a href="" class="btn btn-label-primary waves-effect">
                 Reset
               </a>
-              <button type="submit" name="search" id="search" class="btn btn-primary waves-effect waves-light m-1">Get Courses</button>
+              <button type="submit" class="btn btn-primary waves-effect waves-light m-1">Get Courses</button>
             </div>
           </div>
         </div>
@@ -117,7 +117,7 @@
     </li>
     <li class="nav-item">
       <a
-        href="{{route('reports.student_activity_course_performance')}}{{$qparam}}"
+        href="{{route('reports.course_engagement_student_activity')}}{{$qparam}}"
         class="nav-link"
         role="tab"
         aria-controls="navs-top-profile"

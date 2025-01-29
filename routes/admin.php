@@ -1310,6 +1310,7 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
             Route::any('/course-teachers','ReportsContoller@course_teachers')->name('reports.course_teachers');
 
             Route::any('/course-engagement/content','ReportsContoller@course_engagement_content')->name('reports.course_engagement_content');
+            Route::any('/course-engagement/student-activity','ReportsContoller@course_engagement_student_activity')->name('reports.course_engagement_student_activity');
 
             Route::get('/exam_export_list','ExamSetupController@exam_export_list')->name('reports.exam_export_list');
 
