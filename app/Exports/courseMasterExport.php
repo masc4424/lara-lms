@@ -14,6 +14,7 @@ use App\RoleModel;
 use App\CourseTypeModel;
 use App\AwardModel;
 use App\AcademicStructModel;
+use App\CommonModel;
 use DB;
 use Auth;
 
@@ -23,6 +24,7 @@ class courseMasterExport implements FromCollection,WithHeadings,WithEvents
     protected  $selects;
     protected  $row_count;
     protected  $column_count;
+    protected $department_array;
     protected $academic_structure_arr;
 
     public function __construct($program_id)
@@ -46,7 +48,16 @@ class courseMasterExport implements FromCollection,WithHeadings,WithEvents
         }
     */
   
+        $childAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
 
+        $department = AcademicStructModel::where(['academic_type_id' => 2, 'client_id' => Auth::user()->client_id, 'is_active' => 'y']);
+
+        if(!empty($childAccount))
+        {
+        $department = $department->whereIn('academic_struct_id',$childAccount);
+        }
+
+        $this->department_array = $department->pluck('name')->toArray();
 
         $award_arr = array();
         $course_type_arr = array();
@@ -108,7 +119,8 @@ class courseMasterExport implements FromCollection,WithHeadings,WithEvents
             ['columns_name'=>'E','options'=>$award_arr],
             ['columns_name'=>'F','options'=>$course_type_arr],
             ['columns_name'=>'G','options'=>array('Yes')],
-            ['columns_name'=>'O','options'=>'DepartmentList'],
+            ['columns_name'=>'O','options'=>'AccountList'],
+            ['columns_name'=>'P','options'=>'DepartmentList'],
           
         ];
 
@@ -141,8 +153,8 @@ class courseMasterExport implements FromCollection,WithHeadings,WithEvents
             'L',
             'T',
             'P',
-            'Account'
-           
+            'Account',
+            'Department'  
         ];
     }
 
@@ -161,7 +173,9 @@ class courseMasterExport implements FromCollection,WithHeadings,WithEvents
                 $column_count = $this->column_count;
 
                 // Add department list to a new sheet and create named range
-                $this->addNamedRange($event->sheet->getDelegate(), 'DepartmentList', $this->academic_structure_arr);
+                $this->addNamedRange($event->sheet->getDelegate(), 'AccountList', $this->academic_structure_arr);
+
+                $this->addNamedRange($event->sheet->getDelegate(), 'DepartmentList', $this->department_array);
 
                 foreach ($this->selects as $select){
                     $drop_column = $select['columns_name'];

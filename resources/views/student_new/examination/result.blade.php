@@ -24,7 +24,7 @@
 @endif
 <div id="navs-top-home">
 
-      @if(($exam_per_info->result_publish_type == 'ba' && $exam_per_info->result_process_status == 'c') || ($exam_per_info->result_publish_type != 'ba' && strtotime(date('Y-m-d H:m:s')) > strtotime($exam_per_info->end_at)))
+      @if(($exam_per_info->result_publish_type == 'ba' && $exam_per_info->result_process_status == 'c' && isset($my_rank) && !empty($my_rank) ) || ($exam_per_info->result_publish_type != 'ba' && strtotime(date('Y-m-d H:m:s')) > strtotime($exam_per_info->end_at) && isset($my_rank) && !empty($my_rank) ))
 
       <div class="tab-content px-0">
         <div class="tab-pane fade show active"  role="tabpanel">

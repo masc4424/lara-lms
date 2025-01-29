@@ -453,6 +453,14 @@ class ExamSetupController extends Controller
                     <a href="javascript:;" class="dropdown-item text-primary change-is_proctoring_exam" data-id="'.$row->examination_id.'" data-action="'.route('proctoring.change_is_proctoring_exam').'" data-inverse-status="'.($row->is_proctoring_exam=='n' ? "y" : "n").'">'.($row->is_proctoring_exam=='n' ? "Set as Proctoring Exam" : "Remove Proctoring Exam").'</a>';
                   }
 
+                  if(permissionCheck(['exam_setup.delete_exam','All Permission'])){
+                            $btn .= '<div class="dropdown-divider"></div>
+                                  <form class="form-exam-delete" id="form_delete_'.$row->examination_id.'" data-title="'.$row->name.'" action="'.route('exam_setup.delete_exam',$row->examination_id).'" method="post">
+                                  '.csrf_field().'
+                                  <button type="submit" class="dropdown-item text-danger">Delete</button>
+                                  </form>';
+                  }
+
 
 
                   $btn .=   '</div>
@@ -465,6 +473,10 @@ class ExamSetupController extends Controller
                         $btn.= '<a href="'.route("exam_setup.edit",$row->examination_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
                       }
                     }
+                  }
+
+                  if(permissionCheck(['exam_setup.exam.prod_edit_exam','All Permission'])) {
+                        $btn.= '<a href="'.route("exam_setup.edit",$row->examination_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
                   }
 
 
@@ -6464,6 +6476,28 @@ ON
       }
     }
 
+  }
+
+  public function delete_exam(Request $request,$examination_id)
+  {
+    if($request->ajax()) {
+      DB::beginTransaction();
+      try {
+
+        $examdetails = ExaminationModel::where('examination_id', $examination_id)->first();
+          $is_delete =  DB::table('adm_tran_examination as t1')
+          ->leftJoin('adm_tran_examination_question as eq', 'eq.examination_id', '=', 't1.examination_id')
+          ->leftJoin('adm_tran_assign_exam_student as aes', 'aes.examination_id', '=', 't1.examination_id')
+          ->where('t1.examination_id', $examination_id)
+          ->delete();
+          DB::commit();
+          return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>__('adminstaticword.Exam')]), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>$examdetails->name])]);
+      }   
+      catch(Exception $e) {   
+          DB::rollback(); 
+          return back();
+      }
+    }
   }
 
   

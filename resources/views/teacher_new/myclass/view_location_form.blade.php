@@ -1,31 +1,25 @@
 <div class="d-flex justify-content-center">
   <div class="text-center">
+    <h5 class="text-center">{{$meeting_desc}}</h5>
 
-    <div class="d-flex align-items-center gap-1 mb-4 justify-content-center">
+    @if($type == "completed")
+    <div class="d-flex align-items-center gap-1 mb-4 justify-content-center">     
+      <h6>Conducted <span class="text-light mt-1 mb-3">&bull;</span> {{$time_duration}}</h6>
+    </div>
+    @else
+    <div class="d-flex align-items-center gap-1 mb-4 justify-content-center">     
+      
+      <?=$status?>
 
-      @php 
-      $current_time = str_replace(':','',date("H:i:s"));
-      $start_time = str_replace(':','',$routin_data->start_time);
-      $end_time = str_replace(':','',$routin_data->end_time);
-      if(($current_time > $start_time)&&($current_time < $end_time)){
-        $status = "Ongoing";
-        } elseif(($current_time > $end_time)){
-          $status = "Finished";
-        } elseif(($current_time < $start_time)){
-          $status = "Not Yet Started";
-        } else {
-          $status = "--";
-        }
-      @endphp
-
-
-      <h6 class="btn btn-sm btn-label-warning">{{$status}}</h6>
       <span class="text-light mt-1 mb-3">&bull;</span>
-      <h6>{{date("h:i A", strtotime($routin_data->start_time))}}</h6>
+
+      <h6>{{$time_duration}}</h6>
     </div>
 
+    @endif
+
     <p class="text-center">Location</p>
-    <h5 class="text-center">{{$routin_data->location}}</h5>
+    <h5 class="text-center">{{$location}}</h5>
   </div>
 </div>
 
