@@ -396,6 +396,14 @@ use Carbon\Carbon;
                   </form>
                 </div>
               </div>
+
+
+              <div class="offcanvas offcanvas-end side_modal" data-id="common_sideModal" tabindex="-1" id="offcanvasEnd" aria-labelledby="offcanvasEndLabel" aria-modal="true" role="dialog">
+                <div class="side_modal_body">
+                </div>
+              </div>
+
+              
             </div>
             <!-- / Content -->
             </div>

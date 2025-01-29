@@ -33,8 +33,10 @@ class MstCourse extends Model
     protected $primaryKey ='mst_courses_id'; 
 
     protected $fillable = [
-     'client_id', 'academic_group_id', 'academic_struct_id', 'department_id','course_template_header_id', 'user_id', 'title','course_name', 'name', 'course_code', 'short_detail', 'detail', 'course_credits', 'slug','is_active','preview_image','course_credits','is_elective_course','have_theory_marks','theory_marks','have_practical_marks','practical_marks','have_viva_marks','viva_marks','have_internal_marks','internal_marks','course_type_id','award_id','l','t','p','section_create_methode'
+     'client_id', 'academic_group_id', 'academic_struct_id', 'department_id','course_template_header_id', 'user_id', 'title','course_name', 'name', 'course_code', 'short_detail', 'detail', 'course_credits', 'slug','is_active','preview_image','course_credits','is_elective_course','have_theory_marks','theory_marks','have_practical_marks','practical_marks','have_viva_marks','viva_marks','have_internal_marks','internal_marks','course_type_id','result_formate_header_id','award_id','l','t','p','section_create_methode'
     ];
+
+    
 
 
     protected $casts = [

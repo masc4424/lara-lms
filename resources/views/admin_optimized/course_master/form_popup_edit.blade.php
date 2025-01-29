@@ -74,7 +74,7 @@
   </div>
 </div>
 <div class="row g-2">
-  <div class="col">
+  <div class="col-md-4">
     <div class="form-group">
       <div class="form-check mt-3">
         <input class="form-check-input" name="is_elective_course" type="checkbox" value="y" id="is_elective_course" {{$per_info->is_elective_course == 'y' ? 'checked' : '' }} >
@@ -82,8 +82,8 @@
       </div>
     </div>
   </div>
-  <div class="col mb-0">
-    <label for="emailBackdrop" class="form-label">{{ __('adminstaticword.Section') }} {{ __('adminstaticword.Create') }} {{ __('adminstaticword.By') }}<span class="text-danger">*</span></label>
+  <div class="col-md-4 mb-0 pe-0">
+    <label for="emailBackdrop" class="form-label">{{ __('adminstaticword.Section') }} {{ __('adminstaticword.Create') }} {{ __('adminstaticword.By') }} <span class="text-danger">*</span></label>
     <div class="form-group mb-2">
       <div class="form-check form-check-inline mt-1">
         <input class="form-check-input" type="radio" name="section_create_methode" id="section_create_methode_sys" value="s" {{ $per_info->section_create_methode == 's' ? 'checked' : '' }}>
@@ -93,6 +93,17 @@
         <input class="form-check-input" type="radio" name="section_create_methode" id="section_create_methode_custom" value="c" {{   $per_info->section_create_methode == 'c' ? 'checked' : '' }} >
         <label class="form-check-label" for="unique">{{ __('adminstaticword.Custom') }}</label>
       </div>
+    </div>
+  </div>
+  <div class="col-md-4 mb-0">
+    <label for="emailBackdrop" class="form-label">{{ __('adminstaticword.Grading_Scheme') }} </label>
+    <div class="form-group mb-2">
+      <select id="result_formate_header_id" name="result_formate_header_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Grading_Scheme') }}">
+        <option value="">Select {{ __('adminstaticword.Grading_Scheme') }}</option>
+        @foreach($grading_schemes as $grading_scheme)
+        <option value="{{$grading_scheme->result_formate_header_id}}" {{$grading_scheme->result_formate_header_id==$per_info->result_formate_header_id ? 'selected="selected"' : ''}}>{{$grading_scheme->name}}</option>
+        @endforeach
+      </select>
     </div>
   </div>
 </div>

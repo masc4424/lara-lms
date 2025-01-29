@@ -51,7 +51,7 @@
       </li>
       </li>
       <li class="nav-item">
-        <a href="{{route('teacher.course.student',$row->id)}}" class="nav-link {{ Nav::isResource('teacher/course-mgt/students') }}" role="tab">
+        <a href="{{route('teacher.course.student',$row->id)}}" class="nav-link {{ Nav::isResource('teacher/course-mgt/students') }} {{Nav::isResource('teacher/course-mgt/student-progress')}}" role="tab">
           Students
         </a>
       </li>
@@ -89,6 +89,25 @@
           {{__('adminstaticword.Announcements')}}
         </a>
       </li>
+
+      
+      @if(permissionCheck(['under_development','All Permission']))
+        <li class="nav-item">
+          <a href="{{route('teacher.course.evaluation_marking',$row->id)}}" class="nav-link {{ Nav::isResource('course-mgt/evaluation_marking_scheme') }}" role="tab">
+            Marking Scheme
+          </a>
+        </li>
+
+
+      <li class="nav-item">
+        <a href="{{route('teacher.gradebook.index',$row->id)}}" class="nav-link {{ Nav::isResource('course-mgt/grading-scheme') }}" role="tab">
+        {{__('adminstaticword.Gradebook')}}
+        </a>
+      </li>
+      @endif
+
+      
+
       <li class="nav-item">
         <a href="{{route('teacher.course.page',$row->id)}}" class="nav-link {{ Nav::isResource('teacher/course-mgt/pages') }}" role="tab">
           {{__('adminstaticword.Pages')}}
@@ -136,6 +155,7 @@
 
 @section('scripts')
 <script>
+  var routegetRubricRowTemplate = "{{route('teacher.course.getRubricRowTemplate',$row->id)}}";
 var ajaxPageUrl = "{{route('teacher.course.page',$row->id)}}";
 var ajaxAnnouncementUrl = "{{route('teacher.course.announcement',$row->id)}}";
 var ajaxUpdateStatusUrl = "{{route('teacher.course.change_status')}}";
