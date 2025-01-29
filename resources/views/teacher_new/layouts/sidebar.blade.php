@@ -7,11 +7,20 @@
     </a>
   </li>
 
-  @if(permissionCheck(['course_management','All Permission']))
-  <li class="menu-item {{ Nav::isRoute(['teacher.course.index','teacher.course.content','teacher.course.projects','teacher.course.projects.create','teacher.course.project_submissions']) }}">
+  @if(permissionCheck(['course_master_list','All Permission']))
+  <li class="menu-item {{ Nav::isRoute(['teacher.course.index','teacher.course.content','teacher.course.projects','teacher.course.projects.create','teacher.course.project_submissions', 'teacher.course.student', 'teacher.course.student_progress', 'teacher.course.copo', 'teacher.course.quizzes', 'teacher.course.assignment', 'teacher.course.announcement', 'teacher.course.evaluation_marking', 'teacher.gradebook.index', 'teacher.course.page', 'teacher.settings_course_import_export']) }}">
     <a href="{{route('teacher.course.index')}}" class="menu-link">
       <i class="menu-icon tf-icons ti ti-book" aria-hidden="true"></i>
       <div data-i18n="{{  __('adminstaticword.Course') }}">{{ __('adminstaticword.Course') }}</div>
+    </a>
+  </li>
+  @endif
+  
+  @if(permissionCheck(['under_development','All Permission']))
+  <li class="menu-item {{ Nav::isRoute(['teacher.custom-marks.index','teacher.custom-marks.assessment', 'teacher.custom-marks.assesment_student']) }}">
+    <a href="{{route('teacher.custom-marks.index')}}" class="menu-link">
+      <i class="menu-icon tf-icons ti ti-list-numbers" aria-hidden="true"></i>
+      <div data-i18n="{{  __('adminstaticword.custommarks') }}">{{ __('adminstaticword.custommarks') }}</div>
     </a>
   </li>
   @endif
@@ -82,14 +91,12 @@
   </li>
   @endif
 
-  @if(permissionCheck(['teacher_program_admission_list', 'All Permission']))
   <li class="menu-item {{ Nav::isRoute('teacher.programadmission.index') || Nav::isRoute('teacher.programadmission.create') || Nav::isRoute('teacher.programadmission.edit') ? 'active' : '' }}">
     <a href="{{ route('teacher.programadmission.index') }}" class="menu-link">
       <i class="menu-icon tf-icons ti ti-school" aria-hidden="true"></i>
       <div data-i18n="{{ __('adminstaticword.programadmission') }}">{{ __('adminstaticword.programadmission') }}</div>
     </a>
   </li>
-  @endif
 
 
 

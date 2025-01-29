@@ -344,7 +344,7 @@
   @endif
 
 
-  @if(permissionCheck(['question.index','library','testGuard','exam_template','exam_setup','All Permission']))
+  @if(permissionCheck(['question.index','library','testGuard','exam_series_index','exam_template','exam_setup','All Permission']))
   <li class="menu-item {{ Nav::hasSegment(['question','library','exam_template','exam-schedule','exam_setup','venue','exam_venue','student_venue','venue_foil','generate_admit_card','admit_card_print','schedule-exam-setup','schedule-exam-marks','generate_admit_card','admit_card_print','attendance_sheet_print','schedule_details_wise_paper_list','schedule-exam-setup-attendance','upload_ans_sheet','manual_result_entry','schedule-result-template','result_process','student_marksheet_print','exam-routine','sheet-matrix','result-template','schedule-exam-paper-allotment','evaluation','proctoring_list','proctoring_action_value','proctoring_response_value'], 1, 'active open') }}">
     <a href="javascript:void(0);" class="menu-link menu-toggle">
       <i class="menu-icon tf-icons ti ti-clipboard-list"></i>
@@ -375,11 +375,27 @@
       </li>
       @endif
 
-      @if(permissionCheck(['testGuard','All Permission']))
-        <li class="menu-item {{ Nav::hasSegment('testGuard') }}">
-          <a href="{{route('testGuard')}}" class="menu-link">
-            <div data-i18n="TestGUARD Exam">TestGUARD Exam</div>
+      @if(permissionCheck(['testGuard', 'exam_series_index', 'All Permission']))
+        <li class="menu-item {{ Nav::hasSegment(['testGuard','exam_series']) }}">
+          <a href="javascript:void(0);" class="menu-link menu-toggle">
+            <div data-i18n="TestGUARD">TestGUARD</div>
           </a>
+          <ul class="menu-sub">
+            @if(permissionCheck(['testGuard', 'All Permission']))
+              <li class="menu-item {{ Nav::hasSegment('testGuard') }}">
+                <a href="{{route('testGuard')}}" class="menu-link">
+                  <div data-i18n="TestGUARD Exam">TestGUARD Exam</div>
+                </a>
+              </li>
+            @endif
+            @if(permissionCheck(['exam_series_index', 'All Permission']))
+              <li class="menu-item {{ Nav::hasSegment('exam_series') }}">
+                <a href="{{route('testGuard.exam_series')}}" class="menu-link">
+                  <div data-i18n="{{ __('adminstaticword.examseries') }}">{{ __('adminstaticword.Exam') }} {{ __('adminstaticword.Schedule') }}</div>
+                </a>
+              </li>
+            @endif
+          </ul>
         </li>
       @endif
 
@@ -634,7 +650,7 @@
     <li class="menu-item {{ Nav::hasSegment(['grading-certificate'], 1, 'active open') }}">
       <a href="javascript:void(0);" class="menu-link menu-toggle">
           <i class="menu-icon tf-icons ti ti-calendar-stats"></i>
-          <div data-i18n="{{ __('adminstaticword.Result') }}">{{ __('adminstaticword.Result') }} </div>
+          <div data-i18n="{{ __('adminstaticword.Results') }}">{{ __('adminstaticword.Results') }} </div>
       </a>
       <ul class="menu-sub">
           <li class="menu-item {{ Nav::hasSegment(['marking-scheme'], 2) }}">
@@ -655,13 +671,6 @@
               <a href="{{route('grading-certificate.certificates.index')}}" class="menu-link">
                   <i class="menu-icon tf-icons ti ti-stack-2"></i>
                   <div data-i18n="{{ __('adminstaticword.certificates') }}">{{ __('adminstaticword.certificates') }}</div>
-              </a>
-          </li>
-
-          <li class="menu-item {{ Nav::hasSegment(['grading-scheme'], 2) }}">
-              <a href="{{route('grading-certificate.grading-scheme.index')}}" class="menu-link">
-                  <i class="menu-icon tf-icons ti ti-stack-2"></i>
-                  <div data-i18n="{{ __('adminstaticword.Grading_Scheme') }}">{{ __('adminstaticword.Grading_Scheme') }}</div>
               </a>
           </li>
 

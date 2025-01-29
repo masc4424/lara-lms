@@ -74,7 +74,8 @@ Route::middleware(['is_active', 'auth'])->group(function () {
 			});
 
       Route::prefix('progress')->group(function (){
-        Route::any('/{id}','CourseProgressController@index')->name('student.course.progress');
+        Route::any('/{id}','CourseProgressController@index')->name('student.course.progress')->where('id', '[0-9]+');
+        Route::any('fetch-student-progress','CourseProgressController@fetch_student_progress')->name('student.course.fetch_student_progress');
         Route::any('/{id}/view_question','CourseProgressController@view_question')->name('student.course.view_question');
       });
 

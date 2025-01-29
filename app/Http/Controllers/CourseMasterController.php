@@ -13,42 +13,8 @@ use Validator;
 use DB;
 use Image;
 use Auth;
-use Redirect;
 use Session;
-use Cookie;
 
-
-use App\CourseInclude;
-use App\WhatLearn;
-use App\CourseChapter;
-use App\RelatedCourse;
-use App\CourseClass;
-use App\Categories;
-use App\User;
-use App\Wishlist;
-use App\ReviewRating;
-use App\Question;
-use App\Announcement;
-use App\Order;
-use App\Answer;
-use App\Cart;
-use App\ReportReview;
-use App\SubCategory;
-use App\QuizTopic;
-use App\Quiz;
-use App\BundleCourse;
-use App\CourseProgress;
-use App\Adsense;
-use App\Assignment;
-use App\Appointment;
-use App\BBL;
-use App\Meeting;
-use App\Currency;
-use App\PlanSubscribe;
-use App\Setting;
-use App\Googlemeet;
-use App\JitsiMeeting;
-use App\RefundPolicy;
 use App\AcademicGroupModel;
 use App\AcademicStructModel;
 use App\CourseTemplateHeaderModel;
@@ -61,7 +27,7 @@ use App\CourseUser;
 use App\CoursePageModel;
 use App\MediaTypeModel;
 use App\CourseStudentModel;
-
+use App\ResultFormateHeaderModel;
 
 use App\Course;
 use App\MstCourse;
@@ -85,7 +51,7 @@ class CourseMasterController extends Controller
   public function index(Request $request)
   {
 
-    $this->data['academic_structure'] = AcademicStructModel::get_acccount_structure();
+    $this->data['academic_structure'] = AcademicStructModel::get_acccount_structure();   
     $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
 
 
@@ -205,6 +171,17 @@ class CourseMasterController extends Controller
     // Add the line to fetch academic structure data
     $this->data['academic_structure'] = AcademicStructModel::get_acccount_structure();
 
+    $childAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+
+    $departments = AcademicStructModel::where(['academic_type_id' => 2, 'client_id' => Auth::user()->client_id, 'is_active' => 'y']);
+
+    if(!empty($childAccount))
+    {
+      $departments = $departments->whereIn('academic_struct_id',$childAccount);
+    }
+
+    $this->data['departments'] = $departments ->get();
+
     if($request->isMethod('post')) {
       $rule  =  array(
         'title' => 'required',
@@ -252,6 +229,7 @@ class CourseMasterController extends Controller
           $input['course_type_id'] = $request->input('course_type_id');
 
           $input['award_id'] = $request->input('award_id');
+          $input['department_id'] = $request->input('department_id');
 
 
           $input['l'] = $request->input('Periods_per_week_L');
@@ -283,6 +261,7 @@ class CourseMasterController extends Controller
       $this->data['course_type_list'] = CourseTypeModel::where('client_id', '=' ,Auth::User()->client_id)->get();
       $this->data['award_list'] = AwardModel::where('client_id', '=' ,Auth::User()->client_id)->get();
       $this->data['templates'] = CourseTemplateHeaderModel::where('client_id', '=' ,Auth::User()->client_id)->get();
+      $this->data['grading_schemes'] = ResultFormateHeaderModel::where('client_id', '=' ,Auth::User()->client_id)->get();
       $formHtml = view(theme_admin.'.course_master.form_popup', $this->data)->render();
       return \Response::json(['html'=>$formHtml, 'action'=>route('course-mst.create')]);
     }
@@ -347,6 +326,7 @@ class CourseMasterController extends Controller
           $input['internal_marks'] = (!empty($request->input('have_internal_marks')) && $request->input('have_internal_marks')=='on')?$request->input('internal_marks'):null;
           $input['course_type_id'] = $request->input('course_type_id');
           $input['award_id'] = $request->input('award_id');
+          $input['department_id'] = $request->input('department_id');
 
           $input['l'] = $request->input('Periods_per_week_L');
           $input['t'] = $request->input('Periods_per_week_T');
@@ -366,19 +346,27 @@ class CourseMasterController extends Controller
       }
     } else {
       $this->data['per_info'] = MstCourse::find($id);
-      if(Auth::user()->academic_group_id)
-      {
-          $this->data['academic_structure_group'] = AcademicGroupModel::where('academic_group_id',Auth::user()->academic_group_id)->where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
-      }
-      else
-      {
+      if(Auth::user()->academic_group_id) {
+        $this->data['academic_structure_group'] = AcademicGroupModel::where('academic_group_id',Auth::user()->academic_group_id)->where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+      } else {
         $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
-
       }
+
+    $childAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+
+      $departments = AcademicStructModel::where(['academic_type_id' => 2, 'client_id' => Auth::user()->client_id, 'is_active' => 'y']);
+
+      if(!empty($childAccount))
+      {
+        $departments = $departments->whereIn('academic_struct_id',$childAccount);
+      }
+
+      $this->data['departments'] = $departments ->get();
       
       $this->data['course_type_list'] = CourseTypeModel::where('client_id', '=' ,Auth::User()->client_id)->get();
       $this->data['award_list'] = AwardModel::where('client_id', '=' ,Auth::User()->client_id)->get();
       $this->data['templates'] = CourseTemplateHeaderModel::where('client_id', '=' ,Auth::User()->client_id)->get();
+      $this->data['grading_schemes'] = ResultFormateHeaderModel::where('client_id', '=' ,Auth::User()->client_id)->get();
       $formHtml = view(theme_admin.'.course_master.form_popup_edit', $this->data)->render();
       return \Response::json(['html'=>$formHtml, 'action'=>route('course-mst.edit',$id)]);
     }

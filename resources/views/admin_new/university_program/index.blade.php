@@ -88,11 +88,28 @@
         aria-labelledby="headingTwo"
         data-bs-parent="#accordionExample">
         <div class="accordion-body">
-          <div class="row justify-content-center1">
-            <div class="col-md-6 mb-4">
+          <div class="row">
+            
+            <div class="col-md-3 mb-4">
+              <select id="academic_struct_id" name="academic_struct_id" class="form-select select2" data-allow-clear="true" data-placeholder="Account">
+                <option value="">Account</option>
+                @foreach($academic_structure as $strc)
+                  <option value="{{$strc->academic_struct_id}}">{{$strc->name}}</option>
+                @endforeach
+              </select>
+            </div>
+            <div class="col-md-3 mb-4">
+              <select id="award_id" name="award_id" class="form-select select2" data-allow-clear="true" data-placeholder="Level of Study">
+                <option value="">Level of Study</option>
+                @foreach($awards as $award)
+                <option value="{{$award->award_id}}">{{$award->name}}</option>
+                @endforeach
+              </select>
+            </div>
+            <div class="col-md-3 mb-4">
               <input type="text" name="name" id="name" value="" placeholder="Name" class="form-control" maxlength="30">
             </div>
-            <div class="col-md-6 mb-4">
+            <div class="col-md-3 mb-4">
               <select id="status" name="status" class="form-select select2" data-allow-clear="true" data-placeholder="All Statuses">
                 <option value="">Status</option>
                 <option value="y">Active</option>

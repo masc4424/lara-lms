@@ -31,7 +31,7 @@
 			<div class="flex-grow-1 row">
 			  <div class="col-sm-7">
 			    <h6 class="mb-0">84%</h6>
-			    <small class="text-muted">Attendence</small>
+			    <small class="text-muted">Attendance</small>
 			  </div>
 			  <div class="col-sm-5 text-sm-end mt-sm-0 mt-2">
 			    
@@ -115,7 +115,7 @@
                         
                         	
                         <td>
-                         	<a class="btn btn-primary waves-effect waves-light " href="javascript:void(0);" style="float: right">Mark Attendence</a>
+                         	<a class="btn btn-primary waves-effect waves-light " href="javascript:void(0);" style="float: right">Mark Attendance</a>
                         </td>
                   	</tr>
 
@@ -169,7 +169,7 @@
                         
                         	
                         <td>
-                         	<a class="btn btn-primary waves-effect waves-light " href="javascript:void(0);" style="float: right">Mark Attendence</a>
+                         	<a class="btn btn-primary waves-effect waves-light " href="javascript:void(0);" style="float: right">Mark Attendance</a>
                         </td>
                   	</tr>
 
@@ -188,7 +188,7 @@
                         
                         	
                         <td>
-                         	<a class="btn btn-primary waves-effect waves-light " href="javascript:void(0);" style="float: right">Mark Attendence</a>
+                         	<a class="btn btn-primary waves-effect waves-light " href="javascript:void(0);" style="float: right">Mark Attendance</a>
                         </td>
                   	</tr>
 
@@ -242,7 +242,7 @@
                         
                         	
                         <td>
-                         	<a class="btn btn-primary waves-effect waves-light " href="javascript:void(0);" style="float: right">Mark Attendence</a>
+                         	<a class="btn btn-primary waves-effect waves-light " href="javascript:void(0);" style="float: right">Mark Attendance</a>
                         </td>
                   	</tr>
 
@@ -260,7 +260,7 @@
                         
                         	
                         <td>
-                         	<a class="btn btn-primary waves-effect waves-light " href="javascript:void(0);" style="float: right">Mark Attendence</a>
+                         	<a class="btn btn-primary waves-effect waves-light " href="javascript:void(0);" style="float: right">Mark Attendance</a>
                         </td>
                   	</tr>
 
@@ -278,7 +278,7 @@
                         
                         	
                         <td>
-                         	<a class="btn btn-primary waves-effect waves-light " href="javascript:void(0);" style="float: right">Mark Attendence</a>
+                         	<a class="btn btn-primary waves-effect waves-light " href="javascript:void(0);" style="float: right">Mark Attendance</a>
                         </td>
                   	</tr>
 
@@ -296,7 +296,7 @@
                         
                         	
                         <td>
-                         	<a class="btn btn-primary waves-effect waves-light " href="javascript:void(0);" style="float: right">Mark Attendence</a>
+                         	<a class="btn btn-primary waves-effect waves-light " href="javascript:void(0);" style="float: right">Mark Attendance</a>
                         </td>
                   	</tr>
 

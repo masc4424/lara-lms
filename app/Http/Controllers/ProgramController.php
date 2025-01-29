@@ -342,22 +342,22 @@ class ProgramController extends Controller
           
 
           
-            ->addColumn('action', function($row){
-                $btn = '<div class="d-inline-block">
-                        <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
-                        <div class="dropdown-menu dropdown-menu-end m-0">
+            // ->addColumn('action', function($row){
+            //     $btn = '<div class="d-inline-block">
+            //             <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+            //             <div class="dropdown-menu dropdown-menu-end m-0">
                             
-                            <form class="form-delete" id="form_delete_'.$row->term_id.'" data-title="'.$row->term.'" action="'.route("course.discurd_active_course",[$row->term_id,$row->program_id]).'" method="post">
-                            '.csrf_field().'
-                            <button type="submit" class="dropdown-item text-danger">Delete</button>
-                            </form>
-                        </div>
-                        </div>';
+            //                 <form class="form-delete" id="form_delete_'.$row->term_id.'" data-title="'.$row->term.'" action="'.route("course.discurd_active_course",[$row->term_id,$row->program_id]).'" method="post">
+            //                 '.csrf_field().'
+            //                 <button type="submit" class="dropdown-item text-danger">Delete</button>
+            //                 </form>
+            //             </div>
+            //             </div>';
       
-                $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route("courseprogram.assign_course_update",[$row->term_id,$row->program_id]).'" data-title="'. __("adminstaticword.edit") .' '. __('adminstaticword.Assign').' '. __('adminstaticword.Course').'"><i class="text-primary ti ti-pencil"></i></a>';
+            //     $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route("courseprogram.assign_course_update",[$row->term_id,$row->program_id]).'" data-title="'. __("adminstaticword.edit") .' '. __('adminstaticword.Assign').' '. __('adminstaticword.Course').'"><i class="text-primary ti ti-pencil"></i></a>';
 
-                return $btn;
-            })
+            //     return $btn;
+            // })
             ->rawColumns(['action','assign_course'])
             ->make(true);
     } 
