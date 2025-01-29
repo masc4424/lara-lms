@@ -23,35 +23,37 @@
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/toastr/toastr.min.css")}}' />
 @endsection
 @section('body') 
-<div class="d-flex justify-content-between"> 
-  <div class="d-flex gap-2">
-    <a href="{{ route('grading-certificate.certificates.program_certificate') }}"><i class="fas fa-arrow-left mt-1 text-muted"></i></a>
-    <h5>Transcripts</h5>
-  </div>
-  <div class="d-flex gap-3">
-    <select id="" name="selectedSection" class="form-select select2">
-      <option value="Guy Hawkins">Guy Hawkins</option>   
-    </select>
-    <a href="" class="btn btn-primary w-100"><i class="ti ti-printer"></i> Print</a>
-  </div>
-</div>
-
-<div class="d-flex gap-2 mx-4">
-  <p>Jan 2024 - July 2025 (Odd Term) &bull; B.Tech in Civil Engineering 2025-2029</p>
-</div>
-<div class="card d-flex align-items-center justify-content-center mb-2">
-    <h5 class="text-center mb-2 mt-4">
-      No transcript available for Guy Hawkins    
-    </h5>
-    <div class="text-center mb-1 mt-2">      
-        <img class="w-75" src="{{ asset('images/default/no_slot.png') }}" alt="">
+<div class="row">
+  <div class="col-12">
+    <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
+      <h4 class="card-header">
+        <a href="{{ route('grading-certificate.certificates.program_certificate') }}">
+          <i class="fas fa-arrow-left mt-2 text-muted"></i>
+        </a>  
+        {{__('adminstaticword.Transcripts')}}
+      </h4>
+      <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-2">
+        <select id="" name="selectedSection" class="form-select select2">
+          <option value="Guy Hawkins">Guy Hawkins</option>   
+        </select>
+        <button class="btn btn-primary waves-effect waves-light w-100"><i class="ti ti-printer me-1"></i> {{ __("adminstaticword.Print") }}</button>
+      </div>
     </div>
-</div> 
-
-<div class="d-flex align-items-center mt-3 mb-3">
-  <img src="{{asset('images/default/user.png')}}" class="rounded-circle me-2" width="32" height="32">
-  <span>Guy Hawkins</span>
+  </div>
 </div>
+@if($transcript == 0)
+  <div class="card d-flex align-items-center justify-content-center mb-2">
+    <h5 class="text-center mb-2 mt-4">No transcript available for Guy Hawkins</h5>
+    <div class="text-center mb-1 mt-2">      
+      <img class="w-75" src="{{ asset('images/default/no_slot.png') }}" alt="">
+    </div>
+  </div> 
+@else
+  <div class="d-flex align-items-center mb-3">
+    <img src="{{asset('images/default/user.png')}}" class="rounded-circle me-2" width="32" height="32">
+    <span>Guy Hawkins</span>
+  </div>
+@endif
 
 <div class="accordion" id="accordionExample1">
   <div class="card accordion-item">

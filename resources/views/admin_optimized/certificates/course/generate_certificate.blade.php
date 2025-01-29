@@ -24,9 +24,15 @@
 @endsection
 
 @section('body')
-<div class="d-flex gap-3">
-  <a href="{{ route('grading-certificate.certificates.index') }}"><i class="fas fa-arrow-left mt-1 text-muted"></i></a>
-  <h5>Generate Course Certificates</h5> 
+<div class="row">
+  <div class="col-12">
+    <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
+      <h4 class="card-header">
+        <a href="{{ route('grading-certificate.certificates.index') }}"><i class="fas fa-arrow-left mt-2 text-muted"></i></a>
+        Generate Course Certificates
+      </h4>
+    </div>
+  </div>
 </div>
 <div class="row g-2 mb-2">
   <div class="col">

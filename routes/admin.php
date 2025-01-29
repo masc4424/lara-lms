@@ -1910,6 +1910,8 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
 
 
             Route::any('/template/create', 'CertificatesController@template_create')->name('grading-certificate.certificates.template.create');
+            Route::any('/template-details-info', 'CertificatesController@templateDetailsInfo')->name('grading-certificate.certificates.template-details-info');
+
       });
 
         Route::prefix('marksheet')->group(function () {

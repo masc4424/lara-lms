@@ -21,26 +21,36 @@
 @endsection
 
 @section('body')
-<div class="d-flex justify-content-between">
-  <div class="d-flex gap-3">
-    <a href="{{ route('grading-certificate.certificates.index') }}"><i class="fas fa-arrow-left mt-1 text-muted"></i></a>
-    <h5>View Certificates</h5> 
+
+<div class="row">
+  <div class="col-12">
+    <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
+      <h4 class="card-header">
+        <a href="{{ route('grading-certificate.certificates.program_certificate') }}">
+          <i class="fas fa-arrow-left mt-2 text-muted"></i>
+        </a>  
+        View Certificates
+      </h4>
+      <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-2">
+        <div class="dropdown">
+          <button class="btn btn-primary dropdown-toggle waves-effect waves-light" type="button" id="addAssessmentDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+            <i class="ti ti-plus me-1"></i>Generate
+          </button>
+          <ul class="dropdown-menu" aria-labelledby="addAssessmentDropdown">
+            <li><a class="dropdown-item" href="{{ route('grading-certificate.certificates.program_certificate') }}" data-action="program">Program</a></li>
+            <li><a class="dropdown-item" href="{{ route('grading-certificate.certificates.course_certificate') }}" data-action="course">Course</a></li>
+          </ul>
+        </div> 
+      </div>
+    </div>
+    <div class="d-flex my-xxl-n3 gap-2 mx-4">
+      <p>Jan 2024 - July 2025 (Odd Term)</p> 
+      <span class="my-1 small ti ti-point-filled"></span>
+      <button class="btn btn-label-success btn-sm h-100 mt-xxl-n1 waves-effect side_modal_open" aria-controls="offcanvasEnd" data-action="{{ route('grading-certificate.certificates.scheme-details-info')}}">10 Point<i class="ti ti-chevron-right"></i></button>
+    </div>
   </div>
-  <div class="dropdown">
-    <button class="btn btn-primary dropdown-toggle waves-effect waves-light" type="button" id="addAssessmentDropdown" data-bs-toggle="dropdown" aria-expanded="false">
-      <i class="ti ti-plus me-1"></i>Generate
-    </button>
-    <ul class="dropdown-menu" aria-labelledby="addAssessmentDropdown">
-      <li><a class="dropdown-item" href="{{ route('grading-certificate.certificates.program_certificate') }}" data-action="program">Program</a></li>
-      <li><a class="dropdown-item" href="{{ route('grading-certificate.certificates.course_certificate') }}" data-action="course">Course</a></li>
-    </ul>
-  </div> 
 </div>
-<div class="d-flex gap-2 mx-4">
-  <p>Jan 2024 - July 2025 (Odd Term)</p> &bull;
-  <button class="btn btn-label-success btn-sm h-100 mt-xxl-n1 waves-effect">10 Point<i class="ti ti-chevron-right"></i></button>
-</div>
-<h5>Students</h5>
+<h5 class="mt-2">Students</h5>
 <div class="row g-2 mb-2">
   <div class="col">
     <div class="card">

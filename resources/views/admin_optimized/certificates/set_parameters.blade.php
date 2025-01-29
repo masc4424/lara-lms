@@ -72,25 +72,31 @@
     </ul>
 </div>
 @endif
-
 <div class="row">
-  <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-start flex-md-row flex-column gap-3 mt-2 mb-4">
-    <a href="{{ route('grading-certificate.certificates.template') }}"><i class="fas fa-arrow-left mt-1 text-muted"></i></a>
-    <h5 class="card-header">{{__('adminstaticword.New')}} Program Template</h5>
+  <div class="col-12">
+    <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mt-3 mb-3">
+      <div class="col-md-4">
+       <h4 class="card-header">
+          <a href="{{ route('grading-certificate.certificates.template') }}"><i class="fas fa-arrow-left mt-1 text-muted"></i></a>
+          {{__('adminstaticword.New')}} Program Template
+        </h4>
+      </div>
+    </div>
   </div>
 </div>
-
 <!-- Main content -->
 <div id="wizard-validation" class="bs-stepper mt-2 linear">
   <div class="bs-stepper-header">
     <div class="step" data-target="#account-details-validation">
-      <button type="button" class="step-trigger" aria-selected="false" disabled="disabled">
-        <span class="bs-stepper-circle">1</span>
-        <span class="bs-stepper-label mt-1">
-          <span class="bs-stepper-title">Settings</span>
-          <span class="bs-stepper-subtitle">Done</span>
-        </span>
-      </button>
+      <a href="{{ route('grading-certificate.certificates.template.create') }}" class="step-trigger" aria-selected="false">
+        <button type="button" class="step-trigger" aria-selected="true">
+          <span class="bs-stepper-circle">1</span>
+          <span class="bs-stepper-label mt-1">
+            <span class="bs-stepper-title">Settings</span>
+            <span class="bs-stepper-subtitle">Done</span>
+          </span>
+        </button>
+      </a>
     </div>
     <div class="line">
       <i class="ti ti-chevron-right"></i>
