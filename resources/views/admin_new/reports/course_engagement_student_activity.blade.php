@@ -32,23 +32,27 @@
 </div>
 
 <div class="row g-2 mb-2">
-  <form class="row g-2" id="validation-form" method="get" action="{{route('reports.course_engagement_content')}}" enctype="multipart/form-data">
+  <form class="row g-2" id="validation-form" method="get" action="{{route('reports.course_engagement_student_activity')}}" enctype="multipart/form-data">
     <div class="accordion mt-2" id="accordionExample">
-      <div class="card accordion-item">
+      <div class="card accordion-item @if(count($qparam_name)==0) active @endif">
         <h2 class="accordion-header" id="headingTwo">
           <button
             type="button"
-            class="accordion-button"
+            class="accordion-button align-items-center  @if(count($qparam_name)>0) collapsed @endif"
             data-bs-toggle="collapse"
             data-bs-target="#accordionTwo"
             aria-expanded="true"
             aria-controls="accordionTwo">
+            @if(count($qparam_name)>0)
+            {!! implode('<i class="ti ti-point-filled ti-sm ps-2 pe-2 text-secondary fs-tiny"></i> ', $qparam_name) !!}
+            @else
             Select the following to get the list of courses
+            @endif
           </button>
         </h2>
         <div
           id="accordionTwo"
-          class="accordion-collapse"
+          class="accordion-collapse collapse @if(count($qparam_name)==0) show @endif"
           aria-labelledby="headingTwo"
           data-bs-parent="#accordionExample">
           <div class="accordion-body">
@@ -77,13 +81,13 @@
               </div>
               <div class="col-md-6 mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.Program') }} </label>
-                <select id="program_id" data-id="university_program_id" name="program_id" class="form-select select2 filter_data" data-next-id="semester_id" data-next-url="{{route('ajax.getSemesterTypeSemListByProgram')}}" data-next-value="{{$semester_id}}" data-allow-clear="false" data-placeholder="All" style="width:100%">
+                <select id="program_id" data-id="university_program_id" name="program_id" class="form-select select2 filter_data" data-next-id="semester_id" data-next-url="{{route('ajax.getSemesterTypeSemListByProgram')}}" data-next-value="{{$semester_id}}" data-allow-clear="true" data-placeholder="All" style="width:100%">
                   <option value="">All</option>
                 </select>
               </div>
               <div class="col-md-6 mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.Semester') }} </label>
-                <select id="semester_id" name="semester_id" class="form-select select2" data-allow-clear="false" data-placeholder="All" style="width:100%">
+                <select id="semester_id" name="semester_id" class="form-select select2" data-allow-clear="true" data-placeholder="All" style="width:100%">
                   <option value="">All</option>
                 </select>
               </div>
@@ -141,21 +145,21 @@
                 <div class="d-flex flex-column"><span class="emp_name text-truncate">Media & Communication</span><small class="emp_post text-truncate text-muted">M.Com in Mass Media</small></div>
               </td>
               <td>Semester I</td>
-              <td>12/78</td>
+              <td><a href="{{route('reports.course_engagement_students',1)}}{{$qparam}}">12/78</a></td>
             </tr>
             <tr class="">
               <td>
                 <div class="d-flex flex-column"><span class="emp_name text-truncate">Media & Communication</span><small class="emp_post text-truncate text-muted">M.Com in Mass Media</small></div>
               </td>
               <td>Semester I</td>
-              <td>12/78</td>
+              <td><a href="{{route('reports.course_engagement_students',1)}}{{$qparam}}">12/78</a></td>
             </tr>
             <tr class="">
               <td>
                 <div class="d-flex flex-column"><span class="emp_name text-truncate">Media & Communication</span><small class="emp_post text-truncate text-muted">M.Com in Mass Media</small></div>
               </td>
               <td>Semester I</td>
-              <td>12/78</td>
+              <td><a href="{{route('reports.course_engagement_students',1)}}{{$qparam}}">12/78</a></td>
             </tr>
           </tbody>
         </table>
