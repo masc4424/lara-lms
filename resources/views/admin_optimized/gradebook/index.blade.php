@@ -85,7 +85,7 @@
         </div>
       </div>
     </form>
-    @if(isset($header_data) && !empty($header_data))
+    @if(isset($header_data) && !empty($header_data) && isset($msh_details) && !empty($msh_details))
       <div class="d-flex align-items-center mt-3 mb-3 gap-3">
         <div class="col-md-3">
           <select id="selectedSection" name="selectedSection" class="form-select select2">
@@ -139,7 +139,11 @@
             <span class="switch-label"></span>
           </label>
           <p class="m-0 me-2">Show Percentage</p> |                
-          <a class="side_modal_open text-primary" data-action="{{ route('grading-certificate.gradebook.scheme-details-info', ['header_id' => $msh_details->gc_marking_scheme_header_id, 'course_id' => $course_id]) }}">
+          <a class="side_modal_open text-primary" 
+          @if(isset($msh_details->gc_marking_scheme_header_id) && !empty($msh_details->gc_marking_scheme_header_id))
+          data-action="{{ route('grading-certificate.gradebook.scheme-details-info', ['header_id' => $msh_details->gc_marking_scheme_header_id, 'course_id' => $course_id]) }}"
+          @endif
+          >
             <i class="ti ti-scale"></i> Schemes<i class="ti ti-chevron-right cursor-pointer"></i>
           </a>   
         </div>
