@@ -310,11 +310,13 @@ $client_info = App\ClientModel::getPerInfo();
                       </li>
                     </ul>
                   </li>
-                  <li>
-                    <a class="dropdown-item disabled" href="">
-                      <i class="menu-icon tf-icons ti ti-messages"></i>
-                    </a>
-                  <li>
+                  @if(permissionCheck(['chat_function','All Permission']))
+                    <li>
+                      <a class="dropdown-item disabled" href="">
+                        <i class="menu-icon tf-icons ti ti-messages"></i>
+                      </a>
+                    <li>
+                  @endif
                   <!--/ User -->
                 </ul>
               </div>
