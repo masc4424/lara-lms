@@ -41,6 +41,7 @@
             class="accordion-button align-items-center  @if(count($qparam_name)>0) collapsed @endif"
             data-bs-toggle="collapse"
             data-bs-target="#accordionTwo"
+            data-show-title="Select the following to get the list of courses"
             aria-expanded="true"
             aria-controls="accordionTwo">
             @if(count($qparam_name)>0)
@@ -91,6 +92,7 @@
                   <option value="">All</option>
                 </select>
               </div>
+              <input type="hidden" name="duration" id="duration" value="last_30_days"/>
             </div>
             <div class="justify-content-center mt-3 text-center">
               <a href="" class="btn btn-label-primary waves-effect">
@@ -128,39 +130,34 @@
       </button>
     </li>
   </ul>
-  <div class="tab-content">
+  <div class="tab-content px-0">
     <div class="tab-pane fade show active" id="navs-top-home" role="tabpanel">
+      <div class="d-inline ms-3">
+        <button type="button" class="btn rounded-pill {{($duration=='last_30_days') ? 'btn-primary' : 'btn-label-primary'}} waves-effect waves-light btn-duration" data-value="last_30_days">Last 30 days</button>
+        <button type="button" class="btn rounded-pill {{($duration=='last_15_days') ? 'btn-primary' : 'btn-label-primary'}} waves-effect waves-light btn-duration" data-value="last_15_days">Last 15 days</button>
+        <button type="button" class="btn rounded-pill {{($duration=='last_7_days') ? 'btn-primary' : 'btn-label-primary'}} waves-effect waves-light btn-duration" data-value="last_7_days">Last 7 days</button>
+      </div>
       <div class="card-datatable table-responsive">
         <table class="datatables-basic table">
           <thead>
             <tr>
               <th>Course</th>
-              <th>Semester</th>
               <th>Number of students opened the course</th>
             </tr>
           </thead>
           <tbody>
+            @foreach($report_data as $r_data)
             <tr class="">
+              <td>{{$r_data->title}}</td>
               <td>
-                <div class="d-flex flex-column"><span class="emp_name text-truncate">Media & Communication</span><small class="emp_post text-truncate text-muted">M.Com in Mass Media</small></div>
+                @if($r_data->num_read_student)
+                <a href="{{route('reports.course_engagement_students',$r_data->id)}}{{$qparam}}">{{$r_data->num_read_student}} / {{$r_data->number_student}}</a>
+                @else
+                {{$r_data->num_read_student}} / {{$r_data->number_student}}
+                @endif
               </td>
-              <td>Semester I</td>
-              <td><a href="{{route('reports.course_engagement_students',1)}}{{$qparam}}">12/78</a></td>
             </tr>
-            <tr class="">
-              <td>
-                <div class="d-flex flex-column"><span class="emp_name text-truncate">Media & Communication</span><small class="emp_post text-truncate text-muted">M.Com in Mass Media</small></div>
-              </td>
-              <td>Semester I</td>
-              <td><a href="{{route('reports.course_engagement_students',1)}}{{$qparam}}">12/78</a></td>
-            </tr>
-            <tr class="">
-              <td>
-                <div class="d-flex flex-column"><span class="emp_name text-truncate">Media & Communication</span><small class="emp_post text-truncate text-muted">M.Com in Mass Media</small></div>
-              </td>
-              <td>Semester I</td>
-              <td><a href="{{route('reports.course_engagement_students',1)}}{{$qparam}}">12/78</a></td>
-            </tr>
+            @endforeach
           </tbody>
         </table>
       </div>
@@ -170,7 +167,7 @@
 @endsection
 @section('scripts')
 <script>
-  var columns = [0,1,2];
+  var columns = [0,1];
 </script>
 <script src='{{asset(theme."assets/page/report_course_engagement.js?v=".time())}}'></script>
 

@@ -43,39 +43,36 @@
     </div>
   </div>
 </div>
-
+<input type="hidden" id="student_summary" value="{{$student_summary}}" />
 <div class="card">
   <div class="card-datatable table-responsive">
     <table class="datatables-basic table">
       <thead>
         <tr>
-          <th>Course</th>
-          <th>Semester</th>
-          <th>Number of students opened the course</th>
+          <th>Student</th>
+          <th>Email</th>
         </tr>
       </thead>
       <tbody>
-        <tr class="">
+        @foreach($report_data as $r_data)
+        <tr>
           <td>
-            <div class="d-flex flex-column"><span class="emp_name text-truncate">Media & Communication</span><small class="emp_post text-truncate text-muted">M.Com in Mass Media</small></div>
+            <div class="d-flex justify-content-start align-items-center user-name">
+              <div class="avatar-wrapper">
+                <div class="avatar me-2">
+                  @if(!empty($r_data->student_image))
+                  <img src="{{AWS_PATH_SHOW}}/profile_img/{{$r_data->student_image}}" alt="Avatar" class="rounded-circle">
+                  @else
+                  <span class="avatar-initial rounded-circle bg-label-success">{{strtoupper($r_data->student_short_name)}}</span>
+                  @endif
+                </div>
+              </div>
+              <div class="d-flex flex-column"><span class="emp_name text-truncate">{{$r_data->student_name}}</span><small class="emp_post text-truncate text-muted">{{$r_data->identification_number}}</small></div>
+            </div>
           </td>
-          <td>Semester I</td>
-          <td>12/78</td>
+          <td>{{$r_data->email}}</td>
         </tr>
-        <tr class="">
-          <td>
-            <div class="d-flex flex-column"><span class="emp_name text-truncate">Media & Communication</span><small class="emp_post text-truncate text-muted">M.Com in Mass Media</small></div>
-          </td>
-          <td>Semester I</td>
-          <td>12/78</td>
-        </tr>
-        <tr class="">
-          <td>
-            <div class="d-flex flex-column"><span class="emp_name text-truncate">Media & Communication</span><small class="emp_post text-truncate text-muted">M.Com in Mass Media</small></div>
-          </td>
-          <td>Semester I</td>
-          <td>12/78</td>
-        </tr>
+        @endforeach
       </tbody>
     </table>
   </div>
@@ -83,7 +80,7 @@
 @endsection
 @section('scripts')
 <script>
-  var columns = [0,1,2];
+  var columns = [0,1];
 </script>
 <script src='{{asset(theme."assets/page/report_course_engagement.js?v=".time())}}'></script>
 

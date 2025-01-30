@@ -26,7 +26,7 @@ $(function () {
   if (dt_basic_table.length) {
     dt_basic = dt_basic_table.DataTable({
       order: [[1, 'desc']],
-      dom: '<"card-header flex-column flex-md-row py-2"<"head-label text-center">><"row"<"col-sm-12 col-md-6 d-flex justify-content-start"f><"col-sm-12 col-md-6 d-flex justify-content-end"<"dt-action-buttons text-end pt-3 pt-md-0"B>>>t<"row"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
+      dom: '<"card-header flex-column flex-md-row py-2"<"head-label text-center">><"row align-items-baseline"<"col-sm-12 col-md-4 d-flex justify-content-start"f><"col-sm-12 col-md-4 d-flex justify-content-center"<"custom-span">><"col-sm-12 col-md-4 d-flex justify-content-end"<"dt-action-buttons text-end pt-3 pt-md-0"B>>>t<"row"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
       displayLength: 25,  
       lengthMenu: [25, 50, 75, 100, 200],
       searching:true,
@@ -40,31 +40,6 @@ $(function () {
           className: 'btn btn-label-primary dropdown-toggle',
           text: '<i class="ti ti-file-export me-sm-1"></i> <span class="d-none d-sm-inline-block">Download Report</span>',
           buttons: [
-            {
-              extend: 'csv',
-              text: '<i class="ti ti-file-text me-1" ></i>Csv',
-              className: 'dropdown-item',
-              exportOptions: {
-                columns: columns,
-                // prevent avatar to be display
-                format: {
-                  body: function (inner, coldex, rowdex) {
-                    if (inner.length <= 0) return inner;
-                    var el = $.parseHTML(inner);
-                    var result = '';
-                    $.each(el, function (index, item) {
-                      if (item.classList !== undefined && item.classList.contains('user-name')) {
-                        //result = result + item.lastChild.firstChild.textContent;
-                        result = result + item.querySelector('.emp_name').textContent;
-                      } else if (item.innerText === undefined) {
-                        result = result + item.textContent;
-                      } else result = result + item.innerText;
-                    });
-                    return result;
-                  }
-                }
-              }
-            },
             {
               extend: 'excel',
               text: '<i class="ti ti-file-spreadsheet me-1"></i>Excel',
@@ -123,10 +98,32 @@ $(function () {
         applyDTChartStyles();
       }
     }  
-    
-    
     );
+    if($('#student_summary').length>0) {
+      $('.custom-span').html('<span class="badge bg-label-primary">'+$('#student_summary').val()+'</span>');
+    }
     //$('div.head-label').html('<h5 class="card-title mb-0">View your score</h5>');
+  }
+
+  let $accordionButton = $(".accordion-button");
+  let $collapseElement = $("#accordionTwo");
+  let $collapseShowTitle = $accordionButton.data('show-title');
+  let $accordionButtonText = $(".accordion-button").html();
+
+  $collapseElement.on("show.bs.collapse", function () {
+    $accordionButton.html($collapseShowTitle);
+  });
+
+  $collapseElement.on("hide.bs.collapse", function () {
+    $accordionButton.html($accordionButtonText);
+  });
+
+  if($(".btn-duration").length>0)
+  {
+    $(".btn-duration").on('click', function() {
+      $("#duration").val($(this).data('value'));
+      $("#validation-form").submit();
+    })
   }
 
   //chartProgressList();

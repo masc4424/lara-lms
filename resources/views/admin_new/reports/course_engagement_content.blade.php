@@ -41,6 +41,7 @@
             class="accordion-button align-items-center  @if(count($qparam_name)>0) collapsed @endif"
             data-bs-toggle="collapse"
             data-bs-target="#accordionTwo"
+            data-show-title="Select the following to get the list of courses"
             aria-expanded="true"
             aria-controls="accordionTwo">
             @if(count($qparam_name)>0)
@@ -104,7 +105,7 @@
     </div>
   </form>
 </div>
-
+@if(count($report_data)>0)
 <div class="nav-align-top nav-tabs-shadow mb-4 me-2">
   <ul class="nav nav-tabs" role="tablist">
     <li class="nav-item">
@@ -130,14 +131,13 @@
       </a>
     </li>
   </ul>
-  <div class="tab-content">
+  <div class="tab-content px-0">
     <div class="tab-pane fade show active" id="navs-top-home" role="tabpanel">
       <div class="card-datatable table-responsive">
         <table class="datatables-basic table">
           <thead>
             <tr>
               <th>Course</th>
-              <th>Semester</th>
               <th>Content Uploaded</th>
               <th>Quizzes Created</th>
               <th>Assignments Created</th>
@@ -145,46 +145,26 @@
             </tr>
           </thead>
           <tbody>
+            @foreach($report_data as $r_data)
             <tr class="">
-              <td>
-                <div class="d-flex flex-column"><span class="emp_name text-truncate">Media & Communication</span><small class="emp_post text-truncate text-muted">M.Com in Mass Media</small></div>
-              </td>
-              <td>Semester I</td>
-              <td>108</td>
-              <td>13</td>
-              <td>26</td>
-              <td>12</td>
+              <td>{{$r_data->title}}</td>
+              <td>{{$r_data->total_content}}</td>
+              <td>{{$r_data->total_quiz}}</td>
+              <td>{{$r_data->total_assessment}}</td>
+              <td>{{$r_data->total_exam}}</td>
             </tr>
-            <tr class="">
-              <td>
-                <div class="d-flex flex-column"><span class="emp_name text-truncate">Media & Communication</span><small class="emp_post text-truncate text-muted">M.Com in Mass Media</small></div>
-              </td>
-              <td>Semester I</td>
-              <td>108</td>
-              <td>13</td>
-              <td>26</td>
-              <td>12</td>
-            </tr>
-            <tr class="">
-              <td>
-                <div class="d-flex flex-column"><span class="emp_name text-truncate">Media & Communication</span><small class="emp_post text-truncate text-muted">M.Com in Mass Media</small></div>
-              </td>
-              <td>Semester I</td>
-              <td>108</td>
-              <td>13</td>
-              <td>26</td>
-              <td>12</td>
-            </tr>
+            @endforeach
           </tbody>
         </table>
       </div>
     </div>
   </div>
 </div>
+@endif
 @endsection
 @section('scripts')
 <script>
-  var columns = [0,1,2,3,4,5];
+  var columns = [0,1,2,3,4];
 </script>
 <script src='{{asset(theme."assets/page/report_course_engagement.js?v=".time())}}'></script>
 
