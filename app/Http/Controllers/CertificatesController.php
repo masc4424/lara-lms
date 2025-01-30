@@ -53,8 +53,85 @@ class CertificatesController extends Controller
       }
   }
 
-    public function course_certificate(Request $request)
-    { 
+  public function course_certificate(Request $request)
+  { 
+    if ($request->ajax()) {
+        $data = [
+            [
+                'id' => 1,
+                'name' => 'Guy Hawkins',
+                'avatar' => asset('images/default/user.png'),
+                'roll' => '29384',
+                'score' => '92%',
+                'grade' => 'D'
+            ],
+            [
+                'id' => 2,
+                'name' => 'Eleanor Pena',
+                'avatar' => asset('images/default/user.png'),
+                'roll' => '29384',
+                'score' => '92%',
+                'grade' => 'A+'
+            ],
+            [
+                'id' => 3,
+                'name' => 'Robert Fox',
+                'avatar' => asset('images/default/user.png'),
+                'roll' => '29384',
+                'score' => '92%',
+                'grade' => 'C'
+            ],
+            [
+                'id' => 4,
+                'name' => 'Kathryn Murphy',
+                'avatar' => asset('images/default/user.png'),
+                'roll' => '29384',
+                'score' => '92%',
+                'grade' => 'B'
+            ],
+            [
+                'id' => 5,
+                'name' => 'Cameron Williamson',
+                'avatar' => asset('images/default/user.png'),
+                'roll' => '29384',
+                'score' => '92%',
+                'grade' => 'A+'
+            ]
+        ];
+
+        return Datatables::of($data)
+            ->addIndexColumn()
+            ->addColumn('name_with_avatar', function($row){
+              return '<div class="d-flex align-items-center">
+                      <img src="'.$row['avatar'].'" class="rounded-circle me-3" width="32" height="32">
+                      <div>
+                        <div>'.$row['name'].'</div>
+                        <small class="text-muted">'.$row['roll'].'</small>
+                      </div>
+                      </div>';
+            })
+            ->rawColumns(['name_with_avatar'])
+            ->make(true);
+    }
+    $this->data['terms'] = Terms::getActiveCourseRelatedTerms();
+    return view(theme_admin . '.certificates.course.generate_certificate', $this->data);
+  }
+
+  public function schemeDetailsInfo(Request $request) 
+  {
+    $returnHTML = view(theme_admin.'.certificates.side_modal')->render();
+    return response()->json(['success' => true, 'html' => $returnHTML]);
+    
+  }
+
+  public function generate_certificate(Request $request)
+  {
+      $formHtml = view(theme_admin.'.certificates.course.form')->render();
+      return \Response::json(['html'=>$formHtml, 'action'=>route('grading-certificate.certificates.course_certificate.generate_certificate')]);
+  }
+
+  public function view_students(Request $request)
+  { 
       if ($request->ajax()) {
           $data = [
               [
@@ -110,372 +187,183 @@ class CertificatesController extends Controller
                         </div>
                         </div>';
               })
+              ->addColumn('action', function($row){
+                  return '<div class="d-flex justify-content-center">
+                          <button class="btn btn-primary btn-sm me-2">View</button>
+                          <div class="d-inline-block">
+                            <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+                            <div class="dropdown-menu dropdown-menu-end m-0 p-3">
+                              <a href="">'.__('adminstaticword.View').' '.__('adminstaticword.Profile').'</a>
+                            </div>
+                          </div>
+                          </div>';
+              })
+              ->rawColumns(['name_with_avatar', 'action'])
+              ->make(true);
+      }
+
+    return view(theme_admin . '.certificates.course.view_students');
+  }
+
+  public function view_program_students(Request $request)
+  { 
+      if ($request->ajax()) {
+          $data = [
+              [
+                  'id' => 1,
+                  'name' => 'Guy Hawkins',
+                  'avatar' => asset('images/default/user.png'),
+                  'roll' => '29384',
+                  'credit' => '33',
+                  'cgpa' => '2.3',
+                  'score' => '31.3%'
+                  
+              ],
+              [
+                  'id' => 2,
+                  'name' => 'Eleanor Pena',
+                  'avatar' => asset('images/default/user.png'),
+                  'roll' => '29384',
+                  'credit' => '33',
+                  'cgpa' => '2.3',
+                  'score' => '31.3%'
+              ],
+              [
+                  'id' => 3,
+                  'name' => 'Robert Fox',
+                  'avatar' => asset('images/default/user.png'),
+                  'roll' => '29384',
+                  'credit' => '33',
+                  'cgpa' => '2.3',
+                  'score' => '31.3%'
+              ],
+              [
+                  'id' => 4,
+                  'name' => 'Kathryn Murphy',
+                  'avatar' => asset('images/default/user.png'),
+                  'roll' => '29384',
+                  'credit' => '33',
+                  'cgpa' => '2.3',
+                  'score' => '31.3%'
+              ],
+              [
+                  'id' => 5,
+                  'name' => 'Cameron Williamson',
+                  'avatar' => asset('images/default/user.png'),
+                  'roll' => '29384',
+                  'credit' => '33',
+                  'cgpa' => '2.3',
+                  'score' => '31.3%'
+              ]
+          ];
+
+
+          return Datatables::of($data)
+              ->addIndexColumn()
+              ->addColumn('name_with_avatar', function($row){
+                  return '<div class="d-flex align-items-center">
+                          <img src="'.$row['avatar'].'" class="rounded-circle me-3" width="32" height="32">
+                          <div>
+                            <div>'.$row['name'].'</div>
+                            <small class="text-muted">'.$row['roll'].'</small>
+                          </div>
+                          </div>';
+              })
+          
               ->rawColumns(['name_with_avatar'])
               ->make(true);
       }
-      $this->data['terms'] = Terms::getActiveCourseRelatedTerms();
-      return view(theme_admin . '.certificates.course.generate_certificate', $this->data);
-    }
 
-    public function schemeDetailsInfo(Request $request) 
-    {
-      $returnHTML = view(theme_admin.'.certificates.side_modal')->render();
-      return response()->json(['success' => true, 'html' => $returnHTML]);
-      
-    }
+    return view(theme_admin . '.certificates.program.view_students');
+  }
 
-    public function generate_certificate(Request $request)
-    {
-        $formHtml = view(theme_admin.'.certificates.course.form')->render();
-        return \Response::json(['html'=>$formHtml, 'action'=>route('grading-certificate.certificates.course_certificate.generate_certificate')]);
-    }
-
-    public function generate_program_certificate(Request $request)
-    {
-        $formHtml = view(theme_admin.'.certificates.program.form')->render();
-        return \Response::json(['html'=>$formHtml, 'action'=>route('grading-certificate.certificates.program_certificate.generate_program_certificate'),'view_students_route'=>route('grading-certificate.certificates.program_certificate.view_students')
-        ]);
-    }
-
-    public function view_students(Request $request)
-    { 
-        if ($request->ajax()) {
-            $data = [
-                [
-                    'id' => 1,
-                    'name' => 'Guy Hawkins',
-                    'avatar' => asset('images/default/user.png'),
-                    'roll' => '29384',
-                    'score' => '92%',
-                    'grade' => 'D'
-                ],
-                [
-                    'id' => 2,
-                    'name' => 'Eleanor Pena',
-                    'avatar' => asset('images/default/user.png'),
-                    'roll' => '29384',
-                    'score' => '92%',
-                    'grade' => 'A+'
-                ],
-                [
-                    'id' => 3,
-                    'name' => 'Robert Fox',
-                    'avatar' => asset('images/default/user.png'),
-                    'roll' => '29384',
-                    'score' => '92%',
-                    'grade' => 'C'
-                ],
-                [
-                    'id' => 4,
-                    'name' => 'Kathryn Murphy',
-                    'avatar' => asset('images/default/user.png'),
-                    'roll' => '29384',
-                    'score' => '92%',
-                    'grade' => 'B'
-                ],
-                [
-                    'id' => 5,
-                    'name' => 'Cameron Williamson',
-                    'avatar' => asset('images/default/user.png'),
-                    'roll' => '29384',
-                    'score' => '92%',
-                    'grade' => 'A+'
-                ]
-            ];
-
-            return Datatables::of($data)
-                ->addIndexColumn()
-                ->addColumn('name_with_avatar', function($row){
-                  return '<div class="d-flex align-items-center">
-                          <img src="'.$row['avatar'].'" class="rounded-circle me-3" width="32" height="32">
-                          <div>
-                            <div>'.$row['name'].'</div>
-                            <small class="text-muted">'.$row['roll'].'</small>
-                          </div>
-                         </div>';
-                })
-                ->addColumn('action', function($row){
-                    return '<div class="d-flex justify-content-center">
-                            <button class="btn btn-primary btn-sm me-2">View</button>
-                            <div class="d-inline-block">
-                              <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
-                              <div class="dropdown-menu dropdown-menu-end m-0 p-3">
-                                <a href="">'.__('adminstaticword.View').' '.__('adminstaticword.Profile').'</a>
-                              </div>
-                            </div>
-                           </div>';
-                })
-                ->rawColumns(['name_with_avatar', 'action'])
-                ->make(true);
-        }
-  
-      return view(theme_admin . '.certificates.course.view_students');
-    }
-
-    public function view_program_students(Request $request)
-    { 
-        if ($request->ajax()) {
-            $data = [
-                [
-                    'id' => 1,
-                    'name' => 'Guy Hawkins',
-                    'avatar' => asset('images/default/user.png'),
-                    'roll' => '29384',
-                    'credit' => '33',
-                    'cgpa' => '2.3',
-                    'score' => '31.3%'
-                    
-                ],
-                [
-                    'id' => 2,
-                    'name' => 'Eleanor Pena',
-                    'avatar' => asset('images/default/user.png'),
-                    'roll' => '29384',
-                    'credit' => '33',
-                    'cgpa' => '2.3',
-                    'score' => '31.3%'
-                ],
-                [
-                    'id' => 3,
-                    'name' => 'Robert Fox',
-                    'avatar' => asset('images/default/user.png'),
-                    'roll' => '29384',
-                    'credit' => '33',
-                    'cgpa' => '2.3',
-                    'score' => '31.3%'
-                ],
-                [
-                    'id' => 4,
-                    'name' => 'Kathryn Murphy',
-                    'avatar' => asset('images/default/user.png'),
-                    'roll' => '29384',
-                    'credit' => '33',
-                    'cgpa' => '2.3',
-                    'score' => '31.3%'
-                ],
-                [
-                    'id' => 5,
-                    'name' => 'Cameron Williamson',
-                    'avatar' => asset('images/default/user.png'),
-                    'roll' => '29384',
-                    'credit' => '33',
-                    'cgpa' => '2.3',
-                    'score' => '31.3%'
-                ]
-            ];
+  public function view_published_students(Request $request)
+  { 
+      if ($request->ajax()) {
+          $data = [
+              [
+                  'name' => 'Guy Hawkins',
+                  'avatar' => asset('images/default/user.png'),
+                  'roll' => '29384',
+                  'credit' => '105',
+                  'cgpa' => '8.9',
+                  'score' => '92%'
+                  
+              ],
+              [
+                  'name' => 'Eleanor Pena',
+                  'avatar' => asset('images/default/user.png'),
+                  'roll' => '29384',
+                  'credit' => '105',
+                  'cgpa' => '8.9',
+                  'score' => '92%'
+              ],
+              [
+                  'name' => 'Robert Fox',
+                  'avatar' => asset('images/default/user.png'),
+                  'roll' => '29384',
+                  'credit' => '105',
+                  'cgpa' => '8.9',
+                  'score' => '92%'
+              ],
+              [
+                  'name' => 'Kathryn Murphy',
+                  'avatar' => asset('images/default/user.png'),
+                  'roll' => '29384',
+                  'credit' => '105',
+                  'cgpa' => '8.9',
+                  'score' => '92%'
+              ],
+              [
+                  'name' => 'Cameron Williamson',
+                  'avatar' => asset('images/default/user.png'),
+                  'roll' => '29384',
+                  'credit' => '105',
+                  'cgpa' => '8.9',
+                  'score' => '92%'
+              ]
+          ];
 
 
-            return Datatables::of($data)
-                ->addIndexColumn()
-                ->addColumn('name_with_avatar', function($row){
-                    return '<div class="d-flex align-items-center">
-                            <img src="'.$row['avatar'].'" class="rounded-circle me-3" width="32" height="32">
-                            <div>
-                              <div>'.$row['name'].'</div>
-                              <small class="text-muted">'.$row['roll'].'</small>
-                            </div>
-                           </div>';
-                })
-            
-                ->rawColumns(['name_with_avatar'])
-                ->make(true);
-        }
-  
-      return view(theme_admin . '.certificates.program.view_students');
-    }
-
-    public function view_published_students(Request $request)
-    { 
-        if ($request->ajax()) {
-            $data = [
-                [
-                    'name' => 'Guy Hawkins',
-                    'avatar' => asset('images/default/user.png'),
-                    'roll' => '29384',
-                    'credit' => '105',
-                    'cgpa' => '8.9',
-                    'score' => '92%'
-                    
-                ],
-                [
-                    'name' => 'Eleanor Pena',
-                    'avatar' => asset('images/default/user.png'),
-                    'roll' => '29384',
-                    'credit' => '105',
-                    'cgpa' => '8.9',
-                    'score' => '92%'
-                ],
-                [
-                    'name' => 'Robert Fox',
-                    'avatar' => asset('images/default/user.png'),
-                    'roll' => '29384',
-                    'credit' => '105',
-                    'cgpa' => '8.9',
-                    'score' => '92%'
-                ],
-                [
-                    'name' => 'Kathryn Murphy',
-                    'avatar' => asset('images/default/user.png'),
-                    'roll' => '29384',
-                    'credit' => '105',
-                    'cgpa' => '8.9',
-                    'score' => '92%'
-                ],
-                [
-                    'name' => 'Cameron Williamson',
-                    'avatar' => asset('images/default/user.png'),
-                    'roll' => '29384',
-                    'credit' => '105',
-                    'cgpa' => '8.9',
-                    'score' => '92%'
-                ]
-            ];
-
-
-            return Datatables::of($data)
-                ->addIndexColumn()
-                ->addColumn('name_with_avatar', function($row){
-                  return '<div class="d-flex align-items-center">
-                          <img src="'.$row['avatar'].'" class="rounded-circle me-3" width="32" height="32">
-                          <div>
-                            <div>'.$row['name'].'</div>
-                            <small class="text-muted">'.$row['roll'].'</small>
-                          </div>
-                         </div>';
-                })
-                ->addColumn('action', function($row){
-                  return '<div class="d-flex justify-content-center">
-                            <button class="btn btn-primary btn-sm me-2">View</button>
-                            <div class="d-inline-block">
-                              <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
-                              <div class="dropdown-menu dropdown-menu-end m-0">
-                                <a href="javascript:void(0);" class="dropdown-item">Terminate</a>
-                              </div>
-                            </div>
-                          </div>';
+          return Datatables::of($data)
+              ->addIndexColumn()
+              ->addColumn('name_with_avatar', function($row){
+                return '<div class="d-flex align-items-center">
+                        <img src="'.$row['avatar'].'" class="rounded-circle me-3" width="32" height="32">
+                        <div>
+                          <div>'.$row['name'].'</div>
+                          <small class="text-muted">'.$row['roll'].'</small>
+                        </div>
+                        </div>';
               })
-            
-                ->rawColumns(['name_with_avatar','action'])
-                ->make(true);
-        }
-  
-      return view(theme_admin . '.certificates.program.view_published_students');
-    }
-
-    public function template_create(Request $request)
-    {
-      return view(theme_admin . '.certificates.template_create');
-    }
-
-    public function templateDetailsInfo(Request $request) 
-    {
-      $returnHTML = view(theme_admin.'.certificates.template_details_side_modal')->render();
-      return response()->json(['success' => true, 'html' => $returnHTML]);
-    }
-
-  public function program_certificate(Request $request)
-  {
-    $this->data['segment'] = $segment = request()->segment(3); 
-    $client_id = Auth::user()->client_id;
-    $user_id = Auth::user()->id;
-
-    $this->data['lest_term_id'] = $lest_term_id = Terms::where('client_id', $client_id)
-        ->where('is_active', 'y')
-        ->orderBy('ordering_key', 'DESC')
-        ->first()
-        ->term_id ?? -1;
-
-    $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::user()->last_login_auth_struct);
-
-    $this->data['scheme'] = 0;
-    $this->data['university_programs'] = UniversityProgramModel::getClientProgram($parentChildAccount);
-    $this->data['programs'] = ProgramModel::getClientProgram();
-    $this->data['terms'] = Terms::getActiveCourseRelatedTerms();
-    $this->data['courses'] = Course::getClientCourse();
-    $this->data['programs'] = ProgramModel::where('client_id',Auth::User()->client_id)->where('is_active','y')->get(['program_id','name']);
-    $this->data['accounts'] = AcademicStructModel::get_structures(Auth::user()->client_id);
-    $this->data['departments'] = array_filter($this->data['accounts'], function ($item) {
-      return isset($item->academic_type_id) && $item->academic_type_id == '2';
-    });
-    $this->data['centres'] = array_filter($this->data['accounts'], function ($item) {
-      return isset($item->academic_type_id) && $item->academic_type_id == '1';
-    });
-
-    if ($request->ajax()) {
-      $data = [
-          [
-              'id' => 1,
-              'name' => 'Guy Hawkins',
-              'avatar' => asset('images/default/user.png'),
-              'roll' => '29384',
-              'credit' => '105',
-              'cgpa' => '8.9',
-              'score' => '92%',
-          ],
-          [
-              'id' => 2,
-              'name' => 'Eleanor Pena',
-              'avatar' => asset('images/default/user.png'),
-              'roll' => '29384',
-              'credit' => '105',
-              'cgpa' => '8.9',
-              'score' => '92%',
-          ],
-          [
-              'id' => 3,
-              'name' => 'Robert Fox',
-              'avatar' => asset('images/default/user.png'),
-              'roll' => '29384',
-              'credit' => '105',
-              'cgpa' => '8.9',
-              'score' => '92%',
-          ],
-          [
-              'id' => 4,
-              'name' => 'Kathryn Murphy',
-              'avatar' => asset('images/default/user.png'),
-              'roll' => '29384',
-              'credit' => '105',
-              'cgpa' => '8.9',
-              'score' => '92%',
-          ],
-          [
-              'id' => 5,
-              'name' => 'Cameron Williamson',
-              'avatar' => asset('images/default/user.png'),
-              'roll' => '29384',
-              'credit' => '105',
-              'cgpa' => '8.9',
-              'score' => '92%',
-          ]
-      ];
-
-      return Datatables::of($data)
-        ->addIndexColumn()
-        ->addColumn('name_with_avatar', function($row){
-          return '<div class="d-flex align-items-center">
-                  <img src="'.$row['avatar'].'" class="rounded-circle me-3" width="32" height="32">
-                  <div>
-                    <div>'.$row['name'].'</div>
-                    <small class="text-muted">'.$row['roll'].'</small>
-                  </div>
-                  </div>';
-          })
-        ->addColumn('action', function($row) {
-          $btn = '<a href="'.route('grading-certificate.certificates.program_certificate.transcript').'" class="btn btn-sm btn-primary">Transcript</a>';
-          $btn .= '<div class="d-inline-block">
-                      <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
-                      <div class="dropdown-menu dropdown-menu-end m-0 p-3">
-                        <a href="">'.__('adminstaticword.View').' '.__('adminstaticword.Profile').'</a>
-                      </div>
-                  </div>';
-      
-          return $btn;
-        })   
-        ->rawColumns(['name_with_avatar','action'])
-        ->make(true);
+              ->addColumn('action', function($row){
+                return '<div class="d-flex justify-content-center">
+                          <button class="btn btn-primary btn-sm me-2">View</button>
+                          <div class="d-inline-block">
+                            <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+                            <div class="dropdown-menu dropdown-menu-end m-0">
+                              <a href="javascript:void(0);" class="dropdown-item">Terminate</a>
+                            </div>
+                          </div>
+                        </div>';
+            })
+          
+              ->rawColumns(['name_with_avatar','action'])
+              ->make(true);
       }
-    return view(theme_admin . '.certificates.program.generate_certificate', $this->data);
+
+    return view(theme_admin . '.certificates.program.view_published_students');
+  }
+
+  public function template_create(Request $request)
+  {
+    return view(theme_admin . '.certificates.template_create');
+  }
+
+  public function templateDetailsInfo(Request $request) 
+  {
+    $returnHTML = view(theme_admin.'.certificates.template_details_side_modal')->render();
+    return response()->json(['success' => true, 'html' => $returnHTML]);
   }
 
   public function transcript(Request $request)
@@ -580,5 +468,114 @@ class CertificatesController extends Controller
     $certificate_preview = Session::get('course_certificate_preview');
     $this->data['preview'] = $certificate_preview;
     return view(theme_admin.'.certificates.course_preview',$this->data);
+  }
+
+  public function program_certificate(Request $request)
+  {
+    $this->data['segment'] = request()->segment(3);
+    $client_id = Auth::user()->client_id;
+    $user_id = Auth::user()->id;
+    $university_program_id = $request->input('university_program_id');
+    $program_id = $request->input('program_id');
+
+    $this->data['lest_term_id'] = Terms::where('client_id', $client_id)->where('is_active', 'y')->orderBy('ordering_key', 'DESC')->first()->term_id ?? -1;
+
+    $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::user()->last_login_auth_struct);
+
+    $this->data['scheme'] = 0;
+    $this->data['university_programs'] = UniversityProgramModel::getClientProgram($parentChildAccount);
+    $this->data['programs'] = ProgramModel::where('client_id', $client_id)->where('is_active', 'y')->get(['program_id', 'name']);
+    $this->data['terms'] = Terms::getActiveCourseRelatedTerms();
+    $this->data['courses'] = Course::getClientCourse();
+    $this->data['accounts'] = AcademicStructModel::get_structures($client_id);
+
+    $this->data['departments'] = array_filter($this->data['accounts'], function ($item) {
+      return isset($item->academic_type_id) && $item->academic_type_id == '2';
+    });
+    $this->data['centres'] = array_filter($this->data['accounts'], function ($item) {
+      return isset($item->academic_type_id) && $item->academic_type_id == '1';
+    });
+
+    $this->data['students'] = DB::table('adm_tran_program_student as ats')
+    ->leftJoin('adm_mst_ind_student_certification as ams', 'ats.program_student_id', '=', 'ams.program_student_id')
+    ->leftJoin('users as u', 'ats.user_id', '=', 'u.id')
+    ->where('ats.university_program_id', $university_program_id)
+    ->where('ats.program_id', $program_id)
+    ->whereNull('ams.program_student_id')
+    ->select('ats.program_student_id', 'ats.university_program_id', 'ats.program_id', 'ats.user_id', 'ats.client_id', 'u.full_name', 'ams.ind_student_certification_id', 'u.identification_number')
+    ->get();
+
+    // dd($this->data['students']);
+
+    if ($request->ajax()) {
+      return DataTables::of($this->data['students'])
+        ->addIndexColumn()
+        ->addColumn('full_name', function($row) {
+          $students = explode(',', $row->full_name);
+          $shortname = !empty($students[1])? strtoupper(substr($students[1], 0, 1)): strtoupper(substr($row->full_name, 0, 1)); 
+          $image_path = default_user_profile_image($shortname, "rounded-circle");
+          
+          if (!empty($student[2]) && ImageHelper::file_exists_check('profile_img/'.$student[2])) {
+            $image_path = '<img src="'.AWS_PATH_SHOW.'/profile_img/'.$student[2].'" alt="Avatar" class="rounded-circle">';
+          } else {
+            $image_path = '<span class="avatar-initial rounded-circle">'.$shortname.'</span>';
+          }
+          
+          return '<div class="d-flex align-items-center gap-2">
+                    <div class="avatar me-2">'.$image_path.'</div>
+                    <div class="d-flex flex-column">
+                      <a href="'.route('student.program_details', $row->user_id).'" class="fw-semibold text-decoration-none">'.$row->full_name.'</a>
+                      <small class="text-muted">'.$row->identification_number.'</small>
+                    </div>
+                  </div>';
+          })
+      
+        ->addColumn('credit', function($row){
+          return '105';
+        })
+        ->addColumn('cgpa', function($row){
+          return '8.9';
+        })
+        ->addColumn('score', function($row){
+          return '92%';
+        })
+        ->addColumn('action', function($row) {
+          $btn = '<a href="'.route('grading-certificate.certificates.program_certificate.transcript').'" class="btn btn-sm btn-primary">Transcript</a>';
+          $btn .= '<div class="d-inline-block">
+                      <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+                      <div class="dropdown-menu dropdown-menu-end m-0 p-3">
+                        <a href="">'.__('adminstaticword.View').' '.__('adminstaticword.Profile').'</a>
+                      </div>
+                  </div>';
+      
+          return $btn;
+        })   
+
+        ->rawColumns(['action', 'full_name'])
+        ->make(true);
+    }
+    return view(theme_admin . '.certificates.program.generate_certificate', $this->data);
+  }
+
+  public function generate_program_certificate(Request $request)
+  {
+    $validated = $request->validate([
+      'students' => 'required', 
+    ]);
+
+    $students = $request->input('students');
+
+    foreach ($students as $program_student_id) {
+      DB::table('adm_mst_ind_student_certification')->insert([
+        'program_student_id' => $program_student_id,
+        'client_id' => Auth::user()->client_id,
+        'created_by' => Auth::user()->id,
+        'is_publish' => 'y',
+      ]);
+    }
+
+    $formHtml = view(theme_admin . '.certificates.program.form')->render();
+
+    return response()->json(['html' => $formHtml,'action' => route('grading-certificate.certificates.program_certificate.generate_program_certificate'),'view_students_route' => route('grading-certificate.certificates.program_certificate.view_students'),]);
   }
 }

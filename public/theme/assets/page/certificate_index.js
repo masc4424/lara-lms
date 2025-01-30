@@ -1,6 +1,7 @@
 'use strict';
 
 loadSelect2();
+
 $(function () {
   var dt_ajax_table = '.datatables-ajax';
   if ($(dt_ajax_table).length > 0) {
@@ -12,8 +13,8 @@ $(function () {
         searchPlaceholder: "Search " + page.toLowerCase() + " here",
       },
       columns: [
-        {data: 'id', width: '5%'},
-        {data: 'name_with_avatar', name: 'name', width: '10%'},
+        {data: 'program_student_id', width: '5%'},
+        {data: 'full_name', name: 'full_name', width: '25%'},
         {data: 'credit', name: 'credit', width: '10%'},
         {data: 'cgpa', name: 'cgpa', width: '10%'},
         {data: 'score', name: 'score', width: '10%'},
@@ -26,7 +27,7 @@ $(function () {
           searchable: false,
           orderable: false,
           render: function (data, type, full, meta) {
-            return '<input type="checkbox" class="dt-checkboxes form-check-input" name="term_id[]" data-tab="#navs-justified-profile" value="'+data+'">';
+            return '<input type="checkbox" class="dt-checkboxes form-check-input" name="ind_student_certification_id[]" data-tab="#navs-justified-profile" value="'+data+'">';
           },
           checkboxes: {
             selectRow: false,
@@ -44,12 +45,25 @@ $(function () {
 $(document).on('click', '.form-open', function() {
   var title = $(this).data('title'),
       ajaxFormUrl = $(this).data('action');
+      var selectedIds = [];
+
+    $('input[name="ind_student_certification_id[]"]:checked').each(function() {
+      selectedIds.push($(this).val());
+    });
+
+    if (selectedIds.length === 0) {
+      alert('Please select at least one student.');
+      return;
+    }
   $.ajax({
     headers: {
     'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
     },
     type:"get",
     url: ajaxFormUrl,
+    data: {
+      students: selectedIds
+    },
     dataType : "json",
     beforeSend:function(){ 
       $('.modal[data-id="commonModal"] .modal-title').html(title);
@@ -106,3 +120,9 @@ $(document).on('click', '.side_modal_open', function() {
     }
   });   
 })
+
+if($('#university_program_id').val()) {
+  $('#university_program_id').change()
+} else if($('#term_id').val()) {
+  $('#term_id').change()
+}
