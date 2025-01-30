@@ -133,7 +133,7 @@ $(function () {
   $(document).on('click', '#deleteScheme', function() {
     var action = $(this).val();
     Swal.fire({
-      title: 'Are you sure you want to delete Grading Scheme ?',
+      title: 'Are you sure ? You have to re-apply grading scheme to view the updated gradebook.',
       icon: 'warning',
       showCancelButton: true,
       confirmButtonText: 'Yes',

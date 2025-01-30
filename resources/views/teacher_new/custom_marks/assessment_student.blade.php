@@ -55,7 +55,7 @@
       <thead>
         <tr>
           <th class="w-50">Student</th>          
-          <th class="w-50">Enter Marks</th>
+          <th class="w-20">Enter Marks</th>
         </tr>
       </thead>
       <tbody>

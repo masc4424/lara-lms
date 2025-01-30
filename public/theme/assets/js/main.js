@@ -771,6 +771,13 @@ if (document.getElementById('layout-menu')) {
   $(document).on('hide.bs.modal','#backDropModal', function () {
     loadSelect2();
   });
+
+  $('#export-form').validate({
+    submitHandler: function(form){
+      $('.modal[data-id="exportModal"]').modal('hide');
+      return true;
+    }
+  })
 })();
 
 // ! Removed following code if you do't wish to use jQuery. Remember that navbar search functionality will stop working on removal.

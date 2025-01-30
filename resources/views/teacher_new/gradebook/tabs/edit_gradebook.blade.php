@@ -366,9 +366,13 @@
                             @elseif($value->nevigate_type == 'c')
                             <td>
                               <div class="input-group w-px-150">
-                                  <input type="text" name="custom_score[{{$value->user_id}}][{{$value->tran_gc_marking_scheme_id}}][]" class="form-control" value="{{$value->igd_get_score}}" placeholder="0" disabled/>
-                                  <span class="input-group-text">/{{$value->weightage}}</span>                                  
-
+                                  <!-- <input type="text" name="custom_score[{{$value->user_id}}][{{$value->tran_gc_marking_scheme_id}}][]" class="form-control" value="{{$value->igd_get_score}}" placeholder="0" disabled/> -->
+                                  <!-- <span class="input-group-text">/{{$value->weightage}}</span>-->
+                                  @if(isset($percent) && $percent == 'yes')                               
+                                      {{ $value->igd_get_score != null ? ($value->igd_get_score*100)/$value->weightage .'%' : "-" }}
+                                  @else
+                                      {!! $value->igd_get_score != null ? '<strong>'.$value->igd_get_score.'</strong>/'.$value->weightage : "-" !!}
+                                  @endif
                               </div>
                             </td>
 
@@ -377,7 +381,7 @@
                             <td>
                               <select id="select2Basic" name="grade[{{$value->user_id}}][{{$value->gc_marking_scheme_header_id}}][]" class="select2 form-select" style="width: 118px;" {{ $msh_details->grading_process == "i" ? 'disabled' : '' }}> 
                                 @if(isset($get_course_grade) && !empty($get_course_grade)) 
-                                  <option value="">Grade</option>          
+                                  <option value="">Apply</option>          
                                   @foreach($get_course_grade as $cg)
                                       <option value="{{$cg->name}}" {{ $cg->name ==  $value->igd_get_score ? "selected" : '' }}>{{$cg->name}}</option>
                                   @endforeach
@@ -392,19 +396,20 @@
                             <td>
                               
                               @if($value->nevigate_type == "tot")
-                              {{ $value->igd_get_score != null ? $value->igd_get_score : "--" }}
+                              {{ $value->igd_get_score != null ? $value->igd_get_score : "-" }}
 
                               @elseif($value->nevigate_type == "gre")
-                              {{ $value->igd_get_score != null ? $value->igd_get_score : "--" }}
+                              {{ $value->igd_get_score != null ? $value->igd_get_score : "-" }}
                             
                               @else
 
                                 @if(isset($percent) && $percent == 'yes')                               
 
-                                  {{ $value->igd_get_score != null ? ($value->igd_get_score*100)/$value->weightage .'%' : "--" }}
+                                  {{ $value->igd_get_score != null ? ($value->igd_get_score*100)/$value->weightage .'%' : "-" }}
 
                                 @else
-                                  {{ $value->igd_get_score != null ? $value->igd_get_score.'/'.$value->weightage : "--" }}
+                                  <!-- {{ $value->igd_get_score != null ? $value->igd_get_score.'/'.$value->weightage : "-" }} -->
+                                  {!! $value->igd_get_score != null ? '<strong>'.$value->igd_get_score.'</strong>/'.$value->weightage : "-" !!}
                                 @endif
 
                               @endif

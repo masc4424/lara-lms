@@ -20,11 +20,11 @@ $(function () {
           },
           columns: [
               { data: 'class_name', name: 'class_name', width: '20%' },
-              { data: 'status', name: 'status', width: '20%' },
-              { data: 'class_type', name: 'class_type', width: '15%' },
+              { data: 'status', name: 'status', width: '8%' },
+              { data: 'class_type', name: 'class_type', width: '8%' },
               { data: 'program', name: 'program', width: '15%' },
               { data: 'schedule', name: 'schedule', width: '15%' },
-              { data: 'time', name: 'time', width: '15%' },
+              { data: 'time', name: 'time', width: '30%' },
               { data: 'action', name: 'action', width: '25%', orderable: false, searchable: false, className: "text-center" }
           ],
           columnDefs: [

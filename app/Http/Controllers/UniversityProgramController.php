@@ -35,6 +35,9 @@ use App\PoModel;
 use App\PoProgramModel;
 use App\PoAccountModel;
 
+use Maatwebsite\Excel\Facades\Excel;
+use App\Exports\ProgramReportExport;
+
 class UniversityProgramController extends Controller
 {
   /**
@@ -50,6 +53,9 @@ class UniversityProgramController extends Controller
     }
 
     $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+    $client_id = Auth::User()->client_id;
+    $this->data['academic_structure'] = AcademicStructModel::get_acccount_structure();
+    $this->data['awards'] = AwardModel::getAwardList($client_id);
 
     if ($request->ajax()) {
       try
@@ -65,6 +71,14 @@ class UniversityProgramController extends Controller
           if($request->name)
           {
             $programs = $programs->where('adm_mst_university_program.name','like','%'.$request->name.'%');
+          }
+          if($request->academic_struct_id)
+          {
+            $programs = $programs->where('adm_mst_university_program.academic_struct_id',$request->academic_struct_id);
+          }
+          if($request->award_id)
+          {
+            $programs = $programs->where('adm_mst_university_program.award_id',$request->award_id);
           }
           if($request->status!='')
           {
@@ -1218,6 +1232,30 @@ WHERE po.is_active = 'y' AND ((po.is_pso = 'n' AND  pop.po_program_id IS null) O
     }
 
     
+  }
+
+  public function export_criteria(Request $request)
+  {
+    $this->data['columns'] = [
+      'program_id'      => 'Program ID',
+      'program_title'   => 'Program Title',
+      'level_of_study'  => 'Level of Study',
+      'degree_type'     => 'Degree Type',
+      'duration'        => 'Duration',
+      'department'      => 'Department',
+      'department_code' => 'Department Code',
+      'school'          => 'School',
+      'school_code'     => 'School Code',
+      'status'          => 'Status'
+    ];
+    $formHtml = view(view_admin.'.university_program.export_criteria', $this->data)->render();
+    return \Response::json(['html'=>$formHtml, 'action'=>route('universityprogram.export')]);
+  }
+
+  public function export(Request $request)
+  {
+    $file_name="program_report_".time().".csv";
+    return Excel::download(new ProgramReportExport($request), $file_name);
   }
 
 

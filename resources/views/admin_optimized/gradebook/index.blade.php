@@ -85,9 +85,9 @@
         </div>
       </div>
     </form>
-    @if(isset($header_data) && !empty($header_data))
-      <div class="d-flex justify-content-between mb-3 gap-1">
-        <div id = "sectionDropdown" class="col-md-3" style="margin-top: 37px;">
+    @if(isset($header_data) && !empty($header_data) && isset($msh_details) && !empty($msh_details))
+      <div class="d-flex align-items-center mt-3 mb-3 gap-3">
+        <div class="col-md-3">
           <select id="selectedSection" name="selectedSection" class="form-select select2">
             <option value="">Select Section</option>
             @foreach($sections as $key=>$value)
@@ -97,60 +97,60 @@
         </div>
 
         @foreach($instructors as $instructor)
-        <div class="mt-4 w-auto">
-          <div class="d-flex col-md-3 border border-label-light mt-1 rounded-3 border-3 w-px-200 bg-white">
-              <a class="nav-link dropdown-toggle hide-arrow mx-2 mt-2" href="javascript:void(0);" data-bs-toggle="dropdown">
-                <div class="avatar mt-1">
-                  <div class="avatar avatar-sm" data-bs-toggle="tooltip" data-popup="tooltip-custom" data-bs-placement="top">
-                      @php
-                        // Extract the profile image and teacher name
-                        $profileImg = $value_t['profile_img'] ?? null;
-                        $instructorName = $instructor->full_name  ?? 'User';
-                        
-                    @endphp
+        <div class="d-flex align-items-center rounded-3 bg-white px-3 py-2">
+          <div class="avatar avatar-sm me-2">
+            <div class="avatar avatar-sm" data-bs-toggle="tooltip" data-popup="tooltip-custom" data-bs-placement="top">
+                @php
+                  // Extract the profile image and teacher name
+                  $profileImg = $value_t['profile_img'] ?? null;
+                  $instructorName = $instructor->full_name  ?? 'User';
+                  
+              @endphp
 
-                    @if($profileImg && ImageHelper::file_exists_check('profile_img/' . $profileImg))
-                        @php
-                            $imagePath = AWS_PATH_SHOW . '/profile_img/' . $profileImg;
-                        @endphp
-                        <div class="avatar avatar-sm" data-bs-toggle="tooltip" data-popup="tooltip-custom" data-bs-placement="top">
-                            <img src="{{ $imagePath }}" alt="Avatar" class="rounded-circle pull-up">
-                        </div>
-                    @else
-                        @php
-                            $shortName = strtoupper(substr($instructorName, 0, 1));
-                            $imagePath = default_user_profile_image($shortName, "rounded-circle pull-up");
-                        @endphp
-                        <div class="avatar avatar-sm" data-bs-toggle="tooltip" data-popup="tooltip-custom" data-bs-placement="top">
-                            {!! $imagePath !!}
-                        </div>
-                    @endif
+              @if($profileImg && ImageHelper::file_exists_check('profile_img/' . $profileImg))
+                  @php
+                      $imagePath = AWS_PATH_SHOW . '/profile_img/' . $profileImg;
+                  @endphp
+                  <div class="avatar avatar-sm" data-bs-toggle="tooltip" data-popup="tooltip-custom" data-bs-placement="top">
+                      <img src="{{ $imagePath }}" alt="Avatar" class="rounded-circle pull-up">
                   </div>
-                </div>
-              </a>
-              <p class="mt-3" id="instructorName">{{ $instructor->full_name }}</p>
+              @else
+                  @php
+                      $shortName = strtoupper(substr($instructorName, 0, 1));
+                      $imagePath = default_user_profile_image($shortName, "rounded-circle pull-up");
+                  @endphp
+                  <div class="avatar avatar-sm" data-bs-toggle="tooltip" data-popup="tooltip-custom" data-bs-placement="top">
+                      {!! $imagePath !!}
+                  </div>
+              @endif
+            </div>
           </div>
+          <span>{{ $instructor->full_name }}</span>
         </div>
         @endforeach
 
-        <div class="card me-3" style="height: 39px; margin-top: 36px; width: 334px;">
-          <div class="d-flex mt-2">
-            <div class="d-flex justify-content-between gap-2">
-              <label class="switch switch-primary switch-sm me-0">
-                  <input type="checkbox" class="switch-input" id="gd_is_percentage" data-url="{{route('grading-certificate.gradebook.index')}}" {{ isset($percent) && $percent == "yes" ? 'checked' : '' }}>
-                  <span class="switch-toggle-slider">
-                  <span class="switch-on"></span>
-                  <span class="switch-off"></span>
-                </span>
-                <span class="switch-label"></span>
-              </label>
-              <p class="m-0 me-2">Show Percentage</p> |                
-              <a class="side_modal_open text-primary"  
-                  data-action="{{ route('grading-certificate.gradebook.scheme-details-info', ['header_id' => $msh_details->gc_marking_scheme_header_id, 'course_id' => $course_id]) }}">
-                  <i class="ti ti-scale"></i> Schemes<i class="ti ti-chevron-right cursor-pointer"></i>
-              </a>   
-            </div>
-          </div>
+        <div class="ms-auto d-flex align-items-center gap-3 bg-white rounded-3">
+          @if(permissionCheck(['gradebook_show_percentage','All Permission']))             
+            <label class="me-lg-n2 my-1 px-1 switch switch-primary switch-sm">
+                <input type="checkbox" class="switch-input" id="gd_is_percentage" data-url="{{route('grading-certificate.gradebook.index')}}" {{ isset($percent) && $percent == "yes" ? 'checked' : '' }}>
+                <span class="switch-toggle-slider">
+                <span class="switch-on"></span>
+                <span class="switch-off"></span>
+              </span>
+              <span class="switch-label"></span>
+            </label>
+            <p class="m-0 me-2">Show Percentage</p> 
+          @endif
+          |   
+          @if(permissionCheck(['gradebook_scheme','All Permission']))             
+          <a class="side_modal_open text-primary" 
+            @if(isset($msh_details->gc_marking_scheme_header_id) && !empty($msh_details->gc_marking_scheme_header_id))
+            data-action="{{ route('grading-certificate.gradebook.scheme-details-info', ['header_id' => $msh_details->gc_marking_scheme_header_id, 'course_id' => $course_id]) }}"
+            @endif
+          >
+            <i class="ti ti-scale"></i> Schemes<i class="ti ti-chevron-right cursor-pointer"></i>
+          </a>   
+          @endif
         </div>
 
       </div>
@@ -160,13 +160,15 @@
         <div class="dt-action-buttons text-end m-3">
           <div class="dt-buttons btn-group flex-wrap">
             <div class="btn-group">
-              <button class="btn buttons-collection dropdown-toggle btn-primary" tabindex="0" aria-controls="studentTable" type="button" aria-haspopup="dialog" aria-expanded="false">
-                <span>
-                  <i class="ti ti-file-export me-sm-1"></i>
-                  <span class="d-none d-sm-inline-block">Export</span>
-                </span>
-                <span class="dt-down-arrow"></span>
-              </button>
+              @if(permissionCheck(['gradebook_export','All Permission']))             
+                <button class="btn buttons-collection dropdown-toggle btn-primary" tabindex="0" aria-controls="studentTable" type="button" aria-haspopup="dialog" aria-expanded="false">
+                  <span>
+                    <i class="ti ti-file-export me-sm-1"></i>
+                    <span class="d-none d-sm-inline-block">Export</span>
+                  </span>
+                  <span class="dt-down-arrow"></span>
+                </button>
+              @endif
             </div>
           </div>
         </div>
@@ -225,19 +227,20 @@
                         <!-- <td>{{ $value->igd_get_score != null ? $value->igd_get_score : "--" }}</td> -->
                         <td>
                           @if($value->nevigate_type == "tot")
-                            {{ $value->igd_get_score != null ? $value->igd_get_score : "--" }}
+                            {{ $value->igd_get_score != null ? $value->igd_get_score : "-" }}
 
                             @elseif($value->nevigate_type == "gre")
-                            {{ $value->igd_get_score != null ? $value->igd_get_score : "--" }}
+                            {{ $value->igd_get_score != null ? $value->igd_get_score : "-" }}
                           
                           @else
 
                             @if(isset($percent) && $percent == 'yes')                               
 
-                              {{ $value->igd_get_score != null ? ($value->igd_get_score*100)/$value->weightage .'%' : "--" }}
+                              {{ $value->igd_get_score != null ? ($value->igd_get_score*100)/$value->weightage .'%' : "-" }}
 
                             @else
-                              {{ $value->igd_get_score != null ? $value->igd_get_score.'/'.$value->weightage : "--" }}
+                              <!-- {{ $value->igd_get_score != null ? $value->igd_get_score.'/'.$value->weightage : "-" }} -->
+                              {!! $value->igd_get_score != null ? '<div style="font-size: 18px; display: inline-block;">'.$value->igd_get_score.'</div><span>/'.round($value->weightage).'</span>' : "-" !!}
                             @endif
 
                           @endif

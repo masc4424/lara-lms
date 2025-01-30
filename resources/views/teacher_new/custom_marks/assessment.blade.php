@@ -24,7 +24,7 @@
     <a href="{{route('teacher.custom-marks.index')}}">
       <i class="fa fa-arrow-left my-2 text-muted"></i> 
     </a>
-    <h5>{{$course_title}}</h5>
+    <h4>{{$course_title}}</h4>
   </div>
 </div>
 <div class="card">

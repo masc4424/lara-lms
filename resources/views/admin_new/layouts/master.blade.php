@@ -404,6 +404,26 @@
                   </form>
                 </div>
               </div>
+              <div class="modal fade" data-id="exportModal" data-bs-backdrop="static" tabindex="-1" style="display: none;" aria-hidden="true">
+                <div class="modal-dialog modal-lg modal-dialog-centered">
+                  <form class="modal-content" id="export-form" method="post" action="" enctype="multipart/form-data">
+                    {{ csrf_field() }}
+                    <div class="modal-header justify-content-center">
+                      <h5 class="modal-title text-center" id="backDropModalTitle"></h5>
+                      <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                      
+                    </div>
+                    <div class="modal-footer justify-content-center">
+                      <button type="submit" class="btn btn-primary waves-effect waves-light">Download Now</button>
+                      <button type="button" class="btn btn-label-primary waves-effect" data-bs-dismiss="modal">
+                        {{ __('adminstaticword.cancel') }}
+                      </button>
+                    </div>
+                  </form>
+                </div>
+              </div>
               <div class="modal fade" data-id="firstLoginModal" data-bs-backdrop="static" tabindex="-1" style="display: none;" aria-hidden="true">
                 <div class="modal-dialog modal-lg modal-dialog-centered">
                   <div class="modal-content">

@@ -1,7 +1,7 @@
 <div class="row">
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mt-3 mb-3">
-      <h6 class="card-header mt-2">{{ __('adminstaticword.Grading_Scheme') }}</h6>
+      <h5 class="card-header mt-2">{{ __('adminstaticword.Grading_Scheme') }}</h5>
     </div>
   </div>
 </div>
@@ -65,7 +65,7 @@
           @endforeach
         </select>
         </div>
-        <button class="btn btn-primary h-px-40 w-px-100" type="submit" name="apply">Apply</button>
+        <button class="btn btn-primary h-px-40 w-px-100 mx-2" type="submit" name="apply">Apply</button>
       </div>
     </div>
   </div>

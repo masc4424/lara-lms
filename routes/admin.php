@@ -281,22 +281,16 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
                 Route::any('/assign-student/{id}','UniversityProgramController@assignStudent')->name('universityprogram.assignStudent');
                 Route::any('/term-assign-student','UniversityProgramController@assignStudentIntoTerm')->name('universityprogram.assignStudentIntoTerm');
                 Route::any('/course/assign-new_course/{program_id}','DepartmentController@AssignNewCourse')->name('universityprogram.AssignNewCourse');
-
                 Route::any('/course/assign_course_delete/{university_program_course_id}','UniversityProgramController@AssignCourseDelete')->name('universityprogram.AssignCourseDelete');
-
                 Route::prefix('program-outcomes')->group(function (){
-                    Route::any('/{university_program_id}','UniversityProgramController@po')->name('program.po');
-                    Route::any('/pso_create/{university_program_id}','UniversityProgramController@pso_create')->name('program.pso.pso_create');
-
-
-                    Route::any('/getPSOExamAjax/{id}','UniversityProgramController@getPSOExamAjax')->name('program.pso.getPSOExamAjax');
-
-                    Route::any('/newPOExamAjax/{id}','UniversityProgramController@newPOExamAjax')->name('program.pso.newPOExamAjax');
-
-                    Route::any('/assignProgramOutcomes/{university_program_id}','UniversityProgramController@assignProgramOutcomes')->name('program.pso.assignProgramOutcomes');
-
-
+                  Route::any('/{university_program_id}','UniversityProgramController@po')->name('program.po');
+                  Route::any('/pso_create/{university_program_id}','UniversityProgramController@pso_create')->name('program.pso.pso_create');
+                  Route::any('/getPSOExamAjax/{id}','UniversityProgramController@getPSOExamAjax')->name('program.pso.getPSOExamAjax');
+                  Route::any('/newPOExamAjax/{id}','UniversityProgramController@newPOExamAjax')->name('program.pso.newPOExamAjax');
+                  Route::any('/assignProgramOutcomes/{university_program_id}','UniversityProgramController@assignProgramOutcomes')->name('program.pso.assignProgramOutcomes');
                 });
+                Route::any('/export-criteria','UniversityProgramController@export_criteria')->name('universityprogram.export_criteria');
+                Route::any('/export','UniversityProgramController@export')->name('universityprogram.export');
             });
         });
 
@@ -348,6 +342,8 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
           Route::any('/assigned-role-update/{id}/{user_id?}','UserController@assignedRoleUpdate')->name('user.assignedRoleUpdate');
           Route::any('/assignedRoleAjax/{id}','UserController@assignedRoleAjax')->name('user.assignedRoleAjax');
           Route::post('delete-role/{id}','UserController@deleteRole')->name('user.deleteRole');
+          Route::any('/export-criteria','UserController@export_criteria')->name('user.export_criteria');
+          Route::any('/export','UserController@export')->name('user.export');
         });
 
         /*Student*/
@@ -391,6 +387,8 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
             Route::any('/assigned-role-update/{id}/{user_id?}','AdminTeacherController@assignedRoleUpdate')->name('adminteacher.assignedRoleUpdate');
             Route::any('/assignedRoleAjax/{id}','AdminTeacherController@assignedRoleAjax')->name('adminteacher.assignedRoleAjax');
             Route::post('delete-role/{id}','AdminTeacherController@deleteRole')->name('adminteacher.deleteRole');
+            Route::any('/export-criteria','AdminTeacherController@export_criteria')->name('adminteacher.export_criteria');
+            Route::any('/export','AdminTeacherController@export')->name('adminteacher.export');
         });
 
 
@@ -809,6 +807,8 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
 
             Route::any('/newSssignTeacherExamAjax/{id}','ExamSetupController@newSssignTeacherExamAjax')->name('exam_setup.newSssignTeacherExamAjax');
 
+            Route::any('/delete_exam/{id}','ExamSetupController@delete_exam')->name('exam_setup.delete_exam');
+
             Route::prefix('schedule-exam')->group(function (){
                 Route::any('/','ExamSetupController@schedule_exam')->name('exam_setup.schedule_exam');
                 Route::any('/update','ExamSetupController@schedule_exam_update')->name('exam_setup.schedule_exam.update');
@@ -1024,6 +1024,8 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
 
             Route::any('/image_upload','CourseMasterController@image_upload')->name('course.image_upload');
             Route::any('/image_upload_save/{course_id}','CourseMasterController@image_upload_save')->name('course.image_upload_save');
+            Route::any('/export-criteria','CourseMasterController@export_criteria')->name('course-mst.export_criteria');
+            Route::any('/export','CourseMasterController@export')->name('course-mst.export');
 
 
         });
@@ -1061,6 +1063,9 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
             Route::any('/get_section_course_id','CourseController@get_section_course_id_with_separation')->name('course.get_section_course_id');
 
             Route::any('/get_all_course','CourseController@get_all_course')->name('course.get_all_course');
+
+            Route::any('/export-criteria','CourseController@export_criteria')->name('course.export_criteria');
+            Route::any('/export','CourseController@export')->name('course.export');
 
 
             Route::prefix('contents')->group(function (){

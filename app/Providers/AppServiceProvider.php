@@ -84,10 +84,6 @@ class AppServiceProvider extends ServiceProvider
             Config::set('filesystems.disks.s3.bucket', $gsetting->aws_bucket);
             Config::set('filesystems.disks.s3.url', $gsetting->aws_url);
 
-            //AWS AI Config Rewrite
-            Config::set('filesystems.disks.s3_ai.bucket', $gsetting->aws_ai_bucket);
-            Config::set('filesystems.disks.s3_ai.url', $gsetting->aws_ai_url);
-
             view()->composer('*', function ($view) use ($data){
               try {
                 if(\DB::connection()->getDatabaseName()){

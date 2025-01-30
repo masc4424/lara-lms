@@ -33,7 +33,7 @@ class StudentReportExport implements FromCollection, WithHeadings, WithCustomCsv
       "term" => "Term",
       "semester" => "Semester",
       "verification_status" => "Verification Status",
-      "student_status" => "Student Status",
+      "profile_status" => "Profile Status"
     ];
   }
   /**
@@ -50,12 +50,12 @@ class StudentReportExport implements FromCollection, WithHeadings, WithCustomCsv
       "email" => "users.email",
       "dob" => "DATE_FORMAT(users.dob, '%d-%m-%Y') as dob",
       "mobile" => "users.mobile",
-      "department" => "GROUP_CONCAT(DISTINCT ast.name SEPARATOR '|') AS department_name",
-      "program" => "GROUP_CONCAT(DISTINCT up.name SEPARATOR '|') AS program_name",
+      "department" => "GROUP_CONCAT(DISTINCT REPLACE(ast.name,',',' ') SEPARATOR '|') AS department_name",
+      "program" => "GROUP_CONCAT(DISTINCT REPLACE(up.name,',',' ') SEPARATOR '|') AS program_name",
       "term" => "t.term_name",
-      "semester" => "GROUP_CONCAT(DISTINCT p.name SEPARATOR '|') AS semester_name",
+      "semester" => "GROUP_CONCAT(DISTINCT REPLACE(p.name,',',' ') SEPARATOR '|') AS semester_name",
       "verification_status" => "IF(users.verified = 1,'Verified','Unverified') AS verification_status",
-      "student_status" => "IF(users.status = 1, 'Active', 'Inactive') AS student_status",
+      "profile_status" => "IF(users.status = 1, 'Active', 'Inactive') AS profile_status"
     ];
     // Filter the SQL columns based on selected columns
     $queryColumns = array_intersect_key($availableColumns, array_flip($this->columns));

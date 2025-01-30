@@ -117,9 +117,9 @@ class MarkingSchemeController extends Controller
           DB::commit();
           //return redirect()->route('grading-certificate.marking-scheme')->with('success', 'Marking scheme created successfully.');
           if($request->gc_marking_scheme_header_id){
-            return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated',['module'=>__('adminstaticword.Grading_Scheme')]), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>$request->name])]);
+            return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated',['module'=>__('adminstaticword.MarkingScheme')]), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>$request->name])]);
           }else{
-            return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.Grading_Scheme')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$request->name])]);
+            return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.MarkingScheme')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$request->name])]);
           }
 
       } catch (\Exception $e) {

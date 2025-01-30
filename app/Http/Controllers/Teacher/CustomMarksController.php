@@ -191,7 +191,7 @@ class CustomMarksController extends Controller
 
             DB::commit();
             
-            return \Response::json(['status' => 'true', 'redirect_url' => route('teacher.custom-marks.assessment',['cid' => $course_id, 'mshid'=>$gc_marking_scheme_header_id]), 'success'=> trans('flash.Added',['module'=>'Grade book']), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Gradebook'])]);
+            return \Response::json(['status' => 'true', 'redirect_url' => route('teacher.custom-marks.assessment',['cid' => $course_id, 'mshid'=>$gc_marking_scheme_header_id]), 'success'=> trans('flash.Updated',['module'=>'Marks']), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>'Marks'])]);
         } 
 
         } catch (\Throwable $e) {   

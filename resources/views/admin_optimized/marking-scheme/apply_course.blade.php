@@ -1,7 +1,7 @@
 @extends(theme_admin.'/layouts.master')
 @section('breadcrumbs')
 <li class="breadcrumb-item">
-  <a href="javascript:void(0);" class="text-black">Examination</a>
+  <a href="javascript:void(0);" class="text-black">Results</a>
 </li>
 <li class="breadcrumb-item">
   <a href="javascript:void(0);" class="text-black">{{__('adminstaticword.MarkingScheme')}}</a>
@@ -49,13 +49,11 @@
 @endif
 <div class="row">
   <div class="col-md-12">
-    <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
-      <h5 class="card-header">
-        <a href="{{route('grading-certificate.marking-scheme')}}" class="waves-effect waves-light text-muted " data-action="{{route('grading-certificate.marking-scheme')}}">
+    <div class="d-flex gap-1 justify-content-start">
+        <a href="{{route('grading-certificate.marking-scheme')}}" class="waves-effect waves-light text-muted mt-1" data-action="{{route('grading-certificate.marking-scheme')}}">
           <i class="fa-solid fa-arrow-left"></i>
         </a> 
-        Apply marking scheme to courses
-      </h5>
+        <h4>Apply marking scheme to courses</h4>
     </div>
   </div>
 </div>
@@ -169,6 +167,7 @@
                 Assigned courses ({{$assignedcoursescount}})  
               </button>
             </li>
+            @if(permissionCheck(['marking_scheme_assign_course','All Permission']))
             <li class="nav-item">
               <button
                 type="button"
@@ -182,6 +181,7 @@
                 Select New Courses
               </button>
             </li>
+            @endif
             <li class="nav-item"></li>
             <li class="nav-item"></li>
             <li class="nav-item"></li>
@@ -199,12 +199,14 @@
                 <div class="col">
                   <form id="delete-courses-form" method="POST" action="{{ route('grading-certificate.marking-scheme.course_delete', $mch_id) }}" data-title="Remove Marking Scheme from Course">
                       @csrf
-                      <div class="d-flex mt-2 mb-2">
-                          <button type="submit" class="btn btn-label-danger waves-effect waves-light float-end action-button" id="remove_coursebtn" disabled>
-                              <i class="ti ti-trash"></i>
-                              {{ __("adminstaticword.remove") }}
-                          </button>
-                      </div>
+                      @if(permissionCheck(['marking_scheme_remove_course','All Permission']))
+                        <div class="d-flex mt-2 mb-2">
+                            <button type="submit" class="btn btn-label-danger waves-effect waves-light float-end action-button" id="remove_coursebtn" disabled>
+                                <i class="ti ti-trash"></i>
+                                {{ __("adminstaticword.remove") }}
+                            </button>
+                        </div>
+                      @endif
                       <div class="mt-3">
                           <div class="card-datatable table-responsive border">
                               <table class="datatables-ajax-1 table">

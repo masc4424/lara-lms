@@ -21,6 +21,7 @@ use App\AssignExamStudentModel;
 use App\Terms;
 use App\User;
 use App\RoleModel;
+use App\SectionModel;
 
 use App\CommonModel;
 use App\ProgramStudentModel;
@@ -2137,6 +2138,17 @@ ON
 
         }
 
+        if($request->input('full_name'))
+        {
+            $costom_condition .= " AND u.full_name like '%".$request->input('full_name')."%'";
+
+        }
+
+        if($request->input('email'))
+        {
+            $costom_condition .= " AND u.email like '%".$request->input('email')."%'";
+
+        }
 
 
         $this->data['running_exam_list'] = DB::Select("
@@ -2148,7 +2160,8 @@ ON
             u.mname,
             u.lname,
             u.email,
-            u.mobile
+            u.mobile,
+            u.full_name
          
         FROM
             `adm_tran_course_student` AS cs
@@ -2214,7 +2227,7 @@ ON
 
   public function attendence_course_list(Request $request)
   {
-    $this->data['title'] = "Course Attendance";
+    $this->data['title'] = "Student Attendance";
 
     $this->data['term_id'] = isset($request->term_id) ? $request->term_id : NULL;
     $this->data['program_id'] = isset($request->program_id) ? $request->program_id : NULL;
@@ -2305,24 +2318,15 @@ ON
 
     $costom_condition = '';
 
-    if($request->input('program_id'))
+    if($request->input('section_id'))
     {
-        $costom_condition .= ' AND c.program_id='.$request->input('program_id');
+        $costom_condition .= ' AND trhs.section_id='.$request->input('section_id');
 
     }
 
-    if($request->input('course_id'))
+    if($request->input('date')) 
     {
-
-        $costom_condition .= ' AND c.id='.$request->input('course_id');
-
-    }
-
-    if($request->input('term_id'))
-    {
-
-        $costom_condition .= ' AND c.term_id = '.$request->input('term_id');
-
+        $costom_condition .= " AND DATE(r.date) = '". $request->input('date') ."'";
     }
 
 
@@ -2358,6 +2362,8 @@ ON
     $this->data['program_list'] = ProgramModel::getClientProgram();
     $this->data['course_list'] = Course::getClientCourse();
     $this->data['term_list'] = Terms::getClientTerms();  
+    $this->data['section_list'] = SectionModel::getClientSection();
+    $this->data['course_id'] = $course_id;
 
     return view(view_admin.'.reports.attendence_course', $this->data);
   }
@@ -2410,7 +2416,17 @@ ON
 
         }
 
+        if($request->input('full_name'))
+        {
+            $costom_condition .= " AND u.full_name like '%".$request->input('full_name')."%'";
 
+        }
+
+        if($request->input('email'))
+        {
+            $costom_condition .= " AND u.email like '%".$request->input('email')."%'";
+
+        }
 
         $this->data['running_exam_list'] = DB::Select("
 
@@ -2421,6 +2437,7 @@ ON
             u.mname,
             u.lname,
             u.email,
+            u.full_name,
             IF(
                 sa.student_attendence_id,
                 if(sa.attendence_type='1','p','a'),
