@@ -764,7 +764,7 @@
       </li>
       @endif
 
-      @if(!permissionCheck(['reports_course_engagement','All Permission']))
+      @if(permissionCheck(['reports_course_engagement','All Permission']))
       <li class="menu-item {{ Nav::isRoute('reports.course_engagement_content') }}">
           <a href="{{route('reports.course_engagement_content')}}" class="menu-link">
             <div data-i18n="Course Engagement">Course Engagement</div>
