@@ -77,7 +77,7 @@
                       </div>
                   </div>
                   <div class="justify-content-center mt-3 text-center">
-                      <a href="" class="btn btn-label-primary waves-effect">Reset</a>
+                      <a href="{{route('grading-certificate.gradebook.index')}}" class="btn btn-label-primary waves-effect">Reset</a>
                       <button type="submit" id="get_students" class="btn btn-primary waves-effect waves-light text-white m-1">Get Students</button>
                   </div>
               </div>
@@ -250,6 +250,18 @@
             </table>
         </div>
       </div>
+
+    @else    
+      @if(isset($course_id) && !empty($course_id))
+        <div class="card">
+          <div class="card-body text-center d-flex flex-column align-items-center justify-content-center vh-50">
+            <h5>No gradebook data found.</h5>
+            <img src="{{ asset('images/default/marking_scheme.png') }}" alt="No exam series assigned" class="img-fluid w-20 mb-4">
+            
+          </div>
+        </div>
+      @endif
+
     @endif
   </div>
 </div>
