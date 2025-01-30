@@ -323,7 +323,7 @@
       @endif
 
       @if(permissionCheck(['routine_schedule','All Permission']))
-      <li class="menu-item {{ Nav::isRoute('routine.route_schedule') }}">
+      <li class="menu-item {{ Nav::isRoute(['routine.route_schedule', 'routine.create']) }}">
         <a href="{{route('routine.route_schedule')}}" class="menu-link">
           <i class="menu-icon tf-icons ti ti-calendar"></i>
           <div data-i18n="{{ __('adminstaticword.Routine')}} {{ __('adminstaticword.Schedule')}}">{{ __('adminstaticword.Routine')}} {{ __('adminstaticword.Schedule')}}</div>
