@@ -76,8 +76,11 @@ class CustomMarksController extends Controller
             return $row->title;
         })
         ->addColumn('action', function ($row) {
+          $btn = '';
+          if(permissionCheck(['teacher_custom_marks_view','All Permission'])){ 
             $btn = '<a href="'.route('teacher.custom-marks.assessment', ['cid' => $row->course_id, 'mshid' => $row->gc_marking_scheme_header_id]).'" class="btn btn-primary">View</a>';
-            return $btn;
+          }
+          return $btn;
         })
         ->rawColumns(['action'])
         ->make(true);
@@ -104,7 +107,10 @@ class CustomMarksController extends Controller
             return $row->custom_name;
         })
         ->addColumn('action', function ($row) use ($cid, $mshid) {
-            $btn = '<a href="'.route('teacher.custom-marks.assesment_student', ['cid' => $cid, 'mshid' => $mshid, 'msid' => $row->tran_gc_marking_scheme_id]).'" class="btn btn-primary">View</a>';
+            $btn = '';
+            if(permissionCheck(['teacher_custom_marks_course_view','All Permission'])){ 
+              $btn = '<a href="'.route('teacher.custom-marks.assesment_student', ['cid' => $cid, 'mshid' => $mshid, 'msid' => $row->tran_gc_marking_scheme_id]).'" class="btn btn-primary">View</a>';
+            }
             return $btn;
         })
         ->rawColumns(['action'])
