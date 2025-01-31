@@ -341,11 +341,13 @@
                       </li>
                     </ul>
                   </li>
-                  <li>
-                    <a target="__blank" class="dropdown-item" href="{{route('chat')}}">
-                      <i class="menu-icon tf-icons ti ti-messages"></i>
-                    </a>
-                  <li>
+                  @if(permissionCheck(['chat_function','All Permission']))
+                    <li>
+                      <a target="__blank" class="dropdown-item" href="{{route('chat')}}">
+                        <i class="menu-icon tf-icons ti ti-messages"></i>
+                      </a>
+                    <li>
+                  @endif
                   <!--/ User -->
                 </ul>
               </div>

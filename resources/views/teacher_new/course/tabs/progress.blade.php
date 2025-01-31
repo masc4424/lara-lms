@@ -4,7 +4,9 @@
     <h5>Student Progress</h5>
   </div>
   <div class="d-flex gap-2">
-    <button class="btn btn-secondary h-px-40"><i class="ti ti-eye"></i> Certificate</button>
+    @if(permissionCheck(['teacher_view_student_certificate','All Permission']))             
+      <button class="btn btn-secondary h-px-40"><i class="ti ti-eye"></i> Certificate</button>
+    @endif
     <div class="mb-2">
       <select id="section_id" name="section_id" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="Select a section" data-next-url="{{route('ajax.getStudentBySection')}}" data-next-id="student_id">
         <option value="">Select a section</option>

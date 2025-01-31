@@ -143,13 +143,13 @@
           @endif
           |   
           @if(permissionCheck(['gradebook_scheme','All Permission']))             
-          <a class="side_modal_open text-primary" 
-            @if(isset($msh_details->gc_marking_scheme_header_id) && !empty($msh_details->gc_marking_scheme_header_id))
-            data-action="{{ route('grading-certificate.gradebook.scheme-details-info', ['header_id' => $msh_details->gc_marking_scheme_header_id, 'course_id' => $course_id]) }}"
-            @endif
-          >
-            <i class="ti ti-scale"></i> Schemes<i class="ti ti-chevron-right cursor-pointer"></i>
-          </a>   
+            <a class="side_modal_open text-primary" 
+              @if(isset($msh_details->gc_marking_scheme_header_id) && !empty($msh_details->gc_marking_scheme_header_id))
+              data-action="{{ route('grading-certificate.gradebook.scheme-details-info', ['header_id' => $msh_details->gc_marking_scheme_header_id, 'course_id' => $course_id]) }}"
+              @endif
+            >
+              <i class="ti ti-scale"></i> Schemes<i class="ti ti-chevron-right cursor-pointer"></i>
+            </a>   
           @endif
         </div>
 

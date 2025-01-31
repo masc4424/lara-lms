@@ -109,7 +109,7 @@
         </li>
       @endif
 
-      @if(permissionCheck(['grading_scheme_list','marking_scheme_list','All Permission']))
+      @if(permissionCheck(['grading_scheme_list','marking_scheme_assign_course','All Permission']))
        <li class="nav-item dropdown">
         <a class="nav-link dropdown-toggle {{ Nav::isResource('course-mgt/marking_scheme',NULL,'show') }} {{ Nav::isResource('course-mgt/grading-scheme',NULL,'show') }}" data-bs-toggle="dropdown" href="#" role="button">
           {{ Nav::isResource('course-mgt/marking_scheme') ? 'Marking Scheme' : (Nav::isResource('course-mgt/grading-scheme') ? __('adminstaticword.Grading_Scheme') : 'Schemes') }}
