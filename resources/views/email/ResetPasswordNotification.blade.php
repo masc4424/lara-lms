@@ -103,14 +103,6 @@
                     <tr>
                       <td class="pad">
                         <div align="center" class="alignment">
-                          <!--[if mso]>
-                          <v:roundrect
-                            xmlns:v="urn:schemas-microsoft-com:vml"
-                            xmlns:w="urn:schemas-microsoft-com:office:word" href="#" style="height:42px;width:214px;v-text-anchor:middle;" arcsize="120%" stroke="false" fillcolor="#C362FF">
-                            <w:anchorlock/>
-                            <v:textbox inset="0px,0px,0px,0px">
-                              <center dir="false" style="color:#ffffff;font-family:Tahoma, Verdana, sans-serif;font-size:16px">
-                                <![endif]-->
                           <a href="{{$user['resetUrl']}}" style="background-color:#C362FF;border-bottom:0px solid transparent;border-left:0px solid transparent;border-radius:50px;border-right:0px solid transparent;border-top:0px solid transparent;color:#ffffff;display:inline-block;font-family:'Roboto', Tahoma, Verdana, Segoe, sans-serif;font-size:16px;font-weight:undefined;mso-border-alt:none;padding-bottom:5px;padding-top:5px;text-align:center;text-decoration:none;width:auto;word-break:keep-all;" target="_blank">
                             <span style="word-break: break-word; padding-left: 50px; padding-right: 50px; font-size: 16px; display: inline-block; letter-spacing: normal;">
                               <span style="word-break: break-word; line-height: 32px;">
@@ -118,11 +110,16 @@
                               </span>
                             </span>
                           </a>
-                          <!--[if mso]>
-                              </center>
-                            </v:textbox>
-                          </v:roundrect>
-                          <![endif]-->
+                        </div>
+                      </td>
+                    </tr>
+                  </table>
+                  <table border="0" cellpadding="0" cellspacing="0" class="paragraph_block block-5" role="presentation" style="mso-table-lspace: 0pt; mso-table-rspace: 0pt; word-break: break-word;" width="100%">
+                    <tr>
+                      <td class="pad" style="padding-bottom:10px;padding-left:10px;padding-right:10px;">
+                        <div style="color:#FFFFFF;font-family:Arial, 'Helvetica Neue', Helvetica, sans-serif;font-size:14px;line-height:150%;text-align:left;mso-line-height-alt:21px;">
+                          <p style="margin: 0; word-break: break-word;">If the {{ __('email.reset_password_btn') }} button does not work, please copy and paste the following link into a new tab of your browser:</p>
+                          <p style="margin: 0; word-break: break-word;"><a href="{{$user['resetUrl']}}" style="color:#FFFFFF;">{{$user['resetUrl']}}</a></p>
                         </div>
                       </td>
                     </tr>

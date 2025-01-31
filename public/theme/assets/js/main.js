@@ -1127,7 +1127,7 @@ function loadDT(table_id, config)
       btn.on("click", function (evtObj) {
         $(table_id).DataTable().search($sb.val()).draw();
       });
-      
+      loadSelect2();
     },
     fnDrawCallback: function (settings) {
       // $('.dataTables_filter input').attr('maxlength', 15);
@@ -1142,6 +1142,7 @@ function loadDT(table_id, config)
       tooltipTriggerList.map(function (tooltipTriggerEl) {
         return new bootstrap.Tooltip(tooltipTriggerEl);
       });
+      loadSelect2();
     },
   });
 }

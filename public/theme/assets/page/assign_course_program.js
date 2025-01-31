@@ -1,34 +1,76 @@
 'use strict';
 $(function () {  
-   loadSelect2();    
-   
-   $(".all_check").on('change', function () {
-      $("input:checkbox").prop('checked', $(this).prop("checked"));
-   });
 
-   $("input:checkbox").on('change', function () {
-      updateAllCheckState();
-   });
-
-   $(".form-select").on('change', function () {
-      var row = $(this).closest('.list-group-item');
-      var checkbox = row.find('.form-check-input.checkbox');
-      
-      if ($(this).val() !== '') {
-         checkbox.prop('checked', true);
-      } else {
-         checkbox.prop('checked', false);
+  var dt_ajax_table = '.datatables-ajax';
+  
+  if ($(dt_ajax_table).length>0) {
+    var ajaxUrl = $('.card-datatable').data('ajax-url'),
+        page    = $('.card-datatable').data('page');
+    var config = {
+      url: ajaxUrl,
+      language: {
+        searchPlaceholder: "Search "+page.toLowerCase()+" here",
+      },
+      searching: false,
+      columns: [
+        {data: 'mst_courses_id', name: 'mst_courses_id', width: '5%', searchable: false, orderable: false},
+        {data: 'course_name', name: 'course_name', width: '20%'},
+        {data: 'semester', name: 'semester', width: '10%', searchable: false},
+      ],
+      columnDefs: [
+        {
+          targets: 0,
+          render: function (data, type, full, meta) {
+            return '<input type="checkbox" class="dt-checkboxes form-check-input checkbox" name="mst_courses_id[]" value="'+full.mst_courses_id+'">';
+          },
+          checkboxes: {
+            selectRow: false,
+            selectAllRender: '<input type="checkbox" class="form-check-input">'
+          }
+        }
+      ],
+      order: [],
+      select: {
+        style: 'multi',
+        selector: 'td:first-child .dt-checkboxes'
       }
-      updateAllCheckState();
-   });
+    };
+    loadDT(dt_ajax_table, config);
+    $(document).on('click', '#search', function() {
+      config.data = {
+        course_name: $('#course_name').val(),
+        code : $('#code').val(),
+        datatable:true
+      };
+      loadDT(dt_ajax_table, config);
+    });
+  } 
+  
+  // $(".all_check").on('change', function () {
+  //   $("input:checkbox").prop('checked', $(this).prop("checked"));
+  // });
 
-   // Handle unselect event for select2 dropdowns
-   $(".form-select").on('select2:unselect', function () {
-      var row = $(this).closest('.list-group-item');
-      var checkbox = row.find('.form-check-input.checkbox');
-      checkbox.prop('checked', false);
-      updateAllCheckState();
-   });
+  $("input:checkbox").on('change', function () {
+    // updateAllCheckState();
+  });
+
+  $(document).on('change', '.form-select', function () {
+    var row = $(this).closest('tr');
+    var checkbox = row.find('.form-check-input.checkbox');
+    if ($(this).val() != '') {
+        checkbox.prop('checked', true);
+    } else {
+        checkbox.prop('checked', false);
+    }
+  });
+
+  // Handle unselect event for select2 dropdowns
+  $(".form-select").on('select2:unselect', function () {
+    var row = $(this).closest('tr');
+    var checkbox = row.find('.form-check-input.checkbox');
+    checkbox.prop('checked', false);
+    // updateAllCheckState();
+  });
 });
 
 function validateDropdownsBeforeSubmit(event) {
@@ -53,7 +95,7 @@ function validateDropdownsBeforeSubmit(event) {
    // Iterate through each checkbox
    checkboxes.forEach(function (checkbox) {
       // Find the parent row of the checkbox
-      var row = checkbox.closest('.list-group-item');
+      var row = checkbox.closest('tr');
       var courseTitle = checkbox.getAttribute('data-coursetitle');
 
       // Find the dropdown within the row
