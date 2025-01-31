@@ -83,14 +83,27 @@ if($marking_scheme->total_weightage == "100.00"){
       <div class="card-body">
         <div class="d-flex justify-content-between">
           <span class="badge btn {{$class}} mb-2">{{$marking_scheme->total_weightage}}% allotted</span>
-          <div class="d-flex justify-content-end gap-2">
-            @if(permissionCheck(['marking_scheme_edit','All Permission']))
-              <a href="{{route('grading-certificate.marking-scheme.create', $marking_scheme->gc_marking_scheme_header_id) }}" class="text-muted"><i class="ti ti-pencil"></i></a>
-            @endif
-            @if(permissionCheck(['marking_scheme_delete','All Permission']))
-              <a href="javascript:void(0);" class="text-muted form-open" data-action="{{route('grading-certificate.marking-scheme.delete_scheme')}}"><i class="ti ti-trash"></i></a>
-            @endif
-          </div>
+          
+          @if($marking_scheme->total_course < 1)
+            <div class="d-flex justify-content-end gap-2">
+              @if(permissionCheck(['marking_scheme_edit','All Permission']))
+                <a href="{{route('grading-certificate.marking-scheme.create', $marking_scheme->gc_marking_scheme_header_id) }}" class="text-muted"><i class="ti ti-pencil"></i></a>
+              @endif
+              @if(permissionCheck(['marking_scheme_delete','All Permission']))
+                <a href="javascript:void(0);" class="text-muted form-open" data-action="{{route('grading-certificate.marking-scheme.delete_scheme')}}"><i class="ti ti-trash"></i></a>
+              @endif
+            </div>
+          @else
+            <div class="d-flex justify-content-end gap-2">
+              @if(permissionCheck(['marking_scheme_edit','All Permission']))
+                <a href="javascript:void(0)" class="text-muted"><i class="ti ti-pencil"></i></a>
+              @endif
+              @if(permissionCheck(['marking_scheme_delete','All Permission']))
+                <a href="javascript:void(0);" class="text-muted form-open" ><i class="ti ti-trash"></i></a>
+              @endif
+            </div>
+          @endif
+
         </div>
         <h6 class="card-title">{{$marking_scheme->name}}</h6>
         <a href="#" class="text-muted mb-1"> <i class="ti ti-book mb-1"></i> {{$marking_scheme->total_course}}</a>

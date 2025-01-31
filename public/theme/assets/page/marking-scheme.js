@@ -246,13 +246,15 @@ document.addEventListener("DOMContentLoaded", function () {
     const weightageDisplay = weightageValues.length > 0 ? weightageValues.join(' + ') : '';
     const total = calculateTotalWeightage();
 
-    document.querySelector('.weightage').textContent = weightageDisplay;
-    document.querySelector('.weightage_per').textContent = `${total}% allotted`;
-    if(total == 100){
-      $(".weightage_per").removeClass("btn-label-danger").addClass("btn-label-success");
-    } else {
-      $(".weightage_per").removeClass("btn-label-success").addClass("btn-label-danger");
-    }
+    
+      document.querySelector('.weightage').textContent = weightageDisplay;
+      document.querySelector('.weightage_per').textContent = `${total}% allotted`;
+      if(total == 100){
+        $(".weightage_per").removeClass("btn-label-danger").addClass("btn-label-success");
+      } else {        
+        $(".weightage_per").removeClass("btn-label-success").addClass("btn-label-danger");
+      }
+
     
   }  
   
@@ -366,7 +368,7 @@ document.addEventListener("DOMContentLoaded", function () {
             <div class="col-md-4 mb-3">
               <div class="form-group">
                 <label for="weightage" class="form-label">Weightage of total grade <span class="text-danger">*</span></label>
-                <input type="number" id="weightage" name="e_weightage" class="form-control weightage_number" placeholder="00 %" value="" required>
+                <input type="number" id="weightage" name="e_weightage" class="form-control weightage_number" placeholder="00 %" value="" required min="1" max="100" maxlength="3">
               </div>
             </div>
           </div>
@@ -387,7 +389,7 @@ document.addEventListener("DOMContentLoaded", function () {
             <div class="col-md-4 mb-3">
               <div class="form-group">
                 <label for="weightage" class="form-label">Weightage of total grade <span class="text-danger">*</span></label>
-                <input type="number" id="weightage" name="q_weightage" class="form-control weightage_number" placeholder="00 %" value="" required>
+                <input type="number" id="weightage" name="q_weightage" class="form-control weightage_number" placeholder="00 %" value="" required min="1" max="100" maxlength="3">
               </div>
             </div>
           </div>
@@ -408,7 +410,7 @@ document.addEventListener("DOMContentLoaded", function () {
             <div class="col-md-4 mb-3">
               <div class="form-group">
                 <label for="weightage" class="form-label">Weightage of total grade <span class="text-danger">*</span></label>
-                <input type="number" id="weightage" name="a_weightage" class="form-control weightage_number" placeholder="00 %" value="" required>
+                <input type="number" id="weightage" name="a_weightage" class="form-control weightage_number" placeholder="00 %" value="" required min="1" max="100" maxlength="3">
               </div>
             </div>
           </div>
@@ -435,7 +437,7 @@ document.addEventListener("DOMContentLoaded", function () {
             <div class="col-md-4 mb-3">
               <div class="form-group">
                 <label for="weightage" class="form-label">Weightage of total grade <span class="text-danger">*</span></label>
-                <input type="number" id="weightage" name="c_weightage" class="form-control weightage_number" placeholder="00 %" value="" required>
+                <input type="number" id="weightage" name="c_weightage" class="form-control weightage_number" placeholder="00 %" value="" required min="1" max="100" maxlength="3">
               </div>
             </div>
           </div>
@@ -569,6 +571,8 @@ document.addEventListener("DOMContentLoaded", function () {
       $(element).removeClass('is-invalid');
     }
   });
+
+
 
 
 });

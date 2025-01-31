@@ -104,6 +104,10 @@
     </div>
   </div>
 
+  <div class="d-flex">
+  <p class="">Basic Settings</p>
+  </div>
+
   <input type="hidden" name="cards" id="cardsData">
   
   <div id="cardContainer">
@@ -195,7 +199,7 @@
           <div class="col-md-4 mb-3">
               <div class="form-group">
                   <label for="weightage" class="form-label">Weightage of total grade <span class="text-danger">*</span></label>
-                  <input type="number" id="weightage" name="weightage[{{ $scheme->tran_gc_marking_scheme_id }}]" class="form-control weightage_number" placeholder="00 %" value="{{ intval($scheme->weightage) }}" required>
+                  <input type="number" id="weightage" name="weightage[{{ $scheme->tran_gc_marking_scheme_id }}]" class="form-control weightage_number" placeholder="00 %" value="{{ intval($scheme->weightage) }}" required min="1" max="100" maxlength="3">
               </div>
           </div>
         </div>
@@ -231,7 +235,7 @@
           <div class="col-md-4 mb-3">
             <div class="form-group">
               <label for="weightage" class="form-label">Weightage of total grade <span class="text-danger">*</span></label>
-              <input type="number" id="weightage" name="weightage" class="form-control weightage_number" placeholder="00 %" value="" required>
+              <input type="number" id="weightage" name="weightage" class="form-control weightage_number" placeholder="00 %" value="" required min="1" max="100" maxlength="3">
             </div>
           </div>
         </div>
@@ -252,7 +256,7 @@
           <div class="col-md-4 mb-3">
             <div class="form-group">
               <label for="weightage" class="form-label">Weightage of total grade <span class="text-danger">*</span></label>
-              <input type="number" id="weightage" name="q_weightage" class="form-control weightage_number" placeholder="00 %" value="" required>
+              <input type="number" id="weightage" name="q_weightage" class="form-control weightage_number" placeholder="00 %" value="" required min="1" max="100" maxlength="3">
             </div>
           </div>
         </div>
@@ -273,7 +277,7 @@
           <div class="col-md-4 mb-3">
             <div class="form-group">
               <label for="weightage" class="form-label">Weightage of total grade <span class="text-danger">*</span></label>
-              <input type="number" id="weightage" name="a_weightage" class="form-control weightage_number" placeholder="00 %" value="" required>
+              <input type="number" id="weightage" name="a_weightage" class="form-control weightage_number" placeholder="00 %" value="" required min="1" max="100" maxlength="3">
             </div>
           </div>
         </div>
