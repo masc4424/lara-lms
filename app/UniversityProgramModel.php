@@ -50,7 +50,17 @@ class UniversityProgramModel extends Model
     public static function getStudentPrograms()
     {
         return Course::join('adm_tran_course_student as cs','cs.course_id','courses.id')
-        ->join('adm_mst_university_program as p','p.university_program_id','courses.university_program_id')
+        ->join('adm_mst_university_program_course as pc','pc.mst_courses_id','courses.mst_courses_id')
+        ->join('adm_mst_university_program_course_semester as upcs', 'upcs.university_program_course_id', '=', 'pc.university_program_course_id')
+
+        ->join('adm_mst_university_program as p','p.university_program_id','pc.university_program_id')
+        ->join('adm_tran_program_student as ps', function($join) {
+            $join->on('ps.user_id', '=', 'cs.user_id')
+                 ->on('p.university_program_id', '=', 'ps.university_program_id')
+                 ->on('courses.term_id', '=', 'ps.term_id')
+                 ->on('upcs.program_id','ps.program_id')
+                 ->where('ps.user_id', '=', Auth::User()->id);
+        })
         ->join('users as u','cs.user_id','u.id')
         ->select(['p.university_program_id', 'p.name'])
         ->where('courses.client_id', '=' , Auth::User()->client_id)

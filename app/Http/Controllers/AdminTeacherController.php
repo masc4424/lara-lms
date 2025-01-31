@@ -106,6 +106,10 @@ class AdminTeacherController extends Controller
                     {
                       $users =$users->where('users.full_name','like','%'.$request->full_name.'%');
                     }
+                    if($request->employee_id)
+                    {
+                      $users =$users->where('users.employee_id','like','%'.$request->employee_id.'%');
+                    }
                     if($request->role)
                     {
                     $users =$users->where('r.id',$request->role);
