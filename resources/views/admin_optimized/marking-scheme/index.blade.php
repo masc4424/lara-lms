@@ -57,11 +57,13 @@
       <div class="col-md-2">
         
       </div>
-      <div class="create-button2">
-        <a href="{{route('grading-certificate.marking-scheme.create')}}" class="btn btn-primary waves-effect waves-light" data-action="{{route('grading-certificate.marking-scheme.create')}}" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.MarkingScheme') }}">
-          <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.create") }}
-        </a>
-      </div>
+      @if(permissionCheck(['marking_scheme_create','All Permission']))
+        <div class="create-button2">
+          <a href="{{route('grading-certificate.marking-scheme.create')}}" class="btn btn-primary waves-effect waves-light" data-action="{{route('grading-certificate.marking-scheme.create')}}" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.MarkingScheme') }}">
+            <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.create") }}
+          </a>
+        </div>
+      @endif
     </div>
   </div>
 
@@ -82,19 +84,29 @@ if($marking_scheme->total_weightage == "100.00"){
         <div class="d-flex justify-content-between">
           <span class="badge btn {{$class}} mb-2">{{$marking_scheme->total_weightage}}% allotted</span>
           <div class="d-flex justify-content-end gap-2">
-            <a href="{{route('grading-certificate.marking-scheme.create', $marking_scheme->gc_marking_scheme_header_id) }}" class="text-muted"><i class="ti ti-pencil"></i></a>
-            <a href="javascript:void(0);" class="text-muted form-open" data-action="{{route('grading-certificate.marking-scheme.delete_scheme')}}"><i class="ti ti-trash"></i></a>
+            @if(permissionCheck(['marking_scheme_edit','All Permission']))
+              <a href="{{route('grading-certificate.marking-scheme.create', $marking_scheme->gc_marking_scheme_header_id) }}" class="text-muted"><i class="ti ti-pencil"></i></a>
+            @endif
+            @if(permissionCheck(['marking_scheme_delete','All Permission']))
+              <a href="javascript:void(0);" class="text-muted form-open" data-action="{{route('grading-certificate.marking-scheme.delete_scheme')}}"><i class="ti ti-trash"></i></a>
+            @endif
           </div>
         </div>
         <h6 class="card-title">{{$marking_scheme->name}}</h6>
         <a href="#" class="text-muted mb-1"> <i class="ti ti-book mb-1"></i> {{$marking_scheme->total_course}}</a>
         <div class="mt-3">
-        @if($marking_scheme->total_weightage < 100)
-          <a href="{{route('grading-certificate.marking-scheme.create', $marking_scheme->gc_marking_scheme_header_id)}}" class="btn btn-primary btn-sm w-100">Go to Scheme <i class="ti ti-chevron-right me-1"></i></a>
-        @else
-          <a href="{{route('grading-certificate.marking-scheme.course_apply', $marking_scheme->gc_marking_scheme_header_id)}}" class="btn btn-label-primary btn-sm w-100">Apply To Course <i class="ti ti-chevron-right me-1"></i></a>
+          @if($marking_scheme->total_weightage < 100)
+            @if(permissionCheck(['marking_scheme_view','All Permission']))
+
+              <a href="{{route('grading-certificate.marking-scheme.create', $marking_scheme->gc_marking_scheme_header_id)}}" class="btn btn-primary btn-sm w-100">Go to Scheme <i class="ti ti-chevron-right me-1"></i></a>
+            @endif
+          @else
+            @if(permissionCheck(['marking_scheme_apply_to_course','All Permission']))
+
+              <a href="{{route('grading-certificate.marking-scheme.course_apply', $marking_scheme->gc_marking_scheme_header_id)}}" class="btn btn-label-primary btn-sm w-100">Apply To Course <i class="ti ti-chevron-right me-1"></i></a>
+            @endif
+          @endif
         </div>
-        @endif
       </div>      
     </div>
   </div>
@@ -106,9 +118,11 @@ if($marking_scheme->total_weightage == "100.00"){
     <div class="card-body text-center d-flex flex-column align-items-center justify-content-center vh-50">
       <h5>No Marking schemes found.</h5>
       <img src="{{ asset('images/default/marking_scheme.png') }}" alt="No exam series assigned" class="img-fluid w-20 mb-4">
-      <a href="{{route('grading-certificate.marking-scheme.create')}}" class="btn btn-primary waves-effect waves-light" data-action="{{route('grading-certificate.marking-scheme.create')}}">
-        <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.create") }}
-      </a>
+      @if(permissionCheck(['marking_scheme_create','All Permission']))
+        <a href="{{route('grading-certificate.marking-scheme.create')}}" class="btn btn-primary waves-effect waves-light" data-action="{{route('grading-certificate.marking-scheme.create')}}">
+          <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.create") }}
+        </a>
+      @endif
     </div>
   </div>
 

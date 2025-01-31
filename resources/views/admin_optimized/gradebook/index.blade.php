@@ -130,22 +130,27 @@
         @endforeach
 
         <div class="ms-auto d-flex align-items-center gap-3 bg-white rounded-3">
-          <label class="me-lg-n2 my-1 px-1 switch switch-primary switch-sm">
-              <input type="checkbox" class="switch-input" id="gd_is_percentage" data-url="{{route('grading-certificate.gradebook.index')}}" {{ isset($percent) && $percent == "yes" ? 'checked' : '' }}>
-              <span class="switch-toggle-slider">
-              <span class="switch-on"></span>
-              <span class="switch-off"></span>
-            </span>
-            <span class="switch-label"></span>
-          </label>
-          <p class="m-0 me-2">Show Percentage</p> |                
-          <a class="side_modal_open text-primary" 
-          @if(isset($msh_details->gc_marking_scheme_header_id) && !empty($msh_details->gc_marking_scheme_header_id))
-          data-action="{{ route('grading-certificate.gradebook.scheme-details-info', ['header_id' => $msh_details->gc_marking_scheme_header_id, 'course_id' => $course_id]) }}"
+          @if(permissionCheck(['gradebook_show_percentage','All Permission']))             
+            <label class="me-lg-n2 my-1 px-1 switch switch-primary switch-sm">
+                <input type="checkbox" class="switch-input" id="gd_is_percentage" data-url="{{route('grading-certificate.gradebook.index')}}" {{ isset($percent) && $percent == "yes" ? 'checked' : '' }}>
+                <span class="switch-toggle-slider">
+                <span class="switch-on"></span>
+                <span class="switch-off"></span>
+              </span>
+              <span class="switch-label"></span>
+            </label>
+            <p class="m-0 me-2">Show Percentage</p> 
           @endif
+          |   
+          @if(permissionCheck(['gradebook_scheme','All Permission']))             
+          <a class="side_modal_open text-primary" 
+            @if(isset($msh_details->gc_marking_scheme_header_id) && !empty($msh_details->gc_marking_scheme_header_id))
+            data-action="{{ route('grading-certificate.gradebook.scheme-details-info', ['header_id' => $msh_details->gc_marking_scheme_header_id, 'course_id' => $course_id]) }}"
+            @endif
           >
             <i class="ti ti-scale"></i> Schemes<i class="ti ti-chevron-right cursor-pointer"></i>
           </a>   
+          @endif
         </div>
 
       </div>
@@ -155,13 +160,15 @@
         <div class="dt-action-buttons text-end m-3">
           <div class="dt-buttons btn-group flex-wrap">
             <div class="btn-group">
-              <button class="btn buttons-collection dropdown-toggle btn-primary" tabindex="0" aria-controls="studentTable" type="button" aria-haspopup="dialog" aria-expanded="false">
-                <span>
-                  <i class="ti ti-file-export me-sm-1"></i>
-                  <span class="d-none d-sm-inline-block">Export</span>
-                </span>
-                <span class="dt-down-arrow"></span>
-              </button>
+              @if(permissionCheck(['gradebook_export','All Permission']))             
+                <button class="btn buttons-collection dropdown-toggle btn-primary" tabindex="0" aria-controls="studentTable" type="button" aria-haspopup="dialog" aria-expanded="false">
+                  <span>
+                    <i class="ti ti-file-export me-sm-1"></i>
+                    <span class="d-none d-sm-inline-block">Export</span>
+                  </span>
+                  <span class="dt-down-arrow"></span>
+                </button>
+              @endif
             </div>
           </div>
         </div>

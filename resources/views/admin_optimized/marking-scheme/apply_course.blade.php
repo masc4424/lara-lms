@@ -167,6 +167,7 @@
                 Assigned courses ({{$assignedcoursescount}})  
               </button>
             </li>
+            @if(permissionCheck(['marking_scheme_assign_course','All Permission']))
             <li class="nav-item">
               <button
                 type="button"
@@ -180,6 +181,7 @@
                 Select New Courses
               </button>
             </li>
+            @endif
             <li class="nav-item"></li>
             <li class="nav-item"></li>
             <li class="nav-item"></li>
@@ -197,12 +199,14 @@
                 <div class="col">
                   <form id="delete-courses-form" method="POST" action="{{ route('grading-certificate.marking-scheme.course_delete', $mch_id) }}" data-title="Remove Marking Scheme from Course">
                       @csrf
-                      <div class="d-flex mt-2 mb-2">
-                          <button type="submit" class="btn btn-label-danger waves-effect waves-light float-end action-button" id="remove_coursebtn" disabled>
-                              <i class="ti ti-trash"></i>
-                              {{ __("adminstaticword.remove") }}
-                          </button>
-                      </div>
+                      @if(permissionCheck(['marking_scheme_remove_course','All Permission']))
+                        <div class="d-flex mt-2 mb-2">
+                            <button type="submit" class="btn btn-label-danger waves-effect waves-light float-end action-button" id="remove_coursebtn" disabled>
+                                <i class="ti ti-trash"></i>
+                                {{ __("adminstaticword.remove") }}
+                            </button>
+                        </div>
+                      @endif
                       <div class="mt-3">
                           <div class="card-datatable table-responsive border">
                               <table class="datatables-ajax-1 table">
