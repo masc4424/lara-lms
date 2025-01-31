@@ -842,3 +842,29 @@ $(document).on('click','.not-submitted-section',function() {
     })
   }
 });
+
+
+$(document).on('click','#questionReview',function() {
+  var exam_id = $(this).data('exam-id'),
+      student_id = $(this).data('student_id');
+  $.ajax({
+    url: APP_URL+'/student/exam_review/' + exam_id + '/' + student_id,
+    headers: {'X-CSRF-Token': $('meta[name="csrf-token"]').attr('content')},
+    type: 'POST',
+    dataType: 'JSON',
+    beforeSend:function(){ 
+        $('.modal[data-id="ReviewSection"] .modal-title').html('Examination Review');
+       // $('.modal[data-id="ReviewSection"] .modal-body').html(modal_ajax_loader);
+        $('.modal[data-id="ReviewSection"]').modal('show');
+      },
+    success: function (data) {
+      if(data.error) {
+          toastr.error(data.error);
+          $('.modal[data-id="ReviewSection"]').modal('hide');
+        } else {
+          $('.modal[data-id="ReviewSection"] .modal-body').html(data.html);
+          $('.modal[data-id="ReviewSection"]').modal('show');
+        }
+    }
+  });
+});
