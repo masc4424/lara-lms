@@ -559,23 +559,25 @@ class CertificatesController extends Controller
 
   public function generate_program_certificate(Request $request)
   {
-    $validated = $request->validate([
-      'students' => 'required', 
-    ]);
-
-    $students = $request->input('students');
-
-    foreach ($students as $program_student_id) {
-      DB::table('adm_mst_ind_student_certification')->insert([
-        'program_student_id' => $program_student_id,
-        'client_id' => Auth::user()->client_id,
-        'created_by' => Auth::user()->id,
-        'is_publish' => 'y',
+    if($request->isMethod('post')) {
+      $validated = $request->validate([
+        'students' => 'required', 
       ]);
+
+      $students = $request->input('students');
+
+      foreach ($students as $program_student_id) {
+        DB::table('adm_mst_ind_student_certification')->insert([
+          'program_student_id' => $program_student_id,
+          'client_id' => Auth::user()->client_id,
+          'created_by' => Auth::user()->id,
+          'is_publish' => 'y',
+        ]);
+      }
+      return response()->json(['success' => 'Certificates generated successfully !']);
+    } else {
+      $formHtml = view(theme_admin . '.certificates.program.form')->render();
+      return response()->json(['html' => $formHtml,'action' => route('grading-certificate.certificates.program_certificate.generate_program_certificate')]);
     }
-
-    $formHtml = view(theme_admin . '.certificates.program.form')->render();
-
-    return response()->json(['html' => $formHtml,'action' => route('grading-certificate.certificates.program_certificate.generate_program_certificate'),'view_students_route' => route('grading-certificate.certificates.program_certificate.view_students'),]);
   }
 }

@@ -92,7 +92,7 @@
         </div>
       </div>
     </form>
-    @if(request()->has('program_id'))
+    <div class="list mt-3" style="display: none;">
       <div class="row mb-3">
         <div class="col-12">    
           <div class="d-flex mt-3 align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-2">
@@ -131,7 +131,7 @@
           </table>
         </div>
       </div>
-    @endif
+    </div>
   </div>
 </div>
 @endsection
@@ -143,55 +143,66 @@
   <script src='{{asset(theme."assets/vendor/libs/toastr/toastr.min.js")}}'></script>
 @endsection
 @section('scripts')
-  <!-- <script>
-      document.addEventListener("DOMContentLoaded", function () {
-          const termSelect = document.getElementById("term_id");
-          const programSelect = document.getElementById("university_program_id");
-          const accordionHeaderText = document.getElementById("accordionHeaderText");
-          const accordionCollapse = document.getElementById("accordionTwo");
-
-          function updateAccordionHeader() {
-              if (!accordionCollapse.classList.contains("show")) {
-                  const termText = termSelect.options[termSelect.selectedIndex]?.text || "Select a Term";
-                  const programText = programSelect.options[programSelect.selectedIndex]?.text || "Select a Program";
-
-                  accordionHeaderText.innerHTML = `${termText} &bull; ${programText} &bull; <a class="btn btn-label-success btn-sm h-100 mt-xxl-n1 waves-effect text-success side_modal_open" aria-controls="offcanvasEnd" data-action="{{ route('grading-certificate.certificates.scheme-details-info')}}">10 Point<i class="ti ti-chevron-right"></i></a>`;
-              }
-          }
-
-          termSelect.addEventListener("change", updateAccordionHeader);
-          programSelect.addEventListener("change", updateAccordionHeader);
-
-          accordionCollapse.addEventListener("hidden.bs.collapse", updateAccordionHeader);
-
-          accordionCollapse.addEventListener("shown.bs.collapse", function () {
-              accordionHeaderText.innerHTML = "Select the following to get the list of programs";
-          });
-
-          const getStudentsButton = document.getElementById("get_students");
-          const sectionDropdown = document.getElementById("sectionDropdown");
-          const dataTableCard = document.getElementById("dataTableCard");
-          const sectionSelect = document.getElementById("section");
-          const selectedSectionDropdown = document.getElementById("selectedSection");
-
-          getStudentsButton.addEventListener("click", function (e) {
-              e.preventDefault();
-
-              const bootstrapCollapse = new bootstrap.Collapse(accordionCollapse, {
-                  toggle: false
-              });
-              bootstrapCollapse.hide();
-
-              updateAccordionHeader();
-
-              sectionDropdown.classList.remove("d-none");
-
-              selectedSectionDropdown.value = sectionSelect.value;
-
-              dataTableCard.classList.remove("d-none");
-          });
-      });
-  </script> -->
-
   <script src='{{asset(theme."assets/page/certificate_index.js?v=".RELEASE_VERSION)}}'></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      const getStudentsBtn = document.getElementById('get_students');
+      const accordionBody = document.getElementById('accordionTwo');
+      const accordionHeaderText = document.getElementById('accordionHeaderText');
+      const accordion = new bootstrap.Collapse(accordionBody, { toggle: false });
+
+      getStudentsBtn.addEventListener('click', function(e) {
+        e.preventDefault();
+        
+        const termSelect = document.getElementById('term_id');
+        const termId = termSelect.value;
+        const termText = termSelect.options[termSelect.selectedIndex].text;
+
+        const universityProgramSelect = document.getElementById('university_program_id');
+        const universityProgramId = universityProgramSelect.value;
+        const universityProgramText = universityProgramSelect.options[universityProgramSelect.selectedIndex].text;
+
+        const programSelect = document.getElementById('program_id');
+        const programIds = Array.from(programSelect.selectedOptions).map(option => option.value);
+        const programTexts = Array.from(programSelect.selectedOptions).map(option => option.text).join(' &bull; ');
+
+        // Validate form
+        if (!termId || !universityProgramId || programIds.length === 0) {
+          toastr.error('Please fill in all required fields');
+          return;
+        }
+
+        accordionHeaderText.innerHTML = `${termText} &bull; ${universityProgramText} &bull; ${programTexts} &bull; <a class="btn btn-label-success btn-sm h-100 mt-xxl-n1 waves-effect text-success side_modal_open" aria-controls="offcanvasEnd" data-action="{{ route('grading-certificate.certificates.scheme-details-info')}}">10 Point<i class="ti ti-chevron-right"></i></a>`;
+        accordion.hide();
+        
+        // Prepare data for AJAX
+        const formData = new FormData();
+        formData.append('term_id', termId);
+        formData.append('university_program_id', universityProgramId);
+        programIds.forEach(id => formData.append('program_id[]', id));
+
+        const table = $('.datatables-ajax').DataTable();
+        
+        // Update the AJAX URL with new parameters
+        const baseUrl = $('.card-datatable').data('ajax-url');
+        const queryParams = new URLSearchParams(formData).toString();
+        const newAjaxUrl = `${baseUrl}?${queryParams}`;
+        
+        // Update DataTable's AJAX URL and reload
+        table.ajax.url(newAjaxUrl).load();
+
+        document.querySelector('.row.mb-3')?.style.setProperty('display', 'block');
+        document.querySelector('.text-danger')?.style.setProperty('display', 'flex');
+        document.querySelector('.list.mt-3')?.style.setProperty('display', 'block');
+      });
+
+      document.querySelector('.accordion-button').addEventListener('click', function() {
+        if (accordionBody.classList.contains('show')) {
+          accordion.hide();
+        } else {
+          accordion.show();
+        }
+      });
+    });
+  </script>
 @endsection

@@ -36,7 +36,6 @@ $(function () {
         },
       ],
       order: [],
-      
     };
     loadDT(dt_ajax_table, config);
   }
@@ -45,25 +44,12 @@ $(function () {
 $(document).on('click', '.form-open', function() {
   var title = $(this).data('title'),
       ajaxFormUrl = $(this).data('action');
-      var selectedIds = [];
-
-    $('input[name="ind_student_certification_id[]"]:checked').each(function() {
-      selectedIds.push($(this).val());
-    });
-
-    if (selectedIds.length === 0) {
-      alert('Please select at least one student.');
-      return;
-    }
   $.ajax({
     headers: {
     'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
     },
     type:"get",
     url: ajaxFormUrl,
-    data: {
-      students: selectedIds
-    },
     dataType : "json",
     beforeSend:function(){ 
       $('.modal[data-id="commonModal"] .modal-title').html(title);
@@ -83,15 +69,47 @@ $(document).on('click', '.form-open', function() {
             <button type="button" class="btn btn-label-primary" data-bs-dismiss="modal">Cancel</button>
             <button type="submit" class="btn btn-primary">Generate for qualified students</button>
         `);
-        $('.modal[data-id="commonModal"]').modal('show');
+        $('.modal[data-id="commonModal"]').modal('show');   
       }
-
     },
     error: function(XMLHttpRequest, textStatus, errorThrown) {
       toastr.error("Something went wrong! Please try again");
     }
   });   
 })
+
+$(document).on('submit', '.modal[data-id="commonModal"] form', function(e) {
+  e.preventDefault();
+  var form = $(this);
+  var url = form.attr('action');
+  var selectedIds = [];
+  
+  $('input[name="ind_student_certification_id[]"]:checked').each(function() {
+    selectedIds.push($(this).val());
+  });
+
+  $.ajax({
+    headers: {
+      'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+    },
+    type: "POST",
+    url: url,
+    data: {
+      students: selectedIds
+    },
+    dataType: "json",
+    success: function(response) {
+      if(response.success) {
+        toastr.success(response.success);
+        $('.modal[data-id="commonModal"]').modal('hide');
+        $('.datatables-ajax').DataTable().ajax.reload();
+      }
+    },
+    error: function(XMLHttpRequest, textStatus, errorThrown) {
+      toastr.error("Something went wrong! Please try again");
+    }
+  });
+});
 
 $(document).on('click', '.side_modal_open', function() {
   //var title = $(this).data('title'),
