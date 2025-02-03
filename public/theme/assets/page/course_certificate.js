@@ -1,5 +1,7 @@
 'use strict';
 
+loadSelect2();
+
 $(function () {
   var dt_ajax_table = '.datatables-ajax';
   if ($(dt_ajax_table).length > 0) {
@@ -11,8 +13,8 @@ $(function () {
         searchPlaceholder: "Search " + page.toLowerCase() + " here",
       },
       columns: [
-        {data: 'id', width: '1%'},
-        {data: 'name_with_avatar', name: 'name', width: '15%'},
+        {data: 'course_student_id', width: '5%'},
+        {data: 'full_name', name: 'full_name', width: '25%'},
         {data: 'score', name: 'score', width: '10%'},
         {data: 'grade', name: 'grade', width: '10%'},
       ],
@@ -23,7 +25,7 @@ $(function () {
           searchable: false,
           orderable: false,
           render: function (data, type, full, meta) {
-            return '<input type="checkbox" class="dt-checkboxes form-check-input" name="id[]" data-tab="#navs-justified-profile" value="'+data+'">';
+            return '<input type="checkbox" class="dt-checkboxes form-check-input" name="ind_student_certification_id[]" data-tab="#navs-justified-profile" value="'+data+'">';
           },
           checkboxes: {
             selectRow: false,
@@ -35,7 +37,6 @@ $(function () {
       
     };
     loadDT(dt_ajax_table, config);
-    loadSelect2()
   }
 });
 
@@ -67,7 +68,7 @@ $(document).on('click', '.form-open', function() {
         $('.modal[data-id="commonModal"]').modal('hide');
       } else {
         $('.modal[data-id="commonModal"] form').attr('action',data.action)
-        $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled',false);
+       // $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled',false);
         $('.modal[data-id="commonModal"] .modal-body').html(data.html);
         $('.modal[data-id="commonModal"] .modal-footer').html(`
             <button type="button" class="btn btn-label-primary" data-bs-dismiss="modal">Cancel</button>
@@ -82,6 +83,39 @@ $(document).on('click', '.form-open', function() {
     }
   });   
 })
+
+$(document).on('submit', '.modal[data-id="commonModal"] form', function(e) {
+  e.preventDefault();
+  var form = $(this);
+  var url = form.attr('action');
+  var selectedIds = [];
+  
+  $('input[name="ind_student_certification_id[]"]:checked').each(function() {
+    selectedIds.push($(this).val());
+  });
+
+  $.ajax({
+    headers: {
+      'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+    },
+    type: "POST",
+    url: url,
+    data: {
+      students: selectedIds
+    },
+    dataType: "json",
+    success: function(response) {
+      if(response.success) {
+        toastr.success(response.success);
+        $('.modal[data-id="commonModal"]').modal('hide');
+        $('.datatables-ajax').DataTable().ajax.reload();
+      }
+    },
+    error: function(XMLHttpRequest, textStatus, errorThrown) {
+      toastr.error("Something went wrong! Please try again");
+    }
+  });
+});
 
  // Side Modal //
  $(document).on('click', '.side_modal_open', function() {

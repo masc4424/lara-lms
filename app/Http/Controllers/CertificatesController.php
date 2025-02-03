@@ -55,65 +55,58 @@ class CertificatesController extends Controller
 
   public function course_certificate(Request $request)
   { 
-    if ($request->ajax()) {
-        $data = [
-            [
-                'id' => 1,
-                'name' => 'Guy Hawkins',
-                'avatar' => asset('images/default/user.png'),
-                'roll' => '29384',
-                'score' => '92%',
-                'grade' => 'D'
-            ],
-            [
-                'id' => 2,
-                'name' => 'Eleanor Pena',
-                'avatar' => asset('images/default/user.png'),
-                'roll' => '29384',
-                'score' => '92%',
-                'grade' => 'A+'
-            ],
-            [
-                'id' => 3,
-                'name' => 'Robert Fox',
-                'avatar' => asset('images/default/user.png'),
-                'roll' => '29384',
-                'score' => '92%',
-                'grade' => 'C'
-            ],
-            [
-                'id' => 4,
-                'name' => 'Kathryn Murphy',
-                'avatar' => asset('images/default/user.png'),
-                'roll' => '29384',
-                'score' => '92%',
-                'grade' => 'B'
-            ],
-            [
-                'id' => 5,
-                'name' => 'Cameron Williamson',
-                'avatar' => asset('images/default/user.png'),
-                'roll' => '29384',
-                'score' => '92%',
-                'grade' => 'A+'
-            ]
-        ];
+    $this->data['segment'] = request()->segment(3);
+    $client_id = Auth::user()->client_id;
+    $user_id = Auth::user()->id;
+    $course_id = $request->input('course_id');
+    $this->data['lest_term_id'] = Terms::where('client_id', $client_id)->where('is_active', 'y')->orderBy('ordering_key', 'DESC')->first()->term_id ?? -1;
+    $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::user()->last_login_auth_struct);
 
-        return Datatables::of($data)
-            ->addIndexColumn()
-            ->addColumn('name_with_avatar', function($row){
-              return '<div class="d-flex align-items-center">
-                      <img src="'.$row['avatar'].'" class="rounded-circle me-3" width="32" height="32">
-                      <div>
-                        <div>'.$row['name'].'</div>
-                        <small class="text-muted">'.$row['roll'].'</small>
-                      </div>
-                      </div>';
-            })
-            ->rawColumns(['name_with_avatar'])
-            ->make(true);
-    }
+    $this->data['scheme'] = 0;
     $this->data['terms'] = Terms::getActiveCourseRelatedTerms();
+    $this->data['courses'] = Course::getClientCourse();
+
+    $this->data['students'] = DB::table('adm_tran_course_student as ats')
+    ->leftJoin('adm_mst_ind_student_certification as ams', 'ats.course_student_id', '=', 'ams.course_user_id')
+    ->leftJoin('users as u', 'ats.user_id', '=', 'u.id')
+    ->where('ats.course_id', $course_id)
+    ->whereNull('ams.course_user_id')
+    ->select('ats.course_student_id', 'ats.course_id', 'ats.user_id', 'ats.client_id', 'u.full_name', 'ams.ind_student_certification_id', 'u.identification_number')
+    ->get();
+
+    if ($request->ajax()) {
+      return DataTables::of($this->data['students'])
+        ->addIndexColumn()
+        ->addColumn('full_name', function($row) {
+          $students = explode(',', $row->full_name);
+          $shortname = !empty($students[1])? strtoupper(substr($students[1], 0, 1)): strtoupper(substr($row->full_name, 0, 1)); 
+          $image_path = default_user_profile_image($shortname, "rounded-circle");
+          
+          if (!empty($student[2]) && ImageHelper::file_exists_check('profile_img/'.$student[2])) {
+            $image_path = '<img src="'.AWS_PATH_SHOW.'/profile_img/'.$student[2].'" alt="Avatar" class="rounded-circle">';
+          } else {
+            $image_path = '<span class="avatar-initial rounded-circle">'.$shortname.'</span>';
+          }
+          
+          return '<div class="d-flex align-items-center gap-2">
+                    <div class="avatar me-2">'.$image_path.'</div>
+                    <div class="d-flex flex-column">
+                      <a href="'.route('student.course_details', $row->user_id).'" class="fw-semibold text-decoration-none">'.$row->full_name.'</a>
+                      <small class="text-muted">'.$row->identification_number.'</small>
+                    </div>
+                  </div>';
+          })
+      
+        ->addColumn('score', function($row){
+          return '92%';
+        })
+        ->addColumn('grade', function($row){
+          return 'A+';
+        })
+        
+        ->rawColumns(['full_name'])
+        ->make(true);
+    }
     return view(theme_admin . '.certificates.course.generate_certificate', $this->data);
   }
 
@@ -126,8 +119,26 @@ class CertificatesController extends Controller
 
   public function generate_certificate(Request $request)
   {
+    if($request->isMethod('post')) {
+      $validated = $request->validate([
+        'students' => 'required', 
+      ]);
+
+      $students = $request->input('students');
+
+      foreach ($students as $course_user_id) {
+        DB::table('adm_mst_ind_student_certification')->insert([
+          'course_user_id' => $course_user_id,
+          'client_id' => Auth::user()->client_id,
+          'created_by' => Auth::user()->id,
+          'is_publish' => 'y',
+        ]);
+      }
+      return response()->json(['success' => 'Certificates generated successfully !']);
+    } else{
       $formHtml = view(theme_admin.'.certificates.course.form')->render();
       return \Response::json(['html'=>$formHtml, 'action'=>route('grading-certificate.certificates.course_certificate.generate_certificate')]);
+    }
   }
 
   public function view_students(Request $request)
