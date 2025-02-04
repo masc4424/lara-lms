@@ -524,20 +524,7 @@ class CourseController extends Controller
 
                 'created_by'=>Auth::User()->id,
 
-                'have_theory_marks' => $course_mst_info->have_theory_marks,
-
-                'theory_marks'=> $course_mst_info->theory_marks,
-
-                'have_practical_marks'=> $course_mst_info->have_practical_marks,
-
-                'practical_marks'=> $course_mst_info->practical_marks,
-
-                'have_viva_marks'=> $course_mst_info->have_viva_marks,
-
-                'viva_marks' => $course_mst_info->viva_marks,
-
-                'have_internal_marks' =>$course_mst_info->have_internal_marks,
-                'internal_marks'=>$course_mst_info->internal_marks,
+                'is_student_assign_semester_split' => $course_mst_info->is_student_assign_semester_split,
 
                 'course_type_id' =>$course_mst_info->course_type_id,
 
@@ -901,15 +888,7 @@ class CourseController extends Controller
               $input['featured'] = 0;
             }
            
-            $input['have_theory_marks'] = (!empty($request->input('have_theory_marks')) && $request->input('have_theory_marks')=='on') ?'y':'n';
-            $input['have_practical_marks'] = (!empty($request->input('have_practical_marks')) && $request->input('have_practical_marks')=='on') ?'y':'n';
-            $input['have_viva_marks'] = (!empty($request->input('have_viva_marks')) && $request->input('have_viva_marks')=='on') ?'y':'n';
-            $input['have_internal_marks'] = (!empty($request->input('have_internal_marks')) && $request->input('have_internal_marks')=='on') ?'y':'n';
-
-            $input['theory_marks'] = (!empty($request->input('have_theory_marks')) && $request->input('have_theory_marks')=='on')?$request->input('theory_marks'):null;
-            $input['practical_marks'] = (!empty($request->input('have_practical_marks')) && $request->input('have_practical_marks')=='on')?$request->input('practical_marks'):null;
-            $input['viva_marks'] = (!empty($request->input('have_viva_marks')) && $request->input('have_viva_marks')=='on')?$request->input('viva_marks'):null;
-            $input['internal_marks'] = (!empty($request->input('have_internal_marks')) && $request->input('have_internal_marks')=='on')?$request->input('internal_marks'):null;
+            $input['is_student_assign_semester_split'] = (!empty($request->input('is_student_assign_semester_split')) && $request->input('is_student_assign_semester_split')=='on') ?'y':'n';
 
             $input['course_type_id'] = $request->input('course_type_id');
 
