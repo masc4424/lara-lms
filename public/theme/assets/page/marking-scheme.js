@@ -346,7 +346,7 @@ document.addEventListener("DOMContentLoaded", function () {
       <div class="card mb-3" id="examCard">
         <div class="card-body">
           <div class="align-items-center d-flex justify-content-between">
-            <button class="btn btn-label-info waves-effect waves-light mb-2 m-1">Exams</button>
+            <span class="badge bg-info mb-2 m-1">Exams</span>
             <i class="fa fa-circle-xmark fs-2 mb-1 text-lighter cursor-pointer delete-card"></i>
           </div>
           <div class="d-flex text-muted">
@@ -378,7 +378,7 @@ document.addEventListener("DOMContentLoaded", function () {
       <div class="card mb-3" id="quizCard">
         <div class="card-body">
           <div class="align-items-center d-flex justify-content-between">
-            <button class="btn btn-label-info waves-effect waves-light mb-2 m-1">Quizzes</button>
+            <span class="badge bg-info mb-2 m-1">Quizzes</span>
             <i class="fa fa-circle-xmark fs-2 mb-1 text-lighter cursor-pointer delete-card"></i>
           </div>
           <div class="d-flex text-muted">
@@ -399,7 +399,7 @@ document.addEventListener("DOMContentLoaded", function () {
       <div class="card mb-3" id="assignmentCard">
         <div class="card-body">
           <div class="align-items-center d-flex justify-content-between">
-            <button class="btn btn-label-info waves-effect waves-light mb-2 m-1">Assignments</button>
+            <span class="badge bg-info mb-2 m-1">Assignments</span>
             <i class="fa fa-circle-xmark fs-2 mb-1 text-lighter cursor-pointer delete-card"></i>
           </div>
           <div class="d-flex text-muted">
@@ -420,7 +420,7 @@ document.addEventListener("DOMContentLoaded", function () {
       <div class="card mb-3" id="customCard">
         <div class="card-body">
           <div class="align-items-center d-flex justify-content-between">
-            <button class="btn btn-label-info waves-effect waves-light mb-2 m-1">Custom</button>
+            <span class="badge bg-info mb-2 m-1">Custom</span>
             <i class="fa fa-circle-xmark fs-2 mb-1 text-lighter cursor-pointer delete-card"></i>
           </div>
           <div class="d-flex text-muted">

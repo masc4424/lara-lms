@@ -316,7 +316,10 @@ $(function () {
     });   
   })
 
-
+  $('#reset').on('click', function(e){
+    $('#university_program_id').val(null).trigger('change');
+    $('#program_id').val(null).trigger('change');
+  });
 
 
 });
