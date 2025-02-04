@@ -475,7 +475,7 @@ class CertificatesController extends Controller
     $this->data['segment'] = request()->segment(3);
     $client_id = Auth::user()->client_id;
     $user_id = Auth::user()->id;
-    $university_program_id = $request->input('university_program_id');
+    $structId = $request->input('structId');
     $program_id = $request->input('program_id');
 
     $this->data['lest_term_id'] = Terms::where('client_id', $client_id)->where('is_active', 'y')->orderBy('ordering_key', 'DESC')->first()->term_id ?? -1;
@@ -483,15 +483,9 @@ class CertificatesController extends Controller
     $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::user()->last_login_auth_struct);
 
     $this->data['scheme'] = 0;
-    $this->data['university_programs'] = UniversityProgramModel::getClientProgram($parentChildAccount);
-    $this->data['programs'] = ProgramModel::where('client_id', $client_id)->where('is_active', 'y')->get(['program_id', 'name']);
     $this->data['terms'] = Terms::getActiveCourseRelatedTerms();
-    $this->data['courses'] = Course::getClientCourse();
     $this->data['accounts'] = AcademicStructModel::get_structures($client_id);
 
-    $this->data['departments'] = array_filter($this->data['accounts'], function ($item) {
-      return isset($item->academic_type_id) && $item->academic_type_id == '2';
-    });
     $this->data['centres'] = array_filter($this->data['accounts'], function ($item) {
       return isset($item->academic_type_id) && $item->academic_type_id == '1';
     });
@@ -499,7 +493,7 @@ class CertificatesController extends Controller
     $this->data['students'] = DB::table('adm_tran_program_student as ats')
     ->leftJoin('adm_mst_ind_student_certification as ams', 'ats.program_student_id', '=', 'ams.program_student_id')
     ->leftJoin('users as u', 'ats.user_id', '=', 'u.id')
-    ->where('ats.university_program_id', $university_program_id)
+    ->where('ats.university_program_id', $structId)
     ->where('ats.program_id', $program_id)
     ->whereNull('ams.program_student_id')
     ->select('ats.program_student_id', 'ats.university_program_id', 'ats.program_id', 'ats.user_id', 'ats.client_id', 'u.full_name', 'ams.ind_student_certification_id', 'u.identification_number')
@@ -580,4 +574,92 @@ class CertificatesController extends Controller
       return response()->json(['html' => $formHtml,'action' => route('grading-certificate.certificates.program_certificate.generate_program_certificate')]);
     }
   }
+
+  public function getDepartmentbycentre(Request $request)
+  {
+    $centre_id = $request->input('centre_id');
+
+    $department = DB::table('adm_tran_academic_struct as as')
+      ->where('as.parent_academic_struct_id', $centre_id)
+      ->where('as.client_id', Auth::user()->client_id)
+      ->pluck('as.name', 'as.academic_struct_id');
+
+    return response()->json($department);
+  }
+
+  public function getUniversityprogramBydept(Request $request)
+  {
+    $academic_struct_id = $request->input('structId');
+
+    $childAcademicStruct = DB::table('adm_tran_academic_struct')
+        ->where('academic_struct_id', $academic_struct_id)
+        ->where('client_id', Auth::user()->client_id)
+        ->pluck('academic_struct_id');
+
+    $universityPrograms = DB::table('adm_mst_university_program')
+        ->whereIn('academic_struct_id', $childAcademicStruct)
+        ->pluck('name', 'university_program_id');
+
+    return response()->json($universityPrograms);
+  }
+
+//   public function getUniversityprogramBydept(Request $request)
+// {
+//     $academic_struct_id = $request->input('structId');
+
+//     // Debug: Log received ID
+//     \Log::info("Received academic_struct_id: " . $academic_struct_id);
+
+//     if (!$academic_struct_id) {
+//         return response()->json(['error' => 'academic_struct_id is required'], 400);
+//     }
+
+//     // Fetch related child structures
+//     $childAcademicStruct = DB::table('adm_tran_academic_struct')
+//         ->where('academic_struct_id', $academic_struct_id)
+//         ->where('client_id', Auth::user()->client_id)
+//         ->pluck('academic_struct_id');
+
+//     // Debug: Check retrieved structure IDs
+//     \Log::info("Retrieved childAcademicStruct: " . json_encode($childAcademicStruct));
+
+//     if ($childAcademicStruct->isEmpty()) {
+//         return response()->json(['error' => 'No data found'], 404);
+//     }
+
+//     // Fetch university programs
+//     $universityPrograms = DB::table('adm_mst_university_program')
+//         ->whereIn('academic_struct_id', $childAcademicStruct)
+//         ->pluck('name', 'university_program_id');
+
+//     // Debug: Check retrieved university programs
+//     \Log::info("Retrieved university programs: " . json_encode($universityPrograms));
+
+//     return response()->json($universityPrograms);
+// }
+
+
+  public function getProgramByTermAndUniversityProgram(Request $request)
+  {
+    $term_id = $request->input('term_id');
+    $university_program_id = $request->input('structId');
+
+    $programs = DB::table('adm_mst_university_program AS up')
+        ->join('adm_mst_university_program_course AS upc', 'upc.university_program_id', '=', 'up.university_program_id')
+        ->join('adm_mst_university_program_course_semester AS upcs', 'upcs.university_program_course_id', '=', 'upc.university_program_course_id')
+        ->join('courses AS c', 'c.mst_courses_id', '=', 'upc.mst_courses_id')
+        ->join('adm_mst_program AS p', 'p.program_id', '=', 'upcs.program_id')
+        ->where('c.term_id', $term_id)
+        ->where('upc.university_program_id', $university_program_id)
+        ->where('upc.client_id', Auth::user()->client_id)
+        ->where('p.is_active', 'y')
+        ->distinct()
+        ->pluck('p.name', 'p.program_id');
+
+    return response()->json($programs);
+  }
+
+
+
+
 }

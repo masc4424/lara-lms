@@ -1917,6 +1917,12 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
 
             Route::any('/course_certificate/view_students', 'CertificatesController@view_students')->name('grading-certificate.certificates.course_certificate.view_students');
             Route::get('/scheme-details-info', 'CertificatesController@schemeDetailsInfo')->name('grading-certificate.certificates.scheme-details-info');
+            
+            Route::any('/getDepartmentbycentre','CertificatesController@getDepartmentbycentre')->name('ajax.getDepartmentbycentre');        
+            Route::any('/getUniversityprogramBydept','CertificatesController@getUniversityprogramBydept')->name('ajax.getUniversityprogramBydept');        
+            Route::any('/getProgramByTermAndUniversityProgram','CertificatesController@getProgramByTermAndUniversityProgram')->name('ajax.getProgramByTermAndUniversityProgram');        
+
+
       });
 
         Route::prefix('marksheet')->group(function () {
