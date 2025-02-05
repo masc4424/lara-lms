@@ -618,12 +618,12 @@ class CertificatesController extends Controller
         })
         ->addColumn('action', function($row) {
           $btn = '<a href="'.route('grading-certificate.certificates.program_certificate.transcript', ['program_student_id' => $row->program_student_id]).'" class="btn btn-sm btn-primary">Transcript</a>';
-          $btn .= '<div class="d-inline-block">
-                      <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
-                      <div class="dropdown-menu dropdown-menu-end m-0 p-3">
-                        <a href="">'.__('adminstaticword.View').' '.__('adminstaticword.Profile').'</a>
-                      </div>
-                  </div>';
+          // $btn .= '<div class="d-inline-block">
+          //             <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+          //             <div class="dropdown-menu dropdown-menu-end m-0 p-3">
+          //               <a href="">'.__('adminstaticword.View').' '.__('adminstaticword.Profile').'</a>
+          //             </div>
+          //         </div>';
       
           return $btn;
         })   
@@ -735,7 +735,6 @@ class CertificatesController extends Controller
         'acsg.*'
     )
     ->where('ps.program_student_id', $program_student_id)
-    ->distinct()
     ->get();
     
     // dd($results);
