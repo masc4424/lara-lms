@@ -59,7 +59,6 @@ class CertificatesController extends Controller
     $this->data['segment'] = request()->segment(3);
     $client_id = Auth::user()->client_id;
     $user_id = Auth::user()->id;
-    $course_id = $request->input('course_id');
     $this->data['lest_term_id'] = Terms::where('client_id', $client_id)->where('is_active', 'y')->orderBy('ordering_key', 'DESC')->first()->term_id ?? -1;
     $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::user()->last_login_auth_struct);
 
@@ -67,15 +66,23 @@ class CertificatesController extends Controller
     $this->data['terms'] = Terms::getActiveCourseRelatedTerms();
     $this->data['courses'] = Course::getClientCourse();
 
-    $this->data['students'] = DB::table('adm_tran_course_student as ats')
-    ->leftJoin('adm_mst_ind_student_certification as ams', 'ats.course_student_id', '=', 'ams.course_user_id')
-    ->leftJoin('users as u', 'ats.user_id', '=', 'u.id')
-    ->where('ats.course_id', $course_id)
-    ->whereNull('ams.course_user_id')
-    ->select('ats.course_student_id', 'ats.course_id', 'ats.user_id', 'ats.client_id', 'u.full_name', 'ams.ind_student_certification_id', 'u.identification_number')
-    ->get();
-
     if ($request->ajax()) {
+      
+      $course_id = $request->input('course_id');
+
+      $this->data['students'] = DB::table('adm_tran_course_student as ats')
+      ->Join('users as u', 'ats.user_id', '=', 'u.id')
+      ->Join('adm_tran_active_course_student_grade as acsg', function($join){
+          $join->on('acsg.course_id', 'ats.course_id')
+          ->on('ats.user_id' ,'acsg.student_id');
+        }
+      )
+      ->leftJoin('adm_mst_ind_student_certification as ams', 'ats.course_student_id', '=', 'ams.course_user_id')
+      ->where('ats.course_id', $course_id)
+      ->whereNull('ams.course_user_id')
+      ->select('ats.course_student_id', 'ats.course_id', 'ats.user_id', 'ats.client_id', 'u.full_name', 'ams.ind_student_certification_id', 'u.identification_number','acsg.actual_get_score', 'acsg.name')
+      ->get();
+
       return DataTables::of($this->data['students'])
         ->addIndexColumn()
         ->addColumn('full_name', function($row) {
@@ -98,12 +105,12 @@ class CertificatesController extends Controller
                   </div>';
           })
       
-        ->addColumn('score', function($row){
-          return '92%';
-        })
-        ->addColumn('grade', function($row){
-          return 'A+';
-        })
+          ->addColumn('score', function ($row) {
+            return $row->actual_get_score ? $row->actual_get_score . '%' : 'N/A';
+          })
+          ->addColumn('grade', function ($row) {
+              return $row->name ? $row->name : 'N/A';
+          })
         
         ->rawColumns(['full_name'])
         ->make(true);

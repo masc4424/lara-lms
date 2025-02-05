@@ -41,7 +41,7 @@
           <div class="card accordion-item">
               <h6 class="accordion-header" id="headingTwo">
                   <button type="button" class="accordion-button" data-bs-toggle="collapse" data-bs-target="#accordionTwo" aria-expanded="true" aria-controls="accordionTwo">
-                      <span id="accordionHeaderText">Select the following to get the list of programs</span>
+                      <span id="accordionHeaderText">Select the following to get the list of students</span>
                   </button>
               </h6>
               <div id="accordionTwo" class="accordion-collapse show" aria-labelledby="headingTwo" data-bs-parent="#accordionExample">
@@ -70,7 +70,7 @@
       </div>
     </form>
 
-    <div class="list mt-3" style="display: none;">
+    <div class="list mt-3 d-none">
       <div class="row mb-3">
         <div class="col-12">    
           <div class="d-flex mt-3 align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-2">
@@ -120,59 +120,8 @@
   <script src='{{asset(theme."assets/vendor/libs/toastr/toastr.min.js")}}'></script>
 @endsection
 @section('scripts')
-
   <script>
-    document.addEventListener('DOMContentLoaded', function() {
-      const getStudentsBtn = document.getElementById('get_students');
-      const accordionBody = document.getElementById('accordionTwo');
-      const accordionHeaderText = document.getElementById('accordionHeaderText');
-      const accordion = new bootstrap.Collapse(accordionBody, { toggle: false });
-
-      getStudentsBtn.addEventListener('click', function(e) {
-        e.preventDefault();
-        
-        const termSelect = document.getElementById('term_id');
-        const termId = termSelect.value;
-        const termText = termSelect.options[termSelect.selectedIndex].text;
-
-        const courseSelect = document.getElementById('course_id');
-        const courseId = courseSelect.value;
-        const courseText = courseSelect.options[courseSelect.selectedIndex].text;
-
-        if (!termId || !courseId) {
-          toastr.error('Please fill in all required fields');
-          return;
-        }
-
-        accordionHeaderText.innerHTML = `${termText} &bull; ${courseText} &bull; <a class="btn btn-label-success btn-sm h-100 mt-xxl-n1 waves-effect text-success side_modal_open" aria-controls="offcanvasEnd" data-action="{{ route('grading-certificate.certificates.scheme-details-info')}}">10 Point<i class="ti ti-chevron-right"></i></a>`;
-        accordion.hide();
-        
-        const formData = new FormData();
-        formData.append('term_id', termId);
-        formData.append('course_id', courseId);
-
-        const table = $('.datatables-ajax').DataTable();
-        
-        const baseUrl = $('.card-datatable').data('ajax-url');
-        const queryParams = new URLSearchParams(formData).toString();
-        const newAjaxUrl = `${baseUrl}?${queryParams}`;
-        
-        table.ajax.url(newAjaxUrl).load();
-
-        document.querySelector('.row.mb-3')?.style.setProperty('display', 'block');
-        document.querySelector('.text-danger')?.style.setProperty('display', 'flex');
-        document.querySelector('.list.mt-3')?.style.setProperty('display', 'block');
-      });
-
-      document.querySelector('.accordion-button').addEventListener('click', function() {
-        if (accordionBody.classList.contains('show')) {
-          accordion.hide();
-        } else {
-          accordion.show();
-        }
-      });
-    });
+    var schemeDetailsRoute = "{{ route('grading-certificate.certificates.scheme-details-info') }}";
   </script>
-
   <script src='{{asset(theme."assets/page/course_certificate.js?v=".RELEASE_VERSION)}}'></script>
 @endsection

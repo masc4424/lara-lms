@@ -40,15 +40,16 @@ $(function () {
   }
 });
 
-if($('#course_id').val()) {
-  $('#course_id').change()
-} else if($('#term_id').val()) {
-  $('#term_id').change()
-}
-
 $(document).on('click', '.form-open', function() {
   var title = $(this).data('title'),
-      ajaxFormUrl = $(this).data('action');
+      ajaxFormUrl = $(this).data('action'),
+      selectedIds = $('input[name="ind_student_certification_id[]"]:checked');
+
+    if (selectedIds.length === 0) {
+      toastr.error("Please select at least one student.");
+      return false;
+    }
+
   $.ajax({
     headers: {
     'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
@@ -117,7 +118,6 @@ $(document).on('submit', '.modal[data-id="commonModal"] form', function(e) {
   });
 });
 
- // Side Modal //
  $(document).on('click', '.side_modal_open', function() {
   //var title = $(this).data('title'),
   var ajaxFormUrl = $(this).data('action');
@@ -146,3 +146,111 @@ $(document).on('submit', '.modal[data-id="commonModal"] form', function(e) {
   });   
 })
 
+$("form").on("submit", function (e) {
+  $("#get_students").prop("disabled", false);
+});
+
+document.addEventListener('DOMContentLoaded', function() {
+  const elements = {
+    getStudentsBtn: document.getElementById('get_students'),
+    accordionBody: document.getElementById('accordionTwo'),
+    accordionHeaderText: document.getElementById('accordionHeaderText'),
+    listDiv: document.querySelector('.list.mt-3'),
+    resetBtn: document.querySelector('.btn.btn-label-primary.waves-effect'),
+    accordion: new bootstrap.Collapse(document.getElementById('accordionTwo'), { toggle: false })
+  };
+
+  const formFields = {
+    term: { id: 'term_id', required: true },
+    course: { id: 'course_id', required: true }
+  };
+
+  const formElements = Object.fromEntries(
+    Object.entries(formFields).map(([key, config]) => [key, $(`#${config.id}`)])
+  );
+
+  const utils = {
+    validateForm: () => {
+      return Object.entries(formFields)
+        .filter(([_, config]) => config.required)
+        .every(([key]) => {
+          const value = formElements[key].val();
+          return Array.isArray(value) ? value.length > 0 : Boolean(value);
+        });
+    },
+
+    getSelectedText: (element) => {
+      return element.find('option:selected').text();
+    },
+
+    getFormData: () => {
+      const data = new FormData();
+      const termId = formElements.term.val();
+      const courseId = formElements.course.val();
+
+      data.append('term_id', termId);
+      data.append('course_id', courseId);
+
+      return data;
+    },
+
+    updateAccordionHeader: () => {
+      const parts = [
+        utils.getSelectedText(formElements.term),
+        utils.getSelectedText(formElements.course),
+      ];
+
+      elements.accordionHeaderText.innerHTML = `${parts.join(' &bull; ')} &bull; <a class="btn btn-label-success btn-sm h-100 mt-xxl-n1 waves-effect text-success side_modal_open" aria-controls="offcanvasEnd" data-action="${schemeDetailsRoute}">10 Point<i class="ti ti-chevron-right"></i></a>`;
+    },
+
+    updateTable: (formData) => {
+      const table = $('.datatables-ajax').DataTable();
+      const baseUrl = $('.card-datatable').data('ajax-url');
+      const queryParams = new URLSearchParams(formData).toString();
+      table.ajax.url(`${baseUrl}?${queryParams}`).load();
+    }
+  };
+
+  const handlers = {
+    onFormChange: () => {
+      if (!utils.validateForm()) {
+        elements.listDiv.classList.add('d-none');
+      }
+    },
+
+    onReset: (e) => {
+      e.preventDefault();
+      elements.listDiv.classList.add('d-none');
+      Object.values(formElements).forEach(element => element.val(null).trigger('change'));
+    },
+
+    onGetStudents: (e) => {
+      e.preventDefault();
+
+      if (!utils.validateForm()) {
+        toastr.error('Please fill in all required fields');
+        return;
+      }
+
+      utils.updateAccordionHeader();
+      elements.accordion.hide();
+      utils.updateTable(utils.getFormData());
+      elements.listDiv.classList.remove('d-none');
+    },
+
+    onAccordionClick: () => {
+      elements.accordion[elements.accordionBody.classList.contains('show') ? 'hide' : 'show']();
+    }
+  };
+
+  Object.values(formElements).forEach(element => {
+    ['select2:clear', 'select2:unselect', 'change'].forEach(event => {
+      element.on(event, handlers.onFormChange);
+    });
+  });
+
+  elements.resetBtn.addEventListener('click', handlers.onReset);
+  elements.getStudentsBtn.addEventListener('click', handlers.onGetStudents);
+  document.querySelector('.accordion-button').addEventListener('click', handlers.onAccordionClick);
+ 
+});
