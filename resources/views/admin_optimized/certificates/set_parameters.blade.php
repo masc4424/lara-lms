@@ -123,7 +123,7 @@
               <form method="post" id="form-validation">
                 {{csrf_field()}}
                 <textarea name="preview" id="preview" class="d-none">{!! $original !!}</textarea>
-                <a class="btn btn-label-primary btn-md waves-effect" href="{{route('grading-certificate.certificates.set_parameters',2)}}"><i class="ti ti-arrow-back-up"></i> Undo</a>
+                <button class="btn btn-label-primary btn-md waves-effect" id="undo" type="button"><i class="ti ti-arrow-back-up"></i> Undo</a>
                 <button class="btn btn-primary btn-md waves-effect waves-light" id="preview_submit" type="submit"><i class="ti ti-eyeglass-2"></i> Preview</button>
               </form>
             </div>
