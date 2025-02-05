@@ -1994,5 +1994,6 @@ Route::prefix('forum')->group(function (){
     Route::any('/discussion/post', 'DiscussionController@showPostForm')->name('discussion_forum.post');
     Route::any('/discussion/create', 'DiscussionController@create')->name('discussion_forum.create');
     Route::any('/discussion/reply', 'DiscussionController@reply')->name('discussion_forum.reply');
+    Route::any('/discussion/rename', 'DiscussionController@rename_title')->name('discussion_forum.rename');
 
 });

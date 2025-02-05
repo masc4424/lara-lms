@@ -28,9 +28,12 @@
 @endif
 
 <!-- Discussion Header -->
-<div class="bg-secondary text-white text-center p-3">
-    <span class="badge bg-light text-dark">General</span>
-    <h3 class="m-0">rty</h3>
+<div class="p-2 position-relative">
+    <a href="{{ route('discussion_forum.index') }}" class="position-absolute start-0 ms-3 text-muted">
+        <i class="fa fa-arrow-left"></i>
+    </a>
+    <!-- <span class="badge bg-light text-dark">Discussion 1</span> -->
+    <h5 class="mx-5">Discussion 1</h5>
 </div>
 
 <!-- Discussion Content -->
