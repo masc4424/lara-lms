@@ -10,7 +10,7 @@
   <a href="javascript:void(0);" class="text-black">Program</a>
 </li>
 @endsection
-@section('title',  'New')
+@section('title', $template->name)
 <!-- Page CSS -->
 @section('stylesheets')
 <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/bs-stepper/bs-stepper.min.css")}}' />
@@ -19,7 +19,7 @@
   .background-image {
     position: relative;
     width: 100%; /* Or a specific width */
-    background-image: url("{{url('images/certificates/1.png')}}");
+    background-image: url("{{url('images/certificates/'.$template->image)}}");
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
@@ -78,7 +78,7 @@
       <div class="col-md-4">
        <h4 class="card-header">
           <a href="{{ route('grading-certificate.certificates.template') }}"><i class="fas fa-arrow-left mt-1 text-muted"></i></a>
-          {{__('adminstaticword.New')}} Program Template
+          {{$template->name}}
         </h4>
       </div>
     </div>
@@ -133,12 +133,9 @@
               <div class="col-md-3 col-12 mb-md-0 mb-4">
                 <h5>Certificate Parameters</h5>
                 <hr>
-                <div class="draggable" draggable="true" id="variable1"><div class="draggable-content">STUDENT-NAME</div></div>
-                <div class="draggable" draggable="true" id="variable2"><div class="draggable-content">PROGRAM-TITLE</div></div>
-                <div class="draggable" draggable="true" id="variable3"><div class="draggable-content">PROGRAM-DURATION</div></div>
-                <div class="draggable" draggable="true" id="variable4"><div class="draggable-content">ISSUE-DATE</div></div>
-                <div class="draggable" draggable="true" id="variable5"><div class="draggable-content">CERTIFICATE-ID</div></div>
-                <div class="draggable" draggable="true" id="variable6"><div class="draggable-content">VERIFICATION-URL</div></div>
+                @foreach($certificate_parameters as $key => $certificate_parameter)
+                <div class="draggable" draggable="true" id="variable{{$key}}"><div class="draggable-content">{{$certificate_parameter->name}}</div></div>
+                @endforeach
                 <h5 class="mt-3">Parameters Settings</h5>
                 <hr>
                 <div class="input-group mb-3">
@@ -154,7 +151,7 @@
                           Left
                         </span>
                       </label>
-                      <input name="customRadioImage" class="form-check-input" type="radio" value="left" id="customRadioImg1">
+                      <input name="textPosition" class="form-check-input" type="radio" value="left" id="customRadioImg1">
                     </div>
                   </div>
                   <div class="col-md mb-md-0 mb-2">
@@ -164,7 +161,7 @@
                           Center
                         </span>
                       </label>
-                      <input name="customRadioImage" class="form-check-input" type="radio" value="center" id="customRadioImg2" checked="">
+                      <input name="textPosition" class="form-check-input" type="radio" value="center" id="customRadioImg2" checked="">
                     </div>
                   </div>
                   <div class="col-md">
@@ -174,9 +171,13 @@
                           Right
                         </span>
                       </label>
-                      <input name="customRadioImage" class="form-check-input" type="radio" value="right" id="customRadioImg3">
+                      <input name="textPosition" class="form-check-input" type="radio" value="right" id="customRadioImg3">
                     </div>
                   </div>
+                </div>
+                <div class="form-check mt-3">
+                  <input class="form-check-input" type="checkbox" value="" id="hideBorder">
+                  <label class="form-check-label" for="hideBorder"> Hide Parameter Border </label>
                 </div>
               </div>
               <div class="col-md-9 col-12 mb-md-0 mb-4">
@@ -194,14 +195,15 @@
 <script src='{{asset(theme."assets/vendor/libs/toastr/toastr.min.js")}}'></script>
 @endsection
 @section('scripts')
-<script src='{{asset(theme."assets/page/certificates_draggable.js?v=1.0")}}'></script>
+<script src='{{asset(theme."assets/page/certificates_draggable.js?v=1.1")}}'></script>
 <script>
   // Initialize the DragDropHandler class
 const dragDrop = new DragDropHandler(
   'dropArea',
-  '{{url("images/certificates/1.png")}}', 
-  'increaseSize', 
-  'customRadioImage',
+  '{{url("images/certificates/".$template->image)}}', 
+  'increaseSize',
+  'hideBorder', 
+  'textPosition',
   'preview_submit'
 )
 </script>

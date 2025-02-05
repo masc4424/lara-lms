@@ -87,7 +87,7 @@
         @if(isset($preview))
         <div class="card">
           <div class="card-body mt-2">
-          <textarea name="preview" id="preview" class="d-none">{!! $preview !!}</textarea>
+          <textarea name="preview" id="preview" class="d-none">{!! $original !!}</textarea>
             <div class="background-image preview-screen" id="dropArea">
               {!! $preview !!}
             </div>

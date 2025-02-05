@@ -4,12 +4,13 @@
  */
 
 class DragDropHandler {
-  constructor(dropAreaId, originalImageUrl, increasedSizeId, radioButtonName, previewSubmitId) {
+  constructor(dropAreaId, originalImageUrl, increasedSizeId, hideBorderId, textPosition, previewSubmitId) {
     this.dropArea = document.getElementById(dropAreaId);
     this.originalImage = new Image();
     this.originalImage.src = originalImageUrl;
     this.increasedSize = document.getElementById(increasedSizeId);
-    this.radioButtonName = radioButtonName;
+    this.hideBorder = document.getElementById(hideBorderId);
+    this.textPosition = textPosition;
     this.previewSubmit = document.getElementById(previewSubmitId);
     this.positionX = 0;
     this.positionY = 0;
@@ -34,6 +35,7 @@ class DragDropHandler {
 
     document.addEventListener('keydown', this.handleKeyDown.bind(this));
     this.increasedSize.addEventListener('change', this.handleSizeChange.bind(this));
+    this.hideBorder.addEventListener('change', this.handleHideBorder.bind(this));
 
     this.setupRadioButtons();
     this.setupPreviewSubmit();
@@ -136,9 +138,26 @@ class DragDropHandler {
     }
   }
 
+  // Handle Hide
+  handleHideBorder() {
+    if(!this.draggedElement) {
+      toastr.error('Please drag a parameter first');
+    } else {
+      if (this.hideBorder.checked) {
+        this.dropArea.querySelectorAll('.draggable').forEach(element => {
+          element.style.border = '0px dashed #dbdade';
+        });
+      } else {
+        this.dropArea.querySelectorAll('.draggable').forEach(element => {
+          element.style.border = '2px dashed #dbdade';
+        });
+      }
+    }
+  }
+
   // Setup radio button change event listener
   setupRadioButtons() {
-    const radioButtons = document.querySelectorAll(`input[name="${this.radioButtonName}"]`);
+    const radioButtons = document.querySelectorAll(`input[name="${this.textPosition}"]`);
     radioButtons.forEach(radio => {
       radio.addEventListener('change', event => {
         if(!this.draggedElement) {
