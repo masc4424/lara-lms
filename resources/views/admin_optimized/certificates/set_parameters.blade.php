@@ -136,7 +136,7 @@
                 <hr>
                 <div id="draggableItems">
                   @foreach($certificate_parameters as $key => $certificate_parameter)
-                  <div class="draggable" draggable="true" id="variable{{$key}}"><div class="draggable-content">{{$certificate_parameter->name}}</div></div>
+                  <div class="draggable" draggable="true" id="variable{{$key}}"><div class="draggable-content" style="text-align:center">{{$certificate_parameter->name}}</div></div>
                   @endforeach
                 </div>
                 <h5 class="mt-3">Parameters Settings</h5>
@@ -178,6 +178,28 @@
                     </div>
                   </div>
                 </div>
+                <div class="mt-3">
+                  <div class="input-group">
+                    <select id="font" name="font" class="form-select" data-allow-clear="true" data-placeholder="Font">
+                      <option value="">Font</option>
+                      <option value="Arial, sans-serif">Arial</option>
+                      <option value="'Times New Roman', serif">Times New Roman</option>
+                      <option value="'Courier New', monospace">Courier New</option>
+                      <option value="'Verdana', sans-serif">Verdana</option>
+                      <option value="'Georgia', serif">Georgia</option>
+                    </select>
+                    <select id="size" name="size" class="form-select" data-allow-clear="true" data-placeholder="Size">
+                      <option value="">Size</option>
+                      <option value="16px">16</option>
+                      <option value="18px">18</option>
+                      <option value="20px">20</option>
+                      <option value="22px">22</option>
+                      <option value="24px">24</option>
+                      <option value="28px">28</option>
+                      <option value="30px">30</option>
+                    </select>
+                  </div>
+                </div>
                 <div class="form-check mt-3">
                   <input class="form-check-input" type="checkbox" value="" id="hideBorder">
                   <label class="form-check-label" for="hideBorder"> Hide Parameter Border </label>
@@ -207,6 +229,8 @@ const dragDrop = new DragDropHandler(
   'increaseSize',
   'hideBorder', 
   'textPosition',
+  'font',
+  'size',
   'undo',
   'preview_submit',
   'save_publish'

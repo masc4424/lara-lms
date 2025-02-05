@@ -58,7 +58,9 @@
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
       <div class="col-md-4">
-        <h4 class="card-header">Preview</h4>
+        <h4 class="card-header">
+          <a href="{{route('grading-certificate.certificates.template')}}" class="text-body"><i class="fas fa-arrow-left mt-1 text-muted"></i></a>  Preview
+        </h4>
       </div>
     </div>
   </div>
@@ -72,7 +74,6 @@
         @if(isset($preview))
         <div class="card">
           <div class="card-body mt-2">
-          <textarea name="preview" id="preview" class="d-none">{!! $original !!}</textarea>
             <div class="background-image preview-screen" id="dropArea">
               {!! $preview !!}
             </div>

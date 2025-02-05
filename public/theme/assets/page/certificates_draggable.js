@@ -4,13 +4,15 @@
  */
 
 class DragDropHandler {
-  constructor(dropAreaId, originalImageUrl, increasedSizeId, hideBorderId, textPosition, undoItemId, previewSubmitId, publishedId) {
+  constructor(dropAreaId, originalImageUrl, increasedSizeId, hideBorderId, textPosition, fontId, fontsizeId, undoItemId, previewSubmitId, publishedId) {
     this.dropArea = document.getElementById(dropAreaId);
     this.originalImage = new Image();
     this.originalImage.src = originalImageUrl;
     this.increasedSize = document.getElementById(increasedSizeId);
     this.hideBorder = document.getElementById(hideBorderId);
     this.textPosition = textPosition;
+    this.font = document.getElementById(fontId);
+    this.fontSize = document.getElementById(fontsizeId);
     this.undoItem = document.getElementById(undoItemId);
     this.previewSubmit = document.getElementById(previewSubmitId);
     this.publish = document.getElementById(publishedId);
@@ -35,12 +37,13 @@ class DragDropHandler {
 
     this.dropArea.addEventListener('dragover', this.handleDragOver.bind(this));
     this.dropArea.addEventListener('drop', this.handleDrop.bind(this));
-
     document.addEventListener('keydown', this.handleKeyDown.bind(this));
     this.increasedSize.addEventListener('change', this.handleSizeChange.bind(this));
     this.hideBorder.addEventListener('change', this.handleHideBorder.bind(this));
-
+    this.font.addEventListener('change', this.handleFontFamily.bind(this));
+    this.fontSize.addEventListener('change', this.handleFontSize.bind(this));
     this.undoItem.addEventListener('click', () => this.undoLastMove());
+
     this.setupRadioButtons();
     this.setupPreviewSubmit();
     this.setupSaveSubmit();
@@ -145,6 +148,24 @@ class DragDropHandler {
     } else {
       var w = Number(this.increasedSize.value);
       this.draggedElement.style.width = `${this.width + w}%`;
+    }
+  }
+  
+  // Font Family Change
+  handleFontFamily() {
+    if(!this.draggedElement) {
+      toastr.error('Please drag a parameter first');
+    } else {
+      this.draggedElement.style.fontFamily = `${this.font.value}`;
+    }
+  }
+
+  // Font Size Change
+  handleFontSize() {
+    if(!this.draggedElement) {
+      toastr.error('Please drag a parameter first');
+    } else {
+      this.draggedElement.style.fontSize = `${this.fontSize.value}`;
     }
   }
 
