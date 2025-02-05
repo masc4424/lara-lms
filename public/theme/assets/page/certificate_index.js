@@ -241,7 +241,7 @@ document.addEventListener('DOMContentLoaded', function() {
       e.preventDefault();
 
       if (!utils.validateForm()) {
-        toastr.error('Please fill in all required fields');
+        toastr.warning('Please fill in all required fields');
         return;
       }
 
