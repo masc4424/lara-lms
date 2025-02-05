@@ -19,22 +19,9 @@
     background-position: center;
     background-repeat: no-repeat;
   }
-
-  .draggable {
-    cursor: move;
-    border: 2px dashed #dbdade;
-    text-align: center;
-    resize: both;
-    padding:5px;
-    margin-bottom:5px;
-  }
   .preview-screen .draggable {
     border:none !important;
-  } 
-  .draggable-content {
-    text-align:center;
   }
-  
 </style>
 @endsection
 <!-- Page CSS -->
@@ -104,16 +91,12 @@
 </form>
 @endsection
 @section('scripts')
-<script src='{{asset(theme."assets/page/certificates_draggable.js?v=1.0")}}'></script>
-<script>
-  // Initialize the DragDropHandler class
-const dragDrop = new DragDropHandler(
-  'dropArea',
-  '{{url("images/certificates/1.png")}}', 
-  'increaseSize', 
-  'customRadioImage',
-  'preview_submit'
-)
-</script>
-<!-- <script src='{{asset(theme."assets/page/certificates_draggable.js?v=".RELEASE_VERSION)}}'></script> -->
+  <script src='{{asset(theme."assets/page/certificates_preview.js?v=1.0")}}'></script>
+  <script>
+    // Initialize the DragDropHandler class
+  const dragDrop = new DragDropHandler(
+    'dropArea',
+    '{{AWS_PATH_SHOW}}/certificate_template/{{$template->image}}'
+  )
+  </script>
 @endsection
