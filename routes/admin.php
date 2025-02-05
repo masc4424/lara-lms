@@ -1986,3 +1986,13 @@ Route::any('/user_check/{exam_id}','EmailSolutionViewController@user_check')->na
 Route::any('/user_check_submit/{exam_id}','EmailSolutionViewController@user_check_submit')->name('emailsolutionview.user_check_submit');
 
 Route::any('/showMailView/{exam_id}','ExamSetupController@showMailView')->name('emailsolutionview.showMailView');
+
+
+/*==== Discussion Forum ===*/
+Route::prefix('forum')->group(function (){
+    Route::any('/','DiscussionController@index')->name('discussion_forum.index');
+    Route::any('/discussion/post', 'DiscussionController@showPostForm')->name('discussion_forum.post');
+    Route::any('/discussion/create', 'DiscussionController@create')->name('discussion_forum.create');
+    Route::any('/discussion/reply', 'DiscussionController@reply')->name('discussion_forum.reply');
+
+});
