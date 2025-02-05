@@ -41,6 +41,8 @@ class GradeBookController extends Controller
         {
             $course_id = $request->input('course_id');
 
+            $this->data['applied_course_count'] = MarkingSchemeCourse::where('course_id', $course_id)->count();
+
             $this->data['msh_details'] = MarkingSchemeHeader::join('adm_gc_marking_scheme_course as msc', 'msc.gc_marking_scheme_header_id', 'adm_mst_gc_marking_scheme_header.gc_marking_scheme_header_id')->where('msc.course_id', $course_id)->first();
 
             $this->data['instructors'] = DB::table('adm_trn_course_user')
