@@ -124,6 +124,10 @@ class StudentController extends Controller
                       {
                         $users =$users->where('users.full_name','like','%'.$request->full_name.'%');
                       }
+                      if($request->identification_number)
+                      {
+                        $users =$users->where('users.identification_number','like','%'.$request->identification_number.'%');
+                      }
                       if($request->role)
                       {
                         $users =$users->where('r.id',$request->role);

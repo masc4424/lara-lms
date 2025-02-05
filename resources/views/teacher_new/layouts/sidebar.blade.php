@@ -16,7 +16,7 @@
   </li>
   @endif
   
-  @if(permissionCheck(['under_development','All Permission']))
+  @if(permissionCheck(['teacher_custom_marks_list','All Permission']))
   <li class="menu-item {{ Nav::isRoute(['teacher.custom-marks.index','teacher.custom-marks.assessment', 'teacher.custom-marks.assesment_student']) }}">
     <a href="{{route('teacher.custom-marks.index')}}" class="menu-link">
       <i class="menu-icon tf-icons ti ti-list-numbers" aria-hidden="true"></i>

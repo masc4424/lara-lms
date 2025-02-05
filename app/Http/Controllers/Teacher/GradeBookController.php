@@ -62,8 +62,8 @@ class GradeBookController extends Controller
             $groupedData = $dataCollection->groupBy('user_id');
         }
         $this->data['gd_student_list'] = $groupedData;
-        $this->data['tab_content'] = view(view_teacher.'.gradebook.tabs.list_gradebook', $this->data)->render();
-        return view(view_teacher.'.gradebook.gradebook_form', $this->data);
+        $this->data['tab_content'] = view(view_teacher.'.course.tabs.list_gradebook', $this->data)->render();
+        return view(view_teacher.'.course.form', $this->data); 
           
     }
 
@@ -96,7 +96,7 @@ class GradeBookController extends Controller
         }
         $this->data['gd_student_list'] = $groupedData;
 
-
+        
         $grade_html = '<option>Grade</option>';
         $this->data['get_course_grade'] = ResultFormateMarksDivision::where('course_id', $cid)->orderBy('name', 'asc')->get('name');
         
@@ -115,8 +115,8 @@ class GradeBookController extends Controller
         $this->data['sections'] = SectionModel::getClientSection();
         //return view(view_teacher.'.gradebook.index', $this->data);
 
-        $this->data['tab_content'] = view(view_teacher.'.gradebook.tabs.edit_gradebook', $this->data)->render();
-        return view(view_teacher.'.gradebook.gradebook_form', $this->data);
+        $this->data['tab_content'] = view(view_teacher.'.course.tabs.edit_gradebook', $this->data)->render();
+        return view(view_teacher.'.course.form', $this->data); 
          
     }
 
