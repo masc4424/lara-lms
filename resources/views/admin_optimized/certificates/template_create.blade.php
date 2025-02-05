@@ -61,8 +61,8 @@
     </div>
   </div>
 </div>
-<form id="validation-form" method="post" novalidate="novalidate">
-	<input type="hidden" name="_token" value="FAne6rKbG2wxppjlblIELbikqFEV64mV8eHukLAR"> 	
+<form id="validation-form" method="post" action="{{ route('grading-certificate.certificates.template.program_create') }}" enctype="multipart/form-data">
+  @csrf
 	<div id="wizard-validation" class="bs-stepper linear">
 		<div class="bs-stepper-header">
 			<div class="step active" data-target="#account-details-validation">
@@ -91,8 +91,8 @@
 			<div class="row">
 				<div class="col-md-6">
           <div class="form-group mb-3">
-            <label class="form-label" for="name">Title <span class="text-danger">*</span></label>
-            <input type="text" name="name" value="" class="form-control" placeholder="Enter name of the template">
+            <label for="name" class="form-label">{{ __('adminstaticword.Title') }} <span class="text-danger">*</span></label>
+            <input type="text" id="name" name="name" class="form-control" placeholder="Enter name of the template">
           </div>     
 				</div>
         <div class="d-flex justify-content-between col-md-12">
@@ -105,7 +105,7 @@
               <span class="note needsclick">Tip : Upload a PNG with a transparent background</span>
             </div>
             <div class="fallback">
-              <input name="file" type="file"/>
+              <input name="file" id="image" type="file"/>
             </div>
           </div> 
         </div>
@@ -113,9 +113,9 @@
 	  </div>
   </div>
   <div class="col-12">
-    <a href="{{route('grading-certificate.certificates.set_parameters',1)}}" class="btn btn-primary mt-3 waves-effect waves-light float-end" id="publish-button" type="submit">
+    <button class="btn btn-primary mt-3 waves-effect waves-light float-end" type="submit">
       Proceed
-    </a>
+    </button>
     <a href="{{route('grading-certificate.certificates.template')}}" class="btn btn-label-danger waves-effect cancel-subscription me-2 mt-3 waves-effect float-end">Cancel</a>
   </div>
 </form>
@@ -152,5 +152,5 @@
   <script src='{{asset(theme."assets/vendor/libs/dropzone/dropzone.min.js")}}'></script>
 @endsection
 @section('scripts')
-  <script src='{{asset(theme."assets/page/certificate_template.js?v=".RELEASE_VERSION)}}'></script>
+  <script src='{{asset(theme."assets/page/program_certificate_template.js?v=".RELEASE_VERSION)}}'></script>
 @endsection

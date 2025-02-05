@@ -1909,7 +1909,7 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
 
             Route::any('/program_certificate/view_published_students', 'CertificatesController@view_published_students')->name('grading-certificate.certificates.program_certificate.view_published_students');
 
-            Route::any('/program_certificate/transcript', 'CertificatesController@transcript')->name('grading-certificate.certificates.program_certificate.transcript');
+            Route::any('/program_certificate/transcript/{program_student_id}', 'CertificatesController@transcript')->name('grading-certificate.certificates.program_certificate.transcript');
 
             Route::any('/course_certificate', 'CertificatesController@course_certificate')->name('grading-certificate.certificates.course_certificate');
 

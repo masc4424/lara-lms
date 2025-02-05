@@ -155,7 +155,7 @@ document.addEventListener('DOMContentLoaded', function() {
     getStudentsBtn: document.getElementById('get_students'),
     accordionBody: document.getElementById('accordionTwo'),
     accordionHeaderText: document.getElementById('accordionHeaderText'),
-    listDiv: document.querySelector('.list.mt-3'),
+    listDiv: document.querySelector('.list.mt-0'),
     resetBtn: document.querySelector('.btn.btn-label-primary.waves-effect'),
     accordion: new bootstrap.Collapse(document.getElementById('accordionTwo'), { toggle: false })
   };

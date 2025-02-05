@@ -18,6 +18,7 @@ use App\Terms;
 use App\Course;
 use App\SectionModel;
 use App\AcademicStructModel;
+use App\Models\CertificateHeader;
 
 use Session;
 
@@ -375,7 +376,37 @@ class CertificatesController extends Controller
 
   public function template_create(Request $request)
   {
-    return view(theme_admin . '.certificates.template_create');
+    if($request->isMethod('post')) 
+    {
+      try {
+        $rule  =  array(
+          'name' => 'required',
+        );
+        $validator = Validator::make($request->all(),$rule);
+        if($validator->fails()) {
+            return \Response::json(['errors'=>$validator->errors()]);
+        }
+
+        $storagePath = 'lms_media/certificate_template';
+        $fileName = $request->file('image')->getClientOriginalName();
+        $imagePath = $request->file('image')->move(public_path($storagePath), $fileName);
+
+        $certificate = CertificateHeader::create([
+          'name' => $request->name,
+          'image' => $fileName, 
+          'type' => 'p',
+          'client_id' => Auth::user()->client_id,
+          'created_by' => Auth::user()->id,
+          'is_active' => 'y',
+        ]);
+
+        return response()->json(['success' => true, 'message' => 'Certificate Template Created Successfully', 'redirect' => route('grading-certificate.certificates.set_parameters', ['template_id' => $certificate->certificate_header_id])]);
+      } catch (\Exception $e) {
+          return response()->json(['error' => $e->getMessage()], 500);
+        }
+    } else {
+        return view(theme_admin . '.certificates.template_create');
+      }
   }
 
   public function templateDetailsInfo(Request $request) 
@@ -384,30 +415,30 @@ class CertificatesController extends Controller
     return response()->json(['success' => true, 'html' => $returnHTML]);
   }
 
-  public function transcript(Request $request)
-  {
-    $this->data['segment'] = $segment = request()->segment(3); 
-    $client_id = Auth::user()->client_id;
-    $user_id = Auth::user()->id;
+  // public function transcript(Request $request)
+  // {
+  //   $this->data['segment'] = $segment = request()->segment(3); 
+  //   $client_id = Auth::user()->client_id;
+  //   $user_id = Auth::user()->id;
 
-    $this->data['lest_term_id'] = $lest_term_id = Terms::where('client_id', $client_id)
-        ->where('is_active', 'y')
-        ->orderBy('ordering_key', 'DESC')
-        ->first()
-        ->term_id ?? -1;
+  //   $this->data['lest_term_id'] = $lest_term_id = Terms::where('client_id', $client_id)
+  //       ->where('is_active', 'y')
+  //       ->orderBy('ordering_key', 'DESC')
+  //       ->first()
+  //       ->term_id ?? -1;
 
-    $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::user()->last_login_auth_struct);
+  //   $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::user()->last_login_auth_struct);
 
-    $this->data['scheme'] = 0;
-    $this->data['university_programs'] = UniversityProgramModel::getClientProgram($parentChildAccount);
-    $this->data['programs'] = ProgramModel::getClientProgram();
-    $this->data['terms'] = Terms::getActiveCourseRelatedTerms();
-    $this->data['courses'] = Course::getClientCourse();
-    $this->data['sections'] = SectionModel::getClientSection();
-    $this->data['transcript'] = SectionModel::where(['client_id' => Auth::User()->client_id])->count();
+  //   $this->data['scheme'] = 0;
+  //   $this->data['university_programs'] = UniversityProgramModel::getClientProgram($parentChildAccount);
+  //   $this->data['programs'] = ProgramModel::getClientProgram();
+  //   $this->data['terms'] = Terms::getActiveCourseRelatedTerms();
+  //   $this->data['courses'] = Course::getClientCourse();
+  //   $this->data['sections'] = SectionModel::getClientSection();
+  //   $this->data['transcript'] = SectionModel::where(['client_id' => Auth::User()->client_id])->count();
     
-    return view(theme_admin . '.certificates.program.transcript', $this->data);
-  }
+  //   return view(theme_admin . '.certificates.program.transcript', $this->data);
+  // }
 
   public function settings(Request $request, $template_id)
   {
@@ -453,7 +484,38 @@ class CertificatesController extends Controller
 
   public function course_template_create(Request $request)
   {
-    return view(theme_admin . '.certificates.course_template_create');
+    if($request->isMethod('post')) 
+    {
+      try {
+        $rule  =  array(
+          'name' => 'required',
+        );
+
+        $validator = Validator::make($request->all(),$rule);
+        if($validator->fails()) {
+            return \Response::json(['errors'=>$validator->errors()]);
+        }
+
+        $storagePath = 'lms_media/certificate_template';
+        $fileName = $request->file('image')->getClientOriginalName();
+        $imagePath = $request->file('image')->move(public_path($storagePath), $fileName);
+
+        $certificate = CertificateHeader::create([
+          'name' => $request->name,
+          'image' => $fileName,
+          'type' => 'c',
+          'client_id' => Auth::user()->client_id,
+          'created_by' => Auth::user()->id,
+          'is_active' => 'y',
+        ]);
+
+        return response()->json(['success' => true, 'message' => 'Certificate Template Created Successfully', 'redirect' => route('grading-certificate.certificates.course_set_parameters', ['template_id' => $certificate->certificate_header_id])]);
+      } catch (\Exception $e) {
+          return response()->json(['error' => $e->getMessage()], 500);
+        }
+    } else {
+        return view(theme_admin . '.certificates.course_template_create');
+      }
   }
 
   public function course_set_parameters(Request $request, $template_id)
@@ -554,7 +616,7 @@ class CertificatesController extends Controller
           return '92%';
         })
         ->addColumn('action', function($row) {
-          $btn = '<a href="'.route('grading-certificate.certificates.program_certificate.transcript').'" class="btn btn-sm btn-primary">Transcript</a>';
+          $btn = '<a href="'.route('grading-certificate.certificates.program_certificate.transcript', ['program_student_id' => $row->program_student_id]).'" class="btn btn-sm btn-primary">Transcript</a>';
           $btn .= '<div class="d-inline-block">
                       <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                       <div class="dropdown-menu dropdown-menu-end m-0 p-3">
@@ -623,42 +685,6 @@ class CertificatesController extends Controller
     return response()->json($universityPrograms);
   }
 
-//   public function getUniversityprogramBydept(Request $request)
-// {
-//     $academic_struct_id = $request->input('structId');
-
-//     // Debug: Log received ID
-//     \Log::info("Received academic_struct_id: " . $academic_struct_id);
-
-//     if (!$academic_struct_id) {
-//         return response()->json(['error' => 'academic_struct_id is required'], 400);
-//     }
-
-//     // Fetch related child structures
-//     $childAcademicStruct = DB::table('adm_tran_academic_struct')
-//         ->where('academic_struct_id', $academic_struct_id)
-//         ->where('client_id', Auth::user()->client_id)
-//         ->pluck('academic_struct_id');
-
-//     // Debug: Check retrieved structure IDs
-//     \Log::info("Retrieved childAcademicStruct: " . json_encode($childAcademicStruct));
-
-//     if ($childAcademicStruct->isEmpty()) {
-//         return response()->json(['error' => 'No data found'], 404);
-//     }
-
-//     // Fetch university programs
-//     $universityPrograms = DB::table('adm_mst_university_program')
-//         ->whereIn('academic_struct_id', $childAcademicStruct)
-//         ->pluck('name', 'university_program_id');
-
-//     // Debug: Check retrieved university programs
-//     \Log::info("Retrieved university programs: " . json_encode($universityPrograms));
-
-//     return response()->json($universityPrograms);
-// }
-
-
   public function getProgramByTermAndUniversityProgram(Request $request)
   {
     $term_id = $request->input('term_id');
@@ -679,7 +705,48 @@ class CertificatesController extends Controller
     return response()->json($programs);
   }
 
+  public function transcript(Request $request, $program_student_id)
+  {
+    // dd(123);
+    $results = DB::table('adm_tran_program_student as ps')
+    ->join('adm_tran_program_student as ps_', function ($join) {
+        $join->on('ps_.university_program_id', '=', 'ps.university_program_id')
+            ->whereColumn('ps_.user_id', '=', 'ps.user_id');
+    })
+    ->join('adm_tran_active_course_student_grade as acsg', 'ps_.user_id', '=', 'acsg.student_id')
+    ->join('adm_tran_course_student as cs', function ($join) {
+        $join->on('cs.course_id', '=', 'acsg.course_id')
+            ->whereColumn('acsg.student_id', '=', 'cs.user_id')
+            ->whereColumn('cs.term_id', '=', 'ps_.term_id');
+    })
+    ->join('courses as c', 'c.id', '=', 'cs.course_id')
+    ->join('adm_mst_program as p', 'p.program_id', '=', 'ps_.program_id')
+    ->leftjoin('adm_mst_result_formate_marks_divition as rfmd', function ($join) {
+        $join->on('rfmd.course_id', '=', 'c.id')
+            ->whereColumn('rfmd.name', '=', 'acsg.name');
+    })
+    ->select(
+        'p.name as semester',
+        'c.title as course_name',
+        DB::raw("IF(c.is_elective_course = 'y', 'Elective', 'Core') as course_type"),
+        'c.course_code',
+        'rfmd.credit',
+        'acsg.*'
+    )
+    ->where('ps.program_student_id', $program_student_id)
+    ->distinct()
+    ->get();
+    
+    // dd($results);
+    $this->data['results'] = $results;
+    $client_id = Auth::user()->client_id;
+    $user_id = Auth::user()->id;
 
+    $this->data['lest_term_id'] = $lest_term_id = Terms::where('client_id', $client_id)->where('is_active', 'y')->orderBy('ordering_key', 'DESC')->first()->term_id ?? -1;
 
-
+    $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::user()->last_login_auth_struct);
+    $this->data['transcript'] = SectionModel::where(['client_id' => Auth::User()->client_id])->count();
+    
+    return view(theme_admin . '.certificates.program.transcript', $this->data);
+  }
 }

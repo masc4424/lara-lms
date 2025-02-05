@@ -70,7 +70,7 @@
       </div>
     </form>
 
-    <div class="list mt-3 d-none">
+    <div class="list mt-0 d-none">
       <div class="row mb-3">
         <div class="col-12">    
           <div class="d-flex mt-3 align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-2">
