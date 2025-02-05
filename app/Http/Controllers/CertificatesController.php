@@ -19,6 +19,9 @@ use App\Course;
 use App\SectionModel;
 use App\AcademicStructModel;
 use App\Models\CertificateHeader;
+use App\Models\CertificateParameters;
+use App\Models\CertificateDetails;
+
 
 use Session;
 
@@ -449,37 +452,106 @@ class CertificatesController extends Controller
   public function set_parameters(Request $request, $template_id)
   {
     $this->data = [];
-    $certificate_parameters = DB::table('adm_mst_certificate_parameter')->where('client_id',Auth::User()->client_id)->get();
     if($request->isMethod('post')) {
-      $preview = $request->preview;
-
-      
-      foreach($certificate_parameters as $certificate_parameter)
+      $data = ['preview'=>'required'];
+      $validator = Validator::make($request->all(),$data, []);
+      if($validator->fails()) 
       {
-        $preview = str_replace($certificate_parameter->name,$certificate_parameter->default_value,$preview);
+        return back()->withErrors('You must set atleast one parameter')->withInput();
+      } 
+      else 
+      {
+        DB::beginTransaction();
+        try{
+          if(CertificateDetails::where('certificate_header_id',$template_id)->exists())
+          {
+            $certificate_details = CertificateDetails::where('certificate_header_id',$template_id)->update([
+              'sty_1'     => $request->preview,
+              'is_active' => 'n',
+              'updated_by'=> Auth::user()->id,
+            ]);
+          }
+          else
+          {
+            $certificate_details = CertificateDetails::create([
+              'certificate_header_id' => $template_id,
+              'sty_1'                 => $request->preview, 
+              'client_id'             => Auth::user()->client_id,
+              'created_by'            => Auth::user()->id,
+            ]);
+          }
+          
+          DB::commit(); 
+          return redirect()->route('grading-certificate.certificates.preview',$template_id);
+        }
+        catch(Exception $e){
+          DB::rollback(); 
+          return back();
+        }
       }
-      Session::put('certificate_preview', $preview);
-      return redirect()->route('grading-certificate.certificates.preview',$template_id);
+    } else {
+      $certificate_detail = CertificateDetails::where('client_id',Auth::User()->client_id)->where('certificate_header_id',$template_id)->first();
+      $original = '';
+      if($certificate_detail)
+      {
+        $original = $certificate_detail->sty_1;
+      }
+      $this->data['template'] = CertificateHeader::where('client_id',Auth::User()->client_id)->where('certificate_header_id',$template_id)->first();
+      $this->data['original'] = $original;
+      $this->data['certificate_parameters'] = CertificateParameters::where('client_id',Auth::User()->client_id)->get();
+      return view(theme_admin.'.certificates.set_parameters',$this->data);
     }
-    $this->data['template'] = DB::table('adm_mst_certificate_header')->where('client_id',Auth::User()->client_id)->where('certificate_header_id',$template_id)->first();
-    //dd($this->data['template']);
-    $this->data['certificate_parameters'] = $certificate_parameters;
-    return view(theme_admin.'.certificates.set_parameters',$this->data);
   }
 
   public function preview(Request $request, $template_id)
   {
-    $this->data = [];
-    $certificate_parameters = DB::table('adm_mst_certificate_parameter')->where('client_id',Auth::User()->client_id)->get();
     if($request->isMethod('post')) {
-      
+      $data = ['preview'=>'required'];
+      $validator = Validator::make($request->all(),$data, []);
+      if($validator->fails()) 
+      {
+        return back()->withErrors('You must set atleast one parameter')->withInput();
+      } 
+      else 
+      {
+        DB::beginTransaction();
+        try{
+          $template = CertificateHeader::where('client_id',Auth::User()->client_id)->where('certificate_header_id',$template_id)->first();
+          $certificate_details = CertificateDetails::where('certificate_header_id',$template_id)->update([
+            'is_active' => 'y',
+            'updated_by'=> Auth::user()->id,
+          ]);
+          DB::commit(); 
+          Session::flash('success',trans('flash.Added',['module'=>'Template']));
+          Session::flash('success_details',trans('flash.AddedSuccessfully',['title'=>$template->name]));
+          return redirect()->route('grading-certificate.certificates.template');
+        }
+        catch(Exception $e){
+          DB::rollback(); 
+          return back();
+        }
+      }
     }
-    $certificate_original = Session::get('certificate_original');
-    $certificate_preview = Session::get('certificate_preview');
-    $this->data['original'] = $certificate_original;
-    $this->data['preview'] = $certificate_preview;
-    $this->data['template'] = DB::table('adm_mst_certificate_header')->where('client_id',Auth::User()->client_id)->where('certificate_header_id',$template_id)->first();
-    return view(theme_admin.'.certificates.preview',$this->data);
+    else
+    {
+      $certificate_parameters = CertificateParameters::where('client_id',Auth::User()->client_id)->get();
+      $certificate_detail = CertificateDetails::where('client_id',Auth::User()->client_id)->where('certificate_header_id',$template_id)->first();
+      $original = '';
+      $preview = '';
+      if($certificate_detail)
+      {
+        $original = $preview = $certificate_detail->sty_1;
+        foreach($certificate_parameters as $certificate_parameter)
+        {
+          $preview = str_replace($certificate_parameter->name,$certificate_parameter->default_value,$preview);
+        }
+      }
+      $this->data['template'] = CertificateHeader::where('client_id',Auth::User()->client_id)->where('certificate_header_id',$template_id)->first();
+      $this->data['original'] = $original;
+      $this->data['preview'] = $preview;
+      $this->data['certificate_parameters'] = $certificate_parameters;
+      return view(theme_admin.'.certificates.preview',$this->data);
+    }
   }
 
   public function course_template_create(Request $request)

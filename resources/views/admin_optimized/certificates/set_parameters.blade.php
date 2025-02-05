@@ -19,7 +19,7 @@
   .background-image {
     position: relative;
     width: 100%; /* Or a specific width */
-    background-image: url("{{url('images/certificates/'.$template->image)}}");
+    background-image: url("{{AWS_PATH_SHOW}}/certificate_template/{{$template->image}}");
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
@@ -122,7 +122,7 @@
             <div class="submit-reset-button">
               <form method="post" id="form-validation">
                 {{csrf_field()}}
-                <textarea name="preview" id="preview" class="d-none"></textarea>
+                <textarea name="preview" id="preview" class="d-none">{!! $original !!}</textarea>
                 <a class="btn btn-label-primary btn-md waves-effect" href="{{route('grading-certificate.certificates.set_parameters',2)}}"><i class="ti ti-arrow-back-up"></i> Undo</a>
                 <button class="btn btn-primary btn-md waves-effect waves-light" id="preview_submit" type="submit"><i class="ti ti-eyeglass-2"></i> Preview</button>
               </form>
@@ -181,7 +181,7 @@
                 </div>
               </div>
               <div class="col-md-9 col-12 mb-md-0 mb-4">
-                <div class="background-image" id="dropArea"></div>
+                <div class="background-image" id="dropArea">{!! $original !!}</div>
               </div>
             </div>
           </div>
@@ -200,7 +200,7 @@
   // Initialize the DragDropHandler class
 const dragDrop = new DragDropHandler(
   'dropArea',
-  '{{url("images/certificates/".$template->image)}}', 
+  '{{AWS_PATH_SHOW}}/certificate_template/{{$template->image}}', 
   'increaseSize',
   'hideBorder', 
   'textPosition',

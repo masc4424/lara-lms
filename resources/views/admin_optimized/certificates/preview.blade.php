@@ -14,7 +14,7 @@
   .background-image {
     position: relative;
     width: 100%; /* Or a specific width */
-    background-image: url("{{url('images/certificates/1.png')}}");
+    background-image: url("{{AWS_PATH_SHOW}}/certificate_template/{{$template->image}}");
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
@@ -72,7 +72,7 @@
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
       <div class="col-md-4">
         <h4 class="card-header">
-          <a href="{{route('grading-certificate.certificates.set_parameters',1)}}" class="text-body"><i class="fas fa-arrow-left mt-1 text-muted"></i></a> Preview
+          <a href="{{route('grading-certificate.certificates.set_parameters',$template->certificate_header_id)}}" class="text-body"><i class="fas fa-arrow-left mt-1 text-muted"></i></a>  Preview
         </h4>
       </div>
     </div>
@@ -94,8 +94,8 @@
           </div>
         </div>
         <div class="submit-reset-button mt-2 text-end">
-          <a href="{{route('grading-certificate.certificates.set_parameters',1)}}" class="btn btn-label-danger btn-md waves-effect waves-light" type="button">Cancel</a>
-          <button class="btn btn-primary btn-md waves-effect waves-light" type="submit">Save</button>
+          <a href="{{route('grading-certificate.certificates.set_parameters',$template->certificate_header_id)}}" class="btn btn-label-primary btn-md waves-effect waves-light" type="button">Modify</a>
+          <button class="btn btn-primary btn-md waves-effect waves-light" type="submit">Save & Publish</button>
         </div>
         @endif
       </div>
