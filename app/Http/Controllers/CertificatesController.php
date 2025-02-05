@@ -51,12 +51,10 @@ class CertificatesController extends Controller
       $this->data['certificate'] = SectionModel::where(['client_id' => Auth::User()->client_id])->count();
       $this->data['templates'] = CertificateHeader::where(['client_id' => Auth::User()->client_id])->get();
 
-      
-
       if ($segment === 'template') {
-          return view(theme_admin . '.certificates.template', $this->data);
+        return view(theme_admin . '.certificates.template', $this->data);
       } else {
-          return view(theme_admin . '.certificates.index', $this->data);
+        return view(theme_admin . '.certificates.index', $this->data);
       }
   }
 

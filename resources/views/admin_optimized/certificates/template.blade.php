@@ -94,98 +94,88 @@
     </ul>
   </div>
 </div>
-@if($template=0)
-<div class="card d-flex align-items-center justify-content-center mb-2"> 
-  <h5 class="text-center mb-2 mt-4">Certificate Template Missing!</h5>
-  <div class="text-center mb-1 mt-2">      
-    <img class="w-75" src="{{ asset('images/default/no_slot.png') }}" alt="">
-  </div>
-  <p class="text-center mb-4 mt-1">
-    <div class="dropdown">
-      <button class="btn btn-primary dropdown-toggle waves-effect waves-light" type="button" id="addAssessmentDropdown" data-bs-toggle="dropdown" aria-expanded="false">
-        <i class="ti ti-plus me-1"></i>Create Template
-      </button>
-      <ul class="dropdown-menu" aria-labelledby="addAssessmentDropdown">
-        <li><a class="dropdown-item" href="{{ route('grading-certificate.certificates.template.create') }}" data-action="program">Program</a></li>
-        <li><a class="dropdown-item" href="{{ route('grading-certificate.certificates.template.course_create') }}" data-action="course">Course</a></li>
-      </ul>
-    </div>
-  </p>
-</div>
-@else
-<div class="row">
-  <div class="col-12">
-    <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
-      <div class="col-md-4">
-       <h4 class="card-header">Template</h4>
+
+@if ($templates->isNotEmpty())
+  <div class="row">
+    <div class="col-12">
+      <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
+        <div class="col-md-4">
+        <h4 class="card-header">Template</h4>
+        </div>
+        <div class="dropdown">
+          <button class="btn btn-primary dropdown-toggle waves-effect waves-light" type="button" id="addAssessmentDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+            <i class="ti ti-plus me-1"></i>Create
+          </button>
+          <ul class="dropdown-menu" aria-labelledby="addAssessmentDropdown">
+            <li><a class="dropdown-item" href="{{ route('grading-certificate.certificates.template.program_create') }}" data-action="program">Program</a></li>
+            <li><a class="dropdown-item" href="{{ route('grading-certificate.certificates.template.course_create') }}" data-action="course">Course</a></li>
+          </ul>
+        </div>
       </div>
+    </div>
+  </div>
+
+  <div class="row">
+    @foreach($templates as $template)
+      <div class="col-md-4 mb-4">
+        <div class="card">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-start">
+              <div>
+                @if(isset($template->type))
+                  <span class="badge btn btn-label-info mb-2">
+                    {{ $template->type === 'p' ? 'Program' : ($template->type === 'c' ? 'Course' : $template->type) }}
+                  </span>
+                @endif
+                @if(isset($template->is_active))
+                  <span class="badge btn btn-label-{{ $template->is_active === 'y' ? 'success' : 'danger' }} mb-2">
+                      {{ $template->is_active === 'y' ? 'Active' : 'Inactive' }}
+                  </span>
+                @endif
+
+              </div>
+              <div class="dropdown">
+                <a href="#" class="text-muted" data-bs-toggle="dropdown" aria-expanded="false">
+                  <i class="ti ti-dots-vertical"></i>
+                </a>
+                <ul class="dropdown-menu dropdown-menu-end">
+                  <li><a class="dropdown-item" href="#">Edit</a></li>
+                  <!-- <li><a class="dropdown-item" href="{{ route('grading-certificate.certificates.preview','1') }}">View</a></li> -->
+                  @if(isset($template->is_active))
+                    <li><a class="dropdown-item" href="#">{{ $template->is_active === 'y' ? 'Deactivate' : 'Activate' }}</a></li>
+                  @endif
+                </ul>
+              </div>
+            </div>
+            <h6 class="card-title">{{ $template->name }}</h6>
+            <div class="mt-2">
+              <a href="{{ route('grading-certificate.certificates.preview', ['template_id' => $template->certificate_header_id]) }}" class="btn btn-primary btn-sm w-100 mb-xxl-n1">Preview <i class="ti ti-chevron-right"></i></a>
+            </div>
+          </div>
+        </div>
+      </div>
+    @endforeach
+  </div> 
+@else
+  <div class="card d-flex align-items-center justify-content-center mb-2"> 
+    <h5 class="text-center mb-2 mt-4">Certificate Template Missing!</h5>
+    <div class="text-center mb-1 mt-2">      
+      <img class="w-75" src="{{ asset('images/default/no_slot.png') }}" alt="">
+    </div>
+    <p class="text-center mb-4 mt-1">
       <div class="dropdown">
         <button class="btn btn-primary dropdown-toggle waves-effect waves-light" type="button" id="addAssessmentDropdown" data-bs-toggle="dropdown" aria-expanded="false">
-          <i class="ti ti-plus me-1"></i>Create
+          <i class="ti ti-plus me-1"></i>Create Template
         </button>
         <ul class="dropdown-menu" aria-labelledby="addAssessmentDropdown">
           <li><a class="dropdown-item" href="{{ route('grading-certificate.certificates.template.program_create') }}" data-action="program">Program</a></li>
           <li><a class="dropdown-item" href="{{ route('grading-certificate.certificates.template.course_create') }}" data-action="course">Course</a></li>
         </ul>
       </div>
-    </div>
+    </p>
   </div>
-</div>
 @endif
-<div class="d-flex gap-3">
-  <div class="col-md-4 mb-4">
-    <div class="card">
-      <div class="card-body">
-        <div class="d-flex justify-content-between align-items-start">
-          <div>
-            <span class="badge btn btn-label-info mb-2">Program</span>
-            <span class="badge btn btn-label-danger mb-2">Inactive</span>
-          </div>
-          <div class="dropdown">
-            <a href="#" class="text-muted" data-bs-toggle="dropdown" aria-expanded="false">
-              <i class="ti ti-dots-vertical"></i>
-            </a>
-            <ul class="dropdown-menu dropdown-menu-end">
-              <li><a class="dropdown-item" href="#">Unpublish</a></li>
-              <li><a class="dropdown-item" href="{{ route('grading-certificate.certificates.preview','1') }}">View</a></li>
-              <li><a class="dropdown-item text-danger" href="#">Delete</a></li>
-            </ul>
-          </div>
-        </div>
-        <h6 class="card-title">Template 01</h6>
-        <div class="mt-2">
-          <a href="{{ route('grading-certificate.certificates.preview','1') }}" class="btn btn-primary btn-sm w-100 mb-xxl-n1">Preview <i class="ti ti-chevron-right"></i></a>
-        </div>
-      </div>
-    </div>
-  </div>
-  <div class="col-md-4 mb-4">
-    <div class="card">
-      <div class="card-body">
-        <div class="d-flex justify-content-between align-items-start">
-          <div>
-            <span class="badge btn btn-label-info mb-2">Course</span>
-            <span class="badge btn btn-label-success mb-2">Active</span>
-          </div>
-          <div class="dropdown">
-            <a href="#" class="text-muted" data-bs-toggle="dropdown" aria-expanded="false">
-              <i class="ti ti-dots-vertical"></i>
-            </a>
-            <ul class="dropdown-menu dropdown-menu-end">
-              <li><a class="dropdown-item" href="#">Unpublish</a></li>
-              <li><a class="dropdown-item" href="{{ route('grading-certificate.certificates.preview','1') }}">View</a></li>
-              <li><a class="dropdown-item text-danger" href="#">Delete</a></li>
-            </ul>
-          </div>
-        </div>
-        <h6 class="card-title">Template 02</h6>
-        <div class="mt-2">
-          <a href="{{ route('grading-certificate.certificates.course_preview','2') }}" class="btn btn-primary btn-sm w-100 mb-xxl-n1">Preview <i class="ti ti-chevron-right"></i></a>
-        </div>
-      </div>
-    </div>
-  </div>
-</div> 
+
 @endsection
 @section('scriptsLib')
   <script src='{{asset(theme."assets/vendor/libs/select2/select2.min.js")}}'></script>
