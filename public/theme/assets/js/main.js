@@ -1460,13 +1460,17 @@ function loadTimePicker()
 
 function loadSelect2()
 {
-  $(".select2").select2({
-    placeholder: function(){
-      $(this).data('placeholder');
-    }
-  }).on('select2:open', function() {
-    //$('.select2-search__field').attr('maxlength', 30);
-  });
+  if($(".select2").length>0)
+  {
+    $(".select2").select2({
+      placeholder: function(){
+        $(this).data('placeholder');
+      }
+    }).on('select2:open', function() {
+      //$('.select2-search__field').attr('maxlength', 30);
+    });
+  }
+  
 }
 
 function loadModalSelect2()
