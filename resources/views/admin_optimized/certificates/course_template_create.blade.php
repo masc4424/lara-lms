@@ -61,8 +61,8 @@
     </div>
   </div>
 </div>
-<form id="validation-form" method="post" novalidate="novalidate">
-	<input type="hidden" name="_token" value="FAne6rKbG2wxppjlblIELbikqFEV64mV8eHukLAR"> 	
+<form id="validation-form" method="post" action="{{ route('grading-certificate.certificates.template.course_create') }}" enctype="multipart/form-data">
+  @csrf
 	<div id="wizard-validation" class="bs-stepper linear">
 		<div class="bs-stepper-header">
 			<div class="step active" data-target="#account-details-validation">
@@ -105,7 +105,7 @@
               <span class="note needsclick">Tip : Upload a PNG with a transparent background</span>
             </div>
             <div class="fallback">
-              <input name="file" type="file"/>
+              <input name="file" id="image" type="file"/>
             </div>
           </div> 
         </div>
@@ -113,9 +113,9 @@
 	  </div>
   </div>
   <div class="col-12">
-    <a href="{{route('grading-certificate.certificates.course_set_parameters',2)}}" class="btn btn-primary mt-3 waves-effect waves-light float-end" id="publish-button" type="submit">
+    <button class="btn btn-primary mt-3 waves-effect waves-light float-end" type="submit">
       Proceed
-    </a>
+    </button>
     <a href="{{route('grading-certificate.certificates.template')}}" class="btn btn-label-danger waves-effect cancel-subscription me-2 mt-3 waves-effect float-end">Cancel</a>
   </div>
 </form>

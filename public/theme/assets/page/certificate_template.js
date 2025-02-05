@@ -1,5 +1,4 @@
 'use strict';
-
 //Datatable
 $(function () {
   loadSelect2();
@@ -42,13 +41,13 @@ $(function () {
   $.validator.setDefaults({
     submitHandler: function(form, event){
       event.preventDefault();
-      for(var instanceName in CKEDITOR.instances) {
-        CKEDITOR.instances[ instanceName ].updateElement();
-      }
+      // for(var instanceName in CKEDITOR.instances) {
+      //   CKEDITOR.instances[ instanceName ].updateElement();
+      // }
       //var formData = new FormData(document.getElementById("notification-form"));
       var formData = new FormData(form);
       myDropzone.files.forEach((file, index) => {
-          formData.append('attachment[' + index + ']', file);
+        formData.append('image', file);
       });
       $.ajax({
         url: $(form).attr('action'),
@@ -57,6 +56,8 @@ $(function () {
         contentType: false,
         type: 'POST',
         success: function(response) {
+
+          window.location = response.redirect;
           
           if(response.errors) {
             $('#publish-button').prop('disabled', false);
@@ -100,28 +101,18 @@ $(function () {
       });
     }
   });
-  $('#notification-form').validate({
+  $('#validation-form').validate({
     rules: {
-      msg_title: {
+      name: {
         required: true,
       },
-      msg_body: {
-        required: true,
-      },
-      send_date_time: {
-        required: true,
-      },
+      
     },
     messages: {
-      msg_title: {
+      name: {
         required: "Please enter title",
       },
-      msg_body: {
-        required: "Please select a section",
-      },
-      send_date_time: {
-        required: "Please choose publish date",
-      },
+      
     },
     errorElement: 'span',
     errorPlacement: function (error, element) {
@@ -248,7 +239,4 @@ $(function () {
       }
     });   
   })
-
-
-
 });

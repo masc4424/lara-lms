@@ -55,107 +55,108 @@
   </div>
 @endif
 
-<div class="accordion" id="accordionExample1">
-  <div class="card accordion-item">
-    <h2 class="accordion-header" id="headingTwo1">
-      <button
-        type="button"
-        class="accordion-button collapsed"
-        data-bs-toggle="collapse"
-        data-bs-target="#accordionTwo1"
-        aria-expanded="true"
-        aria-controls="accordionTwo">
-        Semester 1
-      </button>
-    </h2>
-    <div
-      id="accordionTwo1"
-      class="accordion-collapse collapse"
-      aria-labelledby="headingTwo1"
-      data-bs-parent="#accordionExample1">
-      <div class="accordion-body">
-        <div class="card-datatable table-responsive">
-          <table class="datatables-basic border table display nowrap">
-            <thead>
-                <tr>
-                    <th>COURSE</th>
-                    <th>TYPE</th>
-                    <th>CREDIT</th>
-                    <th>MARKS</th>
-                    <th>GRADE</th>
-                </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td class="d-flex align-items-center">
-                  <div>
-                    <div>Media & Communication 2025-2029</div>
-                    <small class="text-muted">AU92393</small>
-                  </div>
-                </td>
-                <td>Core</td>
-                <td>6</td>
-                <td>92</td>
-                <td>O</td>
-              </tr>
-              <tr>
-                <td class="d-flex align-items-center">
-                  <div>
-                    <div>Media & Communication 2025-2029</div>
-                    <small class="text-muted">AU92393</small>
-                  </div>
-                </td>
-                <td>Core</td>
-                <td>6</td>
-                <td>92</td>
-                <td>O</td>
-              </tr>
-              <tr>
-                <td class="d-flex align-items-center">
-                  <div>
-                    <div>Media & Communication 2025-2029</div>
-                    <small class="text-muted">AU92393</small>
-                  </div>
-                </td>
-                <td>Core</td>
-                <td>6</td>
-                <td>92</td>
-                <td>O</td>
-              </tr>
-              <tr>
-                <td class="d-flex align-items-center">
-                  <div>
-                    <div>Media & Communication 2025-2029</div>
-                    <small class="text-muted">AU92393</small>
-                  </div>
-                </td>
-                <td>Elective</td>
-                <td>6</td>
-                <td>92</td>
-                <td>O</td>
-              </tr>
-              <tr>
-                <td><b>Semester Total</b></td>
-                <td></td>
-                <td>32</td>
-                <td>368</td>
-                <td>O</td>
-              </tr>
-              <tr>
-                <td><b>Cumulative Total</b></td>
-                <td></td>
-                <td>32</td>
-                <td>368</td>
-                <td>O</td>
-              </tr>
-            </tbody>
-          </table>
-        
-        </div>  
+
+  <div class="accordion" id="accordionExample1">
+    <div class="card accordion-item">
+      <h2 class="accordion-header" id="headingTwo1">
+        <button
+          type="button"
+          class="accordion-button collapsed"
+          data-bs-toggle="collapse"
+          data-bs-target="#accordionTwo1"
+          aria-expanded="true"
+          aria-controls="accordionTwo">
+          Semester 1
+        </button>
+      </h2>
+      <div
+        id="accordionTwo1"
+        class="accordion-collapse collapse"
+        aria-labelledby="headingTwo1"
+        data-bs-parent="#accordionExample1">
+        <div class="accordion-body">
+          <div class="card-datatable table-responsive">
+            <table class="datatables-basic border table display nowrap">
+              <thead>
+                  <tr>
+                      <th>COURSE</th>
+                      <th>TYPE</th>
+                      <th>CREDIT</th>
+                      <th>MARKS</th>
+                      <th>GRADE</th>
+                  </tr>
+              </thead>
+              <tbody>
+                  <tr>
+                    <td class="d-flex align-items-center">
+                      <div>
+                        <div>Media & Communication 2025-2029</div>
+                        <small class="text-muted">AU92393</small>
+                      </div>
+                    </td>
+                    <td>Core</td>
+                    <td>6</td>
+                    <td>92</td>
+                    <td>O</td>
+                  </tr>
+                  <tr>
+                    <td class="d-flex align-items-center">
+                      <div>
+                        <div>Media & Communication 2025-2029</div>
+                        <small class="text-muted">AU92393</small>
+                      </div>
+                    </td>
+                    <td>Core</td>
+                    <td>6</td>
+                    <td>92</td>
+                    <td>O</td>
+                  </tr>
+                  <tr>
+                    <td class="d-flex align-items-center">
+                      <div>
+                        <div>Media & Communication 2025-2029</div>
+                        <small class="text-muted">AU92393</small>
+                      </div>
+                    </td>
+                    <td>Core</td>
+                    <td>6</td>
+                    <td>92</td>
+                    <td>O</td>
+                  </tr>
+                  <tr>
+                    <td class="d-flex align-items-center">
+                      <div>
+                        <div>Media & Communication 2025-2029</div>
+                        <small class="text-muted">AU92393</small>
+                      </div>
+                    </td>
+                    <td>Elective</td>
+                    <td>6</td>
+                    <td>92</td>
+                    <td>O</td>
+                  </tr>
+                  <tr>
+                    <td><b>Semester Total</b></td>
+                    <td></td>
+                    <td>32</td>
+                    <td>368</td>
+                    <td>O</td>
+                  </tr>
+                  <tr>
+                    <td><b>Cumulative Total</b></td>
+                    <td></td>
+                    <td>32</td>
+                    <td>368</td>
+                    <td>O</td>
+                  </tr>
+                </tbody>
+            </table>
+          </div>  
+        </div>
       </div>
     </div>
   </div>
-</div>
+
 
 <div class="accordion mt-2" id="accordionExample2">
     <div class="card accordion-item">
@@ -167,7 +168,7 @@
             data-bs-target="#accordionTwo2"
             aria-expanded="true"
             aria-controls="accordionTwo">
-            Semester 3
+            Semester 2
           </button>
         </h2>
         <div
@@ -269,7 +270,7 @@
             data-bs-target="#accordionTwo3"
             aria-expanded="true"
             aria-controls="accordionTwo">
-            Semester 5
+            Semester 3
           </button>
         </h2>
         <div
