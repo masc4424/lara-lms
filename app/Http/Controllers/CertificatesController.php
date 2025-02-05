@@ -19,6 +19,7 @@ use App\Course;
 use App\SectionModel;
 use App\AcademicStructModel;
 use App\Models\CertificateHeader;
+use App\Helpers\ImageHelper;
 
 use Session;
 
@@ -387,13 +388,13 @@ class CertificatesController extends Controller
             return \Response::json(['errors'=>$validator->errors()]);
         }
 
-        $storagePath = 'lms_media/certificate_template';
-        $fileName = $request->file('image')->getClientOriginalName();
-        $imagePath = $request->file('image')->move(public_path($storagePath), $fileName);
+        $file = $request->file('image');
+
+        $filename = ImageHelper::file_upload($file,'certificate_template');
 
         $certificate = CertificateHeader::create([
           'name' => $request->name,
-          'image' => $fileName, 
+          'image' => $filename, 
           'type' => 'p',
           'client_id' => Auth::user()->client_id,
           'created_by' => Auth::user()->id,
@@ -494,13 +495,13 @@ class CertificatesController extends Controller
             return \Response::json(['errors'=>$validator->errors()]);
         }
 
-        $storagePath = 'lms_media/certificate_template';
-        $fileName = $request->file('image')->getClientOriginalName();
-        $imagePath = $request->file('image')->move(public_path($storagePath), $fileName);
+        $file = $request->file('image');
+
+        $filename = ImageHelper::file_upload($file,'certificate_template');
 
         $certificate = CertificateHeader::create([
           'name' => $request->name,
-          'image' => $fileName,
+          'image' => $filename,
           'type' => 'c',
           'client_id' => Auth::user()->client_id,
           'created_by' => Auth::user()->id,
@@ -719,7 +720,7 @@ class CertificatesController extends Controller
     })
     ->join('courses as c', 'c.id', '=', 'cs.course_id')
     ->join('adm_mst_program as p', 'p.program_id', '=', 'ps_.program_id')
-    ->leftjoin('adm_mst_result_formate_marks_divition as rfmd', function ($join) {
+    ->join('adm_mst_result_formate_marks_divition as rfmd', function ($join) {
         $join->on('rfmd.course_id', '=', 'c.id')
             ->whereColumn('rfmd.name', '=', 'acsg.name');
     })
