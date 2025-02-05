@@ -418,34 +418,36 @@ class CertificatesController extends Controller
   public function set_parameters(Request $request, $template_id)
   {
     $this->data = [];
+    $certificate_parameters = DB::table('adm_mst_certificate_parameter')->where('client_id',Auth::User()->client_id)->get();
     if($request->isMethod('post')) {
-      $preview = str_replace("STUDENT-NAME","Kaustav Chowdhury Bhattacharya",$request->preview);
-      $preview = str_replace("PROGRAM-TITLE","B.Tech in Electronics & Communication",$preview);
-      $preview = str_replace("PROGRAM-DURATION","2021-2024",$preview);
-      $preview = str_replace("ISSUE-DATE","01.01.2025",$preview);
-      $preview = str_replace("CERTIFICATE-ID","1001-9001",$preview);
-      $preview = str_replace("VERIFICATION-URL","http://arivoo.in",$preview);
+      $preview = $request->preview;
+
+      
+      foreach($certificate_parameters as $certificate_parameter)
+      {
+        $preview = str_replace($certificate_parameter->name,$certificate_parameter->default_value,$preview);
+      }
       Session::put('certificate_preview', $preview);
-      return redirect()->route('grading-certificate.certificates.preview',1);
+      return redirect()->route('grading-certificate.certificates.preview',$template_id);
     }
+    $this->data['template'] = DB::table('adm_mst_certificate_header')->where('client_id',Auth::User()->client_id)->where('certificate_header_id',$template_id)->first();
+    //dd($this->data['template']);
+    $this->data['certificate_parameters'] = $certificate_parameters;
     return view(theme_admin.'.certificates.set_parameters',$this->data);
   }
 
   public function preview(Request $request, $template_id)
   {
     $this->data = [];
+    $certificate_parameters = DB::table('adm_mst_certificate_parameter')->where('client_id',Auth::User()->client_id)->get();
     if($request->isMethod('post')) {
-      $preview = str_replace("STUDENT-NAME","Kaustav Chowdhury Bhattacharya",$request->preview);
-      $preview = str_replace("PROGRAM-TITLE","B.Tech in Electronics & Communication",$preview);
-      $preview = str_replace("PROGRAM-DURATION","2021-2024",$preview);
-      $preview = str_replace("ISSUE-DATE","01.01.2025",$preview);
-      $preview = str_replace("CERTIFICATE-ID","1001-9001",$preview);
-      $preview = str_replace("VERIFICATION-URL","http://arivoo.in",$preview);
-      Session::put('certificate_preview', $preview);
-      return redirect()->route('grading-certificate.certificates.preview',1);
+      
     }
+    $certificate_original = Session::get('certificate_original');
     $certificate_preview = Session::get('certificate_preview');
+    $this->data['original'] = $certificate_original;
     $this->data['preview'] = $certificate_preview;
+    $this->data['template'] = DB::table('adm_mst_certificate_header')->where('client_id',Auth::User()->client_id)->where('certificate_header_id',$template_id)->first();
     return view(theme_admin.'.certificates.preview',$this->data);
   }
 
