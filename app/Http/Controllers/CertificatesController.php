@@ -49,7 +49,9 @@ class CertificatesController extends Controller
       $this->data['courses'] = Course::getClientCourse();
       $this->data['sections'] = SectionModel::getClientSection();
       $this->data['certificate'] = SectionModel::where(['client_id' => Auth::User()->client_id])->count();
-      $this->data['template'] = SectionModel::where(['client_id' => Auth::User()->client_id])->count();
+      $this->data['templates'] = CertificateHeader::where(['client_id' => Auth::User()->client_id])->get();
+
+      
 
       if ($segment === 'template') {
           return view(theme_admin . '.certificates.template', $this->data);
@@ -404,6 +406,12 @@ class CertificatesController extends Controller
           'is_active' => 'y',
         ]);
 
+        CertificateDetails::create([
+          'certificate_header_id' => $certificate->certificate_header_id,
+          'client_id'             => Auth::user()->client_id,
+          'created_by'            => Auth::user()->id,
+        ]);
+
         return response()->json(['success' => true, 'message' => 'Certificate Template Created Successfully', 'redirect' => route('grading-certificate.certificates.set_parameters', ['template_id' => $certificate->certificate_header_id])]);
       } catch (\Exception $e) {
           return response()->json(['error' => $e->getMessage()], 500);
@@ -582,7 +590,13 @@ class CertificatesController extends Controller
           'is_active' => 'y',
         ]);
 
-        return response()->json(['success' => true, 'message' => 'Certificate Template Created Successfully', 'redirect' => route('grading-certificate.certificates.course_set_parameters', ['template_id' => $certificate->certificate_header_id])]);
+        CertificateDetails::create([
+          'certificate_header_id' => $certificate->certificate_header_id,
+          'client_id'             => Auth::user()->client_id,
+          'created_by'            => Auth::user()->id,
+        ]);
+
+        return response()->json(['success' => true, 'message' => 'Certificate Template Created Successfully', 'redirect' => route('grading-certificate.certificates.set_parameters', ['template_id' => $certificate->certificate_header_id])]);
       } catch (\Exception $e) {
           return response()->json(['error' => $e->getMessage()], 500);
         }
@@ -591,39 +605,39 @@ class CertificatesController extends Controller
       }
   }
 
-  public function course_set_parameters(Request $request, $template_id)
-  {
-    $this->data = [];
-    if($request->isMethod('post')) {
-      $preview = str_replace("STUDENT-NAME","Kaustav Chowdhury Bhattacharya",$request->preview);
-      $preview = str_replace("COURSE-TITLE","Advanced Data Analysis",$preview);
-      $preview = str_replace("COURSE-ID","DSH10102",$preview);
-      $preview = str_replace("ISSUE-DATE","01.01.2025",$preview);
-      $preview = str_replace("CERTIFICATE-ID","1001-9001",$preview);
-      $preview = str_replace("GRADE","A",$preview);
-      Session::put('course_certificate_preview', $preview);
-      return redirect()->route('grading-certificate.certificates.course_preview',2);
-    }
-    return view(theme_admin.'.certificates.course_set_parameters',$this->data);
-  }
+  // public function course_set_parameters(Request $request, $template_id)
+  // {
+  //   $this->data = [];
+  //   if($request->isMethod('post')) {
+  //     $preview = str_replace("STUDENT-NAME","Kaustav Chowdhury Bhattacharya",$request->preview);
+  //     $preview = str_replace("COURSE-TITLE","Advanced Data Analysis",$preview);
+  //     $preview = str_replace("COURSE-ID","DSH10102",$preview);
+  //     $preview = str_replace("ISSUE-DATE","01.01.2025",$preview);
+  //     $preview = str_replace("CERTIFICATE-ID","1001-9001",$preview);
+  //     $preview = str_replace("GRADE","A",$preview);
+  //     Session::put('course_certificate_preview', $preview);
+  //     return redirect()->route('grading-certificate.certificates.course_preview',2);
+  //   }
+  //   return view(theme_admin.'.certificates.course_set_parameters',$this->data);
+  // }
 
-  public function course_preview(Request $request, $template_id)
-  {
-    $this->data = [];
-    if($request->isMethod('post')) {
-      $preview = str_replace("STUDENT-NAME","Kaustav Chowdhury Bhattacharya",$request->preview);
-      $preview = str_replace("COURSE-TITLE","Advanced Data Analysis",$preview);
-      $preview = str_replace("COURSE-ID","DSH10102",$preview);
-      $preview = str_replace("ISSUE-DATE","01.01.2025",$preview);
-      $preview = str_replace("CERTIFICATE-ID","1001-9001",$preview);
-      $preview = str_replace("GRADE","A",$preview);
-      Session::put('course_certificate_preview', $preview);
-      return redirect()->route('grading-certificate.certificates.course_preview',2);
-    }
-    $certificate_preview = Session::get('course_certificate_preview');
-    $this->data['preview'] = $certificate_preview;
-    return view(theme_admin.'.certificates.course_preview',$this->data);
-  }
+  // public function course_preview(Request $request, $template_id)
+  // {
+  //   $this->data = [];
+  //   if($request->isMethod('post')) {
+  //     $preview = str_replace("STUDENT-NAME","Kaustav Chowdhury Bhattacharya",$request->preview);
+  //     $preview = str_replace("COURSE-TITLE","Advanced Data Analysis",$preview);
+  //     $preview = str_replace("COURSE-ID","DSH10102",$preview);
+  //     $preview = str_replace("ISSUE-DATE","01.01.2025",$preview);
+  //     $preview = str_replace("CERTIFICATE-ID","1001-9001",$preview);
+  //     $preview = str_replace("GRADE","A",$preview);
+  //     Session::put('course_certificate_preview', $preview);
+  //     return redirect()->route('grading-certificate.certificates.course_preview',2);
+  //   }
+  //   $certificate_preview = Session::get('course_certificate_preview');
+  //   $this->data['preview'] = $certificate_preview;
+  //   return view(theme_admin.'.certificates.course_preview',$this->data);
+  // }
 
   public function program_certificate(Request $request)
   {
