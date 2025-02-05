@@ -155,9 +155,9 @@
                                         <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdownMenuButton">
                                             <li><a class="dropdown-item" href="#"><i class="fa fa-star"></i> Follow</a></li>
                                             <li><a class="dropdown-item" href="#"><i class="fa fa-pencil"></i> Rename</a></li>
-                                            <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open col-3 me-2" data-action="{{route('discussion_forum.create')}}" data-title="">
+                                            <!-- <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open col-3 me-2" data-action="{{route('discussion_forum.create')}}" data-title="">
                         choose tag
-                        </a>
+                        </a> -->
                                             <li><a class="dropdown-item" href="#"><i class="fa fa-tags"></i> Edit Tags</a></li>
                                             <li><a class="dropdown-item" href="#"><i class="fa fa-thumbtack"></i> Sticky</a></li>
                                             <li><a class="dropdown-item" href="#"><i class="fa fa-lock"></i> Lock</a></li>

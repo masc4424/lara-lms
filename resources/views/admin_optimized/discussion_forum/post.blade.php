@@ -38,52 +38,50 @@
     <div class="row">
         <div class="col-md-8">
             <!-- Discussion Post -->
-            
-            @for($i=0;$i<=5;$i++)
-            <div class="card">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between">
-                        <!-- Post Content -->
-                        <div class="d-flex">
-                            <!-- Avatar -->
-                            <div class="avatar-wrapper">
-                                <div class="avatar me-2">
-                                    <span class="avatar-initial rounded-circle bg-label-success">M</span>
+            @for($i = 0; $i <= 10; $i++)
+                <div class="card mb-3">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between">
+                            <!-- Post Content -->
+                            <div class="d-flex">
+                                <!-- Avatar -->
+                                <div class="avatar-wrapper">
+                                    <div class="avatar me-2">
+                                        <span class="avatar-initial rounded-circle bg-label-success">M</span>
+                                    </div>
+                                </div>
+                                <div>
+                                    <strong class="text-dark">moupriya {{$i}}</strong>
+                                    <small class="text-muted">6 minutes ago</small>
+                                    <p class="mt-2">poiu</p>
                                 </div>
                             </div>
-                            <div>
-                                <strong class="text-dark">moupriya {{$i}}</strong> 
-                                <small class="text-muted">6 minutes ago</small>
-                                <p class="mt-2">poiu</p>
+                            <!-- Reply, Like & Three-Dot Dropdown (Aligned Right) -->
+                            <div class="d-flex align-items-center">
+                                <a href="javascript:void(0);" class="text-primary me-3 replyPersonal">Reply</a>
+                                <a href="#" class="text-secondary me-3"><i class="fa fa-thumbs-up"></i> Like</a>
+                                <!-- Three-dot Dropdown -->
+                                <div class="dropdown">
+                                    <button class="btn p-0" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                        <i class="fa fa-ellipsis-h"></i>
+                                    </button>
+                                    <ul class="dropdown-menu dropdown-menu-end">
+                                        <li><a class="dropdown-item" href="#"><i class="fa fa-pencil-alt"></i> Edit</a></li>
+                                        <li><a class="dropdown-item text-danger" href="#"><i class="fa fa-trash"></i> Delete</a></li>
+                                    </ul>
+                                </div>
                             </div>
                         </div>
-                        <!-- Reply, Like & Three-Dot Dropdown (Aligned Right) -->
-                        <div class="d-flex align-items-center">
-                            <a href="javascript:void(0);" id="replyPersonal" class="text-primary me-3">Reply</a>
-
-                            <!-- <a href="#" class="text-primary me-3">Reply</a> -->
-                            <a href="#" class="text-secondary me-3"><i class="fa fa-thumbs-up"></i> Like</a>
-                            <!-- Three-dot Dropdown -->
-                            <div class="dropdown">
-                                <button class="btn p-0" type="button" id="postOptions" data-bs-toggle="dropdown" aria-expanded="false">
-                                    <i class="fa fa-ellipsis-h"></i>
-                                </button>
-                                <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="postOptions">
-                                    <li><a class="dropdown-item" href="#"><i class="fa fa-pencil-alt"></i> Edit</a></li>
-                                    <li><a class="dropdown-item text-danger" href="#"><i class="fa fa-trash"></i> Delete</a></li>
-                                </ul>
-                            </div>
-                        </div>
-                    </div>
                         <!-- Reply Box -->
-                    <div class="personal-reply-box"></div>
+                        <div class="personal-reply-box"></div>
+                    </div>
                 </div>
-            </div>
-            @endfor
+                @endfor
+
            
 
             <!-- Reply Box -->
-            <div class="reply-box"></div>
+            <div class="personal-reply-box"></div>
         </div>
 
         <!-- Sidebar -->
@@ -93,7 +91,7 @@
                     <!-- Reply Button with Dropdown -->
                     <div class="btn-group mb-2">
                         <!-- <button type="button" class="btn btn-primary" style="width:172px">Reply</button> -->
-                        <a href="javascript:void(0);" id="replyButton" class="btn btn-primary" style="width:172px">Reply</a>
+                        <a href="javascript:void(0);" id="replyButton" class="btn btn-primary" style="width:172px">Comment</a>
                         <button class="btn btn-primary dropdown-toggle-split ms-1" type="button" id="sidebarReplyDropdown" data-bs-toggle="dropdown" aria-expanded="false">
                             <i class="fa fa-caret-down"></i>
                         </button>
@@ -129,9 +127,6 @@
         </div>
     </div>
 </div>
-
-
-
 
 @endsection
 
