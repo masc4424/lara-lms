@@ -152,6 +152,11 @@ if($marking_scheme->total_weightage == "100.00"){
   <script src='{{asset(theme."assets/vendor/libs/flatpickr/flatpickr.min.js")}}'></script>
   <script src='{{asset(theme."assets/vendor/libs/toastr/toastr.min.js")}}'></script>
 @endsection
+
+<script>
+  const examData = @json([]);
+</script>
+
 @section('scripts')
 <script src='{{asset(theme."assets/page/marking-scheme.js?v=".RELEASE_VERSION)}}'></script>
 @endsection
