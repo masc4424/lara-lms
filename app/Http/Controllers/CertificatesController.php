@@ -22,6 +22,7 @@ use App\Models\CertificateHeader;
 use App\Models\CertificateParameters;
 use App\Models\CertificateDetails;
 
+use App\Helpers\ImageHelper;
 
 use Session;
 
@@ -390,13 +391,13 @@ class CertificatesController extends Controller
             return \Response::json(['errors'=>$validator->errors()]);
         }
 
-        $storagePath = 'lms_media/certificate_template';
-        $fileName = $request->file('image')->getClientOriginalName();
-        $imagePath = $request->file('image')->move(public_path($storagePath), $fileName);
+        $file = $request->file('image');
+
+        $filename = ImageHelper::file_upload($file,'certificate_template');
 
         $certificate = CertificateHeader::create([
           'name' => $request->name,
-          'image' => $fileName, 
+          'image' => $filename, 
           'type' => 'p',
           'client_id' => Auth::user()->client_id,
           'created_by' => Auth::user()->id,
@@ -568,13 +569,13 @@ class CertificatesController extends Controller
             return \Response::json(['errors'=>$validator->errors()]);
         }
 
-        $storagePath = 'lms_media/certificate_template';
-        $fileName = $request->file('image')->getClientOriginalName();
-        $imagePath = $request->file('image')->move(public_path($storagePath), $fileName);
+        $file = $request->file('image');
+
+        $filename = ImageHelper::file_upload($file,'certificate_template');
 
         $certificate = CertificateHeader::create([
           'name' => $request->name,
-          'image' => $fileName,
+          'image' => $filename,
           'type' => 'c',
           'client_id' => Auth::user()->client_id,
           'created_by' => Auth::user()->id,
@@ -689,12 +690,12 @@ class CertificatesController extends Controller
         })
         ->addColumn('action', function($row) {
           $btn = '<a href="'.route('grading-certificate.certificates.program_certificate.transcript', ['program_student_id' => $row->program_student_id]).'" class="btn btn-sm btn-primary">Transcript</a>';
-          $btn .= '<div class="d-inline-block">
-                      <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
-                      <div class="dropdown-menu dropdown-menu-end m-0 p-3">
-                        <a href="">'.__('adminstaticword.View').' '.__('adminstaticword.Profile').'</a>
-                      </div>
-                  </div>';
+          // $btn .= '<div class="d-inline-block">
+          //             <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+          //             <div class="dropdown-menu dropdown-menu-end m-0 p-3">
+          //               <a href="">'.__('adminstaticword.View').' '.__('adminstaticword.Profile').'</a>
+          //             </div>
+          //         </div>';
       
           return $btn;
         })   
@@ -793,7 +794,7 @@ class CertificatesController extends Controller
     })
     ->join('courses as c', 'c.id', '=', 'cs.course_id')
     ->join('adm_mst_program as p', 'p.program_id', '=', 'ps_.program_id')
-    ->leftjoin('adm_mst_result_formate_marks_divition as rfmd', function ($join) {
+    ->join('adm_mst_result_formate_marks_divition as rfmd', function ($join) {
         $join->on('rfmd.course_id', '=', 'c.id')
             ->whereColumn('rfmd.name', '=', 'acsg.name');
     })
@@ -806,7 +807,6 @@ class CertificatesController extends Controller
         'acsg.*'
     )
     ->where('ps.program_student_id', $program_student_id)
-    ->distinct()
     ->get();
     
     // dd($results);
