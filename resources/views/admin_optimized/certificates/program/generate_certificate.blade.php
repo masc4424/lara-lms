@@ -88,7 +88,7 @@
         </div>
       </div>
     </form>
-    <div class="list mt-3 d-none">
+    <div class="list mt-0 d-none">
       <div class="row mb-3">
         <div class="col-12">    
           <div class="d-flex mt-3 align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-2">
@@ -109,7 +109,7 @@
       </div>
       <div class="d-flex text-danger">
         <i class="ti ti-info-circle fs-6"> </i>
-        <p class="px-1" style="font-size: 12px;">You cannot generate certificates for students whose CGPA is under 3.</p>
+        <p class="px-1" style="font-size: 13px;">You cannot generate certificates for students whose CGPA is under 3.</p>
       </div>
       <div class="card mt-3">
         <div class="card-datatable table-responsive" data-ajax-url="{{route('grading-certificate.certificates.program_certificate')}}" data-page="{{__('adminstaticword.student')}}">

@@ -152,5 +152,5 @@
   <script src='{{asset(theme."assets/vendor/libs/dropzone/dropzone.min.js")}}'></script>
 @endsection
 @section('scripts')
-  <script src='{{asset(theme."assets/page/certificate_template.js?v=".RELEASE_VERSION)}}'></script>
+  <script src='{{asset(theme."assets/page/program_certificate_template.js?v=".RELEASE_VERSION)}}'></script>
 @endsection
