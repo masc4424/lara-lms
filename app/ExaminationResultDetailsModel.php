@@ -231,7 +231,7 @@ FROM
 		//DB::statement("update  adm_tran_examination  set result_process_status = 'c' WHERE  assign_exam_student_id ='".$assign_exam_student_id."'");
 
 		//DB::statement("update  adm_tran_examination  set result_process_status = 'c' WHERE  examination_id ='".$examination_id."'");	
-
+		//dd(1234);
 		DB::statement("DELETE
 							    igb.*
 							FROM

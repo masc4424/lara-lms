@@ -62,6 +62,7 @@ class GradeBookController extends Controller
             $groupedData = $dataCollection->groupBy('user_id');
         }
         $this->data['gd_student_list'] = $groupedData;
+        //dd($this->data['gd_student_list']);
         $this->data['tab_content'] = view(view_teacher.'.course.tabs.list_gradebook', $this->data)->render();
         return view(view_teacher.'.course.form', $this->data); 
           

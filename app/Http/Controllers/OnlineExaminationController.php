@@ -25,6 +25,10 @@ use App\ExaminationQuestionModel;
 Use App\StudentExaminationOptionModel;
 Use App\StudentExaminationMatchingOptionModel;
 use App\Helpers\ImageHelper;
+use App\StudentExaminationFinalModel;
+use App\StudentExaminationOptionFinalModel;
+use App\StudentExaminationMatchingOptionFinalModel;
+use App\Models\IndGradeBook;
 
 class OnlineExaminationController extends Controller
 {
@@ -68,8 +72,9 @@ class OnlineExaminationController extends Controller
       return redirect()->route($this->route_exam)->withErrors(trans('flash.AttendanceRequired'));
     } 
     $total_questions = ExaminationQuestionModel::where('examination_id', '=', $current_exam->examination_id)->count();
-    $duration_in_minutes = (int)($current_exam->duration_pending/60);
-    if(!$duration_in_minutes && Auth::user()->user_type != 's') {
+    $duration_in_minutes = (int)($current_exam->duration_pending/60);    
+
+    if($duration_in_minutes<=0 && Auth::user()->user_type != 's') {
       $duration_in_minutes = 60;
     }
     $duration_in_seconds = (int)($current_exam->duration_pending%60);
@@ -171,7 +176,7 @@ class OnlineExaminationController extends Controller
     $this->save_time_elapsed($exam_session);
     $current_exam = StudentExaminationModel::get_student_examination($student_id, ['examination_id'=>$exam_session['examination_id']])->first();
     $duration_in_minutes = (int)($current_exam->duration_pending/60);
-    if(!$duration_in_minutes && Auth::user()->user_type != 's') {
+    if($duration_in_minutes<=0 && Auth::user()->user_type != 's') {
       $duration_in_minutes = 60;
     }
     $duration_in_seconds = (int)($current_exam->duration_pending%60);
@@ -649,12 +654,35 @@ class OnlineExaminationController extends Controller
 			if(StudentExaminationModel::where('student_id',$student_id)->where('assign_exam_student_id',$assign_exam_student_id)->exists()) {
 				StudentExaminationModel::where('student_id',$student_id)->where('assign_exam_student_id',$assign_exam_student_id)->delete();
 			}
+      // Delete from Student examination final
+      if(StudentExaminationFinalModel::where('student_id',$student_id)->where('assign_exam_student_id',$assign_exam_student_id)->exists()) {
+				StudentExaminationFinalModel::where('student_id',$student_id)->where('assign_exam_student_id',$assign_exam_student_id)->delete();
+			}
+
 			if(StudentExaminationOptionModel::where('student_id',$student_id)->where('assign_exam_student_id',$assign_exam_student_id)->exists()) {
 				StudentExaminationOptionModel::where('student_id',$student_id)->where('assign_exam_student_id',$assign_exam_student_id)->delete();
 			}
+
+      // Delete from Student examination Option final
+      if(StudentExaminationOptionFinalModel::where('student_id',$student_id)->where('assign_exam_student_id',$assign_exam_student_id)->exists()) {
+				StudentExaminationOptionFinalModel::where('student_id',$student_id)->where('assign_exam_student_id',$assign_exam_student_id)->delete();
+			}
+
+
 			if(StudentExaminationMatchingOptionModel::where('student_id',$student_id)->where('assign_exam_student_id',$assign_exam_student_id)->exists()) {
 				StudentExaminationMatchingOptionModel::where('student_id',$student_id)->where('assign_exam_student_id',$assign_exam_student_id)->delete();
 			}
+
+      // Delete from Student examination matching Option final
+      if(StudentExaminationMatchingOptionFinalModel::where('student_id',$student_id)->where('assign_exam_student_id',$assign_exam_student_id)->exists()) {
+				StudentExaminationMatchingOptionFinalModel::where('student_id',$student_id)->where('assign_exam_student_id',$assign_exam_student_id)->delete();
+			}
+
+      // Delete from Student gradebook data
+      if(IndGradeBook::where('student_id',$student_id)->where('examination_id',$examination_id)->exists()) {
+				IndGradeBook::where('student_id',$student_id)->where('examination_id',$examination_id)->delete();
+			}
+
 			if(ExaminationResultDetailsModel::where('student_id',$student_id)->where('examination_id',$examination_id)->exists()) {
 				ExaminationResultDetailsModel::where('student_id',$student_id)->where('examination_id',$examination_id)->delete();
 			}
