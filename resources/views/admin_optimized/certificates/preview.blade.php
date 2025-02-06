@@ -59,7 +59,7 @@
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
       <div class="col-md-4">
         <h4 class="card-header">
-          <a href="{{route('grading-certificate.certificates.set_parameters',$template->certificate_header_id)}}" class="text-body"><i class="fas fa-arrow-left mt-1 text-muted"></i></a>  Preview
+          <a href="{{route('grading-certificate.certificates.template')}}" class="text-body"><i class="fas fa-arrow-left mt-1 text-muted"></i></a>  Preview
         </h4>
       </div>
     </div>
@@ -74,15 +74,10 @@
         @if(isset($preview))
         <div class="card">
           <div class="card-body mt-2">
-          <textarea name="preview" id="preview" class="d-none">{!! $original !!}</textarea>
             <div class="background-image preview-screen" id="dropArea">
               {!! $preview !!}
             </div>
           </div>
-        </div>
-        <div class="submit-reset-button mt-2 text-end">
-          <a href="{{route('grading-certificate.certificates.set_parameters',$template->certificate_header_id)}}" class="btn btn-label-primary btn-md waves-effect waves-light" type="button">Modify</a>
-          <button class="btn btn-primary btn-md waves-effect waves-light" type="submit">Save & Publish</button>
         </div>
         @endif
       </div>

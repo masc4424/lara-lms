@@ -471,26 +471,16 @@ class CertificatesController extends Controller
       {
         DB::beginTransaction();
         try{
-          if(CertificateDetails::where('certificate_header_id',$template_id)->exists())
-          {
-            $certificate_details = CertificateDetails::where('certificate_header_id',$template_id)->update([
-              'sty_1'     => $request->preview,
-              'is_active' => 'n',
-              'updated_by'=> Auth::user()->id,
-            ]);
-          }
-          else
-          {
-            $certificate_details = CertificateDetails::create([
-              'certificate_header_id' => $template_id,
-              'sty_1'                 => $request->preview, 
-              'client_id'             => Auth::user()->client_id,
-              'created_by'            => Auth::user()->id,
-            ]);
-          }
-          
+          $template = CertificateHeader::where('client_id',Auth::User()->client_id)->where('certificate_header_id',$template_id)->first();
+          $certificate_details = CertificateDetails::where('certificate_header_id',$template_id)->update([
+            'sty_1'     => $request->preview,
+            'is_active' => 'y',
+            'updated_by'=> Auth::user()->id,
+          ]);
           DB::commit(); 
-          return redirect()->route('grading-certificate.certificates.preview',$template_id);
+          Session::flash('success',trans('flash.Updated',['module'=>'Template']));
+          Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$template->name]));
+          return redirect()->route('grading-certificate.certificates.template');
         }
         catch(Exception $e){
           DB::rollback(); 
@@ -498,14 +488,7 @@ class CertificatesController extends Controller
         }
       }
     } else {
-      $certificate_detail = CertificateDetails::where('client_id',Auth::User()->client_id)->where('certificate_header_id',$template_id)->first();
-      $original = '';
-      if($certificate_detail)
-      {
-        $original = $certificate_detail->sty_1;
-      }
       $this->data['template'] = CertificateHeader::where('client_id',Auth::User()->client_id)->where('certificate_header_id',$template_id)->first();
-      $this->data['original'] = $original;
       $this->data['certificate_parameters'] = CertificateParameters::where('client_id',Auth::User()->client_id)->get();
       return view(theme_admin.'.certificates.set_parameters',$this->data);
     }
@@ -518,30 +501,19 @@ class CertificatesController extends Controller
       $validator = Validator::make($request->all(),$data, []);
       if($validator->fails()) 
       {
-        return back()->withErrors('You must set atleast one parameter')->withInput();
+        return \Response::json(['error'=>'You must set atleast one parameter']);
       } 
       else 
       {
-        DB::beginTransaction();
-        try{
-          $template = CertificateHeader::where('client_id',Auth::User()->client_id)->where('certificate_header_id',$template_id)->first();
-          $certificate_details = CertificateDetails::where('certificate_header_id',$template_id)->update([
-            'is_active' => 'y',
-            'updated_by'=> Auth::user()->id,
-          ]);
-          DB::commit(); 
-          Session::flash('success',trans('flash.Added',['module'=>'Template']));
-          Session::flash('success_details',trans('flash.AddedSuccessfully',['title'=>$template->name]));
-          return redirect()->route('grading-certificate.certificates.template');
+        $preview = $request->preview;
+        $certificate_parameters = CertificateParameters::where('client_id',Auth::User()->client_id)->get();
+        foreach($certificate_parameters as $certificate_parameter)
+        {
+          $preview = str_replace($certificate_parameter->name,$certificate_parameter->default_value,$preview);
         }
-        catch(Exception $e){
-          DB::rollback(); 
-          return back();
-        }
+        return \Response::json(['status' => 'true', 'html' => $preview]);
       }
-    }
-    else
-    {
+    } else {
       $certificate_parameters = CertificateParameters::where('client_id',Auth::User()->client_id)->get();
       $certificate_detail = CertificateDetails::where('client_id',Auth::User()->client_id)->where('certificate_header_id',$template_id)->first();
       $original = '';

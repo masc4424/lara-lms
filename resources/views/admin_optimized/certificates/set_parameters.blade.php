@@ -122,9 +122,10 @@
             <div class="submit-reset-button">
               <form method="post" id="form-validation">
                 {{csrf_field()}}
-                <textarea name="preview" id="preview" class="d-none">{!! $original !!}</textarea>
-                <button class="btn btn-label-primary btn-md waves-effect" id="undo" type="button"><i class="ti ti-arrow-back-up"></i> Undo</a>
-                <button class="btn btn-primary btn-md waves-effect waves-light" id="preview_submit" type="submit"><i class="ti ti-eyeglass-2"></i> Preview</button>
+                <textarea name="preview" id="preview" class="d-none"></textarea>
+                <button class="btn btn-label-primary btn-md waves-effect me-1" id="undo" type="button"><i class="ti ti-arrow-back-up"></i> Undo</a>
+                <button class="btn btn-label-primary btn-md waves-effect waves-light" id="preview_submit" type="button" data-title="{{$template->name}}" data-action="{{route('grading-certificate.certificates.preview',$template->certificate_header_id)}}"><i class="ti ti-eyeglass-2"></i> Preview</button>
+                <button class="btn btn-primary btn-md waves-effect waves-light" type="submit" id="save_publish"><i class="ti ti-device-floppy"></i> Save & Publish</button>
               </form>
             </div>
           </div>
@@ -133,9 +134,11 @@
               <div class="col-md-3 col-12 mb-md-0 mb-4">
                 <h5>Certificate Parameters</h5>
                 <hr>
-                @foreach($certificate_parameters as $key => $certificate_parameter)
-                <div class="draggable" draggable="true" id="variable{{$key}}"><div class="draggable-content">{{$certificate_parameter->name}}</div></div>
-                @endforeach
+                <div id="draggableItems">
+                  @foreach($certificate_parameters as $key => $certificate_parameter)
+                  <div class="draggable" draggable="true" id="variable{{$key}}"><div class="draggable-content" style="text-align:center">{{$certificate_parameter->name}}</div></div>
+                  @endforeach
+                </div>
                 <h5 class="mt-3">Parameters Settings</h5>
                 <hr>
                 <div class="input-group mb-3">
@@ -175,13 +178,31 @@
                     </div>
                   </div>
                 </div>
+                <div class="mt-3">
+                  <div class="input-group">
+                    <select id="font" name="font" class="form-select" data-allow-clear="true" data-placeholder="Font">
+                      <option value="">Font</option>
+                      <option value="Arial, sans-serif">Arial</option>
+                      <option value="'Times New Roman', serif">Times New Roman</option>
+                      <option value="'Courier New', monospace">Courier New</option>
+                      <option value="'Verdana', sans-serif">Verdana</option>
+                      <option value="'Georgia', serif">Georgia</option>
+                    </select>
+                    <select id="size" name="size" class="form-select" data-allow-clear="true" data-placeholder="Size">
+                      <option value="">Size</option>
+                      @for($i=16; $i<=48; $i+=2)
+                      <option value="{{$i}}px">{{$i}}</option>
+                      @endfor
+                    </select>
+                  </div>
+                </div>
                 <div class="form-check mt-3">
                   <input class="form-check-input" type="checkbox" value="" id="hideBorder">
                   <label class="form-check-label" for="hideBorder"> Hide Parameter Border </label>
                 </div>
               </div>
               <div class="col-md-9 col-12 mb-md-0 mb-4">
-                <div class="background-image" id="dropArea">{!! $original !!}</div>
+                <div class="background-image" id="dropArea"></div>
               </div>
             </div>
           </div>
@@ -204,7 +225,11 @@ const dragDrop = new DragDropHandler(
   'increaseSize',
   'hideBorder', 
   'textPosition',
-  'preview_submit'
+  'font',
+  'size',
+  'undo',
+  'preview_submit',
+  'save_publish'
 )
 </script>
 <!-- <script src='{{asset(theme."assets/page/certificates_draggable.js?v=".RELEASE_VERSION)}}'></script> -->

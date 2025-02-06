@@ -4,19 +4,24 @@
  */
 
 class DragDropHandler {
-  constructor(dropAreaId, originalImageUrl, increasedSizeId, hideBorderId, textPosition, previewSubmitId) {
+  constructor(dropAreaId, originalImageUrl, increasedSizeId, hideBorderId, textPosition, fontId, fontsizeId, undoItemId, previewSubmitId, publishedId) {
     this.dropArea = document.getElementById(dropAreaId);
     this.originalImage = new Image();
     this.originalImage.src = originalImageUrl;
     this.increasedSize = document.getElementById(increasedSizeId);
     this.hideBorder = document.getElementById(hideBorderId);
     this.textPosition = textPosition;
+    this.font = document.getElementById(fontId);
+    this.fontSize = document.getElementById(fontsizeId);
+    this.undoItem = document.getElementById(undoItemId);
     this.previewSubmit = document.getElementById(previewSubmitId);
+    this.publish = document.getElementById(publishedId);
     this.positionX = 0;
     this.positionY = 0;
     this.width = 0;
     this.step = 10;
     this.draggedElement = null;
+    this.history = []; // Stack to track previous positions
     this.setupEvents();
   }
 
@@ -32,13 +37,16 @@ class DragDropHandler {
 
     this.dropArea.addEventListener('dragover', this.handleDragOver.bind(this));
     this.dropArea.addEventListener('drop', this.handleDrop.bind(this));
-
     document.addEventListener('keydown', this.handleKeyDown.bind(this));
     this.increasedSize.addEventListener('change', this.handleSizeChange.bind(this));
     this.hideBorder.addEventListener('change', this.handleHideBorder.bind(this));
+    this.font.addEventListener('change', this.handleFontFamily.bind(this));
+    this.fontSize.addEventListener('change', this.handleFontSize.bind(this));
+    this.undoItem.addEventListener('click', () => this.undoLastMove());
 
     this.setupRadioButtons();
     this.setupPreviewSubmit();
+    this.setupSaveSubmit();
   }
 
   // Adjust the background height of the drop area
@@ -48,7 +56,6 @@ class DragDropHandler {
       const containerWidth = this.dropArea.offsetWidth;
       const containerHeight = containerWidth * aspectRatio;
       this.dropArea.style.height = `${containerHeight}px`;
-      console.log(`Container adjusted to: ${containerWidth}px (W) x ${containerHeight}px (H)`);
     };
   }
 
@@ -68,6 +75,7 @@ class DragDropHandler {
 
     const variableId = event.dataTransfer.getData('text/plain');
     this.draggedElement = document.getElementById(variableId);
+  
     this.draggedElement.style.color = '#ffffff';
     this.draggedElement.style.fontSize = '21px';
 
@@ -84,7 +92,12 @@ class DragDropHandler {
     this.positionX = xOnOriginal;
     this.positionY = yOnOriginal;
 
-    console.log(`Dropped ${variableId} at X: ${xOnOriginal}px, Y: ${yOnOriginal}px on the original image.`);
+    // Save the previous position before moving
+    this.history.push({
+      element: this.draggedElement,
+      left: this.draggedElement.style.left || "0px",
+      top: this.draggedElement.style.top || "0px",
+    });
 
     this.draggedElement.setAttribute('data-dropped', 'true');
     this.draggedElement.style.transition = "all 0.5s ease";
@@ -137,6 +150,24 @@ class DragDropHandler {
       this.draggedElement.style.width = `${this.width + w}%`;
     }
   }
+  
+  // Font Family Change
+  handleFontFamily() {
+    if(!this.draggedElement) {
+      toastr.error('Please drag a parameter first');
+    } else {
+      this.draggedElement.style.fontFamily = `${this.font.value}`;
+    }
+  }
+
+  // Font Size Change
+  handleFontSize() {
+    if(!this.draggedElement) {
+      toastr.error('Please drag a parameter first');
+    } else {
+      this.draggedElement.style.fontSize = `${this.fontSize.value}`;
+    }
+  }
 
   // Handle Hide
   handleHideBorder() {
@@ -170,12 +201,79 @@ class DragDropHandler {
     });
   }
 
+  // Undo last cloned element (remove it)
+  undoLastMove() {
+    if (this.history.length > 0) {
+      const lastMove = this.history.pop();
+      const lastElement = lastMove.element;
+      const container = document.getElementById('draggableItems'); // Ensure this exists
+      const newElement = document.createElement('div'); // Create a new div
+
+      // Set attributes and content
+      newElement.className = 'draggable';
+      newElement.id = lastElement.id; // Keep the same ID
+      newElement.setAttribute('draggable', 'true');
+      newElement.innerHTML = lastElement.innerHTML; // Set inner content
+
+      // Append to the container
+      container.appendChild(newElement);
+      lastMove.element.remove(); // Remove the last cloned element
+      const draggables = document.querySelectorAll('.draggable');
+      draggables.forEach(draggable => {
+        draggable.addEventListener('dragstart', this.handleDragStart.bind(this));
+      });
+    } else {
+      toastr.error('No parameters moves to undo');
+    }
+  }
+
   // Setup the preview submit action
   setupPreviewSubmit() {
     this.previewSubmit.addEventListener('click', (event) => {
       event.preventDefault();
+      const aspectRatio = this.originalImage.height / this.originalImage.width;
+      const containerWidth = $('.modal[data-id="previewModal"] .modal-dialog').css('max-width');
+      let cw = parseInt(containerWidth, 10)-48;
+      const containerHeight = cw * aspectRatio;
+      const originalImage_src = this.originalImage.src;
       const myTextarea = document.getElementById('preview');
-      console.log(this.dropArea.innerHTML);
+      myTextarea.value = this.dropArea.innerHTML;
+      var title = this.previewSubmit.getAttribute("data-title"),
+          ajaxFormUrl = this.previewSubmit.getAttribute("data-action"),
+          data = $('#form-validation').serialize();
+      $.ajax({
+        headers: {
+        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+        },
+        type:"post",
+        url: ajaxFormUrl,
+        data:data,
+        dataType : "json",
+        beforeSend:function(){ 
+          $('.modal[data-id="previewModal"] .modal-title').html(title);
+          $('.modal[data-id="previewModal"] .modal-body').html(modal_ajax_loader);
+          $('.modal[data-id="previewModal"]').modal('show');
+        },
+        success:function(data){
+          if(data.error) {
+            toastr.error(data.error);
+            $('.modal[data-id="previewModal"]').modal('hide');
+          } else {
+            $('.modal[data-id="previewModal"] .modal-body').html(`<div class="background-image preview-screen" id="preview_container" style="background-image: url(${originalImage_src}); height:${containerHeight}px">${data.html}</div>`);
+            $('.modal[data-id="previewModal"]').modal('show');
+          }
+        },
+        error: function(XMLHttpRequest, textStatus, errorThrown) {
+          toastr.error("Something went wrong! Please try again");
+        }
+      });
+    });
+  }
+
+  setupSaveSubmit() {
+    this.publish.addEventListener('click', (event) => {
+      event.preventDefault();
+      const myTextarea = document.getElementById('preview');
       myTextarea.value = this.dropArea.innerHTML;
       $('#form-validation').submit();
     });
