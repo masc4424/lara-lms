@@ -7,10 +7,11 @@
           <img src="{{ asset('images/default/no_slot.png') }}" alt="No marking scheme" class="img-fluid w-20 mb-4">
           <h5 class="card-text">Click on the button below to add your first marking scheme.</h5>
         </div>
-        
+        @if(permissionCheck(['marking_scheme_create','All Permission']))             
         <a href="{{route('grading-certificate.marking-scheme')}}" class="btn btn-primary waves-effect waves-light mt-3"> 
           <i class="ti ti-plus me-1"></i> {{__('adminstaticword.create')}} 
         </a>
+        @endif
       </div>
     </div>
   </div>
@@ -49,12 +50,14 @@
                   data-id="{{$row->id}}">Save
                 </button>
               </div>
-              <div id="editContainer" class="my-2 @if(!isset($selected_marking_scheme)) d-none @endif">
-                <a id="editButton" class="waves-effect waves-light save-marking-scheme" 
-                  data-action="{{route('course.save_marking_scheme')}}" 
-                  data-id="{{$row->id}}"><i class="ti ti-pencil"></i>
-                </a>
-              </div>
+              @if(permissionCheck(['marking_scheme_edit','All Permission']))             
+                <div id="editContainer" class="my-2 @if(!isset($selected_marking_scheme)) d-none @endif">
+                  <a id="editButton" class="waves-effect waves-light save-marking-scheme" 
+                    data-action="{{route('course.save_marking_scheme')}}" 
+                    data-id="{{$row->id}}"><i class="ti ti-pencil"></i>
+                  </a>
+                </div>
+              @endif
             </div>
           </div>
         </div> 
