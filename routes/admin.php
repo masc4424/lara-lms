@@ -1995,9 +1995,6 @@ Route::prefix('forum')->group(function (){
     Route::any('/discussion/create', 'DiscussionController@create')->name('discussion_forum.create');
     Route::any('/discussion/reply', 'DiscussionController@reply')->name('discussion_forum.reply');
     Route::any('/discussion/rename', 'DiscussionController@rename_title')->name('discussion_forum.rename');
-    Route::any('/discussion/comment/{id}', 'DiscussionController@storeComment')->name('discussion_forum.comment');
+    Route::any('/discussion/comment', 'DiscussionController@storeComment')->name('discussion_forum.comment');
     Route::any('/discussion/replyComment', 'DiscussionController@replyComment')->name('discussion_forum.replyComment');
-
-    
-
 });

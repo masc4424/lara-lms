@@ -130,7 +130,7 @@
                         @foreach($discussions as $discussion)
                             <li class="discussion-item">
                                 <div class="d-flex justify-content-between">
-                                    <div class="avatar-wrapper d-flex">
+                                    <div class="avatar-wrapper d-flex col-9">
                                         <div class="avatar-wrapper mb-lg-auto">
                                             <div class="avatar me-2">
                                                 <span class="avatar-initial rounded-circle bg-label-success">M</span>
@@ -146,7 +146,7 @@
                                         </div>
                                     </div>
 
-                                    <div class="d-flex">
+                                    <div class="d-flex mt-4">
                                         <a href="#" class="text-secondary me-3"><i class="fa fa-thumbs-up"></i> Like</a>
                                         <span class="ms-2"><i class="fa fa-comment"></i> 0</span>
                                         <span class="dropdown ms-4">

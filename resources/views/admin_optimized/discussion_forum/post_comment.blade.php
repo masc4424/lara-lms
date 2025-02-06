@@ -66,30 +66,30 @@
 <div class="container mt-3">
     <div class="row">
         <div class="col-md-8">
-            <!-- Comment List -->
-    
-
-            @for($i = 0; $i <= 10; $i++)
+            @foreach($comments as $comment)
                 <div class="card mb-3">
                     <div class="card-body">
                         <div class="d-flex justify-content-between">
-                            <div class="d-flex">
+                            <div class="col-9 d-flex">
                                 <div class="avatar-wrapper">
                                     <div class="avatar me-2">
-                                        <span class="avatar-initial rounded-circle bg-label-success">M</span>
+                                        <span class="avatar-initial rounded-circle bg-label-success">
+                                            {{ substr($comment->created_by, 0, 1) }}
+                                        </span>
                                     </div>
                                 </div>
                                 <div>
-                                    <strong class="text-dark">moupriya {{$i}}</strong>
-                                    <small class="text-muted">6 minutes ago</small>
-                                    <p class="mt-2">poiu</p>
+                                    <p class="mt-2">{{ $comment->comment }}</p>
+                                    <strong class="text-dark">{{ $comment->created_by }}</strong>
+                                    <small class="text-muted">{{ $comment->created_at->diffForHumans() }}</small>
+                                    
                                 </div>
                             </div>
-                           
+
                             <div class="d-flex align-items-center">
                                 <a href="javascript:void(0);" class="text-primary me-3 replyPersonal">Reply</a>
                                 <a href="#" class="text-secondary me-3"><i class="fa fa-thumbs-up"></i> Like</a>
-                              
+
                                 <div class="dropdown">
                                     <button class="btn p-0" type="button" data-bs-toggle="dropdown" aria-expanded="false">
                                         <i class="fa fa-ellipsis-h"></i>
@@ -101,11 +101,11 @@
                                 </div>
                             </div>
                         </div>
-                        
+
                         <div class="personal-reply-box"></div>
                     </div>
                 </div>
-            @endfor
+            @endforeach
             <div class="personal-reply-box"></div>
         </div>
 
@@ -114,8 +114,12 @@
                 <div class="card-body">
                     
                     <div class="btn-group mb-2">
-                        <!-- <button type="button" class="btn btn-primary" style="width:172px">Reply</button> -->
-                        <button id="replyButton" class="btn btn-primary" style="width:172px">Comment</button>
+
+                        <!-- <button id="replyButton" class="btn btn-primary" style="width:172px">Comment</button> -->
+                        <button id="replyButton" class="btn btn-primary" style="width:172px" data-forum-id="{{ $discussion->forum_post_id }}">
+                            Comment
+                        </button>
+
 
                         <button class="btn btn-primary dropdown-toggle-split ms-1" type="button" id="sidebarReplyDropdown" data-bs-toggle="dropdown" aria-expanded="false">
                             <i class="fa fa-caret-down"></i>
