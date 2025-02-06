@@ -78,10 +78,11 @@ Route::middleware(['is_active', 'auth'])->group(function () {
         Route::any('fetch-student-progress','CourseProgressController@fetch_student_progress')->name('student.course.fetch_student_progress');
         Route::any('/{id}/view_question','CourseProgressController@view_question')->name('student.course.view_question');
       });
-      Route::any('/exam_review/{id}/{student_id}','StudentExaminationController@exam_review')->name('myexams.exam_review');
+      
 
 
     });
+    Route::any('/exam_review/{id}/{student_id}','StudentExaminationController@exam_review')->name('myexams.exam_review');
     Route::any('/examination','StudentExaminationController@index')->name('myexams.show');
     Route::any('/examination-enrolment','ExamEnrolmentController@index')->name('examenrolment.show');
     Route::any('/examination-enrolment-form/{id?}','ExamEnrolmentController@examEnrolmentForm')->name('examenrolment.examEnrolmentForm');
