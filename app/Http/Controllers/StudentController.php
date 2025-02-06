@@ -122,7 +122,9 @@ class StudentController extends Controller
                       }
                       if($request->full_name)
                       {
-                        $users =$users->where('users.full_name','like','%'.$request->full_name.'%');
+                        //$users =$users->where('users.full_name','like','%'.$request->full_name.'%');
+                        $searchTerm = preg_replace('/\s+/', ' ', trim($request->full_name));
+                        $users =$users->whereRaw('REPLACE(REPLACE(full_name, "  ", " "), "  ", " ") LIKE ?', ['%' . $searchTerm . '%']);
                       }
                       if($request->identification_number)
                       {
