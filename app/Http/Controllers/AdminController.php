@@ -473,11 +473,11 @@ $upcoming_task_count = DB::table('adm_tran_examination as e')
     ->where(function ($query) {
         // Logic for `q` and `a`
         $query->where(function ($subQuery) {
-            $subQuery->whereIn('e.exam_type', ['q', 'a'])
+            $subQuery->whereIn('e.exam_type', ['q', 'a', 'e'])
                      ->where('cscs.is_active', 'y');
-        })
+        });
         // Include `e` without additional conditions
-        ->orWhere('e.exam_type', 'e');
+        //->orWhere('e.exam_type', 'e');
     })
     ->whereNotNull('e.start_time')
     ->whereNotNull('e.end_at')

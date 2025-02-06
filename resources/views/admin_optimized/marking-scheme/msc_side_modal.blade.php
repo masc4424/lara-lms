@@ -28,7 +28,7 @@
   <p><i class="tf-icons ti ti-info-circle"></i> The provided weightage will be calculated on the cumulative score of exams secured by the student.</p>
   <p><i class="tf-icons ti ti-bulb"></i> If the student has scored 90 & 56 out of 100 & 60 respectively in the examinations, then 30% of 90+56 which is 43.8 will be the score considered for generating gradebook & marksheet.</p>
   <div class="d-flex justify-content-center">
-    <button type="button" class="btn btn-primary mb-2 d-grid waves-effect waves-light">Okay, understood</button>
+    <button type="button" class="btn btn-primary mb-2 d-grid waves-effect waves-light" data-bs-dismiss="offcanvas">Okay, understood</button>
   </div>
 </div>
 
@@ -38,7 +38,7 @@
   <p><i class="tf-icons ti ti-info-circle"></i> The provided weightage will be calculated on the cumulative score of quizzes secured by the student.</p>
   <p><i class="tf-icons ti ti-bulb"></i> If the student has scored 90 & 56 out of 100 & 60 respectively in the quizzes, then 15% of 90+56 which is 21.9 will be the score considered for generating gradebook & marksheet.</p>
   <div class="d-flex justify-content-center">
-    <button type="button" class="btn btn-primary mb-2 d-grid waves-effect waves-light">Okay, understood</button>
+    <button type="button" class="btn btn-primary mb-2 d-grid waves-effect waves-light" data-bs-dismiss="offcanvas">Okay, understood</button>
   </div>
 </div>
 
@@ -49,7 +49,7 @@
   <p><i class="tf-icons ti ti-info-circle"></i> The provided weightage will be calculated on the cumulative score of exams secured by the student.</p>
   <p><i class="tf-icons ti ti-bulb"></i> If the student has scored 90 & 56 out of 100 & 60 respectively in the assignments, then 30% of 90+56 which is 43.8 will be the score considered for generating gradebook & marksheet.</p>
   <div class="d-flex justify-content-center">
-    <button type="button" class="btn btn-primary mb-2 d-grid waves-effect waves-light">Okay, understood</button>
+    <button type="button" class="btn btn-primary mb-2 d-grid waves-effect waves-light" data-bs-dismiss="offcanvas">Okay, understood</button>
   </div>
 </div>
 
