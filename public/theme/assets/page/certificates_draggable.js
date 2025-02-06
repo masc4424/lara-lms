@@ -233,7 +233,7 @@ class DragDropHandler {
       event.preventDefault();
       const aspectRatio = this.originalImage.height / this.originalImage.width;
       const containerWidth = $('.modal[data-id="previewModal"] .modal-dialog').css('max-width');
-      let cw = parseInt(containerWidth, 10);
+      let cw = parseInt(containerWidth, 10)-48;
       const containerHeight = cw * aspectRatio;
       const originalImage_src = this.originalImage.src;
       const myTextarea = document.getElementById('preview');

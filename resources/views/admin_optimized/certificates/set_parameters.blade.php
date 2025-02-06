@@ -190,13 +190,9 @@
                     </select>
                     <select id="size" name="size" class="form-select" data-allow-clear="true" data-placeholder="Size">
                       <option value="">Size</option>
-                      <option value="16px">16</option>
-                      <option value="18px">18</option>
-                      <option value="20px">20</option>
-                      <option value="22px">22</option>
-                      <option value="24px">24</option>
-                      <option value="28px">28</option>
-                      <option value="30px">30</option>
+                      @for($i=16; $i<=48; $i+=2)
+                      <option value="{{$i}}px">{{$i}}</option>
+                      @endfor
                     </select>
                   </div>
                 </div>
