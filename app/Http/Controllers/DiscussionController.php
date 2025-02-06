@@ -125,19 +125,13 @@ class DiscussionController extends Controller
     public function showPostForm($id)
     {
         // Fetch the discussion
-        $discussion = ForumPost::findOrFail($id);
+        $this->data['discussion'] = ForumPost::findOrFail($id);
 
         // Fetch comments related to this discussion
-        $comments = ForumPostComment::where('forum_post_id', $id)
-            ->where('is_active', 'y')
-            ->orderBy('created_at', 'desc')
-            ->get();
-
+        $this->data['comments'] = ForumPostComment::getHierarchyOfForumComments(Auth::User()->client_id, $id);
+  
         // Pass 'discussion' and 'comments' to the view
-        return view(theme_admin . '.discussion_forum.post_comment', [
-            'discussion' => $discussion,
-            'comments' => $comments
-        ]);
+        return view(theme_admin . '.discussion_forum.post_comment',$this->data);
     }
 
 
