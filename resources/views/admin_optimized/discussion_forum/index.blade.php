@@ -147,7 +147,11 @@
                                     </div>
 
                                     <div class="d-flex mt-4">
-                                        <a href="#" class="text-secondary me-3"><i class="fa fa-thumbs-up"></i> Like</a>
+                                    <a href="javascript:void(0);" class="text-primary me-3 like-btn" data-forum-id="{{ $discussion->forum_post_id }}">
+                                        <i class="fa fa-thumbs-up"></i> Like <span id="like-count-{{ $discussion->forum_post_id }}">{{ $discussion->total_like }}</span>
+                                    </a>
+            
+
                                         <span class="ms-2"><i class="fa fa-comment"></i> 0</span>
                                         <span class="dropdown ms-4">
                                             <span id="dropdownMenuButton" data-bs-toggle="dropdown" aria-expanded="false" style="cursor: pointer;">
@@ -191,5 +195,8 @@
 @endsection
 @section('scripts')
   <script src='{{asset(theme."assets/page/discussion_forum.js?v=".RELEASE_VERSION)}}'></script>
+  <script>
+        var likeRoute = "{{ route('discussion_forum.like') }}";
+   </script>
 @endsection
 

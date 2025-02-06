@@ -1997,4 +1997,6 @@ Route::prefix('forum')->group(function (){
     Route::any('/discussion/rename', 'DiscussionController@rename_title')->name('discussion_forum.rename');
     Route::any('/discussion/comment', 'DiscussionController@storeComment')->name('discussion_forum.comment');
     Route::any('/discussion/replyComment', 'DiscussionController@replyComment')->name('discussion_forum.replyComment');
+    Route::any('/discussion/forum/like', 'DiscussionController@likePost')->name('discussion_forum.like');
+
 });

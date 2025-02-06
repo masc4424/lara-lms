@@ -27,6 +27,7 @@ use App\UniversityProgramModel;
 use App\Models\UniversityProgramCourseModel;
 use App\Models\ForumPost;
 use App\Models\ForumPostComment;
+use App\Models\ForumPostCommentLikeDetails;
 use App\CommonModel;
 use App\Models\UniversityProgramCourseSemesterModel;
 
@@ -162,6 +163,50 @@ class DiscussionController extends Controller
             return redirect()->back()->with('error', 'Error adding comment: ' . $e->getMessage());
         }
     }
+    public function likePost(Request $request)
+    {
+        $request->validate([
+            'forum_post_id' => 'required|exists:adm_forum_post,forum_post_id',
+        ]);
+
+        try {
+            $forumPostId = $request->forum_post_id;
+            $userId = Auth::id();
+            $clientId = Auth::user()->client_id;
+
+            // Check if the user has already liked this post
+            $existingLike = ForumPostCommentLikeDetails::where('forum_post_id', $forumPostId)
+                ->where('created_by', $userId)
+                ->first();
+
+            if ($existingLike) {
+                return response()->json(['success' => false, 'message' => 'You already liked this post']);
+            }
+
+            // Insert the like record
+            ForumPostCommentLikeDetails::create([
+                'forum_post_id' => $forumPostId,
+                'created_by' => $userId,
+                'client_id' => $clientId,
+                'is_like' => 'y',
+                'is_dislike' => 'n',
+                'is_active' => 'y'
+            ]);
+
+            // Update total like count in ForumPost
+            $totalLikes = ForumPostCommentLikeDetails::where('forum_post_id', $forumPostId)
+                ->where('is_like', 'y')
+                ->count();
+
+            ForumPost::where('forum_post_id', $forumPostId)->update(['total_like' => $totalLikes]);
+
+            return response()->json(['success' => true, 'total_likes' => $totalLikes]);
+        } catch (\Exception $e) {
+            return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()]);
+        }
+    }
+
+
 
 }
 

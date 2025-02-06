@@ -43,3 +43,28 @@ $(document).on('click', '.form-open', function() {
   });  
    
 })
+$('.like-btn').click(function () {
+  var forumPostId = $(this).data('forum-id');
+  console.log("Liking post ID:", forumPostId); // Debugging log
+
+  $.ajax({
+      url: likeRoute,
+      type: 'POST',
+      data: {
+          forum_post_id: forumPostId,
+          _token: $('meta[name="csrf-token"]').attr('content')
+      },
+      success: function (response) {
+          if (response.success) {
+              $('#like-count-' + forumPostId).text(response.total_likes);
+          } else {
+              alert(response.message);
+          }
+      },
+      error: function () {
+          alert("Something went wrong!");
+      }
+  });
+});
+
+
