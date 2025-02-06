@@ -10,6 +10,7 @@ class CertificateParameters extends Model
   protected $primaryKey = 'certificate_parameter_id';
   protected $fillable = [
     'name',
+    'type',
     'default_value',
     'is_default',
     'spacial_case_code',

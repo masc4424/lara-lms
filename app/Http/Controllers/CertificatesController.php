@@ -426,31 +426,6 @@ class CertificatesController extends Controller
     return response()->json(['success' => true, 'html' => $returnHTML]);
   }
 
-  // public function transcript(Request $request)
-  // {
-  //   $this->data['segment'] = $segment = request()->segment(3); 
-  //   $client_id = Auth::user()->client_id;
-  //   $user_id = Auth::user()->id;
-
-  //   $this->data['lest_term_id'] = $lest_term_id = Terms::where('client_id', $client_id)
-  //       ->where('is_active', 'y')
-  //       ->orderBy('ordering_key', 'DESC')
-  //       ->first()
-  //       ->term_id ?? -1;
-
-  //   $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::user()->last_login_auth_struct);
-
-  //   $this->data['scheme'] = 0;
-  //   $this->data['university_programs'] = UniversityProgramModel::getClientProgram($parentChildAccount);
-  //   $this->data['programs'] = ProgramModel::getClientProgram();
-  //   $this->data['terms'] = Terms::getActiveCourseRelatedTerms();
-  //   $this->data['courses'] = Course::getClientCourse();
-  //   $this->data['sections'] = SectionModel::getClientSection();
-  //   $this->data['transcript'] = SectionModel::where(['client_id' => Auth::User()->client_id])->count();
-    
-  //   return view(theme_admin . '.certificates.program.transcript', $this->data);
-  // }
-
   public function settings(Request $request, $template_id)
   {
     $this->data = [];
@@ -489,7 +464,13 @@ class CertificatesController extends Controller
       }
     } else {
       $this->data['template'] = CertificateHeader::where('client_id',Auth::User()->client_id)->where('certificate_header_id',$template_id)->first();
-      $this->data['certificate_parameters'] = CertificateParameters::where('client_id',Auth::User()->client_id)->get();
+      // $this->data['certificate_parameters'] = CertificateParameters::where('client_id',Auth::User()->client_id)->get();
+      if ($this->data['template']->type == 'p') {
+        $this->data['title'] = 'Program';
+      } elseif ($this->data['template']->type == 'c') {
+        $this->data['title'] = 'Course';
+      }
+      $this->data['certificate_parameters'] = CertificateParameters::where('type', $this->data['template']->type)->get();
       return view(theme_admin.'.certificates.set_parameters',$this->data);
     }
   }
@@ -639,7 +620,19 @@ class CertificatesController extends Controller
     ->where('ats.university_program_id', $structId)
     ->where('ats.program_id', $program_id)
     ->whereNull('ams.program_student_id')
-    ->select('ats.program_student_id', 'ats.university_program_id', 'ats.program_id', 'ats.user_id', 'ats.client_id', 'u.full_name', 'ams.ind_student_certification_id', 'u.identification_number')
+    ->select(
+        'ats.program_student_id', 
+        'ats.university_program_id', 
+        'ats.program_id', 
+        'ats.user_id', 
+        'ats.client_id', 
+        'u.full_name', 
+        'ams.ind_student_certification_id', 
+        'u.identification_number', 
+        'u.user_img', 
+        DB::raw("CONCAT(u.fname, ' ', IFNULL(u.mname, ''), ' ', u.lname) AS student_name"), 
+        DB::raw("CONCAT(SUBSTRING(u.fname, 1, 1), SUBSTRING(u.lname, 1, 1)) AS student_short_name")
+    )
     ->get();
 
     // dd($this->data['students']);
@@ -648,22 +641,23 @@ class CertificatesController extends Controller
       return DataTables::of($this->data['students'])
         ->addIndexColumn()
         ->addColumn('full_name', function($row) {
-          $students = explode(',', $row->full_name);
-          $shortname = !empty($students[1])? strtoupper(substr($students[1], 0, 1)): strtoupper(substr($row->full_name, 0, 1)); 
+          $shortname = strtoupper(substr($row->student_short_name, 0, 2));
           $image_path = default_user_profile_image($shortname, "rounded-circle");
-          
-          if (!empty($student[2]) && ImageHelper::file_exists_check('profile_img/'.$student[2])) {
-            $image_path = '<img src="'.AWS_PATH_SHOW.'/profile_img/'.$student[2].'" alt="Avatar" class="rounded-circle">';
+      
+          if (!empty($row->user_img) && ImageHelper::file_exists_check('profile_img/'.$row->user_img)) {
+              $image_path = '<img src="'.AWS_PATH_SHOW.'/profile_img/'.$row->user_img.'" alt="Avatar" class="rounded-circle">';
           } else {
-            $image_path = '<span class="avatar-initial rounded-circle">'.$shortname.'</span>';
+              $image_path = '<span class="avatar-initial rounded-circle">'.$shortname.'</span>';
           }
-          
+      
           return '<div class="d-flex align-items-center gap-2">
-                    <div class="avatar me-2">'.$image_path.'</div>
-                    <div class="d-flex flex-column">
-                      <a href="'.route('student.program_details', $row->user_id).'" class="fw-semibold text-decoration-none">'.$row->full_name.'</a>
-                      <small class="text-muted">'.$row->identification_number.'</small>
-                    </div>
+                      <div class="avatar-wrapper">
+                          <div class="avatar me-2">'.$image_path.'</div>
+                      </div>
+                      <div class="d-flex flex-column">
+                          <a href="'.route('student.program_details', $row->user_id).'" class="fw-semibold text-decoration-none">'.$row->student_name.'</a>
+                          <small class="text-muted">'.$row->identification_number.'</small>
+                      </div>
                   </div>';
           })
       
@@ -768,43 +762,72 @@ class CertificatesController extends Controller
 
   public function transcript(Request $request, $program_student_id)
   {
-    // dd(123);
-    $results = DB::table('adm_tran_program_student as ps')
+    $client_id = Auth::user()->client_id;
+    $user_id = Auth::user()->id;
+    $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::user()->last_login_auth_struct);
+
+    $this->data['results']  = DB::table('adm_tran_program_student as ps')
     ->join('adm_tran_program_student as ps_', function ($join) {
         $join->on('ps_.university_program_id', '=', 'ps.university_program_id')
-            ->whereColumn('ps_.user_id', '=', 'ps.user_id');
+             ->on('ps_.user_id', '=', 'ps.user_id');
     })
     ->join('adm_tran_active_course_student_grade as acsg', 'ps_.user_id', '=', 'acsg.student_id')
     ->join('adm_tran_course_student as cs', function ($join) {
         $join->on('cs.course_id', '=', 'acsg.course_id')
-            ->whereColumn('acsg.student_id', '=', 'cs.user_id')
-            ->whereColumn('cs.term_id', '=', 'ps_.term_id');
+             ->on('acsg.student_id', '=', 'cs.user_id')
+             ->on('cs.term_id', '=', 'ps_.term_id');
     })
     ->join('courses as c', 'c.id', '=', 'cs.course_id')
     ->join('adm_mst_program as p', 'p.program_id', '=', 'ps_.program_id')
     ->join('adm_mst_result_formate_marks_divition as rfmd', function ($join) {
         $join->on('rfmd.course_id', '=', 'c.id')
-            ->whereColumn('rfmd.name', '=', 'acsg.name');
+             ->on('rfmd.name', '=', 'acsg.name');
     })
-    ->select(
+    ->where('ps.program_student_id', $program_student_id)
+    ->select([
         'p.name as semester',
         'c.title as course_name',
         DB::raw("IF(c.is_elective_course = 'y', 'Elective', 'Core') as course_type"),
         'c.course_code',
         'rfmd.credit',
         'acsg.*'
-    )
-    ->where('ps.program_student_id', $program_student_id)
+    ])
     ->get();
+
+    $this->data['programs'] = DB::table('adm_tran_program_student as ps')
+      ->join('adm_mst_program as p', 'ps.program_id', '=', 'p.program_id')
+      ->where('ps.program_student_id', $program_student_id)
+      ->select('p.program_id', 'p.name')
+      ->get();
+
+    $this->data['students'] = DB::table('adm_tran_program_student as atps')
+      ->leftJoin('users as u', 'atps.user_id', '=', 'u.id')
+      ->where('atps.program_student_id', $program_student_id)
+      ->select(
+          'u.full_name as full_name', 
+          'u.user_img', 
+          DB::raw("CONCAT(u.fname, ' ', IFNULL(u.mname, ''), ' ', u.lname) AS student_name"), 
+          DB::raw("CONCAT(SUBSTRING(u.fname, 1, 1), SUBSTRING(u.lname, 1, 1)) AS student_short_name")
+      )->first();
+
+    $program_id = DB::table('adm_tran_program_student')
+    ->where('program_student_id', $program_student_id)
+    ->value('program_id');
+
+    $this->data['program_users'] = DB::table('adm_tran_program_student as atps')
+    ->leftJoin('users as u', 'atps.user_id', '=', 'u.id')
+    ->where('atps.program_id', $program_id)
+    ->select(
+        'atps.program_student_id',
+        'u.full_name as full_name', 
+        'u.user_img', 
+        DB::raw("CONCAT(u.fname, ' ', IFNULL(u.mname, ''), ' ', u.lname) AS student_name"), 
+        DB::raw("CONCAT(SUBSTRING(u.fname, 1, 1), SUBSTRING(u.lname, 1, 1)) AS student_short_name")
+    )
+    ->get();
+
     
-    // dd($results);
-    $this->data['results'] = $results;
-    $client_id = Auth::user()->client_id;
-    $user_id = Auth::user()->id;
-
     $this->data['lest_term_id'] = $lest_term_id = Terms::where('client_id', $client_id)->where('is_active', 'y')->orderBy('ordering_key', 'DESC')->first()->term_id ?? -1;
-
-    $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::user()->last_login_auth_struct);
     $this->data['transcript'] = SectionModel::where(['client_id' => Auth::User()->client_id])->count();
     
     return view(theme_admin . '.certificates.program.transcript', $this->data);
@@ -812,21 +835,14 @@ class CertificatesController extends Controller
 
   public function template_delete($id)
   {
-      try {
-        $certificate = CertificateHeader::where('certificate_header_id', $id)->first();
+    try {
+      $certificate = CertificateHeader::where('certificate_header_id', $id)->first();
+      CertificateDetails::where('certificate_header_id', $id)->delete();
+      $certificate->delete();
+      return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>'Certificate Template']), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>$certificate->name])]);
 
-        if (!$certificate) {
-          return response()->json(['error' => 'Certificate not found'], 404);
-        }
-
-        CertificateDetails::where('certificate_header_id', $id)->delete();
-
-        $certificate->delete();
-        
-          return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>'Certificate Template']), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>$certificate->name])]);
-
-      } catch (\Exception $e) {
-          return response()->json(['error' => $e->getMessage()], 500);
+    } catch (\Exception $e) {
+        return response()->json(['error' => $e->getMessage()], 500);
       }
   }
 

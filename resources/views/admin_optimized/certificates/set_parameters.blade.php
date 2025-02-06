@@ -7,7 +7,7 @@
   <a href="{{route('grading-certificate.certificates.template')}}" class="text-primary">Templates</a>
 </li>
 <li class="breadcrumb-item">
-  <a href="javascript:void(0);" class="text-black">Program</a>
+  <a href="javascript:void(0);" class="text-black">{{$title}}</a>
 </li>
 @endsection
 @section('title', $template->name)
