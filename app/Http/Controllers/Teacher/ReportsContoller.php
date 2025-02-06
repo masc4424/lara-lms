@@ -7,8 +7,6 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 
-
-
 use DB;
 use Auth;
 use Session;
@@ -21,6 +19,7 @@ use App\Terms;
 use App\User;
 use App\UniversityProgramModel;
 use App\CommonModel;
+use DataTables;
 
 class ReportsContoller extends Controller
 {
@@ -2298,19 +2297,47 @@ WHERE
 
     public function class_allotment_report(Request $request)
     {
-        // $ChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
-        // $ParentAccount = CommonModel::parentAccountStructure(Auth::User()->last_login_auth_struct);
-        $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+      $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+      if ($request->ajax()) 
+      {
+        $report_data =  Course::where('courses.client_id', '=' , Auth::User()->client_id)
+                              ->Join('adm_trn_course_user as cu','cu.course_id','courses.id')
+                              ->Join('adm_trn_term as t','t.term_id','courses.term_id')
+                              ->Join('adm_mst_program as p','p.program_id','courses.program_id')
+                              ->join('users as u','cu.user_id','u.id')
+                              ->where('cu.user_id',Auth::User()->id)
+                              // Apply condition if 'term' filter is provided
+                              ->when($request->term_id, function($q) use ($request) {
+                                $q->where('courses.term_id',$request->term_id);
+                              })
+                              // Apply condition if 'Account' filter is provided
+                              ->when($parentChildAccount, function($q) use ($parentChildAccount) {
+                                $q->whereIn('courses.academic_struct_id',$parentChildAccount);
+                              })
+                              ->orderBy('p.name','asc')
+                              ->selectRaw("
+                                'Odd Term 2024' AS term,
+                                'BCA' AS program,
+                                p.name AS semester,
+                                courses.title,
+                                '3' AS weekly,
+                                '5' AS monthly,
+                                '9' AS term_wise
+                              ");
+        return DataTables::of($report_data)
+                        ->addIndexColumn()
+                        ->make(true);
+      }
+      
+      $this->data['title'] = "Class Allotment";
+      $this->data['term_id'] = isset($request->term_id) ? $request->term_id : NULL;
+      $this->data['course_id'] = isset($request->course_id) ? $request->course_id : NULL;
+      $this->data['section_id'] = isset($request->section_id) ? $request->section_id : NULL;
+      $this->data['university_programs'] = UniversityProgramModel::getClientProgram($parentChildAccount);
+      $this->data['programs'] = ProgramModel::getClientProgram();
+      $this->data['terms'] = Terms::getUserTerms(Auth::User()->user_type);
 
-        $this->data['title'] = "Class Allotment";
-        $this->data['term_id'] = isset($request->term_id) ? $request->term_id : NULL;
-        $this->data['course_id'] = isset($request->course_id) ? $request->course_id : NULL;
-        $this->data['section_id'] = isset($request->section_id) ? $request->section_id : NULL;
-        $this->data['university_programs'] = UniversityProgramModel::getClientProgram($parentChildAccount);
-        $this->data['programs'] = ProgramModel::getClientProgram();
-        $this->data['terms'] = Terms::getUserTerms(Auth::User()->user_type);
-
-        return view(view_teacher.'.reports.class_allotment', $this->data);
+      return view(view_teacher.'.reports.class_allotment', $this->data);
     }
 
 }
