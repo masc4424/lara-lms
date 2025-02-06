@@ -67,21 +67,21 @@
     <div class="row">
         <div class="col-md-8">
             @foreach($comments as $comment)
-                <div class="card mb-3">
+                <div class="card mb-3" style="margin-left:{{($comment->depth)*20}}px">
                     <div class="card-body">
                         <div class="d-flex justify-content-between">
                             <div class="col-9 d-flex">
                                 <div class="avatar-wrapper">
                                     <div class="avatar me-2">
                                         <span class="avatar-initial rounded-circle bg-label-success">
-                                            {{ substr($comment->created_by, 0, 1) }}
+                                            {{ substr($comment->full_name, 0, 1) }}
                                         </span>
                                     </div>
                                 </div>
                                 <div>
                                     <p class="mt-2">{{ $comment->comment }}</p>
-                                    <strong class="text-dark">{{ $comment->created_by }}</strong>
-                                    <small class="text-muted">{{ $comment->created_at->diffForHumans() }}</small>
+                                    <strong class="text-dark">{{ $comment->full_name }}</strong>
+                                    <small class="text-muted">{{ \Carbon\Carbon::parse($comment->created_at)->diffForHumans() }}</small>
                                     
                                 </div>
                             </div>
