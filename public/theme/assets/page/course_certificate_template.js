@@ -37,68 +37,56 @@ $(function () {
 
   });
 
-  // validation
   $.validator.setDefaults({
-    submitHandler: function(form, event){
-      event.preventDefault();
-      // for(var instanceName in CKEDITOR.instances) {
-      //   CKEDITOR.instances[ instanceName ].updateElement();
-      // }
-      //var formData = new FormData(document.getElementById("notification-form"));
-      var formData = new FormData(form);
-      myDropzone.files.forEach((file, index) => {
-        formData.append('image', file);
-      });
-      $.ajax({
-        url: $(form).attr('action'),
-        data: formData,
-        processData: false,
-        contentType: false,
-        type: 'POST',
-        success: function(response) {
-
-          window.location = response.redirect;
-          
-          if(response.errors) {
-            $('#publish-button').prop('disabled', false);
-            Swal.fire({
-              title: 'Warning',
-              html:  ajaxError(response.errors),
-              icon: 'warning',
-              customClass: {
-                confirmButton: 'btn btn-primary'
-              },
-              buttonsStyling: false
+    submitHandler: function(form, event) {
+        event.preventDefault();
+        var formData = new FormData(form);
+        
+        if (myDropzone && myDropzone.files) {
+            myDropzone.files.forEach((file, index) => {
+                formData.append('image', file);
             });
-          } else {
-            $('#notification-form')[0].reset();
-            for (var instance in CKEDITOR.instances) {
-              CKEDITOR.instances[instance].setData('');
-            }
-            myDropzone.removeAllFiles(true);
-            $('#publish-button').prop('disabled', false);
-            Swal.fire({
-              title: response.success,
-              text:  response.success_details,
-              icon: 'success',
-              customClass: {
-                confirmButton: 'btn btn-primary'
-              },
-              buttonsStyling: false
-            }).then(function() {
-              if(response.success)
-              {
-                window.location = notificationUrl;
-              }
-              
-            });
-          } 
-        },
-        error: function(XMLHttpRequest, textStatus, errorThrown) {
-          toastr.error("Something went wrong! Please try again");
-          $('#publish-button').prop('disabled', false);
         }
-      });
+
+        $.ajax({
+            url: $(form).attr('action'),
+            data: formData,
+            processData: false,
+            contentType: false,
+            type: 'POST',
+            success: function(response) {
+                if (response.success) {
+                    window.location = response.redirect;
+                }
+            },
+            error: function(xhr, status, error) {
+              $('button[type="submit"]').prop('disabled', false);
+                
+                if (xhr.status === 422) {
+                    const response = xhr.responseJSON;
+                    let errorMessage = '';
+                    
+                    if (response.errors) {
+                        errorMessage = Array.isArray(response.errors) 
+                            ? response.errors.join('<br>') 
+                            : Object.values(response.errors).flat().join('<br>');
+                    }
+
+                    Swal.fire({
+                        title: 'Warning',
+                        html: errorMessage,
+                        icon: 'warning',
+                        customClass: {
+                            confirmButton: 'btn btn-primary'
+                        },
+                        buttonsStyling: false
+                    });
+                } else {
+                    // Handle other errors
+                    toastr.error("Something went wrong! Please try again");
+                }
+            }
+        });
     }
   });
   $('#validation-form').validate({
