@@ -69,6 +69,7 @@ class CertificatesController extends Controller
     $this->data['scheme'] = 0;
     $this->data['terms'] = Terms::getActiveCourseRelatedTerms();
     $this->data['courses'] = Course::getClientCourse();
+    $this->data['templates'] = CertificateHeader::where(['type'=> 'c', 'client_id' => Auth::user()->client_id, 'is_active' => 'y'])->get();
 
     if ($request->ajax()) {
       
@@ -148,7 +149,7 @@ class CertificatesController extends Controller
       }
       return response()->json(['success' => 'Certificates generated successfully !']);
     } else{
-      $formHtml = view(theme_admin.'.certificates.course.form')->render();
+      $formHtml = view(theme_admin.'.certificates.course.form', )->render();
       return \Response::json(['html'=>$formHtml, 'action'=>route('grading-certificate.certificates.course_certificate.generate_certificate')]);
     }
   }
@@ -657,6 +658,9 @@ class CertificatesController extends Controller
       return isset($item->academic_type_id) && $item->academic_type_id == '1';
     });
 
+    $this->data['templates'] = CertificateHeader::where(['type'=> 'p', 'client_id' => Auth::user()->client_id, 'is_active' => 'y'])->get();
+
+
     $this->data['students'] = DB::table('adm_tran_program_student as ats')
     ->leftJoin('adm_mst_ind_student_certification as ams', 'ats.program_student_id', '=', 'ams.program_student_id')
     ->leftJoin('users as u', 'ats.user_id', '=', 'u.id')
@@ -833,4 +837,53 @@ class CertificatesController extends Controller
     
     return view(theme_admin . '.certificates.program.transcript', $this->data);
   }
+
+  public function template_delete($id)
+  {
+      try {
+        $certificate = CertificateHeader::where('certificate_header_id', $id)->first();
+
+        if (!$certificate) {
+          return response()->json(['error' => 'Certificate not found'], 404);
+        }
+
+        CertificateDetails::where('certificate_header_id', $id)->delete();
+
+        $certificate->delete();
+        
+          return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>'Certificate Template']), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>$certificate->name])]);
+
+      } catch (\Exception $e) {
+          return response()->json(['error' => $e->getMessage()], 500);
+      }
+  }
+
+  public function template_change_status(Request $request)
+  {
+    if($request->ajax()) {
+      $validator = Validator::make($request->all(), [
+        'certificate_header_id' => 'required',
+        'status' => 'required',
+      ]);
+
+      if($validator->fails()) {
+          return response()->json(['error' => trans('flash.UpdateError')]);
+      } else {
+          DB::beginTransaction();
+          try {
+              $data = CertificateHeader::findOrFail($request->certificate_header_id);
+              $data->is_active = $request->status;
+              $data->save();
+              DB::commit();
+							$status_change = ['module'=>'Certificate Template','title'=>$data->name];
+              return response()->json(['success' => ($data->is_active == 'y') ? trans('flash.StatusActive', $status_change) : trans('flash.StatusInactive', $status_change)]);
+          }   
+          catch(Exception $e) {   
+              DB::rollback(); 
+              return back();
+          }
+      }
+    }
+  }
+
 }

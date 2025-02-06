@@ -123,7 +123,7 @@
             <div class="d-flex justify-content-between align-items-start">
               <div>
                 @if(isset($template->type))
-                  <span class="badge btn btn-label-info mb-2">
+                  <span class="badge btn-label-info mb-2">
                     {{ $template->type === 'p' ? 'Program' : ($template->type === 'c' ? 'Course' : $template->type) }}
                   </span>
                 @endif
@@ -135,15 +135,21 @@
 
               </div>
               <div class="dropdown">
-                <a href="#" class="text-muted" data-bs-toggle="dropdown" aria-expanded="false">
+                <a href="javascript:void(0);" class="text-muted" data-bs-toggle="dropdown" aria-expanded="false">
                   <i class="ti ti-dots-vertical"></i>
                 </a>
                 <ul class="dropdown-menu dropdown-menu-end">
-                  <li><a class="dropdown-item" href="#">Edit</a></li>
-                  <!-- <li><a class="dropdown-item" href="{{ route('grading-certificate.certificates.preview','1') }}">View</a></li> -->
-                  @if(isset($template->is_active))
-                    <li><a class="dropdown-item" href="#">{{ $template->is_active === 'y' ? 'Deactivate' : 'Activate' }}</a></li>
-                  @endif
+                  <!-- <li><a class="dropdown-item" href="#">Edit</a></li> -->
+                  <li>
+                    <a class="change-status cursor-pointer dropdown-item" data-id="{{ $template->certificate_header_id }}" data-action="{{ route('certificate.template_change_status') }}" data-inverse-status="{{ $template->is_active == 'n' ? 'y' : 'n' }}">{{ $template->is_active === 'y' ? 'Deactivate' : 'Activate' }}</a>
+                  </li>
+                  <li>
+                    <form class="form-delete" method="post" data-id="{{ $template->certificate_header_id }}" data-title="{{ $template->name }}" action="{{route('certificate.template_delete', ['id' => $template->certificate_header_id])}}">
+                      @csrf
+                      <button type="submit" class="dropdown-item text-danger">Delete</button>
+                    </form>
+                  </li>
+
                 </ul>
               </div>
             </div>
@@ -186,7 +192,7 @@
 @endsection
 @section('scripts')
   <script>
-    ajaxUrl = "<?=$segment == "template" ? route('grading-certificate.certificates.template') : route('grading-certificate.certificates.index') ?>",
+    ajaxUrl = "<?=$segment == "template" ? route('grading-certificate.certificates.template') : route('grading-certificate.certificates.index') ?>"
   </script>
-  <script src='{{asset(theme."assets/page/gradebook_index.js?v=".RELEASE_VERSION)}}'></script>
+  <script src='{{asset(theme."assets/page/certificate_template.js?v=".RELEASE_VERSION)}}'></script>
 @endsection

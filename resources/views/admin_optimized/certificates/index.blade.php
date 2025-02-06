@@ -217,9 +217,9 @@
 @endsection
 @section('scripts')
   <script>
-    ajaxUrl = "<?=$segment == "template" ? route('grading-certificate.certificates.template') : route('grading-certificate.certificates.index') ?>",
+    ajaxUrl = "<?=$segment == "template" ? route('grading-certificate.certificates.template') : route('grading-certificate.certificates.index') ?>"
   </script>
-
+<!-- 
   <script>
       document.addEventListener("DOMContentLoaded", function () {
           const termSelect = document.getElementById("term_id");
@@ -278,7 +278,7 @@
   <script>
     var columns = [0,1];
     var title = '';
-  </script>
+  </script> -->
 
   <script src='{{asset(theme."assets/page/certificate.js?v=".RELEASE_VERSION)}}'></script>
 @endsection

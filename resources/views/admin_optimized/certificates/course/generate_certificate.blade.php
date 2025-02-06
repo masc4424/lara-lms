@@ -38,38 +38,37 @@
   <div class="col">
     <form>
       <div class="accordion" id="accordionExample">
-          <div class="card accordion-item">
-              <h6 class="accordion-header" id="headingTwo">
-                  <button type="button" class="accordion-button" data-bs-toggle="collapse" data-bs-target="#accordionTwo" aria-expanded="true" aria-controls="accordionTwo">
-                      <span id="accordionHeaderText">Select the following to get the list of students</span>
-                  </button>
-              </h6>
-              <div id="accordionTwo" class="accordion-collapse show" aria-labelledby="headingTwo" data-bs-parent="#accordionExample">
-                <div class="accordion-body">
-                  <div class="row justify-content-center1">
-                      <div class="col-md-6 mb-2">
-                        <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="Select a Term" data-next-id="course_id" data-next-url="{{route('ajax.getCourseByTermOrUniversityProgram')}}">
-                          @foreach($terms as $term)
-                          <option value="{{$term->term_id}}" >{{$term->term_name}} @if($term->is_admission=='y') - Current @endif</option>
-                          @endforeach
-                        </select>
-                      </div>
-                      <div class="col-md-6 mb-2">
-                        <select id="course_id" name="course_id" class="form-select filter_multi select2 select2-hidden-accessible" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} an active course">
-                          <option value="">{{ __('adminstaticword.Select') }} an active course</option>
-                        </select>
-                      </div>
-                  </div>
-                  <div class="justify-content-center mt-3 text-center">
-                    <a href="" class="btn btn-label-primary waves-effect">Reset</a>
-                    <button id="get_students" class="btn btn-primary waves-effect waves-light text-white m-1">Get Students</button>
-                  </div>
+        <div class="card accordion-item">
+          <h6 class="accordion-header" id="headingTwo">
+            <button type="button" class="accordion-button" data-bs-toggle="collapse" data-bs-target="#accordionTwo" aria-expanded="true" aria-controls="accordionTwo">
+              <span id="accordionHeaderText">Select the following to get the list of students</span>
+            </button>
+          </h6>
+          <div id="accordionTwo" class="accordion-collapse show" aria-labelledby="headingTwo" data-bs-parent="#accordionExample">
+            <div class="accordion-body">
+              <div class="row justify-content-center1">
+                <div class="col-md-6 mb-2">
+                  <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="Select a Term" data-next-id="course_id" data-next-url="{{route('ajax.getCourseByTermOrUniversityProgram')}}">
+                    @foreach($terms as $term)
+                    <option value="{{$term->term_id}}" >{{$term->term_name}} @if($term->is_admission=='y') - Current @endif</option>
+                    @endforeach
+                  </select>
+                </div>
+                <div class="col-md-6 mb-2">
+                  <select id="course_id" name="course_id" class="form-select filter_multi select2 select2-hidden-accessible" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} an active course">
+                    <option value="">{{ __('adminstaticword.Select') }} an active course</option>
+                  </select>
                 </div>
               </div>
+              <div class="justify-content-center mt-3 text-center">
+                <a href="" class="btn btn-label-primary waves-effect">Reset</a>
+                <button id="get_students" class="btn btn-primary waves-effect waves-light text-white m-1">Get Students</button>
+              </div>
+            </div>
           </div>
+        </div>
       </div>
     </form>
-
     <div class="list mt-0 d-none">
       <div class="row mb-3">
         <div class="col-12">    
@@ -77,8 +76,10 @@
             <div class="d-flex gap-2">
               <div>
                 <label for="">Template</label>
-                <select id="" name="selectedSection" class="form-select select2">
-                  <option value="1">Title here</option>   
+                <select id="" name="template" class="form-select select2">
+                  @foreach($templates as $template)
+                    <option value="{{ $template->certificate_header_id }}">{{ $template->name }}</option>
+                  @endforeach
                 </select>
               </div> 
               <button class="btn btn-label-primary h-100" style="margin-top: 21px;"><i class="ti ti-eye"></i></button>
@@ -89,26 +90,26 @@
           </div>
         </div>
       </div>
-    <div class="d-flex text-danger">
-      <i class="ti ti-info-circle fs-6"> </i>
-      <p class="px-1" style="font-size: 12px;">You cannot generate certificates for students whose grades are not available or are marked as F & Ab (Failed & absent).</p>
-    </div>
-    <div class="card mt-3">
-      <div class="card-datatable table-responsive" data-ajax-url="{{route('grading-certificate.certificates.course_certificate')}}" data-page="{{__('adminstaticword.student')}}">
-        <table class="datatables-ajax table">
-          <thead>
-              <tr>
-                <th></th>
-                <th>Name</th>
-                <th>Score</th>
-                <th>Grade</th>
-              </tr>
-          </thead>
-        </table>
+      <div class="d-flex text-danger">
+        <i class="ti ti-info-circle fs-6"> </i>
+        <p class="px-1" style="font-size: 12px;">You cannot generate certificates for students whose grades are not available or are marked as F & Ab (Failed & absent).</p>
+      </div>
+      <div class="card mt-3">
+        <div class="card-datatable table-responsive" data-ajax-url="{{route('grading-certificate.certificates.course_certificate')}}" data-page="{{__('adminstaticword.student')}}">
+          <table class="datatables-ajax table">
+            <thead>
+                <tr>
+                  <th></th>
+                  <th>Name</th>
+                  <th>Score</th>
+                  <th>Grade</th>
+                </tr>
+            </thead>
+          </table>
+        </div>
       </div>
     </div>
   </div>
-</div>
 </div>
 
 @endsection

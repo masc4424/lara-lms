@@ -95,8 +95,10 @@
             <div class="d-flex gap-2">
               <div>
                 <label for="">Template</label>
-                <select id="" name="selectedSection" class="form-select select2">
-                  <option value="">Title here</option>   
+                <select id="" name="template" class="form-select select2">
+                  @foreach($templates as $template)
+                    <option value="{{ $template->certificate_header_id }}">{{ $template->name }}</option>
+                  @endforeach
                 </select>
               </div>
               <button class="btn btn-label-primary h-100" style="margin-top: 21px;"><i class="ti ti-eye"></i></button>
