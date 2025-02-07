@@ -16,8 +16,10 @@ class ForumPost extends Model
         'created_by',
         'client_id',
         'is_active',
-        'updated_by'
+        'updated_by',
+        'total_like',
+        'total_dislike',
+        'total_command'
     ];
-
 }
 
