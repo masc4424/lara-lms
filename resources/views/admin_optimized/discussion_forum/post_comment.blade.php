@@ -46,6 +46,7 @@
           aria-expanded="false"
           aria-controls="collapseDescription">
           {{ $discussion->name }}
+          <small class="ms-2 text-primary">show more</small>
         </button>
       </h2>
       <div

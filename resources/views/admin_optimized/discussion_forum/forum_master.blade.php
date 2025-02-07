@@ -139,7 +139,7 @@ $client_info = App\ClientModel::getPerInfo();
             <div class="d-flex align-items-center" id="navbar-collapse">
               <ul class="navbar-nav flex-row align-items-center ms-auto">
                 <!-- User -->
-                <li class="nav-item navbar-dropdown dropdown-user dropdown">
+                <!-- <li class="nav-item navbar-dropdown dropdown-user dropdown">
                   <div class="d-flex">
                     <div class="flex-grow-1 align-content-around">
                       <span class="d-block">You are checking for</span>
@@ -151,7 +151,7 @@ $client_info = App\ClientModel::getPerInfo();
                     </div>
                    
                   </div>
-                </li>
+                </li> -->
                 <!--/ User -->
               </ul>
             </div>
