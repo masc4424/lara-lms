@@ -25,7 +25,7 @@
 @section('body') 
 <div class="row">
   <div class="col-12">
-    <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
+    <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4">
       <h4 class="card-header">
         <a href="{{ route('grading-certificate.certificates.program_certificate') }}">
           <i class="fas fa-arrow-left mt-2 text-muted"></i>
@@ -40,21 +40,24 @@
             </option>   
           @endforeach 
         </select>
-        
         <button class="btn btn-primary waves-effect waves-light w-100"><i class="ti ti-printer me-1"></i> {{ __("adminstaticword.Print") }}</button>
       </div>
+    </div>
+    <div class="mx-4">
+      <span>{{ $program_details->term_name }}</span> &bull;
+      <span>{{ $program_details->university_program_name }}</span>
     </div>
   </div>
 </div>
 @if($transcript == 0)
-  <div class="card d-flex align-items-center justify-content-center mb-2">
+  <div class="card d-flex align-items-center justify-content-center mt-3 mb-2">
     <h5 class="text-center mb-2 mt-4">No transcript available for {{$students->full_name}}</h5>
     <div class="text-center mb-1 mt-2">      
       <img class="w-75" src="{{ asset('images/default/no_slot.png') }}" alt="">
     </div>
   </div> 
 @else
-  <div class="d-flex align-items-center mb-3">
+  <div class="d-flex align-items-center mb-3 mt-3">
     <div class="avatar-wrapper">
       <div class="avatar me-2">
         @if(!empty($students) && !empty($students->user_img))
@@ -119,7 +122,7 @@
                   </tr>
                 </thead>
                 <tbody>
-                  @forelse($results as $result)
+                  @forelse($new_result[$program->program_id] as $result)
                     <tr>
                       <td class="d-flex flex-column">
                         <div>{{ $result->course_name }}</div>
@@ -131,7 +134,6 @@
                       <td>{{ $result->name }}</td>
                     </tr>
                   @empty
-                    <tr><td colspan="5">No courses available.</td></tr>
                   @endforelse
                   <tr>
                     <td><b>Semester Total</b></td>

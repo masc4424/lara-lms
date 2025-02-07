@@ -130,8 +130,8 @@
       <div class="card-body">
         <div class="d-flex justify-content-between align-items-start">
           <div>
-            <span class="badge btn btn-label-info mb-2">Program</span>
-            <span class="badge btn btn-label-danger mb-2">Unpublished</span>
+            <span class="badge bg-label-info mb-2">Program</span>
+            <span class="badge bg-label-danger mb-2">Unpublished</span>
           </div>
           <div class="dropdown">
             <a href="#" class="text-muted" data-bs-toggle="dropdown" aria-expanded="false">
@@ -157,8 +157,8 @@
       <div class="card-body">
         <div class="d-flex justify-content-between align-items-start">
           <div>
-            <span class="badge btn btn-label-info mb-2">Course</span>
-            <span class="badge btn btn-label-success mb-2">Published</span>
+            <span class="badge bg-label-info mb-2">Course</span>
+            <span class="badge bg-label-success mb-2">Published</span>
           </div>
           <div class="dropdown">
             <a href="#" class="text-muted" data-bs-toggle="dropdown" aria-expanded="false">
@@ -170,7 +170,7 @@
             </ul>
           </div>
         </div>
-        <h6 class="card-title">B.Tech in Civil Engineering</h6>
+        <h6 class="card-title">Media & Communication</h6>
         <a href="#" class="text-muted"><i class="ti ti-file-certificate text-primary"></i> 115</a> &bull;
         <a href="javascript:void(0);" class="side_modal_open" aria-controls="offcanvasEnd1" data-action="{{ route('grading-certificate.certificates.scheme-details-info')}}">10 Point<i class="ti ti-chevron-right text-primary"></i></a>
         <div class="mt-2">
@@ -184,8 +184,8 @@
       <div class="card-body">
         <div class="d-flex justify-content-between align-items-start">
           <div>
-            <span class="badge btn btn-label-info mb-2">Program</span>
-            <span class="badge btn btn-label-success mb-2">Published</span>
+            <span class="badge bg-label-info mb-2">Program</span>
+            <span class="badge bg-label-success mb-2">Published</span>
           </div>
           <div class="dropdown">
             <a href="#" class="text-muted" data-bs-toggle="dropdown" aria-expanded="false">

@@ -94,11 +94,16 @@ $(function () {
       name: {
         required: true,
       },
-      
+      image: {
+        required: true,
+      } 
     },
     messages: {
       name: {
-        required: "Please enter title",
+        required: "Please enter a template title",
+      },
+      image: {
+        required: "Please select a image",
       },
       
     },

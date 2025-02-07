@@ -123,12 +123,12 @@
             <div class="d-flex justify-content-between align-items-start">
               <div>
                 @if(isset($template->type))
-                  <span class="badge btn-label-info mb-2">
+                  <span class="badge bg-label-info mb-2">
                     {{ $template->type === 'p' ? 'Program' : ($template->type === 'c' ? 'Course' : $template->type) }}
                   </span>
                 @endif
                 @if(isset($template->is_active))
-                  <span class="badge btn btn-label-{{ $template->is_active === 'y' ? 'success' : 'danger' }} mb-2">
+                  <span class="badge bg-label-{{ $template->is_active === 'y' ? 'success' : 'danger' }} mb-2">
                       {{ $template->is_active === 'y' ? 'Active' : 'Inactive' }}
                   </span>
                 @endif

@@ -361,7 +361,7 @@ class CertificatesController extends Controller
                         </div>';
               })
               ->addColumn('action', function($row){
-                return '<div class="d-flex justify-content-center">
+                return '<div class="d-flex">
                           <button class="btn btn-primary btn-sm me-2">View</button>
                           <div class="d-inline-block">
                             <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
@@ -385,6 +385,7 @@ class CertificatesController extends Controller
     {
         $validator = Validator::make($request->all(),[
           'name' => 'required',
+          'image' => 'required'
         ]);
         
         if (CertificateHeader::where('client_id', Auth::user()->client_id)
@@ -834,6 +835,7 @@ class CertificatesController extends Controller
     })
     ->where('ps.program_student_id', $program_student_id)
     ->select([
+        'p.program_id',
         'p.name as semester',
         'c.title as course_name',
         DB::raw("IF(c.is_elective_course = 'y', 'Elective', 'Core') as course_type"),
@@ -843,41 +845,61 @@ class CertificatesController extends Controller
     ])
     ->get();
 
+    $this->data['program_details'] = DB::table('adm_tran_program_student as ps')
+      ->join('adm_mst_university_program as up', 'ps.university_program_id', '=', 'up.university_program_id')
+      ->join('adm_trn_term as t', 'ps.term_id', '=', 't.term_id')
+      ->where('ps.program_student_id', $program_student_id)
+      ->select(
+          'up.name as university_program_name',
+          't.term_name'
+      )
+      ->first();
+
     $this->data['programs'] = DB::table('adm_tran_program_student as ps')
-      ->join('adm_mst_program as p', 'ps.program_id', '=', 'p.program_id')
+        ->join('adm_tran_program_student as ps_', function ($join) {
+          $join->on('ps_.university_program_id', '=', 'ps.university_program_id')
+              ->on('ps_.user_id', '=', 'ps.user_id');
+      })
+      ->join('adm_mst_program as p', 'ps_.program_id', '=', 'p.program_id')
       ->where('ps.program_student_id', $program_student_id)
       ->select('p.program_id', 'p.name')
       ->get();
 
-    $this->data['students'] = DB::table('adm_tran_program_student as atps')
+      $new_result_set =[];
+      
+      foreach ($this->data['results'] as $students ) 
+      {
+        $new_result_set[$students->program_id][]=$students;
+        
+      }
+      $this->data['new_result']=$new_result_set;
+
+      $this->data['students'] = DB::table('adm_tran_program_student as atps')
+        ->leftJoin('users as u', 'atps.user_id', '=', 'u.id')
+        ->where('atps.program_student_id', $program_student_id)
+        ->select(
+            'u.full_name as full_name', 
+            'u.user_img', 
+            DB::raw("CONCAT(u.fname, ' ', IFNULL(u.mname, ''), ' ', u.lname) AS student_name"), 
+            DB::raw("CONCAT(SUBSTRING(u.fname, 1, 1), SUBSTRING(u.lname, 1, 1)) AS student_short_name")
+        )->first();
+
+      $program_id = DB::table('adm_tran_program_student')
+      ->where('program_student_id', $program_student_id)
+      ->value('program_id');
+
+      $this->data['program_users'] = DB::table('adm_tran_program_student as atps')
       ->leftJoin('users as u', 'atps.user_id', '=', 'u.id')
-      ->where('atps.program_student_id', $program_student_id)
+      ->where('atps.program_id', $program_id)
       ->select(
+          'atps.program_student_id',
           'u.full_name as full_name', 
-          'u.user_img', 
           DB::raw("CONCAT(u.fname, ' ', IFNULL(u.mname, ''), ' ', u.lname) AS student_name"), 
-          DB::raw("CONCAT(SUBSTRING(u.fname, 1, 1), SUBSTRING(u.lname, 1, 1)) AS student_short_name")
-      )->first();
+      )
+      ->get();
 
-    $program_id = DB::table('adm_tran_program_student')
-    ->where('program_student_id', $program_student_id)
-    ->value('program_id');
-
-    $this->data['program_users'] = DB::table('adm_tran_program_student as atps')
-    ->leftJoin('users as u', 'atps.user_id', '=', 'u.id')
-    ->where('atps.program_id', $program_id)
-    ->select(
-        'atps.program_student_id',
-        'u.full_name as full_name', 
-        'u.user_img', 
-        DB::raw("CONCAT(u.fname, ' ', IFNULL(u.mname, ''), ' ', u.lname) AS student_name"), 
-        DB::raw("CONCAT(SUBSTRING(u.fname, 1, 1), SUBSTRING(u.lname, 1, 1)) AS student_short_name")
-    )
-    ->get();
-
-    
-    $this->data['lest_term_id'] = $lest_term_id = Terms::where('client_id', $client_id)->where('is_active', 'y')->orderBy('ordering_key', 'DESC')->first()->term_id ?? -1;
-    $this->data['transcript'] = SectionModel::where(['client_id' => Auth::User()->client_id])->count();
+      $this->data['lest_term_id'] = $lest_term_id = Terms::where('client_id', $client_id)->where('is_active', 'y')->orderBy('ordering_key', 'DESC')->first()->term_id ?? -1;
+      $this->data['transcript'] = SectionModel::where(['client_id' => Auth::User()->client_id])->count();
     
     return view(theme_admin . '.certificates.program.transcript', $this->data);
   }
