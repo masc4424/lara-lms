@@ -8,6 +8,9 @@
     cursor: pointer;
     display: flex;
 }
+.btn.btn-question-action {
+    font-size: 12px !important;
+}
 </style>
 <?php $nagative_marks = $exam_settings->negative_marks; ?>
 <section class="exam-instruction pb-3" id="exam_panel" data-exam-route="{{$exam_session['route_exam']}}" data-qnavigation="{{$exam_settings->question_navigation}}" data-exam-id="{{$exam_session['examination_id']}}" data-exam-type="st" data-paused="{{$exam_session['is_paused']}}" data-proctoring="{{$exam_session['is_proctoring_exam']}}" data-manual-submit="{{$exam_session['has_manual_submit']}}">
@@ -190,6 +193,24 @@
 						</div>
 					</div>
 				</section>
+			</div>
+			<div class="modal-footer">
+				<button type="button" class="btn btn-secondary btn-question-action" data-dismiss="modal"><i class="fa fa-close mr-1"></i> {{ __('frontstaticword.close') }}</button>
+			</div>
+		</div>
+	</div>
+</div>
+
+<div class="modal fade" id="ReviewSectionModal" data-id="ReviewSection" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+	<div class="modal-dialog modal-lg" role="document">
+		<div class="modal-content">
+			<div class="modal-header">
+				<h4 class="modal-title" id="exampleModalLabel">Examination Review</h4>
+				<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+					<span aria-hidden="true">&times;</span>
+				</button>
+			</div>
+			<div class="modal-body">				
 			</div>
 			<div class="modal-footer">
 				<button type="button" class="btn btn-secondary btn-question-action" data-dismiss="modal"><i class="fa fa-close mr-1"></i> {{ __('frontstaticword.close') }}</button>

@@ -78,8 +78,11 @@ Route::middleware(['is_active', 'auth'])->group(function () {
         Route::any('fetch-student-progress','CourseProgressController@fetch_student_progress')->name('student.course.fetch_student_progress');
         Route::any('/{id}/view_question','CourseProgressController@view_question')->name('student.course.view_question');
       });
+      
+
 
     });
+    Route::any('/exam_review/{id}/{student_id}','StudentExaminationController@exam_review')->name('myexams.exam_review');
     Route::any('/examination','StudentExaminationController@index')->name('myexams.show');
     Route::any('/examination-enrolment','ExamEnrolmentController@index')->name('examenrolment.show');
     Route::any('/examination-enrolment-form/{id?}','ExamEnrolmentController@examEnrolmentForm')->name('examenrolment.examEnrolmentForm');
@@ -116,26 +119,20 @@ Route::middleware(['is_active', 'auth'])->group(function () {
     Route::get('/apply_course','ApplyCourseController@courseList')->name('student.apply_course.index');
 
     // ========= My Class =================
+    Route::prefix('myclass')->group(function () {
+      // schedule class
+      Route::get('/scheduled', 'MyClassController@schedule_index')->name('student.myclass.scheduled.index');
+      Route::get('/scheduled/view_location', 'MyClassController@schedule_form')->name('student.myclass.scheduled.view_location');
+      // completed class
+      Route::get('/completed', 'MyClassController@completed_index')->name('student.myclass.completed.index');
+      Route::get('/completed/view_location/{routine_header_id}/{routine_id}', 'MyClassController@completed_form')->name('student.myclass.completed.view_location');
+      Route::get('/completed/play_recording/{routine_id}', 'MyClassController@play_recording')->name('student.myclass.completed.play_recording');
+    });
 
-	Route::prefix('myclass')->group(function () {
-
-		// schedule class
-		Route::get('/scheduled', 'MyClassController@schedule_index')->name('student.myclass.scheduled.index');
-		Route::get('/scheduled/view_location', 'MyClassController@schedule_form')->name('student.myclass.scheduled.view_location');
-
-		// completed class
-		Route::get('/completed', 'MyClassController@completed_index')->name('student.myclass.completed.index');
-		Route::get('/completed/view_location/{routine_header_id}/{routine_id}', 'MyClassController@completed_form')->name('student.myclass.completed.view_location');
-    Route::get('/completed/play_recording/{routine_id}', 'MyClassController@play_recording')->name('student.myclass.completed.play_recording');
-
-	});
-
-  // ============== Marksheet =================
-  Route::prefix('marksheet')->group(function () {
-    Route::get('/','MarksheetController@index')->name('student.marksheet');
-    Route::get('/view/{id}','MarksheetController@view')->name('student.marksheet.view');
+    // ============== Marksheet =================
+    Route::prefix('marksheet')->group(function () {
+      Route::get('/','MarksheetController@index')->name('student.marksheet');
+      Route::get('/view/{id}','MarksheetController@view')->name('student.marksheet.view');
+    });
   });
-});
-
-
 });

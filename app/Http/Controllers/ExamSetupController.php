@@ -6391,7 +6391,7 @@ ON
 
       $questions = $questions->where('adm_tran_examination.examination_id',$examination_id);
       $questions = $questions->where('u.user_type','s');
-      $questions = $questions->where('aes.attendence_status_in_centre','p');
+      $questions = $questions->whereNotNull('aes.start_time');
 
       $programs = $questions->selectRaw("u.id as user_id,concat(u.fname,' ',if(u.mname,u.mname,' '),' ',u.lname) as name,u.email,aes.assign_exam_student_id,u.mobile,aes.is_sent_mail")->get();
 
