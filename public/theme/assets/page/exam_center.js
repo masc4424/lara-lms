@@ -465,3 +465,7 @@ $(function () {
   });
 
 });
+$(document).ready(function() {
+$('#sort_by').select2();
+$('#status').select2();
+});
