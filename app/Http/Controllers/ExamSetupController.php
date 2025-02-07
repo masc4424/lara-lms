@@ -465,18 +465,22 @@ class ExamSetupController extends Controller
 
                   $btn .=   '</div>
                           </div>';
-                  if($row->total_student_give_exam == 0)
-                  {
-                    if($row->is_examination_paper_generate != 'on')
-                    {
-                      if(permissionCheck(['exam_setup.exam.edit','All Permission'])) {
-                        $btn.= '<a href="'.route("exam_setup.edit",$row->examination_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
-                      }
-                    }
-                  }
+                  
 
                   if(permissionCheck(['exam_setup.exam.prod_edit_exam','All Permission'])) {
                         $btn.= '<a href="'.route("exam_setup.edit",$row->examination_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+                  }
+                  else
+                  {
+                    if($row->total_student_give_exam == 0)
+                    {
+                      if($row->is_examination_paper_generate != 'on')
+                      {
+                        if(permissionCheck(['exam_setup.exam.edit','All Permission'])) {
+                          $btn.= '<a href="'.route("exam_setup.edit",$row->examination_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+                        }
+                      }
+                    }
                   }
 
 
@@ -6387,7 +6391,7 @@ ON
 
       $questions = $questions->where('adm_tran_examination.examination_id',$examination_id);
       $questions = $questions->where('u.user_type','s');
-      $questions = $questions->where('aes.attendence_status_in_centre','p');
+      $questions = $questions->whereNotNull('aes.start_time');
 
       $programs = $questions->selectRaw("u.id as user_id,concat(u.fname,' ',if(u.mname,u.mname,' '),' ',u.lname) as name,u.email,aes.assign_exam_student_id,u.mobile,aes.is_sent_mail")->get();
 

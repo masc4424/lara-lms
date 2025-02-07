@@ -404,5 +404,6 @@ return [
     'LMS' => 'LMS',
     'Print' => 'Print',
     'View' => 'View',
-    'Type' => 'Type'
+    'Type' => 'Type',
+    'Review' => 'Review'
 ];

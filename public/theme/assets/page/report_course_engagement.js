@@ -1,0 +1,254 @@
+'use strict';
+
+$(function () {
+  var dt_basic_table = $('.datatables-basic'),
+    dt_basic;
+
+
+     // Radial bar chart functions
+    let cardColor, headingColor, legendColor, labelColor;
+    if (isDarkStyle) {
+      cardColor = config.colors_dark.cardColor;
+      labelColor = config.colors_dark.textMuted;
+      legendColor = config.colors_dark.bodyColor;
+      headingColor = config.colors_dark.headingColor;
+    } else {
+      cardColor = config.colors.cardColor;
+      labelColor = config.colors.textMuted;
+      legendColor = config.colors.bodyColor;
+      headingColor = config.colors.headingColor;
+    }
+    // Progress Chart
+    
+  // DataTable with buttons
+  // --------------------------------------------------------------------
+
+  if (dt_basic_table.length) {
+    dt_basic = dt_basic_table.DataTable({
+      order: [[1, 'desc']],
+      dom: '<"card-header flex-column flex-md-row py-2"<"head-label text-center">><"row align-items-baseline"<"col-sm-12 col-md-4 d-flex justify-content-start"f><"col-sm-12 col-md-4 d-flex justify-content-center"<"custom-span">><"col-sm-12 col-md-4 d-flex justify-content-end"<"dt-action-buttons text-end pt-3 pt-md-0"B>>>t<"row"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
+      displayLength: 25,  
+      lengthMenu: [25, 50, 75, 100, 200],
+      searching:true,
+      bLengthChange:true,
+      language: {
+        searchPlaceholder: "Search courses here"
+      },
+      buttons: [
+        {
+          extend: 'collection',
+          className: 'btn btn-label-primary dropdown-toggle',
+          text: '<i class="ti ti-file-export me-sm-1"></i> <span class="d-none d-sm-inline-block">Download Report</span>',
+          buttons: [
+            {
+              extend: 'excel',
+              text: '<i class="ti ti-file-spreadsheet me-1"></i>Excel',
+              className: 'dropdown-item',
+              exportOptions: {
+                columns: columns,
+                // prevent avatar to be display
+                format: {
+                  body: function (inner, coldex, rowdex) {
+                    if (inner.length <= 0) return inner;
+                    var el = $.parseHTML(inner);
+                    var result = '';
+                    $.each(el, function (index, item) {
+                      if (item.classList !== undefined && item.classList.contains('user-name')) {
+                        //result = result + item.lastChild.firstChild.textContent;
+                        result = result + item.querySelector('.emp_name').textContent;
+                      } else if (item.innerText === undefined) {
+                        result = result + item.textContent;
+                      } else result = result + item.innerText;
+                    });
+                    return result;
+                  }
+                }
+              }
+            },
+            {
+              extend: 'pdf',
+              text: '<i class="ti ti-file-description me-1"></i>Pdf',
+              className: 'dropdown-item',
+              exportOptions: {
+                columns: columns,
+                // prevent avatar to be display
+                format: {
+                  body: function (inner, coldex, rowdex) {
+                    if (inner.length <= 0) return inner;
+                    var el = $.parseHTML(inner);
+                    var result = '';
+                    $.each(el, function (index, item) {
+                      if (item.classList !== undefined && item.classList.contains('user-name')) {
+                        //result = result + item.lastChild.firstChild.textContent;
+                        result = result + item.querySelector('.emp_name').textContent;
+                      } else if (item.innerText === undefined) {
+                        result = result + item.textContent;
+                      } else result = result + item.innerText;
+                    });
+                    return result;
+                  }
+                }
+              }
+            },
+          ]
+        },
+      ],      
+
+      fnDrawCallback: function (settings) {
+        applyDTChartStyles();
+      }
+    }  
+    );
+    if($('#student_summary').length>0) {
+      $('.custom-span').html('<span class="badge bg-label-primary">'+$('#student_summary').val()+'</span>');
+    }
+    //$('div.head-label').html('<h5 class="card-title mb-0">View your score</h5>');
+  }
+
+  let $accordionButton = $(".accordion-button");
+  let $collapseElement = $("#accordionTwo");
+  let $collapseShowTitle = $accordionButton.data('show-title');
+  let $accordionButtonText = $(".accordion-button").html();
+
+  $collapseElement.on("show.bs.collapse", function () {
+    $accordionButton.html($collapseShowTitle);
+  });
+
+  $collapseElement.on("hide.bs.collapse", function () {
+    $accordionButton.html($accordionButtonText);
+  });
+
+  if($(".btn-duration").length>0)
+  {
+    $(".btn-duration").on('click', function() {
+      $("#duration").val($(this).data('value'));
+      $("#validation-form").submit();
+    })
+  }
+
+  //chartProgressList();
+
+  // Delete Record
+  $('.datatables-basic tbody').on('click', '.delete-record', function () {
+    dt_basic.row($(this).parents('tr')).remove().draw();
+  });
+
+  // Filter form control to default size
+  // ? setTimeout used for multilingual table initialization
+  setTimeout(() => {
+    $('.dataTables_filter .form-control').removeClass('form-control-sm');
+    $('.dataTables_length .form-select').removeClass('form-select-sm');
+  }, 300);
+
+  loadSelect2();
+
+  $.validator.setDefaults({
+    submitHandler: function(form){
+      var data = $(form).serialize();
+      window.location.href = $(form).attr('action')+'?'+data;
+    }
+  });
+  $('#validation-form').validate({
+    rules: {
+      term_id: {
+        required: true,
+      },
+      department_id: {
+        required: true,
+      }
+    },
+    messages: {
+      term_id: {
+        required: "Please select a term",
+      },
+      department_id: {
+        required: "Please select a department",
+      }
+    },
+    errorElement: 'span',
+    errorPlacement: function (error, element) {
+      error.addClass('invalid-feedback');
+      element.closest('.form-group').append(error);
+    },
+    highlight: function (element, errorClass, validClass) {
+      $(element).addClass('is-invalid');
+    },
+    unhighlight: function (element, errorClass, validClass) {
+      $(element).removeClass('is-invalid');
+    }
+  });
+
+  if($('#program_id').val()) {
+    $('#program_id').change()
+  } else if($('#term_id').val()) {
+    $('#term_id').change()
+  }
+
+  
+  // --------------------------------------------------------------------
+  // All progress chart
+
+  function applyDTChartStyles() {
+      const chartProgressList = document.querySelectorAll('.chart-progress');
+      if (chartProgressList) {
+        chartProgressList.forEach(function (chartProgressEl) {
+          const color = config.colors[chartProgressEl.dataset.color],
+            series = chartProgressEl.dataset.series;
+          const progress_variant = chartProgressEl.dataset.progress_variant
+            ? chartProgressEl.dataset.progress_variant
+            : 'false';
+          const optionsBundle = radialBarChart(color, series, progress_variant);
+          const chart = new ApexCharts(chartProgressEl, optionsBundle);
+          chart.render();
+        });
+      }
+  }
+    
+  
+
+
+  function radialBarChart(color, value, show) {
+    const radialBarChartOpt = {
+      chart: {
+        height: show == 'true' ? 48 : 53,
+        width: show == 'true' ? 48 : 43,
+        type: 'radialBar'
+      },
+      plotOptions: {
+        radialBar: {
+          hollow: {
+            size: show == 'true' ? '45%' : '33%'
+          },
+          dataLabels: {
+            show: show == 'true' ? true : false,
+            value: {
+              offsetY: -10,
+              fontSize: '12px',
+              fontWeight: 500,
+              fontFamily: 'Public Sans',
+              color: headingColor
+            }
+          },
+          track: {
+            background: config.colors_label.secondary
+          }
+        }
+      },
+      stroke: {
+        lineCap: 'round'
+      },
+      colors: [color],
+      grid: {
+        padding: {
+          top: show == 'true' ? -12 : -15,
+          bottom: show == 'true' ? -17 : -15,
+          left: show == 'true' ? -17 : -5,
+          right: -15
+        }
+      },
+      series: [value],
+      labels: show == 'true' ? [''] : ['Progress']
+    };
+    return radialBarChartOpt;
+  }
+});

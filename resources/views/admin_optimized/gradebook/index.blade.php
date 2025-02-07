@@ -35,7 +35,7 @@
 @else
 <div class="row g-2 mb-2">
   <div class="col">
-    <form>
+    <form name="validation-form" id="validation-form" action="{{route('grading-certificate.gradebook.index')}}" method="get">
       <div class="accordion" id="accordionExample">
         <div class="card accordion-item">
           <h6 class="accordion-header" id="headingTwo">
@@ -48,7 +48,7 @@
                   <div class="row justify-content-center1">
                       <div class="col-md-6 mb-2">
                           <label for="term_id">Term <span class="text-danger">*</span></label>
-                          <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="Select a Term" data-next-id="university_program_id" data-next-url="{{route('ajax.getUniversityProgramByTerm')}}">
+                          <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="Select a Term" data-next-id="university_program_id" data-next-url="{{route('ajax.getUniversityProgramByTerm')}}" required>
                               @foreach($terms as $term)
                               <option value="{{$term->term_id}}" >{{$term->term_name}} @if($term->is_admission=='y') - Current @endif</option>
                               @endforeach
@@ -56,14 +56,14 @@
                       </div>
                       <div class="col-md-6 mb-2">
                           <label for="university_program_id">Program <span class="text-danger">*</span></label>
-                          <select id="university_program_id" name="university_program_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="Select" data-next-id="course_id" data-next-url="{{route('ajax.getCourseByTermOrUniversityProgram')}}">
+                          <select id="university_program_id" name="university_program_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="Select" data-next-id="course_id" data-next-url="{{route('ajax.getCourseByTermOrUniversityProgram')}}" required>
                               <option value="">{{__('adminstaticword.All')}} {{__('adminstaticword.Programs')}}</option>
 
                           </select>
                       </div>
                       <div class="col-md-6 mb-2">
                           <label for="course">Course <span class="text-danger">*</span></label>
-                          <select id="course_id" name="course_id" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="Select" data-next-id="section_id" data-next-url="{{route('ajax.getSectionListByCourse')}}">
+                          <select id="course_id" name="course_id" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="Select" data-next-id="section_id" data-next-url="{{route('ajax.getSectionListByCourse')}}" required>
                               <option value="">Course</option>
 
                           </select>
@@ -77,7 +77,7 @@
                       </div>
                   </div>
                   <div class="justify-content-center mt-3 text-center">
-                      <a href="" class="btn btn-label-primary waves-effect">Reset</a>
+                      <a href="{{route('grading-certificate.gradebook.index')}}" class="btn btn-label-primary waves-effect">Reset</a>
                       <button type="submit" id="get_students" class="btn btn-primary waves-effect waves-light text-white m-1">Get Students</button>
                   </div>
               </div>
@@ -130,22 +130,27 @@
         @endforeach
 
         <div class="ms-auto d-flex align-items-center gap-3 bg-white rounded-3">
-          <label class="me-lg-n2 my-1 px-1 switch switch-primary switch-sm">
-              <input type="checkbox" class="switch-input" id="gd_is_percentage" data-url="{{route('grading-certificate.gradebook.index')}}" {{ isset($percent) && $percent == "yes" ? 'checked' : '' }}>
-              <span class="switch-toggle-slider">
-              <span class="switch-on"></span>
-              <span class="switch-off"></span>
-            </span>
-            <span class="switch-label"></span>
-          </label>
-          <p class="m-0 me-2">Show Percentage</p> |                
-          <a class="side_modal_open text-primary" 
-          @if(isset($msh_details->gc_marking_scheme_header_id) && !empty($msh_details->gc_marking_scheme_header_id))
-          data-action="{{ route('grading-certificate.gradebook.scheme-details-info', ['header_id' => $msh_details->gc_marking_scheme_header_id, 'course_id' => $course_id]) }}"
+          @if(permissionCheck(['gradebook_show_percentage','All Permission']))             
+            <label class="me-lg-n2 my-1 px-1 switch switch-primary switch-sm">
+                <input type="checkbox" class="switch-input" id="gd_is_percentage" data-url="{{route('grading-certificate.gradebook.index')}}" {{ isset($percent) && $percent == "yes" ? 'checked' : '' }}>
+                <span class="switch-toggle-slider">
+                <span class="switch-on"></span>
+                <span class="switch-off"></span>
+              </span>
+              <span class="switch-label"></span>
+            </label>
+            <p class="m-0 me-2">Show Percentage</p> 
           @endif
-          >
-            <i class="ti ti-scale"></i> Schemes<i class="ti ti-chevron-right cursor-pointer"></i>
-          </a>   
+          |   
+          @if(permissionCheck(['gradebook_scheme','All Permission']))             
+            <a class="side_modal_open text-primary" 
+              @if(isset($msh_details->gc_marking_scheme_header_id) && !empty($msh_details->gc_marking_scheme_header_id))
+              data-action="{{ route('grading-certificate.gradebook.scheme-details-info', ['header_id' => $msh_details->gc_marking_scheme_header_id, 'course_id' => $course_id]) }}"
+              @endif
+            >
+              <i class="ti ti-scale"></i> Schemes<i class="ti ti-chevron-right cursor-pointer"></i>
+            </a>   
+          @endif
         </div>
 
       </div>
@@ -155,13 +160,15 @@
         <div class="dt-action-buttons text-end m-3">
           <div class="dt-buttons btn-group flex-wrap">
             <div class="btn-group">
-              <button class="btn buttons-collection dropdown-toggle btn-primary" tabindex="0" aria-controls="studentTable" type="button" aria-haspopup="dialog" aria-expanded="false">
-                <span>
-                  <i class="ti ti-file-export me-sm-1"></i>
-                  <span class="d-none d-sm-inline-block">Export</span>
-                </span>
-                <span class="dt-down-arrow"></span>
-              </button>
+              @if(permissionCheck(['gradebook_export','All Permission']))             
+                <button class="btn buttons-collection dropdown-toggle btn-primary" tabindex="0" aria-controls="studentTable" type="button" aria-haspopup="dialog" aria-expanded="false">
+                  <span>
+                    <i class="ti ti-file-export me-sm-1"></i>
+                    <span class="d-none d-sm-inline-block">Export</span>
+                  </span>
+                  <span class="dt-down-arrow"></span>
+                </button>
+              @endif
             </div>
           </div>
         </div>
@@ -250,6 +257,26 @@
             </table>
         </div>
       </div>
+
+    @else    
+      @if(isset($course_id) && !empty($course_id))
+        <div class="card">
+          <div class="card-body text-center d-flex flex-column align-items-center justify-content-center vh-50">
+            @if (isset($applied_course_count) && $applied_course_count < 1)
+            <h5>Marking Scheme Not applied.</h5>
+            <img src="{{ asset('images/default/marking_scheme.png') }}" alt="No exam series assigned" class="img-fluid w-20 mb-4">
+            <a href="{{route('grading-certificate.marking-scheme')}}" class="btn btn-primary waves-effect waves-light">
+              <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.Applytocourses") }}
+            </a>
+            @else
+            <h5>No gradebook data found.</h5>
+            <img src="{{ asset('images/default/marking_scheme.png') }}" alt="No exam series assigned" class="img-fluid w-20 mb-4">
+            @endif            
+            
+          </div>
+        </div>
+      @endif
+
     @endif
   </div>
 </div>
@@ -263,60 +290,7 @@
   <script src='{{asset(theme."assets/vendor/libs/toastr/toastr.min.js")}}'></script>
 @endsection
 @section('scripts')
-<!-- <script>
-    document.addEventListener("DOMContentLoaded", function () {
-        const termSelect = document.getElementById("term_id");
-        const programSelect = document.getElementById("university_program_id");
-        const courseSelect = document.getElementById("course_id");
-        const accordionHeaderText = document.getElementById("accordionHeaderText");
-        const accordionCollapse = document.getElementById("accordionTwo");
 
-        function updateAccordionHeader() {
-            // Update only if the accordion is collapsed
-            if (!accordionCollapse.classList.contains("show")) {
-                const termText = termSelect.options[termSelect.selectedIndex]?.text || "Select a Term";
-                const programText = programSelect.options[programSelect.selectedIndex]?.text || "Select a Program";
-                const courseText = courseSelect.options[courseSelect.selectedIndex]?.text || "Select a Course";
-
-                accordionHeaderText.innerHTML = `${termText} &bull; ${programText} &bull; ${courseText}`;
-            }
-        }
-
-        termSelect.addEventListener("change", updateAccordionHeader);
-        programSelect.addEventListener("change", updateAccordionHeader);
-        courseSelect.addEventListener("change", updateAccordionHeader);
-
-        // Event listener for accordion collapse
-        accordionCollapse.addEventListener("hidden.bs.collapse", updateAccordionHeader);
-
-        accordionCollapse.addEventListener("shown.bs.collapse", function () {
-            accordionHeaderText.innerHTML = "Select the following to get the list of students -";
-        });
-
-        const getStudentsButton = document.getElementById("get_students");
-        const sectionDropdown = document.getElementById("sectionDropdown");
-        const dataTableCard = document.getElementById("dataTableCard");
-        const sectionSelect = document.getElementById("section");
-        const selectedSectionDropdown = document.getElementById("selectedSection");
-
-        getStudentsButton.addEventListener("click", function (e) {
-            e.preventDefault();
-
-            const bootstrapCollapse = new bootstrap.Collapse(accordionCollapse, {
-                toggle: false
-            });
-            bootstrapCollapse.hide();
-
-            updateAccordionHeader();
-
-            sectionDropdown.classList.remove("d-none");
-
-            selectedSectionDropdown.value = sectionSelect.value;
-
-            dataTableCard.classList.remove("d-none");
-        });
-    });
-</script> -->
 
 <script>
     var columns = [0,1];

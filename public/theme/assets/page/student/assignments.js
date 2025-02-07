@@ -1,4 +1,5 @@
 'use strict';
+loadSelect2();
 var examination_id = null;
 var exam_type = null;
 var exam_status = null;

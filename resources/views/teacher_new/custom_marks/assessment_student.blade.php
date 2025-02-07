@@ -41,7 +41,9 @@
           @endforeach
         </select>
       </div>
-      <a href="javascript:(0)" class="btn btn-primary waves-effect waves-light h-75"><i class="ti ti-upload me-1"></i> {{ __('adminstaticword.Bulk') }} upload marks</a>
+      @if(permissionCheck(['teacher_custom_marks_bulk_upload','All Permission']))
+        <a href="javascript:(0)" class="btn btn-primary waves-effect waves-light h-75"><i class="ti ti-upload me-1"></i> {{ __('adminstaticword.Bulk') }} upload marks</a>
+      @endif
     </div>
   </div>
 </div>
@@ -92,8 +94,10 @@
   </div>
 </div>
 <div class="d-flex justify-content-end gap-2 mt-4">
-  <button class="btn btn-label-danger">Cancel</button>
-  <button type="submit" id="get_students" class="btn btn-primary waves-effect waves-light text-white m-1">Save</button>
+  <a href="" class="btn btn-label-danger">Cancel</a>
+  @if(permissionCheck(['teacher_custom_marks_update','All Permission']))
+    <button type="submit" id="get_students" class="btn btn-primary waves-effect waves-light">Save</button>
+  @endif
 </div>
 </form>
 @endsection

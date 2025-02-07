@@ -5,12 +5,8 @@
       <div class="card-body">
         <div class="d-flex flex-column align-items-center justify-content-center vh-50">
           <img src="{{ asset('images/default/no_slot.png') }}" alt="No marking scheme" class="img-fluid w-20 mb-4">
-          <h5 class="card-text">Click on the button below to add your first marking scheme.</h5>
+          <h5 class="card-text">No marking scheme.</h5>
         </div>
-        
-        <a href="{{route('grading-certificate.marking-scheme')}}" class="btn btn-primary waves-effect waves-light mt-3"> 
-          <i class="ti ti-plus me-1"></i> {{__('adminstaticword.create')}} 
-        </a>
       </div>
     </div>
   </div>

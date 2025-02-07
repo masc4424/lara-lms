@@ -61,7 +61,7 @@
 
           <div class="modal-footer justify-content-center">
             <button type="submit" class="btn btn-primary waves-effect waves-light m-1">Search</button>
-            <a href="{{route('reports.course.student')}}" class="btn btn-label-secondary waves-effect">
+            <a href="{{route('reports.course.student')}}" class="btn btn-label-primary waves-effect">
               Reset
             </a>
           </div>
