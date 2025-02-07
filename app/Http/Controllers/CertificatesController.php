@@ -383,59 +383,66 @@ class CertificatesController extends Controller
   {
     if($request->isMethod('post')) 
     {
-      $validator = Validator::make($request->all(),[
-        'name' => 'required',
-      ]);
-      
-      if (CertificateHeader::where('client_id', Auth::user()->client_id)
-              ->where('name', 'like', '%'.$request->name.'%')
-              ->where('type', 'p')
-              ->count()
-      ) {
-          return response()->json([
-              'errors' => ['name' => ['A template with the same name already exists.']]
-          ], 422); 
-      }
-
-      if ($validator->fails()) {
-          return response()->json([
-              'errors' => $validator->errors()->all()
-          ], 422);
-      }
-      DB::beginTransaction();
-
-      try {
-        $file = $request->file('image');
-
-        $filename = ImageHelper::file_upload($file,'certificate_template');
-
-        $certificateData = [
-          'name' => $request->name,
-          'image' => $filename, 
-          'type' => 'p',
-          'client_id' => Auth::user()->client_id,
-          'created_by' => Auth::user()->id,
-          'is_active' => 'y',
-        ];
-
-        $certificateId = CertificateHeader::insertGetId($certificateData);
-
-        $certificateDetailsData = [
-          'certificate_header_id' => $certificateId,
-          'client_id'             => Auth::user()->client_id,
-          'created_by'            => Auth::user()->id,
-        ];
-
-        $certificateDetailsId = CertificateDetails::insertGetId($certificateDetailsData);
-
-
-        return response()->json(['success' => true, 'message' => 'Certificate Template Created Successfully', 'redirect' => route('grading-certificate.certificates.set_parameters', ['template_id' => $certificateId])]);
-      } catch (\Exception $e) {
-          return response()->json(['error' => $e->getMessage()], 500);
+        $validator = Validator::make($request->all(),[
+          'name' => 'required',
+        ]);
+        
+        if (CertificateHeader::where('client_id', Auth::user()->client_id)
+                ->where('name', 'like', '%'.$request->name.'%')
+                ->where('type', 'p')
+                ->count()
+        ) {
+            return response()->json([
+                'errors' => ['name' => ['A template with the same name already exists.']]
+            ], 422); 
         }
+
+        if ($validator->fails()) {
+            return response()->json([
+                'errors' => $validator->errors()->all()
+            ], 422);
+        }
+
+        DB::beginTransaction();
+        try {
+            $file = $request->file('image');
+
+            $filename = ImageHelper::file_upload($file,'certificate_template');
+            $certificateData = [
+              'name' => $request->name,
+              'image' => $filename,
+              'type' => 'p',
+              'client_id' => Auth::user()->client_id,
+              'created_by' => Auth::user()->id,
+              'is_active' => 'y',
+            ];
+
+            $certificateId = CertificateHeader::insertGetId($certificateData);
+
+
+            $certificateDetailsData = [
+              'certificate_header_id' => $certificateId,
+              'client_id'             => Auth::user()->client_id,
+              'created_by'            => Auth::user()->id,
+            ];
+
+            $certificateDetailsId = CertificateDetails::insertGetId($certificateDetailsData);
+
+            DB::commit();
+
+          return response()->json([
+            'success' => true,
+            'redirect' => Route('grading-certificate.certificates.set_parameters', ['template_id' => $certificateId])
+        ]);
+    } catch (\Throwable $e) {
+        DB::rollback();
+        return response()->json([
+            'errors' => ['An error occurred while creating the certificate template.']
+        ], 500);
+      }
     } else {
         return view(theme_admin . '.certificates.template_create');
-      }
+    }
   }
 
   public function templateDetailsInfo(Request $request) 
