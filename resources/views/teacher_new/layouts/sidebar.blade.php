@@ -309,7 +309,12 @@
       </a>
     </li>
 
-
+    <li class="menu-item {{ Nav::hasSegment('forum', 2, 'active open') }}">
+      <a href="{{route('discussion_forum.index')}}" class="menu-link">
+        <i class="menu-icon tf-icons ti ti-messages" aria-hidden="true"></i>
+        <div data-i18n="Discussion Forum">Discussion Forum</div>
+      </a>
+    </li>
 
 
 </ul>
