@@ -57,9 +57,7 @@ $('.like-btn').click(function () {
       success: function (response) {
           if (response.success) {
               $('#like-count-' + forumPostId).text(response.total_likes);
-          } else {
-              alert(response.message);
-          }
+          } 
       },
       error: function () {
           alert("Something went wrong!");
@@ -67,4 +65,50 @@ $('.like-btn').click(function () {
   });
 });
 
+$(document).on('submit', '.form-delete', function(event) {
+  event.preventDefault();
+  var termText = $(this).data('title'),
+      action = $(this).attr('action'),
+      data = $(this).serialize();
 
+  Swal.fire({
+    title: 'Are you sure you want to delete ' + termText + ' ?',
+    icon: 'warning',
+    showCancelButton: true,
+    confirmButtonText: 'Yes',
+    cancelButtonText: 'No',
+    customClass: {
+      confirmButton: 'btn btn-primary me-3',
+      cancelButton: 'btn btn-label-secondary'
+    },
+    buttonsStyling: false
+  }).then(function (result) {
+    if (result.value) {
+      $.ajax({
+        url: action,
+        type: 'POST',
+        data: data,
+        success: function(response) {
+          if (response.success) {
+            Swal.fire({
+              title: response.success,
+              text:  response.success_details,
+              icon: 'success',
+              customClass: {
+                confirmButton: 'btn btn-primary'
+              },
+              buttonsStyling: false
+            }).then(() => {
+              location.reload(); 
+            });
+          } else {
+            toastr.error(response.message);
+          }
+        },
+        error: function() {
+          toastr.error("Something went wrong! Please try again.");
+        }
+      });
+    }
+  });
+});

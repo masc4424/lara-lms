@@ -124,12 +124,10 @@ class DiscussionController extends Controller
     }
     public function showPostForm($id)
     {
-        // Fetch the discussion
         $this->data['discussion'] = ForumPost::findOrFail($id);
 
-        // Fetch comments related to this discussion
         $this->data['comments'] = ForumPostComment::getHierarchyOfForumComments(Auth::User()->client_id, $id);
-  
+        // dd($this->data['comments']);
         // Pass 'discussion' and 'comments' to the view
         return view(theme_admin . '.discussion_forum.post_comment',$this->data);
     }
@@ -199,6 +197,37 @@ class DiscussionController extends Controller
             return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()]);
         }
     }
+
+
+    public function deletePost(Request $request)
+    {
+        $request->validate([
+            'forum_post_id' => 'required|exists:adm_forum_post,forum_post_id',
+        ]);
+
+        try {
+            $forumPostId = $request->forum_post_id;
+            DB::beginTransaction();
+
+            ForumPostCommentLikeDetails::where('forum_post_id', $forumPostId)->delete();
+
+            ForumPostComment::where('forum_post_id', $forumPostId)->delete();
+
+            $forumPost = ForumPost::findOrFail($forumPostId);
+            $forumPost->delete();
+
+            DB::commit();
+
+            return response()->json(['success' => trans('flash.Deleted',['module'=>__('Discussion')]), 'success_details' => trans('flash.DeletedSuccessfully',['title'=> $forumPost->name])]);            
+           
+        } catch (\Exception $e) {
+            DB::rollBack();
+
+            return response()->json(['success' => false, 'message' => 'Error deleting post: ' . $e->getMessage()]);
+        }
+    }
+
+
 
 
 
