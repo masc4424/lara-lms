@@ -166,16 +166,26 @@ class DiscussionController extends Controller
             $userId = Auth::id();
             $clientId = Auth::user()->client_id;
 
-            // Check if the user has already liked this post
+            
             $existingLike = ForumPostCommentLikeDetails::where('forum_post_id', $forumPostId)
                 ->where('created_by', $userId)
                 ->first();
 
             if ($existingLike) {
-                return response()->json(['success' => false, 'message' => 'You already liked this post']);
+              
+                $existingLike->delete();
+
+               
+                $totalLikes = ForumPostCommentLikeDetails::where('forum_post_id', $forumPostId)
+                    ->where('is_like', 'y')
+                    ->count();
+
+                ForumPost::where('forum_post_id', $forumPostId)->update(['total_like' => $totalLikes]);
+
+                return response()->json(['success' => true, 'total_likes' => $totalLikes, 'liked' => false]);
             }
 
-            // Insert the like record
+           
             ForumPostCommentLikeDetails::create([
                 'forum_post_id' => $forumPostId,
                 'created_by' => $userId,
@@ -185,18 +195,19 @@ class DiscussionController extends Controller
                 'is_active' => 'y'
             ]);
 
-            // Update total like count in ForumPost
+        
             $totalLikes = ForumPostCommentLikeDetails::where('forum_post_id', $forumPostId)
                 ->where('is_like', 'y')
                 ->count();
 
             ForumPost::where('forum_post_id', $forumPostId)->update(['total_like' => $totalLikes]);
 
-            return response()->json(['success' => true, 'total_likes' => $totalLikes]);
+            return response()->json(['success' => true, 'total_likes' => $totalLikes, 'liked' => true]);
         } catch (\Exception $e) {
             return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()]);
         }
     }
+
 
 
     public function deletePost(Request $request)
