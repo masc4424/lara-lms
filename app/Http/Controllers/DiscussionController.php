@@ -40,9 +40,12 @@ class DiscussionController extends Controller
     {
         $this->data['activeTab'] = $request->input('tab', 'tab2');
     
-        // Fetch discussions
-        $this->data['discussions'] = ForumPost::orderBy('created_at', 'desc')->get();
-    
+        $this->data['discussions'] = ForumPost::select('adm_forum_post.*', 'users.full_name as created_by_name')
+            ->join('users', 'users.id', '=', 'adm_forum_post.created_by')
+            ->where('adm_forum_post.client_id', '=', Auth::user()->client_id)
+            ->orderBy('adm_forum_post.created_at', 'desc')
+            ->get();   
+         
         if ($request->ajax()) {
             return response()->json([
                 'tab' => $this->data['activeTab'],
@@ -84,7 +87,6 @@ class DiscussionController extends Controller
             }
         }
     
-        // If GET request or if validation fails, show the form
         return view(theme_admin . '.discussion_forum.index');
     }
     public function replyComment(Request $request)
@@ -95,14 +97,12 @@ class DiscussionController extends Controller
             return response()->json(['error' => 'Forum post ID is missing.'], 400);
         }
     
-        // Fetch the discussion (forum post)
         $discussion = ForumPost::find($forumPostId);
     
         if (!$discussion) {
             return response()->json(['error' => 'Forum post not found.'], 404);
         }
     
-        // Pass the discussion to the view and render it
         $formHtml = view(theme_admin . '.discussion_forum.comment', ['discussion' => $discussion])->render();
     
         return response()->json(['html' => $formHtml]);
@@ -127,8 +127,6 @@ class DiscussionController extends Controller
         $this->data['discussion'] = ForumPost::findOrFail($id);
 
         $this->data['comments'] = ForumPostComment::getHierarchyOfForumComments(Auth::User()->client_id, $id);
-        // dd($this->data['comments']);
-        // Pass 'discussion' and 'comments' to the view
         return view(theme_admin . '.discussion_forum.post_comment',$this->data);
     }
 
@@ -137,10 +135,14 @@ class DiscussionController extends Controller
     {
         $request->validate([
             'comment' => 'required',
-            'forum_post_id' => 'required|exists:adm_forum_post,forum_post_id'
+            'forum_post_id' => 'required'
         ]);
 
         try {
+            $forumPostId = $request->forum_post_id;
+            $userId = Auth::id();
+            $clientId = Auth::user()->client_id;
+
             ForumPostComment::create([
                 'forum_post_id' => $request->forum_post_id,
                 'comment' => $request->comment,
@@ -148,6 +150,11 @@ class DiscussionController extends Controller
                 'client_id' => Auth::user()->client_id,
                 'is_active' => 'y'
             ]);
+
+            $totalComments = ForumPostComment::where('forum_post_id', $forumPostId)
+                    ->count();
+
+                ForumPost::where('forum_post_id', $forumPostId)->update(['total_command' => $totalComments]);
 
             return redirect()->back()->with('success', 'Comment added successfully!');
 

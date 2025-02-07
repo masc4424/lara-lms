@@ -120,7 +120,7 @@
                                                 {{ $discussion->name }}
                                             </a>
                                             <p class="mb-1 text-muted">{!! $discussion->description !!}</p>
-                                            <p class="small text-muted">Started by {{ $discussion->created_by }} {{ $discussion->created_at->diffForHumans() }}</p>
+                                            <p class="small text-muted">Started by {{ $discussion->created_by_name ?? 'Unknown' }} {{ $discussion->created_at->diffForHumans() }}</p>
                                         </div>
                                     </div>
 
@@ -128,7 +128,7 @@
                                         <a href="javascript:void(0);" class="text-primary me-3 like-btn" data-forum-id="{{ $discussion->forum_post_id }}">
                                             <i class="fa fa-thumbs-up"></i> Like <span id="like-count-{{ $discussion->forum_post_id }}">{{ $discussion->total_like }}</span>
                                         </a>
-                                        <span><i class="fa fa-comment"></i> 0</span>
+                                        <span><i class="fa fa-comment"></i> <span>{{ $discussion->total_command }}</span></span>
                                         <span class="dropdown ms-4">
                                         <span id="dropdownMenuButton" data-bs-toggle="dropdown" aria-expanded="false" style="cursor: pointer;">
                                             <i class="fa fa-ellipsis-v"></i>
