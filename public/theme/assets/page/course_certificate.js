@@ -254,3 +254,9 @@ document.addEventListener('DOMContentLoaded', function() {
   document.querySelector('.accordion-button').addEventListener('click', handlers.onAccordionClick);
  
 });
+
+if($('#term_id').val()) {
+  $('#term_id').change()
+} else if($('#course_id').val()) {
+  $('#course_id').change()
+}
