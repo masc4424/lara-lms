@@ -12,6 +12,7 @@ use DB;
 use Auth;
 use Redirect;
 use Session;
+use App\ExaminationResultDetailsModel;
 
 class AssignmentExamController extends Controller
 {
@@ -373,13 +374,16 @@ class AssignmentExamController extends Controller
   {
     DB::beginTransaction();
     try {
-        $examination_id = $request->examination_id;
-        $examination_details = DB::table('adm_tran_examination')->where('examination_id',$examination_id)->first();
-        $update_inputs = [
+       $examination_id = $request->examination_id;
+       $examination_details = DB::table('adm_tran_examination')->where('examination_id',$examination_id)->first();
+         /*$update_inputs = [
           'result_process_status' => 'c',
           'updated_by' => Auth::User()->id
         ];
-        DB::table('adm_tran_examination')->where('examination_id',$examination_id)->update($update_inputs);
+        DB::table('adm_tran_examination')->where('examination_id',$examination_id)->update($update_inputs);*/
+        // For result process //
+        ExaminationResultDetailsModel::prepare_exam_result($examination_id);
+        
         DB::commit();
         if($request->ajax()) 
         {

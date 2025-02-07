@@ -134,11 +134,11 @@
 
                               @if(isset($percent) && $percent == 'yes')                               
 
-                                {{ $value->igd_get_score != null ? ($value->igd_get_score*100)/$value->weightage .'%' : "-" }}
+                                {{ $value->igd_get_score != null ? number_format(($value->igd_get_score*100)/$value->total_marks, 2) .'%' : "-" }}
 
                               @else
                                 <!-- {{ $value->igd_get_score != null ? $value->igd_get_score.'/'.$value->weightage : "-" }} -->
-                                {!! $value->igd_get_score != null ? '<div style="font-size: 18px; display: inline-block;">'.$value->igd_get_score.'</div><span>/'.round($value->weightage).'</span>' : "-" !!}
+                                {!! $value->igd_get_score != null ? '<div style="font-size: 18px; display: inline-block;">'.$value->igd_get_score.'</div><span>/'.round($value->total_marks).'</span>' : "-" !!}
                                 @endif
 
                             @endif
