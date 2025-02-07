@@ -152,19 +152,15 @@ class MarkingSchemeController extends Controller
           $courses = new Course;
           
           $courses = $courses->join('adm_trn_term','adm_trn_term.term_id','courses.term_id')
-                            ->join('adm_mst_university_program_course as upc','upc.mst_courses_id','courses.mst_courses_id')
-                            ->join('adm_mst_university_program as up','up.university_program_id','upc.university_program_id')
-                            ->leftJoin('adm_trn_course_user as cu','cu.course_id','courses.id')
-                            ->leftJoin('adm_mst_program as p','p.program_id','courses.program_id')
-                            
-                            ->where('courses.client_id', '=' , Auth::User()->client_id)
-                            ->where('adm_trn_term.is_active','y')
-                            ->whereNotIn('courses.id', function ($query) use ($mch_id) {
-                              $query->select('course_id')
-                                  ->from('adm_gc_marking_scheme_course')
-                                  ->where('gc_marking_scheme_header_id', $mch_id);
-                            })                      
-                            ->groupBy('courses.id');
+                    ->join('adm_mst_university_program_course as upc','upc.mst_courses_id','courses.mst_courses_id')
+                    ->join('adm_mst_university_program as up','up.university_program_id','upc.university_program_id')
+                    ->leftJoin('adm_trn_course_user as cu','cu.course_id','courses.id')
+                    ->leftJoin('adm_mst_program as p','p.program_id','courses.program_id')
+                    ->leftJoin('adm_gc_marking_scheme_course as gmsc','gmsc.course_id','courses.id')
+                    ->whereNull('gmsc.gc_marking_scheme_header_id')
+                    ->where('courses.client_id', '=' , Auth::User()->client_id)
+                    ->where('adm_trn_term.is_active','y')
+                    ->groupBy('courses.id');
             
             if($request->input('term_id'))
             {
@@ -179,9 +175,13 @@ class MarkingSchemeController extends Controller
               $courses = $courses->where('courses.program_id',$request->input('program_id'));
             }
             
-            $programs = $courses->selectRaw('courses.id as id, courses.course_code as code, courses.title as name, up.name as university_program,p.name as semester');
+            $courses = $courses->selectRaw('courses.id as id, courses.course_code as code, courses.title as name, up.name as university_program,p.name as semester');
+
+            if(isset($request->search['value']) && !empty($request->search['value'])){
+              $courses = $courses->get();
+            }
             
-            return DataTables::of($programs)
+            return DataTables::of($courses)
                   ->make(true);
          }
         else
@@ -200,8 +200,12 @@ class MarkingSchemeController extends Controller
                             ->where('adm_gc_marking_scheme_course.gc_marking_scheme_header_id', '=' , $mch_id)
                             ->groupBy('adm_gc_marking_scheme_course.gc_marking_scheme_course_id');
             
-            $programs = $assignedcourses->selectRaw('adm_gc_marking_scheme_course.gc_marking_scheme_course_id as id, courses.course_code as code, courses.title as name, up.name as university_program,p.name as semester');
-            return DataTables::of($programs)
+            $assignedcourses = $assignedcourses->selectRaw('adm_gc_marking_scheme_course.gc_marking_scheme_course_id as id, courses.course_code as code, courses.title as name, up.name as university_program,p.name as semester');
+
+            if(isset($request->search['value']) && !empty($request->search['value'])){
+              $assignedcourses = $assignedcourses->get();
+            }
+            return DataTables::of($assignedcourses)
                   ->make(true);
         }        
   

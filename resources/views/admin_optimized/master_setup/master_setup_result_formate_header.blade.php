@@ -98,7 +98,7 @@
     </div>
   </div>
   <div class="submit-reset-button mt-2 float-end">
-    <a class="btn btn-label-danger" href="{{route('master_setup.details',[$hid, $id])}}">Cancel</a>
+    <a class="btn btn-label-danger" href="{{route('master_setup.index')}}?code={{$master_setup->code}}">Cancel</a>
     <button class="btn btn-primary" type="submit">Save</button>
   </div>
 </form>
