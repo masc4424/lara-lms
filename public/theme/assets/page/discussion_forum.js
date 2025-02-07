@@ -33,6 +33,7 @@ $(document).on('click', '.form-open', function() {
         $('.modal[data-id="commonModal"]').modal('show');
         loadModalSelect2();
         loadDatePicker();
+        initCkeditor('discussioneditdtl');
       }
 
     },

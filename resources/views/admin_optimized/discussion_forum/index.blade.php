@@ -51,9 +51,11 @@
 <div class="tab-content bg-transparent shadow-none py-0">
   <div class="nav-align-left mb-4 d-flex">
     <ul class="nav nav-pills me-4" role="tablist" style="border: none;">
-        <a href="{{ route('discussion_forum.index', ['tab' => 'tab1']) }}" class="btn btn-primary">
-        Start a Discussion
-        </a>
+        @if(permissionCheck(['discussion_create','All Permission']))
+            <a href="{{ route('discussion_forum.index', ['tab' => 'tab1']) }}" class="btn btn-primary">
+            Start a Discussion
+            </a>
+        @endif
         <li class="nav-item" role="presentation">
             <a href="{{ route('discussion_forum.index', ['tab' => 'tab2']) }}" 
                class="nav-link {{ $activeTab == 'tab2' ? 'text-primary fw-bold' : 'text-dark' }}" 
@@ -135,24 +137,26 @@
                                         </span>
                                         <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdownMenuButton">
                                             <li><a class="dropdown-item" href="#"><i class="fa fa-star"></i> Follow</a></li>
-                                            <li><a class="dropdown-item btn btn-primary waves-effect waves-light form-open" href="javascript:void(0);" data-action="{{route('discussion_forum.rename')}}" data-title="Rename Discussion"><i class="fa fa-pencil"></i> Rename</a></li>
+                                            @if($discussion->created_by == Auth::id() || permissionCheck(['discussion_edit','All Permission']))
+                                                <li><a class="dropdown-item btn btn-primary waves-effect waves-light form-open" href="javascript:void(0);" data-action="{{route('discussion_forum.edit', $discussion->forum_post_id)}}" data-title="Edit Discussion"><i class="fa fa-pencil"></i> Edit</a></li>
+                                            @endif
                                             <li><a class="dropdown-item" href="#"><i class="fa fa-thumbtack"></i> Sticky</a></li>
                                             <li><a class="dropdown-item" href="#"><i class="fa fa-lock"></i> Lock</a></li>
-                                            <li>
-                                            <form class="form-delete" id="form_delete_{{ $discussion->forum_post_id }}" 
-                                                data-title="{{ $discussion->name }}" 
-                                                action="{{ route('discussion_forum.delete', $discussion->forum_post_id) }}" 
-                                                method="POST">
-                                                @csrf
-                                                @method('DELETE') 
-                                                <input type="hidden" name="forum_post_id" value="{{ $discussion->forum_post_id }}">
-                                                <button type="submit" class="dropdown-item text-danger">
-                                                    <i class="fa fa-trash"></i> Delete
-                                                </button>
-                                            </form>
-
-
-                                            </li>
+                                            @if($discussion->created_by == Auth::id() || permissionCheck(['discussion_delete','All Permission']))
+                                                <li>
+                                                    <form class="form-delete" id="form_delete_{{ $discussion->forum_post_id }}" 
+                                                        data-title="{{ $discussion->name }}" 
+                                                        action="{{ route('discussion_forum.delete', $discussion->forum_post_id) }}" 
+                                                        method="POST">
+                                                        @csrf
+                                                        @method('DELETE') 
+                                                        <input type="hidden" name="forum_post_id" value="{{ $discussion->forum_post_id }}">
+                                                        <button type="submit" class="dropdown-item text-danger">
+                                                            <i class="fa fa-trash"></i> Delete
+                                                        </button>
+                                                    </form>
+                                                </li>
+                                            @endif
                                     </div>
                                 </div>
                             </li>

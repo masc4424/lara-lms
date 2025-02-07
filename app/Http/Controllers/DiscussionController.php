@@ -116,12 +116,45 @@ class DiscussionController extends Controller
             'html' => $html
         ]);
     }
-    public function rename_title(Request $request)
-	{
+    // public function rename_title(Request $request)
+	// {
 		
-        $formHtml = view(theme_admin.'.discussion_forum.rename')->render();
-        return \Response::json(['html'=>$formHtml, 'action'=>route('discussion_forum.index')]);
+    //     $formHtml = view(theme_admin.'.discussion_forum.rename')->render();
+    //     return \Response::json(['html'=>$formHtml, 'action'=>route('discussion_forum.index')]);
+    // }
+
+    public function edit(Request $request, $id)
+    {
+        $this->data['discussion'] = ForumPost::where('client_id', Auth::user()->client_id)
+            ->findOrFail($id);
+
+        if ($request->isMethod('post')) {
+            $request->validate([
+                'name' => 'required',
+                'description' => 'required',
+            ]);
+
+            try {
+                $this->data['discussion']->update([
+                    'name' => $request->name,
+                    'description' => $request->description,
+                ]);
+
+                return redirect()
+                    ->route('discussion_forum.index')
+                    ->with('success', 'Discussion updated successfully!');
+            } catch (\Exception $e) {
+                return redirect()
+                    ->back()
+                    ->withInput()
+                    ->with('error', 'Error updating discussion: ' . $e->getMessage());
+            }
+        }
+
+        $formHtml = view(theme_admin.'.discussion_forum.edit', $this->data)->render();
+        return \Response::json(['html'=>$formHtml, 'action'=>route('discussion_forum.edit',$id)]);
     }
+
     public function showPostForm($id)
     {
         $this->data['discussion'] = ForumPost::findOrFail($id);
