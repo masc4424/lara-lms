@@ -1,4 +1,5 @@
-@extends(theme_admin.'/layouts.master')
+
+@extends(theme_admin.'/discussion_forum.forum_master')
 
 @section('title', 'Discussion Forum')
 
@@ -27,40 +28,68 @@
     @php Session::forget('success'); Session::forget('error'); @endphp
 @endif
 
-<!-- Discussion Header -->
-<div class="bg-secondary text-white text-center p-3">
-    <span class="badge bg-light text-dark">General</span>
-    <h3 class="m-0">rty</h3>
+<div class="p-2 position-relative">
+    <a href="{{ route('discussion_forum.index') }}" class="position-absolute start-0 ms-4 text-muted">
+        <i class="fa fa-arrow-left"></i>
+    </a>
+    <h5 class="ms-5">Comments</h5>
+</div>
+<div class="row px-4 mb-2">
+  <div class="accordion mt-2" id="accordionExample">
+    <div class="card accordion-item">
+      <h2 class="accordion-header" id="headingDescription">
+        <button
+          type="button"
+          class="accordion-button collapsed"
+          data-bs-toggle="collapse"
+          data-bs-target="#collapseDescription"
+          aria-expanded="false"
+          aria-controls="collapseDescription">
+          {{ $discussion->name }}
+        </button>
+      </h2>
+      <div
+        id="collapseDescription"
+        class="accordion-collapse collapse"
+        aria-labelledby="headingDescription"
+        data-bs-parent="#accordionExample">
+        <div class="accordion-body">
+          {!! $discussion->description !!}
+        </div>
+      </div>
+    </div>
+  </div>
 </div>
 
-<!-- Discussion Content -->
+
+
 <div class="container mt-3">
     <div class="row">
         <div class="col-md-8">
-            <!-- Discussion Post -->
-            @for($i = 0; $i <= 10; $i++)
-                <div class="card mb-3">
+            @foreach($comments as $comment)
+                <div class="card mb-3" style="margin-left:{{($comment->depth)*20}}px">
                     <div class="card-body">
                         <div class="d-flex justify-content-between">
-                            <!-- Post Content -->
-                            <div class="d-flex">
-                                <!-- Avatar -->
+                            <div class="col-9 d-flex">
                                 <div class="avatar-wrapper">
                                     <div class="avatar me-2">
-                                        <span class="avatar-initial rounded-circle bg-label-success">M</span>
+                                        <span class="avatar-initial rounded-circle bg-label-success">
+                                            {{ substr($comment->full_name, 0, 1) }}
+                                        </span>
                                     </div>
                                 </div>
                                 <div>
-                                    <strong class="text-dark">moupriya {{$i}}</strong>
-                                    <small class="text-muted">6 minutes ago</small>
-                                    <p class="mt-2">poiu</p>
+                                    <p class="mt-2">{{ $comment->comment }}</p>
+                                    <strong class="text-dark">{{ $comment->full_name }}</strong>
+                                    <small class="text-muted">{{ \Carbon\Carbon::parse($comment->created_at)->diffForHumans() }}</small>
+                                    
                                 </div>
                             </div>
-                            <!-- Reply, Like & Three-Dot Dropdown (Aligned Right) -->
+
                             <div class="d-flex align-items-center">
                                 <a href="javascript:void(0);" class="text-primary me-3 replyPersonal">Reply</a>
                                 <a href="#" class="text-secondary me-3"><i class="fa fa-thumbs-up"></i> Like</a>
-                                <!-- Three-dot Dropdown -->
+
                                 <div class="dropdown">
                                     <button class="btn p-0" type="button" data-bs-toggle="dropdown" aria-expanded="false">
                                         <i class="fa fa-ellipsis-h"></i>
@@ -72,26 +101,26 @@
                                 </div>
                             </div>
                         </div>
-                        <!-- Reply Box -->
+
                         <div class="personal-reply-box"></div>
                     </div>
                 </div>
-                @endfor
-
-           
-
-            <!-- Reply Box -->
+            @endforeach
             <div class="personal-reply-box"></div>
         </div>
 
-        <!-- Sidebar -->
         <div class="col-md-4">
             <div class="card">
                 <div class="card-body">
-                    <!-- Reply Button with Dropdown -->
+                    
                     <div class="btn-group mb-2">
-                        <!-- <button type="button" class="btn btn-primary" style="width:172px">Reply</button> -->
-                        <a href="javascript:void(0);" id="replyButton" class="btn btn-primary" style="width:172px">Comment</a>
+
+                        <!-- <button id="replyButton" class="btn btn-primary" style="width:172px">Comment</button> -->
+                        <button id="replyButton" class="btn btn-primary" style="width:172px" data-forum-id="{{ $discussion->forum_post_id }}">
+                            Comment
+                        </button>
+
+
                         <button class="btn btn-primary dropdown-toggle-split ms-1" type="button" id="sidebarReplyDropdown" data-bs-toggle="dropdown" aria-expanded="false">
                             <i class="fa fa-caret-down"></i>
                         </button>
@@ -104,7 +133,7 @@
                         </ul>
                     </div>
 
-                    <!-- Follow Button with Dropdown -->
+                   
                     <div class="btn-group mb-2">
                         <button type="button" class="btn btn-outline-secondary" style="width:172px">
                             <i class="fa fa-star"></i> Follow
@@ -141,7 +170,7 @@
 
 
 <script>
-    var replyRoute = "{{ route('discussion_forum.reply') }}";
+    var replyRoute = "{{ route('discussion_forum.replyComment') }}";
 </script>
 
 

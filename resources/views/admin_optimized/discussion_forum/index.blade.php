@@ -1,4 +1,4 @@
-@extends(theme_admin.'/layouts.master')
+@extends(theme_admin.'/discussion_forum.forum_master')
 
 @section('title', 'Discussion Forum')
 
@@ -54,7 +54,7 @@
 
 <div class="tab-content bg-transparent shadow-none py-0">
   <div class="nav-align-left mb-4">
-    <ul class="nav nav-pills me-2" role="tablist" style="width:20%">
+    <ul class="col-2 nav nav-pills me-2" role="tablist">
         <li class="nav-item" role="presentation">
             <a href="{{ route('discussion_forum.index', ['tab' => 'tab2']) }}" class="nav-link {{ $activeTab == 'tab2' ? 'active' : '' }}">
                 All Discussions
@@ -73,168 +73,102 @@
         </li> -->
     </ul>
 
-    <div class="tab-content-area bg-transparent shadow-none py-0" style="width:80%">
+    <div class="col-10 tab-content-area bg-transparent shadow-none py-0">
         @if($activeTab == 'tab1')
-            <!-- Start a Discussion -->
             <div class="card" id="tab1Content">
                 <div class="card-body">
-                    <!-- Button and Input Field -->
-                    <div class="row mb-3">
-                        <!-- <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open col-3 me-2" data-action="{{route('discussion_forum.create')}}" data-title="">
-                        choose tag
-                        </a> -->
-                        <input type="text" class="form-control col-3" placeholder="Discussion Title">
-                    </div>
+                    <form action="{{ route('discussion_forum.create') }}" method="POST">
+                        @csrf
+                        <div class="row mb-3 ps-5 w-auto">
+                            <label for="name" class="form-label">Title</label>
+                            <input type="text" name="name" id="name" class="form-control col-3" placeholder="Discussion Title" required>                            
+                        </div>
 
-                    <div class="d-flex justify-content-start align-items-center user-name">
-                        <div class="avatar-wrapper mb-lg-auto">
-                            <div class="avatar me-2">
-                                <span class="avatar-initial rounded-circle bg-label-success">M</span>
+                        <div class="d-flex justify-content-start align-items-center user-name">
+                            <div class="avatar-wrapper mb-lg-auto">
+                                <div class="avatar me-2">
+                                    <span class="avatar-initial rounded-circle bg-label-success">M</span>
+                                </div>
                             </div>
+                            <div class="d-flex flex-column w-100">
+                                <label class="form-label" for="detail">{{ __('adminstaticword.Description') }}</label>
+                                <textarea class="form-control" id="discussiondtl" name="description" rows="3" placeholder="Write a Post..." required></textarea>
+                            </div>       
                         </div>
-                        <div class="d-flex flex-column w-100">
-                            <label class="form-label" for="detail">{{ __('adminstaticword.Description') }}</label>
-                            <textarea class="form-control" id="discussiondtl" rows="3" placeholder="Write a Post..."></textarea>
-                        </div>
-                    </div>
 
-                    <div class="mt-3 d-flex justify-content-end">
-                        <button class="btn btn-primary" onclick="window.location='{{ route('discussion_forum.post') }}'">
-                            Post Discussion
-                        </button>
-                    </div>
+                        <div class="mt-3 d-flex justify-content-end">
+                            <button type="submit" class="btn btn-primary">
+                                Post Discussion
+                            </button>
+                        </div>
+                    </form>
                 </div>
             </div>
-
         @else
-            <!-- All Discussions (Default View) -->
             <div class="card" id="tab2Content">
                 <div class="card-body">
-                    <!-- Header with Dropdown and Icons -->
-                    <div class="d-flex justify-content-between align-items-center">
-                        <div class="d-flex align-items-center">
-                            <!-- Latest Dropdown -->
-                            <div class="dropdown me-2">
-                                <button class="btn btn-light dropdown-toggle" type="button" id="latestDropdown" data-bs-toggle="dropdown" aria-expanded="false">
-                                    Latest
-                                </button>
-                                <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="latestDropdown">
-                                    <li><a class="dropdown-item active" href="#">Latest</a></li>
-                                    <li><a class="dropdown-item" href="#">Top</a></li>
-                                    <li><a class="dropdown-item" href="#">Newest</a></li>
-                                    <li><a class="dropdown-item" href="#">Oldest</a></li>
-                                </ul>
-                            </div>
-                            <!-- Icons -->
-                            <button class="btn btn-light me-2" style="margin-left: 560px;"><i class="fa fa-sync"></i></button>
+                    <div class="d-flex justify-content-between">
+                        <div class="dropdown me-2">
+                            <button class="btn btn-light dropdown-toggle" type="button" id="latestDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                                Latest
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="latestDropdown">
+                                <li><a class="dropdown-item active" href="#">Latest</a></li>
+                                <li><a class="dropdown-item" href="#">Top</a></li>
+                                <li><a class="dropdown-item" href="#">Newest</a></li>
+                                <li><a class="dropdown-item" href="#">Oldest</a></li>
+                            </ul>
+                        </div>
+
+                        <div class="d-flex">
+                            <button class="btn btn-light me-2"><i class="fa fa-sync"></i></button>
                             <button class="btn btn-light"><i class="fa fa-check"></i></button>
                         </div>
                     </div>
 
                     <ul class="discussion-list list-unstyled mt-3">
-                        <li class="discussion-item">
-                            <!-- Your existing discussion items here -->
-                            <div class="d-flex justify-content-start align-items-center user-name">
-                                <div class="avatar-wrapper">
-                                    <div class="avatar me-2">
-                                        <span class="avatar-initial rounded-circle bg-label-success">M</span>
+                        @foreach($discussions as $discussion)
+                            <li class="discussion-item">
+                                <div class="d-flex justify-content-between">
+                                    <div class="avatar-wrapper d-flex col-9">
+                                        <div class="avatar-wrapper mb-lg-auto">
+                                            <div class="avatar me-2">
+                                                <span class="avatar-initial rounded-circle bg-label-success">M</span>
+                                            </div>
+                                        </div>
+                                        <div class="flex-column">
+                                            <!-- <span class="emp_name text-truncate">{{ $discussion->name }}</span> -->
+                                            <a href="{{ route('discussion_forum.post_comment', ['id' => $discussion->forum_post_id]) }}" class="emp_name text-primary">
+                                                {{ $discussion->name }}
+                                            </a>
+                                            <p class="discussion-description mb-1">{!!$discussion->description!!}</p>
+                                            <p class="discussion-meta">Started by {{ $discussion->created_by }} {{ $discussion->created_at->diffForHumans() }}</p>
+                                        </div>
+                                    </div>
+
+                                    <div class="d-flex mt-4">
+                                        <a href="#" class="text-secondary me-3"><i class="fa fa-thumbs-up"></i> Like</a>
+                                        <span class="ms-2"><i class="fa fa-comment"></i> 0</span>
+                                        <span class="dropdown ms-4">
+                                            <span id="dropdownMenuButton" data-bs-toggle="dropdown" aria-expanded="false" style="cursor: pointer;">
+                                                <i class="fa fa-ellipsis-v"></i>
+                                            </span>
+                                            <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdownMenuButton">
+                                                <li><a class="dropdown-item" href="#"><i class="fa fa-star"></i> Follow</a></li>
+                                                <li><a class="dropdown-item btn btn-primary waves-effect waves-light form-open" href="javascript:void(0);" data-action="{{route('discussion_forum.rename')}}" data-title="Rename Discussion"><i class="fa fa-pencil"></i> Rename</a></li>
+                                                <li><a class="dropdown-item" href="#"><i class="fa fa-thumbtack"></i> Sticky</a></li>
+                                                <li><a class="dropdown-item" href="#"><i class="fa fa-lock"></i> Lock</a></li>
+                                                <li><a class="dropdown-item text-danger" href="#"><i class="fa fa-trash"></i> Delete</a></li>
+                                            </ul>
+                                        </span>
                                     </div>
                                 </div>
-                                <div class="d-flex flex-column">
-                                    <span class="emp_name text-truncate">Discussion 1</span>
-                                    <p class="discussion-meta">moupriya started 33 minutes ago</p>
-                                </div>
-                                <div class="d-flex ms-auto">
-                                    <span class="discussion-category">General</span>
-                                    <span class="ms-2"><i class="fa fa-comment"></i> 0</span>
-                                    <!-- Dropdown Menu -->
-                                    <span class="dropdown ms-4">
-                                        <span id="dropdownMenuButton" data-bs-toggle="dropdown" aria-expanded="false" style="cursor: pointer;">
-                                            <i class="fa fa-ellipsis-v"></i>
-                                        </span>
-                                        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdownMenuButton">
-                                            <li><a class="dropdown-item" href="#"><i class="fa fa-star"></i> Follow</a></li>
-                                            <li><a class="dropdown-item" href="#"><i class="fa fa-pencil"></i> Rename</a></li>
-                                            <!-- <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open col-3 me-2" data-action="{{route('discussion_forum.create')}}" data-title="">
-                        choose tag
-                        </a> -->
-                                            <li><a class="dropdown-item" href="#"><i class="fa fa-tags"></i> Edit Tags</a></li>
-                                            <li><a class="dropdown-item" href="#"><i class="fa fa-thumbtack"></i> Sticky</a></li>
-                                            <li><a class="dropdown-item" href="#"><i class="fa fa-lock"></i> Lock</a></li>
-                                            <li><a class="dropdown-item text-danger" href="#"><i class="fa fa-trash"></i> Delete</a></li>
-                                        </ul>
-                                    </span>
-                                </div>
-                            </div>
-                        </li>
-                        <li class="discussion-item">
-                            <!-- Your existing discussion items here -->
-                            <div class="d-flex justify-content-start align-items-center user-name">
-                                <div class="avatar-wrapper">
-                                    <div class="avatar me-2">
-                                        <span class="avatar-initial rounded-circle bg-label-success">A</span>
-                                    </div>
-                                </div>
-                                <div class="d-flex flex-column">
-                                    <span class="emp_name text-truncate">Discussion 2</span>
-                                    <p class="discussion-meta">moupriya started 53 minutes ago</p>
-                                </div>
-                                <div class="d-flex ms-auto">
-                                    <span class="discussion-category">General</span>
-                                    <span class="ms-2"><i class="fa fa-comment"></i> 3</span>
-                                    <!-- Dropdown Menu -->
-                                    <span class="dropdown ms-4">
-                                        <span id="dropdownMenuButton" data-bs-toggle="dropdown" aria-expanded="false" style="cursor: pointer;">
-                                            <i class="fa fa-ellipsis-v"></i>
-                                        </span>
-                                        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdownMenuButton">
-                                            <li><a class="dropdown-item" href="#"><i class="fa fa-star"></i> Follow</a></li>
-                                            <li><a class="dropdown-item" href="#"><i class="fa fa-pencil"></i> Rename</a></li>
-                                            <li><a class="dropdown-item" href="#"><i class="fa fa-tags"></i> Edit Tags</a></li>
-                                            <li><a class="dropdown-item" href="#"><i class="fa fa-thumbtack"></i> Sticky</a></li>
-                                            <li><a class="dropdown-item" href="#"><i class="fa fa-lock"></i> Lock</a></li>
-                                            <li><a class="dropdown-item text-danger" href="#"><i class="fa fa-trash"></i> Delete</a></li>
-                                        </ul>
-                                    </span>
-                                </div>
-                            </div>
-                        </li>
-                        <li class="discussion-item">
-                            <!-- Your existing discussion items here -->
-                            <div class="d-flex justify-content-start align-items-center user-name">
-                                <div class="avatar-wrapper">
-                                    <div class="avatar me-2">
-                                        <span class="avatar-initial rounded-circle bg-label-success">D</span>
-                                    </div>
-                                </div>
-                                <div class="d-flex flex-column">
-                                    <span class="emp_name text-truncate">Discussion 3</span>
-                                    <p class="discussion-meta">moupriya started 13 minutes ago</p>
-                                </div>
-                                <div class="d-flex ms-auto">
-                                    <span class="discussion-category">General</span>
-                                    <span class="ms-2"><i class="fa fa-comment"></i> 5</span>
-                                    <!-- Dropdown Menu -->
-                                    <span class="dropdown ms-4">
-                                        <span id="dropdownMenuButton" data-bs-toggle="dropdown" aria-expanded="false" style="cursor: pointer;">
-                                            <i class="fa fa-ellipsis-v"></i>
-                                        </span>
-                                        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdownMenuButton">
-                                            <li><a class="dropdown-item" href="#"><i class="fa fa-star"></i> Follow</a></li>
-                                            <li><a class="dropdown-item" href="#"><i class="fa fa-pencil"></i> Rename</a></li>
-                                            <li><a class="dropdown-item" href="#"><i class="fa fa-tags"></i> Edit Tags</a></li>
-                                            <li><a class="dropdown-item" href="#"><i class="fa fa-thumbtack"></i> Sticky</a></li>
-                                            <li><a class="dropdown-item" href="#"><i class="fa fa-lock"></i> Lock</a></li>
-                                            <li><a class="dropdown-item text-danger" href="#"><i class="fa fa-trash"></i> Delete</a></li>
-                                        </ul>
-                                    </span>
-                                </div>
-                            </div>
-                        </li>
-                        <!-- Add more discussion items as needed -->
+                            </li>
+                        @endforeach
                     </ul>
                 </div>
             </div>
+
         @endif
 
     <!-- Following -->
@@ -254,9 +188,8 @@
 @section('scriptsLib')
   <script src='{{asset(theme."assets/vendor/libs/select2/select2.min.js")}}'></script>
   <script src='{{asset(theme."assets/vendor/libs/sweetalert2/sweetalert2.min.js")}}'></script>
-  <script src='{{asset(theme."assets/vendor/libs/ckeditor/ckeditor.js")}}'></script>
 @endsection
-
 @section('scripts')
   <script src='{{asset(theme."assets/page/discussion_forum.js?v=".RELEASE_VERSION)}}'></script>
 @endsection
+

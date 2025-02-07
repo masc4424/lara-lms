@@ -1,5 +1,11 @@
-$(document).on('click', '.replyPersonal, #replyButton', function () {
+$('#replyButton, .replyPersonal').click(function () {
   let personalReplyBox;
+  const forumPostId = $(this).data('forum-id'); // Get the forum_post_id from the button data attribute
+
+  if (!forumPostId) {
+      alert("Forum post ID is missing.");
+      return;
+  }
 
   if ($(this).hasClass('replyPersonal')) {
       // If clicked from within a card, find the closest reply box inside the card
@@ -14,12 +20,14 @@ $(document).on('click', '.replyPersonal, #replyButton', function () {
   if (personalReplyBox.children().length > 0) {
       personalReplyBox.toggle();
   } else {
+      // Send the forum_post_id in the query parameters
       $.ajax({
-          url: replyRoute,
+          url: replyRoute + '?forum_post_id=' + forumPostId,  // Add forum_post_id to the URL
           type: "GET",
           dataType: "json",
           success: function (response) {
-              if (response.success) {
+              console.log(response);
+              if (response.html) {
                   personalReplyBox.html(response.html).show(); // Load content & show
               }
           },
@@ -29,52 +37,3 @@ $(document).on('click', '.replyPersonal, #replyButton', function () {
       });
   }
 });
-
-
-
-// $('#replyButton').on('click', function () {
-//   let replyBox = $('.reply-box');
-
-//   // If reply box already has content, toggle visibility
-//   if (replyBox.children().length > 0) {
-//       replyBox.toggle(); // Just toggle visibility
-//   } else {
-//       // Fetch content first
-//       $.ajax({
-//           url: replyRoute,
-//           type: "GET",
-//           dataType: "json",
-//           success: function (response) {
-//               if (response.success) {
-//                   replyBox.html(response.html).show(); // Load content & show
-//               }
-//           },
-//           error: function () {
-//               alert("Something went wrong. Please try again.");
-//           }
-//       });
-//   }
-// });
-
-// $('#replyPersonal').on('click', function () {
-//   let personalReplyBox = $('.personal-reply-box');
-
-//   // If personal reply box already has content, toggle visibility
-//   if (personalReplyBox.children().length > 0) {
-//       personalReplyBox.toggle();
-//   } else {
-//       $.ajax({
-//           url: replyRoute,
-//           type: "GET",
-//           dataType: "json",
-//           success: function (response) {
-//               if (response.success) {
-//                   personalReplyBox.html(response.html).show(); // Load content & show
-//               }
-//           },
-//           error: function () {
-//               alert("Something went wrong. Please try again.");
-//           }
-//       });
-//   }
-// });

@@ -1991,8 +1991,10 @@ Route::any('/showMailView/{exam_id}','ExamSetupController@showMailView')->name('
 /*==== Discussion Forum ===*/
 Route::prefix('forum')->group(function (){
     Route::any('/','DiscussionController@index')->name('discussion_forum.index');
-    Route::any('/discussion/post', 'DiscussionController@showPostForm')->name('discussion_forum.post');
+    Route::any('/discussion/post/{id}', 'DiscussionController@showPostForm')->name('discussion_forum.post_comment');
     Route::any('/discussion/create', 'DiscussionController@create')->name('discussion_forum.create');
     Route::any('/discussion/reply', 'DiscussionController@reply')->name('discussion_forum.reply');
-
+    Route::any('/discussion/rename', 'DiscussionController@rename_title')->name('discussion_forum.rename');
+    Route::any('/discussion/comment', 'DiscussionController@storeComment')->name('discussion_forum.comment');
+    Route::any('/discussion/replyComment', 'DiscussionController@replyComment')->name('discussion_forum.replyComment');
 });

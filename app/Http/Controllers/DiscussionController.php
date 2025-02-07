@@ -25,6 +25,8 @@ use App\SpecializationModel;
 use App\Setting;
 use App\UniversityProgramModel;
 use App\Models\UniversityProgramCourseModel;
+use App\Models\ForumPost;
+use App\Models\ForumPostComment;
 use App\CommonModel;
 use App\Models\UniversityProgramCourseSemesterModel;
 
@@ -35,25 +37,76 @@ class DiscussionController extends Controller
      */
     public function index(Request $request)
     {
-        $activeTab = $request->input('tab', 'tab2'); // Changed default from null to 'tab2'
-        
+        $this->data['activeTab'] = $request->input('tab', 'tab2');
+    
+        // Fetch discussions
+        $this->data['discussions'] = ForumPost::orderBy('created_at', 'desc')->get();
+    
         if ($request->ajax()) {
             return response()->json([
-                'tab' => $activeTab
+                'tab' => $this->data['activeTab'],
+                'discussions' => $this->data['discussions']
             ]);
         }
-        return view(theme_admin . '.discussion_forum.index', compact('activeTab'));
+    
+        return view(theme_admin . '.discussion_forum.index', $this->data);
     }
-    public function showPostForm()
-    {
-        return view(theme_admin . '.discussion_forum.post');
-    }
+
     public function create(Request $request)
-	{
-		
-        $formHtml = view(theme_admin.'.discussion_forum.tag')->render();
-        return \Response::json(['html'=>$formHtml, 'action'=>route('discussion_forum.index')]);
+    {
+        
+        if ($request->isMethod('post')) {
+           
+            $request->validate([
+                'name' => 'required',
+                'description' => 'required',
+            ]);
+    
+            try {
+               
+                ForumPost::create([
+                    'name' => $request->name,
+                    'description' => $request->description,
+                    'created_by' => Auth::id(),
+                    'client_id' => Auth::user()->client_id 
+                ]);
+    
+                return redirect()
+                    ->route('discussion_forum.index')
+                    ->with('success', 'Discussion posted successfully!');
+    
+            } catch (\Exception $e) {
+                return redirect()
+                    ->back()
+                    ->withInput()
+                    ->with('error', 'Error creating discussion: ' . $e->getMessage());
+            }
+        }
+    
+        // If GET request or if validation fails, show the form
+        return view(theme_admin . '.discussion_forum.index');
     }
+    public function replyComment(Request $request)
+    {
+        $forumPostId = $request->query('forum_post_id'); // Get forum_post_id from query parameters
+        
+        if (!$forumPostId) {
+            return response()->json(['error' => 'Forum post ID is missing.'], 400);
+        }
+    
+        // Fetch the discussion (forum post)
+        $discussion = ForumPost::find($forumPostId);
+    
+        if (!$discussion) {
+            return response()->json(['error' => 'Forum post not found.'], 404);
+        }
+    
+        // Pass the discussion to the view and render it
+        $formHtml = view(theme_admin . '.discussion_forum.comment', ['discussion' => $discussion])->render();
+    
+        return response()->json(['html' => $formHtml]);
+    }
+
     public function reply(Request $request)
     {
         $html = view(theme_admin . '.discussion_forum.reply')->render();
@@ -67,6 +120,41 @@ class DiscussionController extends Controller
 		
         $formHtml = view(theme_admin.'.discussion_forum.rename')->render();
         return \Response::json(['html'=>$formHtml, 'action'=>route('discussion_forum.index')]);
+    }
+    public function showPostForm($id)
+    {
+        // Fetch the discussion
+        $this->data['discussion'] = ForumPost::findOrFail($id);
+
+        // Fetch comments related to this discussion
+        $this->data['comments'] = ForumPostComment::getHierarchyOfForumComments(Auth::User()->client_id, $id);
+  
+        // Pass 'discussion' and 'comments' to the view
+        return view(theme_admin . '.discussion_forum.post_comment',$this->data);
+    }
+
+
+    public function storeComment(Request $request)
+    {
+        $request->validate([
+            'comment' => 'required',
+            'forum_post_id' => 'required|exists:adm_forum_post,forum_post_id'
+        ]);
+
+        try {
+            ForumPostComment::create([
+                'forum_post_id' => $request->forum_post_id,
+                'comment' => $request->comment,
+                'created_by' => Auth::id(),
+                'client_id' => Auth::user()->client_id,
+                'is_active' => 'y'
+            ]);
+
+            return redirect()->back()->with('success', 'Comment added successfully!');
+
+        } catch (\Exception $e) {
+            return redirect()->back()->with('error', 'Error adding comment: ' . $e->getMessage());
+        }
     }
 
 }
