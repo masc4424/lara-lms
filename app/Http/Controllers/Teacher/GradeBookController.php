@@ -53,7 +53,7 @@ class GradeBookController extends Controller
         $this->data['msh_details'] = MarkingSchemeHeader::join('adm_gc_marking_scheme_course as msc','msc.gc_marking_scheme_header_id','adm_mst_gc_marking_scheme_header.gc_marking_scheme_header_id')->where('msc.course_id', $id)->first();
 
         $this->data['header_data'] = DB::select('call active_course_grade_book_info('.$id.')');
-
+        //dd($this->data['header_data']);
         $grade_student_data = DB::select('call active_course_indi_grade_book_info('.$id.',0)');
         $groupedData = array();
         if(isset($grade_student_data) && !empty($grade_student_data)){
@@ -85,7 +85,7 @@ class GradeBookController extends Controller
         $this->data['msh_details'] = MarkingSchemeHeader::join('adm_gc_marking_scheme_course as msc','msc.gc_marking_scheme_header_id','adm_mst_gc_marking_scheme_header.gc_marking_scheme_header_id')->where('msc.course_id', $cid)->first();
 
         $this->data['header_data'] = DB::select('call active_course_grade_book_info('.$cid.')');
-
+        //dd($this->data['header_data']);
         //$grade_student_data = DB::select('call active_course_indi_grade_book_info('.$cid.')');
 
         $grade_student_data = DB::select('call active_course_indi_grade_book_info('.$cid.',0)');
