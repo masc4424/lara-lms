@@ -87,26 +87,50 @@ class DiscussionController extends Controller
         // If GET request or if validation fails, show the form
         return view(theme_admin . '.discussion_forum.index');
     }
+    // public function replyComment(Request $request)
+    // {
+    //     $forumPostId = $request->query('forum_post_id'); // Get forum_post_id from query parameters
+        
+    //     if (!$forumPostId) {
+    //         return response()->json(['error' => 'Forum post ID is missing.'], 400);
+    //     }
+    
+    //     // Fetch the discussion (forum post)
+    //     $discussion = ForumPost::find($forumPostId);
+    
+    //     if (!$discussion) {
+    //         return response()->json(['error' => 'Forum post not found.'], 404);
+    //     }
+    
+    //     // Pass the discussion to the view and render it
+    //     $formHtml = view(theme_admin . '.discussion_forum.comment', ['discussion' => $discussion])->render();
+    
+    //     return response()->json(['html' => $formHtml]);
+    // }
     public function replyComment(Request $request)
     {
-        $forumPostId = $request->query('forum_post_id'); // Get forum_post_id from query parameters
-        
+        $forumPostId = $request->query('forum_post_id'); 
+        $parentCommentId = $request->query('parent_forum_post_comment', 0);
+
         if (!$forumPostId) {
             return response()->json(['error' => 'Forum post ID is missing.'], 400);
         }
-    
-        // Fetch the discussion (forum post)
+
         $discussion = ForumPost::find($forumPostId);
-    
+
         if (!$discussion) {
             return response()->json(['error' => 'Forum post not found.'], 404);
         }
-    
-        // Pass the discussion to the view and render it
-        $formHtml = view(theme_admin . '.discussion_forum.comment', ['discussion' => $discussion])->render();
-    
+
+        
+        $formHtml = view(theme_admin . '.discussion_forum.comment', [
+            'discussion' => $discussion,
+            'parentCommentId' => $parentCommentId
+        ])->render();
+
         return response()->json(['html' => $formHtml]);
     }
+
 
     public function reply(Request $request)
     {
@@ -125,25 +149,31 @@ class DiscussionController extends Controller
     public function showPostForm($id)
     {
         $this->data['discussion'] = ForumPost::findOrFail($id);
+        // $this->data['comments'] = ForumPostComment::where('forum_post_id', $id)
+        //     ->where('is_active', 'y')
+        //     ->where('parent_forum_post_comment','0')
+        //     ->orderBy('created_at', 'desc')
+        //     ->get();
+
 
         $this->data['comments'] = ForumPostComment::getHierarchyOfForumComments(Auth::User()->client_id, $id);
         // dd($this->data['comments']);
-        // Pass 'discussion' and 'comments' to the view
+        
         return view(theme_admin . '.discussion_forum.post_comment',$this->data);
     }
-
-
     public function storeComment(Request $request)
     {
         $request->validate([
             'comment' => 'required',
-            'forum_post_id' => 'required|exists:adm_forum_post,forum_post_id'
+            'forum_post_id' => 'required|exists:adm_forum_post,forum_post_id',
+            'parent_forum_post_comment' => 'nullable|exists:adm_forum_post_comment,forum_post_comment_id'
         ]);
 
         try {
             ForumPostComment::create([
                 'forum_post_id' => $request->forum_post_id,
                 'comment' => $request->comment,
+                'parent_forum_post_comment' => $request->parent_forum_post_comment ?? 0, // Default to 0 if it's a top-level comment
                 'created_by' => Auth::id(),
                 'client_id' => Auth::user()->client_id,
                 'is_active' => 'y'
@@ -155,6 +185,7 @@ class DiscussionController extends Controller
             return redirect()->back()->with('error', 'Error adding comment: ' . $e->getMessage());
         }
     }
+
     public function likePost(Request $request)
     {
         $request->validate([

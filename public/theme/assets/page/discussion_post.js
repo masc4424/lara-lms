@@ -1,6 +1,7 @@
 $('#replyButton, .replyPersonal').click(function () {
   let personalReplyBox;
-  const forumPostId = $(this).data('forum-id'); // Get the forum_post_id from the button data attribute
+  const forumPostId = $(this).data('forum-id');
+  const parentCommentId = $(this).data('comment-id') || 0; 
 
   if (!forumPostId) {
       alert("Forum post ID is missing.");
@@ -8,32 +9,40 @@ $('#replyButton, .replyPersonal').click(function () {
   }
 
   if ($(this).hasClass('replyPersonal')) {
-      // If clicked from within a card, find the closest reply box inside the card
+     
       let card = $(this).closest('.card');
       personalReplyBox = card.find('.personal-reply-box');
   } else {
-      // If clicked from the sidebar, find the first .personal-reply-box outside any card
+     
       personalReplyBox = $('.container .personal-reply-box').last();
   }
 
-  // If the reply box already has content, toggle visibility
+  
   if (personalReplyBox.children().length > 0) {
       personalReplyBox.toggle();
   } else {
-      // Send the forum_post_id in the query parameters
       $.ajax({
-          url: replyRoute + '?forum_post_id=' + forumPostId,  // Add forum_post_id to the URL
+          url: replyRoute + '?forum_post_id=' + forumPostId + '&parent_forum_post_comment=' + parentCommentId, 
           type: "GET",
           dataType: "json",
           success: function (response) {
               console.log(response);
               if (response.html) {
-                  personalReplyBox.html(response.html).show(); // Load content & show
+                  personalReplyBox.html(response.html).show();
+                  
+                  $('#parentCommentId').val(parentCommentId);
               }
           },
           error: function () {
               alert("Something went wrong. Please try again.");
           }
       });
+  }
+});
+
+
+$('#commentForm').submit(function () {
+  if ($('#parentCommentId').val() === "0") {
+      $('#parentCommentId').val(0);
   }
 });

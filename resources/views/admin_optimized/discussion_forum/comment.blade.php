@@ -6,6 +6,8 @@
             <form action="{{ route('discussion_forum.comment') }}" method="POST">
                 @csrf
                 <input type="hidden" name="forum_post_id" value="{{ $discussion->forum_post_id }}">
+                <input type="hidden" name="parent_forum_post_comment" value="{{ $parentCommentId ?? 0 }}"> <!-- Added Parent Comment ID -->
+
                 <div class="d-flex align-items-center">
                     <div class="avatar-wrapper">
                         <div class="avatar me-2">
@@ -23,4 +25,5 @@
         @endif
     </div>
 </div>
+
 

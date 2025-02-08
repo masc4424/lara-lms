@@ -65,7 +65,6 @@
 <div class="container mt-3">
     <div class="row">
         <div class="col-md-8">
-       
         <div id="commentAccordion" class="accordion mt-3">
             @foreach($comments as $comment)
                 @if($comment->depth == 0) 
@@ -169,12 +168,14 @@
                                                                     </div>
                                                                 @endif
                                                             @endforeach
+                                                            <div class="personal-reply-box"></div>
                                                         </div> <!-- End of subNestedAccordion -->
                                                     </div>
                                                 </div>
                                             </div>
                                         @endif
                                     @endforeach
+                                    <div class="personal-reply-box"></div>
                                 </div> <!-- End of nestedAccordion -->
                             </div>
                         </div>
@@ -182,10 +183,6 @@
                 @endif
             @endforeach
         </div>
-
-
-
-
             <div class="personal-reply-box"></div>
         </div>
 
@@ -236,8 +233,6 @@
         </div>
     </div>
 </div>
-
-
 @endsection
 
 @section('scriptsLib')
