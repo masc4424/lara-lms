@@ -2002,4 +2002,6 @@ Route::prefix('forum')->group(function (){
     Route::any('/discussion/forum/delete', 'DiscussionController@deletePost')->name('discussion_forum.delete');
 
 
+
+
 });

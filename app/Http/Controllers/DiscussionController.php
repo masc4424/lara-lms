@@ -180,27 +180,70 @@ class DiscussionController extends Controller
         return \Response::json(['html'=>$formHtml, 'action'=>route('discussion_forum.edit',$id)]);
     }
 
+    // public function showPostForm($id)
+    // {
+    //     $this->data['discussion'] = ForumPost::findOrFail($id);
+    //     // $this->data['comments'] = ForumPostComment::where('forum_post_id', $id)
+    //     //     ->where('is_active', 'y')
+    //     //     ->where('parent_forum_post_comment','0')
+    //     //     ->orderBy('created_at', 'desc')
+    //     //     ->get();
+
+
+    //     $this->data['comments'] = ForumPostComment::getHierarchyOfForumComments(Auth::User()->client_id, $id);
+    //     // dd($this->data['comments']);
+        
+    //     return view(theme_admin . '.discussion_forum.post_comment',$this->data);
+    // }
+//     public function showPostForm($id)
+// {
+//     $this->data['discussion'] = ForumPost::findOrFail($id);
+
+//     $comments = ForumPostComment::getHierarchyOfForumComments(Auth::User()->client_id, $id);
+
+//     // Manually add forum_post_id to each comment
+//     foreach ($comments as $comment) {
+//         $comment->forum_post_id = $id;
+//     }
+
+//     $this->data['comments'] = $comments;
+
+//     return view(theme_admin . '.discussion_forum.post_comment', $this->data);
+// }
     public function showPostForm($id)
     {
         $this->data['discussion'] = ForumPost::findOrFail($id);
-        // $this->data['comments'] = ForumPostComment::where('forum_post_id', $id)
-        //     ->where('is_active', 'y')
-        //     ->where('parent_forum_post_comment','0')
-        //     ->orderBy('created_at', 'desc')
-        //     ->get();
 
+        // Get comments using raw SQL query
+        $comments = ForumPostComment::getHierarchyOfForumComments(Auth::user()->client_id, $id);
 
-        $this->data['comments'] = ForumPostComment::getHierarchyOfForumComments(Auth::User()->client_id, $id);
-        // dd($this->data['comments']);
-        
-        return view(theme_admin . '.discussion_forum.post_comment',$this->data);
+        // Convert stdClass objects to an array and manually add missing fields
+        $comments = collect($comments)->map(function ($comment) use ($id) {
+            $comment = (array) $comment; // Convert stdClass to array
+
+            // Ensure forum_post_id is included
+            $comment['forum_post_id'] = $id;
+
+            // Fetch likes & dislikes from the ForumPostComment model
+            $comment['number_like'] = ForumPostComment::where('forum_post_comment_id', $comment['forum_post_comment_id'])->value('number_like') ?? 0;
+            $comment['number_dis_like'] = ForumPostComment::where('forum_post_comment_id', $comment['forum_post_comment_id'])->value('number_dis_like') ?? 0;
+
+            return (object) $comment; // Convert back to object
+        });
+
+        $this->data['comments'] = $comments;
+
+        return view(theme_admin . '.discussion_forum.post_comment', $this->data);
     }
+
+
     public function storeComment(Request $request)
     {
         $request->validate([
             'comment' => 'required',
             'forum_post_id' => 'required|exists:adm_forum_post,forum_post_id',
-            'parent_forum_post_comment' => 'nullable|exists:adm_forum_post_comment,forum_post_comment_id'
+            // 'parent_forum_post_comment' => 'nullable|exists:adm_forum_post_comment,forum_post_comment_id'
+            'parent_forum_post_comment' => 'nullable|integer'
         ]);
 
         try {
@@ -282,8 +325,6 @@ class DiscussionController extends Controller
         }
     }
 
-
-
     public function deletePost(Request $request)
     {
         $request->validate([
@@ -311,10 +352,8 @@ class DiscussionController extends Controller
             return response()->json(['success' => false, 'message' => 'Error deleting post: ' . $e->getMessage()]);
         }
     }
-
-
-
-
+   
+    
 
 }
 

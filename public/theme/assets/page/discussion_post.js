@@ -14,7 +14,7 @@ $('#replyButton, .replyPersonal').click(function () {
       personalReplyBox = card.find('.personal-reply-box');
   } else {
      
-      personalReplyBox = $('.container .personal-reply-box').last();
+      personalReplyBox = $('.container-reply .personal-reply-box').last();
   }
 
   
@@ -46,3 +46,6 @@ $('#commentForm').submit(function () {
       $('#parentCommentId').val(0);
   }
 });
+
+
+

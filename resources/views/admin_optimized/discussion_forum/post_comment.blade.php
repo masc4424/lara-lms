@@ -35,7 +35,7 @@
     <h5 class="ms-5">Comments</h5>
 </div>
 <div class="row px-4 mb-2">
-  <div class="accordion mt-2" id="accordionExample">
+  <div class="accordion mt-2 col-md-8" id="accordionExample">
     <div class="card accordion-item">
       <h2 class="accordion-header" id="headingDescription">
         <button
@@ -60,133 +60,7 @@
       </div>
     </div>
   </div>
-</div>
-
-<div class="container mt-3">
-    <div class="row">
-        <div class="col-md-8">
-        <div id="commentAccordion" class="accordion mt-3">
-            @foreach($comments as $comment)
-                @if($comment->depth == 0) 
-                    <div class="accordion-item card">
-                        <h2 class="accordion-header d-flex justify-content-between" id="heading{{ $comment->forum_post_comment_id }}">
-                            <button
-                                type="button"
-                                class="accordion-button collapsed"
-                                data-bs-toggle="collapse"
-                                data-bs-target="#collapse{{ $comment->forum_post_comment_id }}"
-                                aria-controls="collapse{{ $comment->forum_post_comment_id }}">
-                                <small>{{ $comment->full_name }} - {{ \Carbon\Carbon::parse($comment->created_at)->diffForHumans() }}</small>
-                            </button>
-                        </h2>
-
-                        <div id="collapse{{ $comment->forum_post_comment_id }}" class="accordion-collapse collapse" data-bs-parent="#commentAccordion">
-                            <div class="accordion-body">
-                                <p>{{ $comment->comment }}</p>
-                                
-                                <div class="d-flex align-items-center justify-content-end">
-                                    <a href="javascript:void(0);" class="text-primary me-3 replyPersonal">Reply</a>
-                                    <a href="#" class="text-secondary me-3"><i class="fa fa-thumbs-up"></i> Like</a>
-                                    <div class="dropdown">
-                                        <button class="btn p-0" type="button" data-bs-toggle="dropdown">
-                                            <i class="fa fa-ellipsis-h"></i>
-                                        </button>
-                                        <ul class="dropdown-menu dropdown-menu-end">
-                                            <li><a class="dropdown-item" href="#"><i class="fa fa-pencil-alt"></i> Edit</a></li>
-                                            <li><a class="dropdown-item text-danger" href="#"><i class="fa fa-trash"></i> Delete</a></li>
-                                        </ul>
-                                    </div>
-                                </div>
-
-                                <!-- Inner Accordion for Replies -->
-                                <div id="nestedAccordion{{ $comment->forum_post_comment_id }}" class="accordion mt-3">
-                                    @foreach($comments as $reply)
-                                        @if($reply->parent_forum_post_comment == $comment->forum_post_comment_id)
-                                            <div class="accordion-item card">
-                                                <h2 class="accordion-header d-flex justify-content-between" id="headingReply{{ $reply->forum_post_comment_id }}">
-                                                    <button
-                                                        type="button"
-                                                        class="accordion-button collapsed"
-                                                        data-bs-toggle="collapse"
-                                                        data-bs-target="#collapseReply{{ $reply->forum_post_comment_id }}"
-                                                        aria-controls="collapseReply{{ $reply->forum_post_comment_id }}">
-                                                        <small>{{ $reply->full_name }} - {{ \Carbon\Carbon::parse($reply->created_at)->diffForHumans() }}</small>
-                                                    </button>
-                                                </h2>
-
-                                                <div id="collapseReply{{ $reply->forum_post_comment_id }}" class="accordion-collapse collapse" data-bs-parent="#nestedAccordion{{ $comment->forum_post_comment_id }}">
-                                                    <div class="accordion-body">
-                                                        <p>{{ $reply->comment }}</p>
-                                                        <div class="d-flex align-items-center justify-content-end">
-                                                            <a href="javascript:void(0);" class="text-primary me-3 replyPersonal">Reply</a>
-                                                            <a href="#" class="text-secondary me-3"><i class="fa fa-thumbs-up"></i> Like</a>
-                                                            <div class="dropdown">
-                                                                <button class="btn p-0" type="button" data-bs-toggle="dropdown">
-                                                                    <i class="fa fa-ellipsis-h"></i>
-                                                                </button>
-                                                                <ul class="dropdown-menu dropdown-menu-end">
-                                                                    <li><a class="dropdown-item" href="#"><i class="fa fa-pencil-alt"></i> Edit</a></li>
-                                                                    <li><a class="dropdown-item text-danger" href="#"><i class="fa fa-trash"></i> Delete</a></li>
-                                                                </ul>
-                                                            </div>
-                                                        </div>
-
-                                                        <!-- Check for deeper replies -->
-                                                        <div id="subNestedAccordion{{ $reply->forum_post_comment_id }}" class="accordion mt-3">
-                                                            @foreach($comments as $subReply)
-                                                                @if($subReply->parent_forum_post_comment == $reply->forum_post_comment_id)
-                                                                    <div class="accordion-item card">
-                                                                        <h2 class="accordion-header d-flex justify-content-between" id="headingSubReply{{ $subReply->forum_post_comment_id }}">
-                                                                            <button
-                                                                                type="button"
-                                                                                class="accordion-button collapsed"
-                                                                                data-bs-toggle="collapse"
-                                                                                data-bs-target="#collapseSubReply{{ $subReply->forum_post_comment_id }}"
-                                                                                aria-controls="collapseSubReply{{ $subReply->forum_post_comment_id }}">
-                                                                                <small>{{ $subReply->full_name }} - {{ \Carbon\Carbon::parse($subReply->created_at)->diffForHumans() }}</small>
-                                                                            </button>
-                                                                        </h2>
-
-                                                                        <div id="collapseSubReply{{ $subReply->forum_post_comment_id }}" class="accordion-collapse collapse" data-bs-parent="#subNestedAccordion{{ $reply->forum_post_comment_id }}">
-                                                                            <div class="accordion-body">
-                                                                                <p>{{ $subReply->comment }}</p>
-                                                                                <div class="d-flex align-items-center justify-content-end">
-                                                                                    <a href="javascript:void(0);" class="text-primary me-3 replyPersonal">Reply</a>
-                                                                                    <a href="#" class="text-secondary me-3"><i class="fa fa-thumbs-up"></i> Like</a>
-                                                                                    <div class="dropdown">
-                                                                                        <button class="btn p-0" type="button" data-bs-toggle="dropdown">
-                                                                                            <i class="fa fa-ellipsis-h"></i>
-                                                                                        </button>
-                                                                                        <ul class="dropdown-menu dropdown-menu-end">
-                                                                                            <li><a class="dropdown-item" href="#"><i class="fa fa-pencil-alt"></i> Edit</a></li>
-                                                                                            <li><a class="dropdown-item text-danger" href="#"><i class="fa fa-trash"></i> Delete</a></li>
-                                                                                        </ul>
-                                                                                    </div>
-                                                                                </div>
-                                                                            </div>
-                                                                        </div>
-                                                                    </div>
-                                                                @endif
-                                                            @endforeach
-                                                            <div class="personal-reply-box"></div>
-                                                        </div> <!-- End of subNestedAccordion -->
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        @endif
-                                    @endforeach
-                                    <div class="personal-reply-box"></div>
-                                </div> <!-- End of nestedAccordion -->
-                            </div>
-                        </div>
-                    </div>
-                @endif
-            @endforeach
-        </div>
-            <div class="personal-reply-box"></div>
-        </div>
-
-        <div class="col-md-4">
+  <div class="col-md-4">
             <div class="card">
                 <div class="card-body">
                     
@@ -224,13 +98,171 @@
                             <li><a class="dropdown-item" href="#"><i class="fa fa-eye-slash"></i> Ignoring</a></li>
                         </ul>
                     </div>
-
-                    <hr>
-                    <p class="text-muted"><strong>📌 Original Post</strong></p>
-                    <p>1 of 2 posts <br> <small class="text-muted">February 2025</small></p>
                 </div>
             </div>
         </div>
+</div>
+
+<div class="mx-4 mt-3 container-reply">
+    <div class="row">
+        <div class="col-md-12">
+        <div id="commentAccordion" class="accordion mt-3">
+            @foreach($comments as $comment)
+                @if($comment->depth == 0) 
+                    <div class="accordion-item card">
+                        <h2 class="accordion-header d-flex justify-content-between" id="heading{{ $comment->forum_post_comment_id }}">
+                            <button
+                                type="button"
+                                class="accordion-button collapsed"
+                                data-bs-toggle="collapse"
+                                data-bs-target="#collapse{{ $comment->forum_post_comment_id }}"
+                                aria-controls="collapse{{ $comment->forum_post_comment_id }}">
+                                <small>{{ $comment->full_name }} - {{ \Carbon\Carbon::parse($comment->created_at)->diffForHumans() }}</small>
+                            </button>
+                        </h2>
+
+                        <div id="collapse{{ $comment->forum_post_comment_id }}" class="accordion-collapse collapse" data-bs-parent="#commentAccordion">
+                            <div class="accordion-body">
+                                <p>{{ $comment->comment }}</p>
+                                
+                                <div class="d-flex align-items-center justify-content-end">
+                                    <!-- <a href="javascript:void(0);" class="text-primary me-3 replyPersonal">Reply</a> -->
+                                    <a href="javascript:void(0);" 
+                                        class="text-primary me-3 replyPersonal" 
+                                        data-forum-id="{{ $comment->forum_post_id }}" 
+                                        data-comment-id="{{ $comment->forum_post_comment_id }}">
+                                            Reply
+                                    </a>
+                                    <a href="javascript:void(0);" 
+                                        class="text-secondary me-3 like-btn" 
+                                        data-comment-id="{{ $comment->forum_post_comment_id }}">
+                                        <i class="fa fa-thumbs-up"></i> Like <span class="like-count">{{ $comment->number_like }}</span>
+                                    </a>
+                                    
+
+
+                                    <div class="dropdown">
+                                        <button class="btn p-0" type="button" data-bs-toggle="dropdown">
+                                            <i class="fa fa-ellipsis-h"></i>
+                                        </button>
+                                        <ul class="dropdown-menu dropdown-menu-end">
+                                            <li><a class="dropdown-item" href="#"><i class="fa fa-pencil-alt"></i> Edit</a></li>
+                                            <li><a class="dropdown-item text-danger" href="#"><i class="fa fa-trash"></i> Delete</a></li>
+                                        </ul>
+                                    </div>
+                                </div>
+
+                                <!-- Inner Accordion for Replies -->
+                                <div id="nestedAccordion{{ $comment->forum_post_comment_id }}" class="accordion mt-3">
+                                    @foreach($comments as $reply)
+                                        @if($reply->parent_forum_post_comment == $comment->forum_post_comment_id)
+                                            <div class="accordion-item card">
+                                                <h2 class="accordion-header d-flex justify-content-between" id="headingReply{{ $reply->forum_post_comment_id }}">
+                                                    <button
+                                                        type="button"
+                                                        class="accordion-button collapsed"
+                                                        data-bs-toggle="collapse"
+                                                        data-bs-target="#collapseReply{{ $reply->forum_post_comment_id }}"
+                                                        aria-controls="collapseReply{{ $reply->forum_post_comment_id }}">
+                                                        <small>{{ $reply->full_name }} - {{ \Carbon\Carbon::parse($reply->created_at)->diffForHumans() }}</small>
+                                                    </button>
+                                                </h2>
+
+                                                <div id="collapseReply{{ $reply->forum_post_comment_id }}" class="accordion-collapse collapse" data-bs-parent="#nestedAccordion{{ $comment->forum_post_comment_id }}">
+                                                    <div class="accordion-body">
+                                                        <p>{{ $reply->comment }}</p>
+                                                        <div class="d-flex align-items-center justify-content-end">
+                                                        <a href="javascript:void(0);" 
+                                                            class="text-primary me-3 replyPersonal" 
+                                                            data-forum-id="{{ $comment->forum_post_id }}" 
+                                                            data-comment-id="{{ $comment->forum_post_comment_id }}">
+                                                                Reply
+                                                        </a>
+                                                        <a href="javascript:void(0);" 
+                                                            class="text-secondary me-3 like-btn" 
+                                                            data-comment-id="{{ $reply->forum_post_comment_id }}">
+                                                            <i class="fa fa-thumbs-up"></i> Like <span class="like-count">{{ $reply->number_like }}</span>
+                                                         </a>
+
+
+                                                            <div class="dropdown">
+                                                                <button class="btn p-0" type="button" data-bs-toggle="dropdown">
+                                                                    <i class="fa fa-ellipsis-h"></i>
+                                                                </button>
+                                                                <ul class="dropdown-menu dropdown-menu-end">
+                                                                    <li><a class="dropdown-item" href="#"><i class="fa fa-pencil-alt"></i> Edit</a></li>
+                                                                    <li><a class="dropdown-item text-danger" href="#"><i class="fa fa-trash"></i> Delete</a></li>
+                                                                </ul>
+                                                            </div>
+                                                        </div>
+
+                                                        <!-- Check for deeper replies -->
+                                                        <div id="subNestedAccordion{{ $reply->forum_post_comment_id }}" class="accordion mt-3">
+                                                            @foreach($comments as $subReply)
+                                                                @if($subReply->parent_forum_post_comment == $reply->forum_post_comment_id)
+                                                                    <div class="accordion-item card">
+                                                                        <h2 class="accordion-header d-flex justify-content-between" id="headingSubReply{{ $subReply->forum_post_comment_id }}">
+                                                                            <button
+                                                                                type="button"
+                                                                                class="accordion-button collapsed"
+                                                                                data-bs-toggle="collapse"
+                                                                                data-bs-target="#collapseSubReply{{ $subReply->forum_post_comment_id }}"
+                                                                                aria-controls="collapseSubReply{{ $subReply->forum_post_comment_id }}">
+                                                                                <small>{{ $subReply->full_name }} - {{ \Carbon\Carbon::parse($subReply->created_at)->diffForHumans() }}</small>
+                                                                            </button>
+                                                                        </h2>
+
+                                                                        <div id="collapseSubReply{{ $subReply->forum_post_comment_id }}" class="accordion-collapse collapse" data-bs-parent="#subNestedAccordion{{ $reply->forum_post_comment_id }}">
+                                                                            <div class="accordion-body">
+                                                                                <p>{{ $subReply->comment }}</p>
+                                                                                <div class="d-flex align-items-center justify-content-end">
+                                                                                <a href="javascript:void(0);" 
+                                                                                    class="text-primary me-3 replyPersonal" 
+                                                                                    data-forum-id="{{ $comment->forum_post_id }}" 
+                                                                                    data-comment-id="{{ $comment->forum_post_comment_id }}">
+                                                                                        Reply
+                                                                                </a>
+                                                                                <a href="javascript:void(0);" 
+                                                                                    class="text-secondary me-3 like-btn" 
+                                                                                    data-comment-id="{{ $subReply->forum_post_comment_id }}">
+                                                                                    <i class="fa fa-thumbs-up"></i> Like <span class="like-count">{{ $subReply->number_like }}</span>
+                                                                                </a>
+
+
+                                                                                    <div class="dropdown">
+                                                                                        <button class="btn p-0" type="button" data-bs-toggle="dropdown">
+                                                                                            <i class="fa fa-ellipsis-h"></i>
+                                                                                        </button>
+                                                                                        <ul class="dropdown-menu dropdown-menu-end">
+                                                                                            <li><a class="dropdown-item" href="#"><i class="fa fa-pencil-alt"></i> Edit</a></li>
+                                                                                            <li><a class="dropdown-item text-danger" href="#"><i class="fa fa-trash"></i> Delete</a></li>
+                                                                                        </ul>
+                                                                                    </div>
+                                                                                </div>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                @endif
+                                                            @endforeach
+                                                            <div class="personal-reply-box"></div>
+                                                        </div> <!-- End of subNestedAccordion -->
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        @endif
+                                    @endforeach
+                                    <div class="personal-reply-box"></div>
+                                </div> <!-- End of nestedAccordion -->
+                            </div>
+                        </div>
+                    </div>
+                @endif
+            @endforeach
+        </div>
+            <div class="personal-reply-box"></div>
+        </div>
+
+       
     </div>
 </div>
 @endsection
@@ -247,6 +279,8 @@
 
 <script>
     var replyRoute = "{{ route('discussion_forum.replyComment') }}";
+   
+    
 </script>
 
 
