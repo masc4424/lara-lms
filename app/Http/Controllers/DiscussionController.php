@@ -40,9 +40,12 @@ class DiscussionController extends Controller
     {
         $this->data['activeTab'] = $request->input('tab', 'tab2');
     
-        // Fetch discussions
-        $this->data['discussions'] = ForumPost::orderBy('created_at', 'desc')->get();
-    
+        $this->data['discussions'] = ForumPost::select('adm_forum_post.*', 'users.full_name as created_by_name')
+            ->join('users', 'users.id', '=', 'adm_forum_post.created_by')
+            ->where('adm_forum_post.client_id', '=', Auth::user()->client_id)
+            ->orderBy('adm_forum_post.created_at', 'desc')
+            ->get();   
+         
         if ($request->ajax()) {
             return response()->json([
                 'tab' => $this->data['activeTab'],
@@ -84,7 +87,6 @@ class DiscussionController extends Controller
             }
         }
     
-        // If GET request or if validation fails, show the form
         return view(theme_admin . '.discussion_forum.index');
     }
     // public function replyComment(Request $request)
@@ -115,7 +117,6 @@ class DiscussionController extends Controller
         if (!$forumPostId) {
             return response()->json(['error' => 'Forum post ID is missing.'], 400);
         }
-
         $discussion = ForumPost::find($forumPostId);
 
         if (!$discussion) {
@@ -140,12 +141,45 @@ class DiscussionController extends Controller
             'html' => $html
         ]);
     }
-    public function rename_title(Request $request)
-	{
+    // public function rename_title(Request $request)
+	// {
 		
-        $formHtml = view(theme_admin.'.discussion_forum.rename')->render();
-        return \Response::json(['html'=>$formHtml, 'action'=>route('discussion_forum.index')]);
+    //     $formHtml = view(theme_admin.'.discussion_forum.rename')->render();
+    //     return \Response::json(['html'=>$formHtml, 'action'=>route('discussion_forum.index')]);
+    // }
+
+    public function edit(Request $request, $id)
+    {
+        $this->data['discussion'] = ForumPost::where('client_id', Auth::user()->client_id)
+            ->findOrFail($id);
+
+        if ($request->isMethod('post')) {
+            $request->validate([
+                'name' => 'required',
+                'description' => 'required',
+            ]);
+
+            try {
+                $this->data['discussion']->update([
+                    'name' => $request->name,
+                    'description' => $request->description,
+                ]);
+
+                return redirect()
+                    ->route('discussion_forum.index')
+                    ->with('success', 'Discussion updated successfully!');
+            } catch (\Exception $e) {
+                return redirect()
+                    ->back()
+                    ->withInput()
+                    ->with('error', 'Error updating discussion: ' . $e->getMessage());
+            }
+        }
+
+        $formHtml = view(theme_admin.'.discussion_forum.edit', $this->data)->render();
+        return \Response::json(['html'=>$formHtml, 'action'=>route('discussion_forum.edit',$id)]);
     }
+
     public function showPostForm($id)
     {
         $this->data['discussion'] = ForumPost::findOrFail($id);
@@ -170,6 +204,10 @@ class DiscussionController extends Controller
         ]);
 
         try {
+            $forumPostId = $request->forum_post_id;
+            $userId = Auth::id();
+            $clientId = Auth::user()->client_id;
+
             ForumPostComment::create([
                 'forum_post_id' => $request->forum_post_id,
                 'comment' => $request->comment,
@@ -178,6 +216,11 @@ class DiscussionController extends Controller
                 'client_id' => Auth::user()->client_id,
                 'is_active' => 'y'
             ]);
+
+            $totalComments = ForumPostComment::where('forum_post_id', $forumPostId)
+                    ->count();
+
+                ForumPost::where('forum_post_id', $forumPostId)->update(['total_command' => $totalComments]);
 
             return redirect()->back()->with('success', 'Comment added successfully!');
 
