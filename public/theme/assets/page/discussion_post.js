@@ -46,6 +46,81 @@ $('#commentForm').submit(function () {
       $('#parentCommentId').val(0);
   }
 });
+$(document).on('click', '.like-btn', function() {
+  let button = $(this);
+  let commentId = button.data('comment-id');
 
+  $.ajax({
+      url: likeComment,
+      type: "POST",
+      data: {
+          forum_post_comment_id: commentId,
+          _token: $('meta[name="csrf-token"]').attr('content')
+      },
+      success: function(response) {
+          if (response.status === 'liked') {
+              // Update the like count for the specific comment
+              button.find('.like-count').text(response.likes);
+              button.addClass('text-primary'); // Highlight when liked
+          } else if (response.status === 'unliked') {
+              // Update the like count for the specific comment
+              button.find('.like-count').text(response.likes);
+              button.removeClass('text-primary');
+          }
+      },
+      error: function(xhr) {
+          alert(xhr.responseJSON.error);
+      }
+  });
+});
 
+$(document).on('submit', '.form-delete', function(event) {
+    event.preventDefault();
+    var termText = $(this).data('title'),
+        action = $(this).attr('action'),
+        data = $(this).serialize(),
+        form = $(this);
+  
+    Swal.fire({
+      title: 'Are you sure you want to delete ' + termText + ' ?',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Yes',
+      cancelButtonText: 'No',
+      customClass: {
+        confirmButton: 'btn btn-primary me-3',
+        cancelButton: 'btn btn-label-secondary'
+      },
+      buttonsStyling: false
+    }).then(function (result) {
+      if (result.value) {
+        $.ajax({
+          url: action,
+          type: 'POST',
+          data: data,
+          success: function(response) {
+            if (response.success) {
+              Swal.fire({
+                title: response.success,
+                text: response.success_details,
+                icon: 'success',
+                customClass: {
+                  confirmButton: 'btn btn-primary'
+                },
+                buttonsStyling: false
+              }).then(() => {
+                form.closest('.accordion-item').remove(); // Remove deleted comment from UI
+              });
+            } else {
+              toastr.error(response.message);
+            }
+          },
+          error: function(xhr) {
+            toastr.error("Something went wrong! Please try again.");
+          }
+        });
+      }
+    });
+  });
+  
 

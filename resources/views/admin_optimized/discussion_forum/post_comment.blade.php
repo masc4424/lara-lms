@@ -35,29 +35,10 @@
     <h5 class="ms-5">Comments</h5>
 </div>
 <div class="row px-4 mb-2">
-  <div class="accordion mt-2 col-md-8" id="accordionExample">
-    <div class="card accordion-item">
-      <h2 class="accordion-header" id="headingDescription">
-        <button
-          type="button"
-          class="accordion-button collapsed"
-          data-bs-toggle="collapse"
-          data-bs-target="#collapseDescription"
-          aria-expanded="false"
-          aria-controls="collapseDescription">
-          {{ $discussion->name }}
-          <small class="ms-2 text-primary">show more</small>
-        </button>
-      </h2>
-      <div
-        id="collapseDescription"
-        class="accordion-collapse collapse"
-        aria-labelledby="headingDescription"
-        data-bs-parent="#accordionExample">
-        <div class="accordion-body">
-          {!! $discussion->description !!}
-        </div>
-      </div>
+  <div class="col-md-8 mt-2">
+    <div class="card p-3">
+      <h4 class="mb-2">{{ $discussion->name }}</h4>
+      <div>{!! $discussion->description !!}</div>
     </div>
   </div>
   <div class="col-md-4">
@@ -103,6 +84,7 @@
         </div>
 </div>
 
+
 <div class="mx-4 mt-3 container-reply">
     <div class="row">
         <div class="col-md-12">
@@ -110,6 +92,7 @@
             @foreach($comments as $comment)
                 @if($comment->depth == 0) 
                     <div class="accordion-item card">
+                        <!-- Level 1 (Original Main Comment) structure remains same -->
                         <h2 class="accordion-header d-flex justify-content-between" id="heading{{ $comment->forum_post_comment_id }}">
                             <button
                                 type="button"
@@ -125,8 +108,8 @@
                             <div class="accordion-body">
                                 <p>{{ $comment->comment }}</p>
                                 
+                                <!-- Level 1 actions -->
                                 <div class="d-flex align-items-center justify-content-end">
-                                    <!-- <a href="javascript:void(0);" class="text-primary me-3 replyPersonal">Reply</a> -->
                                     <a href="javascript:void(0);" 
                                         class="text-primary me-3 replyPersonal" 
                                         data-forum-id="{{ $comment->forum_post_id }}" 
@@ -134,29 +117,33 @@
                                             Reply
                                     </a>
                                     <a href="javascript:void(0);" 
-                                        class="text-secondary me-3 like-btn" 
+                                        class="text-primary me-3 like-btn" 
                                         data-comment-id="{{ $comment->forum_post_comment_id }}">
                                         <i class="fa fa-thumbs-up"></i> Like <span class="like-count">{{ $comment->number_like }}</span>
                                     </a>
-                                    
-
-
                                     <div class="dropdown">
                                         <button class="btn p-0" type="button" data-bs-toggle="dropdown">
                                             <i class="fa fa-ellipsis-h"></i>
                                         </button>
                                         <ul class="dropdown-menu dropdown-menu-end">
-                                            <li><a class="dropdown-item" href="#"><i class="fa fa-pencil-alt"></i> Edit</a></li>
-                                            <li><a class="dropdown-item text-danger" href="#"><i class="fa fa-trash"></i> Delete</a></li>
+                                            <li><a class="dropdown-item" href="#"><i class="fa fa-pencil-alt "></i> Edit</a></li>
+                                            <li>
+                                                <form class="form-delete" action="{{ route('discussion_forum.deleteComment') }}" method="POST"  data-title="{{ $comment->comment }}" >
+                                                    @csrf
+                                                    <input type="hidden" name="forum_post_comment_id" value="{{ $comment->forum_post_comment_id }}">
+                                                    <button type="submit" class="dropdown-item text-danger"><i class="fa fa-trash"></i> Delete</button>
+                                                </form>
+                                            </li>
                                         </ul>
                                     </div>
                                 </div>
 
-                                <!-- Inner Accordion for Replies -->
+                                <!-- Level 2 Comments -->
                                 <div id="nestedAccordion{{ $comment->forum_post_comment_id }}" class="accordion mt-3">
                                     @foreach($comments as $reply)
                                         @if($reply->parent_forum_post_comment == $comment->forum_post_comment_id)
                                             <div class="accordion-item card">
+                                                <!-- Level 2 structure -->
                                                 <h2 class="accordion-header d-flex justify-content-between" id="headingReply{{ $reply->forum_post_comment_id }}">
                                                     <button
                                                         type="button"
@@ -171,36 +158,41 @@
                                                 <div id="collapseReply{{ $reply->forum_post_comment_id }}" class="accordion-collapse collapse" data-bs-parent="#nestedAccordion{{ $comment->forum_post_comment_id }}">
                                                     <div class="accordion-body">
                                                         <p>{{ $reply->comment }}</p>
+                                                        <!-- Level 2 actions -->
                                                         <div class="d-flex align-items-center justify-content-end">
-                                                        <a href="javascript:void(0);" 
-                                                            class="text-primary me-3 replyPersonal" 
-                                                            data-forum-id="{{ $comment->forum_post_id }}" 
-                                                            data-comment-id="{{ $comment->forum_post_comment_id }}">
-                                                                Reply
-                                                        </a>
-                                                        <a href="javascript:void(0);" 
-                                                            class="text-secondary me-3 like-btn" 
-                                                            data-comment-id="{{ $reply->forum_post_comment_id }}">
-                                                            <i class="fa fa-thumbs-up"></i> Like <span class="like-count">{{ $reply->number_like }}</span>
-                                                         </a>
-
-
+                                                            <a href="javascript:void(0);" 
+                                                                class="text-primary me-3 replyPersonal" 
+                                                                data-forum-id="{{ $comment->forum_post_id }}" 
+                                                                data-comment-id="{{ $reply->forum_post_comment_id }}">
+                                                                    Reply
+                                                            </a>
+                                                            <a href="javascript:void(0);" 
+                                                                class="text-primary me-3 like-btn" 
+                                                                data-comment-id="{{ $reply->forum_post_comment_id }}">
+                                                                <i class="fa fa-thumbs-up"></i> Like <span class="like-count">{{ $reply->number_like }}</span>
+                                                            </a>
                                                             <div class="dropdown">
                                                                 <button class="btn p-0" type="button" data-bs-toggle="dropdown">
                                                                     <i class="fa fa-ellipsis-h"></i>
                                                                 </button>
                                                                 <ul class="dropdown-menu dropdown-menu-end">
                                                                     <li><a class="dropdown-item" href="#"><i class="fa fa-pencil-alt"></i> Edit</a></li>
-                                                                    <li><a class="dropdown-item text-danger" href="#"><i class="fa fa-trash"></i> Delete</a></li>
-                                                                </ul>
+                                                                    <li>
+                                                                        <form class="form-delete" action="{{ route('discussion_forum.deleteComment') }}" method="POST" data-title="{{ $reply->comment }}">
+                                                                            @csrf
+                                                                            <input type="hidden" name="forum_post_comment_id" value="{{ $reply->forum_post_comment_id }}">
+                                                                            <button type="submit" class="dropdown-item text-danger"><i class="fa fa-trash"></i> Delete</button>
+                                                                        </form>
+                                                                    </li>                                                                </ul>
                                                             </div>
                                                         </div>
 
-                                                        <!-- Check for deeper replies -->
+                                                        <!-- Level 3 Comments -->
                                                         <div id="subNestedAccordion{{ $reply->forum_post_comment_id }}" class="accordion mt-3">
                                                             @foreach($comments as $subReply)
                                                                 @if($subReply->parent_forum_post_comment == $reply->forum_post_comment_id)
                                                                     <div class="accordion-item card">
+                                                                        <!-- Level 3 structure -->
                                                                         <h2 class="accordion-header d-flex justify-content-between" id="headingSubReply{{ $subReply->forum_post_comment_id }}">
                                                                             <button
                                                                                 type="button"
@@ -215,30 +207,138 @@
                                                                         <div id="collapseSubReply{{ $subReply->forum_post_comment_id }}" class="accordion-collapse collapse" data-bs-parent="#subNestedAccordion{{ $reply->forum_post_comment_id }}">
                                                                             <div class="accordion-body">
                                                                                 <p>{{ $subReply->comment }}</p>
+                                                                                <!-- Level 3 actions -->
                                                                                 <div class="d-flex align-items-center justify-content-end">
-                                                                                <a href="javascript:void(0);" 
-                                                                                    class="text-primary me-3 replyPersonal" 
-                                                                                    data-forum-id="{{ $comment->forum_post_id }}" 
-                                                                                    data-comment-id="{{ $comment->forum_post_comment_id }}">
-                                                                                        Reply
-                                                                                </a>
-                                                                                <a href="javascript:void(0);" 
-                                                                                    class="text-secondary me-3 like-btn" 
-                                                                                    data-comment-id="{{ $subReply->forum_post_comment_id }}">
-                                                                                    <i class="fa fa-thumbs-up"></i> Like <span class="like-count">{{ $subReply->number_like }}</span>
-                                                                                </a>
-
-
+                                                                                    <a href="javascript:void(0);" 
+                                                                                        class="text-primary me-3 replyPersonal" 
+                                                                                        data-forum-id="{{ $comment->forum_post_id }}" 
+                                                                                        data-comment-id="{{ $subReply->forum_post_comment_id }}">
+                                                                                            Reply
+                                                                                    </a>
+                                                                                    <a href="javascript:void(0);" 
+                                                                                        class="text-primary me-3 like-btn" 
+                                                                                        data-comment-id="{{ $subReply->forum_post_comment_id }}">
+                                                                                        <i class="fa fa-thumbs-up"></i> Like <span class="like-count">{{ $subReply->number_like }}</span>
+                                                                                    </a>
                                                                                     <div class="dropdown">
                                                                                         <button class="btn p-0" type="button" data-bs-toggle="dropdown">
                                                                                             <i class="fa fa-ellipsis-h"></i>
                                                                                         </button>
                                                                                         <ul class="dropdown-menu dropdown-menu-end">
                                                                                             <li><a class="dropdown-item" href="#"><i class="fa fa-pencil-alt"></i> Edit</a></li>
-                                                                                            <li><a class="dropdown-item text-danger" href="#"><i class="fa fa-trash"></i> Delete</a></li>
-                                                                                        </ul>
+                                                                                            <li>
+                                                                                                <form class="form-delete" action="{{ route('discussion_forum.deleteComment') }}" method="POST" data-title="{{ $subReply->comment }}">
+                                                                                                    @csrf
+                                                                                                    <input type="hidden" name="forum_post_comment_id" value="{{ $subReply->forum_post_comment_id }}">
+                                                                                                    <button type="submit" class="dropdown-item text-danger"><i class="fa fa-trash"></i> Delete</button>
+                                                                                                </form>
+                                                                                            </li>                                                                                            </ul>
                                                                                     </div>
                                                                                 </div>
+
+                                                                                <!-- Level 4 Comments (New) -->
+                                                                                <div id="fourthLevelAccordion{{ $subReply->forum_post_comment_id }}" class="accordion mt-3">
+                                                                                    @foreach($comments as $fourthReply)
+                                                                                        @if($fourthReply->parent_forum_post_comment == $subReply->forum_post_comment_id)
+                                                                                            <div class="accordion-item card">
+                                                                                                <h2 class="accordion-header d-flex justify-content-between" id="headingFourthReply{{ $fourthReply->forum_post_comment_id }}">
+                                                                                                    <button
+                                                                                                        type="button"
+                                                                                                        class="accordion-button collapsed"
+                                                                                                        data-bs-toggle="collapse"
+                                                                                                        data-bs-target="#collapseFourthReply{{ $fourthReply->forum_post_comment_id }}"
+                                                                                                        aria-controls="collapseFourthReply{{ $fourthReply->forum_post_comment_id }}">
+                                                                                                        <small>{{ $fourthReply->full_name }} - {{ \Carbon\Carbon::parse($fourthReply->created_at)->diffForHumans() }}</small>
+                                                                                                    </button>
+                                                                                                </h2>
+
+                                                                                                <div id="collapseFourthReply{{ $fourthReply->forum_post_comment_id }}" class="accordion-collapse collapse" data-bs-parent="#fourthLevelAccordion{{ $subReply->forum_post_comment_id }}">
+                                                                                                    <div class="accordion-body">
+                                                                                                        <p>{{ $fourthReply->comment }}</p>
+                                                                                                        <!-- Level 4 actions -->
+                                                                                                        <div class="d-flex align-items-center justify-content-end">
+                                                                                                            <a href="javascript:void(0);" 
+                                                                                                                class="text-primary me-3 replyPersonal" 
+                                                                                                                data-forum-id="{{ $comment->forum_post_id }}" 
+                                                                                                                data-comment-id="{{ $fourthReply->forum_post_comment_id }}">
+                                                                                                                    Reply
+                                                                                                            </a>
+                                                                                                            <a href="javascript:void(0);" 
+                                                                                                                class="text-primary me-3 like-btn" 
+                                                                                                                data-comment-id="{{ $fourthReply->forum_post_comment_id }}">
+                                                                                                                <i class="fa fa-thumbs-up"></i> Like <span class="like-count">{{ $fourthReply->number_like }}</span>
+                                                                                                            </a>
+                                                                                                            <div class="dropdown">
+                                                                                                                <button class="btn p-0" type="button" data-bs-toggle="dropdown">
+                                                                                                                    <i class="fa fa-ellipsis-h"></i>
+                                                                                                                </button>
+                                                                                                                <ul class="dropdown-menu dropdown-menu-end">
+                                                                                                                    <li><a class="dropdown-item" href="#"><i class="fa fa-pencil-alt"></i> Edit</a></li>
+                                                                                                                    <li>
+                                                                                                                        <form class="form-delete" action="{{ route('discussion_forum.deleteComment') }}" method="POST" data-title="{{ $fourthReply->comment }}">
+                                                                                                                            @csrf
+                                                                                                                            <input type="hidden" name="forum_post_comment_id" value="{{ $fourthReply->forum_post_comment_id }}">
+                                                                                                                            <button type="submit" class="dropdown-item text-danger"><i class="fa fa-trash"></i> Delete</button>
+                                                                                                                        </form>
+                                                                                                                    </li>                                                                                                                </ul>
+                                                                                                            </div>
+                                                                                                        </div>
+
+                                                                                                        <!-- Level 5 Comments (New) -->
+                                                                                                        <div id="fifthLevelAccordion{{ $fourthReply->forum_post_comment_id }}" class="accordion mt-3">
+                                                                                                            @foreach($comments as $fifthReply)
+                                                                                                                @if($fifthReply->parent_forum_post_comment == $fourthReply->forum_post_comment_id)
+                                                                                                                    <div class="accordion-item card">
+                                                                                                                        <h2 class="accordion-header d-flex justify-content-between" id="headingFifthReply{{ $fifthReply->forum_post_comment_id }}">
+                                                                                                                            <button
+                                                                                                                                type="button"
+                                                                                                                                class="accordion-button collapsed"
+                                                                                                                                data-bs-toggle="collapse"
+                                                                                                                                data-bs-target="#collapseFifthReply{{ $fifthReply->forum_post_comment_id }}"
+                                                                                                                                aria-controls="collapseFifthReply{{ $fifthReply->forum_post_comment_id }}">
+                                                                                                                                <small>{{ $fifthReply->full_name }} - {{ \Carbon\Carbon::parse($fifthReply->created_at)->diffForHumans() }}</small>
+                                                                                                                            </button>
+                                                                                                                        </h2>
+
+                                                                                                                        <div id="collapseFifthReply{{ $fifthReply->forum_post_comment_id }}" class="accordion-collapse collapse" data-bs-parent="#fifthLevelAccordion{{ $fourthReply->forum_post_comment_id }}">
+                                                                                                                            <div class="accordion-body">
+                                                                                                                                <p>{{ $fifthReply->comment }}</p>
+                                                                                                                                <!-- Level 5 actions -->
+                                                                                                                                <div class="d-flex align-items-center justify-content-end">
+                                                                                                                                <a href="javascript:void(0);" 
+                                                                                                                                        class="text-primary me-3 like-btn" 
+                                                                                                                                        data-comment-id="{{ $fifthReply->forum_post_comment_id }}">
+                                                                                                                                        <i class="fa fa-thumbs-up"></i> Like <span class="like-count">{{ $fifthReply->number_like }}</span>
+                                                                                                                                    </a>
+                                                                                                                                    <div class="dropdown">
+                                                                                                                                        <button class="btn p-0" type="button" data-bs-toggle="dropdown">
+                                                                                                                                            <i class="fa fa-ellipsis-h"></i>
+                                                                                                                                        </button>
+                                                                                                                                        <ul class="dropdown-menu dropdown-menu-end">
+                                                                                                                                            <li><a class="dropdown-item" href="#"><i class="fa fa-pencil-alt"></i> Edit</a></li>
+                                                                                                                                            <li>
+                                                                                                                                                <form class="form-delete" action="{{ route('discussion_forum.deleteComment') }}" method="POST" data-title="{{ $fifthReply->comment }}">
+                                                                                                                                                    @csrf
+                                                                                                                                                    <input type="hidden" name="forum_post_comment_id" value="{{ $fifthReply->forum_post_comment_id }}">
+                                                                                                                                                    <button type="submit" class="dropdown-item text-danger"><i class="fa fa-trash"></i> Delete</button>
+                                                                                                                                                </form>
+                                                                                                                                            </li>                                                                                                                                        </ul>
+                                                                                                                                    </div>
+                                                                                                                                </div>
+                                                                                                                            </div>
+                                                                                                                        </div>
+                                                                                                                    </div>
+                                                                                                                @endif
+                                                                                                            @endforeach
+                                                                                                            <div class="personal-reply-box"></div>
+                                                                                                        </div> <!-- End of fifthLevelAccordion -->
+                                                                                                    </div>
+                                                                                                </div>
+                                                                                            </div>
+                                                                                        @endif
+                                                                                    @endforeach
+                                                                                    <div class="personal-reply-box"></div>
+                                                                                </div> <!-- End of fourthLevelAccordion -->
                                                                             </div>
                                                                         </div>
                                                                     </div>
@@ -279,7 +379,7 @@
 
 <script>
     var replyRoute = "{{ route('discussion_forum.replyComment') }}";
-   
+    var likeComment = "{{ route('discussion_forum.likeComment') }}";
     
 </script>
 

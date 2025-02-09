@@ -117,7 +117,7 @@
                                         <div class="avatar mb-5 me-2">
                                             <span class="avatar-initial rounded-circle bg-label-success">M</span>
                                         </div>
-                                        <div>
+                                        <div class=col-10>
                                             <a href="{{ route('discussion_forum.post_comment', ['id' => $discussion->forum_post_id]) }}" class="text-primary fw-bold">
                                                 {{ $discussion->name }}
                                             </a>
@@ -126,7 +126,7 @@
                                         </div>
                                     </div>
 
-                                    <div class="d-flex align-items-center">
+                                    <div class="d-flex align-items-center col-2">
                                         <a href="javascript:void(0);" class="text-primary me-3 like-btn" data-forum-id="{{ $discussion->forum_post_id }}">
                                             <i class="fa fa-thumbs-up"></i> Like <span id="like-count-{{ $discussion->forum_post_id }}">{{ $discussion->total_like }}</span>
                                         </a>

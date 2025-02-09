@@ -214,21 +214,21 @@ class DiscussionController extends Controller
     {
         $this->data['discussion'] = ForumPost::findOrFail($id);
 
-        // Get comments using raw SQL query
+        
         $comments = ForumPostComment::getHierarchyOfForumComments(Auth::user()->client_id, $id);
 
-        // Convert stdClass objects to an array and manually add missing fields
+        
         $comments = collect($comments)->map(function ($comment) use ($id) {
-            $comment = (array) $comment; // Convert stdClass to array
+            $comment = (array) $comment; 
 
-            // Ensure forum_post_id is included
+            
             $comment['forum_post_id'] = $id;
 
-            // Fetch likes & dislikes from the ForumPostComment model
+            
             $comment['number_like'] = ForumPostComment::where('forum_post_comment_id', $comment['forum_post_comment_id'])->value('number_like') ?? 0;
             $comment['number_dis_like'] = ForumPostComment::where('forum_post_comment_id', $comment['forum_post_comment_id'])->value('number_dis_like') ?? 0;
 
-            return (object) $comment; // Convert back to object
+            return (object) $comment; 
         });
 
         $this->data['comments'] = $comments;
@@ -241,7 +241,7 @@ class DiscussionController extends Controller
     {
         $request->validate([
             'comment' => 'required',
-            'forum_post_id' => 'required|exists:adm_forum_post,forum_post_id',
+            'forum_post_id' => 'required',
             // 'parent_forum_post_comment' => 'nullable|exists:adm_forum_post_comment,forum_post_comment_id'
             'parent_forum_post_comment' => 'nullable|integer'
         ]);
@@ -275,7 +275,7 @@ class DiscussionController extends Controller
     public function likePost(Request $request)
     {
         $request->validate([
-            'forum_post_id' => 'required|exists:adm_forum_post,forum_post_id',
+            'forum_post_id' => 'required',
         ]);
 
         try {
@@ -328,7 +328,7 @@ class DiscussionController extends Controller
     public function deletePost(Request $request)
     {
         $request->validate([
-            'forum_post_id' => 'required|exists:adm_forum_post,forum_post_id',
+            'forum_post_id' => 'required',
         ]);
 
         try {
@@ -352,8 +352,96 @@ class DiscussionController extends Controller
             return response()->json(['success' => false, 'message' => 'Error deleting post: ' . $e->getMessage()]);
         }
     }
-   
+    public function likeComment(Request $request)
+    {
+        $request->validate([
+            'forum_post_comment_id' => 'required|integer'
+        ]);
+
+        $commentId = $request->forum_post_comment_id;
+        $userId = auth()->id();
+        $clientId = auth()->user()->client_id;
+
+        
+        $comment = ForumPostComment::where('forum_post_comment_id', $commentId)
+            ->where('client_id', $clientId)
+            ->where('is_active', 'y')
+            ->first();
+
+        if (!$comment) {
+            return response()->json(['error' => 'Comment not found'], 404);
+        }
+
+        
+        $existingLike = ForumPostCommentLikeDetails::where([
+            'forum_post_comment_id' => $commentId,
+            'created_by' => $userId,
+            'client_id' => $clientId
+        ])->first();
+
+        if ($existingLike) {
+            
+            $existingLike->delete();
+            $comment->decrement('number_like');
+            return response()->json(['status' => 'unliked', 'likes' => $comment->number_like]);
+        }
+
+        
+        ForumPostCommentLikeDetails::create([
+            'forum_post_comment_id' => $commentId,
+            'forum_post_id' => $comment->forum_post_id,
+            'created_by' => $userId,
+            'is_like' => 1,
+            'client_id' => $clientId,
+            'is_active' => 'y'
+        ]);
+
+        $comment->increment('number_like');
+
+        return response()->json(['status' => 'liked', 'likes' => $comment->number_like]);
+    }
+
+    public function deleteComment(Request $request)
+    {
+        $request->validate([
+            'forum_post_comment_id' => 'required',
+        ]);
     
+        try {
+            $forumCommentId = $request->forum_post_comment_id;
+            DB::beginTransaction();
+    
+            
+            function getAllChildComments($parentId) {
+                $childComments = ForumPostComment::where('parent_forum_post_comment', $parentId)->pluck('forum_post_comment_id');
+                foreach ($childComments as $childId) {
+                    $childComments = $childComments->merge(getAllChildComments($childId));
+                }
+                return $childComments;
+            }
+    
+            
+            $allChildComments = getAllChildComments($forumCommentId);
+    
+            
+            ForumPostCommentLikeDetails::whereIn('forum_post_comment_id', $allChildComments->push($forumCommentId))->delete();
+            
+            
+            ForumPostComment::whereIn('forum_post_comment_id', $allChildComments)->delete();
+            
+          
+            ForumPostComment::where('forum_post_comment_id', $forumCommentId)->delete();
+    
+            DB::commit();
+    
+            return response()->json(['success' => trans('flash.Deleted',['module'=>__('Comment')]), 'success_details' => trans('flash.DeletedSuccessfully')]);            
+        } catch (\Exception $e) {
+            DB::rollBack();
+    
+            return response()->json(['success' => false, 'message' => 'Error deleting comment: ' . $e->getMessage()]);
+        }
+    }
+
 
 }
 
