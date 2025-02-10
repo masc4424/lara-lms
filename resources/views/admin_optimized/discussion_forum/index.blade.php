@@ -50,7 +50,7 @@
 
 <div class="tab-content bg-transparent shadow-none py-0">
   <div class="nav-align-left mb-4 d-flex">
-    <ul class="nav nav-pills me-4" role="tablist" style="border: none;">
+    <ul class="nav nav-pills" role="tablist" style="border: none;">
         @if(permissionCheck(['discussion_create','All Permission']))
             <a href="{{ route('discussion_forum.index', ['tab' => 'tab1']) }}" class="btn btn-primary">
             Start a Discussion
@@ -65,7 +65,7 @@
         </li>
     </ul>
 
-    <div class="col-10 tab-content-area bg-transparent shadow-none py-0">
+    <div class="col-10 tab-content-area bg-transparent shadow-none py-0 ms-3">
         @if($activeTab == 'tab1')
             <div class="card" id="tab1Content">
                 <div class="card-body">
