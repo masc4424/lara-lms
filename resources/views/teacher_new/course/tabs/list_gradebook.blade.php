@@ -124,24 +124,30 @@
 
                             @else
                             <td>
-                            @if($value->nevigate_type == "tot")
-                              {{ $value->igd_get_score != null ? $value->igd_get_score : "-" }}
+                                @if($value->nevigate_type == "tot")
+                                {{ $value->igd_get_score != null ? $value->igd_get_score : "-" }}
 
-                              @elseif($value->nevigate_type == "gre")
-                              {{ $value->igd_get_score != null ? $value->igd_get_score : "Not Applied" }}
-                            
-                            @else
+                                @elseif($value->nevigate_type == "gre")
+                                {{ $value->igd_get_score != null ? $value->igd_get_score : "Not Applied" }}
+                                
+                                @else
 
-                              @if(isset($percent) && $percent == 'yes')                               
+                                    @if($value->nevigate_type == 'c')
+                                        @if(isset($percent) && $percent == 'yes')
+                                            {{ $value->igd_get_score != null ? number_format(($value->igd_get_score*100)/$value->weightage, 2) .'%' : "-" }}
+                                        @else
+                                            {!! $value->igd_get_score != null ? '<div style="font-size: 18px; display: inline-block;">'.$value->igd_get_score.'</div><span>/'.round($value->weightage).'</span>' : "-" !!}
+                                        @endif
+                                    @else
+                                        @if(isset($percent) && $percent == 'yes')
+                                            {{ $value->igd_get_score != null ? number_format(($value->igd_get_score*100)/$value->total_marks, 2) .'%' : "-" }}
+                                        @else
+                                            {!! $value->igd_get_score != null ? '<div style="font-size: 18px; display: inline-block;">'.$value->igd_get_score.'</div><span>/'.round($value->total_marks).'</span>' : "-" !!}
+                                        @endif
 
-                                {{ $value->igd_get_score != null ? number_format(($value->igd_get_score*100)/$value->total_marks, 2) .'%' : "-" }}
+                                    @endif
 
-                              @else
-                                <!-- {{ $value->igd_get_score != null ? $value->igd_get_score.'/'.$value->weightage : "-" }} -->
-                                {!! $value->igd_get_score != null ? '<div style="font-size: 18px; display: inline-block;">'.$value->igd_get_score.'</div><span>/'.round($value->total_marks).'</span>' : "-" !!}
                                 @endif
-
-                            @endif
                             </td>
                             @endif
 
