@@ -84,7 +84,14 @@ class ExaminationMarkingController extends Controller
               'ecd.max_attempt_question'
             )
             ->get();
-      $questions =  DB::table('adm_tran_student_examination as se')
+            $student_exam_exists = DB::table('adm_tran_student_examination')
+          ->where('assign_exam_student_id', $exam_summary->assign_exam_student_id)
+          ->exists();
+      
+      $table_name = $student_exam_exists ? 'adm_tran_student_examination' : 'adm_tran_student_examination_final';
+      //$questions =  DB::table('adm_tran_student_examination as se')
+      $questions = DB::table($table_name . ' as se')
+
         ->join('adm_tran_examination_question AS eq', function ($join) use($exam_summary) {
           $join->on('se.examination_configuration_details_id', '=', 'eq.examination_configuration_details_id')
             ->on('se.question_id', '=', 'eq.question_id')
