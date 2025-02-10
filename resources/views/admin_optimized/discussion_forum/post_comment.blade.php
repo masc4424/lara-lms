@@ -36,52 +36,55 @@
 </div>
 <div class="row px-4 mb-2">
   <div class="col-md-8 mt-2">
-    <div class="card p-3">
-      <h4 class="mb-2">{{ $discussion->name }}</h4>
-      <div>{!! $discussion->description !!}</div>
+    <div class="card p-3 announcements-container">
+        <h4 class="mb-2">{{ $discussion->name }}</h4>
+        <div class="discussion-content">
+            {!! preg_replace('/<img(.*?)>/', '<img class="img-fluid mw-100 rounded d-block mx-auto mt-2" $1>', $discussion->description) !!}
+        </div>
     </div>
+
   </div>
   <div class="col-md-4">
-            <div class="card">
-                <div class="card-body">
-                    
-                    <div class="btn-group mb-2">
+    <div class="card">
+        <div class="card-body">
+            
+            <div class="btn-group mb-2">
 
-                        <!-- <button id="replyButton" class="btn btn-primary" style="width:172px">Comment</button> -->
-                        <button id="replyButton" class="btn btn-primary" style="width:172px" data-forum-id="{{ $discussion->forum_post_id }}">
-                            Comment
-                        </button>
+                <!-- <button id="replyButton" class="btn btn-primary" style="width:172px">Comment</button> -->
+                <button id="replyButton" class="btn btn-primary" style="width:172px" data-forum-id="{{ $discussion->forum_post_id }}">
+                    Comment
+                </button>
 
 
-                        <button class="btn btn-primary dropdown-toggle-split ms-1" type="button" id="sidebarReplyDropdown" data-bs-toggle="dropdown" aria-expanded="false">
-                            <i class="fa fa-caret-down"></i>
-                        </button>
-                        <ul class="dropdown-menu">
-                            <li><a class="dropdown-item" href="#"><i class="fa fa-pencil-alt"></i> Rename</a></li>
-                            <li><a class="dropdown-item" href="#"><i class="fa fa-tags"></i> Edit Tags</a></li>
-                            <li><a class="dropdown-item" href="#"><i class="fa fa-thumbtack"></i> Sticky</a></li>
-                            <li><a class="dropdown-item" href="#"><i class="fa fa-lock"></i> Lock</a></li>
-                            <li><a class="dropdown-item text-danger" href="#"><i class="fa fa-trash"></i> Delete</a></li>
-                        </ul>
-                    </div>
+                <button class="btn btn-primary dropdown-toggle-split ms-1" type="button" id="sidebarReplyDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                    <i class="fa fa-caret-down"></i>
+                </button>
+                <ul class="dropdown-menu">
+                    <li><a class="dropdown-item" href="#"><i class="fa fa-pencil-alt"></i> Rename</a></li>
+                    <li><a class="dropdown-item" href="#"><i class="fa fa-tags"></i> Edit Tags</a></li>
+                    <li><a class="dropdown-item" href="#"><i class="fa fa-thumbtack"></i> Sticky</a></li>
+                    <li><a class="dropdown-item" href="#"><i class="fa fa-lock"></i> Lock</a></li>
+                    <li><a class="dropdown-item text-danger" href="#"><i class="fa fa-trash"></i> Delete</a></li>
+                </ul>
+            </div>
 
-                   
-                    <div class="btn-group mb-2">
-                        <button type="button" class="btn btn-outline-secondary" style="width:172px">
-                            <i class="fa fa-star"></i> Follow
-                        </button>
-                        <button class="btn btn-outline-secondary dropdown-toggle-split ms-1" type="button" id="sidebarFollowDropdown" data-bs-toggle="dropdown" aria-expanded="false">
-                            <i class="fa fa-caret-down"></i>
-                        </button>
-                        <ul class="dropdown-menu">
-                            <li><a class="dropdown-item" href="#"><i class="fa fa-check"></i> Not Following</a></li>
-                            <li><a class="dropdown-item" href="#"><i class="fa fa-star"></i> Following</a></li>
-                            <li><a class="dropdown-item" href="#"><i class="fa fa-eye-slash"></i> Ignoring</a></li>
-                        </ul>
-                    </div>
-                </div>
+            
+            <div class="btn-group mb-2">
+                <button type="button" class="btn btn-outline-secondary" style="width:172px">
+                    <i class="fa fa-star"></i> Follow
+                </button>
+                <button class="btn btn-outline-secondary dropdown-toggle-split ms-1" type="button" id="sidebarFollowDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                    <i class="fa fa-caret-down"></i>
+                </button>
+                <ul class="dropdown-menu">
+                    <li><a class="dropdown-item" href="#"><i class="fa fa-check"></i> Not Following</a></li>
+                    <li><a class="dropdown-item" href="#"><i class="fa fa-star"></i> Following</a></li>
+                    <li><a class="dropdown-item" href="#"><i class="fa fa-eye-slash"></i> Ignoring</a></li>
+                </ul>
             </div>
         </div>
+    </div>
+    </div>
 </div>
 
 
@@ -126,7 +129,9 @@
                                             <i class="fa fa-ellipsis-h"></i>
                                         </button>
                                         <ul class="dropdown-menu dropdown-menu-end">
-                                            <li><a class="dropdown-item" href="#"><i class="fa fa-pencil-alt "></i> Edit</a></li>
+                                            @if($discussion->created_by == Auth::id() || permissionCheck(['discussion_edit','All Permission']))
+                                                <li><a class="dropdown-item btn btn-primary waves-effect waves-light form-open" href="javascript:void(0);" data-action="{{route('discussion_forum.editComment', $comment->forum_post_comment_id)}}" data-title="Edit Comment"><i class="fa fa-pencil"></i> Edit</a></li>
+                                            @endif
                                             <li>
                                                 <form class="form-delete" action="{{ route('discussion_forum.deleteComment') }}" method="POST"  data-title="{{ $comment->comment }}" >
                                                     @csrf
@@ -137,6 +142,8 @@
                                         </ul>
                                     </div>
                                 </div>
+
+                                <div class="personal-reply-box"></div>
 
                                 <!-- Level 2 Comments -->
                                 <div id="nestedAccordion{{ $comment->forum_post_comment_id }}" class="accordion mt-3">
@@ -176,8 +183,9 @@
                                                                     <i class="fa fa-ellipsis-h"></i>
                                                                 </button>
                                                                 <ul class="dropdown-menu dropdown-menu-end">
-                                                                    <li><a class="dropdown-item" href="#"><i class="fa fa-pencil-alt"></i> Edit</a></li>
-                                                                    <li>
+                                                                    @if($discussion->created_by == Auth::id() || permissionCheck(['discussion_edit','All Permission']))
+                                                                        <li><a class="dropdown-item btn btn-primary waves-effect waves-light form-open" href="javascript:void(0);" data-action="{{route('discussion_forum.editComment', $reply->forum_post_comment_id)}}" data-title="Edit Comment"><i class="fa fa-pencil"></i> Edit</a></li>
+                                                                    @endif                                                                    <li>
                                                                         <form class="form-delete" action="{{ route('discussion_forum.deleteComment') }}" method="POST" data-title="{{ $reply->comment }}">
                                                                             @csrf
                                                                             <input type="hidden" name="forum_post_comment_id" value="{{ $reply->forum_post_comment_id }}">
@@ -186,6 +194,7 @@
                                                                     </li>                                                                </ul>
                                                             </div>
                                                         </div>
+                                                        <div class="personal-reply-box"></div>
 
                                                         <!-- Level 3 Comments -->
                                                         <div id="subNestedAccordion{{ $reply->forum_post_comment_id }}" class="accordion mt-3">
@@ -225,7 +234,9 @@
                                                                                             <i class="fa fa-ellipsis-h"></i>
                                                                                         </button>
                                                                                         <ul class="dropdown-menu dropdown-menu-end">
-                                                                                            <li><a class="dropdown-item" href="#"><i class="fa fa-pencil-alt"></i> Edit</a></li>
+                                                                                            @if($discussion->created_by == Auth::id() || permissionCheck(['discussion_edit','All Permission']))
+                                                                                                <li><a class="dropdown-item btn btn-primary waves-effect waves-light form-open" href="javascript:void(0);" data-action="{{route('discussion_forum.editComment', $subReply->forum_post_comment_id)}}" data-title="Edit Comment"><i class="fa fa-pencil"></i> Edit</a></li>
+                                                                                            @endif                                                                                               
                                                                                             <li>
                                                                                                 <form class="form-delete" action="{{ route('discussion_forum.deleteComment') }}" method="POST" data-title="{{ $subReply->comment }}">
                                                                                                     @csrf
@@ -235,7 +246,7 @@
                                                                                             </li>                                                                                            </ul>
                                                                                     </div>
                                                                                 </div>
-
+                                                                                <div class="personal-reply-box"></div>
                                                                                 <!-- Level 4 Comments (New) -->
                                                                                 <div id="fourthLevelAccordion{{ $subReply->forum_post_comment_id }}" class="accordion mt-3">
                                                                                     @foreach($comments as $fourthReply)
@@ -273,8 +284,9 @@
                                                                                                                     <i class="fa fa-ellipsis-h"></i>
                                                                                                                 </button>
                                                                                                                 <ul class="dropdown-menu dropdown-menu-end">
-                                                                                                                    <li><a class="dropdown-item" href="#"><i class="fa fa-pencil-alt"></i> Edit</a></li>
-                                                                                                                    <li>
+                                                                                                                    @if($discussion->created_by == Auth::id() || permissionCheck(['discussion_edit','All Permission']))
+                                                                                                                        <li><a class="dropdown-item btn btn-primary waves-effect waves-light form-open" href="javascript:void(0);" data-action="{{route('discussion_forum.editComment', $fourthReply->forum_post_comment_id)}}" data-title="Edit Comment"><i class="fa fa-pencil"></i> Edit</a></li>
+                                                                                                                    @endif                                                                                                                     <li>
                                                                                                                         <form class="form-delete" action="{{ route('discussion_forum.deleteComment') }}" method="POST" data-title="{{ $fourthReply->comment }}">
                                                                                                                             @csrf
                                                                                                                             <input type="hidden" name="forum_post_comment_id" value="{{ $fourthReply->forum_post_comment_id }}">
@@ -283,6 +295,7 @@
                                                                                                                     </li>                                                                                                                </ul>
                                                                                                             </div>
                                                                                                         </div>
+                                                                                                        <div class="personal-reply-box"></div>
 
                                                                                                         <!-- Level 5 Comments (New) -->
                                                                                                         <div id="fifthLevelAccordion{{ $fourthReply->forum_post_comment_id }}" class="accordion mt-3">
@@ -305,7 +318,13 @@
                                                                                                                                 <p>{{ $fifthReply->comment }}</p>
                                                                                                                                 <!-- Level 5 actions -->
                                                                                                                                 <div class="d-flex align-items-center justify-content-end">
-                                                                                                                                <a href="javascript:void(0);" 
+                                                                                                                                    <a href="javascript:void(0);" 
+                                                                                                                                        class="text-primary me-3 replyPersonal" 
+                                                                                                                                        data-forum-id="{{ $fifthReply->forum_post_id }}" 
+                                                                                                                                        data-comment-id="{{ $fifthReply->forum_post_comment_id }}">
+                                                                                                                                            Reply
+                                                                                                                                    </a>
+                                                                                                                                    <a href="javascript:void(0);" 
                                                                                                                                         class="text-primary me-3 like-btn" 
                                                                                                                                         data-comment-id="{{ $fifthReply->forum_post_comment_id }}">
                                                                                                                                         <i class="fa fa-thumbs-up"></i> Like <span class="like-count">{{ $fifthReply->number_like }}</span>
@@ -315,7 +334,9 @@
                                                                                                                                             <i class="fa fa-ellipsis-h"></i>
                                                                                                                                         </button>
                                                                                                                                         <ul class="dropdown-menu dropdown-menu-end">
-                                                                                                                                            <li><a class="dropdown-item" href="#"><i class="fa fa-pencil-alt"></i> Edit</a></li>
+                                                                                                                                            @if($discussion->created_by == Auth::id() || permissionCheck(['discussion_edit','All Permission']))
+                                                                                                                                                <li><a class="dropdown-item btn btn-primary waves-effect waves-light form-open" href="javascript:void(0);" data-action="{{route('discussion_forum.editComment', $fifthReply->forum_post_comment_id)}}" data-title="Edit Comment"><i class="fa fa-pencil"></i> Edit</a></li>
+                                                                                                                                            @endif                                                                                                                                          
                                                                                                                                             <li>
                                                                                                                                                 <form class="form-delete" action="{{ route('discussion_forum.deleteComment') }}" method="POST" data-title="{{ $fifthReply->comment }}">
                                                                                                                                                     @csrf
@@ -325,33 +346,35 @@
                                                                                                                                             </li>                                                                                                                                        </ul>
                                                                                                                                     </div>
                                                                                                                                 </div>
+                                                                                                                                <div class="personal-reply-box"></div>
+
                                                                                                                             </div>
                                                                                                                         </div>
                                                                                                                     </div>
                                                                                                                 @endif
                                                                                                             @endforeach
-                                                                                                            <div class="personal-reply-box"></div>
+                                                                                                            <!-- <div class="personal-reply-box"></div> -->
                                                                                                         </div> <!-- End of fifthLevelAccordion -->
                                                                                                     </div>
                                                                                                 </div>
                                                                                             </div>
                                                                                         @endif
                                                                                     @endforeach
-                                                                                    <div class="personal-reply-box"></div>
+                                                                                    <!-- <div class="personal-reply-box"></div> -->
                                                                                 </div> <!-- End of fourthLevelAccordion -->
                                                                             </div>
                                                                         </div>
                                                                     </div>
                                                                 @endif
                                                             @endforeach
-                                                            <div class="personal-reply-box"></div>
+                                                            <!-- <div class="personal-reply-box"></div> -->
                                                         </div> <!-- End of subNestedAccordion -->
                                                     </div>
                                                 </div>
                                             </div>
                                         @endif
                                     @endforeach
-                                    <div class="personal-reply-box"></div>
+                                    <!-- <div class="personal-reply-box"></div> -->
                                 </div> <!-- End of nestedAccordion -->
                             </div>
                         </div>

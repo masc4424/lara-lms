@@ -180,6 +180,36 @@ class DiscussionController extends Controller
         return \Response::json(['html'=>$formHtml, 'action'=>route('discussion_forum.edit',$id)]);
     }
 
+    public function editComment(Request $request, $id)
+    {
+        $this->data['comment'] = ForumPostComment::where('client_id', Auth::user()->client_id)
+            ->findOrFail($id);
+
+        if ($request->isMethod('post')) {
+            $request->validate([
+                'comment' => 'required',
+            ]);
+
+            try {
+                $this->data['comment']->update([
+                    'comment' => $request->comment,
+                  
+                ]);
+
+                return redirect()
+                    ->route('discussion_forum.post_comment', ['id' => $this->data['comment']->forum_post_id])
+                    ->with('success', 'Comment updated successfully!');
+            } catch (\Exception $e) {
+                return redirect()
+                    ->back()
+                    ->withInput()
+                    ->with('error', 'Error updating discussion: ' . $e->getMessage());
+            }
+        }
+
+        $formHtml = view(theme_admin.'.discussion_forum.editComment', $this->data)->render();
+        return \Response::json(['html'=>$formHtml, 'action'=>route('discussion_forum.editComment',$id)]);
+    }
     // public function showPostForm($id)
     // {
     //     $this->data['discussion'] = ForumPost::findOrFail($id);

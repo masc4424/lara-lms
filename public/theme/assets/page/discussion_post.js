@@ -1,44 +1,87 @@
 $('#replyButton, .replyPersonal').click(function () {
-  let personalReplyBox;
-  const forumPostId = $(this).data('forum-id');
-  const parentCommentId = $(this).data('comment-id') || 0; 
+    let button = $(this);
+    const forumPostId = button.data('forum-id');
+    const parentCommentId = button.data('comment-id') || 0;
 
-  if (!forumPostId) {
-      alert("Forum post ID is missing.");
-      return;
-  }
+    if (!forumPostId) {
+        alert("Forum post ID is missing.");
+        return;
+    }
 
-  if ($(this).hasClass('replyPersonal')) {
+    let personalReplyBox;
+
+    if (button.attr('id') === 'replyButton') {
+        personalReplyBox = $('.container-reply .personal-reply-box').last();
+    } 
+    else {
+        personalReplyBox = button.closest('.accordion-body').find('.personal-reply-box').first();
+    }
+
+    if (personalReplyBox.children().length > 0) {
+        personalReplyBox.toggle();
+    } else {
+        $.ajax({
+            url: replyRoute + '?forum_post_id=' + forumPostId + '&parent_forum_post_comment=' + parentCommentId, 
+            type: "GET",
+            dataType: "json",
+            success: function (response) {
+                if (response.html) {
+                    personalReplyBox.html(response.html).show();
+                    $('#parentCommentId').val(parentCommentId);
+                }
+            },
+            error: function () {
+                alert("Something went wrong. Please try again.");
+            }
+        });
+    }
+});
+
+
+
+
+
+// $('#replyButton, .replyPersonal').click(function () {
+//   let personalReplyBox;
+//   const forumPostId = $(this).data('forum-id');
+//   const parentCommentId = $(this).data('comment-id') || 0; 
+
+//   if (!forumPostId) {
+//       alert("Forum post ID is missing.");
+//       return;
+//   }
+
+//   if ($(this).hasClass('replyPersonal')) {
      
-      let card = $(this).closest('.card');
-      personalReplyBox = card.find('.personal-reply-box');
-  } else {
+//       let card = $(this).closest('.card');
+//       personalReplyBox = card.find('.personal-reply-box');
+//   } else {
      
-      personalReplyBox = $('.container-reply .personal-reply-box').last();
-  }
+//       personalReplyBox = $('.container-reply .personal-reply-box').last();
+//   }
 
   
-  if (personalReplyBox.children().length > 0) {
-      personalReplyBox.toggle();
-  } else {
-      $.ajax({
-          url: replyRoute + '?forum_post_id=' + forumPostId + '&parent_forum_post_comment=' + parentCommentId, 
-          type: "GET",
-          dataType: "json",
-          success: function (response) {
-              console.log(response);
-              if (response.html) {
-                  personalReplyBox.html(response.html).show();
+//   if (personalReplyBox.children().length > 0) {
+//       personalReplyBox.toggle();
+//   } else {
+//       $.ajax({
+//           url: replyRoute + '?forum_post_id=' + forumPostId + '&parent_forum_post_comment=' + parentCommentId, 
+//           type: "GET",
+//           dataType: "json",
+//           success: function (response) {
+//               console.log(response);
+//               if (response.html) {
+//                   personalReplyBox.html(response.html).show();
                   
-                  $('#parentCommentId').val(parentCommentId);
-              }
-          },
-          error: function () {
-              alert("Something went wrong. Please try again.");
-          }
-      });
-  }
-});
+//                   $('#parentCommentId').val(parentCommentId);
+//               }
+//           },
+//           error: function () {
+//               alert("Something went wrong. Please try again.");
+//           }
+//       });
+//   }
+// });
 
 
 $('#commentForm').submit(function () {
@@ -122,5 +165,45 @@ $(document).on('submit', '.form-delete', function(event) {
       }
     });
   });
+
+   // Get Form
+$(document).on('click', '.form-open', function() {
+    var title = $(this).data('title'),
+        ajaxFormUrl = $(this).data('action');
+    $.ajax({
+      headers: {
+      'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+      },
+      type:"get",
+      url: ajaxFormUrl,
+      dataType : "json",
+      beforeSend:function(){ 
+        $('.modal[data-id="commonModal"] .modal-title').html(title);
+        $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled',true);
+        $('.modal[data-id="commonModal"] .modal-body').html(modal_ajax_loader);
+        $('.modal[data-id="commonModal"]').modal('show');
+      },
+      success:function(data){
+        if(data.error) {
+          toastr.error(data.error);
+          $('.modal[data-id="commonModal"]').modal('hide');
+        } else {
+          $('.modal[data-id="commonModal"] form').attr('action',data.action)
+          $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled',false);
+          $('.modal[data-id="commonModal"] .modal-body').html(data.html);
+          $('.modal[data-id="commonModal"]').modal('show');
+          loadModalSelect2();
+          loadDatePicker();
+          initCkeditor('discussioneditdtl');
+        }
+  
+      },
+      error: function(XMLHttpRequest, textStatus, errorThrown) {
+        toastr.error("Something went wrong! Please try again");
+      }
+      
+    });  
+     
+  })
   
 

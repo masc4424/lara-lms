@@ -111,7 +111,7 @@
 
                     <ul class="discussion-list list-unstyled mt-3">
                         @foreach($discussions as $discussion)
-                            <li class="discussion-item p-3  rounded mb-3">
+                            <li class="discussion-item p-3 rounded mb-3">
                                 <div class="d-flex justify-content-between">
                                     <div class="d-flex align-items-center">
                                         <div class="avatar mb-5 me-2">
@@ -121,8 +121,11 @@
                                             <a href="{{ route('discussion_forum.post_comment', ['id' => $discussion->forum_post_id]) }}" class="text-primary fw-bold">
                                                 {{ $discussion->name }}
                                             </a>
-                                            <p class="mb-1 text-muted">{!! $discussion->description !!}</p>
-                                            <p class="small text-muted">Started by {{ $discussion->created_by_name ?? 'Unknown' }} {{ $discussion->created_at->diffForHumans() }}</p>
+                                            <div class="discussion-content{{ !str_contains($discussion->description, '<img') ? ' mb-0' : '' }}">
+                                                {!! preg_replace('/<img(.*?)>/', '<img class="img-fluid w-100 rounded d-block mx-auto mt-2" $1>', $discussion->description) !!}
+                                            </div>
+
+                                            <p class="small text-muted{{ !str_contains($discussion->description, '<img') ? ' mt-1' : '' }}">Started by {{ $discussion->created_by_name ?? 'Unknown' }} {{ $discussion->created_at->diffForHumans() }}</p>
                                         </div>
                                     </div>
 
@@ -157,6 +160,8 @@
                                                     </form>
                                                 </li>
                                             @endif
+                                        </ul>
+                                    </span>
                                     </div>
                                 </div>
                             </li>

@@ -5,6 +5,8 @@ $language = Session::get('changed_language'); //or 'english' //set the system la
 $rtl = array('ar','he','ur', 'arc', 'az', 'dv', 'ku', 'fa'); //make a list of rtl languages
 $met = App\Setting::first();
 $client_info = App\ClientModel::getPerInfo();
+
+use Carbon\Carbon;
 @endphp
 
 <html lang="en" class="light-style layout-navbar-fixed layout-menu-fixed" @if (in_array($language,$rtl)) dir="rtl" @endif data-theme="theme" data-assets-path='{{asset(theme)}}' data-template="vertical-menu-template-no-customizer">
