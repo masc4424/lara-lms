@@ -304,7 +304,7 @@ class AssignmentExamController extends Controller
                     JOIN adm_tran_examination_question AS eq
                     ON
                         eq.examination_id = rd.examination_id AND eq.question_id = rd.question_id
-                    JOIN adm_tran_student_examination AS se
+                    JOIN adm_tran_student_examination_final AS se
                     ON
                         se.examination_configuration_details_id = rd.examination_configuration_details_id AND se.assign_exam_student_id = rd.assign_exam_student_id AND se.question_id = rd.question_id
                     JOIN users as u on u.id=rd.student_id    
@@ -359,7 +359,7 @@ class AssignmentExamController extends Controller
                     JOIN adm_tran_examination_question AS eq
                     ON
                         eq.examination_id = rd.examination_id AND eq.question_id = rd.question_id
-                    JOIN adm_tran_student_examination AS se
+                    JOIN adm_tran_student_examination_final AS se
                     ON
                         se.examination_configuration_details_id = rd.examination_configuration_details_id AND se.assign_exam_student_id = rd.assign_exam_student_id AND se.question_id = rd.question_id
                     JOIN users as u on u.id=rd.student_id    
@@ -435,7 +435,7 @@ class AssignmentExamController extends Controller
             }
             $this->data['chartData'] = json_encode($chartData);
 
-            $questions = DB::table('adm_tran_student_examination as ase')
+            $questions = DB::table('adm_tran_student_examination_final as ase')
             ->join('adm_tran_examination_question as eq', 'ase.examination_configuration_details_id', '=', 'eq.examination_configuration_details_id')
             ->join('adm_tran_question as q', 'eq.question_id', '=', 'q.question_id')
             ->leftJoin('adm_tran_result_details as rd', function ($join) use ($assign_exam_student_id) {
