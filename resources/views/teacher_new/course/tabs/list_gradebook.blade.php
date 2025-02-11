@@ -167,3 +167,7 @@
     </div>
 </div>
 @endif
+<script>
+  var columns = {!! json_encode($header_indexes) !!};
+  var title = '';
+</script>

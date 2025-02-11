@@ -160,4 +160,6 @@ $(function () {
   var tableId = '#studentTable';
   loadStaticDT(tableId,config);
 
+
+
 });

@@ -1,4 +1,3 @@
-
 <div class="row g-2 mb-2">
     <div class="col-12">
 
@@ -50,6 +49,7 @@
             <div>
                 <label class="switch switch-primary switch-sm me-0 mt-2"></label>                
             </div>
+           {{-- 
             <div>
               @if(permissionCheck(['gradebook_export','All Permission']))             
                 <div class="btn-group">
@@ -73,7 +73,8 @@
                   </ul>
                 </div>
               @endif
-            </div>
+            </div> --}}
+
         </div>
 
         
@@ -227,3 +228,6 @@
         </div>
     </div>
 </div>
+
+
+
