@@ -14,15 +14,63 @@ use DataTables;
 
 class MarksheetController extends Controller
 {
-    public function index(Request $request){
+    public function index(Request $request)
+		{
+			if($request->ajax())
+				{
+					try
+						{
+							$data = User::get();
+							return DataTables::of($data)
+									->addIndexColumn()
+									->addColumn('student_name', function($row) {
+										$btn = '';
+										$btn .= '<div class="d-flex justify-content-start align-items-center customer-name">
+														<div class="avatar-wrapper">
+															<div class="avatar me-2">
+																<img src="../../images/default/default_cover_image.png" alt="Avatar" class="rounded-circle">
+															</div>
+														</div>
+														<div class="d-flex flex-column">
+																<span class="fw-medium">Kabir Sahani</span>
+															<small class="text-muted text-nowrap">KHD7S6</small></div>
+													</div>';
+										return $btn;
+									})
+									->addColumn('semester', function($row) {
+										$btn = '';
+										$btn .= '<div>Semester I</div>';
+										return $btn;
+									})
+									->addColumn('marksheet', function($row) {
+										$btn = '';
+										$btn .= '<a href="'.route('teacher.grading-certificate.marksheet.student_marksheet_profile').'" class="btn btn-label-secondary waves-effect" data-action="" data-title="View">
+				                  		<i class="ti ti-eye me-1"></i>View
+				                		</a>
 
-    	$parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
-	    $this->data['title'] = __('adminstaticword.ApplicationCourseForStudent');
-	    $this->data['terms'] = Terms::getClientTerms();
-	    $program_id = ProgramModel::getClientProgram();
-	    $this->data['program_id'] = $program_id;
-	    $this->data['university_programs'] = UniversityProgramModel::getClientProgram($parentChildAccount);
-        return view(view_teacher.'.marksheet.index', $this->data);
+													<a href="javascript:void(0);" class="btn btn-label-secondary waves-effect" data-action="" data-title="Print">
+														<i class="ti ti-printer me-1"></i>Print
+													</a>';
+										return $btn;
+									})
+									->rawColumns(['marksheet','student_name','semester'])
+									->make(true);
+						}
+					catch(Exception $e)
+					{
+						return null;
+					} 
+				}
+			else
+			{
+				$parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+				$this->data['title'] = __('adminstaticword.ApplicationCourseForStudent');
+				$this->data['terms'] = Terms::getClientTerms();
+				$program_id = ProgramModel::getClientProgram();
+				$this->data['program_id'] = $program_id;
+				$this->data['university_programs'] = UniversityProgramModel::getClientProgram($parentChildAccount);
+				return view(view_teacher.'.marksheet.index', $this->data);
+			}
     }
     public function new_marksheet(Request $request){
     	$parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
@@ -135,21 +183,20 @@ class MarksheetController extends Controller
 		    {
 		      return null;
 		    } 
-		}
-		else
-		{
-	    	$parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
-		    $this->data['title'] = __('adminstaticword.ApplicationCourseForStudent');
-		    $this->data['terms'] = Terms::getClientTerms();
-		    $program_id = ProgramModel::getClientProgram();
-		    $this->data['program_id'] = $program_id;
-		    $this->data['university_programs'] = UniversityProgramModel::getClientProgram($parentChildAccount);
-	        return view(view_teacher.'.marksheet.student_marksheet_profile', $this->data);
-	    }	    
+			}
+			else
+			{
+				$parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+				$this->data['title'] = __('adminstaticword.ApplicationCourseForStudent');
+				$this->data['terms'] = Terms::getClientTerms();
+				$program_id = ProgramModel::getClientProgram();
+				$this->data['program_id'] = $program_id;
+				$this->data['university_programs'] = UniversityProgramModel::getClientProgram($parentChildAccount);
+				return view(view_teacher.'.marksheet.student_marksheet_profile', $this->data);
+			}	    
     }
-    public function grade_details(Request $request,$id){
-	    	$this->data['xyz'] = '';
-	    	$formHtml = view(view_teacher.'.marksheet.grade_details', $this->data)->render();
-      		return \Response::json(['html'=>$formHtml]);
-	}
+    public function grade_details(Request $request){
+			$formHtml = view(view_teacher.'.marksheet.grade_details')->render();
+			return \Response::json(['html'=>$formHtml]);
+		}
 }

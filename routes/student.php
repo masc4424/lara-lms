@@ -133,7 +133,9 @@ Route::middleware(['is_active', 'auth'])->group(function () {
   // ============== Marksheet =================
   Route::prefix('marksheet')->group(function () {
     Route::get('/','MarksheetController@index')->name('student.marksheet');
-    Route::get('/view/{id}','MarksheetController@view')->name('student.marksheet.view');
+    Route::get('/view','MarksheetController@view')->name('student.marksheet.view');
+    Route::get('/grade_details', 'MarksheetController@grade_details')->name('student.grading-certificate.marksheet.grade_details');
+
   });
 });
 

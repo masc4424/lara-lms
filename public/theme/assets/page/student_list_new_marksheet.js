@@ -11,7 +11,7 @@ $(function () {
         searchPlaceholder: "Search "+page.toLowerCase()+" here",
       },
       columns: [
-        {data: 'student_name', name: 'student_name', width: '10%'},
+        {data: 'student_name', name: 'student_name', width: '30%'},
         {data: 'semester', name: 'semester', width: '30%'},
         {data: 'marksheet', name: 'marksheet', width: '20%', orderable: false, searchable: false, className: "text-center"}
       ],

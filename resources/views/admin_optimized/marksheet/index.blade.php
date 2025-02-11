@@ -1,6 +1,17 @@
-@extends(view_admin.'/layouts.master')
+@extends(theme_admin.'/layouts.master')
 @section('title', 'Marksheet')
 @section('body')
+
+@section('stylesheets')
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-bs5/datatables.bootstrap5.min.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-responsive-bs5/responsive.bootstrap5.min.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-select-bs5/select.bootstrap5.min.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-checkboxes-jquery/datatables.checkboxes.min.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/select2/select2.min.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/sweetalert2/sweetalert2.min.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/flatpickr/flatpickr.min.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/toastr/toastr.min.css")}}' />
+@endsection
 
 @if(Session::has('success'))
 <div class="alert alert-success alert-dismissible d-flex align-items-baseline" role="alert">
@@ -23,10 +34,9 @@
 <div class="row">
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4">
-      <h5 class="card-header">Marksheets</h5>
+      <h4 class="card-header">Marksheet</h4>
       <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-2">
-                  <a href="{{route('grading-certificate.marksheet.new_marksheet')}}" class="btn btn-primary waves-effect waves-light"> <i class="ti ti-plus me-1"></i>Generate</a>
-                
+        <a href="{{route('grading-certificate.marksheet.new_marksheet')}}" class="btn btn-primary waves-effect waves-light"> <i class="ti ti-plus me-1"></i>Generate</a>          
       </div>
     </div>
   </div>
@@ -46,76 +56,68 @@
 <div class="row">
   <div class="col-md-12">
     <div class="col-md mt-0 mb-2 mb-md-2">
-        <div id="accordion1" class="accordion-collapse collapse   show " data-bs-parent="#accordionExample">
-          <div class="accordion-body">
-            <div class="accordion">
+      <div id="accordion1" class="accordion-collapse collapse   show " data-bs-parent="#accordionExample">
+        <div class="accordion-body">
+          <div class="accordion">
 
-              {{-- ///  Demo Section 1  //// !--}}
-                <div class="accordion-item border card">
-                  <a href="" class="text-black">
-                    <div class="accordion-header d-flex justify-content-md-between py-2 me-3 mt-1">
-                      <div>
-                        <span class="ms-3">B.Tech in Civil Engineering 2025-2029</span>
-                        <i class="ti ti-circle-filled fs-tiny ms-1 mb-1"></i>
-                        <span class="ms-1">All Semesters</span>
-                      </div>
-                      <div>
-                        <i class="ti ti-chevron-right ms-1 mb-1"></i>
-                      </div>
+            {{-- ///  Demo Section 1  //// !--}}
+              <div class="accordion-item border card">
+                <a href="{{ route('grading-certificate.marksheet.student_list_for_marksheet') }}" class="text-black">
+                  <div class="accordion-header d-flex justify-content-md-between py-2 me-3 mt-1">
+                    <div>
+                      <span class="ms-3">B.Tech in Civil Engineering 2025-2029</span>
+                      &bull;
+                      <span class="ms-1">All Semesters</span>
                     </div>
-                  </a>
-                </div>
-
-              {{-- ///  Demo Section 2  //// !--}}
-                <div class="accordion-item border card">
-                  <a href="" class="text-black">
-                    <div class="accordion-header d-flex justify-content-md-between py-2 me-3 mt-1">
-                      <div>
-                        <span class="ms-3">B.Tech in Mechanical Engineering 2025-2029</span>
-                        <i class="ti ti-circle-filled fs-tiny ms-1 mb-1"></i>
-                        <span class="ms-1">All Semesters</span>
-                      </div>
-                      <div>
-                        <i class="ti ti-chevron-right ms-1 mb-1"></i>
-                      </div>
+                    <div>
+                      <i class="ti ti-chevron-right ms-1 mb-1"></i>
                     </div>
-                  </a>
-                </div>
+                  </div>
+                </a>
+              </div>
 
-              {{-- ///  Demo Section 3  //// !--}}
-                <div class="accordion-item border card">
-                  <a href="" class="text-black">
-                    <div class="accordion-header d-flex justify-content-md-between py-2 me-3 mt-1">
-                      <div>
-                        <span class="ms-3">MBA in Finance 2025-2026</span>
-                        <i class="ti ti-circle-filled fs-tiny ms-1 mb-1"></i>
-                        <span class="ms-1">All Semesters</span>
-                      </div>
-                      <div>
-                        <i class="ti ti-chevron-right ms-1 mb-1"></i>
-                      </div>
+            {{-- ///  Demo Section 2  //// !--}}
+              <div class="accordion-item border card">
+                <a href="" class="text-black">
+                  <div class="accordion-header d-flex justify-content-md-between py-2 me-3 mt-1">
+                    <div>
+                      <span class="ms-3">B.Tech in Mechanical Engineering 2025-2029</span>
+                      &bull;
+                      <span class="ms-1">All Semesters</span>
                     </div>
-                  </a>
-                </div>
+                    <div>
+                      <i class="ti ti-chevron-right ms-1 mb-1"></i>
+                    </div>
+                  </div>
+                </a>
+              </div>
+
+            {{-- ///  Demo Section 3  //// !--}}
+              <div class="accordion-item border card">
+                <a href="" class="text-black">
+                  <div class="accordion-header d-flex justify-content-md-between py-2 me-3 mt-1">
+                    <div>
+                      <span class="ms-3">MBA in Finance 2025-2026</span>
+                      &bull;
+                      <span class="ms-1">All Semesters</span>
+                    </div>
+                    <div>
+                      <i class="ti ti-chevron-right ms-1 mb-1"></i>
+                    </div>
+                  </div>
+                </a>
+              </div>
 
 
 
-            </div>
           </div>
         </div>
+      </div>
     </div>
   </div>       
 </div>
 
 {{-- ///  Else part  //// !--}}
-
-<div class="row">
-  <div class="col-12">
-    <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
-      <h5 class="card-header">Marksheet</h5>
-    </div>
-  </div>
-</div>
 <div class="card mt-2 text-center">
   <div class="card-body py-5">
     <div class="text-center">
@@ -130,10 +132,13 @@
 
 
 @endsection
+@section('scriptsLib')
+  <script src='{{asset(theme."assets/vendor/libs/select2/select2.min.js")}}'></script>
+  <script src='{{asset(theme."assets/vendor/libs/datatables-bs5/datatables-bootstrap5.min.js")}}'></script>
+  <script src='{{asset(theme."assets/vendor/libs/sweetalert2/sweetalert2.min.js")}}'></script>
+  <script src='{{asset(theme."assets/vendor/libs/flatpickr/flatpickr.min.js")}}'></script>
+  <script src='{{asset(theme."assets/vendor/libs/toastr/toastr.min.js")}}'></script>
+@endsection
 @section('scripts')
-<script>
-  var columns = [0,1];
-  var title = '';
-</script>
-<script src='{{asset(theme."assets/page/report_course_students.js?v=".time())}}'></script>
+  <script src='{{asset(theme."assets/page/report_course_students.js?v=".time())}}'></script>
 @endsection

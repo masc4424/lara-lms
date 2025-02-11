@@ -66,6 +66,15 @@
   </li>
   @endif
 
+  @if(permissionCheck(['under_development','All Permission']))
+    <li class="menu-item {{ Nav::isRoute(['teacher.grading-certificate.marksheet.index','teacher.custom-marks.assessment', 'teacher.custom-marks.assesment_student']) }}">
+      <a href="{{route('teacher.grading-certificate.marksheet.index')}}" class="menu-link">
+        <i class="menu-icon tf-icons ti ti-notes"></i>
+        <div data-i18n="Marksheet">Marksheet</div>
+      </a>
+    </li>
+  @endif
+
   <li class="menu-item {{ Nav::hasSegment('assignments', 2, 'active open') }}">
     <a href="{{route('teacher.assignments')}}" class="menu-link">
       <i class="menu-icon tf-icons ti ti-writing" aria-hidden="true"></i>
