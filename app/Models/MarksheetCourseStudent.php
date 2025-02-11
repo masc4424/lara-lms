@@ -16,6 +16,7 @@ class MarksheetCourseStudent extends Model
     'course_id',
     'student_id',
     'actual_get_score',
+    'credit_score',
     'name',
     'data_origin',
     'client_id',

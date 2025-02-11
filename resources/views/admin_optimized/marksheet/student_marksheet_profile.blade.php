@@ -40,9 +40,9 @@
       View Marksheet
     </h4>
     <div class="mx-4 text-black">
-      <span class="fs-tiny">Jan 2024 - July 2025 (Odd Term)</span> &bull;
-      <span class="ms-1 fs-tiny">B.Tech in Civil Engineering 2025-2029</span> &bull;
-      <span class="ms-1 fs-tiny">All Semesters</span>
+      <span class="fs-tiny">{{$term->term_name}}</span> &bull;
+      <span class="ms-1 fs-tiny">{{$university_program->name}}</span> &bull;
+      <span class="ms-1 fs-tiny">{{$program->name}}</span>
     </div>
   </div>
   <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-2">
@@ -128,15 +128,15 @@
   </div>
   <div class="col-xl-8 col-lg-7 col-md-7 order-0 order-md-1 mt-4">
     <div class="card">
-      <div class="card-datatable table-responsive" data-page="{{__('adminstaticword.Marksheet')}}">
+      <div class="card-datatable table-responsive" data-ajax-url="{{route('grading-certificate.marksheet.student_marksheet_profile','3300')}}" data-page="{{__('adminstaticword.Marksheet')}}">
         <table class="datatables-ajax table">
           <thead>
             <tr>
               <th>Course</th>
-              <th>type</th>
-              <th>credit</th>
-              <th>marks</th>
-              <th>grade</th>
+              <th>Type</th>
+              <th>Credit</th>
+              <th>Marks</th>
+              <th>Grade</th>
             </tr>
           </thead>
         </table>

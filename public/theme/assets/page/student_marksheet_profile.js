@@ -1,5 +1,6 @@
 'use strict';
 //Datatable
+loadSelect2();
 $(function () {
   var dt_ajax_table = '.datatables-ajax';
   if ($(dt_ajax_table).length>0) {
