@@ -242,6 +242,10 @@ $(function () {
 
   });
 
+  var config = {};
+  var tableId = '#studentTable';
+  loadStaticDT(tableId,config);
+
 
 
 
