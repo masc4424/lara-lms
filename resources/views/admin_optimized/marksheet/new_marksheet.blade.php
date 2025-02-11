@@ -35,171 +35,80 @@
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4">
       <a href="{{route('grading-certificate.marksheet.index')}}" class="text-black"><h4 class="card-header"><i class="ti ti-arrow-left me-1 text-muted"></i>New Marksheet</h4></a>
-      <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-2">
-                  <a href="#" class="btn btn-secondary waves-effect waves-light">Generate Now</a>
-                
-      </div>
+      <a href="javascript:void(0);" class="btn btn-secondary generate_now" data-action="{{ route('grading-certificate.marksheet.generate_marksheet') }}" data-title="student">Generate Now</a>
     </div>
   </div>
 </div>
 <div class="row">
   <div class="col-md mb-4 mb-md-2">
-    <div class="accordion mt-3" id="accordionExample">
-      <div class="card accordion-item active">
-        <h2 class="accordion-header" id="headingOne">
-          <button
-            type="button"
-            class="accordion-button"
-            data-bs-toggle="collapse"
-            data-bs-target="#accordionOne"
-            aria-expanded="true"
-            aria-controls="accordionOne">
-            Select the following to get the list of students -
-          </button>
-        </h2>
+    <form>
+      <div class="accordion mt-3" id="accordionExample">
+        <div class="card accordion-item">
+          <h2 class="accordion-header" id="headingTwo">
+            <button
+              type="button"
+              class="accordion-button"
+              data-bs-toggle="collapse"
+              data-bs-target="#accordionTwo"
+              aria-expanded="true"
+              aria-controls="accordionTwo">
+              <span id="accordionHeaderText">
+                Select the following to get the list of students -
+              </span>
+            </button>
+          </h2>
 
-        <div
-          id="accordionOne"
-          class="accordion-collapse collapse show"
-          data-bs-parent="#accordionExample">
-          <div class="accordion-body">
-            <div class="row justify-content-center1">
-            <div class="col-md-3 mb-3">
-              <label class="form-label" for="formValidationName">Term  <span class="text-danger">*</span></label>
-              <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-next-id="program_id" data-next-url="{{route('ajax.getProgramListByTerm')}}" data-next-value="{{$program_id}}" data-allow-clear="true" data-placeholder="Select Term" style="width:100%">
-                <option value="">Select Term</option>
-                @foreach($terms as $key=>$value)
-                <option value="{{$value->term_id}}" {{request()->term_id == $value->term_id ? 'selected' : ''}}>{{$value->term_name}}</option>
-                @endforeach
-              </select>
+          <div id="accordionTwo" class="accordion-collapse show" aria-labelledby="headingTwo" data-bs-parent="#accordionExample">
+            <div class="accordion-body">
+              <div class="row justify-content-center">
+                <div class="col-md-4 mb-3">
+                  <label class="form-label" for="formValidationName">Term  <span class="text-danger">*</span></label>
+                  <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="Select a Term" data-next-id="university_program_id" data-next-url="{{route('ajax.getUniversityProgramByTerm')}}">
+                    @foreach($terms as $term)
+                    <option value="{{$term->term_id}}" >{{$term->term_name}} @if($term->is_admission=='y') - Current @endif</option>
+                    @endforeach
+                  </select>
+                </div>
+                <div class="col-md-4 mb-2">
+                  <label for="university_program_id">Program <span class="text-danger">*</span></label>
+                  <select id="university_program_id" name="university_program_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="Select Program" data-next-id="program_id" data-next-url="{{route('ajax.getSemesterTypeSemListByProgram')}}">
+                    <option value="">{{__('adminstaticword.Select')}} {{__('adminstaticword.Programs')}}</option>
+                  </select>
+                </div>
+                <div class="col-md-4 mb-3">
+                  <label class="form-label" for="formValidationName">Semesters  <span class="text-danger">*</span></label>
+                  <select id="program_id" name="program_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="Select Semester">
+                    <option value="">Select Semester</option>
+                  </select>
+                </div>
+              </div>
+              <div class="justify-content-center mt-3 text-center">
+                <a href="" class="btn btn-label-primary waves-effect">Reset</a>
+                <button id="get_students" class="btn btn-primary waves-effect waves-light text-white m-1">Get Students</button>
+              </div>
             </div>
-            <div class="col-md-3 mb-3">
-              <label class="form-label" for="formValidationName">Program  <span class="text-danger">*</span></label>
-              <select id="university_program_id" name="university_program_id" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.Select')}} {{__('adminstaticword.Programs')}}">
-                <option value="">{{__('adminstaticword.Select')}} {{__('adminstaticword.Programs')}}</option>
-                @foreach($university_programs as $program)
-                <option value="{{$program->university_program_id}}">{{$program->name}}</option>
-                @endforeach
-              </select>
-            </div>
-            <div class="col-md-3 mb-3">
-              <label class="form-label" for="formValidationName">Semesters  <span class="text-danger">*</span></label>
-              <select id="program_id" name="program_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="Select Semester" style="width:100%">
-                <option value="">Select Semester</option>
-              </select>
-            </div>
-
-            {{-- 
-            <div class="col-md-3 mb-3">
-              <select id="course_type" name="course_type" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.All')}} {{__('adminstaticword.Course')}} {{__('adminstaticword.Type')}}">
-                <option value="">{{__('adminstaticword.All')}} {{__('adminstaticword.Course')}} {{__('adminstaticword.Type')}}</option>
-                <option value="n">{{__('adminstaticword.Major')}}</option>
-                <option value="y">{{__('adminstaticword.Elective')}}</option>
-              </select>
-            </div>
-            --}}
-
-          </div>
-          <div class="justify-content-center mt-3 text-center">
-            <a href="" class="btn btn-label-primary waves-effect">
-              Reset
-            </a>
-            <button type="button" name="search" id="search" class="btn btn-primary waves-effect waves-light m-1">Get Students</button>
-          </div>
           </div>
         </div>
       </div>
-    </div>
+    </form>
   </div>       
 </div>
-
-{{-- ///  Else part  //// !--}}
-
-<div class="row">
-  <div class="col-md mb-4 mb-md-2">
-    <div class="card">
-      <div class="card-datatable table-responsive" data-ajax-url="" data-page="{{__('adminstaticword.Marksheet')}}">
-        <table class="datatables-ajax table">
-          <thead>
-            <tr>
-              <th>{{ __('adminstaticword.student') }} {{ __('adminstaticword.name') }}</th>
-              <th>{{ __('adminstaticword.Semester') }}</th>
-              <th>{{ __('adminstaticword.Marksheet') }}</th>
-            </tr>
-          </thead>
-      {{--    <body>
-            <tr>
-              <td>
-                <div class="d-flex justify-content-start align-items-center customer-name">
-                  <div class="avatar-wrapper">
-                    <div class="avatar me-2">
-                      <img src="../../images/default/default_cover_image.png" alt="Avatar" class="rounded-circle">
-                    </div>
-                  </div>
-                  <div class="d-flex flex-column">
-                      <span class="fw-medium">Kabir Sahani</span>
-                    <small class="text-muted text-nowrap">KHD7S6</small></div>
-                </div>
-              </td>
-              <td>Semester I</td>
-              <td>
-                <a href="javascript:void(0);" class="btn btn-label-secondary waves-effect" data-action="" data-title="View">
-                  <i class="ti ti-eye me-1"></i>View
-                </a>
-
-                <a href="javascript:void(0);" class="btn btn-label-secondary waves-effect" data-action="" data-title="Print">
-                  <i class="ti ti-printer me-1"></i>Print
-                </a>
-              </td>
-            </tr>
-            <tr>
-              <td>
-                <div class="d-flex justify-content-start align-items-center customer-name">
-                  <div class="avatar-wrapper">
-                    <div class="avatar me-2">
-                      <img src="../../images/default/default_cover_image.png" alt="Avatar" class="rounded-circle">
-                    </div>
-                  </div>
-                  <div class="d-flex flex-column">
-                      <span class="fw-medium">Kabir Sahani</span>
-                    <small class="text-muted text-nowrap">KHD7S6</small></div></div>
-              </td>
-              <td>Semester I</td>
-              <td>
-                <a href="javascript:void(0);" class="btn btn-label-secondary waves-effect" data-action="" data-title="View">
-                  <i class="ti ti-eye me-1"></i>View
-                </a>
-
-                <a href="javascript:void(0);" class="btn btn-label-secondary waves-effect" data-action="" data-title="Print">
-                  <i class="ti ti-printer me-1"></i>Print
-                </a>
-              </td>
-            </tr>
-            <tr>
-              <td>
-                <div class="d-flex justify-content-start align-items-center customer-name">
-                  <div class="avatar-wrapper">
-                    <div class="avatar me-2">
-                      <img src="../../images/default/default_cover_image.png" alt="Avatar" class="rounded-circle">
-                    </div>
-                  </div>
-                  <div class="d-flex flex-column">
-                      <span class="fw-medium">Kabir Sahani</span>
-                    <small class="text-muted text-nowrap">KHD7S6</small></div></div>
-              </td>
-              <td>Semester I</td>
-              <td>
-                <a href="javascript:void(0);" class="btn btn-label-secondary waves-effect" data-action="" data-title="View">
-                  <i class="ti ti-eye me-1"></i>View
-                </a>
-
-                <a href="javascript:void(0);" class="btn btn-label-secondary waves-effect" data-action="" data-title="Print">
-                  <i class="ti ti-printer me-1"></i>Print
-                </a>
-              </td>
-            </tr>
-          </body>!--}}
-        </table>
+<div class="list mt-0 d-none">
+  <div class="row">
+    <div class="col-md mb-4 mb-md-2">
+      <div class="card">
+        <div class="card-datatable table-responsive" data-ajax-url="{{route('grading-certificate.marksheet.new_marksheet')}}" data-page="{{__('adminstaticword.Students')}}">
+          <table class="datatables-ajax table">
+            <thead>
+              <tr>
+                <th></th>
+                <th>{{ __('adminstaticword.student') }} {{ __('adminstaticword.name') }}</th>
+                <th>{{ __('adminstaticword.Semester') }}</th>
+                <th>{{ __('adminstaticword.Marksheet') }}</th>
+              </tr>
+            </thead>
+          </table>
+        </div>
       </div>
     </div>
   </div>

@@ -1,5 +1,5 @@
 'use strict';
-
+loadSelect2();
 $(function () {
   var dt_ajax_table = '.datatables-ajax';
   if ($(dt_ajax_table).length>0) {
@@ -11,187 +11,243 @@ $(function () {
         searchPlaceholder: "Search "+page.toLowerCase()+" here",
       },
       columns: [
-        {data: 'student_name', name: 'student_name', width: '30%'},
+        {data: 'program_student_id', width: '5%'},
+        {data: 'full_name', name: 'full_name', width: '25%'},
         {data: 'semester', name: 'semester', width: '30%'},
-        {data: 'marksheet', name: 'marksheet', width: '20%', orderable: false, searchable: false, className: "text-center"}
+        {data: 'action', name: 'action', width: '20%', orderable: false, searchable: false, className: "text-center"}
       ],
-      columnDefs: [        
-        { 
-          targets: 1, 
-          orderable:  false
-        }
+      columnDefs: [
+        {
+          targets: 0,
+          searchable: false,
+          orderable: false,
+          render: function (data, type, full, meta) {
+            return '<input type="checkbox" class="dt-checkboxes form-check-input" name="user_id[]" data-tab="#navs-justified-profile" value="'+data+'">';
+          },
+          checkboxes: {
+            selectRow: false,
+            selectAllRender: '<input type="checkbox" class="form-check-input" data-tab="#navs-justified-profile">'
+          }
+        },
       ],
       order: [],
       select: {
         style: 'multi',
         selector: 'td:first-child .dt-checkboxes'
+      },
+      drawCallback: function() {
+        updateGenerateButtonState();
       }
     };
-    loadDT(dt_ajax_table, config);
-  }
+    
+    var table = loadDT(dt_ajax_table, config);
+    
+    function updateGenerateButtonState() {
+      const generateButton = $('a.waves-effect.waves-light');
+      const checkedBoxes = $('.datatables-ajax .dt-checkboxes:checked').length;
+      
+      if (checkedBoxes > 0) {
+        generateButton.removeClass('btn-secondary').addClass('btn-success');
+      } else {
+        generateButton.removeClass('btn-success').addClass('btn-secondary');
+      }
+    }
 
+    $(document).on('change', '.dt-checkboxes, thead .form-check-input', function() {
+      setTimeout(updateGenerateButtonState, 0);
+    });
+  }
 
   $(document).on('click', '#search', function() {
     config.data = {
       term_name: $('#term_name').val(),
-    
-      datatable:true
+      datatable: true
     };
     loadDT(dt_ajax_table, config);
   });
-  
-  var dt_basic_table = $('.datatables-basic'),
-    dt_basic;
+});
 
-  // DataTable with buttons
-  // --------------------------------------------------------------------
+if($('#university_program_id').val()) {
+  $('#university_program_id').change()
+} else if($('#term_id').val()) {
+  $('#term_id').change()
+}
 
-  if (dt_basic_table.length) {
-    dt_basic = dt_basic_table.DataTable({
-      order: [[1, 'desc']],
-      dom: '<"card-header flex-column flex-md-row"<"head-label text-center"><"dt-action-buttons text-end pt-3 pt-md-0"B>><"row"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6 d-flex justify-content-center justify-content-md-end"f>>t<"row"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
-      displayLength: 10,
-      lengthMenu: [10, 25, 50, 75, 100, 200],
-      searching:false,
-      bLengthChange:false,
-      buttons: [
-        {
-          extend: 'collection',
-          className: 'btn btn-label-primary dropdown-toggle',
-          text: '<i class="ti ti-file-export me-sm-1"></i> <span class="d-none d-sm-inline-block">Export</span>',
-          buttons: [
-            {
-              extend: 'csv',
-              text: '<i class="ti ti-file-text me-1" ></i>Csv',
-              className: 'dropdown-item',
-              exportOptions: {
-                columns: columns,
-                // prevent avatar to be display
-                format: {
-                  body: function (inner, coldex, rowdex) {
-                    if (inner.length <= 0) return inner;
-                    var el = $.parseHTML(inner);
-                    var result = '';
-                    $.each(el, function (index, item) {
-                      if (item.classList !== undefined && item.classList.contains('user-name')) {
-                        result = result + item.lastChild.firstChild.textContent;
-                      } else if (item.innerText === undefined) {
-                        result = result + item.textContent;
-                      } else result = result + item.innerText;
-                    });
-                    return result;
-                  }
-                }
-              }
-            },
-            {
-              extend: 'excel',
-              text: '<i class="ti ti-file-spreadsheet me-1"></i>Excel',
-              className: 'dropdown-item',
-              exportOptions: {
-                columns: columns,
-                // prevent avatar to be display
-                format: {
-                  body: function (inner, coldex, rowdex) {
-                    if (inner.length <= 0) return inner;
-                    var el = $.parseHTML(inner);
-                    var result = '';
-                    $.each(el, function (index, item) {
-                      if (item.classList !== undefined && item.classList.contains('user-name')) {
-                        result = result + item.lastChild.firstChild.textContent;
-                      } else if (item.innerText === undefined) {
-                        result = result + item.textContent;
-                      } else result = result + item.innerText;
-                    });
-                    return result;
-                  }
-                }
-              }
-            },
-            {
-              extend: 'pdf',
-              text: '<i class="ti ti-file-description me-1"></i>Pdf',
-              className: 'dropdown-item',
-              exportOptions: {
-                columns: columns,
-                // prevent avatar to be display
-                format: {
-                  body: function (inner, coldex, rowdex) {
-                    if (inner.length <= 0) return inner;
-                    var el = $.parseHTML(inner);
-                    var result = '';
-                    $.each(el, function (index, item) {
-                      if (item.classList !== undefined && item.classList.contains('user-name')) {
-                        result = result + item.lastChild.firstChild.textContent;
-                      } else if (item.innerText === undefined) {
-                        result = result + item.textContent;
-                      } else result = result + item.innerText;
-                    });
-                    return result;
-                  }
-                }
-              }
-            },
-          ]
-        },
-      ],
-    });
-    //$('div.head-label').html('<h5 class="card-title mb-0">View your score</h5>');
-  }
+$("form").on("submit", function (e) {
+  $("#get_students").prop("disabled", false);
+});
 
-  // Delete Record
-  $('.datatables-basic tbody').on('click', '.delete-record', function () {
-    dt_basic.row($(this).parents('tr')).remove().draw();
-  });
+document.addEventListener('DOMContentLoaded', function() {
+  const elements = {
+    getStudentsBtn: document.getElementById('get_students'),
+    accordionBody: document.getElementById('accordionTwo'),
+    accordionHeaderText: document.getElementById('accordionHeaderText'),
+    listDiv: document.querySelector('.list.mt-0'),
+    resetBtn: document.querySelector('.btn.btn-label-primary.waves-effect'),
+    accordion: new bootstrap.Collapse(document.getElementById('accordionTwo'), { toggle: false })
+  };
 
-  // Filter form control to default size
-  // ? setTimeout used for multilingual table initialization
-  setTimeout(() => {
-    $('.dataTables_filter .form-control').removeClass('form-control-sm');
-    $('.dataTables_length .form-select').removeClass('form-select-sm');
-  }, 300);
+  const formFields = {
+    term_id: { id: 'term_id', required: true },
+    university_program_id: { id: 'university_program_id', required: true },
+    program_id: {id: 'program_id', required: true }
+  };
 
-  loadSelect2();
+  const formElements = Object.fromEntries(
+    Object.entries(formFields).map(([key, config]) => [key, $(`#${config.id}`)])
+  );
 
-  $.validator.setDefaults({
-    submitHandler: function(form){
-      var data = $(form).serialize();
-      window.location.href = $(form).attr('action')+'?'+data;
-    }
-  });
-  $('#validation-form').validate({
-    rules: {
-      program_id: {
-        required: true,
-      },
-      term_id: {
-        required: true,
-      },
+  const utils = {
+    validateForm: () => {
+      return Object.entries(formFields)
+        .filter(([_, config]) => config.required)
+        .every(([key]) => {
+          const value = formElements[key].val();
+          return Array.isArray(value) ? value.length > 0 : Boolean(value);
+        });
     },
-    messages: {
-      program_id: {
-        required: "Please select a program",
-      },
-      term_id: {
-        required: "Please select a term",
+
+    getSelectedText: (element) => {
+      return element.find('option:selected').text();
+    },
+
+    getFormData: () => {
+      const data = new FormData();
+      const termId = formElements.term_id.val();
+      const universityprogramId = formElements.university_program_id.val();
+      const programId = formElements.program_id.val();
+
+      data.append('term_id', termId);
+      data.append('university_program_id', universityprogramId);
+      data.append('program_id', programId);
+
+      return data;
+    },
+
+    updateAccordionHeader: () => {
+      const parts = [
+        utils.getSelectedText(formElements.term_id),
+        utils.getSelectedText(formElements.university_program_id),
+        utils.getSelectedText(formElements.program_id),
+      ];
+
+      elements.accordionHeaderText.innerHTML = `${parts.join(' &bull; ')} `;
+
+    },
+
+    updateTable: (formData) => {
+      const table = $('.datatables-ajax').DataTable();
+      const baseUrl = $('.card-datatable').data('ajax-url');
+      const queryParams = new URLSearchParams(formData).toString();
+      table.ajax.url(`${baseUrl}?${queryParams}`).load();
+    }
+  };
+
+  const handlers = {
+    onFormChange: () => {
+      if (!utils.validateForm()) {
+        elements.listDiv.classList.add('d-none');
       }
     },
-    errorElement: 'span',
-    errorPlacement: function (error, element) {
-      error.addClass('invalid-feedback');
-      element.closest('.form-group').append(error);
+
+    onReset: (e) => {
+      e.preventDefault();
+      elements.listDiv.classList.add('d-none');
+      Object.values(formElements).forEach(element => element.val(null).trigger('change'));
     },
-    highlight: function (element, errorClass, validClass) {
-      $(element).addClass('is-invalid');
+
+    onGetStudents: (e) => {
+      e.preventDefault();
+
+      if (!utils.validateForm()) {
+        toastr.error('Please fill in all required fields');
+        return;
+      }
+
+      utils.updateAccordionHeader();
+      elements.accordion.hide();
+      utils.updateTable(utils.getFormData());
+      elements.listDiv.classList.remove('d-none');
     },
-    unhighlight: function (element, errorClass, validClass) {
-      $(element).removeClass('is-invalid');
+
+    onAccordionClick: () => {
+      elements.accordion[elements.accordionBody.classList.contains('show') ? 'hide' : 'show']();
     }
+  };
+
+  Object.values(formElements).forEach(element => {
+    ['select2:clear', 'select2:unselect', 'change'].forEach(event => {
+      element.on(event, handlers.onFormChange);
+    });
   });
 
-  if($('#program_id').val()) {
-    $('#program_id').change()
-  } else if($('#term_id').val()) {
-    $('#term_id').change()
-  }
+  elements.resetBtn.addEventListener('click', handlers.onReset);
+  elements.getStudentsBtn.addEventListener('click', handlers.onGetStudents);
+  document.querySelector('.accordion-button').addEventListener('click', handlers.onAccordionClick);
+ 
 });
+
+$(document).on('click', '.generate_now', function(event) {
+  event.preventDefault();
+  
+  var data = new Array();
+  var title = $(this).data('title');
+  var action = $(this).data('action');
+
+  if ($('input[name="user_id[]"]:checked').length == 0) {
+      toastr.error("Please select at least one " + title);
+      $('button.remove-user[type="submit"]').prop('disabled', false);
+      return false;
+  }
+
+  Swal.fire({
+      title: 'Are you sure you want to generate the marksheet?',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Yes',
+      cancelButtonText: 'No',
+      customClass: {
+          confirmButton: 'btn btn-primary me-3',
+          cancelButton: 'btn btn-label-secondary'
+      },
+      buttonsStyling: false
+  }).then(function (result) {
+      if (result.value) {
+        var students = $('input[name="user_id[]"]:checked').map(function() {
+          return $(this).val();
+        }).get();
+
+        $.ajax({
+            headers: {
+              'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+            },
+            url: action,
+            data: { students: students },
+            type: 'POST',
+            success: function(response) {
+                if (response.error) {
+                    toastr.error(response.error);
+                } else {
+                    Swal.fire({
+                        title: response.success,
+                        text: response.success_details,
+                        icon: 'success',
+                        customClass: {
+                            confirmButton: 'btn btn-primary'
+                        },
+                        buttonsStyling: false
+                    });
+                    $('.datatables-ajax').DataTable().ajax.reload();
+                }
+            },
+            error: function(XMLHttpRequest, textStatus, errorThrown) {
+                toastr.error("Something went wrong! Please try again");
+            }
+        });
+      } else {
+          $('button.remove-user[type="submit"]').prop('disabled', false);
+      }
+  });
+});
+
+
