@@ -306,7 +306,7 @@
                     <div class="me-1 ms-1 fw-bold" style="width:30%">Q {{$question->label_text}} :</div>
                     <div class="d-flex justify-content-between">
                       <div class="input-group">
-                        <input type="number" class="form-control student-marks" data-question-id="{{$question->question_id}}" value="{{$question->student_score}}" step="any" max="{{$question->weightage}}" placeholder="Enter Marks">
+                        <input type="number" class="form-control student-marks" data-question-id="{{$question->question_id}}" value="{{$question->student_score}}" step="any" max="{{$question->weightage}}" placeholder="Enter Marks" {{ $exam_summary->result_process_status == 'c' ? 'disabled' : '' }}>
                         <span class="input-group-text" id="basic-addon13">Out of {{$question->weightage}}</span>
                       </div>
                       <div class="ms-2">
@@ -349,7 +349,7 @@
                   <input type="hidden" name="questions[{{$key}}][examination_configuration_details_id]" value="{{$question->examination_configuration_details_id}}">
                   <input type="hidden" name="questions[{{$key}}][weightage]" value="{{$question->weightage}}">
                   <div class="input-group">
-                    <input type="number" class="form-control student-marks" data-question-id="{{$question->question_id}}" name="questions[{{$key}}][question_marks]" value="{{$question->student_score}}" step="any" max="{{$question->weightage}}" placeholder="Enter Marks">
+                    <input type="number" class="form-control student-marks" data-question-id="{{$question->question_id}}" name="questions[{{$key}}][question_marks]" value="{{$question->student_score}}" step="any" max="{{$question->weightage}}" placeholder="Enter Marks" {{ $exam_summary->result_process_status == 'c' ? 'disabled' : '' }}>
                     <span class="input-group-text" id="basic-addon13">Out of {{$question->weightage}}</span>
                   </div>
                   <div class="ms-2">
@@ -363,10 +363,12 @@
             </div>
           </div>
         </div>
-        <div class="d-flex justify-content-center mt-2">
-          <button type="button" class="btn btn-label-primary me-2 w-50 waves-effect save-evaluation">Save</button>
-          <button type="button" class="btn btn-primary w-50 waves-effect waves-light submit-evaluation" data-title="{{$exam_summary->student_name}}" data-action="{{route('examination.evaluation_marking',$assignExamStudentId)}}">Submit</button>
-        </div>
+        @if($exam_summary->result_process_status != 'c')
+          <div class="d-flex justify-content-center mt-2">
+            <button type="button" class="btn btn-label-primary me-2 w-50 waves-effect save-evaluation">Save</button>
+            <button type="button" class="btn btn-primary w-50 waves-effect waves-light submit-evaluation" data-title="{{$exam_summary->student_name}}" data-action="{{route('examination.evaluation_marking',$assignExamStudentId)}}">Submit</button>
+          </div>
+        @endif
       </form>
     </div>
   </div>

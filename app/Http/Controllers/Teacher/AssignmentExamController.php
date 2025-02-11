@@ -190,6 +190,7 @@ class AssignmentExamController extends Controller
             'adm_tran_examination.examination_id',
             'adm_tran_examination.name',
             'adm_tran_examination.start_time as SCHEDULE',
+            'adm_tran_examination.result_process_status',
             DB::raw('ec.total_marks as marks'),
             DB::raw('SUM(ec.duration) as duration')
         )
@@ -217,6 +218,7 @@ class AssignmentExamController extends Controller
               DB::raw("'-' as ranking"),
               't_s_status.marks as total_marks',
               'aes.end_at',
+              't_s_status.result_process_status',
               DB::raw("SUM(rd.weightage) as student_marks"),
               DB::raw("CONCAT(SUM(rd.weightage), '/', t_s_status.marks) as marks")
           )
@@ -302,6 +304,12 @@ class AssignmentExamController extends Controller
                   $btn = ' <a href="'.route("teacher.assessment",$row->assign_exam_teacher_student_id).'">
                   <button type="button" class="btn btn-primary btn-sm waves-effect waves-light">Mark Now</button>
                   </a>';
+                }
+                elseif($row->result_process_status == 'c')
+                {
+                  $btn = ' <a href="'.route("teacher.assessment",$row->assign_exam_teacher_student_id).'">
+                  <button type="button" class="btn btn-label-primary btn-sm waves-effect waves-light">View Result</button>
+                </a>';
                 }
                 else
                 {

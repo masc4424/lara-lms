@@ -43,6 +43,7 @@
           <button type="submit" class="btn btn-success">Publish result</button>
         </form>
       </div>
+      @elseif($exam_details->result_process_status == 'c')
       @else
       <div><button class="btn btn-secondary"><i class="ti ti-info-circle ti-sm me-1" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="Ummarked assignments found" data-bs-original-title="Ummarked assignments found"></i> Publish result</button></div>
       @endif
