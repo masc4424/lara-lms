@@ -9,6 +9,7 @@ use Auth;
 use App\ProgramModel;
 use App\Terms;
 use App\User;
+use App\ProgramStudentModel;
 use DataTables;
 
 class MarksheetController extends Controller
@@ -140,12 +141,16 @@ class MarksheetController extends Controller
     	}
     }  
 
-    public function student_marksheet_profile(Request $request)
+    public function student_marksheet_profile(Request $request, $program_student_id)
 		{
     	if($request->ajax())
 			{
 				try
 					{
+						$programStudent = ProgramStudentModel::where('program_student_id', $program_student_id)->first();
+						$user = User::where('id', $programStudent->user_id)
+									->select('full_name', 'identification_number')->first();
+
 						$data = User::get();
 						return DataTables::of($data)
 								->addIndexColumn()
@@ -193,8 +198,19 @@ class MarksheetController extends Controller
 				$this->data['title'] = __('adminstaticword.ApplicationCourseForStudent');
 				$this->data['terms'] = Terms::getClientTerms();
 				$program_id = ProgramModel::getClientProgram();
+				$programStudent = ProgramStudentModel::where('program_student_id', $program_student_id)->first();
+				$this->data['user'] = User::where('id', $programStudent->user_id)
+										->select('full_name  as student_name', 'identification_number','user_img')
+										->first();
+				$this->data['university_program'] = UniversityProgramModel::where('university_program_id', $programStudent->university_program_id)
+							->select('name')
+							->first();
+				$this->data['program'] = ProgramModel::where('program_id', $programStudent->program_id)
+							->select('name')
+							->first();
 				$this->data['program_id'] = $program_id;
 				$this->data['university_programs'] = UniversityProgramModel::getClientProgram($parentChildAccount);
+
 				return view(theme_admin.'.marksheet.student_marksheet_profile', $this->data);
 			}	    
     }

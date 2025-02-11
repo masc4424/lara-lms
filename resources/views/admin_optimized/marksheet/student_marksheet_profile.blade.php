@@ -48,7 +48,7 @@
   <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-2">
     <div>
       <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-next-id="program_id" data-next-url=""  data-allow-clear="true">
-      <option value="">Kabir Sahani</option>        
+      <option value="">{{$user->student_name}}</option>        
       </select>
     </div>
     <a href="#" class="btn btn-primary"><i class="ti ti-printer me-1"></i>Print</a>        
@@ -62,8 +62,9 @@
           <div class="d-flex align-items-center flex-column">
             <img class="img-fluid rounded my-3" src="../../images/logo/Login_screen_background_image_1.png" height="110" width="110" alt="User avatar">
             <div class="customer-info text-center">
-              <h4 class="mb-1">Kabir Sahani</h4>
-              <small>AU102938</small> &bull;
+
+              <h4 class="mb-1">{{$user->student_name}}</h4>
+              <small>{{$user->identification_number}}</small> &bull;
               <a aria-controls="offcanvasEnd" class="side_modal_open text-primary cursor-pointer" data-action="{{route('grading-certificate.marksheet.grade_details')}}">O</a>
               <button type="button" class="btn btn-label-success waves-effect btn-sm">Pass</button>
             </div>
@@ -77,7 +78,7 @@
               </div>
             </div>
             <div class="gap-0 d-flex flex-column user-profile-details">
-              <small>B.Tech in Civil Engineering 2025-2029</small>
+              <small>{{$university_program->name}}</small>
             </div>
           </div>
           <div class="d-flex align-items-center gap-2 mb-3">
@@ -87,7 +88,7 @@
               </div>
             </div>
             <div class="gap-0 d-flex flex-column user-profile-details">
-              <small>Semester I</small>
+              <small>{{$program->name}}</small>
             </div>
           </div>
         </div>
