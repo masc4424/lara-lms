@@ -97,7 +97,7 @@ class GradeBookController extends Controller
         }
         $this->data['gd_student_list'] = $groupedData;
 
-        
+        //dd($this->data['gd_student_list']);
         $grade_html = '<option>Grade</option>';
         $this->data['get_course_grade'] = ResultFormateMarksDivision::where('course_id', $cid)->orderBy('name', 'asc')->get('name');
         
