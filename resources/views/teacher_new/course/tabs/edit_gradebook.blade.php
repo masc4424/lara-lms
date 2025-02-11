@@ -163,9 +163,9 @@
                                   <!-- <input type="text" name="custom_score[{{$value->user_id}}][{{$value->tran_gc_marking_scheme_id}}][]" class="form-control" value="{{$value->igd_get_score}}" placeholder="0" disabled/> -->
                                   <!-- <span class="input-group-text">/{{$value->weightage}}</span>-->
                                   @if(isset($percent) && $percent == 'yes')                               
-                                      {{ $value->igd_get_score != null ? number_format(($value->igd_get_score*100)/$value->weightage, 2) .'%' : "-" }}
+                                      {{ $value->igd_get_score != null ? number_format(($value->igd_get_score*100)/$value->weightage, 2) .'%' : "-/".$value->weightage }}
                                   @else
-                                      {!! $value->igd_get_score != null ? '<strong>'.$value->igd_get_score.'</strong>/'.$value->weightage : "-" !!}
+                                      {!! $value->igd_get_score != null ? '<strong>'.$value->igd_get_score.'</strong>/'.$value->weightage : "-/".$value->weightage !!}
                                   @endif
 
 
@@ -200,9 +200,9 @@
                               @else
 
                                   @if(isset($percent) && $percent == 'yes')
-                                    {{ $value->igd_get_score != null ? number_format(($value->igd_get_score*100)/$value->total_marks, 2) .'%' : "-" }}
+                                    {{ $value->igd_get_score != null ? number_format(($value->igd_get_score*100)/$value->total_marks, 2) .'%' : "-/".$value->total_marks }}
                                   @else
-                                    {!! $value->igd_get_score != null ? '<strong>'.$value->igd_get_score.'</strong>/'.$value->total_marks : "-" !!}
+                                    {!! $value->igd_get_score != null ? '<strong>'.$value->igd_get_score.'</strong>/'.round($value->total_marks) : "-/".round($value->total_marks) !!}
                                   @endif
 
                               @endif
