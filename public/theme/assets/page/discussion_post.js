@@ -12,8 +12,7 @@ $('#replyButton, .replyPersonal').click(function () {
 
     if (button.attr('id') === 'replyButton') {
         personalReplyBox = $('.container-reply .personal-reply-box').last();
-    } 
-    else {
+    } else {
         personalReplyBox = button.closest('.accordion-body').find('.personal-reply-box').first();
     }
 
@@ -28,6 +27,40 @@ $('#replyButton, .replyPersonal').click(function () {
                 if (response.html) {
                     personalReplyBox.html(response.html).show();
                     $('#parentCommentId').val(parentCommentId);
+
+                    // Load EmojioneArea CSS dynamically
+                    if (!$("link[href='https://cdnjs.cloudflare.com/ajax/libs/emojionearea/3.4.2/emojionearea.min.css']").length) {
+                        $("<link/>", {
+                            rel: "stylesheet",
+                            type: "text/css",
+                            href: "https://cdnjs.cloudflare.com/ajax/libs/emojionearea/3.4.2/emojionearea.min.css"
+                        }).appendTo("head");
+                        console.log("EmojiOneArea CSS loaded.");
+                    }
+
+                    // Load EmojioneArea JS dynamically and initialize
+                    $.getScript("https://cdnjs.cloudflare.com/ajax/libs/emojionearea/3.4.2/emojionearea.min.js", function () {
+                        console.log("EmojiOneArea script loaded.");
+
+                        // Wait for the input field to be available
+                        setTimeout(function () {
+                            let commentInput = personalReplyBox.find("#commentInput");
+                            if (commentInput.length && !commentInput.hasClass("emoji-initialized")) {
+                                commentInput.addClass("emoji-initialized");
+
+                                // Proper initialization with inline mode disabled
+                                commentInput.emojioneArea({
+                                    pickerPosition: "bottom", // Makes sure the picker opens below
+                                    tonesStyle: "bullet",
+                                    autocomplete: false,
+                                    inline: false, // Fixes the UI issue
+                                    shortnames: true
+                                });
+
+                                console.log("EmojiOneArea initialized for reply box.");
+                            }
+                        }, 500);
+                    });
                 }
             },
             error: function () {
@@ -40,48 +73,47 @@ $('#replyButton, .replyPersonal').click(function () {
 
 
 
-
 // $('#replyButton, .replyPersonal').click(function () {
-//   let personalReplyBox;
-//   const forumPostId = $(this).data('forum-id');
-//   const parentCommentId = $(this).data('comment-id') || 0; 
+//     let button = $(this);
+//     const forumPostId = button.data('forum-id');
+//     const parentCommentId = button.data('comment-id') || 0;
 
-//   if (!forumPostId) {
-//       alert("Forum post ID is missing.");
-//       return;
-//   }
+//     if (!forumPostId) {
+//         alert("Forum post ID is missing.");
+//         return;
+//     }
 
-//   if ($(this).hasClass('replyPersonal')) {
-     
-//       let card = $(this).closest('.card');
-//       personalReplyBox = card.find('.personal-reply-box');
-//   } else {
-     
-//       personalReplyBox = $('.container-reply .personal-reply-box').last();
-//   }
+//     let personalReplyBox;
 
-  
-//   if (personalReplyBox.children().length > 0) {
-//       personalReplyBox.toggle();
-//   } else {
-//       $.ajax({
-//           url: replyRoute + '?forum_post_id=' + forumPostId + '&parent_forum_post_comment=' + parentCommentId, 
-//           type: "GET",
-//           dataType: "json",
-//           success: function (response) {
-//               console.log(response);
-//               if (response.html) {
-//                   personalReplyBox.html(response.html).show();
-                  
-//                   $('#parentCommentId').val(parentCommentId);
-//               }
-//           },
-//           error: function () {
-//               alert("Something went wrong. Please try again.");
-//           }
-//       });
-//   }
+//     if (button.attr('id') === 'replyButton') {
+//         personalReplyBox = $('.container-reply .personal-reply-box').last();
+//     } 
+//     else {
+//         personalReplyBox = button.closest('.accordion-body').find('.personal-reply-box').first();
+//     }
+
+//     if (personalReplyBox.children().length > 0) {
+//         personalReplyBox.toggle();
+//     } else {
+//         $.ajax({
+//             url: replyRoute + '?forum_post_id=' + forumPostId + '&parent_forum_post_comment=' + parentCommentId, 
+//             type: "GET",
+//             dataType: "json",
+//             success: function (response) {
+//                 if (response.html) {
+//                     personalReplyBox.html(response.html).show();
+//                     $('#parentCommentId').val(parentCommentId);
+//                 }
+//             },
+//             error: function () {
+//                 alert("Something went wrong. Please try again.");
+//             }
+//         });
+//     }
 // });
+
+
+
 
 
 $('#commentForm').submit(function () {
@@ -205,5 +237,3 @@ $(document).on('click', '.form-open', function() {
     });  
      
   })
-  
-

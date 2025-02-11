@@ -27,6 +27,11 @@
     </div>
     @php Session::forget('success'); Session::forget('error'); @endphp
 @endif
+<style>
+    .emojionearea .emojionearea-editor {
+        min-height: 0rem;
+    }
+</style>
 
 <div class="p-2 position-relative">
     <a href="{{ route('discussion_forum.index') }}" class="position-absolute start-0 ms-4 text-muted">

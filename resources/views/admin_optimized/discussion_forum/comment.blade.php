@@ -16,7 +16,7 @@
                             </span>
                         </div>
                     </div>
-                    <input type="text" name="comment" class="form-control me-2" placeholder="Write a Comment..." required>
+                    <input type="text" id="commentInput" name="comment" class="form-control me-2" placeholder="Write a Comment..." required>
                     <button type="submit" class="btn btn-primary">Post</button>
                 </div>
             </form>
