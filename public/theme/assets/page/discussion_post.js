@@ -237,3 +237,56 @@ $(document).on('click', '.form-open', function() {
     });  
      
   })
+
+  $(document).ready(function () {
+    var SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    if (SpeechRecognition) {
+        var recognition = new SpeechRecognition();
+        recognition.continuous = false; // Stop automatically after one phrase
+        recognition.interimResults = false; // Only return final results
+        recognition.lang = 'en-US'; // Set language
+
+        $(document).on('click', '#recordToText', function () {
+            console.log("Clicked on record button");
+            let commentInput = $('#commentInput');
+
+            // Start speech recognition
+            recognition.start();
+            console.log("Speech recognition started...");
+
+            recognition.onspeechstart = function () {
+                console.log("Speech detected...");
+                $('#recordToText').addClass("recording");
+            };
+
+            recognition.onresult = function (event) {
+                let speechText = event.results[0][0].transcript;
+                console.log("Speech recognized:", speechText);
+
+                // **Force the value update in different ways**
+                commentInput.val(speechText).trigger('change'); // Trigger change event
+                commentInput[0].value = speechText; // Directly set the DOM value
+
+                setTimeout(() => {
+                    commentInput.focus(); // Focus to apply the value
+                }, 100);
+            };
+
+            recognition.onspeechend = function () {
+                console.log("Speech ended.");
+                $('#recordToText').removeClass("recording");
+                recognition.stop();
+            };
+
+            recognition.onerror = function (event) {
+                console.error("Speech Recognition Error:", event.error);
+                alert("Speech recognition error: " + event.error);
+            };
+        });
+    } else {
+        console.warn("Speech Recognition is not supported in this browser.");
+        alert("Speech Recognition is not supported in your browser. Please use Chrome.");
+    }
+});
+

@@ -17,6 +17,7 @@
                         </div>
                     </div>
                     <input type="text" id="commentInput" name="comment" class="form-control me-2" placeholder="Write a Comment..." required>
+                    <i class="speech-to-text ti ti-microphone ti-sm cursor-pointer me-1" id="recordToText"></i>
                     <button type="submit" class="btn btn-primary">Post</button>
                 </div>
             </form>

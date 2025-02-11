@@ -436,12 +436,11 @@ class DiscussionController extends Controller
         $request->validate([
             'forum_post_comment_id' => 'required',
         ]);
-    
+
         try {
             $forumCommentId = $request->forum_post_comment_id;
             DB::beginTransaction();
-    
-            
+
             function getAllChildComments($parentId) {
                 $childComments = ForumPostComment::where('parent_forum_post_comment', $parentId)->pluck('forum_post_comment_id');
                 foreach ($childComments as $childId) {
@@ -449,25 +448,26 @@ class DiscussionController extends Controller
                 }
                 return $childComments;
             }
-    
-            
+
             $allChildComments = getAllChildComments($forumCommentId);
-    
-            
+
+            $forumPostId = ForumPostComment::where('forum_post_comment_id', $forumCommentId)->value('forum_post_id');
+
             ForumPostCommentLikeDetails::whereIn('forum_post_comment_id', $allChildComments->push($forumCommentId))->delete();
-            
-            
+
             ForumPostComment::whereIn('forum_post_comment_id', $allChildComments)->delete();
-            
-          
+
             ForumPostComment::where('forum_post_comment_id', $forumCommentId)->delete();
-    
+
+            $totalComments = ForumPostComment::where('forum_post_id', $forumPostId)->count();
+            ForumPost::where('forum_post_id', $forumPostId)->update(['total_command' => $totalComments]);
             DB::commit();
-    
+
             return response()->json(['success' => trans('flash.Deleted',['module'=>__('Comment')]), 'success_details' => trans('flash.DeletedSuccessfully')]);            
+
         } catch (\Exception $e) {
             DB::rollBack();
-    
+
             return response()->json(['success' => false, 'message' => 'Error deleting comment: ' . $e->getMessage()]);
         }
     }
