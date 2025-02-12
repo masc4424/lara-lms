@@ -238,7 +238,7 @@ $(document).on('click', '.form-open', function() {
      
   })
 
-  $(document).ready(function () {
+$(document).ready(function () {
     var SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 
     if (SpeechRecognition) {
@@ -289,4 +289,118 @@ $(document).on('click', '.form-open', function() {
         alert("Speech Recognition is not supported in your browser. Please use Chrome.");
     }
 });
+
+$(document).ready(function () {
+    let mediaRecorder;
+    let audioChunks = [];
+    let isRecording = false;
+    let audioBlob = null;
+
+    // Start & Stop Recording on Click
+    $(document).on('click', '#recordAudio', async function () {
+        let recordButton = $(this);
+        let audioPlayer = $('#audioPlayer');
+
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            alert("Your browser does not support audio recording.");
+            return;
+        }
+
+        if (!isRecording) {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                mediaRecorder = new MediaRecorder(stream);
+                audioChunks = [];
+
+                mediaRecorder.ondataavailable = (event) => {
+                    if (event.data.size > 0) {
+                        audioChunks.push(event.data);
+                    }
+                };
+
+                mediaRecorder.onstop = () => {
+                    audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+                    let audioUrl = URL.createObjectURL(audioBlob);
+                    audioPlayer.attr('src', audioUrl).show();
+
+                    // Stop microphone access
+                    stream.getTracks().forEach(track => track.stop());
+
+                    recordButton.removeClass("recording");
+                };
+
+                mediaRecorder.start();
+                isRecording = true;
+                recordButton.addClass("recording");
+                console.log("Recording started...");
+
+                setTimeout(() => {
+                    if (isRecording) {
+                        mediaRecorder.stop();
+                        isRecording = false;
+                        console.log("Recording stopped after 10 sec.");
+                    }
+                }, 10000);
+            } catch (error) {
+                console.error("Microphone access error:", error);
+                alert("Microphone access is required to record audio.");
+            }
+        } else {
+            mediaRecorder.stop();
+            isRecording = false;
+            console.log("Recording stopped.");
+        }
+    });
+
+    // Submit Comment with Audio via AJAX
+    $('#commentForm').on('submit', function (event) {
+        event.preventDefault();
+
+        let formData = new FormData(this);
+
+        // Convert Blob to Base64 and attach to formData
+        if (audioBlob) {
+            let reader = new FileReader();
+            reader.readAsDataURL(audioBlob);
+            reader.onloadend = function () {
+                formData.append('audio_blob', reader.result);
+
+                // Send via AJAX
+                $.ajax({
+                    url: $('#commentForm').attr('action'),
+                    type: 'POST',
+                    data: formData,
+                    contentType: false,
+                    processData: false,
+                    success: function (response) {
+                        console.log("Comment posted successfully!", response);
+                        alert("Comment posted!");
+                    },
+                    error: function (error) {
+                        console.error("Error posting comment:", error);
+                        alert("Failed to post comment.");
+                    }
+                });
+            };
+        } else {
+            // No audio, just send text comment
+            $.ajax({
+                url: $('#commentForm').attr('action'),
+                type: 'POST',
+                data: formData,
+                contentType: false,
+                processData: false,
+                success: function (response) {
+                    console.log("Comment posted successfully!", response);
+                    alert("Comment posted!");
+                },
+                error: function (error) {
+                    console.error("Error posting comment:", error);
+                    alert("Failed to post comment.");
+                }
+            });
+        }
+    });
+});
+
 

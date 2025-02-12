@@ -18,8 +18,12 @@
                     </div>
                     <input type="text" id="commentInput" name="comment" class="form-control me-2" placeholder="Write a Comment..." required>
                     <i class="speech-to-text ti ti-microphone ti-sm cursor-pointer me-1" id="recordToText"></i>
+                    <i class="speech-to-audio ti ti-microphone ti-sm cursor-pointer me-1" id="recordAudio"></i>
+                    <audio id="audioPlayer" controls style="display: none;"></audio>
+
                     <button type="submit" class="btn btn-primary">Post</button>
                 </div>
+                <input type="hidden" id="audioBlobInput" name="audio_blob">
             </form>
         @else
             <p class="text-danger">Error: Forum post not found.</p>
