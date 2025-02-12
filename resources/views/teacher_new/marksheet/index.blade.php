@@ -57,7 +57,6 @@
               </span>
             </button>
           </h2>
-
           <div id="accordionTwo" class="accordion-collapse show" aria-labelledby="headingTwo" data-bs-parent="#accordionExample">
             <div class="accordion-body">
               <div class="row justify-content-center">
@@ -92,9 +91,6 @@
       </div>
     </form>
   </div>       
-</div>
-<div class="row">
-  <span class="mb-2 text-danger"><i class="ti ti-info-circle text-danger"></i> The marksheet for these students haven’t been generated yet. Please contact admin.</span>
 </div>
 <div class="list mt-0 d-none">
   <div class="row">

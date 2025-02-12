@@ -37,7 +37,7 @@ class MarksheetController extends Controller
 									return 'Generated';
 							})
 							->addColumn('action', function ($row) {
-									$btn = '<a href="'.route('student.marksheet.view').'" class="btn btn-primary">View</a>';
+									$btn = '<a href="" class="btn btn-primary">View</a>';
 									return $btn;
 							})
 							->rawColumns(['action'])
@@ -113,15 +113,16 @@ class MarksheetController extends Controller
 				// $this->data['user'] = User::where('id', $programStudent->user_id)
 				// 				->select('full_name  as student_name', 'identification_number','user_img')
 				// 				->first();
+				
+
 				$this->data['user'] = User::where('id', $programStudent->user_id)
-				->select(
-						'full_name', 
-						'user_img', 
-						'identification_number',
-						DB::raw("CONCAT(fname, ' ', IFNULL(mname, ''), ' ', lname) AS student_name"),
-						DB::raw("CONCAT(SUBSTRING(IFNULL(fname, ''), 1, 1), SUBSTRING(IFNULL(lname, ''), 1, 1)) AS short_name")
-				)
-				->first();
+        
+        ->select(
+            'u.full_name as full_name', 
+            'u.user_img', 
+            DB::raw("CONCAT(u.fname, ' ', IFNULL(u.mname, ''), ' ', u.lname) AS student_name"), 
+            DB::raw("CONCAT(SUBSTRING(u.fname, 1, 1), SUBSTRING(u.lname, 1, 1)) AS student_short_name")
+        )->first();
 
 				$this->data['term'] = Terms::where('term_id', $programStudent->term_id)
 							->select('term_name')
