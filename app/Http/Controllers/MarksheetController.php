@@ -154,19 +154,24 @@ class MarksheetController extends Controller
       			return DataTables::of($data)
             		->addIndexColumn()
             		->addColumn('student_name', function($row) {
-            			$btn = '';
-            			$btn .= '<div class="d-flex justify-content-start align-items-center customer-name">
-				                  <div class="avatar-wrapper">
-				                    <div class="avatar me-2">
-				                      <img src="../../images/default/default_cover_image.png" alt="Avatar" class="rounded-circle">
-				                    </div>
-				                  </div>
-				                  <div class="d-flex flex-column">
-				                      <span class="fw-medium">' . $row->student_name . '</span>
-				                    <small class="text-muted text-nowrap">' . $row->roll . '</small></div>
-				                </div>';
-            			return $btn;
-            		})
+									$students = explode(',', $row->student_name);
+									$shortname = !empty($students[1])? strtoupper(substr($students[1], 0, 1)): strtoupper(substr($row->student_name, 0, 1)); 
+									$image_path = default_user_profile_image($shortname, "rounded-circle");
+									
+									if (!empty($student[2]) && ImageHelper::file_exists_check('profile_img/'.$student[2])) {
+										$image_path = '<img src="'.AWS_PATH_SHOW.'/profile_img/'.$student[2].'" alt="Avatar" class="rounded-circle">';
+									} else {
+										$image_path = '<span class="avatar-initial rounded-circle">'.$shortname.'</span>';
+									}
+									
+            			return '<div class="d-flex justify-content-start align-items-center customer-name">
+				                  	<div class="avatar me-2">'.$image_path.'</div>
+														<div class="d-flex flex-column">
+															<span class="fw-medium">' . $row->student_name . '</span>
+															<small class="text-muted text-nowrap">' . $row->roll . '</small>
+														</div>
+				                	</div>';
+            			})
             		->addColumn('semester', function($row) {
 									return '<div>' . $row->semester . '</div>';
             		})
@@ -257,9 +262,21 @@ class MarksheetController extends Controller
 				$program_id = ProgramModel::getClientProgram();
 				$programStudent = ProgramStudentModel::where('program_student_id', $program_student_id)->first();
 				$this->data['programStudentId'] = $programStudent->program_student_id;
+				// $this->data['user'] = User::where('id', $programStudent->user_id)
+				// 				->select('full_name  as student_name', 'identification_number','user_img')
+				// 				->first();
 				$this->data['user'] = User::where('id', $programStudent->user_id)
-								->select('full_name  as student_name', 'identification_number','user_img')
-								->first();
+				->select(
+						'full_name', 
+						'user_img', 
+						'identification_number',
+						DB::raw("CONCAT(fname, ' ', IFNULL(mname, ''), ' ', lname) AS student_name"),
+						DB::raw("CONCAT(SUBSTRING(IFNULL(fname, ''), 1, 1), SUBSTRING(IFNULL(lname, ''), 1, 1)) AS short_name")
+				)
+				->first();
+
+				// dd($this->data['user']);
+
 				$this->data['term'] = Terms::where('term_id', $programStudent->term_id)
 							->select('term_name')
 							->first();
