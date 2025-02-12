@@ -146,17 +146,26 @@ class MarksheetController extends Controller
                     return $row->program_name;
                 })
                 ->addColumn('action', function($row) {
-                    $btn_class = empty($row->program_student_id) ? 'btn-label-secondary' : 'btn-label-primary';
-                    $btn = '';
-                    $btn .= '<a href="javascript:void(0);" class="btn '.$btn_class.' waves-effect" data-action="" data-title="View">
-                                <i class="ti ti-eye me-1"></i>View
-                            </a>
-
-                            <a href="javascript:void(0);" class="btn '.$btn_class.' waves-effect" data-action="" data-title="Print">
-                                <i class="ti ti-printer me-1"></i>Print
-                            </a>';
-                    return $btn;
-                })
+									$btn_class = empty($row->program_student_id) ? 'btn-label-secondary' : 'btn-label-primary';
+									$btn = '';
+							
+									if (!empty($row->program_student_id)) {
+											$btn .= '<a href="'.route('teacher.grading-certificate.marksheet.student_marksheet_profile', ['program_student_id' => $row->program_student_id]).'" class="btn '.$btn_class.' me-2 waves-effect" data-action="" data-title="View">
+																	<i class="ti ti-eye me-1"></i>View
+															 </a>';
+										} else {
+												$btn .= '<a href="javascript:void(0);" class="btn '.$btn_class.' me-2 waves-effect" data-action="" data-title="View">
+																		<i class="ti ti-eye me-1"></i>View
+																</a>';
+										}
+								
+										$btn .= '<a href="javascript:void(0);" class="btn '.$btn_class.' waves-effect" data-action="" data-title="Print">
+																<i class="ti ti-printer me-1"></i>Print
+														</a>';
+									
+										return $btn;
+									})
+							
                 ->rawColumns(['action', 'full_name', 'semester'])
                 ->make(true);
     }
@@ -292,9 +301,18 @@ class MarksheetController extends Controller
 				$program_id = ProgramModel::getClientProgram();
 				$programStudent = ProgramStudentModel::where('program_student_id', $program_student_id)->first();
 				$this->data['programStudentId'] = $programStudent->program_student_id;
+				// $this->data['user'] = User::where('id', $programStudent->user_id)
+				// 				->select('full_name  as student_name', 'identification_number','user_img')
+				// 				->first();
 				$this->data['user'] = User::where('id', $programStudent->user_id)
-								->select('full_name  as student_name', 'identification_number','user_img')
-								->first();
+				->select(
+						'full_name', 
+						'user_img', 
+						'identification_number',
+						DB::raw("CONCAT(fname, ' ', IFNULL(mname, ''), ' ', lname) AS student_name"),
+						DB::raw("CONCAT(SUBSTRING(IFNULL(fname, ''), 1, 1), SUBSTRING(IFNULL(lname, ''), 1, 1)) AS short_name")
+				)
+				->first();
 				$this->data['term'] = Terms::where('term_id', $programStudent->term_id)
 							->select('term_name')
 							->first();
