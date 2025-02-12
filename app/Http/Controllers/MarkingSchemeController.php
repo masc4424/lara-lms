@@ -260,8 +260,29 @@ class MarkingSchemeController extends Controller
 
   public function delete_scheme(Request $request)
   {
-      $formHtml = view(theme_admin.'.marking-scheme.delete-form')->render();
-      return \Response::json(['html'=>$formHtml, 'action'=>route('grading-certificate.marking-scheme.delete_scheme')]);
+     if($request->ajax()) {
+        DB::beginTransaction();
+        try {
+          $header_id = $request->header_id;
+          
+          $msdetails = MarkingSchemeHeader::where('gc_marking_scheme_header_id', $header_id)->first('name');
+
+          $result =  DB::statement("
+            DELETE adm_mst, adm_tran 
+            FROM adm_mst_gc_marking_scheme_header AS adm_mst
+            LEFT JOIN adm_tran_gc_marking_scheme AS adm_tran 
+            ON adm_tran.gc_marking_scheme_header_id = adm_mst.gc_marking_scheme_header_id
+            WHERE adm_mst.gc_marking_scheme_header_id = ?", [$header_id]
+          );
+          
+          DB::commit();
+          return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>'Marking Scheme']), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>$msdetails->name])]);
+        }   
+        catch(Exception $e) {   
+          DB::rollback(); 
+          return back();
+        }
+      }
   }
 
   public function assign_course(Request $request,$mch_id)
