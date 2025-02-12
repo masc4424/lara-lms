@@ -30,11 +30,11 @@
       </h4>
       <div class="d-flex gap-2 justify-content-end">
         <div>
-          <select id="semester_nature_id" name="semester_nature_id" class="form-select" data-allow-clear="true" style="width:100%">
+          {{-- <select id="semester_nature_id" name="semester_nature_id" class="form-select" data-allow-clear="true" style="width:100%">
             @foreach($semester as $val)
               <option value="{{$val->semester_nature_id}}">{{$val->name}}</option>
             @endforeach
-          </select>
+          </select> --}}
         </div>
         <a href="#" class="btn btn-primary waves-effect waves-light" data-title="New {{__('adminstaticword.Print')}}"> 
           <i class="ti ti-printer me-1"></i> {{__('adminstaticword.Print')}} 
@@ -43,20 +43,6 @@
     </div>
   </div>
 </div>
-
-<!-- <div  class="tab-pane" id="navs-top-home" role="tabpanel">
-  <div id="" class="card">
-    <div class="text-center mb-3">
-      <div class="card-body">
-        <div class="d-flex flex-column align-items-center justify-content-center vh-50">
-          <h5 class="card-text">Marksheet not generated yet !</h5>
-          <img src="{{ asset('images/default/no_slot.png') }}" alt="No exam series assigned" class="img-fluid w-20 mb-4">
-        </div>     
-        <p class="fs-6">It will be generated at the end of this semester.</p>
-      </div>
-    </div>
-  </div>
-</div> -->
 
 <div class="card mt-2 text-center">
   <div class="card-body py-5">

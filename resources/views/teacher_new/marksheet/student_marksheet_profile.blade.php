@@ -1,7 +1,17 @@
-@extends(view_teacher.'/layouts.master')
+@extends(theme_admin.'/layouts.master')
 @section('title', 'Marksheet')
 @section('body')
-
+@section('stylesheets')
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-bs5/datatables.bootstrap5.min.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-responsive-bs5/responsive.bootstrap5.min.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-select-bs5/select.bootstrap5.min.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-checkboxes-jquery/datatables.checkboxes.min.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-buttons-bs5/buttons.bootstrap5.min.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/select2/select2.min.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/sweetalert2/sweetalert2.min.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/flatpickr/flatpickr.min.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/toastr/toastr.min.css")}}' />
+@endsection
 @if(Session::has('success'))
 <div class="alert alert-success alert-dismissible d-flex align-items-baseline" role="alert">
   <span class="alert-icon alert-icon-lg text-success me-2">
@@ -24,21 +34,21 @@
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4"><div>
     <h4 class="card-header">
-      <a href="{{route('teacher.grading-certificate.marksheet.index')}}">
+      <a href="{{route('grading-certificate.marksheet.index')}}">
         <i class="ti ti-arrow-left text-muted"></i>
       </a>
       View Marksheet
     </h4>
     <div class="mx-4 text-black">
-      <span class="fs-tiny">Jan 2024 - July 2025 (Odd Term)</span> &bull;
-      <span class="ms-1 fs-tiny">B.Tech in Civil Engineering 2025-2029</span> &bull;
-      <span class="ms-1 fs-tiny">All Semesters</span>
+      <span class="fs-tiny">{{$term->term_name}}</span> &bull;
+      <span class="ms-1 fs-tiny">{{$university_program->name}}</span> &bull;
+      <span class="ms-1 fs-tiny">{{$program->name}}</span>
     </div>
   </div>
   <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-2">
     <div>
       <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-next-id="program_id" data-next-url=""  data-allow-clear="true">
-      <option value="">Kabir Sahani</option>        
+      <option value="">{{$user->student_name}}</option>        
       </select>
     </div>
     <a href="#" class="btn btn-primary"><i class="ti ti-printer me-1"></i>Print</a>        
@@ -52,9 +62,10 @@
           <div class="d-flex align-items-center flex-column">
             <img class="img-fluid rounded my-3" src="../../images/logo/Login_screen_background_image_1.png" height="110" width="110" alt="User avatar">
             <div class="customer-info text-center">
-              <h4 class="mb-1">Kabir Sahani</h4>
-              <small>AU102938</small> &bull;
-              <a aria-controls="offcanvasEnd" class="side_modal_open text-primary cursor-pointer" data-action="{{route('teacher.grading-certificate.marksheet.grade_details')}}">O</a>
+
+              <h4 class="mb-1">{{$user->student_name}}</h4>
+              <small>{{$user->identification_number}}</small> &bull;
+              <a aria-controls="offcanvasEnd" class="side_modal_open text-primary cursor-pointer" data-action="{{route('grading-certificate.marksheet.grade_details')}}">O</a>
               <button type="button" class="btn btn-label-success waves-effect btn-sm">Pass</button>
             </div>
           </div>
@@ -67,7 +78,7 @@
               </div>
             </div>
             <div class="gap-0 d-flex flex-column user-profile-details">
-              <small>B.Tech in Civil Engineering 2025-2029</small>
+              <small>{{$university_program->name}}</small>
             </div>
           </div>
           <div class="d-flex align-items-center gap-2 mb-3">
@@ -77,7 +88,7 @@
               </div>
             </div>
             <div class="gap-0 d-flex flex-column user-profile-details">
-              <small>Semester I</small>
+              <small>{{$program->name}}</small>
             </div>
           </div>
         </div>
@@ -117,15 +128,15 @@
   </div>
   <div class="col-xl-8 col-lg-7 col-md-7 order-0 order-md-1 mt-4">
     <div class="card">
-      <div class="card-datatable table-responsive" data-page="{{__('adminstaticword.Marksheet')}}">
+      <div class="card-datatable table-responsive" data-ajax-url="{{route('grading-certificate.marksheet.student_marksheet_profile', $programStudentId)}}" data-page="{{__('adminstaticword.Marksheet')}}">
         <table class="datatables-ajax table">
           <thead>
             <tr>
               <th>Course</th>
-              <th>type</th>
-              <th>credit</th>
-              <th>marks</th>
-              <th>grade</th>
+              <th>Type</th>
+              <th>Credit</th>
+              <th>Marks</th>
+              <th>Grade</th>
             </tr>
           </thead>
         </table>
@@ -134,6 +145,13 @@
   </div>
 </div>
 @endsection
+@section('scriptsLib')
+  <script src='{{asset(theme."assets/vendor/libs/select2/select2.min.js")}}'></script>
+  <script src='{{asset(theme."assets/vendor/libs/datatables-bs5/datatables-bootstrap5.min.js")}}'></script>
+  <script src='{{asset(theme."assets/vendor/libs/sweetalert2/sweetalert2.min.js")}}'></script>
+  <script src='{{asset(theme."assets/vendor/libs/flatpickr/flatpickr.min.js")}}'></script>
+  <script src='{{asset(theme."assets/vendor/libs/toastr/toastr.min.js")}}'></script>
+@endsection
 @section('scripts')
-  <script src='{{asset(theme."assets/page/teacher/student_marksheet_profile.js?v=".time())}}'></script>
+  <script src='{{asset(theme."assets/page/student_marksheet_profile.js?v=".time())}}'></script>
 @endsection

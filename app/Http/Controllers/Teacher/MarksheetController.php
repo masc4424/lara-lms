@@ -17,7 +17,6 @@ use DB;
 use App\Helpers\ImageHelper;
 use App\Models\MarksheetHeader;
 use App\Models\MarksheetStudent;
-use Illuminate\Support\Facades\Log;
 
 class MarksheetController extends Controller
 {
@@ -236,51 +235,54 @@ class MarksheetController extends Controller
 	        return view(view_teacher.'.marksheet.student_list_new_marksheet', $this->data);
     	}
     }    
-    public function student_marksheet_profile(Request $request){
+		
+		public function student_marksheet_profile(Request $request, $program_student_id)
+		{
     	if($request->ajax())
-    	{
-    		try
-      		{
-      			$data = User::get();
-      			return DataTables::of($data)
-            		->addIndexColumn()
-            		->addColumn('course', function($row) {
-            			$btn = '';
-            			$btn .= '<div class="d-flex justify-content-start align-items-center customer-name">
-				                    <div class="d-flex flex-column">
-				                        <span class="fw-medium">Media & Communication 2025-2029</span>
-				                      <small class="text-muted text-nowrap">AU92393</small>
-				                    </div>
-				                  </div>';
-            			return $btn;
-            		})
-            		->addColumn('type', function($row) {
-            			$btn = '';
-            			$btn .= '<div>Core</div>';
-            			return $btn;
-            		})
-            		->addColumn('credit', function($row) {
-            			$btn = '';
-            			$btn .= '<div>6</div>';
-            			return $btn;
-            		})
-            		->addColumn('marks', function($row) {
-            			$btn = '';
-            			$btn .= '<div>92</div>';
-            			return $btn;
-            		})
-            		->addColumn('grade', function($row) {
-            			$btn = '';
-            			$btn .= '<div>0</div>';
-            			return $btn;
-            		})
-		            ->rawColumns(['course','type','credit','marks','grade'])
-		            ->make(true);
-      		}
-		    catch(Exception $e)
-		    {
-		      return null;
-		    } 
+			{
+				try
+					{
+						$programStudent = ProgramStudentModel::where('program_student_id', $program_student_id)->first();
+						
+						$marksheets = MarksheetCourseStudent::where('program_student_id', $program_student_id)
+							->join('courses', 'courses.id', '=', 'adm_tran_marksheet_course_student.course_id')
+							->select(
+									'courses.title as course_name',
+									'courses.is_elective_course as type',
+									'adm_tran_marksheet_course_student.actual_get_score as marks',
+									'adm_tran_marksheet_course_student.credit_score as credit',
+									'adm_tran_marksheet_course_student.name as grade'
+							)
+							->get();
+						
+						return DataTables::of($marksheets)
+								->addIndexColumn()
+								->addColumn('course', function ($row) {
+									return '<div class="d-flex justify-content-start align-items-center customer-name">
+															<div class="d-flex flex-column">
+																	<span class="fw-medium">' . $row->course_name . '</span>
+															</div>
+													</div>';
+								})
+								->addColumn('type', function($row) {
+									return '<div>' . ($row->type == 'n' ? 'Core' : 'Elective') . '</div>';
+								})
+								->addColumn('credit', function($row) {
+									return '<div>' . $row->credit . '</div>';
+								})
+								->addColumn('marks', function ($row) {
+									return '<div>' . $row->marks . '</div>';
+								})
+								->addColumn('grade', function ($row) {
+										return '<div>' . $row->grade . '</div>';
+								})
+								->rawColumns(['course','type','credit','marks','grade'])
+								->make(true);
+					}
+				catch(Exception $e)
+				{
+					return null;
+				} 
 			}
 			else
 			{
@@ -288,12 +290,29 @@ class MarksheetController extends Controller
 				$this->data['title'] = __('adminstaticword.ApplicationCourseForStudent');
 				$this->data['terms'] = Terms::getClientTerms();
 				$program_id = ProgramModel::getClientProgram();
+				$programStudent = ProgramStudentModel::where('program_student_id', $program_student_id)->first();
+				$this->data['programStudentId'] = $programStudent->program_student_id;
+				$this->data['user'] = User::where('id', $programStudent->user_id)
+								->select('full_name  as student_name', 'identification_number','user_img')
+								->first();
+				$this->data['term'] = Terms::where('term_id', $programStudent->term_id)
+							->select('term_name')
+							->first();
+				$this->data['university_program'] = UniversityProgramModel::where('university_program_id', $programStudent->university_program_id)
+							->select('name')
+							->first();
+				$this->data['program'] = ProgramModel::where('program_id', $programStudent->program_id)
+							->select('name')
+							->first();
+				
 				$this->data['program_id'] = $program_id;
 				$this->data['university_programs'] = UniversityProgramModel::getClientProgram($parentChildAccount);
+
 				return view(view_teacher.'.marksheet.student_marksheet_profile', $this->data);
 			}	    
     }
-    public function grade_details(Request $request){
+
+		public function grade_details(Request $request){
 			$formHtml = view(view_teacher.'.marksheet.grade_details')->render();
 			return \Response::json(['html'=>$formHtml]);
 		}
