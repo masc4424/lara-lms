@@ -72,6 +72,8 @@ class MarksheetController extends Controller
 									'adm_tran_marksheet_course_student.name as grade'
 							)
 							->get();
+
+							$this->data['marksheets'] = $marksheets;
 						
 						return DataTables::of($marksheets)
 								->addIndexColumn()
@@ -106,13 +108,20 @@ class MarksheetController extends Controller
 		{
 			$parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
 				$this->data['title'] = __('adminstaticword.ApplicationCourseForStudent');
+				$this->data['marksheets'] = MarksheetCourseStudent::where('program_student_id', $program_student_id)
+							->join('courses', 'courses.id', '=', 'adm_tran_marksheet_course_student.course_id')
+							->select(
+									'courses.title as course_name',
+									'courses.is_elective_course as type',
+									'adm_tran_marksheet_course_student.actual_get_score as marks',
+									'adm_tran_marksheet_course_student.credit_score as credit',
+									'adm_tran_marksheet_course_student.name as grade'
+							)
+							->get();
 				$this->data['terms'] = Terms::getClientTerms();
 				$program_id = ProgramModel::getClientProgram();
 				$programStudent = ProgramStudentModel::where('program_student_id', $program_student_id)->first();
 				$this->data['programStudentId'] = $programStudent->program_student_id;
-				// $this->data['user'] = User::where('id', $programStudent->user_id)
-				// 				->select('full_name  as student_name', 'identification_number','user_img')
-				// 				->first();
 				$this->data['user'] = User::where('id', $programStudent->user_id)
 				->select(
 						'full_name', 
