@@ -90,7 +90,7 @@ if($marking_scheme->total_weightage == "100.00"){
                 <a href="{{route('grading-certificate.marking-scheme.create', $marking_scheme->gc_marking_scheme_header_id) }}" class="text-muted"><i class="ti ti-pencil"></i></a>
               @endif
               @if(permissionCheck(['marking_scheme_delete','All Permission']))
-                <a href="javascript:void(0);" class="text-muted form-open" data-action="{{route('grading-certificate.marking-scheme.delete_scheme')}}"><i class="ti ti-trash"></i></a>
+                <a href="javascript:void(0);" data-title="{{$marking_scheme->name}}" class="text-muted delete_ms" data-action="{{route('grading-certificate.marking-scheme.delete_scheme')}}" data-id="{{$marking_scheme->gc_marking_scheme_header_id}}"><i class="ti ti-trash"></i></a>
               @endif
             </div>
           @else
@@ -99,7 +99,7 @@ if($marking_scheme->total_weightage == "100.00"){
                 <a href="javascript:void(0)" class="text-muted"><i class="ti ti-pencil"></i></a>
               @endif
               @if(permissionCheck(['marking_scheme_delete','All Permission']))
-                <a href="javascript:void(0);" class="text-muted form-open" ><i class="ti ti-trash"></i></a>
+                <a href="javascript:void(0);" class="text-muted " ><i class="ti ti-trash"></i></a>
               @endif
             </div>
           @endif
