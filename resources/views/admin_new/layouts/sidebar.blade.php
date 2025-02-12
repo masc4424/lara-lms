@@ -10,7 +10,7 @@
     </a>
   </li>
   @if(permissionCheck(['client.index','All Permission']))
-  <li class="menu-item {{ Nav::hasSegment('client-index') }}">
+  <li class="menu-item {{ Nav::hasSegment('client', 1, 'active open') }}">
     <a href="{{route('client.index')}}" class="menu-link">
       <i class="menu-icon tf-icons ti ti-sitemap"></i>
       <div data-i18n="{{ __('adminstaticword.Client') }}">{{ __('adminstaticword.Client') }}</div>

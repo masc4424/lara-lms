@@ -1,7 +1,6 @@
 'use strict';
 //Datatable
 $(function () {
-  var dt_ajax_table = '.datatables-ajax-list';
 
 
     $.validator.setDefaults({
@@ -156,5 +155,11 @@ $(function () {
     }
 
   });
+
+  var config = {};
+  var tableId = '#studentTable';
+  loadStaticDT(tableId,config);
+
+
 
 });
