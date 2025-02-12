@@ -518,7 +518,7 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 		Route::any('/', 'MarksheetController@index')->name('teacher.grading-certificate.marksheet.index');
 		Route::any('/new_marksheet', 'MarksheetController@new_marksheet')->name('teacher.grading-certificate.marksheet.new_marksheet');
 		Route::any('/student_list_new_marksheet', 'MarksheetController@student_list_new_marksheet')->name('teacher.grading-certificate.marksheet.student_list_for_marksheet');
-		Route::any('/student_marksheet_profile', 'MarksheetController@student_marksheet_profile')->name('teacher.grading-certificate.marksheet.student_marksheet_profile');
+		Route::any('/student_marksheet_profile/{program_student_id}', 'MarksheetController@student_marksheet_profile')->name('teacher.grading-certificate.marksheet.student_marksheet_profile');
 
 		Route::any('/grade_details', 'MarksheetController@grade_details')->name('teacher.grading-certificate.marksheet.grade_details');
 });
