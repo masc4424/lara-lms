@@ -96,7 +96,7 @@
 									<label class="form-label" for="integrated_course_id">Select Course <span class="text-danger">*</span></label>
 									<select id="select_course" name="integrated_course_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select Course">
 										<option value="">Select Course</option>
-										@foreach($course_list as $key=>$value)
+										@foreach($client_courses as $key=>$value)
 										<option value="{{$value->id}}">{{$value->title}}</option>
 										@endforeach
 									</select>
