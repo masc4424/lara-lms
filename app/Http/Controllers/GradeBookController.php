@@ -37,6 +37,9 @@ class GradeBookController extends Controller
         $this->data['gd_scheme'] = MarkingSchemeHeader::where(['client_id' => Auth::User()->client_id])->count();
         
         $this->data['sections'] = SectionModel::getClientSection();
+
+        $this->data['header_indexes'] = [];
+
         if($request->post())
         {
             $course_id = $request->input('course_id');
@@ -53,6 +56,11 @@ class GradeBookController extends Controller
                 
             if ($course_id) {
                 $this->data['header_data'] = DB::select('call active_course_grade_book_info(?)', [$course_id]);
+
+                $hdata = collect($this->data['header_data']);
+                $this->data['header_indexes'] = $hdata->keys()->toArray();
+
+
                 $grade_student_data = DB::select('call active_course_indi_grade_book_info('.$course_id.',0)');
 
                 $groupedData = array();

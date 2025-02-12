@@ -157,7 +157,7 @@
 
       <h5>Student List</h5>
       <div id="dataTableCard" class="card mt-3">
-        <div class="dt-action-buttons text-end m-3">
+        {{-- <div class="dt-action-buttons text-end m-3">
           <div class="dt-buttons btn-group flex-wrap">
             <div class="btn-group">
               @if(permissionCheck(['gradebook_export','All Permission']))             
@@ -171,7 +171,7 @@
               @endif
             </div>
           </div>
-        </div>
+        </div> --}}
         <div class="d-flex justify-content-between">
           <div>
               <h5></h5>
@@ -224,27 +224,32 @@
 
 
                         @else
-                        <!-- <td>{{ $value->igd_get_score != null ? $value->igd_get_score : "--" }}</td> -->
-                        <td>
-                          @if($value->nevigate_type == "tot")
-                            {{ $value->igd_get_score != null ? $value->igd_get_score : "-" }}
+                          <td>
+                            @if($value->nevigate_type == "tot")
+                              {{ $value->igd_get_score != null ? $value->igd_get_score : "-" }}
 
-                            @elseif($value->nevigate_type == "gre")
-                            {{ $value->igd_get_score != null ? $value->igd_get_score : "-" }}
-                          
-                          @else
-
-                            @if(isset($percent) && $percent == 'yes')                               
-
-                              {{ $value->igd_get_score != null ? number_format(($value->igd_get_score*100)/$value->total_marks, 2) .'%' : "-" }}
-
+                              @elseif($value->nevigate_type == "gre")
+                              {{ $value->igd_get_score != null ? $value->igd_get_score : "Not Applied" }}
+                            
                             @else
-                              <!-- {{ $value->igd_get_score != null ? $value->igd_get_score.'/'.$value->weightage : "-" }} -->
-                              {!! $value->igd_get_score != null ? '<div style="font-size: 18px; display: inline-block;">'.$value->igd_get_score.'</div><span>/'.round($value->total_marks).'</span>' : "-" !!}
-                            @endif
 
-                          @endif
-                        </td>
+                              @if($value->nevigate_type == 'c')
+                                  @if(isset($percent) && $percent == 'yes')
+                                      {{ $value->igd_get_score != null ? number_format(($value->igd_get_score*100)/$value->weightage, 2) .'%' : "-/".$value->weightage }}
+                                  @else
+                                      {!! $value->igd_get_score != null ? '<div style="font-size: 18px; display: inline-block;">'.$value->igd_get_score.'</div><span>/'.round($value->weightage).'</span>' : "-" !!}
+                                  @endif
+                              @else
+                                  @if(isset($percent) && $percent == 'yes')
+                                      {{ $value->igd_get_score != null ? number_format(($value->igd_get_score*100)/$value->total_marks, 2) .'%' : "-/".$value->total_marks }}
+                                  @else
+                                      {!! $value->igd_get_score != null ? '<div style="font-size: 18px; display: inline-block;">'.$value->igd_get_score.'</div><span>/'.round($value->total_marks).'</span>' : "-/".round($value->total_marks) !!}
+                                  @endif
+
+                              @endif
+
+                            @endif
+                          </td>
                         @endif
 
                       @endforeach
@@ -293,8 +298,10 @@
 
 
 <script>
-    var columns = [0,1];
-    var title = '';
+
+  var columns = {!! json_encode($header_indexes) !!};
+  var title = '';
+
   </script>
 <script src='{{asset(theme."assets/page/gradebook_index.js?v=".RELEASE_VERSION)}}'></script>
 @endsection
