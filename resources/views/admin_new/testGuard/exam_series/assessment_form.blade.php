@@ -78,19 +78,21 @@
 										</div>	
 									</div>
 								</div>
-								<div class="col-md-12">
-									<label for="" class="mb-1" style="font-size:11px;">BASIC SETTINGS</label>
-									<div class="form-group mb-3" id="exam_grade_container">
-										<div class="form-check form-check-inline">
-											<input class="form-check-input" type="radio" name="is_graded_exam" id="inlineRadio3" value="y">
-											<label class="form-check-label" for="inlineRadio3">{{ __('adminstaticword.Graded') }}</label>
-										</div>
-										<div class="form-check form-check-inline">
-											<input class="form-check-input" type="radio" name="is_graded_exam" id="inlineRadio4" value="n" checked>
-											<label class="form-check-label" for="inlineRadio4">{{ __('adminstaticword.NonGraded') }}</label>
+								@if(permissionCheck(['grading_scheme_list','All Permission']))
+									<div class="col-md-12">
+										<label for="" class="mb-1" style="font-size:11px;">BASIC SETTINGS</label>
+										<div class="form-group mb-3" id="exam_grade_container">
+											<div class="form-check form-check-inline">
+												<input class="form-check-input" type="radio" name="is_graded_exam" id="inlineRadio3" value="y">
+												<label class="form-check-label" for="inlineRadio3">{{ __('adminstaticword.Graded') }}</label>
+											</div>
+											<div class="form-check form-check-inline">
+												<input class="form-check-input" type="radio" name="is_graded_exam" id="inlineRadio4" value="n" checked>
+												<label class="form-check-label" for="inlineRadio4">{{ __('adminstaticword.NonGraded') }}</label>
+											</div>
 										</div>
 									</div>
-								</div>
+								@endif
 								<p>How do you want to create your exam ?</p>
 							<div class="col-md-12">
 								<div class="form-group mb-3" id="exam_config_type_container">
