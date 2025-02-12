@@ -41,28 +41,27 @@
     </div>
   </div>
 </div>
-<div class="row">
-  <div class="col-md-4">
-    <div class="col-md mt-3 mb-4 mb-md-2">
-      <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-next-id="program_id" data-next-url=""  data-allow-clear="true" data-placeholder="Select Term">
-        <option value="">Select Term</option>
-        @foreach($terms as $key=>$value)
-        <option value="{{$value->term_id}}" {{request()->term_id == $value->term_id ? 'selected' : ''}}>{{$value->term_name}}</option>
-        @endforeach
-      </select>
-    </div>
-  </div>       
-</div>
-<div class="row">
-  <div class="col-md-12">
-    <div class="col-md mt-0 mb-2 mb-md-2">
-      <div id="accordion1" class="accordion-collapse collapse   show " data-bs-parent="#accordionExample">
-        <div class="accordion-body">
-          <div class="accordion">
-
-            {{-- ///  Demo Section 1  //// !--}}
+@if ($marksheets->isNotEmpty())
+  <div class="row">
+    <div class="col-md-4">
+      <div class="col-md mt-3 mb-4 mb-md-2">
+        <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-next-id="program_id" data-next-url=""  data-allow-clear="true" data-placeholder="Select Term">
+          <option value="">Select Term</option>
+          @foreach($terms as $key=>$value)
+          <option value="{{$value->term_id}}" {{request()->term_id == $value->term_id ? 'selected' : ''}}>{{$value->term_name}}</option>
+          @endforeach
+        </select>
+      </div>
+    </div>       
+  </div>
+  <div class="row">
+    <div class="col-md-12">
+      <div class="col-md mt-0 mb-2 mb-md-2">
+        <div id="accordion" class="accordion-collapse collapse show" data-bs-parent="#accordionExample">
+          <div class="accordion-body">
+            <div class="accordion">
               <div class="accordion-item border card">
-                <a href="{{ route('grading-certificate.marksheet.student_list_for_marksheet') }}" class="text-black">
+                <a href="{{ route('grading-certificate.marksheet.student_list_for_marksheet','1') }}" class="text-black">
                   <div class="accordion-header d-flex justify-content-md-between py-2 me-3 mt-1">
                     <div>
                       <span class="ms-3">B.Tech in Civil Engineering 2025-2029</span>
@@ -75,62 +74,25 @@
                   </div>
                 </a>
               </div>
-
-            {{-- ///  Demo Section 2  //// !--}}
-              <div class="accordion-item border card">
-                <a href="" class="text-black">
-                  <div class="accordion-header d-flex justify-content-md-between py-2 me-3 mt-1">
-                    <div>
-                      <span class="ms-3">B.Tech in Mechanical Engineering 2025-2029</span>
-                      &bull;
-                      <span class="ms-1">All Semesters</span>
-                    </div>
-                    <div>
-                      <i class="ti ti-chevron-right ms-1 mb-1"></i>
-                    </div>
-                  </div>
-                </a>
-              </div>
-
-            {{-- ///  Demo Section 3  //// !--}}
-              <div class="accordion-item border card">
-                <a href="" class="text-black">
-                  <div class="accordion-header d-flex justify-content-md-between py-2 me-3 mt-1">
-                    <div>
-                      <span class="ms-3">MBA in Finance 2025-2026</span>
-                      &bull;
-                      <span class="ms-1">All Semesters</span>
-                    </div>
-                    <div>
-                      <i class="ti ti-chevron-right ms-1 mb-1"></i>
-                    </div>
-                  </div>
-                </a>
-              </div>
-
-
-
+            </div>
           </div>
         </div>
       </div>
-    </div>
-  </div>       
-</div>
-
-{{-- ///  Else part  //// !--}}
-<div class="card mt-2 text-center">
-  <div class="card-body py-5">
-    <div class="text-center">
-      <h5>No marksheets generated yet!</h5>
-        <img class="w-auto" src="{{ url('images/default/Marksheet_1.png') }}" alt="No Marksheet">
-    </div>
-    <a href="{{route('grading-certificate.marksheet.new_marksheet')}}" class="btn btn-primary waves-effect waves-light mt-4" title="Add Generate">
-            <i class="ti ti-plus me-1"></i>Generate
-        </a>
+    </div>       
   </div>
-</div>
-
-
+@else
+  <div class="card mt-2 text-center">
+    <div class="card-body py-5">
+      <div class="text-center">
+        <h5>No marksheets generated yet!</h5>
+          <img class="w-auto" src="{{ url('images/default/Marksheet_1.png') }}" alt="No Marksheet">
+      </div>
+      <a href="{{route('grading-certificate.marksheet.new_marksheet')}}" class="btn btn-primary waves-effect waves-light mt-4" title="Add Generate">
+              <i class="ti ti-plus me-1"></i>Generate
+          </a>
+    </div>
+  </div>
+@endif
 @endsection
 @section('scriptsLib')
   <script src='{{asset(theme."assets/vendor/libs/select2/select2.min.js")}}'></script>
