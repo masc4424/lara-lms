@@ -30,11 +30,11 @@
       </h4>
       <div class="d-flex gap-2 justify-content-end">
         <div>
-          <select id="semester_nature_id" name="semester_nature_id" class="form-select" data-allow-clear="true" style="width:100%">
+          {{-- <select id="semester_nature_id" name="semester_nature_id" class="form-select" data-allow-clear="true" style="width:100%">
             @foreach($semester as $val)
               <option value="{{$val->semester_nature_id}}">{{$val->name}}</option>
             @endforeach
-          </select>
+          </select> --}}
         </div>
         <a href="#" class="btn btn-primary waves-effect waves-light" data-title="New {{__('adminstaticword.Print')}}"> 
           <i class="ti ti-printer me-1"></i> {{__('adminstaticword.Print')}} 
