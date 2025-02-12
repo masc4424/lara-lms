@@ -11,8 +11,8 @@ $(function () {
         searchPlaceholder: "Search "+page.toLowerCase()+" here",
       },
       columns: [
-        {data: 'course', name: 'course', width: '50%'},
-        {data: 'type', name: 'type', width: '20%'},
+        {data: 'course', name: 'course', width: '20%'},
+        {data: 'type', name: 'type', width: '10%'},
         {data: 'credit', name: 'credit', width: '10%'},
         {data: 'marks', name: 'marks', width: '10%'},
         {data: 'grade', name: 'grade', width: '10%'}

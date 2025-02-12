@@ -41,90 +41,81 @@
 </div>
 <div class="row">
   <div class="col-md mb-4 mb-md-2">
-    <div class="accordion mt-3" id="accordionExample">
-      <div class="card accordion-item active">
-        <h2 class="accordion-header" id="headingOne">
-          <button
-            type="button"
-            class="accordion-button"
-            data-bs-toggle="collapse"
-            data-bs-target="#accordionOne"
-            aria-expanded="true"
-            aria-controls="accordionOne">
-            Select the following to get the list of students -
-          </button>
-        </h2>
+    <form>
+      <div class="accordion mt-3" id="accordionExample">
+        <div class="card accordion-item">
+          <h2 class="accordion-header" id="headingTwo">
+            <button
+              type="button"
+              class="accordion-button"
+              data-bs-toggle="collapse"
+              data-bs-target="#accordionTwo"
+              aria-expanded="true"
+              aria-controls="accordionTwo">
+              <span id="accordionHeaderText">
+                Select the following to get the list of students -
+              </span>
+            </button>
+          </h2>
 
-        <div
-          id="accordionOne"
-          class="accordion-collapse collapse show"
-          data-bs-parent="#accordionExample">
-          <div class="accordion-body">
-            <div class="row justify-content-center1">
-            <div class="col-md-4 mb-3">
-              <label class="form-label" for="formValidationName">Term  <span class="text-danger">*</span></label>
-              <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-next-id="program_id" data-next-url="{{route('ajax.getProgramListByTerm')}}" data-next-value="{{$program_id}}" data-allow-clear="true" data-placeholder="Select Term" style="width:100%">
-                <option value="">Select Term</option>
-                @foreach($terms as $key=>$value)
-                <option value="{{$value->term_id}}" {{request()->term_id == $value->term_id ? 'selected' : ''}}>{{$value->term_name}}</option>
-                @endforeach
-              </select>
+          <div id="accordionTwo" class="accordion-collapse show" aria-labelledby="headingTwo" data-bs-parent="#accordionExample">
+            <div class="accordion-body">
+              <div class="row justify-content-center">
+                <div class="col-md-4 mb-3">
+                  <label class="form-label" for="formValidationName">Term  <span class="text-danger">*</span></label>
+                  <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="Select a Term" data-next-id="university_program_id" data-next-url="{{route('ajax.getUniversityProgramByTerm')}}">
+                    @foreach($terms as $term)
+                    <option value="{{$term->term_id}}" >{{$term->term_name}} @if($term->is_admission=='y') - Current @endif</option>
+                    @endforeach
+                  </select>
+                </div>
+                <div class="col-md-4 mb-2">
+                  <label for="university_program_id">Program <span class="text-danger">*</span></label>
+                  <select id="university_program_id" name="university_program_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="Select Program" data-next-id="program_id" data-next-url="{{route('ajax.getSemesterTypeSemListByProgram')}}">
+                    <option value="">{{__('adminstaticword.Select')}} {{__('adminstaticword.Programs')}}</option>
+                  </select>
+                </div>
+                <div class="col-md-4 mb-3">
+                  <label class="form-label" for="formValidationName">Semesters  <span class="text-danger">*</span></label>
+                  <select id="program_id" name="program_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="Select Semester">
+                    <option value="">Select Semester</option>
+                  </select>
+                </div>
+              </div>
+              <div class="justify-content-center mt-3 text-center">
+                <a href="" class="btn btn-label-primary waves-effect">Reset</a>
+                <button id="get_students" class="btn btn-primary waves-effect waves-light text-white m-1">Get Students</button>
+              </div>
             </div>
-            <div class="col-md-4 mb-3">
-              <label class="form-label" for="formValidationName">Program  <span class="text-danger">*</span></label>
-              <select id="university_program_id" name="university_program_id" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.Select')}} {{__('adminstaticword.Programs')}}">
-                <option value="">{{__('adminstaticword.Select')}} {{__('adminstaticword.Programs')}}</option>
-                @foreach($university_programs as $program)
-                <option value="{{$program->university_program_id}}">{{$program->name}}</option>
-                @endforeach
-              </select>
-            </div>
-            <div class="col-md-4 mb-3">
-              <label class="form-label" for="formValidationName">Semesters  <span class="text-danger">*</span></label>
-              <select id="program_id" name="program_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="Select Semester" style="width:100%">
-                <option value="">Select Semester</option>
-              </select>
-            </div>
-          </div>
-          <div class="justify-content-center mt-3 text-center">
-            <a href="" class="btn btn-label-primary waves-effect">
-              Reset
-            </a>
-            <button type="button" name="search" id="search" class="btn btn-primary waves-effect waves-light m-1">Get Students</button>
-          </div>
           </div>
         </div>
       </div>
-    </div>
+    </form>
   </div>       
 </div>
 <div class="row">
   <span class="mb-2 text-danger"><i class="ti ti-info-circle text-danger"></i> The marksheet for these students haven’t been generated yet. Please contact admin.</span>
 </div>
-<div class="row">
-  <div class="col-md mb-4 mb-md-2">
-    <div class="card">
-      <div class="card-datatable table-responsive" data-ajax-url="" data-page="{{__('adminstaticword.Students')}}">
-        <table class="datatables-ajax table">
-          <thead>
-            <tr>
-              <th>{{ __('adminstaticword.student') }} {{ __('adminstaticword.name') }}</th>
-              <th>{{ __('adminstaticword.Semester') }}</th>
-              <th>{{ __('adminstaticword.Marksheet') }}</th>
-            </tr>
-          </thead>
-        </table>
+<div class="list mt-0 d-none">
+  <div class="row">
+    <div class="col-md mb-4 mb-md-2">
+      <div class="card">
+        <div class="card-datatable table-responsive" data-ajax-url="{{route('teacher.grading-certificate.marksheet.index')}}" data-page="{{__('adminstaticword.Students')}}">
+          <table class="datatables-ajax table">
+            <thead>
+              <tr>
+                <th>{{ __('adminstaticword.student') }} {{ __('adminstaticword.name') }}</th>
+                <th>{{ __('adminstaticword.Semester') }}</th>
+                <th>{{ __('adminstaticword.Marksheet') }}</th>
+              </tr>
+            </thead>
+          </table>
+        </div>
       </div>
     </div>
   </div>
 </div>
-
-
 @endsection
 @section('scripts')
-<script>
-  var columns = [0,1];
-  var title = '';
-</script>
-<script src='{{asset(theme."assets/page/report_course_students.js?v=".time())}}'></script>
+  <script src='{{asset(theme."assets/page/teacher/report_course_students.js?v=".time())}}'></script>
 @endsection

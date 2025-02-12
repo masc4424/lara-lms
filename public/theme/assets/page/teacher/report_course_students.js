@@ -11,51 +11,18 @@ $(function () {
         searchPlaceholder: "Search "+page.toLowerCase()+" here",
       },
       columns: [
-        {data: 'program_student_id', width: '5%'},
         {data: 'full_name', name: 'full_name', width: '25%'},
         {data: 'semester', name: 'semester', width: '30%'},
         {data: 'action', name: 'action', width: '20%', orderable: false, searchable: false, className: "text-center"}
-      ],
-      columnDefs: [
-        {
-          targets: 0,
-          searchable: false,
-          orderable: false,
-          render: function (data, type, full, meta) {
-            return '<input type="checkbox" class="dt-checkboxes form-check-input" name="user_id[]" data-tab="#navs-justified-profile" value="'+data+'">';
-          },
-          checkboxes: {
-            selectRow: false,
-            selectAllRender: '<input type="checkbox" class="form-check-input" data-tab="#navs-justified-profile">'
-          }
-        },
       ],
       order: [],
       select: {
         style: 'multi',
         selector: 'td:first-child .dt-checkboxes'
       },
-      drawCallback: function() {
-        updateGenerateButtonState();
-      }
     };
     
-    var table = loadDT(dt_ajax_table, config);
-    
-    function updateGenerateButtonState() {
-      const generateButton = $('a.waves-effect.waves-light');
-      const checkedBoxes = $('.datatables-ajax .dt-checkboxes:checked').length;
-      
-      if (checkedBoxes > 0) {
-        generateButton.removeClass('btn-secondary').addClass('btn-success');
-      } else {
-        generateButton.removeClass('btn-success').addClass('btn-secondary');
-      }
-    }
-
-    $(document).on('change', '.dt-checkboxes, thead .form-check-input', function() {
-      setTimeout(updateGenerateButtonState, 0);
-    });
+    loadDT(dt_ajax_table, config);
   }
 
   $(document).on('click', '#search', function() {

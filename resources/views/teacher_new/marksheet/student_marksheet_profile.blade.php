@@ -60,7 +60,12 @@
       <div class="card-body">
         <div class="customer-avatar-section">
           <div class="d-flex align-items-center flex-column">
-            <img class="img-fluid rounded my-3" src="../../images/logo/Login_screen_background_image_1.png" height="110" width="110" alt="User avatar">
+            <!-- <img class="img-fluid rounded my-3" src="../../images/logo/Login_screen_background_image_1.png" height="110" width="110" alt="User avatar"> -->
+            @if(!empty($user->user_img) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$user->user_img))
+              <img src="{{AWS_PATH_SHOW}}/profile_img/{{$user->user_img}}" alt="user-avatar" class="d-block w-px-100 h-px-100 rounded" id="uploadedAvatar">
+            @else
+              {!! default_user_profile_image($user['short_name'] ?? 'NA', 'w-px-100 h-px-100', 'uploadedAvatar') !!}
+            @endif
             <div class="customer-info text-center">
 
               <h4 class="mb-1">{{$user->student_name}}</h4>
@@ -71,7 +76,7 @@
           </div>
         </div>
         <div class="flex-wrap my-4">
-          <div class="d-flex align-items-center gap-2 mb-">
+          <div class="d-flex align-items-center gap-2">
             <div class="">
               <div class="avatar-initial rounded">
                 <i class="ti ti-stack-2 ti-md fs-4 p-1 text-primary"></i>
@@ -153,5 +158,5 @@
   <script src='{{asset(theme."assets/vendor/libs/toastr/toastr.min.js")}}'></script>
 @endsection
 @section('scripts')
-  <script src='{{asset(theme."assets/page/student_marksheet_profile.js?v=".time())}}'></script>
+  <script src='{{asset(theme."assets/page/teacher/student_marksheet_profile.js?v=".time())}}'></script>
 @endsection
