@@ -81,8 +81,8 @@
                         <i class="ti ti-plus me-1"></i>Question
                       </a>
                     @elseif($header->code == 'master_setup_po')
-                    <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open pl-3 ps-3" data-action="{{route('master_setup.create_po')}}" >
-                        <i class="ti ti-plus me-1"></i>PO
+                    <a href="{{route('master_setup.add_new_po')}}" class="btn btn-primary waves-effect waves-light  pl-3 ps-3">
+                        <i class="ti ti-plus me-1"></i>New PO
                     </a>
                     @else
                       <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('master_setup.create')}}" data-title="{{ __('adminstaticword.New') }} {{$header->name}}">
@@ -127,9 +127,9 @@
                   <table class="datatables-{{$header->code}} table">
                     <thead>
                       <tr>
-                        <th>{{ __('adminstaticword.Po') }} {{ __('adminstaticword.Number') }}</th>
+                        <th>{{ __('adminstaticword.Degree') }} {{ __('adminstaticword.Type') }}</th>
                         <th>{{ __('adminstaticword.Status') }}</th>
-                        <th>{{ __('adminstaticword.Accounts') }}</th>
+                        <th>{{ __('adminstaticword.Po') }}</th>
                         <th class="text-center">{{ __('adminstaticword.Action') }}</th>
                       </tr>
                     </thead>

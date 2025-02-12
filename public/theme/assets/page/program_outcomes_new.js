@@ -14,8 +14,8 @@ $(function () {
       },
       columns: [
         {data: 'po_id', name: 'po_id', width: '5%'},
-        {data: 'name', name: 'name', width: '30%'},
-        {data: 'description', name: 'description', width: '40%'},
+        {data: 'name', name: 'name', width: '15%'},
+        {data: 'description', name: 'description', width: '80%'},
       ],
       columnDefs  : [
         {
@@ -50,8 +50,8 @@ $(function () {
       },
       columns: [
         {data: 'po_id', name: 'po_id', width: '5%'},
-        {data: 'name', name: 'name', width: '30%'},
-        {data: 'description', name: 'description', width: '40%'},
+        {data: 'po_order', name: 'po_order', width: '15%'},
+        {data: 'description', name: 'description', width: '80%'},
       ],
       columnDefs  : [
         {

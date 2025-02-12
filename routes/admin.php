@@ -204,6 +204,12 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
                 Route::any('/edit_po/{po_id}','MasterSetupController@edit_po')->name('master_setup.edit_po');
 
 
+                Route::any('/add_new_po/{degree_type_id?}','MasterSetupController@add_new_po')->name('master_setup.add_new_po');
+                Route::any('/getPoRow','MasterSetupController@getPoRow')->name('master_setup.getPoRow');
+
+                Route::any('/getPoByDegree','MasterSetupController@getPoByDegree')->name('master_setup.getPoByDegree');
+
+
 
 
             });

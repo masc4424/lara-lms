@@ -123,12 +123,12 @@ $(function () {
     else if(header_code=='master_setup_po'){
       config.columns = [
         {data: 'name', name: 'name', className: 'text-wrap'},
-        {data: 'is_active', name: 'is_active'},
-        {data: 'academic_struct_name', name: 'academic_struct_name', orderable: false}, 
+        {data: 'po_status_count', name: 'po_status_count'},
+        {data: 'po_count', name: 'po_count', orderable: false}, 
         {data: 'action', name: 'action', orderable: false, searchable: false, className: "text-center"}
       ];
       config.columnDefs= [
-        {
+        {/*
           targets: 1,
           render: function (data, type, full, meta) {
             var $status_number = full['is_active'];
@@ -142,7 +142,7 @@ $(function () {
             return (
               '<span class="badge ' + $status[$status_number].class + '">' + $status[$status_number].title + '</span>'
             );
-          }
+          }*/
         },
         { 
           targets: 1, 
@@ -303,12 +303,12 @@ $(function () {
     else if(header_code=='master_setup_po'){
       config.columns = [
         {data: 'name', name: 'name', className: 'text-wrap'},
-        {data: 'is_active', name: 'is_active'},
-        {data: 'academic_struct_name', name: 'academic_struct_name', orderable: false}, 
+        {data: 'po_status_count', name: 'po_status_count'},
+        {data: 'po_count', name: 'po_count', orderable: false}, 
         {data: 'action', name: 'action', orderable: false, searchable: false, className: "text-center"}
       ];
       config.columnDefs= [
-        {
+        {/*
           targets: 1,
           render: function (data, type, full, meta) {
             var $status_number = full['is_active'];
@@ -322,7 +322,7 @@ $(function () {
             return (
               '<span class="badge ' + $status[$status_number].class + '">' + $status[$status_number].title + '</span>'
             );
-          }
+          }*/
         },
         { 
           targets: 1, 

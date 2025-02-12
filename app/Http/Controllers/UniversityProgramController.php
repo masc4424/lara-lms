@@ -920,6 +920,7 @@ WHERE po.is_active = 'y' AND ((po.is_pso = 'n' AND  pop.po_program_id IS null) O
              ->where('pop.university_program_id', '=', $university_program_id);
     })
     ->where('po.is_active', '=', 'y')
+    ->where('po.degree_type_id', $university_program->degree_type_id)
     ->where(function ($query) use ($university_program_id) {
         $query->where(function ($q) {
             $q->where('po.is_pso', '=', 'n')
