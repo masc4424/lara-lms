@@ -60,9 +60,12 @@
       <div class="card-body">
         <div class="customer-avatar-section">
           <div class="d-flex align-items-center flex-column">
-            <img class="img-fluid rounded my-3" src="../../images/logo/Login_screen_background_image_1.png" height="110" width="110" alt="User avatar">
+            @if(!empty($user->user_img) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$user->user_img))
+              <img src="{{AWS_PATH_SHOW}}/profile_img/{{$user->user_img}}" alt="user-avatar" class="d-block w-px-100 h-px-100 rounded" id="uploadedAvatar">
+            @else
+              {!! default_user_profile_image($user['short_name'] ?? 'NA', 'w-px-100 h-px-100', 'uploadedAvatar') !!}
+            @endif
             <div class="customer-info text-center">
-
               <h4 class="mb-1">{{$user->student_name}}</h4>
               <small>{{$user->identification_number}}</small> &bull;
               <a aria-controls="offcanvasEnd" class="side_modal_open text-primary cursor-pointer" data-action="{{route('grading-certificate.marksheet.grade_details')}}">O</a>
