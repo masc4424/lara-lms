@@ -80,20 +80,22 @@
 							</div>
 						</div>
 
-						<div class="col-md-12">
-							<div class="form-group mb-3" id="exam_graded_type_container">
-								<small>BASIC SETTINGS</small>
-								<br>
-								<div class="form-check form-check-inline">
-									<input class="form-check-input" type="radio" name="is_graded_exam" id="inlineRadio1" value="y">
-									<label class="form-check-label" for="inlineRadio1">Graded</label>
-								</div>
-								<div class="form-check form-check-inline">
-									<input class="form-check-input" type="radio" name="is_graded_exam" id="inlineRadio2" value="n" checked>
-									<label class="form-check-label" for="inlineRadio2">Non-Graded</label>
+						@if(permissionCheck(['grading_scheme_list','All Permission']))
+							<div class="col-md-12">
+								<div class="form-group mb-3" id="exam_graded_type_container">
+									<small>BASIC SETTINGS</small>
+									<br>
+									<div class="form-check form-check-inline">
+										<input class="form-check-input" type="radio" name="is_graded_exam" id="inlineRadio1" value="y">
+										<label class="form-check-label" for="inlineRadio1">Graded</label>
+									</div>
+									<div class="form-check form-check-inline">
+										<input class="form-check-input" type="radio" name="is_graded_exam" id="inlineRadio2" value="n" checked>
+										<label class="form-check-label" for="inlineRadio2">Non-Graded</label>
+									</div>
 								</div>
 							</div>
-						</div>
+						@endif
 						
 						<div class="col-md-12 d-none">
 							<div class="form-group mb-3" id="exam_config_type_container">

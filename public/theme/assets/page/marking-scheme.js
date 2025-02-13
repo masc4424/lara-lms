@@ -505,7 +505,7 @@ document.addEventListener("DOMContentLoaded", function () {
   const handleDropdownAction = (action) => {
     const cardContainer = document.querySelector("#cardContainer");
     const cardIdMap = {
-      exam: "examCard",
+      //exam: "examCard",
       quizzes: "quizCard",
       assignments: "assignmentCard",
     };
