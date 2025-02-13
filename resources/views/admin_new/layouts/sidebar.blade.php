@@ -996,5 +996,11 @@
     </a>
   </li>
   @endif
+  <li class="menu-item {{ Nav::hasSegment('iplog') }}">
+    <a href="{{route('ip_logs.index')}}" class="menu-link">
+      <i class="menu-icon tf-icons ti ti-list" aria-hidden="true"></i>
+      <div data-i18n="Discussion Forum">IP Logs</div>
+    </a>
+  </li>
   
 </ul>

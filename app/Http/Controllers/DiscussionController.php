@@ -30,12 +30,12 @@ use App\Models\ForumPostComment;
 use App\Models\ForumPostCommentLikeDetails;
 use App\CommonModel;
 use App\Models\UniversityProgramCourseSemesterModel;
+use App\Models\ActivityLog;
+use Illuminate\Support\Facades\Http;
 
 class DiscussionController extends Controller
 {
-    /**
-     * Show the discussion forum page.
-     */
+   
     public function index(Request $request)
     {
         $this->data['activeTab'] = $request->input('tab', 'tab2');
@@ -56,29 +56,62 @@ class DiscussionController extends Controller
         return view(theme_admin . '.discussion_forum.index', $this->data);
     }
 
+    // public function create(Request $request)
+    // {
+        
+    //     if ($request->isMethod('post')) {
+           
+    //         $request->validate([
+    //             'name' => 'required',
+    //             'description' => 'required',
+    //         ]);
+    
+    //         try {
+               
+    //             ForumPost::create([
+    //                 'name' => $request->name,
+    //                 'description' => $request->description,
+    //                 'created_by' => Auth::id(),
+    //                 'client_id' => Auth::user()->client_id 
+    //             ]);
+    
+    //             return redirect()
+    //                 ->route('discussion_forum.index')
+    //                 ->with('success', 'Discussion posted successfully!');
+    
+    //         } catch (\Exception $e) {
+    //             return redirect()
+    //                 ->back()
+    //                 ->withInput()
+    //                 ->with('error', 'Error creating discussion: ' . $e->getMessage());
+    //         }
+    //     }
+    
+    //     return view(theme_admin . '.discussion_forum.index');
+    // }
     public function create(Request $request)
     {
-        
         if ($request->isMethod('post')) {
-           
             $request->validate([
                 'name' => 'required',
                 'description' => 'required',
             ]);
-    
+
             try {
-               
-                ForumPost::create([
+                $post = ForumPost::create([
                     'name' => $request->name,
                     'description' => $request->description,
                     'created_by' => Auth::id(),
-                    'client_id' => Auth::user()->client_id 
+                    'client_id' => Auth::user()->client_id
                 ]);
-    
+
+             
+                $this->create_activity_log('create', 'discussion forum');
+
                 return redirect()
                     ->route('discussion_forum.index')
                     ->with('success', 'Discussion posted successfully!');
-    
+
             } catch (\Exception $e) {
                 return redirect()
                     ->back()
@@ -86,29 +119,76 @@ class DiscussionController extends Controller
                     ->with('error', 'Error creating discussion: ' . $e->getMessage());
             }
         }
-    
+
         return view(theme_admin . '.discussion_forum.index');
     }
-    // public function replyComment(Request $request)
-    // {
-    //     $forumPostId = $request->query('forum_post_id'); // Get forum_post_id from query parameters
+
+
+    private function getPublicIp()
+    {
+        try {
+           
+            $services = [
+                'https://api.ipify.org?format=json',
+                
+            ];
+
+            foreach ($services as $service) {
+                $response = Http::timeout(5)->get($service);
+                
+                if ($response->successful()) {
+                    if (str_contains($service, 'ipify.org')) {
+                        $data = $response->json();
+                        return $data['ip'];
+                    } elseif (str_contains($service, 'ip.sb')) {
+                        return trim($response->body());
+                    } elseif (str_contains($service, 'myip.com')) {
+                        $data = $response->json();
+                        return $data['ip'];
+                    }
+                }
+            }
+        } catch (\Exception $e) {
+            \Log::error('IP detection failed: ' . $e->getMessage());
+        }
+
+        return request()->ip();
+    }
+
+    private function create_activity_log($action, $category)
+    {
+        $request = request();
         
-    //     if (!$forumPostId) {
-    //         return response()->json(['error' => 'Forum post ID is missing.'], 400);
-    //     }
-    
-    //     // Fetch the discussion (forum post)
-    //     $discussion = ForumPost::find($forumPostId);
-    
-    //     if (!$discussion) {
-    //         return response()->json(['error' => 'Forum post not found.'], 404);
-    //     }
-    
-    //     // Pass the discussion to the view and render it
-    //     $formHtml = view(theme_admin . '.discussion_forum.comment', ['discussion' => $discussion])->render();
-    
-    //     return response()->json(['html' => $formHtml]);
-    // }
+       
+        $ip = $this->getPublicIp();
+        $userAgent = $request->header('User-Agent');
+
+        
+        $location = 'Unknown';
+        try {
+            $response = Http::get("http://ip-api.com/json/{$ip}");
+            if ($response->successful()) {
+                $data = $response->json();
+                if ($data['status'] === 'success') {
+                    $location = $data['city'] . ', ' . $data['country'];
+                }
+            }
+        } catch (\Exception $e) {
+            \Log::error('Location detection failed: ' . $e->getMessage());
+        }
+
+        ActivityLog::create([
+            'action_taken' => $action,
+            'category' => $category,
+            'ip_address' => $ip,
+            'location' => $location,
+            'user_agent' => $userAgent,
+            'created_by' => Auth::id(),
+            'updated_by' => Auth::id(),
+        ]);
+    }
+
+ 
     public function replyComment(Request $request)
     {
         $forumPostId = $request->query('forum_post_id'); 
@@ -141,12 +221,7 @@ class DiscussionController extends Controller
             'html' => $html
         ]);
     }
-    // public function rename_title(Request $request)
-	// {
-		
-    //     $formHtml = view(theme_admin.'.discussion_forum.rename')->render();
-    //     return \Response::json(['html'=>$formHtml, 'action'=>route('discussion_forum.index')]);
-    // }
+  
 
     public function edit(Request $request, $id)
     {
@@ -164,6 +239,8 @@ class DiscussionController extends Controller
                     'name' => $request->name,
                     'description' => $request->description,
                 ]);
+
+                $this->create_activity_log('update', 'discussion forum');
 
                 return redirect()
                     ->route('discussion_forum.index')
@@ -196,6 +273,8 @@ class DiscussionController extends Controller
                   
                 ]);
 
+                $this->create_activity_log('update', 'comment');
+
                 return redirect()
                     ->route('discussion_forum.post_comment', ['id' => $this->data['comment']->forum_post_id])
                     ->with('success', 'Comment updated successfully!');
@@ -210,36 +289,7 @@ class DiscussionController extends Controller
         $formHtml = view(theme_admin.'.discussion_forum.editComment', $this->data)->render();
         return \Response::json(['html'=>$formHtml, 'action'=>route('discussion_forum.editComment',$id)]);
     }
-    // public function showPostForm($id)
-    // {
-    //     $this->data['discussion'] = ForumPost::findOrFail($id);
-    //     // $this->data['comments'] = ForumPostComment::where('forum_post_id', $id)
-    //     //     ->where('is_active', 'y')
-    //     //     ->where('parent_forum_post_comment','0')
-    //     //     ->orderBy('created_at', 'desc')
-    //     //     ->get();
 
-
-    //     $this->data['comments'] = ForumPostComment::getHierarchyOfForumComments(Auth::User()->client_id, $id);
-    //     // dd($this->data['comments']);
-        
-    //     return view(theme_admin . '.discussion_forum.post_comment',$this->data);
-    // }
-//     public function showPostForm($id)
-// {
-//     $this->data['discussion'] = ForumPost::findOrFail($id);
-
-//     $comments = ForumPostComment::getHierarchyOfForumComments(Auth::User()->client_id, $id);
-
-//     // Manually add forum_post_id to each comment
-//     foreach ($comments as $comment) {
-//         $comment->forum_post_id = $id;
-//     }
-
-//     $this->data['comments'] = $comments;
-
-//     return view(theme_admin . '.discussion_forum.post_comment', $this->data);
-// }
     public function showPostForm($id)
     {
         $this->data['discussion'] = ForumPost::findOrFail($id);
@@ -272,7 +322,6 @@ class DiscussionController extends Controller
         $request->validate([
             'comment' => 'required',
             'forum_post_id' => 'required',
-            // 'parent_forum_post_comment' => 'nullable|exists:adm_forum_post_comment,forum_post_comment_id'
             'parent_forum_post_comment' => 'nullable|integer'
         ]);
 
@@ -294,6 +343,8 @@ class DiscussionController extends Controller
                     ->count();
 
                 ForumPost::where('forum_post_id', $forumPostId)->update(['total_command' => $totalComments]);
+
+            $this->create_activity_log('create', 'comment');
 
             return redirect()->back()->with('success', 'Comment added successfully!');
 
@@ -349,6 +400,8 @@ class DiscussionController extends Controller
 
             ForumPost::where('forum_post_id', $forumPostId)->update(['total_like' => $totalLikes]);
 
+            $this->create_activity_log('like', 'post');
+
             return response()->json(['success' => true, 'total_likes' => $totalLikes, 'liked' => true]);
         } catch (\Exception $e) {
             return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()]);
@@ -371,6 +424,8 @@ class DiscussionController extends Controller
 
             $forumPost = ForumPost::findOrFail($forumPostId);
             $forumPost->delete();
+
+            $this->create_activity_log('delete', 'discussion forum');
 
             DB::commit();
 
@@ -427,6 +482,7 @@ class DiscussionController extends Controller
         ]);
 
         $comment->increment('number_like');
+        $this->create_activity_log('like', 'comment');
 
         return response()->json(['status' => 'liked', 'likes' => $comment->number_like]);
     }
@@ -462,6 +518,8 @@ class DiscussionController extends Controller
             $totalComments = ForumPostComment::where('forum_post_id', $forumPostId)->count();
             ForumPost::where('forum_post_id', $forumPostId)->update(['total_command' => $totalComments]);
             DB::commit();
+
+            $this->create_activity_log('delete', 'comment');
 
             return response()->json(['success' => trans('flash.Deleted',['module'=>__('Comment')]), 'success_details' => trans('flash.DeletedSuccessfully')]);            
 

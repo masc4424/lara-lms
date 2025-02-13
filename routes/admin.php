@@ -2003,9 +2003,10 @@ Route::prefix('forum')->group(function (){
     Route::any('/discussion/forum/delete', 'DiscussionController@deletePost')->name('discussion_forum.delete');
     Route::post('/discussion/forum/comment/like', 'DiscussionController@likeComment')->name('discussion_forum.likeComment');
     Route::post('/discussion/comment/delete', 'DiscussionController@deleteComment')->name('discussion_forum.deleteComment');
+});
 
-
-
-
+/*==== Ip Logs ===*/
+Route::prefix('iplog')->group(function (){
+    Route::any('/','IpLogController@index')->name('ip_logs.index');
     
 });

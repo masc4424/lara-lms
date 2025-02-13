@@ -18,7 +18,18 @@ $('#replyButton, .replyPersonal').click(function () {
 
     if (personalReplyBox.children().length > 0) {
         personalReplyBox.toggle();
+        if (!personalReplyBox.is(':visible')) {
+            personalReplyBox.find('textarea').val('');
+            personalReplyBox.find('.emojionearea-editor').empty();
+        
+            
+            $('#audioBlobInput').val('');
+            let audioPlayer = $('#audioPlayer');
+            audioPlayer.attr('src', '').hide();
+        }
+        
     } else {
+    
         $.ajax({
             url: replyRoute + '?forum_post_id=' + forumPostId + '&parent_forum_post_comment=' + parentCommentId, 
             type: "GET",
@@ -28,7 +39,7 @@ $('#replyButton, .replyPersonal').click(function () {
                     personalReplyBox.html(response.html).show();
                     $('#parentCommentId').val(parentCommentId);
 
-                    // Load EmojioneArea CSS dynamically
+                   
                     if (!$("link[href='https://cdnjs.cloudflare.com/ajax/libs/emojionearea/3.4.2/emojionearea.min.css']").length) {
                         $("<link/>", {
                             rel: "stylesheet",
@@ -38,22 +49,22 @@ $('#replyButton, .replyPersonal').click(function () {
                         console.log("EmojiOneArea CSS loaded.");
                     }
 
-                    // Load EmojioneArea JS dynamically and initialize
+                    
                     $.getScript("https://cdnjs.cloudflare.com/ajax/libs/emojionearea/3.4.2/emojionearea.min.js", function () {
                         console.log("EmojiOneArea script loaded.");
 
-                        // Wait for the input field to be available
+                
                         setTimeout(function () {
                             let commentInput = personalReplyBox.find("#commentInput");
                             if (commentInput.length && !commentInput.hasClass("emoji-initialized")) {
                                 commentInput.addClass("emoji-initialized");
 
-                                // Proper initialization with inline mode disabled
+                                
                                 commentInput.emojioneArea({
-                                    pickerPosition: "bottom", // Makes sure the picker opens below
+                                    pickerPosition: "bottom", 
                                     tonesStyle: "bullet",
                                     autocomplete: false,
-                                    inline: false, // Fixes the UI issue
+                                    inline: false,
                                     shortnames: true
                                 });
 
@@ -134,11 +145,11 @@ $(document).on('click', '.like-btn', function() {
       },
       success: function(response) {
           if (response.status === 'liked') {
-              // Update the like count for the specific comment
+            
               button.find('.like-count').text(response.likes);
-              button.addClass('text-primary'); // Highlight when liked
+              button.addClass('text-primary'); 
           } else if (response.status === 'unliked') {
-              // Update the like count for the specific comment
+             
               button.find('.like-count').text(response.likes);
               button.removeClass('text-primary');
           }
@@ -238,20 +249,23 @@ $(document).on('click', '.form-open', function() {
      
   })
 
-$(document).ready(function () {
+  $(document).ready(function () {
     var SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 
     if (SpeechRecognition) {
         var recognition = new SpeechRecognition();
-        recognition.continuous = false; // Stop automatically after one phrase
-        recognition.interimResults = false; // Only return final results
-        recognition.lang = 'en-US'; // Set language
+        recognition.continuous = false;
+        recognition.interimResults = false;
+        recognition.lang = 'en-US';
 
-        $(document).on('click', '#recordToText', function () {
+        $(document).on('click', '#recordToText', function (e) {
+            
+            e.preventDefault();
+            e.stopPropagation();
+            
             console.log("Clicked on record button");
             let commentInput = $('#commentInput');
 
-            // Start speech recognition
             recognition.start();
             console.log("Speech recognition started...");
 
@@ -264,13 +278,16 @@ $(document).ready(function () {
                 let speechText = event.results[0][0].transcript;
                 console.log("Speech recognized:", speechText);
 
-                // **Force the value update in different ways**
-                commentInput.val(speechText).trigger('change'); // Trigger change event
-                commentInput[0].value = speechText; // Directly set the DOM value
+            
+                let emojioneArea = commentInput.data('emojioneArea');
+                if (emojioneArea) {
+                    emojioneArea.setText(speechText);
+                } else {
+                  
+                    commentInput.val(speechText);
+                }
 
-                setTimeout(() => {
-                    commentInput.focus(); // Focus to apply the value
-                }, 100);
+                return false;
             };
 
             recognition.onspeechend = function () {
@@ -284,6 +301,22 @@ $(document).ready(function () {
                 alert("Speech recognition error: " + event.error);
             };
         });
+
+      
+        $(document).on('keydown', '#commentInput', function(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                return false;
+            }
+        });
+
+      
+        $('form').on('submit', function(e) {
+            if (!$(e.originalEvent.submitter).is('button[type="submit"]')) {
+                e.preventDefault();
+                return false;
+            }
+        });
     } else {
         console.warn("Speech Recognition is not supported in this browser.");
         alert("Speech Recognition is not supported in your browser. Please use Chrome.");
@@ -296,7 +329,6 @@ $(document).ready(function () {
     let isRecording = false;
     let audioBlob = null;
 
-    // Start & Stop Recording on Click
     $(document).on('click', '#recordAudio', async function () {
         let recordButton = $(this);
         let audioPlayer = $('#audioPlayer');
@@ -323,7 +355,6 @@ $(document).ready(function () {
                     let audioUrl = URL.createObjectURL(audioBlob);
                     audioPlayer.attr('src', audioUrl).show();
 
-                    // Stop microphone access
                     stream.getTracks().forEach(track => track.stop());
 
                     recordButton.removeClass("recording");
@@ -352,20 +383,19 @@ $(document).ready(function () {
         }
     });
 
-    // Submit Comment with Audio via AJAX
     $('#commentForm').on('submit', function (event) {
         event.preventDefault();
 
         let formData = new FormData(this);
 
-        // Convert Blob to Base64 and attach to formData
+        
         if (audioBlob) {
             let reader = new FileReader();
             reader.readAsDataURL(audioBlob);
             reader.onloadend = function () {
                 formData.append('audio_blob', reader.result);
 
-                // Send via AJAX
+                
                 $.ajax({
                     url: $('#commentForm').attr('action'),
                     type: 'POST',
@@ -383,7 +413,6 @@ $(document).ready(function () {
                 });
             };
         } else {
-            // No audio, just send text comment
             $.ajax({
                 url: $('#commentForm').attr('action'),
                 type: 'POST',
