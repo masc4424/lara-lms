@@ -124,10 +124,16 @@
                                         data-comment-id="{{ $comment->forum_post_comment_id }}">
                                             Reply
                                     </a>
+                                    
                                     <a href="javascript:void(0);" 
                                         class="text-primary me-3 like-btn" 
                                         data-comment-id="{{ $comment->forum_post_comment_id }}">
                                         <i class="fa fa-thumbs-up"></i> Like <span class="like-count">{{ $comment->number_like }}</span>
+                                    </a>
+                                    <a href="javascript:void(0);" 
+                                        class="text-primary me-3 speak-btn" 
+                                        data-comment="{{ $comment->comment }}">
+                                        <i class="fa fa-volume-up"></i>
                                     </a>
                                     <div class="dropdown">
                                         <button class="btn p-0" type="button" data-bs-toggle="dropdown">
@@ -183,6 +189,11 @@
                                                                 data-comment-id="{{ $reply->forum_post_comment_id }}">
                                                                 <i class="fa fa-thumbs-up"></i> Like <span class="like-count">{{ $reply->number_like }}</span>
                                                             </a>
+                                                            <a href="javascript:void(0);" 
+                                                                class="text-primary me-3 speak-btn" 
+                                                                data-comment="{{ $reply->comment }}">
+                                                                <i class="fa fa-volume-up"></i>
+                                                            </a>
                                                             <div class="dropdown">
                                                                 <button class="btn p-0" type="button" data-bs-toggle="dropdown">
                                                                     <i class="fa fa-ellipsis-h"></i>
@@ -234,6 +245,11 @@
                                                                                         data-comment-id="{{ $subReply->forum_post_comment_id }}">
                                                                                         <i class="fa fa-thumbs-up"></i> Like <span class="like-count">{{ $subReply->number_like }}</span>
                                                                                     </a>
+                                                                                    <a href="javascript:void(0);" 
+                                                                                        class="text-primary me-3 speak-btn" 
+                                                                                        data-comment="{{ $subReply->comment }}">
+                                                                                        <i class="fa fa-volume-up"></i>
+                                                                                    </a>
                                                                                     <div class="dropdown">
                                                                                         <button class="btn p-0" type="button" data-bs-toggle="dropdown">
                                                                                             <i class="fa fa-ellipsis-h"></i>
@@ -284,6 +300,11 @@
                                                                                                                 data-comment-id="{{ $fourthReply->forum_post_comment_id }}">
                                                                                                                 <i class="fa fa-thumbs-up"></i> Like <span class="like-count">{{ $fourthReply->number_like }}</span>
                                                                                                             </a>
+                                                                                                            <a href="javascript:void(0);" 
+                                                                                                                class="text-primary me-3 speak-btn" 
+                                                                                                                data-comment="{{ $fourthReply->comment }}">
+                                                                                                                <i class="fa fa-volume-up"></i>
+                                                                                                            </a>
                                                                                                             <div class="dropdown">
                                                                                                                 <button class="btn p-0" type="button" data-bs-toggle="dropdown">
                                                                                                                     <i class="fa fa-ellipsis-h"></i>
@@ -333,6 +354,11 @@
                                                                                                                                         class="text-primary me-3 like-btn" 
                                                                                                                                         data-comment-id="{{ $fifthReply->forum_post_comment_id }}">
                                                                                                                                         <i class="fa fa-thumbs-up"></i> Like <span class="like-count">{{ $fifthReply->number_like }}</span>
+                                                                                                                                    </a>
+                                                                                                                                    <a href="javascript:void(0);" 
+                                                                                                                                        class="text-primary me-3 speak-btn" 
+                                                                                                                                        data-comment="{{ $fifthReply->comment }}">
+                                                                                                                                        <i class="fa fa-volume-up"></i>
                                                                                                                                     </a>
                                                                                                                                     <div class="dropdown">
                                                                                                                                         <button class="btn p-0" type="button" data-bs-toggle="dropdown">

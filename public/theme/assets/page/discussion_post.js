@@ -433,3 +433,21 @@ $(document).ready(function () {
 });
 
 
+// Text-to-Speech Functionality
+$(document).on('click', '.speak-btn', function () {
+    let text = $(this).data('comment');  // Get comment text
+
+    if (!text) {
+        alert("No text found to speak!");
+        return;
+    }
+
+    let speech = new SpeechSynthesisUtterance(text);
+    speech.lang = "en-US"; // Set language
+    speech.rate = 1; // Set speed (1 is normal speed)
+    speech.pitch = 1; // Set pitch
+    window.speechSynthesis.speak(speech);
+});
+
+
+
