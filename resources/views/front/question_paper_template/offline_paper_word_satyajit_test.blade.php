@@ -234,12 +234,12 @@ hr.top-divider {
 	</div>
 	</div>
   <button onclick="downloadAsWord('exportContent')" style="display:block;" id="download_word_button">Download as Word</button>
+  <button class="converttocan">convert</button>
 
+  <button class="converttocan_step2" style="display:none;">convert2</button>
 	@if(permissionCheck(['Under Development']))
 	
-	<button class="converttocan">convert</button>
-
-	<button class="converttocan_step2" style="display:none;">convert2</button>
+	
 
 
 	
@@ -374,7 +374,7 @@ async function convertContentToImage_step2(holder) {
                 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
             },
             type: "post",
-            url: "{{ route('ajax.imgConvertWord') }}",
+            url: "{{ route('ajax.imgConvertWord_forAIS') }}",
             data: {
                 imgageData: imgageData
             },

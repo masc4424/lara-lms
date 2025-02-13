@@ -373,6 +373,57 @@ class AjaxController extends Controller
 
     // }
 
+    public function imgConvertWord_forAIS(Request $request)
+    {
+        // Base64 encoded image data string
+        $base64_string = $_REQUEST['imgageData'];
+
+
+        $base64_image_size = preg_replace('#^data:image/\w+;base64,#i', '', $base64_string);
+
+        // Decode the base64 string
+        $image_data = base64_decode($base64_image_size);
+
+        // Get image size
+        $size_info = getimagesizefromstring($image_data);
+
+        if ($size_info !== false) {
+        $width = $size_info[0]; // Width of the image
+        $height = $size_info[1]; // Height of the image
+
+
+        } else {
+        $width = 200; // Width of the image
+        $height =300; // Height of the image
+        }
+
+
+
+
+        // Extract base64 image data
+        $data = explode(',', $base64_string);
+        //print_r($data);
+        // Extract file extension
+        $extension = pathinfo($data[0], PATHINFO_EXTENSION);
+        // Decode base64 image data
+        $img_data = base64_decode($data[1]);
+        //echo $img_data;
+        // Save image to file
+        $img_name = 'con_'.rand();
+        $location = AWS_PATH.'/equation_save/';
+        file_put_contents($location.''.$img_name.'.png', $img_data);
+
+        //AWS_PATH_SHOW.'/profile_img/'.$row->user_img
+
+        //echo url().'/profile_img/'.$img_name.'.png';
+
+        echo '<img src="'.url("/lms_media/equation_save/").'/'.$img_name.'.png' .'" width="'.$width.'" height="'.$height.'">';
+
+      
+        die;
+
+    }
+
     public function imgConvertWord(Request $request)
     {
         // Base64 encoded image data string
