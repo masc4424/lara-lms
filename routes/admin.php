@@ -1675,7 +1675,7 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
             Route::any('/', 'ExamScheduleController@index')->name('exam_schedule');
             Route::any('/create', 'ExamScheduleController@create')->name('exam_schedule.create');
             Route::any('/details/{sid}', 'ExamScheduleController@details')->name('exam_schedule.details');
-            Route::any('/delete', 'ExamScheduleController@delete')->name('exam_schedule.delete');
+            Route::any('/delete/{examination_schedule_id}', 'ExamScheduleController@delete')->name('exam_schedule.delete');
             Route::post('/change-status','ExamScheduleController@change_status')->name('exam_schedule.change_status');
         });
 
