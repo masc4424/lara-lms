@@ -15,7 +15,7 @@
         <span class="badge badge-center rounded-pill bg-label-primary"><i class="ti ti-chevron-right"></i></span>
       </a>
       <div class="d-flex mx-4">
-        <a href="{{route('exam_setup')}}">0<i class="ti ti-chevron-right mt-xxl-n1"></i></a>
+        <a href="{{route('exam_setup')}}">{{$scheme['total_exam']}}<i class="ti ti-chevron-right mt-xxl-n1"></i></a>
       </div>
     </div>
   </div>
@@ -28,7 +28,7 @@
         <span class="badge badge-center rounded-pill bg-label-primary"><i class="ti ti-chevron-right"></i></span>
       </a>
       <div class="d-flex mx-4">
-        <a href="{{route('course.assignment', $course_id)}}">0<i class="ti ti-chevron-right mt-xxl-n1"></i></a>
+        <a href="{{route('course.assignment', $course_id)}}">{{$scheme['total_assesment']}}<i class="ti ti-chevron-right mt-xxl-n1"></i></a>
       </div>
     </div>
   </div>
@@ -41,7 +41,7 @@
         <span class="badge badge-center rounded-pill bg-label-primary"><i class="ti ti-chevron-right"></i></span>
       </a>
       <div class="d-flex mx-4">
-        <a href="{{route('course.quizzes', $course_id)}}">0<i class="ti ti-chevron-right mt-xxl-n1"></i></a>
+        <a href="{{route('course.quizzes', $course_id)}}">{{$scheme['total_quiz']}}<i class="ti ti-chevron-right mt-xxl-n1"></i></a>
       </div>
     </div>
   </div>
