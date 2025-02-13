@@ -35,7 +35,9 @@
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4">
       <a href="{{route('grading-certificate.marksheet.index')}}" class="text-black"><h4 class="card-header"><i class="ti ti-arrow-left me-1 text-muted"></i>New Marksheet</h4></a>
-      <a href="javascript:void(0);" class="btn btn-secondary generate_now" data-action="{{ route('grading-certificate.marksheet.generate_marksheet') }}" data-title="student">Generate Now</a>
+      <div class="d-flex justify-content-end gap-1">
+        <a href="" class="btn btn-label-secondary print d-none disabled">Print All</a>
+        <a href="javascript:void(0);" class="btn btn-secondary generate_now" data-action="{{ route('grading-certificate.marksheet.generate_marksheet') }}" data-title="student" disabled>Generate Now</a>
     </div>
   </div>
 </div>

@@ -27,81 +27,163 @@ class MarksheetController extends Controller
       return view(theme_admin.'.marksheet.index', $this->data);
     }
 
-    public function new_marksheet(Request $request)
+    // public function new_marksheet(Request $request)
+		// {
+		// 	$university_program_id = $request->input('university_program_id');
+    // 	$program_id = $request->input('program_id');
+		// 	$parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+    //   $this->data['terms'] = Terms::getActiveCourseRelatedTerms();
+
+			// $this->data['students'] = DB::table('adm_tran_program_student as ats')
+			// 	->leftJoin('adm_tran_marksheet_ind_student as ams', 'ats.program_student_id', '=', 'ams.program_student_id')
+			// 	->leftJoin('users as u', 'ats.user_id', '=', 'u.id')
+			// 	->leftJoin('adm_mst_program as ap', 'ats.program_id', '=', 'ap.program_id')
+			// 	->where('ats.university_program_id', $university_program_id)
+			// 	->where('ats.program_id', $program_id)
+			// 	->whereNull('ams.program_student_id')
+			// 	->select(
+			// 			'ats.program_student_id', 
+			// 			'ats.university_program_id', 
+			// 			'ats.program_id', 
+			// 			'ats.user_id', 
+			// 			'ats.client_id', 
+			// 			'u.full_name', 
+			// 			'ams.marksheet_ind_student_id', 
+			// 			'u.identification_number', 
+			// 			'u.user_img', 
+			// 			DB::raw("CONCAT(u.fname, ' ', IFNULL(u.mname, ''), ' ', u.lname) AS student_name"), 
+			// 			DB::raw("CONCAT(SUBSTRING(u.fname, 1, 1), SUBSTRING(u.lname, 1, 1)) AS student_short_name"),
+			// 			'ap.name as program_name'
+			// 	)
+			// 	->get();
+
+		// 		// dd($this->data['students']);
+
+		// 	if($request->ajax())
+		// 		{
+		// 			return DataTables::of($this->data['students'])
+		// 				->addIndexColumn()
+		// 				->addColumn('full_name', function($row) {
+		// 					$shortname = strtoupper(substr($row->student_short_name, 0, 2));
+		// 					$image_path = default_user_profile_image($shortname, "rounded-circle");
+					
+		// 					if (!empty($row->user_img) && ImageHelper::file_exists_check('profile_img/'.$row->user_img)) {
+		// 							$image_path = '<img src="'.AWS_PATH_SHOW.'/profile_img/'.$row->user_img.'" alt="Avatar" class="rounded-circle">';
+		// 					} else {
+		// 							$image_path = '<span class="avatar-initial rounded-circle">'.$shortname.'</span>';
+		// 					}
+					
+		// 					return '<div class="d-flex align-items-center gap-2">
+		// 										<div class="avatar-wrapper">
+		// 												<div class="avatar me-2">'.$image_path.'</div>
+		// 										</div>
+		// 										<div class="d-flex flex-column">
+		// 												<div class="fw-semibold text-decoration-none">'.$row->student_name.'</div> <!-- Corrected this line -->
+		// 												<small class="text-muted">'.$row->identification_number.'</small>
+		// 										</div>
+		// 									</div>';
+
+		// 					})
+		// 				->addColumn('semester', function($row) {
+		// 					return $row->program_name;
+		// 				})
+		// 				->addColumn('action', function($row) {
+		// 					$btn = '';
+		// 					$btn .= '<a href="javascript:void(0);" class="btn btn-label-secondary waves-effect" data-action="" data-title="View">
+		// 									<i class="ti ti-eye me-1"></i>View
+		// 								</a>
+
+		// 								<a href="javascript:void(0);" class="btn btn-label-secondary waves-effect" data-action="" data-title="Print">
+		// 									<i class="ti ti-printer me-1"></i>Print
+		// 								</a>';
+		// 					return $btn;
+		// 				})
+		// 				->rawColumns(['action','full_name','semester'])
+		// 				->make(true);
+		// 		}
+		// 	return view(theme_admin.'.marksheet.new_marksheet', $this->data);	
+		// } 
+
+		public function new_marksheet(Request $request)
 		{
-			$university_program_id = $request->input('university_program_id');
-    	$program_id = $request->input('program_id');
-			$parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
-      $this->data['terms'] = Terms::getActiveCourseRelatedTerms();
+				$university_program_id = $request->input('university_program_id');
+				$program_id = $request->input('program_id');
+				$students = DB::table('adm_tran_program_student as ats')
+						->select([
+								'ats.university_program_id',
+								'ats.program_id',
+								'ats.user_id',
+								'ats.client_id',
+								'u.full_name',
+								'ams.marksheet_ind_student_id',
+								'u.identification_number',
+								'u.user_img',
+								DB::raw("CONCAT(u.fname, ' ', IFNULL(u.mname, ''), ' ', u.lname) AS student_name"),
+								DB::raw("CONCAT(SUBSTRING(u.fname, 1, 1), SUBSTRING(u.lname, 1, 1)) AS student_short_name"),
+								'ap.name AS program_name',
+								DB::raw('IFNULL(ams.program_student_id, ats.program_student_id) AS program_student_id')
+						])
+						->leftJoin('adm_tran_marksheet_ind_student as ams', 'ats.program_student_id', '=', 'ams.program_student_id')
+						->leftJoin('users as u', 'ats.user_id', '=', 'u.id')
+						->leftJoin('adm_mst_program as ap', 'ats.program_id', '=', 'ap.program_id')
+						->where('ats.university_program_id', $university_program_id)
+						->where('ats.program_id', $program_id)
+						->get();
 
-			$this->data['students'] = DB::table('adm_tran_program_student as ats')
-				->leftJoin('adm_tran_marksheet_ind_student as ams', 'ats.program_student_id', '=', 'ams.program_student_id')
-				->leftJoin('users as u', 'ats.user_id', '=', 'u.id')
-				->leftJoin('adm_mst_program as ap', 'ats.program_id', '=', 'ap.program_id')
-				->where('ats.university_program_id', $university_program_id)
-				->where('ats.program_id', $program_id)
-				->whereNull('ams.program_student_id')
-				->select(
-						'ats.program_student_id', 
-						'ats.university_program_id', 
-						'ats.program_id', 
-						'ats.user_id', 
-						'ats.client_id', 
-						'u.full_name', 
-						'ams.marksheet_ind_student_id', 
-						'u.identification_number', 
-						'u.user_img', 
-						DB::raw("CONCAT(u.fname, ' ', IFNULL(u.mname, ''), ' ', u.lname) AS student_name"), 
-						DB::raw("CONCAT(SUBSTRING(u.fname, 1, 1), SUBSTRING(u.lname, 1, 1)) AS student_short_name"),
-						'ap.name as program_name'
-				)
-				->get();
+				if ($request->ajax()) {
+						return DataTables::of($students)
+								->addIndexColumn()
+								->addColumn('full_name', function ($row) {
+										$shortname = strtoupper(substr($row->student_short_name, 0, 2));
+										$image_path = default_user_profile_image($shortname, "rounded-circle");
 
-				// dd($this->data['students']);
+										if (!empty($row->user_img) && ImageHelper::file_exists_check('profile_img/' . $row->user_img)) {
+												$image_path = '<img src="' . AWS_PATH_SHOW . '/profile_img/' . $row->user_img . '" alt="Avatar" class="rounded-circle">';
+										} else {
+												$image_path = '<span class="avatar-initial rounded-circle">' . $shortname . '</span>';
+										}
 
-			if($request->ajax())
-				{
-					return DataTables::of($this->data['students'])
-						->addIndexColumn()
-						->addColumn('full_name', function($row) {
-							$shortname = strtoupper(substr($row->student_short_name, 0, 2));
-							$image_path = default_user_profile_image($shortname, "rounded-circle");
-					
-							if (!empty($row->user_img) && ImageHelper::file_exists_check('profile_img/'.$row->user_img)) {
-									$image_path = '<img src="'.AWS_PATH_SHOW.'/profile_img/'.$row->user_img.'" alt="Avatar" class="rounded-circle">';
-							} else {
-									$image_path = '<span class="avatar-initial rounded-circle">'.$shortname.'</span>';
-							}
-					
-							return '<div class="d-flex align-items-center gap-2">
-												<div class="avatar-wrapper">
-														<div class="avatar me-2">'.$image_path.'</div>
-												</div>
-												<div class="d-flex flex-column">
-														<div class="fw-semibold text-decoration-none">'.$row->student_name.'</div> <!-- Corrected this line -->
-														<small class="text-muted">'.$row->identification_number.'</small>
-												</div>
-											</div>';
+										return '<div class="d-flex align-items-center gap-2">
+																<div class="avatar-wrapper">
+																		<div class="avatar me-2">' . $image_path . '</div>
+																</div>
+																<div class="d-flex flex-column">
+																		<div class="fw-semibold text-decoration-none">' . $row->student_name . '</div>
+																		<small class="text-muted">' . $row->identification_number . '</small>
+																</div>
+														</div>';
+								})
+								->addColumn('semester', function ($row) {
+										return $row->program_name;
+								})
+								->addColumn('action', function ($row) {
+										$btn_class = !empty($row->marksheet_ind_student_id) ? 'btn-label-primary' : 'btn-label-secondary';
+										$btn = '';
 
-							})
-						->addColumn('semester', function($row) {
-							return $row->program_name;
-						})
-						->addColumn('action', function($row) {
-							$btn = '';
-							$btn .= '<a href="javascript:void(0);" class="btn btn-label-secondary waves-effect" data-action="" data-title="View">
-											<i class="ti ti-eye me-1"></i>View
-										</a>
+										if (!empty($row->marksheet_ind_student_id)) {
+												$btn .= '<a href="' . route('grading-certificate.marksheet.student_marksheet_profile', ['program_student_id' => $row->program_student_id]) . '" class="btn ' . $btn_class . ' me-2 waves-effect" data-action="" data-title="View">
+																		<i class="ti ti-eye me-1"></i>View
+																</a>';
+										} else {
+												$btn .= '<a href="javascript:void(0);" class="btn ' . $btn_class . ' me-2 waves-effect" data-action="" data-title="View">
+																		<i class="ti ti-eye me-1"></i>View
+																</a>';
+										}
 
-										<a href="javascript:void(0);" class="btn btn-label-secondary waves-effect" data-action="" data-title="Print">
-											<i class="ti ti-printer me-1"></i>Print
-										</a>';
-							return $btn;
-						})
-						->rawColumns(['action','full_name','semester'])
-						->make(true);
+										$btn .= '<a href="javascript:void(0);" class="btn ' . $btn_class . ' waves-effect" data-action="" data-title="Print">
+																<i class="ti ti-printer me-1"></i>Print
+														</a>';
+
+										return $btn;
+								})
+								->rawColumns(['action', 'full_name', 'semester'])
+								->make(true);
 				}
-			return view(theme_admin.'.marksheet.new_marksheet', $this->data);	
+
+				$parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+				$this->data['terms'] = Terms::getActiveCourseRelatedTerms();
+
+				return view(theme_admin . '.marksheet.new_marksheet', $this->data);
 		}
 
 		public function generate_marksheet(Request $request)
@@ -257,7 +339,6 @@ class MarksheetController extends Controller
 			else
 			{
 				$parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
-				$this->data['title'] = __('adminstaticword.ApplicationCourseForStudent');
 				$this->data['terms'] = Terms::getClientTerms();
 				$program_id = ProgramModel::getClientProgram();
 				$programStudent = ProgramStudentModel::where('program_student_id', $program_student_id)->first();
@@ -265,17 +346,14 @@ class MarksheetController extends Controller
 				// $this->data['user'] = User::where('id', $programStudent->user_id)
 				// 				->select('full_name  as student_name', 'identification_number','user_img')
 				// 				->first();
-				$this->data['user'] = User::where('id', $programStudent->user_id)
+				$this->data['student'] = User::where('id', $programStudent->user_id)
 				->select(
 						'full_name', 
-						'user_img', 
 						'identification_number',
-						DB::raw("CONCAT(fname, ' ', IFNULL(mname, ''), ' ', lname) AS student_name"),
-						DB::raw("CONCAT(SUBSTRING(IFNULL(fname, ''), 1, 1), SUBSTRING(IFNULL(lname, ''), 1, 1)) AS short_name")
-				)
-				->first();
-
-				// dd($this->data['user']);
+						'user_img', 
+						DB::raw("CONCAT(fname, ' ', IFNULL(mname, ''), ' ', lname) AS student_name"), 
+						DB::raw("CONCAT(SUBSTRING(fname, 1, 1), SUBSTRING(lname, 1, 1)) AS student_short_name")
+				)->first();
 
 				$this->data['term'] = Terms::where('term_id', $programStudent->term_id)
 							->select('term_name')

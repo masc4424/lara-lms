@@ -21,7 +21,7 @@
 @endif
 <div class="row">
   <div class="col-12">
-    <div class="d-flex gap-2 justify-content-between mb-3">
+    <div class="d-flex gap-2 justify-content-between">
       <h4 class="card-header">
         <a href="{{route('student.marksheet')}}">
           <i class="ti ti-arrow-left text-muted"></i>
@@ -31,9 +31,9 @@
       <div class="d-flex gap-2 justify-content-end">
         <div>
           <select id="program_id" name="program_id" class="form-select select2" data-allow-clear="true" style="width:100%">
-            {{-- @foreach($semester as $val)
-              <option value="{{$val->semester_nature_id}}">{{$val->name}}</option>
-            @endforeach --}}
+            <option value="1">Semester I</option>
+            <option value="2">Semester II</option>
+            <option value="3">Semester III</option>
           </select>
         </div>
         <a href="#" class="btn btn-primary waves-effect waves-light" data-title="New {{__('adminstaticword.Print')}}"> 
@@ -54,19 +54,25 @@
     </div>
   </div>
 @else
-  <div class="row">                
-    <div class="col-xl-4 col-lg-5 col-md-5 order-1 order-md-0 mt-4">
+  <div class="row mt-3">                
+    <div class="col-xl-4 col-lg-5 col-md-5 order-1 order-md-0 ">
       <div class="card mb-4">
         <div class="card-body">
           <div class="customer-avatar-section">
             <div class="d-flex align-items-center flex-column">
-              <img class="img-fluid rounded my-3" src="../../images/logo/Login_screen_background_image_1.png" height="110" width="110" alt="User avatar">
+              @if(!empty($student) && !empty($student->user_img))
+                <img src="{{ AWS_PATH_SHOW }}/profile_img/{{$student->user_img}}" alt="Avatar" class="d-block w-px-100 h-px-100 rounded-circle" height="110" width="110">
+              @else
+                <div class="d-flex align-items-center justify-content-center rounded bg-label-primary text-white w-px-100 h-px-100" style="font-size: 2.5rem;">
+                {{ strtoupper($student->student_short_name) }}
+                </div>
+              @endif
+              <!-- <img class="img-fluid rounded my-3" src="../../images/logo/Login_screen_background_image_1.png" height="110" width="110" alt="User avatar"> -->
               <div class="customer-info text-center">
-
-                <h4 class="mb-1">{{$user->student_name}}</h4>
-                <small>{{$user->identification_number}}</small> &bull;
+                <h4 class="mb-1">{{$student->student_name}}</h4>
+                <small>{{$student->identification_number}}</small> &bull;
                 <a aria-controls="offcanvasEnd" class="side_modal_open text-primary cursor-pointer" data-action="{{route('grading-certificate.marksheet.grade_details')}}">O</a>
-                <button type="button" class="btn btn-label-success waves-effect btn-sm">Pass</button>
+                <div class="badge bg-label-success my-xxl-n2">Pass</div>
               </div>
             </div>
           </div>
@@ -126,7 +132,7 @@
         </div>
       </div>
     </div>
-    <div class="col-xl-8 col-lg-7 col-md-7 order-0 order-md-1 mt-4">
+    <div class="col-xl-8 col-lg-7 col-md-7 order-0 order-md-1 ">
       <div class="card">
         <div class="card-datatable table-responsive" data-page="{{__('adminstaticword.Marksheet')}}">
           <table class="datatables-ajax table">

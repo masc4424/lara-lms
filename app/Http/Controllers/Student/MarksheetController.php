@@ -23,35 +23,7 @@ class MarksheetController extends Controller
 {
 	public function index(Request $request)
 	{
-		if($request->ajax())
-		{
-			try
-				{
-					$data = User::get();
-					return DataTables::of($data)
-							->addIndexColumn()
-							->addColumn('title', function ($row) {
-									return 'Semester 1';
-							})
-							->addColumn('status', function ($row) {
-									return 'Generated';
-							})
-							->addColumn('action', function ($row) {
-									$btn = '<a href="" class="btn btn-primary">View</a>';
-									return $btn;
-							})
-							->rawColumns(['action'])
-							->make(true);
-						}
-						catch(Exception $e)
-						{
-							return null;
-						} 
-		}
-		else
-		{
-			return view(view_student.'.marksheet.index');
-		}
+		return view(view_student.'.marksheet.index');
 	}
 
 	public function view(Request $request, $program_student_id)
@@ -122,14 +94,16 @@ class MarksheetController extends Controller
 				$program_id = ProgramModel::getClientProgram();
 				$programStudent = ProgramStudentModel::where('program_student_id', $program_student_id)->first();
 				$this->data['programStudentId'] = $programStudent->program_student_id;
-				$this->data['user'] = User::where('id', $programStudent->user_id)
-        
+				$this->data['student'] = User::where('id', $programStudent->user_id)
         ->select(
-            'u.full_name as full_name', 
-            'u.user_img', 
-            DB::raw("CONCAT(u.fname, ' ', IFNULL(u.mname, ''), ' ', u.lname) AS student_name"), 
-            DB::raw("CONCAT(SUBSTRING(u.fname, 1, 1), SUBSTRING(u.lname, 1, 1)) AS student_short_name")
+            'full_name', 
+						'identification_number',
+            'user_img', 
+            DB::raw("CONCAT(fname, ' ', IFNULL(mname, ''), ' ', lname) AS student_name"), 
+            DB::raw("CONCAT(SUBSTRING(fname, 1, 1), SUBSTRING(lname, 1, 1)) AS student_short_name")
         )->first();
+
+
 
 				$this->data['term'] = Terms::where('term_id', $programStudent->term_id)
 							->select('term_name')

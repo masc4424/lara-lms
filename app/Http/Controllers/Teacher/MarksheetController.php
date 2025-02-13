@@ -37,7 +37,7 @@ class MarksheetController extends Controller
 												DB::raw("CONCAT(u.fname, ' ', IFNULL(u.mname, ''), ' ', u.lname) AS student_name"),
 												DB::raw("CONCAT(SUBSTRING(u.fname, 1, 1), SUBSTRING(u.lname, 1, 1)) AS student_short_name"),
 												'ap.name AS program_name',
-												'ams.program_student_id' // Include the program_student_id from ams table
+												'ams.program_student_id'
 								])
 								->leftJoin('adm_tran_marksheet_ind_student as ams', 'ats.program_student_id', '=', 'ams.program_student_id')
 								->leftJoin('users as u', 'ats.user_id', '=', 'u.id')
@@ -163,15 +163,15 @@ class MarksheetController extends Controller
 			// $this->data['user'] = User::where('id', $programStudent->user_id)
 			// 				->select('full_name  as student_name', 'identification_number','user_img')
 			// 				->first();
-			$this->data['user'] = User::where('id', $programStudent->user_id)
-			->select(
-					'full_name', 
-					'user_img', 
-					'identification_number',
-					DB::raw("CONCAT(fname, ' ', IFNULL(mname, ''), ' ', lname) AS student_name"),
-					DB::raw("CONCAT(SUBSTRING(IFNULL(fname, ''), 1, 1), SUBSTRING(IFNULL(lname, ''), 1, 1)) AS short_name")
-			)
-			->first();
+			$this->data['student'] = User::where('id', $programStudent->user_id)
+				->select(
+						'full_name', 
+						'identification_number',
+						'user_img', 
+						DB::raw("CONCAT(fname, ' ', IFNULL(mname, ''), ' ', lname) AS student_name"), 
+						DB::raw("CONCAT(SUBSTRING(fname, 1, 1), SUBSTRING(lname, 1, 1)) AS student_short_name")
+				)->first();
+
 			$this->data['term'] = Terms::where('term_id', $programStudent->term_id)
 						->select('term_name')
 						->first();

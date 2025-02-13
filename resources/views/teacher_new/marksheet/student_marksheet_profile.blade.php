@@ -34,7 +34,7 @@
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4"><div>
     <h4 class="card-header">
-      <a href="{{route('grading-certificate.marksheet.index')}}">
+      <a href="{{route('teacher.grading-certificate.marksheet.index')}}">
         <i class="ti ti-arrow-left text-muted"></i>
       </a>
       View Marksheet
@@ -48,7 +48,7 @@
   <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-2">
     <div>
       <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-next-id="program_id" data-next-url=""  data-allow-clear="true">
-      <option value="">{{$user->student_name}}</option>        
+      <option value="">{{$student->student_name}}</option>        
       </select>
     </div>
     <a href="#" class="btn btn-primary"><i class="ti ti-printer me-1"></i>Print</a>        
@@ -61,17 +61,18 @@
         <div class="customer-avatar-section">
           <div class="d-flex align-items-center flex-column">
             <!-- <img class="img-fluid rounded my-3" src="../../images/logo/Login_screen_background_image_1.png" height="110" width="110" alt="User avatar"> -->
-            @if(!empty($user->user_img) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$user->user_img))
-              <img src="{{AWS_PATH_SHOW}}/profile_img/{{$user->user_img}}" alt="user-avatar" class="d-block w-px-100 h-px-100 rounded" id="uploadedAvatar">
+            @if(!empty($student) && !empty($student->user_img))
+              <img src="{{ AWS_PATH_SHOW }}/profile_img/{{$student->user_img}}" alt="Avatar" class="d-block w-px-100 h-px-100 rounded-circle" height="110" width="110">
             @else
-              {!! default_user_profile_image($user['short_name'] ?? 'NA', 'w-px-100 h-px-100', 'uploadedAvatar') !!}
+              <div class="d-flex align-items-center justify-content-center rounded bg-label-primary text-white w-px-100 h-px-100" style="font-size: 2.5rem;">
+              {{ strtoupper($student->student_short_name) }}
+              </div>
             @endif
             <div class="customer-info text-center">
-
-              <h4 class="mb-1">{{$user->student_name}}</h4>
-              <small>{{$user->identification_number}}</small> &bull;
+              <h4 class="mb-1">{{$student->student_name}}</h4>
+              <small>{{$student->identification_number}}</small> &bull;
               <a aria-controls="offcanvasEnd" class="side_modal_open text-primary cursor-pointer" data-action="{{route('grading-certificate.marksheet.grade_details')}}">O</a>
-              <button type="button" class="btn btn-label-success waves-effect btn-sm">Pass</button>
+              <div class="badge bg-label-success my-xxl-n2">Pass</div>
             </div>
           </div>
         </div>
