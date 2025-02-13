@@ -907,14 +907,13 @@ WHERE po.is_active = 'y' AND ((po.is_pso = 'n' AND  pop.po_program_id IS null) O
     $parent_academic_structure_id = CommonModel::parentAccountStructure($academic_struct_id);
 
       $results = DB::table('adm_mst_po as po')
-    ->join('adm_mst_po_account as poa', function ($join) use ($parent_academic_structure_id) {
-        $join->on('po.po_id', '=', 'poa.po_id');
-        if(!empty($parent_academic_structure_id))
-        {
-          $join = $join->whereIn('poa.academic_struct_id',$parent_academic_structure_id);
-        } 
-         //    ->where('poa.academic_struct_id', '=', $academic_struct_id);
-    })
+    // ->join('adm_mst_po_account as poa', function ($join) use ($parent_academic_structure_id) {
+    //     $join->on('po.po_id', '=', 'poa.po_id');
+    //     if(!empty($parent_academic_structure_id))
+    //     {
+    //       $join = $join->whereIn('poa.academic_struct_id',$parent_academic_structure_id);
+    //     }
+    // })
     ->leftJoin('adm_mst_po_program as pop', function ($join) use ($university_program_id) {
         $join->on('pop.po_id', '=', 'po.po_id')
              ->where('pop.university_program_id', '=', $university_program_id);
@@ -984,15 +983,14 @@ WHERE po.is_active = 'y' AND ((po.is_pso = 'n' AND  pop.po_program_id IS null) O
       $parent_academic_structure_id = CommonModel::parentAccountStructure($academic_struct_id);
 
       $results = DB::table('adm_mst_po AS po')
-    ->join('adm_mst_po_account AS poa', function ($join) use ($parent_academic_structure_id) {
+    // ->join('adm_mst_po_account AS poa', function ($join) use ($parent_academic_structure_id) {
 
-        $join->on('po.po_id', '=', 'poa.po_id');
-        if(!empty($parent_academic_structure_id))
-        {
-          $join = $join->whereIn('poa.academic_struct_id',$parent_academic_structure_id);
-        }
-            // ->where('poa.academic_struct_id', $academic_struct_id);
-    })
+    //     $join->on('po.po_id', '=', 'poa.po_id');
+    //     if(!empty($parent_academic_structure_id))
+    //     {
+    //       $join = $join->whereIn('poa.academic_struct_id',$parent_academic_structure_id);
+    //     }
+    // })
     ->join('adm_mst_po_program AS pop', function ($join) use ($university_program_id) {
         $join->on('pop.po_id', '=', 'po.po_id')
              ->where('pop.university_program_id', $university_program_id);

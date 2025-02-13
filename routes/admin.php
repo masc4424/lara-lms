@@ -1130,7 +1130,18 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
 
             
             Route::any('/co_po/{id}','CourseCoPoController@index')->name('course.copo')->where('id', '[0-9]+');
+
+            Route::any('/active_course_copo_add/{id}','CourseCoPoController@active_course_copo_add')->name('course.active_course_copo_add')->where('id', '[0-9]+');
+
             Route::any('/co_po_edit/{id}/{university_program_id}','CourseCoPoController@co_po_edit')->name('course.co_po_edit');
+
+
+            Route::any('/getCoOnLoad','CourseCoPoController@getCoOnLoad')->name('course.getCoOnLoad');
+
+            Route::any('/getCoRow','CourseCoPoController@getCoRow')->name('course.getCoRow');
+
+            Route::any('/delete_co/{id}','CourseCoPoController@delete_co')->name('master_setup.delete_co');
+
 
             Route::prefix('examination')->group(function (){
                 Route::any('/{id}','CourseExaminationController@index')->name('course.examination');

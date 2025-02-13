@@ -49,9 +49,9 @@ class CourseCoPoController extends Controller
         })
 
 
-        ->Join('adm_mst_po_account as poa', function($join){
-            $join->on('poa.po_id','po.po_id');
-        })
+        // ->Join('adm_mst_po_account as poa', function($join){
+        //     $join->on('poa.po_id','po.po_id');
+        // })
 
 
 
