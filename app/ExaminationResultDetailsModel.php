@@ -312,7 +312,7 @@ FROM
 
 	public Static function prepare_exam_result($examination_id)
 	{
-
+		
 
 		DB::statement("INSERT INTO `adm_tran_result_details`(
 			`assign_exam_student_id`,
@@ -529,7 +529,7 @@ FROM
 		DB::statement("update  adm_tran_examination  set result_process_status = 'c' WHERE  examination_id ='".$examination_id."'");
 
 		//DB::statement("update  adm_tran_examination  set result_process_status = 'c' WHERE  examination_id ='".$examination_id."'");	
-
+	
 		DB::statement("DELETE
 							    igb.*
 							FROM
@@ -594,7 +594,7 @@ FROM
 	public Static function re_process_prepare_exam_result($examination_id)
 	{
 
-
+		
 		DB::statement("INSERT INTO `adm_tran_result_details`(
 			`assign_exam_student_id`,
 			`examination_id`,

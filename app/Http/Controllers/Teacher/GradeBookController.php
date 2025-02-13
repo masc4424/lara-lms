@@ -50,10 +50,15 @@ class GradeBookController extends Controller
         $this->data['courses'] = Course::getClientCourse();
         $this->data['sections'] = SectionModel::getClientSection();
 
+        $this->data['header_indexes'] = [];
+
         $this->data['msh_details'] = MarkingSchemeHeader::join('adm_gc_marking_scheme_course as msc','msc.gc_marking_scheme_header_id','adm_mst_gc_marking_scheme_header.gc_marking_scheme_header_id')->where('msc.course_id', $id)->first();
 
         $this->data['header_data'] = DB::select('call active_course_grade_book_info('.$id.')');
-
+        //dd($this->data['header_data']);
+        $hdata = collect($this->data['header_data']);
+        $this->data['header_indexes'] = $hdata->keys()->toArray();
+        //dd($indexes);
         $grade_student_data = DB::select('call active_course_indi_grade_book_info('.$id.',0)');
         $groupedData = array();
         if(isset($grade_student_data) && !empty($grade_student_data)){
@@ -85,7 +90,7 @@ class GradeBookController extends Controller
         $this->data['msh_details'] = MarkingSchemeHeader::join('adm_gc_marking_scheme_course as msc','msc.gc_marking_scheme_header_id','adm_mst_gc_marking_scheme_header.gc_marking_scheme_header_id')->where('msc.course_id', $cid)->first();
 
         $this->data['header_data'] = DB::select('call active_course_grade_book_info('.$cid.')');
-
+        //dd($this->data['header_data']);
         //$grade_student_data = DB::select('call active_course_indi_grade_book_info('.$cid.')');
 
         $grade_student_data = DB::select('call active_course_indi_grade_book_info('.$cid.',0)');
@@ -97,7 +102,7 @@ class GradeBookController extends Controller
         }
         $this->data['gd_student_list'] = $groupedData;
 
-        
+        //dd($this->data['gd_student_list']);
         $grade_html = '<option>Grade</option>';
         $this->data['get_course_grade'] = ResultFormateMarksDivision::where('course_id', $cid)->orderBy('name', 'asc')->get('name');
         
