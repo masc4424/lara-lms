@@ -28,9 +28,12 @@ trait IssueTokenTrait{
 		else
 		{
 			$response = $data;
-      		$response['userType'] = USER_TYPE[$request->user_type_mobile];
-      		$response['role'] = $request->role;
-      		$response['AIFaceAttendance'] = $request->AIFaceAttendance;
+      $response['clientId'] = $request->client_id;
+      $response['domain'] = $request->domain;
+      $response['webSecretKey'] = $request->web_secret_key;
+      $response['userType'] = USER_TYPE[$request->user_type_mobile];
+      $response['role'] = $request->role;
+      $response['AIFaceAttendance'] = $request->AIFaceAttendance;
 			return $this->sendResponse($response,'');
 		}
 	}
