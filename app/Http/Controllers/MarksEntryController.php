@@ -121,6 +121,7 @@ class MarksEntryController extends Controller
 
   public function presentStudentForMarksEntry(Request $request, $foil_id)
 	{
+
       $current_datetime = date('Y-m-d H:i:s');
       $sql = 'SELECT t1.*, t2.* FROM  (
 
@@ -142,14 +143,9 @@ class MarksEntryController extends Controller
         qps.name AS paper_set,
         aes.all_question_one_file_upload,
         c.id as course_id,
-        c.have_theory_marks,
-        c.theory_marks AS theory_marks_max,
-        c.have_practical_marks,
-        c.practical_marks AS practical_marks_max,
-        c.have_viva_marks,
-        c.viva_marks AS viva_marks_max,
-        c.have_internal_marks,
-        c.internal_marks AS internal_marks_max,
+        "y" as have_theory_marks,
+        0  as theory_marks_max,
+        
         esd.examination_schedule_details_id
         
     FROM
@@ -192,10 +188,8 @@ class MarksEntryController extends Controller
         examination_schedule_details_id,
         registration_no,
         tab2_id,
-        MAX(IF(marks_type = "t", marks, NULL)) AS theory_marks,
-        MAX(IF(marks_type = "p", marks, NULL)) AS practical_marks,
-        MAX(IF(marks_type = "i", marks, NULL)) AS internal_marks,
-        MAX(IF(marks_type = "v", marks, NULL)) AS viva_marks
+        MAX(IF(marks_type = "t", marks, NULL)) AS theory_marks
+       
     FROM
         adm_tran_tab2
     GROUP BY
