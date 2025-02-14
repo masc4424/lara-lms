@@ -293,6 +293,8 @@ class TestGuardController extends Controller
           'endtimealert_duration'=>!empty($request->input('endtimealert_duration'))?$request->input('endtimealert_duration'):'',
           'map_template_id'=>$request->input('template_name'),
           'total_marks'=>$request->input('total_marks'),
+          'integrated_course_id'=>!empty($request->input('integrated_course_id'))?$request->input('integrated_course_id'):NULL,
+
           'number_of_set'=>$request->input('number_of_set'),
           'number_of_suffle_set'=>$request->input('number_of_suffle_set'),
           'examination_schedule_id'=>!empty($request->input('examination_schedule_id'))?$request->input('examination_schedule_id'): null,
@@ -376,6 +378,7 @@ class TestGuardController extends Controller
         return redirect(Route('testGuard'));
       }
     } else {
+      $this->data['client_courses'] = Course::getClientCourse();
       $this->data['template_list']=ExaminationConfigurationModel::getSelectOption();
       $this->data['exam_name'] = ExaminationNameModel::getClientExaminationName();
       $this->data['exam_type_text'] = __('adminstaticword.exam');
@@ -442,6 +445,7 @@ class TestGuardController extends Controller
 
     $this->data['title']="Create new question paper";
     $this->data['course_list'] = Course::getInfo();
+    $this->data['client_courses'] = Course::getClientCourse();
     $this->data['exam_type'] = 'e';
     $this->data['exam_type_arr'] = ['e'=>'e','q'=>'q','a'=>'a'];
 
@@ -521,6 +525,7 @@ class TestGuardController extends Controller
 
 
           'total_marks'=>$request->input('total_marks'),
+          'integrated_course_id'=>!empty($request->input('integrated_course_id'))?$request->input('integrated_course_id'):NULL,
           
           //'map_template_id'=>$request->input('template_name'),
           'duration' =>$sum_of_duration,
