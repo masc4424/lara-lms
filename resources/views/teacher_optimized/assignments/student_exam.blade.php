@@ -34,6 +34,7 @@
         <h5 class="card-header">{{$exam_details->name}}</h5>
         <p class="text-muted mt-1">{{$exam_details->title}} <i class="ti ti-point-filled fs-6"></i> {{(int)$exam_details->total_marks}} Marks <i class="ti ti-point-filled fs-6"></i> Published {{ \Carbon\Carbon::parse($exam_details->start_time)->diffForHumans() }}</p>
       </div>
+      
       <div><span class="badge bg-label-warning">{{$result_details->total_student_result_publish}}/{{$exam_details->total_student}} Marked</span></div>
       @if($exam_details->result_process_status != 'c' && now() > $exam_details->end_at && $exam_details->total_student_give_exam > 0 && $result_details->total_student_result_publish == $exam_details->total_student_give_exam)
       <div>
@@ -43,8 +44,8 @@
           <button type="submit" class="btn btn-success">Publish result</button>
         </form>
       </div>
-      @elseif($exam_details->result_process_status == 'c')
-      @else
+      @elseif($exam_details->result_process_status != 'c')
+      
       <div><button class="btn btn-secondary"><i class="ti ti-info-circle ti-sm me-1" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="Ummarked assignments found" data-bs-original-title="Ummarked assignments found"></i> Publish result</button></div>
       @endif
     </div>
