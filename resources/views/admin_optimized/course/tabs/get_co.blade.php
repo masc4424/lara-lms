@@ -12,7 +12,7 @@
 
                   <div class="create-button" id="add_button_master_setup_degree_type">
 
-                    <input type="text" name="co_id[]" value="{{$co->co_id}}" >
+                    <input type="text" name="co_id[]" value="{{$co->co_id}}" hidden>
 
                       <a type="button" data-po_id="{{$co->co_id}}" name="btn_rem_from_table" data-action="{{route('master_setup.delete_co',$co->co_id)}}" href="javascript:void(0)" class="btn btn-close btn_rem_from_table waves-effect waves-light"><i class="ti ti-x ti-xs"></i></a>
                   </div>

@@ -159,6 +159,16 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 		Route::prefix('co_po')->group(function (){
 			Route::any('/{id}','CourseCoPoController@index')->name('teacher.course.copo');
 			Route::any('/co_po_edit/{id}/{university_program_id}','CourseCoPoController@co_po_edit')->name('teacher.course.co_po_edit');
+
+
+			Route::any('/active_course_copo_add/{id}','CourseCoPoController@active_course_copo_add')->name('teacher.course.active_course_copo_add')->where('id', '[0-9]+');
+
+			Route::any('/getCoOnLoad','CourseCoPoController@getCoOnLoad')->name('teacher.course.getCoOnLoad');
+			Route::any('/getCoRow','CourseCoPoController@getCoRow')->name('teacher.course.getCoRow');
+
+			Route::any('/delete_co/{id}','CourseCoPoController@delete_co')->name('teacher.course.delete_co');
+
+
 		});
 		Route::prefix('quizzes')->group(function (){
 	        Route::any('/{id}','CourseQuizzesController@index')->name('teacher.course.quizzes');

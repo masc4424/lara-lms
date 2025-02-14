@@ -85,7 +85,6 @@ class CourseCoPoController extends Controller
             'c.id as course_id',
             'mc.mst_courses_id',
             'c.title as course_title',
-            'po.name as po_name',
             'co.name as co_name',
             'co.co_id',
             'pop.po_program_id',
@@ -93,6 +92,7 @@ class CourseCoPoController extends Controller
             'co.description as co_description',
             'po.description as po_description'
         )
+        ->selectRaw('CONCAT("po",pop.po_order) as po_name')
         ->orderBy('po.is_pso', 'asc')
         ->orderBy('po.po_id', 'asc')
         ->get();
@@ -321,7 +321,7 @@ class CourseCoPoController extends Controller
             'c.id as course_id',
             'mc.mst_courses_id',
             'c.title as course_title',
-            'po.name as po_name',
+            
             'co.name as co_name',
             'co.co_id',
             'pop.po_program_id',
@@ -329,6 +329,7 @@ class CourseCoPoController extends Controller
             'co.description as co_description',
             'po.description as po_description'
         )
+        ->selectRaw('CONCAT("po",pop.po_order) as po_name')
         ->orderBy('po.is_pso', 'asc')
         ->orderBy('po.po_id', 'asc')
         ->get();
@@ -374,12 +375,8 @@ class CourseCoPoController extends Controller
 
     public function active_course_copo_add(Request $request, $id)
     {
-
-
-
         $this->data['row'] = Course::find($id);
         $this->data['id'] = $id;
-         
 
         if($request->ajax())
         {
@@ -396,23 +393,20 @@ class CourseCoPoController extends Controller
             DB::beginTransaction();
             try{
 
-                $course = Course::find($id);//dd($course);
+                $course = Course::find($id);
 
-              $co_id = $request->input('co_id'); // Array of po_ids
-              $description = $request->input('description'); // Array of descriptions
+              $co_id = $request->input('co_id');
+              $description = $request->input('description');
               $sequence_number_match = 0;
-              //dd($request);
-              foreach($description as $index => $description_val) {
+              foreach($description as $index => $description_val)
+              {
                 $sequence_number_match +=1;
 
                 if(isset($co_id[$index]) && (DB::table('adm_mst_co')->where('co_id',$co_id[$index])->where('client_id',Auth::User()->client_id)->where('mst_courses_id',$course->mst_courses_id)->count() > 0))
                 {
                     $updateData = [
-                   // 'mst_courses_id' => $course->mst_courses_id,
                     'co_order' => $sequence_number_match,
                     'description' => $request->description[$index],
-                   // 'name' => $request->description[$index],
-                   // 'client_id' => Auth::User()->client_id,
                     'created_by' => Auth::User()->id,
                   ];
                   DB::table('adm_mst_co')->where('co_id',$co_id[$index])->where('client_id',Auth::User()->client_id)->where('mst_courses_id',$course->mst_courses_id)->update($updateData); 
@@ -425,7 +419,6 @@ class CourseCoPoController extends Controller
                                 ->where('amco.mst_courses_id', '=' , $course->mst_courses_id)
                                 ->orderBy('amco.co_order','desc')->limit(1)->first();
 
-                                dd($results);
 
                             if((isset($results->co_order)) && ($results->co_order > 0))
                             {
@@ -438,27 +431,23 @@ class CourseCoPoController extends Controller
                             $po_new_order = ($ore + 1);
                             $new_name = 'CO' . $po_new_order;
 
-                            $forAddData[] = [
+                            $forAddData = [
                             'mst_courses_id' => $course->mst_courses_id,
                             'co_order' => $po_new_order,
                             'description' => $request->description[$index],
-                            //'name' => $request->description[$index],
                             'client_id' => Auth::User()->client_id,
                             'created_by' => Auth::User()->id,
                             'name' => $new_name,
                             ];
-
+                                if(!empty($forAddData))
+                                {              
+                                    $isPoInsert = DB::table('adm_mst_co')->insert($forAddData);              
+                                }
                 }
-
-                
-                
-                
               }
-               if(!empty($forAddData))
-                  {              
-                    $isPoInsert = DB::table('adm_mst_co')->insert($forAddData);              
-                  }
+
               DB::commit();
+               
 
               if($sequence_number_match > 0)
               {
@@ -540,7 +529,7 @@ class CourseCoPoController extends Controller
           $old_data = $data;
           DB::table('adm_mst_co')->where('co_id', $request->id)->delete();
           DB::commit();
-          return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>'CO']), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>$old_data->name])]);
+          return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>'CO']), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>'CO'])]);
               }   
               catch(Exception $e) {   
                       DB::rollback(); 

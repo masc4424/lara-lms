@@ -173,6 +173,8 @@ class MasterSetupController extends Controller
       else if($header_code=='master_setup_po'){
         $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
 
+       // dd($request['search']['value']);
+
         // $results = DB::table('adm_mst_po AS ampo')
         // ->join('adm_mst_po_account as ampa','ampa.po_id','ampo.po_id')
         // ->join('adm_tran_academic_struct as atas','atas.academic_struct_id','ampa.academic_struct_id')
@@ -186,11 +188,18 @@ class MasterSetupController extends Controller
         // ->where('ampo.client_id', '=' , Auth::User()->client_id)
         // ->where('ampo.is_pso', 'n');
 
-
+        //dd($request);
         $results = DB::table('adm_mst_degree_type as dt')
         ->leftJoin('adm_mst_po as mp', 'mp.degree_type_id', '=', 'dt.degree_type_id')
-        ->where('dt.client_id', Auth::User()->client_id)
-        ->select(DB::raw('count(mp.po_id) as count'), 'dt.name as degree_type_name','dt.is_active','dt.degree_type_id',
+        ->where('dt.client_id', Auth::User()->client_id);
+
+
+        if($request['search']['value'])
+        {
+          $results = $results->where('dt.name','like','%'.$request['search']['value'].'%');
+        }
+
+        $results = $results->select(DB::raw('count(mp.po_id) as count'), 'dt.name as degree_type_name','dt.is_active','dt.degree_type_id',
         DB::raw('COUNT(CASE WHEN mp.is_active = "y" THEN 1 END) AS active_count'))
         ->groupBy('dt.degree_type_id');
        // ->get();
@@ -242,6 +251,10 @@ class MasterSetupController extends Controller
                   $query->where('atf.question', 'like', "%{$search}%")
                         ->orWhere('amfc.name', 'like', "%{$search}%");
                 });
+              }
+              else if($header_code=='master_setup_po') 
+              {
+                $query->where('dt.name', 'like', "%{$search}%");
               }
               else 
               {
@@ -995,9 +1008,7 @@ class MasterSetupController extends Controller
             {
                 $updateData = [
                 'degree_type_id' => $request->input('degree_type_id'),
-                'po_order' => $sequence_number_match,
                 'description' => $request->description[$index],
-                'name' => $request->description[$index],
                 'client_id' => Auth::User()->client_id,
                 'created_by' => Auth::User()->id,
               ];
@@ -1007,12 +1018,9 @@ class MasterSetupController extends Controller
             {
               $forAddData[] = [
                 'degree_type_id' => $request->input('degree_type_id'),
-                'po_order' => $sequence_number_match,
                 'description' => $request->description[$index],
-                //'name' => $request->description[$index],
                 'client_id' => Auth::User()->client_id,
-                'created_by' => Auth::User()->id,
-                'name' => 'ppp',
+                'created_by' => Auth::User()->id
               ];
 
             }

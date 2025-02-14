@@ -27,7 +27,7 @@
           <div class="card-body">            
               <div class="col-md-12">
                 <div class="form-group mb-3 text-center mt-4 mb-4">
-                  <label class="form-label mt-4 mb-3" for="detail">No COs found.</label>
+                  <label class="form-label mt-4 mb-3" for="detail"></label>
                 </div>
               </div>
           </div>

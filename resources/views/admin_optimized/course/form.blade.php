@@ -226,6 +226,7 @@ $(document).on('click', '.student_view', function() {
 });
 </script>
 <script type="text/javascript">
+  var ajax_getCoOnLoad_url = "{{route('course.getCoOnLoad')}}";
   $(document).ready(function() {
     var ajaxFormUrl = "{{route('course.getCoOnLoad')}}",
         id = '{{$id}}';

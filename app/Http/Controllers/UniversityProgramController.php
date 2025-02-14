@@ -795,8 +795,8 @@ class UniversityProgramController extends Controller
           //dd($request->academic_struct_id);
 
           $input = array(
-            'name'                => $request->name,
-            'po_order'            => $request->po_order,
+           // 'name'                => $request->name,
+           // 'po_order'            => $request->po_order,
             'description'         => $request->description,
             'is_pso'              => 'y',
             'client_id'           => Auth::User()->client_id,
@@ -858,7 +858,7 @@ class UniversityProgramController extends Controller
         ->where('ampo.client_id', '=' , Auth::User()->client_id)
         ->where('pop.university_program_id', '=' , $university_program_id)
         ->where('ampo.is_pso', 'y')
-        ->orderBy('ampo.po_order','desc')->limit(1)->first();
+        ->orderBy('pop.po_order','desc')->limit(1)->first();
 
 
       if((isset($results->po_order)) && ($results->po_order > 0))
@@ -936,10 +936,6 @@ WHERE po.is_active = 'y' AND ((po.is_pso = 'n' AND  pop.po_program_id IS null) O
 
       return DataTables::of($results)
               ->addIndexColumn()
-              // ->addColumn('checkbox', function($row){
-              //       $btn = '<input type="checkbox" class="form-check-input all_select" name="po_id[]" value="'.$row->po_id.'">';
-              //       return $btn;
-              // })
               ->addColumn('description', function($row){
                     $btn = '<span data-bs-toggle="tooltip" data-bs-placement="top" data-bs-original-title="'.$row->description.'">'.$row->description.'</span>';
                     return $btn;
@@ -950,7 +946,7 @@ WHERE po.is_active = 'y' AND ((po.is_pso = 'n' AND  pop.po_program_id IS null) O
                             <div class="dropdown-menu dropdown-menu-end m-0">
                               <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->po_id.'" </a>
                               <div class="dropdown-divider"></div>
-                              <form class="form-delete" id="form_delete_'.$row->po_id.'" data-title="'.$row->name.'" action="'.route("courseprogram.delete",$row->po_id).'" method="post">
+                              <form class="form-delete" id="form_delete_'.$row->po_id.'" data-title="'.$row->description.'" action="'.route("courseprogram.delete",$row->po_id).'" method="post">
                               '.csrf_field().'
                               <button type="submit" class="dropdown-item text-danger">Delete</button>
                               </form>
@@ -997,7 +993,7 @@ WHERE po.is_active = 'y' AND ((po.is_pso = 'n' AND  pop.po_program_id IS null) O
     })
     ->where('po.is_active', '=', 'y')
     ->where('pop.is_deleted', '=', 'n')
-    ->select('po.*')
+    ->select('po.*','pop.po_order')
     ->orderBy('po.is_pso', 'asc')
     ->orderBy('po.po_id', 'asc')
     ->get();
@@ -1009,6 +1005,10 @@ WHERE po.is_active = 'y' AND ((po.is_pso = 'n' AND  pop.po_program_id IS null) O
               ->addIndexColumn()
               ->addColumn('description', function($row){
                     $btn = '<span data-bs-toggle="tooltip" data-bs-placement="top" data-bs-original-title="'.$row->description.'">'.$row->description.'</span>';
+                    return $btn;
+              })
+              ->addColumn('sl_no', function($row){
+                    $btn = '<span>P'.$row->po_order.'</span>';
                     return $btn;
               })
               ->addColumn('action', function($row){
@@ -1035,7 +1035,7 @@ WHERE po.is_active = 'y' AND ((po.is_pso = 'n' AND  pop.po_program_id IS null) O
                   
                   return $btn;
               })
-              ->rawColumns(['action','description'])
+              ->rawColumns(['action','description','sl_no'])
               ->make(true);
 
       
@@ -1109,21 +1109,25 @@ WHERE po.is_active = 'y' AND ((po.is_pso = 'n' AND  pop.po_program_id IS null) O
         {
             foreach ($po_id_array as $key => $value)
             {
-
+              
               $data = PoProgramModel::where('university_program_id',$university_program_id)
-              ->where('po_id',$value)->first();
+              ->where('po_program_id',$value)->first();
               $input = array(
                 'is_deleted' => 'y'
               );
-              $data->update($input);
+              if(isset($data))
+              {
+                $data->update($input);
+              }
+              
 
-
-              $data_po = PoModel::where('po_id',$value)->first();
+//dd($data);
+              $data_po = PoModel::where('po_program_id',$value)->first();
 
               if(isset($data_po))
               {
                 if($data_po->is_pso == 'n')
-                {
+                {dd('123');
                   $data_po_program_for_delete = PoProgramModel::where('university_program_id',$university_program_id)->where('po_id',$value)->first();
                   if($data_po_program_for_delete) {
                       $data_po_program_for_delete->delete(); // Soft delete
@@ -1158,24 +1162,42 @@ WHERE po.is_active = 'y' AND ((po.is_pso = 'n' AND  pop.po_program_id IS null) O
             }
             else
             {
+
+              $results = PoProgramModel::where('university_program_id',$university_program_id)->where('client_id', '=' , Auth::User()->client_id)
+                                ->orderBy('po_program_id','desc')->limit(1)->first();
+
+
+                            if((isset($results->po_order)) && ($results->po_order > 0))
+                            {
+                            $ore = $results->po_order;
+                            }
+                            else
+                            {
+                            $ore = 0;
+                            }
+                            $po_new_order = ($ore + 1);
+                            //$new_name = 'CO' . $po_new_order;
+
+
               $input = array(
               'po_id'                => $value,
               'university_program_id' => $university_program_id,
               'client_id'           => Auth::User()->client_id,
               'created_by'          => Auth::User()->id,
-              'updated_by'          => Auth::User()->id
+              'updated_by'          => Auth::User()->id,
+              'po_order'            => $po_new_order
               );
               $data_pro = PoProgramModel::create($input);
               $is_update = 1;
             }
 
-
+DB::commit();
           }    
 
         }
 
         
- DB::commit();
+ 
 
 
         if($insertId||$is_delete||$is_update)
