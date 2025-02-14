@@ -99,7 +99,7 @@ class MarksheetController extends Controller
 		}
 
     $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
-    $this->data['terms'] = Terms::getActiveCourseRelatedTerms();
+    $this->data['terms'] = Terms::getClientTerms();
 
     return view(view_teacher.'.marksheet.index', $this->data);
 	}  

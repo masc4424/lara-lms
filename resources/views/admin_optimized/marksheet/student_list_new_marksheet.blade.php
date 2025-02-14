@@ -40,7 +40,7 @@
       </h4>
       <div class="d-flex justify-content-end gap-2">
         <a href="" class="btn btn-label-primary waves-effect waves-light">Regenerate</a>
-        <a href="" class="btn btn-primary waves-effect waves-light">Print All</a>
+        <a href="{{route('student_marksheet_print.bulk_marksheet_print')}}" class="btn btn-primary waves-effect waves-light">Print All</a>
       </div>
     </div>
   </div>
@@ -57,6 +57,7 @@
         <table class="datatables-ajax table">
           <thead>
             <tr>
+              <th></th>
               <th>{{ __('adminstaticword.student') }} {{ __('adminstaticword.name') }}</th>
               <th>{{ __('adminstaticword.Semester') }}</th>
               <th>{{ __('adminstaticword.Marksheet') }}</th>

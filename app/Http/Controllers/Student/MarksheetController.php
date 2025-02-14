@@ -122,7 +122,8 @@ class MarksheetController extends Controller
 		}
 	}
 
-	public function grade_details(Request $request){
+	public function grade_details(Request $request)
+	{
 		$formHtml = view(view_student.'.marksheet.grade_details')->render();
 		return \Response::json(['html'=>$formHtml]);
 	}

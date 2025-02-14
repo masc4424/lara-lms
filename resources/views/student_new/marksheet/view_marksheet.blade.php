@@ -71,7 +71,7 @@
               <div class="customer-info text-center">
                 <h4 class="mb-1">{{$student->student_name}}</h4>
                 <small>{{$student->identification_number}}</small> &bull;
-                <a aria-controls="offcanvasEnd" class="side_modal_open text-primary cursor-pointer" data-action="{{route('grading-certificate.marksheet.grade_details')}}">O</a>
+                <a aria-controls="offcanvasEnd" class="side_modal_open text-primary cursor-pointer" data-action="{{route('student.grading-certificate.marksheet.grade_details')}}">O</a>
                 <div class="badge bg-label-success my-xxl-n2">Pass</div>
               </div>
             </div>
