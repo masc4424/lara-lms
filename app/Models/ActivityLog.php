@@ -1,6 +1,7 @@
 <?php
 
 namespace App\Models;
+use Auth;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Http;
@@ -52,8 +53,8 @@ class ActivityLog extends Model
             'ip_address' => $ip,
             'location' => $location,
             'user_agent' => $userAgent,
-            'created_by' => Auth::id(),
-            'updated_by' => Auth::id(),
+            'created_by' => Auth::user()->id,
+            'updated_by' => Auth::user()->id,
         ]);
     }
 }
