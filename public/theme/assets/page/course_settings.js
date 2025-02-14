@@ -99,22 +99,3 @@ let accountUserImage = document.getElementById('uploadedAvatar');
       accountUserImage.src = resetImage;
     };
   }
-
-
-
-  $(document).on('change','input[name="have_theory_marks"]', function(e) {
-		var have_theory_marks = $("input[name='have_theory_marks']:checked").val();
-			"on" == have_theory_marks ? $("#theory_marks").attr("disabled", false).attr("required", true):$("#theory_marks").attr("disabled",true).val("").attr("required", false)
-	});
-  $(document).on('change','input[name="have_practical_marks"]', function(e) {
-		var have_practical_marks = $("input[name='have_practical_marks']:checked").val();
-			"on" == have_practical_marks ? $("#practical_marks").attr("disabled", false).attr("required", true):$("#practical_marks").attr("disabled",true).val("").attr("required", false)
-	});
-  $(document).on('change','input[name="have_viva_marks"]', function(e) {
-		var have_viva_marks = $("input[name='have_viva_marks']:checked").val();
-			"on" == have_viva_marks ? $("#viva_marks").attr("disabled", false).attr("required", true):$("#viva_marks").attr("disabled",true).val("").attr("required", false)
-	});
-  $(document).on('change','input[name="have_internal_marks"]', function(e) {
-		var have_internal_marks = $("input[name='have_internal_marks']:checked").val();
-			"on" == have_internal_marks ? $("#internal_marks").attr("disabled", false).attr("required", true):$("#internal_marks").attr("disabled",true).val("").attr("required", false)
-	});
