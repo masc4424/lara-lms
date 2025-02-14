@@ -1,5 +1,14 @@
 BEGIN
 
+SET @var_gc_marking_scheme_header_id = (
+    SELECT gc_marking_scheme_header_id
+    FROM adm_gc_marking_scheme_course
+    WHERE course_id = var_active_course_id
+    LIMIT 1
+);
+
+
+
 
 drop table if exists temp_mc_info;
 CREATE TEMPORARY TABLE temp_mc_info
@@ -20,29 +29,7 @@ FROM
     JOIN adm_tran_gc_marking_scheme as mc on mc.gc_marking_scheme_header_id = msc.gc_marking_scheme_header_id
     
 WHERE
-    msc.course_id = var_active_course_id
-
-union
-
-select 
-    '0' as gc_marking_scheme_header_id,
-    51 as course_id,
-    -1*id as tran_gc_marking_scheme_id,
-    case id 
-    WHEN 1 THEN 'stu'
-    WHEN 2 THEN 'tot'
-    WHEN 3 THEN 'gre'
-    END AS nevigate_type,
-    null as examination_name_id,
-    case id 
-    WHEN 1 THEN 'Student'
-    WHEN 2 THEN 'Total Marks'
-    WHEN 3 THEN 'Grade'
-    END AS custom_name,
-    null as custom_nevigate_id,
-    0 as weightage
-
-    from adm_incr where id < 4;    
+    msc.course_id = var_active_course_id;    
 
  
     
@@ -73,7 +60,7 @@ ON
     cc.course_content_id = cscs.course_content_id
 JOIN adm_tran_examination AS e
 ON
-    e.examination_id = cc.media_content AND e.result_process_status = 'c'
+    e.examination_id = cc.media_content AND (e.result_process_status = 'c' or e.exam_type='q')
 JOIN adm_mst_examination_configuration AS ec
 ON
     ec.examination_configuration_id = e.exam_configuration_id AND ec.is_graded_exam
@@ -123,8 +110,11 @@ WHERE
     ec.is_graded_exam = 'y' 
     AND esd.courses_id = var_active_course_id; 
 
--- drop table if exists temp_header_info;
--- CREATE TEMPORARY TABLE temp_header_info
+
+
+
+drop table if exists temp_header_info;
+CREATE TEMPORARY TABLE temp_header_info
 select 
 temp_mc_info.tran_gc_marking_scheme_id,
 temp_mc_info.gc_marking_scheme_header_id,
@@ -153,8 +143,80 @@ left JOIN temp_exam_list on temp_exam_list.exam_type = temp_mc_info.nevigate_typ
 ORDER BY FIELD(temp_mc_info.nevigate_type, 'stu','q', 'a', 'e', 'c','tot','gre');
 
 
+-- select * from temp_header_info;
 
 
+
+
+drop table if exists temp_basic_cal_data;
+CREATE TEMPORARY TABLE temp_basic_cal_data
+select cs.user_id,if(temp_header_info.nevigate_type = 'c',temp_header_info.weightage,temp_header_info.total_marks) as igd_total_marks,
+-- if(temp_header_info.nevigate_type = 'tot',acsg_.actual_get_score,igd.get_score) as actual_get_score,
+case temp_header_info.nevigate_type 
+when 'gre' then acsg.name
+when 'tot' then acsg.actual_get_score
+when 'stu' THEN CONCAT(u.full_name,' | ',u.identification_number)
+else
+igd.get_score
+
+end as igd_get_score,
+temp_header_info.* from temp_header_info
+JOIN adm_tran_course_student as cs on cs.course_id=var_active_course_id and 1=1
+JOIN users as u on u.id = cs.user_id
+left JOIN adm_tran_ind_grade_book as igd on CASE temp_header_info.nevigate_type
+when 'c'  then temp_header_info.tran_gc_marking_scheme_id = igd.tran_gc_marking_scheme_id
+else igd.examination_id = temp_header_info.examination_id
+end
+and igd.course_id = temp_header_info.course_id and igd.student_id = cs.user_id 
+left JOIN adm_tran_active_course_student_grade as acsg on 
+acsg.gc_marking_scheme_header_id = temp_header_info.gc_marking_scheme_header_id
+and acsg.course_id=temp_header_info.course_id
+and acsg.student_id=cs.user_id and (temp_header_info.nevigate_type = 'gre' or temp_header_info.nevigate_type = 'tot') 
+
+ORDER BY cs.user_id,FIELD(temp_header_info.nevigate_type, 'stu','q', 'a', 'e', 'c','tot','gre')
+;
+
+select * from temp_basic_cal_data;
+
+
+
+delete acsg.* from adm_tran_active_course_student_grade as acsg
+JOIN(    
+select t1.*,fmd.name,fmd.client_id from( 
+select gc_marking_scheme_header_id,course_id,user_id,
+sum(coalesce(mc_actual_get_score,0)) as actual_get_score
+from(
+select user_id,sum(igd_total_marks) as total_marks,
+sum(igd_get_score) as get_score,tran_gc_marking_scheme_id,gc_marking_scheme_header_id,course_id,
+weightage, sum(igd_get_score)/sum(igd_total_marks)*weightage as mc_actual_get_score
+from temp_basic_cal_data 
+GROUP by tran_gc_marking_scheme_id,user_id) as t1 GROUP by user_id 
+) as t1 
+JOIN adm_mst_result_formate_marks_divition as fmd on fmd.course_id=t1.course_id
+and t1.actual_get_score between fmd.marks_from and fmd.marks_to
+) as t2 on t2.course_id = acsg.course_id and t2.user_id = acsg.student_id;
+
+
+INSERT INTO `adm_tran_active_course_student_grade`(
+    `gc_marking_scheme_header_id`,
+    `course_id`,
+    `student_id`,
+    `actual_get_score`,
+    `name`,
+    `client_id`,
+    `created_by`
+)
+select t1.*,fmd.name,fmd.client_id,fmd.client_id as created_by  from( 
+select gc_marking_scheme_header_id,course_id,user_id,sum(coalesce(mc_actual_get_score,0)) as actual_get_score
+from(
+select user_id,sum(igd_total_marks) as total_marks,
+sum(igd_get_score) as get_score,tran_gc_marking_scheme_id,gc_marking_scheme_header_id,course_id,
+weightage, sum(igd_get_score)/sum(igd_total_marks)*weightage as mc_actual_get_score
+from temp_basic_cal_data 
+GROUP by tran_gc_marking_scheme_id,user_id) as t1 GROUP by user_id 
+) as t1 
+JOIN adm_mst_result_formate_marks_divition as fmd on fmd.course_id=t1.course_id
+and t1.actual_get_score between fmd.marks_from and fmd.marks_to;
 
 
 END
