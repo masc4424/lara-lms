@@ -903,6 +903,7 @@ class ExamSetupController extends Controller
     }
     $this->data['title']="Create new question paper";
     $this->data['course_list'] = Course::getInfo();
+    $this->data['client_courses'] = Course::getClientCourse();
     $this->data['exam_type'] = $request->type;
   	$this->data['exam_type_arr'] = ['exam'=>'e','quiz'=>'q','assignment'=>'a'];
   	$this->data['exam_type_text'] = __('adminstaticword.exam');
@@ -1220,6 +1221,7 @@ class ExamSetupController extends Controller
 
     $this->data['title']="Create new question paper";
     $this->data['course_list'] = Course::getInfo();
+    $this->data['client_courses'] = Course::getClientCourse();
     $this->data['exam_type'] = $this->data['per_info']->exam_type;
     $this->data['exam_type_arr'] = ['e'=>'e','q'=>'q','a'=>'a'];
 
