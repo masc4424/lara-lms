@@ -243,6 +243,32 @@ class ExamScheduleController extends Controller
      }
    }
 
+   public function delete(Request $request, $examination_schedule_id)
+    {
+      if ($request->ajax()) {
+          DB::beginTransaction();
+          try {
+              $schedule = ExamScheduleModel::findOrFail($examination_schedule_id);
+              $old_data = $schedule;
+
+              $schedule->delete();
+              DB::commit();
+
+              return response()->json([
+                  'status' => true,
+                  'success' => trans('flash.Deleted', ['module' => 'Exam Schedule']),
+                  'redirect_url' => route('exam_schedule'),
+                  'success_details' => trans('flash.DeletedSuccessfully', ['title' => $old_data->schedule_title])
+              ]);
+          } catch (\Throwable $e) {
+              DB::rollback();
+              return response()->json(['success' => false, 'message' => 'Error occurred while deleting.']);
+          }
+      }
+
+      return response()->json(['success' => false, 'message' => trans('flash.DeletedError')]);
+    }
+
   /**
    * Change Status : Active / Inactive
    * @param Request
