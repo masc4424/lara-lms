@@ -98,7 +98,7 @@ class DiscussionController extends Controller
             ]);
 
             try {
-                $post = ForumPost::create([
+                $insertId = ForumPost::insertGetId([
                     'name' => $request->name,
                     'description' => $request->description,
                     'created_by' => Auth::id(),
@@ -106,7 +106,7 @@ class DiscussionController extends Controller
                 ]);
 
              
-                ActivityLog::create_activity_log('create', 'discussion forum');
+                ActivityLog::create_activity_log('create', 'discussion forum',$insertId);
 
                 return redirect()
                     ->route('discussion_forum.index')
@@ -179,7 +179,7 @@ class DiscussionController extends Controller
                     'description' => $request->description,
                 ]);
 
-                ActivityLog::create_activity_log('update', 'discussion forum');
+                ActivityLog::create_activity_log('update', 'discussion forum', $id);
 
                 return redirect()
                     ->route('discussion_forum.index')

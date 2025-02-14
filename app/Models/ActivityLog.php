@@ -17,14 +17,15 @@ class ActivityLog extends Model
         'location',
         'user_agent',
         'created_by',
-        'updated_by'
+        'updated_by',
+        'referral_id'
     ];
 
     public $timestamps = true;
 
 
 
-    public static function create_activity_log($action, $category)
+    public static function create_activity_log($action, $category,$referral_id=null)
     {
         $request = request();
         
@@ -55,6 +56,7 @@ class ActivityLog extends Model
             'user_agent' => $userAgent,
             'created_by' => Auth::user()->id,
             'updated_by' => Auth::user()->id,
+            'referral_id'=>$referral_id
         ]);
     }
 
@@ -75,6 +77,7 @@ class ActivityLog extends Model
             'user_agent' => 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/132.0.0.0 Safari/537.36',
             'created_by' => 5052,
             'updated_by' => 5052,
+            'referral_id'=>2
 
         ]
 
