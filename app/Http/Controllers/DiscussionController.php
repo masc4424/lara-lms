@@ -179,7 +179,7 @@ class DiscussionController extends Controller
                     'description' => $request->description,
                 ]);
 
-                ActivityLog::create_activity_log('update', 'discussion forum');
+                ActivityLog::create_activity_log('update', 'discussion forum', $id);
 
                 return redirect()
                     ->route('discussion_forum.index')
