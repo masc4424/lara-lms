@@ -127,7 +127,7 @@ class ReportsContoller extends Controller
 
         when NOW() BETWEEN c.start_time AND c.end_at then 'Running'
 
-        when CURDATE() BETWEEN  DATE_FORMAT(c.start_time, '%Y-%m-%d') AND  DATE_FORMAT(c.end_at, '%Y-%m-%d') then 'today'
+        -- when CURDATE() BETWEEN  DATE_FORMAT(c.start_time, '%Y-%m-%d') AND  DATE_FORMAT(c.end_at, '%Y-%m-%d') then 'today'
 
         when now() <= c.start_time then 'Upcoming'
 
@@ -1610,6 +1610,10 @@ ON
     {
         $costom_condition .= " AND u.mobile like '%".$request->input('mobile')."%'";
 
+    }
+
+    if ($request->input('name')) {
+        $costom_condition .= " AND u.full_name LIKE '%" . $request->input('name') . "%'";
     }
 
 
