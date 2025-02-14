@@ -75,6 +75,14 @@ class AttandanceController extends Controller
           {
             DB::commit();
             Session::flash('success', 'Attendance have been marked');
+
+            if($request->query('route') == 'myclass-completed') {
+              return redirect()->route('teacher.myclass.completed.index');
+            }
+            elseif($request->query('route') == 'myclass-schedule'){
+              return redirect()->route('teacher.myclass.scheduled.index');
+            }
+
             return redirect()->route('admin.index',$routine_id);
           }
           else

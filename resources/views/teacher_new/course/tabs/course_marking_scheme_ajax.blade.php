@@ -15,7 +15,7 @@
         <span class="badge badge-center rounded-pill bg-label-primary"><i class="ti ti-chevron-right"></i></span>
       </a>
       <div class="d-flex mx-4">
-        <a href="{{route('exam_setup')}}">0<i class="ti ti-chevron-right mt-xxl-n1"></i></a>
+        <a href="{{route('exam_setup')}}">{{$scheme['total_exam']}}<i class="ti ti-chevron-right mt-xxl-n1"></i></a>
       </div>
     </div>
   </div>
@@ -28,7 +28,7 @@
         <span class="badge badge-center rounded-pill bg-label-primary"><i class="ti ti-chevron-right"></i></span>
       </a>
       <div class="d-flex mx-4">
-        <a href="{{route('course.assignment', $course_id)}}">0<i class="ti ti-chevron-right mt-xxl-n1"></i></a>
+        <a href="{{route('course.assignment', $course_id)}}">{{$scheme['total_assesment']}}<i class="ti ti-chevron-right mt-xxl-n1"></i></a>
       </div>
     </div>
   </div>
@@ -41,7 +41,7 @@
         <span class="badge badge-center rounded-pill bg-label-primary"><i class="ti ti-chevron-right"></i></span>
       </a>
       <div class="d-flex mx-4">
-        <a href="{{route('course.quizzes', $course_id)}}">0<i class="ti ti-chevron-right mt-xxl-n1"></i></a>
+        <a href="{{route('course.quizzes', $course_id)}}">{{$scheme['total_quiz']}}<i class="ti ti-chevron-right mt-xxl-n1"></i></a>
       </div>
     </div>
   </div>
@@ -57,12 +57,16 @@
     <div class="card-body waves-button">
       <i class="tf-icons ti ti-settings"></i> {{ $custom['custom_name'] }}
       <button class="btn btn-sm btn-label-success mx-2"> {{ $custom['weightage'] }}%</button>
-      <a class="side_modal_open" data-action="{{route('teacher.grading-certificate.marking-scheme.scheme-rubric-details-info', $custom['tran_gc_marking_scheme_id'])}}?nevigate_type={{$custom['nevigate_type']}}">
-        <span class="badge badge-center rounded-pill bg-label-primary bg-glow"><i class="ti ti-eye"></i></span>
-      </a>
-      <a href="{{ route('teacher.course.create_rubric', ['id' => $course_id, 'tran_gc_marking_scheme_id' => $custom['tran_gc_marking_scheme_id']]) }}" data-title="Add Rubric">
-        <span class="badge badge-center rounded-pill bg-primary bg-glow"><i class="ti ti-plus"></i></span>
-      </a>
+      @if(permissionCheck(['marking_scheme_view_rubrics','All Permission']))             
+        <a class="side_modal_open" data-action="{{route('teacher.grading-certificate.marking-scheme.scheme-rubric-details-info', $custom['tran_gc_marking_scheme_id'])}}?nevigate_type={{$custom['nevigate_type']}}">
+          <span class="badge badge-center rounded-pill bg-label-primary bg-glow"><i class="ti ti-eye"></i></span>
+        </a>
+      @endif
+      @if(permissionCheck(['marking_scheme_add_rubrics','All Permission']))             
+        <a href="{{ route('teacher.course.create_rubric', ['id' => $course_id, 'tran_gc_marking_scheme_id' => $custom['tran_gc_marking_scheme_id']]) }}" data-title="Add Rubric">
+          <span class="badge badge-center rounded-pill bg-primary bg-glow"><i class="ti ti-plus"></i></span>
+        </a>
+      @endif
       <a class="side_modal_open" data-action="{{route('teacher.grading-certificate.marking-scheme.scheme-details-info', $custom['tran_gc_marking_scheme_id'])}}?nevigate_type={{$custom['nevigate_type']}}">
         <span class="badge badge-center rounded-pill bg-label-primary"><i class="ti ti-chevron-right"></i></span>
       </a>

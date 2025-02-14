@@ -998,7 +998,9 @@ class CourseController extends Controller
           return DataTables::of($students)
           ->addIndexColumn()
           ->addColumn('action', function($row){
-            $btn = '<div class="d-inline-block">
+            $btn = '';
+            if(permissionCheck(['teacher_view_student_progress','All Permission'])){ 
+              $btn = '<div class="d-inline-block">
                     <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                     <div class="dropdown-menu dropdown-menu-end m-0">
                       <form action="'.route('teacher.course.student_progress', ['cid' => $row->course_id, 'student_id'=>$row->student_id]).'" method="post">
@@ -1007,6 +1009,7 @@ class CourseController extends Controller
                       </form>
                     </div>
                     </div>';
+            }
             return $btn;
           })
           ->rawColumns(['action'])

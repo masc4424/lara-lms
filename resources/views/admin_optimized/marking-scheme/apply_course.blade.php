@@ -167,6 +167,7 @@
                 Assigned courses ({{$assignedcoursescount}})  
               </button>
             </li>
+            @if(permissionCheck(['marking_scheme_assign_course','All Permission']))
             <li class="nav-item">
               <button
                 type="button"
@@ -180,6 +181,7 @@
                 Select New Courses
               </button>
             </li>
+            @endif
             <li class="nav-item"></li>
             <li class="nav-item"></li>
             <li class="nav-item"></li>
@@ -197,12 +199,14 @@
                 <div class="col">
                   <form id="delete-courses-form" method="POST" action="{{ route('grading-certificate.marking-scheme.course_delete', $mch_id) }}" data-title="Remove Marking Scheme from Course">
                       @csrf
-                      <div class="d-flex mt-2 mb-2">
-                          <button type="submit" class="btn btn-label-danger waves-effect waves-light float-end action-button" id="remove_coursebtn" disabled>
-                              <i class="ti ti-trash"></i>
-                              {{ __("adminstaticword.remove") }}
-                          </button>
-                      </div>
+                      @if(permissionCheck(['marking_scheme_remove_course','All Permission']))
+                        <div class="d-flex mt-2 mb-2">
+                            <button type="submit" class="btn btn-label-danger waves-effect waves-light float-end action-button" id="remove_coursebtn" disabled>
+                                <i class="ti ti-trash"></i>
+                                {{ __("adminstaticword.remove") }}
+                            </button>
+                        </div>
+                      @endif
                       <div class="mt-3">
                           <div class="card-datatable table-responsive border">
                               <table class="datatables-ajax-1 table">
@@ -235,6 +239,7 @@
                       </h6>
                       <div id="accordionTwo3" class="accordion-collapse collapse" aria-labelledby="headingTwo" data-bs-parent="#accordionExample">
                         <div class="accordion-body">
+                          <form name="searchFrm" id="searchFrm">
                             <div class="row justify-content-center">
                               <div class="col-md-4 mb-2">
                                 <label for="term_id">Term <span class="text-danger">*</span></label>
@@ -269,9 +274,10 @@
                               </div>  
                             </div>
                             <div class="justify-content-center mt-3 text-center">
-                              <a href="" class="btn btn-label-primary waves-effect">Reset</a>
+                              <button type="reset" id="reset" class="btn btn-label-primary waves-effect">Reset</button>
                               <button type="button" id="get_courses" name="get_courses" class="btn btn-primary waves-effect waves-light text-white m-1">Get Courses</button>
                             </div>
+                          </form>
                         </div>
                       </div>
                     </div>
@@ -298,7 +304,7 @@
                         </table>
                       </div>
                       <div class="d-flex gap-3 justify-content-end mb-3 mt-2 me-2">
-                        <button type="submit" class="btn btn-outline-primary waves-effect">Clear All</button>
+                        <button type="reset" class="btn btn-outline-primary waves-effect">Clear All</button>
                         <button type="submit" name="submit" value="submit" class="btn btn-primary waves-effect action-button" disabled>Apply</button>
                       </div>
                     </form>

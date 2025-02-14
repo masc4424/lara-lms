@@ -179,7 +179,129 @@ class ExaminationResultDetailsModel extends Model
 				ON
 						rd.examination_id = pre_result.examination_id AND rd.exam_configuration_id = pre_result.exam_configuration_id AND rd.examination_configuration_details_id = pre_result.examination_configuration_details_id AND rd.student_id = pre_result.student_id AND rd.question_id = pre_result.question_id
 				WHERE
-		rd.result_details_id IS NULL");	
+		rd.result_details_id IS NULL;
+
+
+
+
+
+
+
+
+		INSERT INTO `adm_tran_student_examination_final`(
+   `examination_configuration_details_id`, `assign_exam_student_id`, `student_id`, `sequence_number`, `question_id`, `is_student_answered`, `ans1`, `ans2`, `ans3`, `ans4`, `ans5`, `desc_ans1`, `desc_ans2`, `doc_ans1`, `doc_ans2`, `student_remark`, `teacher_remark`, `created_by`, `created_at`, `updated_by`, `updated_at`)
+SELECT 
+
+se.`examination_configuration_details_id`, se.`assign_exam_student_id`, se.`student_id`, se.`sequence_number`, se.`question_id`, se.`is_student_answered`, se.`ans1`, se.`ans2`, se.`ans3`, se.`ans4`, se.`ans5`, se.`desc_ans1`, se.`desc_ans2`, se.`doc_ans1`, se.`doc_ans2`, se.`student_remark`, se.`teacher_remark`, se.`created_by`, se.`created_at`, se.`updated_by`, se.`updated_at`
+
+FROM
+	adm_tran_student_examination as se
+    JOIN `adm_tran_assign_exam_student` as aes on se.assign_exam_student_id = aes.assign_exam_student_id and  aes.`assign_exam_student_id` = $assign_exam_student_id;
+    
+ DELETE
+   se.*
+FROM
+	adm_tran_student_examination as se
+    JOIN `adm_tran_assign_exam_student` as aes on se.assign_exam_student_id = aes.assign_exam_student_id and  aes.`assign_exam_student_id` = $assign_exam_student_id;
+
+
+INSERT INTO `adm_tran_student_examination_option_final`(
+  `assign_exam_student_id`,`student_id`,`sequence_number`,`question_id`,`question_option_id`,`created_by`,`created_at`,`updated_by`,`updated_at`)
+
+select
+   se.`assign_exam_student_id`, se.`student_id`, se.`sequence_number`, se.`question_id`, se.`question_option_id`, se.`created_by`, se.`created_at`, se.`updated_by`, se.`updated_at`
+   
+FROM
+	adm_tran_student_examination_option as se
+    JOIN `adm_tran_assign_exam_student` as aes on se.assign_exam_student_id = aes.assign_exam_student_id and  aes.`assign_exam_student_id` = $assign_exam_student_id;
+    
+ DELETE
+   se.*
+FROM
+	adm_tran_student_examination_option as se
+    JOIN `adm_tran_assign_exam_student` as aes on se.assign_exam_student_id = aes.assign_exam_student_id and  aes.`assign_exam_student_id` = $assign_exam_student_id;
+
+
+
+
+		");
+
+		DB::statement("update adm_tran_assign_exam_student as aes  set aes.is_result_publish = 'y' WHERE  aes.assign_exam_student_id ='".$assign_exam_student_id."'");
+
+		//DB::statement("update  adm_tran_examination  set result_process_status = 'c' WHERE  assign_exam_student_id ='".$assign_exam_student_id."'");
+
+		//DB::statement("update  adm_tran_examination  set result_process_status = 'c' WHERE  examination_id ='".$examination_id."'");	
+		//dd(1234);
+		DB::statement("DELETE
+							    igb.*
+							FROM
+							    adm_tran_ind_grade_book AS igb
+							JOIN(
+							    SELECT
+							        rd.`examination_id`,
+							        rd.assign_exam_student_id,
+							        aes.student_id,
+							        ec.integrated_course_id,
+							        ec.total_marks,
+							        SUM(rd.weightage) AS get_score,
+							        ec.client_id,
+							        ec.client_id AS created_by
+							    FROM
+							        `adm_tran_result_details` AS rd
+							    JOIN adm_mst_examination_configuration AS ec
+							    ON
+							        ec.examination_configuration_id = rd.exam_configuration_id
+							    JOIN adm_tran_assign_exam_student AS aes
+							    ON
+							        aes.assign_exam_student_id = rd.assign_exam_student_id
+							    WHERE
+							        rd.assign_exam_student_id = $assign_exam_student_id
+							    GROUP BY
+							        rd.assign_exam_student_id
+							) AS t1
+							ON
+							    t1.examination_id = igb.examination_id AND t1.student_id = igb.student_id AND t1.integrated_course_id = igb.course_id;
+							INSERT INTO `adm_tran_ind_grade_book`(
+							    `examination_id`,
+							    `student_id`,
+							    `course_id`,
+							    `total_marks`,
+							    `get_score`,
+							    `client_id`,
+							    `created_by`
+							)
+							SELECT
+							    rd.`examination_id`,
+							    aes.student_id,
+							    ec.integrated_course_id,
+							    ec.total_marks,
+							    SUM(rd.weightage) AS get_score,
+							    ec.client_id,
+							    ec.client_id
+							FROM
+							    `adm_tran_result_details` AS rd
+							JOIN adm_mst_examination_configuration AS ec
+							ON
+							    ec.examination_configuration_id = rd.exam_configuration_id
+							JOIN adm_tran_assign_exam_student AS aes
+							ON
+							    aes.assign_exam_student_id = rd.assign_exam_student_id
+							WHERE
+							    rd.assign_exam_student_id = $assign_exam_student_id
+							GROUP BY
+							    rd.assign_exam_student_id
+
+
+
+
+
+
+
+
+
+
+
+		");	
 	}
 
 
@@ -190,7 +312,7 @@ class ExaminationResultDetailsModel extends Model
 
 	public Static function prepare_exam_result($examination_id)
 	{
-
+		
 
 		DB::statement("INSERT INTO `adm_tran_result_details`(
 			`assign_exam_student_id`,
@@ -407,7 +529,7 @@ FROM
 		DB::statement("update  adm_tran_examination  set result_process_status = 'c' WHERE  examination_id ='".$examination_id."'");
 
 		//DB::statement("update  adm_tran_examination  set result_process_status = 'c' WHERE  examination_id ='".$examination_id."'");	
-
+	
 		DB::statement("DELETE
 							    igb.*
 							FROM
@@ -472,7 +594,7 @@ FROM
 	public Static function re_process_prepare_exam_result($examination_id)
 	{
 
-
+		
 		DB::statement("INSERT INTO `adm_tran_result_details`(
 			`assign_exam_student_id`,
 			`examination_id`,

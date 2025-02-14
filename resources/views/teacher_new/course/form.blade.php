@@ -91,19 +91,20 @@
       </li>
 
       
-      @if(permissionCheck(['under_development','All Permission']))
+      @if(permissionCheck(['marking_scheme_assign_course','All Permission']))
         <li class="nav-item">
           <a href="{{route('teacher.course.evaluation_marking',$row->id)}}" class="nav-link {{ Nav::isResource('course-mgt/evaluation_marking_scheme') }}" role="tab">
             Marking Scheme
           </a>
         </li>
+      @endif
 
-
-      <li class="nav-item">
-        <a href="{{route('teacher.gradebook.index',$row->id)}}" class="nav-link {{ Nav::isResource('course-mgt/grading-scheme') }}" role="tab">
-        {{__('adminstaticword.Gradebook')}}
-        </a>
-      </li>
+      @if(permissionCheck(['gradebook_list','All Permission']))
+        <li class="nav-item">
+          <a href="{{route('teacher.gradebook.index',$row->id)}}" class="nav-link {{ Nav::isResource('course-mgt/gradebook') }}" role="tab">
+          {{__('adminstaticword.Gradebook')}}
+          </a>
+        </li>
       @endif
 
       

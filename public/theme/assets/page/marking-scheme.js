@@ -223,6 +223,63 @@ $(function () {
   })
 
   loadSelect2();
+
+  $('.delete_ms').on('click', function(e){
+    e.preventDefault();
+    var action = $(this).data('action');
+    var title = $(this).data('title');
+    var header_id = $(this).data('id');
+    Swal.fire({
+      title: 'Are you sure you want to delete ' + title + '?',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Yes',
+      cancelButtonText: 'No',
+      customClass: {
+        confirmButton: 'btn btn-primary me-3',
+        cancelButton: 'btn btn-label-secondary'
+      },
+      buttonsStyling: false
+    }).then(function (result) {
+      if (result.value) {
+        $.ajax({
+          headers: {
+          'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+          },
+          url: action,
+          data: {header_id:header_id},
+          type: 'POST',
+          success: function(response) {
+            if(response.error) {
+              toastr.error(response.error);
+            } else {
+              
+              Swal.fire({
+                title: response.success,
+                text:  response.success_details,
+                icon: 'success',
+                customClass: {
+                  confirmButton: 'btn btn-primary'
+                },
+                buttonsStyling: false
+              }); 
+
+              location.reload(true);
+
+            }
+          },
+          error: function(XMLHttpRequest, textStatus, errorThrown) {
+            toastr.error("Something went wrong! Please try again");
+          }
+        });
+      }
+    }); 
+  });
+
+
+
+
+
 });
 
 document.addEventListener("DOMContentLoaded", function () {
@@ -246,13 +303,15 @@ document.addEventListener("DOMContentLoaded", function () {
     const weightageDisplay = weightageValues.length > 0 ? weightageValues.join(' + ') : '';
     const total = calculateTotalWeightage();
 
-    document.querySelector('.weightage').textContent = weightageDisplay;
-    document.querySelector('.weightage_per').textContent = `${total}% allotted`;
-    if(total == 100){
-      $(".weightage_per").removeClass("btn-label-danger").addClass("btn-label-success");
-    } else {
-      $(".weightage_per").removeClass("btn-label-success").addClass("btn-label-danger");
-    }
+    
+      document.querySelector('.weightage').textContent = weightageDisplay;
+      document.querySelector('.weightage_per').textContent = `${total}% allotted`;
+      if(total == 100){
+        $(".weightage_per").removeClass("btn-label-danger").addClass("btn-label-success");
+      } else {        
+        $(".weightage_per").removeClass("btn-label-success").addClass("btn-label-danger");
+      }
+
     
   }  
   
@@ -344,7 +403,7 @@ document.addEventListener("DOMContentLoaded", function () {
       <div class="card mb-3" id="examCard">
         <div class="card-body">
           <div class="align-items-center d-flex justify-content-between">
-            <button class="btn btn-label-info waves-effect waves-light mb-2 m-1">Exams</button>
+            <span class="badge bg-info mb-2 m-1">Exams</span>
             <i class="fa fa-circle-xmark fs-2 mb-1 text-lighter cursor-pointer delete-card"></i>
           </div>
           <div class="d-flex text-muted">
@@ -366,7 +425,7 @@ document.addEventListener("DOMContentLoaded", function () {
             <div class="col-md-4 mb-3">
               <div class="form-group">
                 <label for="weightage" class="form-label">Weightage of total grade <span class="text-danger">*</span></label>
-                <input type="number" id="weightage" name="e_weightage" class="form-control weightage_number" placeholder="00 %" value="" required>
+                <input type="number" id="weightage" name="e_weightage" class="form-control weightage_number" placeholder="00 %" value="" required min="1" max="100" maxlength="3">
               </div>
             </div>
           </div>
@@ -376,7 +435,7 @@ document.addEventListener("DOMContentLoaded", function () {
       <div class="card mb-3" id="quizCard">
         <div class="card-body">
           <div class="align-items-center d-flex justify-content-between">
-            <button class="btn btn-label-info waves-effect waves-light mb-2 m-1">Quizzes</button>
+            <span class="badge bg-info mb-2 m-1">Quizzes</span>
             <i class="fa fa-circle-xmark fs-2 mb-1 text-lighter cursor-pointer delete-card"></i>
           </div>
           <div class="d-flex text-muted">
@@ -387,7 +446,7 @@ document.addEventListener("DOMContentLoaded", function () {
             <div class="col-md-4 mb-3">
               <div class="form-group">
                 <label for="weightage" class="form-label">Weightage of total grade <span class="text-danger">*</span></label>
-                <input type="number" id="weightage" name="q_weightage" class="form-control weightage_number" placeholder="00 %" value="" required>
+                <input type="number" id="weightage" name="q_weightage" class="form-control weightage_number" placeholder="00 %" value="" required min="1" max="100" maxlength="3">
               </div>
             </div>
           </div>
@@ -397,7 +456,7 @@ document.addEventListener("DOMContentLoaded", function () {
       <div class="card mb-3" id="assignmentCard">
         <div class="card-body">
           <div class="align-items-center d-flex justify-content-between">
-            <button class="btn btn-label-info waves-effect waves-light mb-2 m-1">Assignments</button>
+            <span class="badge bg-info mb-2 m-1">Assignments</span>
             <i class="fa fa-circle-xmark fs-2 mb-1 text-lighter cursor-pointer delete-card"></i>
           </div>
           <div class="d-flex text-muted">
@@ -408,7 +467,7 @@ document.addEventListener("DOMContentLoaded", function () {
             <div class="col-md-4 mb-3">
               <div class="form-group">
                 <label for="weightage" class="form-label">Weightage of total grade <span class="text-danger">*</span></label>
-                <input type="number" id="weightage" name="a_weightage" class="form-control weightage_number" placeholder="00 %" value="" required>
+                <input type="number" id="weightage" name="a_weightage" class="form-control weightage_number" placeholder="00 %" value="" required min="1" max="100" maxlength="3">
               </div>
             </div>
           </div>
@@ -418,7 +477,7 @@ document.addEventListener("DOMContentLoaded", function () {
       <div class="card mb-3" id="customCard">
         <div class="card-body">
           <div class="align-items-center d-flex justify-content-between">
-            <button class="btn btn-label-info waves-effect waves-light mb-2 m-1">Custom</button>
+            <span class="badge bg-info mb-2 m-1">Custom</span>
             <i class="fa fa-circle-xmark fs-2 mb-1 text-lighter cursor-pointer delete-card"></i>
           </div>
           <div class="d-flex text-muted">
@@ -435,7 +494,7 @@ document.addEventListener("DOMContentLoaded", function () {
             <div class="col-md-4 mb-3">
               <div class="form-group">
                 <label for="weightage" class="form-label">Weightage of total grade <span class="text-danger">*</span></label>
-                <input type="number" id="weightage" name="c_weightage" class="form-control weightage_number" placeholder="00 %" value="" required>
+                <input type="number" id="weightage" name="c_weightage" class="form-control weightage_number" placeholder="00 %" value="" required min="1" max="100" maxlength="3">
               </div>
             </div>
           </div>
@@ -446,7 +505,7 @@ document.addEventListener("DOMContentLoaded", function () {
   const handleDropdownAction = (action) => {
     const cardContainer = document.querySelector("#cardContainer");
     const cardIdMap = {
-      exam: "examCard",
+      //exam: "examCard",
       quizzes: "quizCard",
       assignments: "assignmentCard",
     };
@@ -569,6 +628,8 @@ document.addEventListener("DOMContentLoaded", function () {
       $(element).removeClass('is-invalid');
     }
   });
+
+
 
 
 });

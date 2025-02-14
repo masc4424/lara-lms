@@ -36,7 +36,7 @@ class CourseMarkingSchemeController extends Controller
     ->first();
 
     if ($this->data['selected_marking_scheme']) {
-      $marking_scheme_data = MarkingScheme::getMarschemeDetails($this->data['selected_marking_scheme']->gc_marking_scheme_header_id);
+      $marking_scheme_data = MarkingScheme::getMarschemeDetails($this->data['selected_marking_scheme']->gc_marking_scheme_header_id, $id);
       $this->data['initial_marking_scheme'] = view(view_teacher.'.course.tabs.course_marking_scheme_ajax', [
           'marking_scheme' => $marking_scheme_data,
           'course_id' => $id,

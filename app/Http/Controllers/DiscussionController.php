@@ -31,7 +31,7 @@ use App\Models\ForumPostCommentLikeDetails;
 use App\CommonModel;
 use App\Models\UniversityProgramCourseSemesterModel;
 use App\Models\ActivityLog;
-use Illuminate\Support\Facades\Http;
+
 
 class DiscussionController extends Controller
 {
@@ -98,7 +98,7 @@ class DiscussionController extends Controller
             ]);
 
             try {
-                $post = ForumPost::create([
+                $insertId = ForumPost::insertGetId([
                     'name' => $request->name,
                     'description' => $request->description,
                     'created_by' => Auth::id(),
@@ -106,7 +106,7 @@ class DiscussionController extends Controller
                 ]);
 
              
-                $this->create_activity_log('create', 'discussion forum');
+                ActivityLog::create_activity_log('create', 'discussion forum',$insertId);
 
                 return redirect()
                     ->route('discussion_forum.index')
@@ -124,69 +124,8 @@ class DiscussionController extends Controller
     }
 
 
-    private function getPublicIp()
-    {
-        try {
-           
-            $services = [
-                'https://api.ipify.org?format=json',
-                
-            ];
 
-            foreach ($services as $service) {
-                $response = Http::timeout(5)->get($service);
-                
-                if ($response->successful()) {
-                    if (str_contains($service, 'ipify.org')) {
-                        $data = $response->json();
-                        return $data['ip'];
-                    } elseif (str_contains($service, 'ip.sb')) {
-                        return trim($response->body());
-                    } elseif (str_contains($service, 'myip.com')) {
-                        $data = $response->json();
-                        return $data['ip'];
-                    }
-                }
-            }
-        } catch (\Exception $e) {
-            \Log::error('IP detection failed: ' . $e->getMessage());
-        }
-
-        return request()->ip();
-    }
-
-    private function create_activity_log($action, $category)
-    {
-        $request = request();
-        
-       
-        $ip = $this->getPublicIp();
-        $userAgent = $request->header('User-Agent');
-
-        
-        $location = 'Unknown';
-        try {
-            $response = Http::get("http://ip-api.com/json/{$ip}");
-            if ($response->successful()) {
-                $data = $response->json();
-                if ($data['status'] === 'success') {
-                    $location = $data['city'] . ', ' . $data['country'];
-                }
-            }
-        } catch (\Exception $e) {
-            \Log::error('Location detection failed: ' . $e->getMessage());
-        }
-
-        ActivityLog::create([
-            'action_taken' => $action,
-            'category' => $category,
-            'ip_address' => $ip,
-            'location' => $location,
-            'user_agent' => $userAgent,
-            'created_by' => Auth::id(),
-            'updated_by' => Auth::id(),
-        ]);
-    }
+   
 
  
     public function replyComment(Request $request)
@@ -240,7 +179,7 @@ class DiscussionController extends Controller
                     'description' => $request->description,
                 ]);
 
-                $this->create_activity_log('update', 'discussion forum');
+                ActivityLog::create_activity_log('update', 'discussion forum', $id);
 
                 return redirect()
                     ->route('discussion_forum.index')
@@ -273,7 +212,7 @@ class DiscussionController extends Controller
                   
                 ]);
 
-                $this->create_activity_log('update', 'comment');
+                ActivityLog::create_activity_log('update', 'comment');
 
                 return redirect()
                     ->route('discussion_forum.post_comment', ['id' => $this->data['comment']->forum_post_id])
@@ -344,7 +283,7 @@ class DiscussionController extends Controller
 
                 ForumPost::where('forum_post_id', $forumPostId)->update(['total_command' => $totalComments]);
 
-            $this->create_activity_log('create', 'comment');
+            ActivityLog::create_activity_log('create', 'comment');
 
             return redirect()->back()->with('success', 'Comment added successfully!');
 
@@ -400,7 +339,7 @@ class DiscussionController extends Controller
 
             ForumPost::where('forum_post_id', $forumPostId)->update(['total_like' => $totalLikes]);
 
-            $this->create_activity_log('like', 'post');
+            ActivityLog::create_activity_log('like', 'post');
 
             return response()->json(['success' => true, 'total_likes' => $totalLikes, 'liked' => true]);
         } catch (\Exception $e) {
@@ -425,7 +364,7 @@ class DiscussionController extends Controller
             $forumPost = ForumPost::findOrFail($forumPostId);
             $forumPost->delete();
 
-            $this->create_activity_log('delete', 'discussion forum');
+            ActivityLog::create_activity_log('delete', 'discussion forum');
 
             DB::commit();
 
@@ -482,7 +421,7 @@ class DiscussionController extends Controller
         ]);
 
         $comment->increment('number_like');
-        $this->create_activity_log('like', 'comment');
+        ActivityLog::create_activity_log('like', 'comment');
 
         return response()->json(['status' => 'liked', 'likes' => $comment->number_like]);
     }
@@ -519,7 +458,7 @@ class DiscussionController extends Controller
             ForumPost::where('forum_post_id', $forumPostId)->update(['total_command' => $totalComments]);
             DB::commit();
 
-            $this->create_activity_log('delete', 'comment');
+            ActivityLog::create_activity_log('delete', 'comment');
 
             return response()->json(['success' => trans('flash.Deleted',['module'=>__('Comment')]), 'success_details' => trans('flash.DeletedSuccessfully')]);            
 

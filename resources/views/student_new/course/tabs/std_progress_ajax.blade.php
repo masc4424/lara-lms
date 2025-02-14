@@ -79,8 +79,9 @@
               </tr>
             </thead>
             <tbody>
+               @php $tot_wdg = 0; @endphp
               @if(isset($grade_summary) && !empty($grade_summary))
-              @php $tot_wdg = 0; @endphp
+             
               @foreach ($grade_summary as $key => $val)
                 <?php $tot_wdg =  $val['qwdm']+$tot_wdg; ?>
                 <tr>

@@ -10,7 +10,7 @@
     </a>
   </li>
   @if(permissionCheck(['client.index','All Permission']))
-  <li class="menu-item {{ Nav::hasSegment('client-index') }}">
+  <li class="menu-item {{ Nav::hasSegment('client', 1, 'active open') }}">
     <a href="{{route('client.index')}}" class="menu-link">
       <i class="menu-icon tf-icons ti ti-sitemap"></i>
       <div data-i18n="{{ __('adminstaticword.Client') }}">{{ __('adminstaticword.Client') }}</div>
@@ -323,7 +323,7 @@
       @endif
 
       @if(permissionCheck(['routine_schedule','All Permission']))
-      <li class="menu-item {{ Nav::isRoute('routine.route_schedule') }}">
+      <li class="menu-item {{ Nav::isRoute(['routine.route_schedule', 'routine.create']) }}">
         <a href="{{route('routine.route_schedule')}}" class="menu-link">
           <i class="menu-icon tf-icons ti ti-calendar"></i>
           <div data-i18n="{{ __('adminstaticword.Routine')}} {{ __('adminstaticword.Schedule')}}">{{ __('adminstaticword.Routine')}} {{ __('adminstaticword.Schedule')}}</div>
@@ -639,50 +639,51 @@
   @endif
 
   <!-- Certificate and grading  -->
-  @if(permissionCheck(['under_development','All Permission']))
+  @if(permissionCheck(['under_development','marking_scheme_list','gradebook_list','All Permission']))
     <li class="menu-item {{ Nav::hasSegment(['grading-certificate'], 1, 'active open') }}">
       <a href="javascript:void(0);" class="menu-link menu-toggle">
-          <i class="menu-icon tf-icons ti ti-calendar-stats"></i>
-          <div data-i18n="{{ __('adminstaticword.Results') }}">{{ __('adminstaticword.Results') }} </div>
+        <i class="menu-icon tf-icons ti ti-calendar-stats"></i>
+        <div data-i18n="{{ __('adminstaticword.Results') }}">{{ __('adminstaticword.Results') }} </div>
       </a>
       <ul class="menu-sub">
-          <li class="menu-item {{ Nav::hasSegment(['marking-scheme'], 2) }}">
-              <a href="{{route('grading-certificate.marking-scheme')}}" class="menu-link">
-                  <i class="menu-icon tf-icons ti ti-stack-2"></i>
-                  <div data-i18n="Marking Scheme">Marking Scheme</div>
-              </a>
-          </li>
+        @if(permissionCheck(['marking_scheme_list','All Permission']))
+        <li class="menu-item {{ Nav::hasSegment(['marking-scheme'], 2) }}">
+          <a href="{{route('grading-certificate.marking-scheme')}}" class="menu-link">
+            <i class="menu-icon tf-icons ti ti-stack-2"></i>
+            <div data-i18n="Marking Scheme">Marking Scheme</div>
+          </a>
+        </li>
+        @endif
 
+        @if(permissionCheck(['gradebook_list','All Permission']))
           <li class="menu-item {{ Nav::hasSegment(['gradebook'], 2) }}">
-              <a href="{{route('grading-certificate.gradebook.index')}}" class="menu-link">
-                  <i class="menu-icon tf-icons ti ti-stack-2"></i>
-                  <div data-i18n="{{ __('adminstaticword.gradebook') }}">{{ __('adminstaticword.gradebook') }}</div>
-              </a>
+            <a href="{{route('grading-certificate.gradebook.index')}}" class="menu-link">
+              <i class="menu-icon tf-icons ti ti-stack-2"></i>
+              <div data-i18n="{{ __('adminstaticword.gradebook') }}">{{ __('adminstaticword.gradebook') }}</div>
+            </a>
           </li>
+        @endif
 
+        @if(permissionCheck(['under_development','All Permission']))
           <li class="menu-item {{ Nav::hasSegment(['certificates'], 2) }}">
-              <a href="{{route('grading-certificate.certificates.index')}}" class="menu-link">
-                  <i class="menu-icon tf-icons ti ti-stack-2"></i>
-                  <div data-i18n="{{ __('adminstaticword.certificates') }}">{{ __('adminstaticword.certificates') }}</div>
-              </a>
+            <a href="{{route('grading-certificate.certificates.index')}}" class="menu-link">
+              <i class="menu-icon tf-icons ti ti-stack-2"></i>
+              <div data-i18n="{{ __('adminstaticword.certificates') }}">{{ __('adminstaticword.certificates') }}</div>
+            </a>
           </li>
+        @endif
 
-          <li class="menu-item {{ Nav::hasSegment(['grading-scheme'], 2) }}">
-              <a href="{{route('grading-certificate.grading-scheme.index')}}" class="menu-link">
-                  <i class="menu-icon tf-icons ti ti-stack-2"></i>
-                  <div data-i18n="{{ __('adminstaticword.Grading_Scheme') }}">{{ __('adminstaticword.Grading_Scheme') }}</div>
-              </a>
-          </li>
-
+        @if(permissionCheck(['under_development','All Permission']))
           <li class="menu-item {{ Nav::hasSegment(['marksheet'], 2) }}">
-              <a href="{{route('grading-certificate.marksheet.index')}}" class="menu-link">
-                  <i class="menu-icon tf-icons ti ti-stack-2"></i>
-                  <div data-i18n="Marking Scheme">Marksheet</div>
-              </a>
+            <a href="{{route('grading-certificate.marksheet.index')}}" class="menu-link">
+              <i class="menu-icon tf-icons ti ti-stack-2"></i>
+              <div data-i18n="Marking Scheme">Marksheet</div>
+            </a>
           </li>
+        @endif
       </ul>
     </li>
-  @endif
+    @endif
 
   <!-- Announcement -->
   @if(permissionCheck(['announcement_list','All Permission']))
