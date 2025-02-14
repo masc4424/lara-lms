@@ -160,7 +160,8 @@ class DiscussionController extends Controller
         $request = request();
         
        
-        $ip = $this->getPublicIp();
+        //$ip = $this->getPublicIp();
+        $ip = $request->ip();
         $userAgent = $request->header('User-Agent');
 
         
