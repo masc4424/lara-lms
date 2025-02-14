@@ -725,7 +725,7 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
             Route::any('/create/{type}','ExamSetupController@create')->name('exam_setup.create');
 
 
-            Route::any('/change_offline_paper_status/{exam_id}/{status}/{approve_status}/{final_approval?}','ExamSetupController@changeOfflinePaperStatus')->name('exam_setup.change_offline_paper_status');
+            Route::any('/change_offline_paper_status/{exam_id}/{status?}/{approve_status?}/{final_approval?}','ExamSetupController@changeOfflinePaperStatus')->name('exam_setup.change_offline_paper_status');
 
             Route::any('/template','ExamSetupController@template')->name('exam_setup.template');
             
@@ -1678,7 +1678,7 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
             Route::any('/', 'ExamScheduleController@index')->name('exam_schedule');
             Route::any('/create', 'ExamScheduleController@create')->name('exam_schedule.create');
             Route::any('/details/{sid}', 'ExamScheduleController@details')->name('exam_schedule.details');
-            Route::any('/delete', 'ExamScheduleController@delete')->name('exam_schedule.delete');
+            Route::any('/delete/{examination_schedule_id}', 'ExamScheduleController@delete')->name('exam_schedule.delete');
             Route::post('/change-status','ExamScheduleController@change_status')->name('exam_schedule.change_status');
         });
 
