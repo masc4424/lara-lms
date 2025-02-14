@@ -79,7 +79,7 @@ class CourseCoPoController extends Controller
             'c.id as course_id',
             'mc.mst_courses_id',
             'c.title as course_title',
-            'pop.po_order as po_name',
+           // 'pop.po_order as po_name',
            
             'co.co_id',
             'pop.po_program_id',
@@ -89,9 +89,10 @@ class CourseCoPoController extends Controller
         )
         ->selectRaw('CONCAT("po",pop.po_order) as po_name')
         ->selectRaw('CONCAT("CO",co.co_order) as co_name')
-        ->orderBy('po.is_pso', 'asc')
-        ->orderBy('po.po_id', 'asc')
+        //->orderBy('po.is_pso', 'asc')
+        //->orderBy('po.po_id', 'asc')
         ->orderBy('pop.po_order', 'asc')
+        ->orderBy('co.co_order', 'asc')
         ->get();
 
         //dd($sql_result);
@@ -305,8 +306,10 @@ class CourseCoPoController extends Controller
         )
         ->selectRaw('CONCAT("po",pop.po_order) as po_name')
         ->selectRaw('CONCAT("CO",co.co_order) as co_name')
-        ->orderBy('po.is_pso', 'asc')
-        ->orderBy('po.po_id', 'asc')
+        //->orderBy('po.is_pso', 'asc')
+       // ->orderBy('po.po_id', 'asc')
+        ->orderBy('pop.po_order', 'asc')
+        ->orderBy('co.co_order', 'asc')
         ->get();
 
         //dd($sql_result);
@@ -349,7 +352,7 @@ class CourseCoPoController extends Controller
     }
     public function active_course_copo_add(Request $request, $id)
     {
-        $course = Course::find($id);
+        $this->data['row'] = Course::find($id);
         $this->data['id'] = $id;
 
         if($request->ajax())
@@ -438,7 +441,7 @@ class CourseCoPoController extends Controller
         }
         else
         {
-            $this->data['row'] = $course;
+           // $this->data['row'] = $course;
             $this->data['title'] = 'New COs';
             $this->data['route_list'] = route('teacher.course.copo',$id);
             $this->data['custom_js'] = 'active_course_co_add.js';
@@ -448,11 +451,12 @@ class CourseCoPoController extends Controller
         }
     }
     public function getCoOnLoad(Request $request)
-    {
-        $course_id = $request->course_id;
+    {   
+        $course_id = $request->id;
         $this->data['getCo'] = DB::table('adm_mst_co As co')
                                 ->join('courses as c', 'co.mst_courses_id', '=', 'c.mst_courses_id')
                                 ->where('c.id',$course_id)->get();
+        $this->data['course_id'] = $course_id;
         $formHtml = view(view_teacher.'.course.tabs.get_co',$this->data)->render();
         return \Response::json(['html'=>$formHtml, 'action'=>'']);
     }
@@ -482,7 +486,7 @@ class CourseCoPoController extends Controller
                                       <div class="col-md-12">
                                         <div class="form-group mb-3">
                                           <label class="form-label" for="detail">Description <span class="text-danger">*</span></label>
-                                          <textarea rows="2" class="form-control " id="description" placeholder="Start writing here..." name="description[]" required></textarea>
+                                          <textarea rows="2" class="form-control required" id="description" placeholder="Start writing here..." name="description[]" required></textarea>
                                         </div>
                                       </div>
                                   </div>
@@ -491,18 +495,47 @@ class CourseCoPoController extends Controller
             //echo $new_qua;
             return \Response::json(['html'=>$new_qua]);
     }
-    public function delete_co(Request $request, $id)
+    public function delete_co(Request $request, $id, $course_id)
     {
       if($request->ajax()) {
         DB::beginTransaction();
               try {
           $header_code = $request->header_code;
-          
+                  
+
+
           $data = DB::table('adm_mst_co as c')->where('c.co_id',$request->id)->first();
           $old_data = $data;
           DB::table('adm_mst_co')->where('co_id', $request->id)->delete();
+
           DB::commit();
-          return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>'CO']), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>$old_data->name])]);
+
+          DB::beginTransaction();
+          $result = DB::table('adm_mst_co as co')          
+          ->join('courses as c','c.mst_courses_id','co.mst_courses_id')
+          ->where('c.id',$course_id)
+          ->select('co.co_order','co.co_id','co.mst_courses_id')
+          ->orderBy('co.co_id','asc')
+          ->get();
+
+          if(isset($result) && (count($result)>0))
+          {
+            foreach($result as $ind => $co_val)
+            {
+                if(isset($co_val->co_id))
+                {
+                    $newind = $ind + 1;
+                    $re = DB::table('adm_mst_co as co')
+                      ->where('co.co_id', $co_val->co_id)
+                      ->where('co.client_id', Auth::User()->client_id)
+                      ->where('co.mst_courses_id', $co_val->mst_courses_id)
+                      ->update(['co_order' => $newind]);
+                }
+            }
+          }
+          DB::commit();
+
+          return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>'CO']), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>'COs'])]);
               }   
               catch(Exception $e) {   
                       DB::rollback(); 

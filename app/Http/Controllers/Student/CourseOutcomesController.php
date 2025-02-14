@@ -50,9 +50,9 @@ class CourseOutcomesController extends Controller
         })
 
 
-        ->Join('adm_mst_po_account as poa', function($join){
-            $join->on('poa.po_id','po.po_id');
-        })
+        // ->Join('adm_mst_po_account as poa', function($join){
+        //     $join->on('poa.po_id','po.po_id');
+        // })
 
 
 
@@ -85,16 +85,20 @@ class CourseOutcomesController extends Controller
             'c.id as course_id',
             'mc.mst_courses_id',
             'c.title as course_title',
-            'po.name as po_name',
-            'co.name as co_name',
+           // 'po.name as po_name',
+           // 'co.name as co_name',
             'co.co_id',
             'pop.po_program_id',
             'co_po.points',
             'co.description as co_description',
             'po.description as po_description'
         )
-        ->orderBy('po.is_pso', 'asc')
-        ->orderBy('po.po_id', 'asc')
+        ->selectRaw('CONCAT("po",pop.po_order) as po_name')
+        ->selectRaw('CONCAT("CO",co.co_order) as co_name')
+        //->orderBy('po.is_pso', 'asc')
+        //->orderBy('po.po_id', 'asc')
+        ->orderBy('pop.po_order', 'asc')
+        ->orderBy('co.co_order', 'asc')
         ->get();
 
         //dd($sql_result);
@@ -154,10 +158,13 @@ class CourseOutcomesController extends Controller
             ->where('co.client_id', '=', Auth::User()->client_id)
             ->where('c.id', '=', $id)
             ->select(            
-            'co.name as co_name',
+           // 'co.name as co_name',
             'co.co_id',
             'co.description'
             )
+            ->selectRaw('CONCAT("CO",co.co_order) as co_name')
+           // ->orderBy('pop.po_order', 'asc')
+            ->orderBy('co.co_order', 'asc')
             ->get();
 
           

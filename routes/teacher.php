@@ -163,13 +163,16 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 
 			Route::any('/active_course_copo_add/{id}','CourseCoPoController@active_course_copo_add')->name('teacher.course.active_course_copo_add')->where('id', '[0-9]+');
 
-			Route::any('/getCoOnLoad','CourseCoPoController@getCoOnLoad')->name('teacher.course.getCoOnLoad');
-			Route::any('/getCoRow','CourseCoPoController@getCoRow')->name('teacher.course.getCoRow');
+			
+			
 
-			Route::any('/delete_co/{id}','CourseCoPoController@delete_co')->name('teacher.course.delete_co');
+			
 
 
 		});
+		Route::any('/getCoRow','CourseCoPoController@getCoRow')->name('teacher.course.getCoRow');
+		Route::any('/delete_co/{id}/{mst_courses_id}','CourseCoPoController@delete_co')->name('teacher.course.delete_co');
+		Route::any('/getCoOnLoad','CourseCoPoController@getCoOnLoad')->name('teacher.course.getCoOnLoad');
 		Route::prefix('quizzes')->group(function (){
 	        Route::any('/{id}','CourseQuizzesController@index')->name('teacher.course.quizzes');
 	        

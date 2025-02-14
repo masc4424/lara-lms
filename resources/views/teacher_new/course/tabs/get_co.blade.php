@@ -14,7 +14,7 @@
 
                     <input type="text" name="co_id[]" value="{{$co->co_id}}" hidden>
 
-                      <a type="button" data-po_id="{{$co->co_id}}" name="btn_rem_from_table" data-action="{{route('teacher.course.delete_co',$co->co_id)}}" href="javascript:void(0)" class="btn btn-close btn_rem_from_table waves-effect waves-light"><i class="ti ti-x ti-xs"></i></a>
+                      <a type="button" data-po_id="{{$co->co_id}}" name="btn_rem_from_table" data-action="{{route('teacher.course.delete_co',[$co->co_id,$course_id])}}" href="javascript:void(0)" class="btn btn-close btn_rem_from_table waves-effect waves-light"><i class="ti ti-x ti-xs"></i></a>
                   </div>
                 </div>
             </div>

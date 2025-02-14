@@ -9,7 +9,7 @@
       <h5 class="card-header mb-2">COs</h5>
 
 
-      <button type="button" name="add_new_section" id="add_new_section" data-action="{{route('course.getCoRow')}}" class="btn btn-primary waves-effect waves-light mt-2" data-repeater-create=""><i class="ti ti-plus me-1"></i><span class="align-middle">Co</span></button>
+      <button type="button" name="add_new_section" id="add_new_section" data-action="{{route('teacher.course.getCoRow')}}" class="btn btn-primary waves-effect waves-light mt-2" data-repeater-create=""><i class="ti ti-plus me-1"></i><span class="align-middle">Co</span></button>
 
     </div>
   </div>
@@ -48,32 +48,4 @@
 @section('scripts')
 
 @endsection
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-<script type="text/javascript">
-  $(document).ready(function() {
-    var ajaxFormUrl = "{{route('course.getCoOnLoad')}}";
-    var id = "{{$row->id}}";
-      $.ajax({
-        headers: {
-        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-        },
-        type:"get",
-        url: ajaxFormUrl,
-        dataType : "json",
-        data: {course_id:id},
-        beforeSend:function(){
-        },
-        success:function(data){
-          if(data.error) {
-            toastr.error(data.error);
-          } else {
-            $('.newpo_wrapper').html(data.html);
-          }
 
-        },
-        error: function(XMLHttpRequest, textStatus, errorThrown) {
-          toastr.error("Something went wrong! Please try again");
-        }
-      });   
-  });
-</script>

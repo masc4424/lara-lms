@@ -294,9 +294,16 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
                   Route::any('/getPSOExamAjax/{id}','UniversityProgramController@getPSOExamAjax')->name('program.pso.getPSOExamAjax');
                   Route::any('/newPOExamAjax/{id}','UniversityProgramController@newPOExamAjax')->name('program.pso.newPOExamAjax');
                   Route::any('/assignProgramOutcomes/{university_program_id}','UniversityProgramController@assignProgramOutcomes')->name('program.pso.assignProgramOutcomes');
+
+
+
+
                 });
                 Route::any('/export-criteria','UniversityProgramController@export_criteria')->name('universityprogram.export_criteria');
                 Route::any('/export','UniversityProgramController@export')->name('universityprogram.export');
+
+                Route::post('/change_status_program_outcomes','UniversityProgramController@change_status_program_outcomes')->name('program.change_status_program_outcomes');
+                Route::post('/delete_po_program/{id}','UniversityProgramController@delete_po_program')->name('program.delete_po_program');
             });
         });
 

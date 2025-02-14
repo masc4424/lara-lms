@@ -85,7 +85,7 @@ class CourseCoPoController extends Controller
             'c.id as course_id',
             'mc.mst_courses_id',
             'c.title as course_title',
-            'co.name as co_name',
+       //     'co.name as co_name',
             'co.co_id',
             'pop.po_program_id',
             'co_po.points',
@@ -93,8 +93,11 @@ class CourseCoPoController extends Controller
             'po.description as po_description'
         )
         ->selectRaw('CONCAT("po",pop.po_order) as po_name')
-        ->orderBy('po.is_pso', 'asc')
-        ->orderBy('po.po_id', 'asc')
+        ->selectRaw('CONCAT("CO",co.co_order) as co_name')
+        //->orderBy('po.is_pso', 'asc')
+        //->orderBy('po.po_id', 'asc')
+        ->orderBy('pop.po_order', 'asc')
+        ->orderBy('co.co_order', 'asc')
         ->get();
 
      
@@ -185,7 +188,7 @@ class CourseCoPoController extends Controller
                             $join->on('c.mst_courses_id','mc.mst_courses_id')
                             ->where('c.id',$id);
                         })
-                        ->where('co.name', $co_name)->where('co.client_id', Auth::User()->client_id)->select('co.*')->first();
+                        ->where('co.co_order', str_replace('CO', '', $co_name))->where('co.client_id', Auth::User()->client_id)->select('co.*')->first();
                         $co_id = $co->co_id;
 
                         foreach($pos as $po_name => $points)
@@ -196,7 +199,7 @@ class CourseCoPoController extends Controller
                             ->where('pop.university_program_id',$university_program_id);
 
                            })
-                           ->where('adm_mst_po.name', $po_name)->where('adm_mst_po.client_id', Auth::User()->client_id)->select('adm_mst_po.*','pop.po_program_id')->first();
+                           ->where('pop.po_order', str_replace('po', '', $po_name))->where('adm_mst_po.client_id', Auth::User()->client_id)->select('adm_mst_po.*','pop.po_program_id')->first();
                            $po_id = $po->po_id;
 
                            
@@ -322,7 +325,7 @@ class CourseCoPoController extends Controller
             'mc.mst_courses_id',
             'c.title as course_title',
             
-            'co.name as co_name',
+          //  'co.name as co_name',
             'co.co_id',
             'pop.po_program_id',
             'co_po.points',
@@ -330,8 +333,11 @@ class CourseCoPoController extends Controller
             'po.description as po_description'
         )
         ->selectRaw('CONCAT("po",pop.po_order) as po_name')
-        ->orderBy('po.is_pso', 'asc')
-        ->orderBy('po.po_id', 'asc')
+        ->selectRaw('CONCAT("CO",co.co_order) as co_name')
+        //->orderBy('po.is_pso', 'asc')
+        //->orderBy('po.po_id', 'asc')
+        ->orderBy('pop.po_order', 'asc')
+        ->orderBy('co.co_order', 'asc')
         ->get();
 
         //dd($sql_result);

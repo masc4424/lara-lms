@@ -993,7 +993,7 @@ WHERE po.is_active = 'y' AND ((po.is_pso = 'n' AND  pop.po_program_id IS null) O
     })
     ->where('po.is_active', '=', 'y')
     ->where('pop.is_deleted', '=', 'n')
-    ->select('po.*','pop.po_order')
+    ->select('po.*','pop.po_order','pop.po_program_id','pop.is_active As pos_is_active')
     ->orderBy('po.is_pso', 'asc')
     ->orderBy('po.po_id', 'asc')
     ->get();
@@ -1008,29 +1008,24 @@ WHERE po.is_active = 'y' AND ((po.is_pso = 'n' AND  pop.po_program_id IS null) O
                     return $btn;
               })
               ->addColumn('sl_no', function($row){
-                    $btn = '<span>P'.$row->po_order.'</span>';
+                    $btn = '<span>PO'.$row->po_order.'</span>';
                     return $btn;
               })
-              ->addColumn('action', function($row){
-              /*    $btn = '<div class="d-inline-block">
-                            <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
-                            <div class="dropdown-menu dropdown-menu-end m-0">
-                              <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->user_id.'" </a>
-                              <div class="dropdown-divider"></div>
-                              <form class="form-delete" id="form_delete_'.$row->user_id.'" data-title="'.$row->name.'" action="'.route("courseprogram.delete",$row->user_id).'" method="post">
-                              '.csrf_field().'
-                              <button type="submit" class="dropdown-item text-danger">Delete</button>
-                              </form>
-                            </div>
-                          </div>'; */
+              ->addColumn('action', function($row) use ($university_program_id){
 
                       $btn = '<div class="d-inline-block">
                             <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
-                            <div class="dropdown-menu dropdown-menu-end m-0">
-     
-                              <a href="'.route('exam_setup.student_reset_exam',['assign_exam_student_id'=>$row->po_id]).'" class="dropdown-item change-status" >Reset Exam</a>
+                            <div class="dropdown-menu dropdown-menu-end m-0">';
 
-                            </div>
+                            $btn .= '<a href="javascript:;" class="dropdown-item change_status_po" data-id="'.$row->po_program_id.'" data-action="'.route('program.change_status_program_outcomes').'" data-inverse-status="'.($row->pos_is_active=='n' ? "y" : "n").'">'.($row->pos_is_active=='n' ? "Activate" : "Inactivate").'</a>';
+
+                            $btn .= '<div class="dropdown-divider"></div>
+                                  
+                                  <a href="javascript:;" data-university_program_id="'.$university_program_id.'" class="dropdown-item form_delete_po_program" data-id="'.$row->po_program_id.'" data-title="PO'.$row->po_order.'" data-action="'.route("program.delete_po_program",$row->po_program_id).'">Delete</a>
+                                  '; 
+
+
+                        $btn .= '</div>
                           </div>';
                   
                   return $btn;
@@ -1277,6 +1272,77 @@ DB::commit();
   {
     $file_name="program_report_".time().".csv";
     return Excel::download(new ProgramReportExport($request), $file_name);
+  }
+
+  public function change_status_program_outcomes(Request $request)
+  {
+    if($request->ajax()) {
+      $validator = Validator::make($request->all(), [
+          'id' => 'required',
+          'status' => 'required',
+      ]);
+      if($validator->fails()) {
+          return response()->json(['error' => trans('flash.UpdateError')]);
+      } else {
+          DB::beginTransaction();
+          try {
+              $data = PoProgramModel::where('po_program_id',$request->id)->first();
+              $data->is_active = $request->status;
+              $data->save();
+              DB::commit();
+              $status_change = ['module'=>__('adminstaticword.POs'),'title'=>'PO'.$data->po_order];
+              return response()->json(['success' => ($data->is_active == 'y') ? trans('flash.StatusActive', $status_change) : trans('flash.StatusInactive', $status_change)]);
+          }   
+          catch(Exception $e) {   
+              DB::rollback(); 
+              return back();
+          }
+      }
+    }
+  }
+  public function delete_po_program(Request $request, $id, $university_program_id)
+  {
+    if($request->ajax()) {
+      DB::beginTransaction();
+      try {
+
+/*
+          $result = DB::table('adm_mst_po_program as pop')          
+          ->join('adm_mst_university_program as up','up.university_program_id','pop.university_program_id')
+          ->where('up.university_program_id',$university_program_id)
+          ->select('pop.po_program_id','pop.po_id','pop.university_program_id')
+          ->orderBy('co.co_id','asc')
+          ->get();
+
+          if(isset($result) && (count($result)>0))
+          {
+            foreach($result as $ind => $co_val)
+            {
+                if(isset($co_val->co_id))
+                {
+                    $newind = $ind + 1;
+                    $re = DB::table('adm_mst_co as co')
+                      ->where('co.co_id', $co_val->co_id)
+                      ->where('co.client_id', Auth::User()->client_id)
+                      ->where('co.mst_courses_id', $co_val->mst_courses_id)
+                      ->update(['co_order' => $newind]);
+                }
+            }
+          }*/
+
+
+
+          $data = PoProgramModel::where('po_program_id',$request->id)->first();
+          $old_data = $data;
+          $data->delete();
+          DB::commit();
+          return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>__('adminstaticword.PO')]), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>'PO'.$data->po_order])]);
+      }   
+      catch(Exception $e) {   
+          DB::rollback(); 
+          return back();
+      }
+    }
   }
 
 

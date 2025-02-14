@@ -155,15 +155,6 @@ $(function () {
     submitHandler: function(form){
       var data = $(form).serialize();
 
-
-//       $("input[name='status[]']").each(function() {
-//     var value = $(this).prop('checked') ? 'y' : 'n';
-//     //console.log($(this).attr('name') + '=' + value); // This will show the name and value being appended
-//     data += '&' + $(this).attr('name') + '=' + value;
-// });
-
-
-
       $.ajax({
         url: $(form).attr('action'),
         data: data,
