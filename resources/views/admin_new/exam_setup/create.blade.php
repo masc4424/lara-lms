@@ -77,31 +77,32 @@
 									<input type="text" name="name" value="" class="form-control" placeholder="{{ __('adminstaticword.exam_title_placeholder')}} {{$exam_type_text}}">
 								</div>
 							</div>
-							<div class="col-md-12">
-								<label for="" class="mb-1" style="font-size:11px;">BASIC SETTINGS</label>
-								<div class="form-group mb-3" id="exam_grade_container">
-									<div class="form-check form-check-inline">
-										<input class="form-check-input" type="radio" name="is_graded_exam" id="inlineRadio3" value="y">
-										<label class="form-check-label" for="inlineRadio3">{{ __('adminstaticword.Graded') }}</label>
-									</div>
-									<div class="form-check form-check-inline">
-										<input class="form-check-input" type="radio" name="is_graded_exam" id="inlineRadio4" value="n" checked>
-										<label class="form-check-label" for="inlineRadio4">{{ __('adminstaticword.NonGraded') }}</label>
+							@if(permissionCheck(['grading_scheme_list','All Permission']))
+								<div class="col-md-12">
+										<label for="" class="mb-1" style="font-size:11px;">BASIC SETTINGS</label>
+										<div class="form-group mb-3" id="exam_grade_container">
+											<div class="form-check form-check-inline">
+												<input class="form-check-input" type="radio" name="is_graded_exam" id="inlineRadio3" value="y">
+												<label class="form-check-label" for="inlineRadio3">{{ __('adminstaticword.Graded') }}</label>
+											</div>
+											<div class="form-check form-check-inline">
+												<input class="form-check-input" type="radio" name="is_graded_exam" id="inlineRadio4" value="n" checked>
+												<label class="form-check-label" for="inlineRadio4">{{ __('adminstaticword.NonGraded') }}</label>
+											</div>
+										</div>
+								</div>
+								<div class="col-md-12">
+									<div class="form-group mb-2 d-none" id="integrated_course">
+										<label class="form-label" for="integrated_course_id">Select Course <span class="text-danger">*</span></label>
+										<select id="select_course" name="integrated_course_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select Course">
+											<option value="">Select Course</option>
+											@foreach($client_courses as $key=>$value)
+											<option value="{{$value->id}}">{{$value->title}}</option>
+											@endforeach
+										</select>
 									</div>
 								</div>
-							</div>
-
-							<div class="col-md-12">
-								<div class="form-group mb-2 d-none" id="integrated_course">
-									<label class="form-label" for="integrated_course_id">Select Course <span class="text-danger">*</span></label>
-									<select id="select_course" name="integrated_course_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select Course">
-										<option value="">Select Course</option>
-										@foreach($course_list as $key=>$value)
-										<option value="{{$value->id}}">{{$value->title}}</option>
-										@endforeach
-									</select>
-								</div>
-							</div>
+							@endif
 
 							<div class="col-md-12">
 								<label for="" class="mb-1" style="font-size:11px;">CREATION METHOD</label>

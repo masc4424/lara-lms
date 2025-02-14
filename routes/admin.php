@@ -2010,3 +2010,27 @@ Route::any('/user_check/{exam_id}','EmailSolutionViewController@user_check')->na
 Route::any('/user_check_submit/{exam_id}','EmailSolutionViewController@user_check_submit')->name('emailsolutionview.user_check_submit');
 
 Route::any('/showMailView/{exam_id}','ExamSetupController@showMailView')->name('emailsolutionview.showMailView');
+
+
+/*==== Discussion Forum ===*/
+Route::prefix('forum')->group(function (){
+    Route::any('/','DiscussionController@index')->name('discussion_forum.index');
+    Route::any('/discussion/post/{id}', 'DiscussionController@showPostForm')->name('discussion_forum.post_comment');
+    Route::any('/discussion/create', 'DiscussionController@create')->name('discussion_forum.create');
+    Route::any('/discussion/edit/{id}', 'DiscussionController@edit')->name('discussion_forum.edit');
+    Route::any('/discussion/comment/edit/{id}', 'DiscussionController@editComment')->name('discussion_forum.editComment');
+    Route::any('/discussion/reply', 'DiscussionController@reply')->name('discussion_forum.reply');
+    Route::any('/discussion/rename', 'DiscussionController@rename_title')->name('discussion_forum.rename');
+    Route::any('/discussion/comment', 'DiscussionController@storeComment')->name('discussion_forum.comment');
+    Route::any('/discussion/replyComment', 'DiscussionController@replyComment')->name('discussion_forum.replyComment');
+    Route::any('/discussion/forum/like', 'DiscussionController@likePost')->name('discussion_forum.like');
+    Route::any('/discussion/forum/delete', 'DiscussionController@deletePost')->name('discussion_forum.delete');
+    Route::post('/discussion/forum/comment/like', 'DiscussionController@likeComment')->name('discussion_forum.likeComment');
+    Route::post('/discussion/comment/delete', 'DiscussionController@deleteComment')->name('discussion_forum.deleteComment');
+});
+
+/*==== Ip Logs ===*/
+Route::prefix('iplog')->group(function (){
+    Route::any('/','IpLogController@index')->name('ip_logs.index');
+    
+});

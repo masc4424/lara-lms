@@ -223,6 +223,63 @@ $(function () {
   })
 
   loadSelect2();
+
+  $('.delete_ms').on('click', function(e){
+    e.preventDefault();
+    var action = $(this).data('action');
+    var title = $(this).data('title');
+    var header_id = $(this).data('id');
+    Swal.fire({
+      title: 'Are you sure you want to delete ' + title + '?',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Yes',
+      cancelButtonText: 'No',
+      customClass: {
+        confirmButton: 'btn btn-primary me-3',
+        cancelButton: 'btn btn-label-secondary'
+      },
+      buttonsStyling: false
+    }).then(function (result) {
+      if (result.value) {
+        $.ajax({
+          headers: {
+          'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+          },
+          url: action,
+          data: {header_id:header_id},
+          type: 'POST',
+          success: function(response) {
+            if(response.error) {
+              toastr.error(response.error);
+            } else {
+              
+              Swal.fire({
+                title: response.success,
+                text:  response.success_details,
+                icon: 'success',
+                customClass: {
+                  confirmButton: 'btn btn-primary'
+                },
+                buttonsStyling: false
+              }); 
+
+              location.reload(true);
+
+            }
+          },
+          error: function(XMLHttpRequest, textStatus, errorThrown) {
+            toastr.error("Something went wrong! Please try again");
+          }
+        });
+      }
+    }); 
+  });
+
+
+
+
+
 });
 
 document.addEventListener("DOMContentLoaded", function () {
@@ -448,7 +505,7 @@ document.addEventListener("DOMContentLoaded", function () {
   const handleDropdownAction = (action) => {
     const cardContainer = document.querySelector("#cardContainer");
     const cardIdMap = {
-      exam: "examCard",
+      //exam: "examCard",
       quizzes: "quizCard",
       assignments: "assignmentCard",
     };

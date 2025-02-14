@@ -1490,4 +1490,5 @@ return [
     'Gradebook' => 'Gradebook',
     'custommarks' => 'Custom Marks',
     'Results' => 'Results',
+    'IPLogs' => 'IP Logs',
 ];

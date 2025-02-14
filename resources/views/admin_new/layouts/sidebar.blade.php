@@ -10,7 +10,7 @@
     </a>
   </li>
   @if(permissionCheck(['client.index','All Permission']))
-  <li class="menu-item {{ Nav::hasSegment('client-index') }}">
+  <li class="menu-item {{ Nav::hasSegment('client', 1, 'active open') }}">
     <a href="{{route('client.index')}}" class="menu-link">
       <i class="menu-icon tf-icons ti ti-sitemap"></i>
       <div data-i18n="{{ __('adminstaticword.Client') }}">{{ __('adminstaticword.Client') }}</div>
@@ -993,6 +993,24 @@
     <a href="{{route('programadmission.index')}}" class="menu-link">
         <i class="menu-icon tf-icons ti ti-school" aria-hidden="true"></i>
         <div data-i18n="Admission for Program">Admission for Program</div>
+      </a>
+    </li>
+  @endif
+
+  @if(permissionCheck(['discussion_list','All Permission']))
+  <li class="menu-item {{ Nav::hasSegment('forum', 2, 'active open') }}">
+    <a href="{{route('discussion_forum.index')}}" class="menu-link">
+      <i class="menu-icon tf-icons ti ti-messages" aria-hidden="true"></i>
+      <div data-i18n="Discussion Forum">Discussion Forum</div>
+    </a>
+  </li>
+  @endif
+
+  @if(permissionCheck(['iplog_list','All Permission']))
+    <li class="menu-item {{ Nav::hasSegment('iplog') }}">
+      <a href="{{route('ip_logs.index')}}" class="menu-link">
+        <i class="menu-icon tf-icons ti ti-list" aria-hidden="true"></i>
+        <div data-i18n="Discussion Forum">IP Logs</div>
       </a>
     </li>
   @endif
