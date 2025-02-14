@@ -127,9 +127,8 @@
 								<th>{{ __('adminstaticword.Course') }}</th>
 								<th>{{ __('adminstaticword.Semester') }}</th>
 								<th>{{ __('adminstaticword.Theory') }}</th>
-								<th>{{ __('adminstaticword.Internal') }}</th>
-								<th>{{ __('adminstaticword.Practical') }}</th>
-								<th>{{ __('adminstaticword.Viva') }}</th>
+							
+								
 							</tr>
 						</thead>
 					</table>
