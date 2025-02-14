@@ -17,7 +17,8 @@ class ActivityLog extends Model
         'location',
         'user_agent',
         'created_by',
-        'updated_by'
+        'updated_by',
+        'referral_id'
     ];
 
     public $timestamps = true;
