@@ -31,7 +31,7 @@ use App\Models\ForumPostCommentLikeDetails;
 use App\CommonModel;
 use App\Models\UniversityProgramCourseSemesterModel;
 use App\Models\ActivityLog;
-use Illuminate\Support\Facades\Http;
+
 
 class DiscussionController extends Controller
 {
