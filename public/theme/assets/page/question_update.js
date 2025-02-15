@@ -1,5 +1,5 @@
 'use strict';
-
+var myDropzone; // Declare globally
 $(function() {
   $('#download_template').attr('disabled',true);
   var question_type_id = $('#question_type_id').val();
@@ -20,6 +20,12 @@ $(function() {
         }
       });
       //$(".js-example-basic-single").select2();
+
+      // ====== //
+      setTimeout(function(){
+        QuestionDropzone();
+      },500);
+
     },
     error: function(XMLHttpRequest, textStatus, errorThrown) {
       console.log(XMLHttpRequest);
@@ -62,6 +68,12 @@ $(function () {
         table_lenth = parseInt(table_lenth)+2;
         if($("#editor0").length>0) initCkeditor('editor0');
         if($("#editor1").length>0) initCkeditor('editor1');
+
+        // ====== //
+        setTimeout(function(){
+          QuestionDropzone();
+        },500);
+
       },
       error: function(XMLHttpRequest, textStatus, errorThrown) {
         console.log(XMLHttpRequest);
@@ -612,13 +624,31 @@ $(function () {
         for(var instanceName in CKEDITOR.instances) {
           CKEDITOR.instances[ instanceName ].updateElement();
         }
+
+        //---------NEW changes-------------//
+        // Create FormData object
+        var formData = new FormData();
+        // Append serialized form data
+         $('#wizard-validation-form').serializeArray().forEach(function (field) {
+            formData.append(field.name, field.value);
+        });
+        //Append files from Dropzone using a loop
+        myDropzone.files.forEach((file, index) => {
+          formData.append('attachment[' + index + ']', file);
+        });
+        //--------------------//
+
+
+
         $.ajax({
           headers: {
           'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
           },
           type:"POST",
           url: routeStoreQuestion,
-          data: $('#wizard-validation-form').serialize(),
+          data: formData, //$('#wizard-validation-form').serialize(),
+          processData: false,
+          contentType: false,
           success:function(data){
             var selectedCat = $('input[name="categories"]:checked').val();
             if($.isEmptyObject(data.errors)) {
@@ -769,3 +799,53 @@ $(function () {
     });   
   });
 })(jQuery);
+
+function QuestionDropzone(){
+  //var myDropzone;
+ 
+  const previewTemplate = `<div class="dz-preview dz-file-preview">
+      <div class="dz-details">
+        <div class="dz-thumbnail">
+          <img data-dz-thumbnail>
+          <span class="dz-nopreview">No preview</span>
+          <div class="dz-success-mark"></div>
+          <div class="dz-error-mark"></div>
+          <div class="dz-error-message"><span data-dz-errormessage></span></div>
+          <div class="progress">
+            <div class="progress-bar progress-bar-primary" role="progressbar" aria-valuemin="0" aria-valuemax="100" data-dz-uploadprogress></div>
+          </div>
+        </div>
+        <div class="dz-filename" data-dz-name></div>
+        <div class="dz-size" data-dz-size></div>
+      </div>
+      </div>`;
+
+       // Check if Dropzone instance already exists
+  if ($("#dropzone-multi").length === 0) {
+        console.error("Dropzone element #dropzone-multi not found!");
+        return;
+    }
+
+    // If Dropzone is already initialized, destroy it before reinitializing
+    if (Dropzone.instances.length > 0) {
+        Dropzone.instances.forEach(dz => dz.destroy());
+    }
+    
+      myDropzone = new Dropzone("#dropzone-multi", {
+      url: "/upload",
+      //autoProcessQueue: false, // Prevents automatic upload
+      // Add other Dropzone configurations as needed
+      previewTemplate: previewTemplate,
+      parallelUploads: 1,
+      maxFilesize: 5,
+      maxFiles: 1,
+      addRemoveLinks: true,
+      init: function() {
+        this.on("maxfilesexceeded", function(file) {
+          this.removeFile(file);
+          toastr.error("You can only upload one file.");          
+        });
+      }
+
+    });
+}

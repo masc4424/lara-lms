@@ -1028,6 +1028,21 @@ class QuestionController extends Controller
           'paragraph_contain_id' => $paragraph_contain_id
         ];
 
+        // for upload audio file //
+
+        if($request->file('attachment'))  // currently upload only 1 file. 
+        {
+            $attachment_data = [];
+            $file = $request->file('attachment');
+            foreach ($file as $key => $value) 
+            {
+              $extension = $value->getClientOriginalExtension();                
+              // File Name
+              $filename = ImageHelper::file_upload($value,'question_file');
+              $saveData['question_img'] =$filename;
+            }
+        }
+
 
      
 
@@ -1100,7 +1115,7 @@ class QuestionController extends Controller
 
           
         }
-        if($question_type_id != 6)
+        if($question_type_id != 6 && $question_type_id != 12)
         {
           /* Trancate all previous entered question options */
           //$ispreviousrecodeDeleted = QuestionOptionModel::where('question_id',$question_id)->delete();
