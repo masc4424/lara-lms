@@ -106,7 +106,7 @@ class CourseMasterController extends Controller
         ->addColumn('action', function($row) use($ChildAccount,$ParentAccount){
           $btn = '';
 
-         // if(in_array($row->academic_struct_id,$ChildAccount) || empty($ParentAccount))
+          if(in_array($row->academic_struct_id,$ChildAccount) || empty($ParentAccount))
           {
 
 
