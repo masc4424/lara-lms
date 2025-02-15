@@ -36,6 +36,16 @@
 @endif
 
 <div class="row">
+  <div class="col-12">
+    <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
+    <h5 class="card-header">{{ __('adminstaticword.Schedule') }} {{ __('adminstaticword.Details') }}</h5>
+      <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-schedule-id="{{ $schedule_id }}" data-action="{{route('exam_schedule.create_schedule_course')}}" data-title="Schedule Course">
+          <i class="ti ti-plus me-1"></i>{{ __('adminstaticword.Schedule') }} {{ __('adminstaticword.Course') }}
+        </a>
+    </div>
+ 
+  </div>
+    
   <div class="col-md-4">
     <div class="card mb-4">
       <div class="card-body">
@@ -105,9 +115,9 @@
               <h2 class="accordion-header d-flex align-items-center">
                 <i class="ti ti-circle ti-sm ms-2"></i>
                 <button type="button" class="accordion-button px-2 radio-course-structure collapsed" data-bs-toggle="collapse" data-bs-target="#collapse{{$exam_schedule_detail['academic_struct_id']}}" aria-expanded="false">{{$exam_schedule_detail['structure_name']}}</button>
-                <button type="button" class="btn btn-label-danger waves-effect btn-sm me-2">
+                <!-- <button type="button" class="btn btn-label-danger waves-effect btn-sm me-2">
                   <i class="ti ti-trash"></i>
-                </button>
+                </button> -->
               </h2>
               <div id="collapse{{$exam_schedule_detail['academic_struct_id']}}" class="accordion-collapse collapse" style="">
                 <div class="accordion-body px-2">
@@ -117,9 +127,9 @@
                       <h2 class="accordion-header d-flex align-items-center">
                         <i class="ti ti-stack-2 ti-sm ms-3"></i>
                         <button type="button" class="accordion-button px-2 collapsed" data-bs-toggle="collapse" data-bs-target="#collapse49" aria-expanded="true">{{$course['course_name']}}</button>
-                        <button type="button" class="btn btn-label-danger waves-effect btn-sm me-2 change-status">
+                        <!-- <button type="button" class="btn btn-label-danger waves-effect btn-sm me-2 change-status">
                           <i class="ti ti-trash"></i>
-                        </button>
+                        </button> -->
                       </h2>
                     </div>
                   </div>
@@ -139,9 +149,9 @@
               <h2 class="accordion-header d-flex align-items-center">
                 <i class="ti ti-circle ti-sm ms-2"></i>
                 <button type="button" class="accordion-button px-2 radio-course-structure collapsed" data-bs-toggle="collapse" data-bs-target="#collapse_{{str_replace(' ','',$key)}}" aria-expanded="false">{{$key}}</button>
-                <button type="button" class="btn btn-label-danger waves-effect btn-sm me-2">
+                <!-- <button type="button" class="btn btn-label-danger waves-effect btn-sm me-2">
                   <i class="ti ti-trash"></i>
-                </button>
+                </button> -->
               </h2>
               <div id="collapse_{{str_replace(' ','',$key)}}" class="accordion-collapse collapse" style="">
 
@@ -152,9 +162,9 @@
                     <h2 class="accordion-header d-flex align-items-center">
                       <i class="ti ti-circle ti-sm ms-2"></i>
                       <button type="button" class="accordion-button px-2 radio-course-structure collapsed" data-bs-toggle="collapse" data-bs-target="#collapse_{{str_replace([' ','.','/','%','-','(',')','$','&','^','@','!'],['','','','','','','','','','','',''],$key1)}}" aria-expanded="true">{{$key1}}</button>
-                      <button type="button" class="btn btn-label-danger waves-effect btn-sm me-2">
+                      <!-- <button type="button" class="btn btn-label-danger waves-effect btn-sm me-2">
                         <i class="ti ti-trash"></i>
-                      </button>
+                      </button> -->
                     </h2>
                     <div id="collapse_{{str_replace([' ','.','/','%','-','(',')','$','&','^','@','!'],['','','','','','','','','','','',''],$key1)}}" class="accordion-collapse collapse" style="">
 
@@ -172,28 +182,32 @@
                     <h2 class="accordion-header d-flex align-items-center">
                       <i class="ti ti-circle ti-sm ms-2"></i>
                       <button type="button" class="accordion-button px-2 radio-course-structure collapsed" data-bs-toggle="collapse" data-bs-target="#collapse_{{str_replace([' ','.','/','%'],['','','/','%'],$key2)}}" aria-expanded="true">{{$key2}}</button>
-                      <button type="button" class="btn btn-label-danger waves-effect btn-sm me-2">
+                      <!-- <button type="button" class="btn btn-label-danger waves-effect btn-sm me-2">
                         <i class="ti ti-trash"></i>
-                      </button>
+                      </button> -->
                     </h2>
                     <div id="collapse_{{str_replace([' ','.','/','%'],['','','','%'],$key2)}}" class="accordion-collapse collapse" style="">
 
                       <div class="accordion-body px-2">
 
+                      @foreach($semester as $key4 => $course)
+    <div class="accordion mt-2 accordion-without-arrow">
+        <div class="card accordion-item border">
+            <h2 class="accordion-header d-flex align-items-center">
+                <i class="ti ti-stack-2 ti-sm ms-3"></i>
+                <button type="button" class="accordion-button px-2 collapsed" data-bs-toggle="collapse" data-bs-target="#collapse{{ $key4 }}" aria-expanded="true">
+                    {{ $course->title }}
+                </button>
+                <button type="button" 
+                      class="btn btn-label-danger waves-effect btn-sm me-2 delete-course" 
+                      data-schedule-id="{{ $schedule_id }}" data-course-id="{{ $course->course_id }}">
+                  <i class="ti ti-trash"></i>
+              </button>
+            </h2>
+        </div>
+    </div>
+@endforeach
 
-                            @foreach($semester as $key4=> $course)
-                  <div class="accordion mt-2 accordion-without-arrow">
-                    <div class="card accordion-item border">
-                      <h2 class="accordion-header d-flex align-items-center">
-                        <i class="ti ti-stack-2 ti-sm ms-3"></i>
-                        <button type="button" class="accordion-button px-2 collapsed" data-bs-toggle="collapse" data-bs-target="#collapse49" aria-expanded="true">{{$course->title}}</button>
-                        <button type="button" class="btn btn-label-danger waves-effect btn-sm me-2 change-status">
-                          <i class="ti ti-trash"></i>
-                        </button>
-                      </h2>
-                    </div>
-                  </div>
-                  @endforeach
 
 
 
