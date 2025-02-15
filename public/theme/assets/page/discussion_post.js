@@ -7,7 +7,6 @@ $('#replyButton, .replyPersonal').click(function () {
         alert("Forum post ID is missing.");
         return;
     }
-
     let personalReplyBox;
 
     if (button.attr('id') === 'replyButton') {
@@ -40,17 +39,17 @@ $('#replyButton, .replyPersonal').click(function () {
                     $('#parentCommentId').val(parentCommentId);
 
                    
-                    if (!$("link[href='https://cdnjs.cloudflare.com/ajax/libs/emojionearea/3.4.2/emojionearea.min.css']").length) {
+                    if (!$("link[href='" + emojiCSS + "']").length) {
                         $("<link/>", {
                             rel: "stylesheet",
                             type: "text/css",
-                            href: "https://cdnjs.cloudflare.com/ajax/libs/emojionearea/3.4.2/emojionearea.min.css"
+                            href: emojiCSS
                         }).appendTo("head");
                         console.log("EmojiOneArea CSS loaded.");
                     }
 
                     
-                    $.getScript("https://cdnjs.cloudflare.com/ajax/libs/emojionearea/3.4.2/emojionearea.min.js", function () {
+                    $.getScript(emojiJS, function () {
                         console.log("EmojiOneArea script loaded.");
 
                 
@@ -80,52 +79,6 @@ $('#replyButton, .replyPersonal').click(function () {
         });
     }
 });
-
-
-
-
-// $('#replyButton, .replyPersonal').click(function () {
-//     let button = $(this);
-//     const forumPostId = button.data('forum-id');
-//     const parentCommentId = button.data('comment-id') || 0;
-
-//     if (!forumPostId) {
-//         alert("Forum post ID is missing.");
-//         return;
-//     }
-
-//     let personalReplyBox;
-
-//     if (button.attr('id') === 'replyButton') {
-//         personalReplyBox = $('.container-reply .personal-reply-box').last();
-//     } 
-//     else {
-//         personalReplyBox = button.closest('.accordion-body').find('.personal-reply-box').first();
-//     }
-
-//     if (personalReplyBox.children().length > 0) {
-//         personalReplyBox.toggle();
-//     } else {
-//         $.ajax({
-//             url: replyRoute + '?forum_post_id=' + forumPostId + '&parent_forum_post_comment=' + parentCommentId, 
-//             type: "GET",
-//             dataType: "json",
-//             success: function (response) {
-//                 if (response.html) {
-//                     personalReplyBox.html(response.html).show();
-//                     $('#parentCommentId').val(parentCommentId);
-//                 }
-//             },
-//             error: function () {
-//                 alert("Something went wrong. Please try again.");
-//             }
-//         });
-//     }
-// });
-
-
-
-
 
 $('#commentForm').submit(function () {
   if ($('#parentCommentId').val() === "0") {
@@ -323,6 +276,118 @@ $(document).on('click', '.form-open', function() {
     }
 });
 
+// $(document).ready(function () {
+//     let mediaRecorder;
+//     let audioChunks = [];
+//     let isRecording = false;
+//     let audioBlob = null;
+
+//     $(document).on('click', '#recordAudio', async function () {
+//         let recordButton = $(this);
+//         let audioPlayer = $('#audioPlayer');
+
+//         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+//             alert("Your browser does not support audio recording.");
+//             return;
+//         }
+
+//         if (!isRecording) {
+//             try {
+//                 const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+//                 mediaRecorder = new MediaRecorder(stream);
+//                 audioChunks = [];
+
+//                 mediaRecorder.ondataavailable = (event) => {
+//                     if (event.data.size > 0) {
+//                         audioChunks.push(event.data);
+//                     }
+//                 };
+
+//                 mediaRecorder.onstop = () => {
+//                     audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+//                     let audioUrl = URL.createObjectURL(audioBlob);
+//                     audioPlayer.attr('src', audioUrl).show();
+
+//                     stream.getTracks().forEach(track => track.stop());
+
+//                     recordButton.removeClass("recording");
+//                 };
+
+//                 mediaRecorder.start();
+//                 isRecording = true;
+//                 recordButton.addClass("recording");
+//                 console.log("Recording started...");
+
+//                 setTimeout(() => {
+//                     if (isRecording) {
+//                         mediaRecorder.stop();
+//                         isRecording = false;
+//                         console.log("Recording stopped after 10 sec.");
+//                     }
+//                 }, 10000);
+//             } catch (error) {
+//                 console.error("Microphone access error:", error);
+//                 alert("Microphone access is required to record audio.");
+//             }
+//         } else {
+//             mediaRecorder.stop();
+//             isRecording = false;
+//             console.log("Recording stopped.");
+//         }
+//     });
+
+//     $('#commentForm').on('submit', function (event) {
+//         event.preventDefault();
+
+//         let formData = new FormData(this);
+
+        
+//         if (audioBlob) {
+//             let reader = new FileReader();
+//             reader.readAsDataURL(audioBlob);
+//             reader.onloadend = function () {
+//                 formData.append('audio_blob', reader.result);
+
+                
+//                 $.ajax({
+//                     url: $('#commentForm').attr('action'),
+//                     type: 'POST',
+//                     data: formData,
+//                     contentType: false,
+//                     processData: false,
+//                     success: function (response) {
+//                         console.log("Comment posted successfully!", response);
+//                         alert("Comment posted!");
+//                     },
+//                     error: function (error) {
+//                         console.error("Error posting comment:", error);
+//                         alert("Failed to post comment.");
+//                     }
+//                 });
+//             };
+//         } else {
+//             $.ajax({
+//                 url: $('#commentForm').attr('action'),
+//                 type: 'POST',
+//                 data: formData,
+//                 contentType: false,
+//                 processData: false,
+//                 success: function (response) {
+//                     console.log("Comment posted successfully!", response);
+//                     alert("Comment posted!");
+//                 },
+//                 error: function (error) {
+//                     console.error("Error posting comment:", error);
+//                     alert("Failed to post comment.");
+//                 }
+//             });
+//         }
+//     });
+// });
+
+
+// Text-to-Speech Functionality
+
 $(document).ready(function () {
     let mediaRecorder;
     let audioChunks = [];
@@ -357,6 +422,14 @@ $(document).ready(function () {
 
                     stream.getTracks().forEach(track => track.stop());
 
+                   
+                    let reader = new FileReader();
+                    reader.readAsDataURL(audioBlob);
+                    reader.onloadend = function () {
+                        let base64Audio = reader.result.split(',')[1];
+                        $('#audioBlobInput').val(base64Audio);
+                    };
+
                     recordButton.removeClass("recording");
                 };
 
@@ -385,55 +458,38 @@ $(document).ready(function () {
 
     $('#commentForm').on('submit', function (event) {
         event.preventDefault();
-
+    
         let formData = new FormData(this);
-
-        
-        if (audioBlob) {
-            let reader = new FileReader();
-            reader.readAsDataURL(audioBlob);
-            reader.onloadend = function () {
-                formData.append('audio_blob', reader.result);
-
-                
-                $.ajax({
-                    url: $('#commentForm').attr('action'),
-                    type: 'POST',
-                    data: formData,
-                    contentType: false,
-                    processData: false,
-                    success: function (response) {
-                        console.log("Comment posted successfully!", response);
-                        alert("Comment posted!");
-                    },
-                    error: function (error) {
-                        console.error("Error posting comment:", error);
-                        alert("Failed to post comment.");
-                    }
-                });
-            };
-        } else {
-            $.ajax({
-                url: $('#commentForm').attr('action'),
-                type: 'POST',
-                data: formData,
-                contentType: false,
-                processData: false,
-                success: function (response) {
-                    console.log("Comment posted successfully!", response);
-                    alert("Comment posted!");
-                },
-                error: function (error) {
-                    console.error("Error posting comment:", error);
-                    alert("Failed to post comment.");
-                }
-            });
+        let base64Audio = $('#audioBlobInput').val();
+    
+        if (!base64Audio) {
+            console.error("Base64 audio is empty!");
+            alert("Audio recording failed. Please try again.");
+            return;
         }
+    
+        console.log("Base64 Audio Data:", base64Audio.substring(0, 50) + "..."); // Print first 50 chars
+    
+        $.ajax({
+            url: $('#commentForm').attr('action'),
+            type: 'POST',
+            data: formData,
+            contentType: false,
+            processData: false,
+            success: function (response) {
+                console.log("Comment posted successfully!", response);
+                alert("Comment posted!");
+            },
+            error: function (error) {
+                console.error("Error posting comment:", error);
+                alert("Failed to post comment.");
+            }
+        });
     });
+    
 });
 
 
-// Text-to-Speech Functionality
 $(document).on('click', '.speak-btn', function () {
     let text = $(this).data('comment');  // Get comment text
 
@@ -449,5 +505,163 @@ $(document).on('click', '.speak-btn', function () {
     window.speechSynthesis.speak(speech);
 });
 
+$(document).ready(function () {
+    var SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 
+    if (SpeechRecognition) {
+        var recognition = new SpeechRecognition();
+        recognition.continuous = false;
+        recognition.interimResults = false;
+        recognition.lang = 'en-US';
+
+        $(document).on('click', '#editRecordToText', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+
+            console.log("Clicked on edit record button");
+            let editCommentInput = $('#editCommentInput');
+
+            recognition.start();
+            console.log("Speech recognition started...");
+
+            recognition.onspeechstart = function () {
+                console.log("Speech detected...");
+                $('#editRecordToText').addClass("recording");
+            };
+
+            recognition.onresult = function (event) {
+                let speechText = event.results[0][0].transcript;
+                console.log("Speech recognized:", speechText);
+
+                let emojioneArea = editCommentInput.data('emojioneArea');
+                if (emojioneArea) {
+                    emojioneArea.setText(speechText);
+                } else {
+                    editCommentInput.val(speechText);
+                }
+
+                return false;
+            };
+
+            recognition.onspeechend = function () {
+                console.log("Speech ended.");
+                $('#editRecordToText').removeClass("recording");
+                recognition.stop();
+            };
+
+            recognition.onerror = function (event) {
+                console.error("Speech Recognition Error:", event.error);
+                alert("Speech recognition error: " + event.error);
+            };
+        });
+    } else {
+        console.warn("Speech Recognition is not supported in this browser.");
+        alert("Speech Recognition is not supported in your browser. Please use Chrome.");
+    }
+
+    let editMediaRecorder;
+    let editAudioChunks = [];
+    let isEditRecording = false;
+    let editAudioBlob = null;
+
+    $(document).on('click', '#editRecordAudio', async function () {
+        let editRecordButton = $(this);
+        let editAudioPlayer = $('#editAudioPlayer');
+
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            alert("Your browser does not support audio recording.");
+            return;
+        }
+
+        if (!isEditRecording) {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                editMediaRecorder = new MediaRecorder(stream);
+                editAudioChunks = [];
+
+                editMediaRecorder.ondataavailable = (event) => {
+                    if (event.data.size > 0) {
+                        editAudioChunks.push(event.data);
+                    }
+                };
+
+                editMediaRecorder.onstop = () => {
+                    editAudioBlob = new Blob(editAudioChunks, { type: 'audio/webm' });
+                    let audioUrl = URL.createObjectURL(editAudioBlob);
+                    editAudioPlayer.attr('src', audioUrl).show();
+
+                    stream.getTracks().forEach(track => track.stop());
+
+                    editRecordButton.removeClass("recording");
+                };
+
+                editMediaRecorder.start();
+                isEditRecording = true;
+                editRecordButton.addClass("recording");
+                console.log("Edit recording started...");
+
+                setTimeout(() => {
+                    if (isEditRecording) {
+                        editMediaRecorder.stop();
+                        isEditRecording = false;
+                        console.log("Edit recording stopped after 10 sec.");
+                    }
+                }, 10000);
+            } catch (error) {
+                console.error("Microphone access error:", error);
+                alert("Microphone access is required to record audio.");
+            }
+        } else {
+            editMediaRecorder.stop();
+            isEditRecording = false;
+            console.log("Edit recording stopped.");
+        }
+    });
+
+    $('#editCommentForm').on('submit', function (event) {
+        event.preventDefault();
+
+        let formData = new FormData(this);
+
+        if (editAudioBlob) {
+            let reader = new FileReader();
+            reader.readAsDataURL(editAudioBlob);
+            reader.onloadend = function () {
+                formData.append('audio_blob', reader.result);
+
+                $.ajax({
+                    url: $('#editCommentForm').attr('action'),
+                    type: 'POST',
+                    data: formData,
+                    contentType: false,
+                    processData: false,
+                    success: function (response) {
+                        console.log("Comment edited successfully!", response);
+                        alert("Comment updated!");
+                    },
+                    error: function (error) {
+                        console.error("Error updating comment:", error);
+                        alert("Failed to update comment.");
+                    }
+                });
+            };
+        } else {
+            $.ajax({
+                url: $('#editCommentForm').attr('action'),
+                type: 'POST',
+                data: formData,
+                contentType: false,
+                processData: false,
+                success: function (response) {
+                    console.log("Comment edited successfully!", response);
+                    alert("Comment updated!");
+                },
+                error: function (error) {
+                    console.error("Error updating comment:", error);
+                    alert("Failed to update comment.");
+                }
+            });
+        }
+    });
+});
 

@@ -31,6 +31,7 @@ use App\Models\ForumPostCommentLikeDetails;
 use App\CommonModel;
 use App\Models\UniversityProgramCourseSemesterModel;
 use App\Models\ActivityLog;
+use App\Helpers\ImageHelper;
 
 
 class DiscussionController extends Controller
@@ -56,39 +57,6 @@ class DiscussionController extends Controller
         return view(theme_admin . '.discussion_forum.index', $this->data);
     }
 
-    // public function create(Request $request)
-    // {
-        
-    //     if ($request->isMethod('post')) {
-           
-    //         $request->validate([
-    //             'name' => 'required',
-    //             'description' => 'required',
-    //         ]);
-    
-    //         try {
-               
-    //             ForumPost::create([
-    //                 'name' => $request->name,
-    //                 'description' => $request->description,
-    //                 'created_by' => Auth::id(),
-    //                 'client_id' => Auth::user()->client_id 
-    //             ]);
-    
-    //             return redirect()
-    //                 ->route('discussion_forum.index')
-    //                 ->with('success', 'Discussion posted successfully!');
-    
-    //         } catch (\Exception $e) {
-    //             return redirect()
-    //                 ->back()
-    //                 ->withInput()
-    //                 ->with('error', 'Error creating discussion: ' . $e->getMessage());
-    //         }
-    //     }
-    
-    //     return view(theme_admin . '.discussion_forum.index');
-    // }
     public function create(Request $request)
     {
         if ($request->isMethod('post')) {
@@ -96,7 +64,9 @@ class DiscussionController extends Controller
                 'name' => 'required',
                 'description' => 'required',
             ]);
-
+    
+            DB::beginTransaction(); 
+    
             try {
                 $insertId = ForumPost::insertGetId([
                     'name' => $request->name,
@@ -104,28 +74,27 @@ class DiscussionController extends Controller
                     'created_by' => Auth::id(),
                     'client_id' => Auth::user()->client_id
                 ]);
-
-             
-                ActivityLog::create_activity_log('create', 'discussion forum',$insertId);
-
+    
+                ActivityLog::create_activity_log('create', 'discussion forum', $insertId);
+    
+                DB::commit(); 
+    
                 return redirect()
                     ->route('discussion_forum.index')
                     ->with('success', 'Discussion posted successfully!');
-
+    
             } catch (\Exception $e) {
+                DB::rollBack();
+    
                 return redirect()
                     ->back()
                     ->withInput()
                     ->with('error', 'Error creating discussion: ' . $e->getMessage());
             }
         }
-
+    
         return view(theme_admin . '.discussion_forum.index');
     }
-
-
-
-   
 
  
     public function replyComment(Request $request)
@@ -164,16 +133,19 @@ class DiscussionController extends Controller
 
     public function edit(Request $request, $id)
     {
-        $this->data['discussion'] = ForumPost::where('client_id', Auth::user()->client_id)
-            ->findOrFail($id);
+        try {
+           
+            $this->data['discussion'] = ForumPost::where('client_id', Auth::user()->client_id)
+                ->findOrFail($id);
 
-        if ($request->isMethod('post')) {
-            $request->validate([
-                'name' => 'required',
-                'description' => 'required',
-            ]);
+            if ($request->isMethod('post')) {
+                $request->validate([
+                    'name' => 'required',
+                    'description' => 'required',
+                ]);
 
-            try {
+                DB::beginTransaction(); 
+
                 $this->data['discussion']->update([
                     'name' => $request->name,
                     'description' => $request->description,
@@ -181,52 +153,71 @@ class DiscussionController extends Controller
 
                 ActivityLog::create_activity_log('update', 'discussion forum', $id);
 
+                DB::commit();
+
                 return redirect()
                     ->route('discussion_forum.index')
                     ->with('success', 'Discussion updated successfully!');
-            } catch (\Exception $e) {
-                return redirect()
-                    ->back()
-                    ->withInput()
-                    ->with('error', 'Error updating discussion: ' . $e->getMessage());
             }
+
+            $formHtml = view(theme_admin.'.discussion_forum.edit', $this->data)->render();
+            return \Response::json([
+                'html' => $formHtml, 
+                'action' => route('discussion_forum.edit', $id)
+            ]);
+        } catch (\Exception $e) {
+            DB::rollBack(); 
+
+            \Log::error('Error updating discussion: ' . $e->getMessage());
+
+            return redirect()
+                ->back()
+                ->withInput()
+                ->with('error', 'Error updating discussion: ' . $e->getMessage());
         }
-
-        $formHtml = view(theme_admin.'.discussion_forum.edit', $this->data)->render();
-        return \Response::json(['html'=>$formHtml, 'action'=>route('discussion_forum.edit',$id)]);
     }
-
     public function editComment(Request $request, $id)
     {
-        $this->data['comment'] = ForumPostComment::where('client_id', Auth::user()->client_id)
-            ->findOrFail($id);
-
-        if ($request->isMethod('post')) {
-            $request->validate([
-                'comment' => 'required',
-            ]);
-
-            try {
+        try {
+            
+            $this->data['comment'] = ForumPostComment::where('client_id', Auth::user()->client_id)
+                ->findOrFail($id);
+    
+            if ($request->isMethod('post')) {
+                $request->validate([
+                    'comment' => 'required',
+                ]);
+    
+                DB::beginTransaction(); 
+    
                 $this->data['comment']->update([
                     'comment' => $request->comment,
-                  
                 ]);
-
-                ActivityLog::create_activity_log('update', 'comment');
-
+    
+                ActivityLog::create_activity_log('update', 'comment', $id);
+    
+                DB::commit(); 
+    
                 return redirect()
                     ->route('discussion_forum.post_comment', ['id' => $this->data['comment']->forum_post_id])
                     ->with('success', 'Comment updated successfully!');
-            } catch (\Exception $e) {
-                return redirect()
-                    ->back()
-                    ->withInput()
-                    ->with('error', 'Error updating discussion: ' . $e->getMessage());
             }
+    
+            $formHtml = view(theme_admin.'.discussion_forum.editComment', $this->data)->render();
+            return \Response::json([
+                'html' => $formHtml, 
+                'action' => route('discussion_forum.editComment', $id)
+            ]);
+        } catch (\Exception $e) {
+            DB::rollBack();
+    
+            \Log::error('Error updating comment: ' . $e->getMessage());
+    
+            return redirect()
+                ->back()
+                ->withInput()
+                ->with('error', 'Error updating comment: ' . $e->getMessage());
         }
-
-        $formHtml = view(theme_admin.'.discussion_forum.editComment', $this->data)->render();
-        return \Response::json(['html'=>$formHtml, 'action'=>route('discussion_forum.editComment',$id)]);
     }
 
     public function showPostForm($id)
@@ -246,6 +237,8 @@ class DiscussionController extends Controller
             
             $comment['number_like'] = ForumPostComment::where('forum_post_comment_id', $comment['forum_post_comment_id'])->value('number_like') ?? 0;
             $comment['number_dis_like'] = ForumPostComment::where('forum_post_comment_id', $comment['forum_post_comment_id'])->value('number_dis_like') ?? 0;
+            $comment['audio_blob'] = ForumPostComment::where('forum_post_comment_id', $comment['forum_post_comment_id'])->value('audio_blob') ?? null;
+
 
             return (object) $comment; 
         });
@@ -256,93 +249,160 @@ class DiscussionController extends Controller
     }
 
 
+    // public function storeComment(Request $request)
+    // {
+    //     $request->validate([
+    //         'comment' => 'required',
+    //         'forum_post_id' => 'required|integer',
+    //         'parent_forum_post_comment' => 'nullable|integer'
+    //     ]);
+
+    //     try {
+    //         DB::beginTransaction();
+
+    //         $forumPostId = $request->forum_post_id;
+    //         $userId = Auth::id();
+    //         $clientId = Auth::user()->client_id;
+
+    //         $comment = ForumPostComment::create([
+    //             'forum_post_id' => $forumPostId,
+    //             'comment' => $request->comment,
+    //             'parent_forum_post_comment' => $request->parent_forum_post_comment ?? 0, 
+    //             'created_by' => $userId,
+    //             'client_id' => $clientId,
+    //             'is_active' => 'y'
+    //         ]);
+
+    //         $totalComments = ForumPostComment::where('forum_post_id', $forumPostId)->count();
+    //         ForumPost::where('forum_post_id', $forumPostId)->update(['total_command' => $totalComments]);
+
+    //         ActivityLog::create_activity_log('create', 'comment', $comment->id);
+
+    //         DB::commit(); 
+
+    //         return redirect()->back()->with('success', 'Comment added successfully!');
+    //     } catch (\Exception $e) {
+    //         DB::rollBack(); 
+
+    //         \Log::error('Error adding comment: ' . $e->getMessage());
+
+    //         return redirect()->back()->with('error', 'Error adding comment: ' . $e->getMessage());
+    //     }
+    // }
+
     public function storeComment(Request $request)
     {
         $request->validate([
-            'comment' => 'required',
-            'forum_post_id' => 'required',
-            'parent_forum_post_comment' => 'nullable|integer'
+            'forum_post_id' => 'required|integer',
+            'comment' => 'nullable|string',
+            'audio_blob' => 'nullable|string',
         ]);
+        
+        if (!$request->has('comment') && !$request->has('audio_blob')) {
+            return response()->json(['error' => 'Either a comment or an audio file is required.'], 400);
+        }
 
         try {
-            $forumPostId = $request->forum_post_id;
-            $userId = Auth::id();
-            $clientId = Auth::user()->client_id;
+            $audioFilePath = null;
 
-            ForumPostComment::create([
-                'forum_post_id' => $request->forum_post_id,
-                'comment' => $request->comment,
-                'parent_forum_post_comment' => $request->parent_forum_post_comment ?? 0, // Default to 0 if it's a top-level comment
-                'created_by' => Auth::id(),
-                'client_id' => Auth::user()->client_id,
-                'is_active' => 'y'
+            if ($request->has('audio_blob')) {
+                $audioData = $request->input('audio_blob');
+                $audioData = preg_replace('/^data:audio\/\w+;base64,/', '', $audioData);
+                $audioData = base64_decode($audioData);
+
+                if ($audioData === false) {
+                    return response()->json(['error' => 'Invalid audio data'], 400);
+                }
+
+                
+                $tmpFilePath = tempnam(sys_get_temp_dir(), 'audio_');
+                file_put_contents($tmpFilePath, $audioData);
+
+                
+                $file = new \Illuminate\Http\UploadedFile(
+                    $tmpFilePath,
+                    'comment_audio_' . time() . '.mp3',
+                    'audio/mpeg',
+                    null,
+                    true
+                );
+
+               
+                $audioFilePath = ImageHelper::file_upload($file, 'comment_audio');
+            }
+
+           
+            $comment = ForumPostComment::create([
+                'forum_post_id' => $request->input('forum_post_id'),
+                'comment' => $request->input('comment'),
+                'parent_forum_post_comment' => $request->input('parent_forum_post_comment', 0),
+                'created_by' => auth()->id(),
+                'client_id' => auth()->user()->client_id ?? 1,
+                'is_active' => 'y',
+                'audio_blob' => $audioFilePath,
             ]);
 
-            $totalComments = ForumPostComment::where('forum_post_id', $forumPostId)
-                    ->count();
-
-                ForumPost::where('forum_post_id', $forumPostId)->update(['total_command' => $totalComments]);
-
-            ActivityLog::create_activity_log('create', 'comment');
-
             return redirect()->back()->with('success', 'Comment added successfully!');
-
         } catch (\Exception $e) {
-            return redirect()->back()->with('error', 'Error adding comment: ' . $e->getMessage());
+            \Log::error('Error storing comment: ' . $e->getMessage());
+            return response()->json(['error' => 'Something went wrong.'], 500);
         }
     }
+
+
+
+
 
     public function likePost(Request $request)
     {
         $request->validate([
-            'forum_post_id' => 'required',
+            'forum_post_id' => 'required|integer',
         ]);
-
+    
         try {
+            DB::beginTransaction(); 
+    
             $forumPostId = $request->forum_post_id;
             $userId = Auth::id();
             $clientId = Auth::user()->client_id;
-
-            
+    
+           
             $existingLike = ForumPostCommentLikeDetails::where('forum_post_id', $forumPostId)
                 ->where('created_by', $userId)
                 ->first();
-
+    
             if ($existingLike) {
-              
-                $existingLike->delete();
-
                
-                $totalLikes = ForumPostCommentLikeDetails::where('forum_post_id', $forumPostId)
-                    ->where('is_like', 'y')
-                    ->count();
-
-                ForumPost::where('forum_post_id', $forumPostId)->update(['total_like' => $totalLikes]);
-
-                return response()->json(['success' => true, 'total_likes' => $totalLikes, 'liked' => false]);
+                $existingLike->delete();
+            } else {
+              
+                ForumPostCommentLikeDetails::create([
+                    'forum_post_id' => $forumPostId,
+                    'created_by' => $userId,
+                    'client_id' => $clientId,
+                    'is_like' => 'y',
+                    'is_dislike' => 'n',
+                    'is_active' => 'y'
+                ]);
+    
+             
+                ActivityLog::create_activity_log('like', 'post');
             }
-
-           
-            ForumPostCommentLikeDetails::create([
-                'forum_post_id' => $forumPostId,
-                'created_by' => $userId,
-                'client_id' => $clientId,
-                'is_like' => 'y',
-                'is_dislike' => 'n',
-                'is_active' => 'y'
-            ]);
-
-        
+    
             $totalLikes = ForumPostCommentLikeDetails::where('forum_post_id', $forumPostId)
                 ->where('is_like', 'y')
                 ->count();
-
+    
             ForumPost::where('forum_post_id', $forumPostId)->update(['total_like' => $totalLikes]);
-
-            ActivityLog::create_activity_log('like', 'post');
-
-            return response()->json(['success' => true, 'total_likes' => $totalLikes, 'liked' => true]);
+    
+            DB::commit(); 
+    
+            return response()->json(['success' => true, 'total_likes' => $totalLikes, 'liked' => !$existingLike]);
         } catch (\Exception $e) {
+            DB::rollBack(); 
+    
+            \Log::error('Error in likePost: ' . $e->getMessage());
+    
             return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()]);
         }
     }
@@ -382,48 +442,63 @@ class DiscussionController extends Controller
             'forum_post_comment_id' => 'required|integer'
         ]);
 
-        $commentId = $request->forum_post_comment_id;
-        $userId = auth()->id();
-        $clientId = auth()->user()->client_id;
+        try {
+            DB::beginTransaction();
 
-        
-        $comment = ForumPostComment::where('forum_post_comment_id', $commentId)
-            ->where('client_id', $clientId)
-            ->where('is_active', 'y')
-            ->first();
+            $commentId = $request->forum_post_comment_id;
+            $userId = Auth::id();
+            $clientId = Auth::user()->client_id;
 
-        if (!$comment) {
-            return response()->json(['error' => 'Comment not found'], 404);
+            $comment = ForumPostComment::where('forum_post_comment_id', $commentId)
+                ->where('client_id', $clientId)
+                ->where('is_active', 'y')
+                ->first();
+
+            if (!$comment) {
+                DB::rollBack();
+                return response()->json(['error' => 'Comment not found'], 404);
+            }
+
+            $existingLike = ForumPostCommentLikeDetails::where([
+                'forum_post_comment_id' => $commentId,
+                'created_by' => $userId,
+                'client_id' => $clientId
+            ])->first();
+
+            if ($existingLike) {
+               
+                $existingLike->delete();
+                $comment->decrement('number_like');
+
+                DB::commit(); 
+
+                return response()->json(['status' => 'unliked', 'likes' => $comment->number_like]);
+            }
+
+            ForumPostCommentLikeDetails::create([
+                'forum_post_comment_id' => $commentId,
+                'forum_post_id' => $comment->forum_post_id,
+                'created_by' => $userId,
+                'is_like' => 1,
+                'client_id' => $clientId,
+                'is_active' => 'y'
+            ]);
+
+            $comment->increment('number_like');
+
+            ActivityLog::create_activity_log('like', 'comment');
+
+            DB::commit(); 
+
+            return response()->json(['status' => 'liked', 'likes' => $comment->number_like]);
+
+        } catch (\Exception $e) {
+            DB::rollBack(); 
+
+            \Log::error('Error liking comment: ' . $e->getMessage());
+
+            return response()->json(['error' => 'Error liking comment: ' . $e->getMessage()], 500);
         }
-
-        
-        $existingLike = ForumPostCommentLikeDetails::where([
-            'forum_post_comment_id' => $commentId,
-            'created_by' => $userId,
-            'client_id' => $clientId
-        ])->first();
-
-        if ($existingLike) {
-            
-            $existingLike->delete();
-            $comment->decrement('number_like');
-            return response()->json(['status' => 'unliked', 'likes' => $comment->number_like]);
-        }
-
-        
-        ForumPostCommentLikeDetails::create([
-            'forum_post_comment_id' => $commentId,
-            'forum_post_id' => $comment->forum_post_id,
-            'created_by' => $userId,
-            'is_like' => 1,
-            'client_id' => $clientId,
-            'is_active' => 'y'
-        ]);
-
-        $comment->increment('number_like');
-        ActivityLog::create_activity_log('like', 'comment');
-
-        return response()->json(['status' => 'liked', 'likes' => $comment->number_like]);
     }
 
     public function deleteComment(Request $request)

@@ -115,6 +115,13 @@
                         <div id="collapse{{ $comment->forum_post_comment_id }}" class="accordion-collapse collapse" data-bs-parent="#commentAccordion">
                             <div class="accordion-body">
                                 <p>{{ $comment->comment }}</p>
+                                @if($comment->audio_blob)
+                                    <audio class="w-75 mt-4" id="plyr-audio-player" controls>
+                                        <source src="{{ AWS_PATH_SHOW }}/comment_audio/{{ $comment->audio_blob }}" type="audio/mp3">
+                                        Your browser does not support the audio tag.
+                                    </audio>
+                                @endif
+
                                 
                                 <!-- Level 1 actions -->
                                 <div class="d-flex align-items-center justify-content-end">
@@ -176,6 +183,12 @@
                                                 <div id="collapseReply{{ $reply->forum_post_comment_id }}" class="accordion-collapse collapse" data-bs-parent="#nestedAccordion{{ $comment->forum_post_comment_id }}">
                                                     <div class="accordion-body">
                                                         <p>{{ $reply->comment }}</p>
+                                                        @if($reply->audio_blob)
+                                                            <audio class="w-75 mt-4" id="plyr-audio-player" controls>
+                                                                <source src="{{ AWS_PATH_SHOW }}/comment_audio/{{ $reply->audio_blob }}" type="audio/mp3">
+                                                                Your browser does not support the audio tag.
+                                                            </audio>
+                                                        @endif
                                                         <!-- Level 2 actions -->
                                                         <div class="d-flex align-items-center justify-content-end">
                                                             <a href="javascript:void(0);" 
@@ -232,6 +245,12 @@
                                                                         <div id="collapseSubReply{{ $subReply->forum_post_comment_id }}" class="accordion-collapse collapse" data-bs-parent="#subNestedAccordion{{ $reply->forum_post_comment_id }}">
                                                                             <div class="accordion-body">
                                                                                 <p>{{ $subReply->comment }}</p>
+                                                                                @if($subReply->audio_blob)
+                                                                                    <audio class="w-75 mt-4" id="plyr-audio-player" controls>
+                                                                                        <source src="{{ AWS_PATH_SHOW }}/comment_audio/{{ $subReply->audio_blob }}" type="audio/mp3">
+                                                                                        Your browser does not support the audio tag.
+                                                                                    </audio>
+                                                                                @endif
                                                                                 <!-- Level 3 actions -->
                                                                                 <div class="d-flex align-items-center justify-content-end">
                                                                                     <a href="javascript:void(0);" 
@@ -287,6 +306,12 @@
                                                                                                 <div id="collapseFourthReply{{ $fourthReply->forum_post_comment_id }}" class="accordion-collapse collapse" data-bs-parent="#fourthLevelAccordion{{ $subReply->forum_post_comment_id }}">
                                                                                                     <div class="accordion-body">
                                                                                                         <p>{{ $fourthReply->comment }}</p>
+                                                                                                        @if($fourthReply->audio_blob)
+                                                                                                            <audio class="w-75 mt-4" id="plyr-audio-player" controls>
+                                                                                                                <source src="{{ AWS_PATH_SHOW }}/comment_audio/{{ $fourthReply->audio_blob }}" type="audio/mp3">
+                                                                                                                Your browser does not support the audio tag.
+                                                                                                            </audio>
+                                                                                                        @endif
                                                                                                         <!-- Level 4 actions -->
                                                                                                         <div class="d-flex align-items-center justify-content-end">
                                                                                                             <a href="javascript:void(0);" 
@@ -342,6 +367,12 @@
                                                                                                                         <div id="collapseFifthReply{{ $fifthReply->forum_post_comment_id }}" class="accordion-collapse collapse" data-bs-parent="#fifthLevelAccordion{{ $fourthReply->forum_post_comment_id }}">
                                                                                                                             <div class="accordion-body">
                                                                                                                                 <p>{{ $fifthReply->comment }}</p>
+                                                                                                                                @if($fifthReply->audio_blob)
+                                                                                                                                    <audio class="w-75 mt-4" id="plyr-audio-player" controls>
+                                                                                                                                        <source src="{{ AWS_PATH_SHOW }}/comment_audio/{{ $fifthReply->audio_blob }}" type="audio/mp3">
+                                                                                                                                        Your browser does not support the audio tag.
+                                                                                                                                    </audio>
+                                                                                                                                @endif
                                                                                                                                 <!-- Level 5 actions -->
                                                                                                                                 <div class="d-flex align-items-center justify-content-end">
                                                                                                                                     <a href="javascript:void(0);" 
@@ -384,29 +415,29 @@
                                                                                                                     </div>
                                                                                                                 @endif
                                                                                                             @endforeach
-                                                                                                            <!-- <div class="personal-reply-box"></div> -->
-                                                                                                        </div> <!-- End of fifthLevelAccordion -->
+                                                                                                         
+                                                                                                        </div>
                                                                                                     </div>
                                                                                                 </div>
                                                                                             </div>
                                                                                         @endif
                                                                                     @endforeach
-                                                                                    <!-- <div class="personal-reply-box"></div> -->
-                                                                                </div> <!-- End of fourthLevelAccordion -->
+                                                                                 
+                                                                                </div>
                                                                             </div>
                                                                         </div>
                                                                     </div>
                                                                 @endif
                                                             @endforeach
-                                                            <!-- <div class="personal-reply-box"></div> -->
-                                                        </div> <!-- End of subNestedAccordion -->
+                                                         
+                                                        </div> 
                                                     </div>
                                                 </div>
                                             </div>
                                         @endif
                                     @endforeach
-                                    <!-- <div class="personal-reply-box"></div> -->
-                                </div> <!-- End of nestedAccordion -->
+                             
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -434,6 +465,8 @@
 <script>
     var replyRoute = "{{ route('discussion_forum.replyComment') }}";
     var likeComment = "{{ route('discussion_forum.likeComment') }}";
+    var emojiCSS = "{{ asset('vendor/emojionearea/emojionearea.css') }}";
+    var emojiJS = "{{ asset('theme/assets/page/emojionearea/emojionearea.js') }}";
     
 </script>
 

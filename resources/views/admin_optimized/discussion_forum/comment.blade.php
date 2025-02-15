@@ -16,12 +16,12 @@
                         </div>
                     </div>
                     
-                    <!-- Comment Input -->
-                    <input type="text" id="commentInput" name="comment" class="form-control me-2" placeholder="Write a Comment..." required>
-                    <!-- Speech to Audio Button (Always Visible) -->
+                 
+                    <input type="text" id="commentInput" name="comment" class="form-control me-2" placeholder="Write a Comment..." >
+                  
                     <i class="speech-to-audio ti ti-microphone ti-sm cursor-pointer me-2" id="recordAudio"></i>
                     
-                    <!-- Three-dot menu for dropdown -->
+                   
                     <div class="dropdown me-2">
                         <button class="btn" type="button" id="optionsMenu" data-bs-toggle="dropdown" aria-expanded="false">
                             <i class="ti ti-dots"></i>
@@ -35,10 +35,9 @@
                         </ul>
                     </div>
 
-                    <!-- Audio Player (Hidden by default) -->
+                 
                     <audio id="audioPlayer" controls style="display: none;"></audio>
 
-                    <!-- Submit Button -->
                     <button type="submit" class="btn btn-primary">Post</button>
                 </div>
 
