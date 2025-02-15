@@ -1679,8 +1679,10 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
             Route::post('/change-status','ExamScheduleController@change_status')->name('exam_schedule.change_status');
             Route::delete('/{schedule_id}/course/{course_id}', 'ExamScheduleController@deleteCourseFromSchedule');
             Route::any('/create_schedule', 'ExamScheduleController@createScheduleCourse')->name('exam_schedule.create_schedule_course');
-        });
+            Route::any('/schedule/course', 'ExamScheduleController@storeScheduleCourse')->name('exam_schedule.store_schedule_course');
 
+        });
+        
         /*************************** Exam Schedule ****************************/
 
         /*************************** Venue Start ****************************/

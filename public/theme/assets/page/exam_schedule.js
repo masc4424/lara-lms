@@ -315,6 +315,10 @@ $(document).on("click", ".delete-course", function () {
           $('.modal[data-id="commonModal"]').modal('hide');
         } else {
           $('.modal[data-id="commonModal"] form').attr('action',data.action)
+        
+          var scheduleId = $('.form-open').data('schedule-id');
+          $('.modal[data-id="commonModal"] form').append('<input type="hidden" name="schedule_id" value="' + scheduleId + '">');
+          
           $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled',false);
           $('.modal[data-id="commonModal"] .modal-body').html(data.html);
           $('.modal[data-id="commonModal"]').modal('show');
