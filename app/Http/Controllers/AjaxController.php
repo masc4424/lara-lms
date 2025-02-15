@@ -58,7 +58,7 @@ class AjaxController extends Controller
     public function getQuestionTemplate(Request $request)
     {
 
-
+        $q_type = '';
         $question_type = QuestionTypeModel::where('question_type_label_id',$request->input('question_type_id'))->first()->question_type_id;
         $new_qua = '';
         //dd($question_type);
@@ -86,41 +86,45 @@ class AjaxController extends Controller
         {
             /*MCQ*/
             case(1):
+                $q_type = "Chose Question Type"; 
                 $new_qua = view(view_admin.'.question.question_type.mcq', $this->data)->render();
             break;
 
             /* MSQ */        
             case(2):
+                $q_type = "Chose Question Type"; 
                 $new_qua = view(view_admin.'.question.question_type.msq', $this->data)->render();
             break;
 
             /* Matching */
             case(3):
+                $q_type = "Chose Question Type"; 
                 $new_qua = view(view_admin.'.question.question_type.matching', $this->data)->render();
             break;    
 
             /* Group MCQ */
             case(4):
+                $q_type = "Chose Question Type"; 
                 $new_qua = view(view_admin.'.question.question_type.group_mcq', $this->data)->render();
             break;    
 
             /*Fill in the blanks*/
             case (5):
-
+                $q_type = "Chose Question Type"; 
                 $new_qua = view(view_admin.'.question.question_type.fitb_single', $this->data)->render();
             break;       
 
 
             /*Name the Following*/
             case (9):
-
+                $q_type = "Chose Question Type"; 
                 $new_qua = view(view_admin.'.question.question_type.fitb_single', $this->data)->render();
             break;           
 
 
             /*Correct the sentence*/
             case (10):
-
+                $q_type = "Chose Question Type"; 
                 $new_qua = view(view_admin.'.question.question_type.fitb_single', $this->data)->render();
             break;           
 
@@ -132,21 +136,31 @@ class AjaxController extends Controller
 
             /*Subjective Question*/
             case(6):
+                $q_type = "Chose Question Type"; 
                 $new_qua = view(view_admin.'.question.question_type.subjective', $this->data)->render();
             break;    
 
             /*True or False*/
             case(7):
+                $q_type = "Chose Question Type"; 
                 $new_qua = view(view_admin.'.question.question_type.true_false', $this->data)->render();       
+            break; 
+
+            /*Speaking*/
+            case(12):   
+                $q_type = "Audio Based";        
+                $new_qua = view(view_admin.'.question.question_type.speaking', $this->data)->render();       
             break; 
 
             /*costom type*/
             default:
+                $q_type = "Chose Question Type"; 
                $new_qua = view(view_admin.'.question.question_type.fitb_single', $this->data)->render();
             break;  
 
         }
-        echo $new_qua;
+        //echo $new_qua;
+        return response()->json(['html' => $new_qua, 'q_type' => $q_type]);
     }
 
     /* Edit Question */
@@ -246,60 +260,75 @@ class AjaxController extends Controller
         {
             /*MCQ*/
             case(1):
+                $q_type = "Chose Question Type"; 
                 $new_qua = view(view_admin.'.question.question_type.mcq', $this->data)->render();
             break;
 
             /* MSQ */        
             case(2):
+                $q_type = "Chose Question Type"; 
                 $new_qua = view(view_admin.'.question.question_type.msq', $this->data)->render();
             break;
 
             /* Matching */
             case(3):
+                $q_type = "Chose Question Type"; 
                 $new_qua = view(view_admin.'.question.question_type.matching', $this->data)->render();
             break;    
 
             /* Group MCQ */
             case(4):
+                $q_type = "Chose Question Type"; 
                 $new_qua = view(view_admin.'.question.question_type.group_mcq', $this->data)->render();
             break;    
 
             /*Fill in the blanks*/
             case(5):
+                $q_type = "Chose Question Type"; 
                 $new_qua = view(view_admin.'.question.question_type.fitb_single', $this->data)->render();
             break;
 
 
             /*Name the Following*/
             case (9):
-
+                $q_type = "Chose Question Type"; 
                 $new_qua = view(view_admin.'.question.question_type.fitb_single', $this->data)->render();
             break;        
 
 
             /*Correct the sentence*/
             case (10):
-
+                $q_type = "Chose Question Type"; 
                 $new_qua = view(view_admin.'.question.question_type.fitb_single', $this->data)->render();
             break;
 
 
             /*Subjective Question*/
             case(6):
+                $q_type = "Chose Question Type"; 
                 $new_qua = view(view_admin.'.question.question_type.subjective', $this->data)->render();
             break;    
 
             /*True or False*/
             case(7):
+                $q_type = "Chose Question Type"; 
                 $new_qua = view(view_admin.'.question.question_type.true_false', $this->data)->render();       
+            break; 
+
+            /*Speaking*/
+            case(12): 
+                $q_type = "Audio Based";            
+                $new_qua = view(view_admin.'.question.question_type.speaking', $this->data)->render();       
             break; 
 
             /*costom type*/
             default:
+                $q_type = "Chose Question Type"; 
                $new_qua = view(view_admin.'.question.question_type.fitb_single', $this->data)->render();
             break;  
         }
-        echo $new_qua;
+        //echo $new_qua;
+        return response()->json(['html' => $new_qua, 'q_type' => $q_type]);
     }
 
     /* difficulty row add */

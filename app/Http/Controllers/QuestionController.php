@@ -49,6 +49,7 @@ use App\CourseStructureModel;
 use App\RemarkSearchKeyModel;
 use App\CommonModel;
 use App\UniversityProgramModel;
+use App\Helpers\ImageHelper;
 
 
 
@@ -464,7 +465,7 @@ class QuestionController extends Controller
                 $data->is_active = $request->status;
                 $data->save();
                 DB::commit();
-                $status_change = ['module'=>__('adminstaticword.Passage'),'title'=>"Your Selected Passage's status updated"];
+                $status_change = ['module'=>__('adminstaticword.PASSAGE'),'title'=>"Your Selected Passage's status updated"];
                 return response()->json(['success' => ($data->is_active == 'y') ? trans('flash.StatusActive', $status_change) : trans('flash.StatusInactive', $status_change)]);
             }   
             catch(Exception $e) {   
@@ -613,6 +614,7 @@ class QuestionController extends Controller
           /*Insert paragraph data*/
           $paragraphData = [
             'contain'=>$request->input('passage'),
+            'client_id' => Auth::user()->client_id,
             'created_by'=>Auth::User()->id
           ];
           $paragraph_contain_id = ParagraphContainModel::insertGetId($paragraphData);
@@ -639,9 +641,27 @@ class QuestionController extends Controller
         {
           $saveData['is_group_question'] ='y';
         }
+        
+        // for upload audio file //
+
+        if($request->file('attachment'))  // currently upload only 1 file. 
+        {
+            $attachment_data = [];
+            $file = $request->file('attachment');
+            foreach ($file as $key => $value) 
+            {
+              $extension = $value->getClientOriginalExtension();                
+              // File Name
+              $filename = ImageHelper::file_upload($value,'question_file');
+              $saveData['question_img'] =$filename;
+            }
+        }
+
+        //dd($saveData);
+        //======================//
 
         $insertId = QuestionModel::insertGetId($saveData);
-
+      
         /* Insert Data in adm_tran_question_option */
         $option_array = $request->input('option');
         $is_correct = $request->input('is_correct') ? $request->input('is_correct') : 1;
@@ -670,7 +690,7 @@ class QuestionController extends Controller
 
 
         }
-        if($question_type_id != 6)
+        if($question_type_id != 6 && $question_type_id != 12)
         {
           foreach ($option_array as $key => $value) 
           {
@@ -1009,6 +1029,21 @@ class QuestionController extends Controller
           'paragraph_contain_id' => $paragraph_contain_id
         ];
 
+        // for upload audio file //
+
+        if($request->file('attachment'))  // currently upload only 1 file. 
+        {
+            $attachment_data = [];
+            $file = $request->file('attachment');
+            foreach ($file as $key => $value) 
+            {
+              $extension = $value->getClientOriginalExtension();                
+              // File Name
+              $filename = ImageHelper::file_upload($value,'question_file');
+              $saveData['question_img'] =$filename;
+            }
+        }
+
 
      
 
@@ -1081,7 +1116,7 @@ class QuestionController extends Controller
 
           
         }
-        if($question_type_id != 6)
+        if($question_type_id != 6 && $question_type_id != 12)
         {
           /* Trancate all previous entered question options */
           //$ispreviousrecodeDeleted = QuestionOptionModel::where('question_id',$question_id)->delete();
