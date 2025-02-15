@@ -32,7 +32,7 @@
         <span class="bs-stepper-circle">1</span>
         <span class="bs-stepper-label mt-1">
           <span class="bs-stepper-title">Question Type</span>
-          <span class="bs-stepper-subtitle">Choose Question Type</span>
+          <span class="bs-stepper-subtitle qtype">Choose Question Type</span>
         </span>
       </button>
     </div>
