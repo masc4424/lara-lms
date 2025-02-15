@@ -239,7 +239,7 @@ class ExamScheduleController extends Controller
     
     $this->data['final_result']=$final_result;
 
-      return view(view_admin.'.exam_schedule.details',$this->data);
+      return view(view_admin.'.exam_schedule.details_satyajit',$this->data);
      }
    }
 

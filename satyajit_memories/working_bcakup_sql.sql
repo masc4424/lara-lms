@@ -38,9 +38,8 @@ FROM
     JOIN adm_mst_shedule_nature as sn_t on 1=1 
    
 WHERE
-   case 
-    WHEN c.have_theory_marks = 'y' THEN sn_t.shedule_nature_id=1
-                    end 
+    sn_t.shedule_nature_id=1
+                   
                     
     ) AS c
     JOIN adm_mst_program as p on c.program_id = p.program_id 
