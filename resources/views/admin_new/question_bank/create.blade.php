@@ -31,7 +31,7 @@ $paragraph_contain_id = isset($contain_info) ? $contain_info->paragraph_contain_
         <span class="bs-stepper-circle">1</span>
         <span class="bs-stepper-label mt-1">
           <span class="bs-stepper-title">Question Type</span>
-          <span class="bs-stepper-subtitle">Choose Question Type</span>
+          <span class="bs-stepper-subtitle qtype">Choose Question Type</span>
         </span>
       </button>
     </div>
@@ -121,7 +121,7 @@ $paragraph_contain_id = isset($contain_info) ? $contain_info->paragraph_contain_
               <select name="question_type_id" id="question_type_id" class="select2 form-select" data-allow-clear="true" data-placeholder="Select one type of question">
                 <option value="">Select one type of question</option>
                 @foreach($question_type_option as $key=>$value)
-                <option value="{{$value->id}}">{{$value->name}}</option>
+                <option value="{{$value->id}}" >{{$value->name}}</option>
                 @endforeach
               </select>
             </div>

@@ -28,13 +28,15 @@ $(function () {
       url: routeQuestionTemplate,
       data: {question_type_id: question_type_id},
       success:function(data){   
-        $('#question_body').append(data);
+        $('#question_body').append(data.html);
         $('#submit').attr('disabled',false);
         $('#download_template').attr('disabled',false);
         var table_lenth = $('#i').val();
         table_lenth = parseInt(table_lenth)+2;
         if($("#editor0").length>0) initCkeditor('editor0');
         if($("#editor1").length>0) initCkeditor('editor1');
+
+        $('.qtype').html(data.q_type);
 
         // ====== //
         setTimeout(function(){

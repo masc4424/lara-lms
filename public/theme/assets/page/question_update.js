@@ -12,7 +12,7 @@ $(function() {
     url: routeAutoloadQuestionTemplate,
     data: {question_type_id: question_type_id,question_type_label_id:question_type_label_id},
     success:function(data){   
-      $('#question_body').append(data);
+      $('#question_body').append(data.html);
       $('#today_add_qustion').hide();
       $(".text-editor").each(function() {
         if($(this).val() != '') {
@@ -25,6 +25,7 @@ $(function() {
       setTimeout(function(){
         QuestionDropzone();
       },500);
+      $('.qtype').html(data.q_type);
 
     },
     error: function(XMLHttpRequest, textStatus, errorThrown) {
@@ -61,7 +62,7 @@ $(function () {
       url: routeQuestionTemplate,
       data: {question_type_id: question_type_id},
       success:function(data){   
-        $('#question_body').append(data);
+        $('#question_body').append(data.html);
         $('#submit').attr('disabled',false);
         $('#download_template').attr('disabled',false);
         var table_lenth = $('#i').val();
@@ -73,6 +74,8 @@ $(function () {
         setTimeout(function(){
           QuestionDropzone();
         },500);
+
+        $('.qtype').html(data.q_type);
 
       },
       error: function(XMLHttpRequest, textStatus, errorThrown) {
