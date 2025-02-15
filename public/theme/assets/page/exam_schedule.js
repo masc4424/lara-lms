@@ -229,3 +229,102 @@ $(function () {
 $('input[name="is_modified_schedule"]').on("change",function(){
   "n"==$(this).val()?$('#modified_schedule_id').val("").change().attr("disabled",!0).attr("required",!1):$('#modified_schedule_id').attr("disabled",!1).attr("required",!0)
 });
+
+function getCsrfToken() {
+  return document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+}
+
+$(document).on("click", ".delete-course", function () {
+  event.preventDefault();
+  
+  var row = $(this).closest(".accordion-item");
+  var schedule_id = $(this).data("schedule-id");
+  var course_id = $(this).data("course-id");
+  var csrfToken = getCsrfToken(); // Get CSRF token dynamically
+  var action = "/exam-schedule/" + schedule_id + "/course/" + course_id;
+
+  console.log("Schedule ID:", schedule_id);
+  console.log("Course ID:", course_id);
+  console.log("CSRF Token:", csrfToken); // Debugging
+
+  Swal.fire({
+      title: 'Are you sure? Deleting this course will remove it from multiple programs!',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Force Delete',
+      cancelButtonText: 'No',
+      customClass: {
+          confirmButton: 'btn btn-primary me-3',
+          cancelButton: 'btn btn-label-secondary'
+      },
+      buttonsStyling: false
+  }).then(function (result) {
+      if (result.value) {
+          $.ajax({
+              url: action,
+              type: 'DELETE',
+              headers: {
+                  "X-CSRF-TOKEN": csrfToken
+              },
+              success: function(response) {
+                  if (response.success) {
+                      Swal.fire({
+                          title: response.success,
+                          text: response.success_details,
+                          icon: 'success',
+                          customClass: {
+                              confirmButton: 'btn btn-primary'
+                          },
+                          buttonsStyling: false
+                      }).then(() => {
+                          row.remove(); // Remove deleted course from UI
+                      });
+                  } else {
+                      toastr.error(response.message);
+                  }
+              },
+              error: function() {
+                  toastr.error("Something went wrong! Please try again.");
+              }
+          });
+      }
+  });
+});
+
+
+  // Get Form
+  $(document).on('click', '.form-open', function() {
+    var title = $(this).data('title'),
+        ajaxFormUrl = $(this).data('action');
+    $.ajax({
+      headers: {
+      'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+      },
+      type:"get",
+      url: ajaxFormUrl,
+      dataType : "json",
+      beforeSend:function(){ 
+        $('.modal[data-id="commonModal"] .modal-title').html(title);
+        $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled',true);
+        $('.modal[data-id="commonModal"] .modal-body').html(modal_ajax_loader);
+        $('.modal[data-id="commonModal"]').modal('show');
+      },
+      success:function(data){
+        if(data.error) {
+          toastr.error(data.error);
+          $('.modal[data-id="commonModal"]').modal('hide');
+        } else {
+          $('.modal[data-id="commonModal"] form').attr('action',data.action)
+          $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled',false);
+          $('.modal[data-id="commonModal"] .modal-body').html(data.html);
+          $('.modal[data-id="commonModal"]').modal('show');
+          loadModalSelect2();
+          loadDatePicker();
+        }
+
+      },
+      error: function(XMLHttpRequest, textStatus, errorThrown) {
+        toastr.error("Something went wrong! Please try again");
+      }
+    });   
+  })

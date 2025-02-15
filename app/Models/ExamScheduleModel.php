@@ -16,10 +16,11 @@ class ExamScheduleModel extends Model
   }
 
 
-  public static function getSheduleDetailsList($schedule_id)
+  public static function getSheduleDetailsList($schedule_id, $course_id = null)
   {
       $result = ExamScheduleModel::select(
         'courses.title as title',
+        'courses.id as course_id',
         'adm_mst_university_program.university_program_id as u_program_id',
         'adm_mst_university_program.name as program_name',
         'adm_tran_academic_struct.name as dept_name',
