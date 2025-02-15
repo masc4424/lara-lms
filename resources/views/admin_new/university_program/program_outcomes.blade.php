@@ -41,9 +41,9 @@
       <h5 class="card-header">{{__('adminstaticword.ProgramOutcomes')}} (PO) <br> <span class="form-label">{{$university_program_name->name}}</span>
       </h5>
       @if(permissionCheck(['po_create','All Permission']))
-      <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('program.pso.pso_create',$university_program_id)}}"  data-bs-toggle="modal">
+   {{--   <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('program.pso.pso_create',$university_program_id)}}"  data-bs-toggle="modal">
         <i class="ti ti-plus me-1"></i> PSO
-      </a>
+      </a>  !--}}
       @endif
 
 
@@ -200,9 +200,9 @@
                 <div class="d-flex justify-content-end mb-2">
                   @if(permissionCheck(['po_update','All Permission']))
 
-                    <button type="submit" name="submit" value="delete" class="btn btn-label-danger waves-effect waves-light float-end remove-student" disabled>
+                {{--    <button type="submit" name="submit" value="delete" class="btn btn-label-danger waves-effect waves-light float-end remove-student" disabled>
                       {{ __("adminstaticword.remove") }}
-                    </button>
+                    </button> !--}}
                   @endif
                 </div>
                 <div class="card-datatable table-responsive border">
@@ -212,6 +212,8 @@
                         <th></th>
                         <th>{{ __('adminstaticword.Po') }} {{ __('adminstaticword.Number') }}</th>
                         <th>{{ __('adminstaticword.Details') }} </th>
+                        <th>{{ __('adminstaticword.Status') }} </th>
+                        <th>{{ __('adminstaticword.Action') }} </th>
                       </tr>
                     </thead>
                   </table>

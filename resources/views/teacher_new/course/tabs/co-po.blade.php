@@ -1,4 +1,8 @@
 <div class="col-md">
+  <a href="javascript:void(0)" class="btn btn-primary rounded-pill mt-3">Mapping</a>
+  <a href="{{route('teacher.course.active_course_copo_add',$id)}}" class="btn bg-label-primary rounded-pill mt-3">COs</a>
+</div>
+<div class="col-md">
   <!-- <small class="text-light fw-medium">Accordion With Border</small> -->
   @php $i = 1; @endphp
   @if(count($result1) > 0)
@@ -96,4 +100,5 @@
 @if(count($result1) > 0)
 @endif
 @section('scripts')
+
 @endsection
