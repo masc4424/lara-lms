@@ -20,6 +20,9 @@ use App\DegreeTypeModel;
 use App\AcademicStructModel;
 use App\ExaminationNameModel;
 use App\Models\ExamScheduleModel;
+use App\Models\ExamScheduleAwardModel;
+use App\Models\ExamScheduleProgramModel;
+use App\Models\ExamScheduleUniversityProgramModel;
 
 use App\AwardModel;
 use App\UniversityProgramModel;
@@ -139,13 +142,6 @@ class ExamScheduleController extends Controller
             'end_date' => Carbon::createFromFormat('d-m-Y',$request->end_date)->format('Y-m-d'),
             'term_id' => $request->term_id,
             'degree_type_id' => (($request->degree_type_id) ? $request->degree_type_id : NULL),
-            'program_id' => (($request->program_id) ? $request->program_id : NULL),
-            'award_id' => (($request->award_id) ? $request->award_id : NULL),
-
-            'award_id' => (($request->award_id) ? $request->award_id : NULL),
-
-            'university_program_id'=>$request->university_program_id,
-
             'schedule_dec' => (($request->schedule_dec) ? $request->schedule_dec : NULL),
             'publish_date' => (($request->publish_date) ? Carbon::createFromFormat('d-m-Y',$request->publish_date)->format('Y-m-d') : NULL),
             'is_modified_schedule' => $request->is_modified_schedule,
@@ -156,6 +152,43 @@ class ExamScheduleController extends Controller
             'created_by' => Auth::user()->id
           ];
           $ExamScheduleId = ExamScheduleModel::insertGetId($input);
+
+          if ($request->has('award_ids')) {
+            foreach ($request->award_ids as $award_id) {
+                ExamScheduleAwardModel::create([
+                    'examination_schedule_id' => $ExamScheduleId,
+                    'award_id' => $award_id,  
+                    'client_id' => Auth::user()->client_id,
+                    'is_active' => 'y',
+                    'created_by' => Auth::user()->id
+                ]);
+            }
+          }
+
+          if ($request->has('program_ids')) {
+            foreach ($request->program_ids as $program_id) {
+              ExamScheduleProgramModel::create([
+                    'examination_schedule_id' => $ExamScheduleId,
+                    'program_id' => $program_id,  
+                    'client_id' => Auth::user()->client_id,
+                    'is_active' => 'y',
+                    'created_by' => Auth::user()->id
+                ]);
+            }
+          }
+
+          if ($request->has('university_program_ids')) {
+            foreach ($request->university_program_ids as $university_program_id) {
+                ExamScheduleUniversityProgramModel::create([
+                    'examination_schedule_id' => $ExamScheduleId,
+                    'university_program_id' => $university_program_id,  
+                    'client_id' => Auth::user()->client_id,
+                    'is_active' => 'y',
+                    'created_by' => Auth::user()->id
+                ]);
+            }
+          }
+
           $createExamSheduleDetails = DB::select('call createExamSheduleDetails('.$ExamScheduleId.')');
           if($request->file('schedule_pdf')) {
             $file = $request->file('schedule_pdf');
@@ -172,6 +205,7 @@ class ExamScheduleController extends Controller
             //Update Query
             ExamScheduleModel::where('examination_schedule_id',$ExamScheduleId)->update($update_data);
           }
+
           DB::commit();
           Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.Schedule')]));
           Session::flash('success_details',trans('flash.AddedSuccessfully',['title'=>$request->schedule_title]));
