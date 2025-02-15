@@ -49,6 +49,7 @@ use App\CourseStructureModel;
 use App\RemarkSearchKeyModel;
 use App\CommonModel;
 use App\UniversityProgramModel;
+use App\Helpers\ImageHelper;
 
 
 
@@ -639,9 +640,27 @@ class QuestionController extends Controller
         {
           $saveData['is_group_question'] ='y';
         }
+        
+        // for upload audio file //
+
+        if($request->file('attachment'))  // currently upload only 1 file. 
+        {
+            $attachment_data = [];
+            $file = $request->file('attachment');
+            foreach ($file as $key => $value) 
+            {
+              $extension = $value->getClientOriginalExtension();                
+              // File Name
+              $filename = ImageHelper::file_upload($value,'question_file');
+              $saveData['question_img'] =$filename;
+            }
+        }
+
+        //dd($saveData);
+        //======================//
 
         $insertId = QuestionModel::insertGetId($saveData);
-
+      
         /* Insert Data in adm_tran_question_option */
         $option_array = $request->input('option');
         $is_correct = $request->input('is_correct') ? $request->input('is_correct') : 1;
@@ -670,7 +689,7 @@ class QuestionController extends Controller
 
 
         }
-        if($question_type_id != 6)
+        if($question_type_id != 6 && $question_type_id != 12)
         {
           foreach ($option_array as $key => $value) 
           {
