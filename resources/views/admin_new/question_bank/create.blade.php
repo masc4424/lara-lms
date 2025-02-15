@@ -109,7 +109,7 @@ $paragraph_contain_id = isset($contain_info) ? $contain_info->paragraph_contain_
           <div class="d-flex align-items-center mb-1  @if($paragraph_contain_id == null) d-none @endif" id="categories">
             <div class="col-md-12">
               <div class="form-group">
-                <div><a href="{{Route('teacher.question.previous_contain')}}" id="Previous_contain" class="float-end form-label text-danger" for="formValidationName"> Click here to show all added questions </a></div>
+                <div><a href="{{Route('question.previous_contain')}}" id="Previous_contain" class="float-end form-label text-danger" for="formValidationName"> Click here to show all added questions </a></div>
                 <div class="clearfix"></div>
                 <textarea id="editor99" name="passage" rows="2" class="form-control text-editor passage" placeholder=""   @if($paragraph_contain_id == null) disabled="disabled" @endif>{{$contain}}</textarea>
               </div>
