@@ -140,6 +140,11 @@ class AjaxController extends Controller
                 $new_qua = view(view_admin.'.question.question_type.true_false', $this->data)->render();       
             break; 
 
+            /*Speaking*/
+            case(12):            
+                $new_qua = view(view_admin.'.question.question_type.speaking', $this->data)->render();       
+            break; 
+
             /*costom type*/
             default:
                $new_qua = view(view_admin.'.question.question_type.fitb_single', $this->data)->render();
@@ -292,6 +297,11 @@ class AjaxController extends Controller
             /*True or False*/
             case(7):
                 $new_qua = view(view_admin.'.question.question_type.true_false', $this->data)->render();       
+            break; 
+
+            /*Speaking*/
+            case(12):            
+                $new_qua = view(view_admin.'.question.question_type.speaking', $this->data)->render();       
             break; 
 
             /*costom type*/
