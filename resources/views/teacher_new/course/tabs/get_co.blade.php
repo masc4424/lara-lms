@@ -7,7 +7,7 @@
                 <div class="d-flex align-items-md-start align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
 
                   <div class="wrapper-counter-status">
-                  <span class="badge bg-label-info counter-de">{{$coun+1}}</span>
+                  <span class="badge bg-label-info counter-de">CO{{$coun+1}}</span>
                   </div>
 
                   <div class="create-button" id="add_button_master_setup_degree_type">
@@ -36,7 +36,7 @@
                   
 
                   <div class="wrapper-counter-status">
-                  <span class="badge bg-label-info counter-de">1</span>
+                  <span class="badge bg-label-info counter-de">CO1</span>
                   </div>
 
 

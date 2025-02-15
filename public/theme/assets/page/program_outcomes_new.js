@@ -315,14 +315,16 @@ $(function () {
         university_program_id = $(this).data('university_program_id'),
         action = $(this).data('action');
     Swal.fire({
-      title: 'Are you sure you want to delete '+termText+' ?',
+      title: 'Remove PO',
+      html: '<p>Are you sure you want to remove '+ termText +' ?   </p> <p>Removing them will also remove COs mapped in the courses assigned to B.tech in Civil Engineering.  </p> <p>You again have to do CO-PO mapping.</p>',
       icon: 'warning',
       showCancelButton: true,
-      confirmButtonText: 'Yes',
-      cancelButtonText: 'No',
+      confirmButtonText: 'Remove it',
+      cancelButtonText: 'No, Don’t Remove',
       customClass: {
-        confirmButton: 'btn btn-primary me-3',
-        cancelButton: 'btn btn-label-secondary'
+        confirmButton: 'btn bg-label-primary',
+        cancelButton: 'btn btn-primary me-3',
+        title: 'text-danger'
       },
       buttonsStyling: false
     }).then(function (result) {

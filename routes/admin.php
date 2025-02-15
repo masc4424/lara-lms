@@ -209,7 +209,7 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
 
                 Route::any('/getPoByDegree','MasterSetupController@getPoByDegree')->name('master_setup.getPoByDegree');
 
-
+                Route::any('/delete_all_po_by_degree_type/{degree_type_id?}','MasterSetupController@delete_all_po_by_degree_type')->name('master_setup.delete_all_po_by_degree_type');
 
 
             });

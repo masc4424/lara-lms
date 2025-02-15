@@ -994,8 +994,8 @@ WHERE po.is_active = 'y' AND ((po.is_pso = 'n' AND  pop.po_program_id IS null) O
     ->where('po.is_active', '=', 'y')
     ->where('pop.is_deleted', '=', 'n')
     ->select('po.*','pop.po_order','pop.po_program_id','pop.is_active As pos_is_active')
-    ->orderBy('po.is_pso', 'asc')
-    ->orderBy('po.po_id', 'asc')
+    //->orderBy('po.is_pso', 'asc')
+    ->orderBy('pop.po_order', 'asc')
     ->get();
 
 
@@ -1300,43 +1300,42 @@ DB::commit();
       }
     }
   }
-  public function delete_po_program(Request $request, $id, $university_program_id)
+  public function delete_po_program(Request $request, $id)
   {
     if($request->ajax()) {
       DB::beginTransaction();
       try {
 
-/*
-          $result = DB::table('adm_mst_po_program as pop')          
-          ->join('adm_mst_university_program as up','up.university_program_id','pop.university_program_id')
-          ->where('up.university_program_id',$university_program_id)
-          ->select('pop.po_program_id','pop.po_id','pop.university_program_id')
-          ->orderBy('co.co_id','asc')
-          ->get();
-
-          if(isset($result) && (count($result)>0))
-          {
-            foreach($result as $ind => $co_val)
-            {
-                if(isset($co_val->co_id))
-                {
-                    $newind = $ind + 1;
-                    $re = DB::table('adm_mst_co as co')
-                      ->where('co.co_id', $co_val->co_id)
-                      ->where('co.client_id', Auth::User()->client_id)
-                      ->where('co.mst_courses_id', $co_val->mst_courses_id)
-                      ->update(['co_order' => $newind]);
-                }
-            }
-          }*/
-
-
-
           $data = PoProgramModel::where('po_program_id',$request->id)->first();
           $old_data = $data;
           $data->delete();
           DB::commit();
-          return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>__('adminstaticword.PO')]), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>'PO'.$data->po_order])]);
+
+          DB::beginTransaction();
+          $result = DB::table('adm_mst_po_program as pop')          
+          ->join('adm_mst_university_program as up','up.university_program_id','pop.university_program_id')
+          ->where('pop.university_program_id',$request->university_program_id)
+          ->select('pop.po_program_id','pop.po_id','pop.po_order','pop.university_program_id')
+          ->orderBy('pop.po_program_id','asc')
+          ->get();
+          if(isset($result) && (count($result)>0))
+          {
+            foreach($result as $ind => $po_val)
+            {
+                if(isset($po_val->po_program_id))
+                {
+                    $newind = $ind + 1;
+                    $re = DB::table('adm_mst_po_program as po')
+                      ->where('po.po_id', $po_val->po_id)
+                      ->where('po.client_id', Auth::User()->client_id)
+                      ->where('po.university_program_id', $request->university_program_id)
+                      ->where('po.po_program_id', $po_val->po_program_id)
+                      ->update(['po_order' => $newind]);
+                }
+            }
+          }
+          DB::commit();
+          return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>__('adminstaticword.Po')]), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>'PO'.$data->po_order])]);
       }   
       catch(Exception $e) {   
           DB::rollback(); 

@@ -41,7 +41,8 @@ class CourseOutcomesController extends Controller
 
         ->join('adm_mst_po_program as pop', function ($join) {
             $join->on('pop.university_program_id', '=', 'up.university_program_id')
-                ->where('pop.is_deleted', '=', 'n');
+                ->where('pop.is_deleted', '=', 'n')
+                ->where('pop.is_active', '=', 'y');
         })
 
         ->join('adm_mst_po as po', function ($join) {

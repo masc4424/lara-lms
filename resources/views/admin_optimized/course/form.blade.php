@@ -225,34 +225,6 @@ $(document).on('click', '.student_view', function() {
   }
 });
 </script>
-<script type="text/javascript">
-  var ajax_getCoOnLoad_url = "{{route('course.getCoOnLoad')}}";
-  $(document).ready(function() {
-    var ajaxFormUrl = "{{route('course.getCoOnLoad')}}",
-        id = '{{$id}}';
-      $.ajax({
-        headers: {
-        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-        },
-        type:"get",
-        url: ajaxFormUrl,
-        dataType : "json",
-        data: {course_id:id},
-        beforeSend:function(){
-        },
-        success:function(data){
-          if(data.error) {
-            toastr.error(data.error);
-          } else {
-            $('.newpo_wrapper').html(data.html);
-          }
 
-        },
-        error: function(XMLHttpRequest, textStatus, errorThrown) {
-          toastr.error("Something went wrong! Please try again");
-        }
-      });   
-  });
-</script>
 <script src='{{asset(theme."assets/page/".$custom_js."?v=".RELEASE_VERSION)}}'></script>
 @endsection

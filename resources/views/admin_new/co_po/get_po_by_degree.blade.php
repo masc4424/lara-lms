@@ -10,7 +10,7 @@
                   <span class="badge bg-label-info counter-de">{{$co+1}}</span>
 
                             <label class="switch switch-primary switch-sm me-4 pe-2">
-                              <input type="checkbox" class="switch-input" checked="" name="status[]" value="{{$po->is_active}}" />
+                              <input type="checkbox" class="switch-input"  name="status[]" value="{{$po->is_active}}"   @if($po->is_active == 'y') checked="checked" @else @endif />
                               <span class="switch-toggle-slider">
                                 <span class="switch-on">
                                   <span class="switch-off"></span>

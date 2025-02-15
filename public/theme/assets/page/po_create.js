@@ -201,6 +201,12 @@ $(function () {
 //     data += '&' + $(this).attr('name') + '=' + value;
 // });
 
+// Manually append checkbox data for 'status[]'
+        $("input[name='status[]']").each(function() {
+            var value = $(this).prop('checked') ? 'y' : 'n'; // Check if the checkbox is checked
+            data += '&' + 'newstatus[]=' + value; // Append checkbox value to the data
+        });
+
 
 
       $.ajax({

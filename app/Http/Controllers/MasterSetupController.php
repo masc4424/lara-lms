@@ -366,7 +366,17 @@ class MasterSetupController extends Controller
             else if($header_code=='master_setup_po') {
 
 
-                $btn .='<a href="'.route("master_setup.add_new_po",[$row->degree_type_id]).'" class="dropdown-item">Edit</a>';
+                $btn .='<a href="'.route("master_setup.add_new_po",[$row->degree_type_id]).'" class="dropdown-item">Add PO</a>';
+               // $btn .='<a href="'.route("master_setup.delete_all_po_by_degree_type",[$row->degree_type_id]).'" class="dropdown-item">Delete</a>';
+
+                $btn .='<form class="form-delete-for-allpo-by-degree" id="form_delete_'.$row->degree_type_id.'" data-title="'.$row->degree_type_name.'" action="'.route("master_setup.delete_all_po_by_degree_type",$row->degree_type_id).'" method="post">
+                    '.csrf_field().'
+                    <input type="hidden" name="header_code" value="'.$master_setup->code.'">
+                    <input type="hidden" name="degree_type_name" value="'.$row->degree_type_name.'">
+                    <input type="hidden" name="degree_type_id" value="'.$row->degree_type_id.'">
+                    <button type="submit" class="dropdown-item text-danger">Delete</button>
+                    </form>
+                  </div>';
 
                 // $btn .='<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->degree_type_id.'" data-action="'.route('master_setup.change_status_po').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>';
                 // $btn .='<form class="form-delete" id="form_delete_'.$row->degree_type_id.'" data-title="'.$row->degree_type_name.'" action="'.route("master_setup.delete_po",$row->degree_type_id).'" method="post">
@@ -999,6 +1009,7 @@ class MasterSetupController extends Controller
 
           $po_id = $request->input('po_id'); // Array of po_ids
           $description = $request->input('description'); // Array of descriptions
+          $status = $request->input('newstatus'); // Array of descriptions
           $sequence_number_match = 0;
           //dd($request);
           foreach($description as $index => $description_val) {
@@ -1009,6 +1020,7 @@ class MasterSetupController extends Controller
                 $updateData = [
                 'degree_type_id' => $request->input('degree_type_id'),
                 'description' => $request->description[$index],
+                'is_active' => $request->newstatus[$index],
                 'client_id' => Auth::User()->client_id,
                 'created_by' => Auth::User()->id,
               ];
@@ -1019,6 +1031,7 @@ class MasterSetupController extends Controller
               $forAddData[] = [
                 'degree_type_id' => $request->input('degree_type_id'),
                 'description' => $request->description[$index],
+                'is_active' => $request->newstatus[$index],
                 'client_id' => Auth::User()->client_id,
                 'created_by' => Auth::User()->id
               ];
@@ -1107,8 +1120,30 @@ class MasterSetupController extends Controller
   public function getPoByDegree(Request $request)
   {
     $degree_type_id = $request->degree_type_id;
-    $this->data['getPo'] = PoModel::where('degree_type_id',$degree_type_id)->get();
+    $this->data['getPo'] = PoModel::where('degree_type_id',$degree_type_id)->get();//dd($this->data['getPo']);
     $formHtml = view(view_admin.'.co_po.get_po_by_degree',$this->data)->render();
     return \Response::json(['html'=>$formHtml, 'action'=>'']);
+  }
+  public function delete_all_po_by_degree_type(Request $request, $id)
+  {
+      if($request->ajax()) {
+        DB::beginTransaction();
+              try {
+          $header_code = $request->header_code;
+          
+          $data = PoModel::where('degree_type_id',$request->degree_type_id)->where('client_id',Auth::user()->client_id)->get();
+          $old_data = $data;//dd($data);
+          if(isset($data))
+          {
+            PoModel::where('degree_type_id',$request->degree_type_id)->where('client_id',Auth::user()->client_id)->delete();
+          }
+          DB::commit();
+          return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>'PO (Program Outcomes)']), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>'all PO under '.$request->degree_type_name])]);
+              }   
+              catch(Exception $e) {   
+                      DB::rollback(); 
+                      return back();
+              }
+      }
   } 
 }
