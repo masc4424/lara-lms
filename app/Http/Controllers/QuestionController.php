@@ -465,7 +465,7 @@ class QuestionController extends Controller
                 $data->is_active = $request->status;
                 $data->save();
                 DB::commit();
-                $status_change = ['module'=>__('adminstaticword.Passage'),'title'=>"Your Selected Passage's status updated"];
+                $status_change = ['module'=>__('adminstaticword.PASSAGE'),'title'=>"Your Selected Passage's status updated"];
                 return response()->json(['success' => ($data->is_active == 'y') ? trans('flash.StatusActive', $status_change) : trans('flash.StatusInactive', $status_change)]);
             }   
             catch(Exception $e) {   
@@ -614,6 +614,7 @@ class QuestionController extends Controller
           /*Insert paragraph data*/
           $paragraphData = [
             'contain'=>$request->input('passage'),
+            'client_id' => Auth::user()->client_id,
             'created_by'=>Auth::User()->id
           ];
           $paragraph_contain_id = ParagraphContainModel::insertGetId($paragraphData);
