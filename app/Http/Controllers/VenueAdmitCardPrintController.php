@@ -34,6 +34,7 @@ use App\City;
 use App\Country;
 
 use App\VenueModel;
+use App\ClientModel;
 
 class VenueAdmitCardPrintController extends Controller
 {
@@ -218,10 +219,13 @@ class VenueAdmitCardPrintController extends Controller
 
   public function individual_card_print(Request $request, $id)
   { 
-    $this->data['schedule'] = DB::table('adm_tran_exam_schedule_student as ess')
+    $this->data['schedule'] = DB::table('adm_tran_exam_schedule_student as ess')->join('adm_tran_examination_schedule as es','es.examination_schedule_id','ess.examination_schedule_id')
           ->where('ess.exam_schedule_student_id', $id)
           ->first();
-    $this->data['registration_no'] = $this->data['schedule']->registration_no ?? 'N/A';
+
+    $this->data['client_details'] = ClientModel::find(Auth::User()->client_id);
+          
+    //$this->data['registration_no'] = $this->data['schedule']->registration_no ?? 'N/A';
 
     $this->data['title'] = __('adminstaticword.Admit').' '.__('adminstaticword.Card').' '.__('adminstaticword.Print');
     return view(view_admin.'.admit_card_print.individual_card_print', $this->data);

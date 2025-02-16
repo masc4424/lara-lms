@@ -21,9 +21,9 @@
        <div class="flex-grow-1 mt-3 mt-sm-1">
           <div class="">
             <div class="user-profile-info">
-              <h4 class="text-center">Arivoo Dummy University</h4>
+              <h4 class="text-center">{{$client_details->name}}</h4>
 
-              <h5 class="text-center">Final Examination 2024</h5>
+              <h5 class="text-center">{{ $schedule->schedule_title }}</h5>
 
               <h3 class="text-center">ADMIT CARD</h3>
               
@@ -42,7 +42,7 @@
       <table class="table ms-4">
               <tbody>
               <tr>
-                <td><b>ENROLLMENT NO : {{ $registration_no }}</b></td>
+                <td><b>ENROLLMENT NO : {{ $schedule->registration_no }}</b></td>
                 <td><b>Course: </b> B.TECH</td>
               </tr>
               <tr>
