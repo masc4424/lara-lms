@@ -10,6 +10,8 @@ class ExamScheduleModel extends Model
 {
   protected $table = 'adm_tran_examination_schedule';
 
+  protected $primaryKey = 'examination_schedule_id';
+
   public static function getScheduleList(){
     $result = ExamScheduleModel::where(['client_id' => Auth::user()->client_id, 'is_active' => 'y'])->get(['schedule_title','examination_schedule_id']);
     return $result;
