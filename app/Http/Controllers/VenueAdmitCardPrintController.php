@@ -183,17 +183,19 @@ class VenueAdmitCardPrintController extends Controller
             return DataTables::of($schedule)
             ->addIndexColumn()
             ->addColumn('action', function($row){
-              $btn = '<div class="d-inline-block">
-                        <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
-
-                        <div class="dropdown-menu dropdown-menu-end m-0">
-                          <a href="'.route("admit_card_print.individual_card_print").'" class="dropdown-item change-status" data-action=>'."Print".'</a>                
-
-                        </div>
-                      </div>';
+                $btn = '<div class="d-inline-block">
+                          <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="text-primary ti ti-dots-vertical"></i>
+                          </a>
             
-              return $btn;
+                          <div class="dropdown-menu dropdown-menu-end m-0">
+                            <a href="'.route("admit_card_print.individual_card_print", ['id' => $row->exam_schedule_student_id,]).'" class="dropdown-item change-status" data-action="Print">Print</a>                
+                          </div>
+                        </div>';
+            
+                return $btn;
             })
+          
             ->rawColumns(['action'])
             ->make(true);
 
@@ -214,12 +216,16 @@ class VenueAdmitCardPrintController extends Controller
       }
   }
 
-  public function individual_card_print(Request $request)
+  public function individual_card_print(Request $request, $id)
   { 
-   // if($request->isMethod('post')) {     
-        $this->data['title'] = __('adminstaticword.Admit').' '.__('adminstaticword.Card').' '.__('adminstaticword.Print');
-        return view(view_admin.'.admit_card_print.individual_card_print', $this->data);
-    //}
+    $this->data['schedule'] = DB::table('adm_tran_exam_schedule_student as ess')
+          ->where('ess.exam_schedule_student_id', $id)
+          ->first();
+    $this->data['registration_no'] = $this->data['schedule']->registration_no ?? 'N/A';
+
+    $this->data['title'] = __('adminstaticword.Admit').' '.__('adminstaticword.Card').' '.__('adminstaticword.Print');
+    return view(view_admin.'.admit_card_print.individual_card_print', $this->data);
+    
   }
   
 }

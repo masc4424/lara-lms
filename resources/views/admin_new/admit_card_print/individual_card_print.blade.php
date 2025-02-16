@@ -42,7 +42,7 @@
       <table class="table ms-4">
               <tbody>
               <tr>
-                <td><b>ENROLLMENT NO : 9910101</b></td>
+                <td><b>ENROLLMENT NO : {{ $registration_no }}</b></td>
                 <td><b>Course: </b> B.TECH</td>
               </tr>
               <tr>
