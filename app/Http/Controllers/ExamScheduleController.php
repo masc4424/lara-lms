@@ -72,16 +72,11 @@ class ExamScheduleController extends Controller
                             <div class="dropdown-menu dropdown-menu-end m-0">';
                               
                               if(permissionCheck(['exam_schedule','All Permission'])){
-                              $btn .= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->examination_schedule_id.'" data-action="'.route('exam_schedule.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Activate" : "Inactivate").'</a>
-                              <div class="dropdown-divider"></div>';
-                              }
-                              
-                              if(permissionCheck(['exam_schedule','All Permission'])){
                                 $btn.= '<form class="form-delete" id="form_delete_'.$row->examination_schedule_id.'" data-title="'.$row->name.'" action="'.route("exam_schedule.delete",$row->examination_schedule_id).'" method="post">
-                                '.csrf_field().'
-                                <button type="submit" class="dropdown-item text-danger">Delete</button>
-                                </form>';
-                              }
+                                          '.csrf_field().'
+                                          <button type="submit" class="dropdown-item text-danger">Delete</button>
+                                        </form>';
+                                    }
                             $btn.= '</div>
                           </div>';
                 if(permissionCheck(['exam_schedule','All Permission'])){
@@ -277,31 +272,31 @@ class ExamScheduleController extends Controller
   }
 
 
-   public function delete(Request $request, $examination_schedule_id)
-    {
-      if ($request->ajax()) {
-          DB::beginTransaction();
-          try {
-              $schedule = ExamScheduleModel::findOrFail($examination_schedule_id);
-              $old_data = $schedule;
-
-              $schedule->delete();
-              DB::commit();
-
-              return response()->json([
-                  'status' => true,
-                  'success' => trans('flash.Deleted', ['module' => 'Exam Schedule']),
-                  'redirect_url' => route('exam_schedule'),
-                  'success_details' => trans('flash.DeletedSuccessfully', ['title' => $old_data->schedule_title])
-              ]);
-          } catch (\Throwable $e) {
-              DB::rollback();
-              return response()->json(['success' => false, 'message' => 'Error occurred while deleting.']);
-          }
+  public function delete(Request $request, $examination_schedule_id)
+  {
+      DB::beginTransaction();
+      try {
+          $schedule = ExamScheduleModel::findOrFail($examination_schedule_id);
+          $old_data = $schedule;
+  
+          $schedule->delete();
+          DB::commit();
+  
+          return response()->json([
+              'status' => true,
+              'success' => trans('flash.Deleted', ['module' => 'Exam Schedule']),
+              'redirect_url' => route('exam_schedule'),
+              'success_details' => trans('flash.DeletedSuccessfully', ['title' => $old_data->schedule_title])
+          ]);
+      } catch (\Throwable $e) {
+          DB::rollback();
+          \Log::error('Exam Schedule deletion failed: ' . $e->getMessage());
+          return response()->json([
+              'status' => false,
+              'message' => 'Error occurred while deleting.'
+          ]);
       }
-
-      return response()->json(['success' => false, 'message' => trans('flash.DeletedError')]);
-    }
+  }
 
   /**
    * Change Status : Active / Inactive

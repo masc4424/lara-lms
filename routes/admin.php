@@ -204,6 +204,12 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
                 Route::any('/edit_po/{po_id}','MasterSetupController@edit_po')->name('master_setup.edit_po');
 
 
+                Route::any('/add_new_po/{degree_type_id?}','MasterSetupController@add_new_po')->name('master_setup.add_new_po');
+                Route::any('/getPoRow','MasterSetupController@getPoRow')->name('master_setup.getPoRow');
+
+                Route::any('/getPoByDegree','MasterSetupController@getPoByDegree')->name('master_setup.getPoByDegree');
+
+                Route::any('/delete_all_po_by_degree_type/{degree_type_id?}','MasterSetupController@delete_all_po_by_degree_type')->name('master_setup.delete_all_po_by_degree_type');
 
 
             });
@@ -288,9 +294,16 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
                   Route::any('/getPSOExamAjax/{id}','UniversityProgramController@getPSOExamAjax')->name('program.pso.getPSOExamAjax');
                   Route::any('/newPOExamAjax/{id}','UniversityProgramController@newPOExamAjax')->name('program.pso.newPOExamAjax');
                   Route::any('/assignProgramOutcomes/{university_program_id}','UniversityProgramController@assignProgramOutcomes')->name('program.pso.assignProgramOutcomes');
+
+
+
+
                 });
                 Route::any('/export-criteria','UniversityProgramController@export_criteria')->name('universityprogram.export_criteria');
                 Route::any('/export','UniversityProgramController@export')->name('universityprogram.export');
+
+                Route::post('/change_status_program_outcomes','UniversityProgramController@change_status_program_outcomes')->name('program.change_status_program_outcomes');
+                Route::post('/delete_po_program/{id}','UniversityProgramController@delete_po_program')->name('program.delete_po_program');
             });
         });
 
@@ -1124,7 +1137,18 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
 
             
             Route::any('/co_po/{id}','CourseCoPoController@index')->name('course.copo')->where('id', '[0-9]+');
+
+            Route::any('/active_course_copo_add/{id}','CourseCoPoController@active_course_copo_add')->name('course.active_course_copo_add')->where('id', '[0-9]+');
+
             Route::any('/co_po_edit/{id}/{university_program_id}','CourseCoPoController@co_po_edit')->name('course.co_po_edit');
+
+
+            Route::any('/getCoOnLoad','CourseCoPoController@getCoOnLoad')->name('course.getCoOnLoad');
+
+            Route::any('/getCoRow','CourseCoPoController@getCoRow')->name('course.getCoRow');
+
+            Route::any('/delete_co/{id}','CourseCoPoController@delete_co')->name('master_setup.delete_co');
+
 
             Route::prefix('examination')->group(function (){
                 Route::any('/{id}','CourseExaminationController@index')->name('course.examination');
@@ -1990,3 +2014,27 @@ Route::any('/user_check/{exam_id}','EmailSolutionViewController@user_check')->na
 Route::any('/user_check_submit/{exam_id}','EmailSolutionViewController@user_check_submit')->name('emailsolutionview.user_check_submit');
 
 Route::any('/showMailView/{exam_id}','ExamSetupController@showMailView')->name('emailsolutionview.showMailView');
+
+
+/*==== Discussion Forum ===*/
+Route::prefix('forum')->group(function (){
+    Route::any('/','DiscussionController@index')->name('discussion_forum.index');
+    Route::any('/discussion/post/{id}', 'DiscussionController@showPostForm')->name('discussion_forum.post_comment');
+    Route::any('/discussion/create', 'DiscussionController@create')->name('discussion_forum.create');
+    Route::any('/discussion/edit/{id}', 'DiscussionController@edit')->name('discussion_forum.edit');
+    Route::any('/discussion/comment/edit/{id}', 'DiscussionController@editComment')->name('discussion_forum.editComment');
+    Route::any('/discussion/reply', 'DiscussionController@reply')->name('discussion_forum.reply');
+    Route::any('/discussion/rename', 'DiscussionController@rename_title')->name('discussion_forum.rename');
+    Route::any('/discussion/comment', 'DiscussionController@storeComment')->name('discussion_forum.comment');
+    Route::any('/discussion/replyComment', 'DiscussionController@replyComment')->name('discussion_forum.replyComment');
+    Route::any('/discussion/forum/like', 'DiscussionController@likePost')->name('discussion_forum.like');
+    Route::any('/discussion/forum/delete', 'DiscussionController@deletePost')->name('discussion_forum.delete');
+    Route::post('/discussion/forum/comment/like', 'DiscussionController@likeComment')->name('discussion_forum.likeComment');
+    Route::post('/discussion/comment/delete', 'DiscussionController@deleteComment')->name('discussion_forum.deleteComment');
+});
+
+/*==== Ip Logs ===*/
+Route::prefix('iplog')->group(function (){
+    Route::any('/','IpLogController@index')->name('ip_logs.index');
+    
+});

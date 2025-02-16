@@ -50,10 +50,7 @@ use App\CommonModel;
 use App\UniversityProgramModel;
 use App\Terms;
 use App\MstCourse;
-
-
-
-
+use App\Helpers\ImageHelper;
 
 
 class QuestionController extends Controller
@@ -469,6 +466,21 @@ class QuestionController extends Controller
           $saveData['is_group_question'] ='y';
         }
 
+         // for upload audio file //
+
+        if($request->file('attachment'))  // currently upload only 1 file. 
+        {
+            $attachment_data = [];
+            $file = $request->file('attachment');
+            foreach ($file as $key => $value) 
+            {
+              $extension = $value->getClientOriginalExtension();                
+              // File Name
+              $filename = ImageHelper::file_upload($value,'question_file');
+              $saveData['question_img'] =$filename;
+            }
+        }
+
         $insertId = QuestionModel::insertGetId($saveData);
 
         /* Insert Data in adm_tran_question_option */
@@ -499,7 +511,7 @@ class QuestionController extends Controller
 
 
         }
-        if($request->question_type_id != 6)
+        if($request->question_type_id != 6 && $question_type_id != 12)
         {
           foreach ($option_array as $key => $value) 
           {
@@ -780,6 +792,21 @@ class QuestionController extends Controller
           'paragraph_contain_id' => ($request->question_type_id == 4) ? $paragraph_contain_id : NULL
         ];
 
+         // for upload audio file //
+
+        if($request->file('attachment'))  // currently upload only 1 file. 
+        {
+            $attachment_data = [];
+            $file = $request->file('attachment');
+            foreach ($file as $key => $value) 
+            {
+              $extension = $value->getClientOriginalExtension();                
+              // File Name
+              $filename = ImageHelper::file_upload($value,'question_file');
+              $saveData['question_img'] =$filename;
+            }
+        }
+
         $isUpdate = QuestionModel::where('question_id',$question_id)->update($saveData);
 
         /* Insert Data in adm_tran_question_option */
@@ -845,7 +872,7 @@ class QuestionController extends Controller
 
           
         }
-        if($request->question_type_id != 6)
+        if($request->question_type_id != 6 && $request->question_type_id != 12)
         {
           /* Trancate all previous entered question options */
           //$ispreviousrecodeDeleted = QuestionOptionModel::where('question_id',$question_id)->delete();
