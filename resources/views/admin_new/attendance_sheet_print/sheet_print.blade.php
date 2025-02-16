@@ -19,6 +19,7 @@ $client_info = App\ClientModel::getPerInfo();
 //dd($client_info);
 
 @endphp
+
 <div class="layout-demo-placeholder-new" id="print_div">
 
     <div class="pe-4">
@@ -68,111 +69,16 @@ $client_info = App\ClientModel::getPerInfo();
                 <td class="text-center"><b>Paper Set</b></td>
                 <td class="text-center"><b>Signature of the Student</b></td>
               </tr>
-
+              @foreach($schedule_array as $key=>$schedule)
               <tr>
                 <td>1.</td>
-                <td>001</td>
-                <td>ST001</td>
-                <td>Baban Das</td>
+                <td>{{ $schedule->admit_card_no }}</td>
+                <td>{{ $schedule->registration_no }}</td>
+                <td>{{ $schedule->full_name }}</td>
                 <td></td>
                 <td></td>
               </tr>
-              <tr>
-                <td>2.</td>
-                <td>002</td>
-                <td>ST002</td>
-                <td>Rajit Saha</td>
-                <td></td>
-                <td></td>
-              </tr>
-              <tr>
-                <td>3.</td>
-                <td>003</td>
-                <td>ST003</td>
-                <td>Subir Das</td>
-                <td></td>
-                <td></td>
-              </tr>
-              <tr>
-                <td>4.</td>
-                <td>004</td>
-                <td>ST004</td>
-                <td>Sudhir Sen</td>
-                <td></td>
-                <td></td>
-              </tr>
-              <tr>
-                <td>5.</td>
-                <td>005</td>
-                <td>ST005</td>
-                <td>Raja Pal</td>
-                <td></td>
-                <td></td>
-              </tr>
-              <tr>
-                <td>6.</td>
-                <td>006</td>
-                <td>ST006</td>
-                <td>Banab kr Sen</td>
-                <td></td>
-                <td></td>
-              </tr>
-              <tr>
-                <td>7.</td>
-                <td>007</td>
-                <td>ST007</td>
-                <td>Amit Deb</td>
-                <td></td>
-                <td></td>
-              </tr>
-              <tr>
-                <td>8.</td>
-                <td>008</td>
-                <td>ST008</td>
-                <td>Bubai Das</td>
-                <td></td>
-                <td></td>
-              </tr>
-              <tr>
-                <td>9.</td>
-                <td>009</td>
-                <td>ST009</td>
-                <td>Ron Das</td>
-                <td></td>
-                <td></td>
-              </tr>
-              <tr>
-                <td>10.</td>
-                <td>0010</td>
-                <td>ST0010</td>
-                <td>Banti Das</td>
-                <td></td>
-                <td></td>
-              </tr>
-              <tr>
-                <td>11.</td>
-                <td>0011</td>
-                <td>ST0011</td>
-                <td>Banti</td>
-                <td></td>
-                <td></td>
-              </tr>
-              <tr>
-                <td>12.</td>
-                <td>0012</td>
-                <td>ST0012</td>
-                <td>Sudipta</td>
-                <td></td>
-                <td></td>
-              </tr>
-              <tr>
-                <td>13.</td>
-                <td>0013</td>
-                <td>ST0013</td>
-                <td>Raj</td>
-                <td></td>
-                <td></td>
-              </tr>
+              @endforeach
               <tr>
                 <td colspan="6">Signature of the faculty with date .....</td>
               </tr>                             
@@ -183,6 +89,7 @@ $client_info = App\ClientModel::getPerInfo();
     </div>
                
 </div>
+
 <div class="layout-demo-info">
   <button class="btn btn-primary mt-3 waves-effect waves-light float-right" id="print_button">
     Print

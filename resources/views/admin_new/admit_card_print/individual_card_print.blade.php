@@ -43,25 +43,26 @@
               <tbody>
               <tr>
                 <td><b>ENROLLMENT NO : {{ $schedule->registration_no }}</b></td>
-                <td><b>Course: </b> B.TECH</td>
+                <td><b>Program: </b>{{ $schedule->university_program_name }}</td>
               </tr>
               <tr>
-                <td><b>Student Name: </b>Vinod Sharma</td>
-                <td><b>Sex: </b>M</td>
+                <td><b>Student Name: </b>{{ $schedule->full_name }}</td>
+                <td><b>Sex: </b>{{ $schedule->gender }}</td>
               </tr>
               <tr>
-                <td><b>Father/Husband Name: </b>SS Sharma</td>
-                <td><b>DOB: </b>02 Jul 2001</td>
+                <td><b>Father Name: </b>{{ $schedule->father_name }}</td>
+                <td><b>DOB: </b>{{ $schedule->student_dob }}</td>
               </tr>
               <tr>
-                <td colspan="2" style="    height: 125px;"><b>Address: </b>moh hasnxgxums , moh hasnxgxums, moh hasnxgxums</td>
+                <td colspan="2" style="    height: 125px;"><b>Address: </b>{{ $schedule->address }}</td>
               </tr>
               </tbody>
             </table>
     </div>
     <div class="col-md-4 col-xs-4 col-sm-4">
       <div class="flex-shrink-0 mt-n2 mx-sm-0 mx-auto ms-sm-4">
-                        <img src="{{ asset('images/logo/Login_screen_background_image_1.png') }}" class="d-block h-auto ms-0 ms-sm-4 rounded user-profile-img" alt="Bulb in hand" data-app-light-img="{{ asset('images/logo/Login_screen_background_image_1.png') }}" data-app-dark-img="{{ asset('images/logo/Login_screen_background_image_1.png') }}" style="width:150px;">
+      <img src="{{ $schedule->student_img }}" class="d-block h-auto ms-0 ms-sm-4 rounded user-profile-img" alt="Bulb in hand" data-app-light-img="{{ $schedule->student_img }}" data-app-dark-img="{{ $schedule->student_img }}" style="width:150px;">
+                        <!-- <img src="{{ asset('images/logo/Login_screen_background_image_1.png') }}" class="d-block h-auto ms-0 ms-sm-4 rounded user-profile-img" alt="Bulb in hand" data-app-light-img="{{ asset('images/logo/Login_screen_background_image_1.png') }}" data-app-dark-img="{{ asset('images/logo/Login_screen_background_image_1.png') }}" style="width:150px;"> -->
                       </div></div>
 
   </div>

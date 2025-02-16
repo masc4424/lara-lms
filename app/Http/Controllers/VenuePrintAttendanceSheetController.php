@@ -175,6 +175,11 @@ class VenuePrintAttendanceSheetController extends Controller
 
   public function print(Request $request,$id)
   {
+    $this->data['schedule_array'] = DB::table('adm_tran_exam_schedule_student as ess')
+      ->join('adm_tran_examination_schedule as es','es.examination_schedule_id','ess.examination_schedule_id')
+      ->join('adm_tran_schedule_admit_card as sac', 'sac.registration_no', 'ess.registration_no')
+      ->where('ess.examination_schedule_id', $id)
+      ->get();
     $this->data['title'] = __('adminstaticword.Attendance').' '.__('adminstaticword.Sheet').' '.__('adminstaticword.Print');
         return view(view_admin.'.attendance_sheet_print.sheet_print', $this->data);
   }
