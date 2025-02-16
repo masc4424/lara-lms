@@ -1265,6 +1265,7 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
         Route::prefix('exam-routine')->group(function (){
             Route::any('/', 'ExamRoutineController@index')->name('exam_routine.index');
             Route::any('/create', 'ExamRoutineController@create')->name('exam_routine.create');
+            Route::any('/manual-create', 'ExamRoutineController@manual_create')->name('exam_routine.manual_create');
             Route::any('/fetch-events', 'ExamRoutineController@fetch_events')->name('exam_routine.fetch_events');
         });
 

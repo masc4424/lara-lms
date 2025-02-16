@@ -115,8 +115,12 @@
         <div class="d-grid">
 
           @if(permissionCheck(['routine.create']))
-          <a class="btn btn-primary btn-toggle-sidebar" href="{{route('exam_routine.create')}}"><i class="ti ti-plus me-1"></i> {{ __('adminstaticword.Auto')}} {{ __('adminstaticword.create')}} {{ __('adminstaticword.Routine')}}</a>
+          <a class="btn btn-primary btn-toggle-sidebar mb-1" href="{{route('exam_routine.create')}}"><i class="ti ti-plus me-1"></i> {{ __('adminstaticword.Auto')}} {{ __('adminstaticword.create')}} {{ __('adminstaticword.Routine')}}</a>
           @endif
+
+          @if(permissionCheck(['routine.create']))
+          <a class="btn btn-primary btn-toggle-sidebar" href="{{route('exam_routine.manual_create')}}"><i class="ti ti-plus me-1"></i> Manual Create Routine </a>
+          @endif 
           
           <!-- <button class="btn btn-primary btn-toggle-sidebar" data-bs-toggle="offcanvas" data-bs-target="#addEventSidebar" aria-controls="addEventSidebar">
             <i class="ti ti-plus me-1"></i>

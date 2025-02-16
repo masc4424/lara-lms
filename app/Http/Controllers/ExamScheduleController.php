@@ -24,6 +24,7 @@ use App\Models\ExamScheduleAwardModel;
 use App\Models\ExamScheduleProgramModel;
 use App\Models\ExamScheduleUniversityProgramModel;
 use App\Models\ExamScheduleDetailsModel;
+use App\Models\ExamScheduleSlotModel;
 
 use App\CommonModel;
 
@@ -188,6 +189,22 @@ class ExamScheduleController extends Controller
           }
 
           $createExamSheduleDetails = DB::select('call createExamSheduleDetails('.$ExamScheduleId.')');
+
+          $examScheduleDetails = DB::table('adm_tran_examination_schedule_details')
+          ->where('examination_schedule_id', $ExamScheduleId)
+          ->pluck('examination_schedule_details_id');
+
+          foreach ($examScheduleDetails as $exam_schedule_details_id) {
+              $exam_schedule_slot_data = [
+                  'examination_schedule_details_id' => $exam_schedule_details_id,
+                  'is_active' => 'y',
+                  'client_id' => Auth::user()->client_id,
+                  'created_by' => Auth::id()
+              ];
+
+              $ExamScheduleSlotId = ExamScheduleSlotModel::insertGetId($exam_schedule_slot_data);
+          }
+
           if($request->file('schedule_pdf')) {
             $file = $request->file('schedule_pdf');
             // File extension
@@ -393,14 +410,16 @@ class ExamScheduleController extends Controller
               }
 
             
-              ExamScheduleDetailsModel::create([
+              $exam_schedule_details_data = [
                   'examination_schedule_id' => $request->schedule_id,
                   'courses_id' => $request->course_id,
                   'shedule_nature_id' => 1, 
                   'is_modified_schedule_details' => 'n',
                   'created_by' => Auth::id(),
                   'client_id' => Auth::user()->client_id
-              ]);
+              ];
+
+              $ExamScheduleDetailsId = ExamScheduleDetailsModel::insertGetId($exam_schedule_details_data);
 
               return redirect()->back()->with('success', 'Schedule course created successfully.');
           } catch (\Exception $e) {
