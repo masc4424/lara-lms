@@ -27,10 +27,11 @@ FROM
 
 SELECT
 
-    c.*,sn_t.shedule_nature_id
+    c.*,sn_t.shedule_nature_id,es.examination_schedule_id
 FROM
     `courses` as c
     JOIN adm_mst_shedule_nature as sn_t on 1=1 
+    JOIN adm_tran_examination_schedule as es on es.term_id = c.term_id
    
 WHERE
     sn_t.shedule_nature_id=1
@@ -49,11 +50,27 @@ WHERE
     where es_.examination_schedule_id = var_examination_schedule_id 
      
 
-    ) as es on es.term_id = t1.term_id 
+    ) as es on es.examination_schedule_id = t1.examination_schedule_id 
     JOIN adm_mst_university_program_course  as upc on upc.mst_courses_id = t1.mst_courses_id 
     and if(es.examination_schedule_university_program_id is not null,es.university_program_id = upc.university_program_id,1=1) 
-
     
+    JOIN adm_mst_university_program_course_semester as upcs on upcs.university_program_course_id = upc.university_program_course_id
+    
+    JOIN(
+
+    SELECT
+    es_.*,esps.examination_schedule_program_or_semester_id,esps.program_id
+    FROM 
+
+    adm_tran_examination_schedule as es_ 
+
+    LEFT JOIN  adm_tran_examination_schedule_program_or_semester  as esps on es_.examination_schedule_id = esps.examination_schedule_id
+
+    where es_.examination_schedule_id = var_examination_schedule_id 
+     
+    ) as t2 on t2.examination_schedule_id = es.examination_schedule_id
+    and if(t2.program_id is not null,t2.upcs = upcs.program_id,1=1) 
+
 
     LEFT JOIN adm_tran_examination_schedule_details as esd on esd.examination_schedule_id = es.examination_schedule_id 
     and t1.id = esd.courses_id and t1.shedule_nature_id = esd.shedule_nature_id
