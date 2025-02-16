@@ -82,7 +82,7 @@
           {{__('adminstaticword.Outcomes')}}
         </a>
       </li>
-      @endif
+     @endif
       <li class="nav-item">
         <a href="{{route('student.course.quizzes',$row->id)}}" class="nav-link {{ Nav::isResource('student/course/quizzes') }}" role="tab">
           {{__('adminstaticword.Quizzes')}}

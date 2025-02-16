@@ -654,9 +654,9 @@ class CourseMasterController extends Controller
               ->where('adm_mst_co.mst_courses_id', $course_id);
 
              
-            if($request->name)
+            if($request['search']['value'])
             {
-              $co =$co->where('title','like','%'.$request->name.'%');
+              $co =$co->where('description','like','%'.$request['search']['value'].'%');
             }
             $co =$co->orderBy('adm_mst_co.co_order','asc');
                                          
@@ -667,7 +667,7 @@ class CourseMasterController extends Controller
                   return '';
                 })
                 ->addColumn('co_number', function ($row) {
-                    return $row->name;
+                    return 'CO'.$row->co_order;
                 })
                 ->addColumn('detail', function ($row) {
                     return '<div class="truncate_co_details">'.$row->description.'</div>';
@@ -725,9 +725,24 @@ class CourseMasterController extends Controller
 
           //dd($request->academic_struct_id);
 
+          $results = DB::table('adm_mst_co AS amco')       
+        ->where('amco.client_id', '=' , Auth::User()->client_id)
+        ->where('amco.mst_courses_id', '=' , $course_id)
+        ->orderBy('amco.co_order','desc')->limit(1)->first();
+
+        if((isset($results->co_order)) && ($results->co_order > 0))
+        {
+          $ore = $results->co_order;
+        }
+        else
+        {
+          $ore = 0;
+        }
+        $po_new_order = ($ore + 1);
+
           $input = array(
-            'name'                => $request->name,
-            'co_order'            => $request->co_order,
+           // 'name'                => $request->name,
+            'co_order'            => $po_new_order,
             'description'         => $request->description,
             'mst_courses_id'      => $request->course_id,
             'client_id'           => Auth::User()->client_id,
@@ -765,7 +780,7 @@ class CourseMasterController extends Controller
         $ore = 0;
       }
       $po_new_order = ($ore + 1);
-      $new_name = 'CO' . $po_new_order;
+      $new_name = 'CO';
       $this->data['name'] = $new_name;
       $this->data['co_order'] = $po_new_order;
       $this->data['course_id'] = $course_id;

@@ -1,14 +1,5 @@
 BEGIN
 
-SET @var_gc_marking_scheme_header_id = (
-    SELECT gc_marking_scheme_header_id
-    FROM adm_gc_marking_scheme_course
-    WHERE course_id = var_active_course_id
-    LIMIT 1
-);
-
-
-
 
 INSERT INTO `adm_tran_examination_schedule_details`(
     `examination_schedule_id`,
@@ -48,9 +39,16 @@ FROM
    
 WHERE
 <<<<<<< HEAD
+    sn_t.shedule_nature_id=1
+                   
+=======
+<<<<<<< HEAD
     msc.course_id = var_active_course_id;    
 
  
+  
+
+
     
 
 
@@ -243,6 +241,7 @@ END
    case 
     WHEN c.have_theory_marks = 'y' THEN sn_t.shedule_nature_id=1
                     end 
+>>>>>>> av_prost_release_20250129
                     
     ) AS c
     JOIN adm_mst_program as p on c.program_id = p.program_id 
@@ -265,4 +264,3 @@ and esd.examination_schedule_details_id is null  GROUP by t1.id;
 
 
 end
->>>>>>> av_shedule_exam_mr_scheme_eff_20250213

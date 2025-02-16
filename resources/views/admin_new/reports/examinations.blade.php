@@ -143,7 +143,7 @@
           <td>
             @if(permissionCheck(['admin_report_exam_attendance', 'All Permission']))
               <a href="{{route('reports.exam.attendence',$value->examination_id)}}" class="btn btn-icon btn-label-primary waves-effect">
-                <span class="ti ti-arrow-right"></span>
+                <span class="ti ti-arrow-right mt-2"></span>
               </a>
             @endif
           </td>
