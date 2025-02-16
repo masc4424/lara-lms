@@ -293,42 +293,294 @@ $(document).on("click", ".delete-course", function () {
 
 
   // Get Form
-  $(document).on('click', '.form-open', function() {
-    var title = $(this).data('title'),
-        ajaxFormUrl = $(this).data('action');
-    $.ajax({
-      headers: {
-      'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-      },
-      type:"get",
-      url: ajaxFormUrl,
-      dataType : "json",
-      beforeSend:function(){ 
-        $('.modal[data-id="commonModal"] .modal-title').html(title);
-        $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled',true);
-        $('.modal[data-id="commonModal"] .modal-body').html(modal_ajax_loader);
-        $('.modal[data-id="commonModal"]').modal('show');
-      },
-      success:function(data){
-        if(data.error) {
-          toastr.error(data.error);
-          $('.modal[data-id="commonModal"]').modal('hide');
-        } else {
-          $('.modal[data-id="commonModal"] form').attr('action',data.action)
-        
-          var scheduleId = $('.form-open').data('schedule-id');
-          $('.modal[data-id="commonModal"] form').append('<input type="hidden" name="schedule_id" value="' + scheduleId + '">');
-          
-          $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled',false);
-          $('.modal[data-id="commonModal"] .modal-body').html(data.html);
-          $('.modal[data-id="commonModal"]').modal('show');
-          loadModalSelect2();
-          loadDatePicker();
-        }
+// $(document).on('click', '.form-open', function() {
+//     var title = $(this).data('title'),
+//         ajaxFormUrl = $(this).data('action');
+//     var termId = $(this).data('term-id');
+  
+//     $.ajax({
+//         headers: {
+//             'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+//         },
+//         data: {
+//             term_id: termId 
+//         },
+//         type: "get",
+//         url: ajaxFormUrl,
+//         dataType: "json",
+//         beforeSend: function() {
+//             $('.modal[data-id="commonModal"] .modal-title').html(title);
+//             $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled', true);
+//             $('.modal[data-id="commonModal"] .modal-body').html(modal_ajax_loader);
+//             $('.modal[data-id="commonModal"]').modal('show');
+//         },
+//         success: function(data) {
+//             if (data.error) {
+//                 toastr.error(data.error);
+//                 $('.modal[data-id="commonModal"]').modal('hide');
+//             } else {
+//                 // First update the modal content with the HTML
+//                 $('.modal[data-id="commonModal"] .modal-body').html(data.html);
+                
+//                 // Now we can safely reference the select element
+//                 var universityProgramSelect = $('#university_program_id');
+                
+//                 // Update the form action
+//                 $('.modal[data-id="commonModal"] form').attr('action', data.action);
+                
+//                 var scheduleId = $('.form-open').data('schedule-id');
+                
+//                 // Add hidden inputs
+//                 $('.modal[data-id="commonModal"] form').append('<input type="hidden" name="schedule_id" value="' + scheduleId + '">');
+//                 $('.modal[data-id="commonModal"] form').append('<input type="hidden" name="term_id" value="' + termId + '">');
+                
+//                 // Fetch programs
+//                 $.ajax({
+//                     headers: {
+//                         'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+//                     },
+//                     data: {
+//                         term_id: termId
+//                     },
+//                     type: "get",
+//                     url: '/getCourseByTermOrUniversityProgram',
+//                     dataType: "json",
+//                     success: function(programData) {
+//                         // Clear existing options
+//                         universityProgramSelect.empty();
+//                         universityProgramSelect.append('<option value="">Select a Program</option>');
+                        
+//                         // Check if programData exists and has entries
+//                         if (programData && Object.keys(programData).length > 0) {
+//                             $.each(programData, function(programId, programName) {
+//                                 universityProgramSelect.append(
+//                                     $('<option></option>')
+//                                         .val(programId)
+//                                         .text(programName)
+//                                 );
+//                             });
+//                         } else {
+//                             universityProgramSelect.append('<option value="">No programs available</option>');
+//                         }
+                        
+//                         // Initialize select2 and other plugins
+//                         loadModalSelect2();
+//                         loadDatePicker();
+                        
+//                         // Enable the submit button
+//                         $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled', false);
+                        
+//                         // Add change event handler for university_program_id
+//                         universityProgramSelect.on('change', function() {
+//                             var selectedValue = $(this).val();
+//                             var nextUrl = $(this).data('next-url');
+                            
+//                             // Clear and disable the semester dropdown initially
+//                             var semesterSelect = $('#program_id');
+//                             semesterSelect.empty();
+//                             semesterSelect.append('<option value="">Select Semester</option>');
+                            
+//                             if (selectedValue) {
+//                                 // Fetch semesters based on selected university program
+//                                 $.ajax({
+//                                     headers: {
+//                                         'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+//                                     },
+//                                     type: 'GET',
+//                                     url: nextUrl,
+//                                     data: {
+//                                         university_program_id: selectedValue,
+//                                         term_id: termId
+//                                     },
+//                                     success: function(response) {
+//                                       console.log('Response:', response);
+//                                         if (response && Object.keys(response).length > 0) {
+//                                             $.each(response, function(id, name) {
+//                                                 semesterSelect.append(
+//                                                     $('<option></option>')
+//                                                         .val(id)
+//                                                         .text(name)
+//                                                 );
+//                                             });
+//                                         }
+                                        
+                                       
+//                                     },
+//                                     error: function(xhr, status, error) {
+//                                         console.error('Semester fetch error:', error);
+//                                         toastr.error('Failed to fetch semester list');
+//                                     }
+//                                 });
+//                             } else {
+//                                 // If no program selected, just reinitialize select2 for empty semester dropdown
+//                                 if (semesterSelect.hasClass('select2')) {
+//                                     semesterSelect.trigger('change').select2();
+//                                 }
+//                             }
+//                         });
+//                     },
+//                     error: function() {
+//                         toastr.error("Failed to fetch program details.");
+//                     }
+//                 });
+//             }
+//         },
+//         error: function(XMLHttpRequest, textStatus, errorThrown) {
+//             toastr.error("Something went wrong! Please try again");
+//         }
+//     });
+// });
+  
+// Get Form
+$(document).on('click', '.form-open', function() {
+  var title = $(this).data('title'),
+      ajaxFormUrl = $(this).data('action');
+  var termId = $(this).data('term-id');
 
+  $.ajax({
+      headers: {
+          'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+      },
+      data: {
+          term_id: termId 
+      },
+      type: "get",
+      url: ajaxFormUrl,
+      dataType: "json",
+      beforeSend: function() {
+          $('.modal[data-id="commonModal"] .modal-title').html(title);
+          $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled', true);
+          $('.modal[data-id="commonModal"] .modal-body').html(modal_ajax_loader);
+          $('.modal[data-id="commonModal"]').modal('show');
+      },
+      success: function(data) {
+          if (data.error) {
+              toastr.error(data.error);
+              $('.modal[data-id="commonModal"]').modal('hide');
+          } else {
+              // First update the modal content with the HTML
+              $('.modal[data-id="commonModal"] .modal-body').html(data.html);
+              
+              // Now we can safely reference the select element
+              var universityProgramSelect = $('#university_program_id');
+              
+              // Update the form action
+              $('.modal[data-id="commonModal"] form').attr('action', data.action);
+              
+              var scheduleId = $('.form-open').data('schedule-id');
+              
+              // Add hidden inputs
+              $('.modal[data-id="commonModal"] form').append('<input type="hidden" name="schedule_id" value="' + scheduleId + '">');
+              $('.modal[data-id="commonModal"] form').append('<input type="hidden" name="term_id" value="' + termId + '">');
+              
+              // Initialize select2 and other plugins
+              loadModalSelect2();
+              loadDatePicker();
+              
+              // Enable the submit button
+              $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled', false);
+              
+              // Add change event handler for university_program_id
+              universityProgramSelect.on('change', function() {
+                  var selectedValue = $(this).val();
+                  var nextUrl = $(this).data('next-url');
+                  
+                  // Clear and disable the semester dropdown initially
+                  var semesterSelect = $('#program_id');
+                  semesterSelect.empty();
+                  semesterSelect.append('<option value="">Select Semester</option>');
+                  
+                  if (selectedValue) {
+                      // Fetch semesters based on selected university program
+                      $.ajax({
+                          headers: {
+                              'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+                          },
+                          type: 'GET',
+                          url: nextUrl,
+                          data: {
+                              university_program_id: selectedValue,
+                              term_id: termId
+                          },
+                          success: function(response) {
+                              console.log('Response:', response);
+                              if (response && Object.keys(response).length > 0) {
+                                  $.each(response, function(id, name) {
+                                      semesterSelect.append(
+                                          $('<option></option>')
+                                              .val(id)
+                                              .text(name)
+                                      );
+                                  });
+                              }
+                          },
+                          error: function(xhr, status, error) {
+                              console.error('Semester fetch error:', error);
+                              toastr.error('Failed to fetch semester list');
+                          }
+                      });
+                  } else {
+                      // If no program selected, just reinitialize select2 for empty semester dropdown
+                      if (semesterSelect.hasClass('select2')) {
+                          semesterSelect.trigger('change').select2();
+                      }
+                  }
+              });
+              // Add this code after the existing university_program_id change handler
+
+
+              $(document).on('change', '#program_id', function() {
+                var selectedSemester = $(this).val();
+                var nextUrl = $(this).data('next-url');
+                var courseSelect = $('#course_id');
+                
+                // Clear and reset course dropdown
+                courseSelect.empty();
+                courseSelect.append('<option value="">Select Course</option>');
+                
+                if (selectedSemester) {
+                    // Fetch courses based on selected semester
+                    $.ajax({
+                        headers: {
+                            'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+                        },
+                        type: 'GET',
+                        url: nextUrl,
+                        data: {
+                            program_id: selectedSemester,
+                            term_id: $('input[name="term_id"]').val()
+                        },
+                        success: function(response) {
+                            console.log('Course Response:', response);
+                            if (response && Object.keys(response).length > 0) {
+                                $.each(response, function(id, title) {
+                                    courseSelect.append(
+                                        $('<option></option>')
+                                            .val(id)
+                                            .text(title)
+                                    );
+                                });
+                            }
+                            
+                           
+                        },
+                        error: function(xhr, status, error) {
+                            console.error('Course fetch error:', error);
+                            toastr.error('Failed to fetch course list');
+                        }
+                    });
+                } else {
+                    // If no semester selected, just reinitialize select2 for empty course dropdown
+                    if (courseSelect.hasClass('select2')) {
+                        courseSelect.trigger('change').select2();
+                    }
+                }
+              });
+          }
       },
       error: function(XMLHttpRequest, textStatus, errorThrown) {
-        toastr.error("Something went wrong! Please try again");
+          toastr.error("Something went wrong! Please try again");
       }
-    });   
-  })
+  });
+});
+

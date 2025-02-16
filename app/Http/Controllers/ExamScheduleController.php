@@ -303,10 +303,10 @@ class ExamScheduleController extends Controller
 
   public function deleteCourseFromSchedule(Request $request)
   {
-      $request->validate([
-          'schedule_id' => 'required',
-          'course_id' => 'required',
-      ]);
+      // $request->validate([
+      //     'schedule_id' => 'required',
+      //     'course_id' => 'required',
+      // ]);
   
       try {
           $scheduleId = $request->schedule_id;
@@ -356,6 +356,7 @@ class ExamScheduleController extends Controller
                 'examination_schedule_id' => $request->schedule_id,
                 'courses_id' => $request->course_id
               ])->first();
+              // dd($existingSchedule);
 
               if ($existingSchedule) {
                   return redirect()->back()->with('error', 'This course is already scheduled.');
