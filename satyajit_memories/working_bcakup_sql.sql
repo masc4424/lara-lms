@@ -51,6 +51,9 @@ WHERE
     msc.course_id = var_active_course_id;    
 
  
+  
+
+
     
 
 
