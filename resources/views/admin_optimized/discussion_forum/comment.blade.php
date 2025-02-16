@@ -18,10 +18,24 @@
                     
                  
                     <input type="text" id="commentInput" name="comment" class="form-control me-2" placeholder="Write a Comment..." >
-                  
-                    <i class="speech-to-audio ti ti-microphone ti-sm cursor-pointer me-2" id="recordAudio"></i>
-                    
-                   
+                    <i class="speech-to-audio ti ti-microphone ti-sm cursor-pointer me-2" id="record"></i>
+                    <i class="speech-to-audio ti ti-trash ti-sm cursor-pointer me-2 text-danger" id="reRecord" style="display:none"></i>
+
+                    <div class="btn-group" role="group" aria-label="First group" id="recordingScreen" style="display:none">
+                      <button type="button" class="btn btn-outline-secondary waves-effect" id="pause" disabled style="padding: 7px 14px;">
+                        <i class="ti ti-player-pause"></i>
+                      </button>
+                      <button type="button" class="btn btn-outline-secondary waves-effect" id="resume" disabled style="padding: 7px 14px; display:none;">
+                        <i class="ti ti-player-play-filled"></i>
+                      </button>
+                      <button class="btn btn-primary waves-effect waves-light" id="loadingStatus" type="button" disabled="" style="width:207px">
+                        <span class="spinner-grow me-1" role="status" aria-hidden="true"></span> Recording...
+                      </button>
+                      <button type="button" class="btn btn-outline-secondary waves-effect" id="stop" disabled style="padding: 7px 14px;">
+                        <i class="ti ti-player-stop-filled"></i>
+                      </button>
+                    </div>
+
                     <div class="dropdown me-2">
                         <button class="btn" type="button" id="optionsMenu" data-bs-toggle="dropdown" aria-expanded="false">
                             <i class="ti ti-dots"></i>
