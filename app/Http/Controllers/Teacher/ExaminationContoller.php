@@ -124,7 +124,7 @@ class ExaminationContoller extends Controller
       when t_s_status._status='n' THEN 'n'
       when t_s_status._status='c' THEN 'c'
       ELSE 'p' END AS is_active,
-      SUM(ec.total_marks) AS marks,
+      ROUND(SUM(ec.total_marks)) AS marks,
       SUM(ec.duration) AS duration
       FROM
           `adm_tran_examination`
@@ -414,7 +414,8 @@ class ExaminationContoller extends Controller
               adm_tran_examination.examination_id,
               `adm_tran_examination`.`name`,
               adm_tran_examination.start_time AS SCHEDULE,
-              ec.total_marks AS marks,
+              -- ec.total_marks AS marks,
+              SUM(ec.total_marks) AS marks,
               SUM(ec.duration) AS duration
           FROM
               `adm_tran_examination`
