@@ -164,7 +164,7 @@ class ReportsContoller extends Controller
         ");
 
 
-        //dd($this->data['running_exam_list']);
+        // dd($this->data['running_exam_list']);
 
 
 
@@ -1834,6 +1834,17 @@ ON
         $costom_condition .= " AND u.full_name LIKE '%" . $request->input('name') . "%'";
     }
 
+    if ($request->input('status')) {
+        $costom_condition .= " AND (
+            CASE
+                WHEN NOW() BETWEEN e.start_time AND e.end_at THEN 
+                    IF(es.start_time, IF(es.end_at, 'c', 'on_going'), 'na')
+                WHEN e.end_at < NOW() THEN
+                    IF(es.start_time, IF(es.end_at, 'c', 'In_com'), 'a')
+                ELSE 'N_start'
+            END
+        ) = '" . $request->input('status') . "'";
+    }
 
     $this->data['running_exam_list'] = DB::Select("
 
@@ -2246,10 +2257,11 @@ ON
 
 
 
-    $this->data['running_exam_list'] = DB::Select("SELECT c.id,se.section_id ,r.routine_id, r.date ,r.start_time,r.end_time ,r.routine_type ,r.location ,c.title ,u.fname ,u.mname ,u.lname ,se.name as section 
+    $this->data['running_exam_list'] = DB::Select("SELECT c.id,se.section_id ,r.routine_id, r.date ,r.start_time,r.end_time ,r.routine_type ,v.name as locations,c.title ,u.fname ,u.mname ,u.lname ,se.name as section 
         FROM `adm_tran_routine` as r 
         JOIN courses as c on c.id = r.course_id 
         JOIN users as u on u.id = r.user_id 
+        JOIN adm_tran_venue as v on v.venue_id = r.location
 
 
         LEFT JOIN `adm_tran_routine_header` AS trh

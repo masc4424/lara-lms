@@ -48,7 +48,8 @@
       </li>
     @endif
 
-    @if(permissionCheck(['exam_management','All Permission']))
+    {{-- @if(permissionCheck(['exam_management','All Permission'])) --}}
+    @if(permissionCheck(['question.index','exam_management','All Permission']))
       <li class="menu-item {{ Nav::isRoute('teacher.examination.index') }} {{ Nav::isRoute('teacher.examination.student_summary') }} {{ Nav::isRoute('teacher.assessment') }}">
         <a href="{{route('teacher.examination.index')}}" class="menu-link">
           <i class="menu-icon tf-icons ti ti-clipboard-check" aria-hidden="true"></i>

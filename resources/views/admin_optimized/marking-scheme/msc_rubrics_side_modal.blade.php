@@ -1,18 +1,20 @@
 <div class="offcanvas-header">
-  <h4 id="offcanvasEndLabel" class="offcanvas-title">
-    <i class="tf-icons ti ti-settings mt-2 ms-1"></i>
-    @if(isset($singleMscDetails) && !empty($singleMscDetails->exam_type_mame))
-      {{$singleMscDetails->exam_type_mame}}
-    @elseif(isset($singleMscDetails->nevigate_type) && $singleMscDetails->nevigate_type == "c")
-      {{$singleMscDetails->custom_name}}
-    @else
-      {{$singleMscDetails->nevigate_type}}
-    @endif
-  </h4>
+  <div>
+    <h4 id="offcanvasEndLabel" class="offcanvas-title">
+      <i class="tf-icons ti ti-settings mt-2"></i>
+      @if(isset($singleMscDetails) && !empty($singleMscDetails->exam_type_mame))
+        {{$singleMscDetails->exam_type_mame}}
+      @elseif(isset($singleMscDetails->nevigate_type) && $singleMscDetails->nevigate_type == "c")
+        {{$singleMscDetails->custom_name}}
+      @else
+        {{$singleMscDetails->nevigate_type}}
+      @endif
+    </h4>
+  </div>
   <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
 </div>
 
-<div class="offcanvas-body mx-0 flex-grow-0">
+<div class="offcanvas-body mx-0 flex-grow-0 mt-xl-n4">
   <p class="fs-tiny">RUBRIC DESCRIPTION</p> 
   @if($rubrics->isEmpty())
     <div></div>
@@ -27,7 +29,7 @@
                             aria-expanded="false" 
                             aria-controls="accordion{{ $rubric->rubric_id }}">
                         {{ $rubric->name }}
-                        <span class="my-1 small ti ti-point-filled"></span>
+                        &bull;
                         {{ $rubric->points }} Points
                     </button>
                 </h2>
