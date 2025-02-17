@@ -64,7 +64,7 @@ class ExaminationMarkingController extends Controller
         ->where('aes.assign_exam_student_id', '=', $assignExamStudentId);
       }, 't1')
       ->join('adm_mst_examination_configuration_details AS ecd', 'ecd.examination_configuration_id', '=', 't1.exam_configuration_id')
-      ->join('courses AS c', 'c.id', '=', 'ecd.course_id')
+      ->leftjoin('courses AS c', 'c.id', '=', 'ecd.course_id')
       ->select(
         't1.*',
         DB::raw('SUM(ecd.max_attempt_question) AS total_question'),
