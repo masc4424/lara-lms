@@ -440,7 +440,12 @@ class ExaminationModel extends Model
 		$coun = 0;
 		$assign_exam_student_details = AssignExamStudentModel::join('adm_tran_student_examination as se','se.assign_exam_student_id','adm_tran_assign_exam_student.assign_exam_student_id')->where('adm_tran_assign_exam_student.assign_exam_student_id',$assign_exam_student_id)->get();
 
-        if(isset($assign_exam_student_details))
+
+		$is_call_first_time = AssignExamStudentModel::join('adm_tran_student_examination as se','se.assign_exam_student_id','adm_tran_assign_exam_student.assign_exam_student_id')->where('adm_tran_assign_exam_student.assign_exam_student_id',$assign_exam_student_id)
+		->join('adm_tran_student_examination_ai_respone as ai_re','ai_re.student_examination_id','se.student_examination_id')
+		->count();
+
+        if(isset($assign_exam_student_details) && $is_call_first_time == 0)
         {
             
 

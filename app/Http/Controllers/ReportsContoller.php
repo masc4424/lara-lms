@@ -1616,6 +1616,17 @@ ON
         $costom_condition .= " AND u.full_name LIKE '%" . $request->input('name') . "%'";
     }
 
+    if ($request->input('status')) {
+        $costom_condition .= " AND (
+            CASE
+                WHEN NOW() BETWEEN e.start_time AND e.end_at THEN 
+                    IF(es.start_time, IF(es.end_at, 'c', 'on_going'), 'na')
+                WHEN e.end_at < NOW() THEN
+                    IF(es.start_time, IF(es.end_at, 'c', 'In_com'), 'a')
+                ELSE 'N_start'
+            END
+        ) = '" . $request->input('status') . "'";
+    }
 
     $this->data['running_exam_list'] = DB::Select("
 
