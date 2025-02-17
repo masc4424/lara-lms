@@ -194,6 +194,10 @@ class ExamScheduleController extends Controller
 
           $createExamSheduleDetails = DB::select('call createExamSheduleDetails('.$ExamScheduleId.')');
 
+          $createExamSheduleDetails = DB::select('call sheduleStudentIntrigration('.$ExamScheduleId.')');
+
+          $createExamSheduleDetails = DB::select('call AutoApplicationScheduleExam('.$ExamScheduleId.')');
+
           $examScheduleDetails = DB::table('adm_tran_examination_schedule_details')
           ->where('examination_schedule_id', $ExamScheduleId)
           ->pluck('examination_schedule_details_id');
