@@ -38,6 +38,7 @@ use App\Country;
 
 use App\VenueModel;
 
+
 class VenuePrintAttendanceSheetController extends Controller
 {
   public function index(Request $request)
@@ -177,7 +178,7 @@ class VenuePrintAttendanceSheetController extends Controller
   {
 
 
-    $sql = 'SELECT adm_tran_exam_schedule_foil.exam_schedule_foil_id,v.name as venue_name,c.title as course_name,adm_tran_exam_schedule_foil.foil_no,es.schedule_title,sac.admit_card_no,ess.registration_no,ess.full_name 
+    $sql = 'SELECT adm_tran_exam_schedule_foil.exam_schedule_foil_id,v.name as venue_name,c.title as course_name,adm_tran_exam_schedule_foil.foil_no,es.schedule_title,sac.admit_card_no,ess.registration_no,ess.full_name, slot.date as date
       FROM
       `adm_tran_exam_schedule_foil`
       JOIN `adm_tran_examination_schedule_details` AS `esd`
@@ -198,6 +199,9 @@ class VenuePrintAttendanceSheetController extends Controller
       sac.registration_no = ess.registration_no 
         
     LEFT JOIN adm_tran_assign_exam_student as aes on aes.foil_registration_question_papper_id = frqp.foil_registration_question_papper_id and aes.attendence_status ="p"
+    LEFT JOIN adm_tran_examination_schedule_slot as slot 
+    ON
+    `esd`.`examination_schedule_details_id` = `slot`.`examination_schedule_details_id`
 
     join courses as c on c.id = esd.courses_id 
     join adm_tran_venue as v on v.venue_id = adm_tran_exam_schedule_foil.venue_id 

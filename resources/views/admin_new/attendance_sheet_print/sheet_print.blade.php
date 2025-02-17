@@ -33,7 +33,7 @@ $client_info = App\ClientModel::getPerInfo();
                 <div class="user-profile-info text-center">
 
                   <div class="flex-shrink-0 mb-2 mx-sm-0 mx-auto ">
-                    <img src="@if($client_info->full_logo) {{ url('lms_media/client_logo/'.$client_info->full_logo) }} @else {{ url('images/logo/'.$gsetting->full_logo) }} @endif" class="w-px-150" alt="Bulb in hand" data-app-light-img="@if($client_info->full_logo) {{ url('lms_media/client_logo/'.$client_info->full_logo) }} @else {{ url('images/logo/'.$gsetting->full_logo) }} @endif" data-app-dark-img="@if($client_info->full_logo) {{ url('lms_media/client_logo/'.$client_info->full_logo) }} @else {{ url('images/logo/'.$gsetting->full_logo) }} @endif" style="border-radius: 38%;">
+                    <img src="@if($client_info->full_logo) {{ url('lms_media/client_logo/'.$client_info->full_logo) }} @else {{ url('images/logo/'.$gsetting->full_logo) }} @endif" class="w-px-150" alt="Bulb in hand" data-app-light-img="@if($client_info->full_logo) {{ url('lms_media/client_logo/'.$client_info->full_logo) }} @else {{ url('images/logo/'.$gsetting->full_logo) }} @endif" data-app-dark-img="@if($client_info->full_logo) {{ url('lms_media/client_logo/'.$client_info->full_logo) }} @else {{ url('images/logo/'.$gsetting->full_logo) }} @endif" >
                   </div>
 
                   <!-- @if($client_info->details) {!! $client_info->details !!} @endif -->
@@ -51,10 +51,10 @@ $client_info = App\ClientModel::getPerInfo();
       
       <div class="row mt-3">
         <div class="col-md-6">
-          Foil No : 1    
+          Foil No : {{ $schedule_array ? $schedule_array[0]->foil_no : "No Student" }} 
         </div>
         <div class="col-md-6 text-end">
-          Date: 11-1-2024          
+          Date:  {{ $schedule_array ? $schedule_array[0]->date : "No Student" }}           
         </div>
       </div>
       <div class="row">
