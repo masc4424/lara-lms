@@ -606,20 +606,20 @@ class ExamRoutineController extends Controller
 
   
   public function manual_create(Request $request)
-{
-  $this->data['schedules'] = ExamScheduleDetailsModel::join(
-      'adm_tran_examination_schedule as es', 
-      'es.examination_schedule_id', '=', 'adm_tran_examination_schedule_details.examination_schedule_id'
-    )
-    ->where('adm_tran_examination_schedule_details.client_id', Auth::user()->client_id)
+  {
+  $this->data['schedules'] = ExamScheduleModel::
+    where('adm_tran_examination_schedule.client_id', Auth::user()->client_id)
     ->select(
-        'adm_tran_examination_schedule_details.*',
-        'es.schedule_title as schedule_title' 
+        'adm_tran_examination_schedule.examination_schedule_id',
+        'adm_tran_examination_schedule.schedule_title as schedule_title' 
     )
     ->get();
     if ($request->isMethod('post')) {
+
+      dd($request->input());
         $validator = Validator::make($request->all(), [
             'examination_schedule_details_id' => 'required',
+            
         ]);
 
         if ($validator->fails()) {
