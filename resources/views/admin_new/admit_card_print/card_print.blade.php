@@ -61,7 +61,7 @@
       </div>
       <div class="col-md-4 col-xs-4 col-sm-4">
         <div class="flex-shrink-0 mt-n2 mx-sm-0 mx-auto ms-sm-4">
-          <img src="{{ $schedule->student_img }}" class="d-block h-auto ms-0 ms-sm-4 rounded user-profile-img" alt="Bulb in hand" data-app-light-img="{{ $schedule->student_img }}" data-app-dark-img="{{ $schedule->student_img }}" style="width:150px;">
+        <img src="{{ url('/images/logo/',$schedule->student_img) }}" class="d-block h-auto ms-0 ms-sm-4 rounded user-profile-img" alt="Bulb in hand" style="width:150px;">
         </div></div>
 
     </div>
