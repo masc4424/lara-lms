@@ -163,8 +163,11 @@ class ExamScheduleController extends Controller
             }
           }
 
+
           if ($request->has('program_ids')) {
             foreach ($request->program_ids as $program_id) {
+              if($program_id > 0)
+              {
               ExamScheduleProgramModel::create([
                     'examination_schedule_id' => $ExamScheduleId,
                     'program_id' => $program_id,  
@@ -172,6 +175,7 @@ class ExamScheduleController extends Controller
                     'is_active' => 'y',
                     'created_by' => Auth::user()->id
                 ]);
+              }
             }
           }
 
