@@ -46,14 +46,16 @@
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
       <h5 class="card-header">{{ __('adminstaticword.student') }} {{ __('adminstaticword.Registration') }}</h5>
-      @if(permissionCheck(['student_registration']))
       <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-2">
+        @if(permissionCheck(['student_registration']))
         <button href="javascript:void(0);" class="btn btn-label-primary waves-effect waves-light bulk-regBtn" data-action="{{route('course.choose_term')}}" data-title="{{ __('adminstaticword.student') }} {{ __('adminstaticword.Registration') }}" disabled>
           {{__('adminstaticword.Registration')}}
         </button>
+        @endif
+        @if(permissionCheck(['under_development']))
         <button type="button" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('bulkimport.blukImportForm','student_register')}}" data-title="Bulk Import - Student Registration">Bulk Register</button>
+        @endif
       </div>
-      @endif
     </div>
   </div>
 </div>

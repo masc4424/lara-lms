@@ -165,84 +165,78 @@ class DepartmentController extends Controller
   // Modified By Amit on 06-08-2024
   public function AssignNewCourse(Request $request, $program_id = null)
   {
-    try{
-        $this->data['course_name'] = '';
-        $this->data['code'] = '';
+    if ($request->ajax()) {
+      try {
+        //Account Structure
         $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
-   
-        
-        $query = DB::table('adm_mst_courses as mc')
-        ->leftJoin('adm_mst_university_program_course as upc', function($join) use ($program_id) {
-            $join->on('upc.mst_courses_id', '=', 'mc.mst_courses_id')
-                ->where('upc.university_program_id', '=', $program_id);
-        })
-   
-        ->whereNull('upc.mst_courses_id')
-        ->where('mc.client_id', '=', Auth::user()->client_id)
-        ->where('mc.is_deleted', '!=', 'y')
-        ->when(isset($parentChildAccount) && !empty($parentChildAccount), function($query) use ($parentChildAccount) {
-            $query->whereIn('mc.academic_struct_id', $parentChildAccount);
-        });
 
-        if($request->course_name){
-          $query = $query->where('mc.course_name', 'like', '%'.$request->course_name.'%');
-          $this->data['course_name'] = $request->course_name;        
-        }
-
-        if($request->code){
-          $query = $query->where('mc.course_code', 'like', '%'.$request->code.'%');
-          $this->data['code'] = $request->code;
-        }
-
-        $query = $query->groupBy('mc.mst_courses_id')
-        ->select('mc.*', 'mc.mst_courses_id', 'mc.course_name as course_name', 'mc.course_code')
-        ->get();
-
+        //Get Semester Nature ID
         $semesterNatureId = DB::table('adm_mst_program as p')
-            ->join('adm_mst_university_program as up', 'p.program_id', '=', 'up.duration')
-            ->join('adm_mst_semester_type as st', 'p.semester_type_id', '=', 'st.semester_type_id')
-            ->where('up.university_program_id', $program_id)
-            ->where('p.client_id', Auth::user()->client_id)
-            ->where('p.is_active', 'y')
-            ->value('st.semester_nature_id');
+                              ->join('adm_mst_university_program as up', 'p.program_id', '=', 'up.duration')
+                              ->join('adm_mst_semester_type as st', 'p.semester_type_id', '=', 'st.semester_type_id')
+                              ->where('up.university_program_id', $program_id)
+                              ->where('p.client_id', Auth::user()->client_id)
+                              ->where('p.is_active', 'y')
+                              ->value('st.semester_nature_id');
 
-            
+        //Get Semester Type IDs
+        $semesterTypeIds =  DB::table('adm_mst_semester_type')->where('semester_nature_id', $semesterNatureId)->pluck('semester_type_id')->toArray();
 
-            $semesterTypeIds = DB::table('adm_mst_semester_type')
-            ->where('semester_nature_id', $semesterNatureId)
-            ->pluck('semester_type_id')
-            ->toArray();
-
-     
-        $this->data['course_list'] = $query;
-        $this->data['program_id'] = $program_id;
-        
-      
+        //Get Semester Lists
         $programList = DB::table('adm_mst_program')
               ->whereIn('semester_type_id', $semesterTypeIds)
               ->where('client_id', Auth::user()->client_id)
               ->where('is_active', 'y')
               ->get();
-              $opt  = "<option value=''>Select Semester</option>";
-              foreach($programList as $key=>$value)
-              {
-                $opt .= "<option value=".$value->program_id.">".$value->name."</option>";
-              }
-              $this->data['opt']=$opt;
 
-
-
-
-
-        return view(theme_admin.'.department.assign_new_course', $this->data);
+        $assign_new_course  = DB::table('adm_mst_courses as mc')
+                                ->leftJoin('adm_mst_university_program_course as upc', function($join) use ($program_id) {
+                                  $join->on('upc.mst_courses_id', '=', 'mc.mst_courses_id')
+                                      ->where('upc.university_program_id', '=', $program_id);
+                                })
+                                ->whereNull('upc.mst_courses_id')
+                                ->where('mc.client_id', '=', Auth::user()->client_id)
+                                ->where('mc.is_deleted', '!=', 'y')
+                                ->when(isset($parentChildAccount) && !empty($parentChildAccount), function($query) use ($parentChildAccount) {
+                                  $query->whereIn('mc.academic_struct_id', $parentChildAccount);
+                                })
+                                // Apply condition if 'Course Name' filter is provided
+                                ->when($request->course_name, function($q) use ($request) {
+                                  $q->where('mc.course_name','like','%'.$request->course_name.'%');
+                                })
+                                // Apply condition if 'Course Code' filter is provided
+                                ->when($request->code, function($q) use ($request) {
+                                  $q->where('mc.course_code','like','%'.$request->code.'%');
+                                })
+                                ->groupBy('mc.mst_courses_id')
+                                ->select('mc.mst_courses_id', 'mc.course_name as course_name', 'mc.course_code');
+        return DataTables::of($assign_new_course)
+          ->addIndexColumn()
+          ->addColumn('course_name', function($row) {
+            return $row->course_name.' -<strong>('.$row->course_code.')</strong>';
+          })
+          ->addColumn('semester', function($row) use ($programList) {
+            $html = '<select id="program_id_'.$row->mst_courses_id.'" name="program_id['.$row->mst_courses_id.'][]" class="form-select select2"  data-coursetitle="'.$row->course_name.'" data-allow-clear="true" data-placeholder="'.__('adminstaticword.Select').' '.__('adminstaticword.Semester').'" multiple>';
+            $html .= "<option value=''>Select Semester</option>";
+            foreach($programList as $key=>$value)
+            {
+              $html .= "<option value=".$value->program_id.">".$value->name."</option>";
+            }
+            $html .= "</select>";
+            return $html;
+          })
+          ->rawColumns(['course_name','semester'])
+          ->make(true);
       }
       catch(Exception $e)
       {
         return null;
       }
-
-      
-
+    }
+    else {
+      $this->data['program_id'] = $program_id;
+      return view(theme_admin.'.department.assign_new_course', $this->data);
+    }
   }
 
  

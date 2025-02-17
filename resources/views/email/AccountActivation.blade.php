@@ -126,6 +126,14 @@
                         </div>
                       </td>
                     </tr>
+                    <tr>
+                      <td class="pad" style="padding-bottom:10px;padding-left:10px;padding-right:10px;">
+                        <div style="color:#FFFFFF;font-family:Arial, 'Helvetica Neue', Helvetica, sans-serif;font-size:14px;line-height:150%;text-align:left;mso-line-height-alt:21px;">
+                          <p style="margin: 0; word-break: break-word;">If the {{ __('email.generate_password_btn') }} button does not work, please copy and paste the following link into a new tab of your browser:</p>
+                          <p style="margin: 0; word-break: break-word;"><a href="{{$user['resetUrl']}}" style="color:#FFFFFF;">{{$user['resetUrl']}}</a></p>
+                        </div>
+                      </td>
+                    </tr>
                   </table>
                 </td>
               </tr>

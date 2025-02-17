@@ -749,7 +749,225 @@ ON
         return view(view_admin.'.reports.course_teachers', $this->data);
     }
 
+    public function course_engagement_content(Request $request)
+    {
+      $this->data['term_id'] = isset($request->term_id) ? $request->term_id : NULL;
+      $this->data['department_id'] = isset($request->department_id) ? $request->department_id : NULL;
+      $this->data['program_id'] = isset($request->program_id) ? $request->program_id : NULL;
+      $this->data['semester_id'] = isset($request->semester_id) ? $request->semester_id : NULL;
+      $this->data['qparam'] = '';
+      $this->data['qparam_name'] = [];
+      $this->data['report_data'] = [];
+      if((isset($request->term_id) && $request->term_id) && (isset($request->department_id) && $request->department_id)) {
+        $this->data['qparam'] = '?term_id='.$request->term_id.'&department_id='.$request->department_id;
+        $this->data['qparam_name'][0] = Terms::whereTermId($request->term_id)->first('term_name')->term_name;
+        $this->data['qparam_name'][1] = AcademicStructModel::whereAcademicStructId($request->department_id)->first('name')->name;
+        $this->data['qparam_name'][2] = 'All Programs';
+        $this->data['qparam_name'][3] = 'All Semesters';
+        if(isset($request->program_id) && $request->program_id) {
+          $this->data['qparam'] .= '&program_id='.$request->program_id;
+          $this->data['qparam_name'][2] = UniversityProgramModel::whereUniversityProgramId($request->program_id)->first('name')->name;
+        }
+        if(isset($request->semester_id) && $request->semester_id) {
+          $this->data['qparam'] .= '&semester_id='.$request->semester_id;
+          $this->data['qparam_name'][3] = ProgramModel::whereProgramId($request->semester_id)->first('name')->name;
+        }
+        $report_query = "SELECT t1.term_id,t1.id,t1.title
+                          ,sum(if(t1.contain_type='e',1,0)) as total_exam
+                          ,sum(if(t1.contain_type='q',1,0)) as total_quiz
+                          ,sum(if(t1.contain_type='a',1,0)) as total_assessment
+                          ,sum(if(t1.contain_type='p',1,0)) as total_poll
+                          ,sum(if(t1.contain_type='c',1,0)) as total_content
+                      FROM(
+                        SELECT
+                          t.term_id,c.id,c.title,cscs.course_structure_content_session_id,
+                          case 
+                          WHEN mt.code ='exam' THEN 'e'
+                          WHEN mt.code ='quiz' THEN 'q'
+                          WHEN mt.code ='assignment' then 'a'
+                          WHEN mt.code ='poll' then 'p'
+                          ELSE 'c'
+                          end as contain_type
+                        FROM
+                          adm_trn_term AS t
+                          JOIN  courses as c on c.term_id = t.term_id AND c.term_id = ".$request->term_id."
+                          JOIN adm_mst_courses as mc on mc.mst_courses_id = c.mst_courses_id
+                          JOIN adm_mst_university_program_course as upc on upc.mst_courses_id = mc.mst_courses_id and upc.is_active = 'y'
+                          JOIN adm_mst_university_program_course_semester as upcs on upcs.university_program_course_id = upc.university_program_course_id and upcs.is_active ='y'
+                          JOIN adm_mst_university_program as up on up.university_program_id = upc.university_program_id and up.is_active ='y'
+                          JOIN adm_tran_academic_struct as ac on ac.academic_struct_id = up.academic_struct_id and ac.is_active ='y' AND up.academic_struct_id = ".$request->department_id."
+                          JOIN adm_tran_course_structure as cs on cs.course_id = c.id
+                          JOIN adm_tran_course_structure_content_session as cscs on cscs.course_structure_id = cs.course_structure_id AND cscs.is_active='y'
+                          JOIN adm_tran_course_content as cc on cc.course_content_id = cscs.course_content_id
+                          JOIN adm_mst_media_type as mt on mt.media_type_id = cc.media_type_id";
+                          if($request->program_id) {
+                            $report_query .=  " WHERE up.university_program_id = ".$request->program_id;
+                            if($request->semester_id) {
+                              $report_query .=  " AND c.program_id = ".$request->semester_id;
+                            }
+                          }
+          $report_query .= " GROUP BY cscs.course_structure_content_session_id
+                          ) as t1
+                        GROUP BY t1.id";
+        $this->data['report_data'] = DB::select($report_query);
+      }
+      $this->data['terms'] = Terms::getClientTerms(Auth::User()->user_type);
+      $childAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);        
+      $department = AcademicStructModel::where(['academic_type_id' => 2, 'client_id' => Auth::user()->client_id, 'is_active' => 'y']);
+      if(!empty($childAccount))
+      {
+        $department = $department->whereIn('academic_struct_id',$childAccount);
+      }    
+      $this->data['departments'] = $department->select(['name', 'code','academic_struct_id'])->get();
+      return view(view_admin.'.reports.course_engagement_content', $this->data);
+    }
 
+    public function course_engagement_student_activity(Request $request)
+    {
+      $this->data['term_id'] = isset($request->term_id) ? $request->term_id : NULL;
+      $this->data['department_id'] = isset($request->department_id) ? $request->department_id : NULL;
+      $this->data['program_id'] = isset($request->program_id) ? $request->program_id : NULL;
+      $this->data['semester_id'] = isset($request->semester_id) ? $request->semester_id : NULL;
+      $this->data['duration'] = isset($request->duration) ? $request->duration : 'last_30_days';
+      $this->data['qparam'] = '';
+      $this->data['qparam_name'] = [];
+      $this->data['report_data'] = [];
+      if((isset($request->term_id) && $request->term_id) && (isset($request->department_id) && $request->department_id)) {
+        $this->data['qparam'] = '?term_id='.$request->term_id.'&department_id='.$request->department_id;
+        $this->data['qparam_name'][0] = Terms::whereTermId($request->term_id)->first('term_name')->term_name;
+        $this->data['qparam_name'][1] = AcademicStructModel::whereAcademicStructId($request->department_id)->first('name')->name;
+        $this->data['qparam_name'][2] = 'All Programs';
+        $this->data['qparam_name'][3] = 'All Semesters';
+        if(isset($request->program_id) && $request->program_id) {
+          $this->data['qparam'] .= '&program_id='.$request->program_id;
+          $this->data['qparam_name'][2] = UniversityProgramModel::whereUniversityProgramId($request->program_id)->first('name')->name;
+        }
+        if(isset($request->semester_id) && $request->semester_id) {
+          $this->data['qparam'] .= '&semester_id='.$request->semester_id;
+          $this->data['qparam_name'][3] = ProgramModel::whereProgramId($request->semester_id)->first('name')->name;
+        }
+        $this->data['qparam'] .= '&duration='.$this->data['duration'];
+        $interval = 30;
+        if($request->duration == 'last_15_days') {
+          $interval = 15;
+        } else if($request->duration == 'last_7_days') {
+          $interval = 7;
+        }
+        $report_query = "SELECT t1.term_id,t1.id,t1.title,t1.number_student,count(DISTINCT csf.student_id) AS num_read_student
+                          FROM
+                            (
+                              SELECT t.term_id,c.id,c.title,count(cst.course_student_id) as number_student 
+                              FROM
+                              adm_trn_term AS t
+                              JOIN  courses as c on c.term_id = t.term_id AND c.term_id = ".$request->term_id."
+                              JOIN adm_mst_courses as mc on mc.mst_courses_id = c.mst_courses_id
+                              JOIN adm_mst_university_program_course as upc on upc.mst_courses_id = mc.mst_courses_id and upc.is_active = 'y'
+                              JOIN adm_mst_university_program_course_semester as upcs on upcs.university_program_course_id = upc.university_program_course_id and upcs.is_active ='y'
+                              JOIN adm_mst_university_program as up on up.university_program_id = upc.university_program_id and up.is_active ='y'
+                              JOIN adm_tran_academic_struct as ac on ac.academic_struct_id = up.academic_struct_id and ac.is_active ='y' AND up.academic_struct_id = ".$request->department_id."
+                              LEFT JOIN adm_tran_course_student as cst on cst.course_id = c.id and cst.is_active = 'y'";
+                              if($request->program_id) {
+                                $report_query .=  " WHERE up.university_program_id = ".$request->program_id;
+                                if($request->semester_id) {
+                                  $report_query .=  " AND c.program_id = ".$request->semester_id;
+                                }
+                              }
+          $report_query .= " GROUP BY c.id
+                            ) as t1 
+                          LEFT JOIN adm_tran_course_student_performance as csf on csf.course_id = t1.id AND csf.is_active ='y' AND csf.created_at >= NOW() - INTERVAL ".$interval." DAY
+                          GROUP by t1.id";
+        $this->data['report_data'] = DB::select($report_query);
+      }
+      $this->data['terms'] = Terms::getClientTerms(Auth::User()->user_type);
+      $childAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);        
+      $department = AcademicStructModel::where(['academic_type_id' => 2, 'client_id' => Auth::user()->client_id, 'is_active' => 'y']);
+      if(!empty($childAccount))
+      {
+        $department = $department->whereIn('academic_struct_id',$childAccount);
+      }    
+      $this->data['departments'] = $department->select(['name', 'code','academic_struct_id'])->get();
+      return view(view_admin.'.reports.course_engagement_student_activity', $this->data);
+    }
+
+    public function course_engagement_students(Request $request, $course_id)
+    {
+      $this->data['term_id'] = isset($request->term_id) ? $request->term_id : NULL;
+      $this->data['department_id'] = isset($request->department_id) ? $request->department_id : NULL;
+      $this->data['program_id'] = isset($request->program_id) ? $request->program_id : NULL;
+      $this->data['semester_id'] = isset($request->semester_id) ? $request->semester_id : NULL;
+      $this->data['duration'] = isset($request->duration) ? $request->duration : 'last_30_days';
+      $this->data['qparam'] = '';
+      $this->data['qparam_name'] = [];
+      $this->data['report_data'] = [];
+      if((isset($request->term_id) && $request->term_id) && (isset($request->department_id) && $request->department_id)) {
+        $this->data['qparam'] = '?term_id='.$request->term_id.'&department_id='.$request->department_id;
+        $this->data['qparam_name'][0] = Terms::whereTermId($request->term_id)->first('term_name')->term_name;
+        $this->data['qparam_name'][1] = AcademicStructModel::whereAcademicStructId($request->department_id)->first('name')->name;
+        $this->data['qparam_name'][2] = 'All Programs';
+        $this->data['qparam_name'][3] = 'All Semesters';
+        if(isset($request->program_id) && $request->program_id) {
+          $this->data['qparam'] .= '&program_id='.$request->program_id;
+          $this->data['qparam_name'][2] = UniversityProgramModel::whereUniversityProgramId($request->program_id)->first('name')->name;
+        }
+        if(isset($request->semester_id) && $request->semester_id) {
+          $this->data['qparam'] .= '&semester_id='.$request->semester_id;
+          $this->data['qparam_name'][3] = ProgramModel::whereProgramId($request->semester_id)->first('name')->name;
+        }
+        $this->data['qparam'] .= '&duration='.$this->data['duration'];
+        $interval = 30;
+        if($request->duration == 'last_15_days') {
+          $interval = 15;
+        } else if($request->duration == 'last_7_days') {
+          $interval = 7;
+        }
+        $report_query = "SELECT t2.*,csf2.student_id,CONCAT(u.fname, ' ', IFNULL(u.mname, ''), ' ', u.lname) AS student_name,CONCAT(SUBSTRING(u.fname, 1, 1),SUBSTRING(u.lname, 1, 1)) AS student_short_name,u.user_img AS student_image,u.identification_number,u.email
+                          FROM
+                          (
+                            SELECT t1.term_id,t1.id,t1.title,t1.number_student,count(DISTINCT csf.student_id) AS num_read_student
+                              FROM
+                              (
+                                SELECT t.term_id,c.id,c.title,count(cst.course_student_id) as number_student 
+                                  FROM
+                                  adm_trn_term AS t
+                                  JOIN  courses as c on c.term_id = t.term_id AND c.term_id = ".$request->term_id."
+                                  JOIN adm_mst_courses as mc on mc.mst_courses_id = c.mst_courses_id
+                                  JOIN adm_mst_university_program_course as upc on upc.mst_courses_id = mc.mst_courses_id and upc.is_active = 'y'
+                                  JOIN adm_mst_university_program_course_semester as upcs on upcs.university_program_course_id = upc.university_program_course_id and upcs.is_active ='y'
+                                  JOIN adm_mst_university_program as up on up.university_program_id = upc.university_program_id and up.is_active ='y'
+                                  JOIN adm_tran_academic_struct as ac on ac.academic_struct_id = up.academic_struct_id and ac.is_active ='y' AND up.academic_struct_id = ".$request->department_id."
+                                  LEFT JOIN adm_tran_course_student as cst on cst.course_id = c.id and cst.is_active = 'y'
+                                  WHERE c.id = ".$course_id;
+                                  if($request->program_id) {
+                                    $report_query .=  " AND up.university_program_id = ".$request->program_id;
+                                    if($request->semester_id) {
+                                      $report_query .=  " AND c.program_id = ".$request->semester_id;
+                                    }
+                                  }
+          $report_query .=  " GROUP BY c.id
+                              ) as t1 
+                            LEFT JOIN adm_tran_course_student_performance as csf on csf.course_id = t1.id AND csf.is_active ='y' AND csf.created_at >= NOW() - INTERVAL ".$interval." DAY
+                            GROUP BY t1.id
+                          ) as t2
+                          LEFT JOIN adm_tran_course_student_performance as csf2 on csf2.course_id = t2.id AND csf2.is_active ='y' AND csf2.created_at >= NOW() - INTERVAL ".$interval." DAY
+                          LEFT JOIN users u ON u.id = csf2.student_id and u.user_type = 's'
+                          GROUP BY csf2.student_id";
+      }
+      $this->data['report_data'] = DB::select($report_query);
+      $this->data['student_summary'] = '0/0';
+      if(isset($this->data['report_data'][0]->number_student) && $this->data['report_data'][0]->num_read_student) {
+        $this->data['student_summary'] = $this->data['report_data'][0]->num_read_student.'/'.$this->data['report_data'][0]->number_student;
+      }
+      //dd($this->data['report_data'][0]->number_student);
+      $this->data['terms'] = Terms::getClientTerms(Auth::User()->user_type);
+      $childAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);        
+      $department = AcademicStructModel::where(['academic_type_id' => 2, 'client_id' => Auth::user()->client_id, 'is_active' => 'y']);
+      if(!empty($childAccount))
+      {
+        $department = $department->whereIn('academic_struct_id',$childAccount);
+      }    
+      $this->data['departments'] = $department->select(['name', 'code','academic_struct_id'])->get();
+      return view(view_admin.'.reports.course_engagement_students', $this->data);
+    }
 
 
   public function running_exam(Request $request)
