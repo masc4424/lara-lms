@@ -544,6 +544,11 @@ use App\Course;
 
         Route::any('/course-schemes/{cid}/{msh_id}','AjaxController@getCourseSchemes')->name('ajax.getCourseSchemes');
 
+
+
+
+        Route::any('/checkGrammar/{assign_exam_student_id}','AjaxController@checkGrammar')->name('ajax.checkGrammar');
+
     
 
 
