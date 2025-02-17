@@ -313,3 +313,17 @@ $('.submit-evaluation').on('click', function() {
     }
   });
 });
+
+
+$(document).on('click','.btn_proofread', function(e){
+  $('.proofread_data').removeClass('d-none');
+  $('.initail_data').addClass('d-none');
+});
+
+$(document).on('click','.toggle_btn', function(e){
+  var display_card = $(this).data('display');
+  var hide_card = $(this).data('hide');
+  $('#'+display_card).removeClass('d-none');
+  $('#'+hide_card).addClass('d-none');
+
+});

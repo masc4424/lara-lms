@@ -209,14 +209,155 @@
         </div>
         @endif
         <div class="tab-pane fade @if(!$pdf_file && !$ppt_file && !$docx_file && !$xlsx_file && !$img_file) active show else py-5 @endif" id="navs-pills-justified-text" role="tabpanel">
-          <div class="subjective-response p-4">
+          
+          {{-- <div class="subjective-response p-4">
             @foreach($questions as $key=>$value)
             <div class="scroll-sec">
               <h5>Answer of Question {!! $value->label_text !!} :</h5>
               <p>{!! $value->desc_ans1 !!}</p>
             </div>
             @endforeach                      
+          </div> --}}
+
+          <!-- New Design -->
+
+
+         {{-- <div class="subjective-response p-4">
+            @foreach($questions as $key=>$value)
+            <div class="scroll-sec">
+              <h5>Answer of Question {!! $value->label_text !!} :</h5>
+              <p>{!! $value->desc_ans1 !!}</p>
+            </div>
+            @endforeach                      
+          </div> --}}
+
+         <div class="subjective-response p-4">
+          
+            <div class="row">            
+              <div class="col-md-6 ">
+                <h5> <strong> All Text Response </strong> </h5>
+              </div>
+              <div class="col-md-6 ">
+                <button class="btn btn-primary waves-effect waves-light btn_proofread">                
+                  <i class="ti ti-text-spellcheck"></i>
+                  <span class="align-middle">Proofread Responses</span>
+                </button> 
+              </div>
+            </div>
+
+            <div class="initail_data">
+
+              <div class="card mb-4">              
+                <h6 class="card-header"><strong>Answer 2</strong></h6>
+                <div class="card-body">
+                  <audio id="audioPlayer" class="mt-xxl-n3" controls="" style="" src="blob:https://arivoo-local.adamastech.in/ffb0aded-3c53-4e36-a721-ed775fd57dd0"></audio>
+                  <div id="autosize-demo" rows="3" class="form-control">
+                    One of Tom’s most remarkble qualities is his imaginashun. He turn ordnary situations into thriling adventures, such like when he and his friends pretend to be pirates on Jackson’s Island. He also trick other boys into paint Aunt Polly’s fence by making the task seem enjoyable. This show his inteligense and ability to influance others.
+                  </div>
+                </div>
+              </div>
+
+              <div class="card mb-4">              
+                <h6 class="card-header"><strong>Answer 3</strong></h6>
+                <div class="card-body">
+                  <audio id="audioPlayer" class="mt-xxl-n3" controls="" style="" src="blob:https://arivoo-local.adamastech.in/ffb0aded-3c53-4e36-a721-ed775fd57dd0"></audio>
+                  <div id="autosize-demo" rows="3" class="form-control">
+                    One of Tom’s most remarkble qualities is his imaginashun. He turn ordnary situations into thriling adventures, such like when he and his friends pretend to be pirates on Jackson’s Island. He also trick other boys into paint Aunt Polly’s fence by making the task seem enjoyable. This show his inteligense and ability to influance others.
+                  </div>
+                </div>
+              </div>
+
+            </div>
+
+            <div class="proofread_data d-none">
+              
+              <div class="correct_old">
+
+                <div class="card mb-4 correct" id="correct_1"> 
+                  <div class="d-flex">           
+                    <h6 class="card-header"><strong>Answer 2</strong></h6> 
+                    <span class="badge bg-label-success p-2 m-4 fa-2x">4 spelling correction</span> 
+                    <span class="badge bg-label-primary p-2 m-4 fa-2x">1 Grammar correction</span>
+                  </div>  
+                  <div class="card-body">
+                    <audio id="audioPlayer" class="mt-xxl-n3" controls="" style="" src="blob:https://arivoo-local.adamastech.in/ffb0aded-3c53-4e36-a721-ed775fd57dd0"></audio>
+                    <div id="autosize-demo" rows="3" class="form-control" >
+                      One of Tom’s most remarkble qualities is his <mark>highlight</mark> imaginashun. He turn ordnary situations into <mark>highlight</mark> thriling adventures, such like when he and his friends pretend <mark>highlight</mark> to be pirates on Jackson’s Island. He also trick other boys into paint Aunt Polly’s fence by making the task seem enjoyable. This show his inteligense and ability to influance others.
+                    </div>
+
+                    <button type="button" class="btn btn-label-primary waves-effect p-2 m-1 toggle_btn" data-hide="correct_1" data-display="old_1"><i class="ti ti-switch-horizontal"></i><span class="align-middle"> Original Response</span></button>
+                  </div>
+                </div>
+
+                <div class="card mb-4 old d-none" id="old_1"> 
+                  <div class="d-flex">           
+                    <h6 class="card-header"><strong>Answer 2</strong></h6> 
+                    <span class="badge bg-label-danger p-2 m-4 fa-2x">4 spelling mistake</span> 
+                    <span class="badge bg-label-warning p-2 m-4 fa-2x">1 Grammar incorrect</span>
+                  </div>  
+                  <div class="card-body">
+                    <audio id="audioPlayer" class="mt-xxl-n3" controls="" style="" src="blob:https://arivoo-local.adamastech.in/ffb0aded-3c53-4e36-a721-ed775fd57dd0"></audio>
+                    <div id="autosize-demo" rows="3" class="form-control" >
+                      One of Tom’s most remarkble qualities is his <mark>highlight</mark> imaginashun. He turn ordnary situations into <mark>highlight</mark> thriling adventures, such like when he and his friends pretend <mark>highlight</mark> to be pirates on Jackson’s Island. He also trick other boys into paint Aunt Polly’s fence by making the task seem enjoyable. This show his inteligense and ability to influance others.
+                    </div>
+
+                    <button type="button" class="btn btn-label-primary waves-effect p-2 m-1 toggle_btn" data-display="correct_1" data-hide="old_1"><i class="ti ti-switch-horizontal"></i><span class="align-middle"> Correct Response</span></button>
+                  </div>
+                </div>
+                
+              </div>
+
+              <div class="correct_old">
+
+                <div class="card mb-4 correct" id="correct_2"> 
+                  <div class="d-flex">           
+                    <h6 class="card-header"><strong>Answer 3</strong></h6> 
+                    <span class="badge bg-label-success p-2 m-4 fa-2x">4 spelling correction</span> 
+                    <span class="badge bg-label-primary p-2 m-4 fa-2x">1 Grammar correction</span>
+                  </div>  
+                  <div class="card-body">
+                    <audio id="audioPlayer" class="mt-xxl-n3" controls="" style="" src="blob:https://arivoo-local.adamastech.in/ffb0aded-3c53-4e36-a721-ed775fd57dd0"></audio>
+                    <div id="autosize-demo" rows="3" class="form-control" >
+                      One of Tom’s most remarkble qualities is his <mark>highlight</mark> imaginashun. He turn ordnary situations into <mark>highlight</mark> thriling adventures, such like when he and his friends pretend <mark>highlight</mark> to be pirates on Jackson’s Island. He also trick other boys into paint Aunt Polly’s fence by making the task seem enjoyable. This show his inteligense and ability to influance others.
+                    </div>
+
+                    <button type="button" class="btn btn-label-primary waves-effect p-2 m-1 toggle_btn" data-display="old_2" data-hide="correct_2"><i class="ti ti-switch-horizontal"></i><span class="align-middle"> Original Response</span></button>
+                  </div>
+                </div>
+
+                <div class="card mb-4 old d-none" id="old_2"> 
+                  <div class="d-flex">           
+                    <h6 class="card-header"><strong>Answer 3</strong></h6> 
+                    <span class="badge bg-label-danger p-2 m-4 fa-2x">4 spelling mistake</span> 
+                    <span class="badge bg-label-warning p-2 m-4 fa-2x">1 Grammar incorrect</span>
+                  </div>  
+                  <div class="card-body">
+                    <audio id="audioPlayer" class="mt-xxl-n3" controls="" style="" src="blob:https://arivoo-local.adamastech.in/ffb0aded-3c53-4e36-a721-ed775fd57dd0"></audio>
+                    <div id="autosize-demo" rows="3" class="form-control" >
+                      One of Tom’s most remarkble qualities is his <mark>highlight</mark> imaginashun. He turn ordnary situations into <mark>highlight</mark> thriling adventures, such like when he and his friends pretend <mark>highlight</mark> to be pirates on Jackson’s Island. He also trick other boys into paint Aunt Polly’s fence by making the task seem enjoyable. This show his inteligense and ability to influance others.
+                    </div>
+
+                    <button type="button" class="btn btn-label-primary waves-effect p-2 m-1 toggle_btn" data-display="correct_2" data-hide="old_2"><i class="ti ti-switch-horizontal"></i><span class="align-middle"> Original Response</span></button>
+                  </div>
+                </div>
+                
+              </div>
+
+            </div>
+
+
+            
+         
+          
+
           </div>
+
+
+
+
+        <!-- New Design -->
+
+
         </div>
         <div class="tab-pane fade py-5" id="navs-pills-justified-question" role="tabpanel">
           <p class="text-center">
