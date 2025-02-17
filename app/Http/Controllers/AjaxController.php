@@ -49,6 +49,12 @@ use App\Models\MarkingSchemeCourse;
 use App\Models\MarkingSchemeHeader;
 use App\Models\MarkingScheme;
 use App\Models\ResultFormateMarksDivision;
+use App\AssignExamStudentModel;
+use App\ExaminationModel;
+use App\ExaminationQuestionModel;
+use App\StudentExaminationFinalModel;
+use App\StudentExaminationModel;
+
 
 use App\Helpers\ImageHelper;
 
@@ -2208,6 +2214,11 @@ class AjaxController extends Controller
             dd($e);    
             return response()->json(['errors' => "Some error occurred!"]);
         }
+    }
+
+    public function checkGrammar(Request $request, $assign_exam_student_id)
+    {
+        ExaminationModel::checkGrammer($assign_exam_student_id);
     }
     
     
