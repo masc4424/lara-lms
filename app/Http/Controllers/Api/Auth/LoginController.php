@@ -65,7 +65,7 @@ class LoginController extends BaseController
                   $client_logo = NULL;
                 }
                 $this->data = [
-                  'clientId'   => $client_info->client_id,
+                  'lmsClientId'=> $client_info->client_id,
                   'clientName' => $client_info->name,
                   'clientLogo' => $client_logo,
                   'domain'     => $client_info->domain
@@ -111,7 +111,7 @@ class LoginController extends BaseController
 			try {
 				if($this->client->id == $request->client_id && $this->client->secret == $request->client_secret)
 				{
-					$authUser = DB::table('users')->where('email', $request->emailId)->where('is_deleted', 'n')->first(['id','fname','mname','lname','mobile','dob','email','user_img','created_at','status','user_type_mobile','email_verified_at','client_id']);
+					$authUser = DB::table('users')->where('email', $request->emailId)->where('is_deleted', 'n')->first(['id','fname','mname','lname','mobile','dob','email','password','user_img','created_at','status','user_type_mobile','email_verified_at','client_id']);
 					//dd($authUser);
 					if(isset($authUser) && $authUser->status == 0)
 					{
@@ -148,12 +148,13 @@ class LoginController extends BaseController
                   );
                 }
 								$request->request->add([
-                  'client_id' => $authUser->client_id,
+                  'clientId' => $authUser->client_id,
                   'domain' => $client_info->domain,
                   'web_secret_key'  =>  $client_info->web_secret_key,
                   'user_type_mobile' => $authUser->user_type_mobile != NULL ? $authUser->user_type_mobile : 's',
                   'role'  => $role,
-                  'AIFaceAttendance' => $ai_attendance_status
+                  'AIFaceAttendance' => $ai_attendance_status,
+                  'passwordHash' => $authUser->password,
                 ]);
 								Token::where('user_id', $authUser->id)->where('client_id', $this->client->id)->delete();
 								RefreshToken::whereNotIn('access_token_id',function($query) {
