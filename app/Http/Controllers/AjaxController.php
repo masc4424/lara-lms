@@ -2218,69 +2218,7 @@ class AjaxController extends Controller
 
     public function checkGrammar(Request $request, $assign_exam_student_id)
     {
-
-        //$assign_exam_student_id = 3358;
-         $assign_exam_student_details = AssignExamStudentModel::join('adm_tran_student_examination as se','se.assign_exam_student_id','adm_tran_assign_exam_student.assign_exam_student_id')->where('adm_tran_assign_exam_student.assign_exam_student_id',$assign_exam_student_id)->get();
-
-        if(isset($assign_exam_student_details))
-        {
-            
-
-            DB::beginTransaction();
-
-                foreach($assign_exam_student_details as $ind => $assign_exam_student_details_val)
-                {
-                    $curl = curl_init();
-
-                    $data = array( 
-                        "question" => array($assign_exam_student_details_val->desc_ans1),
-                        "choices"=>[[]],
-                        "answer"=>array(),
-                        "explanation"=>array(""),
-                        "subject"=>array("")
-
-                    ); 
-                    $json_string = json_encode($data);
-                    //dd($json_string);          
-                    
-
-                    curl_setopt_array($curl, array(
-                    CURLOPT_URL => dedublicate_api.'check_grammar',
-                    CURLOPT_RETURNTRANSFER => true,
-                    CURLOPT_ENCODING => '',
-                    CURLOPT_MAXREDIRS => 10,
-                    CURLOPT_TIMEOUT => 0,
-                    CURLOPT_FOLLOWLOCATION => true,
-                    CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
-                    CURLOPT_CUSTOMREQUEST => 'POST',
-                    CURLOPT_POSTFIELDS =>$json_string,
-                    CURLOPT_HTTPHEADER => array(
-                    'Content-Type: application/json'
-                    ),
-                    ));  
-
-                    $core_response = curl_exec($curl);
-
-                    curl_close($curl);
-
-                    $response = json_decode($core_response, true);
-
-                    if(isset($response['success']))
-                    {
-                        $coloured_original_ans1 = $response['output'][0]['coloured_original_question'];
-                        $coloured_predicted_ans1 = $response['output'][0]['coloured_predicted_question'];
-
-                        $assign_ai_data=[
-                            'student_examination_id'=>$assign_exam_student_details_val->student_examination_id,
-                            'coloured_original_ans1'=>$coloured_original_ans1,
-                            'coloured_predicted_ans1'=>$coloured_predicted_ans1
-                        ];
-                        DB::table('adm_tran_student_examination_ai_respone')->insert($assign_ai_data);
-
-                    }
-                }
-                DB::commit();
-        }
+        ExaminationModel::checkGrammer($assign_exam_student_id);
     }
     
     
