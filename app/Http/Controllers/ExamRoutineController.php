@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ExamScheduleModel;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 Use Auth;
@@ -24,7 +25,8 @@ use App\Terms;
 use App\RoutineModel;
 use App\OMPRoutineModel;
 use App\ExaminationModel;
-
+use App\Models\ExamScheduleDetailsModel;
+use App\Models\ExamScheduleSlotModel;
 
 class ExamRoutineController extends Controller
 {
@@ -489,8 +491,180 @@ class ExamRoutineController extends Controller
     return view(view_admin.'.exam_routine.form',$this->data);
   }
 
+  // public function manual_create(Request $request)
+  // {
+  //   $this->data['schedules'] = ExamScheduleDetailsModel::join(
+  //     'adm_tran_examination_schedule as es', 
+  //     'es.examination_schedule_id', '=', 'adm_tran_examination_schedule_details.examination_schedule_id'
+  //   )
+  //   ->where('adm_tran_examination_schedule_details.client_id', Auth::user()->client_id)
+  //   ->select(
+  //       'adm_tran_examination_schedule_details.*',
+  //       'es.schedule_title as schedule_title' 
+  //   )
+  //   ->get();
+     
+  //   $this->data['courses'] = Course::getClientCourse();
+  //   if($request->isMethod('post')){
+
+    
+  //     /*Validation*/
+  //     $data = [
+  //       'examination_schedule_details_id'=>'required',
+  //     ];
 
 
+  //     $validator = Validator::make($request->all(),$data, []);
+
+  //     if($validator->fails()) {
+  //       return back()->withErrors($validator)->withInput();
+  //     }
+      
+  //     DB::beginTransaction();
+  //     try {
+  
+  //       $saveData=[
+  //         'examination_schedule_details_id'=>$request->examination_schedule_details_id,
+  //         'date'=>Carbon::createFromFormat('d-m-Y',$request->start_date)->format('Y-m-d'),
+  //         'start_time'=>date("H:i", strtotime($request->input('begin_at'))),
+  //         'duration'=>$request->input('duration'),
+  //         'client_id'=>Auth::User()->client_id,
+  //         'created_by'=>Auth::User()->id,
+  //       ];
+
+
+  //       $routineInsertId = RoutineHeaderModel::insertGetId($saveData);
+
+
+  //       /* Check  if any confict routine */
+
+     
+
+
+
+  //       if($routineInsertId)
+  //       {
+  //         DB::commit();
+
+  //         $result = RoutineHeaderModel::conflictCheck($routineInsertId);
+
+  //         if($result[0]->is_confict > 0)
+  //         {
+
+  //           $validator = Validator::make($request->all(),[], []);
+
+            
+
+  //             //dd(43645646);
+
+  //             $validator->after(function ($validator){
+  //             $validator->errors()->add('OMP', 'Your Routine shedule is confict');
+  //           });
+          
+       
+
+
+  //           if($validator->fails()) {
+
+  //             return back()->withErrors($validator)->withInput();
+  //           }
+
+  //         }
+
+
+  //         $update_sataus = $this->CreateRoutineByInsertId($routineInsertId);
+
+
+
+
+
+          
+  //         Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.Routine')]));
+  //         return redirect()->route('routine.index');
+  //       }
+  //       else
+  //       {
+  //         Session::flash('delete', trans('flash.NotCreatedSuccessfully'));
+  //         DB::rollback();
+  //         return back()->withInput();
+  //       }
+  //     }
+  //     catch(Exception $e) {
+  //       //dd($e);
+
+  //         DB::rollback(); 
+  //         return back();
+  //     } 
+  //   }
+  //   $this->data['title'] = __('adminstaticword.New').' '.__('adminstaticword.Routine');
+  //   $this->data['parent_title'] = __('adminstaticword.Routine');
+  //   $this->data['route_list'] = route('exam_routine.index');
+  //   $this->data['weekdays'] = ['mon','tue','wed','thu','fri','sat','sun'];
+  //   //return view('admin.routine.create',$this->data);
+  //   return view(view_admin.'.exam_routine.manual_form',$this->data);
+  // }
+
+  
+  public function manual_create(Request $request)
+{
+  $this->data['schedules'] = ExamScheduleDetailsModel::join(
+      'adm_tran_examination_schedule as es', 
+      'es.examination_schedule_id', '=', 'adm_tran_examination_schedule_details.examination_schedule_id'
+    )
+    ->where('adm_tran_examination_schedule_details.client_id', Auth::user()->client_id)
+    ->select(
+        'adm_tran_examination_schedule_details.*',
+        'es.schedule_title as schedule_title' 
+    )
+    ->get();
+    if ($request->isMethod('post')) {
+        $validator = Validator::make($request->all(), [
+            'examination_schedule_details_id' => 'required',
+        ]);
+
+        if ($validator->fails()) {
+            return back()->withErrors($validator)->withInput();
+        }
+
+        DB::beginTransaction();
+        try {
+            $examScheduleSlot = ExamScheduleSlotModel::where('examination_schedule_details_id', $request->examination_schedule_details_id)->first();
+
+            if ($examScheduleSlot) {
+                $examScheduleSlot->update([
+                    'date' => $request->date,
+                    'start_time' => $request->start_time,
+                    'duration' => $request->duration,
+                    'updated_by' => Auth::id(),
+                ]);
+            } else {
+                $examScheduleSlot = ExamScheduleSlotModel::create([
+                    'examination_schedule_details_id' => $request->examination_schedule_details_id,
+                    'date' => $request->date,
+                    'start_time' => $request->start_time,
+                    'duration' => $request->duration,
+                    'client_id' => Auth::user()->client_id,
+                    'created_by' => Auth::id(),
+                ]);
+            }
+
+            DB::commit();
+            Session::flash('success', 'Examination Schedule Slot updated successfully.');
+            return redirect()->route('exam_routine.index');
+        } catch (Exception $e) {
+            DB::rollback();
+            return back()->with('error', 'Something went wrong. Please try again.');
+        }
+    } else {
+      $this->data['title'] = __('adminstaticword.New').' '.__('adminstaticword.Routine');
+      $this->data['parent_title'] = __('adminstaticword.Routine');
+      $this->data['route_list'] = route('exam_routine.index');
+
+        return view(view_admin . '.exam_routine.manual_form', $this->data);
+    }
+}
+
+  
   public function CreateRoutineByInsertId($routineInsertId)
   {
 

@@ -67,7 +67,7 @@ class VenueAdmitCardPrintController extends Controller
 
                           <div class="dropdown-divider"></div>
                             
-                          <a href="'.route("admit_card_print.all_card_print").'" class="dropdown-item change-status" data-action=>'."Print All".'</a>                      
+                          <a href="'.route("admit_card_print.all_card_print",$row->examination_schedule_id).'" class="dropdown-item change-status" data-action=>'."Print All".'</a>                      
 
                         </div>
                       </div>';
@@ -94,10 +94,16 @@ class VenueAdmitCardPrintController extends Controller
         return view(view_admin.'.admit_card_print.index', $this->data);
       }
   }
-  public function all_card_print(Request $request)
+  public function all_card_print(Request $request, $id)
   { 
+      $this->data['schedule_array'] = DB::table('adm_tran_exam_schedule_student as ess')->join('adm_tran_examination_schedule as es','es.examination_schedule_id','ess.examination_schedule_id')
+      ->where('ess.examination_schedule_id', $id)
+      ->get();
+
+      $this->data['client_details'] = ClientModel::find(Auth::User()->client_id);
    // if($request->isMethod('post')) {     
         $this->data['title'] = __('adminstaticword.Admit').' '.__('adminstaticword.Card').' '.__('adminstaticword.Print');
+        // dd();
         return view(view_admin.'.admit_card_print.card_print', $this->data);
     //}
   }
@@ -222,7 +228,7 @@ class VenueAdmitCardPrintController extends Controller
     $this->data['schedule'] = DB::table('adm_tran_exam_schedule_student as ess')->join('adm_tran_examination_schedule as es','es.examination_schedule_id','ess.examination_schedule_id')
           ->where('ess.exam_schedule_student_id', $id)
           ->first();
-
+    
     $this->data['client_details'] = ClientModel::find(Auth::User()->client_id);
           
     //$this->data['registration_no'] = $this->data['schedule']->registration_no ?? 'N/A';

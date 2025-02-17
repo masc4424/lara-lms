@@ -2210,6 +2210,17 @@ class AjaxController extends Controller
         }
     }
     
+    public function getCoursesBySchedule(Request $request)
+    {
+        $scheduleId = $request->examination_schedule_details_id;
+
+        $courses = ExamScheduleDetailsModel::where('examination_schedule_details_id', $scheduleId)
+            ->join('courses', 'courses.id', '=', 'adm_tran_examination_schedule_details.courses_id')
+            ->select('courses.id', 'courses.title')
+            ->get();
+
+        return response()->json($courses);
+    }
     
 } 
 

@@ -113,7 +113,6 @@
                   <tr>
                     <th></th>
                     <th>{{ __('adminstaticword.Venue') }} {{ __('adminstaticword.Name') }}</th>
-                    <th class="text-center">{{ __('adminstaticword.Action') }}</th>
                   </tr>
                 </thead>
               </table>
@@ -135,7 +134,7 @@
 
 @section('scripts')
 <script>
-var page = "Vanue",
+var page = "Venue",
     ajaxUrl = "{{route('exam_venue.assign_exam_venue',$id)}}",
     ajaxUpdateStatusUrl = "";
 
