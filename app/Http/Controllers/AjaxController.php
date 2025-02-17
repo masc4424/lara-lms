@@ -2218,64 +2218,22 @@ class AjaxController extends Controller
 
     public function checkGrammar(Request $request, $assign_exam_student_id)
     {
-        $assign_exam_student_details = AssignExamStudentModel::where('assign_exam_student_id',$assign_exam_student_id)->first();
-        $examination_id = $assign_exam_student_details->examination_id;
 
-        $examination_info = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')
-            ->join('adm_mst_examination_name as en','en.examination_name_id','ec.examination_name_id')
-            ->where('examination_id',$examination_id)
-            ->select('adm_tran_examination.*','en.name as examinamtion_name','ec.total_marks','ec.is_nat_exam_format')->first();
+        $assign_exam_student_id = 3358;
+         $assign_exam_student_details = AssignExamStudentModel::join('adm_tran_student_examination as se','se.assign_exam_student_id','adm_tran_assign_exam_student.assign_exam_student_id')->where('adm_tran_assign_exam_student.assign_exam_student_id',$assign_exam_student_id)->get();
 
-        $total_questions = ExaminationQuestionModel::where('examination_id', '=', $examination_info->examination_id)->count();
-
-        if($total_questions > 0)
+        if(isset($assign_exam_student_details))
         {
-            $question_array = array();
-            $response_array = array();
-
-            $examination_question_groups = StudentExaminationModel::get_examination_question_group_admin($examination_info->examination_id);
-
-
-           // $examination_questions = array();
-            if(isset($examination_question_groups) && (count($examination_question_groups) > 0))
-            {
-
-                foreach($examination_question_groups as $key => $examination_question_groups_val)
-                {
-                    if(isset($examination_question_groups_val->examination_configuration_details_id))
-                    {
-                        $examination_configuration_details_id = $examination_question_groups_val->examination_configuration_details_id;
-                        $ecd_question = StudentExaminationModel::prepare_examination_questions_paper_admin($examination_info->examination_id,$examination_configuration_details_id);
-
-                        foreach($ecd_question as $key1=>$row_val)
-                        {
-                            if(isset($row_val))
-                            {
-
-                                // $student_examination_id = StudentExaminationModel::where('examination_configuration_details_id1',$examination_configuration_details_id)
-                                // ->where('question_id',$row_val->question_id)
-                                // ->where('assign_exam_student_id',$assign_exam_student_id)
-                                // ->select('student_examination_id')->first();
-                                // dd($student_examination_id);
-
-                                $question_array[] = $row_val;
-                            }
-                        }
-                    }             
-                }
-            }
+            
 
             DB::beginTransaction();
-            if(isset($question_array) && count($question_array) > 0)
-            {
-                foreach($question_array as $ind => $question_array_val)
+
+                foreach($assign_exam_student_details as $ind => $assign_exam_student_details_val)
                 {
-                    dd($question_array_val);
-                    /*
                     $curl = curl_init();
 
                     $data = array( 
-                        "question" => array($question_array_val->question_txt),
+                        "question" => array($assign_exam_student_details_val->desc_ans1),
                         "choices"=>[[]],
                         "answer"=>array(),
                         "explanation"=>array(""),
@@ -2313,22 +2271,15 @@ class AjaxController extends Controller
                         $coloured_predicted_ans1 = $response['output'][0]['coloured_predicted_question'];
 
                         $assign_ai_data=[
-                            'student_examination_id'=>1,
+                            'student_examination_id'=>$assign_exam_student_details_val->student_examination_id,
                             'coloured_original_ans1'=>$coloured_original_ans1,
                             'coloured_predicted_ans1'=>$coloured_predicted_ans1
                         ];
                         DB::table('adm_tran_student_examination_ai_respone')->insert($assign_ai_data);
 
                     }
-                    */
-                   // echo "<pre>";
-                   // print_r($response);
-                   // echo "</pre>";
-
-                   //  dd();
                 }
                 DB::commit();
-            }
         }
     }
     
