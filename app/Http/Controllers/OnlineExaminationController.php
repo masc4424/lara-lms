@@ -271,12 +271,13 @@ class OnlineExaminationController extends Controller
       $exam_info = ExaminationModel::find($exam_session['examination_id']);
       $exam_config_details =  DB::table('adm_mst_examination_configuration_details as ecd')
                                   ->join('adm_mst_examination_configuration as ec', 'ec.examination_configuration_id', 'ecd.examination_configuration_id')
-                                  ->join('courses as c', 'c.id','ecd.course_id')
+                                  ->leftjoin('courses as c', 'c.id','ecd.course_id')
                                   ->where('ecd.examination_configuration_id', '=', $exam_info->exam_configuration_id)
                                   ->first([
                                     'ec.total_marks',
                                     'c.title'
                                   ]);
+      //dd($exam_config_details);
       if($exam_session['exam_type'] == 'a') {
         return view('front.assignment_paper_no_section_ais',compact('exam_session','exam_settings','examination_questions','all_question_one_file_upload','exam_info','general_instruction', 'exam_config_details'));
       } else {

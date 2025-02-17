@@ -40,6 +40,13 @@
                 <div class="col-md-4">
                   <input type="text" id="name" class="form-control" placeholder="Enter Name" name="name" value="{{ request()->name }}" />
                 </div>
+                <div class="col-md-4">
+                  <select id="status" class="form-control select2" name="status">
+                    <option value="">Select Status</option>
+                    <option value="a" {{ request()->status == 'a' ? 'selected' : '' }}>Absent</option>
+                    <option value="c" {{ request()->status == 'c' ? 'selected' : '' }}>Completed</option>
+                  </select>
+                </div>
               </div>
             </div>
             <div class="modal-footer justify-content-center">
