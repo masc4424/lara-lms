@@ -78,8 +78,18 @@
           </div>
 
           <div class="row">
-            <div class="col-md-4 mb-2">
+            {{-- <div class="col-md-4 mb-2">
               <label for="date" class="form-label">Start Date <span class="text-danger">*</span></label>
+              <div class="form-group">
+                <div class="input-group datepicker-disable-past has-end-datepicker" id="datepickerStart" data-enddatepicker=".end-datepicker">
+                  <input type="text" id="date" name="date" class="form-control" placeholder="DD-MM-YYYY" value="{{ old('date') }}" autocomplete="off" data-input>
+                  <span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span>
+                </div>
+              </div>
+            </div> --}}
+
+            <div class="col-md-6 mb-2">
+              <label for="start_date" class="form-label">Start Date <span class="text-danger">*</span></label>
               <div class="form-group">
                 <div class="input-group datepicker-disable-past has-end-datepicker" id="datepickerStart" data-enddatepicker=".end-datepicker">
                   <input type="text" id="date" name="date" class="form-control" placeholder="DD-MM-YYYY" value="{{ old('date') }}" autocomplete="off" data-input>
