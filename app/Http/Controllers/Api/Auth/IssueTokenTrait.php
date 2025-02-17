@@ -28,12 +28,14 @@ trait IssueTokenTrait{
 		else
 		{
 			$response = $data;
-      $response['clientId'] = $request->client_id;
+      $response['lmsClientId'] = $request->clientId;
       $response['domain'] = $request->domain;
       $response['webSecretKey'] = $request->web_secret_key;
       $response['userType'] = USER_TYPE[$request->user_type_mobile];
+      $response['passwordHash'] = $request->passwordHash;
       $response['role'] = $request->role;
       $response['AIFaceAttendance'] = $request->AIFaceAttendance;
+
 			return $this->sendResponse($response,'');
 		}
 	}
