@@ -440,6 +440,7 @@ class QuestionController extends Controller
           /*Insert paragraph data*/
           $paragraphData = [
             'contain'=>$request->input('passage'),
+            'client_id' => Auth::user()->client_id,
             'created_by'=>Auth::User()->id
           ];
           $paragraph_contain_id = ParagraphContainModel::insertGetId($paragraphData);
