@@ -49,7 +49,7 @@
             <div class="col-md-6">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.Schedule') }} <span class="text-danger">*</span></label>
-                <select id="examination_schedule_id" name="examination_schedule_id" data-id="examination_schedule_id" class="form-select select2 filter_data" data-allow-clear="true" data-next-id="examination_schedule_details_id" data-next-url="" data-next-value="examination_schedule_details_id" data-placeholder="{{ __('adminstaticword.Schedule') }}">
+                <select id="examination_schedule_id" name="examination_schedule_id" data-id="examination_schedule_id" class="form-select select2 filter_data" data-allow-clear="true" data-next-id="examination_schedule_details_id" data-next-url="{{route('ajax.getsc_detailsBySchedule')}}" data-next-value="examination_schedule_details_id" data-placeholder="{{ __('adminstaticword.Schedule') }}">
                   <option value="">{{ __('adminstaticword.Schedule') }}</option>
                   @foreach($schedules as $value)
                   <option @if(old('examination_schedule_id') == $value->examination_schedule_id) {{ 'selected' }} @endif value="{{$value->examination_schedule_id}}">{{$value->schedule_title}}</option>
@@ -63,9 +63,7 @@
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.Course') }}</label>
                 <select id="examination_schedule_details_id" name="examination_schedule_details_id" data-id="examination_schedule_details_id" class="form-select select2 examination_schedule_details_id" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Course') }}">
                   <option value="">{{ __('adminstaticword.Course') }}</option>
-                  {{-- @foreach($courses as $value)
-                  <option @if(old('examination_schedule_details_id') == $value->id) {{ 'selected' }} @endif value="{{$value->id}}">{{$value->title}}</option>
-                  @endforeach --}}
+                  
                 </select>
               </div>
             </div>
@@ -80,7 +78,7 @@
           </div>
 
           <div class="row">
-            <div class="col-md-6 mb-2">
+            <div class="col-md-4 mb-2">
               <label for="date" class="form-label">Start Date <span class="text-danger">*</span></label>
               <div class="form-group">
                 <div class="input-group datepicker-disable-past has-end-datepicker" id="datepickerStart" data-enddatepicker=".end-datepicker">
@@ -89,38 +87,27 @@
                 </div>
               </div>
             </div>
-          </div>
 
-          <div class="row">
-            <div class="col-md mb-md-0 mb-2">
+            <div class="col-md-4 mb-2">
               <label for="start_time" class="form-label">Start Time <span class="text-danger">*</span></label>
               <div class="form-group">
                 <input type="text" id="start_time" name="start_time" class="form-control timepicker" placeholder="HH:MM AM" value="{{ old('begin_at') }}">
               </div>
             </div>
-            
-          </div>
 
-          <div class="row">
-            <div class="col-md mb-md-0 mb-2">
+            <div class="col-md-4 mb-2">
               <label for="duration" class="form-label">Max Exam Duration (in minutes) <span class="text-danger">*</span></label>
               <div class="form-group">
                 <input type="number" id="duration" name="duration" class="form-control" placeholder="180" value="180">
               </div>
             </div>
           </div>
-
-
-
-
-
-
         </div>
       </div>
 
       <div class="col-12">
 
-        <button class="btn btn-primary mt-3 waves-effect waves-light float-end" type="submit" name="create_routine" value="save">
+        <button class="btn btn-primary mt-3 waves-effect waves-light float-end" type="submit" value="save">
           Save
         </button>
         
@@ -134,56 +121,5 @@
 
 
 @section('scripts')
-<script>
-
-
-
- $('#examination_schedule_id').on('change', function() {
-        var scheduleId = $(this).val();
-        var courseDropdown = $('#examination_schedule_details_id');
-        
-        // Clear course dropdown and show loading
-        courseDropdown.empty().append('<option value="">Loading...</option>');
-        
-        if (scheduleId) {
-            // Make AJAX call
-            $.ajax({
-                url: '/getsc_detailsBySchedule',
-                type: 'GET',
-                data: {
-                    examination_schedule_id: scheduleId
-                },
-                success: function(response) {
-                    // Clear dropdown
-                    courseDropdown.empty();
-                    
-                    // Add default option
-                    courseDropdown.append('<option value="">Select Course</option>');
-                    
-                    // Add courses from response
-                    $.each(response, function(index, course) {
-                        courseDropdown.append($('<option>', {
-                            value: course.examination_schedule_details_id,
-                            text: course.title
-                        }));
-                    });
-                    
-                    // Refresh select2
-                    courseDropdown.trigger('change');
-                },
-                error: function(xhr, status, error) {
-                    console.error('Error:', error);
-                    courseDropdown.empty();
-                    courseDropdown.append('<option value="">Error loading courses</option>');
-                }
-            });
-        } else {
-            // If no schedule selected, just show default option
-            courseDropdown.empty();
-            courseDropdown.append('<option value="">Select Course</option>');
-            courseDropdown.trigger('change');
-        }
-    });
-</script>
-<script src='{{asset(theme."assets/page/routine.js")}}'></script>
+<script src='{{asset(theme."assets/page/exam_routine.js")}}'></script>
 @endsection
