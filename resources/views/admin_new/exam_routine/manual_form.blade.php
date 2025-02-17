@@ -49,10 +49,10 @@
             <div class="col-md-6">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.Schedule') }} <span class="text-danger">*</span></label>
-                <select id="examination_schedule_details_id" name="examination_schedule_details_id" data-id="examination_schedule_details_id" class="form-select select2 filter_data" data-allow-clear="true" data-next-id="course_id" data-next-url="" data-next-value="course_id" data-placeholder="{{ __('adminstaticword.Schedule') }}">
+                <select id="examination_schedule_id" name="examination_schedule_id" data-id="examination_schedule_id" class="form-select select2 filter_data" data-allow-clear="true" data-next-id="examination_schedule_details_id" data-next-url="" data-next-value="examination_schedule_details_id" data-placeholder="{{ __('adminstaticword.Schedule') }}">
                   <option value="">{{ __('adminstaticword.Schedule') }}</option>
                   @foreach($schedules as $value)
-                  <option @if(old('examination_schedule_details_id') == $value->examination_schedule_details_id) {{ 'selected' }} @endif value="{{$value->examination_schedule_details_id}}">{{$value->schedule_title}}</option>
+                  <option @if(old('examination_schedule_id') == $value->examination_schedule_id) {{ 'selected' }} @endif value="{{$value->examination_schedule_id}}">{{$value->schedule_title}}</option>
                   @endforeach
                 </select>
               </div>
@@ -61,10 +61,10 @@
             <div class="col-md-6">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.Course') }}</label>
-                <select id="course_id" name="course_id" data-id="course_id" class="form-select select2 course_id" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Course') }}">
+                <select id="examination_schedule_details_id" name="examination_schedule_details_id" data-id="examination_schedule_details_id" class="form-select select2 examination_schedule_details_id" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Course') }}">
                   <option value="">{{ __('adminstaticword.Course') }}</option>
                   {{-- @foreach($courses as $value)
-                  <option @if(old('course_id') == $value->id) {{ 'selected' }} @endif value="{{$value->id}}">{{$value->title}}</option>
+                  <option @if(old('examination_schedule_details_id') == $value->id) {{ 'selected' }} @endif value="{{$value->id}}">{{$value->title}}</option>
                   @endforeach --}}
                 </select>
               </div>
@@ -135,129 +135,12 @@
 
 @section('scripts')
 <script>
-var page = "{{ $parent_title }}",
-    ajaxUrl = "{{ $route_list }}";
-
-$('#term_id').on('change',function(){
-$('#program_id').val("").change();
-$('#course_id').val("").change();
-});
-
-$('#program_id').on('change',function(){
-$('#course_id').val("").change();
-var program_id = $('#program_id').val();
-var term_id = $('#term_id').val();
-if(program_id && term_id)
-{
-  $('#course_id').empty();
-  $('#course_id').append('<option value=""> Course</option>');
-  var urlLike = "{{route('ajax.program_term_course')}}";
-   
-
-    $.ajax({
-      headers: {
-      'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-      },
-      type:"GET",
-
-      url: urlLike,
-      data: {program_id : program_id,term_id:term_id},
-      success:function(data){   
-     
-        $.each(data, function(id, title) {
-          $('#course_id').append('<option value="'+id+'">'+title+'</option>');
-        });
-      },
-      error: function(XMLHttpRequest, textStatus, errorThrown) {
-        console.log(XMLHttpRequest);
-      }
-    });
-
-    
-
-}
-});
-
-$('#course_id').on('change',function(){
-var course_id = $('#course_id').val();
-if(course_id)
-{
-  $('#section_id').empty();
-
-
-  $('#section_id').append('<option value=""> Section</option>');
-  var urlLike = "{{route('ajax.courseSection')}}";
-   
-
-    $.ajax({
-      headers: {
-      'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-      },
-      type:"GET",
-
-      url: urlLike,
-      data: {course_id : course_id},
-      success:function(data){   
-     
-        $.each(data, function(id, title) {
-          $('#section_id').append('<option value="'+title.section_id+'">'+title.name+'</option>');
-        });
-      },
-      error: function(XMLHttpRequest, textStatus, errorThrown) {
-        console.log(XMLHttpRequest);
-      }
-    });
-
-
-}
-
-});
 
 
 
-
-
-$('#section_id').on('change',function(){
-var section_id = $('#section_id').val();
-var course_id = $('#course_id').val();
-if(course_id)
-{
-  $('#instructor_id').empty();
-
-
-  $('#instructor_id').append('<option value=""> Section</option>');
-  var urlLike = "{{route('ajax.sectionTeacher')}}";
-
-   //var urlLike = "{{route('ajax.courseSection')}}";
-   
-
-    $.ajax({
-      headers: {
-      'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-      },
-      type:"GET",
-
-      url: urlLike,
-      data: {course_id : course_id,section_id:section_id},
-      success:function(data){   
-     
-        $.each(data, function(id, title) {
-          $('#instructor_id').append('<option value="'+title.id+'">'+title.name+'</option>');
-        });
-      },
-      error: function(XMLHttpRequest, textStatus, errorThrown) {
-        console.log(XMLHttpRequest);
-      }
-    });
-
-
-}
-});
-
-
- $('#examination_schedule_details_id').on('change', function() {
+ $('#examination_schedule_id').on('change', function() {
         var scheduleId = $(this).val();
-        var courseDropdown = $('#course_id');
+        var courseDropdown = $('#examination_schedule_details_id');
         
         // Clear course dropdown and show loading
         courseDropdown.empty().append('<option value="">Loading...</option>');
@@ -265,10 +148,10 @@ if(course_id)
         if (scheduleId) {
             // Make AJAX call
             $.ajax({
-                url: '/get-courses-by-schedule',
+                url: '/getsc_detailsBySchedule',
                 type: 'GET',
                 data: {
-                    examination_schedule_details_id: scheduleId
+                    examination_schedule_id: scheduleId
                 },
                 success: function(response) {
                     // Clear dropdown
@@ -280,7 +163,7 @@ if(course_id)
                     // Add courses from response
                     $.each(response, function(index, course) {
                         courseDropdown.append($('<option>', {
-                            value: course.id,
+                            value: course.examination_schedule_details_id,
                             text: course.title
                         }));
                     });
