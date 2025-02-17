@@ -2219,7 +2219,7 @@ class AjaxController extends Controller
     public function checkGrammar(Request $request, $assign_exam_student_id)
     {
 
-        $assign_exam_student_id = 3358;
+        //$assign_exam_student_id = 3358;
          $assign_exam_student_details = AssignExamStudentModel::join('adm_tran_student_examination as se','se.assign_exam_student_id','adm_tran_assign_exam_student.assign_exam_student_id')->where('adm_tran_assign_exam_student.assign_exam_student_id',$assign_exam_student_id)->get();
 
         if(isset($assign_exam_student_details))
