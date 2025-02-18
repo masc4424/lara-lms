@@ -237,15 +237,16 @@ use App\Helpers\ImageHelper;
                   <h6 class="card-header"><strong>Answer {!! $value->label_text !!} :</strong></h6>
                   <div class="card-body">
                     
-                    @if($value->question_img != null && ImageHelper::file_exists_check('question_file/'.$value->question_img))
-                      <audio id="audioPlayer" class="mt-xxl-n3" controls="" style="" src="{{AWS_PATH_SHOW . '/question_file/' . $value->question_img}}"></audio>
-                    @elseif($value->desc_ans2 != null && ImageHelper::file_exists_check('student_ans_files/'.$value->desc_ans2))
+                    
+                    @if($value->desc_ans2 != null && ImageHelper::file_exists_check('student_ans_files/'.$value->desc_ans2))
                       <audio id="audioPlayer" class="mt-xxl-n3" controls="" style="" src="{{AWS_PATH_SHOW . '/student_ans_files/' . $value->desc_ans2}}"></audio>
                     @endif
-
+                    
+                    @if($value->desc_ans1 != null)
                     <div id="autosize-demo" rows="3" class="form-control">
                       {!! $value->desc_ans1 !!}
                     </div>
+                    @endif
                   </div>
                 </div>
               </div>
@@ -261,15 +262,17 @@ use App\Helpers\ImageHelper;
                     <span class="badge bg-label-primary p-2 m-4 fa-2x">1 Grammar correction</span>
                   </div>  
                   <div class="card-body">
-                    @if($value->question_img != null && ImageHelper::file_exists_check('question_file/'.$value->question_img))
-                      <audio id="audioPlayer" class="mt-xxl-n3" controls="" style="" src="{{AWS_PATH_SHOW . '/question_file/' . $value->question_img}}"></audio>
-                    @elseif($value->desc_ans2 != null && ImageHelper::file_exists_check('student_ans_files/'.$value->desc_ans2))
+
+                    @if($value->desc_ans2 != null && ImageHelper::file_exists_check('student_ans_files/'.$value->desc_ans2))
                       <audio id="audioPlayer" class="mt-xxl-n3" controls="" style="" src="{{AWS_PATH_SHOW . '/student_ans_files/' . $value->desc_ans2}}"></audio>
                     @endif
                     
+                    @if($value->coloured_predicted_ans1 != null)
                     <div id="autosize-demo" rows="3" class="form-control border border-success" >
                       {!! $value->coloured_predicted_ans1 !!}
                     </div>
+                    @endif
+
 
                     <button type="button" class="btn btn-label-primary waves-effect p-2 m-1 mt-2 toggle_btn" data-hide="correct_{{$iq}}" data-display="old_{{$iq}}"><i class="ti ti-switch-horizontal"></i><span class="align-middle"> Original Response</span></button>
                   </div>
@@ -285,16 +288,15 @@ use App\Helpers\ImageHelper;
                   </div>  
                   <div class="card-body">
 
-                    @if($value->question_img != null && ImageHelper::file_exists_check('question_file/'.$value->question_img))
-                      <audio id="audioPlayer" class="mt-xxl-n3" controls="" style="" src="{{AWS_PATH_SHOW . '/question_file/' . $value->question_img}}"></audio>
-                    @elseif($value->desc_ans2 != null && ImageHelper::file_exists_check('student_ans_files/'.$value->desc_ans2))
+                    @if($value->desc_ans2 != null && ImageHelper::file_exists_check('student_ans_files/'.$value->desc_ans2))
                       <audio id="audioPlayer" class="mt-xxl-n3" controls="" style="" src="{{AWS_PATH_SHOW . '/student_ans_files/' . $value->desc_ans2}}"></audio>
                     @endif
 
-
+                    @if($value->coloured_original_ans1 != null)
                     <div id="autosize-demo" rows="3" class="form-control border border-danger" >
                      {!! $value->coloured_original_ans1 !!}
                     </div>
+                    @endif
 
                     <button type="button" class="btn btn-label-primary waves-effect p-2 m-1 mt-2 toggle_btn" data-display="correct_{{$iq}}" data-hide="old_{{$iq}}"><i class="ti ti-switch-horizontal"></i><span class="align-middle"> Correct Response</span></button>
                   </div>
