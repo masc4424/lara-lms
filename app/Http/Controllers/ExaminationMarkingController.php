@@ -79,7 +79,7 @@ class ExaminationMarkingController extends Controller
             ->join('adm_tran_question as q', 'q.question_id', '=', 'eq.question_id')
             ->join('adm_mst_examination_configuration', 'adm_mst_examination_configuration.examination_configuration_id', '=', 'ecd.examination_configuration_id')
             ->join('adm_tran_examination', 'adm_tran_examination.exam_configuration_id', '=', 'adm_mst_examination_configuration.examination_configuration_id')
-            ->where('q.question_type_id', 6)
+            ->whereIN('q.question_type_id', [6,12])
             ->where('adm_tran_examination.examination_id', $exam_summary->examination_id)
             ->groupBy('ecd.examination_configuration_details_id')
             ->select(
@@ -110,7 +110,7 @@ class ExaminationMarkingController extends Controller
         })
         ->leftjoin('adm_tran_student_examination_ai_respone as ai_re','se.student_examination_id','ai_re.student_examination_id')
         ->where('eq.examination_id', $exam_summary->examination_id)
-        ->where('q.question_type_id', 6)
+        ->whereIN('q.question_type_id', [6,12])
         ->orderBy('se.sequence_number')
         ->select(
           'eq.examination_question_id',
