@@ -24,7 +24,7 @@
 	</div>
 </div>
 <div class="card-text">
-	<form class="examination" id="examination_{{$sequence_number}}" name="examination" method="post">
+	<form class="examination" id="examination_{{$sequence_number}}" name="examination" method="post" enctype="multipart/form-data">
 		{{ csrf_field() }}
 		<input type="hidden" name="sequence_number" value="{{$sequence_number}}">
 		<input type="hidden" name="student_examination_id" value="{{$question->student_examination_id}}">
@@ -165,7 +165,7 @@
 							<div class="col-md-12">
 								<div class="answer-block2 mt-3">
 									<div class="form-group  mb-2">
-                    <button class="btn btn-primary btn-sm rounded-circle record" type="button" id="record_{{$sequence_number}}" style="padding: 11px 17px;">
+                    <button class="btn btn-primary btn-sm rounded-circle record" type="button" id="record_{{$sequence_number}}" style="padding: 11px 17px; @if($question->desc_ans2 && App\Helpers\ImageHelper::file_exists_check('student_ans_files/'.$question->desc_ans2)) display:none @endif">
                       <i class="speech-to-audio fa fa-microphone fa-sm cursor-pointer me-2"></i>
                     </button>
                     <div class="btn-group" role="group" aria-label="First group" id="recordingScreen_{{$sequence_number}}"  style="display:none">
@@ -183,8 +183,13 @@
                       </button>
                     </div>
 									</div>
+                  @if($question->desc_ans2 && App\Helpers\ImageHelper::file_exists_check('student_ans_files/'.$question->desc_ans2))
+                  <audio id="audioPlayer_{{$sequence_number}}" src="{{AWS_PATH_SHOW}}/student_ans_files/{{$question->desc_ans2}}" controls></audio>
+                  <input type="hidden" class="answer-option form-control" id="answer_option{{$sequence_number}}" name="answer_option[{{$sequence_number}}]" value="{{AWS_PATH_SHOW}}/student_ans_files/{{$question->desc_ans2}}"> 
+                  @else
                   <audio id="audioPlayer_{{$sequence_number}}" src="" controls style="display:none"></audio>
-                  <input type="hidden" class="answer-option form-control" id="answer_option{{$sequence_number}}" name="answer_option[{{$sequence_number}}]" value="{{$question->ans1}}"> 
+                  <input type="hidden" class="answer-option form-control" id="answer_option{{$sequence_number}}" name="answer_option[{{$sequence_number}}]" value=""> 
+                  @endif
 								</div>
 							</div>
 						</div>

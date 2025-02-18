@@ -467,7 +467,7 @@ onlineExam = new function() {
       case 12:
         const recordBtn = document.getElementById("record_"+this.qtnCurrent);
         const audioPlayer = document.getElementById("audioPlayer_"+this.qtnCurrent);
-        $("#answer_option"+this.qtnCurrent).val();
+        $("#answer_option"+this.qtnCurrent).val('');
         audioPlayer.src = "";
         recordBtn.disabled = false;
         recordBtn.style.display = 'block';
@@ -524,6 +524,12 @@ onlineExam = new function() {
           let audioUrl = URL.createObjectURL(audioBlob);
           audioPlayer.src = audioUrl;
           audioPlayer.style.display = 'block';
+          let reader = new FileReader();
+          reader.readAsDataURL(audioBlob);
+          reader.onloadend = function () {
+            let base64Audio = reader.result.split(',')[1];
+            $("#answer_option"+onlineExam.qtnCurrent).val(base64Audio);
+          };
           $("#answer_option"+onlineExam.qtnCurrent).val(audioUrl);
           onlineExam.clearAnswerEnableOrDisable();
         };
@@ -619,35 +625,83 @@ onlineExam = new function() {
       CKEDITOR.instances[ instanceName ].updateElement();
     }
     return new Promise(function(resolve, reject) {
-      $.ajax({
-        url: APP_URL+'/save-answer',
-        headers: {'X-CSRF-Token': $('meta[name="csrf-token"]').attr('content')},
-        type: 'POST',
-        data: $("#examination_"+onlineExam.qtnCurrent).serialize(),
-        dataType: 'JSON',
-        success: function (data) {
-          if(data.success == 1) {
-            $("[data-question-btn-id='"+onlineExam.qtnCurrent+"']").removeClass('btn-not-answered').addClass('btn-answered');
-            $('.exam_question_container.active').removeClass('qtn-not-answered').addClass('qtn-answered');
-            onlineExam.countOverviewQuestionStatus();
-            resolve(data.success);
-          } else if(data.success == 2) {
-            $("[data-question-btn-id='"+onlineExam.qtnCurrent+"']").removeClass('btn-answered').addClass('btn-not-answered');
-            $('.exam_question_container.active').removeClass('qtn-answered').addClass('qtn-not-answered');
-            onlineExam.countOverviewQuestionStatus();
-            resolve(data.success);
-          } else {
-            Swal.fire({title: 'Warning!',text: data.message,icon: 'warning',confirmButtonText: 'Ok'})
-            onlineExam.clearAnswer();
-            resolve(data.success);
+      if(onlineExam.qtnCurrentType == 12) {
+        // Create a new FormData object
+        var form_data = new FormData();
+
+        // Get the form element (replace 'yourFormId' with your actual form ID or class)
+        var form = document.getElementById('examination_'+onlineExam.qtnCurrent); 
+
+        // Loop through all form fields (including input, select, textarea)
+        Array.from(form.elements).forEach(function(element) {
+          if (element.name) {  // Make sure the element has a name attribute
+            // Append each field to the FormData object
+            form_data.append(element.name, element.value);
           }
-        },
-        error: function(xhr) {// if error occured
-          if (xhr.status === 429) {
-            Swal.fire({title: 'Warning!',text: "Server has not responding. Please contact to your Administrator or try again later.",icon: 'warning',confirmButtonText: 'Ok',allowOutsideClick: false,allowEscapeKey: false});
-          }
-        },
-      })
+        });
+        $.ajax({
+          url: APP_URL+'/save-answer',
+          headers: {'X-CSRF-Token': $('meta[name="csrf-token"]').attr('content')},
+          type: 'POST',
+          contentType: false,
+          processData: false,
+          data: form_data,
+          dataType: 'JSON',
+          success: function (data) {
+            if(data.success == 1) {
+              $("[data-question-btn-id='"+onlineExam.qtnCurrent+"']").removeClass('btn-not-answered').addClass('btn-answered');
+              $('.exam_question_container.active').removeClass('qtn-not-answered').addClass('qtn-answered');
+              onlineExam.countOverviewQuestionStatus();
+              resolve(data.success);
+            } else if(data.success == 2) {
+              $("[data-question-btn-id='"+onlineExam.qtnCurrent+"']").removeClass('btn-answered').addClass('btn-not-answered');
+              $('.exam_question_container.active').removeClass('qtn-answered').addClass('qtn-not-answered');
+              onlineExam.countOverviewQuestionStatus();
+              resolve(data.success);
+            } else {
+              Swal.fire({title: 'Warning!',text: data.message,icon: 'warning',confirmButtonText: 'Ok'})
+              onlineExam.clearAnswer();
+              resolve(data.success);
+            }
+          },
+          error: function(xhr) {// if error occured
+            if (xhr.status === 429) {
+              Swal.fire({title: 'Warning!',text: "Server has not responding. Please contact to your Administrator or try again later.",icon: 'warning',confirmButtonText: 'Ok',allowOutsideClick: false,allowEscapeKey: false});
+            }
+          },
+        })
+      } else {
+        $.ajax({
+          url: APP_URL+'/save-answer',
+          headers: {'X-CSRF-Token': $('meta[name="csrf-token"]').attr('content')},
+          type: 'POST',
+          data: $("#examination_"+onlineExam.qtnCurrent).serialize(),
+          dataType: 'JSON',
+          success: function (data) {
+            if(data.success == 1) {
+              $("[data-question-btn-id='"+onlineExam.qtnCurrent+"']").removeClass('btn-not-answered').addClass('btn-answered');
+              $('.exam_question_container.active').removeClass('qtn-not-answered').addClass('qtn-answered');
+              onlineExam.countOverviewQuestionStatus();
+              resolve(data.success);
+            } else if(data.success == 2) {
+              $("[data-question-btn-id='"+onlineExam.qtnCurrent+"']").removeClass('btn-answered').addClass('btn-not-answered');
+              $('.exam_question_container.active').removeClass('qtn-answered').addClass('qtn-not-answered');
+              onlineExam.countOverviewQuestionStatus();
+              resolve(data.success);
+            } else {
+              Swal.fire({title: 'Warning!',text: data.message,icon: 'warning',confirmButtonText: 'Ok'})
+              onlineExam.clearAnswer();
+              resolve(data.success);
+            }
+          },
+          error: function(xhr) {// if error occured
+            if (xhr.status === 429) {
+              Swal.fire({title: 'Warning!',text: "Server has not responding. Please contact to your Administrator or try again later.",icon: 'warning',confirmButtonText: 'Ok',allowOutsideClick: false,allowEscapeKey: false});
+            }
+          },
+        })  
+      }
+             
     })
   }
 
