@@ -6,6 +6,9 @@
 	@endif
 	<div class="question_number col-md-9 col-sm-9">
 		<h5 class="question-heading text-uppercase">{{ __('frontstaticword.Question') }} {{ __('frontstaticword.No') }}: {{$sequence_number}}</h5>
+    @if($question->question_type_id == 12 && !empty($question->question_img) && App\Helpers\ImageHelper::file_exists_check('question_file/'.$question->question_img))
+    <audio class="mt-3" id="audioPlayerQuestion_{{$sequence_number}}" src="{{AWS_PATH_SHOW}}/question_file/{{$question->question_img}}" controls></audio>
+    @endif
 		<div class="question">{!! $question->question_txt !!}</div>
 	</div>
 	<div class="col-md-3 col-sm-3 text-md-right">
@@ -21,7 +24,7 @@
 	</div>
 </div>
 <div class="card-text">
-	<form class="examination" id="examination_{{$sequence_number}}" name="examination" method="post">
+	<form class="examination" id="examination_{{$sequence_number}}" name="examination" method="post" enctype="multipart/form-data">
 		{{ csrf_field() }}
 		<input type="hidden" name="sequence_number" value="{{$sequence_number}}">
 		<input type="hidden" name="student_examination_id" value="{{$question->student_examination_id}}">
@@ -153,6 +156,40 @@
 											<label class="form-check-label" for="answer_option{{$sequence_number}}2"> <span class="answer"><p>False</p></span></label>
 										</div>
 									</div>
+								</div>
+							</div>
+						</div>
+						@break
+            @case(12)
+						<div class="row">
+							<div class="col-md-12">
+								<div class="answer-block2 mt-3">
+									<div class="form-group  mb-2">
+                    <button class="btn btn-primary btn-sm rounded-circle record" type="button" id="record_{{$sequence_number}}" style="padding: 11px 17px; @if($question->desc_ans2 && App\Helpers\ImageHelper::file_exists_check('student_ans_files/'.$question->desc_ans2)) display:none @endif">
+                      <i class="speech-to-audio fa fa-microphone fa-sm cursor-pointer me-2"></i>
+                    </button>
+                    <div class="btn-group" role="group" aria-label="First group" id="recordingScreen_{{$sequence_number}}"  style="display:none">
+                      <button type="button" class="btn btn-outline-secondary btn-question-action-6 waves-effect pause" id="pause_{{$sequence_number}}" disabled>
+                        <i class="fa fa-pause"></i>
+                      </button>
+                      <button type="button" class="btn btn-outline-secondary btn-question-action-6 waves-effect resume" id="resume_{{$sequence_number}}" disabled style="display:none">
+                        <i class="fa fa-play"></i>
+                      </button>
+                      <button class="btn btn-primary btn-question-action-6 waves-effect waves-light loadingStatus" id="loadingStatus_{{$sequence_number}}" type="button" disabled="" style="width:207px">
+                        <i class="fas fa-sync-alt fa-pulse mr-2"></i> Recording... 
+                      </button>
+                      <button type="button" class="btn btn-outline-secondary btn-question-action-6 waves-effect stop" id="stop_{{$sequence_number}}" disabled>
+                        <i class="fa fa-stop"></i>
+                      </button>
+                    </div>
+									</div>
+                  @if($question->desc_ans2 && App\Helpers\ImageHelper::file_exists_check('student_ans_files/'.$question->desc_ans2))
+                  <audio id="audioPlayer_{{$sequence_number}}" src="{{AWS_PATH_SHOW}}/student_ans_files/{{$question->desc_ans2}}" controls></audio>
+                  <input type="hidden" class="answer-option form-control" id="answer_option{{$sequence_number}}" name="answer_option[{{$sequence_number}}]" value="{{AWS_PATH_SHOW}}/student_ans_files/{{$question->desc_ans2}}"> 
+                  @else
+                  <audio id="audioPlayer_{{$sequence_number}}" src="" controls style="display:none"></audio>
+                  <input type="hidden" class="answer-option form-control" id="answer_option{{$sequence_number}}" name="answer_option[{{$sequence_number}}]" value=""> 
+                  @endif
 								</div>
 							</div>
 						</div>

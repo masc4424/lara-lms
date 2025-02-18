@@ -28,6 +28,9 @@ class ExaminationMarkingController extends Controller
     }
     $teacherId = Auth::User()->id;
     $assignExamStudentId = $id;
+
+    ExaminationModel::checkGrammer($assignExamStudentId);
+
     $exam_method = AssignExamStudentModel::join('adm_tran_examination as e', 'e.examination_id', '=', 'adm_tran_assign_exam_student.examination_id')->where('adm_tran_assign_exam_student.assign_exam_student_id',$assignExamStudentId)->first('e.exam_method')->exam_method;
     if($exam_method == 'on') {
       $exam_summary = DB::table(function ($query) use($assignExamStudentId) {
@@ -61,7 +64,7 @@ class ExaminationMarkingController extends Controller
         ->where('aes.assign_exam_student_id', '=', $assignExamStudentId);
       }, 't1')
       ->join('adm_mst_examination_configuration_details AS ecd', 'ecd.examination_configuration_id', '=', 't1.exam_configuration_id')
-      ->join('courses AS c', 'c.id', '=', 'ecd.course_id')
+      ->leftjoin('courses AS c', 'c.id', '=', 'ecd.course_id')
       ->select(
         't1.*',
         DB::raw('SUM(ecd.max_attempt_question) AS total_question'),
@@ -76,7 +79,7 @@ class ExaminationMarkingController extends Controller
             ->join('adm_tran_question as q', 'q.question_id', '=', 'eq.question_id')
             ->join('adm_mst_examination_configuration', 'adm_mst_examination_configuration.examination_configuration_id', '=', 'ecd.examination_configuration_id')
             ->join('adm_tran_examination', 'adm_tran_examination.exam_configuration_id', '=', 'adm_mst_examination_configuration.examination_configuration_id')
-            ->where('q.question_type_id', 6)
+            ->whereIN('q.question_type_id', [6,12])
             ->where('adm_tran_examination.examination_id', $exam_summary->examination_id)
             ->groupBy('ecd.examination_configuration_details_id')
             ->select(
@@ -92,6 +95,7 @@ class ExaminationMarkingController extends Controller
       $table_name = $student_exam_exists ? 'adm_tran_student_examination' : 'adm_tran_student_examination_final';
       //$questions =  DB::table('adm_tran_student_examination as se')
       $questions = DB::table($table_name . ' as se')
+      
 
         ->join('adm_tran_examination_question AS eq', function ($join) use($exam_summary) {
           $join->on('se.examination_configuration_details_id', '=', 'eq.examination_configuration_details_id')
@@ -104,8 +108,9 @@ class ExaminationMarkingController extends Controller
               ->on('rd.question_id', '=', 'eq.question_id')
               ->where('rd.assign_exam_student_id', $exam_summary->assign_exam_student_id);
         })
+        ->leftjoin('adm_tran_student_examination_ai_respone as ai_re','se.student_examination_id','ai_re.student_examination_id')
         ->where('eq.examination_id', $exam_summary->examination_id)
-        ->where('q.question_type_id', 6)
+        ->whereIN('q.question_type_id', [6,12])
         ->orderBy('se.sequence_number')
         ->select(
           'eq.examination_question_id',
@@ -113,10 +118,13 @@ class ExaminationMarkingController extends Controller
           'eq.question_id',
           'se.sequence_number as label_text',
           'q.question_txt',
+          'q.question_img',
           'q.question_type_id',
           'eq.weightage',
           'se.desc_ans1',
           'se.desc_ans2',
+          'ai_re.coloured_original_ans1',
+          'ai_re.coloured_predicted_ans1',
           'eq.negative_marks',
           DB::raw('IF(rd.result_details_id, 1, 0) AS question_checked'),
           'rd.weightage as student_score'
@@ -195,9 +203,10 @@ class ExaminationMarkingController extends Controller
             'eq.question_id',
             DB::raw("CONCAT(qsr.sl_no,'.',COALESCE(CONCAT(qlable.lebel_txt,'.'), ''),eq.off_line_question_sl) AS label_text"),
             'q.question_txt',
+            'q.question_img',
             'q.question_type_id',
             'eq.weightage',
-            DB::raw("'' AS desc_ans1, '' AS desc_ans2"),
+            DB::raw("'' AS desc_ans1, '' AS desc_ans2,'' as coloured_original_ans1,coloured_predicted_ans1"),
             'eq.negative_marks',
             DB::raw('IF(rd.result_details_id, 1, 0) AS question_checked'),
             'rd.weightage as student_score'
@@ -212,6 +221,8 @@ class ExaminationMarkingController extends Controller
           })
           ->where('eq.examination_id', $exam_summary->examination_id)
           ->get();
+
+          
     }
     $serial_questions = [];
     foreach($question_groups as $question_group)
@@ -312,6 +323,7 @@ class ExaminationMarkingController extends Controller
         }
         //dd(        $this->data['pdf_file']);
       }
+      //dd($serial_questions);
     $this->data['question_groups'] = $question_groups;
     $this->data['questions'] = $serial_questions;
     $this->data['assignExamStudentId'] = $assignExamStudentId; 

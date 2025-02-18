@@ -653,6 +653,13 @@ table .instruction-heading {
     width: 163px;
 }
 
+.btn.btn-question-action-6 {
+  padding: 11px 18px;
+  text-transform: capitalize;
+  font-size: 13px;
+  width: 45px;
+}
+
 .btn.btn-question-action-2 {
     /* padding: 6px 14px; */
     padding: 6px 9px;

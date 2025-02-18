@@ -107,7 +107,7 @@ class ExamSetupController extends Controller
                                       })
                                       ->leftJoin('adm_tran_question as q',function($join){
                                         $join->on('q.question_id','eq.question_id')
-                                        ->where('q.question_type_id',6);
+                                        ->whereIN('q.question_type_id',[6,12]);
                                       })
                                       ->groupBy('adm_tran_examination.examination_id')
                                       ->where('adm_tran_examination.exam_type',$examType)
@@ -161,7 +161,7 @@ class ExamSetupController extends Controller
                                       ec.is_nat_exam_format, 
                                       CASE WHEN adm_tran_examination.end_at < NOW()
                                        THEN "complete" else adm_tran_examination.examination_step_complete END AS examination_step_complete_, 
-                                       CASE WHEN adm_tran_examination.status = "on" THEN "Generated" else "In Progress" END AS examination_status, count(DISTINCT aet.teacher_id) as total_teacher,GROUP_CONCAT(DISTINCT users.full_name,",") AS teachers_name,count(DISTINCT aes.student_id) as total_student,count(DISTINCT aes1.student_id) as total_student_give_exam,sum(if(q.question_type_id=6,1,0)) as des_question')
+                                       CASE WHEN adm_tran_examination.status = "on" THEN "Generated" else "In Progress" END AS examination_status, count(DISTINCT aet.teacher_id) as total_teacher,GROUP_CONCAT(DISTINCT users.full_name,",") AS teachers_name,count(DISTINCT aes.student_id) as total_student,count(DISTINCT aes1.student_id) as total_student_give_exam,sum(if(q.question_type_id=6 or q.question_type_id=12,1,0)) as des_question')
                                       ;
 
                                       if($request->input('search.value')){
