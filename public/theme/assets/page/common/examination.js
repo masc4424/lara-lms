@@ -262,6 +262,9 @@ onlineExam = new function() {
     $(".btn-question-number-block").removeClass('btn-current');
     $("[data-question-btn-id='"+this.qtnCurrent+"']").addClass('btn-current');
     this.htmlElement.blockCurrent.html(this.qtnCurrent);
+    if(this.qtnCurrentType == 12) {
+      this.audioInput();
+    }
     this.clearAnswerEnableOrDisable();
     this.countOverviewQuestionStatus();
   }
@@ -461,6 +464,15 @@ onlineExam = new function() {
       case 6:
         CKEDITOR.instances["answer_option"+this.qtnCurrent].setData('');
         break;
+      case 12:
+        const recordBtn = document.getElementById("record_"+this.qtnCurrent);
+        const audioPlayer = document.getElementById("audioPlayer_"+this.qtnCurrent);
+        $("#answer_option"+this.qtnCurrent).val('');
+        audioPlayer.src = "";
+        recordBtn.disabled = false;
+        recordBtn.style.display = 'block';
+        audioPlayer.style.display = 'none';
+        break;
       default:
         $('input[name="answer_option['+this.qtnCurrent+']"]').each(function(){
           if($(this).is(':checked')) {
@@ -481,6 +493,79 @@ onlineExam = new function() {
     }
   }
 
+  this.audioInput = function() {
+    let mediaRecorder;
+    let audioChunks = [];
+    let isPaused = false;
+
+    const recordBtn = document.getElementById("record_"+this.qtnCurrent);
+    const pauseBtn = document.getElementById("pause_"+this.qtnCurrent);
+    const resumeBtn = document.getElementById("resume_"+this.qtnCurrent);
+    const stopBtn = document.getElementById("stop_"+this.qtnCurrent);
+    const audioPlayer = document.getElementById("audioPlayer_"+this.qtnCurrent);
+    const recordingScreen = document.getElementById("recordingScreen_"+this.qtnCurrent);
+    const loadingStatus = document.getElementById("loadingStatus_"+this.qtnCurrent);
+
+    recordBtn.addEventListener("click", async () => {
+        recordingScreen.style.display = 'inline-flex';
+        recordBtn.style.display = 'none';
+        let stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        mediaRecorder = new MediaRecorder(stream);
+
+        mediaRecorder.start();
+        audioChunks = [];
+
+        mediaRecorder.ondataavailable = event => {
+            audioChunks.push(event.data);
+        };
+
+        mediaRecorder.onstop = () => {
+          let audioBlob = new Blob(audioChunks, { type: "audio/mp3" });
+          let audioUrl = URL.createObjectURL(audioBlob);
+          audioPlayer.src = audioUrl;
+          audioPlayer.style.display = 'block';
+          $("#answer_option"+onlineExam.qtnCurrent).val(audioUrl);
+          onlineExam.clearAnswerEnableOrDisable();
+        };
+        recordBtn.disabled = true;
+        pauseBtn.disabled = false;
+        stopBtn.disabled = false;
+    });
+
+    pauseBtn.addEventListener("click", () => {
+        if (mediaRecorder.state === "recording") {
+            mediaRecorder.pause();
+            isPaused = true;
+            pauseBtn.disabled = true;
+            resumeBtn.disabled = false;
+            pauseBtn.style.display = 'none';
+            resumeBtn.style.display = 'block';
+            loadingStatus.innerHTML = 'Paused'
+        }
+    });
+
+    resumeBtn.addEventListener("click", () => {
+        if (mediaRecorder.state === "paused") {
+            mediaRecorder.resume();
+            isPaused = false;
+            resumeBtn.disabled = true;
+            pauseBtn.disabled = false;
+            resumeBtn.style.display = 'none';
+            pauseBtn.style.display = 'block';
+            loadingStatus.innerHTML = '<i class="fas fa-sync-alt fa-pulse mr-2"></i> Recording...'
+        }
+    });
+
+    stopBtn.addEventListener("click", () => {
+        mediaRecorder.stop();
+        recordBtn.disabled = false;
+        pauseBtn.disabled = true;
+        resumeBtn.disabled = true;
+        stopBtn.disabled = true;
+        recordingScreen.style.display = 'none';
+    });
+  } 
+
   this.getAnswer = function (cq,cqt) {
     switch (cqt) 
     {
@@ -496,6 +581,9 @@ onlineExam = new function() {
         break;
       case 6:
         var isAnswered = CKEDITOR.instances["answer_option"+cq].getData();
+        break;
+      case 12:
+        var isAnswered = $('#audioPlayer_'+cq).attr("src");
         break;
       default:
         var isAnswered = $("input[name='answer_option["+cq+"]']:checked").val();
