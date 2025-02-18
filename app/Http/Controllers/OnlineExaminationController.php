@@ -313,7 +313,7 @@ class OnlineExaminationController extends Controller
                   $i++;
               }
           } else {
-            if($question_type == 12 && $already_answered != 'y') {
+            if($question_type == 12 && $already_answered == 'n') {
               if($answer_options[$sequence_number]) {
                 $audioData = $answer_options[$sequence_number];
                 $audioData = preg_replace('/^data:audio\/\w+;base64,/', '', $audioData);
@@ -329,10 +329,13 @@ class OnlineExaminationController extends Controller
                 $filename = ImageHelper::file_upload($file, 'student_ans_files');
                 $answer_options[$sequence_number] = $filename;
                 $i=2;
+                $field_ans = $answer_fields.$i;
+                $update_data[$field_ans] = $answer_options[$sequence_number];
               }
+            } else {
+              $field_ans = $answer_fields.$i;
+              $update_data[$field_ans] = $answer_options[$sequence_number];
             }
-            $field_ans = $answer_fields.$i;
-            $update_data[$field_ans] = $answer_options[$sequence_number];
           }
           $max_attempt_question = ExaminationConfigurationDetailsModel::where('examination_configuration_details_id', '=', $question_group)->first(['max_attempt_question'])->max_attempt_question;
           $total_grouped_question_answered = StudentExaminationModel::where('assign_exam_student_id', '=', $exam_session['assign_exam_student_id'])->where('examination_configuration_details_id', '=', $question_group)->where('is_student_answered', '=', 'y')->count();
