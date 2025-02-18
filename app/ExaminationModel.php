@@ -468,7 +468,7 @@ class ExaminationModel extends Model
                     
 
                     curl_setopt_array($curl, array(
-                    CURLOPT_URL => dedublicate_api.'check_grammar',
+                    CURLOPT_URL => 'https://grammarcheck.adamastech.org/grammarcheck',
                     CURLOPT_RETURNTRANSFER => true,
                     CURLOPT_ENCODING => '',
                     CURLOPT_MAXREDIRS => 10,
@@ -487,11 +487,15 @@ class ExaminationModel extends Model
                     curl_close($curl);
 
                     $response = json_decode($core_response, true);
-
-                    if(isset($response['success']))
+                    //dd($response);
+                    //if(isset($response['success']))
+                    if(isset($response))
                     {
-                        $coloured_original_ans1 = $response['output'][0]['coloured_original_question'];
-                        $coloured_predicted_ans1 = $response['output'][0]['coloured_predicted_question'];
+                       // $coloured_original_ans1 = $response['output'][0]['coloured_original_question'];
+                       // $coloured_predicted_ans1 = $response['output'][0]['coloured_predicted_question'];
+
+                    	$coloured_original_ans1 = $response['answer'][0];
+                        $coloured_predicted_ans1 = $response['question'][0];
 
                         $assign_ai_data=[
                             'student_examination_id'=>$assign_exam_student_details_val->student_examination_id,
