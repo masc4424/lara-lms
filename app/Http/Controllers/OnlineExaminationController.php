@@ -296,27 +296,45 @@ class OnlineExaminationController extends Controller
       $question_group = $request->input('question_group');
       $answer_fields = 'ans';
       $total_fields = 5;
-      if($question_type == 6) {
+      if($question_type == 6 || $question_type == 12) {
           $answer_fields = 'desc_ans';
           $total_fields = 2;  
       }
       $answer_options = $request->input('answer_option');
       if(isset($answer_options[$sequence_number]) && $answer_options[$sequence_number] != NULL) {
+          $already_answered = StudentExaminationModel::where('student_examination_id', '=', $student_examination_id)->first(['is_student_answered'])->is_student_answered;
           $i=1;
           $update_data = [];
-          if(is_array($answer_options[$sequence_number])) {
+          if(is_array($answer_options[$sequence_number]) && $question_type != 12) {
               foreach($answer_options[$sequence_number] as $ans) {
                   $field_ans =$answer_fields.$i;
                   $update_data[$field_ans] = $ans;
                   $i++;
               }
           } else {
-              $field_ans = $answer_fields.$i;
-              $update_data[$field_ans] = $answer_options[$sequence_number];
+            if($question_type == 12 && $already_answered != 'y') {
+              if($answer_options[$sequence_number]) {
+                $audioData = $answer_options[$sequence_number];
+                $audioData = preg_replace('/^data:audio\/\w+;base64,/', '', $audioData);
+                $audioData = base64_decode($audioData);
+                if ($audioData === false) {
+                  $data['success'] = 0;
+                  $data['message'] = 'Invalid audio data';
+                  return Response::json($data);
+                }
+                $tmpFilePath = tempnam(sys_get_temp_dir(), 'audio_');
+                file_put_contents($tmpFilePath, $audioData);
+                $file = new \Illuminate\Http\UploadedFile($tmpFilePath,'audio_' . time() . '.mp3','audio/mpeg',null,true);               
+                $filename = ImageHelper::file_upload($file, 'student_ans_files');
+                $answer_options[$sequence_number] = $filename;
+                $i=2;
+              }
+            }
+            $field_ans = $answer_fields.$i;
+            $update_data[$field_ans] = $answer_options[$sequence_number];
           }
           $max_attempt_question = ExaminationConfigurationDetailsModel::where('examination_configuration_details_id', '=', $question_group)->first(['max_attempt_question'])->max_attempt_question;
           $total_grouped_question_answered = StudentExaminationModel::where('assign_exam_student_id', '=', $exam_session['assign_exam_student_id'])->where('examination_configuration_details_id', '=', $question_group)->where('is_student_answered', '=', 'y')->count();
-          $already_answered = StudentExaminationModel::where('student_examination_id', '=', $student_examination_id)->first(['is_student_answered'])->is_student_answered;
           if($total_grouped_question_answered < $max_attempt_question || $already_answered == 'y')
           {
               $data['success'] = 1;
@@ -331,8 +349,12 @@ class OnlineExaminationController extends Controller
           } 
       } else {
           $update_data = [];
+          $unlink_row = StudentExaminationModel::where('student_examination_id', '=', $student_examination_id)->first();
           for($i=1; $i<=$total_fields; $i++) {
               $field_ans =$answer_fields.$i;
+              if($question_type == 12) {
+                ImageHelper::file_remove('student_ans_files',$unlink_row->desc_ans2);
+              }
               $update_data[$field_ans] = NULL;
           }
           $update_data['is_student_answered'] = 'n';

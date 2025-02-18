@@ -467,7 +467,7 @@ onlineExam = new function() {
       case 12:
         const recordBtn = document.getElementById("record_"+this.qtnCurrent);
         const audioPlayer = document.getElementById("audioPlayer_"+this.qtnCurrent);
-        $("#answer_option"+this.qtnCurrent).val();
+        $("#answer_option"+this.qtnCurrent).val('');
         audioPlayer.src = "";
         recordBtn.disabled = false;
         recordBtn.style.display = 'block';
