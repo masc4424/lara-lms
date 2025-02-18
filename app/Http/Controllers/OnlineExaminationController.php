@@ -332,7 +332,7 @@ class OnlineExaminationController extends Controller
                 $field_ans = $answer_fields.$i;
                 $update_data[$field_ans] = $answer_options[$sequence_number];
               }
-            } else {
+            } else if($question_type != 12) {
               $field_ans = $answer_fields.$i;
               $update_data[$field_ans] = $answer_options[$sequence_number];
             }
