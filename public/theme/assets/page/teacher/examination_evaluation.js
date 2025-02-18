@@ -12,6 +12,7 @@ $(function () {
       },
       columns: [
         {data: 'name', name: 'name', width: '25%'},
+        {data: 'exam_type', name: 'exam_type', width: '25%'},
         {data: 'schedule', name: 'schedule', width: '20%'},
         {data: 'is_active', name: 'is_active', width: '10%'},
         {data: 'duration', name: 'duration', width: '10%'},
