@@ -106,7 +106,7 @@ class DiscussionController extends Controller
                 ]);
 
              
-                ActivityLog::create_activity_log('create', 'discussion forum',$insertId);
+                ActivityLog::create_activity_log('create', 'Discussion Forum Post',$insertId);
 
                 return redirect()
                     ->route('discussion_forum.index')
@@ -179,7 +179,7 @@ class DiscussionController extends Controller
                     'description' => $request->description,
                 ]);
 
-                ActivityLog::create_activity_log('update', 'discussion forum', $id);
+                ActivityLog::create_activity_log('update', 'Discussion Forum Post', $id);
 
                 return redirect()
                     ->route('discussion_forum.index')
@@ -212,7 +212,7 @@ class DiscussionController extends Controller
                   
                 ]);
 
-                ActivityLog::create_activity_log('update', 'comment');
+                ActivityLog::create_activity_log('update', 'Discussion Forum Comment', $id);
 
                 return redirect()
                     ->route('discussion_forum.post_comment', ['id' => $this->data['comment']->forum_post_id])
@@ -269,7 +269,7 @@ class DiscussionController extends Controller
             $userId = Auth::id();
             $clientId = Auth::user()->client_id;
 
-            ForumPostComment::create([
+            $insertId = ForumPostComment::insertGetId([
                 'forum_post_id' => $request->forum_post_id,
                 'comment' => $request->comment,
                 'parent_forum_post_comment' => $request->parent_forum_post_comment ?? 0, // Default to 0 if it's a top-level comment
@@ -283,7 +283,7 @@ class DiscussionController extends Controller
 
                 ForumPost::where('forum_post_id', $forumPostId)->update(['total_command' => $totalComments]);
 
-            ActivityLog::create_activity_log('create', 'comment');
+            ActivityLog::create_activity_log('create', 'Discussion Forum Comment', $insertId);
 
             return redirect()->back()->with('success', 'Comment added successfully!');
 
@@ -323,7 +323,7 @@ class DiscussionController extends Controller
             }
 
            
-            ForumPostCommentLikeDetails::create([
+            $insertId= ForumPostCommentLikeDetails::insertGetId([
                 'forum_post_id' => $forumPostId,
                 'created_by' => $userId,
                 'client_id' => $clientId,
@@ -339,7 +339,7 @@ class DiscussionController extends Controller
 
             ForumPost::where('forum_post_id', $forumPostId)->update(['total_like' => $totalLikes]);
 
-            ActivityLog::create_activity_log('like', 'post');
+            ActivityLog::create_activity_log('like', 'Discussion Forum Post', $insertId);
 
             return response()->json(['success' => true, 'total_likes' => $totalLikes, 'liked' => true]);
         } catch (\Exception $e) {
@@ -364,7 +364,7 @@ class DiscussionController extends Controller
             $forumPost = ForumPost::findOrFail($forumPostId);
             $forumPost->delete();
 
-            ActivityLog::create_activity_log('delete', 'discussion forum');
+            ActivityLog::create_activity_log('delete', 'Discussion Forum Post', $forumPostId);
 
             DB::commit();
 
@@ -411,7 +411,7 @@ class DiscussionController extends Controller
         }
 
         
-        ForumPostCommentLikeDetails::create([
+        $insertId = ForumPostCommentLikeDetails::insertGetId([
             'forum_post_comment_id' => $commentId,
             'forum_post_id' => $comment->forum_post_id,
             'created_by' => $userId,
@@ -421,7 +421,7 @@ class DiscussionController extends Controller
         ]);
 
         $comment->increment('number_like');
-        ActivityLog::create_activity_log('like', 'comment');
+        ActivityLog::create_activity_log('like', 'Discussion Forum Comment', $insertId);
 
         return response()->json(['status' => 'liked', 'likes' => $comment->number_like]);
     }
@@ -456,9 +456,10 @@ class DiscussionController extends Controller
 
             $totalComments = ForumPostComment::where('forum_post_id', $forumPostId)->count();
             ForumPost::where('forum_post_id', $forumPostId)->update(['total_command' => $totalComments]);
-            DB::commit();
 
-            ActivityLog::create_activity_log('delete', 'comment');
+            ActivityLog::create_activity_log('delete', 'Discussion Forum Comment', $forumCommentId);
+
+            DB::commit();
 
             return response()->json(['success' => trans('flash.Deleted',['module'=>__('Comment')]), 'success_details' => trans('flash.DeletedSuccessfully')]);            
 
@@ -468,8 +469,4 @@ class DiscussionController extends Controller
             return response()->json(['success' => false, 'message' => 'Error deleting comment: ' . $e->getMessage()]);
         }
     }
-
-
 }
-
-

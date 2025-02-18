@@ -17,6 +17,8 @@ use App\AcademicStructModel;
 use App\AcademicStructureUserRoleModel;
 use App\RoleModel;
 use App\User;
+use App\Models\ActivityLog;
+
 use DataTables;
 
 class AcademicStructureController extends Controller
@@ -169,6 +171,9 @@ class AcademicStructureController extends Controller
           $input['depth'] = $depth;
           $input['updated_by'] = Auth::User()->id;
           $data->update($input);
+
+          ActivityLog::create_activity_log('update', 'Academic Structure', $id);
+
           DB::commit();
           return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated',['module'=>__('adminstaticword.level')]), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>$data->name])]);
         }
@@ -238,6 +243,8 @@ class AcademicStructureController extends Controller
           else
           {
             $data->delete();
+            ActivityLog::create_activity_log('delete', 'Academic Structure', $id);
+
             DB::commit();
             return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>__('adminstaticword.level')]), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>$old_data->name])]);
           }
@@ -386,6 +393,9 @@ class AcademicStructureController extends Controller
           $input['depth'] = $depth;
           $input['updated_by'] = Auth::User()->id;
           $data->update($input);
+
+          ActivityLog::create_activity_log('update', 'Academic Structure Level', $id);
+
           DB::commit();
 
           $resData = array(
@@ -433,6 +443,9 @@ class AcademicStructureController extends Controller
 					$data = AcademicStructModel::findOrFail($id);
 					$old_data = $data;
 					$data->delete();
+
+          ActivityLog::create_activity_log('delete', 'Academic Structure Level', $id);
+
 					DB::commit();
 					return \Response::json(['status' => 'true','group_id'=>$old_data->academic_group_id,'struct_id'=>$old_data->academic_struct_id, 'success'=> trans('flash.Deleted',['module'=>__('adminstaticword.level')]), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>$old_data->name])]);
 			}   
