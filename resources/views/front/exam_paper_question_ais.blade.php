@@ -24,7 +24,7 @@
 	</div>
 </div>
 <div class="card-text">
-	<form class="examination" id="examination_{{$sequence_number}}" name="examination" method="post">
+	<form class="examination" id="examination_{{$sequence_number}}" name="examination" method="post" enctype="multipart/form-data">
 		{{ csrf_field() }}
 		<input type="hidden" name="sequence_number" value="{{$sequence_number}}">
 		<input type="hidden" name="student_examination_id" value="{{$question->student_examination_id}}">
