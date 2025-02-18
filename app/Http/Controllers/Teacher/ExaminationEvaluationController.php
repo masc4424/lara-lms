@@ -32,6 +32,7 @@ class ExaminationEvaluationController extends Controller
                 c.title as course_name,
                 adm_tran_exam_schedule_foil.foil_no,
                 CONCAT(en.name," (",es.schedule_title,")") as name,
+                en.name as exam_type,
                 es.start_date as schedule,
                 "n" as is_active,
                 "" as marks,
