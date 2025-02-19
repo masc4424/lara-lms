@@ -783,7 +783,7 @@ function QuestionDropzone(){
       // Add other Dropzone configurations as needed
       previewTemplate: previewTemplate,
       parallelUploads: 1,
-      maxFilesize: 5,
+      maxFilesize: 10,
       maxFiles: 1,
       addRemoveLinks: true,
       acceptedFiles: "audio/*",
@@ -794,9 +794,9 @@ function QuestionDropzone(){
       });
 
       this.on("addedfile", function(file) {
-        if (file.size > 5 * 1024 * 1024) { // 5MB limit
+        if (file.size > 10 * 1024 * 1024) { // 5MB limit
           this.removeFile(file);
-          toastr.error("File size must be 5MB or less.");
+          toastr.error("File size must be 10MB or less.");
         } else if (!file.type.startsWith("audio/")) { // Check if it's an audio file
           this.removeFile(file);
           toastr.error("Only audio files are allowed.");
