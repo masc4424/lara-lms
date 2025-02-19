@@ -44,6 +44,7 @@ use App\Models\Api\AiAttendanceModel;
 use Carbon\Carbon;
 use DataTables;
 use App\CommonModel;
+use App\Models\ActivityLog;
 
 use App\Helpers\ImageHelper;
 
@@ -814,6 +815,8 @@ class AdminTeacherController extends Controller
             );
             $data = AcademicStructureUserRoleModel::create($input);
             $data->save();
+            $insertId = $data->academic_structure_user_role_id;
+            ActivityLog::create_activity_log('assign role', 'Users', $insertId);
 
             $input_role = array(
               'model_id'             => $id,
@@ -824,6 +827,8 @@ class AdminTeacherController extends Controller
             $RoledataCount = ModelHasRolesModel::where('model_id', $id)->where('role_id', $request->role_id)->count();
             if($RoledataCount <= 0) {
               $Roledata = ModelHasRolesModel::insert($input_role);
+              ActivityLog::create_activity_log('create', 'Model Has Roles', $id);
+
             } 
 
             DB::commit();
@@ -911,8 +916,12 @@ class AdminTeacherController extends Controller
             $checkRoleOtherAccount = AcademicStructureUserRoleModel::where('academic_struct_id', '!=', $data->academic_struct_id)->where('role_id', $data->role_id)->where('user_id', $user_id)->count();
             if($checkRoleOtherAccount <= 0) {
               $RoledataDelete = ModelHasRolesModel::where('model_id', $user_id)->where('role_id', $data->role_id)->delete();
+              ActivityLog::create_activity_log('delete', 'Model Has Roles', $user_id);
+
             }              
             $data->update($input);
+            ActivityLog::create_activity_log('update role', 'Users', $id);
+
 
             $input_role = array(
               'model_id' => $user_id,
@@ -922,6 +931,7 @@ class AdminTeacherController extends Controller
             $RoledataCount = ModelHasRolesModel::where('model_id', $user_id)->where('role_id', $request->role_id)->count();
             if($RoledataCount <= 0) {
               $Roledata = ModelHasRolesModel::insert($input_role);
+              ActivityLog::create_activity_log('create', 'Model Has Roles', $user_id);
             }   
 
 
@@ -961,8 +971,12 @@ class AdminTeacherController extends Controller
       if($checkRoleOtherAccount <= 0) {
         $RoledataDelete = ModelHasRolesModel::where('model_id', $data->user_id)->where('role_id', $data->role_id)->delete();
       }
+      ActivityLog::create_activity_log('delete', 'Mode Has Roles', $data->role_id);
+
       
       $delete_data = AcademicStructureUserRoleModel::where('academic_structure_user_role_id', $request->id)->delete();
+      ActivityLog::create_activity_log('delete role', 'Users', $request->id);
+
       DB::commit();
       return response()->json(['success' => trans('flash.Deleted',['module'=>__('adminstaticword.Teacher')]), 'success_details' => trans('flash.DeletedSuccessfully',['title'=>"Role"])]);
     }   
