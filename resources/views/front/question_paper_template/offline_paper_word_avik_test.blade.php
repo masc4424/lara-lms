@@ -190,10 +190,11 @@ hr.top-divider {
   <button onclick="downloadAsWord('exportContent')" style="display:block;" id="download_word_button">Download as Word</button>
 
   <button class="converttocan">convert</button>
+  <button class="converttocan_step2" style="display:none;">convert2</button>
 	@if(permissionCheck(['Under Development']))
 	
 
-	<button class="converttocan_step2" style="display:none;">convert2</button>
+	
 
 
 	
