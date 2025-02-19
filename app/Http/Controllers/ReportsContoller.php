@@ -1960,14 +1960,14 @@ ON
 
   public function exam_report(Request $request,$examination_id,$student_id)
   {
-
     
     $this->data['student_id'] = AssignExamStudentModel::where('examination_id',$examination_id)->where('student_id',$student_id)->count() ? AssignExamStudentModel::where('examination_id',$examination_id)->where('student_id',$student_id)->first()->assign_exam_student_id : 0;
     $this->data['user_info'] = User::find($student_id);
 
     $this->data['exam_id'] = $examination_id;
-
-      
+    
+    $is_result_process_is_complete = ExaminationModel::where('examination_id', $examination_id)->where('result_process_status', 'c')->count() ? 'adm_tran_student_examination_final' : 'adm_tran_student_examination';
+    
       $chartData = array();
       /*Data*/
       if($examination_id)
@@ -2059,7 +2059,7 @@ ON
         JOIN adm_tran_examination_question AS eq
         ON
             eq.examination_id = rd.examination_id AND eq.question_id = rd.question_id
-        JOIN adm_tran_student_examination AS se
+        JOIN ".$is_result_process_is_complete." AS se
         ON
             se.examination_configuration_details_id = rd.examination_configuration_details_id AND se.assign_exam_student_id = rd.assign_exam_student_id AND se.question_id = rd.question_id
         JOIN users as u on u.id=rd.student_id   and u.user_type = 's' 
@@ -2072,7 +2072,6 @@ ON
 
         ");
 
-        
         if(count($this->data['Rank_list'])){
 
           $my_rank_sql = DB::Select("
@@ -2116,7 +2115,7 @@ ON
         JOIN adm_tran_examination_question AS eq
         ON
             eq.examination_id = rd.examination_id AND eq.question_id = rd.question_id
-        JOIN adm_tran_student_examination AS se
+        JOIN ".$is_result_process_is_complete." AS se
         ON
             se.examination_configuration_details_id = rd.examination_configuration_details_id AND se.assign_exam_student_id = rd.assign_exam_student_id AND se.question_id = rd.question_id
         JOIN users as u on u.id=rd.student_id    and u.user_type = 's'
