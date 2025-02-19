@@ -904,7 +904,7 @@ class StudentExaminationController extends Controller
             if($this->data['examination_info']->is_nat_exam_format == "y"){
                 return view('front.question_paper_template.offline_paper_word_satyajit_test_net',$this->data);
             } else {
-                return view('front.question_paper_template.offline_paper_word_satyajit_test',$this->data);
+                return view('front.question_paper_template.offline_paper_word_avik_test',$this->data);
             }
 
 
