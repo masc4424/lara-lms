@@ -6,7 +6,7 @@
 	@endif
 	<div class="question_number col-md-9 col-sm-9">
 		<h5 class="question-heading text-uppercase">{{ __('frontstaticword.Question') }} {{ __('frontstaticword.No') }}: {{$sequence_number}}</h5>
-    @if($question->question_type_id == 12 && !empty($question->question_img) && App\Helpers\ImageHelper::file_exists_check('question_file/'.$question->question_img))
+    @if(!empty($question->question_img) && App\Helpers\ImageHelper::file_exists_check('question_file/'.$question->question_img))
     <audio class="mt-3" id="audioPlayerQuestion_{{$sequence_number}}" src="{{AWS_PATH_SHOW}}/question_file/{{$question->question_img}}" controls></audio>
     @endif
 		<div class="question">{!! $question->question_txt !!}</div>
