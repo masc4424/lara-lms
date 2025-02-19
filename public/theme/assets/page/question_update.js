@@ -845,10 +845,22 @@ function QuestionDropzone(){
       addRemoveLinks: true,
       acceptedFiles: "audio/*",
       init: function() {
-        this.on("maxfilesexceeded", function(file) {
+      this.on("maxfilesexceeded", function(file) {
+        this.removeFile(file);
+        toastr.error("You can only upload one file.");          
+      });
+
+      this.on("addedfile", function(file) {
+        if (file.size > 5 * 1024 * 1024) { // 5MB limit
           this.removeFile(file);
-          toastr.error("You can only upload one file.");          
-        });
+          toastr.error("File size must be 5MB or less.");
+        } else if (!file.type.startsWith("audio/")) { // Check if it's an audio file
+          this.removeFile(file);
+          toastr.error("Only audio files are allowed.");
+        }
+      });
+
+        
       }
 
     });
