@@ -894,7 +894,7 @@ class ExamSetupController extends Controller
       }
       catch(\Throwable  $e){
 
-      	//dd($e); 
+      	dd($e); 
 
         DB::rollback(); 
         Session::flash('error',trans('flash.AddErorr'));

@@ -331,9 +331,14 @@ class AdminTeacherController extends Controller
        $data = User::create($insertData);
        $data->save();
        $insertId = $data->id;
+
+       ActivityLog::create_activity_log('create', 'Users', $insertId);
+
        if($request->input('role'))
        {
-         ModelHasRolesModel::insertGetId(['role_id'=>$insertData['role'],'model_type'=>'App\User','model_id'=>$insertId]);
+          ModelHasRolesModel::insertGetId(['role_id'=>$insertData['role'],'model_type'=>'App\User','model_id'=>$insertId]);
+         ActivityLog::create_activity_log('create', 'Model Has Roles', $insertData['role']);
+
        }
        if($insertId)
        {
@@ -465,6 +470,8 @@ class AdminTeacherController extends Controller
           $isUpdate = $user->where('id',$id)->update($insertData);
           $insertId = $id;
  
+          ActivityLog::create_activity_log('update', 'Users', $id);
+
          /* Employee Details */
          // $employeeData['employee_id']=$request->employee_id;
          // $employeeData['availability']=$request->availability;
@@ -495,6 +502,8 @@ class AdminTeacherController extends Controller
             );
             //Update Query
             $user->where('id',$id)->update($update_data);
+            ActivityLog::create_activity_log('update image', 'Users', $id);
+
           }
           else
           {
@@ -631,6 +640,8 @@ class AdminTeacherController extends Controller
           'updated_by' => Auth::user()->id
         );
         $isUpdate = $user->update($input);
+        ActivityLog::create_activity_log('update password', 'Users', $id);
+
         if($isUpdate)
         {
           DB::commit();
@@ -711,6 +722,8 @@ class AdminTeacherController extends Controller
               $data = User::findOrFail($request->id);
               $data->status = $request->status;
               $data->save();
+              ActivityLog::create_activity_log('change status', 'Users', $request->id);
+
               DB::commit();
               $status_change = ['module'=>__('adminstaticword.Teacher'),'title'=>$data->full_name];
               return response()->json(['success' => ($data->status == '1') ? trans('flash.StatusActive', $status_change) : trans('flash.StatusInactive', $status_change)]);
@@ -756,6 +769,7 @@ class AdminTeacherController extends Controller
       $data->user_img = NULL;
       $data->is_deleted = 'y';
       $data->save();
+      ActivityLog::create_activity_log('delete', 'Users', $request->id);
       DB::commit();
       if ($request->ajax()) {
         return response()->json(['success' => trans('flash.Deleted',['module'=>__('adminstaticword.Teacher')]), 'success_details' => trans('flash.DeletedSuccessfully',['title'=> $data->full_name])]);
