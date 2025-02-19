@@ -843,6 +843,7 @@ function QuestionDropzone(){
       maxFilesize: 5,
       maxFiles: 1,
       addRemoveLinks: true,
+      acceptedFiles: "audio/*",
       init: function() {
         this.on("maxfilesexceeded", function(file) {
           this.removeFile(file);

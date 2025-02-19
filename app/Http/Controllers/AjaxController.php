@@ -699,7 +699,8 @@ class AjaxController extends Controller
         }
 
         $this->data['question_array'] = QuestionModel::getQuestionDetails($question_id,$this->data['question_header']->question_type_id);
-
+        
+        //dd($this->data['question_array']);
 
         //$formHtml = view(view_admin.'.terms.form', $this->data)->render();
         //return \Response::json(['html'=>$formHtml, 'action'=>route('terms.update', $id)]);
@@ -740,6 +741,10 @@ class AjaxController extends Controller
 
             case(6):
                 $formHtml = view('admin.question.view_qution_descriptive',$this->data)->render();
+                break;
+
+            case(12):
+                $formHtml = view('admin.question.view_qution_speaking',$this->data)->render();
                 break;
 
             case(7):
