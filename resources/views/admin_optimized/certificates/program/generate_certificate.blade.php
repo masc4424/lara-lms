@@ -46,7 +46,7 @@
           <div id="accordionTwo" class="accordion-collapse show" aria-labelledby="headingTwo" data-bs-parent="#accordionExample">
             <div class="accordion-body">
               <div class="row justify-content-center1">
-                <div class="col-md-6 mb-2">
+                <!-- <div class="col-md-6 mb-2">
                   <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="Select a Term" required>
                     <option value="">Select Term</option>
                     @foreach($terms as $term)
@@ -54,7 +54,7 @@
                     @endforeach
                   </select>
                 </div>
-                <div class="col-md-6 mb-2"></div>
+                <div class="col-md-6 mb-2"></div> -->
                 <div class="col-md-6 mb-2">
                   <select id="centre_id" name="centre_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="Select Centre" data-next-id="academic_struct_id" data-next-url="{{route('ajax.getDepartmentbycentre')}}" required>
                     <option value="">Select Centre</option>
@@ -73,11 +73,11 @@
                     <option value="">Select Program</option>
                   </select>
                 </div>
-                <div class="col-md-6 mb-2 form-group select2-primary">
+                <!-- <div class="col-md-6 mb-2 form-group select2-primary">
                   <select id="program_id" name="program_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select Semesters" required>
                     <option value="">Select Semester</option>
                   </select>
-                </div>
+                </div> -->
               </div>
               <div class="justify-content-center mt-3 text-center">
                 <a href="" class="btn btn-label-primary waves-effect">Reset</a>

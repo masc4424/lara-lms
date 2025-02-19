@@ -647,14 +647,14 @@ class CertificatesController extends Controller
     $client_id = Auth::user()->client_id;
     $user_id = Auth::user()->id;
     $structId = $request->input('structId');
-    $program_id = $request->input('program_id');
+    // $program_id = $request->input('program_id');
 
     $this->data['lest_term_id'] = Terms::where('client_id', $client_id)->where('is_active', 'y')->orderBy('ordering_key', 'DESC')->first()->term_id ?? -1;
 
     $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::user()->last_login_auth_struct);
 
     $this->data['scheme'] = 0;
-    $this->data['terms'] = Terms::getActiveCourseRelatedTerms();
+    // $this->data['terms'] = Terms::getActiveCourseRelatedTerms();
     $this->data['accounts'] = AcademicStructModel::get_structures($client_id);
 
     $this->data['centres'] = array_filter($this->data['accounts'], function ($item) {
@@ -668,7 +668,7 @@ class CertificatesController extends Controller
     ->leftJoin('adm_mst_ind_student_certification as ams', 'ats.program_student_id', '=', 'ams.program_student_id')
     ->leftJoin('users as u', 'ats.user_id', '=', 'u.id')
     ->where('ats.university_program_id', $structId)
-    ->where('ats.program_id', $program_id)
+    // ->where('ats.program_id', $program_id)
     ->whereNull('ams.program_student_id')
     ->select(
         'ats.program_student_id', 

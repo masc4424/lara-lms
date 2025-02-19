@@ -162,11 +162,11 @@ document.addEventListener('DOMContentLoaded', function() {
 
   // Form fields configuration
   const formFields = {
-    term: { id: 'term_id', required: true },
+    // term: { id: 'term_id', required: true },
     centre: { id: 'centre_id', required: true },
     department: { id: 'academic_struct_id', required: true },
     universityProgram: { id: 'structId', required: true },
-    program: { id: 'program_id', required: true }
+    // program: { id: 'program_id', required: true }
   };
 
   // Initialize form elements with jQuery Select2
@@ -191,29 +191,29 @@ document.addEventListener('DOMContentLoaded', function() {
 
     getFormData: () => {
       const data = new FormData();
-      const termId = formElements.term.val();
+      // const termId = formElements.term.val();
       const universityProgramId = formElements.universityProgram.val();
-      const programIds = formElements.program.val();
+      // const programIds = formElements.program.val();
 
-      data.append('term_id', termId);
+      // data.append('term_id', termId);
       data.append('structId', universityProgramId);
-      (Array.isArray(programIds) ? programIds : [programIds])
-        .forEach(id => data.append('program_id[]', id));
+      // (Array.isArray(programIds) ? programIds : [programIds])
+      //   .forEach(id => data.append('program_id[]', id));
 
       return data;
     },
 
     updateAccordionHeader: () => {
       const parts = [
-        utils.getSelectedText(formElements.term),
+        // utils.getSelectedText(formElements.term),
         utils.getSelectedText(formElements.universityProgram),
-        formElements.program.find('option:selected')
-          .map(function() { return $(this).text(); })
-          .get()
-          .join(' &bull; ')
+        // formElements.program.find('option:selected')
+        //   .map(function() { return $(this).text(); })
+        //   .get()
+        //   .join(' &bull; ')
       ];
 
-      elements.accordionHeaderText.innerHTML = `${parts.join(' &bull; ')} &bull; <a class="btn btn-label-success btn-sm h-100 mt-xxl-n1 waves-effect text-success side_modal_open" aria-controls="offcanvasEnd" data-action="${schemeDetailsRoute}">10 Point<i class="ti ti-chevron-right"></i></a>`;
+      elements.accordionHeaderText.innerHTML = `${parts.join(' &bull; ')}`;
     },
 
     updateTable: (formData) => {
