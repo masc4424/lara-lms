@@ -1491,4 +1491,8 @@ return [
     'custommarks' => 'Custom Marks',
     'Results' => 'Results',
     'IPLogs' => 'IP Logs',
+    'Discussion' => 'Discussion',
+    'Discussions' => 'Discussions',
+    'Forum' => 'Forum',
+
 ];

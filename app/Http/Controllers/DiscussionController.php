@@ -37,25 +37,135 @@ use App\Helpers\ImageHelper;
 class DiscussionController extends Controller
 {
    
+    // public function index(Request $request)
+    // {
+    //     // $this->data['activeTab'] = $request->input('tab', 'tab2');
+    
+    //     $this->data['discussions'] = ForumPost::select('adm_forum_post.*', 'users.full_name as created_by_name')
+    //         ->join('users', 'users.id', '=', 'adm_forum_post.created_by')
+    //         ->where('adm_forum_post.client_id', '=', Auth::user()->client_id)
+    //         ->orderBy('adm_forum_post.created_at', 'desc')
+    //         ->get();   
+         
+    //     if ($request->ajax()) {
+    //         return response()->json([
+    //             // 'tab' => $this->data['activeTab'],
+    //             'discussions' => $this->data['discussions']
+    //         ]);
+    //     }
+    
+    //     return view(theme_admin . '.discussion_forum.index', $this->data);
+    // }
     public function index(Request $request)
     {
-        $this->data['activeTab'] = $request->input('tab', 'tab2');
-    
+        $userId = Auth::id();
+        
         $this->data['discussions'] = ForumPost::select('adm_forum_post.*', 'users.full_name as created_by_name')
             ->join('users', 'users.id', '=', 'adm_forum_post.created_by')
             ->where('adm_forum_post.client_id', '=', Auth::user()->client_id)
             ->orderBy('adm_forum_post.created_at', 'desc')
-            ->get();   
-         
+            ->get()
+            ->map(function ($discussion) use ($userId) {
+                // Check if current user has liked the post
+                $userLike = ForumPostCommentLikeDetails::where('forum_post_id', $discussion->forum_post_id)
+                    ->where('created_by', $userId)
+                    ->where('is_like', 'y')
+                    ->first();
+    
+                // Count total likes
+                $totalLikes = ForumPostCommentLikeDetails::where('forum_post_id', $discussion->forum_post_id)
+                    ->where('is_like', 'y')
+                    ->count();
+    
+                // Format liked users text and get profile image
+                $likedUsersText = '';
+                $likerImage = null;
+                $likerName = '';
+    
+                if ($totalLikes > 0) {
+                    if ($userLike) {
+                        // User has liked - show their name and image
+                        $currentUser = Auth::user();
+                        $otherLikesCount = $totalLikes - 1;
+                        $likedUsersText = $currentUser->full_name;
+                        $likerImage = $currentUser->user_img ?? null;
+                        $likerName = $currentUser->full_name;
+                        if ($otherLikesCount > 0) {
+                            $likedUsersText .= " & {$otherLikesCount} others";
+                        }
+                    } else {
+                        // User hasn't liked - show the latest liker
+                        $latestLiker = ForumPostCommentLikeDetails::where('forum_post_id', $discussion->forum_post_id)
+                            ->where('is_like', 'y')
+                            ->join('users', 'adm_forum_post_comment_like_details.created_by', '=', 'users.id')
+                            ->select('users.*')
+                            ->orderBy('adm_forum_post_comment_like_details.created_at', 'desc')
+                            ->first();
+                            
+                        $otherLikesCount = $totalLikes - 1;
+                        $likedUsersText = $latestLiker->full_name;
+                        $likerImage = $latestLiker->user_img ?? null;
+                        $likerName = $latestLiker->full_name;
+                        if ($otherLikesCount > 0) {
+                            $likedUsersText .= " & {$otherLikesCount} others";
+                        }
+                    }
+                } else {
+                    $likedUsersText = 'Be the first to like this post';
+                }
+    
+                $discussion->likedUsersText = $likedUsersText;
+                $discussion->likerImage = $likerImage;
+                $discussion->likerName = $likerName;
+                $discussion->totalLikes = $totalLikes;
+                $discussion->hasLiked = !is_null($userLike);
+    
+                return $discussion;
+            });
+    
         if ($request->ajax()) {
             return response()->json([
-                'tab' => $this->data['activeTab'],
                 'discussions' => $this->data['discussions']
             ]);
         }
     
         return view(theme_admin . '.discussion_forum.index', $this->data);
     }
+
+    public function commentpage(Request $request, $id)
+{
+    $discussion = ForumPost::select('adm_forum_post.*', 'users.full_name as created_by_name')
+        ->join('users', 'users.id', '=', 'adm_forum_post.created_by')
+        ->where('adm_forum_post.forum_post_id', $id)
+        ->first();
+
+    if (!$discussion) {
+        return redirect()->route('discussion_forum.index')->with('error', 'Discussion not found');
+    }
+
+    // Fetch comments similar to `showPostForm`
+    $comments = ForumPostComment::getHierarchyOfForumComments(Auth::user()->client_id, $id);
+
+    $comments = collect($comments)->map(function ($comment) use ($id) {
+        $comment = (array) $comment; 
+
+        $comment['forum_post_id'] = $id;
+        $comment['number_like'] = ForumPostComment::where('forum_post_comment_id', $comment['forum_post_comment_id'])->value('number_like') ?? 0;
+        $comment['number_dis_like'] = ForumPostComment::where('forum_post_comment_id', $comment['forum_post_comment_id'])->value('number_dis_like') ?? 0;
+        $comment['audio_blob'] = ForumPostComment::where('forum_post_comment_id', $comment['forum_post_comment_id'])->value('audio_blob') ?? null;
+
+        return (object) $comment; 
+    });
+
+    $this->data['discussion'] = $discussion;
+    $this->data['comments'] = $comments; // Pass comments to view
+
+    return view(theme_admin . '.discussion_forum.comment_reply', $this->data);
+}
+
+    
+
+
 
     public function create(Request $request)
     {
@@ -93,7 +203,7 @@ class DiscussionController extends Controller
             }
         }
     
-        return view(theme_admin . '.discussion_forum.index');
+        return view(theme_admin . '.discussion_forum.create_post');
     }
 
  
@@ -297,28 +407,28 @@ class DiscussionController extends Controller
             'comment' => 'nullable|string',
             'audio_blob' => 'nullable|string',
         ]);
-        
+    
         if (!$request->has('comment') && !$request->has('audio_blob')) {
             return response()->json(['error' => 'Either a comment or an audio file is required.'], 400);
         }
-
+    
         try {
+            DB::beginTransaction();
+            
             $audioFilePath = null;
-
+    
             if ($request->has('audio_blob')) {
                 $audioData = $request->input('audio_blob');
                 $audioData = preg_replace('/^data:audio\/\w+;base64,/', '', $audioData);
                 $audioData = base64_decode($audioData);
-
+    
                 if ($audioData === false) {
                     return response()->json(['error' => 'Invalid audio data'], 400);
                 }
-
-                
+    
                 $tmpFilePath = tempnam(sys_get_temp_dir(), 'audio_');
                 file_put_contents($tmpFilePath, $audioData);
-
-                
+    
                 $file = new \Illuminate\Http\UploadedFile(
                     $tmpFilePath,
                     'comment_audio_' . time() . '.mp3',
@@ -326,12 +436,10 @@ class DiscussionController extends Controller
                     null,
                     true
                 );
-
-               
+    
                 $audioFilePath = ImageHelper::file_upload($file, 'comment_audio');
             }
-
-           
+    
             $comment = ForumPostComment::create([
                 'forum_post_id' => $request->input('forum_post_id'),
                 'comment' => $request->input('comment'),
@@ -341,41 +449,99 @@ class DiscussionController extends Controller
                 'is_active' => 'y',
                 'audio_blob' => $audioFilePath,
             ]);
-
+    
+           
+            $totalComments = ForumPostComment::where('forum_post_id', $request->input('forum_post_id'))->count();
+            ForumPost::where('forum_post_id', $request->input('forum_post_id'))->update(['total_command' => $totalComments]);
+    
+            ActivityLog::create_activity_log('create', 'comment', $comment->id);
+    
+            DB::commit();
+    
             return redirect()->back()->with('success', 'Comment added successfully!');
         } catch (\Exception $e) {
+            DB::rollBack();
             \Log::error('Error storing comment: ' . $e->getMessage());
             return response()->json(['error' => 'Something went wrong.'], 500);
         }
     }
 
-
-
-
-
+    // public function likePost(Request $request)
+    // {
+    //     $request->validate([
+    //         'forum_post_id' => 'required|integer',
+    //     ]);
+    
+    //     try {
+    //         DB::beginTransaction(); 
+    
+    //         $forumPostId = $request->forum_post_id;
+    //         $userId = Auth::id();
+    //         $clientId = Auth::user()->client_id;
+    
+           
+    //         $existingLike = ForumPostCommentLikeDetails::where('forum_post_id', $forumPostId)
+    //             ->where('created_by', $userId)
+    //             ->first();
+    
+    //         if ($existingLike) {
+               
+    //             $existingLike->delete();
+    //         } else {
+              
+    //             ForumPostCommentLikeDetails::create([
+    //                 'forum_post_id' => $forumPostId,
+    //                 'created_by' => $userId,
+    //                 'client_id' => $clientId,
+    //                 'is_like' => 'y',
+    //                 'is_dislike' => 'n',
+    //                 'is_active' => 'y'
+    //             ]);
+    
+             
+    //             ActivityLog::create_activity_log('like', 'post');
+    //         }
+    
+    //         $totalLikes = ForumPostCommentLikeDetails::where('forum_post_id', $forumPostId)
+    //             ->where('is_like', 'y')
+    //             ->count();
+    
+    //         ForumPost::where('forum_post_id', $forumPostId)->update(['total_like' => $totalLikes]);
+    
+    //         DB::commit(); 
+    
+    //         return response()->json(['success' => true, 'total_likes' => $totalLikes, 'liked' => !$existingLike]);
+    //     } catch (\Exception $e) {
+    //         DB::rollBack(); 
+    
+    //         \Log::error('Error in likePost: ' . $e->getMessage());
+    
+    //         return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()]);
+    //     }
+    // }
+    // Controller method
+    // Controller method
     public function likePost(Request $request)
     {
         $request->validate([
             'forum_post_id' => 'required|integer',
         ]);
-    
+
         try {
-            DB::beginTransaction(); 
-    
+            DB::beginTransaction();
+
             $forumPostId = $request->forum_post_id;
             $userId = Auth::id();
             $clientId = Auth::user()->client_id;
-    
-           
+            $currentUser = Auth::user();
+
             $existingLike = ForumPostCommentLikeDetails::where('forum_post_id', $forumPostId)
                 ->where('created_by', $userId)
                 ->first();
-    
+
             if ($existingLike) {
-               
                 $existingLike->delete();
             } else {
-              
                 ForumPostCommentLikeDetails::create([
                     'forum_post_id' => $forumPostId,
                     'created_by' => $userId,
@@ -384,29 +550,67 @@ class DiscussionController extends Controller
                     'is_dislike' => 'n',
                     'is_active' => 'y'
                 ]);
-    
-             
+
                 ActivityLog::create_activity_log('like', 'post');
             }
-    
+
             $totalLikes = ForumPostCommentLikeDetails::where('forum_post_id', $forumPostId)
                 ->where('is_like', 'y')
                 ->count();
-    
+
             ForumPost::where('forum_post_id', $forumPostId)->update(['total_like' => $totalLikes]);
-    
-            DB::commit(); 
-    
-            return response()->json(['success' => true, 'total_likes' => $totalLikes, 'liked' => !$existingLike]);
+
+            DB::commit();
+
+            // Prepare response data
+            $responseData = [
+                'success' => true,
+                'total_likes' => $totalLikes,
+                'liked' => !$existingLike,
+                'redirect_url' => route('discussion_forum.index')
+            ];
+
+            if (!$existingLike) {
+                // User just liked the post
+                $otherLikesCount = $totalLikes - 1;
+                $responseData['liked_users_text'] = $currentUser->full_name;
+                $responseData['liker_image'] = $currentUser->user_img;
+                $responseData['liker_name'] = $currentUser->full_name;
+                if ($otherLikesCount > 0) {
+                    $responseData['liked_users_text'] .= " & {$otherLikesCount} others";
+                }
+            } else {
+                // User just unliked
+                if ($totalLikes > 0) {
+                    $latestLiker = ForumPostCommentLikeDetails::where('forum_post_id', $forumPostId)
+                        ->where('is_like', 'y')
+                        ->join('users', 'adm_forum_post_comment_like_details.created_by', '=', 'users.id')
+                        ->select('users.*')
+                        ->orderBy('adm_forum_post_comment_like_details.created_at', 'desc')
+                        ->first();
+
+                    $otherLikesCount = $totalLikes - 1;
+                    $responseData['liked_users_text'] = $latestLiker->full_name;
+                    $responseData['liker_image'] = $latestLiker->user_img;
+                    $responseData['liker_name'] = $latestLiker->full_name;
+                    if ($otherLikesCount > 0) {
+                        $responseData['liked_users_text'] .= " & {$otherLikesCount} others";
+                    }
+                } else {
+                    $responseData['liked_users_text'] = 'Be the first to like this post';
+                    $responseData['liker_image'] = null;
+                    $responseData['liker_name'] = '';
+                }
+            }
+
+            return response()->json($responseData);
+
         } catch (\Exception $e) {
-            DB::rollBack(); 
-    
+            DB::rollBack();
             \Log::error('Error in likePost: ' . $e->getMessage());
-    
             return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()]);
         }
     }
-
     public function deletePost(Request $request)
     {
         $request->validate([

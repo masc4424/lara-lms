@@ -23,10 +23,29 @@ Route::middleware(['is_active', 'auth'])->group(function () {
     Route::any('/getcoursebysemester','CourseController@getcoursebysemester')->name('student.course.getcoursebysemester');
     Route::any('/get_semester_by_program','CourseController@get_semester_by_program')->name('student.course.get_semester_by_program');
     Route::any('/get_course_by_semester','CourseController@get_course_by_semester')->name('student.course.get_course_by_semester'); 
+    
     Route::prefix('announcement')->group(function () {
       Route::any('/','AnnouncementsContoller@index')->name('student.announcement.index');
       Route::any('/view/{id}','AnnouncementsContoller@view')->name('student.announcement.view');
       Route::any('/download-file/{id}','AnnouncementsContoller@download_file')->name('student.announcement.download');
+    });
+
+    /*==== Discussion Forum ===*/
+    Route::prefix('forum')->group(function (){
+      Route::any('/','DiscussionController@index')->name('student.discussion_forum.index');
+      Route::any('/comment/{id}','DiscussionController@commentpage')->name('student.discussion_forum.commentpage');
+      Route::any('/discussion/post/{id}', 'DiscussionController@showPostForm')->name('student.discussion_forum.post_comment');
+      Route::any('/discussion/create', 'DiscussionController@create')->name('student.discussion_forum.create');
+      Route::any('/discussion/edit/{id}', 'DiscussionController@edit')->name('student.discussion_forum.edit');
+      Route::any('/discussion/comment/edit/{id}', 'DiscussionController@editComment')->name('student.discussion_forum.editComment');
+      Route::any('/discussion/reply', 'DiscussionController@reply')->name('student.discussion_forum.reply');
+      Route::any('/discussion/rename', 'DiscussionController@rename_title')->name('student.discussion_forum.rename');
+      Route::any('/discussion/comment', 'DiscussionController@storeComment')->name('student.discussion_forum.comment');
+      Route::any('/discussion/replyComment', 'DiscussionController@replyComment')->name('student.discussion_forum.replyComment');
+      Route::any('/discussion/forum/like', 'DiscussionController@likePost')->name('student.discussion_forum.like');
+      Route::any('/discussion/forum/delete', 'DiscussionController@deletePost')->name('student.discussion_forum.delete');
+      Route::post('/discussion/forum/comment/like', 'DiscussionController@likeComment')->name('student.discussion_forum.likeComment');
+      Route::post('/discussion/comment/delete', 'DiscussionController@deleteComment')->name('student.discussion_forum.deleteComment');
     });
 
     /* Admmision for Program */
@@ -135,4 +154,5 @@ Route::middleware(['is_active', 'auth'])->group(function () {
       Route::get('/view/{id}','MarksheetController@view')->name('student.marksheet.view');
     });
   });
+  
 });

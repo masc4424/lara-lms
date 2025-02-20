@@ -391,81 +391,140 @@ if ($('#parentCommentId').val() === "0") {
 }
 });
 $(document).on('click', '.like-btn', function() {
-let button = $(this);
-let commentId = button.data('comment-id');
+    let button = $(this);
+    let commentId = button.data('comment-id');
 
-$.ajax({
-    url: likeComment,
-    type: "POST",
-    data: {
-        forum_post_comment_id: commentId,
-        _token: $('meta[name="csrf-token"]').attr('content')
-    },
-    success: function(response) {
-        if (response.status === 'liked') {
-          
-            button.find('.like-count').text(response.likes);
-            button.addClass('text-primary'); 
-        } else if (response.status === 'unliked') {
-           
-            button.find('.like-count').text(response.likes);
-            button.removeClass('text-primary');
-        }
-    },
-    error: function(xhr) {
-        alert(xhr.responseJSON.error);
-    }
-});
-});
-
-$(document).on('submit', '.form-delete', function(event) {
-  event.preventDefault();
-  var termText = $(this).data('title'),
-      action = $(this).attr('action'),
-      data = $(this).serialize(),
-      form = $(this);
-
-  Swal.fire({
-    title: 'Are you sure you want to delete ' + termText + ' ?',
-    icon: 'warning',
-    showCancelButton: true,
-    confirmButtonText: 'Yes',
-    cancelButtonText: 'No',
-    customClass: {
-      confirmButton: 'btn btn-primary me-3',
-      cancelButton: 'btn btn-label-secondary'
-    },
-    buttonsStyling: false
-  }).then(function (result) {
-    if (result.value) {
-      $.ajax({
-        url: action,
-        type: 'POST',
-        data: data,
+    $.ajax({
+        url: likeComment,
+        type: "POST",
+        data: {
+            forum_post_comment_id: commentId,
+            _token: $('meta[name="csrf-token"]').attr('content')
+        },
         success: function(response) {
-          if (response.success) {
-            Swal.fire({
-              title: response.success,
-              text: response.success_details,
-              icon: 'success',
-              customClass: {
-                confirmButton: 'btn btn-primary'
-              },
-              buttonsStyling: false
-            }).then(() => {
-              form.closest('.accordion-item').remove(); // Remove deleted comment from UI
-            });
-          } else {
-            toastr.error(response.message);
-          }
+            if (response.status === 'liked') {
+            
+                button.find('.like-count').text(response.likes);
+                button.addClass('text-primary'); 
+            } else if (response.status === 'unliked') {
+            
+                button.find('.like-count').text(response.likes);
+                button.removeClass('text-primary');
+            }
         },
         error: function(xhr) {
-          toastr.error("Something went wrong! Please try again.");
+            alert(xhr.responseJSON.error);
         }
-      });
-    }
-  });
+    });
 });
+
+// $(document).on('submit', '.form-delete', function(event) {
+//   event.preventDefault();
+//   var termText = $(this).data('title'),
+//       action = $(this).attr('action'),
+//       data = $(this).serialize(),
+//       form = $(this);
+
+//   Swal.fire({
+//     title: 'Are you sure you want to delete ' + termText + ' ?',
+//     icon: 'warning',
+//     showCancelButton: true,
+//     confirmButtonText: 'Yes',
+//     cancelButtonText: 'No',
+//     customClass: {
+//       confirmButton: 'btn btn-primary me-3',
+//       cancelButton: 'btn btn-label-secondary'
+//     },
+//     buttonsStyling: false
+//   }).then(function (result) {
+//     if (result.value) {
+//       $.ajax({
+//         url: action,
+//         type: 'POST',
+//         data: data,
+//         success: function(response) {
+//           if (response.success) {
+//             Swal.fire({
+//               title: response.success,
+//               text: response.success_details,
+//               icon: 'success',
+//               customClass: {
+//                 confirmButton: 'btn btn-primary'
+//               },
+//               buttonsStyling: false
+//             }).then(() => {
+//               form.closest('.accordion-item').remove(); // Remove deleted comment from UI
+//             });
+//           } else {
+//             toastr.error(response.message);
+//           }
+//         },
+//         error: function(xhr) {
+//           toastr.error("Something went wrong! Please try again.");
+//         }
+//       });
+//     }
+//   });
+// });
+
+$(document).on('submit', '.form-delete', function(event) {
+    event.preventDefault();
+    var termText = $(this).data('title'),
+        action = $(this).attr('action'),
+        data = $(this).serialize(),
+        form = $(this);
+  
+    Swal.fire({
+      title: 'Are you sure you want to delete ' + termText + ' ?',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Yes',
+      cancelButtonText: 'No',
+      customClass: {
+        confirmButton: 'btn btn-primary me-3',
+        cancelButton: 'btn btn-label-secondary'
+      },
+      buttonsStyling: false
+    }).then(function (result) {
+      if (result.isConfirmed) {
+        $.ajax({
+          url: action,
+          type: 'POST',
+          data: data,
+          beforeSend: function() {
+            form.find('button[type="submit"]').prop('disabled', true); // Disable only the delete button
+          },
+          success: function(response) {
+            if (response.success) {
+              Swal.fire({
+                title: response.success,
+                text: response.success_details,
+                icon: 'success',
+                customClass: {
+                  confirmButton: 'btn btn-primary'
+                },
+                buttonsStyling: false
+              }).then(() => {
+                location.reload(); // Reload page after deletion
+              });
+            } else {
+              toastr.error(response.message);
+              form.find('button[type="submit"]').prop('disabled', false); // Re-enable delete button on failure
+            }
+          },
+          error: function(xhr) {
+            toastr.error("Something went wrong! Please try again.");
+            form.find('button[type="submit"]').prop('disabled', false); // Re-enable delete button on error
+          }
+        });
+      } else {
+        // **Fix: Ensure that NO buttons on the page are disabled**
+        $('button').prop('disabled', false);
+      }
+    });
+});
+
+  
 
  // Get Form
 $(document).on('click', '.form-open', function() {

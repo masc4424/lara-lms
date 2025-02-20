@@ -1,11 +1,11 @@
 <!-- Comment Form -->
-<div class="card mt-3">
+<!-- <div class="card mt-3">
     <div class="card-body">
         @if(isset($discussion) && $discussion)
             <form action="{{ route('discussion_forum.comment') }}" method="POST">
                 @csrf
                 <input type="hidden" name="forum_post_id" value="{{ $discussion->forum_post_id }}">
-                <input type="hidden" name="parent_forum_post_comment" value="{{ $parentCommentId ?? 0 }}"> <!-- Added Parent Comment ID -->
+                <input type="hidden" name="parent_forum_post_comment" value="{{ $parentCommentId ?? 0 }}"> 
 
                 <div class="d-flex align-items-center">
                     <div class="avatar-wrapper">
@@ -56,6 +56,69 @@
                 </div>
 
                 <input type="hidden" id="audioBlobInput" name="audio_blob">
+            </form>
+        @else
+            <p class="text-danger">Error: Forum post not found.</p>
+        @endif
+    </div>
+</div> -->
+
+<!-- Comment Form -->
+<div class="comment-card mt-3">
+    <div class="comment-body">
+        @if(isset($discussion) && $discussion)
+            <form action="{{ route('discussion_forum.comment') }}" method="POST">
+                @csrf
+                <input type="hidden" name="forum_post_id" value="{{ $discussion->forum_post_id }}">
+                <input type="hidden" name="parent_forum_post_comment" value="{{ $parentCommentId ?? 0 }}"> <!-- Added Parent Comment ID -->
+
+                <div class="comment-input-group d-flex align-items-center">
+                    <div class="user-avatar-wrapper">
+                        <div class="user-avatar me-2">
+                            <span class="user-avatar-initial rounded-circle bg-label-success">
+                                {{ substr(Auth::user()->name ?? 'U', 0, 1) }}
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <input type="text" id="commentTextBox" name="comment" class="form-control me-2" placeholder="Write a Comment..." >
+                    <i class="audio-record-btn ti ti-microphone ti-sm cursor-pointer me-2" id="startRecording"></i>
+                    <i class="audio-delete-btn ti ti-trash ti-sm cursor-pointer me-2 text-danger" id="deleteRecording" style="display:none"></i>
+
+                    <div class="recording-controls btn-group" role="group" aria-label="Recording Controls" id="recordingContainer" style="display:none">
+                      <button type="button" class="btn btn-outline-secondary waves-effect" id="pauseRecording" disabled style="padding: 7px 14px;">
+                        <i class="ti ti-player-pause"></i>
+                      </button>
+                      <button type="button" class="btn btn-outline-secondary waves-effect" id="resumeRecording" disabled style="padding: 7px 14px; display:none;">
+                        <i class="ti ti-player-play-filled"></i>
+                      </button>
+                      <button class="btn btn-primary waves-effect waves-light" id="recordingStatus" type="button" disabled style="width:207px">
+                        <span class="spinner-grow me-1" role="status" aria-hidden="true"></span> Recording...
+                      </button>
+                      <button type="button" class="btn btn-outline-secondary waves-effect" id="stopRecording" disabled style="padding: 7px 14px;">
+                        <i class="ti ti-player-stop-filled"></i>
+                      </button>
+                    </div>
+
+                    <div class="options-dropdown dropdown me-2">
+                        <button class="btn" type="button" id="optionsDropdownBtn" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="ti ti-dots"></i>
+                        </button>
+                        <ul class="dropdown-menu" aria-labelledby="optionsDropdownBtn">
+                            <li>
+                                <button class="dropdown-item speech-to-text-btn" id="convertSpeechToText">
+                                    <i class="ti ti-microphone"></i> Speech to Text
+                                </button>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <audio id="audioPlayback" controls style="display: none;"></audio>
+
+                    <button type="submit" class="btn btn-primary">Post</button>
+                </div>
+
+                <input type="hidden" id="recordedAudioInput" name="audio_blob">
             </form>
         @else
             <p class="text-danger">Error: Forum post not found.</p>
