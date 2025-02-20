@@ -288,10 +288,14 @@ class MasterSetupController extends Controller
             }
         })
         ->addColumn('po_count', function($row) use($primary_key, $master_setup, $header_code) {
-          return $row->count;
+           if($header_code=='master_setup_po') {
+            return $row->count;
+          }
         })
         ->addColumn('po_status_count', function($row) use($primary_key, $master_setup, $header_code) {
+          if($header_code=='master_setup_po') {
           return '<span class="badge  bg-label-primary">'.$row->active_count.' Active</span>';
+          }
         })
    /*     ->addColumn('academic_struct_name', function($row) use($primary_key, $master_setup, $header_code) {
             if($header_code=='master_setup_po') {
