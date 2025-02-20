@@ -59,7 +59,7 @@ class FaqController extends Controller
                     $data->save();
                     DB::commit();
 
-                    $returnurl = route('master_setup.index').'?code=master_setup_faq';
+                    $returnurl = route('master_setup.index_group','general').'?code=master_setup_faq';
 
                     return \Response::json(['status' => 'true', 'returnurl' => $returnurl, 'success'=> trans('flash.Added',['module'=>__('adminstaticword.Faq')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$request->question])]);
                     
@@ -116,7 +116,7 @@ class FaqController extends Controller
                    // $data->save();
                     DB::commit();
 
-                    $returnurl = route('master_setup.index').'?code=master_setup_faq';
+                    $returnurl = route('master_setup.index_group','general').'?code=master_setup_faq';
 
                     return \Response::json(['status' => 'true', 'returnurl' => $returnurl, 'success'=> trans('flash.Updated',['module'=>__('adminstaticword.Faq')]), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>$request->question])]);
                     

@@ -204,6 +204,12 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
                 Route::any('/edit_po/{po_id}','MasterSetupController@edit_po')->name('master_setup.edit_po');
 
 
+                Route::any('/add_new_po/{degree_type_id?}','MasterSetupController@add_new_po')->name('master_setup.add_new_po');
+                Route::any('/getPoRow','MasterSetupController@getPoRow')->name('master_setup.getPoRow');
+
+                Route::any('/getPoByDegree','MasterSetupController@getPoByDegree')->name('master_setup.getPoByDegree');
+
+                Route::any('/delete_all_po_by_degree_type/{degree_type_id?}','MasterSetupController@delete_all_po_by_degree_type')->name('master_setup.delete_all_po_by_degree_type');
 
 
             });
@@ -288,9 +294,16 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
                   Route::any('/getPSOExamAjax/{id}','UniversityProgramController@getPSOExamAjax')->name('program.pso.getPSOExamAjax');
                   Route::any('/newPOExamAjax/{id}','UniversityProgramController@newPOExamAjax')->name('program.pso.newPOExamAjax');
                   Route::any('/assignProgramOutcomes/{university_program_id}','UniversityProgramController@assignProgramOutcomes')->name('program.pso.assignProgramOutcomes');
+
+
+
+
                 });
                 Route::any('/export-criteria','UniversityProgramController@export_criteria')->name('universityprogram.export_criteria');
                 Route::any('/export','UniversityProgramController@export')->name('universityprogram.export');
+
+                Route::post('/change_status_program_outcomes','UniversityProgramController@change_status_program_outcomes')->name('program.change_status_program_outcomes');
+                Route::post('/delete_po_program/{id}','UniversityProgramController@delete_po_program')->name('program.delete_po_program');
             });
         });
 
@@ -1124,7 +1137,18 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
 
             
             Route::any('/co_po/{id}','CourseCoPoController@index')->name('course.copo')->where('id', '[0-9]+');
+
+            Route::any('/active_course_copo_add/{id}','CourseCoPoController@active_course_copo_add')->name('course.active_course_copo_add')->where('id', '[0-9]+');
+
             Route::any('/co_po_edit/{id}/{university_program_id}','CourseCoPoController@co_po_edit')->name('course.co_po_edit');
+
+
+            Route::any('/getCoOnLoad','CourseCoPoController@getCoOnLoad')->name('course.getCoOnLoad');
+
+            Route::any('/getCoRow','CourseCoPoController@getCoRow')->name('course.getCoRow');
+
+            Route::any('/delete_co/{id}','CourseCoPoController@delete_co')->name('master_setup.delete_co');
+
 
             Route::prefix('examination')->group(function (){
                 Route::any('/{id}','CourseExaminationController@index')->name('course.examination');

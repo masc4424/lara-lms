@@ -225,5 +225,6 @@ $(document).on('click', '.student_view', function() {
   }
 });
 </script>
+
 <script src='{{asset(theme."assets/page/".$custom_js."?v=".RELEASE_VERSION)}}'></script>
 @endsection

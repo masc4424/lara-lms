@@ -1,6 +1,6 @@
 <input type="hidden" name="co_id" value="{{$results->co_id}}">
 <div class="modal-header justify-content-center pt-0">
-  <h5 class="modal-title text-center" id="backDropModalTitle">Edit {{$results->name}}</h5>
+  <h5 class="modal-title text-center" id="backDropModalTitle">Edit CO{{$results->co_order}}</h5>
 </div>
 <div class="row">
   <div class="col-md-12 mb-3">
