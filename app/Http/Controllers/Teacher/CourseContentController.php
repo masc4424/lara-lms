@@ -547,7 +547,7 @@ class CourseContentController extends Controller
               $content = CourseContentModel::where('course_content_id', '=' ,$data->course_content_id)->first();
               DB::commit();
               $status_change = ['module'=> 'Content','title'=> $content->media_title];
-              return response()->json(['success' => ($data->is_active == 'y') ? trans('flash.StatusActive', $status_change) : trans('flash.StatusInactive', $status_change)]);
+              return response()->json(['success' => ($data->is_active == 'y') ? trans('flash.StatusPublished', $status_change) : trans('flash.StatusUnpublished', $status_change)]);
           }   
           catch(Exception $e) {   
               DB::rollback(); 
@@ -578,11 +578,11 @@ class CourseContentController extends Controller
               //return response()->json(['success' => ($data->status == '1') ? trans('flash.StatusActive', $status_change) : trans('flash.StatusInactive', $status_change)]);
               if($data->is_active == 'y')
               {
-                return response()->json(['success' => trans('flash.StatusActive', $status_change)]);
+                return response()->json(['success' => trans('flash.StatusPublished', $status_change)]);
               }
               else
               {
-                return response()->json(['success' => trans('flash.StatusInactive', $status_change)]);
+                return response()->json(['success' => trans('flash.StatusUnpublished', $status_change)]);
               }
           }   
           catch(Exception $e) {   
