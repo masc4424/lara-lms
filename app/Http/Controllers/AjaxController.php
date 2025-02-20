@@ -323,7 +323,7 @@ class AjaxController extends Controller
 
             /*Speaking*/
             case(12): 
-                $q_type = "Audio Based";            
+                $q_type = "Audio Based";           
                 $new_qua = view(view_admin.'.question.question_type.speaking', $this->data)->render();       
             break; 
 
