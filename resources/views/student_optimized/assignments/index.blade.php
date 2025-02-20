@@ -131,7 +131,7 @@
             <div class="col-md-2 mb-3">
               <div class="form-group">
                 <select id="exam_status" name="exam_status" class="form-select select2 filter_multi" data-placeholder="{{ __('adminstaticword.Status') }}">
-                  <option value="">{{ __('adminstaticword.Status') }}</option>
+                  <option value="All {{ __('adminstaticword.Status') }}">All {{ __('adminstaticword.Status') }}</option>
                   <option value="completed">{{ __('adminstaticword.Completed') }}</option>
                   <option value="upcoming">{{ __('adminstaticword.Upcoming') }}</option>
                   <option value="expired">{{ __('adminstaticword.Expired') }}</option>
