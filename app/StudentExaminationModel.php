@@ -78,6 +78,24 @@ class StudentExaminationModel extends Model
 				->whereRaw("'".$current_datetime."' BETWEEN adm_tran_examination.start_time AND DATE_ADD(adm_tran_examination.start_time,INTERVAL adm_tran_examination.grace_time MINUTE)");});
 				});
 			}
+
+			else if($search_param['exam_status'] == 'expired')
+			{
+					$sql_obj = $sql_obj->where(function ($query) use ($current_datetime) {
+							$query->where(function ($q1) use ($current_datetime) {
+									$q1->whereNull('asgn_exm.start_time')
+										->whereNull('adm_tran_examination.grace_time')
+										->where('adm_tran_examination.end_at', '<', $current_datetime);
+							})
+							->orWhere(function ($q2) use ($current_datetime) {
+									$q2->whereNull('asgn_exm.start_time')
+										->whereNotNull('adm_tran_examination.grace_time')
+										->whereRaw("DATE_ADD(adm_tran_examination.start_time, INTERVAL adm_tran_examination.grace_time MINUTE) < ?", [$current_datetime]);
+							});
+					});
+			}
+
+
 		}
 		// Exclude exams where start_time is null
 		$sql_obj = $sql_obj->whereNotNull('adm_tran_examination.start_time');

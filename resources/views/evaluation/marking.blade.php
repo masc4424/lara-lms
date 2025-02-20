@@ -271,10 +271,12 @@ use App\Helpers\ImageHelper;
                     <div id="autosize-demo" rows="3" class="form-control border border-success" >
                       {!! $value->coloured_predicted_ans1 !!}
                     </div>
-                    @endif
+                    
 
 
                     <button type="button" class="btn btn-label-primary waves-effect p-2 m-1 mt-2 toggle_btn" data-hide="correct_{{$iq}}" data-display="old_{{$iq}}"><i class="ti ti-switch-horizontal"></i><span class="align-middle"> Original Response</span></button>
+
+                    @endif
                   </div>
                 </div>
 
@@ -296,9 +298,10 @@ use App\Helpers\ImageHelper;
                     <div id="autosize-demo" rows="3" class="form-control border border-danger" >
                      {!! $value->coloured_original_ans1 !!}
                     </div>
-                    @endif
+                    
 
                     <button type="button" class="btn btn-label-primary waves-effect p-2 m-1 mt-2 toggle_btn" data-display="correct_{{$iq}}" data-hide="old_{{$iq}}"><i class="ti ti-switch-horizontal"></i><span class="align-middle"> Correct Response</span></button>
+                    @endif
                   </div>
                 </div>
                 
