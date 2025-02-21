@@ -2041,7 +2041,7 @@ ON
 
 
 
-    $this->data['running_exam_list'] = DB::Select("SELECT c.id,se.section_id ,r.routine_id, r.date ,r.start_time,r.end_time ,r.routine_type ,v.name as locations,c.title ,u.fname ,u.mname ,u.lname ,se.name as section 
+    $this->data['running_exam_list'] = DB::Select("SELECT c.id,se.section_id ,r.routine_id, r.date ,r.start_time,r.end_time ,r.routine_type ,v.name as location,c.title ,u.fname ,u.mname ,u.lname ,se.name as section 
         FROM `adm_tran_routine` as r 
         JOIN courses as c on c.id = r.course_id 
         JOIN users as u on u.id = r.user_id 
