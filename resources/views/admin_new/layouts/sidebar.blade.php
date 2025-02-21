@@ -675,7 +675,7 @@
           <li class="menu-item {{ Nav::hasSegment(['marksheet'], 2) }}">
             <a href="{{route('grading-certificate.marksheet.index')}}" class="menu-link">
               <i class="menu-icon tf-icons ti ti-stack-2"></i>
-              <div data-i18n="Marking Scheme">Marksheet</div>
+              <div data-i18n="Semester Grade Card">Semester Grade Card</div>
             </a>
           </li>
         @endif
