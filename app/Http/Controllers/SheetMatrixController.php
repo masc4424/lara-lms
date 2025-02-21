@@ -93,7 +93,8 @@ class SheetMatrixController extends Controller
        
         ->addColumn('student', function($row){
 
-              $btn = $row->total_foil_student.'/'.$row->present_student;
+              //$btn = $row->total_foil_student.'/'.$row->present_student;
+          $btn = $row->total_foil_student;
             
           return $btn;
         })
@@ -176,7 +177,7 @@ class SheetMatrixController extends Controller
 
       JOIN `adm_tran_schedule_admit_card` as sac 
       ON
-      sac.registration_no = ess.registration_no 
+      sac.registration_no = ess.registration_no AND sac.examination_schedule_id = ess.examination_schedule_id
         
     LEFT JOIN adm_tran_assign_exam_student as aes on aes.foil_registration_question_papper_id = frqp.foil_registration_question_papper_id and aes.attendence_status ="p"
     LEFT JOIN adm_tran_examination_schedule_slot as slot 

@@ -48,7 +48,7 @@ class VenueGenerateAdmitController extends Controller
 
     $this->data['schedule_list'] = DB::table('adm_tran_exam_schedule_student AS ess')
     ->join('adm_tran_examination_schedule as es', 'es.examination_schedule_id', '=', 'ess.examination_schedule_id')
-    ->leftJoin('adm_tran_schedule_admit_card as sac', function($join) {
+    ->Join('adm_tran_schedule_admit_card as sac', function($join) {
         $join->on('sac.examination_schedule_id', '=', 'ess.examination_schedule_id')
              ->on('sac.registration_no', '=', 'ess.registration_no');
     })
@@ -123,7 +123,7 @@ class VenueGenerateAdmitController extends Controller
           ->join('adm_tran_exam_schedule_student as ess', function ($join) {
               $join->on(DB::raw('ess.registration_no COLLATE utf8mb4_general_ci'), '=', DB::raw('sac.registration_no COLLATE utf8mb4_general_ci'));
           })  
-          ->where('sac.examination_schedule_id', $id);
+          ->where('sac.examination_schedule_id', $id)->groupBy('ess.registration_no');
 
           if($request->input('search.value')){
             $student = $student->get();

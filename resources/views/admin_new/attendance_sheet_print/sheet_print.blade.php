@@ -71,7 +71,7 @@ $client_info = App\ClientModel::getPerInfo();
               </tr>
               @foreach($schedule_array as $key=>$schedule)
               <tr>
-                <td>1.</td>
+                <td>{{$key+1}}</td>
                 <td>{{ $schedule->admit_card_no }}</td>
                 <td>{{ $schedule->registration_no }}</td>
                 <td>{{ $schedule->full_name }}</td>

@@ -20,6 +20,12 @@ ALTER TABLE `adm_tran_exam_schedule_student`
 
   ALTER TABLE `adm_tran_schedule_admit_card` ADD `is_dispatch` ENUM('1') NULL DEFAULT NULL AFTER `is_print`;
 
+  ALTER TABLE `adm_tran_exam_schedule_student` ADD `student_dob` VARCHAR(255) NULL DEFAULT NULL AFTER `sub_10`, ADD `university_program_name` VARCHAR(255) NULL DEFAULT NULL AFTER `student_dob`, ADD `gender` VARCHAR(255) NULL DEFAULT NULL AFTER `university_program_name`, ADD `address` VARCHAR(255) NULL DEFAULT NULL AFTER `gender`;
+
+  ALTER TABLE `adm_tran_exam_schedule_student` ADD `semester_name` VARCHAR(255)  DEFAULT NULL AFTER `university_program_name`;
+
+  ALTER TABLE `adm_tran_exam_schedule_student` ADD `student_img` TEXT NULL DEFAULT NULL AFTER `address`;
+
   createExamSheduleDetails SP:
 
 
