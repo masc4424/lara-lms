@@ -96,18 +96,16 @@ class ExamSetupController extends Controller
       $examType = $request->exam_type;
       $examinations = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')
                                       ->leftJoin('adm_tran_assign_exam_teacher as aet','aet.examination_id','adm_tran_examination.examination_id')
-                                      ->leftJoin('users','users.id','aet.teacher_id')
+                                      ->leftJoin('users as tu','tu.id','aet.teacher_id')
                                       ->leftJoin('adm_tran_assign_exam_student as aes','aes.examination_id','adm_tran_examination.examination_id')
-                                      ->leftJoin('adm_tran_examination_question as eq','eq.examination_id','adm_tran_examination.examination_id')
-                                      ->leftJoin('adm_tran_assign_exam_student as aes1',function($join){
-                                      	$join->on('aes1.examination_id','adm_tran_examination.examination_id')
-                                      	->on('users.id','aes1.student_id')
-                                      	//->where('users.user_type','s')
-                                      	->whereNotNull('aes1.start_time');
+                                      ->leftJoin('users as su',function($join) {
+                                        $join->on('su.id','aes.student_id')
+                                             ->where('su.user_type','s');
                                       })
+                                      ->leftJoin('adm_tran_examination_question as eq','eq.examination_id','adm_tran_examination.examination_id')
                                       ->leftJoin('adm_tran_question as q',function($join){
                                         $join->on('q.question_id','eq.question_id')
-                                        ->where('q.question_type_id',6);
+                                        ->whereIn('q.question_type_id',[6,12]);
                                       })
                                       ->groupBy('adm_tran_examination.examination_id')
                                       ->where('adm_tran_examination.exam_type',$examType)
@@ -156,19 +154,23 @@ class ExamSetupController extends Controller
 
 
                                       $examinations = $examinations->select('adm_tran_examination.*')
-                                      ->selectRaw('aes.start_time as assigned_start_time, 
-                                      aes.end_at as assigned_end_time, 
-                                      ec.is_nat_exam_format, 
-                                      CASE WHEN adm_tran_examination.end_at < NOW()
-                                       THEN "complete" else adm_tran_examination.examination_step_complete END AS examination_step_complete_, 
-                                       CASE WHEN adm_tran_examination.status = "on" THEN "Generated" else "In Progress" END AS examination_status, count(DISTINCT aet.teacher_id) as total_teacher,GROUP_CONCAT(DISTINCT users.full_name,",") AS teachers_name,count(DISTINCT aes.student_id) as total_student,count(DISTINCT aes1.student_id) as total_student_give_exam,sum(if(q.question_type_id=6,1,0)) as des_question')
-                                      ;
+                                      ->selectRaw('
+                                        ec.is_nat_exam_format, 
+                                        CASE WHEN adm_tran_examination.end_at < NOW()
+                                        THEN "complete" else adm_tran_examination.examination_step_complete END AS examination_step_complete_, 
+                                        CASE WHEN adm_tran_examination.status = "on" THEN "Generated" else "In Progress" END AS examination_status, 
+                                        COUNT(DISTINCT tu.id) as total_teacher,
+                                        GROUP_CONCAT(DISTINCT tu.full_name SEPARATOR ",") AS teachers_name,
+                                        count(DISTINCT su.id) as total_student,
+                                        SUM(CASE
+                                        WHEN q.question_type_id = 6 THEN 1
+                                        WHEN q.question_type_id = 12 THEN 1
+                                        ELSE 0 END) as des_question
+                                      ');
 
                                       if($request->input('search.value')){
                                         $examinations = $examinations->get();
                                       }
-  
-
         return DataTables::of($examinations)
               ->addIndexColumn()
               ->addColumn('name', function($row) {
@@ -340,10 +342,7 @@ class ExamSetupController extends Controller
                                 <button type="submit" name="processed_examination" class="text-primary dropdown-item">Start Exam</button>
                               </form>';
 
-                  if($row->assigned_start_time && $row->assigned_end_time==NULL)
-                  {
-                    $btn .= '<div class="dropdown-divider"></div><form class="pre-process-examination" name="pre_process_examination" method="post" action="'.Route("myexams.resume_exam",["slug" => str_slug($row->name),"id" => $row->examination_id]).'")">'.csrf_field().'<button type="submit" name="processed_examination" class="text-primary dropdown-item">Resume Exam</button></form>';
-                  }
+                  
 
                   if($row->require_attendance_in_centre=='y')
                   {
@@ -472,7 +471,7 @@ class ExamSetupController extends Controller
                   }
                   else
                   {
-                    if($row->total_student_give_exam == 0)
+                    if($row->total_student == 0)
                     {
                       if($row->is_examination_paper_generate != 'on')
                       {
@@ -4727,7 +4726,7 @@ class ExamSetupController extends Controller
 
 
                                       $examinations = $examinations->select('adm_tran_examination.*')
-                                      ->selectRaw('aes.start_time as assigned_start_time, aes.end_at as assigned_end_time, ec.is_nat_exam_format, CASE WHEN adm_tran_examination.end_at < NOW() THEN "complete" else adm_tran_examination.examination_step_complete END AS examination_step_complete, CASE WHEN adm_tran_examination.status = "on" THEN "Generated" else "In Progress" END AS examination_status, count(DISTINCT aet.teacher_id) as total_teacher,GROUP_CONCAT(DISTINCT users.full_name,",") AS teachers_name,count(DISTINCT aes.student_id) as total_student,count(DISTINCT aes1.student_id) as total_student_give_exam,sum(if(q.question_type_id=6,1,0)) as des_question')
+                                      ->selectRaw('ec.is_nat_exam_format, CASE WHEN adm_tran_examination.end_at < NOW() THEN "complete" else adm_tran_examination.examination_step_complete END AS examination_step_complete, CASE WHEN adm_tran_examination.status = "on" THEN "Generated" else "In Progress" END AS examination_status, count(DISTINCT aet.teacher_id) as total_teacher,GROUP_CONCAT(DISTINCT users.full_name,",") AS teachers_name,count(DISTINCT aes.student_id) as total_student,count(DISTINCT aes1.student_id) as total_student_give_exam,sum(if(q.question_type_id=6,1,0)) as des_question')
                                       ->get();
 
   
