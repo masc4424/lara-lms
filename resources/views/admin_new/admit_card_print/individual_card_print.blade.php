@@ -43,28 +43,53 @@
               <tbody>
               <tr>
                 <td><b>ENROLLMENT NO : {{ $schedule->registration_no }}</b></td>
-                <td><b>Program: </b>{{ $schedule->university_program_name }}</td>
+                <td><b>Program: </b>
+                  @isset($schedule->university_program_name)
+                      {{ $schedule->university_program_name }}
+                  @endisset
+</td>
               </tr>
               <tr>
                 <td><b>Student Name: </b>{{ $schedule->full_name }}</td>
-                <td><b>Sex: </b>{{ $schedule->gender }}</td>
+                <td><b>Sex: </b>
+
+                  @isset($schedule->gender)
+                      {{ $schedule->gender }}
+                  @endisset
+</td>
               </tr>
               <tr>
                 <td><b>Father Name: </b>{{ $schedule->father_name }}</td>
-                <td><b>DOB: </b>{{ $schedule->student_dob }}</td>
+                <td><b>DOB: </b>
+
+
+                   @isset($schedule->student_dob)
+                      {{ $schedule->student_dob }}
+                  @endisset
+
+                </td>
               </tr>
               <tr>
-                <td colspan="2" style="    height: 125px;"><b>Address: </b>{{ $schedule->address }}</td>
+                <td colspan="2" style="    height: 125px;"><b>Address: </b>
+
+                  @isset($schedule->address)
+                      {{ $schedule->address }}
+                  @endisset
+</td>
               </tr>
               </tbody>
             </table>
     </div>
     <div class="col-md-4 col-xs-4 col-sm-4">
       <div class="flex-shrink-0 mt-n2 mx-sm-0 mx-auto ms-sm-4">
+
+        @isset($schedule->student_img)
         <img src="{{ url('/images/logo/',$schedule->student_img) }}" class="d-block h-auto ms-0 ms-sm-4 rounded user-profile-img" alt="Bulb in hand" style="width:150px;">
+        @endisset
+
           
-      <!-- <img src="{{ $schedule->student_img }}" class="d-block h-auto ms-0 ms-sm-4 rounded user-profile-img" alt="Bulb in hand" data-app-light-img="{{ $schedule->student_img }}" data-app-dark-img="{{ $schedule->student_img }}" style="width:150px;"> -->
-                        <!-- <img src="{{ asset('images/logo/Login_screen_background_image_1.png') }}" class="d-block h-auto ms-0 ms-sm-4 rounded user-profile-img" alt="Bulb in hand" data-app-light-img="{{ asset('images/logo/Login_screen_background_image_1.png') }}" data-app-dark-img="{{ asset('images/logo/Login_screen_background_image_1.png') }}" style="width:150px;"> -->
+      {{-- <img src="{{ $schedule->student_img }}" class="d-block h-auto ms-0 ms-sm-4 rounded user-profile-img" alt="Bulb in hand" data-app-light-img="{{ $schedule->student_img }}" data-app-dark-img="{{ $schedule->student_img }}" style="width:150px;"> -->
+                        <!-- <img src="{{ asset('images/logo/Login_screen_background_image_1.png') }}" class="d-block h-auto ms-0 ms-sm-4 rounded user-profile-img" alt="Bulb in hand" data-app-light-img="{{ asset('images/logo/Login_screen_background_image_1.png') }}" data-app-dark-img="{{ asset('images/logo/Login_screen_background_image_1.png') }}" style="width:150px;"> !--}}
                       </div></div>
 
   </div>
