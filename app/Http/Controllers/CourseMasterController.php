@@ -36,7 +36,7 @@ use App\AwardModel;
 use Exception;
 use App\CommonModel;
 use App\CoModel;
-
+use App\Models\ActivityLog;
 use App\Helpers\ImageHelper;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Exports\CourseMasterReportExport;
@@ -233,6 +233,9 @@ class CourseMasterController extends Controller
 
           $data = MstCourse::create($input);
           $data->save();
+          $insertId = $data->mst_courses_id;
+          ActivityLog::create_activity_log('create', 'Course Master', $insertId);
+
           DB::commit();
           return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.Course')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$data->title])]);
         }
@@ -321,6 +324,8 @@ class CourseMasterController extends Controller
 
           //dd($input);
           $MstCourse->update($input);
+          ActivityLog::create_activity_log('update', 'Course Master', $id);
+
           DB::commit();
           return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated',['module'=>__('adminstaticword.Course')]), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>$MstCourse->title])]);
         }
@@ -383,6 +388,8 @@ class CourseMasterController extends Controller
           }
           $data = Course::findOrFail($id);
           $data->update($input);
+          ActivityLog::create_activity_log('update', 'Active Course', $id);
+
           DB::commit();
           Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Course').' '.__('adminstaticword.Settings')]));
           Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$data->title]));
@@ -447,6 +454,8 @@ class CourseMasterController extends Controller
     }
 
     $course->update($input);
+    ActivityLog::create_activity_log('update', 'Active Course', $id);
+
     Session::flash('success',trans('flash.UpdatedSuccessfully'));
     return redirect('course-mgt');
   }
@@ -474,6 +483,8 @@ class CourseMasterController extends Controller
               $data = MstCourse::findOrFail($request->id);
               $data->is_active = $request->status;
               $data->save();
+              ActivityLog::create_activity_log('change status', 'Course Master', $request->id);
+
               DB::commit();
 							$status_change = ['module'=>__('adminstaticword.Course'),'title'=>$data->title];
               return response()->json(['success' => ($data->is_active == 'y') ? trans('flash.StatusPublished', $status_change) : trans('flash.StatusUnpublished', $status_change)]);
@@ -517,6 +528,8 @@ class CourseMasterController extends Controller
           // Update is_deleted flag (if necessary)
           $course->is_deleted = 'y';
           $course->save();
+          ActivityLog::create_activity_log('delete', 'Course Master', $id);
+
 
           DB::commit();
 
@@ -632,6 +645,8 @@ class CourseMasterController extends Controller
             //dd($input);
             //$data = Course::findOrFail($id);
             $data->update($input);
+            ActivityLog::create_activity_log('update', 'Active Course', $course_id);
+
             DB::commit();
             Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Course').' '.__('adminstaticword.Image')]));
             Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$data->title. ' ' . __('adminstaticword.Course').' '.__('adminstaticword.Image')]));
@@ -749,8 +764,9 @@ class CourseMasterController extends Controller
             'created_by'          => Auth::User()->id 
           );
           $data = CoModel::create($input);
+          $insertId = $data->co_id;
+          ActivityLog::create_activity_log('create', 'CO', $insertId);
 
-          
          // $data->save();
           DB::commit();
 
@@ -806,6 +822,7 @@ class CourseMasterController extends Controller
                 $data = CoModel::findOrFail($request->id);
                 $data->is_active = $request->status;
                 $data->save();
+                ActivityLog::create_activity_log('change status', 'CO', $request->id);
                 DB::commit();
                               $status_change = ['module'=>'CO','title'=>$data->name];
                 return response()->json(['success' => ($data->is_active == 'y') ? trans('flash.StatusActive', $status_change) : trans('flash.StatusInactive', $status_change)]);
@@ -842,6 +859,7 @@ class CourseMasterController extends Controller
           
           //$data = PoModel::create($input);
           $poRecord->update($input);
+          ActivityLog::create_activity_log('update', 'CO', $co_id);
 
         }
 

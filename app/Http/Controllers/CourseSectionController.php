@@ -25,7 +25,7 @@ use App\CourseUser;
 use App\CommonModel;
 use App\UniversityProgramModel;
 use App\CourseSectionUnprogramModel;
-
+use App\Models\ActivityLog;
 
 class CourseSectionController extends Controller
 {

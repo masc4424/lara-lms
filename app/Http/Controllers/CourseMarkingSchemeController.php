@@ -15,6 +15,7 @@ use DB;
 use DataTables;
 use Log;
 use App\RubricModel;
+use App\Models\ActivityLog;
 use Illuminate\Http\Request;
 
 class CourseMarkingSchemeController extends Controller
@@ -93,19 +94,21 @@ class CourseMarkingSchemeController extends Controller
           'gc_marking_scheme_header_id' => $request->input('gc_marking_scheme_header_id'),
           'updated_by' => Auth::user()->id,
         ]);
+        ActivityLog::create_activity_log('update', 'Marking Scheme', $existingScheme->gc_marking_scheme_course_id);
 
         return response()->json([
             'success' => true,
             'message' => 'Marking scheme updated successfully'
         ]);
       } else {
-        MarkingSchemeCourse::create([
+        $insertId = MarkingSchemeCourse::insertGetId([
           'gc_marking_scheme_header_id'=>$request->input('gc_marking_scheme_header_id'),
           'course_id' =>$request->input('course_id'),
           'client_id' => Auth::user()->client_id,
           'is_active' => 'y',
           'created_by' => Auth::user()->id,
         ]);
+        ActivityLog::create_activity_log('create', 'Marking Scheme', $insertId);
 
         return response()->json([
           'success' => true,

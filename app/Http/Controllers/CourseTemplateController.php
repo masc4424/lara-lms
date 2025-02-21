@@ -142,8 +142,10 @@ class CourseTemplateController extends Controller
       $input = $request->all();
       $courseTemplateHeaderId = $id;
       CourseTemplateHeaderModel::where('course_template_header_id', '=', $courseTemplateHeaderId)->update(['name' => $request->name]);
+      ActivityLog::create_activity_log('update', 'Course Template Header', $courseTemplateHeaderId);
       if (CourseTemplateModel::where('course_template_header_id', '=', $courseTemplateHeaderId)->exists()) {
         CourseTemplateModel::where('course_template_header_id', '=', $courseTemplateHeaderId)->delete();
+        ActivityLog::create_activity_log('delete', 'Course Template Header', $courseTemplateHeaderId);
       }
       $countTemplateHeiarchy = isset($request->hiearchy) ? count($request->hiearchy) : 0;
       $courseTemplateId = 0;
