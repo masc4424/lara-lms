@@ -122,9 +122,9 @@
         <tr>
           <td>{{$value->schedule_title}}</td>
           <td>{{$value->count_student}}</td>
-          <td>--</td>
-          <td>--</td>
-          <td>--</td>
+          <td>{{$value->gn_admint_card_student}}</td>
+          <td>{{$value->numberof_dispatch}}</td>
+          <td>{{$value->numberof_print}}</td>
           <td>
             <div class="d-inline-block">
               <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>

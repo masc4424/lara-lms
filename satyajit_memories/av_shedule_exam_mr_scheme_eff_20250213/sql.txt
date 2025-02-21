@@ -15,6 +15,11 @@ ALTER TABLE `adm_tran_exam_schedule_student`
   ADD `sub_19` INT NULL DEFAULT NULL AFTER `sub_18`, 
   ADD `sub_20` INT NULL DEFAULT NULL AFTER `sub_19`;
 
+
+  ALTER TABLE `adm_tran_schedule_admit_card` ADD `is_print` ENUM('1') NULL DEFAULT NULL AFTER `admit_card_no`;
+
+  ALTER TABLE `adm_tran_schedule_admit_card` ADD `is_dispatch` ENUM('1') NULL DEFAULT NULL AFTER `is_print`;
+
   createExamSheduleDetails SP:
 
 
