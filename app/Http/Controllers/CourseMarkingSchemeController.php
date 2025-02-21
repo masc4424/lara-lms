@@ -185,6 +185,8 @@ class CourseMarkingSchemeController extends Controller
   public function schemeDetailsInfo(Request $request, $msc_id = null)
   {
     try {
+        $course_id = $request->course_id;
+        $course_details = Course::where('id', $course_id)->select('title')->first();
         $nevigate_type = $request->nevigate_type;
         $singleMscDetails = MarkingScheme::singleMscDetails($msc_id, $nevigate_type);
         $rubrics = DB::table('adm_tran_rubric')
@@ -200,12 +202,14 @@ class CourseMarkingSchemeController extends Controller
         if ($rubrics->isEmpty()) {
           $returnHTML = view(theme_admin.'.marking-scheme.msc_rubrics_side_modal', [
               'singleMscDetails' => $singleMscDetails,
-              'rubrics' => collect([])
+              'rubrics' => collect([]),
+              'course' => $course_details
           ])->render();
         } else {
           $returnHTML = view(theme_admin.'.marking-scheme.msc_rubrics_side_modal', [
               'singleMscDetails' => $singleMscDetails,
-              'rubrics' => $rubrics
+              'rubrics' => $rubrics,
+              'course' => $course_details
           ])->render();
         }
 

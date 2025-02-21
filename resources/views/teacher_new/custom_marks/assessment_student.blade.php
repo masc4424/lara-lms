@@ -76,7 +76,7 @@
                 <td>
 
                   <div class="input-group" >
-                    <input type="text" name="custom_score[{{$value->user_id}}][{{$value->tran_gc_marking_scheme_id}}][]" class="form-control" value="{{$value->igd_get_score}}" placeholder="0" required/>
+                    <input type="number" name="custom_score[{{$value->user_id}}][{{$value->tran_gc_marking_scheme_id}}][]" class="form-control" value="{{$value->igd_get_score}}" placeholder="0"  min="0" max="{{$value->weightage}}" oninput="this.value = this.value.replace(/^0+/, '0').replace(/[^0-9]/g, '');" required/>
                     <span class="input-group-text">/{{$value->weightage}}</span> 
                   </div>
                   
