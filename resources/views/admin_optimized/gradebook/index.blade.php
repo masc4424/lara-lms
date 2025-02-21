@@ -48,22 +48,22 @@
                   <div class="row justify-content-center1">
                       <div class="col-md-6 mb-2">
                           <label for="term_id">Term <span class="text-danger">*</span></label>
-                          <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="Select a Term" data-next-id="university_program_id" data-next-url="{{route('ajax.getUniversityProgramByTerm')}}" required>
+                          <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="Select a Term" data-next-id="university_program_id" data-next-url="{{route('ajax.getUniversityProgramByTerm')}}" data-next-value="{{$university_program_id}}" required>
                               @foreach($terms as $term)
-                              <option value="{{$term->term_id}}" >{{$term->term_name}} @if($term->is_admission=='y') - Current @endif</option>
+                              <option value="{{$term->term_id}}" @if($term->term_id == $term_id) selected  @endif >{{$term->term_name}} @if($term->is_admission=='y') - Current @endif</option>
                               @endforeach
                           </select>
                       </div>
                       <div class="col-md-6 mb-2">
                           <label for="university_program_id">Program <span class="text-danger">*</span></label>
-                          <select id="university_program_id" name="university_program_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="Select" data-next-id="course_id" data-next-url="{{route('ajax.getCourseByTermOrUniversityProgram')}}" required>
+                          <select id="university_program_id" name="university_program_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="Select" data-next-id="course_id" data-next-url="{{route('ajax.getCourseByTermOrUniversityProgram')}}" required data-next-value="{{$course_id}}">
                               <option value="">{{__('adminstaticword.All')}} {{__('adminstaticword.Programs')}}</option>
 
                           </select>
                       </div>
                       <div class="col-md-6 mb-2">
                           <label for="course">Course <span class="text-danger">*</span></label>
-                          <select id="course_id" name="course_id" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="Select" data-next-id="section_id" data-next-url="{{route('ajax.getSectionListByCourse')}}" required>
+                          <select id="course_id" name="course_id" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="Select" data-next-id="section_id" data-next-url="{{route('ajax.getSectionListByCourse')}}" required data-next-value="{{$section_id}}">
                               <option value="">Course</option>
 
                           </select>
@@ -301,6 +301,8 @@
 
   var columns = {!! json_encode($header_indexes) !!};
   var title = '';
+
+  var term_id = "{{$term_id}}";
 
   </script>
 <script src='{{asset(theme."assets/page/gradebook_index.js?v=".RELEASE_VERSION)}}'></script>

@@ -58,7 +58,7 @@
       <i class="tf-icons ti ti-settings"></i> {{ $custom['custom_name'] }}
       <button class="btn btn-sm btn-label-success mx-2"> {{ $custom['weightage'] }}%</button>
       @if(permissionCheck(['marking_scheme_view_rubrics','All Permission']))             
-        <a class="side_modal_open" data-action="{{route('grading-certificate.marking-scheme.scheme-rubric-details-info', $custom['tran_gc_marking_scheme_id'])}}?nevigate_type={{$custom['nevigate_type']}}">
+        <a class="side_modal_open" data-action="{{route('grading-certificate.marking-scheme.scheme-rubric-details-info', $custom['tran_gc_marking_scheme_id'])}}?nevigate_type={{$custom['nevigate_type']}}&course_id={{$course_id}}">
           <span class="badge badge-center rounded-pill bg-label-primary bg-glow"><i class="ti ti-eye"></i></span>
         </a>
       @endif

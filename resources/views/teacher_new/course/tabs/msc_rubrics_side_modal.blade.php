@@ -4,7 +4,7 @@
     @if(isset($singleMscDetails) && !empty($singleMscDetails->exam_type_mame))
       {{$singleMscDetails->exam_type_mame}}
     @elseif(isset($singleMscDetails->nevigate_type) && $singleMscDetails->nevigate_type == "c")
-      {{$singleMscDetails->custom_name}}
+      {{$singleMscDetails->custom_name}}  @if(isset($course) && !empty($course)) | {{$course->title}} @endif
     @else
       {{$singleMscDetails->nevigate_type}}
     @endif

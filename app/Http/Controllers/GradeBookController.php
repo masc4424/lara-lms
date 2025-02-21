@@ -40,6 +40,11 @@ class GradeBookController extends Controller
 
         $this->data['header_indexes'] = [];
 
+        $this->data['term_id'] = $request->input('term_id');
+        $this->data['university_program_id'] = $request->input('university_program_id');
+        $this->data['course_id'] = $request->input('course_id');
+        $this->data['section_id'] = $request->input('section_id');
+
         if($request->post())
         {
             $course_id = $request->input('course_id');
