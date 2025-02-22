@@ -46,9 +46,9 @@
   </div>
 </div>
 <div class="mx-4 text-black mb-3">
-  <span class="fs-tiny">Jan 2024 - July 2025 (Odd Term)</span> &bull;
-  <span class="ms-1 fs-tiny">B.Tech in Civil Engineering 2025-2029</span> &bull;
-  <span class="ms-1 fs-tiny">All Semesters</span>
+  <small>{{$term->term_name}}</small> &bull;
+  <small>{{$university_program->name}}</small> &bull;
+  <small>{{$program->name}}</small>
 </div>
 <div class="row">
   <div class="col-md mb-4 mb-md-2">

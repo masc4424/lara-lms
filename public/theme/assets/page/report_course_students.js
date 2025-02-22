@@ -1,259 +1,158 @@
 'use strict';
-loadSelect2();
 
 $(function () {
-  var dt_ajax_table = '.datatables-ajax';
-  
-  if ($(dt_ajax_table).length > 0) {
-    const generateButton = $('.generate_now');
-    
-    var page = $('.card-datatable').data('page'),
-        ajaxUrl = $('.card-datatable').data('ajax-url');
-    
-    var table;
-    
-    function updateGenerateButtonState() {
-      const totalCheckboxes = $('.datatables-ajax .dt-checkboxes').length;
-      const checkedBoxes = $('.datatables-ajax .dt-checkboxes:checked').length;
-      const theadCheckbox = $('thead .form-check-input');
+  var dt_basic_table = $('.datatables-basic'),
+    dt_basic;
 
-      if (checkedBoxes > 0) {
-        generateButton.removeClass('btn-secondary disabled').addClass('btn-success');
-      } else {
-          generateButton.removeClass('btn-success').addClass('btn-secondary disabled');
-      }
+  // DataTable with buttons
+  // --------------------------------------------------------------------
 
-      if (checkedBoxes === totalCheckboxes && totalCheckboxes > 0) {
-        theadCheckbox.prop('checked', true);
-      } else {
-        theadCheckbox.prop('checked', false);
-      }
-    }
-
-    var config = {
-      ajax: ajaxUrl,
-      language: {
-        searchPlaceholder: "Search " + page.toLowerCase() + " here",
-      },
-      columns: [
-        { data: 'program_student_id', width: '5%' },
-        { data: 'full_name', name: 'full_name', width: '5%' },
-        { data: 'semester', name: 'semester', width: '5%' },
-        { data: 'status', name: 'status', width: '5%' },
-        { data: 'action', name: 'action', width: '5%', orderable: false, searchable: false}
-      ],
-      columnDefs: [
+  if (dt_basic_table.length) {
+    dt_basic = dt_basic_table.DataTable({
+      order: [[1, 'desc']],
+      dom: '<"card-header flex-column flex-md-row"<"head-label text-center"><"dt-action-buttons text-end pt-3 pt-md-0"B>><"row"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6 d-flex justify-content-center justify-content-md-end"f>>t<"row"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
+      displayLength: 10,
+      lengthMenu: [10, 25, 50, 75, 100, 200],
+      searching:false,
+      bLengthChange:false,
+      buttons: [
         {
-          targets: 0,
-          searchable: false,
-          orderable: false,
-          render: function (data, type, full, meta) {
-            var isChecked = !full.marksheet_ind_student_id ? 'checked' : '';
-            return '<input type="checkbox" class="dt-checkboxes form-check-input" name="user_id[]" data-tab="#navs-justified-profile" value="' + data + '" ' + isChecked + '>';
-          },
-          checkboxes: {
-            selectRow: false,
-            selectAllRender: '<input type="checkbox" class="form-check-input" data-tab="#navs-justified-profile">'
-          }
-        }
+          extend: 'collection',
+          className: 'btn btn-label-primary dropdown-toggle',
+          text: '<i class="ti ti-file-export me-sm-1"></i> <span class="d-none d-sm-inline-block">Export</span>',
+          buttons: [
+            {
+              extend: 'csv',
+              text: '<i class="ti ti-file-text me-1" ></i>Csv',
+              className: 'dropdown-item',
+              exportOptions: {
+                columns: columns,
+                // prevent avatar to be display
+                format: {
+                  body: function (inner, coldex, rowdex) {
+                    if (inner.length <= 0) return inner;
+                    var el = $.parseHTML(inner);
+                    var result = '';
+                    $.each(el, function (index, item) {
+                      if (item.classList !== undefined && item.classList.contains('user-name')) {
+                        result = result + item.lastChild.firstChild.textContent;
+                      } else if (item.innerText === undefined) {
+                        result = result + item.textContent;
+                      } else result = result + item.innerText;
+                    });
+                    return result;
+                  }
+                }
+              }
+            },
+            {
+              extend: 'excel',
+              text: '<i class="ti ti-file-spreadsheet me-1"></i>Excel',
+              className: 'dropdown-item',
+              exportOptions: {
+                columns: columns,
+                // prevent avatar to be display
+                format: {
+                  body: function (inner, coldex, rowdex) {
+                    if (inner.length <= 0) return inner;
+                    var el = $.parseHTML(inner);
+                    var result = '';
+                    $.each(el, function (index, item) {
+                      if (item.classList !== undefined && item.classList.contains('user-name')) {
+                        result = result + item.lastChild.firstChild.textContent;
+                      } else if (item.innerText === undefined) {
+                        result = result + item.textContent;
+                      } else result = result + item.innerText;
+                    });
+                    return result;
+                  }
+                }
+              }
+            },
+            {
+              extend: 'pdf',
+              text: '<i class="ti ti-file-description me-1"></i>Pdf',
+              className: 'dropdown-item',
+              exportOptions: {
+                columns: columns,
+                // prevent avatar to be display
+                format: {
+                  body: function (inner, coldex, rowdex) {
+                    if (inner.length <= 0) return inner;
+                    var el = $.parseHTML(inner);
+                    var result = '';
+                    $.each(el, function (index, item) {
+                      if (item.classList !== undefined && item.classList.contains('user-name')) {
+                        result = result + item.lastChild.firstChild.textContent;
+                      } else if (item.innerText === undefined) {
+                        result = result + item.textContent;
+                      } else result = result + item.innerText;
+                    });
+                    return result;
+                  }
+                }
+              }
+            },
+          ]
+        },
       ],
-      order: [],
-      select: {
-        style: 'multi',
-        selector: 'td:first-child .dt-checkboxes'
-      }
-    };
-
-    table = loadDT(dt_ajax_table, config);
-
-    $(document).ajaxComplete(function(event, xhr, settings) {
-      if (settings.url.includes(ajaxUrl)) {
-        setTimeout(function() {
-          updateGenerateButtonState();
-        }, 500);
-      }
     });
-
-    $(document).on('change', 'thead .form-check-input', function() {
-      var isChecked = $(this).prop('checked');
-      $('.datatables-ajax .dt-checkboxes').prop('checked', isChecked);
-      updateGenerateButtonState();
-    });
-
-    $(document).on('change', '.dt-checkboxes', function() {
-      updateGenerateButtonState();
-    });
-
-    $(document).on('click', '#search', function() {
-      table.ajax.reload();
-    });
-
-    updateGenerateButtonState();
-  }
-});
-
-if($('#university_program_id').val()) {
-  $('#university_program_id').change()
-} else if($('#term_id').val()) {
-  $('#term_id').change()
-}
-
-$("form").on("submit", function (e) {
-  $("#get_students").prop("disabled", false);
-});
-
-document.addEventListener('DOMContentLoaded', function() {
-  const elements = {
-    getStudentsBtn: document.getElementById('get_students'),
-    accordionBody: document.getElementById('accordionTwo'),
-    accordionHeaderText: document.getElementById('accordionHeaderText'),
-    listDiv: document.querySelector('.list.mt-0'),
-    resetBtn: document.querySelector('.btn.btn-label-primary.waves-effect'),
-    printBtn: document.querySelector('.btn.print'),
-    accordion: new bootstrap.Collapse(document.getElementById('accordionTwo'), { toggle: false })
-  };
-
-  elements.printBtn.classList.add('d-none');
-
-  const formFields = {
-    term_id: { id: 'term_id', required: true },
-    university_program_id: { id: 'university_program_id', required: true },
-    program_id: {id: 'program_id', required: true },
-    status: {id: 'status', required: true }
-  };
-
-  const formElements = Object.fromEntries(
-    Object.entries(formFields).map(([key, config]) => [key, $(`#${config.id}`)])
-  );
-
-  const utils = {
-    validateForm: () => {
-      return Object.entries(formFields)
-        .filter(([_, config]) => config.required)
-        .every(([key]) => {
-          const value = formElements[key].val();
-          return Array.isArray(value) ? value.length > 0 : Boolean(value);
-        });
-    },
-
-    getSelectedText: (element) => {
-      return element.find('option:selected').text();
-    },
-
-    getFormData: () => {
-      const data = new FormData();
-      const termId = formElements.term_id.val();
-      const universityprogramId = formElements.university_program_id.val();
-      const programId = formElements.program_id.val();
-      const statusId = formElements.status.val();
-
-      data.append('term_id', termId);
-      data.append('university_program_id', universityprogramId);
-      data.append('program_id', programId);
-      data.append('status', statusId);
-
-      return data;
-    },
-
-    updateAccordionHeader: () => {
-      const parts = [
-        utils.getSelectedText(formElements.term_id),
-        utils.getSelectedText(formElements.university_program_id),
-        utils.getSelectedText(formElements.program_id),
-      ];
-
-      elements.accordionHeaderText.innerHTML = `${parts.join(' &bull; ')} `;
-
-    },
-
-    updateTable: (formData) => {
-      const table = $('.datatables-ajax').DataTable();
-      const baseUrl = $('.card-datatable').data('ajax-url');
-      const queryParams = new URLSearchParams(formData).toString();
-      table.ajax.url(`${baseUrl}?${queryParams}`).load();
-    }
-  };
-
-  const handlers = {
-    onFormChange: () => {
-      if (!utils.validateForm()) {
-        elements.listDiv.classList.add('d-none');
-        elements.printBtn.classList.add('d-none');
-      }
-    },
-
-    onReset: (e) => {
-      e.preventDefault();
-      elements.listDiv.classList.add('d-none');
-      elements.printBtn.classList.add('d-none');
-      Object.values(formElements).forEach(element => element.val(null).trigger('change'));
-    },
-
-    onGetStudents: (e) => {
-      e.preventDefault();
-
-      if (!utils.validateForm()) {
-        toastr.error('Please fill in all required fields');
-        return;
-      }
-
-      utils.updateAccordionHeader();
-      elements.accordion.hide();
-      utils.updateTable(utils.getFormData());
-      elements.listDiv.classList.remove('d-none');
-      elements.printBtn.classList.remove('d-none');
-    },
-
-    onAccordionClick: () => {
-      elements.accordion[elements.accordionBody.classList.contains('show') ? 'hide' : 'show']();
-    }
-  };
-
-  Object.values(formElements).forEach(element => {
-    ['select2:clear', 'select2:unselect', 'change'].forEach(event => {
-      element.on(event, handlers.onFormChange);
-    });
-  });
-
-  elements.resetBtn.addEventListener('click', handlers.onReset);
-  elements.getStudentsBtn.addEventListener('click', handlers.onGetStudents);
-  document.querySelector('.accordion-button').addEventListener('click', handlers.onAccordionClick);
- 
-});
-
-$(document).on('click', '.generate_now', function(event) {
-  event.preventDefault();
-  
-  var title = $(this).data('title');
-  var action = $(this).data('action');
-
-  if ($('input[name="user_id[]"]:checked').length == 0) {
-      toastr.error("Please select at least one " + title);
-      return false;
+    //$('div.head-label').html('<h5 class="card-title mb-0">View your score</h5>');
   }
 
-  var students = $('input[name="user_id[]"]:checked').map(function() {
-      return $(this).val();
-  }).get();
-
-  $.ajax({
-      headers: {
-          'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-      },
-      url: action,
-      data: { students: students },
-      type: 'POST',
-      success: function(response) {
-        console.log(response);
-          if (response.error) {
-              toastr.error(response.error);
-          } else {
-              toastr.success(response.success);
-              $('.datatables-ajax').DataTable().ajax.reload();
-          }
-      },
-      error: function() {
-          toastr.error("Something went wrong! Please try again");
-      }
+  // Delete Record
+  $('.datatables-basic tbody').on('click', '.delete-record', function () {
+    dt_basic.row($(this).parents('tr')).remove().draw();
   });
+
+  // Filter form control to default size
+  // ? setTimeout used for multilingual table initialization
+  setTimeout(() => {
+    $('.dataTables_filter .form-control').removeClass('form-control-sm');
+    $('.dataTables_length .form-select').removeClass('form-select-sm');
+  }, 300);
+
+  loadSelect2();
+
+  $.validator.setDefaults({
+    submitHandler: function(form){
+      var data = $(form).serialize();
+      window.location.href = $(form).attr('action')+'?'+data;
+    }
+  });
+  $('#validation-form').validate({
+    rules: {
+      program_id: {
+        required: true,
+      },
+      term_id: {
+        required: true,
+      },
+    },
+    messages: {
+      program_id: {
+        required: "Please select a program",
+      },
+      term_id: {
+        required: "Please select a term",
+      }
+    },
+    errorElement: 'span',
+    errorPlacement: function (error, element) {
+      error.addClass('invalid-feedback');
+      element.closest('.form-group').append(error);
+    },
+    highlight: function (element, errorClass, validClass) {
+      $(element).addClass('is-invalid');
+    },
+    unhighlight: function (element, errorClass, validClass) {
+      $(element).removeClass('is-invalid');
+    }
+  });
+
+  if($('#program_id').val()) {
+    $('#program_id').change()
+  } else if($('#term_id').val()) {
+    $('#term_id').change()
+  }
 });

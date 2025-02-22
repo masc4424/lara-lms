@@ -40,9 +40,9 @@
       View Marksheet
     </h4>
     <div class="mx-4 text-black">
-      <span class="fs-tiny">{{$term->term_name}}</span> &bull;
-      <span class="ms-1 fs-tiny">{{$university_program->name}}</span> &bull;
-      <span class="ms-1 fs-tiny">{{$program->name}}</span>
+      <small>{{$term->term_name}}</small> &bull;
+      <small>{{$university_program->name}}</small> &bull;
+      <small>{{$program->name}}</small>
     </div>
   </div>
   <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-2">
@@ -54,8 +54,8 @@
     <a href="#" class="btn btn-primary"><i class="ti ti-printer me-1"></i>Print</a>        
   </div>
 </div>
-<div class="row">                
-  <div class="col-xl-4 col-lg-5 col-md-5 order-1 order-md-0 mt-4">
+<div class="row mt-3">                
+  <div class="col-xl-4 col-lg-5 col-md-5 order-1 order-md-0">
     <div class="card mb-4">
       <div class="card-body">
         <div class="customer-avatar-section">
@@ -80,7 +80,7 @@
             </div>
           </div>
         </div>
-        <div class="flex-wrap my-4">
+        <div class="flex-wrap my-2">
           <div class="d-flex align-items-center gap-2 mb-">
             <div class="">
               <div class="avatar-initial rounded">
@@ -121,7 +121,7 @@
               CGPA
             </div>
             <div class="gap-0 d-flex flex-column">
-              <span class="badge bg-label-primary">9.8</span>
+              <span class="badge bg-label-primary">N/A</span>
             </div>
           </div>
           <div class="d-flex align-items-center gap-2">
@@ -129,16 +129,16 @@
               Score
             </div>
             <div class="gap-0 d-flex flex-column">
-              <span class="badge bg-label-primary">97%</span>
+              <span class="badge bg-label-primary">N/A</span>
             </div>
           </div>
         </div>
       </div>
     </div>
   </div>
-  <div class="col-xl-8 col-lg-7 col-md-7 order-0 order-md-1 mt-4">
+  <div class="col-xl-8 col-lg-7 col-md-7 order-0 order-md-1">
     <div class="card">
-      <div class="card-datatable table-responsive" data-ajax-url="{{route('grading-certificate.marksheet.student_marksheet_profile', $programStudentId)}}" data-page="{{__('adminstaticword.Marksheet')}}">
+      <div class="card-datatable table-responsive" data-ajax-url="{{ route('grading-certificate.marksheet.student_marksheet_profile', ['program_student_id' => $program_student_id]) }}" data-page="{{__('adminstaticword.Marksheet')}}">
         <table class="datatables-ajax table">
           <thead>
             <tr>

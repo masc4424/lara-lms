@@ -37,6 +37,8 @@ class MarksheetCourseStudent extends Model
         'course_id',
         'program_student_id',
         'actual_get_score',
+        'grade_point',
+        'credit_score',
         'name',
         'data_origin',
         'client_id',
@@ -45,6 +47,12 @@ class MarksheetCourseStudent extends Model
       $sql =  DB::table('adm_tran_marksheet_ind_student AS mis')
         ->join('adm_tran_program_student AS ps', 'ps.program_student_id', '=', 'mis.program_student_id')
         ->join('adm_tran_active_course_student_grade AS acsg', 'acsg.student_id', '=', 'ps.user_id')
+        ->join('adm_mst_result_formate_marks_divition as fmd', function ($join){ 
+          
+          $join->on('fmd.course_id','acsg.course_id')
+           ->on('fmd.name', '=', 'acsg.name');
+          })
+
         ->join('courses AS c', function ($join) {
             $join->on('c.id', '=', 'acsg.course_id')
                   ->on('ps.term_id', '=', 'c.term_id');
@@ -60,6 +68,8 @@ class MarksheetCourseStudent extends Model
             'c.id',
             'ps.program_student_id',
             'acsg.actual_get_score',
+            'fmd.credit',
+            'c.course_credits',
             'acsg.name',
             'acsg.data_origin',
             'mis.client_id',

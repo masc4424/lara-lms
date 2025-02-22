@@ -31,7 +31,7 @@
 </div>
 @php Session::forget('success'); @endphp
 @endif
-<div class="row">
+<div class="row mb-3">
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4">
       <h4 class="card-header">Marksheet</h4>
@@ -42,7 +42,7 @@
   </div>
 </div>
 @if ($marksheets->isNotEmpty())
-  <div class="row">
+  <!-- <div class="row">
     <div class="col-md-4">
       <div class="col-md mt-3 mb-4 mb-md-2">
         <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-next-id="program_id" data-next-url=""  data-allow-clear="true" data-placeholder="Select Term">
@@ -79,7 +79,77 @@
         </div>
       </div>
     </div>       
+  </div> -->
+<div class="row g-2 mb-2">
+  <div class="accordion mt-2" id="accordionExample">
+    <div class="card accordion-item">
+      <h2 class="accordion-header" id="headingTwo">
+        <button
+          type="button"
+          class="accordion-button collapsed"
+          data-bs-toggle="collapse"
+          data-bs-target="#accordionTwo"
+          aria-expanded="true"
+          aria-controls="accordionTwo">
+          Advance Search
+        </button>
+      </h2>
+      <div
+        id="accordionTwo"
+        class="accordion-collapse collapse"
+        aria-labelledby="headingTwo"
+        data-bs-parent="#accordionExample">
+        <div class="accordion-body">
+          <div class="row justify-content-center1">
+            <div class="row">
+              <div class="col-md-4 mb-2">
+                <label for="term_id">Term </label>
+                <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="Select a Term" data-next-id="university_program_id" data-next-url="{{route('ajax.getUniversityProgramByTerm')}}">
+                  <option value="">{{__('adminstaticword.Select')}} {{__('adminstaticword.Terms')}}</option>
+                  @foreach($terms as $term)
+                  <option value="{{$term->term_id}}" >{{$term->term_name}}</option>
+                  @endforeach
+                </select>
+              </div>
+              <div class="col-md-4 mb-2">
+                <label for="university_program_id">Program </label>
+                <select id="university_program_id" name="university_program_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="Select Program" data-next-id="program_id" data-next-url="{{route('ajax.getSemesterTypeSemListByProgram')}}">
+                  <option value="">{{__('adminstaticword.Select')}} {{__('adminstaticword.Programs')}}</option>
+                </select>
+              </div>
+              <div class="col-md-4 mb-3">
+                <label for="program_id">Semesters </label>
+                <select id="program_id" name="program_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="Select Semester">
+                  <option value="">Select Semester</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <div class="justify-content-center mt-3 text-center">
+            <a href="" class="btn btn-label-primary waves-effect">
+              Reset
+            </a>
+            <button type="button" name="search" id="search" class="btn btn-primary waves-effect waves-light m-1">Search</button>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
+</div>
+<div class="card">
+  <div class="card-datatable table-responsive" data-ajax-url="{{route('grading-certificate.marksheet.index')}}" data-page="Grade Card">
+    <table class="datatables-ajax table">
+      <thead>
+        <tr>
+          <th>{{ __('adminstaticword.Term') }}</th>
+          <th>{{ __('adminstaticword.Program') }}</th>
+          <th>{{ __('adminstaticword.Semester') }}</th>
+          <th>{{ __('adminstaticword.action') }}</th>
+        </tr>
+      </thead>
+    </table>
+  </div>
+</div>
 @else
   <div class="card mt-2 text-center">
     <div class="card-body py-5">
@@ -102,5 +172,5 @@
   <script src='{{asset(theme."assets/vendor/libs/toastr/toastr.min.js")}}'></script>
 @endsection
 @section('scripts')
-  <script src='{{asset(theme."assets/page/report_course_students.js?v=".time())}}'></script>
+  <script src='{{asset(theme."assets/page/marksheet.js?v=".time())}}'></script>
 @endsection

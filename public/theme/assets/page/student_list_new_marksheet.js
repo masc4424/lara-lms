@@ -18,18 +18,18 @@ $(function () {
       ],
       columnDefs: [
         {
+          // For Checkboxes
           targets: 0,
           searchable: false,
           orderable: false,
           render: function (data, type, full, meta) {
-            var isChecked = !full.marksheet_ind_student_id ? 'checked' : '';
-            return '<input type="checkbox" class="dt-checkboxes form-check-input" name="user_id[]" data-tab="#navs-justified-profile" value="' + data + '" ' + isChecked + '>';
+            return '<input type="checkbox" class="dt-checkboxes form-check-input" name="user_id[]" data-tab="#navs-justified-profile" value="'+data+'">';
           },
           checkboxes: {
             selectRow: false,
             selectAllRender: '<input type="checkbox" class="form-check-input" data-tab="#navs-justified-profile">'
           }
-        }
+        },
       ],
       order: [],
       select: {

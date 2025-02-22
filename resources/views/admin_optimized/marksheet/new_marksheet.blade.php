@@ -138,5 +138,5 @@
   <script src='{{asset(theme."assets/vendor/libs/sweetalert2/sweetalert2.min.js")}}'></script>
 @endsection
 @section('scripts')
-  <script src='{{asset(theme."assets/page/report_course_students.js?v=".time())}}'></script>
+  <script src='{{asset(theme."assets/page/marksheet_create.js?v=".time())}}'></script>
 @endsection
