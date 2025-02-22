@@ -31,27 +31,26 @@
 @php Session::forget('success'); @endphp
 @endif
 <div class="row">
-  <div class="col-12">
-    <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4"><div>
+  <div class="d-flex justify-content-between">
     <h4 class="card-header">
       <a href="{{route('grading-certificate.marksheet.new_marksheet')}}">
         <i class="ti ti-arrow-left text-muted"></i>
       </a>
       View Marksheet
+      <div class="mx-4 text-black">
+        <small>{{$term->term_name}}</small> &bull;
+        <small>{{$university_program->name}}</small> &bull;
+        <small>{{$program->name}}</small>
+      </div>
     </h4>
-    <div class="mx-4 text-black">
-      <small>{{$term->term_name}}</small> &bull;
-      <small>{{$university_program->name}}</small> &bull;
-      <small>{{$program->name}}</small>
+    <div class="align-items-md-end d-flex gap-2 justify-content-end">
+      <div>
+        <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-next-id="program_id" data-allow-clear="true">
+          <option value="">{{$student->student_name}}</option>        
+        </select>
+      </div>
+      <a href="#" class="btn btn-primary"><i class="ti ti-printer me-1"></i>Print</a>        
     </div>
-  </div>
-  <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-2">
-    <div>
-      <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-next-id="program_id" data-next-url=""  data-allow-clear="true">
-      <option value="">{{$student->student_name}}</option>        
-      </select>
-    </div>
-    <a href="#" class="btn btn-primary"><i class="ti ti-printer me-1"></i>Print</a>        
   </div>
 </div>
 <div class="row mt-3">                
@@ -75,7 +74,7 @@
             <div class="customer-info text-center">
               <h4 class="mb-1">{{$student->student_name}}</h4>
               <small>{{$student->identification_number}}</small> &bull;
-              <a aria-controls="offcanvasEnd" class="side_modal_open text-primary cursor-pointer" data-action="{{route('grading-certificate.marksheet.grade_details')}}">O</a>
+              <!-- <a aria-controls="offcanvasEnd" class="side_modal_open text-primary cursor-pointer" data-action="{{route('grading-certificate.marksheet.grade_details')}}">O</a> -->
               <div class="badge bg-label-success my-xxl-n2">Pass</div>
             </div>
           </div>

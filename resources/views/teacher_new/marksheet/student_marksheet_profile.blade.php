@@ -1,4 +1,4 @@
-@extends(theme_admin.'/layouts.master')
+@extends(view_teacher.'/layouts.master')
 @section('title', 'Marksheet')
 @section('body')
 @section('stylesheets')
@@ -31,36 +31,39 @@
 @php Session::forget('success'); @endphp
 @endif
 <div class="row">
-  <div class="col-12">
-    <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4"><div>
+  <div class="d-flex justify-content-between">
     <h4 class="card-header">
       <a href="{{route('teacher.grading-certificate.marksheet.index')}}">
         <i class="ti ti-arrow-left text-muted"></i>
       </a>
       View Marksheet
+      <div class="mx-4 text-black">
+        <small>{{$term->term_name}}</small> &bull;
+        <small>{{$university_program->name}}</small> &bull;
+        <small>{{$program->name}}</small>
+      </div>
     </h4>
-    <div class="mx-4 text-black">
-      <span class="fs-tiny">{{$term->term_name}}</span> &bull;
-      <span class="ms-1 fs-tiny">{{$university_program->name}}</span> &bull;
-      <span class="ms-1 fs-tiny">{{$program->name}}</span>
+    <div class="align-items-md-end d-flex gap-2 justify-content-end">
+      <div>
+        <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-next-id="program_id" data-allow-clear="true">
+          <option value="">{{$student->student_name}}</option>        
+        </select>
+      </div>
+      <a href="#" class="btn btn-primary"><i class="ti ti-printer me-1"></i>Print</a>        
     </div>
-  </div>
-  <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-2">
-    <div>
-      <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-next-id="program_id" data-next-url=""  data-allow-clear="true">
-      <option value="">{{$student->student_name}}</option>        
-      </select>
-    </div>
-    <a href="#" class="btn btn-primary"><i class="ti ti-printer me-1"></i>Print</a>        
   </div>
 </div>
-<div class="row">                
-  <div class="col-xl-4 col-lg-5 col-md-5 order-1 order-md-0 mt-4">
+<div class="row mt-3">                
+  <div class="col-xl-4 col-lg-5 col-md-5 order-1 order-md-0">
     <div class="card mb-4">
       <div class="card-body">
         <div class="customer-avatar-section">
           <div class="d-flex align-items-center flex-column">
-            <!-- <img class="img-fluid rounded my-3" src="../../images/logo/Login_screen_background_image_1.png" height="110" width="110" alt="User avatar"> -->
+            <!-- @if(!empty($user->user_img) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$user->user_img))
+              <img src="{{AWS_PATH_SHOW}}/profile_img/{{$user->user_img}}" alt="user-avatar" class="d-block w-px-100 h-px-100 rounded" id="uploadedAvatar">
+            @else
+              {!! default_user_profile_image($user['short_name'] ?? 'NA', 'w-px-100 h-px-100', 'uploadedAvatar') !!}
+            @endif -->
             @if(!empty($student) && !empty($student->user_img))
               <img src="{{ AWS_PATH_SHOW }}/profile_img/{{$student->user_img}}" alt="Avatar" class="d-block w-px-100 h-px-100 rounded-circle" height="110" width="110">
             @else
@@ -71,13 +74,13 @@
             <div class="customer-info text-center">
               <h4 class="mb-1">{{$student->student_name}}</h4>
               <small>{{$student->identification_number}}</small> &bull;
-              <a aria-controls="offcanvasEnd" class="side_modal_open text-primary cursor-pointer" data-action="{{route('grading-certificate.marksheet.grade_details')}}">O</a>
+              <!-- <a aria-controls="offcanvasEnd" class="side_modal_open text-primary cursor-pointer" data-action="{{route('grading-certificate.marksheet.grade_details')}}">O</a> -->
               <div class="badge bg-label-success my-xxl-n2">Pass</div>
             </div>
           </div>
         </div>
-        <div class="flex-wrap my-4">
-          <div class="d-flex align-items-center gap-2">
+        <div class="flex-wrap my-2">
+          <div class="d-flex align-items-center gap-2 mb-">
             <div class="">
               <div class="avatar-initial rounded">
                 <i class="ti ti-stack-2 ti-md fs-4 p-1 text-primary"></i>
@@ -117,7 +120,7 @@
               CGPA
             </div>
             <div class="gap-0 d-flex flex-column">
-              <span class="badge bg-label-primary">9.8</span>
+              <span class="badge bg-label-primary">N/A</span>
             </div>
           </div>
           <div class="d-flex align-items-center gap-2">
@@ -125,16 +128,16 @@
               Score
             </div>
             <div class="gap-0 d-flex flex-column">
-              <span class="badge bg-label-primary">97%</span>
+              <span class="badge bg-label-primary">N/A</span>
             </div>
           </div>
         </div>
       </div>
     </div>
   </div>
-  <div class="col-xl-8 col-lg-7 col-md-7 order-0 order-md-1 mt-4">
+  <div class="col-xl-8 col-lg-7 col-md-7 order-0 order-md-1">
     <div class="card">
-      <div class="card-datatable table-responsive" data-ajax-url="{{route('grading-certificate.marksheet.student_marksheet_profile', $programStudentId)}}" data-page="{{__('adminstaticword.Marksheet')}}">
+      <div class="card-datatable table-responsive" data-ajax-url="{{ route('teacher.grading-certificate.marksheet.student_marksheet_profile', ['program_student_id' => $program_student_id]) }}" data-page="{{__('adminstaticword.Marksheet')}}">
         <table class="datatables-ajax table">
           <thead>
             <tr>

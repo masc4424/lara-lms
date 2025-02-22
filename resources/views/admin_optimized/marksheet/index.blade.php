@@ -31,6 +31,8 @@
 </div>
 @php Session::forget('success'); @endphp
 @endif
+
+@if ($marksheets->isNotEmpty())
 <div class="row mb-3">
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4">
@@ -41,7 +43,6 @@
     </div>
   </div>
 </div>
-@if ($marksheets->isNotEmpty())
   <!-- <div class="row">
     <div class="col-md-4">
       <div class="col-md mt-3 mb-4 mb-md-2">
