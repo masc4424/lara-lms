@@ -34,7 +34,7 @@
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4"><div>
     <h4 class="card-header">
-      <a href="{{route('grading-certificate.marksheet.index')}}">
+      <a href="{{route('grading-certificate.marksheet.new_marksheet')}}">
         <i class="ti ti-arrow-left text-muted"></i>
       </a>
       View Marksheet
