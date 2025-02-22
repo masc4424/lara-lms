@@ -309,3 +309,12 @@ if ($('#parentCommentId').val() === "0") {
   $('#parentCommentId').val(0);
 }
 });
+function showFullDescription(id) {
+  document.getElementById('short-desc-' + id).style.display = 'none';
+  document.getElementById('full-desc-' + id).style.display = 'block';
+}
+
+function showShortDescription(id) {
+  document.getElementById('full-desc-' + id).style.display = 'none';
+  document.getElementById('short-desc-' + id).style.display = 'block';
+}

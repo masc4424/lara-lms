@@ -184,6 +184,11 @@
                         data-bs-toggle="collapse"
                         data-bs-target="#collapse{{ $comment->forum_post_comment_id }}"
                         aria-controls="collapse{{ $comment->forum_post_comment_id }}">
+                        @if(!empty($comment->user_img) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$comment->user_img))
+                            <img src="{{AWS_PATH_SHOW}}/profile_img/{{$comment->user_img}}" alt="user-avatar" class="avatar me-2 rounded-circle" id="uploadedAvatar">
+                        @else
+                            {!! default_user_profile_image($comment->full_name[0],'avatar me-2 rounded-circle','uploadedAvatar') !!}
+                        @endif
                         <small>{{ $comment->full_name }} - {{ \Carbon\Carbon::parse($comment->created_at)->diffForHumans() }}</small>
                     </button>
                 </h2>

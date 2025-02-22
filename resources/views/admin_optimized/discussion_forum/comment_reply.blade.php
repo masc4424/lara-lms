@@ -3,12 +3,8 @@
 @section('title', 'Discussion Forum')
 
 @section('breadcrumbs')
-<li class="breadcrumb-item">
-  <a href="javascript:void(0);" class="text-black">Forum</a>
-</li>
-<li class="breadcrumb-item">
-  <a href="{{route('discussion_forum.index')}}">Discussion</a>
-</li>
+
+
 @endsection
 
 @section('stylesheets')
@@ -45,7 +41,18 @@
 <style>
     .emojionearea .emojionearea-editor {
         min-height: 0rem;
+        word-wrap: break-word;
+        overflow-wrap: break-word;
+        white-space: normal;
     }
+    .emojiarea {
+        word-wrap: break-word;
+        overflow-wrap: break-word;
+        white-space: normal;
+        width: 100%; /* Ensure it takes full width */
+        max-width: 100%; /* Prevent overflow */
+      }
+
 </style>
 
 <div class="mb-3">
@@ -69,9 +76,10 @@
         @else
             {!! default_user_profile_image($discussion->created_by_name[0],'avatar me-2 rounded-circle','uploadedAvatar') !!}
         @endif
+        
         <div class = "d-block">
-            <p4 class = "d-block"><small class="text-muted">STARTED BY</small></p4>
-            <small> {{ $discussion->created_by_name ?? 'Unknown' }} {{ $discussion->created_at->diffForHumans() }}</small>
+            <p4 class = "d-block" style="letter-spacing:3px;"><small class="text-muted" style="font-size:11px;">STARTED BY</small></p4>
+            <small class="fs-tiny text-black"> {{ $discussion->created_by_name ?? 'Unknown' }}</small>&nbsp;•&nbsp;<span  class="fs-tiny text-muted">{{ $discussion->created_at->diffForHumans() }}</span>
         </div>
         </div>
     </div>
@@ -79,8 +87,19 @@
     <div class="mt-3 bg-secondary rounded" style="height: 200px;"></div>
 
     <p class="card-text mt-3">
-        {{ $discussion->description }}
-    </p>
+          @if(strlen($discussion->description) > 200)
+              <span class="short-description" id="short-desc-{{ $discussion->forum_post_id }}">
+                  {{ substr($discussion->description, 0, 200) }}...
+                  <a href="javascript:void(0);" class="see-more" onclick="showFullDescription('{{ $discussion->forum_post_id }}')">See more</a>
+              </span>
+              <span class="full-description" id="full-desc-{{ $discussion->forum_post_id }}" style="display: none;">
+                  {{ $discussion->description }}
+                  <a href="javascript:void(0);" class="see-less" onclick="showShortDescription('{{ $discussion->forum_post_id }}')">See less</a>
+              </span>
+          @else
+              {{ $discussion->description }}
+          @endif
+      </p>
 
     <!-- <small class="text-muted">Moupriya Das & 999 others</small> -->
     <div class="d-flex align-items-center">
@@ -103,7 +122,7 @@
         <a href="javascript:void(0);" class="text-secondary me-3 like-btn" data-forum-id="{{ $discussion->forum_post_id }}">
             Follow
         </a>
-        <a href="javascript:void(0);" class="text-secondary me-3 like-btn" data-forum-id="{{ $discussion->forum_post_id }}">
+        <a href="javascript:void(0);" class="text-secondary me-3 " data-forum-id="{{ $discussion->forum_post_id }}">
             <i class="fa fa-thumbs-up"></i>
         </a>
         <span>{{ $discussion->total_command }} <small>Comments</small></span>
@@ -184,15 +203,21 @@
                         data-bs-toggle="collapse"
                         data-bs-target="#collapse{{ $comment->forum_post_comment_id }}"
                         aria-controls="collapse{{ $comment->forum_post_comment_id }}">
+                        @if(!empty($comment->user_img) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$comment->user_img))
+                            <img src="{{AWS_PATH_SHOW}}/profile_img/{{$comment->user_img}}" alt="user-avatar" class="avatar me-2 rounded-circle" id="uploadedAvatar">
+                        @else
+                            {!! default_user_profile_image($comment->full_name[0],'avatar me-2 rounded-circle','uploadedAvatar') !!}
+                        @endif
                         <small>{{ $comment->full_name }} - {{ \Carbon\Carbon::parse($comment->created_at)->diffForHumans() }}</small>
                     </button>
                 </h2>
 
                 <div id="collapse{{ $comment->forum_post_comment_id }}" class="accordion-collapse collapse" data-bs-parent="#commentAccordion">
                     <div class="accordion-body">
-                        <p>{{ $comment->comment }}</p>
+                      <div class="d-flex justify-content-between">
+                        <span>{{ $comment->comment }}</span>
                         @if($comment->audio_blob)
-                            <audio class="w-75 mt-4" id="plyr-audio-player" controls>
+                            <audio class="w-50 mt-4" id="plyr-audio-player" controls>
                                 <source src="{{ AWS_PATH_SHOW }}/comment_audio/{{ $comment->audio_blob }}" type="audio/mp3">
                                 Your browser does not support the audio tag.
                             </audio>
@@ -200,7 +225,7 @@
 
                         
                         <!-- Level 1 actions -->
-                        <div class="d-flex align-items-center justify-content-end">
+                        <span class="d-flex align-items-center justify-content-end">
                             <a href="javascript:void(0);" 
                                 class="text-primary me-3 replyPersonal" 
                                 data-forum-id="{{ $comment->forum_post_id }}" 
@@ -224,7 +249,8 @@
                                 </button>
                                 <ul class="dropdown-menu dropdown-menu-end">
                                     @if($discussion->created_by == Auth::id() || permissionCheck(['discussion_edit','All Permission']))
-                                        <li><a class="dropdown-item btn btn-primary waves-effect waves-light form-open" href="javascript:void(0);" data-action="{{route('discussion_forum.editComment', $comment->forum_post_comment_id)}}" data-title="Edit Comment"><i class="fa fa-pencil"></i> Edit</a></li>
+                                        <li><a class="dropdown-item btn  waves-effect waves-light form-open editComment" href="javascript:void(0);" data-forum-id="{{ $comment->forum_post_id }}" 
+                                        data-comment-id="{{ $comment->forum_post_comment_id }}"><i class="fa fa-pencil"></i> Edit</a></li>
                                     @endif
                                     <li>
                                         <form class="form-delete" action="{{ route('discussion_forum.deleteComment') }}" method="POST"  data-title="{{ $comment->comment }}" >
@@ -235,10 +261,11 @@
                                     </li>
                                 </ul>
                             </div>
+                        </span>
                         </div>
 
                         <div class="personal-reply-box"></div>
-
+                        <div class="edit-comment"></div>
                         <!-- Level 2 Comments -->
                         <div id="nestedAccordion{{ $comment->forum_post_comment_id }}" class="accordion mt-3">
                             @foreach($comments as $reply)
@@ -252,6 +279,11 @@
                                                 data-bs-toggle="collapse"
                                                 data-bs-target="#collapseReply{{ $reply->forum_post_comment_id }}"
                                                 aria-controls="collapseReply{{ $reply->forum_post_comment_id }}">
+                                                @if(!empty($reply->user_img) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$reply->user_img))
+                                                    <img src="{{AWS_PATH_SHOW}}/profile_img/{{$comment->user_img}}" alt="user-avatar" class="avatar me-2 rounded-circle" id="uploadedAvatar">
+                                                @else
+                                                    {!! default_user_profile_image($reply->full_name[0],'avatar me-2 rounded-circle','uploadedAvatar') !!}
+                                                @endif
                                                 <small>{{ $reply->full_name }} - {{ \Carbon\Carbon::parse($reply->created_at)->diffForHumans() }}</small>
                                             </button>
                                         </h2>
@@ -260,7 +292,7 @@
                                             <div class="accordion-body">
                                                 <p>{{ $reply->comment }}</p>
                                                 @if($reply->audio_blob)
-                                                    <audio class="w-75 mt-4" id="plyr-audio-player" controls>
+                                                    <audio class="w-50 mt-4" id="plyr-audio-player" controls>
                                                         <source src="{{ AWS_PATH_SHOW }}/comment_audio/{{ $reply->audio_blob }}" type="audio/mp3">
                                                         Your browser does not support the audio tag.
                                                     </audio>
@@ -289,8 +321,10 @@
                                                         </button>
                                                         <ul class="dropdown-menu dropdown-menu-end">
                                                             @if($discussion->created_by == Auth::id() || permissionCheck(['discussion_edit','All Permission']))
-                                                                <li><a class="dropdown-item btn btn-primary waves-effect waves-light form-open" href="javascript:void(0);" data-action="{{route('discussion_forum.editComment', $reply->forum_post_comment_id)}}" data-title="Edit Comment"><i class="fa fa-pencil"></i> Edit</a></li>
-                                                            @endif                                                                    <li>
+                                                            <li><a class="dropdown-item btn  waves-effect waves-light form-open editComment" href="javascript:void(0);" data-forum-id="{{ $reply->forum_post_id }}" 
+                                                            data-comment-id="{{ $reply->forum_post_comment_id }}"><i class="fa fa-pencil"></i> Edit</a></li>
+                                                            @endif                                             
+                                                              <li>
                                                                 <form class="form-delete" action="{{ route('discussion_forum.deleteComment') }}" method="POST" data-title="{{ $reply->comment }}">
                                                                     @csrf
                                                                     <input type="hidden" name="forum_post_comment_id" value="{{ $reply->forum_post_comment_id }}">
@@ -300,6 +334,7 @@
                                                     </div>
                                                 </div>
                                                 <div class="personal-reply-box"></div>
+                                                <div class="edit-comment"></div>
 
                                                 <!-- Level 3 Comments -->
                                                 <div id="subNestedAccordion{{ $reply->forum_post_comment_id }}" class="accordion mt-3">
@@ -314,6 +349,11 @@
                                                                         data-bs-toggle="collapse"
                                                                         data-bs-target="#collapseSubReply{{ $subReply->forum_post_comment_id }}"
                                                                         aria-controls="collapseSubReply{{ $subReply->forum_post_comment_id }}">
+                                                                        @if(!empty($subReply->user_img) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$subReply->user_img))
+                                                                            <img src="{{AWS_PATH_SHOW}}/profile_img/{{$subReply->user_img}}" alt="user-avatar" class="avatar me-2 rounded-circle" id="uploadedAvatar">
+                                                                        @else
+                                                                            {!! default_user_profile_image($subReply->full_name[0],'avatar me-2 rounded-circle','uploadedAvatar') !!}
+                                                                        @endif
                                                                         <small>{{ $subReply->full_name }} - {{ \Carbon\Carbon::parse($subReply->created_at)->diffForHumans() }}</small>
                                                                     </button>
                                                                 </h2>
@@ -322,7 +362,7 @@
                                                                     <div class="accordion-body">
                                                                         <p>{{ $subReply->comment }}</p>
                                                                         @if($subReply->audio_blob)
-                                                                            <audio class="w-75 mt-4" id="plyr-audio-player" controls>
+                                                                            <audio class="w-50 mt-4" id="plyr-audio-player" controls>
                                                                                 <source src="{{ AWS_PATH_SHOW }}/comment_audio/{{ $subReply->audio_blob }}" type="audio/mp3">
                                                                                 Your browser does not support the audio tag.
                                                                             </audio>
@@ -351,7 +391,8 @@
                                                                                 </button>
                                                                                 <ul class="dropdown-menu dropdown-menu-end">
                                                                                     @if($discussion->created_by == Auth::id() || permissionCheck(['discussion_edit','All Permission']))
-                                                                                        <li><a class="dropdown-item btn btn-primary waves-effect waves-light form-open" href="javascript:void(0);" data-action="{{route('discussion_forum.editComment', $subReply->forum_post_comment_id)}}" data-title="Edit Comment"><i class="fa fa-pencil"></i> Edit</a></li>
+                                                                                    <li><a class="dropdown-item btn  waves-effect waves-light form-open editComment" href="javascript:void(0);" data-forum-id="{{ $subReply->forum_post_id }}" 
+                                                                                     data-comment-id="{{ $subReply->forum_post_comment_id }}"><i class="fa fa-pencil"></i> Edit</a></li>
                                                                                     @endif                                                                                               
                                                                                     <li>
                                                                                         <form class="form-delete" action="{{ route('discussion_forum.deleteComment') }}" method="POST" data-title="{{ $subReply->comment }}">
@@ -363,6 +404,7 @@
                                                                             </div>
                                                                         </div>
                                                                         <div class="personal-reply-box"></div>
+                                                                        <div class="edit-comment"></div>
                                                                         <!-- Level 4 Comments (New) -->
                                                                         <div id="fourthLevelAccordion{{ $subReply->forum_post_comment_id }}" class="accordion mt-3">
                                                                             @foreach($comments as $fourthReply)
@@ -375,6 +417,11 @@
                                                                                                 data-bs-toggle="collapse"
                                                                                                 data-bs-target="#collapseFourthReply{{ $fourthReply->forum_post_comment_id }}"
                                                                                                 aria-controls="collapseFourthReply{{ $fourthReply->forum_post_comment_id }}">
+                                                                                                @if(!empty($fourthReply->user_img) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$fourthReply->user_img))
+                                                                                                    <img src="{{AWS_PATH_SHOW}}/profile_img/{{$fourthReply->user_img}}" alt="user-avatar" class="avatar me-2 rounded-circle" id="uploadedAvatar">
+                                                                                                @else
+                                                                                                    {!! default_user_profile_image($fourthReply->full_name[0],'avatar me-2 rounded-circle','uploadedAvatar') !!}
+                                                                                                @endif
                                                                                                 <small>{{ $fourthReply->full_name }} - {{ \Carbon\Carbon::parse($fourthReply->created_at)->diffForHumans() }}</small>
                                                                                             </button>
                                                                                         </h2>
@@ -383,7 +430,7 @@
                                                                                             <div class="accordion-body">
                                                                                                 <p>{{ $fourthReply->comment }}</p>
                                                                                                 @if($fourthReply->audio_blob)
-                                                                                                    <audio class="w-75 mt-4" id="plyr-audio-player" controls>
+                                                                                                    <audio class="w-50 mt-4" id="plyr-audio-player" controls>
                                                                                                         <source src="{{ AWS_PATH_SHOW }}/comment_audio/{{ $fourthReply->audio_blob }}" type="audio/mp3">
                                                                                                         Your browser does not support the audio tag.
                                                                                                     </audio>
@@ -412,7 +459,8 @@
                                                                                                         </button>
                                                                                                         <ul class="dropdown-menu dropdown-menu-end">
                                                                                                             @if($discussion->created_by == Auth::id() || permissionCheck(['discussion_edit','All Permission']))
-                                                                                                                <li><a class="dropdown-item btn btn-primary waves-effect waves-light form-open" href="javascript:void(0);" data-action="{{route('discussion_forum.editComment', $fourthReply->forum_post_comment_id)}}" data-title="Edit Comment"><i class="fa fa-pencil"></i> Edit</a></li>
+                                                                                                            <li><a class="dropdown-item btn  waves-effect waves-light form-open editComment" href="javascript:void(0);" data-forum-id="{{ $fourthReply->forum_post_id }}" 
+                                                                                                            data-comment-id="{{ $fourthReply->forum_post_comment_id }}"><i class="fa fa-pencil"></i> Edit</a></li>
                                                                                                             @endif                                                                                                                     <li>
                                                                                                                 <form class="form-delete" action="{{ route('discussion_forum.deleteComment') }}" method="POST" data-title="{{ $fourthReply->comment }}">
                                                                                                                     @csrf
@@ -423,6 +471,7 @@
                                                                                                     </div>
                                                                                                 </div>
                                                                                                 <div class="personal-reply-box"></div>
+                                                                                                <div class="edit-comment"></div>
 
                                                                                                 <!-- Level 5 Comments (New) -->
                                                                                                 <div id="fifthLevelAccordion{{ $fourthReply->forum_post_comment_id }}" class="accordion mt-3">
@@ -436,6 +485,11 @@
                                                                                                                         data-bs-toggle="collapse"
                                                                                                                         data-bs-target="#collapseFifthReply{{ $fifthReply->forum_post_comment_id }}"
                                                                                                                         aria-controls="collapseFifthReply{{ $fifthReply->forum_post_comment_id }}">
+                                                                                                                        @if(!empty($fifthReply->user_img) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$fifthReply->user_img))
+                                                                                                                            <img src="{{AWS_PATH_SHOW}}/profile_img/{{$fifthReply->user_img}}" alt="user-avatar" class="avatar me-2 rounded-circle" id="uploadedAvatar">
+                                                                                                                        @else
+                                                                                                                            {!! default_user_profile_image($fifthReply->full_name[0],'avatar me-2 rounded-circle','uploadedAvatar') !!}
+                                                                                                                        @endif
                                                                                                                         <small>{{ $fifthReply->full_name }} - {{ \Carbon\Carbon::parse($fifthReply->created_at)->diffForHumans() }}</small>
                                                                                                                     </button>
                                                                                                                 </h2>
@@ -444,7 +498,7 @@
                                                                                                                     <div class="accordion-body">
                                                                                                                         <p>{{ $fifthReply->comment }}</p>
                                                                                                                         @if($fifthReply->audio_blob)
-                                                                                                                            <audio class="w-75 mt-4" id="plyr-audio-player" controls>
+                                                                                                                            <audio class="w-50 mt-4" id="plyr-audio-player" controls>
                                                                                                                                 <source src="{{ AWS_PATH_SHOW }}/comment_audio/{{ $fifthReply->audio_blob }}" type="audio/mp3">
                                                                                                                                 Your browser does not support the audio tag.
                                                                                                                             </audio>
@@ -473,7 +527,8 @@
                                                                                                                                 </button>
                                                                                                                                 <ul class="dropdown-menu dropdown-menu-end">
                                                                                                                                     @if($discussion->created_by == Auth::id() || permissionCheck(['discussion_edit','All Permission']))
-                                                                                                                                        <li><a class="dropdown-item btn btn-primary waves-effect waves-light form-open" href="javascript:void(0);" data-action="{{route('discussion_forum.editComment', $fifthReply->forum_post_comment_id)}}" data-title="Edit Comment"><i class="fa fa-pencil"></i> Edit</a></li>
+                                                                                                                                    <li><a class="dropdown-item btn  waves-effect waves-light form-open editComment" href="javascript:void(0);" data-forum-id="{{ $fifthReply->forum_post_id }}" 
+                                                                                                                                    data-comment-id="{{ $fifthReply->forum_post_comment_id }}"><i class="fa fa-pencil"></i> Edit</a></li>
                                                                                                                                     @endif                                                                                                                                          
                                                                                                                                     <li>
                                                                                                                                         <form class="form-delete" action="{{ route('discussion_forum.deleteComment') }}" method="POST" data-title="{{ $fifthReply->comment }}">
@@ -485,6 +540,7 @@
                                                                                                                             </div>
                                                                                                                         </div>
                                                                                                                         <div class="personal-reply-box"></div>
+                                                                                                                        <div class="edit-comment"></div>
 
                                                                                                                     </div>
                                                                                                                 </div>
@@ -532,6 +588,7 @@
   <script src='{{asset(theme."assets/page/comment.js?v=".RELEASE_VERSION)}}'></script>
   <script>
         var replyRoute = "{{ route('discussion_forum.replyComment') }}";
+        var editCommentRoute = "{{ route('discussion_forum.editCommentPage') }}";
         var likeComment = "{{ route('discussion_forum.likeComment') }}";
         var emojiCSS = "{{ asset('vendor/emojionearea/emojionearea.css') }}";
         var emojiJS = "{{ asset('theme/assets/page/emojionearea/emojionearea.js') }}";
