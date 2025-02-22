@@ -26,6 +26,8 @@ ALTER TABLE `adm_tran_exam_schedule_student`
 
   ALTER TABLE `adm_tran_exam_schedule_student` ADD `student_img` TEXT NULL DEFAULT NULL AFTER `address`;
 
+  ALTER TABLE `courses` ADD `have_theory_marks` ENUM('y', 'n') NOT NULL DEFAULT 'n' AFTER `duration_type`, ADD `theory_marks` INT NOT NULL AFTER `have_theory_marks`, ADD `have_practical_marks` ENUM('y', 'n') NOT NULL DEFAULT 'n' AFTER `theory_marks`, ADD `practical_marks` INT NOT NULL AFTER `have_practical_marks`, ADD `have_viva_marks` ENUM('y', 'n') NOT NULL DEFAULT 'n' AFTER `practical_marks`, ADD `viva_marks` INT NOT NULL AFTER `have_viva_marks`, ADD `have_internal_marks` ENUM('y', 'n') NOT NULL DEFAULT 'n' AFTER `viva_marks`, ADD `internal_marks` INT NOT NULL AFTER `have_internal_marks`;
+
   createExamSheduleDetails SP:
 
 

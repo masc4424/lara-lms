@@ -274,6 +274,30 @@ class ExamPaperAllotmentController extends Controller
                 }
                 return $btn;
               })
+              ->addColumn('no_total_student', function($row){
+                $btn = '';
+                if($row->exam_method == 'off')
+                {
+                  $btn .= '123';
+                }               
+                return $btn;
+              })
+              ->addColumn('no_of_allocate_student', function($row){
+                $btn = '';
+                if($row->exam_method == 'off')
+                {
+                  $btn .= '456';
+                }               
+                return $btn;
+              })
+              ->addColumn('not_allocate_student_student', function($row){
+                $btn = '';
+                if($row->exam_method == 'off')
+                {
+                  $btn .= '789';
+                }               
+                return $btn;
+              })
               ->addColumn('action', function($row){
 
                 if($row->exam_method == 'off')
@@ -508,7 +532,7 @@ class ExamPaperAllotmentController extends Controller
 
 
               })
-              ->rawColumns(['assign_student','schedule_exam','assign_teacher'])
+              ->rawColumns(['assign_student','schedule_exam','assign_teacher','no_total_student','no_of_allocate_student','not_allocate_student_student'])
               ->make(true);
     } else {
       $this->data['examination_schedule_details_id'] = $examination_schedule_details_id;

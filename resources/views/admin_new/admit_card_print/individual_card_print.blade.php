@@ -77,7 +77,7 @@
 
                         {{-- <img src="{{ asset('images/logo/Login_screen_background_image_1.png') }}" class="d-block h-auto ms-0 ms-sm-4 rounded user-profile-img" alt="Bulb in hand" data-app-light-img="{{ asset('images/logo/Login_screen_background_image_1.png') }}" data-app-dark-img="{{ asset('images/logo/Login_screen_background_image_1.png') }}" style="width:150px;"> !--}}
                       </div></div>
-      }
+      
 
   </div>
 </div>
