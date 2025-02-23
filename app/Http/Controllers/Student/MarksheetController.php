@@ -21,10 +21,43 @@ use App\Models\MarksheetStudent;
 
 class MarksheetController extends Controller
 {
+	// public function index(Request $request)
+	// {
+	// 	return view(view_student.'.marksheet.index');
+	// }
+
 	public function index(Request $request)
 	{
-		return view(view_student.'.marksheet.index');
+    $userId = auth()->id();
+
+    $marksheets = DB::table('adm_tran_program_student as ps')
+        ->leftJoin('adm_tran_marksheet_course_student as mcs', 'ps.program_student_id', '=', 'mcs.program_student_id')
+        ->leftJoin('adm_mst_university_program as up', 'ps.university_program_id', '=', 'up.university_program_id')
+        ->leftJoin('adm_mst_program as p', 'ps.program_id', '=', 'p.program_id')
+        ->select(
+            'ps.program_student_id',
+            'ps.program_id',
+            'ps.university_program_id',
+            'up.name as university_program_name',
+            'p.name as program_name',
+            DB::raw('COUNT(mcs.marksheet_course_student_id) as marksheet_count')
+        )
+        ->where('ps.user_id', $userId)
+        ->groupBy('ps.program_student_id', 'ps.program_id', 'ps.university_program_id', 'up.name', 'p.name')
+        ->get()
+        ->map(function ($item) {
+            $item->status = $item->marksheet_count > 0 ? 'Generated' : 'Not Generated';
+            return $item;
+        });
+
+    $groupedMarksheets = $marksheets->groupBy('university_program_id');
+
+    return view(view_student . '.marksheet.index', ['groupedMarksheets' => $groupedMarksheets]);
 	}
+
+
+
+
 
 	public function view(Request $request, $program_student_id)
 	{

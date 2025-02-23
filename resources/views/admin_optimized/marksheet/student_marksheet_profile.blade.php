@@ -1,5 +1,5 @@
 @extends(theme_admin.'/layouts.master')
-@section('title', 'Marksheet')
+@section('title', __('adminstaticword.SemesterGradeCard'))
 @section('body')
 @section('stylesheets')
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-bs5/datatables.bootstrap5.min.css")}}' />
@@ -36,10 +36,12 @@
       <a href="{{route('grading-certificate.marksheet.new_marksheet')}}">
         <i class="ti ti-arrow-left text-muted"></i>
       </a>
-      View Marksheet
+      {{ __('adminstaticword.View') }} {{ __('adminstaticword.SemesterGradeCard') }}
       <div class="mx-4 text-black">
-        <small>{{$term->term_name}}</small> &bull;
-        <small>{{$university_program->name}}</small> &bull;
+        <small>{{$term->term_name}}</small> 
+        <small>&bull;</small>
+        <small>{{$university_program->name}}</small> 
+        <small>&bull;</small>
         <small>{{$program->name}}</small>
       </div>
     </h4>
@@ -49,7 +51,7 @@
           <option value="">{{$student->student_name}}</option>        
         </select>
       </div>
-      <a href="#" class="btn btn-primary"><i class="ti ti-printer me-1"></i>Print</a>        
+      <a href="{{route('student_marksheet_print.marksheet_print', $program_student_id)}}" class="btn btn-primary"><i class="ti ti-printer me-1"></i>Print</a>        
     </div>
   </div>
 </div>
@@ -74,7 +76,7 @@
             <div class="customer-info text-center">
               <h4 class="mb-1">{{$student->student_name}}</h4>
               <small>{{$student->identification_number}}</small> &bull;
-              <!-- <a aria-controls="offcanvasEnd" class="side_modal_open text-primary cursor-pointer" data-action="{{route('grading-certificate.marksheet.grade_details')}}">O</a> -->
+              <a aria-controls="offcanvasEnd" class="side_modal_open text-primary cursor-pointer" data-action="{{route('grading-certificate.marksheet.grade_details')}}">O</a>
               <div class="badge bg-label-success my-xxl-n2">Pass</div>
             </div>
           </div>

@@ -3,6 +3,8 @@ ALTER TABLE `adm_mst_certificate_details` CHANGE `certificate_parameter_id` `cer
 ALTER TABLE `adm_mst_certificate_details` CHANGE `is_active` `is_active` ENUM('y','n') CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL DEFAULT 'n';
 ALTER TABLE `adm_mst_certificate_parameter` ADD `type` enum('p','c') COLLATE 'utf8mb4_general_ci' NOT NULL AFTER `name`;
 ALTER TABLE `adm_mst_certificate_header` ADD `image` TEXT NULL DEFAULT NULL AFTER `name`;
+ALTER TABLE `adm_mst_ind_student_certification` ADD `certificate_header_id` INT NOT NULL AFTER `ind_student_certification_id`;
+ALTER TABLE `adm_mst_ind_student_certification` CHANGE `course_user_id` `course_student_id` int(11) NULL AFTER `program_student_id`,
 
 
 -- Certificate parameter insert data

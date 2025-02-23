@@ -1,5 +1,5 @@
 @extends(theme_admin.'/layouts.master')
-@section('title', 'Marksheet')
+@section('title', __('adminstaticword.SemesterGradeCard'))
 @section('stylesheets')
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/sweetalert2/sweetalert2.min.css")}}' />
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-bs5/datatables.bootstrap5.min.css")}}' />
@@ -45,7 +45,7 @@
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
       <a href="{{route('grading-certificate.marksheet.index')}}" class="text-black">
-        <h4 class="card-header"><i class="ti ti-arrow-left me-1 text-muted"></i>New Marksheet</h4>
+        <h4 class="card-header"><i class="ti ti-arrow-left me-1 text-muted"></i>{{ __('adminstaticword.New') }} {{ __('adminstaticword.SemesterGradeCard') }}</h4>
       </a>
       <div class="d-flex justify-content-end gap-1">
         <a href="" class="btn btn-label-secondary print d-none disabled">Print All</a>

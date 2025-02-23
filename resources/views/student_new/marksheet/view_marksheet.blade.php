@@ -1,5 +1,5 @@
 @extends(view_student.'/layouts.master')
-@section('title', __('adminstaticword.Marksheet'))
+@section('title', __('adminstaticword.SemesterGradeCard'))
 @section('body')
 @if(Session::has('success'))
 <div class="alert alert-success alert-dismissible d-flex align-items-baseline" role="alert">
@@ -26,17 +26,17 @@
         <a href="{{route('student.marksheet')}}">
           <i class="ti ti-arrow-left text-muted"></i>
         </a>
-        View Marksheet
+        {{__('adminstaticword.View')}} {{__('adminstaticword.SemesterGradeCard')}}
       </h4>
       <div class="d-flex gap-2 justify-content-end">
         <div>
-          <select id="program_id" name="program_id" class="form-select select2" data-allow-clear="true" style="width:100%">
+          <select id="program_id" name="program_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{__('adminstaticword.Select')}} {{__('adminstaticword.Semester')}}" style="width:100%">
             <option value="1">Semester I</option>
             <option value="2">Semester II</option>
             <option value="3">Semester III</option>
           </select>
         </div>
-        <a href="#" class="btn btn-primary waves-effect waves-light" data-title="New {{__('adminstaticword.Print')}}"> 
+        <a href="#" class="btn btn-primary waves-effect waves-light"> 
           <i class="ti ti-printer me-1"></i> {{__('adminstaticword.Print')}} 
         </a>
       </div>

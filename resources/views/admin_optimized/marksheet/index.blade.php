@@ -1,5 +1,5 @@
 @extends(theme_admin.'/layouts.master')
-@section('title', 'Marksheet')
+@section('title', __('adminstaticword.SemesterGradeCard'))
 @section('body')
 
 @section('stylesheets')
@@ -36,7 +36,7 @@
 <div class="row mb-3">
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4">
-      <h4 class="card-header">Marksheet</h4>
+      <h4 class="card-header">{{ __('adminstaticword.SemesterGradeCard') }}</h4>
       <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-2">
         <a href="{{route('grading-certificate.marksheet.new_marksheet')}}" class="btn btn-primary waves-effect waves-light"> <i class="ti ti-plus me-1"></i>Generate</a>          
       </div>

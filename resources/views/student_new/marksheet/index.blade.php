@@ -1,5 +1,5 @@
 @extends(view_student.'/layouts.master')
-@section('title', __('adminstaticword.Marksheet'))
+@section('title', __('adminstaticword.SemesterGradeCard'))
 @section('body')
 
 @if(Session::has('success'))
@@ -20,83 +20,72 @@
 </div>
 @php Session::forget('success'); @endphp
 @endif
+
 <div class="row g-2">
   <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4">
-    <h4 class="card-header">{{__('adminstaticword.Marksheet')}}</h4>   
+    <h4 class="card-header">{{__('adminstaticword.SemesterGradeCard')}}</h4>   
   </div>
 </div>
-<div class="row">
-  <div class="col-md mb-4 mb-md-2">
-    <form>
-      <div class="accordion mt-3" id="accordionExample">
-        <div class="card accordion-item">
-          <h2 class="accordion-header" id="headingTwo">
-            <button
-              type="button"
-              class="accordion-button"
-              data-bs-toggle="collapse"
-              data-bs-target="#accordionTwo"
-              aria-expanded="true"
-              aria-controls="accordionTwo">
-              <span id="accordionHeaderText">
-                Program Name Here
-              </span>
-            </button>
-          </h2>
 
-          <div id="accordionTwo" class="accordion-collapse collapse" aria-labelledby="headingTwo" data-bs-parent="#accordionExample">
-            <div class="accordion-body">
-              <div class="card-datatable table-responsive">
-                <table class="datatables-basic border table display nowrap">
-                  <thead>
-                    <tr>
-                      <th>{{ __('adminstaticword.title') }}</th>
-                      <th>{{ __('adminstaticword.Status') }}</th>          
-                      <th>{{ __('adminstaticword.Action') }}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr>
-                      <td>Semester I</td>
-                      <td><div class="badge bg-label-success mt-1">Generated</div></td>
-                      <td><a href="{{route('student.marksheet.view', 2348)}}" class="btn btn-primary">View</a></td>
-                    </tr>
-                    <tr>
-                      <td>Semester II</td>
-                      <td><div class="badge bg-label-success mt-1">Generated</div></td>
-                      <td><a href="{{route('student.marksheet.view', 2348)}}" class="btn btn-primary">View</a></td>
-                    </tr>
-                    <tr>
-                      <td>Semester III</td>
-                      <td><div class="badge bg-label-danger mt-1">Not Generated</div></td>
-                      <td><a href="" class="btn btn-secondary">View</a></td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div> 
+@foreach($groupedMarksheets as $universityProgramId => $programs)
+  <div class="row">
+    <div class="col-md mb-4 mb-md-2">
+      <form>
+        <div class="accordion mt-3" id="accordionExample">
+          <div class="card accordion-item">
+            <h2 class="accordion-header" id="heading{{ $universityProgramId }}">
+              <button
+                type="button"
+                class="accordion-button"
+                data-bs-toggle="collapse"
+                data-bs-target="#accordion{{ $universityProgramId }}"
+                aria-expanded="true"
+                aria-controls="accordion{{ $universityProgramId }}">
+                <span id="accordionHeaderText">
+                  {{ $programs->first()->university_program_name }}
+                </span>
+              </button>
+            </h2>
+
+            <div id="accordion{{ $universityProgramId }}" class="accordion-collapse collapse" aria-labelledby="heading{{ $universityProgramId }}" data-bs-parent="#accordionExample">
+              <div class="accordion-body">
+                <div class="card-datatable table-responsive">
+                  <table class="datatables-basic border table display nowrap">
+                    <thead>
+                      <tr>
+                        <th>{{ __('adminstaticword.title') }}</th>
+                        <th>{{ __('adminstaticword.Status') }}</th>          
+                        <th>{{ __('adminstaticword.Action') }}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @foreach($programs as $marksheet)
+                        <tr>
+                            <td>{{ $marksheet->program_name }}</td>
+                            <td>
+                                <div class="badge {{ $marksheet->status == 'Generated' ? 'bg-label-success' : 'bg-label-danger' }} mt-1">
+                                    {{ $marksheet->status }}
+                                </div>
+                            </td>
+                            <td>
+                                @if($marksheet->status == 'Generated')
+                                    <a href="{{ route('student.marksheet.view', $marksheet->program_student_id) }}" class="btn btn-primary">View</a>
+                                @else
+                                    <a href="javascript:void(0);" class="btn btn-secondary disabled">View</a>
+                                @endif
+                            </td>
+                        </tr>
+                      @endforeach
+                    </tbody>
+                  </table>
+                </div> 
+              </div>
             </div>
           </div>
         </div>
-      </div>
-    </form>
-  </div>       
-</div>
-<!-- <div class="card">
-  <div class="card-datatable table-responsive" data-ajax-url="{{route('student.marksheet')}}" data-page="{{__('adminstaticword.course')}}">
-    <table class="datatables-ajax table">
-      <thead>
-        <tr>
-          <th>{{ __('adminstaticword.title') }}</th>
-          <th>{{ __('adminstaticword.Status') }}</th>          
-          <th>{{ __('adminstaticword.Action') }}</th>
-        </tr>
-      </thead>
-    </table>
+      </form>
+    </div>       
   </div>
-</div> -->
+@endforeach
 
-@endsection
-
-@section('scripts')
-<!-- <script src='{{asset(theme."assets/page/student/student_marksheet_list.js")}}'></script> -->
 @endsection

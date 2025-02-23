@@ -1,5 +1,5 @@
 @extends(theme_admin.'/layouts.master')
-@section('title', 'Marksheet')
+@section('title', __('adminstaticword.SemesterGradeCard'))
 @section('body')
 @section('stylesheets')
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-bs5/datatables.bootstrap5.min.css")}}' />
@@ -36,7 +36,7 @@
         <a href="{{route('grading-certificate.marksheet.index')}}">
           <i class="ti ti-arrow-left text-muted"></i>
         </a>
-        Student Marksheets
+        {{ __('adminstaticword.Student') }} {{ __('adminstaticword.SemesterGradeCard') }}
       </h4>
       <div class="d-flex justify-content-end gap-2">
         <a href="" class="btn btn-label-primary waves-effect waves-light">Regenerate</a>
