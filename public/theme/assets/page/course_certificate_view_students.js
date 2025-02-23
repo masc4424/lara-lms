@@ -11,7 +11,7 @@ $(function () {
         searchPlaceholder: "Search " + page.toLowerCase() + " here",
       },
       columns: [
-        {data: 'name_with_avatar', name: 'name', width: '15%'},
+        {data: 'full_name', name: 'full_name', width: '15%'},
         {data: 'score', name: 'score', width: '10%'},
         {data: 'grade', name: 'grade', width: '10%'},
         {data: 'action', name: 'action', width: '10%', orderable: false, searchable: false, className: "text-center"}

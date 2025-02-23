@@ -211,7 +211,7 @@
                     </a>
                 </li>
                 <li>
-                    <a class="dropdown-item" href="{{ route('grading-certificate.certificates.course_certificate.view_students') }}">
+                    <a class="dropdown-item" href="{{ route('grading-certificate.certificates.course_certificate.view_students', ['course_id' => $course->id]) }}">
                         View
                     </a>
                 </li>
@@ -223,7 +223,7 @@
           <!-- &bull; -->
           <!-- <a href="javascript:void(0);" class="side_modal_open" aria-controls="offcanvasEnd1" data-action="{{ route('grading-certificate.certificates.scheme-details-info') }}">10 Point<i class="ti ti-chevron-right text-primary"></i></a> -->
           @if($course->is_publish === 'y')
-              <a href="{{ route('grading-certificate.certificates.course_certificate.view_students') }}" 
+              <a href="{{ route('grading-certificate.certificates.course_certificate.view_students', ['course_id' => $course->id]) }}" 
                 class="btn btn-primary btn-sm w-100 mt-1">
                 View Students <i class="ti ti-chevron-right"></i>
               </a>
@@ -241,6 +241,95 @@
     </div>
   @endforeach
 </div>
+
+<!-- <div class="row">
+  <div class="col-md mb-4 mb-md-2">
+    <form>
+      <div class="accordion mt-3" id="accordionExample">
+        <div class="card accordion-item">
+          <h2 class="accordion-header" id="heading">
+            <button
+              type="button"
+              class="accordion-button"
+              data-bs-toggle="collapse"
+              data-bs-target="#accordion"
+              aria-expanded="true"
+              aria-controls="accordion">
+              <span id="accordionHeaderText">
+                Program
+              </span>
+            </button>
+          </h2>
+
+          <div id="accordion" class="accordion-collapse collapse" aria-labelledby="heading" data-bs-parent="#accordionExample">
+            <div class="accordion-body">
+              <div class="card-datatable table-responsive">
+                <table class="datatables-basic border table display nowrap">
+                  <thead>
+                    <tr>
+                      <th>{{ __('adminstaticword.Program') }} {{ __('adminstaticword.Name') }}</th>
+                      <th>{{ __('adminstaticword.Status') }}</th>          
+                      <th>{{ __('adminstaticword.Action') }}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>B.Tech in Civil Engineering</td>
+                      <td>Published</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div> 
+            </div>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>       
+</div>
+<div class="row">
+  <div class="col-md mb-4 mb-md-2">
+    <form>
+      <div class="accordion mt-3" id="accordionExample">
+        <div class="card accordion-item">
+          <h2 class="accordion-header" id="heading">
+            <button
+              type="button"
+              class="accordion-button"
+              data-bs-toggle="collapse"
+              data-bs-target="#accordion"
+              aria-expanded="true"
+              aria-controls="accordion">
+              <span id="accordionHeaderText">
+                {{ __('adminstaticword.Course') }}
+              </span>
+            </button>
+          </h2>
+
+          <div id="accordion" class="accordion-collapse collapse" aria-labelledby="heading" data-bs-parent="#accordionExample">
+            <div class="accordion-body">
+              <div class="card-datatable table-responsive">
+                <table class="datatables-basic border table display nowrap">
+                  <thead>
+                    <tr>
+                      <th>{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Name') }}</th>
+                      <th>{{ __('adminstaticword.Status') }}</th>          
+                      <th>{{ __('adminstaticword.Action') }}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <td>Media & Communication</td>
+                    <td>Unpublished</td>
+                  </tbody>
+                </table>
+              </div> 
+            </div>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>       
+</div> -->
 @endsection
 @section('scriptsLib')
   <script src='{{asset(theme."assets/vendor/libs/select2/select2.min.js")}}'></script>
