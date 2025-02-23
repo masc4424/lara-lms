@@ -587,13 +587,13 @@
             </a>
           </li>
           @endif
-          @if(permissionCheck(['manual_result_entry','All Permission']))
+        {{--  @if(permissionCheck(['manual_result_entry','All Permission']))
           <li class="menu-item {{ Nav::hasSegment(['manual_result_entry'], 1) }}" >
             <a href="{{route('manual_result_entry.index')}}" class="menu-link">
               <div data-i18n="{{ __('adminstaticword.Manual') }} {{__('adminstaticword.Result') }} {{__('adminstaticword.Entry') }}">{{ __('adminstaticword.Manual') }} {{__('adminstaticword.Result') }} {{__('adminstaticword.Entry') }}</div>
             </a>
           </li>
-          @endif
+          @endif !--}}
           {{-- @if(permissionCheck(['result_templates','All Permission']))
           <li class="menu-item {{ Nav::hasSegment(['result-template'], 1) }}">
             <a href="{{route('result_template')}}" class="menu-link">

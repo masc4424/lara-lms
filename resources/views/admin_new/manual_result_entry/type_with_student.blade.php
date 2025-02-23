@@ -134,7 +134,7 @@
 
 									@if($type)
 										@if($type == 't')
-										<th>Theory Marks</th>
+										<th>Marks</th>
 										@endif
 										@if($type == 'p')
 										<th>Practical Marks</th>

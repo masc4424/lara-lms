@@ -45,13 +45,8 @@
 </div>
 
 
-
+{{--
 <div class="row g-2 mb-2">
-  <!-- <div class="col-md-2 mb-2">
-    <button class="btn btn-primary waves-effect waves-light" type="submit" id="showReport">
-      <i class="ti ti-eye me-1"></i>Show Report
-    </button>
-  </div> -->
   <div class="accordion mt-2" id="accordionExample">
     <div class="card accordion-item">
       <h2 class="accordion-header" id="headingTwo">
@@ -72,9 +67,6 @@
         data-bs-parent="#accordionExample">
         <div class="accordion-body">
           <div class="row justify-content-center1">
-           {{-- <div class="col-md-6 mb-4">
-              <input type="text" name="name" id="name" value="" placeholder="Name" class="form-control" maxlength="30">
-            </div> !--}}
             <div class="col-md-6 mb-4">
               <select id="schedule_id" name="schedule_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.All') }} {{ __('adminstaticword.Schedules') }}" required>
                 <option value="">{{ __('adminstaticword.All') }} {{ __('adminstaticword.Schedules') }}</option>
@@ -95,7 +87,7 @@
     </div>
   </div>
 </div>
-
+!--}}
 
 <div class="card">
   <div class="card-datatable table-responsive">
