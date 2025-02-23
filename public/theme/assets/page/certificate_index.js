@@ -95,6 +95,8 @@ $(document).on('submit', '.modal[data-id="commonModal"] form', function(e) {
     selectedIds.push($(this).val());
   });
 
+  var certificateHeaderId = $('select[name="template"]').val();
+
   $.ajax({
     headers: {
       'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
@@ -102,14 +104,15 @@ $(document).on('submit', '.modal[data-id="commonModal"] form', function(e) {
     type: "POST",
     url: url,
     data: {
-      students: selectedIds
+      students: selectedIds,
+      certificate_header_id: certificateHeaderId
     },
     dataType: "json",
     success: function(response) {
       if(response.success) {
         toastr.success(response.success);
         $('.modal[data-id="commonModal"]').modal('hide');
-        $('.datatables-ajax').DataTable().ajax.reload();
+        window.location.href = response.redirect_url;
       }
     },
     error: function(XMLHttpRequest, textStatus, errorThrown) {
@@ -265,4 +268,41 @@ document.addEventListener('DOMContentLoaded', function() {
   elements.resetBtn.addEventListener('click', handlers.onReset);
   elements.getStudentsBtn.addEventListener('click', handlers.onGetStudents);
   document.querySelector('.accordion-button').addEventListener('click', handlers.onAccordionClick);
+});
+
+$(document).on('change', '#structId', function() {
+  const centerId = $('#centre_id').val();
+  const academicstructId = $('#academic_struct_id').val();
+  const structId = $('#structId').val();
+  const templateUrl = $(this).data('template-url');
+
+  if (centerId && academicstructId && structId) {
+    $.ajax({
+      headers: {
+        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+      },
+      type: "GET",
+      url: templateUrl,
+      data: {
+        centre_id: centerId,
+        academic_struct_id: academicstructId,
+        structId: structId
+      },
+      success: function(response) {
+        const templateSelect = $('select[name="template"]');
+        
+        if (response.certificate_header_id) {
+          templateSelect.val(response.certificate_header_id).trigger('change');
+          templateSelect.prop('disabled', true);
+        } else {
+          // Enable the dropdown if no existing template
+          templateSelect.prop('disabled', false);
+        }
+      },
+      error: function(xhr, status, error) {
+        console.error('Error fetching certificate template:', error);
+        toastr.error('Error checking existing certificates');
+      }
+    });
+  }
 });

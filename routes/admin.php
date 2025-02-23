@@ -1890,6 +1890,8 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
         Route::prefix('certificates')->group(function () {
             Route::any('/index', 'CertificatesController@index')->name('grading-certificate.certificates.index');
             Route::get('/get-course-certificate-template', 'CertificatesController@getCourseTemplate')->name('grading-certificate.get-course-certificate-template');
+            Route::get('/get-program-certificate-template', 'CertificatesController@getProgramTemplate')->name('grading-certificate.get-program-certificate-template');
+
             Route::any('/template', 'CertificatesController@index')->name('grading-certificate.certificates.template');
             Route::any('/template/program-create', 'CertificatesController@template_create')->name('grading-certificate.certificates.template.program_create');
             Route::any('/template-details-info', 'CertificatesController@templateDetailsInfo')->name('grading-certificate.certificates.template-details-info');
