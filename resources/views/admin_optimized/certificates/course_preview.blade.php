@@ -4,10 +4,10 @@
   <a href="javascript:void(0);" class="text-black">{{__('adminstaticword.Results')}}</a>
 </li>
 <li class="breadcrumb-item">
-  <a href="javascript:void(0);" class="text-black">Templates</a>
+  <a href="{{route('grading-certificate.certificates.index')}}" class="text-primary">Certificates</a>
 </li>
 @endsection
-@section('title', 'Preview')
+@section('title', 'Course Certificates')
 <!-- Page CSS -->
 @section('stylesheets')
 <style>
@@ -72,7 +72,7 @@
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
       <div class="col-md-4">
         <h4 class="card-header">
-          <a href="{{route('grading-certificate.certificates.course_set_parameters',2)}}" class="text-body"><i class="fas fa-arrow-left mt-1 text-muted"></i></a> Preview
+          <a href="{{route('grading-certificate.certificates.course_certificate.view_students', ['course_id' => $course_id])}}" class="text-body"><i class="fas fa-arrow-left mt-1 text-muted"></i></a> Preview
         </h4>
       </div>
     </div>

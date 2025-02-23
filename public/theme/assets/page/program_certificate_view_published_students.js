@@ -15,7 +15,6 @@ $(function () {
         {data: 'credit', name: 'credit', width: '10%'},
         {data: 'cgpa', name: 'cgpa', width: '10%'},
         {data: 'score', name: 'score', width: '10%'},
-        {data: 'action', name: 'action', width: '10%'},
       ],
       order: [],
       

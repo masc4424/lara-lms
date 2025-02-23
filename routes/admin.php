@@ -1891,7 +1891,8 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
             Route::any('/index', 'CertificatesController@index')->name('grading-certificate.certificates.index');
             Route::get('/get-course-certificate-template', 'CertificatesController@getCourseTemplate')->name('grading-certificate.get-course-certificate-template');
             Route::get('/get-program-certificate-template', 'CertificatesController@getProgramTemplate')->name('grading-certificate.get-program-certificate-template');
-            Route::any('/course_certificate_generate/{ind_student_certification_id}', 'CertificatesController@course_certificate_preview')->name('grading-certificate.certificates.certificatepreview');
+            Route::any('/course_certificate_generate/{ind_student_certification_id}', 'CertificatesController@course_certificate_preview')->name('grading-certificate.certificates.course_certificate_preview');
+            Route::any('/program_certificate_generate/{ind_student_certification_id}', 'CertificatesController@program_certificate_preview')->name('grading-certificate.certificates.program_certificate_preview');
 
             Route::any('/template', 'CertificatesController@index')->name('grading-certificate.certificates.template');
             Route::any('/template/program-create', 'CertificatesController@template_create')->name('grading-certificate.certificates.template.program_create');
@@ -1908,7 +1909,7 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
 
             Route::any('/program_certificate/generate_certificate', 'CertificatesController@generate_program_certificate')->name('grading-certificate.certificates.program_certificate.generate_program_certificate');
 
-            Route::any('/program_certificate/view_students', 'CertificatesController@view_program_students')->name('grading-certificate.certificates.program_certificate.view_students');
+            Route::any('/program_certificate/view_students/{university_program_id}', 'CertificatesController@view_program_students')->name('grading-certificate.certificates.program_certificate.view_students');
 
             Route::any('/program_certificate/view_published_students', 'CertificatesController@view_published_students')->name('grading-certificate.certificates.program_certificate.view_published_students');
 

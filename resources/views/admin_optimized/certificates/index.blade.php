@@ -103,7 +103,6 @@
     </div>
   </div>
 </div>
-@endif
 <div class="row align-items-center mt-3">
   <div class="col-xl-4">
     <select id="term_id" data-id="term_id" name="term_id" 
@@ -124,6 +123,7 @@
     </div>
   </div>
 </div>
+@endif
 <div class="row d-flex mt-3">
   @foreach ($programs as $program)
     <div class="col-md-4 mb-4">
@@ -153,7 +153,7 @@
                     </a>
                 </li>
                 <li>
-                  <a class="dropdown-item" href="{{ route('grading-certificate.certificates.program_certificate.view_published_students') }}">
+                  <a class="dropdown-item" href="{{ route('grading-certificate.certificates.program_certificate.view_students', ['university_program_id' => $program->id]) }}">
                       View
                   </a>
                 </li>       
@@ -166,7 +166,7 @@
           <!-- &bull; -->
           <!-- <a href="javascript:void(0);" class="side_modal_open" aria-controls="offcanvasEnd1" data-action="{{ route('grading-certificate.certificates.scheme-details-info') }}">10 Point<i class="ti ti-chevron-right text-primary"></i></a> -->
           @if($program->is_publish === 'y')
-            <a href="{{ route('grading-certificate.certificates.program_certificate.view_published_students') }}" 
+            <a href="{{ route('grading-certificate.certificates.program_certificate.view_students', ['university_program_id' => $program->id]) }}" 
               class="btn btn-primary btn-sm w-100 mt-1">
               View Students <i class="ti ti-chevron-right"></i>
             </a>
