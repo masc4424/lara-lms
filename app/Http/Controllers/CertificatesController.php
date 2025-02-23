@@ -60,7 +60,6 @@ class CertificatesController extends Controller
 
   public function course_certificate(Request $request)
   { 
-    $this->data['segment'] = request()->segment(3);
     $client_id = Auth::user()->client_id;
     $user_id = Auth::user()->id;
     $this->data['lest_term_id'] = Terms::where('client_id', $client_id)->where('is_active', 'y')->orderBy('ordering_key', 'DESC')->first()->term_id ?? -1;
@@ -82,9 +81,9 @@ class CertificatesController extends Controller
           ->on('ats.user_id' ,'acsg.student_id');
         }
       )
-      ->leftJoin('adm_mst_ind_student_certification as ams', 'ats.course_student_id', '=', 'ams.course_user_id')
+      ->leftJoin('adm_mst_ind_student_certification as ams', 'ats.course_student_id', '=', 'ams.course_student_id')
       ->where('ats.course_id', $course_id)
-      ->whereNull('ams.course_user_id')
+      ->whereNull('ams.course_student_id')
       ->select('ats.course_student_id', 'ats.course_id', 'ats.user_id', 'ats.client_id', 'u.full_name', 'ams.ind_student_certification_id', 'u.identification_number','acsg.actual_get_score', 'acsg.name')
       ->get();
 
@@ -130,27 +129,68 @@ class CertificatesController extends Controller
     
   }
 
+  public function getCourseTemplate(Request $request)
+  {
+    $courseId = $request->input('course_id');
+    $termId = $request->input('term_id');
+
+    $template = DB::table('adm_mst_ind_student_certification as isc')
+        ->join('adm_tran_course_student as cs', 'isc.course_student_id', '=', 'cs.course_student_id')
+        ->where('cs.course_id', $courseId)
+        ->where('cs.term_id', $termId)
+        ->select('isc.certificate_header_id')
+        ->first();
+
+    return response()->json([
+      'certificate_header_id' => $template ? $template->certificate_header_id : null,
+    ]);
+  }
+
+
   public function generate_certificate(Request $request)
   {
-    if($request->isMethod('post')) {
-      $validated = $request->validate([
-        'students' => 'required', 
-      ]);
-
-      $students = $request->input('students');
-
-      foreach ($students as $course_user_id) {
-        DB::table('adm_mst_ind_student_certification')->insert([
-          'course_user_id' => $course_user_id,
-          'client_id' => Auth::user()->client_id,
-          'created_by' => Auth::user()->id,
-          'is_publish' => 'y',
+    if ($request->isMethod('post')) {
+        $validated = $request->validate([
+            'students' => 'required|array',
+            'certificate_header_id' => 'required'
         ]);
-      }
-      return response()->json(['success' => 'Certificates generated successfully !']);
-    } else{
-      $formHtml = view(theme_admin.'.certificates.course.form', )->render();
-      return \Response::json(['html'=>$formHtml, 'action'=>route('grading-certificate.certificates.course_certificate.generate_certificate')]);
+
+        $students = $request->input('students');
+        $certificateHeaderId = $request->input('certificate_header_id');
+
+        // Ensure the first assigned certificate template is applied to all students
+        $existingTemplate = DB::table('adm_mst_ind_student_certification as isc')
+            ->join('adm_tran_course_student as cs', 'isc.course_student_id', '=', 'cs.user_id')
+            ->where('cs.course_id', $request->input('course_id'))
+            ->where('cs.term_id', $request->input('term_id'))
+            ->select('isc.certificate_header_id')
+            ->first();
+
+        if ($existingTemplate) {
+            $certificateHeaderId = $existingTemplate->certificate_header_id;
+        }
+
+        foreach ($students as $course_student_id) {
+            DB::table('adm_mst_ind_student_certification')->insert([
+                'course_student_id' => $course_student_id,
+                'client_id' => Auth::user()->client_id,
+                'created_by' => Auth::user()->id,
+                'is_publish' => 'y',
+                'certificate_header_id' => $certificateHeaderId
+            ]);
+        }
+
+        // return response()->json(['success' => 'Certificates generated successfully!']);
+        return response()->json([
+          'success' => 'Certificate Generated Successfully!',
+          'redirect_url' => route('grading-certificate.certificates.index')
+      ]);
+    } else {
+        $formHtml = view(theme_admin.'.certificates.course.form')->render();
+        return \Response::json([
+            'html' => $formHtml,
+            'action' => route('grading-certificate.certificates.course_certificate.generate_certificate')
+        ]);
     }
   }
 
@@ -944,5 +984,4 @@ class CertificatesController extends Controller
       }
     }
   }
-
 }

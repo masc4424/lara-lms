@@ -95,6 +95,8 @@ $(document).on('submit', '.modal[data-id="commonModal"] form', function(e) {
     selectedIds.push($(this).val());
   });
 
+  var certificateHeaderId = $('select[name="template"]').val();
+
   $.ajax({
     headers: {
       'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
@@ -102,23 +104,24 @@ $(document).on('submit', '.modal[data-id="commonModal"] form', function(e) {
     type: "POST",
     url: url,
     data: {
-      students: selectedIds
+      students: selectedIds,
+      certificate_header_id: certificateHeaderId
     },
     dataType: "json",
     success: function(response) {
       if(response.success) {
         toastr.success(response.success);
         $('.modal[data-id="commonModal"]').modal('hide');
-        $('.datatables-ajax').DataTable().ajax.reload();
+        window.location.href = response.redirect_url;
       }
     },
     error: function(XMLHttpRequest, textStatus, errorThrown) {
       toastr.error("Something went wrong! Please try again");
     }
   });
-});
+}); 
 
- $(document).on('click', '.side_modal_open', function() {
+$(document).on('click', '.side_modal_open', function() {
   //var title = $(this).data('title'),
   var ajaxFormUrl = $(this).data('action');
   $.ajax({
@@ -260,3 +263,37 @@ if($('#term_id').val()) {
 } else if($('#course_id').val()) {
   $('#course_id').change()
 }
+
+$(document).on('change', '#course_id', function() {
+  const courseId = $(this).val();
+  const termId = $('#term_id').val();
+  const templateUrl = $(this).data('template-url');
+  if (courseId && termId) {
+    $.ajax({
+      headers: {
+        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+      },
+      type: "GET",
+      url: templateUrl,
+      data: {
+        course_id: courseId,
+        term_id: termId
+      },
+      success: function(response) {
+        const templateSelect = $('select[name="template"]');
+        
+        if (response.certificate_header_id) {
+          templateSelect.val(response.certificate_header_id).trigger('change');
+          templateSelect.prop('disabled', true);
+        } else {
+          // Enable the dropdown if no existing template
+          templateSelect.prop('disabled', false);
+        }
+      },
+      error: function(xhr, status, error) {
+        console.error('Error fetching certificate template:', error);
+        toastr.error('Error checking existing certificates');
+      }
+    });
+  }
+});

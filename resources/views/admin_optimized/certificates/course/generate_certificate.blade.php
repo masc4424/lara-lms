@@ -55,7 +55,7 @@
                   </select>
                 </div>
                 <div class="col-md-6 mb-2">
-                  <select id="course_id" name="course_id" class="form-select filter_multi select2 select2-hidden-accessible" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} an active course">
+                  <select id="course_id" name="course_id" class="form-select filter_multi select2" data-template-url="{{ route('grading-certificate.get-course-certificate-template') }}" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} an active course">
                     <option value="">{{ __('adminstaticword.Select') }} an active course</option>
                   </select>
                 </div>
@@ -76,7 +76,7 @@
             <div class="d-flex gap-2">
               <div>
                 <label for="">Template</label>
-                <select id="" name="template" class="form-select select2">
+                <select id="template_id" name="template" class="form-select select2">
                   @foreach($templates as $template)
                     <option value="{{ $template->certificate_header_id }}">{{ $template->name }}</option>
                   @endforeach
@@ -94,7 +94,7 @@
         <i class="ti ti-info-circle fs-6"> </i>
         <p class="px-1" style="font-size: 12px;">You cannot generate certificates for students whose grades are not available or are marked as F & Ab (Failed & absent).</p>
       </div>
-      <div class="card mt-3">
+      <div class="card mt-2">
         <div class="card-datatable table-responsive" data-ajax-url="{{route('grading-certificate.certificates.course_certificate')}}" data-page="{{__('adminstaticword.student')}}">
           <table class="datatables-ajax table">
             <thead>
@@ -111,7 +111,6 @@
     </div>
   </div>
 </div>
-
 @endsection
 @section('scriptsLib')
   <script src='{{asset(theme."assets/vendor/libs/select2/select2.min.js")}}'></script>
