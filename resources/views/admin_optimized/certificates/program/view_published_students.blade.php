@@ -26,7 +26,7 @@
 @section('body')
 <div class="row">
   <div class="col-12">
-    <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
+    <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4">
       <h4 class="card-header">
         <a href="{{ route('grading-certificate.certificates.program_certificate') }}"><i class="fas fa-arrow-left mt-2 text-muted"></i></a>
         Non-qualified students for certificates (25)
@@ -35,7 +35,7 @@
   </div>
 </div>
 <div class="d-flex gap-2 mx-4 my-xxl-n2">
-  <p>Jan 2024 - July 2025 (Odd Term) &bull; B.Tech in Civil Engineering 2025-2029</p>
+  <p class="fs-tiny">Jan 2024 - July 2025 (Odd Term) &bull; B.Tech in Civil Engineering 2025-2029</p>
 </div>
 <div class="row g-2 mb-2">
   <div class="col">
