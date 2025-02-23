@@ -1,6 +1,34 @@
 'use strict';
 loadSelect2();
 
+$(document).on('click', '.change-status', function() {
+  var id = $(this).data('id'),
+      status = $(this).data('inverse-status'),
+      ajaxUpdateStatusUrl = $(this).data('action');
+  if(id && status)
+  {
+    $.ajax({
+      headers: {
+      'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+      },
+      type:"post",
+      url: ajaxUpdateStatusUrl,
+      dataType : "json",
+      data: { id: id, status: status },
+      success:function(response){
+        if(response.status === "error") {
+            toastr.error(response.message);
+        } else if(response.status === "success") { 
+            toastr.success(response.message);
+            location.reload();
+        }
+      },
+      error: function(XMLHttpRequest, textStatus, errorThrown) {
+        toastr.error("Something went wrong! Please try again");
+      }
+    });
+  }   
+})
 
 $(document).on('click', '.side_modal_open', function() {
   //var title = $(this).data('title'),

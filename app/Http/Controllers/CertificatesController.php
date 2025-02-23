@@ -21,6 +21,7 @@ use App\AcademicStructModel;
 use App\Models\CertificateHeader;
 use App\Models\CertificateParameters;
 use App\Models\CertificateDetails;
+Use App\Models\StudentCertification;
 
 use App\Helpers\ImageHelper;
 
@@ -28,34 +29,66 @@ use Session;
 
 class CertificatesController extends Controller
 {
+  // public function index(Request $request)
+  // {
+  //   $this->data['segment'] = $segment = request()->segment(3); 
+  //   $client_id = Auth::user()->client_id;
+  //   $user_id = Auth::user()->id;
+
+  //   $this->data['lest_term_id'] = $lest_term_id = Terms::where('client_id', $client_id)->where('is_active', 'y')->orderBy('ordering_key', 'DESC')->first()->term_id ?? -1;
+
+  //   $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::user()->last_login_auth_struct);
+
+  //   $this->data['scheme'] = 0;
+  //   $this->data['terms'] = Terms::getActiveCourseRelatedTerms();
+  //   $this->data['certificate'] = SectionModel::where(['client_id' => Auth::User()->client_id])->count();
+  //   $this->data['templates'] = CertificateHeader::where(['client_id' => Auth::User()->client_id])->get();
+
+    // if ($segment === 'template') {
+    //   return view(theme_admin . '.certificates.template', $this->data);
+    // } else {
+    //   return view(theme_admin . '.certificates.index', $this->data);
+    // }
+  // }
+
   public function index(Request $request)
   {
-      $this->data['segment'] = $segment = request()->segment(3); 
-      $client_id = Auth::user()->client_id;
-      $user_id = Auth::user()->id;
-  
-      $this->data['lest_term_id'] = $lest_term_id = Terms::where('client_id', $client_id)
-          ->where('is_active', 'y')
-          ->orderBy('ordering_key', 'DESC')
-          ->first()
-          ->term_id ?? -1;
-  
-      $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::user()->last_login_auth_struct);
-  
-      $this->data['scheme'] = 0;
-      $this->data['university_programs'] = UniversityProgramModel::getClientProgram($parentChildAccount);
-      $this->data['programs'] = ProgramModel::getClientProgram();
-      $this->data['terms'] = Terms::getActiveCourseRelatedTerms();
-      $this->data['courses'] = Course::getClientCourse();
-      $this->data['sections'] = SectionModel::getClientSection();
-      $this->data['certificate'] = SectionModel::where(['client_id' => Auth::User()->client_id])->count();
-      $this->data['templates'] = CertificateHeader::where(['client_id' => Auth::User()->client_id])->get();
+    $this->data['segment'] = $segment = request()->segment(3); 
+    $client_id = Auth::user()->client_id;
 
-      if ($segment === 'template') {
-        return view(theme_admin . '.certificates.template', $this->data);
-      } else {
-        return view(theme_admin . '.certificates.index', $this->data);
-      }
+    // Fetch courses with student count
+    $this->data['programs'] = DB::table('adm_mst_ind_student_certification as isc')
+      ->join('adm_tran_program_student as ps', 'ps.program_student_id', '=', 'isc.program_student_id')
+      ->join('adm_mst_university_program as up', 'up.university_program_id', '=', 'ps.university_program_id')
+      ->select('up.university_program_id as id', 'up.name', DB::raw('count(ps.program_student_id) as numberofstudents'), 'isc.is_publish')
+      ->whereNotNull('isc.program_student_id')
+      ->whereNull('isc.course_student_id')
+      ->groupBy('up.university_program_id', 'isc.is_publish')
+      ->get();
+
+
+    // dd($this->data['programs']);
+
+
+      $this->data['courses'] = DB::table('adm_mst_ind_student_certification as isc')
+        ->join('adm_tran_course_student as cs', 'cs.course_student_id', '=', 'isc.course_student_id')
+        ->join('courses as c', 'c.id', '=', 'cs.course_id')
+        ->select('c.id as id', 'c.title', DB::raw('count(cs.course_student_id) as numberofstudents'), 'isc.is_publish')
+        ->whereNull('isc.program_student_id')
+        ->whereNotNull('isc.course_student_id')
+        ->groupBy('c.id', 'isc.is_publish')
+        ->get();
+
+    $this->data['certificate'] = StudentCertification::where(['client_id' => Auth::User()->client_id])->count();
+    $this->data['templates'] = CertificateHeader::where(['client_id' => Auth::User()->client_id])->get();
+    $this->data['scheme'] = 0;
+    $this->data['terms'] = Terms::getActiveCourseRelatedTerms();
+    
+    if ($segment === 'template') {
+      return view(theme_admin . '.certificates.template', $this->data);
+    } else {
+      return view(theme_admin . '.certificates.index', $this->data);
+    }
   }
 
   public function course_certificate(Request $request)
@@ -1004,4 +1037,70 @@ class CertificatesController extends Controller
       }
     }
   }
+
+  public function certificateChangeStatus(Request $request)
+  {
+    $validated = $request->validate([
+      'id' => 'required',
+      'status' => 'required',
+    ]);
+
+    try {
+      $programStudentIds = DB::table('adm_tran_program_student')
+          ->where('university_program_id', $validated['id'])
+          ->pluck('program_student_id');
+
+      if ($programStudentIds->isNotEmpty()) {
+        $certificationCount = DB::table('adm_mst_ind_student_certification')
+            ->whereIn('program_student_id', $programStudentIds)
+            ->count();
+
+        if ($certificationCount > 0) {
+            $programcertificate = DB::table('adm_mst_ind_student_certification')
+                ->whereIn('program_student_id', $programStudentIds)
+                ->update(['is_publish' => $validated['status']]);
+
+            return response()->json([
+                'status' => 'success',
+                'message' => $validated['status'] === 'y' 
+                    ? 'Program certification published successfully' 
+                    : 'Program certification unpublished successfully',
+            ]);
+        }
+      }
+
+      $courseStudentIds = DB::table('adm_tran_course_student')
+          ->where('course_id', $validated['id'])
+          ->pluck('course_student_id');
+
+      if ($courseStudentIds->isNotEmpty()) {
+        $coursecertificate = DB::table('adm_tran_course_student as cs')
+            ->join('adm_mst_ind_student_certification as isc', 'isc.course_student_id', '=', 'cs.course_student_id')
+            ->where('cs.course_id', $validated['id'])
+            ->update(['isc.is_publish' => $validated['status']]);
+
+        if ($coursecertificate > 0) {
+            return response()->json([
+                'status' => 'success',
+                'message' => $validated['status'] === 'y' 
+                    ? 'Course certification published successfully' 
+                    : 'Course certification unpublished successfully',
+            ]);
+        }
+      }
+
+      return response()->json([
+          'status' => 'error',
+          'message' => 'No certification records found to update status'
+      ], 400);
+
+    } catch (\Exception $e) {
+        return response()->json(['status' => 'error', 'message' => $e->getMessage()], 500);
+    }
+  }
+
+
+  
+
+
 }

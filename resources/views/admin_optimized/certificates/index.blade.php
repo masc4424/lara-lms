@@ -125,87 +125,121 @@
   </div>
 </div>
 <div class="row d-flex mt-3">
-  <div class="col-md-4 mb-4">
-    <div class="card">
-      <div class="card-body">
-        <div class="d-flex justify-content-between align-items-start">
-          <div>
-            <span class="badge bg-label-info mb-2">Program</span>
-            <span class="badge bg-label-danger mb-2">Unpublished</span>
+  @foreach ($programs as $program)
+    <div class="col-md-4 mb-4">
+      <div class="card">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-start">
+            <div>
+              <span class="badge bg-label-info mb-2">Program</span>
+              @if ($program->is_publish === 'y')
+                <span class="badge bg-label-success mb-2">Published</span>
+              @else
+                <span class="badge bg-label-danger mb-2">Unpublished</span>
+              @endif
+            </div>
+            <div class="dropdown">
+              <a href="#" class="text-muted" data-bs-toggle="dropdown" aria-expanded="false">
+                <i class="ti ti-dots-vertical"></i>
+              </a>
+              <ul class="dropdown-menu dropdown-menu-end">
+                <li>
+                    <a class="dropdown-item change-status" 
+                      href="javascript:void(0)" 
+                      data-id="{{ $program->id }}" 
+                      data-inverse-status="{{ $program->is_publish === 'y' ? 'n' : 'y' }}" 
+                      data-action="{{ route('certificate.change_status') }}">
+                        {{ $program->is_publish === 'y' ? 'Unpublish' : 'Publish' }}
+                    </a>
+                </li>
+                <li>
+                  <a class="dropdown-item" href="{{ route('grading-certificate.certificates.program_certificate.view_published_students') }}">
+                      View
+                  </a>
+                </li>       
+              </ul>
+
+            </div>
           </div>
-          <div class="dropdown">
-            <a href="#" class="text-muted" data-bs-toggle="dropdown" aria-expanded="false">
-              <i class="ti ti-dots-vertical"></i>
+          <h6 class="card-title mb-1">{{ $program->name }}</h6>
+          <span><i class="ti ti-file-certificate text-primary"></i> {{ $program->numberofstudents }}</span> 
+          <!-- &bull; -->
+          <!-- <a href="javascript:void(0);" class="side_modal_open" aria-controls="offcanvasEnd1" data-action="{{ route('grading-certificate.certificates.scheme-details-info') }}">10 Point<i class="ti ti-chevron-right text-primary"></i></a> -->
+          @if($program->is_publish === 'y')
+            <a href="{{ route('grading-certificate.certificates.program_certificate.view_published_students') }}" 
+              class="btn btn-primary btn-sm w-100 mt-1">
+              View Students <i class="ti ti-chevron-right"></i>
             </a>
-            <ul class="dropdown-menu dropdown-menu-end">
-              <li><a class="dropdown-item" href="#">Publish</a></li>
-              <li><a class="dropdown-item" href="{{route('grading-certificate.certificates.program_certificate.view_published_students')}}">View</a></li>       
-            </ul>
-          </div>
-        </div>
-        <h6 class="card-title">B.Tech in Civil Engineering</h6>
-        <a href="#" class="text-muted"><i class="ti ti-file-certificate text-primary"></i> 593</a> &bull;
-        <a href="javascript:void(0);" class="side_modal_open" aria-controls="offcanvasEnd1" data-action="{{ route('grading-certificate.certificates.scheme-details-info')}}">10 Point<i class="ti ti-chevron-right text-primary"></i></a>
-        <div class="mt-2">
-          <a href="" class="btn btn-primary btn-sm w-100">Publish</a>
+          @else
+            <a href="javascript:void(0);" class="btn btn-primary btn-sm w-100 change-status mt-1"
+              data-id="{{ $program->id }}"
+              data-action="{{ route('certificate.change_status') }}"
+              data-inverse-status="y">
+              Publish
+            </a>
+          @endif
         </div>
       </div>
     </div>
-  </div>
-  <div class="col-md-4 mb-4">
-    <div class="card">
-      <div class="card-body">
-        <div class="d-flex justify-content-between align-items-start">
-          <div>
-            <span class="badge bg-label-info mb-2">Course</span>
-            <span class="badge bg-label-success mb-2">Published</span>
+  @endforeach
+
+  @foreach ($courses as $course)
+    <div class="col-md-4 mb-4">
+      <div class="card">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-start">
+            <div>
+              <span class="badge bg-label-info mb-2">Course</span>
+              @if ($course->is_publish === 'y')
+                <span class="badge bg-label-success mb-2">Published</span>
+              @else
+                <span class="badge bg-label-danger mb-2">Unpublished</span>
+              @endif
+            </div>
+            <div class="dropdown">
+              <a href="#" class="text-muted" data-bs-toggle="dropdown" aria-expanded="false">
+                <i class="ti ti-dots-vertical"></i>
+              </a>
+              <ul class="dropdown-menu dropdown-menu-end">
+                <li>
+                    <a class="dropdown-item change-status" 
+                      href="javascript:void(0)" 
+                      data-id="{{ $course->id }}" 
+                      data-inverse-status="{{ $course->is_publish === 'y' ? 'n' : 'y' }}" 
+                      data-action="{{ route('certificate.change_status') }}">
+                        {{ $course->is_publish === 'y' ? 'Unpublish' : 'Publish' }}
+                    </a>
+                </li>
+                <li>
+                    <a class="dropdown-item" href="{{ route('grading-certificate.certificates.course_certificate.view_students') }}">
+                        View
+                    </a>
+                </li>
+              </ul>
+            </div>
           </div>
-          <div class="dropdown">
-            <a href="#" class="text-muted" data-bs-toggle="dropdown" aria-expanded="false">
-              <i class="ti ti-dots-vertical"></i>
-            </a>
-            <ul class="dropdown-menu dropdown-menu-end">
-              <li><a class="dropdown-item" href="#">Unpublish</a></li>
-              <li><a class="dropdown-item" href="{{route('grading-certificate.certificates.course_certificate.view_students')}}">View</a></li>
-            </ul>
-          </div>
-        </div>
-        <h6 class="card-title">Media & Communication</h6>
-        <a href="#" class="text-muted"><i class="ti ti-file-certificate text-primary"></i> 115</a> &bull;
-        <a href="javascript:void(0);" class="side_modal_open" aria-controls="offcanvasEnd1" data-action="{{ route('grading-certificate.certificates.scheme-details-info')}}">10 Point<i class="ti ti-chevron-right text-primary"></i></a>
-        <div class="mt-2">
-          <a href="{{ route('grading-certificate.certificates.course_certificate.view_students') }}" class="btn btn-primary btn-sm w-100 mb-xxl-n1">View Students <i class="ti ti-chevron-right"></i></a>
+          <h6 class="card-title mb-1">{{ $course->title }}</h6>
+          <span><i class="ti ti-file-certificate text-primary"></i> {{ $course->numberofstudents }}</span> 
+          <!-- &bull; -->
+          <!-- <a href="javascript:void(0);" class="side_modal_open" aria-controls="offcanvasEnd1" data-action="{{ route('grading-certificate.certificates.scheme-details-info') }}">10 Point<i class="ti ti-chevron-right text-primary"></i></a> -->
+          @if($course->is_publish === 'y')
+              <a href="{{ route('grading-certificate.certificates.course_certificate.view_students') }}" 
+                class="btn btn-primary btn-sm w-100 mt-1">
+                View Students <i class="ti ti-chevron-right"></i>
+              </a>
+          @else
+              <a href="javascript:void(0);" class="btn btn-primary btn-sm w-100 change-status mt-1"
+                data-id="{{ $course->id }}"
+                data-action="{{ route('certificate.change_status') }}"
+                data-inverse-status="y">
+                Publish
+              </a>
+          @endif
+
         </div>
       </div>
     </div>
-  </div>
-  <div class="col-md-4 mb-4">
-    <div class="card">
-      <div class="card-body">
-        <div class="d-flex justify-content-between align-items-start">
-          <div>
-            <span class="badge bg-label-info mb-2">Program</span>
-            <span class="badge bg-label-success mb-2">Published</span>
-          </div>
-          <div class="dropdown">
-            <a href="#" class="text-muted" data-bs-toggle="dropdown" aria-expanded="false">
-              <i class="ti ti-dots-vertical"></i>
-            </a>
-            <ul class="dropdown-menu dropdown-menu-end">
-              <li><a class="dropdown-item" href="#">Unpublish</a></li>
-              <li><a class="dropdown-item" href="{{route('grading-certificate.certificates.program_certificate.view_published_students')}}">View</a></li>
-            </ul>
-          </div>
-        </div>
-        <h6 class="card-title">B.Tech in Civil Engineering</h6>
-        <a href="#" class="text-muted"><i class="ti ti-file-certificate text-primary"></i> 115</a> &bull;
-        <a href="javascript:void(0);" class="side_modal_open" aria-controls="offcanvasEnd1" data-action="{{ route('grading-certificate.certificates.scheme-details-info')}}">10 Point<i class="ti ti-chevron-right text-primary"></i></a>
-        <div class="mt-2">
-          <a href="{{ route('grading-certificate.certificates.program_certificate.view_published_students') }}" class="btn btn-primary btn-sm w-100 mb-xxl-n1">View Students <i class="ti ti-chevron-right"></i></a>
-        </div>
-      </div>
-    </div>
-  </div>
+  @endforeach
 </div>
 @endsection
 @section('scriptsLib')
@@ -219,66 +253,5 @@
   <script>
     ajaxUrl = "<?=$segment == "template" ? route('grading-certificate.certificates.template') : route('grading-certificate.certificates.index') ?>"
   </script>
-<!-- 
-  <script>
-      document.addEventListener("DOMContentLoaded", function () {
-          const termSelect = document.getElementById("term_id");
-          const programSelect = document.getElementById("university_program_id");
-          const courseSelect = document.getElementById("course");
-          const accordionHeaderText = document.getElementById("accordionHeaderText");
-          const accordionCollapse = document.getElementById("accordionTwo");
-
-          function updateAccordionHeader() {
-              // Update only if the accordion is collapsed
-              if (!accordionCollapse.classList.contains("show")) {
-                  const termText = termSelect.options[termSelect.selectedIndex]?.text || "Select a Term";
-                  const programText = programSelect.options[programSelect.selectedIndex]?.text || "Select a Program";
-                  const courseText = courseSelect.options[courseSelect.selectedIndex]?.text || "Select a Course";
-
-                  accordionHeaderText.innerHTML = `${termText} &bull; ${programText} &bull; ${courseText}`;
-              }
-          }
-
-          termSelect.addEventListener("change", updateAccordionHeader);
-          programSelect.addEventListener("change", updateAccordionHeader);
-          courseSelect.addEventListener("change", updateAccordionHeader);
-
-          // Event listener for accordion collapse
-          accordionCollapse.addEventListener("hidden.bs.collapse", updateAccordionHeader);
-
-          accordionCollapse.addEventListener("shown.bs.collapse", function () {
-              accordionHeaderText.innerHTML = "Select the following to get the list of students -";
-          });
-
-          const getStudentsButton = document.getElementById("get_students");
-          const sectionDropdown = document.getElementById("sectionDropdown");
-          const dataTableCard = document.getElementById("dataTableCard");
-          const sectionSelect = document.getElementById("section");
-          const selectedSectionDropdown = document.getElementById("selectedSection");
-
-          getStudentsButton.addEventListener("click", function (e) {
-              e.preventDefault();
-
-              const bootstrapCollapse = new bootstrap.Collapse(accordionCollapse, {
-                  toggle: false
-              });
-              bootstrapCollapse.hide();
-
-              updateAccordionHeader();
-
-              sectionDropdown.classList.remove("d-none");
-
-              selectedSectionDropdown.value = sectionSelect.value;
-
-              dataTableCard.classList.remove("d-none");
-          });
-      });
-  </script>
-
-  <script>
-    var columns = [0,1];
-    var title = '';
-  </script> -->
-
   <script src='{{asset(theme."assets/page/certificate.js?v=".RELEASE_VERSION)}}'></script>
 @endsection

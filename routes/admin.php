@@ -1925,6 +1925,7 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
             Route::any('/getProgramByTermAndUniversityProgram','CertificatesController@getProgramByTermAndUniversityProgram')->name('ajax.getProgramByTermAndUniversityProgram');        
             Route::any('/template-delete/{id}', 'CertificatesController@template_delete')->name('certificate.template_delete');
             Route::post('/change-status','CertificatesController@template_change_status')->name('certificate.template_change_status');
+            Route::post('/certificate-change-status', 'CertificatesController@certificateChangeStatus')->name('certificate.change_status');
 
 
       });
