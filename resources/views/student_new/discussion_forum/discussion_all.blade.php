@@ -13,7 +13,7 @@
   <div class="nav-align-left mb-4">
     <ul class="nav nav-pills me-2" role="tablist" style="width:20%">
         <li class="nav-item" role="presentation">
-            <a href="{{ route('student.discussion_forum.index', ['tab' => 'tab2']) }}" class="nav-link {{ $activeTab == 'tab2' ? 'active' : '' }}">
+            <a href="{{ route('discussion_forum.index', ['tab' => 'tab2']) }}" class="nav-link {{ $activeTab == 'tab2' ? 'active' : '' }}">
                 All Discussions
             </a>
         </li>
@@ -204,5 +204,5 @@
 </div>
 
 @section('scripts')
-  <script src='{{asset(theme."assets/page/student/discussion_forum.js?v=".time())}}'></script>
+  <script src='{{asset(theme."assets/page/discussion_forum.js?v=".RELEASE_VERSION)}}'></script>
 @endsection

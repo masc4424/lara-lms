@@ -3,12 +3,8 @@
 @section('title', 'Discussion Forum')
 
 @section('breadcrumbs')
-<li class="breadcrumb-item">
-  <a href="javascript:void(0);" class="text-black">Forum</a>
-</li>
-<li class="breadcrumb-item">
-  <a href="{{route('student.discussion_forum.index')}}">Discussion</a>
-</li>
+
+
 @endsection
 
 @section('stylesheets')
@@ -66,8 +62,8 @@
             </div>
             <div class="col-md-6 mt-3">
               <div class="dropzone needsclick p-0" id="dropzone-multi">
-                <div class="dz-message needsclick text-black">Drop files here or click to upload
-                  <span class="note needsclick">Tip : Upload a PNG with a transparent background</span>
+                <div class="dz-message needsclick text-black fs-5">Drop an image here or click to upload
+                  <span class="note needsclick"></span>
                 </div>
                 <div class="fallback">
                   <input name="file" type="file"/>
@@ -78,7 +74,8 @@
       </div>
   </div>
   <div class="d-flex justify-content-end gap-2">
-      <button  class="btn bg-label-danger">Cancel</button>
+    <a href="{{ route('student.discussion_forum.index') }}" class="btn bg-label-danger">Cancel</a>
+
       <button type="submit" class="btn btn-primary">Post</button>
   </div>
 </form>
@@ -93,7 +90,7 @@
 
 @endsection
 @section('scripts')
-  <script src='{{asset(theme."assets/page/student/discussion_forum.js?v=".time())}}'></script>
+  <script src='{{asset(theme."assets/page/discussion_forum.js?v=".RELEASE_VERSION)}}'></script>
   <script>
         var likeRoute = "{{ route('student.discussion_forum.like') }}";
         var deleteRoute = "{{ route('student.discussion_forum.delete') }}";

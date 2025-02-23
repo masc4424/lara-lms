@@ -30,7 +30,6 @@ Route::middleware(['is_active', 'auth'])->group(function () {
       Route::any('/download-file/{id}','AnnouncementsContoller@download_file')->name('student.announcement.download');
     });
 
-    /*==== Discussion Forum ===*/
     Route::prefix('forum')->group(function (){
       Route::any('/','DiscussionController@index')->name('student.discussion_forum.index');
       Route::any('/comment/{id}','DiscussionController@commentpage')->name('student.discussion_forum.commentpage');
@@ -42,11 +41,12 @@ Route::middleware(['is_active', 'auth'])->group(function () {
       Route::any('/discussion/rename', 'DiscussionController@rename_title')->name('student.discussion_forum.rename');
       Route::any('/discussion/comment', 'DiscussionController@storeComment')->name('student.discussion_forum.comment');
       Route::any('/discussion/replyComment', 'DiscussionController@replyComment')->name('student.discussion_forum.replyComment');
+      Route::any('/discussion/editComment', 'DiscussionController@editCommentPage')->name('student.discussion_forum.editCommentPage');
       Route::any('/discussion/forum/like', 'DiscussionController@likePost')->name('student.discussion_forum.like');
       Route::any('/discussion/forum/delete', 'DiscussionController@deletePost')->name('student.discussion_forum.delete');
       Route::post('/discussion/forum/comment/like', 'DiscussionController@likeComment')->name('student.discussion_forum.likeComment');
       Route::post('/discussion/comment/delete', 'DiscussionController@deleteComment')->name('student.discussion_forum.deleteComment');
-    });
+  });
 
     /* Admmision for Program */
         Route::get('/admission_for_program','AdmissionFormController@index')->name('student.programadmission.index');

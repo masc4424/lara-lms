@@ -52,6 +52,14 @@
         width: 100%; /* Ensure it takes full width */
         max-width: 100%; /* Prevent overflow */
       }
+    .avatar_size {
+      height:20px;
+      width:22px;
+    }
+    .avatar_size_comment {
+      height:23px;
+      width:25px;
+    }
 
 </style>
 
@@ -79,7 +87,14 @@
         
         <div class = "d-block">
             <p4 class = "d-block" style="letter-spacing:3px;"><small class="text-muted" style="font-size:11px;">STARTED BY</small></p4>
-            <small class="fs-tiny text-black"> {{ $discussion->created_by_name ?? 'Unknown' }}</small>&nbsp;•&nbsp;<span  class="fs-tiny text-muted">{{ $discussion->created_at->diffForHumans() }}</span>
+            <small class="fs-tiny text-black"> {{ $discussion->created_by_name ?? 'Unknown' }}</small>&nbsp;•&nbsp;
+            <span class="fs-tiny text-muted">
+                @if($discussion->updated_at && $discussion->updated_at != $discussion->created_at)
+                  edited {{ $discussion->updated_at->diffForHumans() }}
+                @else
+                    {{ $discussion->created_at->diffForHumans() }}
+                @endif
+            </span>
         </div>
         </div>
     </div>
@@ -107,7 +122,7 @@
             @if(!empty($discussion->likerImage) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$discussion->likerImage))
                 <img src="{{AWS_PATH_SHOW}}/profile_img/{{$discussion->likerImage}}" alt="user-avatar" class="avatar me-2 rounded-circle" id="uploadedAvatar">
             @else
-                {!! default_user_profile_image($discussion->likerName[0],'avatar me-2 rounded-circle','uploadedAvatar') !!}
+                {!! default_user_profile_image($discussion->likerName[0],'avatar me-2 rounded-circle avatar_size','uploadedAvatar') !!}
             @endif
         @endif
         <small class="text-body liked-users-{{ $discussion->forum_post_id }}">
@@ -204,11 +219,14 @@
                         data-bs-target="#collapse{{ $comment->forum_post_comment_id }}"
                         aria-controls="collapse{{ $comment->forum_post_comment_id }}">
                         @if(!empty($comment->user_img) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$comment->user_img))
-                            <img src="{{AWS_PATH_SHOW}}/profile_img/{{$comment->user_img}}" alt="user-avatar" class="avatar me-2 rounded-circle" id="uploadedAvatar">
+                            <img src="{{AWS_PATH_SHOW}}/profile_img/{{$comment->user_img}}" alt="user-avatar" class="avatar me-2 rounded-circle" id="uploadedAvatar" style="height:23px; width:25px;">
                         @else
-                            {!! default_user_profile_image($comment->full_name[0],'avatar me-2 rounded-circle','uploadedAvatar') !!}
+                            {!! default_user_profile_image($comment->full_name[0],'avatar me-2 rounded-circle avatar_size_comment','uploadedAvatar') !!}
                         @endif
-                        <small>{{ $comment->full_name }} - {{ \Carbon\Carbon::parse($comment->created_at)->diffForHumans() }}</small>
+                        <small class="fs-tiny text-black"> {{ $comment->full_name ?? 'Unknown' }}</small>&nbsp;•&nbsp;
+                        <span class="fs-tiny text-muted">
+                           {{ \Carbon\Carbon::parse($comment->created_at)->diffForHumans() }}
+                        </span>
                     </button>
                 </h2>
 
@@ -225,21 +243,27 @@
 
                         
                         <!-- Level 1 actions -->
-                        <span class="d-flex align-items-center justify-content-end">
+                        <span class="d-flex align-items-center justify-content-end" style="font-size:13px;">
                             <a href="javascript:void(0);" 
-                                class="text-primary me-3 replyPersonal" 
+                                class="text-black me-3 replyPersonal" 
                                 data-forum-id="{{ $comment->forum_post_id }}" 
                                 data-comment-id="{{ $comment->forum_post_comment_id }}">
+                                <img src="{{ asset('images/default/reply.svg') }}" alt="reply">
                                     Reply
                             </a>
                             
                             <a href="javascript:void(0);" 
-                                class="text-primary me-3 like-btn" 
+                                class="text-black me-3 like-btn" 
                                 data-comment-id="{{ $comment->forum_post_comment_id }}">
                                 <i class="fa fa-thumbs-up"></i> Like <span class="like-count">{{ $comment->number_like }}</span>
                             </a>
                             <a href="javascript:void(0);" 
-                                class="text-primary me-3 speak-btn" 
+                                class="text-black me-3 pin-btn" 
+                                data-comment-id="{{ $comment->forum_post_comment_id }}">
+                                <img src="{{ asset('images/default/pin.svg') }}" alt="pin">
+                            </a>
+                            <a href="javascript:void(0);" 
+                                class="text-black me-3 speak-btn" 
                                 data-comment="{{ $comment->comment }}">
                                 <i class="fa fa-volume-up"></i>
                             </a>
@@ -262,7 +286,7 @@
                                 </ul>
                             </div>
                         </span>
-                        </div>
+                      </div>
 
                         <div class="personal-reply-box"></div>
                         <div class="edit-comment"></div>
@@ -280,17 +304,21 @@
                                                 data-bs-target="#collapseReply{{ $reply->forum_post_comment_id }}"
                                                 aria-controls="collapseReply{{ $reply->forum_post_comment_id }}">
                                                 @if(!empty($reply->user_img) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$reply->user_img))
-                                                    <img src="{{AWS_PATH_SHOW}}/profile_img/{{$comment->user_img}}" alt="user-avatar" class="avatar me-2 rounded-circle" id="uploadedAvatar">
+                                                    <img src="{{AWS_PATH_SHOW}}/profile_img/{{$comment->user_img}}" alt="user-avatar" class="avatar me-2 rounded-circle" id="uploadedAvatar"  style="height:23px; width:25px;">
                                                 @else
-                                                    {!! default_user_profile_image($reply->full_name[0],'avatar me-2 rounded-circle','uploadedAvatar') !!}
+                                                    {!! default_user_profile_image($reply->full_name[0],'avatar me-2 rounded-circle avatar_size_comment','uploadedAvatar') !!}
                                                 @endif
-                                                <small>{{ $reply->full_name }} - {{ \Carbon\Carbon::parse($reply->created_at)->diffForHumans() }}</small>
-                                            </button>
+                                                <small class="fs-tiny text-black"> {{ $reply->full_name ?? 'Unknown' }}</small>&nbsp;•&nbsp;
+                                                <span class="fs-tiny text-muted">
+                                                  {{ \Carbon\Carbon::parse($reply->created_at)->diffForHumans() }}
+                                                </span>
+                                              </button>
                                         </h2>
 
                                         <div id="collapseReply{{ $reply->forum_post_comment_id }}" class="accordion-collapse collapse" data-bs-parent="#nestedAccordion{{ $comment->forum_post_comment_id }}">
                                             <div class="accordion-body">
-                                                <p>{{ $reply->comment }}</p>
+                                            <div class="d-flex justify-content-between">
+                                                <span>{{ $reply->comment }}</span>
                                                 @if($reply->audio_blob)
                                                     <audio class="w-50 mt-4" id="plyr-audio-player" controls>
                                                         <source src="{{ AWS_PATH_SHOW }}/comment_audio/{{ $reply->audio_blob }}" type="audio/mp3">
@@ -298,20 +326,26 @@
                                                     </audio>
                                                 @endif
                                                 <!-- Level 2 actions -->
-                                                <div class="d-flex align-items-center justify-content-end">
+                                                <span class="d-flex align-items-center justify-content-end" style="font-size:13px;">
                                                     <a href="javascript:void(0);" 
-                                                        class="text-primary me-3 replyPersonal" 
-                                                        data-forum-id="{{ $comment->forum_post_id }}" 
+                                                        class="text-black me-3 replyPersonal" 
+                                                        data-forum-id="{{ $reply->forum_post_id }}" 
                                                         data-comment-id="{{ $reply->forum_post_comment_id }}">
+                                                        <img src="{{ asset('images/default/reply.svg') }}" alt="reply">
                                                             Reply
                                                     </a>
                                                     <a href="javascript:void(0);" 
-                                                        class="text-primary me-3 like-btn" 
+                                                        class="text-black me-3 like-btn" 
                                                         data-comment-id="{{ $reply->forum_post_comment_id }}">
                                                         <i class="fa fa-thumbs-up"></i> Like <span class="like-count">{{ $reply->number_like }}</span>
                                                     </a>
                                                     <a href="javascript:void(0);" 
-                                                        class="text-primary me-3 speak-btn" 
+                                                        class="text-black me-3 pin-btn" 
+                                                        data-comment-id="">
+                                                        <img src="{{ asset('images/default/pin.svg') }}" alt="pin">
+                                                    </a>
+                                                    <a href="javascript:void(0);" 
+                                                        class="text-black me-3 speak-btn" 
                                                         data-comment="{{ $reply->comment }}">
                                                         <i class="fa fa-volume-up"></i>
                                                     </a>
@@ -332,7 +366,8 @@
                                                                 </form>
                                                             </li>                                                                </ul>
                                                     </div>
-                                                </div>
+                                                </span>
+                                           </div>
                                                 <div class="personal-reply-box"></div>
                                                 <div class="edit-comment"></div>
 
@@ -350,17 +385,21 @@
                                                                         data-bs-target="#collapseSubReply{{ $subReply->forum_post_comment_id }}"
                                                                         aria-controls="collapseSubReply{{ $subReply->forum_post_comment_id }}">
                                                                         @if(!empty($subReply->user_img) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$subReply->user_img))
-                                                                            <img src="{{AWS_PATH_SHOW}}/profile_img/{{$subReply->user_img}}" alt="user-avatar" class="avatar me-2 rounded-circle" id="uploadedAvatar">
+                                                                            <img src="{{AWS_PATH_SHOW}}/profile_img/{{$subReply->user_img}}" alt="user-avatar" class="avatar me-2 rounded-circle" id="uploadedAvatar"  style="height:23px; width:25px;">
                                                                         @else
-                                                                            {!! default_user_profile_image($subReply->full_name[0],'avatar me-2 rounded-circle','uploadedAvatar') !!}
+                                                                            {!! default_user_profile_image($subReply->full_name[0],'avatar me-2 rounded-circle avatar_size_comment','uploadedAvatar') !!}
                                                                         @endif
-                                                                        <small>{{ $subReply->full_name }} - {{ \Carbon\Carbon::parse($subReply->created_at)->diffForHumans() }}</small>
-                                                                    </button>
+                                                                        <small class="fs-tiny text-black"> {{ $subReply->full_name ?? 'Unknown' }}</small>&nbsp;•&nbsp;
+                                                                        <span class="fs-tiny text-muted">
+                                                                          {{ \Carbon\Carbon::parse($subReply->created_at)->diffForHumans() }}
+                                                                        </span>  
+                                                                      </button>
                                                                 </h2>
 
                                                                 <div id="collapseSubReply{{ $subReply->forum_post_comment_id }}" class="accordion-collapse collapse" data-bs-parent="#subNestedAccordion{{ $reply->forum_post_comment_id }}">
                                                                     <div class="accordion-body">
-                                                                        <p>{{ $subReply->comment }}</p>
+                                                                    <div class="d-flex justify-content-between">
+                                                                        <span>{{ $subReply->comment }}</span>
                                                                         @if($subReply->audio_blob)
                                                                             <audio class="w-50 mt-4" id="plyr-audio-player" controls>
                                                                                 <source src="{{ AWS_PATH_SHOW }}/comment_audio/{{ $subReply->audio_blob }}" type="audio/mp3">
@@ -368,20 +407,26 @@
                                                                             </audio>
                                                                         @endif
                                                                         <!-- Level 3 actions -->
-                                                                        <div class="d-flex align-items-center justify-content-end">
+                                                                        <span class="d-flex align-items-center justify-content-end" style="font-size:13px;">
                                                                             <a href="javascript:void(0);" 
-                                                                                class="text-primary me-3 replyPersonal" 
+                                                                                class="text-black me-3 replyPersonal" 
                                                                                 data-forum-id="{{ $comment->forum_post_id }}" 
                                                                                 data-comment-id="{{ $subReply->forum_post_comment_id }}">
+                                                                                <img src="{{ asset('images/default/reply.svg') }}" alt="reply">
                                                                                     Reply
                                                                             </a>
                                                                             <a href="javascript:void(0);" 
-                                                                                class="text-primary me-3 like-btn" 
+                                                                                class="text-black me-3 like-btn" 
                                                                                 data-comment-id="{{ $subReply->forum_post_comment_id }}">
                                                                                 <i class="fa fa-thumbs-up"></i> Like <span class="like-count">{{ $subReply->number_like }}</span>
                                                                             </a>
                                                                             <a href="javascript:void(0);" 
-                                                                                class="text-primary me-3 speak-btn" 
+                                                                                class="text-black me-3 pin-btn" 
+                                                                                data-comment-id="">
+                                                                                <img src="{{ asset('images/default/pin.svg') }}" alt="pin">
+                                                                            </a>
+                                                                            <a href="javascript:void(0);" 
+                                                                                class="text-black me-3 speak-btn" 
                                                                                 data-comment="{{ $subReply->comment }}">
                                                                                 <i class="fa fa-volume-up"></i>
                                                                             </a>
@@ -402,7 +447,8 @@
                                                                                         </form>
                                                                                     </li>                                                                                            </ul>
                                                                             </div>
-                                                                        </div>
+                                                                          </span>
+                                                                         </div>
                                                                         <div class="personal-reply-box"></div>
                                                                         <div class="edit-comment"></div>
                                                                         <!-- Level 4 Comments (New) -->
@@ -418,17 +464,21 @@
                                                                                                 data-bs-target="#collapseFourthReply{{ $fourthReply->forum_post_comment_id }}"
                                                                                                 aria-controls="collapseFourthReply{{ $fourthReply->forum_post_comment_id }}">
                                                                                                 @if(!empty($fourthReply->user_img) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$fourthReply->user_img))
-                                                                                                    <img src="{{AWS_PATH_SHOW}}/profile_img/{{$fourthReply->user_img}}" alt="user-avatar" class="avatar me-2 rounded-circle" id="uploadedAvatar">
+                                                                                                    <img src="{{AWS_PATH_SHOW}}/profile_img/{{$fourthReply->user_img}}" alt="user-avatar" class="avatar me-2 rounded-circle" id="uploadedAvatar"  style="height:23px; width:25px;">
                                                                                                 @else
-                                                                                                    {!! default_user_profile_image($fourthReply->full_name[0],'avatar me-2 rounded-circle','uploadedAvatar') !!}
+                                                                                                    {!! default_user_profile_image($fourthReply->full_name[0],'avatar me-2 rounded-circle avatar_size_comment','uploadedAvatar') !!}
                                                                                                 @endif
-                                                                                                <small>{{ $fourthReply->full_name }} - {{ \Carbon\Carbon::parse($fourthReply->created_at)->diffForHumans() }}</small>
-                                                                                            </button>
+                                                                                                <small class="fs-tiny text-black"> {{ $fourthReply->full_name ?? 'Unknown' }}</small>&nbsp;•&nbsp;
+                                                                                                <span class="fs-tiny text-muted">
+                                                                                                  {{ \Carbon\Carbon::parse($fourthReply->created_at)->diffForHumans() }}
+                                                                                                </span>    
+                                                                                              </button>
                                                                                         </h2>
 
                                                                                         <div id="collapseFourthReply{{ $fourthReply->forum_post_comment_id }}" class="accordion-collapse collapse" data-bs-parent="#fourthLevelAccordion{{ $subReply->forum_post_comment_id }}">
                                                                                             <div class="accordion-body">
-                                                                                                <p>{{ $fourthReply->comment }}</p>
+                                                                                            <div class="d-flex justify-content-between">
+                                                                                                <span>{{ $fourthReply->comment }}</span>
                                                                                                 @if($fourthReply->audio_blob)
                                                                                                     <audio class="w-50 mt-4" id="plyr-audio-player" controls>
                                                                                                         <source src="{{ AWS_PATH_SHOW }}/comment_audio/{{ $fourthReply->audio_blob }}" type="audio/mp3">
@@ -436,20 +486,26 @@
                                                                                                     </audio>
                                                                                                 @endif
                                                                                                 <!-- Level 4 actions -->
-                                                                                                <div class="d-flex align-items-center justify-content-end">
+                                                                                                <span class="d-flex align-items-center justify-content-end" style="font-size:13px;">
                                                                                                     <a href="javascript:void(0);" 
-                                                                                                        class="text-primary me-3 replyPersonal" 
+                                                                                                        class="text-black me-3 replyPersonal" 
                                                                                                         data-forum-id="{{ $comment->forum_post_id }}" 
                                                                                                         data-comment-id="{{ $fourthReply->forum_post_comment_id }}">
+                                                                                                        <img src="{{ asset('images/default/reply.svg') }}" alt="reply">
                                                                                                             Reply
                                                                                                     </a>
                                                                                                     <a href="javascript:void(0);" 
-                                                                                                        class="text-primary me-3 like-btn" 
+                                                                                                        class="text-black me-3 like-btn" 
                                                                                                         data-comment-id="{{ $fourthReply->forum_post_comment_id }}">
                                                                                                         <i class="fa fa-thumbs-up"></i> Like <span class="like-count">{{ $fourthReply->number_like }}</span>
                                                                                                     </a>
                                                                                                     <a href="javascript:void(0);" 
-                                                                                                        class="text-primary me-3 speak-btn" 
+                                                                                                        class="text-black me-3 pin-btn" 
+                                                                                                        data-comment-id="">
+                                                                                                        <img src="{{ asset('images/default/pin.svg') }}" alt="pin">
+                                                                                                    </a>
+                                                                                                    <a href="javascript:void(0);" 
+                                                                                                        class="text-black me-3 speak-btn" 
                                                                                                         data-comment="{{ $fourthReply->comment }}">
                                                                                                         <i class="fa fa-volume-up"></i>
                                                                                                     </a>
@@ -469,6 +525,7 @@
                                                                                                                 </form>
                                                                                                             </li>                                                                                                                </ul>
                                                                                                     </div>
+                                                                                                  </span>
                                                                                                 </div>
                                                                                                 <div class="personal-reply-box"></div>
                                                                                                 <div class="edit-comment"></div>
@@ -486,17 +543,21 @@
                                                                                                                         data-bs-target="#collapseFifthReply{{ $fifthReply->forum_post_comment_id }}"
                                                                                                                         aria-controls="collapseFifthReply{{ $fifthReply->forum_post_comment_id }}">
                                                                                                                         @if(!empty($fifthReply->user_img) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$fifthReply->user_img))
-                                                                                                                            <img src="{{AWS_PATH_SHOW}}/profile_img/{{$fifthReply->user_img}}" alt="user-avatar" class="avatar me-2 rounded-circle" id="uploadedAvatar">
+                                                                                                                            <img src="{{AWS_PATH_SHOW}}/profile_img/{{$fifthReply->user_img}}" alt="user-avatar" class="avatar me-2 rounded-circle" id="uploadedAvatar" style="height:23px; width:25px;">
                                                                                                                         @else
-                                                                                                                            {!! default_user_profile_image($fifthReply->full_name[0],'avatar me-2 rounded-circle','uploadedAvatar') !!}
+                                                                                                                            {!! default_user_profile_image($fifthReply->full_name[0],'avatar me-2 rounded-circle avatar_size_comment','uploadedAvatar') !!}
                                                                                                                         @endif
-                                                                                                                        <small>{{ $fifthReply->full_name }} - {{ \Carbon\Carbon::parse($fifthReply->created_at)->diffForHumans() }}</small>
-                                                                                                                    </button>
+                                                                                                                        <small class="fs-tiny text-black"> {{ $fifthReply->full_name ?? 'Unknown' }}</small>&nbsp;•&nbsp;
+                                                                                                                        <span class="fs-tiny text-muted">
+                                                                                                                          {{ \Carbon\Carbon::parse($fifthReply->created_at)->diffForHumans() }}
+                                                                                                                        </span>                                                                                                                      
+                                                                                                                      </button>
                                                                                                                 </h2>
 
                                                                                                                 <div id="collapseFifthReply{{ $fifthReply->forum_post_comment_id }}" class="accordion-collapse collapse" data-bs-parent="#fifthLevelAccordion{{ $fourthReply->forum_post_comment_id }}">
                                                                                                                     <div class="accordion-body">
-                                                                                                                        <p>{{ $fifthReply->comment }}</p>
+                                                                                                                    <div class="d-flex justify-content-between">
+                                                                                                                        <span>{{ $fifthReply->comment }}</span>
                                                                                                                         @if($fifthReply->audio_blob)
                                                                                                                             <audio class="w-50 mt-4" id="plyr-audio-player" controls>
                                                                                                                                 <source src="{{ AWS_PATH_SHOW }}/comment_audio/{{ $fifthReply->audio_blob }}" type="audio/mp3">
@@ -504,20 +565,26 @@
                                                                                                                             </audio>
                                                                                                                         @endif
                                                                                                                         <!-- Level 5 actions -->
-                                                                                                                        <div class="d-flex align-items-center justify-content-end">
+                                                                                                                        <span class="d-flex align-items-center justify-content-end" style="font-size:13px;">
                                                                                                                             <a href="javascript:void(0);" 
-                                                                                                                                class="text-primary me-3 replyPersonal" 
+                                                                                                                                class="text-black me-3 replyPersonal" 
                                                                                                                                 data-forum-id="{{ $fifthReply->forum_post_id }}" 
                                                                                                                                 data-comment-id="{{ $fifthReply->forum_post_comment_id }}">
+                                                                                                                                <img src="{{ asset('images/default/reply.svg') }}" alt="reply">
                                                                                                                                     Reply
                                                                                                                             </a>
                                                                                                                             <a href="javascript:void(0);" 
-                                                                                                                                class="text-primary me-3 like-btn" 
+                                                                                                                                class="text-black me-3 like-btn" 
                                                                                                                                 data-comment-id="{{ $fifthReply->forum_post_comment_id }}">
                                                                                                                                 <i class="fa fa-thumbs-up"></i> Like <span class="like-count">{{ $fifthReply->number_like }}</span>
                                                                                                                             </a>
                                                                                                                             <a href="javascript:void(0);" 
-                                                                                                                                class="text-primary me-3 speak-btn" 
+                                                                                                                                class="text-black me-3 pin-btn" 
+                                                                                                                                data-comment-id="">
+                                                                                                                                <img src="{{ asset('images/default/pin.svg') }}" alt="pin">
+                                                                                                                            </a>
+                                                                                                                            <a href="javascript:void(0);" 
+                                                                                                                                class="text-black me-3 speak-btn" 
                                                                                                                                 data-comment="{{ $fifthReply->comment }}">
                                                                                                                                 <i class="fa fa-volume-up"></i>
                                                                                                                             </a>
@@ -538,6 +605,7 @@
                                                                                                                                         </form>
                                                                                                                                     </li>                                                                                                                                        </ul>
                                                                                                                             </div>
+                                                                                                                          </span>
                                                                                                                         </div>
                                                                                                                         <div class="personal-reply-box"></div>
                                                                                                                         <div class="edit-comment"></div>

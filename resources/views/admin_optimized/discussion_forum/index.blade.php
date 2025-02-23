@@ -38,7 +38,12 @@
     @endif
     @php Session::forget('success'); Session::forget('error'); @endphp
 @endif
-
+<style>
+    .avatar_size {
+        height:20px;
+        width:22px;
+    }
+</style>
 <!-- <div class="row">
   <div class="col-12 d-flex justify-content-between align-items-center">
     <h5 class="card-header">Discussion Forum</h5>
@@ -91,6 +96,71 @@
         <h5>Explore Discussions</h5>
         <a href="{{ route('discussion_forum.create') }}" class="btn btn-primary"><i class="fas fa-plus"></i> New Discussion</a>
     </div>
+    <!-- <div class="row g-2 mb-3">
+            
+    <div class="accordion mt-2" id="accordionExample">
+        <div class="card accordion-item">
+        <h2 class="accordion-header" id="headingTwo">
+            <button
+            type="button"
+            class="accordion-button collapsed"
+            data-bs-toggle="collapse"
+            data-bs-target="#accordionTwo"
+            aria-expanded="true"
+            aria-controls="accordionTwo">
+            Advance Search
+            </button>
+        </h2>
+        <div
+            id="accordionTwo"
+            class="accordion-collapse collapse"
+            aria-labelledby="headingTwo"
+            data-bs-parent="#accordionExample">
+            <div class="accordion-body">
+            <div class="row justify-content-center1">
+
+            
+                <div class="col-md-4">
+                <label for="start_on" class="form-label">State</label>
+
+                <select id="state" name="state" class="form-select select2 announcement_search" data-allow-clear="true" data-placeholder="Sort By" style="width:100%">
+                    <option value="">State</option>
+                    <option value="">Karnataka</option>
+                    <option value="">West Bengal</option>
+                </select>
+                </div>
+
+                <div class="col-md-4">
+                <label for="start_on" class="form-label">City</label>
+
+                <select id="city" name="city" class="form-select select2 announcement_search" data-allow-clear="true" data-placeholder="Sort By" style="width:100%">
+                    <option value="">City</option>
+                    <option value="">Bangalore</option>
+                    <option value="">Kolkata</option>
+                </select>
+                </div>
+
+            <div class="col-md-4 mb-4 form-group">
+                <label for="date_range" class="form-label">Date range</label>
+                <div class="input-group datepicker datepicker-disable-past" id="datepickerEnd">
+                    <input type="text" id="date_range" name="date_range" class="form-control" placeholder="DD-MM-YYYY" value="{{isset($row) ? date('d-m-Y H:i:s', strtotime($row->start_on)) : ''}}" autocomplete="off" data-input>
+                    <span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span>
+                </div>
+                </div>
+
+
+            </div>
+            <div class="justify-content-center mt-3 text-center">
+                <a href="" class="btn btn-label-primary waves-effect">
+                Reset
+                </a>
+                <button type="button" name="search" id="search" class="btn btn-primary waves-effect waves-light m-1">Search</button>
+            </div>
+            </div>
+        </div>
+        </div>
+    </div>
+    </div> -->
     <div class="d-inline ms-3">
         <a href="{{ route('discussion_forum.index', ['filter' => 'All']) }}" 
             class="btn rounded-pill {{ request('filter', 'All') == 'All' ? 'btn-primary' : 'btn-label-primary' }} waves-effect waves-light btn-duration me-2">
@@ -122,7 +192,7 @@
                     </span>
                     <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdownMenuButton{{ $discussion->forum_post_id }}">
                         @if($discussion->created_by == Auth::id() || permissionCheck(['discussion_edit','All Permission']))
-                            <li><a class="dropdown-item btn btn-primary waves-effect waves-light form-open" href="{{ route('discussion_forum.edit', ['id' => $discussion->forum_post_id]) }}" data-title="Edit Discussion"><i class="fa fa-pencil"></i> Edit</a></li>
+                            <li><a class="dropdown-item btn  waves-effect waves-light form-open" href="{{ route('discussion_forum.edit', ['id' => $discussion->forum_post_id]) }}" data-title="Edit Discussion"><i class="fa fa-pencil"></i> Edit</a></li>
                         @endif
                         @if($discussion->created_by == Auth::id() || permissionCheck(['discussion_delete','All Permission']))
                             <li>
@@ -152,7 +222,14 @@
                     @endif
                     <div class = "d-block">
                         <p4 class = "d-block" style="letter-spacing:3px;"><small class="text-muted" style="font-size:11px;">STARTED BY</small></p4>
-                        <small class="fs-tiny text-black"> {{ $discussion->created_by_name ?? 'Unknown' }}</small>&nbsp;•&nbsp;<span  class="fs-tiny text-muted">{{ $discussion->created_at->diffForHumans() }}</span>
+                        <small class="fs-tiny text-black"> {{ $discussion->created_by_name ?? 'Unknown' }}</small>&nbsp;•&nbsp;
+                        <span class="fs-tiny text-muted">
+                            @if($discussion->updated_at && $discussion->updated_at != $discussion->created_at)
+                             edited {{ $discussion->updated_at->diffForHumans() }}
+                            @else
+                                {{ $discussion->created_at->diffForHumans() }}
+                            @endif
+                        </span>
                     </div>
                     </div>
                 </div>
@@ -180,7 +257,7 @@
                         @if(!empty($discussion->likerImage) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$discussion->likerImage))
                             <img src="{{AWS_PATH_SHOW}}/profile_img/{{$discussion->likerImage}}" alt="user-avatar" class="avatar me-2 rounded-circle" id="uploadedAvatar"  style="width:23px; height:20px">
                         @else
-                            {!! default_user_profile_image($discussion->likerName[0],'avatar me-2 rounded-circle','uploadedAvatar') !!}
+                            {!! default_user_profile_image($discussion->likerName[0],'avatar me-2 rounded-circle avatar_size','uploadedAvatar',) !!}
                         @endif
                     @endif
                     <small class="text-black liked-users-{{ $discussion->forum_post_id }}">

@@ -213,33 +213,4 @@ $(document).on('click', '.form-open', function() {
   });  
    
 })
-// $('.like-btn').click(function () {
-//   var forumPostId = $(this).data('forum-id');
-  
-//   $.ajax({
-//       url: likeRoute,
-//       type: 'POST',
-//       data: {
-//           forum_post_id: forumPostId,
-//           _token: $('meta[name="csrf-token"]').attr('content')
-//       },
-//       success: function (response) {
-//           if (response.success) {
-//               // Update the like count in the UI
-//               $('#like-count-' + forumPostId).text(response.total_likes);
 
-//               // Optionally, you can send a success message if needed
-//               if (response.liked) {
-//                   console.log("You liked this post!");
-//               } else {
-//                   console.log("You unliked this post!");
-//               }
-//           } else {
-//               alert(response.message);
-//           }
-//       },
-//       error: function () {
-//           alert("Something went wrong!");
-//       }
-//   });
-// });

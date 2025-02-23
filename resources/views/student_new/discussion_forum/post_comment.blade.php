@@ -1,15 +1,11 @@
 
-@extends(view_student.'/layouts.master')
+@extends(theme_admin.'/discussion_forum.forum_master')
 
 @section('title', 'Discussion Forum')
 
 @section('breadcrumbs')
-<li class="breadcrumb-item">
-  <a href="javascript:void(0);" class="text-black">Forum</a>
-</li>
-<li class="breadcrumb-item">
-  <a href="{{route('discussion_forum.index')}}">Discussion</a>
-</li>
+
+
 @endsection
 
 @section('stylesheets')
@@ -459,7 +455,7 @@
 @endsection
 
 @section('scripts')
-  <script src='{{asset(theme."assets/page/student/discussion_post.js?v=".time())}}'></script>
+  <script src='{{asset(theme."assets/page/discussion_post.js?v=".RELEASE_VERSION)}}'></script>
 
 
 <script>
