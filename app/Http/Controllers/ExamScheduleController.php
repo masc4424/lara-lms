@@ -24,7 +24,7 @@ use App\Models\ExamScheduleModel;
 use App\AwardModel;
 use App\UniversityProgramModel;
 use App\Helpers\ImageHelper;
-
+use App\Models\ActivityLog;
 class ExamScheduleController extends Controller
 {
   /**
@@ -157,6 +157,8 @@ class ExamScheduleController extends Controller
           ];
           $ExamScheduleId = ExamScheduleModel::insertGetId($input);
           $createExamSheduleDetails = DB::select('call createExamSheduleDetails('.$ExamScheduleId.')');
+          ActivityLog::create_activity_log('create', 'Exam Schedule Details', $ExamScheduleId);
+
           if($request->file('schedule_pdf')) {
             $file = $request->file('schedule_pdf');
             // File extension
@@ -172,6 +174,7 @@ class ExamScheduleController extends Controller
             //Update Query
             ExamScheduleModel::where('examination_schedule_id',$ExamScheduleId)->update($update_data);
           }
+          ActivityLog::create_activity_log('create', 'Exam Schedule', $ExamScheduleId);
           DB::commit();
           Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.Schedule')]));
           Session::flash('success_details',trans('flash.AddedSuccessfully',['title'=>$request->schedule_title]));
@@ -252,6 +255,7 @@ class ExamScheduleController extends Controller
               $old_data = $schedule;
 
               $schedule->delete();
+              ActivityLog::create_activity_log('delete', 'Exam Schedule', $examination_schedule_id);
               DB::commit();
 
               return response()->json([
@@ -289,6 +293,7 @@ class ExamScheduleController extends Controller
               $data = ProgramModel::findOrFail($request->id);
               $data->is_active = $request->status;
               $data->save();
+              ActivityLog::create_activity_log('change status', 'Program', $request->id);
               DB::commit();
               $status_change = ['module'=>__('adminstaticword.Semester'),'title'=>$data->name];
               return response()->json(['success' => ($data->is_active == 'y') ? trans('flash.StatusActive', $status_change) : trans('flash.StatusInactive', $status_change)]);

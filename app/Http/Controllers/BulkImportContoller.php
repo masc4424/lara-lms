@@ -74,6 +74,7 @@ use App\CourseCriteriaModel;
 
 use App\AcademicStructModel;
 use App\CourseTypeModel;
+use App\Models\ActivityLog;
 
 
  
@@ -855,7 +856,6 @@ class BulkImportContoller extends Controller
           
           $rand_number_is_unique = rand();      
           $update_id = BulkImportDetailsModel::where('bulk_import_header_id',$bulk_import_header_id)->update(['updated_by'=>Auth::User()->id,'rand_upload_lock'=>$rand_number_is_unique]);
-
                 DB::commit();
 
           $is_unique_check = BulkImportDetailsModel::isUniqueCheck($slug,$rand_number_is_unique);
@@ -1020,9 +1020,9 @@ class BulkImportContoller extends Controller
 
     }
    
-//dd($header_data);
     $header_id=DB::table('adm_tran_bulk_import_header')->insertGetId($header_data);
     
+    ActivityLog::create_activity_log('create', 'Bulk Import Header', $header_id);
 
     if($slug == 'question')
     {
@@ -1048,6 +1048,7 @@ class BulkImportContoller extends Controller
       ];
 
       $bqt_id=DB::table('adm_tran_bulk_question_tagging')->insertGetId($bqt);
+      ActivityLog::create_activity_log('create', 'Bulk Question Tagging', $bqt_id);
    
 
     }    

@@ -36,7 +36,7 @@ use App\Country;
 use App\Models\VenueModel;
 use App\Models\ExamScheduleDetailsModel;
 use App\Models\ExamScheduleVenueModel;
-
+use App\Models\ActivityLog;
 
 class ExamVenueController extends Controller
 {
@@ -184,6 +184,8 @@ class ExamVenueController extends Controller
               $examScheduleVenue->created_by = Auth::User()->id;
 
               $examScheduleVenue->save();
+              $insertId = $examScheduleVenue->exam_schedule_venue_id;
+              ActivityLog::create_activity_log('create', 'Exam Schedule Venue', $insertId);         
             }
 
             

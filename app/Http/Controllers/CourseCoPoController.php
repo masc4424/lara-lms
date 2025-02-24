@@ -20,6 +20,7 @@ use Cookie;
 use App\CoursePageModel;
 use App\Course;
 use App\Terms;
+use App\Models\ActivityLog;
 use Carbon\Carbon;
 
 
@@ -226,6 +227,8 @@ class CourseCoPoController extends Controller
                                           ->where('client_id', Auth::User()->client_id)
                                           ->update(['points' => $points]);
 
+                                          ActivityLog::create_activity_log('update', 'CO PO', $coPo->co_po_id);
+
                                         $updateCount++;
                                     }
                                     else
@@ -233,15 +236,17 @@ class CourseCoPoController extends Controller
                                         
                                         if(isset($points) && $points!="")
                                         {
-                                            DB::table('adm_mst_co_po')->insert([
-                                                'co_id' => $co_id,
-                                                'po_program_id' => $po_program_id,
-                                                //'po_id' => $po_id,
-                                                'points' => $points,
-                                                'client_id' =>  Auth::User()->client_id,
-                                                'created_by' =>  Auth::User()->id
-                                            ]);
-                                            $insertCount++;
+                                          $insertId = DB::table('adm_mst_co_po')->insertGetId([
+                                              'co_id' => $co_id,
+                                              'po_program_id' => $po_program_id,
+                                              //'po_id' => $po_id,
+                                              'points' => $points,
+                                              'client_id' =>  Auth::User()->client_id,
+                                              'created_by' =>  Auth::User()->id
+                                          ]);
+                                          ActivityLog::create_activity_log('create', 'CO PO', $insertId);
+
+                                          $insertCount++;
                                         }
                                     }
                         }
@@ -418,6 +423,8 @@ class CourseCoPoController extends Controller
                     'created_by' => Auth::User()->id,
                   ];
                   DB::table('adm_mst_co')->where('co_id',$co_id[$index])->where('client_id',Auth::User()->client_id)->where('mst_courses_id',$course->mst_courses_id)->update($updateData); 
+                  ActivityLog::create_activity_log('update', 'CO', $co_id[$index]);
+
                 }
                 else
                 {
@@ -449,7 +456,8 @@ class CourseCoPoController extends Controller
                             ];
                                 if(!empty($forAddData))
                                 {              
-                                    $isPoInsert = DB::table('adm_mst_co')->insert($forAddData);              
+                                    $isPoInsert = DB::table('adm_mst_co')->insertGetId($forAddData);   
+                                    ActivityLog::create_activity_log('create', 'CO', $isPoInsert);
                                 }
                 }
               }
@@ -536,6 +544,9 @@ class CourseCoPoController extends Controller
           $data = DB::table('adm_mst_co as c')->where('c.co_id',$request->id)->first();
           $old_data = $data;
           DB::table('adm_mst_co')->where('co_id', $request->id)->delete();
+          $deleteId = $old_data->co_id;
+          ActivityLog::create_activity_log('delete', 'CO', $deleteId);
+
           DB::commit();
           return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>'CO']), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>'CO'])]);
               }   

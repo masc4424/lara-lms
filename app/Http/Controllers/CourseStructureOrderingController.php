@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\CourseStructureModel;
+use App\Models\ActivityLog;
 
 class CourseStructureOrderingController extends Controller
 {
@@ -25,7 +26,7 @@ class CourseStructureOrderingController extends Controller
             $tableName = 'adm_tran_course_structure';
             $idColumn = 'course_structure_id';
         } elseif ($sortingType === 'content') {
-            $tableName = 'adm_tran_course_structure_content_session';
+            $tableName = 'adm_tran_course_structure_content_session'; 
             $idColumn = 'course_structure_content_session_id';
         }
 
@@ -50,6 +51,8 @@ class CourseStructureOrderingController extends Controller
                 DB::table($tableName)
                     ->where($idColumn, $id)
                     ->update(['ordering' => $index + 1]); // Index starts from 0, so add 1
+                    ActivityLog::create_activity_log('update', 'Course Structure Order', $id);
+
             }
 
             return response()->json([

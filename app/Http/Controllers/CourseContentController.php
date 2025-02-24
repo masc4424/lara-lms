@@ -20,6 +20,8 @@ use App\Models\PollSettingsModel;
 use App\Models\PollContentModel;
 use App\SectionModel;
 use App\CommonModel;
+use App\Models\ActivityLog;
+
 use Carbon\Carbon;
 
 use App\ExaminationModel;
@@ -463,6 +465,8 @@ class CourseContentController extends Controller
               $data = CourseStructureModel::findOrFail($request->id);
               $data->is_active = $request->status;
               $return_saved = $data->save();
+              ActivityLog::create_activity_log('change structure status', 'Course Structure', $request->id);
+
               $template = CourseTemplateModel::where('course_template_id', '=' ,$data->course_template_id)->first();
               DB::commit();
               $status_change = ['module'=> $template->name,'title'=>$data->title];
@@ -496,6 +500,8 @@ class CourseContentController extends Controller
       } else {
         $old_data = $structure;
         $structure->delete();
+        ActivityLog::create_activity_log('delete', 'Course Structure', $sid);
+
         return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=> $template->name]), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=> $old_data->title])]);
       }
     }
@@ -507,6 +513,7 @@ class CourseContentController extends Controller
         return \Response::json(['error'=> 'Remove all items from '.$old_data->title.' first']);
       } else {
         $structure->delete();
+        ActivityLog::create_activity_log('delete', 'Course Structure', $sid);
         return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=> $template->name]), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=> $old_data->title])]);
       }
     }
@@ -647,6 +654,8 @@ class CourseContentController extends Controller
 					$old_data = $data;
 					$data->delete();
           //$content_data->delete();
+          ActivityLog::create_activity_log('delete', 'Course Structure Content Session', $cid);
+
 					DB::commit();
 					return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=> 'Content']), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=> $old_data->media_title])]);
 			}   
@@ -962,10 +971,12 @@ class CourseContentController extends Controller
               $data = CourseStructureContentSessionModel::findOrFail($request->id);
               $data->is_active = $request->status;
               $data->save();
+              ActivityLog::create_activity_log('change content status', 'Course Content', $request->id);
 
               if(isset($request->exid) && ($request->exid != ""))
               {
                 DB::table('adm_tran_examination')->where('examination_id', $request->exid)->update(['is_active' => $request->status]);
+                ActivityLog::create_activity_log('change status', 'Exam', $request->exid);
               }
               
 

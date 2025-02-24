@@ -48,7 +48,7 @@ use App\ExaminationNameModel;
 use Carbon\Carbon;
 use App\SectionModel;
 use App\CourseContentModel;
-
+use App\Models\ActivityLog;
 
 
 class CourseContainExamSetupController extends Controller
@@ -458,6 +458,8 @@ class CourseContainExamSetupController extends Controller
     		];
         //Insert exam configuration data and return insert id
         $examConfigurationId = ExaminationConfigurationModel::insertGetId($examConfigurationData);
+        ActivityLog::create_activity_log('create', 'Exam Configuration', $examConfigurationId);
+
 
         // $publish_time = $request->publish_time ? Carbon::createFromFormat('d-m-Y H:i',$request->publish_time)->format('Y-m-d H:i:0') : null;
         // dd($publish_time);
@@ -489,6 +491,7 @@ class CourseContainExamSetupController extends Controller
     		//Insert exam data and return insert id
     		$examId = ExaminationModel::insertGetId($examData);
 
+        ActivityLog::create_activity_log('create', 'Exam', $examId);
 
     		$totalSection = $request->input('exam_template_type')=='ns' ? 1 : $request->input('number_of_section');
     		$examConfigurationDetailsId = [];
@@ -536,6 +539,8 @@ class CourseContainExamSetupController extends Controller
     			];
     			//Insert exam configuration details data and return insert id
     			$examConfigurationDetailsId[] = ExaminationConfigurationDetailsModel::insertGetId($examConfigurationDetailsData);
+          ActivityLog::create_activity_log('create', 'Exam Configuration Details', $examConfigurationId);
+
     		}
         if($examConfigurationId && $examId && $examConfigurationDetailsId)
         {
@@ -715,6 +720,8 @@ class CourseContainExamSetupController extends Controller
     		];
         //Insert exam configuration data and return insert id
         $examConfigurationId = ExaminationConfigurationModel::insertGetId($examConfigurationData);
+        ActivityLog::create_activity_log('create', 'Exam Configuration', $examConfigurationId);
+
 
         // $publish_time = $request->publish_time ? Carbon::createFromFormat('d-m-Y H:i',$request->publish_time)->format('Y-m-d H:i:0') : null;
         // dd($publish_time);
@@ -745,6 +752,7 @@ class CourseContainExamSetupController extends Controller
 
     		//Insert exam data and return insert id
     		$examId = ExaminationModel::insertGetId($examData);
+        ActivityLog::create_activity_log('create', 'Exam', $examId);
 
 
     		$totalSection = $request->input('exam_template_type')=='ns' ? 1 : $request->input('number_of_section');
@@ -793,6 +801,7 @@ class CourseContainExamSetupController extends Controller
     			];
     			//Insert exam configuration details data and return insert id
     			$examConfigurationDetailsId[] = ExaminationConfigurationDetailsModel::insertGetId($examConfigurationDetailsData);
+          ActivityLog::create_activity_log('create', 'Exam Configuration Details', $examConfigurationId);
     		}
         if($examConfigurationId && $examId && $examConfigurationDetailsId)
         {
@@ -986,8 +995,9 @@ class CourseContainExamSetupController extends Controller
 
         //Insert exam configuration data and return insert id
         $examConfigurationId = ExaminationConfigurationModel::where('examination_configuration_id',$this->data['per_info']->examination_configuration_id)->update($examConfigurationData);
-
         //dd($examConfigurationData);
+        ActivityLog::create_activity_log('update', 'Exam Configuration', $this->data['per_info']->examination_configuration_id);
+
 
         //Set exam data
         $examData = [
@@ -1018,9 +1028,11 @@ class CourseContainExamSetupController extends Controller
       
         //Insert exam data and return insert id
         $examId = ExaminationModel::where('examination_id',$this->data['per_info']->examination_id)->update($examData);
+        ActivityLog::create_activity_log('update', 'Exam', $this->data['per_info']->examination_id);
 
         $updateCourseContent = CourseContentModel::where('media_content', $this->data['per_info']->examination_id)->update(['media_title' => $request->input('name')]);
-
+        $courseContentId = CourseContentModel::where('media_content', $this->data['per_info']->examination_id)->pluck('course_content_id')->first();
+        ActivityLog::create_activity_log('update', 'Course Content', $courseContentId);
 
         $totalSection = $request->input('exam_template_type')=='ns' ? 1 : $request->input('number_of_section');
         $examConfigurationDetailsId = [];
@@ -1065,10 +1077,12 @@ class CourseContainExamSetupController extends Controller
           if($examination_configuration_details_id)
           {
             $examConfigurationDetailsId = ExaminationConfigurationDetailsModel::where('examination_configuration_details_id',$examination_configuration_details_id)->update($examConfigurationDetailsData);
+            ActivityLog::create_activity_log('update', 'Exam Configuration Details', $examination_configuration_details_id);
           }
           else
           {
             $examConfigurationDetailsId = ExaminationConfigurationDetailsModel::insertGetId($examConfigurationDetailsData);
+            ActivityLog::create_activity_log('create', 'Exam Configuration Details', $examConfigurationDetailsId);
           }
           
           if($examConfigurationDetailsId)
@@ -1287,6 +1301,7 @@ class CourseContainExamSetupController extends Controller
 
         //Insert exam configuration data and return insert id
         $examConfigurationId = ExaminationConfigurationModel::where('examination_configuration_id',$this->data['per_info']->examination_configuration_id)->update($examConfigurationData);
+        ActivityLog::create_activity_log('update', 'Exam Configuration', $this->data['per_info']->examination_configuration_id);
 
 
 
@@ -1320,10 +1335,11 @@ class CourseContainExamSetupController extends Controller
       
         //Insert exam data and return insert id
         $examId = ExaminationModel::where('examination_id',$this->data['per_info']->examination_id)->update($examData);
+        ActivityLog::create_activity_log('update', 'Exam', $this->data['per_info']->examination_id);
 
         $updateCourseContent = CourseContentModel::where('media_content', $this->data['per_info']->examination_id)->update(['media_title' => $request->input('name')]);
-
-
+        $courseContentId = CourseContentModel::where('media_content', $this->data['per_info']->examination_id)->pluck('course_content_id')->first();
+        ActivityLog::create_activity_log('update', 'Course Content', $courseContentId);
         $totalSection = $request->input('exam_template_type')=='ns' ? 1 : $request->input('number_of_section');
         $examConfigurationDetailsId = [];
         $ch = 0;
@@ -1367,10 +1383,14 @@ class CourseContainExamSetupController extends Controller
           if($examination_configuration_details_id)
           {
             $examConfigurationDetailsId = ExaminationConfigurationDetailsModel::where('examination_configuration_details_id',$examination_configuration_details_id)->update($examConfigurationDetailsData);
+            ActivityLog::create_activity_log('update', 'Exam Configuration Details', $examination_configuration_details_id);
+
           }
           else
           {
             $examConfigurationDetailsId = ExaminationConfigurationDetailsModel::insertGetId($examConfigurationDetailsData);
+            ActivityLog::create_activity_log('create', 'Exam Configuration Details', $examConfigurationDetailsId);
+
           }
           
           if($examConfigurationDetailsId)
@@ -1419,6 +1439,8 @@ class CourseContainExamSetupController extends Controller
 
         if($is_delete)
         {
+          ActivityLog::create_activity_log('delete', 'Exam', $examination_id);
+
           DB::commit();
 
           if($request->ajax())
@@ -1536,7 +1558,8 @@ class CourseContainExamSetupController extends Controller
         $data->start_time = date('Y-m-d H:i:s', strtotime($request->start_time));
         $data->end_at = date('Y-m-d H:i:s', strtotime($request->end_at));
         $data->save();
-        
+        ActivityLog::create_activity_log('update schedule', 'Exam', $request->examination_id);
+
 
 				$examinations = ExaminationModel::leftJoin('adm_tran_examination_question as eq','eq.examination_id','adm_tran_examination.examination_id')
 				->leftJoin('adm_tran_question as q',function($join){
@@ -1555,6 +1578,8 @@ class CourseContainExamSetupController extends Controller
 				if($examinations->des_question == 0)
 				{
 					$is_update = ExaminationModel::where('adm_tran_examination.examination_id',$request->examination_id)->update(['examination_step_complete'=>'on']);
+          ActivityLog::create_activity_log('update', 'Exam', $request->examination_id);
+
 				}
 
 
@@ -1725,7 +1750,8 @@ class CourseContainExamSetupController extends Controller
             
             ];
             $is_delete = AssignExamStudentModel::where($deleteData)->delete();
-            
+            ActivityLog::create_activity_log('delete', 'Assign Exam Student', $value);
+
           }
 
              
@@ -2015,6 +2041,8 @@ class CourseContainExamSetupController extends Controller
           
           ];
           $is_delete = AssignExamStudentModel::where($deleteData)->delete();  
+          ActivityLog::create_activity_log('delete', 'Assign Exam Student', $value);
+
         }
 
              
@@ -2050,7 +2078,8 @@ class CourseContainExamSetupController extends Controller
         {
 
         	$is_update = ExaminationModel::where('adm_tran_examination.examination_id',$examination_id)->update(['examination_step_complete'=>'on']);
-         
+          ActivityLog::create_activity_log('update', 'Exam', $examination_id);
+
           DB::commit();
 
           if($request->ajax())
@@ -2097,6 +2126,8 @@ class CourseContainExamSetupController extends Controller
       $is_deleted = AssignExamTeacherModel::deleteAssignTeacherData($assign_exam_teacher_id);
       if($is_deleted)
       {
+        ActivityLog::create_activity_log('delete', 'Assign Exam Teacher', $assign_exam_teacher_id);
+
         DB::commit();
 
         Session::flash('success',trans('flash.DeletedSuccessfully'));
@@ -3351,6 +3382,8 @@ class CourseContainExamSetupController extends Controller
         $ExaminationQuestionId = ExaminationQuestionModel::insert($courseSubject);
         if($ExaminationQuestionId)
         {
+          //ActivityLog::create_activity_log('create', 'Exam Question', $ExaminationQuestionId);
+
           DB::commit();
 
           if($request->ajax())
@@ -3618,6 +3651,8 @@ class CourseContainExamSetupController extends Controller
 
         if($is_delete)
         {
+          ActivityLog::create_activity_log('delete', 'Exam Question', $examination_question_id);
+
           DB::commit();
 
           if($request->ajax())
@@ -3855,6 +3890,8 @@ class CourseContainExamSetupController extends Controller
             
             ];
             $is_delete = AssignExamTeacherStudentModel::where($deleteData)->delete();
+            ActivityLog::create_activity_log('delete', 'Assign Exam Teacher Student', $value);
+
             
           }
 
