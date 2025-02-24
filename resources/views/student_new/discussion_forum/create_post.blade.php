@@ -90,7 +90,7 @@
 
 @endsection
 @section('scripts')
-  <script src='{{asset(theme."assets/page/discussion_forum.js?v=".RELEASE_VERSION)}}'></script>
+  <script src='{{asset(theme."assets/page/student/discussion_forum.js?v=".time())}}'></script>
   <script>
         var likeRoute = "{{ route('student.discussion_forum.like') }}";
         var deleteRoute = "{{ route('student.discussion_forum.delete') }}";

@@ -654,7 +654,8 @@
 
 @endsection
 @section('scripts')
-  <script src='{{asset(theme."assets/page/comment.js?v=".RELEASE_VERSION)}}'></script>
+  <script src='{{asset(theme."assets/page/student/comment.js?v=".time())}}'></script>
+  
   <script>
         var replyRoute = "{{ route('student.discussion_forum.replyComment') }}";
         var editCommentRoute = "{{ route('student.discussion_forum.editCommentPage') }}";

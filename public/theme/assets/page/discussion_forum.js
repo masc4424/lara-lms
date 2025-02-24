@@ -125,7 +125,6 @@ $(function () {
               buttonsStyling: false
             });
           } else {
-            loadDT(dt_ajax_table, config);
             Swal.fire({
               title: response.success,
               text:  response.success_details,
@@ -134,6 +133,11 @@ $(function () {
                 confirmButton: 'btn btn-primary'
               },
               buttonsStyling: false
+            }).then(() => {
+              // Redirect after user clicks OK
+              if(response.redirect_url) {
+                window.location.href = response.redirect_url;
+              }
             });
           } 
         },

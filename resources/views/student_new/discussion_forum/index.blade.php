@@ -237,7 +237,7 @@
 
 @endsection
 @section('scripts')
-  <script src='{{asset(theme."assets/page/discussion_index.js?v=".RELEASE_VERSION)}}'></script>
+  <script src='{{asset(theme."assets/page/student/discussion_index.js?v=".time())}}'></script>
   <script>
         var likeRoute = "{{ route('student.discussion_forum.like') }}";
         var indexRoute = "{{ route('student.discussion_forum.index') }}";

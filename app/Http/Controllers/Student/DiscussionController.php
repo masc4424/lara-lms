@@ -209,10 +209,13 @@ class DiscussionController extends Controller
     
                 DB::commit(); 
     
-                return redirect()
-                    ->route('student.discussion_forum.index')
-                    ->with('success', 'Discussion posted successfully!');
-    
+                return \Response::json([
+                    'status' => 'true',
+                    'redirect_url' => route('student.discussion_forum.index'),
+                    'success' => trans('flash.Added', ['module' => __('adminstaticword.Discussion')]),
+                    'success_details' => trans('flash.AddedSuccessfully', ['title' => $request->name])
+                ]);
+                
             } catch (\Exception $e) {
                 DB::rollBack();
     
