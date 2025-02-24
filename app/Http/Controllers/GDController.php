@@ -65,7 +65,7 @@ use App\CommonModel;
 use App\RapaScheduleDetailModel;
 use App\RubricModel;
 use App\Models\RapaScheduleDetails;
-
+use App\Models\ActivityLog;
 class GDController extends Controller
 {
   public function create(Request $request, $ra_schedule_id = null, $ra_scdtls_id = null, $type = null)
@@ -114,6 +114,7 @@ class GDController extends Controller
 
           // Insert exam configuration data and return insert ID
           $examConfigurationId = ExaminationConfigurationModel::insertGetId($examConfigurationData);
+          ActivityLog::create_activity_log('create', 'Exam Configuration', $examConfigurationId);         
 
           // Store Examination table data
           // $examData = [
@@ -134,6 +135,7 @@ class GDController extends Controller
           
           //Insert exam configuration details data and return insert id
           $examConfigurationDetailsId[] = ExaminationConfigurationDetailsModel::insertGetId($examConfigurationDetailsData);
+          ActivityLog::create_activity_log('create', 'Exam Configuration Details', $examConfigurationId);         
         
           DB::commit();
           return \Response::json(['redirect_url' => Route('testGuard.gd.rubric', ['rapa_schedule_details_id' => $ra_scdtls_id]), 'status' => 'true', 'success'=> trans('flash.Added',['module'=>'GD']), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$request->input('name')])]);        } catch (\Throwable $e) {
@@ -195,18 +197,22 @@ class GDController extends Controller
             $examConfiguration->no_student_in_gd = $request->input('no_student_in_gd');
             $examConfiguration->exam_method = $request->input('exam_config_type');
             $examConfiguration->save();
+            ActivityLog::create_activity_log('update', 'Exam Configuration', $exam_config_id);         
 
             $exam = ExaminationModel::where('exam_configuration_id', $exam_config_id)->first();
             if ($exam) {
                 $exam->name = $request->input('name');
                 $exam->save();
+                ActivityLog::create_activity_log('update', 'Exam', $exam->examination_id);
             }
+
 
             $examConfigurationDetails = ExaminationConfigurationDetailsModel::where('examination_configuration_id', $exam_config_id)->first();
             if ($examConfigurationDetails) {
                 $examConfigurationDetails->client_id = Auth::user()->client_id;
                 $examConfigurationDetails->created_by = Auth::user()->id;
                 $examConfigurationDetails->save();
+                ActivityLog::create_activity_log('update', 'Exam', $examConfigurationDetails->examination_configuration_details_id);
             }
 
           DB::commit();
@@ -271,6 +277,8 @@ class GDController extends Controller
                 $rubric->created_by = Auth::user()->id;
 
                 $rubric->save();
+                $insertId = $rubric->rubric_id;
+                ActivityLog::create_activity_log('create', 'Rubric', $insertId);
 
                 DB::commit();
 
@@ -312,6 +320,7 @@ class GDController extends Controller
                 $rubric->updated_by = Auth::user()->id; 
 
                 $rubric->save();
+                ActivityLog::create_activity_log('update', 'Rubric', $id);
 
                 DB::commit();
 
@@ -339,6 +348,7 @@ class GDController extends Controller
           $old_data = $schedule;
 
           $schedule->delete();
+          ActivityLog::create_activity_log('delete', 'Rubric', $id);
           DB::commit();
 
           return response()->json([

@@ -11,6 +11,7 @@ use App\FaqModel;
 use Auth;
 use Session;
 use App\CourseStructureContentSessionModel;
+use App\Models\ActivityLog;
 
 class FaqController extends Controller
 {
@@ -57,6 +58,8 @@ class FaqController extends Controller
 
                     $data = FaqModel::create($input);
                     $data->save();
+                    $insertId = $data->faq_id;
+                    ActivityLog::create_activity_log('create', 'FAQ', $insertId);         
                     DB::commit();
 
                     $returnurl = route('master_setup.index').'?code=master_setup_faq';
@@ -114,6 +117,7 @@ class FaqController extends Controller
                     
                     $data->update($input);
                    // $data->save();
+                   ActivityLog::create_activity_log('update', 'FAQ', $faq_id);         
                     DB::commit();
 
                     $returnurl = route('master_setup.index').'?code=master_setup_faq';
@@ -199,6 +203,7 @@ class FaqController extends Controller
                   $data = FaqModel::findOrFail($request->id);
                   $data->is_active = $request->status;
                   $data->save();
+                  ActivityLog::create_activity_log('change status', 'FAQ', $request->id);         
                   DB::commit();
                                 $status_change = ['module'=>'FAQs','title'=>$data->question];
                   return response()->json(['success' => ($data->is_active == 'y') ? trans('flash.StatusActive', $status_change) : trans('flash.StatusInactive', $status_change)]);
@@ -221,6 +226,7 @@ class FaqController extends Controller
             $data = FaqModel::findOrFail($request->id);
             $old_data = $data;
             $data->delete();
+            ActivityLog::create_activity_log('delete', 'FAQ', $request->id);         
             DB::commit();
             return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>'FAQs']), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>$old_data->question])]);
                 }   
