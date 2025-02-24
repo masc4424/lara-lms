@@ -12,6 +12,8 @@ use Socialite;
 use Auth;
 use App\User;
 use File;
+use Laravel\Passport\Token;
+use Laravel\Passport\RefreshToken;
 
 class AuthController extends Controller
 {
@@ -179,6 +181,14 @@ class AuthController extends Controller
                     ])->first();
                 if($auth){
 
+                    // Issue a Passport token
+                    $passportToken = $auth->createToken('SSO Token')->accessToken;
+
+                    $subdomain = "http://localhost/arivoo/public";
+
+                    return redirect()->away("$subdomain/authenticate?token=$passportToken");
+                    //return redirect()->away("https://arivoo.{$subdomain}.com/authenticate?token=$passportToken");
+
                     // Update email flag //
                     $update = User::where('id',$auth->id)->update(['verified' => 1, 'email_verified_at' => date('Y-m-d H:i:s')]);
                     Auth::login($auth);
@@ -200,6 +210,28 @@ class AuthController extends Controller
         return redirect()->route('login')
         ->with('error', $request->query('error'))
         ->with('errorDetail', $request->query('error_description'));
+    }
+
+
+    public function authenticateUser(Request $request)
+    {
+        $token = $request->query('token');
+
+        if (!$token) {
+            return redirect()->route('login')->with('error', 'Invalid token');
+        }
+
+        // Validate the token
+        $authUser = User::whereHas('tokens', function ($query) use ($token) {
+            $query->where('id', $token);
+        })->first();
+
+        if ($authUser) {
+            Auth::login($authUser);
+            return redirect('/dashboard');
+        }
+
+        return redirect()->route('login')->with('error', 'Invalid authentication token');
     }
 
 
