@@ -132,7 +132,7 @@
 
 									@if($present_student)
 										@if($present_student[0]->have_theory_marks == 'y')
-										<th>Theory Marks</th>
+										<th>Marks</th>
 										@endif
 										
 									@endif

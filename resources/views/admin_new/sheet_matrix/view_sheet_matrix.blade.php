@@ -35,11 +35,13 @@ $client_info = App\ClientModel::getPerInfo();
 
                   <div class="flex-shrink-0 mb-2 mx-sm-0 mx-auto ">
                     <!-- <img src="{{ asset('images/logo/aliah_university.jpg') }}" class="w-px-150" alt="Bulb in hand" data-app-light-img="{{ asset('images/logo/aliah_university.jpg') }}" data-app-dark-img="{{ asset('images/logo/aliah_university.jpg') }}" style="border-radius: 38%;"> -->
-                    <img src="@if($client_info->full_logo) {{ url('lms_media/client_logo/'.$client_info->full_logo) }} @else {{ url('images/logo/'.$gsetting->full_logo) }} @endif" class="w-px-150" alt="Bulb in hand" data-app-light-img="@if($client_info->full_logo) {{ url('lms_media/client_logo/'.$client_info->full_logo) }} @else {{ url('images/logo/'.$gsetting->full_logo) }} @endif" data-app-dark-img="@if($client_info->full_logo) {{ url('lms_media/client_logo/'.$client_info->full_logo) }} @else {{ url('images/logo/'.$gsetting->full_logo) }} @endif" style="border-radius: 38%;">
+                    <!-- <img src="{{ url('/images/logo/',$client_details->full_logo) }}" class="w-px-150" alt="Bulb in hand" style="border-radius: 38%;"> -->
+                    <img src="@if($client_details->full_logo) {{ url('lms_media/client_logo/'.$client_details->full_logo) }} @else {{ url('images/logo/'.$gsetting->full_logo) }} @endif" class="w-px-150" alt="Bulb in hand" data-app-light-img="@if($client_details->full_logo) {{ url('lms_media/client_logo/'.$client_details->full_logo) }} @else {{ url('images/logo/'.$gsetting->full_logo) }} @endif" data-app-dark-img="@if($client_details->full_logo) {{ url('lms_media/client_logo/'.$client_details->full_logo) }} @else {{ url('images/logo/'.$gsetting->full_logo) }} @endif" >
+
                   </div>
-                  <h4 class="text-center mb-1">Name of University</h4>
+                  <h4 class="text-center mb-1">{{ $client_details->name }}</h4>
                   <h4 class="text-center mb-1">Candidate Examination Attendance Sheet</h4>
-                  <span class="text-center">Term End Examination 2024</span>
+                  <span class="text-center">{{ $schedule_array ? $schedule_array[0]->schedule_title : "No Student"  }}</span>
                   
                   
 
@@ -57,77 +59,56 @@ $client_info = App\ClientModel::getPerInfo();
       <div class="row mt-3">
         
         <div class="col-md-6">
-          <strong>Venue:</strong> University Name 
+          <strong>Venue:</strong> {{ $schedule_array ? $schedule_array[0]->venue_name : "No Student" }} 
         </div>
       </div>
       <div class="row mt-3">
         <div class="col-md-6">
-          <strong>Foil No:</strong> 078   
+          <strong>Foil No:</strong> {{ $schedule_array ? $schedule_array[0]->foil_no : "No Student" }}    
         </div>
         <div class="col-md-6 text-end">
-          <strong>Date:</strong> 11-1-2024          
+          <strong>Date:</strong>   {{ $schedule_array ? $schedule_array[0]->date : "No Student" }}         
         </div>
       </div>
       <div class="row">
         <div class="col-md-12 mt-4">
           <table class="table table-bordered" border="0">
-            <tbody>                  
+          <table class="table table-bordered" border="0">
+          <tbody>                  
               <tr>
-                <td colspan="2" style="text-align: center;"><b>Reg.No</b></td>
-                <td colspan="2" style="text-align: center;"><b>Reg.No</b></td>
-                <td colspan="2" style="text-align: center;"><b>Reg.No</b></td>
+                  <td colspan="2" style="text-align: center;"><b>Reg.No</b></td>
+                  <td colspan="2" style="text-align: center;"><b>Reg.No</b></td>
+                  <td colspan="2" style="text-align: center;"><b>Reg.No</b></td>
               </tr>
 
-              <tr>
-                <td>ST001</td>
-                <td>ST002</td>
-                <td>ST003</td>
-                <td>ST004</td>
-                <td>ST005</td>
-                <td>ST006</td>
-              </tr>
-              <tr>
-                <td>ST007</td>
-                <td>ST008</td>
-                <td>ST009</td>
-                <td>ST0010</td>
-                <td>ST0011</td>
-                <td>ST0012</td>
-              </tr>
-              <tr>
-                <td>ST0012</td>
-                <td>ST0014</td>
-                <td>ST0015</td>
-                <td>ST0016</td>
-                <td>ST0017</td>
-                <td>ST0018</td>
-              </tr>
-              <tr>
-                <td>ST0019</td>
-                <td>ST0020</td>
-                <td>ST0031</td>
-                <td>ST0042</td>
-                <td>ST0052</td>
-                <td>ST0064</td>
-              </tr>
-              <tr>
-                <td>ST0017</td>
-                <td>ST0023</td>
-                <td>ST0031</td>
-                <td>ST0042</td>
-                <td>ST0051</td>
-                <td>ST0061</td>
-              </tr>
-              <tr>
-                <td>ST0091</td>
-                <td>ST0052</td>
-                <td>ST0083</td>
-                <td>ST0094</td>
-                <td>ST0095</td>
-                <td>ST0086</td>
-              </tr>
-                                           
-            </tbody>
+              @php 
+                  $count = 0; 
+              @endphp
+
+              @foreach($schedule_array as $student)
+                  @if($count % 6 == 0)
+                      <tr>
+                  @endif
+
+                  <td>{{ $student->registration_no }}</td>
+
+                  @php 
+                      $count++; 
+                  @endphp
+
+                  @if($count % 6 == 0)
+                      </tr>
+                  @endif
+              @endforeach
+
+              {{-- Close the last row if it is not completed --}}
+              @if($count % 6 != 0)
+                  </tr>
+              @endif
+
+          </tbody>
+
+
           </table>
         </div>
       </div>

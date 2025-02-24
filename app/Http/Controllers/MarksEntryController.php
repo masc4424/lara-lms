@@ -123,7 +123,10 @@ class MarksEntryController extends Controller
 	{
 
       $current_datetime = date('Y-m-d H:i:s');
-      $sql = 'SELECT t1.*, t2.* FROM  (
+      $sql = 'SELECT t1.*,
+t2.tab2_id,t2.theory_marks 
+
+    FROM  (
 
     SELECT
         adm_tran_exam_schedule_foil.exam_schedule_foil_id,
@@ -164,7 +167,7 @@ class MarksEntryController extends Controller
         ess.registration_no = frqp.registration_no AND es.examination_schedule_id = ess.examination_schedule_id
     JOIN adm_tran_assign_exam_student AS aes
     ON
-        aes.foil_registration_question_papper_id = frqp.foil_registration_question_papper_id and aes.all_question_one_file_upload is not null
+        aes.foil_registration_question_papper_id = frqp.foil_registration_question_papper_id 
         
     JOIN courses AS c
     ON
@@ -182,7 +185,7 @@ class MarksEntryController extends Controller
         es.client_id = '.Auth::user()->client_id.' AND frqp.exam_schedule_foil_id = '.$foil_id.' AND aes.attendence_status = "p"
     ) AS t1 
     
-    JOIN (
+   LEFT JOIN (
 
     SELECT
         examination_schedule_details_id,
@@ -210,13 +213,44 @@ class MarksEntryController extends Controller
 
     public function scheduleExamMarksEntry(Request $request){
         $marks = $request->input('marks');
+
+
+
+
+
         try{
             DB::beginTransaction();
             if(isset($marks) && !empty($marks)){
                 foreach($marks as $tab_key => $value){
                     foreach($value as $key => $val){
                         foreach($val as $st_key => $res){
-                            $update = TabTwoModel::where(['examination_schedule_details_id' => $tab_key, 'registration_no' => $key, 'marks_type' => $st_key])->update(['marks'=> $res, 'ready_for_result' => 'y', 'updated_by' => Auth::user()->id]);
+
+                            if(TabTwoModel::where(['examination_schedule_details_id' => $tab_key, 'registration_no' => $key, 'marks_type' => $st_key])->count())
+                            {
+                               $update = TabTwoModel::where(['examination_schedule_details_id' => $tab_key, 'registration_no' => $key, 'marks_type' => $st_key])->update(['marks'=> $res, 'ready_for_result' => 'y', 'updated_by' => Auth::user()->id]); 
+                            }
+                            else
+                            {
+                                // $insert_by_get_id = TabTwoModel::InsertByGetid(['examination_schedule_details_id' => $tab_key,'registration_no' => $key, 'marks_type' => $st_key,'marks'=> $res, 'ready_for_result' => 'y', 'created_by' => Auth::user()->id]);
+                                try {
+                                    $inserted = TabTwoModel::create([
+                                        'examination_schedule_details_id' => $tab_key,
+                                        'registration_no' => $key,
+                                        'marks_type' => $st_key,
+                                        'marks' => $res,
+                                        'ready_for_result' => 'y',
+                                        'client_id' => Auth::user()->client_id,
+                                        'created_by' => Auth::user()->id
+                                    ]);
+                                    $insertedId = $inserted->id;
+                                } catch (\Exception $e) {
+                                    // Handle the exception, log it, or return an error response
+                                    dd($e->getMessage());
+                                }
+                            }
+
+
+                            
                         }
                         
                     }

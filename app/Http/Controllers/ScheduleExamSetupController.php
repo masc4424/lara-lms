@@ -177,30 +177,10 @@ class ScheduleExamSetupController extends Controller
           }
           return $btn;
         })
-        ->addColumn('schedule_on', function($row){
-          $btn = '<div>'.date("d-M-Y",strtotime($row->start_date)).' at '.date("h:i A",strtotime($row->start_date)).'</div><small class="text-muted">Ends on '. ((date("Y-m-d",strtotime($row->start_date)) == date("Y-m-d",strtotime($row->end_date))) ? 'same day' : date("d-M-Y",strtotime($row->end_date))).' at '.date("h:i A",strtotime($row->end_date)).'</small>';
-          return $btn;
-        })
-        ->addColumn('status', function($row){
-          $btn = '<a class="btn btn-secondary btn-sm" href="javascript:void(0)">'. __('adminstaticword.Assign').' '.__('adminstaticword.Now').'</a>';
-          return $btn;
-        })
+        
         ->addColumn('action', function($row){
-                  $btn = '<div class="d-inline-block">
-                      <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
-                      <div class="dropdown-menu dropdown-menu-end m-0">';
-                      if(permissionCheck(['inactivate_schedule_exam','All Permission'])) {
-                        $btn .= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->examination_schedule_details_id.'" data-action="'.route('exam_schedule.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Activate" : "Inactivate").'</a>
-                        <div class="dropdown-divider"></div>';
-                      }
-                      if(permissionCheck(['delete_schedule_exam','All Permission'])) {
-                        $btn.= '<form class="form-delete" id="form_delete_'.$row->examination_schedule_details_id.'" data-title="'.$row->name.'" action="'.route("exam_schedule.delete",$row->examination_schedule_details_id).'" method="post">
-                        '.csrf_field().'
-                        <button type="submit" class="dropdown-item text-danger">Delete</button>
-                        </form>';
-                        $btn.= '</div>
-                        </div>';
-                      }
+                  $btn = '';
+                      
                       if(permissionCheck(['create_schedule_exam','All Permission'])) {
 
                         if($row->exam_id > 0){
@@ -211,7 +191,7 @@ class ScheduleExamSetupController extends Controller
                       }
           return $btn;
         })
-        ->rawColumns(['add_exam','schedule_on','status','action'])
+        ->rawColumns(['add_exam','action'])
         ->make(true);
       } else {
         if(!permissionCheck(['schedule_exam_centre', 'All Permission'])){
