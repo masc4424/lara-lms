@@ -2702,7 +2702,13 @@ class ExamSetupController extends Controller
    /*End teacher Assign*/
   public function assignQuestionSelection(Request $request,$examination_id,$examination_configuration_details_id=null,$type=null)
   {
-    $this->data['per_info'] = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')->find($examination_id);
+
+
+
+    $this->data['per_info'] = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')
+    ->select('adm_tran_examination.*','ec.examination_schedule_details_id','ec.examination_configuration_id')
+
+    ->find($examination_id);
     $examination_configuration_id = $this->data['per_info']->examination_configuration_id;
     $this->data['remark_search_key_list'] = RemarkSearchKeyModel::where('client_id',Auth::user()->client_id)->get();
     if($request->ajax()) {
@@ -3163,6 +3169,8 @@ class ExamSetupController extends Controller
     $this->data['dt_ajax_url_new'] = route('exam_setup.assignQuestionSelection',[$examination_id,$examination_configuration_details_id,'new']);
 
     // For Offline Exam Paper Create //
+
+    
     if($this->data['per_info']->exam_method == "off"){
       $this->data['examination_id'] = $examination_id;
      
