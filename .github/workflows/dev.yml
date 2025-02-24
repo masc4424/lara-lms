@@ -39,3 +39,6 @@ jobs:
           REMOTE_USER: ${{ secrets.EC2_USERNAME }}
           TARGET: ${{ secrets.TARGET_DIR_DEV }}
 
+      - name: Disconnect VPN
+        run: sudo pkill openvpn
+
