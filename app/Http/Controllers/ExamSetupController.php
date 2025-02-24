@@ -6550,6 +6550,7 @@ ON
           ->leftJoin('adm_tran_assign_exam_student as aes', 'aes.examination_id', '=', 't1.examination_id')
           ->where('t1.examination_id', $examination_id)
           ->delete();
+          ActivityLog::create_activity_log('delete', 'Exam', $examination_id);         
           DB::commit();
           return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>__('adminstaticword.Exam')]), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>$examdetails->name])]);
       }   

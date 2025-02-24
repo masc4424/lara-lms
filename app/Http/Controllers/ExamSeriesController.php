@@ -5048,7 +5048,7 @@ ON
             $old_data = $schedule;
 
             $schedule->delete();
-            ActivityLog::create_activity_log('update', 'Rapa Schedule', $old_data = $schedule;);         
+            ActivityLog::create_activity_log('delete', 'Rapa Schedule', $rapa_schedule_id);         
 
             DB::commit();
 
