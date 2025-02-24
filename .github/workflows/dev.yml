@@ -9,7 +9,7 @@ on:
 
 jobs:
   deploy:
-    name: Deploy to EC2 on demo-pp branch push
+    name: Deploy to EC2 on arivoo-dev-20-10-24 branch push
     runs-on: ubuntu-latest
 
     steps:
