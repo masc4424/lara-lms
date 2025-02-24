@@ -27,7 +27,7 @@ use App\UniversityProgramModel;
 use App\Models\UniversityProgramCourseModel;
 use App\CommonModel;
 use App\Models\UniversityProgramCourseSemesterModel;
-
+use App\Models\ActivityLog;
 
 class DepartmentController extends Controller
 {
@@ -284,6 +284,9 @@ class DepartmentController extends Controller
           }
           $data = ProgramModel::create($input);
           $data->save();
+          $insertId = $data->program_id;
+          ActivityLog::create_activity_log('create', 'Program', $insertId);
+
           DB::commit();
           return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.Semester')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$data->name])]);
         }
@@ -355,6 +358,7 @@ class DepartmentController extends Controller
             }
           }
           $data->update($input);
+          ActivityLog::create_activity_log('update', 'Program', $id);
           
           DB::commit();
           return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated',['module'=>__('adminstaticword.Semester')]), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>$request->name])]);
@@ -405,6 +409,7 @@ class DepartmentController extends Controller
             ];
 
             $upc_id = UniversityProgramCourseModel::insertGetId($data_set);
+            ActivityLog::create_activity_log('create', 'University Program Course', $upc_id);
 
             // Semester  //
             if(!empty($request->input('program_id')[$id])){
@@ -417,6 +422,7 @@ class DepartmentController extends Controller
                 ];
 
                 $upcs_id = UniversityProgramCourseSemesterModel::insertGetId($sem_data);
+                ActivityLog::create_activity_log('create', 'University Program Course Semester', $upcs_id);
               }
             }
 
@@ -464,13 +470,17 @@ class DepartmentController extends Controller
           'client_id'						      => Auth::User()->client_id
         );
         if($course_criteria->exists()) {
+          $criteria_id = $course_criteria->first()->id;
           $input['updated_by'] = Auth::User()->id;
           $course_criteria->update($input);
+          ActivityLog::create_activity_log('update', 'Course Criteria', $criteria_id); 
         } else {
           $input['university_program_id'] = $program_id;
           $input['program_id'] = $semester_id;
           $input['created_by'] = Auth::User()->id;
-          DB::table('adm_tran_course_criteria')->insertGetId($input);
+          $insertId=DB::table('adm_tran_course_criteria')->insertGetId($input);
+          ActivityLog::create_activity_log('create', 'Course Criteria', $insertId); 
+
         } 
         DB::commit();
         Session::flash('success',trans('flash.Updated',['module'=>'Course Criteria']));

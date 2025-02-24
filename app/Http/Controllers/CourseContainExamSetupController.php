@@ -539,7 +539,7 @@ class CourseContainExamSetupController extends Controller
     			];
     			//Insert exam configuration details data and return insert id
     			$examConfigurationDetailsId[] = ExaminationConfigurationDetailsModel::insertGetId($examConfigurationDetailsData);
-          //ActivityLog::create_activity_log('create', 'Exam Configuration Details', $examConfigurationDetailsId);
+          ActivityLog::create_activity_log('create', 'Exam Configuration Details', $examConfigurationId);
 
     		}
         if($examConfigurationId && $examId && $examConfigurationDetailsId)
@@ -801,7 +801,7 @@ class CourseContainExamSetupController extends Controller
     			];
     			//Insert exam configuration details data and return insert id
     			$examConfigurationDetailsId[] = ExaminationConfigurationDetailsModel::insertGetId($examConfigurationDetailsData);
-          //ActivityLog::create_activity_log('create', 'Exam Configuration Details', $examConfigurationDetailsId);
+          ActivityLog::create_activity_log('create', 'Exam Configuration Details', $examConfigurationId);
     		}
         if($examConfigurationId && $examId && $examConfigurationDetailsId)
         {

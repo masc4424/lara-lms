@@ -17,6 +17,7 @@ use App\StudentExaminationModel;
 use App\ExaminationConfigurationDetailsModel;
 use App\AssignExamStudentModel;
 use App\AssignExamTeacherStudentModel;
+use App\Models\ActivityLog;
 use App\Helpers\ImageHelper;
 
 class ExaminationMarkingController extends Controller
@@ -391,11 +392,14 @@ class ExaminationMarkingController extends Controller
         $result_object = DB::table('adm_tran_result_details')->where('assign_exam_student_id',$assign_exam_student_id)->where('question_id',$question['question_id']);
         if($result_object->exists())
         {
+          $updateId = $result_object->first()->result_details_id;
           $result_object->update($update_inputs);
+          ActivityLog::create_activity_log('update', 'Result Details', $updateId);
         }
         else
         {
-          DB::table('adm_tran_result_details')->insert($insert_inputs);
+          $insertId = DB::table('adm_tran_result_details')->insertGetId($insert_inputs);
+          ActivityLog::create_activity_log('create', 'Result Details', $insertId); 
         }
       }
       /*update status :  p = Partial Complete, c = Complete*/
@@ -423,10 +427,13 @@ class ExaminationMarkingController extends Controller
         if($result_final_object->exists())
         {
           $result_final_object->update($update_tab2_inputs);
+          ActivityLog::create_activity_log('update', 'Tab2 Details', '-100');
+
         }
         else if($examination_schedule_details_id > 0)
         {
-          DB::table('adm_tran_tab2')->insert($insert_tab2_inputs);
+          $insertId = DB::table('adm_tran_tab2')->insertGetId($insert_tab2_inputs);
+          ActivityLog::create_activity_log('create', 'Tab2 Details', $insertId); 
         }
       }        
       
@@ -470,6 +477,8 @@ class ExaminationMarkingController extends Controller
       //Update Query
       AssignExamStudentModel::where('assign_exam_student_id',$assign_exam_student_id)->update($update_data);
       echo 1;
+      ActivityLog::create_activity_log('update', 'Assign Exam Student', $assign_exam_student_id);
+
     }
   }
 }

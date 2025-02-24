@@ -56,7 +56,7 @@ use App\Models\ExamScheduleModel;
 use App\Models\ExamScheduleDetailsModel;
 use App\RoleModel;
 use App\ClientRoleModel;
-
+use App\Models\ActivityLog;
 
 
 class ExamPaperAllotmentController extends Controller
@@ -750,7 +750,7 @@ class ExamPaperAllotmentController extends Controller
      
           $examConfigurationId = ExaminationConfigurationModel::insertGetId($examConfigurationData);
       
-
+          ActivityLog::create_activity_log('create', 'Exam Configuration', $examConfigurationId);
 
 
               
@@ -792,6 +792,7 @@ class ExamPaperAllotmentController extends Controller
         {
           $examData['set_name_id']=$i;
           $examId = ExaminationModel::insertGetId($examData);
+          ActivityLog::create_activity_log('create', 'Exam', $examId);
 
 
         }
@@ -840,6 +841,7 @@ class ExamPaperAllotmentController extends Controller
     			];
     			//Insert exam configuration details data and return insert id
     			$examConfigurationDetailsId[] = ExaminationConfigurationDetailsModel::insertGetId($examConfigurationDetailsData);
+          ActivityLog::create_activity_log('create', 'Exam Configuration Details', $examConfigurationId);
     		}
         if($examConfigurationId && $examId && $examConfigurationDetailsId)
         {
@@ -1010,7 +1012,7 @@ class ExamPaperAllotmentController extends Controller
 
         //Insert exam configuration data and return insert id
         $examConfigurationId = ExaminationConfigurationModel::where('examination_configuration_id',$this->data['per_info']->examination_configuration_id)->update($examConfigurationData);
-
+        ActivityLog::create_activity_log('update', 'Exam Configuration', $this->data['per_info']->examination_configuration_id);
 
 
         //Set exam data
@@ -1042,6 +1044,8 @@ class ExamPaperAllotmentController extends Controller
       
         //Insert exam data and return insert id
         $examId = ExaminationModel::where('examination_id',$this->data['per_info']->examination_schedule_details_id)->update($examData);
+        ActivityLog::create_activity_log('update', 'Exam', $this->data['per_info']->examination_schedule_details_id);
+
 
 
         $totalSection = $request->input('exam_template_type')=='ns' ? 1 : $request->input('number_of_section');
@@ -1087,10 +1091,12 @@ class ExamPaperAllotmentController extends Controller
           if($examination_configuration_details_id)
           {
             $examConfigurationDetailsId = ExaminationConfigurationDetailsModel::where('examination_configuration_details_id',$examination_configuration_details_id)->update($examConfigurationDetailsData);
+            ActivityLog::create_activity_log('update', 'Exam Configuration Details', $examination_configuration_details_id);
           }
           else
           {
             $examConfigurationDetailsId = ExaminationConfigurationDetailsModel::insertGetId($examConfigurationDetailsData);
+            ActivityLog::create_activity_log('create', 'Exam Configuration Details', $examConfigurationDetailsId);
           }
           
           if($examConfigurationDetailsId)
@@ -1174,6 +1180,7 @@ class ExamPaperAllotmentController extends Controller
 
         if($is_delete)
         {
+          ActivityLog::create_activity_log('delete', 'Exam', $examination_id);
           DB::commit();
 
           if($request->ajax())
@@ -1303,6 +1310,7 @@ class ExamPaperAllotmentController extends Controller
 				{
 					$is_update = ExaminationModel::where('adm_tran_examination.examination_id',$request->examination_id)->update(['examination_step_complete'=>'on']);
 				}
+        ActivityLog::create_activity_log('update', 'Exam', $request->examination_id);
 				DB::commit();
         return \Response::json(['status' => 'true', 'success'=> trans('flash.Scheduled',['module'=>__('adminstaticword.Exam')]), 'success_details'=> trans('flash.ScheduledSuccessfully',['title'=>__('adminstaticword.Exam'),'date'=>date('d/m/Y', strtotime($request->start_time))])]);
       }
@@ -1464,6 +1472,7 @@ class ExamPaperAllotmentController extends Controller
             
             ];
             $is_delete = AssignExamStudentModel::where($deleteData)->delete();
+            ActivityLog::create_activity_log('delete', 'Assign Student Exam', $value);
             
           }
 
@@ -1489,6 +1498,7 @@ class ExamPaperAllotmentController extends Controller
           if(!empty($saveData))
           {
             $insertId = AssignExamStudentModel::insert($saveData); 
+            ActivityLog::create_activity_log('create', 'Assign Exam Student', '-100');
           }
         }
 
@@ -1763,6 +1773,7 @@ class ExamPaperAllotmentController extends Controller
               
               ];
               $is_delete = AssignExamStudentModel::where($deleteData)->delete();  
+              ActivityLog::create_activity_log('create', 'Assign Exam Student', $value);
             }
 
           }
@@ -1802,6 +1813,7 @@ class ExamPaperAllotmentController extends Controller
           if(!empty($saveData))
           {
             $insertId = AssignExamTeacherModel::insert($saveData);
+            ActivityLog::create_activity_log('create', 'Assign Exam Teacher', '-100');
           }
         }
 
@@ -1809,6 +1821,7 @@ class ExamPaperAllotmentController extends Controller
         {
 
         	$is_update = ExaminationModel::where('adm_tran_examination.examination_id',$examination_id)->update(['examination_step_complete'=>'on']);
+          ActivityLog::create_activity_log('update', 'Exam', $examination_id);
          
           DB::commit();
 
@@ -1861,6 +1874,7 @@ class ExamPaperAllotmentController extends Controller
       $is_deleted = AssignExamTeacherModel::deleteAssignTeacherData($assign_exam_teacher_id);
       if($is_deleted)
       {
+        ActivityLog::create_activity_log('create', 'Assign Exam Teacher', $assign_exam_teacher_id);
         DB::commit();
 
         Session::flash('success',trans('flash.DeletedSuccessfully'));
@@ -2938,6 +2952,7 @@ class ExamPaperAllotmentController extends Controller
 
         if($ExaminationQuestionId)
         {
+          ActivityLog::create_activity_log('create', 'Exam', $examination_id);
           DB::commit();
 
           if($request->ajax())
@@ -3120,6 +3135,7 @@ class ExamPaperAllotmentController extends Controller
 
         if($ExaminationQuestionId)
         {
+          ActivityLog::create_activity_log('create', 'Exam Question', '-100');
           DB::commit();
 
           if($request->ajax())
@@ -3387,6 +3403,7 @@ class ExamPaperAllotmentController extends Controller
         $is_delete = ExaminationQuestionModel::where('examination_question_id',$examination_question_id)->delete();
         if($is_delete)
         {
+          ActivityLog::create_activity_log('delete', 'Exam Question', $examination_question_id);
           DB::commit();
 
           if($request->ajax())
@@ -3432,16 +3449,19 @@ class ExamPaperAllotmentController extends Controller
           $per_info_label=OfflineQuestionLebel::find($per_info->off_line_question_lebel_id);
 
           OfflineQuestionLebel::where('off_line_question_lebel_id',$per_info->off_line_question_lebel_id)->delete();
+          ActivityLog::create_activity_log('delete', 'Offline Question Lebel', $per_info->off_line_question_lebel_id);
 
           if(OfflineQuestionLebel::where('off_line_question_sl_id',$per_info_label->off_line_question_sl_id)->count() == 0)
           {
            OfflineQuestionSerial::where('off_line_question_sl_id',$per_info_label->off_line_question_sl_id)->delete();
+           ActivityLog::create_activity_log('delete', 'Offline Question Serial', $per_info->off_line_question_sl_id);
           }
 
         }
 
         if($is_delete)
         {
+          ActivityLog::create_activity_log('delete', 'Exam Question', $examination_question_id);
           DB::commit();
 
             Session::flash('success',trans('flash.DeletedSuccessfully'));
@@ -3482,6 +3502,8 @@ class ExamPaperAllotmentController extends Controller
             where t1.off_line_question_lebel_id =$off_line_question_lebel_id");
 
             
+            ActivityLog::create_activity_log('delete', 'Offline Question Lebel', $off_line_question_lebel_id);
+            ActivityLog::create_activity_log('delete', 'Exam Question', '-100');         
 
         
           DB::commit();
@@ -3510,7 +3532,10 @@ class ExamPaperAllotmentController extends Controller
             JOIN adm_tran_examination_question as t3 on t2.off_line_question_lebel_id = t3.off_line_question_lebel_id
             where t1.off_line_question_sl_id =$off_line_question_sl_id");
 
-        
+          ActivityLog::create_activity_log('delete', 'Offline Question Serial', $off_line_question_sl_id);
+          ActivityLog::create_activity_log('delete', 'Exam Question', '-100');         
+          ActivityLog::create_activity_log('delete', 'Offline Question Lebel', '-100');         
+
           DB::commit();
 
             Session::flash('success',trans('flash.DeletedSuccessfully'));
@@ -3615,6 +3640,7 @@ class ExamPaperAllotmentController extends Controller
 
           if($isInsert)
           {
+            ActivityLog::create_activity_log('create', 'Assign Exam Teacher Student', '-100');
             DB::commit();
 
             if($request->ajax())
@@ -3729,6 +3755,7 @@ class ExamPaperAllotmentController extends Controller
             
             ];
             $is_delete = AssignExamTeacherStudentModel::where($deleteData)->delete();
+            ActivityLog::create_activity_log('delete', 'Assign Exam Teacher Student', $value);
             
           }
 
@@ -3754,6 +3781,7 @@ class ExamPaperAllotmentController extends Controller
           if(!empty($saveData))
           {
             $insertId = AssignExamTeacherStudentModel::insert($saveData); 
+            ActivityLog::create_activity_log('create', 'Assign Exam Teacher Student', '-100');
           }
         }
 
@@ -3976,6 +4004,7 @@ class ExamPaperAllotmentController extends Controller
 
         if($questionSl)
         {
+          ActivityLog::create_activity_log('create', 'Offline Question Serial', $questionSl);
           $inputLableData = [
             'off_line_question_sl_id' => $questionSl,
             'lebel_order_no' => $request->lebel_order_no,
@@ -3986,6 +4015,7 @@ class ExamPaperAllotmentController extends Controller
           ];
           $questionLable = OfflineQuestionLebel::insertGetId($inputLableData);
           if($questionLable){
+            ActivityLog::create_activity_log('create', 'Offline Question Lebel', $questionLable);
             DB::commit();
             $url = route('exam_setup.assignQuestionSelectionOffline', [$examination_id,$examination_configuration_details_id,$questionSl,$questionLable]);
             return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>"Offline Question Paper"]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>"Offline Question Paper"]), 'next_url' => $url]);
@@ -4345,6 +4375,7 @@ class ExamPaperAllotmentController extends Controller
           $examination_configuration_details_id = $request->exam_detail_id;
 
 					$leble = OfflineQuestionLebel::insertGetId($input);
+          ActivityLog::create_activity_log('create', 'Offline Question Lebel', $leble);
 
           $url = route('exam_setup.assignQuestionSelectionOffline', [$examination_id,$examination_configuration_details_id,$sl_id,$leble]);
 					DB::commit();
@@ -4387,6 +4418,7 @@ class ExamPaperAllotmentController extends Controller
           $sl_id = $request->sl_id;
           $examination_configuration_details_id = $request->exam_detail_id;
 					$ExaminationQuestionId = ExaminationQuestionModel::insert($input);
+          ActivityLog::create_activity_log('create', 'Exam Question', $ExaminationQuestionId);
 					DB::commit();
 					return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>"Assign Offline Question"]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>"Offline Question Assigned Successfully"])]);
 				}
@@ -4413,6 +4445,7 @@ class ExamPaperAllotmentController extends Controller
     } 
 
     ExaminationModel::where('examination_id',$examination_id)->update($data_set);
+    ActivityLog::create_activity_log('change offline paper status', 'Exam', $examination_id);
     Session::flash('success',"Your modefication complete");
     return redirect(Route('exam_setup'));
   }
@@ -4446,6 +4479,7 @@ class ExamPaperAllotmentController extends Controller
 
   public function AutoPaperAllotment(Request $request, $exam_id){
     $result = DB::select('call AutoPaperChakerAllocation('.$exam_id.')');
+    ActivityLog::create_activity_log('create', 'Assign Exam Teacher Student', $exam_id);
     Session::flash('success','Auto Allotment completed');
     return redirect()->back();
   }
@@ -4527,6 +4561,7 @@ class ExamPaperAllotmentController extends Controller
               
               ];
               $is_delete = AssignExamStudentModel::where($deleteData)->delete();  
+              ActivityLog::create_activity_log('delete', 'Assign Exam Student', $value);
             }
 
           }
@@ -4566,6 +4601,7 @@ class ExamPaperAllotmentController extends Controller
           if(!empty($saveData))
           {
             $insertId = AssignExamTeacherModel::insert($saveData);
+            ActivityLog::create_activity_log('create', 'Assign Exam Teacher', '-100');
           }
         }
 
@@ -4574,6 +4610,7 @@ class ExamPaperAllotmentController extends Controller
 
         	$is_update = ExaminationModel::where('adm_tran_examination.examination_id',$examination_id)->update(['examination_step_complete'=>'on']);
          
+          ActivityLog::create_activity_log('update', 'Exam', $examination_id);
           DB::commit();
 
           if($request->ajax())
@@ -4680,6 +4717,7 @@ class ExamPaperAllotmentController extends Controller
           //dd($examination_id);
           foreach ($assign_exam_student_id_array as $key => $value) {
             $resultUpdate =  AssignExamTeacherStudentModel::where(['assign_exam_teacher__id'=>$from_assign_exam_teacher_id,'examination_id' => $examination_id, 'assign_exam_student_id' => $value])->update(['assign_exam_teacher__id'=>$assign_exam_teacher_id]);
+            ActivityLog::create_activity_log('update', 'Assign Exam Teacher Student', $value);
 
             //dd($resultUpdate);
           }
