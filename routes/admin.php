@@ -1265,6 +1265,7 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
         Route::prefix('exam-routine')->group(function (){
             Route::any('/', 'ExamRoutineController@index')->name('exam_routine.index');
             Route::any('/create', 'ExamRoutineController@create')->name('exam_routine.create');
+            Route::any('/manual-create', 'ExamRoutineController@manual_create')->name('exam_routine.manual_create');
             Route::any('/fetch-events', 'ExamRoutineController@fetch_events')->name('exam_routine.fetch_events');
         });
 
@@ -1704,8 +1705,12 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
             Route::any('/details/{sid}', 'ExamScheduleController@details')->name('exam_schedule.details');
             Route::any('/delete/{examination_schedule_id}', 'ExamScheduleController@delete')->name('exam_schedule.delete');
             Route::post('/change-status','ExamScheduleController@change_status')->name('exam_schedule.change_status');
-        });
+            Route::delete('/{schedule_id}/course/{course_id}', 'ExamScheduleController@deleteCourseFromSchedule');
+            Route::any('/create_schedule', 'ExamScheduleController@createScheduleCourse')->name('exam_schedule.create_schedule_course');
+            Route::any('/schedule/course', 'ExamScheduleController@storeScheduleCourse')->name('exam_schedule.store_schedule_course');
 
+        });
+        
         /*************************** Exam Schedule ****************************/
 
         /*************************** Venue Start ****************************/
@@ -1757,8 +1762,8 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
 
             Route::any('/individual_admin_card_print/{id}', 'VenueAdmitCardPrintController@individual_admin_card_print')->name('admit_card_print.individual_admin_card_print');
 
-            Route::any('/all_card_print', 'VenueAdmitCardPrintController@all_card_print')->name('admit_card_print.all_card_print');
-            Route::any('/individual_card_print', 'VenueAdmitCardPrintController@individual_card_print')->name('admit_card_print.individual_card_print');
+            Route::any('/all_card_print/{id}', 'VenueAdmitCardPrintController@all_card_print')->name('admit_card_print.all_card_print');
+            Route::any('/individual_card_print/{id}', 'VenueAdmitCardPrintController@individual_card_print')->name('admit_card_print.individual_card_print');
 
         });
 

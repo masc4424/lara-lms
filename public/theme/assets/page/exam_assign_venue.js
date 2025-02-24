@@ -14,8 +14,6 @@ $(function () {
         {data: 'venue_id', width: '20%'},
 
         {data: 'name', name: 'name', width: '40%'},
-
-        {data: 'action', name: 'action', width: '40%', orderable: false, searchable: false, className: "text-center"}
       ],
       columnDefs: [
         {
@@ -30,10 +28,6 @@ $(function () {
             selectAllRender: '<input type="checkbox" class="form-check-input">'
           }
         },
-        { 
-          targets: 2, 
-          orderable:  false
-        }
       ],
       order: [],
       select:{

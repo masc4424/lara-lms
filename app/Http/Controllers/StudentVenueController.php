@@ -378,8 +378,8 @@ class StudentVenueController extends Controller
 
          $createExamSheduleDetails = DB::select('call sp_venu_selection('.$rand_number.')');
 
-          Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Password')]));
-          Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>"Successfully Add"]));
+          Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Student Venue')]));
+          Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>"Student Venue"]));
           return redirect()->route('student_venue.index');
 
 
