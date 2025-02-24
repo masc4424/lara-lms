@@ -1,0 +1,150 @@
+ALTER TABLE activity_log
+DROP COLUMN log_name,
+DROP COLUMN description,
+DROP COLUMN subject_type,
+DROP COLUMN subject_id,
+DROP COLUMN causer_type,
+DROP COLUMN causer_id,
+DROP COLUMN properties,
+ADD COLUMN action_taken	VARCHAR(255) NOT NULL AFTER id,
+ADD COLUMN category VARCHAR(100) DEFAULT NULL AFTER action_taken,
+ADD COLUMN ip_address VARCHAR(50) DEFAULT NULL AFTER category,
+ADD COLUMN location VARCHAR(255) DEFAULT NULL AFTER ip_address,
+ADD COLUMN user_agent TEXT DEFAULT NULL AFTER location,
+ADD COLUMN referral_id INT(11) DEFAULT NULL AFTER user_agent,
+ADD COLUMN created_by INT(11) DEFAULT NULL AFTER referral_id,
+ADD COLUMN updated_by INT(11) DEFAULT NULL AFTER created_by,
+MODIFY COLUMN id INT(11) NOT NULL,
+MODIFY COLUMN created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+MODIFY COLUMN updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP;
+
+ALTER TABLE adm_mst_client
+ADD COLUMN domain TEXT DEFAULT NULL AFTER name,
+ADD COLUMN web_secret_key TEXT DEFAULT NULL AFTER domain;
+
+ALTER TABLE adm_mst_co
+MODIFY COLUMN updated_at TIMESTAMP NULL DEFAULT NULL;
+
+ALTER TABLE adm_mst_courses 
+DROP have_theory_marks,
+DROP theory_marks,
+DROP have_practical_marks,
+DROP practical_marks,
+DROP have_viva_marks,
+DROP viva_marks,
+DROP have_internal_marks,
+ADD is_student_assign_semester_split ENUM('y','n') NOT NULL DEFAULT 'n' AFTER is_elective_course,
+ADD COLUMN result_formate_header_id INT(11) DEFAULT NULL AFTER award_id;
+ 
+ALTER TABLE adm_mst_co_po
+MODIFY COLUMN updated_at TIMESTAMP NULL DEFAULT NULL;
+
+ALTER TABLE adm_mst_degree_type
+MODIFY COLUMN updated_at TIMESTAMP NULL DEFAULT NULL;
+
+ALTER TABLE adm_mst_department
+MODIFY COLUMN updated_at TIMESTAMP NULL DEFAULT NULL;
+
+ALTER TABLE adm_mst_examination_configuration
+MODIFY COLUMN updated_at TIMESTAMP NULL DEFAULT NULL;
+
+ALTER TABLE adm_mst_result_formate_marks_divition
+ADD COLUMN course_id INT(11) DEFAULT NULL COMMENT 'this is an active course' AFTER result_formate_header_id,
+ADD COLUMN description VARCHAR(255) NOT NULL AFTER credit;
+
+ALTER TABLE adm_mst_semester_type
+ADD INDEX (semester_nature_id),
+ADD INDEX (client_id),
+ADD INDEX (is_active),
+ADD INDEX (created_by),
+ADD INDEX (updated_by);
+
+ALTER TABLE adm_test_gurd_exam_center
+ADD INDEX (academic_struct_id),
+ADD INDEX (examination_id),
+ADD INDEX (client_id),
+ADD INDEX (is_active),
+ADD INDEX (created_by),
+ADD INDEX (updated_by);
+
+ALTER TABLE adm_tran_assign_exam_student
+ADD INDEX (gurd_exam_center_id),
+ADD INDEX (venue_id);
+
+ALTER TABLE adm_tran_rapa_schedule_details
+ADD COLUMN name	VARCHAR(255) NOT NULL AFTER rapa_schedule_id,
+ADD COLUMN rpa_ra_type ENUM('rpa', 'ra') NOT NULL DEFAULT 'rpa' AFTER rapa_exam_type_id,
+ADD COLUMN status ENUM('p', 'g', 'c') NOT NULL DEFAULT 'p' COMMENT 'p=pending, g=generated, c=cancel' AFTER rpa_ra_type;
+
+ALTER TABLE adm_tran_rubric
+ADD COLUMN tran_gc_marking_scheme_id INT(11) DEFAULT NULL AFTER section_id;
+
+ALTER TABLE adm_tran_student_examination_final
+DROP INDEX student_id,
+DROP INDEX created_by,
+DROP INDEX updated_by;
+
+ALTER TABLE adm_tran_student_examination_matching_option_final
+DROP INDEX assign_exam_student_id,
+DROP INDEX student_id,
+DROP INDEX question_id,
+DROP INDEX question_option_id,
+DROP INDEX left_ans_option_id,
+DROP INDEX right_ans_option_id,
+DROP INDEX created_by,
+DROP INDEX updated_by;
+
+ALTER TABLE adm_tran_student_examination_option_final
+DROP INDEX student_id,
+DROP INDEX created_by,
+DROP INDEX updated_by;
+
+ALTER TABLE adm_trn_notification_attachments
+ADD INDEX (notification_message_id),
+ADD INDEX (client_id),
+ADD INDEX (is_active),
+ADD INDEX (created_by),
+ADD INDEX (updated_by);
+
+ALTER TABLE adm_trn_notification_headers
+ADD INDEX (client_id),
+ADD INDEX (is_active),
+ADD INDEX (created_by),
+ADD INDEX (updated_by);
+
+ALTER TABLE adm_trn_notification_ind_entities
+ADD INDEX (notification_header_id),
+ADD INDEX (role_id),
+ADD INDEX (term_id),
+ADD INDEX (courses_id),
+ADD INDEX (section_id),
+ADD INDEX (university_program_id),
+ADD INDEX (program_id),
+ADD INDEX (client_id),
+ADD INDEX (created_by),
+ADD INDEX (updated_by);
+
+ALTER TABLE adm_trn_notification_messages
+ADD INDEX (notification_header_id),
+ADD INDEX (client_id),
+ADD INDEX (is_active),
+ADD INDEX (created_by),
+ADD INDEX (updated_by);
+
+ALTER TABLE adm_trn_notification_selective_mails
+ADD INDEX (notification_header_id),
+ADD INDEX (client_id),
+ADD INDEX (is_active),
+ADD INDEX (created_by),
+ADD INDEX (updated_by);
+
+ALTER TABLE courses
+DROP have_theory_marks,
+DROP theory_marks,
+DROP have_practical_marks,
+DROP practical_marks,
+DROP have_viva_marks,
+DROP viva_marks,
+DROP have_internal_marks,
+DROP internal_marks,
+ADD `is_student_assign_semester_split` ENUM('y','n') NOT NULL DEFAULT 'n' AFTER `is_elective_course`;
