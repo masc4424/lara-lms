@@ -52,6 +52,7 @@ use App\QuestionTypeModel;
 use App\Course;
 
 use App\CommonModel;
+use App\Models\ActivityLog;
 use App\UniversityProgramModel;
 
 
@@ -981,6 +982,7 @@ class BulkImportContoller extends Controller
 
         if($is_update)
         {
+          ActivityLog::create_activity_log('update', 'Bulk Import Details', '-100');
           DB::commit();
           
           $validation_exicution = DB::select('call bullkUploadDataInTable('.$rand_number.')');
