@@ -55,7 +55,7 @@
             <div class="col-md-4">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.FirstName') }}  {{-- <span class="text-danger">*</span> !--}}</label>
-                <input type="text" id="c1" class="form-control only-text" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.FirstName') }}" name="c1" maxlength="32" @if(!empty($row->c1)) value="{{$row->c1}}" @else value="{{old('c1')}}" @endif />
+                <input type="text" id="c1" class="form-control only-text" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.FirstName') }}" name="c1" maxlength="32" @if(!empty($row->c1)) value="{{$row->c1}}" @else value="{{old('c1')}}" @endif required />
               </div>
             </div>
             <div class="col-md-4">
@@ -68,7 +68,7 @@
             <div class="col-md-4">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.LastName') }}  {{-- <span class="text-danger">*</span> !--}}</label>
-                <input type="text" id="c3" class="form-control only-text" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.LastName') }}" name="c3" maxlength="32" @if(!empty($row->c3)) value="{{$row->c3}}" @else value="{{old('c3')}}" @endif />
+                <input type="text" id="c3" class="form-control only-text" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.LastName') }}" name="c3" maxlength="32" @if(!empty($row->c3)) value="{{$row->c3}}" @else value="{{old('c3')}}" @endif required />
               </div>
             </div>
             <div class="col-md-4">
@@ -86,20 +86,20 @@
             <div class="col-md-4">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.Email') }}  {{-- <span class="text-danger">*</span> !--}}</label>
-                <input type="email" id="c5" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Email') }}" name="c5" maxlength="64" @if(!empty($row->c5)) value="{{$row->c5}}" @else value="{{old('c5')}}" @endif />
+                <input type="email" id="c5" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Email') }}" name="c5" maxlength="64" @if(!empty($row->c5)) value="{{$row->c5}}" @else value="{{old('c5')}}" @endif required/>
               </div>
             </div>
             <div class="col-md-4">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.Mobile') }}  {{-- <span class="text-danger">*</span> !--}}</label>
-                <input type="text" id="c6" class="form-control only-number" placeholder="{{ __('adminstaticword.Enter') }} 10-digit {{ __('adminstaticword.Mobile') }}" name="c6" maxlength="10" @if(!empty($row->c6)) value="{{$row->c6}}" @else value="{{old('c6')}}" @endif />
+                <input type="text" id="c6" class="form-control only-number" placeholder="{{ __('adminstaticword.Enter') }} 10-digit {{ __('adminstaticword.Mobile') }}" name="c6" maxlength="10" @if(!empty($row->c6)) value="{{$row->c6}}" @else value="{{old('c6')}}" @endif required />
               </div>
             </div>
             <div class="col-md-4">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.DOB') }} {{-- <span class="text-danger">*</span> !--}}</label>
                 <div class="input-group datepicker-disable-future">
-                  <input type="text" id="c7" class="form-control datepicker-disable-future" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.DOB') }} (DD/MM/YYYY)" name="c7" @if(!empty($row->c7)) value="{{date('d-m-Y',strtotime($row->c7))}}" @else value="{{old('c7')}}" @endif data-input />
+                  <input type="text" id="c7" class="form-control datepicker-disable-future" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.DOB') }} (DD/MM/YYYY)" name="c7" @if(!empty($row->c7)) value="{{date('d-m-Y',strtotime($row->c7))}}" @else value="{{old('c7')}}" @endif data-input required />
                   <span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span>
                 </div>
               </div>
@@ -129,7 +129,7 @@
             <div class="col-md-4">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.EmployeeId') }}  {{-- <span class="text-danger">*</span> !--}}</label>
-                <input type="text" id="c8" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.EmployeeId') }}" name="c8" maxlength="16" @if(!empty($row->c8)) value="{{$row->c8}}" @else value="{{old('c8')}}" @endif />
+                <input type="text" id="c8" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.EmployeeId') }}" name="c8" maxlength="16" @if(!empty($row->c8)) value="{{$row->c8}}" @else value="{{old('c8')}}" @endif  required />
               </div>
             </div>
 
