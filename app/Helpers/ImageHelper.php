@@ -17,9 +17,9 @@ class ImageHelper
     if(!empty($unlink_filename))
     {
       if($use_s3=='y') {
-        // if(Storage::disk('s3')->exists($aws_sub_bucket.'/'.$folder.'/'.$unlink_filename)) {
-        //   Storage::disk('s3')->delete($aws_sub_bucket.'/'.$folder.'/'.$unlink_filename);
-        // }
+        if(Storage::disk('s3')->exists($aws_sub_bucket.'/'.$folder.'/'.$unlink_filename)) {
+          Storage::disk('s3')->delete($aws_sub_bucket.'/'.$folder.'/'.$unlink_filename);
+        }
       } else {
         if(file_exists(public_path('lms_media').'/'.$folder.'/'.$unlink_filename)){
           unlink(public_path('lms_media').'/'.$folder.'/'.$unlink_filename);
@@ -51,9 +51,9 @@ class ImageHelper
     if(!empty($unlink_filename))
     {
     if($use_s3=='y') {
-      // if(Storage::disk('s3')->exists($aws_sub_bucket.'/'.$directory.'/'.$unlink_filename)) {
-      //   Storage::disk('s3')->delete($aws_sub_bucket.'/'.$directory.'/'.$unlink_filename);
-      // }
+      if(Storage::disk('s3')->exists($aws_sub_bucket.'/'.$directory.'/'.$unlink_filename)) {
+        Storage::disk('s3')->delete($aws_sub_bucket.'/'.$directory.'/'.$unlink_filename);
+      }
     } else {
       if (file_exists($directory . '/' . $unlink_filename)) {
         unlink($directory . '/' . $unlink_filename);
@@ -83,9 +83,9 @@ class ImageHelper
     if(!empty($unlink_filename))
     {
       if($use_s3=='y') {
-        // if(Storage::disk('s3')->exists($aws_sub_bucket.'/'.$directory.'/'.$unlink_filename)) {
-        //   Storage::disk('s3')->delete($aws_sub_bucket.'/'.$directory.'/'.$unlink_filename);
-        // }
+        if(Storage::disk('s3')->exists($aws_sub_bucket.'/'.$directory.'/'.$unlink_filename)) {
+          Storage::disk('s3')->delete($aws_sub_bucket.'/'.$directory.'/'.$unlink_filename);
+        }
       } else {
         if (file_exists($directory . '/' . $unlink_filename)) {
           unlink($directory . '/' . $unlink_filename);
@@ -110,9 +110,9 @@ class ImageHelper
       if(!empty($unlink_filename))
       {
         if($use_s3=='y') {
-          // if(Storage::disk('s3')->exists($aws_sub_bucket.'/'.$folder.'/'.$unlink_filename)) {
-          //   Storage::disk('s3')->delete($aws_sub_bucket.'/'.$folder.'/'.$unlink_filename);
-          // }
+          if(Storage::disk('s3')->exists($aws_sub_bucket.'/'.$folder.'/'.$unlink_filename)) {
+            Storage::disk('s3')->delete($aws_sub_bucket.'/'.$folder.'/'.$unlink_filename);
+          }
         } else {
           if (file_exists(public_path('ckeditor') . '/' . $unlink_filename)) {
             unlink(public_path('ckeditor') . '/' . $unlink_filename);
@@ -142,10 +142,9 @@ class ImageHelper
     if(!empty($unlink_filename))
     {
       if($use_s3=='y') {
-        // if(Storage::disk('s3')->exists($aws_sub_bucket.'/'.$folder.'/'.$unlink_filename)) {
-        //   Storage::disk('s3')->delete($aws_sub_bucket.'/'.$folder.'/'.$unlink_filename);
-        // }
-        
+        if(Storage::disk('s3')->exists($aws_sub_bucket.'/'.$folder.'/'.$unlink_filename)) {
+          Storage::disk('s3')->delete($aws_sub_bucket.'/'.$folder.'/'.$unlink_filename);
+        }
       } else {
         if(file_exists(public_path('lms_media').'/'.$folder.'/'.$unlink_filename)){
           unlink(public_path('lms_media').'/'.$folder.'/'.$unlink_filename);
@@ -181,9 +180,9 @@ class ImageHelper
     if(!empty($filename))
     {
       if($use_s3=='y') {
-        // if(Storage::disk('s3')->exists($aws_sub_bucket.'/'.$folder.'/'.$filename)) {
-        //   Storage::disk('s3')->delete($aws_sub_bucket.'/'.$folder.'/'.$filename);
-        // }
+        if(Storage::disk('s3')->exists($aws_sub_bucket.'/'.$folder.'/'.$filename)) {
+          Storage::disk('s3')->delete($aws_sub_bucket.'/'.$folder.'/'.$filename);
+        }
       } else {
         if(file_exists(public_path('lms_media').'/'.$folder.'/'.$filename)){
           unlink(public_path('lms_media').'/'.$folder.'/'.$filename);
