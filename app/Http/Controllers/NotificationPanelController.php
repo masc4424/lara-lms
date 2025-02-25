@@ -22,7 +22,7 @@ use DateTime;
 use DataTables;
 use Mail;
 use App\CommonModel;
-
+use App\Models\ActivityLog;
 use App\Helpers\ImageHelper;
 
 class NotificationPanelController extends Controller
@@ -171,6 +171,8 @@ class NotificationPanelController extends Controller
                 $header_data['client_id'] = Auth::User()->client_id;
                 $header_data['platform'] = $request->platform;
                 $header_id = NotificationHeader::insertGetId($header_data);
+                ActivityLog::create_activity_log('create', 'Notification Header', $header_id);
+
 
                 if($header_id)
                 {
@@ -208,6 +210,8 @@ class NotificationPanelController extends Controller
                             }
                             $notification_attchment = NotificationAttachment::insert($attachment_data);
                         }
+                        ActivityLog::create_activity_log('create', 'Notification Messages', $msg_id);
+
                     }
                 }
 
@@ -222,9 +226,11 @@ class NotificationPanelController extends Controller
                         $entity_data['is_teacher'] = $request->is_teacher ? 'y' : 'n';
                         $entity_data['is_student'] = $request->is_student ? 'y' : 'n';
 
-                        $entity_id = NotificationEntities::insertGetId($entity_data);                        
+                        $entity_id = NotificationEntities::insertGetId($entity_data);  
+                        ActivityLog::create_activity_log('create', 'Notification Entities', $entity_id);
 
-                        $result = DB::select('call 	userSetForNotification('.$header_id.')');                        
+                        $result = DB::select('call 	userSetForNotification('.$header_id.')');     
+                        ActivityLog::create_activity_log('create', 'Notification Users', '-100');                   
 
                         DB::commit();
                         
@@ -236,6 +242,7 @@ class NotificationPanelController extends Controller
                         $email_list =  NotificationUser::getNotificationUserList($header_id);
                         if($is_scheduled == 'n'){
                             $updateStatus = NotificationUser::updateNotificationSentStatus($header_id);
+                            ActivityLog::create_activity_log('change notification sent status', 'Notification Users', '-100');
                         }
 
                         // Send email notification here //
@@ -253,6 +260,7 @@ class NotificationPanelController extends Controller
                         } else {                           
                             if($is_scheduled == 'n'){
                                 $updateStatus = NotificationUser::updateNotificationSentStatus($header_id);
+                                ActivityLog::create_activity_log('change notification sent status', 'Notification Users', '-100');
                             }
 
                             return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.Notification')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$request->msg_title])]);
@@ -282,6 +290,7 @@ class NotificationPanelController extends Controller
                             );
 
                             $entityInsert = NotificationEntities::insertGetId($entity_data);
+                            ActivityLog::create_activity_log('create', 'Notification Entities', $entityInsert);
                             
                             $email_data = [];
                             if(isset($request->specific_role_user_email) && !empty($request->specific_role_user_email)){
@@ -294,11 +303,14 @@ class NotificationPanelController extends Controller
                                         'email' => $value
                                     );
                                 }
-                                $emailInsert = NotificationSelectiveMail::insert($email_data);                                    
+                                $emailInsert = NotificationSelectiveMail::insert($email_data);
+                                ActivityLog::create_activity_log('create', 'Notification Selective Mail', '-100');
+                                    
                             }
                             DB::commit();
 
-                            $result = DB::select('call 	userSetForNotification('.$header_id.')');                            
+                            $result = DB::select('call 	userSetForNotification('.$header_id.')');   
+                            ActivityLog::create_activity_log('create', 'Notification Users', '-100');                                            
 
                             // Email notification code here //
                             
@@ -306,7 +318,8 @@ class NotificationPanelController extends Controller
 
                             $email_list =  NotificationUser::getNotificationUserList($header_id);
                             if($is_scheduled == 'n'){
-                                $updateStatus = NotificationUser::updateNotificationSentStatus($header_id);   
+                                $updateStatus = NotificationUser::updateNotificationSentStatus($header_id); 
+                                ActivityLog::create_activity_log('change notification sent status', 'Notification Users', '-100');  
                             }           
 
                             // Send email notification here //
@@ -325,6 +338,7 @@ class NotificationPanelController extends Controller
                             } else {
                                 if($is_scheduled == 'n'){
                                     $updateStatus = NotificationUser::updateNotificationSentStatus($header_id); 
+                                    ActivityLog::create_activity_log('change notification sent status', 'Notification Users', '-100');
                                 }
                                 return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.Notification')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$request->msg_title])]);
                             }
@@ -364,6 +378,7 @@ class NotificationPanelController extends Controller
                                 DB::commit();
                                 
                                 $result = DB::select('call 	userSetForNotification('.$header_id.')');
+                                ActivityLog::create_activity_log('create', 'Notification Users', '-100');                                            
                                
                                 // Email notification code here //
                                 
@@ -372,6 +387,7 @@ class NotificationPanelController extends Controller
                                 $email_list =  NotificationUser::getNotificationUserList($header_id);
                                 if($is_scheduled == 'n'){
                                     $updateStatus = NotificationUser::updateNotificationSentStatus($header_id);  
+                                    ActivityLog::create_activity_log('change notification sent status', 'Notification Users', '-100');
                                 }             
 
                                 // Send email notification here //
@@ -389,6 +405,7 @@ class NotificationPanelController extends Controller
                                 } else {
                                     if($is_scheduled == 'n'){
                                         $updateStatus = NotificationUser::updateNotificationSentStatus($header_id);
+                                        ActivityLog::create_activity_log('change notification sent status', 'Notification Users', '-100');
                                     }
                                     return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.Notification')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$request->msg_title])]);
                                 }  
@@ -707,6 +724,7 @@ class NotificationPanelController extends Controller
               $data = NotificationUser::findOrFail($request->id);
               $data->is_seen = $request->status;
               $data->save();
+              ActivityLog::create_activity_log('change status', 'Notification Users', $request->id);                                            
               DB::commit();
 			
             $status_change = ['module'=>__('adminstaticword.Notification'),'title'=>"Notification"];
@@ -729,6 +747,7 @@ class NotificationPanelController extends Controller
             $data = NotificationUser::where('notification_user_id',$notification_user_id)
             ->where('user_id',$request->user_id)
             ->where('client_id', Auth::user()->client_id)->first();
+            ActivityLog::create_activity_log('delete', 'Notification Users', $notification_user_id);                                            
             $data->delete();
             DB::commit();
 
@@ -767,6 +786,7 @@ class NotificationPanelController extends Controller
             ->where('nh.is_sent', 'n')
             ->first();
             $data->delete();
+            ActivityLog::create_activity_log('delete', 'Notification Messages', $notification_message_id);                                            
             DB::commit();
 
             return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>__('Notification')]), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>$request->msgtitle])]);

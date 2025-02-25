@@ -41,7 +41,7 @@ use App\PaperStructureDetailsModel;
 
 use App\LibraryCourseModel;
 use App\MstCourse;
-
+use App\Models\ActivityLog;
 
 class LibraryController extends Controller
 {
@@ -184,6 +184,7 @@ class LibraryController extends Controller
           'created_by'=>Auth::User()->id
         ];
         $insertId = LibraryModel::insertGetId($saveData);
+        ActivityLog::create_activity_log('create', 'Library', $insertId);
 
         $courses_id_array = $request->input('courses_id');
         $insertLibraryCourseSubject = false;
@@ -205,7 +206,7 @@ class LibraryController extends Controller
 
           
           $insertLibraryCourseSubject = LibraryCourseModel::insert($courseSubject);
-
+          ActivityLog::create_activity_log('create', 'Library Course', '-100');
         
         }
 
@@ -294,6 +295,7 @@ class LibraryController extends Controller
           'updated_by'=>Auth::User()->id
         ];
         $insertId = LibraryModel::where('library_id',$library_id)->update($saveData);
+        ActivityLog::create_activity_log('update', 'Library', $library_id);
 
 
         $courses_id_array = $request->input('courses_id');
@@ -312,9 +314,11 @@ class LibraryController extends Controller
           }
           
           $insertLibraryCourseSubject = LibraryCourseModel::insert($courseSubject);
+          ActivityLog::create_activity_log('create', 'Library Course', '-100');
 
         }else {
           LibraryCourseModel::preRecodeDelete($library_id);
+          ActivityLog::create_activity_log('delete', 'Library Course', '-100');
         }
 
 
@@ -382,6 +386,7 @@ class LibraryController extends Controller
               $data = LibraryModel::findOrFail($request->id);
               $data->is_active = $request->status;
               $data->save();
+              ActivityLog::create_activity_log('change status', 'Library', $request->id);
               DB::commit();
               $status_change = ['module'=>__('adminstaticword.Library'),'title'=>$data->name];
               return response()->json(['success' => ($data->is_active == 'y') ? trans('flash.StatusActive', $status_change) : trans('flash.StatusInactive', $status_change)]);
@@ -406,6 +411,7 @@ class LibraryController extends Controller
 
         if($is_delete)
         {
+          ActivityLog::create_activity_log('delete', 'Library', $library_id);
           DB::commit();
 
           if($request->ajax())
@@ -640,6 +646,8 @@ class LibraryController extends Controller
           
           ];
           $is_delete = LibraryIntegrateQuestionModel::where($deleteData)->delete();  
+          ActivityLog::create_activity_log('delete', 'Library Integrated Question', $value);
+
         }
 
              
@@ -665,6 +673,8 @@ class LibraryController extends Controller
           if(!empty($saveData))
           {
             $insertId = LibraryIntegrateQuestionModel::insert($saveData); 
+            ActivityLog::create_activity_log('create', 'Library Integrated Question', '-100');
+
           }
         }
 
@@ -959,6 +969,7 @@ class LibraryController extends Controller
 
         if($insertId)
         {
+          ActivityLog::create_activity_log('create', 'Library Integrated Question', '-100');
           DB::commit();
 
           if($request->ajax())
@@ -1036,6 +1047,7 @@ class LibraryController extends Controller
 
         if($is_delete)
         {
+          ActivityLog::create_activity_log('delete', 'Library Integrated Question', '-100');
           DB::commit();
 
           if($request->ajax())
@@ -1084,6 +1096,7 @@ class LibraryController extends Controller
 
         if($is_delete)
         {
+          ActivityLog::create_activity_log('delete', 'Library Integrated Question', $library_integrate_question_id);
           DB::commit();
 
           if($request->ajax())

@@ -14,6 +14,7 @@ use DataTables;
 
 use App\Models\ActivityLog;
 use App\User;
+use Carbon\Carbon;
 use Illuminate\Support\Facades\Http;
 
 class IpLogController extends Controller
@@ -23,8 +24,26 @@ class IpLogController extends Controller
       if ($request->ajax()) {
           try {
               $iplog = ActivityLog::join('users', 'activity_log.created_by', '=', 'users.id')
-                  ->select('activity_log.*', 'users.full_name')
-                  ->get();
+                ->where('users.client_id', Auth::User()->client_id);
+                    if($request->category)
+                    {
+                    $iplog =$iplog->where('activity_log.category',$request->category);
+                    }
+                    if($request->user_id)
+                    {
+                    $iplog =$iplog->where('activity_log.created_by',$request->user_id);
+                    }
+                    if ($request->created_at) {
+                        $Cdate = Carbon::parse($request->created_at)->toDateString();
+                        $iplog = $iplog->whereRaw('DATE(activity_log.created_at) = ?', [$Cdate]);
+                    }
+                    if ($request->updated_at) {
+                        $Udate = Carbon::parse($request->updated_at)->toDateString();
+                        $iplog = $iplog->whereRaw('DATE(activity_log.updated_at) = ?', [$Udate]);
+                    }
+
+                    $iplog = $iplog->select('activity_log.*', 'users.full_name')->get();
+
 
               return DataTables::of($iplog)
                   ->addIndexColumn()
@@ -42,7 +61,17 @@ class IpLogController extends Controller
               return response()->json(['error' => $e->getMessage()], 500);
           }
       } else {
-          return view(theme_admin . '.ip_logs.index');
+        $this->data['categories'] = ActivityLog::join('users', 'activity_log.created_by', '=', 'users.id')
+                    ->where('users.client_id', Auth::user()->client_id)
+                    ->select('activity_log.category')
+                    ->groupBy('activity_log.category')
+                    ->get();
+        $this->data['users'] = ActivityLog::join('users', 'activity_log.created_by', '=', 'users.id')
+                    ->where('users.client_id', Auth::user()->client_id)
+                    ->select('users.id', 'users.full_name')
+                    ->groupBy('users.id')
+                    ->get(); 
+          return view(theme_admin . '.ip_logs.index', $this->data);
       }
   }
 

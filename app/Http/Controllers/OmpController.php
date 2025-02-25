@@ -24,6 +24,7 @@ Use App\OMPModel;
 use App\AnnouncementModel;
 use App\Course;
 use App\Terms;
+use App\Models\ActivityLog;
 
 use App\Helpers\ImageHelper;
 class OmpController extends Controller
@@ -142,6 +143,8 @@ class OmpController extends Controller
 
           $data = OMPDetailsModel::create($saveData);
           $data->save();
+          $insertId = $data->omp_details_id;
+          ActivityLog::create_activity_log('create', 'OMP Details', $insertId);                                            
           DB::commit();
 
           Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.OMP')]));
@@ -192,6 +195,7 @@ class OmpController extends Controller
 
           if($data)
           {
+            ActivityLog::create_activity_log('update', 'OMP Details', $id);                                            
             DB::commit();
 
             Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.OMP')]));
@@ -261,6 +265,8 @@ class OmpController extends Controller
           }
 					$old_data = $data;
 					$data->delete();
+          ActivityLog::create_activity_log('delete', 'OMP Details', $id);                                            
+
 					DB::commit();
 					return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>__('adminstaticword.OMP')]), 'success_details'=> trans('flash.DeletedSuccessfully', ['title'=>$ompTitle])]);
 			}   
@@ -291,6 +297,8 @@ class OmpController extends Controller
               $data = OMPDetailsModel::findOrFail($request->id);
               $data->is_active = $request->status;
               $data->save();
+              ActivityLog::create_activity_log('change status', 'OMP Details', $request->id);                                            
+
               DB::commit();
 							$status_change = ['module'=>__('adminstaticword.OMP')];
               return response()->json(['success' => ($data->is_active == 'y') ? trans('flash.StatusActive', $status_change) : trans('flash.StatusInactive', $status_change)]);
