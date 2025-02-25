@@ -97,7 +97,9 @@
 				</div>
         <div class="d-flex justify-content-between col-md-12">
           <p>CERTIFICATE TEMPLATE</p>
-          <a class="text-primary cursor-pointer" data-bs-toggle="offcanvas" data-bs-target="#offcanvasBackdrop"><u>What is a certificate template ?</u></a>
+          <a href="javascript:void(0);" class="side_modal_open" aria-controls="offcanvasEnd1" data-action="{{ route('grading-certificate.certificates.certificate_demo') }}">
+            <u>What is a certificate template ?</u>
+          </a>
         </div>
         <div class="col-12">
           <div class="dropzone needsclick" id="dropzone-multi">
@@ -113,34 +115,10 @@
 	  </div>
   </div>
   <div class="col-12">
-    <button class="btn btn-primary mt-3 waves-effect waves-light float-end" type="submit">
-      Proceed
-    </button>
+    <button class="btn btn-primary mt-3 waves-effect waves-light float-end" type="submit">Proceed</button>
     <a href="{{route('grading-certificate.certificates.template')}}" class="btn btn-label-danger waves-effect cancel-subscription me-2 mt-3 waves-effect float-end">Cancel</a>
   </div>
 </form>
-
-<div class="offcanvas offcanvas-end w-50" tabindex="-1" id="offcanvasBackdrop" aria-labelledby="offcanvasBackdropLabel" aria-modal="true" role="dialog">
-  <div class="offcanvas-header">
-    <h4 class="mb-2">What is a certificate template ?
-      <p class="fs-6 text-muted">Description</p>
-    </h4> 
-    <button type="button" class="btn-close text-reset mt-xl-n5" data-bs-dismiss="offcanvas" aria-label="Close"></button>
-  </div>
-  <div class="offcanvas-body mt-xxl-n5">
-    <p class="fw-semibold mb-0">It’s a static background image on which student’s certificate details will be mentioned.</p>
-    <a class="nav-link dropdown-toggle hide-arrow mt-2 text-center position-relative certificate-preview-container">
-      <div class="blank-certificate">
-        <img src="{{ asset('images/certificates/1.png') }}" alt="certificate" class="img-fluid w-100" data-bs-toggle="offcanvas" data-bs-target="#offcanvasBackdrop">
-      </div>
-      
-      <div class="preview-certificate position-absolute top-0 start-0 w-100 h-100">
-        <img src="{{ asset('images/certificates/hover_certificate.png') }}" alt="certificate" class="img-fluid w-100" data-bs-toggle="offcanvas" data-bs-target="#offcanvasBackdrop">
-      </div>
-    </a>
-    <p class="mt-3 text-danger mx-2">*Your certificates will not be generated as the above shown template. This is just for explaination.</p>
-  </div>
-</div>
 @endsection
 @section('scriptsLib')
   <script src='{{asset(theme."assets/vendor/libs/select2/select2.min.js")}}'></script>

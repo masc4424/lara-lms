@@ -135,6 +135,13 @@ class CertificatesController extends Controller
     
   }
 
+  public function certificate_demo(Request $request) 
+  {
+    $returnHTML = view(theme_admin.'.certificates.certificate_demo_modal')->render();
+    return response()->json(['success' => true, 'html' => $returnHTML]);
+    
+  }
+
   public function getCourseTemplate(Request $request)
   {
     $courseId = $request->input('course_id');

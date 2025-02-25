@@ -1491,5 +1491,5 @@ return [
     'custommarks' => 'Custom Marks',
     'Results' => 'Results',
     'Transcripts' => 'Transcripts',
-    'SemesterGradeCard' => 'Semester Grade Card'
+    'SemesterGradeCard' => 'Semester Grade Card',
 ];
