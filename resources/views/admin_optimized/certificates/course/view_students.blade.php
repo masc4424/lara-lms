@@ -59,7 +59,7 @@
         </div>
       </div>
     </div>
-    <div class="card">
+    <div class="card mt-3">
       <div class="card-datatable table-responsive" data-ajax-url="{{route('grading-certificate.certificates.course_certificate.view_students', ['course_id' => $course_id])}}" data-page="{{__('adminstaticword.program')}}">
         <table class="datatables-ajax table">
           <thead>

@@ -163,8 +163,8 @@
           </div>
           <h6 class="card-title mb-1">{{ $program->name }}</h6>
           <span><i class="ti ti-file-certificate text-primary"></i> {{ $program->numberofstudents }}</span> 
-          <!-- &bull; -->
-          <!-- <a href="javascript:void(0);" class="side_modal_open" aria-controls="offcanvasEnd1" data-action="{{ route('grading-certificate.certificates.scheme-details-info') }}">10 Point<i class="ti ti-chevron-right text-primary"></i></a> -->
+          &bull;
+          <a href="javascript:void(0);" class="side_modal_open" aria-controls="offcanvasEnd1" data-action="{{ route('grading-certificate.certificates.scheme-details-info') }}">10 Point<i class="ti ti-chevron-right text-primary"></i></a>
           @if($program->is_publish === 'y')
             <a href="{{ route('grading-certificate.certificates.program_certificate.view_students', ['university_program_id' => $program->id]) }}" 
               class="btn btn-primary btn-sm w-100 mt-1">
@@ -220,8 +220,8 @@
           </div>
           <h6 class="card-title mb-1">{{ $course->title }}</h6>
           <span><i class="ti ti-file-certificate text-primary"></i> {{ $course->numberofstudents }}</span> 
-          <!-- &bull; -->
-          <!-- <a href="javascript:void(0);" class="side_modal_open" aria-controls="offcanvasEnd1" data-action="{{ route('grading-certificate.certificates.scheme-details-info') }}">10 Point<i class="ti ti-chevron-right text-primary"></i></a> -->
+          &bull;
+          <a href="javascript:void(0);" class="side_modal_open" aria-controls="offcanvasEnd1" data-action="{{ route('grading-certificate.certificates.scheme-details-info') }}">10 Point<i class="ti ti-chevron-right text-primary"></i></a>
           @if($course->is_publish === 'y')
               <a href="{{ route('grading-certificate.certificates.course_certificate.view_students', ['course_id' => $course->id]) }}" 
                 class="btn btn-primary btn-sm w-100 mt-1">

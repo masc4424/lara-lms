@@ -34,7 +34,7 @@
     </div>
   </div>
 </div>
-<div class="d-flex gap-2 mx-4 my-xxl-n2">
+<div class="d-flex gap-2 mx-4">
   <p class="fs-tiny">Jan 2024 - July 2025 (Odd Term) &bull; B.Tech in Civil Engineering 2025-2029</p>
 </div>
 <div class="row g-2 mb-2">

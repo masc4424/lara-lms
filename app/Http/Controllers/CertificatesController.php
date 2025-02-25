@@ -387,7 +387,7 @@ class CertificatesController extends Controller
                 return '<div class="d-flex align-items-center gap-2">
                           <div class="avatar me-2">'.$image_path.'</div>
                           <div class="d-flex flex-column">
-                            <a href="'.route('student.course_details', $row->user_id).'" class="fw-semibold text-decoration-none">'.$row->full_name.'</a>
+                            <a href="'.route('student.program_details', $row->user_id).'" class="fw-semibold text-decoration-none">'.$row->full_name.'</a>
                             <small class="text-muted">'.$row->identification_number.'</small>
                           </div>
                         </div>';
@@ -402,13 +402,16 @@ class CertificatesController extends Controller
               return '31.3%';
             })
             ->addColumn('action', function($row) {
-                $previewUrl = route('grading-certificate.certificates.program_certificate_preview', [
-                  'ind_student_certification_id' => $row->ind_student_certification_id 
-                ]);
-    
-                return '<div class="d-flex justify-content-center">
-                        <a href="'.$previewUrl.'" class="btn btn-primary btn-sm me-2">View</a>
-    
+                return '<div class="d-flex justify-content-center align-items-center gap-2">
+                          <a href="' . route('grading-certificate.certificates.program_certificate_preview', ['ind_student_certification_id' => $row->ind_student_certification_id ]) . '" class="btn btn-primary btn-sm">View</a>
+                          <div class="d-inline-block">
+                            <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false">
+                              <i class="text-primary ti ti-dots-vertical"></i>
+                            </a>
+                            <div class="dropdown-menu dropdown-menu-end m-0">
+                              <a href="#" class="dropdown-item" data-id="" data-action="">Terminate</a>
+                            </div>
+                          </div>
                         </div>';
             })
             ->rawColumns(['full_name', 'action'])
@@ -667,8 +670,8 @@ class CertificatesController extends Controller
             'updated_by'=> Auth::user()->id,
           ]);
           DB::commit(); 
-          Session::flash('success',trans('flash.Updated',['module'=>'Template']));
-          Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$template->name]));
+          Session::flash('success',trans('flash.Added',['module'=>'Template']));
+          Session::flash('success_details',trans('flash.AddedSuccessfully',['title'=>$template->name]));
           return redirect()->route('grading-certificate.certificates.template');
         }
         catch(Exception $e){

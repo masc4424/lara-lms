@@ -94,7 +94,7 @@
         <i class="ti ti-info-circle fs-6"> </i>
         <p class="px-1" style="font-size: 12px;">You cannot generate certificates for students whose grades are not available or are marked as F & Ab (Failed & absent).</p>
       </div>
-      <div class="card mt-2">
+      <div class="card">
         <div class="card-datatable table-responsive" data-ajax-url="{{route('grading-certificate.certificates.course_certificate')}}" data-page="{{__('adminstaticword.student')}}">
           <table class="datatables-ajax table">
             <thead>
