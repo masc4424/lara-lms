@@ -128,6 +128,7 @@ class AuthController extends Controller
 
     public function callback(Request $request)
     {
+        dd($request->all());
         // Validate state
         $expectedState = session('oauthState');
         $request->session()->forget('oauthState');
@@ -182,11 +183,11 @@ class AuthController extends Controller
                 if($auth){
 
                     // Issue a Passport token
-                    $passportToken = $auth->createToken('SSO Token')->accessToken;
+                    //$passportToken = $auth->createToken('SSO Token')->accessToken;
 
-                    $subdomain = "http://localhost/arivoo/public";
+                    //$subdomain = "http://localhost/arivoo/public";
 
-                    return redirect()->away("$subdomain/authenticate?token=$passportToken");
+                    //return redirect()->away("$subdomain/authenticate?token=$passportToken");
                     //return redirect()->away("https://arivoo.{$subdomain}.com/authenticate?token=$passportToken");
 
                     // Update email flag //
@@ -195,7 +196,7 @@ class AuthController extends Controller
                     return redirect('/');
                 } else {
                     return redirect()->route('login')->with('error', 'Invalid auth state')
-                    ->with('errorDetail', 'These credentials do not match our records.');;
+                    ->with('errorDetail', 'These credentials do not match our records.');
                     
                 }
             }
@@ -216,21 +217,17 @@ class AuthController extends Controller
     public function authenticateUser(Request $request)
     {
         $token = $request->query('token');
-
         if (!$token) {
             return redirect()->route('login')->with('error', 'Invalid token');
         }
-
         // Validate the token
         $authUser = User::whereHas('tokens', function ($query) use ($token) {
             $query->where('id', $token);
         })->first();
-
         if ($authUser) {
             Auth::login($authUser);
             return redirect('/dashboard');
         }
-
         return redirect()->route('login')->with('error', 'Invalid authentication token');
     }
 
