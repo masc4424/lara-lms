@@ -36,7 +36,7 @@
       <h5 class="card-header">{{__('adminstaticword.Active')}} {{ __("adminstaticword.Courses") }}</h5>
       <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-2">
         @if(permissionCheck(['active_course_export','All Permission']))
-        <button type="button" class="btn btn-label-primary waves-effect form-export" data-title="Export {{__('adminstaticword.Active')}} {{__('adminstaticword.Course')}} as csv file" data-action="{{route('course.export_criteria')}}"><i class="ti ti-file-export me-1"></i> Export {{__('adminstaticword.Active')}} {{__('adminstaticword.Course')}}</button>
+        <button type="button" class="btn btn-label-primary waves-effect form-export" data-title="Export {{__('adminstaticword.Active')}} {{__('adminstaticword.Course')}} as xls file" data-action="{{route('course.export_criteria')}}"><i class="ti ti-file-export me-1"></i> Export {{__('adminstaticword.Active')}} {{__('adminstaticword.Course')}}</button>
         @endif
       </div>
     </div>

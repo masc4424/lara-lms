@@ -891,8 +891,10 @@ class CourseMasterController extends Controller
 
   public function export(Request $request)
   {
-    $file_name="course_report_".time().".csv";
-    return Excel::download(new CourseMasterReportExport($request), $file_name);
+    $file_name="course_report_".time().".xls";
+    ob_end_clean();
+    ob_start();
+    return Excel::download(new CourseMasterReportExport($request), $file_name, \Maatwebsite\Excel\Excel::XLS);
   }
 
 }
