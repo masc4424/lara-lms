@@ -37,7 +37,7 @@
         <i class="ti ti-arrow-left text-muted"></i>
       </a>
       {{ __('adminstaticword.View') }} {{ __('adminstaticword.SemesterGradeCard') }}
-      <div class="mx-4 text-black">
+      <div class="mx-4 text-black mt-xxl-n2">
         <small>{{$term->term_name}}</small> 
         <small>&bull;</small>
         <small>{{$university_program->name}}</small> 
@@ -114,7 +114,7 @@
               SGPA
             </div>
             <div class="gap-0 d-flex flex-column">
-              <span class="badge bg-label-primary">9.8</span>
+              <span class="badge bg-label-primary">{{ $gradecardprint['sgpa'] }}</span>
             </div>
           </div>
           <div class="d-flex align-items-center gap-2">

@@ -296,22 +296,22 @@ class MarksheetController extends Controller
 
 	public function student_marksheet_profile(Request $request, $program_student_id)
 	{
-		if ($request->ajax()) {
-			try {
+		$marksheets = MarksheetCourseStudent::from('adm_tran_marksheet_course_student as mcs')
+			->join('courses as c', 'c.id', '=', 'mcs.course_id')
+			->join('adm_tran_program_student as ps', 'ps.program_student_id', '=', 'mcs.program_student_id')
+			->where('ps.program_student_id', $program_student_id)
+			->select(
+					'c.title as course_name',
+					'c.is_elective_course as type',
+					'mcs.actual_get_score as marks',
+					'mcs.credit_score as credit',
+					'mcs.name as grade',
+					'mcs.grade_point'
+			)
+			->get();
 
-				$marksheets = MarksheetCourseStudent::from('adm_tran_marksheet_course_student as mcs')
-					->join('courses as c', 'c.id', '=', 'mcs.course_id')
-					->join('adm_tran_program_student as ps', 'ps.program_student_id', '=', 'mcs.program_student_id')
-					->where('ps.program_student_id', $program_student_id)
-					->select(
-							'c.title as course_name',
-							'c.is_elective_course as type',
-							'mcs.actual_get_score as marks',
-							'mcs.credit_score as credit',
-							'mcs.name as grade'
-					)
-					->get();
-									
+		if ($request->ajax()) {
+			try {									
 				return DataTables::of($marksheets)
 					->addIndexColumn()
 					->addColumn('course', function ($row) {
@@ -343,6 +343,19 @@ class MarksheetController extends Controller
 				$parentChildAccount = CommonModel::parentChildAccountStructure(Auth::user()->last_login_auth_struct);
 				$programStudent = ProgramStudentModel::where('program_student_id', $program_student_id)->first();
 
+				$total_credits = $marksheets->sum('credit');
+				$sgp = $marksheets->sum(function ($mark) {
+					return $mark->credit * $mark->grade_point;
+				});
+				$sgpa = ($total_credits > 0) ? ($sgp / $total_credits) : 0;
+		
+				$this->data['gradecardprint'] = [
+					'total_credits' => $total_credits,
+					'sgp' => number_format($sgp, 2),
+					'sgpa' => number_format($sgpa, 2),
+					'cgpa' => 'N/A'
+				];
+				
 				$this->data['program_student_id'] = $program_student_id;
 				$this->data['student'] = User::where('id', $programStudent->user_id)
 					->select(

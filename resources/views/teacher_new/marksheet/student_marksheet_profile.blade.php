@@ -114,7 +114,7 @@
               SGPA
             </div>
             <div class="gap-0 d-flex flex-column">
-              <span class="badge bg-label-primary">9.8</span>
+              <span class="badge bg-label-primary">{{ $gradecardprint['sgpa'] }}</span>
             </div>
           </div>
           <div class="d-flex align-items-center gap-2">
