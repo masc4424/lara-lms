@@ -255,13 +255,16 @@ class CertificatesController extends Controller
             return $row->name ? $row->name : 'N/A';
         })
         ->addColumn('action', function($row) {
-            $previewUrl = route('grading-certificate.certificates.course_certificate_preview', [
-              'ind_student_certification_id' => $row->ind_student_certification_id 
-            ]);
-
-            return '<div class="d-flex justify-content-center">
-                    <a href="'.$previewUrl.'" class="btn btn-primary btn-sm me-2">View</a>
-
+            return '<div class="d-flex justify-content-center align-items-center gap-2">
+                      <a href="'.route('grading-certificate.certificates.course_certificate_preview', ['ind_student_certification_id' => $row->ind_student_certification_id ]).'" class="btn btn-primary btn-sm me-2">View</a>
+                      <div class="d-inline-block">
+                        <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false">
+                          <i class="text-primary ti ti-dots-vertical"></i>
+                        </a>
+                        <div class="dropdown-menu dropdown-menu-end m-0">
+                          <a href="#" class="dropdown-item" data-id="" data-action="">Terminate</a>
+                        </div>
+                      </div>
                     </div>';
         })
         ->rawColumns(['full_name', 'action'])
