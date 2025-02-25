@@ -36,7 +36,7 @@
             <option value="3">Semester III</option>
           </select>
         </div>
-        <a href="#" class="btn btn-primary waves-effect waves-light"> 
+        <a href="{{route('student.student_marksheet_print.marksheet_print', $program_student_id)}}" class="btn btn-primary waves-effect waves-light"> 
           <i class="ti ti-printer me-1"></i> {{__('adminstaticword.Print')}} 
         </a>
       </div>
@@ -109,7 +109,7 @@
                 SGPA
               </div>
               <div class="gap-0 d-flex flex-column">
-                <span class="badge bg-label-primary">9.8</span>
+                <span class="badge bg-label-primary">{{ $gradecardprint['sgpa'] }}</span>
               </div>
             </div>
             <div class="d-flex align-items-center gap-2">
@@ -117,7 +117,7 @@
                 CGPA
               </div>
               <div class="gap-0 d-flex flex-column">
-                <span class="badge bg-label-primary">9.8</span>
+                <span class="badge bg-label-primary">{{ $gradecardprint['cgpa'] }}</span>
               </div>
             </div>
             <div class="d-flex align-items-center gap-2">
@@ -125,7 +125,7 @@
                 Score
               </div>
               <div class="gap-0 d-flex flex-column">
-                <span class="badge bg-label-primary">97%</span>
+                <span class="badge bg-label-primary">N/A</span>
               </div>
             </div>
           </div>

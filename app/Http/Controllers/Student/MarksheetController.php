@@ -21,11 +21,6 @@ use App\Models\MarksheetStudent;
 
 class MarksheetController extends Controller
 {
-	// public function index(Request $request)
-	// {
-	// 	return view(view_student.'.marksheet.index');
-	// }
-
 	public function index(Request $request)
 	{
     $userId = auth()->id();
@@ -55,31 +50,29 @@ class MarksheetController extends Controller
     return view(view_student . '.marksheet.index', ['groupedMarksheets' => $groupedMarksheets]);
 	}
 
-
-
-
-
 	public function view(Request $request, $program_student_id)
 	{
+		$programStudent = ProgramStudentModel::where('program_student_id', $program_student_id)->first();
+						
+		$marksheets = MarksheetCourseStudent::from('adm_tran_marksheet_course_student as mcs')
+			->join('courses as c', 'c.id', '=', 'mcs.course_id')
+			->where('mcs.program_student_id', $program_student_id)
+			->select([
+					'c.title as course_name',
+					'c.is_elective_course as type',
+					'mcs.actual_get_score as marks',
+					'mcs.credit_score as credit',
+					'mcs.name as grade',
+					'mcs.grade_point'
+			])
+			->get();
+
+		$this->data['marksheets'] = $marksheets;
+
 		if($request->ajax())
 			{
 				try
-					{
-						$programStudent = ProgramStudentModel::where('program_student_id', $program_student_id)->first();
-						
-						$marksheets = MarksheetCourseStudent::where('program_student_id', $program_student_id)
-							->join('courses', 'courses.id', '=', 'adm_tran_marksheet_course_student.course_id')
-							->select(
-									'courses.title as course_name',
-									'courses.is_elective_course as type',
-									'adm_tran_marksheet_course_student.actual_get_score as marks',
-									'adm_tran_marksheet_course_student.credit_score as credit',
-									'adm_tran_marksheet_course_student.name as grade'
-							)
-							->get();
-
-							$this->data['marksheets'] = $marksheets;
-						
+					{	
 						return DataTables::of($marksheets)
 								->addIndexColumn()
 								->addColumn('course', function ($row) {
@@ -112,47 +105,79 @@ class MarksheetController extends Controller
 		else
 		{
 			$parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
-				$this->data['title'] = __('adminstaticword.ApplicationCourseForStudent');
-				$this->data['marksheets'] = MarksheetCourseStudent::where('program_student_id', $program_student_id)
-							->join('courses', 'courses.id', '=', 'adm_tran_marksheet_course_student.course_id')
-							->select(
-									'courses.title as course_name',
-									'courses.is_elective_course as type',
-									'adm_tran_marksheet_course_student.actual_get_score as marks',
-									'adm_tran_marksheet_course_student.credit_score as credit',
-									'adm_tran_marksheet_course_student.name as grade'
-							)
-							->get();
-				$this->data['terms'] = Terms::getClientTerms();
-				$program_id = ProgramModel::getClientProgram();
-				$programStudent = ProgramStudentModel::where('program_student_id', $program_student_id)->first();
-				$this->data['programStudentId'] = $programStudent->program_student_id;
-				$this->data['student'] = User::where('id', $programStudent->user_id)
-        ->select(
-            'full_name', 
-						'identification_number',
-            'user_img', 
-            DB::raw("CONCAT(fname, ' ', IFNULL(mname, ''), ' ', lname) AS student_name"), 
-            DB::raw("CONCAT(SUBSTRING(fname, 1, 1), SUBSTRING(lname, 1, 1)) AS student_short_name")
-        )->first();
+			$programStudent = ProgramStudentModel::where('program_student_id', $program_student_id)->first();
+			
+			$this->data['program_student_id'] = $program_student_id;
+			$this->data['student'] = User::where('id', $programStudent->user_id)
+			->select(
+					'full_name', 
+					'identification_number',
+					'user_img', 
+					DB::raw("CONCAT(fname, ' ', IFNULL(mname, ''), ' ', lname) AS student_name"), 
+					DB::raw("CONCAT(SUBSTRING(fname, 1, 1), SUBSTRING(lname, 1, 1)) AS student_short_name")
+			)->first();
 
+			$total_credits = $marksheets->sum('credit');
+			$sgp = $marksheets->sum(function ($mark) {
+				return $mark->credit * $mark->grade_point;
+			});
+			$sgpa = ($total_credits > 0) ? ($sgp / $total_credits) : 0;
+	
+			$this->data['gradecardprint'] = [
+				'total_credits' => $total_credits,
+				'sgp' => number_format($sgp, 2),
+				'sgpa' => number_format($sgpa, 2),
+				'cgpa' => 'N/A'
+			];
 
-
-				$this->data['term'] = Terms::where('term_id', $programStudent->term_id)
-							->select('term_name')
-							->first();
-				$this->data['university_program'] = UniversityProgramModel::where('university_program_id', $programStudent->university_program_id)
-							->select('name')
-							->first();
-				$this->data['program'] = ProgramModel::where('program_id', $programStudent->program_id)
-							->select('name')
-							->first();
-				
-				$this->data['program_id'] = $program_id;
-				$this->data['university_programs'] = UniversityProgramModel::getClientProgram($parentChildAccount);
+			$this->data['term'] = Terms::where('term_id', $programStudent->term_id)->select('term_name')->first();
+			$this->data['university_program'] = UniversityProgramModel::where('university_program_id', $programStudent->university_program_id)->select('name')->first();
+			$this->data['program'] = ProgramModel::where('program_id', $programStudent->program_id)->select('name')->first();
 
 			return view(view_student.'.marksheet.view_marksheet', $this->data);
 		}
+	}
+
+	public function marksheet_print(Request $request, $program_student_id)
+	{
+		$student = ProgramStudentModel::where('program_student_id', $program_student_id)->first();
+
+		$this->data['marksheets'] = MarksheetCourseStudent::from('adm_tran_marksheet_course_student as mcs')
+			->join('courses as c', 'c.id', '=', 'mcs.course_id')
+			->join('adm_tran_program_student as ps', 'ps.program_student_id', '=', 'mcs.program_student_id')
+			->join('users as u', 'u.id', '=', 'ps.user_id')
+			->join('adm_trn_term as t', 't.term_id', '=', 'ps.term_id')
+			->where('mcs.program_student_id', $program_student_id)
+			->select(
+					't.term_name as name',
+					'u.identification_number as roll_no',
+					'u.full_name as user_name',
+					'c.course_code as course_code',
+					'c.title as course_name',
+					'mcs.credit_score as credit',
+					'mcs.grade_point as grade_point',
+					'mcs.name as grade'
+				)
+			->get();
+
+			// Calculate Total Credits, SGP, and SGPA
+			$total_credits = $this->data['marksheets']->sum('credit');
+			$sgp = $this->data['marksheets']->sum(function ($mark) {
+					return $mark->credit * $mark->grade_point;
+			});
+			$sgpa = ($total_credits > 0) ? ($sgp / $total_credits) : 0;
+	
+			$this->data['gradecardprint'] = [
+        'total_credits' => $total_credits,
+        'sgp' => number_format($sgp, 2),
+        'sgpa' => number_format($sgpa, 2),
+        'cgpa' => 'N/A'
+    	];
+
+			$this->data['semester'] = ProgramModel::where('program_id', $student->program_id)->first();
+			$this->data['program'] = UniversityProgramModel::where('university_program_id', $student->university_program_id)->first();
+
+			return view(theme_admin . '.marksheet.marksheet_print', $this->data);
 	}
 
 	public function grade_details(Request $request)
