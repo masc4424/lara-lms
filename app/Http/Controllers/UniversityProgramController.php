@@ -1254,8 +1254,10 @@ WHERE po.is_active = 'y' AND ((po.is_pso = 'n' AND  pop.po_program_id IS null) O
 
   public function export(Request $request)
   {
-    $file_name="program_report_".time().".csv";
-    return Excel::download(new ProgramReportExport($request), $file_name);
+    $file_name="program_report_".time().".xls";
+    ob_end_clean();
+    ob_start();
+    return Excel::download(new ProgramReportExport($request), $file_name, \Maatwebsite\Excel\Excel::XLS);
   }
 
 
