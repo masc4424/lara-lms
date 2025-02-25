@@ -43,28 +43,28 @@ class DiscussionController extends Controller
     {
         $userId = Auth::id();
         $clientId = Auth::user()->client_id;
+ 
+        $filter = $request->input('filter', 'All');
 
-  
-        $filter = $request->input('filter', 'All'); // Default is 'All'
-
-
+    
         $query = ForumPost::select('adm_forum_post.*', 'users.full_name as created_by_name')
             ->join('users', 'users.id', '=', 'adm_forum_post.created_by')
             ->where('adm_forum_post.client_id', $clientId)
             ->orderBy('adm_forum_post.created_at', 'desc');
 
+    
         if ($filter === 'By You') {
             $query->where('adm_forum_post.created_by', $userId);
         }
 
-  
         $discussions = $query->get()->map(function ($discussion) use ($userId) {
-           
+          
             $userLike = ForumPostCommentLikeDetails::where('forum_post_id', $discussion->forum_post_id)
                 ->where('created_by', $userId)
                 ->where('is_like', 'y')
                 ->first();
 
+        
             $totalLikes = ForumPostCommentLikeDetails::where('forum_post_id', $discussion->forum_post_id)
                 ->where('is_like', 'y')
                 ->count();
@@ -109,11 +109,12 @@ class DiscussionController extends Controller
             $discussion->likerName = $likerName;
             $discussion->totalLikes = $totalLikes;
             $discussion->hasLiked = !is_null($userLike);
+            $discussion->user_has_liked = !is_null($userLike);
 
             return $discussion;
         });
 
-        return view(view_teacher . '.discussion_forum.index', [
+        return view(theme_admin . '.discussion_forum.index', [
             'discussions' => $discussions,
             'selectedFilter' => $filter,
         ]);
@@ -121,6 +122,8 @@ class DiscussionController extends Controller
 
     public function commentpage(Request $request, $id)
     {
+        $userId = Auth::id(); // Get current user ID
+        
         $discussion = ForumPost::select('adm_forum_post.*', 'users.full_name as created_by_name')
             ->join('users', 'users.id', '=', 'adm_forum_post.created_by')
             ->where('adm_forum_post.forum_post_id', $id)
@@ -134,41 +137,62 @@ class DiscussionController extends Controller
             ->join('users', 'users.id', '=', 'adm_forum_post.created_by')
             ->where('adm_forum_post.client_id','=',Auth::user()->client_id)
             ->get();
-       
+        
+        // Check if user has liked this post
+        $userLike = ForumPostCommentLikeDetails::where('forum_post_id', $discussion->forum_post_id)
+            ->where('created_by', $userId)
+            ->where('is_like', 'y')
+            ->first();
+    
         $totalLikes = ForumPostCommentLikeDetails::where('forum_post_id', $discussion->forum_post_id)
-        ->where('is_like', 'y')
-        ->count();
+            ->where('is_like', 'y')
+            ->count();
 
         $likedUsersText = '';
         $likerImage = null;
         $likerName = '';
 
         if ($totalLikes > 0) {
-        $latestLiker = ForumPostCommentLikeDetails::where('forum_post_id', $discussion->forum_post_id)
-            ->where('is_like', 'y')
-            ->join('users', 'adm_forum_post_comment_like_details.created_by', '=', 'users.id')
-            ->select('users.*')
-            ->orderBy('adm_forum_post_comment_like_details.created_at', 'desc')
-            ->first();
+            if ($userLike) {
+                // Current user has liked the post
+                $currentUser = Auth::user();
+                $otherLikesCount = $totalLikes - 1;
+                $likedUsersText = $currentUser->full_name;
+                $likerImage = $currentUser->user_img ?? null;
+                $likerName = $currentUser->full_name;
+                
+                if ($otherLikesCount > 0) {
+                    $likedUsersText .= " & {$otherLikesCount} others";
+                }
+            } else {
+                // Current user has not liked the post
+                $latestLiker = ForumPostCommentLikeDetails::where('forum_post_id', $discussion->forum_post_id)
+                    ->where('is_like', 'y')
+                    ->join('users', 'adm_forum_post_comment_like_details.created_by', '=', 'users.id')
+                    ->select('users.*')
+                    ->orderBy('adm_forum_post_comment_like_details.created_at', 'desc')
+                    ->first();
 
-        $otherLikesCount = $totalLikes - 1;
-        $likedUsersText = $latestLiker->full_name ?? 'Unknown';
-        $likerImage = $latestLiker->user_img ?? null;
-        $likerName = $latestLiker->full_name ?? 'Unknown';
+                $otherLikesCount = $totalLikes - 1;
+                $likedUsersText = $latestLiker->full_name ?? 'Unknown';
+                $likerImage = $latestLiker->user_img ?? null;
+                $likerName = $latestLiker->full_name ?? 'Unknown';
 
-        if ($otherLikesCount > 0) {
-            $likedUsersText .= " & {$otherLikesCount} others";
-        }
+                if ($otherLikesCount > 0) {
+                    $likedUsersText .= " & {$otherLikesCount} others";
+                }
+            }
         } else {
-        $likedUsersText = 'Be the first to like this post';
+            $likedUsersText = 'Be the first to like this post';
         }
 
         $discussion->likedUsersText = $likedUsersText;
         $discussion->likerImage = $likerImage;
         $discussion->likerName = $likerName;
         $discussion->totalLikes = $totalLikes;
+        $discussion->hasLiked = !is_null($userLike);
+        $discussion->user_has_liked = !is_null($userLike);
 
-       
         $comments = ForumPostComment::getHierarchyOfForumComments(Auth::user()->client_id, $id);
 
         $comments = collect($comments)->map(function ($comment) use ($id) {
@@ -183,9 +207,9 @@ class DiscussionController extends Controller
         });
 
         $this->data['discussion'] = $discussion;
-        $this->data['comments'] = $comments; 
+        $this->data['comments'] = $comments; // Pass comments to view
 
-        return view(view_teacher . '.discussion_forum.comment_reply', $this->data);
+        return view(theme_admin . '.discussion_forum.comment_reply', $this->data);
     }
 
     public function create(Request $request)
@@ -523,7 +547,7 @@ class DiscussionController extends Controller
             return response()->json(['error' => 'Something went wrong.'], 500);
         }
     }
-     public function likePost(Request $request)
+    public function likePost(Request $request)
     {
         $request->validate([
             'forum_post_id' => 'required|integer',
@@ -543,6 +567,7 @@ class DiscussionController extends Controller
 
             if ($existingLike) {
                 $existingLike->delete();
+                $userHasLiked = false;
             } else {
                 ForumPostCommentLikeDetails::create([
                     'forum_post_id' => $forumPostId,
@@ -554,6 +579,7 @@ class DiscussionController extends Controller
                 ]);
 
                 ActivityLog::create_activity_log('like', 'post');
+                $userHasLiked = true;
             }
 
             $totalLikes = ForumPostCommentLikeDetails::where('forum_post_id', $forumPostId)
@@ -564,16 +590,16 @@ class DiscussionController extends Controller
 
             DB::commit();
 
-            // Prepare response data
             $responseData = [
                 'success' => true,
                 'total_likes' => $totalLikes,
                 'liked' => !$existingLike,
-                'redirect_url' => route('teacher.discussion_forum.index')
+                'user_has_liked' => $userHasLiked,
+                'redirect_url' => route('discussion_forum.index')
             ];
 
             if (!$existingLike) {
-                // User just liked the post
+            
                 $otherLikesCount = $totalLikes - 1;
                 $responseData['liked_users_text'] = $currentUser->full_name;
                 $responseData['liker_image'] = $currentUser->user_img;
@@ -582,7 +608,7 @@ class DiscussionController extends Controller
                     $responseData['liked_users_text'] .= " & {$otherLikesCount} others";
                 }
             } else {
-                // User just unliked
+                
                 if ($totalLikes > 0) {
                     $latestLiker = ForumPostCommentLikeDetails::where('forum_post_id', $forumPostId)
                         ->where('is_like', 'y')

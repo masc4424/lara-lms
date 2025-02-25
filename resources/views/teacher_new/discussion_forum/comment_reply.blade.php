@@ -137,9 +137,16 @@
         <a href="javascript:void(0);" class="text-secondary me-3 like-btn" data-forum-id="{{ $discussion->forum_post_id }}">
             Follow
         </a>
-        <a href="javascript:void(0);" class="text-secondary me-3 " data-forum-id="{{ $discussion->forum_post_id }}">
-            <i class="fa fa-thumbs-up"></i>
-        </a>
+        @if($discussion->user_has_liked)
+            <a href="javascript:void(0);" class="badge bg-label-warning me-3 p-2 rounded-pill" data-forum-id="{{ $discussion->forum_post_id }}">
+                <i class="fa fa-thumbs-up"></i>
+                    <span>Liked</span>
+            </a>
+        @else
+            <a href="javascript:void(0);" class="text-secondary me-3" data-forum-id="{{ $discussion->forum_post_id }}">
+                <i class="fa fa-thumbs-up"></i>
+            </a>
+        @endif
         <span>{{ $discussion->total_command }} <small>Comments</small></span>
     </div>
     <div class="mt-4">
