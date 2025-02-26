@@ -34,21 +34,9 @@ class OnlineExaminationController extends Controller
 {
   protected $route_exam;
 
-  public function __construct()
-  {
-    $this->middleware(function ($request, $next) {
-      if(Auth::user()->user_type == 's')
-        $this->route_exam = 'myexams.show';
-      else if(Auth::user()->user_type == 't')
-        $this->route_exam = 'teacher.examination.index';
-      else
-        $this->route_exam = 'exam_setup';
-      return $next($request);
-    });
-  }
-
   public function pre_processing_exam(Request $request,$slug,$id)
   {
+    $this->route_exam = url()->previous();
     $current_datetime = date('Y-m-d H:i:s');
     $student_id = Auth::user()->id;
     $client_id = Auth::user()->client_id;
@@ -67,9 +55,9 @@ class OnlineExaminationController extends Controller
       } 
     }
     if(!isset($current_exam)) {
-      return redirect()->route($this->route_exam)->withErrors(trans('flash.NoPermission'));
+      return redirect()->to($this->route_exam)->withErrors(trans('flash.NoPermission'));
     } else if(Auth::user()->user_type == 's' && $current_exam->require_attendance_in_centre=='y' && $current_exam->attendence_status_in_centre != 'p') {
-      return redirect()->route($this->route_exam)->withErrors(trans('flash.AttendanceRequired'));
+      return redirect()->to($this->route_exam)->withErrors(trans('flash.AttendanceRequired'));
     } 
     $total_questions = ExaminationQuestionModel::where('examination_id', '=', $current_exam->examination_id)->count();
     $duration_in_minutes = (int)($current_exam->duration_pending/60);    
@@ -89,7 +77,7 @@ class OnlineExaminationController extends Controller
       'duration' => $duration_in_minutes.':'.$duration_in_seconds, 
       'is_paused' => $current_exam->is_paused, 
       'time_elapsed' => $current_exam->time_elapsed,
-      'route_exam'   => route($this->route_exam),
+      'route_exam'   => $this->route_exam,
       'require_attendance_in_centre' => $current_exam->require_attendance_in_centre,
       'is_proctoring_exam' => $current_exam->is_proctoring_exam,
       'has_manual_submit' => $current_exam->has_manual_submit
@@ -100,9 +88,10 @@ class OnlineExaminationController extends Controller
   public function instruction(Request $request)
   {
     $exam_session = Session::get('exam_session');
+    $this->route_exam = $exam_session['route_exam'];
     if(empty($exam_session)) 
     {
-      return redirect()->route($this->route_exam);
+      return redirect()->to($this->route_exam);
     }
     $exam_info = ExaminationModel::find($exam_session['examination_id']);
     $general_instruction = $exam_info->instruction;
@@ -124,9 +113,10 @@ class OnlineExaminationController extends Controller
   public function processing_exam(Request $request)
   {
     $exam_session = Session::get('exam_session');
+    $this->route_exam = $exam_session['route_exam'];
     if(empty($exam_session)) 
     {
-      return redirect()->route($this->route_exam);
+      return redirect()->to($this->route_exam);
     }
     $student_id = Auth::user()->id;
     $examination_id = $exam_session['examination_id'];
@@ -146,12 +136,14 @@ class OnlineExaminationController extends Controller
 
   public function init_student_exam_all_student($examination_id)
   {
+    $exam_session = Session::get('exam_session');
+    $this->route_exam = $exam_session['route_exam'];
     $student_list = AssignExamStudentModel::where('examination_id', $examination_id)->get();
     foreach($student_list as $key=>$value)
     {
       StudentExaminationModel::init_student_exam($value->student_id,$value->examination_id);
     }
-    return redirect()->route($this->route_exam);
+    return redirect()->to($this->route_exam);
   }
 
   public function start_exam()
@@ -165,6 +157,7 @@ class OnlineExaminationController extends Controller
     $current_datetime = date('Y-m-d H:i:s');
     $student_id = Auth::user()->id;
     $exam_session = Session::get('exam_session');
+    $this->route_exam = $exam_session['route_exam'];
     $assign_exam_data = AssignExamStudentModel::where('assign_exam_student_id', $exam_session['assign_exam_student_id'])->first();
     if($assign_exam_data->start_time == NULL) {
       $update_data = array(
@@ -191,7 +184,7 @@ class OnlineExaminationController extends Controller
       'duration'                      => $duration_in_minutes.':'.$duration_in_seconds,
       'is_paused'                     => $exam_session['is_paused'],
       'exam_start_time'               => $current_datetime,
-      'route_exam'                    => route($this->route_exam),
+      'route_exam'                    => $this->route_exam,
       'require_attendance_in_centre'  => $exam_session['require_attendance_in_centre'],
       'is_proctoring_exam'            => $exam_session['is_proctoring_exam'],
       'has_manual_submit'             => $exam_session['has_manual_submit']
@@ -206,7 +199,7 @@ class OnlineExaminationController extends Controller
     $examination_question_groups = StudentExaminationModel::get_examination_question_group($exam_session['assign_exam_student_id']);
     $examination_questions = StudentExaminationModel::prepare_examination_questions($student_id,$exam_session['assign_exam_student_id']);
     if(empty($examination_questions)) {
-      return redirect()->route($this->route_exam);
+      return redirect()->to($this->route_exam);
     }
     if(Auth::user()->user_type && $exam_session['is_proctoring_exam']=='y') {
       $client = Client::find(2);
@@ -396,6 +389,7 @@ class OnlineExaminationController extends Controller
   public function pause_exam(Request $request)
   {
     $exam_session = Session::get('exam_session');
+    $this->route_exam = $exam_session['route_exam'];
     $student_id = Auth::user()->id;
     $update_data = array(
         'is_paused' => 'y',
@@ -406,7 +400,7 @@ class OnlineExaminationController extends Controller
     $this->save_time_elapsed($exam_session);
     $current_exam = StudentExaminationModel::get_student_examination($student_id, $exam_session['examination_id'], $exam_details->exam_type)->first();
     if(!$current_exam) {
-        return redirect()->back();
+      return redirect()->to($this->route_exam);
     }
     $total_questions = ExaminationQuestionModel::where('examination_id', '=', $current_exam->examination_id)->count();
     Session::put('exam_session', ['assign_exam_student_id' => $current_exam->assign_exam_student_id, 'examination_id' => $current_exam->examination_id, 'exam_instruction' => $current_exam->instruction, 'exam_name' => $current_exam->name, 'total_questions' => $total_questions, 'duration' => (int)$current_exam->duration_pending.':00', 'is_paused' => $current_exam->is_paused, 'time_elapsed' => $current_exam->time_elapsed]);
@@ -417,6 +411,7 @@ class OnlineExaminationController extends Controller
 
   public function resume_exam(Request $request,$slug,$id)
   {
+    $this->route_exam = url()->previous();
     $student_id = Auth::user()->id;
     $examination_id = $id;
     $update_data = array(
@@ -437,7 +432,7 @@ class OnlineExaminationController extends Controller
       }
     }
     if(!$current_exam) {
-      return redirect()->back();
+      return redirect()->to($this->route_exam);
     }
     $total_questions = ExaminationQuestionModel::where('examination_id', '=', $current_exam->examination_id)->count();
     $duration_in_minutes = (int)($current_exam->duration_pending/60);
@@ -453,7 +448,7 @@ class OnlineExaminationController extends Controller
       'duration' => $duration_in_minutes.':'.$duration_in_seconds, 
       'is_paused' => $current_exam->is_paused, 
       'time_elapsed' => $current_exam->time_elapsed,
-      'route_exam'   => route($this->route_exam),
+      'route_exam'   => $this->route_exam,
       'require_attendance_in_centre' => $current_exam->require_attendance_in_centre,
       'is_proctoring_exam' => $current_exam->is_proctoring_exam,
       'has_manual_submit' => $current_exam->has_manual_submit
@@ -463,6 +458,7 @@ class OnlineExaminationController extends Controller
 
   public function reattempt_exam(Request $request,$slug,$id)
   {
+    $this->route_exam = url()->previous();
     $student_id = Auth::user()->id;
     $examination_id = $id;
     $client_id = Auth::user()->client_id;
@@ -486,7 +482,7 @@ class OnlineExaminationController extends Controller
       }
     }
     if(!$current_exam) {
-      return redirect()->back();
+      return redirect()->to($this->route_exam);
     }
     $total_questions = ExaminationQuestionModel::where('examination_id', '=', $current_exam->examination_id)->count();
     $duration_in_minutes = (int)($current_exam->duration_pending/60);
@@ -502,7 +498,7 @@ class OnlineExaminationController extends Controller
       'duration' => $duration_in_minutes.':'.$duration_in_seconds, 
       'is_paused' => $current_exam->is_paused, 
       'time_elapsed' => $current_exam->time_elapsed,
-      'route_exam'   => route($this->route_exam),
+      'route_exam'   => $this->route_exam,
       'require_attendance_in_centre' => $current_exam->require_attendance_in_centre,
       'is_proctoring_exam' => $current_exam->is_proctoring_exam,
       'has_manual_submit' => $current_exam->has_manual_submit
@@ -617,6 +613,7 @@ class OnlineExaminationController extends Controller
   {
     $current_datetime = date('Y-m-d H:i:s');
     $exam_session = Session::get('exam_session');
+    $this->route_exam = $exam_session['route_exam'];
     $examination_id = $exam_session['examination_id'];
     $assign_exam_student_id = $exam_session['assign_exam_student_id'];
     $this->save_time_elapsed($exam_session);
@@ -630,22 +627,13 @@ class OnlineExaminationController extends Controller
     if($result_publish_type == 'i') {
         ExaminationResultDetailsModel::prepare_student_exam_result($assign_exam_student_id);
         AssignExamStudentModel::where('assign_exam_student_id', '=', $assign_exam_student_id)->update(['is_result_publish'=>'y']);
-        $data['redirect_url'] = route('admin.index');
+        $data['redirect_url'] = $this->route_exam;
         if(Auth::User()->user_type == 's') {
           $data['redirect_url'] = route('myexams.result',$assign_exam_student_id);
         }
         $data['publish_type'] = "i";
     } else {
-      $data['redirect_url'] = route('admin.index');
-      if(Auth::User()->user_type == 's') {
-        if($exam_session['exam_type']=='a') {
-          $data['redirect_url'] = route('student.assignments');
-        } else if($exam_session['exam_type']=='q') {
-          $data['redirect_url'] = route('student.course.index');
-        } else {
-          $data['redirect_url'] = route($this->route_exam);
-        } 
-     }
+      $data['redirect_url'] = $this->route_exam;
       $data['publish_type'] = "ba";
       $data['message'] = "Please come back once result is published by Admin!";
     }
