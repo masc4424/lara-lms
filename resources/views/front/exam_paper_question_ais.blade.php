@@ -6,10 +6,10 @@
 	@endif
 	<div class="question_number col-md-9 col-sm-9">
 		<h5 class="question-heading text-uppercase">{{ __('frontstaticword.Question') }} {{ __('frontstaticword.No') }}: {{$sequence_number}}</h5>
+    <div class="question mt-3">{!! $question->question_txt !!}</div>
     @if(!empty($question->question_img) && App\Helpers\ImageHelper::file_exists_check('question_file/'.$question->question_img))
-    <audio class="mt-3" id="audioPlayerQuestion_{{$sequence_number}}" src="{{AWS_PATH_SHOW}}/question_file/{{$question->question_img}}" controls></audio>
+    <audio class="mt-1 mb-2" id="audioPlayerQuestion_{{$sequence_number}}" src="{{AWS_PATH_SHOW}}/question_file/{{$question->question_img}}" controls></audio>
     @endif
-		<div class="question">{!! $question->question_txt !!}</div>
 	</div>
 	<div class="col-md-3 col-sm-3 text-md-right">
 		{{ __('frontstaticword.marks') }} <button type="button" class="btn btn-question-number-block btn-question-marks btn-answered">+{{$question->weightage}}</button> &nbsp;
