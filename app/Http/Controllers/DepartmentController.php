@@ -456,6 +456,11 @@ class DepartmentController extends Controller
     $program = UniversityProgramModel::where('university_program_id', $program_id)->first();
     $semester = ProgramModel::where('program_id', $semester_id)->first();
     if($request->isMethod('post')) {
+      $request->validate([
+        'number_of_core_course' => 'required',
+        'number_of_elective_course' => 'required'
+      ]);
+    
       try {
         DB::beginTransaction();
         $input = array(
