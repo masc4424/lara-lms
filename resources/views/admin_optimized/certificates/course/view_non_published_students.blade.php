@@ -7,7 +7,7 @@
   <a href="{{route('grading-certificate.certificates.index')}}" class="text-primary">Certificates</a>
 </li>
 <li class="breadcrumb-item">
-  <a href="javascript:void(0);" class="text-black">Program</a>
+  <a href="javascript:void(0);" class="text-black">{{__('adminstaticword.Course')}}</a>
 </li>
 @endsection
 @section('title',  'Non-qualified students')
@@ -29,13 +29,13 @@
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4">
       <h4 class="card-header">
         <a href="{{ route('grading-certificate.certificates.program_certificate') }}"><i class="fas fa-arrow-left mt-2 text-muted"></i></a>
-        Non-qualified students for certificates (25)
+        Non-qualified students for certificates (3)
       </h4>
     </div>
   </div>
 </div>
 <div class="d-flex gap-2 mx-4">
-  <p class="fs-tiny">Jan 2024 - July 2025 (Odd Term) &bull; B.Tech in Civil Engineering 2025-2029</p>
+  <p class="fs-tiny">Jan 2024 - July 2025 (Odd Term) &bull; Advanced Finance</p>
 </div>
 <div class="row g-2 mb-2">
   <div class="col">
@@ -45,9 +45,8 @@
           <thead>
               <tr>
                 <th>Name</th>
-                <th>Credits Earned</th>
-                <th>CGPA</th>
                 <th>Score</th>
+                <th>GRADE</th>        
               </tr>
           </thead>
         </table>
@@ -55,12 +54,12 @@
     </div>
   </div>
 </div>
-<div class="col-12">
+<!-- <div class="col-12">
   <a href="{{route('grading-certificate.certificates.program_certificate')}}" class="btn btn-primary mt-3 waves-effect waves-light float-end text-white" id="publish-button" type="submit">
     Generate for qualified students
   </a>
   <a href="" class="btn btn-label-primary waves-effect cancel-subscription me-2 mt-3 waves-effect float-end">Cancel</a>
-</div>
+</div> -->
 @endsection
 @section('scriptsLib')
   <script src='{{asset(theme."assets/vendor/libs/select2/select2.min.js")}}'></script>
@@ -70,5 +69,5 @@
   <script src='{{asset(theme."assets/vendor/libs/toastr/toastr.min.js")}}'></script>
 @endsection
 @section('scripts')
-<script src='{{asset(theme."assets/page/program_certificate_view_published_students.js?v=".RELEASE_VERSION)}}'></script>
+<script src='{{asset(theme."assets/page/course_certificate_view_published_students.js?v=".RELEASE_VERSION)}}'></script>
 @endsection

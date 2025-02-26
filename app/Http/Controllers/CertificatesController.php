@@ -508,82 +508,137 @@ class CertificatesController extends Controller
       }
   }
 
-  public function view_published_students(Request $request)
-  { 
-      if ($request->ajax()) {
-          $data = [
-              [
-                  'name' => 'Guy Hawkins',
-                  'avatar' => asset('images/default/user.png'),
-                  'roll' => '29384',
-                  'credit' => '105',
-                  'cgpa' => '8.9',
-                  'score' => '92%'
-                  
-              ],
-              [
-                  'name' => 'Eleanor Pena',
-                  'avatar' => asset('images/default/user.png'),
-                  'roll' => '29384',
-                  'credit' => '105',
-                  'cgpa' => '8.9',
-                  'score' => '92%'
-              ],
-              [
-                  'name' => 'Robert Fox',
-                  'avatar' => asset('images/default/user.png'),
-                  'roll' => '29384',
-                  'credit' => '105',
-                  'cgpa' => '8.9',
-                  'score' => '92%'
-              ],
-              [
-                  'name' => 'Kathryn Murphy',
-                  'avatar' => asset('images/default/user.png'),
-                  'roll' => '29384',
-                  'credit' => '105',
-                  'cgpa' => '8.9',
-                  'score' => '92%'
-              ],
-              [
-                  'name' => 'Cameron Williamson',
-                  'avatar' => asset('images/default/user.png'),
-                  'roll' => '29384',
-                  'credit' => '105',
-                  'cgpa' => '8.9',
-                  'score' => '92%'
-              ]
-          ];
+  public function view_non_published_program_students(Request $request)
+  {
+    if ($request->ajax())
+    {
+      $data = [
+          [
+              'name' => 'Guy Hawkins',
+              'avatar' => asset('images/default/user.png'),
+              'roll' => '29384',
+              'credit' => '105',
+              'cgpa' => '8.9',
+              'score' => '92%'
+              
+          ],
+          [
+              'name' => 'Eleanor Pena',
+              'avatar' => asset('images/default/user.png'),
+              'roll' => '29384',
+              'credit' => '105',
+              'cgpa' => '8.9',
+              'score' => '92%'
+          ],
+          [
+              'name' => 'Robert Fox',
+              'avatar' => asset('images/default/user.png'),
+              'roll' => '29384',
+              'credit' => '105',
+              'cgpa' => '8.9',
+              'score' => '92%'
+          ],
+          [
+              'name' => 'Kathryn Murphy',
+              'avatar' => asset('images/default/user.png'),
+              'roll' => '29384',
+              'credit' => '105',
+              'cgpa' => '8.9',
+              'score' => '92%'
+          ],
+          [
+              'name' => 'Cameron Williamson',
+              'avatar' => asset('images/default/user.png'),
+              'roll' => '29384',
+              'credit' => '105',
+              'cgpa' => '8.9',
+              'score' => '92%'
+          ]
+      ];
 
+      return Datatables::of($data)
+        ->addIndexColumn()
+        ->addColumn('name_with_avatar', function($row){
+          return '<div class="d-flex align-items-center">
+                  <img src="'.$row['avatar'].'" class="rounded-circle me-3" width="32" height="32">
+                  <div>
+                    <div>'.$row['name'].'</div>
+                    <small class="text-muted">'.$row['roll'].'</small>
+                  </div>
+                  </div>';
+        })
+        ->addColumn('action', function($row){
+          return '<div class="d-flex">
+                    <button class="btn btn-primary btn-sm me-2">View</button>
+                    <div class="d-inline-block">
+                      <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+                      <div class="dropdown-menu dropdown-menu-end m-0">
+                        <a href="javascript:void(0);" class="dropdown-item">Terminate</a>
+                      </div>
+                    </div>
+                  </div>';
+        })
+        ->rawColumns(['name_with_avatar','action'])
+        ->make(true);
+    }
+    return view(theme_admin . '.certificates.program.view_non_published_students');
+  }
 
-          return Datatables::of($data)
-              ->addIndexColumn()
-              ->addColumn('name_with_avatar', function($row){
-                return '<div class="d-flex align-items-center">
-                        <img src="'.$row['avatar'].'" class="rounded-circle me-3" width="32" height="32">
-                        <div>
-                          <div>'.$row['name'].'</div>
-                          <small class="text-muted">'.$row['roll'].'</small>
-                        </div>
-                        </div>';
-              })
-              ->addColumn('action', function($row){
-                return '<div class="d-flex">
-                          <button class="btn btn-primary btn-sm me-2">View</button>
-                          <div class="d-inline-block">
-                            <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
-                            <div class="dropdown-menu dropdown-menu-end m-0">
-                              <a href="javascript:void(0);" class="dropdown-item">Terminate</a>
-                            </div>
-                          </div>
-                        </div>';
-            })
-          
-              ->rawColumns(['name_with_avatar','action'])
-              ->make(true);
-      }
+  public function view_non_published_course_students(Request $request)
+  {
+    if ($request->ajax())
+    {
+      $data = [
+          [
+              'name' => 'Guy Hawkins',
+              'avatar' => asset('images/default/user.png'),
+              'roll' => '29384',
+              'score' => '33%',
+              'grade' => 'F'
+              
+          ],
+          [
+              'name' => 'Eleanor Pena',
+              'avatar' => asset('images/default/user.png'),
+              'roll' => '29384',
+              'score' => '33%',
+              'grade' => 'Ab'
+          ],
+          [
+              'name' => 'Robert Fox',
+              'avatar' => asset('images/default/user.png'),
+              'roll' => '29384',
+              'score' => '33%',
+              'grade' => 'F'
+          ],
+      ];
 
-    return view(theme_admin . '.certificates.program.view_published_students');
+      return Datatables::of($data)
+        ->addIndexColumn()
+        ->addColumn('name_with_avatar', function($row){
+          return '<div class="d-flex align-items-center">
+                  <img src="'.$row['avatar'].'" class="rounded-circle me-3" width="32" height="32">
+                  <div>
+                    <div>'.$row['name'].'</div>
+                    <small class="text-muted">'.$row['roll'].'</small>
+                  </div>
+                  </div>';
+        })
+        ->addColumn('action', function($row){
+          return '<div class="d-flex">
+                    <button class="btn btn-primary btn-sm me-2">View</button>
+                    <div class="d-inline-block">
+                      <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+                      <div class="dropdown-menu dropdown-menu-end m-0">
+                        <a href="javascript:void(0);" class="dropdown-item">Terminate</a>
+                      </div>
+                    </div>
+                  </div>';
+        })
+        ->rawColumns(['name_with_avatar','action'])
+        ->make(true);
+    }
+    return view(theme_admin . '.certificates.course.view_non_published_students');
   }
 
   public function template_create(Request $request)

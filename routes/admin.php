@@ -1911,13 +1911,14 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
 
             Route::any('/program_certificate/view_students/{university_program_id}', 'CertificatesController@view_program_students')->name('grading-certificate.certificates.program_certificate.view_students');
 
-            Route::any('/program_certificate/view_non_published_students', 'CertificatesController@view_published_students')->name('grading-certificate.certificates.program_certificate.view_published_students');
+            Route::any('/program_certificate/view_non_published_program_students', 'CertificatesController@view_non_published_program_students')->name('grading-certificate.certificates.program_certificate.view_non_published_program_students');
 
             Route::any('/program_certificate/transcript/{program_student_id}', 'CertificatesController@transcript')->name('grading-certificate.certificates.program_certificate.transcript');
 
             Route::any('/course_certificate', 'CertificatesController@course_certificate')->name('grading-certificate.certificates.course_certificate');
 
             Route::any('/course_certificate/generate_certificate', 'CertificatesController@generate_certificate')->name('grading-certificate.certificates.course_certificate.generate_certificate');
+            Route::any('/course_certificate/view_non_published_course_students', 'CertificatesController@view_non_published_course_students')->name('grading-certificate.certificates.course_certificate.view_non_published_course_students');
 
             Route::any('/course_certificate/view_students/{course_id}', 'CertificatesController@view_course_students')->name('grading-certificate.certificates.course_certificate.view_students');
             Route::get('/scheme-details-info', 'CertificatesController@schemeDetailsInfo')->name('grading-certificate.certificates.scheme-details-info');
