@@ -183,7 +183,7 @@ class QuestionBankController extends Controller
 
         if($insertId)
         {
-          ActivityLog::create_activity_log('update', 'Question Bank Master', $insertId);         
+          ActivityLog::create_activity_log('update', 'Question Bank Master', $question_bank_master_id);         
           DB::commit();
 
           if($request->ajax())
@@ -229,6 +229,7 @@ class QuestionBankController extends Controller
 
         if($is_delete)
         {
+          ActivityLog::create_activity_log('delete', 'Question Bank Master', $question_bank_master_id);         
           DB::commit();
 
           if($request->ajax())
@@ -324,6 +325,7 @@ class QuestionBankController extends Controller
           'created_by'=>Auth::User()->id
         ];
         $insertId = QuestionBankIntegrateQuestionModel::insertGetId($saveData);
+        ActivityLog::create_activity_log('create', 'Question Bank Integrate Question', $insertId);         
 
 
         if($insertId)
@@ -375,6 +377,7 @@ class QuestionBankController extends Controller
 
         if($is_delete)
         {
+          ActivityLog::create_activity_log('delete', 'Question Bank Integrate Question', $question_bank_integrate_question_id);         
           DB::commit();
 
           if($request->ajax())
@@ -459,6 +462,7 @@ class QuestionBankController extends Controller
         ];
 
         $update_id = QuestionBankMasterModel::where('question_bank_master_id',$question_bank_master_id)->update($updatedata);
+        ActivityLog::create_activity_log('update', 'Question Bank Master', $question_bank_master_id);         
 
         $insertId = 0;
         $deleteId = 0;
@@ -493,6 +497,7 @@ class QuestionBankController extends Controller
 
 
             $insertId = PaperStructureDetailsModel::where('paper_structure_details_id',$request->input('paper_structure_details_id'))->update($saveData);
+            ActivityLog::create_activity_log('update', 'Paper Structure Details', $request->input('paper_structure_details_id'));         
            
           }
           else
@@ -500,6 +505,7 @@ class QuestionBankController extends Controller
             $saveData['client_id'] = 1;
             $saveData['created_by'] =Auth::User()->id;
             $insertId = PaperStructureDetailsModel::insertGetId($saveData);
+            ActivityLog::create_activity_log('create', 'Paper Structure Details', $insertId);         
 
           }
 
@@ -507,6 +513,7 @@ class QuestionBankController extends Controller
         else
         {
           $deleteId = PaperStructureDetailsModel::where('question_bank_master_id',$this->data['per_info']->question_bank_master_id)->delete();
+          ActivityLog::create_activity_log('delete', 'Paper Structure Details', '-100');         
 
 
         }
@@ -627,6 +634,7 @@ class QuestionBankController extends Controller
             'client_id'=>1
           ];
           $is_update = QuestionPaperQuestionModel::where(['question_bank_master_id'=>$question_bank_master_id,'question_id'=>$value])->update($update_array);
+          ActivityLog::create_activity_log('update', 'Question Paper Question', '-100');         
 
           if(!$is_update)
           {
@@ -658,6 +666,7 @@ class QuestionBankController extends Controller
         if(!empty($saveData))
         {
           $insertId = QuestionPaperQuestionModel::insert($saveData); 
+          ActivityLog::create_activity_log('create', 'Question Paper Question', '-100');         
         }
         
 
@@ -734,6 +743,7 @@ class QuestionBankController extends Controller
 
         if($is_delete)
         {
+          ActivityLog::create_activity_log('delete', 'Question Paper Question', '-100');         
           DB::commit();
 
           if($request->ajax())
