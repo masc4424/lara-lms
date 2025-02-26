@@ -50,6 +50,7 @@ use App\CommonModel;
 use App\UniversityProgramModel;
 use App\Terms;
 use App\MstCourse;
+use App\Models\ActivityLog;
 use App\Helpers\ImageHelper;
 
 
@@ -444,6 +445,7 @@ class QuestionController extends Controller
             'created_by'=>Auth::User()->id
           ];
           $paragraph_contain_id = ParagraphContainModel::insertGetId($paragraphData);
+          ActivityLog::create_activity_log('create', 'Paragraph Contain', $paragraph_contain_id); 
           
         }
 
@@ -483,6 +485,7 @@ class QuestionController extends Controller
         }
 
         $insertId = QuestionModel::insertGetId($saveData);
+        ActivityLog::create_activity_log('create', 'Question', $insertId);
 
         /* Insert Data in adm_tran_question_option */
         $option_array = $request->input('option');
@@ -508,6 +511,7 @@ class QuestionController extends Controller
             ];  
           } 
           $ismatOptionInsert = MatchingOptionModel::insert($matOptionData);
+          ActivityLog::create_activity_log('create', 'Matching Option', '-100');
 
 
 
@@ -547,6 +551,7 @@ class QuestionController extends Controller
             $option_sequence++;
           }
           $is_option_inser = QuestionOptionModel::insert($saveoptData);
+          ActivityLog::create_activity_log('create', 'Question Option', '-100');
         }
 
         /* Insert difficalty level*/
@@ -593,6 +598,7 @@ class QuestionController extends Controller
         if(!empty($saveoptData))
         {
           $is_difficalty_level = QuestionTaggingModel::insert($saveoptData);
+          ActivityLog::create_activity_log('create', 'Question Tagging', '-100');
         }
         if($request->input('library_id'))
         {
@@ -603,6 +609,7 @@ class QuestionController extends Controller
             'created_by'=>Auth::User()->id
           ];
           $libraryIntegrateInsertId = LibraryIntegrateQuestionModel::insertGetId($saveData);
+          ActivityLog::create_activity_log('create', 'Library Integrate Question', $libraryIntegrateInsertId);
         }
         DB::commit();
 
@@ -778,8 +785,10 @@ class QuestionController extends Controller
             if($question_header->paragraph_contain_id) {
               $paragraph_contain_id = ParagraphContainModel::where('paragraph_contain_id',$question_header->paragraph_contain_id)->update($paragraphData);
               $paragraph_contain_id = $question_header->paragraph_contain_id;
+              ActivityLog::create_activity_log('update', 'Paragraph Contain', $question_header->paragraph_contain_id);
             } else {
               $paragraph_contain_id = ParagraphContainModel::insertGetId($paragraphData);
+              ActivityLog::create_activity_log('create', 'Paragraph Contain', $paragraph_contain_id); 
             }
           }
         }
@@ -809,6 +818,7 @@ class QuestionController extends Controller
         }
 
         $isUpdate = QuestionModel::where('question_id',$question_id)->update($saveData);
+        ActivityLog::create_activity_log('update', 'Question', $question_id);
 
         /* Insert Data in adm_tran_question_option */
         $option_array = $request->input('option');
@@ -845,6 +855,7 @@ class QuestionController extends Controller
 
            
             MatchingOptionModel::where('sequence_number',$sequence_number_match)->where('question_id',$question_id)->update($updateData); 
+            ActivityLog::create_activity_log('update', 'Matching Option', '-100');
 
             }
             else
@@ -866,10 +877,12 @@ class QuestionController extends Controller
           {
             
             $ismatOptionInsert = MatchingOptionModel::insert($matOptionData);
+            ActivityLog::create_activity_log('create', 'Matching Option', '-100');
             
           }
 
           $is_delete = MatchingOptionModel::where('sequence_number','>',$sequence_number_match)->where('question_id',$question_id)->delete();
+          ActivityLog::create_activity_log('delete', 'Matching Option', '-100');
 
           
         }
@@ -917,6 +930,7 @@ class QuestionController extends Controller
             ];
 
               $is_delete = QuestionOptionModel::where('option_sequence',$option_sequence)->where('question_id',$question_id)->update($updateData);
+              ActivityLog::create_activity_log('update', 'Question Option', '-100');
 
             }
             else
@@ -937,11 +951,13 @@ class QuestionController extends Controller
           if(!empty($saveoptData))
           {
             $is_option_inser = QuestionOptionModel::insert($saveoptData);
+            ActivityLog::create_activity_log('create', 'Question Option', '-100');
             $option_sequence = $option_sequence+1;
           }
         
             /* Remove Option */
             QuestionOptionModel::where('option_sequence','>',$option_sequence-1)->where('question_id',$question_id)->delete();
+            ActivityLog::create_activity_log('delete', 'Question Option', '-100');
           
         }
 
@@ -951,6 +967,7 @@ class QuestionController extends Controller
         
         /* Trancate all previous entered question tagging */
         $CourseQuestionDifficultyIsDeleted = QuestionTaggingModel::where('question_id',$question_id)->delete();
+        ActivityLog::create_activity_log('delete', 'Question Tagging', '-100');
 
         /* Insert difficalty level*/
         $courses_id_array = $request->input('courses_id');
@@ -999,6 +1016,7 @@ class QuestionController extends Controller
         if(!empty($saveoptData))
         {
           $is_difficalty_level = QuestionTaggingModel::insert($saveoptData);
+          ActivityLog::create_activity_log('create', 'Question Tagging', '-100');
         }
         if($request->input('library_id'))
         {
@@ -1009,6 +1027,7 @@ class QuestionController extends Controller
             'created_by'=>Auth::User()->id
           ];
           $libraryIntegrateInsertId = LibraryIntegrateQuestionModel::insertGetId($saveData);
+          ActivityLog::create_activity_log('create', 'Library Integrate Question', $libraryIntegrateInsertId);
         }
         DB::commit();
 
@@ -1265,6 +1284,7 @@ class QuestionController extends Controller
 
           if($is_delete)
           {
+            ActivityLog::create_activity_log('delete', 'Question Model', '-100');
             DB::commit();
 
             if($request->ajax())
@@ -1341,6 +1361,7 @@ class QuestionController extends Controller
 
           if($insertId)
           {
+            ActivityLog::create_activity_log('create', 'Library Integrate Question', $insertId);
             DB::commit();
 
             if($request->ajax())

@@ -21,6 +21,7 @@ use App\User;
 use App\Helpers\ImageHelper;
 use App\OMPRoutineModel;
 use App\Terms;
+use App\Models\ActivityLog;
 
 
 class MyClassController extends Controller
@@ -328,7 +329,8 @@ class MyClassController extends Controller
             }
             $recording->created_by = auth()->id();
             $recording->save();
-
+            $inputId = $data->omp_transaction_id;
+            ActivityLog::create_activity_log('change status active', 'omp transaction id', $inputId);
             DB::commit();
 
             return response()->json([

@@ -24,6 +24,7 @@ use App\Models\MarkingSchemeCourse;
 use App\Models\MarkingScheme;
 use App\Models\IndGradeBook;
 use App\Models\ActiveCourseStudentGrade;
+use App\Models\ActivityLog;
 
 class GradeBookController extends Controller
 {
@@ -215,6 +216,7 @@ class GradeBookController extends Controller
             //
             
             MarkingSchemeCourse::where(['gc_marking_scheme_header_id' => $gc_marking_scheme_header_id, 'course_id' => $course_id])->update(['grading_process' => $grading_porcess]);
+            ActivityLog::create_activity_log('update', 'Marking Scheme', '-100'); 
 
             DB::commit();
 
