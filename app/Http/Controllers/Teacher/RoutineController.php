@@ -299,6 +299,7 @@ class RoutineController extends Controller
 
           if($insert_id)
           {
+            ActivityLog::create_activity_log('create', 'OMP Routine Model', $insertId);
             DB::commit();
 
            
