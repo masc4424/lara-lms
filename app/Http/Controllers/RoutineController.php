@@ -28,7 +28,7 @@ use App\City;
 use App\Models\VenueModel;
 use App\CommonModel;
 use App\HolyDayCalendar;
-
+use App\Models\ActivityLog;
 use App\Helpers\ImageHelper;
 
 class RoutineController extends Controller
@@ -310,7 +310,7 @@ class RoutineController extends Controller
 
         if($routineInsertId)
         {
-
+          ActivityLog::create_activity_log('create', 'Routine Header', $routineInsertId);          
 
           if($request->allow_for_all_sections == 'y') {
             
@@ -341,7 +341,6 @@ class RoutineController extends Controller
           if(!empty($input_data)) {
            
             DB::table('adm_tran_routine_header_section')->insert($input_data);
-        
 
           }
         
@@ -371,6 +370,7 @@ class RoutineController extends Controller
           }
 
           $update_sataus = $this->CreateRoutineByInsertId($routineInsertId); 
+          ActivityLog::create_activity_log('create', 'Routine Header Section', '-100');          
           DB::commit();         
           Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.Routine')]));
           return redirect()->route('routine.index');
@@ -591,6 +591,7 @@ class RoutineController extends Controller
           }
           if($insert_id)
           {
+            ActivityLog::create_activity_log('create', 'OMP Routine', $insert_id);          
             DB::commit();
           }
         }
@@ -836,6 +837,7 @@ class RoutineController extends Controller
       try {
         $data = $temp_data = RoutineModel::findOrFail($request->id);
         $data->delete();
+        ActivityLog::create_activity_log('delete', 'Routine', $request->id);          
         DB::commit();
         return response()->json(['success' => trans('flash.Deleted',['module'=>__('adminstaticword.Routine')]), 'success_details' => trans('flash.DeletedSuccessfully',['title'=>'Class '. $temp_data->description])]);
       }   
@@ -854,6 +856,7 @@ class RoutineController extends Controller
           $data = RoutineHeaderModel::findOrFail($request->id);
           $data->is_deleted ='y';
           $data->save();
+          ActivityLog::create_activity_log('update', 'Routine', $request->id);          
           DB::commit();
           return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>__('adminstaticword.Schedule')]), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>$data->description])]);
       }   
@@ -890,6 +893,7 @@ class RoutineController extends Controller
             }
             $data->is_active = $request->status;
             $data->save();
+            ActivityLog::create_activity_log('update', 'Routine', $request->id);          
             DB::commit();
             $status_change = ['module'=>__('adminstaticword.Schedule'),'title'=>$data->description];
             return response()->json(['success' => ($data->is_active == 'y') ? trans('flash.StatusActive', $status_change) : trans('flash.StatusInactive', $status_change)]);

@@ -50,7 +50,7 @@ use App\RemarkSearchKeyModel;
 use App\CommonModel;
 use App\UniversityProgramModel;
 use App\Helpers\ImageHelper;
-
+use App\Models\ActivityLog;
 
 
 
@@ -1253,8 +1253,11 @@ class QuestionController extends Controller
 
           /* Trancate all previous entered question blooms_taxonomy_level */
           DB::table('adm_tran_question_btl_tagging')->where('question_id',$question_id)->delete();
+          ActivityLog::create_activity_log('delete', 'Question Btl Tagging', '-100');
           /* Trancate all previous entered Co */
           DB::table('adm_tran_question_co_tagging')->where('question_id',$question_id)->delete();
+          ActivityLog::create_activity_log('delete', 'Question CO Tagging', '-100');
+
 
 
 
@@ -1282,14 +1285,17 @@ class QuestionController extends Controller
         if(!empty($saveoptData))
         {
           $is_difficalty_level = QuestionTaggingModel::insert($saveoptData);
+          ActivityLog::create_activity_log('create', 'Question Tagging', '-100');
         }
         if(!empty($saveBtlData))
         {
           $is_btl_data = DB::table('adm_tran_question_btl_tagging')->insert($saveBtlData);
+          ActivityLog::create_activity_log('create', 'Question Btl Tagging', '-100');
         }
         if(!empty($saveCOData))
         {
           $is_co_data = DB::table('adm_tran_question_co_tagging')->insert($saveCOData);
+          ActivityLog::create_activity_log('create', 'Question CO Tagging', '-100');
         }
         if($request->input('library_id'))
         {
@@ -1300,6 +1306,7 @@ class QuestionController extends Controller
             'created_by'=>Auth::User()->id
           ];
           $libraryIntegrateInsertId = LibraryIntegrateQuestionModel::insertGetId($saveData);
+          ActivityLog::create_activity_log('create', 'Library Integrate Question', $libraryIntegrateInsertId);
         }
 
 
@@ -1546,6 +1553,7 @@ class QuestionController extends Controller
 
           if($is_delete)
           {
+            ActivityLog::create_activity_log('delete', 'Question', $question_id);
             DB::commit();
 
             if($request->ajax())
@@ -1616,11 +1624,13 @@ class QuestionController extends Controller
           }
 
           $deleteId = LibraryIntegrateQuestionModel::where('question_id',$request->input('question_id'))->delete();
+          ActivityLog::create_activity_log('delete', 'Library Integrate Question', '-100');
           
           $insertId = LibraryIntegrateQuestionModel::insert($saveData);
 
           if($insertId)
           {
+            ActivityLog::create_activity_log('create', 'Library Integrate Question', '-100');
             DB::commit();
 
             if($request->ajax())
@@ -1666,6 +1676,7 @@ class QuestionController extends Controller
                 $data = QuestionModel::where('question_id', $request->id)->first();
                 $data->is_active = $request->status;
                 $data->save();
+                ActivityLog::create_activity_log('change status', 'Question', $request->id);
                 DB::commit();
                 $status_change = ['module'=>__('adminstaticword.Question'),'title'=>$data->name];
                 return response()->json(['success' => ($data->is_active == 'y') ? trans('flash.StatusActive', $status_change) : trans('flash.StatusInactive', $status_change)]);

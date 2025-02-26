@@ -9,6 +9,7 @@ use Validator;
 use Session;
 use App\ResultFormateHeaderModel;
 use App\Models\ResultFormateMarksDivision;
+use App\Models\ActivityLog;
 
 class ResultFormateMarksDivisionController extends Controller
 {
@@ -81,6 +82,7 @@ class ResultFormateMarksDivisionController extends Controller
 						'updated_by'	=> Auth::User()->id,
 					);
 					ResultFormateMarksDivision::where('result_formate_marks_divition_id',$id)->update($input);
+					ActivityLog::create_activity_log('update', 'Result Formate Marks Division', $id);          
 					DB::commit();
           Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Grading_Scheme')]));
           Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$grading_scheme->name]));
@@ -118,6 +120,7 @@ class ResultFormateMarksDivisionController extends Controller
             'updated_by'	=> Auth::User()->id
           );
           ResultFormateMarksDivision::where('result_formate_marks_divition_id',$result_formate_marks['result_formate_marks_divition_id'])->update($input);
+					ActivityLog::create_activity_log('update', 'Result Formate Marks Division', $result_formate_marks['result_formate_marks_divition_id']);          
         }
         DB::commit();
         Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Grading_Scheme')]));

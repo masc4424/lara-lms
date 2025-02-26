@@ -1453,6 +1453,7 @@ class ExamSetupController extends Controller
         $data = ExaminationModel::findOrFail($request->examination_id);
         $data->publish_time = $request->publish_time ? date('Y-m-d H:i:s', strtotime($request->publish_time)) : null;
         $data->save();
+        ActivityLog::create_activity_log('update', 'Exam', $request->examination_id);         
         DB::commit();
         return \Response::json(['status' => 'true', 'success'=> trans('flash.Published',['module'=>__('adminstaticword.Exams')]), 'success_details'=> trans('flash.PublishedSuccessfully',['title'=>$data->name, 'date'=> date('d-M-y',strtotime($request->publish_time))])]);
       }
@@ -4624,7 +4625,8 @@ class ExamSetupController extends Controller
             StudentExaminationModel::init_student_exam($assignExamStudent->student_id,$examination_id);
           }
           ActivityLog::create_activity_log('create', 'Student Exam', '-100');         
-          ActivityLog::create_activity_log('create', 'Assign Exam Student', '-100');                   DB::commit();
+          ActivityLog::create_activity_log('create', 'Assign Exam Student', '-100');                   
+          DB::commit();
           return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated',['module'=>__('adminstaticword.attendance_in_centre')]), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>'Students'])]);
         }
         else
@@ -5735,7 +5737,9 @@ class ExamSetupController extends Controller
           {
             $assignExamStudent = DB::table('adm_tran_assign_exam_student')->where('assign_exam_student_id',$assign_exam_student_id)->first();
             DB::table('adm_tran_assign_exam_student')->where('assign_exam_student_id',$assign_exam_student_id)->update(['attendence_status_in_centre'=>'p']);
+            ActivityLog::create_activity_log('update', 'Assign Exam Student', $assign_exam_student_id);         
             StudentExaminationModel::init_student_exam($assignExamStudent->student_id,$examination_id);
+            ActivityLog::create_activity_log('update', 'Student Exam', '-100');         
           }
           DB::commit();
 
@@ -6520,12 +6524,14 @@ ON
       DB::beginTransaction();
       try {
           ExaminationResultDetailsModel::where('examination_id',$examination_id)->delete();
+          ActivityLog::create_activity_log('delete', 'Exam Result Details', '-100');          
 
           DB::statement("update adm_tran_assign_exam_student as aes  set aes.is_result_publish = 'n' WHERE  aes.examination_id ='".$examination_id."'");
 
          // DB::statement("update  adm_tran_examination  set result_process_status = 'p' WHERE  examination_id ='".$examination_id."'");
 
           ExaminationResultDetailsModel::re_process_prepare_exam_result($examination_id);
+          ActivityLog::create_activity_log('update', 'Exam Result Details', '-100');          
 
           DB::commit();
           return \Response::json(['status' => 'true', 'success'=> 'Result Process', 'success_details'=> 'Result reprocess status successfully.']);
