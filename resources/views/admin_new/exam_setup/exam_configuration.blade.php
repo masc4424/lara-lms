@@ -51,7 +51,7 @@ $exam_method = $exam_method;
 			<div class="card m-1">
 				<div class="card-body px-2 py-2">
 					<div class="d-flex align-items-md-center justify-content-md-between justify-content-start flex-md-row flex-column">
-						<label class="form-label" for="template_name">{{ __('adminstaticword.exam_review_by_student') }} <span class="text-danger">*</span>
+						<label class="form-label" for="template_name">Post Exam Review By Students <span class="text-danger">*</span>
 							<i
 							class="ti ti-help text-muted ti-xs"
 							data-bs-toggle="tooltip"
