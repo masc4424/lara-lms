@@ -13,7 +13,7 @@ use Spatie\Activitylog\Contracts\Activity;
 use Illuminate\Validation\ValidationException;
 use App\Setting;
 use DB;
-
+use Illuminate\Http\Request;
 
 class LoginController extends Controller
 {
@@ -153,4 +153,5 @@ class LoginController extends Controller
                                             'email' => $userSocial->getEmail()]);
         }
     }
+
 }

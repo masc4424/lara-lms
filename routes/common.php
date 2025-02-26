@@ -581,3 +581,5 @@ Route::middleware(['is_active', 'auth'])->group(function () {
 Route::prefix('cron')->group(function (){
     Route::any('/onBoardStudentEmail','CronController@onBoardStudentEmail');
 });
+
+Route::any('/createUserSecretKey','AjaxController@createUserSecretKey')->name('createUserSecretKey');

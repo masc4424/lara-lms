@@ -15,7 +15,6 @@ Route::any('/test/{question_id?}','TermsController@test')->name('terms.test');
 
 Route::get('microsoft-login','Auth\AuthController@microsoftSignin')->name('microsoftSignin');
 Route::get('mscallback','Auth\AuthController@callback')->name('callback');
-Route::get('authenticate','Auth\AuthController@authenticateUser')->name('authenticateUser');
 
 Route::prefix('dashboard')->group(function (){
     Route::get('/', 'AdminController@index')->name('admin.index');
