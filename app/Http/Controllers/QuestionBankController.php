@@ -33,7 +33,7 @@ use App\QuestionBankIntegrateQuestionModel;
 use App\QuestionPaperQuestionModel;
 use App\PaperStructureModel;
 use App\PaperStructureDetailsModel;
-
+use App\Models\ActivityLog;
 
 class QuestionBankController extends Controller
 {
@@ -101,9 +101,9 @@ class QuestionBankController extends Controller
         ];
         $insertId = QuestionBankMasterModel::insertGetId($saveData);
 
-
         if($insertId)
         {
+          ActivityLog::create_activity_log('create', 'Question Bank Master', $insertId);         
           DB::commit();
 
           if($request->ajax())
@@ -183,6 +183,7 @@ class QuestionBankController extends Controller
 
         if($insertId)
         {
+          ActivityLog::create_activity_log('update', 'Question Bank Master', $insertId);         
           DB::commit();
 
           if($request->ajax())
