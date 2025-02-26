@@ -15,7 +15,7 @@ use DataTables;
 
 use App\RoleModel;
 use App\PermissionsModel;
-
+use App\Models\ActivityLog;
 
 
 class PermissionController extends Controller
@@ -110,6 +110,7 @@ class PermissionController extends Controller
             'description'         => $request->description
           );
           $data->update($input);
+          ActivityLog::create_activity_log('update', 'Permissions',$id);                                            
           DB::commit();
 
 

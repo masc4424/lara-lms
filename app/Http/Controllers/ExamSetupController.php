@@ -4623,8 +4623,8 @@ class ExamSetupController extends Controller
             DB::table('adm_tran_assign_exam_student')->where('assign_exam_student_id',$assign_exam_student_id)->update(['attendence_status_in_centre'=>'p']);
             StudentExaminationModel::init_student_exam($assignExamStudent->student_id,$examination_id);
           }
-          ActivityLog::create_activity_log('create', 'Assign Exam Student', '-100');         
-          DB::commit();
+          ActivityLog::create_activity_log('create', 'Student Exam', '-100');         
+          ActivityLog::create_activity_log('create', 'Assign Exam Student', '-100');                   DB::commit();
           return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated',['module'=>__('adminstaticword.attendance_in_centre')]), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>'Students'])]);
         }
         else
