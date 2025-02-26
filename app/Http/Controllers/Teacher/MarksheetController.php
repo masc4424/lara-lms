@@ -172,16 +172,16 @@ class MarksheetController extends Controller
 
 					if (!empty($row->marksheet_course_student_id)) {
 							$btn .= '<a href="' . route('teacher.grading-certificate.marksheet.student_marksheet_profile', ['program_student_id' => $row->program_student_id]) . '" class="btn ' . $btn_class . ' btn-sm me-2 waves-effect" data-action="" data-title="View">
-													<i class="ti ti-eye"></i>View
+												<i class="ti ti-eye"></i>View
 											</a>';
 							$btn .= '<a href="'.route('teacher.student_marksheet_print.marksheet_print', $row->program_student_id).'" class="btn ' . $btn_class . ' btn-sm me-2 waves-effect" data-action="" data-title="Print">
-								<i class="ti ti-printer"></i>Print
-							</a>';
-					} else {
-							$btn .= '<a href="javascript:void(0);" class="btn ' . $btn_class . ' btn-sm me-2 waves-effect" data-action="" data-title="View">
-													<i class="ti ti-eye"></i>View
+												<i class="ti ti-printer"></i>Print
 											</a>';
-											$btn .= '<a href="javascript:void(0);" class="btn ' . $btn_class . ' btn-sm me-2 waves-effect" data-action="" data-title="Print">
+					} else {
+							$btn .= '<a href="javascript:void(0);" class="btn ' . $btn_class . ' btn-sm me-2 waves-effect" data-action="" data-title="View" title="The marksheet for this student hasn\' t been generated yet. Please contact admin.">
+												<i class="ti ti-eye"></i>View
+											</a>';
+							$btn .= '<a href="javascript:void(0);" class="btn ' . $btn_class . ' btn-sm me-2 waves-effect" data-action="" data-title="Print" title="The marksheet for this student hasn\' t been generated yet. Please contact admin.">
 												<i class="ti ti-printer"></i>Print
 											</a>';
 					}
