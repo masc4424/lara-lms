@@ -94,9 +94,12 @@
               </div>
             </div>
             <div class="justify-content-center mt-3 text-center">
-              <a href="" class="btn btn-label-primary waves-effect">
+              <!-- <a href="" class="btn btn-label-primary waves-effect">
                 Reset
-              </a>
+              </a> -->
+              <button type="button" class="btn btn-label-primary waves-effect" id="reset-form-btn">
+                Reset
+              </button>
               <button type="submit" class="btn btn-primary waves-effect waves-light m-1">Get Courses</button>
             </div>
           </div>
