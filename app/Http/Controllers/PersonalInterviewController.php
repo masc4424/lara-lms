@@ -3107,7 +3107,7 @@ public function deletePanel(Request $request, $rapa_schedule_details_id = null, 
           if(OfflineQuestionLebel::where('off_line_question_sl_id',$per_info_label->off_line_question_sl_id)->count() == 0)
           {
            OfflineQuestionSerial::where('off_line_question_sl_id',$per_info_label->off_line_question_sl_id)->delete();
-           ActivityLog::create_activity_log('delete', 'Offline Question Serial',$per_info->off_line_question_sl_id);                                            
+           ActivityLog::create_activity_log('delete', 'Offline Question Serial',$per_info_label->off_line_question_sl_id);                                            
           }
 
         }
@@ -3660,7 +3660,7 @@ public function deletePanel(Request $request, $rapa_schedule_details_id = null, 
 
         if($questionSl)
         {
-          ActivityLog::create_activity_log('delete', 'Offline Question Serial', $questionSl);         
+          ActivityLog::create_activity_log('create', 'Offline Question Serial', $questionSl);         
           $inputLableData = [
             'off_line_question_sl_id' => $questionSl,
             'lebel_order_no' => $request->lebel_order_no,
@@ -3671,7 +3671,7 @@ public function deletePanel(Request $request, $rapa_schedule_details_id = null, 
           ];
           $questionLable = OfflineQuestionLebel::insertGetId($inputLableData);
           if($questionLable){
-            ActivityLog::create_activity_log('delete', 'Offline Question Lebel', $questionLable);         
+            ActivityLog::create_activity_log('create', 'Offline Question Lebel', $questionLable);         
             DB::commit();
             $url = route('exam_setup.assignQuestionSelectionOffline', [$examination_id,$examination_configuration_details_id,$questionSl,$questionLable]);
             return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>"Offline Question Paper"]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>"Offline Question Paper"]), 'next_url' => $url]);

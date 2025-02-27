@@ -3454,7 +3454,7 @@ class ExamPaperAllotmentController extends Controller
           if(OfflineQuestionLebel::where('off_line_question_sl_id',$per_info_label->off_line_question_sl_id)->count() == 0)
           {
            OfflineQuestionSerial::where('off_line_question_sl_id',$per_info_label->off_line_question_sl_id)->delete();
-           ActivityLog::create_activity_log('delete', 'Offline Question Serial', $per_info->off_line_question_sl_id);
+           ActivityLog::create_activity_log('delete', 'Offline Question Serial', $per_info_label->off_line_question_sl_id);
           }
 
         }
@@ -4465,6 +4465,7 @@ class ExamPaperAllotmentController extends Controller
         Session::flash('error','Maximum selected scheduled paper would be '. $result->number_of_selective_exam_paper);
       } else {
         ExaminationModel::where(['examination_id' => $exam_id])->update(['is_scheduled_selective_exam_paper' => 'y']);
+        ActivityLog::create_activity_log('update', 'Exam', $exam_id);         
         Session::flash('success','Scheduled exam paper has been selected');
       }
       
