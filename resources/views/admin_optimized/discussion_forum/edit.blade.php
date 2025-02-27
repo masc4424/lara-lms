@@ -11,6 +11,7 @@
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/select2/select2.min.css")}}' />
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/sweetalert2/sweetalert2.min.css")}}' />
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/dropzone/dropzone.min.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/tagify/tagify.css")}}' />
 
 @endsection
 
@@ -41,7 +42,7 @@
 @endif
 
 
-<form action="{{ route('discussion_forum.edit', ['id' => $discussion->forum_post_id]) }}" id="validation-form" method="POST">
+<form action="{{ route('discussion_forum.edit', ['id' => $discussion->forum_post_id]) }}" id="validation-form" method="POST" enctype="multipart/form-data">
   @csrf
   <div class="card mb-3" id="tab1Content">
       <div class="card-body">
@@ -53,7 +54,7 @@
             </div>
             <div class="col-md-6 mb-3">
                 <label for="topic" class="form-label">Topic(s) <span class="text-danger">*</span></label>
-                <input type="text" name="topic" id="topic" class="form-control" placeholder="Eg: Ergonomics, Trend etc">
+                <input type="text" name="topic" id="topic" class="form-control"  value="{{ isset($discussion) ? $discussion->slug : '' }}">
                                         
             </div>
             <div class="mb-3 col-md-6">
@@ -66,7 +67,7 @@
                   <span class="note needsclick"></span>
                 </div>
                 <div class="fallback">
-                  <input name="file" type="file"/>
+                  <input name="file" id="img" type="file"/>
                 </div>
               </div> 
             </div>
@@ -87,6 +88,7 @@
   <script src='{{asset(theme."assets/vendor/libs/select2/select2.min.js")}}'></script>
   <script src='{{asset(theme."assets/vendor/libs/sweetalert2/sweetalert2.min.js")}}'></script>
   <script src='{{asset(theme."assets/vendor/libs/dropzone/dropzone.min.js")}}'></script>
+  <script src='{{asset(theme."assets/vendor/libs/tagify/tagify.js")}}'></script>
 
 @endsection
 @section('scripts')
@@ -95,5 +97,10 @@
         var likeRoute = "{{ route('discussion_forum.like') }}";
         var deleteRoute = "{{ route('discussion_forum.delete') }}";
    </script>
+    <script>
+      const input = document.querySelector('#topic');
+      new Tagify(input);
+    
+  </script>
 @endsection
 

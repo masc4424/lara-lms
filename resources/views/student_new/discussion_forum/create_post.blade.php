@@ -8,9 +8,18 @@
 @endsection
 
 @section('stylesheets')
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-bs5/datatables.bootstrap5.min.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-responsive-bs5/responsive.bootstrap5.min.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-select-bs5/select.bootstrap5.min.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-checkboxes-jquery/datatables.checkboxes.min.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-buttons-bs5/buttons.bootstrap5.min.css")}}' />
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/select2/select2.min.css")}}' />
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/sweetalert2/sweetalert2.min.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/flatpickr/flatpickr.min.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/toastr/toastr.min.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/bs-stepper/bs-stepper.min.css")}}' />
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/dropzone/dropzone.min.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/tagify/tagify.css")}}' />
 
 @endsection
 
@@ -41,7 +50,7 @@
 @endif
 
 
-<form action="{{ route('student.discussion_forum.create') }}" id="validation-form" method="POST">
+<form action="{{ route('student.discussion_forum.create') }}" id="validation-form" method="POST" entype="multipart/formdata">
   @csrf
   <div class="card mb-3" id="tab1Content">
       <div class="card-body">
@@ -53,7 +62,7 @@
             </div>
             <div class="col-md-6 mb-3">
                 <label for="topic" class="form-label">Topic(s) <span class="text-danger">*</span></label>
-                <input type="text" name="topic" id="topic" class="form-control" placeholder="Eg: Ergonomics, Trend etc">
+                <input type="text" name="topic" id="topic" class="form-control">
                                         
             </div>
             <div class="mb-3 col-md-6">
@@ -66,7 +75,7 @@
                   <span class="note needsclick"></span>
                 </div>
                 <div class="fallback">
-                  <input name="file" type="file"/>
+                  <input name="file" id="img" type="file"/>
                 </div>
               </div> 
             </div>
@@ -85,9 +94,14 @@
 
 @section('scriptsLib')
   <script src='{{asset(theme."assets/vendor/libs/select2/select2.min.js")}}'></script>
+  <script src='{{asset(theme."assets/vendor/libs/datatables-bs5/datatables-bootstrap5.min.js")}}'></script>
   <script src='{{asset(theme."assets/vendor/libs/sweetalert2/sweetalert2.min.js")}}'></script>
+  <script src='{{asset(theme."assets/vendor/libs/flatpickr/flatpickr.min.js")}}'></script>
+  <script src='{{asset(theme."assets/vendor/libs/toastr/toastr.min.js")}}'></script>
+  <script src='{{asset(theme."assets/vendor/libs/bs-stepper/bs-stepper.min.js")}}'></script>
   <script src='{{asset(theme."assets/vendor/libs/dropzone/dropzone.min.js")}}'></script>
-
+  <script src='{{asset(theme."assets/vendor/libs/tagify/tagify.js")}}'></script>
+ 
 @endsection
 @section('scripts')
   <script src='{{asset(theme."assets/page/student/discussion_forum.js?v=".time())}}'></script>
@@ -95,5 +109,10 @@
         var likeRoute = "{{ route('student.discussion_forum.like') }}";
         var deleteRoute = "{{ route('student.discussion_forum.delete') }}";
    </script>
+    <script>
+      const input = document.querySelector('#topic');
+      new Tagify(input);
+      
+    </script>
 @endsection
 

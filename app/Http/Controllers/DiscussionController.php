@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Validator;
+use Validator;
 use Illuminate\Support\Facades\Response;
 use Illuminate\Support\Facades\Gate;
 
@@ -118,75 +118,6 @@ class DiscussionController extends Controller
         ]);
     }
 
-    // public function commentpage(Request $request, $id)
-    // {
-    //     $discussion = ForumPost::select('adm_forum_post.*', 'users.full_name as created_by_name')
-    //         ->join('users', 'users.id', '=', 'adm_forum_post.created_by')
-    //         ->where('adm_forum_post.forum_post_id', $id)
-    //         ->first();
-
-    //     if (!$discussion) {
-    //         return redirect()->route('discussion_forum.index')->with('error', 'Discussion not found');
-    //     }
-
-    //     $allDiscussions = ForumPost::select('adm_forum_post.*', 'users.full_name as created_by_name')
-    //         ->join('users', 'users.id', '=', 'adm_forum_post.created_by')
-    //         ->where('adm_forum_post.client_id','=',Auth::user()->client_id)
-    //         ->get();
-      
-    //     $totalLikes = ForumPostCommentLikeDetails::where('forum_post_id', $discussion->forum_post_id)
-    //     ->where('is_like', 'y')
-    //     ->count();
-
-    //     $likedUsersText = '';
-    //     $likerImage = null;
-    //     $likerName = '';
-
-    //     if ($totalLikes > 0) {
-    //     $latestLiker = ForumPostCommentLikeDetails::where('forum_post_id', $discussion->forum_post_id)
-    //         ->where('is_like', 'y')
-    //         ->join('users', 'adm_forum_post_comment_like_details.created_by', '=', 'users.id')
-    //         ->select('users.*')
-    //         ->orderBy('adm_forum_post_comment_like_details.created_at', 'desc')
-    //         ->first();
-        
-            
-
-    //     $otherLikesCount = $totalLikes - 1;
-    //     $likedUsersText = $latestLiker->full_name ?? 'Unknown';
-    //     $likerImage = $latestLiker->user_img ?? null;
-    //     $likerName = $latestLiker->full_name ?? 'Unknown';
-
-    //     if ($otherLikesCount > 0) {
-    //         $likedUsersText .= " & {$otherLikesCount} others";
-    //     }
-    //     } else {
-    //     $likedUsersText = 'Be the first to like this post';
-    //     }
-
-    //     $discussion->likedUsersText = $likedUsersText;
-    //     $discussion->likerImage = $likerImage;
-    //     $discussion->likerName = $likerName;
-    //     $discussion->totalLikes = $totalLikes;
-
-    //     $comments = ForumPostComment::getHierarchyOfForumComments(Auth::user()->client_id, $id);
-
-    //     $comments = collect($comments)->map(function ($comment) use ($id) {
-    //         $comment = (array) $comment; 
-
-    //         $comment['forum_post_id'] = $id;
-    //         $comment['number_like'] = ForumPostComment::where('forum_post_comment_id', $comment['forum_post_comment_id'])->value('number_like') ?? 0;
-    //         $comment['number_dis_like'] = ForumPostComment::where('forum_post_comment_id', $comment['forum_post_comment_id'])->value('number_dis_like') ?? 0;
-    //         $comment['audio_blob'] = ForumPostComment::where('forum_post_comment_id', $comment['forum_post_comment_id'])->value('audio_blob') ?? null;
-
-    //         return (object) $comment; 
-    //     });
-
-    //     $this->data['discussion'] = $discussion;
-    //     $this->data['comments'] = $comments; // Pass comments to view
-
-    //     return view(theme_admin . '.discussion_forum.comment_reply', $this->data);
-    // }
     public function commentpage(Request $request, $id)
     {
         $userId = Auth::id(); // Get current user ID
@@ -279,51 +210,116 @@ class DiscussionController extends Controller
         return view(theme_admin . '.discussion_forum.comment_reply', $this->data);
     }
 
+    // public function create(Request $request)
+    // {
+    //     if ($request->isMethod('post')) {
+    //         $request->validate([
+    //             'name' => 'required',
+    //             'description' => 'required',
+    //             'topic' => 'required'
+    //         ]);
+    
+    //         DB::beginTransaction(); 
+    
+    //         try {
+    //             $insertId = ForumPost::insertGetId([
+    //                 'name' => $request->name,
+    //                 'description' => $request->description,
+    //                 'slug' => $request->topic,
+    //                 'created_by' => Auth::id(),
+    //                 'client_id' => Auth::user()->client_id
+    //             ]);
+    
+    //             ActivityLog::create_activity_log('create', 'discussion forum', $insertId);
+    
+    //             DB::commit(); 
+    
+    //             return redirect()
+    //                 ->route('discussion_forum.index')
+    //                 ->with('success', 'Discussion posted successfully!');
+
+    //             // return \Response::json([
+    //             //     'status' => 'true',
+    //             //     'redirect_url' => route('discussion_forum.index'),
+    //             //     'success' => trans('flash.Added', ['module' => __('adminstaticword.Discussion')]),
+    //             //     'success_details' => trans('flash.AddedSuccessfully', ['title' => $request->name])
+    //             // ]);
+    
+    //         } catch (\Exception $e) {
+    //             DB::rollBack();
+    
+    //             return redirect()
+    //                 ->back()
+    //                 ->withInput()
+    //                 ->with('error', 'Error creating discussion: ' . $e->getMessage());
+    //         }
+    //     }
+    
+    //     return view(theme_admin . '.discussion_forum.create_post');
+    // }
+    
     public function create(Request $request)
     {
         if ($request->isMethod('post')) {
-            $request->validate([
+            $validator = Validator::make($request->all(),[
                 'name' => 'required',
-                'description' => 'required',
+                'topic' => 'required'
             ]);
-    
-            DB::beginTransaction(); 
-    
+
+            if ($validator->fails()) {
+                return response()->json([
+                    'errors' => $validator->errors()->all()
+                ], 422);
+            }
+
+            DB::beginTransaction();
+
             try {
+                $file = $request->file('img');
+                $filename = null;
+
+                if ($file) { // Only upload if file exists
+                    $filename = ImageHelper::file_upload($file, 'forum_posts');
+                }
+
+
                 $insertId = ForumPost::insertGetId([
                     'name' => $request->name,
                     'description' => $request->description,
+                    'img' => $filename,
+                    'slug' => $request->topic,
                     'created_by' => Auth::id(),
                     'client_id' => Auth::user()->client_id
                 ]);
-    
-                ActivityLog::create_activity_log('create', 'discussion forum', $insertId);
-    
-                DB::commit(); 
-    
-                return redirect()
-                    ->route('discussion_forum.index')
-                    ->with('success', 'Discussion posted successfully!');
 
+                ActivityLog::create_activity_log('create', 'discussion forum', $insertId);
+
+                DB::commit();
                 // return \Response::json([
                 //     'status' => 'true',
                 //     'redirect_url' => route('discussion_forum.index'),
                 //     'success' => trans('flash.Added', ['module' => __('adminstaticword.Discussion')]),
                 //     'success_details' => trans('flash.AddedSuccessfully', ['title' => $request->name])
                 // ]);
-    
-            } catch (\Exception $e) {
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Post created successfully!',
+                    'redirect' => Route('discussion_forum.index')
+                ]);
+            } catch (\Throwable $e) {
                 DB::rollBack();
     
-                return redirect()
-                    ->back()
-                    ->withInput()
-                    ->with('error', 'Error creating discussion: ' . $e->getMessage());
+                return response()->json([
+                    'errors' => ['An error occurred while creating the img.', $e->getMessage(), $e->getTraceAsString()]
+                ], 500);
             }
-        }
-    
-        return view(theme_admin . '.discussion_forum.create_post');
+            }else{
+                return view(theme_admin . '.discussion_forum.create_post');
+            }
+                
+            
     }
+
 
     public function replyComment(Request $request)
     {
@@ -396,49 +392,107 @@ class DiscussionController extends Controller
             'html' => $html
         ]);
     }
-  
-
     public function edit(Request $request, $id)
     {
-
-        // dd($id);
-        
         $this->data['discussion'] = ForumPost::where('client_id', Auth::user()->client_id)
             ->where('forum_post_id', $id)
             ->firstOrFail();
-
-            // dd($this->data['discussion']);
-
-
+    
         if ($request->isMethod('post')) {
+            $validator = Validator::make($request->all(),[
+                'name' => 'required',
+                'topic' => 'required'
+            ]);
+    
+            if ($validator->fails()) {
+                return response()->json([
+                    'errors' => $validator->errors()->all()
+                ], 422);
+            }
+    
+            DB::beginTransaction();
+    
             try {
-               
+                $file = $request->file('img');
+                $filename = $this->data['discussion']->img;
+    
+                if ($file) {
+                  
+                    $filename = ImageHelper::file_upload($file, 'forum_posts');
+                }
+    
                 $this->data['discussion']->update([
                     'name' => $request->name,
                     'description' => $request->description,
+                    'slug' => $request->topic,
+                    'img' => $filename,
                     'updated_by' => Auth::id(),
                 ]);
-
+    
                 ActivityLog::create_activity_log('update', 'discussion forum', $id);
-
+    
                 DB::commit();
-
-                return redirect()
-                    ->route('discussion_forum.index')
-                    ->with('success', 'Discussion updated successfully!');
-
-            } catch (\Exception $e) {
+    
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Discussion updated successfully!',
+                    'redirect' => Route('discussion_forum.index')
+                ]);
+    
+            } catch (\Throwable $e) {
                 DB::rollBack();
-
-                return redirect()
-                    ->back()
-                    ->withInput()
-                    ->with('error', 'Error updating discussion: ' . $e->getMessage());
+    
+                return response()->json([
+                    'errors' => ['An error occurred while updating the discussion.', $e->getMessage(), $e->getTraceAsString()]
+                ], 500);
             }
         }
-
+    
         return view(theme_admin . '.discussion_forum.edit', $this->data);
     }
+    // public function edit(Request $request, $id)
+    // {
+
+    //     // dd($id);
+        
+    //     $this->data['discussion'] = ForumPost::where('client_id', Auth::user()->client_id)
+    //         ->where('forum_post_id', $id)
+    //         ->firstOrFail();
+
+    //         // dd($this->data['discussion']);
+
+
+    //     if ($request->isMethod('post')) {
+    //         try {
+               
+    //             $this->data['discussion']->update([
+    //                 'name' => $request->name,
+    //                 'description' => $request->description,
+    //                 'slug' => $request->topic,
+    //                 'img' => $request->img,
+    //                 'updated_by' => Auth::id(),
+    //             ]);
+
+    //             ActivityLog::create_activity_log('update', 'discussion forum', $id);
+
+    //             DB::commit();
+
+    //             return redirect()
+    //                 ->route('discussion_forum.index')
+    //                 ->with('success', 'Discussion updated successfully!');
+
+    //         } catch (\Exception $e) {
+    //             DB::rollBack();
+
+    //             return redirect()
+    //                 ->back()
+    //                 ->withInput()
+    //                 ->with('error', 'Error updating discussion: ' . $e->getMessage());
+    //         }
+    //     }
+
+    //     return view(theme_admin . '.discussion_forum.edit', $this->data);
+    // }
     public function editComment(Request $request, $id)
     {
         $this->data['comment'] = ForumPostComment::where('client_id', Auth::user()->client_id)

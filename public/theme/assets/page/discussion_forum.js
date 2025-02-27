@@ -40,128 +40,125 @@ $(function () {
 
   // validation
   $.validator.setDefaults({
-    submitHandler: function(form, event){
-      event.preventDefault();
-      // for(var instanceName in CKEDITOR.instances) {
-      //   CKEDITOR.instances[ instanceName ].updateElement();
-      // }
-      //var formData = new FormData(document.getElementById("notification-form"));
-      var formData = new FormData(form);
-      myDropzone.files.forEach((file, index) => {
-          formData.append('attachment[' + index + ']', file);
-      });
-      $.ajax({
-        url: $(form).attr('action'),
-        data: formData,
-        processData: false,
-        contentType: false,
-        type: 'POST',
-        success: function(response) {
-          
-          if(response.errors) {
-            $('#publish-button').prop('disabled', false);
-            Swal.fire({
-              title: 'Warning',
-              html:  ajaxError(response.errors),
-              icon: 'warning',
-              customClass: {
-                confirmButton: 'btn btn-primary'
-              },
-              buttonsStyling: false
+    submitHandler: function(form, event) {
+        event.preventDefault();
+        var formData = new FormData(form);
+        
+        if (myDropzone && myDropzone.files) {
+            myDropzone.files.forEach((file) => {
+                formData.append('img', file);
             });
-          } else {
-            $('#notification-form')[0].reset();
-            for (var instance in CKEDITOR.instances) {
-              CKEDITOR.instances[instance].setData('');
-            }
-            myDropzone.removeAllFiles(true);
-            $('#publish-button').prop('disabled', false);
-            Swal.fire({
-              title: response.success,
-              text:  response.success_details,
-              icon: 'success',
-              customClass: {
-                confirmButton: 'btn btn-primary'
-              },
-              buttonsStyling: false
-            }).then(function() {
-              if(response.success)
-              {
-                window.location = notificationUrl;
-              }
-              
-            });
-          } 
-        },
-        error: function(XMLHttpRequest, textStatus, errorThrown) {
-          toastr.error("Something went wrong! Please try again");
-          $('#publish-button').prop('disabled', false);
         }
-      });
+
+        $.ajax({
+            url: $(form).attr('action'),
+            data: formData,
+            processData: false,
+            contentType: false,
+            type: 'POST',
+            success: function(response) {
+              if (response.success) {
+                Swal.fire({
+                    title: 'Success',
+                    text: response.message, // Showing success message
+                    icon: 'success',
+                    customClass: {
+                        confirmButton: 'btn btn-primary'
+                    },
+                    buttonsStyling: false
+                }).then(() => {
+                    window.location = response.redirect;
+                });
+            }
+            },
+            error: function(xhr, status, error) {
+              $('button[type="submit"]').prop('disabled', false);
+                
+                if (xhr.status === 422) {
+                    const response = xhr.responseJSON;
+                    let errorMessage = '';
+                    
+                    if (response.errors) {
+                        errorMessage = Array.isArray(response.errors) 
+                            ? response.errors.join('<br>') 
+                            : Object.values(response.errors).flat().join('<br>');
+                    }
+
+                    Swal.fire({
+                        title: 'Warning',
+                        html: errorMessage,
+                        icon: 'warning',
+                        customClass: {
+                            confirmButton: 'btn btn-primary'
+                        },
+                        buttonsStyling: false
+                    });
+                } else {
+                    // Handle other errors
+                    toastr.error("Something went wrong! Please try again");
+                }
+            }
+        });
     }
   });
 
   // form submit
-  $.validator.setDefaults({
+  // $.validator.setDefaults({
 
-    submitHandler: function(form){
-      for(var instanceName in CKEDITOR.instances) {
-        CKEDITOR.instances[ instanceName ].updateElement();
-      }
-      $.ajax({
-        url: $(form).attr('action'),
-        data: $(form).serialize(),
-        type: 'POST',
-        success: function(response) {
-          $('.modal[data-id="commonModal"]').modal('hide');
-          if(response.errors) {
-            Swal.fire({
-              title: 'Warning',
-              html:  ajaxError(response.errors),
-              icon: 'warning',
-              customClass: {
-                confirmButton: 'btn btn-primary'
-              },
-              buttonsStyling: false
-            });
-          } else {
-            Swal.fire({
-              title: response.success,
-              text:  response.success_details,
-              icon: 'success',
-              customClass: {
-                confirmButton: 'btn btn-primary'
-              },
-              buttonsStyling: false
-            }).then(() => {
-              // Redirect after user clicks OK
-              if(response.redirect_url) {
-                window.location.href = response.redirect_url;
-              }
-            });
-          } 
-        },
-        error: function(XMLHttpRequest, textStatus, errorThrown) {
-          toastr.error("Something went wrong! Please try again");
-        }
-      });
-    }
-  });
+  //   submitHandler: function(form){
+  //     for(var instanceName in CKEDITOR.instances) {
+  //       CKEDITOR.instances[ instanceName ].updateElement();
+  //     }
+  //     $.ajax({
+  //       url: $(form).attr('action'),
+  //       data: $(form).serialize(),
+  //       type: 'POST',
+  //       success: function(response) {
+  //         $('.modal[data-id=""]').modal('hide');
+  //         if(response.errors) {
+  //           Swal.fire({
+  //             title: 'Warning',commonModal,
+  //             html:  ajaxError(response.errors),
+  //             icon: 'warning',
+  //             customClass: {
+  //               confirmButton: 'btn btn-primary'
+  //             },
+  //             buttonsStyling: false
+  //           });
+  //         } else {
+  //           Swal.fire({
+  //             title: response.success,
+  //             text:  response.success_details,
+  //             icon: 'success',
+  //             customClass: {
+  //               confirmButton: 'btn btn-primary'
+  //             },
+  //             buttonsStyling: false
+  //           }).then(() => {
+  //             // Redirect after user clicks OK
+  //             if(response.redirect_url) {
+  //               window.location.href = response.redirect_url;
+  //             }
+  //           });
+  //         } 
+  //       },
+  //       error: function(XMLHttpRequest, textStatus, errorThrown) {
+  //         toastr.error("Something went wrong! Please try again");
+  //       }
+  //     });
+  //   }
+  // });
+
   $('#validation-form').validate({
     rules: {
       name: {
         required: true,
-      },
-      description: {
-        required: true,
       }
+
     },
     messages: {
       name: {
         required: "Please enter title",
-      },
-      description: {
-        required: "Please enter description",
       }
     },
     errorElement: 'span',
@@ -179,44 +176,44 @@ $(function () {
 })
 
  // Get Form
-$(document).on('click', '.form-open', function() {
-  var title = $(this).data('title'),
-      ajaxFormUrl = $(this).data('action');
-  $.ajax({
-    headers: {
-    'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-    },
-    type:"get",
-    url: ajaxFormUrl,
-    dataType : "json",
-    beforeSend:function(){ 
-      $('.modal[data-id="commonModal"] .modal-title').html(title);
-      $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled',true);
-      $('.modal[data-id="commonModal"] .modal-body').html(modal_ajax_loader);
-      $('.modal[data-id="commonModal"]').modal('show');
-    },
-    success:function(data){
-      if(data.error) {
-        toastr.error(data.error);
-        $('.modal[data-id="commonModal"]').modal('hide');
-      } else {
-        $('.modal[data-id="commonModal"] form').attr('action',data.action)
-        $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled',false);
-        $('.modal[data-id="commonModal"] .modal-body').html(data.html);
-        $('.modal[data-id="commonModal"]').modal('show');
-        loadModalSelect2();
-        loadDatePicker();
-        initCkeditor('discussioneditdtl');
-      }
+// $(document).on('click', '.form-open', function() {
+//   var title = $(this).data('title'),
+//       ajaxFormUrl = $(this).data('action');
+//   $.ajax({
+//     headers: {
+//     'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+//     },
+//     type:"get",
+//     url: ajaxFormUrl,
+//     dataType : "json",
+//     beforeSend:function(){ 
+//       $('.modal[data-id="commonModal"] .modal-title').html(title);
+//       $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled',true);
+//       $('.modal[data-id="commonModal"] .modal-body').html(modal_ajax_loader);
+//       $('.modal[data-id="commonModal"]').modal('show');
+//     },
+//     success:function(data){
+//       if(data.error) {
+//         toastr.error(data.error);
+//         $('.modal[data-id="commonModal"]').modal('hide');
+//       } else {
+//         $('.modal[data-id="commonModal"] form').attr('action',data.action)
+//         $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled',false);
+//         $('.modal[data-id="commonModal"] .modal-body').html(data.html);
+//         $('.modal[data-id="commonModal"]').modal('show');
+//         loadModalSelect2();
+//         loadDatePicker();
+//         initCkeditor('discussioneditdtl');
+//       }
 
-    },
-    error: function(XMLHttpRequest, textStatus, errorThrown) {
-      toastr.error("Something went wrong! Please try again");
-    }
+//     },
+//     error: function(XMLHttpRequest, textStatus, errorThrown) {
+//       toastr.error("Something went wrong! Please try again");
+//     }
     
-  });  
+//   });  
    
-})
+// })
 // $('.like-btn').click(function () {
 //   var forumPostId = $(this).data('forum-id');
   

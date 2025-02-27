@@ -233,8 +233,12 @@
                     </div>
                     </div>
                 </div>
-
-                <div class="mt-3 bg-secondary rounded" style="height: 200px;"></div>
+                @if(!empty($discussion->img) && App\Helpers\ImageHelper::file_exists_check('forum_posts/'.$discussion->img))
+                    <div class="mt-3">
+                        <img src="{{ AWS_PATH_SHOW }}/forum_posts/{{ $discussion->img }}" alt="Post Image" class="img-fluid rounded w-100" style="max-height: 250px;">
+                    </div>
+                @endif
+                <!-- <div class="mt-3 bg-secondary rounded" style="height: 200px;"></div> -->
 
                 <p class="card-text mt-3">
                     @if(strlen($discussion->description) > 200)

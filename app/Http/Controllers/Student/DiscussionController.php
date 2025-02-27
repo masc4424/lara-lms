@@ -113,7 +113,7 @@ class DiscussionController extends Controller
             return $discussion;
         });
 
-        return view(theme_admin . '.discussion_forum.index', [
+        return view(view_student . '.discussion_forum.index', [
             'discussions' => $discussions,
             'selectedFilter' => $filter,
         ]);
@@ -129,7 +129,7 @@ class DiscussionController extends Controller
             ->first();
 
         if (!$discussion) {
-            return redirect()->route('discussion_forum.index')->with('error', 'Discussion not found');
+            return redirect()->route('student.discussion_forum.index')->with('error', 'Discussion not found');
         }
 
         $allDiscussions = ForumPost::select('adm_forum_post.*', 'users.full_name as created_by_name')
@@ -208,49 +208,69 @@ class DiscussionController extends Controller
         $this->data['discussion'] = $discussion;
         $this->data['comments'] = $comments; // Pass comments to view
 
-        return view(theme_admin . '.discussion_forum.comment_reply', $this->data);
+        return view(view_student . '.discussion_forum.comment_reply', $this->data);
     }
 
     public function create(Request $request)
     {
         if ($request->isMethod('post')) {
-            $request->validate([
+            $validator = Validator::make($request->all(),[
                 'name' => 'required',
-                'description' => 'required',
+                'topic' => 'required'
             ]);
-    
-            DB::beginTransaction(); 
-    
+
+            if ($validator->fails()) {
+                return response()->json([
+                    'errors' => $validator->errors()->all()
+                ], 422);
+            }
+
+            DB::beginTransaction();
+
             try {
+                $file = $request->file('img');
+                $filename = null;
+
+                if ($file) { // Only upload if file exists
+                    $filename = ImageHelper::file_upload($file, 'forum_posts');
+                }
+
+
                 $insertId = ForumPost::insertGetId([
                     'name' => $request->name,
                     'description' => $request->description,
+                    'img' => $filename,
+                    'slug' => $request->topic,
                     'created_by' => Auth::id(),
                     'client_id' => Auth::user()->client_id
                 ]);
-    
+
                 ActivityLog::create_activity_log('create', 'discussion forum', $insertId);
-    
-                DB::commit(); 
-    
-                return \Response::json([
-                    'status' => 'true',
-                    'redirect_url' => route('student.discussion_forum.index'),
-                    'success' => trans('flash.Added', ['module' => __('adminstaticword.Discussion')]),
-                    'success_details' => trans('flash.AddedSuccessfully', ['title' => $request->name])
+
+                DB::commit();
+                // return \Response::json([
+                //     'status' => 'true',
+                //     'redirect_url' => route('discussion_forum.index'),
+                //     'success' => trans('flash.Added', ['module' => __('adminstaticword.Discussion')]),
+                //     'success_details' => trans('flash.AddedSuccessfully', ['title' => $request->name])
+                // ]);
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Post created successfully!',
+                    'redirect' => Route('student.discussion_forum.index')
                 ]);
-                
-            } catch (\Exception $e) {
+            } catch (\Throwable $e) {
                 DB::rollBack();
     
-                return redirect()
-                    ->back()
-                    ->withInput()
-                    ->with('error', 'Error creating discussion: ' . $e->getMessage());
+                return response()->json([
+                    'errors' => ['An error occurred while creating the img.', $e->getMessage(), $e->getTraceAsString()]
+                ], 500);
             }
-        }
-    
-        return view(view_student . '.discussion_forum.create_post');
+            }else{
+                return view(view_student . '.discussion_forum.create_post');
+            }
+                
+            
     }
 
     public function replyComment(Request $request)
@@ -328,43 +348,60 @@ class DiscussionController extends Controller
 
     public function edit(Request $request, $id)
     {
-
-        // dd($id);
-        
         $this->data['discussion'] = ForumPost::where('client_id', Auth::user()->client_id)
             ->where('forum_post_id', $id)
             ->firstOrFail();
-
-            // dd($this->data['discussion']);
-
-
+    
         if ($request->isMethod('post')) {
+            $validator = Validator::make($request->all(),[
+                'name' => 'required',
+                'topic' => 'required'
+            ]);
+    
+            if ($validator->fails()) {
+                return response()->json([
+                    'errors' => $validator->errors()->all()
+                ], 422);
+            }
+    
+            DB::beginTransaction();
+    
             try {
-               
+                $file = $request->file('img');
+                $filename = $this->data['discussion']->img;
+    
+                if ($file) {
+                  
+                    $filename = ImageHelper::file_upload($file, 'forum_posts');
+                }
+    
                 $this->data['discussion']->update([
                     'name' => $request->name,
                     'description' => $request->description,
+                    'slug' => $request->topic,
+                    'img' => $filename,
                     'updated_by' => Auth::id(),
                 ]);
-
+    
                 ActivityLog::create_activity_log('update', 'discussion forum', $id);
-
+    
                 DB::commit();
-
-                return redirect()
-                    ->route('student.discussion_forum.index')
-                    ->with('success', 'Discussion updated successfully!');
-
-            } catch (\Exception $e) {
+    
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Discussion updated successfully!',
+                    'redirect' => Route('student.discussion_forum.index')
+                ]);
+    
+            } catch (\Throwable $e) {
                 DB::rollBack();
-
-                return redirect()
-                    ->back()
-                    ->withInput()
-                    ->with('error', 'Error updating discussion: ' . $e->getMessage());
+    
+                return response()->json([
+                    'errors' => ['An error occurred while updating the discussion.', $e->getMessage(), $e->getTraceAsString()]
+                ], 500);
             }
         }
-
+    
         return view(view_student . '.discussion_forum.edit', $this->data);
     }
     public function editComment(Request $request, $id)
@@ -594,7 +631,7 @@ class DiscussionController extends Controller
                 'total_likes' => $totalLikes,
                 'liked' => !$existingLike,
                 'user_has_liked' => $userHasLiked,
-                'redirect_url' => route('discussion_forum.index')
+                'redirect_url' => route('student.discussion_forum.index')
             ];
 
             if (!$existingLike) {
