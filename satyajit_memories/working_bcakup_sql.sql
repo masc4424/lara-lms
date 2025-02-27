@@ -1,27 +1,5 @@
 BEGIN
 
-
-INSERT INTO `adm_tran_examination_schedule_details`(
-    `examination_schedule_id`,
-    `courses_id`,
-    `shedule_nature_id`,
-    `is_modified_schedule_details`,
-    `examination_schedule_details_dec`,
-    `client_id`,
-    `is_active`,
-    `created_by`
-)
-
-
-SELECT
-    es.examination_schedule_id AS `examination_schedule_id`,
-    t1.id AS `courses_id`,
-    t1.shedule_nature_id,
-    'n' AS `is_modified_schedule_details`,
-    null AS `examination_schedule_details_dec`,
-    t1.client_id AS `client_id`,
-    'y' AS `is_active`,
-    t1.client_id  AS created_by
 SELECT client_id into @var_client_id  FROM `adm_tran_examination_schedule` WHERE examination_schedule_id =var_schedule_id;
   
   drop table if exists temp_foil_raw_data ;
@@ -96,6 +74,10 @@ WHERE
 =======
     esv.exam_schedule_venue_id
     ,max(esf.`foil_number`) as pre_foil_number
+<<<<<<< HEAD
+>>>>>>> av_prost_release_20250129
+=======
+>>>>>>> dcd1123b9525b63b9922db9ed925146b9daaaa4e
 >>>>>>> av_prost_release_20250129
     
 FROM
@@ -249,4 +231,8 @@ and esd.examination_schedule_details_id is null  GROUP by t1.id;
 end
 =======
 END
+<<<<<<< HEAD
+>>>>>>> av_prost_release_20250129
+=======
+>>>>>>> dcd1123b9525b63b9922db9ed925146b9daaaa4e
 >>>>>>> av_prost_release_20250129

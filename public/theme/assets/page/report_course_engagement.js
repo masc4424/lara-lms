@@ -177,6 +177,11 @@ $(function () {
       $(element).removeClass('is-invalid');
     }
   });
+  $('#reset-form-btn').on('click', function() {
+    $('#validation-form')[0].reset(); 
+    $('.select2').val(null).trigger('change'); 
+  });
+  
 
   if($('#program_id').val()) {
     $('#program_id').change()

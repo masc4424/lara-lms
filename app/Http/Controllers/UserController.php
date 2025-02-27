@@ -1994,8 +1994,10 @@ class UserController extends Controller
 
   public function export(Request $request)
   {
-    $file_name="staff_report_".time().".csv";
-    return Excel::download(new StaffReportExport($request), $file_name);
+    $file_name="staff_report_".time().".xls";
+    ob_end_clean();
+    ob_start();
+    return Excel::download(new StaffReportExport($request), $file_name, \Maatwebsite\Excel\Excel::XLS);
   }
 
 }

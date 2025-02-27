@@ -977,7 +977,9 @@ class AdminTeacherController extends Controller
 
   public function export(Request $request)
   {
-    $file_name="teacher_report_".time().".csv";
-    return Excel::download(new TeacherReportExport($request), $file_name);
+    $file_name="teacher_report_".time().".xls";
+    ob_end_clean();
+    ob_start();
+    return Excel::download(new TeacherReportExport($request), $file_name, \Maatwebsite\Excel\Excel::XLS);
   }
 }
