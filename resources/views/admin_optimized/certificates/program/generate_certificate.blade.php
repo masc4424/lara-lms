@@ -128,7 +128,4 @@
 @endsection
 @section('scripts')
   <script src='{{asset(theme."assets/page/certificate_index.js?v=".RELEASE_VERSION)}}'></script>
-  <script>
-    var schemeDetailsRoute = "{{ route('grading-certificate.certificates.scheme-details-info') }}";
-  </script>
 @endsection

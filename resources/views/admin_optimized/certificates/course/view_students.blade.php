@@ -7,7 +7,7 @@
   <a href="{{route('grading-certificate.certificates.index')}}" class="text-primary">Certificates</a>
 </li>
 @endsection
-@section('title', $course_title)
+@section('title', $course->title)
 @section('stylesheets')
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-bs5/datatables.bootstrap5.min.css")}}' />
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-responsive-bs5/responsive.bootstrap5.min.css")}}' />
@@ -42,9 +42,12 @@
       </div>
     </div>
     <div class="d-flex my-xl-n2 gap-1 mx-4">
-      <p class="fs-tiny">{{ $term_name }}</p> 
+      <p class="fs-tiny">{{ $term->term_name }}</p> 
       <span class="mt-xl-n1">&bull;</span>
-      <button class="btn btn-label-success btn-xs h-100 mt-xl-n1 waves-effect side_modal_open" aria-controls="offcanvasEnd" data-action="{{ route('grading-certificate.certificates.scheme-details-info')}}">10 Point<i class="ti ti-chevron-right"></i></button>
+      <button class="btn btn-label-success btn-xs h-100 mt-xl-n1 waves-effect side_modal_open" aria-controls="offcanvasEnd" data-action="{{ route('grading-certificate.certificates.scheme-details-info', ['result_formate_header_id' => $result_formate_header_id, 'course_id' => $course_id]) }}">
+        {{ $result_formate_header_name }}
+        <i class="ti ti-chevron-right"></i>
+      </button>
     </div>
   </div>
 </div>

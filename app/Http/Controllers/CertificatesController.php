@@ -22,6 +22,7 @@ use App\Models\CertificateHeader;
 use App\Models\CertificateParameters;
 use App\Models\CertificateDetails;
 Use App\Models\StudentCertification;
+Use App\ResultFormateHeaderModel;
 
 use App\Helpers\ImageHelper;
 
@@ -40,22 +41,35 @@ class CertificatesController extends Controller
       ->select('up.university_program_id as id', 'up.name', DB::raw('count(ps.program_student_id) as numberofstudents'), 'isc.is_publish')
       ->whereNotNull('isc.program_student_id')
       ->whereNull('isc.course_student_id')
-      ->groupBy('up.university_program_id', 'isc.is_publish')
+      ->groupBy('up.university_program_id')
       ->get();
 
     $this->data['courses'] = DB::table('adm_mst_ind_student_certification as isc')
       ->join('adm_tran_course_student as cs', 'cs.course_student_id', '=', 'isc.course_student_id')
       ->join('courses as c', 'c.id', '=', 'cs.course_id')
-      ->select('c.id as id', 'c.title', DB::raw('count(cs.course_student_id) as numberofstudents'), 'isc.is_publish')
+      ->join(DB::raw('(SELECT rfh.name AS result_formate_name, rfh.result_formate_header_id, rfmd.course_id 
+                      FROM adm_mst_result_formate_marks_divition AS rfmd 
+                      INNER JOIN adm_mst_result_formate_header AS rfh 
+                      ON rfh.result_formate_header_id = rfmd.result_formate_header_id 
+                      GROUP BY rfmd.course_id) as rfh'), 'rfh.course_id', '=', 'c.id')
+      ->select(
+          'c.id as id',
+          'c.title',
+          DB::raw('COUNT(cs.course_student_id) as numberofstudents'),
+          'isc.is_publish',
+          'rfh.result_formate_name',
+          'rfh.result_formate_header_id'
+      )
       ->whereNull('isc.program_student_id')
       ->whereNotNull('isc.course_student_id')
-      ->groupBy('c.id', 'isc.is_publish')
+      ->groupBy('c.id')
       ->get();
 
     $this->data['certificate'] = StudentCertification::where(['client_id' => Auth::User()->client_id])->count();
     $this->data['templates'] = CertificateHeader::where(['client_id' => Auth::User()->client_id])->get();
     $this->data['scheme'] = 0;
     $this->data['terms'] = Terms::getActiveCourseRelatedTerms();
+    $this->data['resultformateheaders'] = ResultFormateHeaderModel::all();
     
     if ($segment === 'template') {
       return view(theme_admin . '.certificates.template', $this->data);
@@ -76,9 +90,10 @@ class CertificatesController extends Controller
     $this->data['courses'] = Course::getClientCourse();
     $this->data['templates'] = CertificateHeader::where(['type'=> 'c', 'client_id' => Auth::user()->client_id, 'is_active' => 'y'])->get();
 
+    $course_id = $request->input('course_id');
+
     if ($request->ajax()) {
       
-      $course_id = $request->input('course_id');
 
       $this->data['students'] = DB::table('adm_tran_course_student as ats')
       ->Join('users as u', 'ats.user_id', '=', 'u.id')
@@ -92,6 +107,7 @@ class CertificatesController extends Controller
       ->whereNull('ams.course_student_id')
       ->select('ats.course_student_id', 'ats.course_id', 'ats.user_id', 'ats.client_id', 'u.full_name', 'ams.ind_student_certification_id', 'u.identification_number','acsg.actual_get_score', 'acsg.name')
       ->get();
+
 
       return DataTables::of($this->data['students'])
         ->addIndexColumn()
@@ -128,11 +144,19 @@ class CertificatesController extends Controller
     return view(theme_admin . '.certificates.course.generate_certificate', $this->data);
   }
 
-  public function schemeDetailsInfo(Request $request) 
+  public function schemeDetailsInfo(Request $request, $result_formate_header_id, $course_id)
   {
-    $returnHTML = view(theme_admin.'.certificates.side_modal')->render();
+    $gradingData = DB::table('adm_mst_result_formate_marks_divition as rfmd')
+        ->join('adm_mst_result_formate_header as rfh', 'rfh.result_formate_header_id', '=', 'rfmd.result_formate_header_id')
+        ->join('courses as c', 'c.id', '=', 'rfmd.course_id')
+        ->select('rfmd.name', 'rfmd.marks_from', 'rfmd.marks_to', 'rfmd.credit', 'rfmd.description', 'rfh.name as result_formate_name', 'c.title as course_name')
+        ->where('rfmd.result_formate_header_id', $result_formate_header_id)
+        ->where('rfmd.course_id', $course_id)
+        ->get();
+
+    $returnHTML = view(theme_admin . '.certificates.side_modal', compact('gradingData', 'course_id'))->render();
+
     return response()->json(['success' => true, 'html' => $returnHTML]);
-    
   }
 
   public function certificate_demo(Request $request) 
@@ -206,7 +230,7 @@ class CertificatesController extends Controller
 
   public function view_course_students(Request $request, $course_id)
   { 
-    $data = DB::table('adm_mst_ind_student_certification as isc')
+    $this->data['data'] = DB::table('adm_mst_ind_student_certification as isc')
       ->join('adm_tran_course_student as cs', 'cs.course_student_id', '=', 'isc.course_student_id')
       ->join('users as u', 'cs.user_id', '=', 'u.id')
       ->join('courses as c', 'cs.course_id', '=', 'c.id')
@@ -230,11 +254,14 @@ class CertificatesController extends Controller
       )
       ->get();
 
-    $course = DB::table('courses')->where('id', $course_id)->select('title')->first();
-    $term = DB::table('adm_tran_course_student as cs')->join('adm_trn_term as t', 'cs.term_id', '=', 't.term_id')->where('cs.course_id', $course_id)->select('t.term_name')->first();
+    $this->data['course'] = DB::table('courses')->where('id', $course_id)->select('title')->first();
+    $this->data['term'] = DB::table('adm_tran_course_student as cs')->join('adm_trn_term as t', 'cs.term_id', '=', 't.term_id')->where('cs.course_id', $course_id)->select('t.term_name')->first();
+    $this->data['result_formate_header_id'] = DB::table('adm_mst_result_formate_marks_divition')->where('course_id', $course_id)->value('result_formate_header_id');
+    $this->data['result_formate_header_name'] = DB::table('adm_mst_result_formate_header')->where('result_formate_header_id', $this->data['result_formate_header_id'])->value('name');
+    $this->data['course_id'] = $course_id;
 
     if ($request->ajax()) {
-      return Datatables::of($data)
+      return Datatables::of($this->data['data'])
         ->addIndexColumn()
         ->addColumn('full_name', function($row) {
             $students = explode(',', $row->full_name);
@@ -277,7 +304,7 @@ class CertificatesController extends Controller
         ->rawColumns(['full_name', 'action'])
         ->make(true);
     }
-    return view(theme_admin . '.certificates.course.view_students')->with(['course_id' => $course_id, 'course_title' => $course->title, 'term_name' => $term->term_name]);
+    return view(theme_admin . '.certificates.course.view_students', $this->data);
   }
 
   public function course_certificate_preview(Request $request, $ind_student_certification_id)

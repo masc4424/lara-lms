@@ -46,6 +46,7 @@
           </h6>
           <div id="accordionTwo" class="accordion-collapse show" aria-labelledby="headingTwo" data-bs-parent="#accordionExample">
             <div class="accordion-body">
+              <input type="hidden" id="result_formate_header_id" value="{{ $result_formate_header_id ?? 0 }}">
               <div class="row justify-content-center1">
                 <div class="col-md-6 mb-2">
                   <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="Select a Term" data-next-id="course_id" data-next-url="{{route('ajax.getCourseByTermOrUniversityProgram')}}">
@@ -121,7 +122,7 @@
 @endsection
 @section('scripts')
   <script>
-    var schemeDetailsRoute = "{{ route('grading-certificate.certificates.scheme-details-info') }}";
+    var schemeDetailsRoute = "";
   </script>
   <script src='{{asset(theme."assets/page/course_certificate.js?v=".RELEASE_VERSION)}}'></script>
 @endsection

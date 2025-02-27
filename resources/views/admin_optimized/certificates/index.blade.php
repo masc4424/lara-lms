@@ -103,7 +103,7 @@
     </div>
   </div>
 </div>
-<div class="row align-items-center mt-3">
+<!-- <div class="row align-items-center mt-3">
   <div class="col-xl-4">
     <select id="term_id" data-id="term_id" name="term_id" 
             class="form-select filter_multi select2" 
@@ -120,6 +120,70 @@
     <div class="input-group gap-3">
       <span class="mt-2">Search:</span>
       <input type="text" class="form-control" placeholder="Search certificates here" aria-label="Search certificates">
+    </div>
+  </div>
+</div> -->
+<div class="accordion mt-2" id="accordionExample">
+  <div class="card accordion-item">
+    <h2 class="accordion-header" id="headingTwo">
+    <button
+      type="button"
+      class="accordion-button collapsed"
+      data-bs-toggle="collapse"
+      data-bs-target="#accordionTwo"
+      aria-expanded="true"
+      aria-controls="accordionTwo">
+      Advance Search
+    </button>
+    </h2>
+    <div
+    id="accordionTwo"
+    class="accordion-collapse collapse"
+    aria-labelledby="headingTwo"
+    data-bs-parent="#accordionExample">
+    <div class="accordion-body">
+      <div class="row justify-content-center1">
+        <div class="col-md-4 mb-2">
+          <select id="term_id" name="term_id" class="form-select select2" data-next-id="course_id"  data-next-value="" data-allow-clear="true" data-placeholder="Term">
+            <option value="">All Term</option>
+            @foreach($terms as $term)
+              <option value="{{$term->term_id}}">{{$term->term_name}}</option>
+            @endforeach
+          </select>
+        </div>
+        <div class="col-md-4 mb-2">
+          <input type="text" name="name" id="name" value="" placeholder="Name" class="form-control">
+        </div>
+        <div class="col-md-4">
+          <select id="category" name="category" class="form-select select2" data-allow-clear="true" data-placeholder="Category">
+            <option value="">All Category</option>
+            <option value="on">Course</option>
+            <option value="off">Program</option>
+          </select>
+        </div>
+        <div class="col-md-4">
+          <select id="status" name="status" class="form-select select2" data-allow-clear="true" data-placeholder="Status">
+            <option value="">All Status</option>
+            <option value="on">Published</option>
+            <option value="off">Unpublished</option>
+          </select>
+        </div>
+        <div class="col-md-4">
+          <select id="result_formate_header_id" name="result_formate_header_id" class="form-select select2" data-allow-clear="true" data-placeholder="Grade Point">
+            <option value="">All Grade Point</option>
+            @foreach($resultformateheaders as $rfhi)
+              <option value="{{$rfhi->result_formate_header_id}}">{{$rfhi->name}}</option>
+            @endforeach
+          </select>
+        </div>
+      </div>
+      <div class="justify-content-center mt-3 text-center">
+      <a href="" class="btn btn-label-primary waves-effect">
+        Reset
+      </a>
+      <button type="button" name="search" id="search" class="btn btn-primary waves-effect waves-light m-1">Search</button>
+      </div>
+    </div>
     </div>
   </div>
 </div>
@@ -163,8 +227,6 @@
           </div>
           <h6 class="card-title mb-1">{{ $program->name }}</h6>
           <span><i class="ti ti-file-certificate text-primary"></i> {{ $program->numberofstudents }}</span> 
-          &bull;
-          <a href="javascript:void(0);" class="side_modal_open" aria-controls="offcanvasEnd1" data-action="{{ route('grading-certificate.certificates.scheme-details-info') }}">10 Point<i class="ti ti-chevron-right text-primary"></i></a>
           @if($program->is_publish === 'y')
             <a href="{{ route('grading-certificate.certificates.program_certificate.view_students', ['university_program_id' => $program->id]) }}" 
               class="btn btn-primary btn-sm w-100 mt-1">
@@ -221,7 +283,11 @@
           <h6 class="card-title mb-1">{{ $course->title }}</h6>
           <span><i class="ti ti-file-certificate text-primary"></i> {{ $course->numberofstudents }}</span> 
           &bull;
-          <a href="javascript:void(0);" class="side_modal_open" aria-controls="offcanvasEnd1" data-action="{{ route('grading-certificate.certificates.scheme-details-info') }}">10 Point<i class="ti ti-chevron-right text-primary"></i></a>
+          <a href="javascript:void(0);" class="side_modal_open" aria-controls="offcanvasEnd1" 
+            data-action="{{ route('grading-certificate.certificates.scheme-details-info', ['result_formate_header_id' => $course->result_formate_header_id, 'course_id' => $course->id]) }}">
+            {{ $course->result_formate_name }}<i class="ti ti-chevron-right text-primary"></i>
+          </a>
+
           @if($course->is_publish === 'y')
               <a href="{{ route('grading-certificate.certificates.course_certificate.view_students', ['course_id' => $course->id]) }}" 
                 class="btn btn-primary btn-sm w-100 mt-1">

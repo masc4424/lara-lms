@@ -43,8 +43,6 @@
     </div>
     <div class="d-flex my-xl-n2 gap-1 mx-4">
       <p class="fs-tiny">{{ $term_name }}</p> 
-      <span class="mt-xl-n1">&bull;</span>
-      <button class="btn btn-label-success btn-xs h-100 mt-xl-n1 waves-effect side_modal_open" aria-controls="offcanvasEnd" data-action="{{ route('grading-certificate.certificates.scheme-details-info')}}">10 Point<i class="ti ti-chevron-right"></i></button>
     </div>
   </div>
 </div>
