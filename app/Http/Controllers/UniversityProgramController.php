@@ -37,7 +37,7 @@ use App\PoAccountModel;
 
 use Maatwebsite\Excel\Facades\Excel;
 use App\Exports\ProgramReportExport;
-
+use App\Models\ActivityLog;
 class UniversityProgramController extends Controller
 {
   /**
@@ -275,6 +275,8 @@ class UniversityProgramController extends Controller
           }
           $data = UniversityProgramModel::create($input);
           $data->save();
+          $insertId = $data->university_program_id;
+          ActivityLog::create_activity_log('create', 'University Program', $insertId);          
           DB::commit();
           return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.university_program')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$data->name])]);
         }
@@ -377,7 +379,8 @@ class UniversityProgramController extends Controller
             }
           }
           $data->update($input);
-          
+          ActivityLog::create_activity_log('update', 'University Program', $id);          
+
           DB::commit();
           return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated',['module'=>__('adminstaticword.university_program')]), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>$request->name])]);
         }
@@ -450,6 +453,7 @@ class UniversityProgramController extends Controller
               $data = UniversityProgramModel::findOrFail($request->id);
               $data->is_active = $request->status;
               $data->save();
+              ActivityLog::create_activity_log('change status', 'University Program', $request->id);          
               DB::commit();
               $status_change = ['module'=>__('adminstaticword.Program'),'title'=>$data->name];
               return response()->json(['success' => ($data->is_active == 'y') ? trans('flash.StatusActive', $status_change) : trans('flash.StatusInactive', $status_change)]);
@@ -478,6 +482,7 @@ class UniversityProgramController extends Controller
 					$data = UniversityProgramModel::findOrFail($id);
 					$old_data = $data;
 					$data->delete();
+          ActivityLog::create_activity_log('delete', 'University Program', $id);          
 					DB::commit();
 					return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>__('adminstaticword.Program')]), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>$old_data->name])]);
 			}   
@@ -545,7 +550,7 @@ class UniversityProgramController extends Controller
 
         UniversityProgramCourseModel::where('university_program_course_id',$university_program_course_id)->update(['alternative_course_id'=>$alternative_course_id]);
         return true;
-
+        ActivityLog::create_activity_log('update', 'University Program Course', $university_program_course_id);          
       }
        catch(Exception $e)
       {
@@ -681,8 +686,9 @@ class UniversityProgramController extends Controller
           }
           //dd($input);
           $deleteData = courseStudentTempModel::where('created_by', Auth::User()->id)->delete();
+          ActivityLog::create_activity_log('delete', 'Course Student Temp', '-100');          
           $result = courseStudentTempModel::insert($input);
-
+          ActivityLog::create_activity_log('create', 'Course Student', '-100');          
           DB::statement("
               INSERT INTO adm_tran_course_student(
                 `course_id`,
@@ -748,6 +754,7 @@ class UniversityProgramController extends Controller
             }
           */
             $data->delete();
+            ActivityLog::create_activity_log('delete', 'University Program Course', $university_program_course_id);          
             DB::commit();
 
             return \Response::json([
@@ -803,8 +810,9 @@ class UniversityProgramController extends Controller
             'created_by'          => Auth::User()->id 
           );
           $data = PoModel::create($input);
+          $insertId = $data->po_id;
+          ActivityLog::create_activity_log('create', 'PO', $insertId);          
 
-          
          // $data->save();
           DB::commit();
 
@@ -824,6 +832,8 @@ class UniversityProgramController extends Controller
               'updated_by'          => Auth::User()->id
               );
               $data_acc = PoAccountModel::create($input_acc);
+              $insertId_acc = $data_acc->po_account_id;
+              ActivityLog::create_activity_log('create', 'PO Account', $insertId_acc);
 
               $input = array(
               'po_id'                => $data->po_id,
@@ -833,6 +843,8 @@ class UniversityProgramController extends Controller
               'updated_by'          => Auth::User()->id
               );
               $data_pro = PoProgramModel::create($input);
+              $insertId_pro = $data_pro->po_program_id;
+              ActivityLog::create_activity_log('create', 'PO Program', $insertId_pro);
           }
 
           return \Response::json(
@@ -1113,6 +1125,7 @@ WHERE po.is_active = 'y' AND ((po.is_pso = 'n' AND  pop.po_program_id IS null) O
               if(isset($data))
               {
                 $data->update($input);
+                ActivityLog::create_activity_log('delete', 'PO Program', '-100');          
               }
               
 
@@ -1126,6 +1139,7 @@ WHERE po.is_active = 'y' AND ((po.is_pso = 'n' AND  pop.po_program_id IS null) O
                   $data_po_program_for_delete = PoProgramModel::where('university_program_id',$university_program_id)->where('po_id',$value)->first();
                   if($data_po_program_for_delete) {
                       $data_po_program_for_delete->delete(); // Soft delete
+                      ActivityLog::create_activity_log('delete', 'PO Program', '-100');          
                   }
                 }
               }
@@ -1153,6 +1167,7 @@ WHERE po.is_active = 'y' AND ((po.is_pso = 'n' AND  pop.po_program_id IS null) O
                 'is_deleted' => 'n'
               );
               $data->update($input);
+              ActivityLog::create_activity_log('update', 'PO Program', '-100');          
               $is_update = 1;
             }
             else
@@ -1183,6 +1198,8 @@ WHERE po.is_active = 'y' AND ((po.is_pso = 'n' AND  pop.po_program_id IS null) O
               'po_order'            => $po_new_order
               );
               $data_pro = PoProgramModel::create($input);
+              $poProgramId = $data_pro->po_program_id;
+              ActivityLog::create_activity_log('create', 'PO Program', $poProgramId);
               $is_update = 1;
             }
 
@@ -1289,6 +1306,7 @@ DB::commit();
               $data = PoProgramModel::where('po_program_id',$request->id)->first();
               $data->is_active = $request->status;
               $data->save();
+              ActivityLog::create_activity_log('change status', 'PO Program', $request->id);          
               DB::commit();
               $status_change = ['module'=>__('adminstaticword.POs'),'title'=>'PO'.$data->po_order];
               return response()->json(['success' => ($data->is_active == 'y') ? trans('flash.StatusActive', $status_change) : trans('flash.StatusInactive', $status_change)]);
@@ -1309,6 +1327,7 @@ DB::commit();
           $data = PoProgramModel::where('po_program_id',$request->id)->first();
           $old_data = $data;
           $data->delete();
+          ActivityLog::create_activity_log('delete', 'PO Program', $request->id);          
           DB::commit();
 
           DB::beginTransaction();

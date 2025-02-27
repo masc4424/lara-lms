@@ -36,7 +36,7 @@ use App\Country;
 use App\Models\VenueModel;
 use App\CameraModel;
 use App\RfidModel;
-
+use App\Models\ActivityLog;
 class VenueController extends Controller
 {
   public function index(Request $request)
@@ -108,6 +108,7 @@ class VenueController extends Controller
           $data = VenueModel::findOrFail($venue_id);
           $old_data = $data;
           $data->delete();
+          ActivityLog::create_activity_log('delete', 'Venue', $venue_id);          
           DB::commit();
           return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>__('adminstaticword.Venue')]), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>$old_data->name])]);
       }   
@@ -192,6 +193,7 @@ class VenueController extends Controller
            
             if($insertId)
                 {
+                  ActivityLog::create_activity_log('create', 'Venue', $insertId);          
                   DB::commit();
                   Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.Venue')]));
                   Session::flash('success_details',trans('flash.AddedSuccessfully',['title' => $insertedVenueName]));
@@ -314,6 +316,7 @@ class VenueController extends Controller
 
           if($isUpdate)
           {
+            ActivityLog::create_activity_log('update', 'Venue', $id);          
             DB::commit();
             Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Venue')]));
             Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$request->venue_name]));
