@@ -50,6 +50,18 @@ class ExamScheduleController extends Controller
                                            ->where('term.is_active', 'y')
                                            ->select('adm_tran_examination_schedule.*','term.term_name', 'dt.name as degree');
 
+        if($request->input('name'))
+        {
+
+          $exam_schedules = $exam_schedules->where('adm_tran_examination_schedule.schedule_title','like','%'.$request->input('name').'%');
+        }
+        if($request->input('status'))
+        {
+
+          $exam_schedules = $exam_schedules->where('adm_tran_examination_schedule.is_active',$request->input('status'));
+        }
+
+
                                            if($request->input('search.value')){
                                             $exam_schedules = $exam_schedules->get();
                                           }
