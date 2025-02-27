@@ -205,7 +205,9 @@ class GradeBookController extends Controller
                             if($checkBuplicateGrade){ // update
                                 ActiveCourseStudentGrade::where(['student_id' => $student_id, 'gc_marking_scheme_header_id' => $key2, 'course_id' => $course_id])->update(['name' => $val[0]]);
                             } else { // insert
-                                ActiveCourseStudentGrade::insert($grade_data);
+                                if($val[0] != null){
+                                    ActiveCourseStudentGrade::insert($grade_data);
+                                }                                
                             }
                         }                    
                     }
@@ -226,7 +228,8 @@ class GradeBookController extends Controller
             return \Response::json(['status' => 'true', 'redirect_url' => route('teacher.gradebook.index',$course_id), 'success'=> trans('flash.Updated',['module'=>'Gradebook']), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>'Gradebook'])]);
         } 
 
-        } catch (\Throwable $e) {   
+        } catch (\Throwable $e) {  
+            //dd($e);
             DB::rollBack(); 
             return response()->json(['errors' => "Some error occurred!"]);
         }
