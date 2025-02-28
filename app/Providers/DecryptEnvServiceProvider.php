@@ -1,0 +1,26 @@
+<?php
+
+namespace App\Providers;
+
+use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Facades\Config;
+
+class DecryptEnvServiceProvider extends ServiceProvider
+{
+    public function register()
+    {
+      // Decrypt the value and set it in the configuration
+      if (env('ENCRYPTED_AWS_KEY')) {
+        Config::set('filesystems.disks.s3.key', decrypt(env('ENCRYPTED_AWS_KEY')));
+      }
+      // Decrypt the value and set it in the configuration
+      if (env('ENCRYPTED_AWS_SECRET')) {
+          Config::set('filesystems.disks.s3.secret', decrypt(env('ENCRYPTED_AWS_SECRET')));
+      }
+    }
+
+    public function boot()
+    {
+        //
+    }
+}
