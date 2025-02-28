@@ -13,6 +13,8 @@ class ForumPost extends Model
     protected $fillable = [
         'name',
         'description',
+        'img',
+        'slug',
         'created_by',
         'client_id',
         'is_active',

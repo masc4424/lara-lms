@@ -2043,6 +2043,7 @@ Route::any('/showMailView/{exam_id}','ExamSetupController@showMailView')->name('
 /*==== Discussion Forum ===*/
 Route::prefix('forum')->group(function (){
     Route::any('/','DiscussionController@index')->name('discussion_forum.index');
+    Route::any('/comment/{id}','DiscussionController@commentpage')->name('discussion_forum.commentpage');
     Route::any('/discussion/post/{id}', 'DiscussionController@showPostForm')->name('discussion_forum.post_comment');
     Route::any('/discussion/create', 'DiscussionController@create')->name('discussion_forum.create');
     Route::any('/discussion/edit/{id}', 'DiscussionController@edit')->name('discussion_forum.edit');
@@ -2051,6 +2052,7 @@ Route::prefix('forum')->group(function (){
     Route::any('/discussion/rename', 'DiscussionController@rename_title')->name('discussion_forum.rename');
     Route::any('/discussion/comment', 'DiscussionController@storeComment')->name('discussion_forum.comment');
     Route::any('/discussion/replyComment', 'DiscussionController@replyComment')->name('discussion_forum.replyComment');
+    Route::any('/discussion/editComment', 'DiscussionController@editCommentPage')->name('discussion_forum.editCommentPage');
     Route::any('/discussion/forum/like', 'DiscussionController@likePost')->name('discussion_forum.like');
     Route::any('/discussion/forum/delete', 'DiscussionController@deletePost')->name('discussion_forum.delete');
     Route::post('/discussion/forum/comment/like', 'DiscussionController@likeComment')->name('discussion_forum.likeComment');
