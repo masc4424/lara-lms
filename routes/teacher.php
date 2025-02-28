@@ -538,6 +538,10 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 		Route::any('/individual-marks-update', 'CustomMarksController@individualMarksUpdate')->name('teacher.custom-marks.individualMarksUpdate');
 	});
 
+	Route::prefix('lession-plan')->group(function () {
+		Route::any('/', 'LessionPlanController@index')->name('teacher.lession_plan.index');
+	});
+
 	
 });
 Route::get('teacher/dashboard', 'TeacherController@index')->name('teacher.dashboard');
