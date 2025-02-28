@@ -1343,6 +1343,9 @@ Route::middleware(['IsInstalled' ,'switch_languages'])->group(function () {
             
             Route::any('/teacher-activity/attandance','ReportsContoller@teacher_activity_attandance')->name('reports.teacher_activity_attandance');
             Route::any('/teacher-activity/course-performance','ReportsContoller@teacher_activity_course_performance')->name('reports.teacher_activity_course_performance');
+            Route::any('/teacher-activity/course-progress','ReportsContoller@teacher_activity_course_progress')->name('reports.teacher_activity_course_progress');
+            Route::any('/teacher-activity/lession-plan','ReportsContoller@teacher_activity_lession_plan')->name('reports.teacher_activity_lession_plan');
+
 
             Route::any('/course-students','ReportsContoller@course_students')->name('reports.course_students');
             Route::any('/course-students-list/{cid}','ReportsContoller@course_student_lists')->name('reports.course_student_lists');
