@@ -108,7 +108,7 @@
     <ul class="menu-sub">
       <li class="menu-item {{ Nav::isRoute('student.reports.exam') }}">
         <a href="{{route('student.reports.exam')}}" class="menu-link">
-          <div data-i18n="{{ __('adminstaticword.Examination') }}">{{ __('adminstaticword.Examination') }}</div>
+          <div data-i18n="{{ __('adminstaticword.Examination') }}">Exam Performance</div>
         </a>
       </li>
       <li class="menu-item {{ Nav::isRoute('student.reports.course') }}">

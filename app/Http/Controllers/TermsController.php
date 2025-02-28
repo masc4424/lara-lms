@@ -37,11 +37,12 @@ class TermsController extends Controller
 					sleep(1);
 					$terms = Terms::leftJoin('adm_mst_semester_type as st','st.semester_type_id','adm_trn_term.semester_type_id')->where('adm_trn_term.client_id', '=' , Auth::User()->client_id);
 			
-
+					/*
 						if(!empty($parentChildAccount))
 						{
 						  $terms = $terms->whereIn('adm_trn_term.academic_struct_id',$parentChildAccount);
 						}
+						*/
 					if($request->term_name) {
 		        $terms =$terms->where('adm_trn_term.term_name','like','%'.$request->term_name.'%');
 		      }
