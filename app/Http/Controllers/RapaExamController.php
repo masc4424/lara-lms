@@ -3808,7 +3808,7 @@ class RapaExamController extends Controller
           $sl_id = $request->sl_id;
           $examination_configuration_details_id = $request->exam_detail_id;
 					$ExaminationQuestionId = ExaminationQuestionModel::insertGetId($input);
-          ActivityLog::create_activity_log('create', 'Exam Question', $ExaminationQuestionId);         					DB::commit();
+          ActivityLog::create_activity_log('create', 'Exam Question', $ExaminationQuestionId);         					
 					DB::commit();
 					return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>"Assign Offline Question"]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>"Offline Question Assigned Successfully"])]);
 				}
@@ -4958,7 +4958,7 @@ class RapaExamController extends Controller
             DB::table('adm_tran_assign_exam_student')->where('assign_exam_student_id',$assign_exam_student_id)->update(['attendence_status_in_centre'=>'p']);
             ActivityLog::create_activity_log('update', 'Assign Exam Student', $assign_exam_student_id);         
             StudentExaminationModel::init_student_exam($assignExamStudent->student_id,$examination_id);
-            ActivityLog::create_activity_log('update', 'Student Exam', '-100');         
+            ActivityLog::create_activity_log('create', 'Student Exam', '-100');         
           }
           DB::commit();
 
