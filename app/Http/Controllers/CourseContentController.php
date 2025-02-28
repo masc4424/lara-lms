@@ -760,6 +760,7 @@ class CourseContentController extends Controller
           ];
         }
         DB::table('adm_trn_temp_copy_content')->insert($input_data);
+        ActivityLog::create_activity_log('create', 'Copy Content', '-100');         
         DB::commit();
         if($request->ajax()) {
           return \Response::json(['success'=> true, 'redirect_url' => route('course.copy_content')]);
@@ -829,6 +830,7 @@ class CourseContentController extends Controller
         $temp_copy_content = DB::table('adm_trn_temp_copy_content')->where('user_id',Auth::User()->id);
         if($temp_copy_content->exists()) {
           DB::table('adm_trn_temp_copy_content')->where('user_id',Auth::User()->id)->delete();
+          ActivityLog::create_activity_log('delete', 'Copy Content', '-100');         
         }
         $input_data = [];
         foreach($request->content_id as $content_id)
@@ -841,6 +843,7 @@ class CourseContentController extends Controller
           ];
         }
         DB::table('adm_trn_temp_copy_content')->insert($input_data);
+        ActivityLog::create_activity_log('create', 'Copy Content', '-100');         
         DB::commit();
         if($request->ajax()) {
           return \Response::json(['success'=> true, 'redirect_url' => route('course.move_content')]);
@@ -911,6 +914,7 @@ class CourseContentController extends Controller
                             adm_tran_course_structure_content_session AS cscs
                           JOIN adm_trn_temp_copy_content AS temp_cc ON temp_cc.course_structure_content_session_id = cscs.course_structure_content_session_id
                           WHERE temp_cc.user_id = ".Auth::user()->id);
+                          ActivityLog::create_activity_log('create', 'Course Structure Content Session', '-100');         
             DB::commit();
             if($request->action=='move') {
               return \Response::json(['status' => 'true', 'success'=> trans('flash.Moved',['module'=>__('adminstaticword.Content')]), 'success_details'=> trans('flash.MovedSuccessfully',['title'=>$contents->media_title])]);
@@ -945,6 +949,7 @@ class CourseContentController extends Controller
                                 ->selectRaw("GROUP_CONCAT(cc.media_title SEPARATOR  ',') as media_title")
                                 ->first();
             CourseStructureContentSessionModel::where('created_by', Auth::User()->id)->where('course_structure_id', $course_structure_id)->where('is_recent','1')->delete();
+            ActivityLog::create_activity_log('create', 'Course Structure Content Session', '-100');         
             DB::commit();
             return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>__('adminstaticword.Content')]), 'success_details'=> trans('flash.Deleted',['title'=>$contents->media_title])]);
         }   
