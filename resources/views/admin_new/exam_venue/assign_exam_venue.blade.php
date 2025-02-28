@@ -126,7 +126,7 @@
     <button class="btn btn-primary mt-3 waves-effect waves-light float-end" data-bs-toggle="modal" data-bs-target="#pricingModal">
       Save
     </button>
-    <button class="btn btn-label-primary waves-effect me-2 mt-3 float-end">Cancel</button>
+    <a class="btn btn-label-primary waves-effect me-2 mt-3 float-end" href="{{route('exam_venue.index')}}">Cancel</a>
   </div>
 </form>
 

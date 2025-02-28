@@ -104,7 +104,7 @@ class GradeBookController extends Controller
 
         //dd($this->data['gd_student_list']);
         $grade_html = '<option>Grade</option>';
-        $this->data['get_course_grade'] = ResultFormateMarksDivision::where('course_id', $cid)->orderBy('name', 'asc')->get('name');
+        $this->data['get_course_grade'] = ResultFormateMarksDivision::where(['course_id'=> $cid, 'client_id' => Auth::user()->client_id])->orderBy('name', 'asc')->get('name');
         
         //dd($grade_html);
         $this->data['grade_html'] = $grade_html;
@@ -205,7 +205,9 @@ class GradeBookController extends Controller
                             if($checkBuplicateGrade){ // update
                                 ActiveCourseStudentGrade::where(['student_id' => $student_id, 'gc_marking_scheme_header_id' => $key2, 'course_id' => $course_id])->update(['name' => $val[0]]);
                             } else { // insert
-                                ActiveCourseStudentGrade::insert($grade_data);
+                                if($val[0] != null){
+                                    ActiveCourseStudentGrade::insert($grade_data);
+                                }                                
                             }
                         }                    
                     }
@@ -226,7 +228,8 @@ class GradeBookController extends Controller
             return \Response::json(['status' => 'true', 'redirect_url' => route('teacher.gradebook.index',$course_id), 'success'=> trans('flash.Updated',['module'=>'Gradebook']), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>'Gradebook'])]);
         } 
 
-        } catch (\Throwable $e) {   
+        } catch (\Throwable $e) {  
+            //dd($e);
             DB::rollBack(); 
             return response()->json(['errors' => "Some error occurred!"]);
         }
