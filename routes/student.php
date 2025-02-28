@@ -129,10 +129,24 @@ Route::middleware(['is_active', 'auth'])->group(function () {
       Route::get('/completed/play_recording/{routine_id}', 'MyClassController@play_recording')->name('student.myclass.completed.play_recording');
     });
 
-    // ============== Marksheet =================
-    Route::prefix('marksheet')->group(function () {
-      Route::get('/','MarksheetController@index')->name('student.marksheet');
-      Route::get('/view/{id}','MarksheetController@view')->name('student.marksheet.view');
-    });
+	Route::prefix('myclass')->group(function () {
+
+		// schedule class
+		Route::get('/scheduled', 'MyClassController@schedule_index')->name('student.myclass.scheduled.index');
+		Route::get('/scheduled/view_location', 'MyClassController@schedule_form')->name('student.myclass.scheduled.view_location');
+
+		// completed class
+		Route::get('/completed', 'MyClassController@completed_index')->name('student.myclass.completed.index');
+		Route::get('/completed/view_location/{routine_header_id}/{routine_id}', 'MyClassController@completed_form')->name('student.myclass.completed.view_location');
+    Route::get('/completed/play_recording/{routine_id}', 'MyClassController@play_recording')->name('student.myclass.completed.play_recording');
+
+	});
+
+  // ============== Marksheet =================
+  Route::prefix('marksheet')->group(function () {
+    Route::get('/','MarksheetController@index')->name('student.marksheet');
+    Route::get('/view/{program_student_id}','MarksheetController@view')->name('student.marksheet.view');
+    Route::get('/grade_details', 'MarksheetController@grade_details')->name('student.grading-certificate.marksheet.grade_details');
+    Route::any('/marksheet_print/{program_student_id}','MarksheetController@marksheet_print')->name('student.student_marksheet_print.marksheet_print');
   });
 });
