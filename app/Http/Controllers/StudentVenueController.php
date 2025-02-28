@@ -38,7 +38,7 @@ use App\Models\ExamScheduleDetailsModel;
 use App\Models\ExamScheduleVenueModel;
 use App\VenueSelectionModel;
 use App\Models\VenueSelectionTempModel;
-
+use App\Models\ActivityLog;
 class StudentVenueController extends Controller
 {
   /**
@@ -264,12 +264,16 @@ class StudentVenueController extends Controller
 
             $data = VenueSelectionTempModel::create($input);
             $data->save();
+            $venueSelectionTempId = $data->venu_selection_temp_id;
+            ActivityLog::create_activity_log('create', 'Venue Selection Temp', $venueSelectionTempId);
+
           }
           DB::commit();
 
          // dd(123);
 
          $createExamSheduleDetails = DB::select('call sp_venu_selection('.$rand_number.')');
+         ActivityLog::create_activity_log('create', 'Venue Selection', '-100');
 
           Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Password')]));
           Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>"Successfully Add"]));
@@ -370,6 +374,8 @@ class StudentVenueController extends Controller
             //dd($input);
 
             $data = VenueSelectionTempModel::create($input);
+            $venueSelectionTempId = $data->venu_selection_temp_id;
+            ActivityLog::create_activity_log('create', 'Venue Selection Temp', $venueSelectionTempId);
             $data->save();
           }
           DB::commit();
@@ -377,6 +383,7 @@ class StudentVenueController extends Controller
          // dd(123);
 
          $createExamSheduleDetails = DB::select('call sp_venu_selection('.$rand_number.')');
+         ActivityLog::create_activity_log('create', 'Venue Selection', '-100');
 
           Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Password')]));
           Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>"Successfully Add"]));

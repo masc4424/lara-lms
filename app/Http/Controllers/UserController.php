@@ -414,7 +414,6 @@ class UserController extends Controller
         $data = User::create($insertData);
         $data->save();
         $insertId = $data->id;
-        ActivityLog::create_activity_log('create', 'User', $insertId);          
         //$role_array = $request->input('role');
         $mail_data = [
           'fname'     => $insertData['fname'],
@@ -429,6 +428,7 @@ class UserController extends Controller
         }
         if($insertId)
         {
+          ActivityLog::create_activity_log('create', 'User', $insertId);          
           DB::commit();
           $role_id = ModelHasRolesModel::where('model_id',$insertId)->first()->role_id;
           DB::select("update users set role=".$role_id." where id=".$data->id);
