@@ -1944,8 +1944,10 @@ class CourseController extends Controller
 
   public function export(Request $request)
   {
-    $file_name="active_course_report_".time().".csv";
-    return Excel::download(new CourseReportExport($request), $file_name);
+    $file_name="active_course_report_".time().".xls";
+    ob_end_clean();
+    ob_start();
+    return Excel::download(new CourseReportExport($request), $file_name, \Maatwebsite\Excel\Excel::XLS);
   }
 
   
