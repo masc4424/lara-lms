@@ -550,6 +550,7 @@ class CourseController extends Controller
             {
 
               $is_save_data = Course::insert($saveData);
+              ActivityLog::create_activity_log('create', 'Course', '-100');         
 
               DB::commit();
               return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.Course')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$programs_details->name]),'redirect'=>route('course.index')]);
@@ -718,7 +719,7 @@ class CourseController extends Controller
 
               $is_save_data = Course::insert($saveData);
 
-              
+              ActivityLog::create_activity_log('create', 'Course', '-100');         
               
 
             }
@@ -1060,6 +1061,7 @@ class CourseController extends Controller
                        ->where('client_id', Auth::User()->client_id)
                        ->whereIn('course_student_id', $request->course_student_id);
                    $data->delete();
+                   ActivityLog::create_activity_log('delete', 'Course Student', '-100');         
                    DB::commit();
                    $remaining_students = CourseStudentModel::where('course_id', $id)->where('section_id', $sid)->where('client_id', Auth::User()->client_id)->count();
                    return response()->json(['status' => 'true', 'success' => count($request->course_student_id) . ' students have been removed.','section_id'=> $sid, 'total_student' => $remaining_students]);
@@ -1236,6 +1238,7 @@ class CourseController extends Controller
           $data = CourseStudentModel::where('course_id', $id)->where('section_id', $sid)->where('client_id', Auth::User()->client_id)
                                     ->whereIn('course_student_id', $request->course_student_id);
           $data->delete();
+          ActivityLog::create_activity_log('delete', 'Course Student', '-100');         
           DB::commit();
           $remaining_students = CourseStudentModel::where('course_id', $id)->where('section_id', $sid)->where('client_id', Auth::User()->client_id)->count();
           return \Response::json(['status' => 'true', 'success'=> count($request->course_student_id). ' students has been removed.','section_id'=> $sid, 'total_student' => $remaining_students]);
