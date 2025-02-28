@@ -72,7 +72,7 @@ class ExamVenueController extends Controller
                       <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
 
                       <div class="dropdown-menu dropdown-menu-end m-0">
-                        <a href="'.route("exam_venue.assign_exam_venue",$row->examination_schedule_details_id).'" class="dropdown-item change-status" data-action=>'."Add Venue".'</a>
+                        <a href="'.route("exam_venue.assign_exam_venue",$row->examination_schedule_details_id).'" class="dropdown-item change-status" data-action=>'."Add Venue Name".'</a>
                                               
 
                       </div>
