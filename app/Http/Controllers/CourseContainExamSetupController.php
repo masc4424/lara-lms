@@ -1776,6 +1776,7 @@ class CourseContainExamSetupController extends Controller
           if(!empty($saveData))
           {
             $insertId = AssignExamStudentModel::insert($saveData); 
+            ActivityLog::create_activity_log('create', 'Assign Exam Student', '-100');         
           }
         }
 
@@ -2067,6 +2068,7 @@ class CourseContainExamSetupController extends Controller
           if(!empty($saveData))
           {
             $insertId = AssignExamTeacherModel::insert($saveData); 
+            ActivityLog::create_activity_log('create', 'Assign Exam Teacher', $insertId);         
           }
         }
 
@@ -3206,7 +3208,7 @@ class CourseContainExamSetupController extends Controller
                           'ate.end_at' => DB::raw('amec.end_date')
                       ]);       
           
-
+          ActivityLog::create_activity_log('update', 'Exam', $examination_id);         
           DB::commit();
 
           //dd($exam_course_exam);
@@ -3382,8 +3384,7 @@ class CourseContainExamSetupController extends Controller
         $ExaminationQuestionId = ExaminationQuestionModel::insert($courseSubject);
         if($ExaminationQuestionId)
         {
-          //ActivityLog::create_activity_log('create', 'Exam Question', $ExaminationQuestionId);
-
+          ActivityLog::create_activity_log('create', 'Exam Question', '-100');         
           DB::commit();
 
           if($request->ajax())
@@ -3742,7 +3743,7 @@ class CourseContainExamSetupController extends Controller
 
           /*Delete previous Assign Student*/
           $AssignExamTeacherStudentDelete = AssignExamTeacherStudentModel::where('examination_id',$examination_id)->delete();
-          
+          ActivityLog::create_activity_log('delete', 'Assign Exam Teacher Student', '-100');         
 
           /*Retrive Assign Student*/
           $assign_student_list = AssignExamStudentModel::where('examination_id',$examination_id)->select('assign_exam_student_id')->get()->toArray();
@@ -3776,6 +3777,7 @@ class CourseContainExamSetupController extends Controller
 
           if($isInsert)
           {
+            ActivityLog::create_activity_log('create', 'Assign Exam Teacher Student', '-100');         
             DB::commit();
 
             if($request->ajax())
@@ -3917,6 +3919,7 @@ class CourseContainExamSetupController extends Controller
           if(!empty($saveData))
           {
             $insertId = AssignExamTeacherStudentModel::insert($saveData); 
+            ActivityLog::create_activity_log('create', 'Assign Exam Teacher Student', '-100');          
           }
         }
 
