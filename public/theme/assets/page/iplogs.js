@@ -1,6 +1,6 @@
 'use strict';
 loadDatePicker();
-
+loadSelect2();
 //Datatable
 $(function () {
   var dt_ajax_table = '.datatables-ajax';
@@ -10,7 +10,7 @@ $(function () {
     var config = {
       url: ajaxUrl,
       language: {
-        searchPlaceholder: "Search "+page.toLowerCase()+" here",
+        searchPlaceholder: "Search logs here",
       },
       columns: [
         // {data: 'term_id', name: 'term_id', width: '5%'},
@@ -38,8 +38,10 @@ $(function () {
 
   $(document).on('click', '#search', function() {
     config.data = {
-      term_name: $('#term_name').val(),
-    
+      category: $('#category').val(),
+      user_id: $('#user_id').val(),
+      created_at: $('#created_at').val(),
+      updated_at: $('#updated_at').val(),
       datatable:true
     };
     loadDT(dt_ajax_table, config);

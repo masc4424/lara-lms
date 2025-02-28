@@ -17,6 +17,8 @@ use App\AcademicStructModel;
 use App\AcademicStructureUserRoleModel;
 use App\RoleModel;
 use App\User;
+use App\Models\ActivityLog;
+
 use DataTables;
 
 class AcademicStructureController extends Controller
@@ -93,7 +95,7 @@ class AcademicStructureController extends Controller
         'code' => 'required',
       ];
       $validator = Validator::make($request->all(),$required, []);
-      /*Check is name is quniue*/
+      /*Check if name is unique*/ 
       if(AcademicStructModel::where('client_id',Auth::User()->client_id)->where('name',$request->name)->where('code',$request->code)->where('parent_academic_struct_id',$request->parent_academic_struct_id)->where('academic_group_id',$academic_group->academic_group_id)->count())
       {
         $validator->after(function ($validator){
@@ -116,10 +118,16 @@ class AcademicStructureController extends Controller
           $input['academic_group_id'] = $academic_group->academic_group_id;
           $data = AcademicStructModel::create($input);
           $data->save();
+          $insertId = $data->academic_struct_id;
+
+          ActivityLog::create_activity_log('create', 'Academic Structure', $insertId);
+
           if(!Auth::User()->last_login_auth_struct && DB::table('adm_tran_academic_struct')->where('client_id',Auth::User()->client_id)->count() == 1) 
           {
             $last_account_structure_id = DB::table('adm_tran_academic_struct')->where('client_id',Auth::User()->client_id)->orderBy('academic_struct_id','asc')->first()->academic_struct_id;
             DB::table('users')->where('id',Auth::User()->id)->update(['last_login_auth_struct'=>$last_account_structure_id]);
+            $userId = Auth::User()->id;
+            ActivityLog::create_activity_log('update last login auth struct', 'Users', $userId);
           }
           DB::commit();
           return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.level')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$data->name])]);
@@ -169,6 +177,9 @@ class AcademicStructureController extends Controller
           $input['depth'] = $depth;
           $input['updated_by'] = Auth::User()->id;
           $data->update($input);
+
+          ActivityLog::create_activity_log('update', 'Academic Structure', $id);
+
           DB::commit();
           return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated',['module'=>__('adminstaticword.level')]), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>$data->name])]);
         }
@@ -238,6 +249,8 @@ class AcademicStructureController extends Controller
           else
           {
             $data->delete();
+            ActivityLog::create_activity_log('delete', 'Academic Structure', $id);
+
             DB::commit();
             return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>__('adminstaticword.level')]), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>$old_data->name])]);
           }
@@ -309,10 +322,16 @@ class AcademicStructureController extends Controller
           $input['academic_group_id'] = $id;
           $data = AcademicStructModel::create($input);
           $data->save();
+          $insertId = $data->academic_struct_id;
+
+          ActivityLog::create_activity_log('create', 'Academic Structure Level', $insertId);
+
           if(!Auth::User()->last_login_auth_struct && DB::table('adm_tran_academic_struct')->where('client_id',Auth::User()->client_id)->count() == 1) 
           {
             $last_account_structure_id = DB::table('adm_tran_academic_struct')->where('client_id',Auth::User()->client_id)->orderBy('academic_struct_id','asc')->first()->academic_struct_id;
             DB::table('users')->where('id',Auth::User()->id)->update(['last_login_auth_struct'=>$last_account_structure_id]);
+            $userId = Auth::User()->id;
+            ActivityLog::create_activity_log('update last login auth struct', 'Users', $userId);
           }
           DB::commit();
           $resData = array(
@@ -386,6 +405,9 @@ class AcademicStructureController extends Controller
           $input['depth'] = $depth;
           $input['updated_by'] = Auth::User()->id;
           $data->update($input);
+
+          ActivityLog::create_activity_log('update', 'Academic Structure Level', $id);
+
           DB::commit();
 
           $resData = array(
@@ -433,6 +455,9 @@ class AcademicStructureController extends Controller
 					$data = AcademicStructModel::findOrFail($id);
 					$old_data = $data;
 					$data->delete();
+
+          ActivityLog::create_activity_log('delete', 'Academic Structure Level', $id);
+
 					DB::commit();
 					return \Response::json(['status' => 'true','group_id'=>$old_data->academic_group_id,'struct_id'=>$old_data->academic_struct_id, 'success'=> trans('flash.Deleted',['module'=>__('adminstaticword.level')]), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>$old_data->name])]);
 			}   
@@ -466,6 +491,7 @@ class AcademicStructureController extends Controller
             $data = AcademicStructModel::findOrFail($request->id);
             $data->is_active = $request->status;
             $data->save();
+            ActivityLog::create_activity_log('change status', 'Academic Structure Level', $request->id);
             DB::commit();
             $status_change = ['module'=>__('adminstaticword.level'),'title'=>$data->name];
             return response()->json(['success' => ($data->is_active == 'y') ? trans('flash.StatusActive', $status_change) : trans('flash.StatusInactive', $status_change)]);

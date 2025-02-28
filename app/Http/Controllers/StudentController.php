@@ -56,7 +56,7 @@ use Maatwebsite\Excel\Facades\Excel;
 use App\Exports\StudentReportExport;
 
 use App\Helpers\ImageHelper;
-
+use App\Models\ActivityLog;
 class StudentController extends Controller
 {
   public function __construct()
@@ -351,6 +351,7 @@ class StudentController extends Controller
           //$role_array = $request->input('role');            
           /*Assign role*/
           ModelHasRolesModel::insert(['role_id'=>$insertData['role'],'model_type'=>'App\User','model_id'=>$insertId]);
+          ActivityLog::create_activity_log('create', 'Model Has Roles', '-100');          
           /*Get Active term*/
           //dd(Auth::User()->client_id);
           // $term_id = Terms::where('is_active','y')->where('client_id',Auth::User()->client_id)->where('is_admission','y')->first()->term_id;
@@ -367,12 +368,13 @@ class StudentController extends Controller
             'is_active'             =>  'y',
             'created_by'            =>  Auth::User()->id
           );
-          ProgramStudentModel::insert($subinput);
+          $insertProgramId = ProgramStudentModel::insertGetId($subinput);
+          ActivityLog::create_activity_log('create', 'Program Student', $insertProgramId);          
           /* Assign course to student */
           //CourseStudentModel::insertStudentCourse($data->id,$request->university_program_id,$trans_id);
           if($insertId)
           {
-            
+            ActivityLog::create_activity_log('create', 'User', $insertId);          
             DB::commit();
             
 
@@ -392,7 +394,8 @@ class StudentController extends Controller
 
             $academic_stc_user_role = AcademicStructureUserRoleModel::create($academic_stc_user_role_data);
             $academic_stc_user_role->save();
-
+            $academicStructureUserRoleId = $academic_stc_user_role->academic_structure_user_role_id;
+            ActivityLog::create_activity_log('create', 'Academic Structure User Role', $academicStructureUserRoleId);          
             DB::select('call parent_to_child_account_structure('.$insertId.')');
             $mail_data = [
               'fname'     => $insertData['fname'],
@@ -560,6 +563,7 @@ class StudentController extends Controller
               {
                 /*Assign role*/
                 ModelHasRolesModel::insert(['role_id'=>$request->input('role'),'model_type'=>'App\User','model_id'=>$insertId]);
+                ActivityLog::create_activity_log('create', 'Model Has Roles', '-100');          
               }
               /*Get Active term*/
               //dd(Auth::User()->client_id);
@@ -577,14 +581,15 @@ class StudentController extends Controller
                 'is_active'   => 'y',
                 'created_by'  => Auth::User()->id
               );
-              ProgramStudentModel::insert($subinput);
-      
+              $insertProgramId = ProgramStudentModel::insertGetId($subinput);
+              ActivityLog::create_activity_log('create', 'Program Student', $insertProgramId);                
             
       
               /* Assign course to student */
               //CourseStudentModel::insertStudentCourse($data->id,$request->university_program_id,$trans_id);
               if($insertId)
               {
+                ActivityLog::create_activity_log('create', 'User', $insertId);          
                 DB::commit();
                 Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.Student')]));
                 Session::flash('success_details',trans('flash.AddedSuccessfully',['title'=>$data->full_name]));
@@ -705,6 +710,7 @@ class StudentController extends Controller
           }
           if($isUpdate)
           {
+            ActivityLog::create_activity_log('update', 'User', $insertId);          
             DB::commit();
             Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Student')]));
             Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$request->fname.' '.$request->lname]));
@@ -824,6 +830,7 @@ class StudentController extends Controller
           $isUpdate = $user->update($input);
           if($isUpdate)
           {
+            ActivityLog::create_activity_log('password update', 'User', $id);          
             DB::commit();
             Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Password')]));
             Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$user->full_name]));
@@ -914,6 +921,7 @@ class StudentController extends Controller
                 $data = User::findOrFail($request->id);
                 $data->status = $request->status;
                 $data->save();
+                ActivityLog::create_activity_log('change status', 'User', $request->id);          
                 DB::commit();
                 $status_change = ['module'=>__('adminstaticword.Student'),'title'=>$data->full_name];
                 return response()->json(['success' => ($data->status == '1') ? trans('flash.StatusActive', $status_change) : trans('flash.StatusInactive', $status_change)]);
@@ -958,6 +966,7 @@ class StudentController extends Controller
         $data->user_img = NULL;
         $data->is_deleted = 'y';
         $data->save();
+        ActivityLog::create_activity_log('delete', 'User', $request->id);
         DB::commit();
         if ($request->ajax()) {
           return response()->json(['success' => trans('flash.Deleted',['module'=>__('adminstaticword.Student')]), 'success_details' => trans('flash.DeletedSuccessfully',['title'=> $data->full_name])]);
@@ -1077,7 +1086,8 @@ class StudentController extends Controller
               'is_active'   => 'y',
               'created_by'  => Auth::User()->id
             );
-            CourseStudentModel::insert($subinput);
+            $insertCourseStudentId = CourseStudentModel::insertGetId($subinput);
+            ActivityLog::create_activity_log('create', 'Course Student', $insertCourseStudentId);
           }
         }
       }
@@ -1426,6 +1436,7 @@ class StudentController extends Controller
             'updated_by'  => Auth::User()->id
           );
           $data->update($input);
+          ActivityLog::create_activity_log('update', 'Program Student', $id);
           
           DB::commit();
           return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated',['module'=>__('adminstaticword.Program'). ' ' .__('adminstaticword.Details')]), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>$request->program_name])]);
@@ -1594,7 +1605,8 @@ class StudentController extends Controller
                     'created_by' => Auth::user()->id
                   ];
                   
-                  CourseStudentModel::insert($data_set);
+                  $insertCourseStudentId = CourseStudentModel::insertGetId($data_set);
+                  ActivityLog::create_activity_log('create', 'Course Student', $insertCourseStudentId);
                   $counter++;
                 }
 
@@ -1792,6 +1804,7 @@ class StudentController extends Controller
         try {
             $data = CourseStudentModel::findOrFail($id);
             $data->delete();
+            ActivityLog::create_activity_log('delete', 'Course Student', $id);
             DB::commit();
             return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>__('adminstaticword.Course')]), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>'Course'])]);
         }   

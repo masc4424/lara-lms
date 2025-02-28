@@ -782,7 +782,7 @@ class DiscussionController extends Controller
             $forumPost = ForumPost::findOrFail($forumPostId);
             $forumPost->delete();
 
-            ActivityLog::create_activity_log('delete', 'discussion forum');
+            ActivityLog::create_activity_log('delete', 'Discussion Forum Post', $forumPostId);
 
             DB::commit();
 
@@ -889,9 +889,10 @@ class DiscussionController extends Controller
 
             $totalComments = ForumPostComment::where('forum_post_id', $forumPostId)->count();
             ForumPost::where('forum_post_id', $forumPostId)->update(['total_command' => $totalComments]);
-            DB::commit();
 
-            ActivityLog::create_activity_log('delete', 'comment');
+            ActivityLog::create_activity_log('delete', 'Discussion Forum Comment', $forumCommentId);
+
+            DB::commit();
 
             return response()->json(['success' => trans('flash.Deleted',['module'=>__('Comment')]), 'success_details' => trans('flash.DeletedSuccessfully')]);            
 
@@ -901,8 +902,4 @@ class DiscussionController extends Controller
             return response()->json(['success' => false, 'message' => 'Error deleting comment: ' . $e->getMessage()]);
         }
     }
-
-
 }
-
-

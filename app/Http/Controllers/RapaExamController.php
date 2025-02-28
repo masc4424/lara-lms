@@ -66,7 +66,7 @@ use App\CommonModel;
 use App\RapaScheduleModel;
 use App\Models\RapaExamType;
 use App\Models\RapaScheduleDetails;
-
+use App\Models\ActivityLog;
 
 
 
@@ -392,6 +392,7 @@ class RapaExamController extends Controller
         //Insert exam configuration data and return insert id
 
         $examConfigurationId = ExaminationConfigurationModel::insertGetId($examConfigurationData);
+        ActivityLog::create_activity_log('create', 'Exam Configuration', $examConfigurationId);         
 
     		$totalSection = $request->input('exam_template_type')=='ns' ? 1 : $request->input('number_of_section');
     		$examConfigurationDetailsId = [];
@@ -434,6 +435,7 @@ class RapaExamController extends Controller
     			//Insert exam configuration details data and return insert id
     			$examConfigurationDetailsId[] = ExaminationConfigurationDetailsModel::insertGetId($examConfigurationDetailsData);
     		}
+        ActivityLog::create_activity_log('create', 'Exam Configuration Details', $examConfigurationId);         
         if($examConfigurationId && $examConfigurationDetailsId)
         {
           // ===================== Call SP to generate multi paper set ================= // (1,2,3,4)
@@ -649,6 +651,7 @@ class RapaExamController extends Controller
         //Insert exam configuration data and return insert id
         $examConfigurationId = ExaminationConfigurationModel::where('examination_configuration_id',$this->data['per_info']->examination_configuration_id)->update($examConfigurationData);
 
+        ActivityLog::create_activity_log('update', 'Exam Configuration', $this->data['per_info']->examination_configuration_id);         
         $totalSection = $request->input('exam_template_type')=='ns' ? 1 : $request->input('number_of_section');
         $examConfigurationDetailsId = null;
         $ch = 0;        
@@ -699,10 +702,12 @@ class RapaExamController extends Controller
           if($examination_configuration_details_id)
           {
             $examConfigurationDetailsId = ExaminationConfigurationDetailsModel::where('examination_configuration_details_id',$examination_configuration_details_id)->update($examConfigurationDetailsData);
+            ActivityLog::create_activity_log('update', 'Exam Configuration Details', $examination_configuration_details_id);         
           }
           else
           {
             $examConfigurationDetailsId = ExaminationConfigurationDetailsModel::insertGetId($examConfigurationDetailsData);
+            ActivityLog::create_activity_log('create', 'Exam Configuration Details', $examConfigurationDetailsId);         
           }
           
           if($examConfigurationDetailsId)
@@ -784,6 +789,7 @@ class RapaExamController extends Controller
 
         if($is_delete)
         {
+          ActivityLog::create_activity_log('delete', 'Exam', $examination_id);         
           DB::commit();
 
           if($request->ajax())
@@ -915,6 +921,7 @@ class RapaExamController extends Controller
 				{
 					$is_update = ExaminationModel::where('adm_tran_examination.examination_id',$request->examination_id)->update(['examination_step_complete'=>'on']);
 				}
+        ActivityLog::create_activity_log('update', 'Exam', $request->examination_id);         
 				DB::commit();
         return \Response::json(['status' => 'true', 'success'=> trans('flash.Scheduled',['module'=>__('adminstaticword.Exam')]), 'success_details'=> trans('flash.ScheduledSuccessfully',['title'=>__('adminstaticword.Exam'),'date'=>date('d/m/Y', strtotime($request->start_time))])]);
       }
@@ -976,6 +983,7 @@ class RapaExamController extends Controller
         $data = ExaminationModel::findOrFail($request->examination_id);
         $data->publish_time = $request->publish_time ? date('Y-m-d H:i:s', strtotime($request->publish_time)) : null;
         $data->save();
+        ActivityLog::create_activity_log('update', 'Exam', $request->examination_id);         
         DB::commit();
         return \Response::json(['status' => 'true', 'success'=> trans('flash.Published',['module'=>__('adminstaticword.Exams')]), 'success_details'=> trans('flash.PublishedSuccessfully',['title'=>$data->name, 'date'=> date('d-M-y',strtotime($request->publish_time))])]);
       }
@@ -1045,7 +1053,8 @@ class RapaExamController extends Controller
               'examination_id'=>$examination_id,            
               'assign_exam_student_id'=>$value,            
               ];
-              $is_delete = AssignExamStudentModel::where($deleteData)->delete();            
+              $is_delete = AssignExamStudentModel::where($deleteData)->delete();     
+              ActivityLog::create_activity_log('delete', 'Assign Exam Student', $value);                
             }
         }
         else
@@ -1067,6 +1076,7 @@ class RapaExamController extends Controller
           if(!empty($saveData))
           {
             $insertId = AssignExamStudentModel::insert($saveData);
+            ActivityLog::create_activity_log('create', 'Assign Exam Student', '-100');         
 
             $examination_info = ExaminationModel::getInfo($examination_id);
 
@@ -1340,6 +1350,7 @@ class RapaExamController extends Controller
               
               ];
               $is_delete = AssignExamStudentModel::where($deleteData)->delete();  
+              ActivityLog::create_activity_log('delete', 'Assign Exam Student', $value);         
             }
 
           }
@@ -1377,6 +1388,7 @@ class RapaExamController extends Controller
           if(!empty($saveData))
           {
             $insertId = AssignExamTeacherModel::insert($saveData);
+            ActivityLog::create_activity_log('create', 'Assign Exam Teacher', $insertId);         
           }
         }
 
@@ -1384,6 +1396,7 @@ class RapaExamController extends Controller
         {
 
         	$is_update = ExaminationModel::where('adm_tran_examination.examination_id',$examination_id)->update(['examination_step_complete'=>'on']);
+          ActivityLog::create_activity_log('update', 'Exam', $examination_id);         
          
           DB::commit();
 
@@ -1437,6 +1450,7 @@ class RapaExamController extends Controller
       $is_deleted = AssignExamTeacherModel::deleteAssignTeacherData($assign_exam_teacher_id);
       if($is_deleted)
       {
+        ActivityLog::create_activity_log('delete', 'Assign Exam Teacher', $assign_exam_teacher_id);         
         DB::commit();
 
         //Session::flash('success',trans('flash.DeletedSuccessfully'));
@@ -2397,6 +2411,7 @@ class RapaExamController extends Controller
           $ExaminationQuestionId = ExaminationModel::where('examination_id',$examination_id)->update($courseSubject);
           if($ExaminationQuestionId)
           {
+            ActivityLog::create_activity_log('update', 'Exam', $examination_id);         
             DB::commit();
             if($request->ajax())
             {
@@ -2516,6 +2531,7 @@ class RapaExamController extends Controller
         $ExaminationQuestionId = ExaminationQuestionModel::insert($courseSubject);
         if($ExaminationQuestionId)
         {
+          ActivityLog::create_activity_log('create', 'Exam Question', '-100');         
           DB::commit();
 
           if($request->ajax())
@@ -2772,6 +2788,7 @@ class RapaExamController extends Controller
         $is_delete = ExaminationQuestionModel::where('examination_question_id',$examination_question_id)->delete();
         if($is_delete)
         {
+          ActivityLog::create_activity_log('delete', 'Exam Question', $examination_question_id);         
           DB::commit();
 
           if($request->ajax())
@@ -2817,16 +2834,19 @@ class RapaExamController extends Controller
           $per_info_label=OfflineQuestionLebel::find($per_info->off_line_question_lebel_id);
 
           OfflineQuestionLebel::where('off_line_question_lebel_id',$per_info->off_line_question_lebel_id)->delete();
+          ActivityLog::create_activity_log('delete', 'Offline Question Lebel', $per_info->off_line_question_lebel_id);         
 
           if(OfflineQuestionLebel::where('off_line_question_sl_id',$per_info_label->off_line_question_sl_id)->count() == 0)
           {
            OfflineQuestionSerial::where('off_line_question_sl_id',$per_info_label->off_line_question_sl_id)->delete();
+           ActivityLog::create_activity_log('delete', 'Offline Question Serial', $per_info_label->off_line_question_sl_id);         
           }
 
         }
 
         if($is_delete)
         {
+          ActivityLog::create_activity_log('delete', 'Exam Question', $examination_question_id);         
           DB::commit();
 
             Session::flash('success',trans('flash.DeletedSuccessfully'));
@@ -2866,7 +2886,8 @@ class RapaExamController extends Controller
             JOIN adm_tran_examination_question as t2 on t1.off_line_question_lebel_id = t2.off_line_question_lebel_id
             where t1.off_line_question_lebel_id =$off_line_question_lebel_id");
 
-            
+            ActivityLog::create_activity_log('delete', 'Offline Question Lebel', $off_line_question_lebel_id);         
+            ActivityLog::create_activity_log('delete', 'Exam Question', '-100');         
 
         
           DB::commit();
@@ -2895,6 +2916,9 @@ class RapaExamController extends Controller
             JOIN adm_tran_examination_question as t3 on t2.off_line_question_lebel_id = t3.off_line_question_lebel_id
             where t1.off_line_question_sl_id =$off_line_question_sl_id");
 
+            ActivityLog::create_activity_log('delete', 'Offline Question Serial', $off_line_question_sl_id);
+            ActivityLog::create_activity_log('delete', 'Exam Question', '-100');         
+            ActivityLog::create_activity_log('delete', 'Offline Question Lebel', '-100');         
         
           DB::commit();
 
@@ -2965,7 +2989,7 @@ class RapaExamController extends Controller
 
           /*Delete previous Assign Student*/
           $AssignExamTeacherStudentDelete = AssignExamTeacherStudentModel::where('examination_id',$examination_id)->delete();
-          
+          ActivityLog::create_activity_log('delete', 'Assign Exam Teacher Student', '-100');         
 
           /*Retrive Assign Student*/
           $assign_student_list = AssignExamStudentModel::where('examination_id',$examination_id)->select('assign_exam_student_id')->get()->toArray();
@@ -2999,6 +3023,7 @@ class RapaExamController extends Controller
 
           if($isInsert)
           {
+            ActivityLog::create_activity_log('create', 'Assign Exam Teacher Student', '-100');         
             DB::commit();
 
             if($request->ajax())
@@ -3117,6 +3142,7 @@ class RapaExamController extends Controller
             
             ];
             $is_delete = AssignExamTeacherStudentModel::where($deleteData)->delete();
+            ActivityLog::create_activity_log('delete', 'Assign Exam Teacher Student', $value);         
             
           }
 
@@ -3141,7 +3167,8 @@ class RapaExamController extends Controller
 
           if(!empty($saveData))
           {
-            $insertId = AssignExamTeacherStudentModel::insert($saveData); 
+            $insertId = AssignExamTeacherStudentModel::insert($saveData);
+            ActivityLog::create_activity_log('create', 'Assign Exam Teacher Student', '-100');          
           }
         }
 
@@ -3364,6 +3391,7 @@ class RapaExamController extends Controller
 
         if($questionSl)
         {
+          ActivityLog::create_activity_log('create', 'Offline Question Serial', $questionSl);         
           $inputLableData = [
             'off_line_question_sl_id' => $questionSl,
             'lebel_order_no' => $request->lebel_order_no,
@@ -3374,6 +3402,7 @@ class RapaExamController extends Controller
           ];
           $questionLable = OfflineQuestionLebel::insertGetId($inputLableData);
           if($questionLable){
+            ActivityLog::create_activity_log('create', 'Offline Question Lebel', $questionLable);         
             DB::commit();
             $url = route('exam_setup.assignQuestionSelectionOffline', [$examination_id,$examination_configuration_details_id,$questionSl,$questionLable]);
             return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>"Offline Question Paper"]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>"Offline Question Paper"]), 'next_url' => $url]);
@@ -3738,6 +3767,7 @@ class RapaExamController extends Controller
 					$leble = OfflineQuestionLebel::insertGetId($input);
 
           $url = route('exam_setup.assignQuestionSelectionOffline', [$examination_id,$examination_configuration_details_id,$sl_id,$leble]);
+          ActivityLog::create_activity_log('create', 'Offline Question Lebel', $leble);         
 					DB::commit();
 					return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>"Offline Question Paper"]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>"Offline Question Paper"]), 'next_url' => $url]);
 				}
@@ -3777,7 +3807,8 @@ class RapaExamController extends Controller
           $examination_id = $request->exam_id;
           $sl_id = $request->sl_id;
           $examination_configuration_details_id = $request->exam_detail_id;
-					$ExaminationQuestionId = ExaminationQuestionModel::insert($input);
+					$ExaminationQuestionId = ExaminationQuestionModel::insertGetId($input);
+          ActivityLog::create_activity_log('create', 'Exam Question', $ExaminationQuestionId);         					
 					DB::commit();
 					return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>"Assign Offline Question"]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>"Offline Question Assigned Successfully"])]);
 				}
@@ -3808,6 +3839,7 @@ class RapaExamController extends Controller
       $data_set['approver_id'] = null;
     } 
     ExaminationModel::where('examination_id',$examination_id)->update($data_set);
+    ActivityLog::create_activity_log('update', 'Exam', $examination_id);         
     Session::flash('success',"Your modefication complete");
 
     $is_schedule_exam = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')->select('ec.examination_schedule_id','examination_schedule_details_id')->where('adm_tran_examination.examination_id',$examination_id)->first();
@@ -3831,6 +3863,8 @@ class RapaExamController extends Controller
             DB::table('adm_tran_assign_exam_student')->where('assign_exam_student_id',$assign_exam_student_id)->update(['attendence_status_in_centre'=>'p']);
             StudentExaminationModel::init_student_exam($assignExamStudent->student_id,$examination_id);
           }
+          ActivityLog::create_activity_log('create', 'Student Exam', '-100');         
+          ActivityLog::create_activity_log('create', 'Assign Exam Student', '-100');         
           DB::commit();
           return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated',['module'=>__('adminstaticword.attendance_in_centre')]), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>'Students'])]);
         }
@@ -3864,6 +3898,7 @@ class RapaExamController extends Controller
           {
             $counter++;
             DB::table('adm_tran_assign_exam_student')->where('assign_exam_student_id',$assigned_student->assign_exam_student_id)->update(['attendence_status_in_centre'=>'i']);
+            ActivityLog::create_activity_log('update', 'Assign Exam Student', $assigned_student->assign_exam_student_id);         
           }
         }
         DB::commit();
@@ -4329,6 +4364,7 @@ class RapaExamController extends Controller
           $data = ProctoringActionValueModel::findOrFail($action_id);
           $old_data = $data;
           $data->delete();
+          ActivityLog::create_activity_log('delete', 'Proctoring Action Value', $action_id);         
           DB::commit();
           return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>__('adminstaticword.Value')]), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>$old_data->value])]);
       }   
@@ -4357,6 +4393,7 @@ class RapaExamController extends Controller
               $data = ProctoringActionValueModel::where('action_id', $request->id)->firstOrFail();
               $data->is_active = $request->status;
               $data->save();
+              ActivityLog::create_activity_log('change status', 'Proctoring Action Value', $request->id);         
               DB::commit();
               $status_change = ['module'=>__('adminstaticword.Action').' '.__('adminstaticword.Value'),'title'=>$data->value];
               return response()->json(['success' => ($data->is_active == 'y') ? trans('flash.StatusActive', $status_change) : trans('flash.StatusInactive', $status_change)]);
@@ -4391,6 +4428,7 @@ class RapaExamController extends Controller
             'created_by'          => Auth::User()->id 
           );
           $insertId = ProctoringActionValueModel::insertGetId($input);
+          ActivityLog::create_activity_log('create', 'Proctoring Action Value', $insertId);         
       
           //$data->save();
           DB::commit();
@@ -4431,6 +4469,7 @@ class RapaExamController extends Controller
             'updated_by'          => Auth::User()->id 
           );
           $data->update($input);
+          ActivityLog::create_activity_log('update', 'Proctoring Action Value', $action_id);         
           DB::commit();
 
 
@@ -4550,6 +4589,7 @@ class RapaExamController extends Controller
           $data = ProctoringResponseValueModel::findOrFail($respone_value_id);
           $old_data = $data;
           $data->delete();
+          ActivityLog::create_activity_log('delete', 'Proctoring Response Value', $respone_value_id);         
           DB::commit();
           return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>__('adminstaticword.Value')]), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>$old_data->value])]);
       }   
@@ -4578,6 +4618,7 @@ class RapaExamController extends Controller
               $data = ProctoringResponseValueModel::where('respone_value_id', $request->id)->firstOrFail();
               $data->is_active = $request->status;
               $data->save();
+              ActivityLog::create_activity_log('change status', 'Proctoring Response Value', $request->id);
               DB::commit();
               $status_change = ['module'=>__('adminstaticword.Action').' '.__('adminstaticword.Value'),'title'=>$data->value];
               return response()->json(['success' => ($data->is_active == 'y') ? trans('flash.StatusActive', $status_change) : trans('flash.StatusInactive', $status_change)]);
@@ -4615,6 +4656,7 @@ class RapaExamController extends Controller
           $insertId = ProctoringResponseValueModel::insertGetId($input);
       
           //$data->save();
+          ActivityLog::create_activity_log('change status', 'Proctoring Response Value', $insertId);         
           DB::commit();
 
 
@@ -4653,6 +4695,7 @@ class RapaExamController extends Controller
             'updated_by'          => Auth::User()->id 
           );
           $data->update($input);
+          ActivityLog::create_activity_log('update', 'Proctoring Response Value', $respone_value_id);         
           DB::commit();
 
 
@@ -4691,6 +4734,7 @@ class RapaExamController extends Controller
               $data = ExaminationModel::where('examination_id', $request->id)->firstOrFail();
               $data->is_proctoring_exam = $request->status;
               $data->save();
+              ActivityLog::create_activity_log('update', 'Exam', $request->id);
               DB::commit();
               $status_change = ['module'=>__('adminstaticword.Proctoring').' '.__('adminstaticword.Status'),'title'=>$data->value];
               return response()->json(['success' => ($data->is_proctoring_exam == 'y') ? trans('flash.StatusActive', $status_change) : trans('flash.StatusInactive', $status_change)]);
@@ -4721,6 +4765,7 @@ class RapaExamController extends Controller
               $data = ProctoringActionValueModel::where('action_id', $request->id)->firstOrFail();
               $data->is_need_to_process = $request->status;
               $data->save();
+              ActivityLog::create_activity_log('update', 'Proctoring Action Value', $request->id);
               DB::commit();
               $status_change = ['module'=>__('adminstaticword.Action').' '.__('adminstaticword.Change'),'title'=>$data->value];
               return response()->json(['success' => ($data->is_need_to_process == 'y') ? trans('flash.StatusActive', $status_change) : trans('flash.StatusInactive', $status_change)]);
@@ -4751,6 +4796,7 @@ class RapaExamController extends Controller
               $data = ProctoringResponseValueModel::where('respone_value_id', $request->id)->firstOrFail();
               $data->is_need_to_process = $request->status;
               $data->save();
+              ActivityLog::create_activity_log('update', 'Proctoring Response Value', $request->id);
               DB::commit();
               $status_change = ['module'=>__('adminstaticword.Action').' '.__('adminstaticword.Status'),'title'=>$data->value];
               return response()->json(['success' => ($data->is_need_to_process == 'y') ? trans('flash.StatusActive', $status_change) : trans('flash.StatusInactive', $status_change)]);
@@ -4772,6 +4818,7 @@ class RapaExamController extends Controller
         'time_elapsed' => null,
         'end_at' => null
     ]);
+    ActivityLog::create_activity_log('update', 'Assign Exam Student', $assign_exam_student_id);         
     return redirect()->back();
   }
 
@@ -4791,6 +4838,7 @@ class RapaExamController extends Controller
           {
             $counter++;
             DB::table('adm_tran_assign_exam_student')->where('assign_exam_student_id',$assigned_student->assign_exam_student_id)->update(['attendence_status_in_centre'=>'i']);
+            ActivityLog::create_activity_log('update', 'Assign Exam Student', $assigned_student->assign_exam_student_id);         
           }
         }
         DB::commit();
@@ -4908,7 +4956,9 @@ class RapaExamController extends Controller
           {
             $assignExamStudent = DB::table('adm_tran_assign_exam_student')->where('assign_exam_student_id',$assign_exam_student_id)->first();
             DB::table('adm_tran_assign_exam_student')->where('assign_exam_student_id',$assign_exam_student_id)->update(['attendence_status_in_centre'=>'p']);
+            ActivityLog::create_activity_log('update', 'Assign Exam Student', $assign_exam_student_id);         
             StudentExaminationModel::init_student_exam($assignExamStudent->student_id,$examination_id);
+            ActivityLog::create_activity_log('create', 'Student Exam', '-100');         
           }
           DB::commit();
 
@@ -5429,6 +5479,7 @@ ON
               $data = ExaminationModel::findOrFail($request->examination_id);
               $data->sms_gate_data_approve_status = $request->status;
               $data->save();
+              ActivityLog::create_activity_log('update', 'Exam', $request->examination_id);          
               DB::commit();
               $status_change = ['module'=>__('adminstaticword.Examination'),'title'=>$data->title];
               return response()->json(['success' => ($data->sms_gate_data_approve_status == 'i' ? __('adminstaticword.Status').' '.__('adminstaticword.Change').'-'.__('adminstaticword.Initial') :

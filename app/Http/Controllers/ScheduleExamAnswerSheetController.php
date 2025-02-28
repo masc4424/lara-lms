@@ -29,7 +29,7 @@ use App\AssignExamStudentModel;
 use App\Models\FoilRegistrationQuestionPapperModel;
 
 use App\Helpers\ImageHelper;
-
+use App\Models\ActivityLog;
 class ScheduleExamAnswerSheetController extends Controller
 {
   
@@ -245,6 +245,7 @@ class ScheduleExamAnswerSheetController extends Controller
               );
               //Update Query
               AssignExamStudentModel::where('assign_exam_student_id', '=', $assign_exam_student_id)->update($update_data);
+              ActivityLog::create_activity_log('update', 'Assign Exam Student', $assign_exam_student_id);          
               // Response
               Session::flash('success','File has been uploaded successfully');
           } else {

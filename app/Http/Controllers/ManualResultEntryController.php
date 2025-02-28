@@ -56,7 +56,7 @@ use App\Models\ExamScheduleModel;
 use App\Models\ExamScheduleDetailsModel;
 use App\RoleModel;
 use App\OtherTypeMarksModel;
-
+use App\Models\ActivityLog;
 
 
 class ManualResultEntryController extends Controller
@@ -265,8 +265,10 @@ class ManualResultEntryController extends Controller
         $is_exist = OtherTypeMarksModel::where(['marks_type' => $marks_type, 'examination_schedule_details_id' => $examination_schedule_details_id, 'registration_no' => $reg_no, 'client_id' => Auth::user()->client_id])->count();
         if($is_exist){
           OtherTypeMarksModel::where(['marks_type' => $marks_type, 'examination_schedule_details_id' => $examination_schedule_details_id, 'client_id' => Auth::user()->client_id, 'registration_no' => $reg_no])->update(['marks' => $marks_val]);
+          ActivityLog::create_activity_log('update', 'Other Type Marks', '-100');
         } else {
-          OtherTypeMarksModel::insert(['marks_type' => $marks_type, 'examination_schedule_details_id' => $examination_schedule_details_id, 'client_id' => Auth::user()->client_id, 'marks' => $marks_val, 'registration_no' => $reg_no, 'created_by' => Auth::user()->id]);
+          $insertId = OtherTypeMarksModel::insertGetId(['marks_type' => $marks_type, 'examination_schedule_details_id' => $examination_schedule_details_id, 'client_id' => Auth::user()->client_id, 'marks' => $marks_val, 'registration_no' => $reg_no, 'created_by' => Auth::user()->id]);
+          ActivityLog::create_activity_log('create', 'Other Type Marks', $insertId);
         }
       }        
       DB::commit();

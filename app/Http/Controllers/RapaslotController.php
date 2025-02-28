@@ -11,6 +11,7 @@ use App\ExaminationConfigurationModel;
 use Auth;
 use App\Models\RapaScheduleDetails;
 use App\RapaScheduleDetailModel;
+use App\Models\ActivityLog;
 
 class RapaslotController extends Controller
 {
@@ -138,6 +139,7 @@ class RapaslotController extends Controller
                     
                 if(isset($input) && !empty($end_time)){
                     $data = ExaminationModel::insert($input);
+                    ActivityLog::create_activity_log('create', 'Exam', '-100');          
                      DB::commit();
 
                      return response()->json([
@@ -196,6 +198,7 @@ class RapaslotController extends Controller
                   ];
 
                   $updated = ExaminationModel::where('examination_id', $slot_id)->update($input);
+                  ActivityLog::create_activity_log('update', 'Exam', $slot_id);          
 
                   DB::commit();
 
@@ -228,6 +231,7 @@ class RapaslotController extends Controller
             $data = ExaminationModel::where('examination_id', $slot_id);
             $old_data = $data;
             $data->delete();
+            ActivityLog::create_activity_log('delete', 'Exam', $slot_id);          
             DB::commit();
             return \Response::json(['status' => 'true', 'success' => trans('flash.Deleted', ['module' => __('adminstaticword.slot')]), 'success_details' => trans('flash.DeletedSuccessfully')]);
         } catch (Exception $e) {
