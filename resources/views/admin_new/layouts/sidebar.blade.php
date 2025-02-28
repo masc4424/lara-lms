@@ -455,7 +455,7 @@
           @if(permissionCheck(['venue_list','All Permission']))
           <li class="menu-item {{ Nav::hasSegment('exam_venue') }}">
             <a href="{{route('exam_venue.index')}}" class="menu-link">
-              <div data-i18n="{{ __('adminstaticword.Add') }} {{ __('adminstaticword.Venue') }} {{ __('adminstaticword.Name') }}">{{ __('adminstaticword.Add') }} {{ __('adminstaticword.Venue') }} {{ __('adminstaticword.Name') }}</div>
+              <div data-i18n="{{ __('adminstaticword.Exam') }} {{ __('adminstaticword.Venue') }}">{{ __('adminstaticword.Exam') }} {{ __('adminstaticword.Venue') }}</div>
             </a>
           </li>
           @endif
