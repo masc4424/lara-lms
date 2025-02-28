@@ -5739,7 +5739,7 @@ class ExamSetupController extends Controller
             DB::table('adm_tran_assign_exam_student')->where('assign_exam_student_id',$assign_exam_student_id)->update(['attendence_status_in_centre'=>'p']);
             ActivityLog::create_activity_log('update', 'Assign Exam Student', $assign_exam_student_id);         
             StudentExaminationModel::init_student_exam($assignExamStudent->student_id,$examination_id);
-            ActivityLog::create_activity_log('update', 'Student Exam', '-100');         
+            ActivityLog::create_activity_log('create', 'Student Exam', '-100');         
           }
           DB::commit();
 

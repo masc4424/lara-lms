@@ -494,7 +494,7 @@ class OnlineExaminationController extends Controller
       'has_manual_submit' => $current_exam->has_manual_submit
     ]);
     StudentExaminationModel::init_student_exam($student_id,$examination_id);
-    ActivityLog::create_activity_log('update', 'Student Exam', '-100');                                            
+    ActivityLog::create_activity_log('create', 'Student Exam', '-100');                                            
     return redirect()->route('myexams.start');
   }
 
