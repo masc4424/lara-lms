@@ -540,8 +540,12 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 
 	Route::prefix('lession-plan')->group(function () {
 		Route::any('/', 'LessionPlanController@index')->name('teacher.lession_plan.index');
-	});
+		Route::any('/course', 'LessionPlanController@course_select')->name('teacher.lession_plan.course_selection');
+		Route::any('/lession_plan', 'LessionPlanController@lession_plan_index')->name('teacher.lession_plan.lession_plan_index');
+		Route::any('/lession_plan/create', 'LessionPlanController@create_lession_plan')->name('teacher.lession_plan.create_lession_plan');
 
+	});
+	
 	
 });
 Route::get('teacher/dashboard', 'TeacherController@index')->name('teacher.dashboard');

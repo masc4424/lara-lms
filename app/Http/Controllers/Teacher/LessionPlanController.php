@@ -20,6 +20,20 @@ class LessionPlanController extends Controller
       return view(view_teacher.'.lession_plan.index'); 
           
     }
-
+    public function course_select(Request $request)
+    {
+      return view(view_teacher.'.lession_plan.course_selection'); 
+          
+    }
+    public function lession_plan_index(Request $request)
+    {
+      return view(view_teacher.'.lession_plan.lession_plan_index'); 
+          
+    }
+    public function create_lession_plan(Request $request)
+    {
+      return view(view_teacher.'.lession_plan.create_lession_plan'); 
+          
+    }
 
 }
