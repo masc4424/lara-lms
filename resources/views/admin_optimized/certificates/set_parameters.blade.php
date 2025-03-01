@@ -1,10 +1,16 @@
 @extends(theme_admin.'/layouts.master')
 @section('breadcrumbs')
 <li class="breadcrumb-item">
-  <a href="javascript:void(0);" class="text-black">{{__('adminstaticword.Result')}}</a>
+  <a href="javascript:void(0);" class="text-black">{{__('adminstaticword.Results')}}</a>
+</li>
+<li class="breadcrumb-item">
+  <a href="{{route('grading-certificate.certificates.template')}}" class="text-primary">Templates</a>
+</li>
+<li class="breadcrumb-item">
+  <a href="javascript:void(0);" class="text-black">{{$title}}</a>
 </li>
 @endsection
-@section('title', __('adminstaticword.certificates'))
+@section('title', $template->name)
 <!-- Page CSS -->
 @section('stylesheets')
 <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/bs-stepper/bs-stepper.min.css")}}' />
@@ -13,7 +19,7 @@
   .background-image {
     position: relative;
     width: 100%; /* Or a specific width */
-    background-image: url("{{url('images/certificates/1.png')}}");
+    background-image: url("{{AWS_PATH_SHOW}}/certificate_template/{{$template->image}}");
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
@@ -66,26 +72,31 @@
     </ul>
 </div>
 @endif
-
 <div class="row">
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
-      <h5 class="card-header">{{__('adminstaticword.certificates')}}</h5>
+      <div class="col-md-4">
+       <h4 class="card-header">
+          <a href="{{ route('grading-certificate.certificates.template') }}"><i class="fas fa-arrow-left mt-1 text-muted"></i></a>
+          {{$template->name}}
+        </h4>
+      </div>
     </div>
   </div>
 </div>
-
 <!-- Main content -->
 <div id="wizard-validation" class="bs-stepper mt-2 linear">
   <div class="bs-stepper-header">
     <div class="step" data-target="#account-details-validation">
-      <button type="button" class="step-trigger" aria-selected="false" disabled="disabled">
-        <span class="bs-stepper-circle">1</span>
-        <span class="bs-stepper-label mt-1">
-          <span class="bs-stepper-title">Settings</span>
-          <span class="bs-stepper-subtitle">Done</span>
-        </span>
-      </button>
+      <a href="{{ route('grading-certificate.certificates.template.program_create') }}" class="step-trigger" aria-selected="false">
+        <button type="button" class="step-trigger" aria-selected="true">
+          <span class="bs-stepper-circle">1</span>
+          <span class="bs-stepper-label mt-1">
+            <span class="bs-stepper-title">Settings</span>
+            <span class="bs-stepper-subtitle">Done</span>
+          </span>
+        </button>
+      </a>
     </div>
     <div class="line">
       <i class="ti ti-chevron-right"></i>
@@ -106,14 +117,15 @@
         <div class="card">
           <div class="card-header d-flex justify-content-between pb-0">
             <div class="card-title">
-              Drag and place the components where you to see the below mentioned
+              Drag and place the components where you to see the below mentioned details
             </div>
             <div class="submit-reset-button">
               <form method="post" id="form-validation">
                 {{csrf_field()}}
                 <textarea name="preview" id="preview" class="d-none"></textarea>
-                <a class="btn btn-label-primary btn-md waves-effect" href="{{route('grading-certificate.certificates.set_parameters',2)}}">Undo</a>
-                <button class="btn btn-primary btn-md waves-effect waves-light" id="preview_submit" type="submit">Preview</button>
+                <button class="btn btn-label-primary btn-md waves-effect me-1" id="undo" type="button"><i class="ti ti-arrow-back-up"></i> Undo</a>
+                <button class="btn btn-label-primary btn-md waves-effect waves-light" id="preview_submit" type="button" data-title="{{$template->name}}" data-action="{{route('grading-certificate.certificates.preview',$template->certificate_header_id)}}"><i class="ti ti-eyeglass-2"></i> Preview</button>
+                <button class="btn btn-primary btn-md waves-effect waves-light" type="submit" id="save_publish"><i class="ti ti-device-floppy"></i> Save & Publish</button>
               </form>
             </div>
           </div>
@@ -122,12 +134,11 @@
               <div class="col-md-3 col-12 mb-md-0 mb-4">
                 <h5>Certificate Parameters</h5>
                 <hr>
-                <div class="draggable" draggable="true" id="variable1"><div class="draggable-content">STUDENT-NAME</div></div>
-                <div class="draggable" draggable="true" id="variable2"><div class="draggable-content">PROGRAM-TITLE</div></div>
-                <div class="draggable" draggable="true" id="variable3"><div class="draggable-content">PROGRAM-DURATION</div></div>
-                <div class="draggable" draggable="true" id="variable4"><div class="draggable-content">ISSUE-DATE</div></div>
-                <div class="draggable" draggable="true" id="variable5"><div class="draggable-content">CERTIFICATE-ID</div></div>
-                <div class="draggable" draggable="true" id="variable6"><div class="draggable-content">VERIFICATION-URL</div></div>
+                <div id="draggableItems">
+                  @foreach($certificate_parameters as $key => $certificate_parameter)
+                  <div class="draggable" draggable="true" id="variable{{$key}}"><div class="draggable-content" style="text-align:center">{{$certificate_parameter->name}}</div></div>
+                  @endforeach
+                </div>
                 <h5 class="mt-3">Parameters Settings</h5>
                 <hr>
                 <div class="input-group mb-3">
@@ -143,7 +154,7 @@
                           Left
                         </span>
                       </label>
-                      <input name="customRadioImage" class="form-check-input" type="radio" value="left" id="customRadioImg1">
+                      <input name="textPosition" class="form-check-input" type="radio" value="left" id="customRadioImg1">
                     </div>
                   </div>
                   <div class="col-md mb-md-0 mb-2">
@@ -153,7 +164,7 @@
                           Center
                         </span>
                       </label>
-                      <input name="customRadioImage" class="form-check-input" type="radio" value="center" id="customRadioImg2" checked="">
+                      <input name="textPosition" class="form-check-input" type="radio" value="center" id="customRadioImg2" checked="">
                     </div>
                   </div>
                   <div class="col-md">
@@ -163,9 +174,31 @@
                           Right
                         </span>
                       </label>
-                      <input name="customRadioImage" class="form-check-input" type="radio" value="right" id="customRadioImg3">
+                      <input name="textPosition" class="form-check-input" type="radio" value="right" id="customRadioImg3">
                     </div>
                   </div>
+                </div>
+                <div class="mt-3">
+                  <div class="input-group">
+                    <select id="font" name="font" class="form-select" data-allow-clear="true" data-placeholder="Font">
+                      <option value="">Font</option>
+                      <option value="Arial, sans-serif">Arial</option>
+                      <option value="'Times New Roman', serif">Times New Roman</option>
+                      <option value="'Courier New', monospace">Courier New</option>
+                      <option value="'Verdana', sans-serif">Verdana</option>
+                      <option value="'Georgia', serif">Georgia</option>
+                    </select>
+                    <select id="size" name="size" class="form-select" data-allow-clear="true" data-placeholder="Size">
+                      <option value="">Size</option>
+                      @for($i=16; $i<=48; $i+=2)
+                      <option value="{{$i}}px">{{$i}}</option>
+                      @endfor
+                    </select>
+                  </div>
+                </div>
+                <div class="form-check mt-3">
+                  <input class="form-check-input" type="checkbox" value="" id="hideBorder">
+                  <label class="form-check-label" for="hideBorder"> Hide Parameter Border </label>
                 </div>
               </div>
               <div class="col-md-9 col-12 mb-md-0 mb-4">
@@ -183,15 +216,20 @@
 <script src='{{asset(theme."assets/vendor/libs/toastr/toastr.min.js")}}'></script>
 @endsection
 @section('scripts')
-<script src='{{asset(theme."assets/page/certificates_draggable.js?v=1.0")}}'></script>
+<script src='{{asset(theme."assets/page/certificates_draggable.js?v=1.1")}}'></script>
 <script>
   // Initialize the DragDropHandler class
 const dragDrop = new DragDropHandler(
   'dropArea',
-  '{{url("images/certificates/1.png")}}', 
-  'increaseSize', 
-  'customRadioImage',
-  'preview_submit'
+  '{{AWS_PATH_SHOW}}/certificate_template/{{$template->image}}', 
+  'increaseSize',
+  'hideBorder', 
+  'textPosition',
+  'font',
+  'size',
+  'undo',
+  'preview_submit',
+  'save_publish'
 )
 </script>
 <!-- <script src='{{asset(theme."assets/page/certificates_draggable.js?v=".RELEASE_VERSION)}}'></script> -->

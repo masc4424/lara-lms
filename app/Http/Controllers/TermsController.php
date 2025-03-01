@@ -24,7 +24,7 @@ use Session;
 use App\UniversityProgramModel;
 use App\TermUpProgramSemesterModel;
 use App\CommonModel;
-
+use App\Models\ActivityLog;
 class TermsController extends Controller
 {
 	public function index(Request $request)
@@ -37,11 +37,12 @@ class TermsController extends Controller
 					sleep(1);
 					$terms = Terms::leftJoin('adm_mst_semester_type as st','st.semester_type_id','adm_trn_term.semester_type_id')->where('adm_trn_term.client_id', '=' , Auth::User()->client_id);
 			
-
+					/*
 						if(!empty($parentChildAccount))
 						{
 						  $terms = $terms->whereIn('adm_trn_term.academic_struct_id',$parentChildAccount);
 						}
+						*/
 					if($request->term_name) {
 		        $terms =$terms->where('adm_trn_term.term_name','like','%'.$request->term_name.'%');
 		      }
@@ -190,7 +191,7 @@ class TermsController extends Controller
             'ordering_key'        => Terms::where('client_id', '=' , Auth::User()->client_id)->max('ordering_key')+1
 					);
 					$insertId = Terms::insertGetId($input);
-			
+          ActivityLog::create_activity_log('create', 'Terms', $insertId);
 					//$data->save();
 					DB::commit();
 
@@ -274,6 +275,7 @@ class TermsController extends Controller
 						'updated_by'					=> Auth::User()->id	
 					);
 					$data->update($input);
+          ActivityLog::create_activity_log('update', 'Terms', $id);
 					DB::commit();
 
 
@@ -320,6 +322,7 @@ class TermsController extends Controller
               $data = Terms::findOrFail($request->id);
               $data->is_active = $request->status;
               $data->save();
+              ActivityLog::create_activity_log('change status', 'Terms', $request->id);
               DB::commit();
 							$status_change = ['module'=>__('adminstaticword.Term'),'title'=>$data->term_name];
               return response()->json(['success' => ($data->is_active == 'y') ? trans('flash.StatusActive', $status_change) : trans('flash.StatusInactive', $status_change)]);
@@ -353,6 +356,7 @@ class TermsController extends Controller
               $data = Terms::findOrFail($request->id);
               //$is_update = Terms::where('client_id',Auth::User()->client_id)->update(['is_admission'=>'n']);
               $set_as_addmission_term = Terms::where('term_id',$request->id)->update(['is_admission'=>$request->status]);
+              ActivityLog::create_activity_log('update', 'Terms', $request->id);
               DB::commit();
               $data1 = Terms::findOrFail($request->id);
 
@@ -382,6 +386,7 @@ class TermsController extends Controller
 					$data = Terms::findOrFail($id);
 					$old_data = $data;
 					$data->delete();
+          ActivityLog::create_activity_log('delete', 'Terms', $id);
 					DB::commit();
 					return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>__('adminstaticword.Term')]), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>$old_data->term_name])]);
 			}   

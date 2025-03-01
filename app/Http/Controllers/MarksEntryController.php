@@ -28,7 +28,7 @@ use App\Models\ExamScheduleFoilModel;
 use App\AssignExamStudentModel;
 use App\Models\FoilRegistrationQuestionPapperModel;
 use App\TabTwoModel;
-
+use App\Models\ActivityLog;
 
 
 class MarksEntryController extends Controller
@@ -255,6 +255,8 @@ t2.tab2_id,t2.theory_marks
                         
                     }
                 }
+                ActivityLog::create_activity_log('update', 'Tab Two', '-100');
+
                 DB::commit();
                 Session::flash('success', __('adminstaticword.update_success_msg'));
             } else {

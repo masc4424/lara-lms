@@ -13,6 +13,7 @@ use Auth;
 use Redirect;
 use Session;
 use App\ExaminationResultDetailsModel;
+use App\Models\ActivityLog;
 
 class AssignmentExamController extends Controller
 {
@@ -614,6 +615,7 @@ class AssignmentExamController extends Controller
         // For result process //
         ExaminationResultDetailsModel::prepare_exam_result($examination_id);
         
+        ActivityLog::create_activity_log('publish result', 'Examination Result Details', $examination_id);
         DB::commit();
         if($request->ajax()) 
         {

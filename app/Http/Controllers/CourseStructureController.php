@@ -19,7 +19,7 @@ use App\CourseContentModel;
 use App\SessionModel;
 use App\CourseStructureContentSessionModel;
 use App\MediaTypeModel;
-
+use App\Models\ActivityLog;
 use App\Helpers\ImageHelper;
 
 class CourseStructureController extends Controller
@@ -189,6 +189,8 @@ class CourseStructureController extends Controller
           $course_structure_id = $input['course_structure_id'];
           $course_structure = CourseStructureModel::findOrFail($course_structure_id);
           $course_structure->update($input);
+          ActivityLog::create_activity_log('update', 'Course Structure', $course_structure_id);
+
           DB::commit();
           return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated',['module'=>$course_template_name]), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>$request->title])]);
         } else {
@@ -197,6 +199,9 @@ class CourseStructureController extends Controller
           $input['created_by'] = Auth::user()->id;
           $data = CourseStructureModel::create($input);
           $data->save();
+          $insertId = $data->course_structure_id;
+          ActivityLog::create_activity_log('create', 'Course Structure', $insertId);
+
           DB::commit();
           return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>$course_template_name]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$request->title])]);
         }
@@ -334,6 +339,7 @@ class CourseStructureController extends Controller
         //Update Query
         CourseContentModel::where('course_content_id', '=', $course_structure_content_session->course_content_id)->update($update_data);
       }
+      ActivityLog::create_activity_log('update', 'Course Content', $course_structure_content_session->course_content_id);
       if($course_content->course_content_id) {
         return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated',['module'=>$media_type->name]), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>$request->media_title])]);
       }
@@ -358,6 +364,7 @@ class CourseStructureController extends Controller
         //Update Query
         CourseContentModel::where('course_content_id', '=', $course_content_id)->update($update_data);
       }
+      ActivityLog::create_activity_log('create', 'Course Content', $course_content_id);
       $input_content_session = [
         'course_structure_id' => $request->course_structure_id,
         'course_content_id' => $course_content_id,
@@ -365,6 +372,7 @@ class CourseStructureController extends Controller
         'created_by' => Auth::user()->id
       ];
       $course_structure_content_session_id = CourseStructureContentSessionModel::insertGetId($input_content_session);
+      ActivityLog::create_activity_log('create', 'Course Structure Content Session', $course_structure_content_session_id);
 
       return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>$media_type->name]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$request->media_title])]);
     }

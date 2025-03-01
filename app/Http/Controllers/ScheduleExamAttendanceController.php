@@ -26,7 +26,7 @@ use App\RoleModel;
 use App\Models\ExamScheduleFoilModel;
 use App\AssignExamStudentModel;
 use App\Models\FoilRegistrationQuestionPapperModel;
-
+use App\Models\ActivityLog;
 
 
 class ScheduleExamAttendanceController extends Controller
@@ -225,7 +225,9 @@ class ScheduleExamAttendanceController extends Controller
 
             $insert = AssignExamStudentModel::insertGetId($data);
             if($insert){
+              ActivityLog::create_activity_log('create', 'Assign Exam Student', $insert);          
               $update = FoilRegistrationQuestionPapperModel::where('foil_registration_question_papper_id', $data['foil_registration_question_papper_id'])->update(['examination_id' => $data['examination_id'],'updated_by' => Auth::user()->id]);
+              ActivityLog::create_activity_log('update', 'Foil Registration Question Paper', $data['foil_registration_question_papper_id']);          
             }
             
             if($insert && $update){

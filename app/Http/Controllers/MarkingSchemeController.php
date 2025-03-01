@@ -18,7 +18,7 @@ use App\RemarkSearchKeyModel;
 use App\Models\MarkingScheme;
 use App\Models\MarkingSchemeHeader;
 use App\Models\MarkingSchemeCourse;
-
+use App\Models\ActivityLog;
 use Illuminate\Http\Request;
 
 class MarkingSchemeController extends Controller
@@ -78,14 +78,17 @@ class MarkingSchemeController extends Controller
                 'name' => trim($request->name),
                 'updated_by' => Auth::user()->id,
             ]);
+            ActivityLog::create_activity_log('update', 'Marking Scheme Header', $request->gc_marking_scheme_header_id);
           // Delete existing data //
           $deleteMC = MarkingScheme::where('gc_marking_scheme_header_id', $request->gc_marking_scheme_header_id)->delete();
+          ActivityLog::create_activity_log('delete', 'Marking Scheme', '-100');
           } else {
             $markingschemeHeader = MarkingSchemeHeader::create([
               'name' => trim($request->name),
               'client_id' => Auth::user()->client_id,
               'created_by' => Auth::user()->id,
             ]);
+            ActivityLog::create_activity_log('create', 'Marking Scheme Header', $markingschemeHeader->gc_marking_scheme_header_id);
           }
           
 
@@ -109,6 +112,7 @@ class MarkingSchemeController extends Controller
           //dd($markingschemeDataSet);
           if(isset($markingschemeDataSet) && !empty($markingschemeDataSet) && $is_weightage == true){
             MarkingScheme::insert($markingschemeDataSet);
+            ActivityLog::create_activity_log('create', 'Marking Scheme', '-100');
           } else {
             DB::rollback();            
             return response()->json(['errors' => "All the fields are mandatory!"]);
@@ -274,6 +278,8 @@ class MarkingSchemeController extends Controller
             ON adm_tran.gc_marking_scheme_header_id = adm_mst.gc_marking_scheme_header_id
             WHERE adm_mst.gc_marking_scheme_header_id = ?", [$header_id]
           );
+          ActivityLog::create_activity_log('delete', 'Marking Scheme Header', $header_id);
+          ActivityLog::create_activity_log('delete', 'Marking Scheme', '-100');
           
           DB::commit();
           return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>'Marking Scheme']), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>$msdetails->name])]);
@@ -321,6 +327,7 @@ class MarkingSchemeController extends Controller
         $MarkingSchemeCourseId = MarkingSchemeCourse::insert($courseSubject);
         if($MarkingSchemeCourseId)
         {
+          ActivityLog::create_activity_log('update', 'Marking Scheme Course', '-100');
           DB::commit();
           if($request->ajax()) {
             return true;
@@ -378,6 +385,7 @@ class MarkingSchemeController extends Controller
             ->delete();
 
         if ($deleted) {
+          ActivityLog::create_activity_log('delete', 'Marking Scheme Course', $request->gc_marking_scheme_course_id);
             DB::commit();
             Session::flash('success', 'Selected courses deleted successfully.');
             return redirect(Route('grading-certificate.marking-scheme.course_apply', [$mch_id]));

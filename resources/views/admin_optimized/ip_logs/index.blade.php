@@ -13,6 +13,7 @@
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-buttons-bs5/buttons.bootstrap5.min.css")}}' />
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/flatpickr/flatpickr.min.css")}}' />
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/toastr/toastr.min.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/select2/select2.min.css")}}' />
 @endsection
 
 @section('body')
@@ -57,7 +58,6 @@
 </div>
 
 <div class="row g-2 mb-2">
-        
   <div class="accordion mt-2" id="accordionExample">
     <div class="card accordion-item">
       <h2 class="accordion-header" id="headingTwo">
@@ -78,40 +78,39 @@
         data-bs-parent="#accordionExample">
         <div class="accordion-body">
           <div class="row justify-content-center1">
-
-          
-            <div class="col-md-4">
-             <label for="start_on" class="form-label">State</label>
-
-              <select id="state" name="state" class="form-select select2 announcement_search" data-allow-clear="true" data-placeholder="Sort By" style="width:100%">
-                <option value="">State</option>
-                <option value="">Karnataka</option>
-                <option value="">West Bengal</option>
+            
+            <div class="col-md-3 mb-4">
+              <label for="created_at" class="form-label">Category</label>
+              <select id="category" name="category" class="form-select select2" data-allow-clear="true" data-placeholder="All Categories">
+                <option value="">Category</option>
+                @foreach($categories as $category)
+                  <option value="{{ $category->category }}">{{ $category->category }}</option>
+                @endforeach
               </select>
             </div>
-
-            <div class="col-md-4">
-             <label for="start_on" class="form-label">City</label>
-
-              <select id="city" name="city" class="form-select select2 announcement_search" data-allow-clear="true" data-placeholder="Sort By" style="width:100%">
-                <option value="">City</option>
-                <option value="">Bangalore</option>
-                <option value="">Kolkata</option>
+            <div class="col-md-3 mb-4">
+              <label for="created_at" class="form-label">Created By</label>
+              <select id="user_id" name="user_id" class="form-select select2" data-allow-clear="true" data-placeholder="All Users">
+                <option value="">Created By</option>
+                @foreach($users as $user)
+                  <option value="{{ $user->id }}">{{ $user->full_name }}</option>
+                @endforeach
               </select>
             </div>
-
-        
-
-           <!-- Start date -->
-           <div class="col-md-4 mb-4 form-group">
-              <label for="date_range" class="form-label">Date range</label>
-              <div class="input-group datepicker datepicker-disable-past" id="datepickerEnd">
-                <input type="text" id="date_range" name="date_range" class="form-control" placeholder="DD-MM-YYYY" value="{{isset($row) ? date('d-m-Y H:i:s', strtotime($row->start_on)) : ''}}" autocomplete="off" data-input>
+            <div class="col-md-3 mb-4 form-group">
+              <label for="created_at" class="form-label">Created At </label>
+              <div class="input-group datepicker " id="datepickerEnd">
+                <input type="text" id="created_at" name="created_at" class="form-control" placeholder="DD-MM-YYYY" value="{{isset($row) ? date('d-m-Y H:i:s', strtotime($row->created_at)) : ''}}" autocomplete="off" data-input>
                 <span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span>
               </div>
             </div>
-
-
+            <div class="col-md-3 mb-4 form-group">
+              <label for="updated_at" class="form-label">Updated At </label>
+              <div class="input-group datepicker " id="datepickerEnd">
+                <input type="text" id="updated_at" name="updated_at" class="form-control" placeholder="DD-MM-YYYY" value="{{isset($row) ? date('d-m-Y H:i:s', strtotime($row->updated_at)) : ''}}" autocomplete="off" data-input>
+                <span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span>
+              </div>
+            </div>
           </div>
           <div class="justify-content-center mt-3 text-center">
             <a href="" class="btn btn-label-primary waves-effect">
@@ -150,6 +149,7 @@
   <script src='{{asset(theme."assets/vendor/libs/flatpickr/flatpickr.min.js")}}'></script>
   <script src='{{asset(theme."assets/vendor/libs/toastr/toastr.min.js")}}'></script>
   <script src='{{asset(theme."assets/vendor/libs/sweetalert2/sweetalert2.min.js")}}'></script>
+  <script src='{{asset(theme."assets/vendor/libs/select2/select2.min.js")}}'></script>
 @endsection
 
 @section('scripts')

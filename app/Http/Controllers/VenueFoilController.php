@@ -35,7 +35,7 @@ use App\City;
 use App\Country;
 
 use App\VenueModel;
-
+use App\Models\ActivityLog;
 class VenueFoilController extends Controller
 {
   public function index(Request $request)
@@ -85,6 +85,7 @@ class VenueFoilController extends Controller
         }
         //echo $schedule_id.','.$number_of_student;dd();
         $per_formance = DB::select('call FoilNoGenerate('.$schedule_id.','.$number_of_student.')');
+        ActivityLog::create_activity_log('create', 'Foil Registration Question Paper', '-100');         
         // Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.Staff')]));
         //     Session::flash('success_details',trans('flash.AddedSuccessfully',['title'=>$data->full_name]));
             return redirect()->route('venue_foil.index');
