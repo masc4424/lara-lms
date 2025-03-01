@@ -169,4 +169,3 @@ Route::middleware(['is_active', 'auth'])->group(function () {
     Route::any('/marksheet_print/{program_student_id}','MarksheetController@marksheet_print')->name('student.student_marksheet_print.marksheet_print');
   });
   
-});
