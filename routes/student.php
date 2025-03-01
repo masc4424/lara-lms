@@ -14,6 +14,7 @@ Route::middleware(['is_active', 'auth'])->group(function () {
   Route::get('/course-view/{id}', 'StudentExaminationController@view_course')->name('mycourse.show');
   Route::get('/course-grid','StudentExaminationController@show_grid')->name('mycourse.show_grid');
   Route::any('course-content/{content_session_id}','StudentExaminationController@view_course_content')->name('mycourse.view_course_content');
+
   Route::group(['namespace' => 'Student', 'prefix' => 'student'], function() {
     Route::get('/exam-result/{id}', 'StudentExaminationController@exam_result')->name('myexams.result');
     Route::any('/view-exam-paper/{id}', 'StudentExaminationController@view_exam_paper')->name('myexams.view_exam_paper');
@@ -169,4 +170,5 @@ Route::middleware(['is_active', 'auth'])->group(function () {
     Route::any('/marksheet_print/{program_student_id}','MarksheetController@marksheet_print')->name('student.student_marksheet_print.marksheet_print');
   });
   
+});
 });
