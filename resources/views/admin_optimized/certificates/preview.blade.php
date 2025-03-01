@@ -1,10 +1,10 @@
 @extends(theme_admin.'/layouts.master')
 @section('breadcrumbs')
 <li class="breadcrumb-item">
-  <a href="javascript:void(0);" class="text-black">{{__('adminstaticword.Result')}}</a>
+  <a href="javascript:void(0);" class="text-black">{{__('adminstaticword.Results')}}</a>
 </li>
 <li class="breadcrumb-item">
-  <a href="javascript:void(0);" class="text-black">{{__('adminstaticword.certificates')}}</a>
+  <a href="javascript:void(0);" class="text-black">Templates</a>
 </li>
 @endsection
 @section('title', 'Preview')
@@ -14,27 +14,14 @@
   .background-image {
     position: relative;
     width: 100%; /* Or a specific width */
-    background-image: url("{{url('images/certificates/1.png')}}");
+    background-image: url("{{AWS_PATH_SHOW}}/certificate_template/{{$template->image}}");
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
   }
-
-  .draggable {
-    cursor: move;
-    border: 2px dashed #dbdade;
-    text-align: center;
-    resize: both;
-    padding:5px;
-    margin-bottom:5px;
-  }
   .preview-screen .draggable {
     border:none !important;
-  } 
-  .draggable-content {
-    text-align:center;
   }
-  
 </style>
 @endsection
 <!-- Page CSS -->
@@ -67,15 +54,17 @@
     </ul>
 </div>
 @endif
-
 <div class="row">
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
-      <h5 class="card-header"><a href="{{route('grading-certificate.certificates.set_parameters',1)}}" class="text-body"><i class="ti ti-arrow-left ti-sm"></i></a> Preview</h5>
+      <div class="col-md-4">
+        <h4 class="card-header">
+          <a href="{{route('grading-certificate.certificates.template')}}" class="text-body"><i class="fas fa-arrow-left mt-1 text-muted"></i></a>  Preview
+        </h4>
+      </div>
     </div>
   </div>
 </div>
-
 <!-- Main content -->
 <form method="post" id="form-validation">
   {{csrf_field()}}
@@ -85,15 +74,10 @@
         @if(isset($preview))
         <div class="card">
           <div class="card-body mt-2">
-          <textarea name="preview" id="preview" class="d-none">{!! $preview !!}</textarea>
             <div class="background-image preview-screen" id="dropArea">
               {!! $preview !!}
             </div>
           </div>
-        </div>
-        <div class="submit-reset-button mt-2 text-end">
-          <button class="btn btn-label-danger btn-md waves-effect waves-light" type="button">Cancel</button>
-          <button class="btn btn-primary btn-md waves-effect waves-light" type="submit">Save</button>
         </div>
         @endif
       </div>
@@ -102,16 +86,12 @@
 </form>
 @endsection
 @section('scripts')
-<script src='{{asset(theme."assets/page/certificates_draggable.js?v=1.0")}}'></script>
-<script>
-  // Initialize the DragDropHandler class
-const dragDrop = new DragDropHandler(
-  'dropArea',
-  '{{url("images/certificates/1.png")}}', 
-  'increaseSize', 
-  'customRadioImage',
-  'preview_submit'
-)
-</script>
-<!-- <script src='{{asset(theme."assets/page/certificates_draggable.js?v=".RELEASE_VERSION)}}'></script> -->
+  <script src='{{asset(theme."assets/page/certificates_preview.js?v=1.0")}}'></script>
+  <script>
+    // Initialize the DragDropHandler class
+  const dragDrop = new DragDropHandler(
+    'dropArea',
+    '{{AWS_PATH_SHOW}}/certificate_template/{{$template->image}}'
+  )
+  </script>
 @endsection

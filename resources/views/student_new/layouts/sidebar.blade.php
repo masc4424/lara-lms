@@ -44,7 +44,7 @@
     <li class="menu-item {{ Nav::hasSegment('marksheet', 2, 'active open') }}">
       <a href="{{route('student.marksheet')}}" class="menu-link">
         <i class="menu-icon tf-icons ti ti-notes" aria-hidden="true"></i>
-        <div data-i18n="{{__('adminstaticword.Marksheet') }}">{{__('adminstaticword.Marksheet') }}</div>
+        <div data-i18n="{{__('adminstaticword.SemesterGradeCard') }}">{{__('adminstaticword.SemesterGradeCard') }}</div>
       </a>
     </li>
   @endif
@@ -108,7 +108,7 @@
     <ul class="menu-sub">
       <li class="menu-item {{ Nav::isRoute('student.reports.exam') }}">
         <a href="{{route('student.reports.exam')}}" class="menu-link">
-          <div data-i18n="{{ __('adminstaticword.Examination') }}">{{ __('adminstaticword.Examination') }}</div>
+          <div data-i18n="{{ __('adminstaticword.Examination') }}">Exam Performance</div>
         </a>
       </li>
       <li class="menu-item {{ Nav::isRoute('student.reports.course') }}">
@@ -162,7 +162,7 @@
 
   @if(permissionCheck(['discussion_list','All Permission']))
   <li class="menu-item {{ Nav::hasSegment('forum', 2, 'active open') }}">
-    <a href="{{route('discussion_forum.index')}}" class="menu-link">
+    <a href="{{route('student.discussion_forum.index')}}" class="menu-link">
       <i class="menu-icon tf-icons ti ti-messages" aria-hidden="true"></i>
       <div data-i18n="Discussion Forum">Discussion Forum</div>
     </a>

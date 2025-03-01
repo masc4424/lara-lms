@@ -20,7 +20,8 @@ class ForumPostComment extends Model
         'created_by',
         'client_id',
         'is_active',
-        'updated_by'
+        'updated_by',
+        'audio_blob'
     ];
 
     public Static function getHierarchyOfForumComments($client_id, $forum_post_id)

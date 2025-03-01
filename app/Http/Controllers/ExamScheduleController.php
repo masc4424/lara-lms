@@ -31,7 +31,7 @@ use App\CommonModel;
 use App\AwardModel;
 use App\UniversityProgramModel;
 use App\Helpers\ImageHelper;
-
+use App\Models\ActivityLog;
 class ExamScheduleController extends Controller
 {
   /**
@@ -49,6 +49,18 @@ class ExamScheduleController extends Controller
                                            ->where('adm_tran_examination_schedule.client_id', '=' , Auth::User()->client_id)
                                            ->where('term.is_active', 'y')
                                            ->select('adm_tran_examination_schedule.*','term.term_name', 'dt.name as degree');
+
+        if($request->input('name'))
+        {
+
+          $exam_schedules = $exam_schedules->where('adm_tran_examination_schedule.schedule_title','like','%'.$request->input('name').'%');
+        }
+        if($request->input('status'))
+        {
+
+          $exam_schedules = $exam_schedules->where('adm_tran_examination_schedule.is_active',$request->input('status'));
+        }
+
 
                                            if($request->input('search.value')){
                                             $exam_schedules = $exam_schedules->get();
@@ -212,6 +224,7 @@ class ExamScheduleController extends Controller
 
               $ExamScheduleSlotId = ExamScheduleSlotModel::insertGetId($exam_schedule_slot_data);
           }
+          ActivityLog::create_activity_log('create', 'Exam Schedule Details', $ExamScheduleId);
 
           if($request->file('schedule_pdf')) {
             $file = $request->file('schedule_pdf');
@@ -229,6 +242,7 @@ class ExamScheduleController extends Controller
             ExamScheduleModel::where('examination_schedule_id',$ExamScheduleId)->update($update_data);
           }
 
+          ActivityLog::create_activity_log('create', 'Exam Schedule', $ExamScheduleId);
           DB::commit();
           Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.Schedule')]));
           Session::flash('success_details',trans('flash.AddedSuccessfully',['title'=>$request->schedule_title]));
@@ -278,6 +292,51 @@ class ExamScheduleController extends Controller
 
           if (!$this->data['exam_schedule']) {
               return redirect()->back()->withErrors(__('No exam schedule found for the provided ID.'));
+      if (!$this->data['exam_schedule']) {
+        return redirect()->back()->withErrors(__('No exam schedule found for the provided ID.'));
+      }
+                                   
+
+
+      /* ==== Satyajit ==== */
+
+    $schedule_details_result = ExamScheduleModel::getSheduleDetailsList($sid);
+
+    $final_result = array();
+
+    foreach($schedule_details_result as $key=>$value)
+    {
+      //dd($value);
+      $final_result[$value->dept_name][$value->program_name][$value->semester][]=$value;
+    }
+    
+    $this->data['final_result']=$final_result;
+
+      return view(view_admin.'.exam_schedule.details',$this->data);
+     }
+   }
+
+   public function delete(Request $request, $examination_schedule_id)
+    {
+      if ($request->ajax()) {
+          DB::beginTransaction();
+          try {
+              $schedule = ExamScheduleModel::findOrFail($examination_schedule_id);
+              $old_data = $schedule;
+
+              $schedule->delete();
+              ActivityLog::create_activity_log('delete', 'Exam Schedule', $examination_schedule_id);
+              DB::commit();
+
+              return response()->json([
+                  'status' => true,
+                  'success' => trans('flash.Deleted', ['module' => 'Exam Schedule']),
+                  'redirect_url' => route('exam_schedule'),
+                  'success_details' => trans('flash.DeletedSuccessfully', ['title' => $old_data->schedule_title])
+              ]);
+          } catch (\Throwable $e) {
+              DB::rollback();
+              return response()->json(['success' => false, 'message' => 'Error occurred while deleting.']);
           }
 
           $course_id = $request->input('course_id') ?? optional($this->data['exam_schedule'])->course_id;
@@ -343,6 +402,7 @@ class ExamScheduleController extends Controller
               $data = ProgramModel::findOrFail($request->id);
               $data->is_active = $request->status;
               $data->save();
+              ActivityLog::create_activity_log('change status', 'Program', $request->id);
               DB::commit();
               $status_change = ['module'=>__('adminstaticword.Semester'),'title'=>$data->name];
               return response()->json(['success' => ($data->is_active == 'y') ? trans('flash.StatusActive', $status_change) : trans('flash.StatusInactive', $status_change)]);

@@ -8,7 +8,7 @@ use Auth;
 use Validator;
 use DB;
 use Session;
-
+use App\Models\ActivityLog;
 use App\Helpers\ImageHelper;
 
 class ClientSettingsValueController extends Controller
@@ -71,10 +71,13 @@ class ClientSettingsValueController extends Controller
         if(isset($checkolddata) && $checkolddata > 0)
         {
           $insertId = ClientSettingsValueModel::where('client_id',Auth::user()->client_id)->update($saveData);
+          $updateId = ClientSettingsValueModel::where('client_id',Auth::user()->client_id)->pluck('settings_value_id')->first();
+          ActivityLog::create_activity_log('update', 'Client Settings Value', $updateId);
         }
         else
         {
-          $insertId = ClientSettingsValueModel::insert($saveData);
+          $insertId = ClientSettingsValueModel::insertGetId($saveData);
+          ActivityLog::create_activity_log('create', 'Client Settings Value', $insertId);
         }
         
         if($insertId)

@@ -81,7 +81,7 @@
             <div class="col-md-4">
               <label for="start_date" class="form-label">{{ __('adminstaticword.Schedule') }} {{ __('adminstaticword.StartsOn') }} <span class="text-danger">*</span></label>
               <div class="form-group mb-3">
-                <div class="input-group datepicker has-end-datepicker datepicker-disable-past" id="datepickerStart" data-enddatepicker=".end-datepicker">
+                <div class="input-group datepicker datepicker-disable-past has-end-datepicker" id="datepickerStart" data-enddatepicker=".end-datepicker">
                   <input type="text" id="start_date" name="start_date" class="form-control" placeholder="DD-MM-YYYY" value="" autocomplete="off" data-input>
                   <span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span>
                 </div>
@@ -109,9 +109,9 @@
             </div>
 
             <div class="col-md-4">
-              <label for="program_id" class="form-label">{{ __('adminstaticword.Semester') }}</label>
+              <label for="emailBackdrop" class="form-label">{{ __('adminstaticword.Semester') }}</label>
               <div class="form-group mb-3">
-                <select id="program_id" name="program_ids[]" class="form-select filter_data select2" data-next-id="academic_struct_id" data-next-url="{{route('ajax.getAcademicStructureByProgram')}}" data-next-value="" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Semester') }}" multiple>
+                <select id="program_id" name="program_id" class="form-select filter_data select2" data-next-id="academic_struct_id" data-next-url="{{route('ajax.getAcademicStructureByProgram')}}" data-next-value="" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Semester') }}" >
                   <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Semester') }}</option>
                   @foreach($programs as $value)
                   <option value="{{$value->program_id}}">{{$value->name}}</option>
@@ -122,9 +122,9 @@
 
 
             <div class="col-md-4">
-              <label for="award_id" class="form-label">{{ __('adminstaticword.Award') }} </label>
+              <label for="emailBackdrop" class="form-label">{{ __('adminstaticword.Award') }} </label>
               <div class="form-group mb-3">
-                <select id="award_id" name="award_ids[]" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Award') }}" multiple>
+                <select id="award_id" name="award_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Award') }}" >
                   <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Award') }}</option>
                   @foreach($award_list as $award)
                   <option value="{{$award->award_id}}">{{$award->name}}</option>
@@ -146,9 +146,9 @@
             </div> -->
         
             <div class="col-md-4">
-              <label for="university_program_id" class="form-label">{{ __('adminstaticword.Program') }} </label>
+              <label for="emailBackdrop" class="form-label">{{ __('adminstaticword.Program') }} </label>
               <div class="form-group mb-3">
-                <select id="university_program_id" name="university_program_ids[]" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Program') }}" multiple>
+                <select id="university_program_id" name="university_program_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Program') }}" >
                   <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Program') }}</option>
 
                   @foreach($university_program_list as $value)
@@ -175,7 +175,7 @@
             <div class="col-md-4">
               <label for="publish_date" class="form-label">{{ __('adminstaticword.Publish') }} {{ __('adminstaticword.Date') }}</label>
               <div class="form-group mb-3">
-                <div class="input-group datepicker datepicker-disable-past" id="datepickerStart">
+                <div class="input-group datepicker-disable-past datepicker" id="datepickerStart">
                   <input type="text" id="publish_date" name="publish_date" class="form-control" placeholder="DD-MM-YYYY" value="" autocomplete="off" data-input>
                   <span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span>
                 </div>

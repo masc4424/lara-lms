@@ -8,7 +8,7 @@
     <div class="col mb-3">
       <div class="form-group">
         <label for="term_name" class="form-label">{{ __('adminstaticword.Title') }} <span class="text-danger">*</span></label>
-        <input type="text" id="term_name" name="term_name" class="form-control" placeholder="Enter the title for the term" value="{{isset($row) ? $row->term_name : ''}}" maxlength="50">
+        <input type="text" id="term_name" name="term_name" class="form-control" placeholder="Enter the title for the term" value="{{isset($row) ? $row->term_name : ''}}" maxlength="50" pattern="[^,;\\/]*">
       </div>
     </div>
   </div>

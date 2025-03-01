@@ -30,6 +30,8 @@ use App\OMPRoutineModel;
 use App\ExaminationModel;
 use App\Models\ExamScheduleDetailsModel;
 use App\Models\ExamScheduleSlotModel;
+use App\Models\ActivityLog;
+
 
 class ExamRoutineController extends Controller
 {
@@ -236,6 +238,7 @@ class ExamRoutineController extends Controller
 
         if($routineInsertId)
         {
+          ActivityLog::create_activity_log('create', 'Routine Header', $routineInsertId);
           DB::commit();
 
           $result = RoutineHeaderModel::conflictCheck($routineInsertId);
@@ -443,6 +446,8 @@ class ExamRoutineController extends Controller
           ) as t1 where active_day=1;"
       );
 
+      ActivityLog::create_activity_log('create', 'Routine', $routineInsertId);
+
       return true;
           
   }
@@ -603,6 +608,8 @@ class ExamRoutineController extends Controller
 
           if($insert_id)
           {
+            ActivityLog::create_activity_log('create', 'OMP Routine', $insert_id);
+
             DB::commit();
 
            
@@ -765,6 +772,7 @@ class ExamRoutineController extends Controller
       try {
         $data = $temp_data = RoutineModel::findOrFail($request->id);
         $data->delete();
+        ActivityLog::create_activity_log('delete', 'Routine', $request->id);
         DB::commit();
         return response()->json(['success' => trans('flash.Deleted',['module'=>__('adminstaticword.Routine')]), 'success_details' => trans('flash.DeletedSuccessfully',['title'=>'Class '. $temp_data->description])]);
       }   
@@ -791,6 +799,7 @@ class ExamRoutineController extends Controller
               $data = RoutineHeaderModel::findOrFail($request->id);
               $data->is_deleted ='y';
               $data->save();
+              ActivityLog::create_activity_log('delete', 'Routine Header', $request->id);
               DB::commit();
               $status_change = ['module'=>__('adminstaticword.Schedule')];
               return response()->json(['success' => ($data->is_active == 'y') ? trans('flash.StatusActive', $status_change) : trans('flash.StatusInactive', $status_change)]);
@@ -827,6 +836,7 @@ class ExamRoutineController extends Controller
               $data = Terms::findOrFail($request->id);
               $data->is_active = $request->status;
               $data->save();
+              ActivityLog::create_activity_log('change status', 'Terms', $request->id);
               DB::commit();
               $status_change = ['module'=>__('adminstaticword.Term'),'title'=>$data->term_name];
               return response()->json(['success' => ($data->is_active == 'y') ? trans('flash.StatusActive', $status_change) : trans('flash.StatusInactive', $status_change)]);

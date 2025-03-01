@@ -11,30 +11,42 @@ $(function () {
         searchPlaceholder: "Search " + page.toLowerCase() + " here",
       },
       columns: [
-        //{data: 'id', width: '5%'},
-        {data: 'name_with_avatar', name: 'name', width: '10%'},
+        {data: 'full_name', name: 'full_name', width: '15%'},
         {data: 'credit', name: 'credit', width: '10%'},
         {data: 'cgpa', name: 'cgpa', width: '10%'},
         {data: 'score', name: 'score', width: '10%'},
+        {data: 'action', name: 'action', width: '10%', orderable: false, searchable: false, className: "text-center"}
       ],
-      // columnDefs: [
-      //   {
-      //     // For Checkboxes
-      //     targets: 0,
-      //     searchable: false,
-      //     orderable: false,
-      //     render: function (data, type, full, meta) {
-      //       return '<input type="checkbox" class="dt-checkboxes form-check-input" name="term_id[]" data-tab="#navs-justified-profile" value="'+data+'">';
-      //     },
-      //     checkboxes: {
-      //       selectRow: false,
-      //       selectAllRender: '<input type="checkbox" class="form-check-input" data-tab="#navs-justified-profile">'
-      //     }
-      //   },
-      // ],
       order: [],
-      
     };
     loadDT(dt_ajax_table, config);
   }
 });
+
+$(document).on('click', '.side_modal_open', function() {
+  //var title = $(this).data('title'),
+  var ajaxFormUrl = $(this).data('action');
+  $.ajax({
+    headers: {
+    'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+    },
+    type:"get",
+    url: ajaxFormUrl,
+    dataType : "json",
+    beforeSend:function(){         
+      $('.side_modal[data-id="common_sideModal"]').offcanvas('show');
+    },
+    success:function(data){
+      if(data.error) {
+        toastr.error(data.error);
+        $('.side_modal[data-id="common_sideModal"]').offcanvas('hide');
+      } else {
+        $('.side_modal[data-id="common_sideModal"] .side_modal_body').html(data.html);
+        $('.side_modal[data-id="common_sideModal"]').offcanvas('show');          
+      }
+    },
+    error: function(XMLHttpRequest, textStatus, errorThrown) {
+      toastr.error("Something went wrong! Please try again");
+    }
+  });   
+})

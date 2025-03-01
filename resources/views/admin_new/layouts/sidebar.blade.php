@@ -455,7 +455,7 @@
           @if(permissionCheck(['venue_list','All Permission']))
           <li class="menu-item {{ Nav::hasSegment('exam_venue') }}">
             <a href="{{route('exam_venue.index')}}" class="menu-link">
-              <div data-i18n="{{ __('adminstaticword.Exam') }} {{ __('adminstaticword.Venue') }}">{{ __('adminstaticword.Exam') }} {{ __('adminstaticword.Venue') }} </div>
+              <div data-i18n="{{ __('adminstaticword.Exam') }} {{ __('adminstaticword.Venue') }}">{{ __('adminstaticword.Exam') }} {{ __('adminstaticword.Venue') }}</div>
             </a>
           </li>
           @endif
@@ -672,6 +672,15 @@
         @endif
 
         @if(permissionCheck(['under_development','All Permission']))
+          <li class="menu-item {{ Nav::hasSegment(['marksheet'], 2) }}">
+            <a href="{{route('grading-certificate.marksheet.index')}}" class="menu-link">
+              <i class="menu-icon tf-icons ti ti-stack-2"></i>
+              <div data-i18n="Semester Grade Card">Semester Grade Card</div>
+            </a>
+          </li>
+        @endif
+
+        @if(permissionCheck(['under_development','All Permission']))
           <li class="menu-item {{ Nav::hasSegment(['certificates'], 2) }}">
             <a href="{{route('grading-certificate.certificates.index')}}" class="menu-link">
               <i class="menu-icon tf-icons ti ti-stack-2"></i>
@@ -679,16 +688,6 @@
             </a>
           </li>
         @endif
-
-        @if(permissionCheck(['under_development','All Permission']))
-          <li class="menu-item {{ Nav::hasSegment(['marksheet'], 2) }}">
-            <a href="{{route('grading-certificate.marksheet.index')}}" class="menu-link">
-              <i class="menu-icon tf-icons ti ti-stack-2"></i>
-              <div data-i18n="Marking Scheme">Marksheet</div>
-            </a>
-          </li>
-        @endif
-
       </ul>
     </li>
     @endif

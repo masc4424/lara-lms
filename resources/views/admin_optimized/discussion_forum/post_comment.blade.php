@@ -4,12 +4,8 @@
 @section('title', 'Discussion Forum')
 
 @section('breadcrumbs')
-<li class="breadcrumb-item">
-  <a href="javascript:void(0);" class="text-black">Forum</a>
-</li>
-<li class="breadcrumb-item">
-  <a href="{{route('discussion_forum.index')}}">Discussion</a>
-</li>
+
+
 @endsection
 
 @section('stylesheets')
@@ -115,6 +111,13 @@
                         <div id="collapse{{ $comment->forum_post_comment_id }}" class="accordion-collapse collapse" data-bs-parent="#commentAccordion">
                             <div class="accordion-body">
                                 <p>{{ $comment->comment }}</p>
+                                @if($comment->audio_blob)
+                                    <audio class="w-75 mt-4" id="plyr-audio-player" controls>
+                                        <source src="{{ AWS_PATH_SHOW }}/comment_audio/{{ $comment->audio_blob }}" type="audio/mp3">
+                                        Your browser does not support the audio tag.
+                                    </audio>
+                                @endif
+
                                 
                                 <!-- Level 1 actions -->
                                 <div class="d-flex align-items-center justify-content-end">
@@ -124,10 +127,16 @@
                                         data-comment-id="{{ $comment->forum_post_comment_id }}">
                                             Reply
                                     </a>
+                                    
                                     <a href="javascript:void(0);" 
                                         class="text-primary me-3 like-btn" 
                                         data-comment-id="{{ $comment->forum_post_comment_id }}">
                                         <i class="fa fa-thumbs-up"></i> Like <span class="like-count">{{ $comment->number_like }}</span>
+                                    </a>
+                                    <a href="javascript:void(0);" 
+                                        class="text-primary me-3 speak-btn" 
+                                        data-comment="{{ $comment->comment }}">
+                                        <i class="fa fa-volume-up"></i>
                                     </a>
                                     <div class="dropdown">
                                         <button class="btn p-0" type="button" data-bs-toggle="dropdown">
@@ -170,6 +179,12 @@
                                                 <div id="collapseReply{{ $reply->forum_post_comment_id }}" class="accordion-collapse collapse" data-bs-parent="#nestedAccordion{{ $comment->forum_post_comment_id }}">
                                                     <div class="accordion-body">
                                                         <p>{{ $reply->comment }}</p>
+                                                        @if($reply->audio_blob)
+                                                            <audio class="w-75 mt-4" id="plyr-audio-player" controls>
+                                                                <source src="{{ AWS_PATH_SHOW }}/comment_audio/{{ $reply->audio_blob }}" type="audio/mp3">
+                                                                Your browser does not support the audio tag.
+                                                            </audio>
+                                                        @endif
                                                         <!-- Level 2 actions -->
                                                         <div class="d-flex align-items-center justify-content-end">
                                                             <a href="javascript:void(0);" 
@@ -182,6 +197,11 @@
                                                                 class="text-primary me-3 like-btn" 
                                                                 data-comment-id="{{ $reply->forum_post_comment_id }}">
                                                                 <i class="fa fa-thumbs-up"></i> Like <span class="like-count">{{ $reply->number_like }}</span>
+                                                            </a>
+                                                            <a href="javascript:void(0);" 
+                                                                class="text-primary me-3 speak-btn" 
+                                                                data-comment="{{ $reply->comment }}">
+                                                                <i class="fa fa-volume-up"></i>
                                                             </a>
                                                             <div class="dropdown">
                                                                 <button class="btn p-0" type="button" data-bs-toggle="dropdown">
@@ -221,6 +241,12 @@
                                                                         <div id="collapseSubReply{{ $subReply->forum_post_comment_id }}" class="accordion-collapse collapse" data-bs-parent="#subNestedAccordion{{ $reply->forum_post_comment_id }}">
                                                                             <div class="accordion-body">
                                                                                 <p>{{ $subReply->comment }}</p>
+                                                                                @if($subReply->audio_blob)
+                                                                                    <audio class="w-75 mt-4" id="plyr-audio-player" controls>
+                                                                                        <source src="{{ AWS_PATH_SHOW }}/comment_audio/{{ $subReply->audio_blob }}" type="audio/mp3">
+                                                                                        Your browser does not support the audio tag.
+                                                                                    </audio>
+                                                                                @endif
                                                                                 <!-- Level 3 actions -->
                                                                                 <div class="d-flex align-items-center justify-content-end">
                                                                                     <a href="javascript:void(0);" 
@@ -233,6 +259,11 @@
                                                                                         class="text-primary me-3 like-btn" 
                                                                                         data-comment-id="{{ $subReply->forum_post_comment_id }}">
                                                                                         <i class="fa fa-thumbs-up"></i> Like <span class="like-count">{{ $subReply->number_like }}</span>
+                                                                                    </a>
+                                                                                    <a href="javascript:void(0);" 
+                                                                                        class="text-primary me-3 speak-btn" 
+                                                                                        data-comment="{{ $subReply->comment }}">
+                                                                                        <i class="fa fa-volume-up"></i>
                                                                                     </a>
                                                                                     <div class="dropdown">
                                                                                         <button class="btn p-0" type="button" data-bs-toggle="dropdown">
@@ -271,6 +302,12 @@
                                                                                                 <div id="collapseFourthReply{{ $fourthReply->forum_post_comment_id }}" class="accordion-collapse collapse" data-bs-parent="#fourthLevelAccordion{{ $subReply->forum_post_comment_id }}">
                                                                                                     <div class="accordion-body">
                                                                                                         <p>{{ $fourthReply->comment }}</p>
+                                                                                                        @if($fourthReply->audio_blob)
+                                                                                                            <audio class="w-75 mt-4" id="plyr-audio-player" controls>
+                                                                                                                <source src="{{ AWS_PATH_SHOW }}/comment_audio/{{ $fourthReply->audio_blob }}" type="audio/mp3">
+                                                                                                                Your browser does not support the audio tag.
+                                                                                                            </audio>
+                                                                                                        @endif
                                                                                                         <!-- Level 4 actions -->
                                                                                                         <div class="d-flex align-items-center justify-content-end">
                                                                                                             <a href="javascript:void(0);" 
@@ -283,6 +320,11 @@
                                                                                                                 class="text-primary me-3 like-btn" 
                                                                                                                 data-comment-id="{{ $fourthReply->forum_post_comment_id }}">
                                                                                                                 <i class="fa fa-thumbs-up"></i> Like <span class="like-count">{{ $fourthReply->number_like }}</span>
+                                                                                                            </a>
+                                                                                                            <a href="javascript:void(0);" 
+                                                                                                                class="text-primary me-3 speak-btn" 
+                                                                                                                data-comment="{{ $fourthReply->comment }}">
+                                                                                                                <i class="fa fa-volume-up"></i>
                                                                                                             </a>
                                                                                                             <div class="dropdown">
                                                                                                                 <button class="btn p-0" type="button" data-bs-toggle="dropdown">
@@ -321,6 +363,12 @@
                                                                                                                         <div id="collapseFifthReply{{ $fifthReply->forum_post_comment_id }}" class="accordion-collapse collapse" data-bs-parent="#fifthLevelAccordion{{ $fourthReply->forum_post_comment_id }}">
                                                                                                                             <div class="accordion-body">
                                                                                                                                 <p>{{ $fifthReply->comment }}</p>
+                                                                                                                                @if($fifthReply->audio_blob)
+                                                                                                                                    <audio class="w-75 mt-4" id="plyr-audio-player" controls>
+                                                                                                                                        <source src="{{ AWS_PATH_SHOW }}/comment_audio/{{ $fifthReply->audio_blob }}" type="audio/mp3">
+                                                                                                                                        Your browser does not support the audio tag.
+                                                                                                                                    </audio>
+                                                                                                                                @endif
                                                                                                                                 <!-- Level 5 actions -->
                                                                                                                                 <div class="d-flex align-items-center justify-content-end">
                                                                                                                                     <a href="javascript:void(0);" 
@@ -333,6 +381,11 @@
                                                                                                                                         class="text-primary me-3 like-btn" 
                                                                                                                                         data-comment-id="{{ $fifthReply->forum_post_comment_id }}">
                                                                                                                                         <i class="fa fa-thumbs-up"></i> Like <span class="like-count">{{ $fifthReply->number_like }}</span>
+                                                                                                                                    </a>
+                                                                                                                                    <a href="javascript:void(0);" 
+                                                                                                                                        class="text-primary me-3 speak-btn" 
+                                                                                                                                        data-comment="{{ $fifthReply->comment }}">
+                                                                                                                                        <i class="fa fa-volume-up"></i>
                                                                                                                                     </a>
                                                                                                                                     <div class="dropdown">
                                                                                                                                         <button class="btn p-0" type="button" data-bs-toggle="dropdown">
@@ -358,29 +411,29 @@
                                                                                                                     </div>
                                                                                                                 @endif
                                                                                                             @endforeach
-                                                                                                            <!-- <div class="personal-reply-box"></div> -->
-                                                                                                        </div> <!-- End of fifthLevelAccordion -->
+                                                                                                         
+                                                                                                        </div>
                                                                                                     </div>
                                                                                                 </div>
                                                                                             </div>
                                                                                         @endif
                                                                                     @endforeach
-                                                                                    <!-- <div class="personal-reply-box"></div> -->
-                                                                                </div> <!-- End of fourthLevelAccordion -->
+                                                                                 
+                                                                                </div>
                                                                             </div>
                                                                         </div>
                                                                     </div>
                                                                 @endif
                                                             @endforeach
-                                                            <!-- <div class="personal-reply-box"></div> -->
-                                                        </div> <!-- End of subNestedAccordion -->
+                                                         
+                                                        </div> 
                                                     </div>
                                                 </div>
                                             </div>
                                         @endif
                                     @endforeach
-                                    <!-- <div class="personal-reply-box"></div> -->
-                                </div> <!-- End of nestedAccordion -->
+                             
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -408,6 +461,8 @@
 <script>
     var replyRoute = "{{ route('discussion_forum.replyComment') }}";
     var likeComment = "{{ route('discussion_forum.likeComment') }}";
+    var emojiCSS = "{{ asset('vendor/emojionearea/emojionearea.css') }}";
+    var emojiJS = "{{ asset('theme/assets/page/emojionearea/emojionearea.js') }}";
     
 </script>
 

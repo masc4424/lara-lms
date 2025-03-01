@@ -1491,4 +1491,10 @@ return [
     'custommarks' => 'Custom Marks',
     'Results' => 'Results',
     'IPLogs' => 'IP Logs',
+    'Transcripts' => 'Transcripts',
+    'SemesterGradeCard' => 'Semester Grade Card',
+    'Discussion' => 'Discussion',
+    'Discussions' => 'Discussions',
+    'Forum' => 'Forum',
+
 ];
