@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\RoutineCategory;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 Use Auth;
@@ -220,6 +221,7 @@ class RoutineController extends Controller
     $this->data['courses'] = Course::getClientCourse();
     $this->data['sections'] = SectionModel::getClientSection();
     $this->data['users'] = User::getUser(Auth::User()->client_id);
+    $this->data['categories'] = RoutineCategory::where('client_id', Auth::user()->client_id)->get();
     if($request->isMethod('post')){
       /*Validation*/
       $data = [
@@ -267,6 +269,7 @@ class RoutineController extends Controller
         $saveData=[
           'routine_type'=>$request->class_mode,
           'online_platform' => $request->online_platform,
+          'category_id' => $request->category_id,
           'routine_categories'=>'Classes',
           'term_id'=>$request->term_id,
           'course_id'=>$request->course_id,
