@@ -35,7 +35,7 @@ class Course extends Model
     protected $table = 'courses';  
 
     protected $fillable = [
-        'category_id','childcategory_id','subcategory_id', 'language_id', 'client_id', 'academic_group_id', 'academic_struct_id', 'course_template_header_id', 'is_teacher_specific_content','user_id', 'title', 'course_code', 'short_detail', 'detail', 'course_credits', 'price', 'discount_price','day','video', 'video_url', 'featured','requirement','url','slug','is_active','preview_image', 'type', 'preview_type', 'duration', 'duration_type', 'instructor_revenue', 'involvement_request', 'refund_policy_id', 'assignment_enable', 'appointment_enable', 'certificate_enable', 'course_tags', 'level_tags', 'reject_txt','have_theory_marks','theory_marks','have_practical_marks','practical_marks','have_viva_marks','viva_marks','have_internal_marks','internal_marks','course_type_id','award_id','l','t','p','contain_seperation'
+        'category_id','childcategory_id','subcategory_id', 'language_id', 'client_id', 'academic_group_id', 'academic_struct_id', 'course_template_header_id', 'is_teacher_specific_content','user_id', 'title', 'course_code', 'short_detail', 'detail', 'course_credits', 'price', 'discount_price','day','video', 'video_url', 'featured','requirement','url','slug','is_active','preview_image', 'type', 'preview_type', 'duration', 'duration_type', 'instructor_revenue', 'involvement_request', 'refund_policy_id', 'assignment_enable', 'appointment_enable', 'certificate_enable', 'course_tags', 'level_tags', 'reject_txt','is_student_assign_semester_split','course_type_id','award_id','l','t','p','contain_seperation'
     ];
 
     protected $casts = [

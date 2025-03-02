@@ -133,6 +133,7 @@ class ResultTemplateController extends Controller
           $data = ResultTemplateModel::insertGetId($input);
           if($data)
           {
+            ActivityLog::create_activity_log('create', 'Result Template', $data);          
             DB::commit();
             Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.Template')]));
             Session::flash('success_details',trans('flash.AddedSuccessfully',['title'=>$input['name']]));
@@ -181,6 +182,7 @@ class ResultTemplateController extends Controller
           $data = ResultTemplateModel::insertGetId($input);
           if($data)
           {
+            ActivityLog::create_activity_log('create', 'Result Template', $data);          
             DB::commit();
             Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.Template')]));
             Session::flash('success_details',trans('flash.AddedSuccessfully',['title'=>$input['name']]));

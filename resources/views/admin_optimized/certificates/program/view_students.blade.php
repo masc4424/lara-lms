@@ -1,16 +1,13 @@
 @extends(theme_admin.'/layouts.master')
 @section('breadcrumbs')
 <li class="breadcrumb-item">
-  <a href="javascript:void(0);" class="text-black">Result</a>
+  <a href="javascript:void(0);" class="text-black">{{__('adminstaticword.Results')}}</a>
 </li>
 <li class="breadcrumb-item">
   <a href="{{route('grading-certificate.certificates.index')}}" class="text-primary">Certificates</a>
 </li>
-<li class="breadcrumb-item">
-  <a href="javascript:void(0);" class="text-black">Program</a>
-</li>
 @endsection
-@section('title',  'Non-qualified students')
+@section('title', $university_program_name)
 @section('stylesheets')
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-bs5/datatables.bootstrap5.min.css")}}' />
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-responsive-bs5/responsive.bootstrap5.min.css")}}' />
@@ -22,21 +19,38 @@
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/flatpickr/flatpickr.min.css")}}' />
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/toastr/toastr.min.css")}}' />
 @endsection
-
 @section('body')
-<div class="d-flex justify-content-between">
-  <div class="d-flex gap-3">
-    <a href="{{ route('grading-certificate.certificates.program_certificate') }}"><i class="fas fa-arrow-left mt-1 text-muted"></i></a>
-    <h5>Non-qualified students for certificates (25)</h5> 
+<div class="row">
+  <div class="col-12">
+    <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
+      <h4 class="card-header">
+        <a href="{{ route('grading-certificate.certificates.index') }}">
+          <i class="fas fa-arrow-left mt-2 text-muted"></i>
+        </a>  
+        View Certificates
+      </h4>
+      <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-2">
+        <div class="dropdown">
+          <button class="btn btn-primary dropdown-toggle waves-effect waves-light" type="button" id="addAssessmentDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+            <i class="ti ti-plus me-1"></i>Generate
+          </button>
+          <ul class="dropdown-menu" aria-labelledby="addAssessmentDropdown">
+            <li><a class="dropdown-item" href="{{ route('grading-certificate.certificates.program_certificate') }}" data-action="program">Program</a></li>
+            <li><a class="dropdown-item" href="{{ route('grading-certificate.certificates.course_certificate') }}" data-action="course">Course</a></li>
+          </ul>
+        </div> 
+      </div>
+    </div>
+    <div class="d-flex my-xl-n2 gap-1 mx-4">
+      <p class="fs-tiny">{{ $term_name }}</p> 
+    </div>
   </div>
 </div>
-<div class="d-flex gap-2 mx-4">
-  <p>Jan 2024 - July 2025 (Odd Term) &bull; B.Tech in Civil Engineering 2025-2029</p>
-</div>
+<h5 class="mt-2">Students</h5>
 <div class="row g-2 mb-2">
   <div class="col">
     <div class="card">
-      <div class="card-datatable table-responsive" data-ajax-url="{{route('grading-certificate.certificates.program_certificate.view_students')}}" data-page="{{__('adminstaticword.student')}}">
+      <div class="card-datatable table-responsive" data-ajax-url="{{route('grading-certificate.certificates.program_certificate.view_students', ['university_program_id' => $university_program_id])}}" data-page="{{__('adminstaticword.student')}}">
         <table class="datatables-ajax table">
           <thead>
               <tr>
@@ -44,18 +58,13 @@
                 <th>Credits Earned</th>
                 <th>CGPA</th>
                 <th>Score</th>
+                <th>Action</th>
               </tr>
           </thead>
         </table>
       </div>
     </div>
   </div>
-</div>
-<div class="col-12">
-  <a href="{{route('grading-certificate.certificates.program_certificate')}}" class="btn btn-primary mt-3 waves-effect waves-light float-end text-white" id="publish-button" type="submit">
-    Generate for others
-  </a>
-  <a href="" class="btn btn-label-primary waves-effect cancel-subscription me-2 mt-3 waves-effect float-end">Cancel</a>
 </div>
 @endsection
 @section('scriptsLib')

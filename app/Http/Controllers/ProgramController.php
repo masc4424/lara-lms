@@ -24,6 +24,7 @@ use App\DegreeTypeModel;
 use App\SpecializationModel;
 use App\Setting;
 use App\SemesterTypeModel;
+use App\Models\ActivityLog;
 class ProgramController extends Controller
 {
   /**
@@ -167,6 +168,8 @@ class ProgramController extends Controller
           }
           $data = ProgramModel::create($input);
           $data->save();
+          $insertId = $data->program_id;
+          ActivityLog::create_activity_log('create', 'Program', $insertId);         
           DB::commit();
           return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.Semester')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$data->name])]);
         }
@@ -254,7 +257,8 @@ class ProgramController extends Controller
             }
           }
           $data->update($input);
-          
+          ActivityLog::create_activity_log('update', 'Program', $id);         
+
           DB::commit();
           return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated',['module'=>__('adminstaticword.Semester')]), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>$request->name])]);
         }
@@ -457,6 +461,7 @@ class ProgramController extends Controller
           {
 
             $is_save_data = Course::insert($saveData);
+            ActivityLog::create_activity_log('create', 'Course', '-100');         
 
             DB::commit();
             return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.Course')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$programs_details->name])]);
@@ -552,6 +557,7 @@ class ProgramController extends Controller
             if(!in_array($value->mst_courses_id,$course_id_array))
             {
               $is_delete = Course::where('id',$value->id)->delete();
+              ActivityLog::create_activity_log('delete', 'Course', $value->id);         
             }
 
           }
@@ -622,7 +628,7 @@ class ProgramController extends Controller
           {
 
             $is_save_data = Course::insert($saveData);
-
+            ActivityLog::create_activity_log('create', 'Course', '-100');         
             
             
 
@@ -717,6 +723,7 @@ class ProgramController extends Controller
               $data = ProgramModel::findOrFail($request->id);
               $data->is_active = $request->status;
               $data->save();
+              ActivityLog::create_activity_log('change status', 'Program', $request->id);         
               DB::commit();
               $status_change = ['module'=>__('adminstaticword.Semester'),'title'=>$data->name];
               return response()->json(['success' => ($data->is_active == 'y') ? trans('flash.StatusActive', $status_change) : trans('flash.StatusInactive', $status_change)]);
@@ -745,6 +752,7 @@ class ProgramController extends Controller
 					$data = ProgramModel::findOrFail($id);
 					$old_data = $data;
 					$data->delete();
+          ActivityLog::create_activity_log('delete', 'Program', $id);         
 					DB::commit();
 					return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>__('adminstaticword.Semester')]), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>$old_data->name])]);
 			}   
@@ -856,7 +864,9 @@ class ProgramController extends Controller
           }
           //dd($input);
           $deleteData = courseStudentTempModel::where('created_by', Auth::User()->id)->delete();
+          ActivityLog::create_activity_log('delete', 'Course Student Temp', '-100');         
           $result = courseStudentTempModel::insert($input);
+          ActivityLog::create_activity_log('delete', 'Course Student Temp', '-100');         
 
           DB::statement("
               INSERT INTO adm_tran_course_student(
@@ -890,6 +900,7 @@ class ProgramController extends Controller
           WHERE
           cst.created_by = ".Auth::User()->id."
           AND cs.course_student_id IS NULL;");
+          ActivityLog::create_activity_log('create', 'Course Student', '-100');         
           DB::commit();
           return \Response::json(['status' => 'true', 'success'=> trans('flash.Assigned',['module'=>__('adminstaticword.Student')]), 'success_details'=> trans('flash.AssignedSuccessfully',['nos'=>count($request->user_id)])]);
         }

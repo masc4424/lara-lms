@@ -18,7 +18,7 @@ use Cookie;
 use Carbon\Carbon;
 
 use App\HolyDayCalendar;
-
+use App\Models\ActivityLog;
 
 class HolidayController extends Controller
 {
@@ -131,6 +131,8 @@ class HolidayController extends Controller
           );
           $data = HolyDayCalendar::create($input);
           $data->save();
+          $insertId = $data->holy_day_calendar_id;
+          ActivityLog::create_activity_log('create', 'Holiday', $insertId);
           DB::commit();
           return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.Holiday')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$data->name])]);
         }
@@ -181,6 +183,7 @@ class HolidayController extends Controller
             'updated_by'    => Auth::User()->id 
           );
           $data->update($input);
+          ActivityLog::create_activity_log('update', 'Holiday', $id);
           DB::commit();
           return \Response::json(['status' => 'true', 'success'=> trans('flash.updated',['module'=>__('adminstaticword.Holiday')]), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>$request->name])]);
         }
@@ -222,6 +225,7 @@ class HolidayController extends Controller
               $data = HolyDayCalendar::findOrFail($request->id);
               $data->is_active = $request->status;
               $data->save();
+              ActivityLog::create_activity_log('change status', 'Holiday', $request->id);
               DB::commit();
               $status_change = ['module'=>__('adminstaticword.Holiday'),'title'=>$data->name];
               return response()->json(['success' => ($data->is_active == 'y') ? trans('flash.StatusActive', $status_change) : trans('flash.StatusInactive', $status_change)]);
@@ -250,6 +254,7 @@ class HolidayController extends Controller
           $data = HolyDayCalendar::findOrFail($id);
           $old_data = $data;
           $data->delete();
+          ActivityLog::create_activity_log('delete', 'Holiday', $id);
           DB::commit();
           return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>__('adminstaticword.Holiday')]), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>$old_data->name])]);
       }   

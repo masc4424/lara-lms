@@ -360,12 +360,14 @@
                     </li>
                   </ul>
                 </li>
-                <li>
+                @if(permissionCheck(['chat_function','All Permission']))
+                  <li>
                     <a class="dropdown-item" href="{{route('chat')}}" target="_blank">
                    {{--    <a class="dropdown-item" href="#"> !--}}
                       <i class="menu-icon tf-icons ti ti-messages"></i>
                     </a>
                   <li>
+                @endif
                 <!--/ User -->
               </ul>
             </div>

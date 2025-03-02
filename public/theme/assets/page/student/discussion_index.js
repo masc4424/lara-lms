@@ -1,0 +1,307 @@
+$('.like-btn').click(function () {
+    var forumPostId = $(this).data('forum-id');
+  
+    $.ajax({
+        url: likeRoute,
+        type: 'POST',
+        data: {
+            forum_post_id: forumPostId,
+            _token: $('meta[name="csrf-token"]').attr('content')
+        },
+        success: function (response) {
+            if (response.success) {
+              window.location = response.redirect_url;
+             
+                
+            } else {
+                alert(response.message);
+            }
+        },
+        error: function () {
+            alert("Something went wrong!");
+        }
+    });
+  });
+  
+  $(document).on('submit', '.form-delete', function(event) {
+    event.preventDefault();
+    var termText = $(this).data('title'),
+        action = $(this).attr('action'),
+        data = $(this).serialize();
+  
+    Swal.fire({
+      title: 'Are you sure you want to delete ' + termText + ' ?',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Yes',
+      cancelButtonText: 'No',
+      customClass: {
+        confirmButton: 'btn btn-primary me-3',
+        cancelButton: 'btn btn-label-secondary'
+      },
+      buttonsStyling: false
+    }).then(function (result) {
+      if (result.value) {
+        $.ajax({
+          url: action,
+          type: 'POST',
+          data: data,
+          success: function(response) {
+            if (response.success) {
+              Swal.fire({
+                title: response.success,
+                text:  response.success_details,
+                icon: 'success',
+                customClass: {
+                  confirmButton: 'btn btn-primary'
+                },
+                buttonsStyling: false
+              }).then(() => {
+                location.reload(); 
+              });
+            } else {
+              toastr.error(response.message);
+            }
+          },
+          error: function() {
+            toastr.error("Something went wrong! Please try again.");
+          }
+        });
+      }
+    });
+  });
+  
+  $('#replyButton, .replyPersonal').click(function () {
+    let button = $(this);
+    const forumPostId = button.data('forum-id');
+    const parentCommentId = button.data('comment-id') || 0;
+  
+    if (!forumPostId) {
+        alert("Forum post ID is missing.");
+        return;
+    }
+    let personalReplyBox;
+  
+    if (button.attr('id') === 'replyButton') {
+        // personalReplyBox = $('.container-reply .personal-reply-box').last();
+        personalReplyBox = button.closest('.card').find('.personal-reply-box');
+    } else {
+        personalReplyBox = button.closest('.accordion-body').find('.personal-reply-box').first();
+    }
+  
+    if (personalReplyBox.children().length > 0) {
+        personalReplyBox.toggle();
+        if (!personalReplyBox.is(':visible')) {
+            personalReplyBox.find('textarea').val('');
+            personalReplyBox.find('.emojionearea-editor').empty();
+            $('#audioBlobInput').val('');
+            let audioPlayer = $('#audioPlayer');
+            audioPlayer.attr('src', '').hide();
+        }
+    } else {
+        $.ajax({
+            url: replyRoute + '?forum_post_id=' + forumPostId + '&parent_forum_post_comment=' + parentCommentId,
+            type: "GET",
+            dataType: "json",
+            success: function (response) {
+                if (response.html) {
+                    personalReplyBox.html(response.html).show();
+                    $('#parentCommentId').val(parentCommentId);
+  
+                    // Load emoji CSS if not already loaded
+                    if (!$("link[href='" + emojiCSS + "']").length) {
+                        $("<link/>", {
+                            rel: "stylesheet",
+                            type: "text/css",
+                            href: emojiCSS
+                        }).appendTo("head");
+                    }
+  
+                    // Load emoji JS and initialize
+                    $.getScript(emojiJS, function () {
+                        setTimeout(function () {
+                            let commentInput = personalReplyBox.find("#commentInput");
+                            if (commentInput.length && !commentInput.hasClass("emoji-initialized")) {
+                                commentInput.addClass("emoji-initialized");
+                                commentInput.emojioneArea({
+                                    pickerPosition: "bottom",
+                                    tonesStyle: "bullet",
+                                    autocomplete: false,
+                                    inline: false,
+                                    shortnames: true
+                                });
+                            }
+                        }, 500);
+                    });
+  
+                    // Initialize audio recording functionality
+                    let mediaRecorder;
+                    let audioChunks = [];
+                    let isPaused = false;
+  
+                    const recordBtn = personalReplyBox.find("#record")[0];
+                    const pauseBtn = personalReplyBox.find("#pause")[0];
+                    const resumeBtn = personalReplyBox.find("#resume")[0];
+                    const stopBtn = personalReplyBox.find("#stop")[0];
+                    const reRecordBtn = personalReplyBox.find("#reRecord")[0];
+                    const audioPlayer = personalReplyBox.find("#audioPlayer")[0];
+                    const recordingScreen = personalReplyBox.find("#recordingScreen")[0];
+                    const loadingStatus = personalReplyBox.find("#loadingStatus")[0];
+  
+                    if (recordBtn) {
+                        recordBtn.addEventListener("click", async () => {
+                            try {
+                                recordingScreen.style.display = 'inline-flex';
+                                recordBtn.style.display = 'none';
+                                let stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                                mediaRecorder = new MediaRecorder(stream);
+  
+                                mediaRecorder.start();
+                                audioChunks = [];
+  
+                                mediaRecorder.ondataavailable = event => {
+                                    audioChunks.push(event.data);
+                                };
+  
+                                mediaRecorder.onstop = () => {
+                                    let audioBlob = new Blob(audioChunks, { type: "audio/mp3" });
+                                    let audioUrl = URL.createObjectURL(audioBlob);
+                                    audioPlayer.src = audioUrl;
+                                    audioPlayer.style.display = 'block';
+  
+                                    // Convert blob to base64
+                                    let reader = new FileReader();
+                                    reader.readAsDataURL(audioBlob);
+                                    reader.onloadend = function() {
+                                        personalReplyBox.find('#audioBlobInput').val(reader.result);
+                                    };
+                                };
+  
+                                recordBtn.disabled = true;
+                                pauseBtn.disabled = false;
+                                stopBtn.disabled = false;
+                            } catch (err) {
+                                console.error("Error accessing microphone:", err);
+                                alert("Unable to access microphone. Please check your permissions.");
+                            }
+                        });
+                    }
+  
+                    if (pauseBtn) {
+                        pauseBtn.addEventListener("click", () => {
+                            if (mediaRecorder && mediaRecorder.state === "recording") {
+                                mediaRecorder.pause();
+                                isPaused = true;
+                                pauseBtn.disabled = true;
+                                resumeBtn.disabled = false;
+                                pauseBtn.style.display = 'none';
+                                resumeBtn.style.display = 'block';
+                                loadingStatus.innerHTML = 'Paused';
+                            }
+                        });
+                    }
+  
+                    if (resumeBtn) {
+                        resumeBtn.addEventListener("click", () => {
+                            if (mediaRecorder && mediaRecorder.state === "paused") {
+                                mediaRecorder.resume();
+                                isPaused = false;
+                                resumeBtn.disabled = true;
+                                pauseBtn.disabled = false;
+                                resumeBtn.style.display = 'none';
+                                pauseBtn.style.display = 'block';
+                                loadingStatus.innerHTML = '<span class="spinner-grow me-1" role="status" aria-hidden="true"></span> Recording...';
+                            }
+                        });
+                    }
+  
+                    if (stopBtn) {
+                        stopBtn.addEventListener("click", () => {
+                            if (mediaRecorder) {
+                                mediaRecorder.stop();
+                                recordBtn.disabled = false;
+                                pauseBtn.disabled = true;
+                                resumeBtn.disabled = true;
+                                stopBtn.disabled = true;
+                                reRecordBtn.disabled = false;
+                                recordingScreen.style.display = 'none';
+                                reRecordBtn.style.display = 'block';
+  
+                                // Stop all tracks in the stream
+                                mediaRecorder.stream.getTracks().forEach(track => track.stop());
+                            }
+                        });
+                    }
+  
+                    if (reRecordBtn) {
+                        reRecordBtn.addEventListener("click", () => {
+                            audioPlayer.src = "";
+                            personalReplyBox.find('#audioBlobInput').val('');
+                            reRecordBtn.disabled = true;
+                            recordBtn.disabled = false;
+                            recordBtn.style.display = 'block';
+                            reRecordBtn.style.display = 'none';
+                            audioPlayer.style.display = 'none';
+                        });
+                    }
+  
+                    // Handle form submission
+                    personalReplyBox.find('form').on('submit', function(e) {
+                        e.preventDefault();
+                        
+                        let formData = new FormData(this);
+                        
+                        $.ajax({
+                            url: $(this).attr('action'),
+                            type: 'POST',
+                            data: formData,
+                            processData: false,
+                            contentType: false,
+                            headers: {
+                                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+                            },
+                            success: function(response) {
+                                // Clear form and reset UI
+                                personalReplyBox.find('#commentInput').val('');
+                                personalReplyBox.find('.emojionearea-editor').empty();
+                                personalReplyBox.find('#audioBlobInput').val('');
+                                personalReplyBox.find('#audioPlayer').attr('src', '').hide();
+                                personalReplyBox.find('#record').show();
+                                personalReplyBox.find('#reRecord').hide();
+                                personalReplyBox.find('#recordingScreen').hide();
+  
+                                // Reload page to show new comment
+                                location.reload();
+                            },
+                            error: function(xhr) {
+                                let errorMessage = 'An error occurred while posting your comment.';
+                                if (xhr.responseJSON && xhr.responseJSON.error) {
+                                    errorMessage = xhr.responseJSON.error;
+                                }
+                                alert(errorMessage);
+                            }
+                        });
+                    });
+                }
+            },
+            error: function () {
+                alert("Something went wrong. Please try again.");
+            }
+        });
+    }
+  });
+  
+  $('#commentForm').submit(function () {
+  if ($('#parentCommentId').val() === "0") {
+    $('#parentCommentId').val(0);
+  }
+  });
+  function showFullDescription(id) {
+    document.getElementById('short-desc-' + id).style.display = 'none';
+    document.getElementById('full-desc-' + id).style.display = 'block';
+  }
+  
+  function showShortDescription(id) {
+    document.getElementById('full-desc-' + id).style.display = 'none';
+    document.getElementById('short-desc-' + id).style.display = 'block';
+  }

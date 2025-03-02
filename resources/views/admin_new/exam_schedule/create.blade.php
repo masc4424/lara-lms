@@ -81,7 +81,7 @@
             <div class="col-md-4">
               <label for="start_date" class="form-label">{{ __('adminstaticword.Schedule') }} {{ __('adminstaticword.StartsOn') }} <span class="text-danger">*</span></label>
               <div class="form-group mb-3">
-                <div class="input-group datepicker has-end-datepicker" id="datepickerStart" data-enddatepicker=".end-datepicker">
+                <div class="input-group datepicker datepicker-disable-past has-end-datepicker" id="datepickerStart" data-enddatepicker=".end-datepicker">
                   <input type="text" id="start_date" name="start_date" class="form-control" placeholder="DD-MM-YYYY" value="" autocomplete="off" data-input>
                   <span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span>
                 </div>
@@ -175,7 +175,7 @@
             <div class="col-md-4">
               <label for="publish_date" class="form-label">{{ __('adminstaticword.Publish') }} {{ __('adminstaticword.Date') }}</label>
               <div class="form-group mb-3">
-                <div class="input-group datepicker" id="datepickerStart">
+                <div class="input-group datepicker-disable-past datepicker" id="datepickerStart">
                   <input type="text" id="publish_date" name="publish_date" class="form-control" placeholder="DD-MM-YYYY" value="" autocomplete="off" data-input>
                   <span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span>
                 </div>

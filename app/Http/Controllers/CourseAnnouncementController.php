@@ -22,7 +22,7 @@ use Carbon\Carbon;
 use App\AnnouncementModel;
 use App\Course;
 use App\Terms;
-
+use App\Models\ActivityLog;
 use App\Helpers\ImageHelper;
 
 class CourseAnnouncementController extends Controller
@@ -133,8 +133,8 @@ class CourseAnnouncementController extends Controller
 
 
       $this->data['custom_js'] = 'course_announcements.js';
-      $this->data['tab_content'] = view(view_admin.'.course.tabs.announcements', $this->data)->render();
-      return view(view_admin.'.course.form', $this->data);
+      $this->data['tab_content'] = view(theme_admin.'.course.tabs.announcements', $this->data)->render();
+      return view(theme_admin.'.course.form', $this->data);
     }
   }
 
@@ -168,6 +168,7 @@ class CourseAnnouncementController extends Controller
           $input['course_id'] = $id;
           $data = AnnouncementModel::create($input);
           $data->save();
+          $insertId = $data->announcements_id;
           if($request->file('announcement_file')) {
             $file = $request->file('announcement_file');
 
@@ -181,6 +182,8 @@ class CourseAnnouncementController extends Controller
             //Update Query
             $data->update($update_data);
           }
+          ActivityLog::create_activity_log('create', 'Announcements', $insertId);
+
           DB::commit();
           return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.Announcements')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$data->name])]);
         }
@@ -199,7 +202,7 @@ class CourseAnnouncementController extends Controller
                                     ->groupBy('cu.section_id')
                                     ->select(['cu.course_user_id','cu.section_id','sec.name']);
       $this->data['course_sections'] = $course_sections->get();
-      $formHtml = view(view_admin.'.course.tabs.form_announcement', $this->data)->render();
+      $formHtml = view(theme_admin.'.course.tabs.form_announcement', $this->data)->render();
       return \Response::json(['html'=>$formHtml, 'action'=>route('course.create_announcement', $id)]);
     }
   }
@@ -240,6 +243,7 @@ class CourseAnnouncementController extends Controller
             //Update Query
             $data->update($update_data);
           }
+          ActivityLog::create_activity_log('update', 'Announcements', $pid);
           DB::commit();
           return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated',['module'=>__('adminstaticword.Announcements')]), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>$data->name])]);
         }
@@ -259,7 +263,7 @@ class CourseAnnouncementController extends Controller
                                     ->select(['cu.course_user_id','cu.section_id','sec.name']);
       $this->data['course_sections'] = $course_sections->get();
       $this->data['row'] = AnnouncementModel::findOrFail($pid);
-      $formHtml = view(view_admin.'.course.tabs.form_announcement', $this->data)->render();
+      $formHtml = view(theme_admin.'.course.tabs.form_announcement', $this->data)->render();
       return \Response::json(['html'=>$formHtml, 'action'=>route('course.update_announcement', [$id, $pid])]);
     }
   }
@@ -279,6 +283,8 @@ class CourseAnnouncementController extends Controller
           }
 					$old_data = $data;
 					$data->delete();
+          ActivityLog::create_activity_log('delete', 'Announcements', $pid);
+
 					DB::commit();
 					return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>__('adminstaticword.Announcements')]), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>$old_data->name])]);
 			}   
@@ -309,6 +315,7 @@ class CourseAnnouncementController extends Controller
               $data = AnnouncementModel::findOrFail($request->id);
               $data->is_active = $request->status;
               $data->save();
+              ActivityLog::create_activity_log('change status', 'Announcements', $request->id);
               DB::commit();
 							$status_change = ['module'=>__('adminstaticword.Announcements'),'title'=>$data->name];
               return response()->json(['success' => ($data->is_active == 'y') ? trans('flash.StatusActive', $status_change) : trans('flash.StatusInactive', $status_change)]);

@@ -21,6 +21,7 @@ use App\User;
 use App\Helpers\ImageHelper;
 use App\OMPRoutineModel;
 use App\Terms;
+use App\Models\ActivityLog;
 
 
 class MyClassController extends Controller
@@ -108,11 +109,11 @@ class MyClassController extends Controller
                 {
                   if ($current_time > $start_time && $current_time < $end_time) {
                     $btn .= '<div class="dropdown-menu dropdown-menu-end m-0">
-                            <a href="' . route("teacher.attandance", $row->routine_id) . '" class="dropdown-item">Mark Attendance</a>
+                            <a href="' . route("teacher.attandance", $row->routine_id) . '?route=myclass-schedule" class="dropdown-item">Mark Attendance</a>
                           </div>';
                   } elseif ($current_time > $end_time) {
                     $btn .= '<div class="dropdown-menu dropdown-menu-end m-0">
-                            <a href="' . route("teacher.attandance", $row->routine_id) . '" class="dropdown-item">Mark Attendance</a>
+                            <a href="' . route("teacher.attandance", $row->routine_id) . '?route=myclass-schedule" class="dropdown-item">Mark Attendance</a>
                           </div>';
                   } elseif ($current_time < $start_time) {
                     $btn .= '<div class="dropdown-menu dropdown-menu-end m-0">
@@ -149,9 +150,9 @@ class MyClassController extends Controller
                                 if(Carbon::parse($row->date)->isToday())
                                 {
                                   if ($current_time > $start_time && $current_time < $end_time) {
-                                    $btn .= '<a href="' . route("teacher.attandance", $row->routine_id) . '" class="dropdown-item">Mark Attendance</a>';
+                                    $btn .= '<a href="' . route("teacher.attandance", $row->routine_id) . '?route=myclass-schedule" class="dropdown-item">Mark Attendance</a>';
                                   } elseif ($current_time > $end_time) {
-                                    $btn .= '<a href="' . route("teacher.attandance", $row->routine_id) . '" class="dropdown-item">Mark Attendance</a>';
+                                    $btn .= '<a href="' . route("teacher.attandance", $row->routine_id) . '?route=myclass-schedule" class="dropdown-item">Mark Attendance</a>';
                                   }elseif ($current_time < $start_time) {
                                      $btn .= '<a href="javascript:void(0);" class="dropdown-item btn-label-secondary">Mark Attendance</a>';
                                   } else {
@@ -328,7 +329,8 @@ class MyClassController extends Controller
             }
             $recording->created_by = auth()->id();
             $recording->save();
-
+            $inputId = $data->omp_transaction_id;
+            ActivityLog::create_activity_log('change status active', 'omp transaction id', $inputId);
             DB::commit();
 
             return response()->json([
@@ -521,7 +523,7 @@ class MyClassController extends Controller
                       $btn .= '<a href="javascript:void(0)" class="dropdown-item form-open" data-action="' . route('teacher.myclass.completed.upload_recording', $row->routine_id) . '" data-title="' . $row->title . '">Re-Upload Recording</a>';
                   }
                   
-                  $btn .= '<a href="' . route("teacher.attandance", $row->routine_id) . '" class="dropdown-item">Edit Attendance</a>';
+                  $btn .= '<a href="' . route("teacher.attandance", $row->routine_id) . '?route=myclass-completed" class="dropdown-item">Edit Attendance</a>';
                   $btn .= '<a href="' . route("teacher.myclass.completed.attendance_log", $row->routine_id) . '" class="dropdown-item">Attendance Log</a>';
 
                 $btn .= '</div>';  
@@ -553,7 +555,7 @@ class MyClassController extends Controller
 
             if($row->is_conducted == 'y'){
               $btn .= '<div class="dropdown-menu dropdown-menu-end m-0">
-                  <a href="' . route("teacher.attandance", $row->routine_id) . '" class="dropdown-item">Edit Attendance</a>
+                  <a href="' . route("teacher.attandance", $row->routine_id) . '?route=myclass-completed" class="dropdown-item">Edit Attendance</a>
               </div>';
             }
             if($row->is_conducted == 'n'){

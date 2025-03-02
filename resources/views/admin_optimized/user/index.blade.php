@@ -57,7 +57,7 @@
           </form>
         @endif
         @if($route_export != null)
-          <button type="button" class="btn btn-label-primary waves-effect form-export" data-title="Export {{ $title }} as csv file" data-action="{{$route_export}}"><i class="ti ti-file-export me-1"></i> Export {{ $title }}</button>
+          <button type="button" class="btn btn-label-primary waves-effect form-export" data-title="Export {{ $title }} as xls file" data-action="{{$route_export}}"><i class="ti ti-file-export me-1"></i> Export {{ $title }}</button>
         @endif
         @if($bulk_import)
         <a href="{{route('bulkimport.index')}}" class="btn btn-label-primary waves-effect waves-light"><i class="ti ti-upload me-1"></i> {{ __('adminstaticword.Bulk') }} {{ __('adminstaticword.Upload') }}</a>
@@ -99,13 +99,16 @@
         data-bs-parent="#accordionExample">
         <div class="accordion-body">
           <div class="row justify-content-center1">
-            <div class="col-md-3 mb-4">
-              <select id="status" name="status" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Status') }}">
-                <option value="">{{ __('adminstaticword.Status') }}</option>
-                <option value="1">{{ __('adminstaticword.Active') }}</option>
-                <option value="0">{{ __('adminstaticword.Deactive') }}</option>
-              </select>
-            </div>
+            @if(($is_staff) || ($is_teacher))
+              <div class="col-md-3 mb-4">
+                <input type="text" name="employee_id" id="employee_id" value="" placeholder="Employee ID" class="form-control">
+              </div>
+            @endif
+            @if(($is_student))
+              <div class="col-md-3 mb-4">
+                <input type="text" name="identification_number" id="identification_number" value="" placeholder="Identification Number" class="form-control">
+              </div>
+            @endif
             <div class="col-md-3 mb-4">
               <input type="text" name="mobile_no" id="mobile_no" value="" placeholder="{{ __('adminstaticword.Mobile') }}" class="form-control" maxlength="10">
             </div>
@@ -148,6 +151,13 @@
               </select>
             </div>
             @endif
+            <div class="col-md-3 mb-4">
+              <select id="status" name="status" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Status') }}">
+                <option value="">{{ __('adminstaticword.Status') }}</option>
+                <option value="1">{{ __('adminstaticword.Active') }}</option>
+                <option value="0">{{ __('adminstaticword.Deactive') }}</option>
+              </select>
+            </div>
             <div class="col-md-3 mb-4">
               <select id="role" name="role" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Role') }}">
                 <option value="">{{ __('adminstaticword.Role') }}</option>

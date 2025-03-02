@@ -131,7 +131,7 @@ class StudentExaminationController extends Controller
                         $action = '<form class="pre-process-examination" name="pre_process_examination" method="post" action="'.Route("myexams.resume_exam",["slug" => str_slug($row->name),"id" => $row->examination_id]).'")">'.csrf_field().'<div class="text-right mt-0 "><button type="submit" name="processed_examination" class="btn btn-primary waves-effect waves-light btn-sm">Resume Exam</button></div></form>';
                     }
                     else if($row->exam_scheduled_status == 'expired'){
-                        $action = '--';
+                        $action = '<form class="pre-process-examination" name="pre_process_examination" method="post" action="#")">'.csrf_field().'<div class="text-right mt-0 "><button type="button" name="processed_examination" class="btn btn-danger waves-effect waves-light btn-sm">Not Attempted</button></div></form>';
                     }
                     else if($row->exam_scheduled_status == 'upcoming'){
                         $action = '<form class="pre-process-examination" name="pre_process_examination" method="post" action="#")">'.csrf_field().'<div class="text-right mt-0 "><button type="button" name="processed_examination" class="btn btn-info waves-effect waves-light btn-sm">Upcoming</button></div></form>';
@@ -642,7 +642,7 @@ class StudentExaminationController extends Controller
 
     public function exam_result(Request $request, $assign_exam_student_id)
     {
-           
+        
         $chartData = array();
 
         $student_id = Auth::User()->is_student_view == 'y' ? Auth::User()->student_view_id : Auth::User()->id;
@@ -662,8 +662,7 @@ class StudentExaminationController extends Controller
 
          /////////// if Exam Review by Student = n then the block work //////////
          if(isset($this->data['exam_per_info']->exam_review_by_student) && ($this->data['exam_per_info']->exam_review_by_student=='n')) {
-             //return redirect()->route('admin.index');
-             return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
+             return redirect()->route('admin.index');
          }
 
 
@@ -1118,6 +1117,120 @@ class StudentExaminationController extends Controller
             }
         }
         return view('front.question_paper_template.t1',compact('exam_session','examination_question_groups','examination_questions'));
+    }
+
+    public function exam_review(Request $request,$examination_id,$student_id)
+    {
+        //$assign_exam_student_details = AssignExamStudentModel::where('assign_exam_student_id',$assign_exam_student_id)->first();
+        
+        $marks = $this->getmarks($examination_id,$student_id);
+
+        $examination_id = $examination_id;
+
+        $examination_info = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')
+            ->join('adm_mst_examination_name as en','en.examination_name_id','ec.examination_name_id')
+            ->where('examination_id',$examination_id)
+            ->select('adm_tran_examination.*','en.name as examinamtion_name','ec.total_marks','ec.is_nat_exam_format')->first();
+
+         
+
+            $total_questions = ExaminationQuestionModel::where('examination_id', '=', $examination_info->examination_id)->count();
+         
+            
+            $exam_session = [
+            
+            'examination_id' => $examination_info->examination_id, 
+            'exam_name' => $examination_info->name,
+            'exam_instruction' => $examination_info->instruction,
+            'exam_date' => date('d-m-Y',strtotime($examination_info->start_time)),
+            'exam_meridiem' => (date('H',strtotime($examination_info->start_time))>12) ? 'Second Half' : 'First Half',
+            'total_questions' => $total_questions, 
+            'duration' => $examination_info->duration,
+            'full_marks' => $examination_info->total_marks
+            ];
+
+            $student_assign_exam = AssignExamStudentModel::where('examination_id', '=', $examination_id)->where('student_id', '=', $student_id)->first();
+
+            $assign_exam_student_id = $student_assign_exam->assign_exam_student_id;
+
+           $examination_question_groups = StudentExaminationModel::get_examination_question_group($assign_exam_student_id);
+        $examination_questions = StudentExaminationModel::prepare_examination_questions($student_assign_exam->student_id,$assign_exam_student_id);
+
+
+           $exam_session['total_marks'] = 0;
+        foreach($examination_question_groups as $group_key => $examination_question_group) {
+            foreach($examination_questions as $examination_question) {
+                if($examination_question_group->examination_configuration_details_id == $examination_question->examination_configuration_details_id)
+                {
+                    $exam_session['total_marks'] = $exam_session['total_marks'] + (int)$examination_question->weightage;
+                    $examination_question_groups[$group_key]->examination_questions[] = $examination_question;
+                }
+            }
+        }
+        
+            $formHtml = view(view_student.'.examination.preview.paper',compact('exam_session','examination_question_groups','examination_info','marks'))->render();
+        // $formHtml = 'hi';
+        // //$formHtml = view(view_admin.'.course.form_popup', $this->data)->render();
+        return \Response::json(['html'=>$formHtml]);
+    }
+
+    public function getmarks($exam_id,$student_id)
+    {
+        $my_rank_sql = DB::Select("
+                  select t2.* from(
+                  select t1.*,
+                  ROW_NUMBER() OVER(ORDER BY t1.get_marks desc) student_rank
+                   from(
+
+
+
+                    SELECT
+                    u.id ,u.fname ,u.mname ,u.lname ,u.email ,
+                    ecd.group_name,
+                    ec.configuration_name,
+
+                    sum(COALESCE(rd.weightage)) as get_marks_,
+                    sum(COALESCE(rd.negative_marks)) as negative_marks,
+
+                    sum(COALESCE(rd.weightage)) - sum(COALESCE(rd.negative_marks)) as get_marks,
+
+                    if(ecd.question_marks,ecd.question_marks * ecd.max_attempt_question ,sum(COALESCE(eq.weightage))) as total_marks,
+                    sum(if(rd.answer_status='c',1,0)) as get_correct,
+                    sum(if(rd.answer_status='p',1,0)) as get_pertial_correct,
+                    sum(if(rd.answer_status in('c','p','i'),1,0)) as attempted,
+                    ecd.max_attempt_question as total_question,
+
+                    sum(if(rd.answer_status='i',1,0))  as get_incorrect,
+                    ecd.pass_marks,
+                    rd.examination_configuration_details_id
+                    ,rd.examination_id
+
+                    FROM
+                        `adm_tran_result_details` AS rd
+                    JOIN adm_mst_examination_configuration_details AS ecd
+                    ON
+                        ecd.examination_configuration_details_id = rd.examination_configuration_details_id
+                    JOIN adm_mst_examination_configuration ec ON
+                        ec.examination_configuration_id = ecd.examination_configuration_id
+                    JOIN adm_tran_examination_question AS eq
+                    ON
+                        eq.examination_id = rd.examination_id AND eq.question_id = rd.question_id
+                    JOIN adm_tran_student_examination AS se
+                    ON
+                        se.examination_configuration_details_id = rd.examination_configuration_details_id AND se.assign_exam_student_id = rd.assign_exam_student_id AND se.question_id = rd.question_id
+                    JOIN users as u on u.id=rd.student_id    
+                    WHERE
+                        rd.examination_id = ".$exam_id."
+                    GROUP BY
+                        rd.student_id
+
+                    ORDER BY get_marks DESC) as t1) as t2 where t2.id =".$student_id
+
+                    );
+
+                    $my_rank = $my_rank = !empty($my_rank_sql) ? $my_rank_sql[0] : (object) ['total_marks' => 0, 'get_marks' => 0, 'attempted' => 0, 'get_correct' => 0, 'get_incorrect' => 0, 'student_rank' => 0];
+
+                   return $my_rank;
     }
 
   

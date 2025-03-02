@@ -72,7 +72,7 @@ use Illuminate\Support\Facades\Mail;
 use App\ClientModel;
 
 use App\Exports\OnlineExamStudentExport;
-
+use App\Models\ActivityLog;
 class OnlineExamStudentListController extends Controller
 {
 
@@ -199,6 +199,8 @@ class OnlineExamStudentListController extends Controller
                             'rapa_schedule_details_student_id' => $value,
                         ];
                         $is_delete = RapaScheduleDetailsStudentModel::where($deleteData)->delete();
+                        ActivityLog::create_activity_log('delete', 'Rapa Schedule Details Student',$value);                                            
+
                     }
                 } else {
                     foreach ($request->input('student_id') as $value) {
@@ -212,6 +214,7 @@ class OnlineExamStudentListController extends Controller
 
                     if (!empty($saveData)) {
                         $insertId = RapaScheduleDetailsStudentModel::insert($saveData);
+                        ActivityLog::create_activity_log('create', 'Rapa Schedule Details Student','-100');                                            
                     }
                 }
 

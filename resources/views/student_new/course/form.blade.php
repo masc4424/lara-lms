@@ -42,7 +42,7 @@
           {{ __('adminstaticword.Course') }} {{ __('adminstaticword.Content') }}
         </a>
       </li>
-      @if(permissionCheck(['under_development','All Permission']))
+      @if(permissionCheck(['student_view_progress','All Permission']))
       <li class="nav-item">
         <a href="{{route('student.course.progress',$row->id)}}" class="nav-link {{ Nav::isResource('student/course/progress') }}" role="tab">
           {{ __('adminstaticword.Progress') }}
@@ -82,7 +82,7 @@
           {{__('adminstaticword.Outcomes')}}
         </a>
       </li>
-      @endif
+     @endif
       <li class="nav-item">
         <a href="{{route('student.course.quizzes',$row->id)}}" class="nav-link {{ Nav::isResource('student/course/quizzes') }}" role="tab">
           {{__('adminstaticword.Quizzes')}}

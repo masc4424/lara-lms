@@ -73,7 +73,7 @@ use App\CourseTypeModel;
 use App\AwardModel;
 use App\ProgramStudentModel;
 use App\TempStudentRegistrationModel;
-
+use App\Models\ActivityLog;
 
 class StudentRegistrationController extends Controller
 {
@@ -325,7 +325,8 @@ class StudentRegistrationController extends Controller
 
 
 
-              $promoted = ProgramStudentModel::insert($insert_data);
+              $promoted = ProgramStudentModel::insertGetId($insert_data);
+              ActivityLog::create_activity_log('create', 'Program Student', $promoted);
 
               if($promoted){
                 TempStudentRegistrationModel::where('temp_student_registration_id', $value)->delete();
@@ -426,6 +427,7 @@ class StudentRegistrationController extends Controller
           }
           $insert = TempStudentRegistrationModel::insert($insert_data);
           if($insert){
+            ActivityLog::create_activity_log('create', 'Temp Student Registration', '-100');
             return \Response::json(['status'=>true, 'message'=>"Successfully Registered", 'action'=>route('student-registration.register_student')]);
           } else {
             return \Response::json(['status'=>false, 'message'=>'Something went wrong']);
@@ -490,6 +492,7 @@ class StudentRegistrationController extends Controller
               $data = Course::findOrFail($request->id);
               $data->is_active = $request->status;
               $data->save();
+              ActivityLog::create_activity_log('change status', 'Course', $request->id);
               DB::commit();
 							$status_change = ['module'=>__('adminstaticword.Course'),'title'=>$data->title];
               return response()->json(['success' => ($data->is_active == 'y') ? trans('flash.StatusPublished', $status_change) : trans('flash.StatusUnpublished', $status_change)]);
@@ -563,6 +566,8 @@ class StudentRegistrationController extends Controller
             );
             $data = CourseStudentModel::create($input);
             $data->save();
+            $courseStudentId = $data->course_student_id;
+            ActivityLog::create_activity_log('create', 'Course Student', $courseStudentId);
           }
           DB::commit();
           return \Response::json(['status' => 'true', 'success'=> trans('flash.Assigned',['module'=>__('adminstaticword.Student')]), 'success_details'=> trans('flash.AssignedSuccessfully',['nos'=>count($request->course_student_id)])]);
@@ -619,6 +624,7 @@ class StudentRegistrationController extends Controller
           $data = CourseStudentModel::where('course_id', $id)->where('section_id', $sid)->where('client_id', Auth::User()->client_id)
                                     ->whereIn('course_student_id', $request->course_student_id);
           $data->delete();
+          ActivityLog::create_activity_log('delete', 'Course Student', '-100');
           DB::commit();
           return \Response::json(['status' => 'true', 'success'=> count($request->course_student_id). ' students has been removed.']);
         }

@@ -27,6 +27,7 @@ use App\SectionModel;
 use App\Course;
 use App\Terms;
 use App\CommonModel;
+use App\Models\ActivityLog;
 
 use App\Helpers\ImageHelper;
 
@@ -265,6 +266,7 @@ class CourseAnnouncementController extends Controller
           $input['course_id'] = $id;
           $data = AnnouncementModel::create($input);
           $data->save();
+          $inputId = $data->announcements_id;
           if($request->file('announcement_file')) {
             $file = $request->file('announcement_file');
 
@@ -278,6 +280,7 @@ class CourseAnnouncementController extends Controller
             //Update Query
             $data->update($update_data);
           }
+          ActivityLog::create_activity_log('create', 'Announcement', $inputId);
           DB::commit();
           return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.Announcements')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$data->name])]);
         }
@@ -318,6 +321,7 @@ class CourseAnnouncementController extends Controller
           $input['updated_by'] = Auth::User()->id;
           $input['course_id'] = $id;
           $data->update($input);
+          $inputId = $data->announcements_id;
           if($request->file('announcement_file')) {
             $file = $request->file('announcement_file');
 
@@ -330,6 +334,7 @@ class CourseAnnouncementController extends Controller
             //Update Query
             $data->update($update_data);
           }
+          ActivityLog::create_activity_log('update', 'Announcement', $inputId);
           DB::commit();
           return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated',['module'=>__('adminstaticword.Announcements')]), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>$data->name])]);
         }
@@ -376,6 +381,8 @@ class CourseAnnouncementController extends Controller
   
               $old_data = $data;
               $data->delete();
+              ActivityLog::create_activity_log('delete', 'Announcement', $pid);
+
               DB::commit();
               return \Response::json(['status' => 'true', 'success' => trans('flash.Deleted', ['module' => __('adminstaticword.Announcements')]), 'success_details' => trans('flash.DeletedSuccessfully', ['title' => $old_data->name])]);
           } catch (Exception $e) {
@@ -406,6 +413,8 @@ class CourseAnnouncementController extends Controller
               $data = AnnouncementModel::findOrFail($request->id);
               $data->is_active = $request->status;
               $data->save();
+              $inputId = $data->announcements_id;
+              ActivityLog::create_activity_log('change status active', 'Announcement', $inputId);
               DB::commit();
               $status_change = ['module'=>__('adminstaticword.Announcements'),'title'=>$data->name];
               return response()->json(['success' => ($data->is_active == 'y') ? trans('flash.StatusActive', $status_change) : trans('flash.StatusInactive', $status_change)]);
@@ -433,6 +442,8 @@ class CourseAnnouncementController extends Controller
               $data = AnnouncementModel::findOrFail($request->id);
               $data->is_active = $request->status;
               $data->save();
+              $inputId = $data->announcements_id;
+              ActivityLog::create_activity_log('change status', 'Announcement', $inputId);
               DB::commit();
 							$status_change = ['module'=>__('adminstaticword.Announcements'),'title'=>$data->name];
               return response()->json(['success' => ($data->is_active == 'y') ? trans('flash.StatusActive', $status_change) : trans('flash.StatusInactive', $status_change)]);

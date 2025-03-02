@@ -113,7 +113,6 @@
                   <tr>
                     <th></th>
                     <th>{{ __('adminstaticword.Venue') }} {{ __('adminstaticword.Name') }}</th>
-                    <th class="text-center">{{ __('adminstaticword.Action') }}</th>
                   </tr>
                 </thead>
               </table>
@@ -127,7 +126,7 @@
     <button class="btn btn-primary mt-3 waves-effect waves-light float-end" data-bs-toggle="modal" data-bs-target="#pricingModal">
       Save
     </button>
-    <button class="btn btn-label-primary waves-effect me-2 mt-3 float-end">Cancel</button>
+    <a class="btn btn-label-primary waves-effect me-2 mt-3 float-end" href="{{route('exam_venue.index')}}">Cancel</a>
   </div>
 </form>
 
@@ -135,7 +134,7 @@
 
 @section('scripts')
 <script>
-var page = "Vanue",
+var page = "Venue",
     ajaxUrl = "{{route('exam_venue.assign_exam_venue',$id)}}",
     ajaxUpdateStatusUrl = "";
 

@@ -1,28 +1,30 @@
 @if(count($course_sections)>0)
   <div class="col-xl-4 mt-3">
-    @if(permissionCheck(['course_section_view','All Permission']))
-    <select id="course_section" class="form-select select2" data-allow-clear="false" data-placeholder="">
-      @foreach($course_sections as $key => $course_user)
-      @php
-      if($active_section->section_id==$course_user->section_id)
-      {
-        $activeSectionTotalStudent = (int)$course_user->total_student;
-      }
-      @endphp
-      <option value="{{route('course.section_student',[$row->id, $course_user->section_id])}}" @if($active_section->section_id==$course_user->section_id) selected @endif>{{$course_user->name}} ({{(int)$course_user->total_student}})</option>
-      @endforeach
-    </select>
-    @endif
   </div>
   @if(!empty($active_section->section_id))
   <form id="validation-form1" method="post" action="{{route('course.remove_students_by_section',[$row->id, $active_section->section_id])}}">
   {{ csrf_field() }}
   <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mt-3 mb-3">
-    @if(permissionCheck(['course_teacher_view','All Permission'])) 
-      <a href="javascript:void(0);" data-bs-toggle="popover" data-bs-placement="bottom" data-bs-content="{{$active_section->teachers}}" data-bs-original-title="Teachers" aria-describedby="popover841226">
-        <i class="ti ti-chalkboard me-1"></i>
-      </a>
-    @endif
+    <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-2">
+      @if(permissionCheck(['course_teacher_view','All Permission'])) 
+        <a href="javascript:void(0);" data-bs-toggle="popover" data-bs-placement="bottom" data-bs-content="{{$active_section->teachers}}" data-bs-original-title="Teachers" aria-describedby="popover841226">
+          <i class="ti ti-chalkboard me-1"></i>
+        </a>
+      @endif
+      @if(permissionCheck(['course_section_view','All Permission']))
+      <select id="course_section" class="form-select select2" data-allow-clear="false" data-placeholder="">
+        @foreach($course_sections as $key => $course_user)
+        @php
+        if($active_section->section_id==$course_user->section_id)
+        {
+          $activeSectionTotalStudent = (int)$course_user->total_student;
+        }
+        @endphp
+        <option value="{{route('course.section_student',[$row->id, $course_user->section_id])}}" @if($active_section->section_id==$course_user->section_id) selected @endif>{{$course_user->name}} ({{(int)$course_user->total_student}})</option>
+        @endforeach
+      </select>
+      @endif
+    </div>
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-2">
       @if($activeSectionTotalStudent)
         @if(permissionCheck(['course_student_remove','All Permission']))

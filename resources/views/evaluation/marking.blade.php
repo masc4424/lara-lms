@@ -1,3 +1,6 @@
+@php
+use App\Helpers\ImageHelper;
+@endphp
 @extends('evaluation/layouts.master')
 @section('title', __('adminstaticword.Examination') .' '.__('adminstaticword.Center'))
 @section('examination_name', ((strlen($exam_summary->examination_name) > 25) ? \Illuminate\Support\Str::limit($exam_summary->examination_name, 25, '...') : $exam_summary->examination_name))
@@ -209,14 +212,111 @@
         </div>
         @endif
         <div class="tab-pane fade @if(!$pdf_file && !$ppt_file && !$docx_file && !$xlsx_file && !$img_file) active show else py-5 @endif" id="navs-pills-justified-text" role="tabpanel">
-          <div class="subjective-response p-4">
-            @foreach($questions as $key=>$value)
-            <div class="scroll-sec">
-              <h5>Answer of Question {!! $value->label_text !!} :</h5>
-              <p>{!! $value->desc_ans1 !!}</p>
+          
+          
+
+         <div class="subjective-response p-4">
+          
+            <div class="row">            
+              <div class="col-md-8 ">
+                <h5> <strong> All Text Response </strong> </h5>
+              </div>
+              <div class="col-md-4 ">
+                <button class="btn btn-primary waves-effect waves-light btn_proofread">                
+                  <i class="ti ti-text-spellcheck"></i>
+                  <span class="align-middle">Proofread Responses</span>
+                </button> 
+              </div>
             </div>
-            @endforeach                      
+
+           
+            @php $iq =1; @endphp
+            @foreach($questions as $key=>$value)
+              <div class="initail_data">
+                <div class="card mb-4">              
+                  <h6 class="card-header"><strong>Answer {!! $value->label_text !!} :</strong></h6>
+                  <div class="card-body">
+                    
+                    
+                    @if($value->desc_ans2 != null && ImageHelper::file_exists_check('student_ans_files/'.$value->desc_ans2))
+                      <audio id="audioPlayer" class="mt-xxl-n3" controls="" style="" src="{{AWS_PATH_SHOW . '/student_ans_files/' . $value->desc_ans2}}"></audio>
+                    @endif
+                    
+                    @if($value->desc_ans1 != null)
+                    <div id="autosize-demo" rows="3" class="form-control">
+                      {!! $value->desc_ans1 !!}
+                    </div>
+                    @endif
+                  </div>
+                </div>
+              </div>
+
+              <hr />
+
+              <div class="proofread_data d-none">
+
+                <div class="card mb-4 correct" id="correct_{{$iq}}"> 
+                  <div class="d-flex">           
+                    <h6 class="card-header"><strong>Answer {!! $value->label_text !!} :</strong></h6> 
+                    <span class="badge bg-label-success p-2 m-4 fa-2x">4 spelling correction</span> 
+                    <span class="badge bg-label-primary p-2 m-4 fa-2x">1 Grammar correction</span>
+                  </div>  
+                  <div class="card-body">
+
+                    @if($value->desc_ans2 != null && ImageHelper::file_exists_check('student_ans_files/'.$value->desc_ans2))
+                      <audio id="audioPlayer" class="mt-xxl-n3" controls="" style="" src="{{AWS_PATH_SHOW . '/student_ans_files/' . $value->desc_ans2}}"></audio>
+                    @endif
+                    
+                    @if($value->coloured_predicted_ans1 != null)
+                    <div id="autosize-demo" rows="3" class="form-control border border-success" >
+                      {!! $value->coloured_predicted_ans1 !!}
+                    </div>
+                    
+
+
+                    <button type="button" class="btn btn-label-primary waves-effect p-2 m-1 mt-2 toggle_btn" data-hide="correct_{{$iq}}" data-display="old_{{$iq}}"><i class="ti ti-switch-horizontal"></i><span class="align-middle"> Original Response</span></button>
+
+                    @endif
+                  </div>
+                </div>
+
+                
+
+                <div class="card mb-4 old d-none" id="old_{{$iq}}"> 
+                  <div class="d-flex">           
+                    <h6 class="card-header"><strong>Answer {!! $value->label_text !!} :</strong></h6> 
+                    <span class="badge bg-label-danger p-2 m-4 fa-2x">4 spelling mistake</span> 
+                    <span class="badge bg-label-warning p-2 m-4 fa-2x">1 Grammar incorrect</span>
+                  </div>  
+                  <div class="card-body">
+
+                    @if($value->desc_ans2 != null && ImageHelper::file_exists_check('student_ans_files/'.$value->desc_ans2))
+                      <audio id="audioPlayer" class="mt-xxl-n3" controls="" style="" src="{{AWS_PATH_SHOW . '/student_ans_files/' . $value->desc_ans2}}"></audio>
+                    @endif
+
+                    @if($value->coloured_original_ans1 != null)
+                    <div id="autosize-demo" rows="3" class="form-control border border-danger" >
+                     {!! $value->coloured_original_ans1 !!}
+                    </div>
+                    
+
+                    <button type="button" class="btn btn-label-primary waves-effect p-2 m-1 mt-2 toggle_btn" data-display="correct_{{$iq}}" data-hide="old_{{$iq}}"><i class="ti ti-switch-horizontal"></i><span class="align-middle"> Correct Response</span></button>
+                    @endif
+                  </div>
+                </div>
+                
+              </div>
+            @php $iq++; @endphp
+            @endforeach          
+
           </div>
+
+
+
+
+        <!-- New Design -->
+
+
         </div>
         <div class="tab-pane fade py-5" id="navs-pills-justified-question" role="tabpanel">
           <p class="text-center">
@@ -306,7 +406,7 @@
                     <div class="me-1 ms-1 fw-bold" style="width:30%">Q {{$question->label_text}} :</div>
                     <div class="d-flex justify-content-between">
                       <div class="input-group">
-                        <input type="number" class="form-control student-marks" data-question-id="{{$question->question_id}}" value="{{$question->student_score}}" step="any" max="{{$question->weightage}}" placeholder="Enter Marks">
+                        <input type="number" class="form-control student-marks" data-question-id="{{$question->question_id}}" value="{{$question->student_score}}" step="any" max="{{$question->weightage}}" placeholder="Enter Marks" {{ $exam_summary->result_process_status == 'c' ? 'disabled' : '' }}>
                         <span class="input-group-text" id="basic-addon13">Out of {{$question->weightage}}</span>
                       </div>
                       <div class="ms-2">
@@ -349,7 +449,7 @@
                   <input type="hidden" name="questions[{{$key}}][examination_configuration_details_id]" value="{{$question->examination_configuration_details_id}}">
                   <input type="hidden" name="questions[{{$key}}][weightage]" value="{{$question->weightage}}">
                   <div class="input-group">
-                    <input type="number" class="form-control student-marks" data-question-id="{{$question->question_id}}" name="questions[{{$key}}][question_marks]" value="{{$question->student_score}}" step="any" max="{{$question->weightage}}" placeholder="Enter Marks">
+                    <input type="number" class="form-control student-marks" data-question-id="{{$question->question_id}}" name="questions[{{$key}}][question_marks]" value="{{$question->student_score}}" step="any" max="{{$question->weightage}}" placeholder="Enter Marks" {{ $exam_summary->result_process_status == 'c' ? 'disabled' : '' }}>
                     <span class="input-group-text" id="basic-addon13">Out of {{$question->weightage}}</span>
                   </div>
                   <div class="ms-2">
@@ -363,10 +463,12 @@
             </div>
           </div>
         </div>
-        <div class="d-flex justify-content-center mt-2">
-          <button type="button" class="btn btn-label-primary me-2 w-50 waves-effect save-evaluation">Save</button>
-          <button type="button" class="btn btn-primary w-50 waves-effect waves-light submit-evaluation" data-title="{{$exam_summary->student_name}}" data-action="{{route('examination.evaluation_marking',$assignExamStudentId)}}">Submit</button>
-        </div>
+        @if($exam_summary->result_process_status != 'c')
+          <div class="d-flex justify-content-center mt-2">
+            <button type="button" class="btn btn-label-primary me-2 w-50 waves-effect save-evaluation">Save</button>
+            <button type="button" class="btn btn-primary w-50 waves-effect waves-light submit-evaluation" data-title="{{$exam_summary->student_name}}" data-action="{{route('examination.evaluation_marking',$assignExamStudentId)}}">Submit</button>
+          </div>
+        @endif
       </form>
     </div>
   </div>

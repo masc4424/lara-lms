@@ -18,14 +18,17 @@ $(function () {
         {data: 'examination_id', width: '5%'},
         {data: 'name', name: 'name', width: '15%'},
         {data: 'set_name', name: 'set_name', width: '15%'},
-        {data: 'duration', name: 'duration', width: '10%'},
-        
-        {data: 'assign_teacher', name: 'assign_teacher', width: '15%'},
-        {data: 'examination_step_complete', name: 'examination_step_complete', width: '10%'},
-        {data: 'is_scheduled_selective_exam_paper', name: 'is_scheduled_selective_exam_paper', width: '10%'},
-        {data: 'approver_status', name: 'approver_status', width: '10%'},
+      //  {data: 'duration', name: 'duration', width: '10%'},
+        {data: 'no_total_student', name: 'no_total_student', width: '20%'},
+        {data: 'no_of_allocate_student', name: 'no_of_allocate_student', width: '15%'},
+        {data: 'not_allocate_student_student', name: 'not_allocate_student_student', width: '15%'},
 
-        {data: 'off_line_paper_truck', name: 'off_line_paper_truck', width: '10%'},
+        {data: 'assign_teacher', name: 'assign_teacher', width: '15%'},
+      //  {data: 'examination_step_complete', name: 'examination_step_complete', width: '10%'},
+      //  {data: 'is_scheduled_selective_exam_paper', name: 'is_scheduled_selective_exam_paper', width: '10%'},
+      //  {data: 'approver_status', name: 'approver_status', width: '10%'},
+
+      //  {data: 'off_line_paper_truck', name: 'off_line_paper_truck', width: '10%'},
 
         //{data: 'action', name: 'action', width: '15%', orderable: false, searchable: false, className: "text-center"}
       ],
@@ -43,7 +46,7 @@ $(function () {
             selectAllRender: '<input type="checkbox" class="form-check-input">'
           }
         },
-        {
+        /*{
           targets: 3,
           render: function (data, type, full, meta) {
             var $data = full['duration'];
@@ -129,6 +132,10 @@ $(function () {
 
         { 
           targets: 8, 
+          orderable:  false
+        }*/
+        { 
+          targets: 1, 
           orderable:  false
         }
       ],

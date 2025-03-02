@@ -19,6 +19,8 @@ use App\CourseStudentModel;
 use App\Models\PollSettingsModel;
 use App\Models\PollContentModel;
 use App\SectionModel;
+use App\Models\ActivityLog;
+
 use Carbon\Carbon;
 
 use App\Helpers\ImageHelper;
@@ -224,6 +226,7 @@ class CourseContentController extends Controller
       } else {
         $old_data = $structure;
         $structure->delete();
+        ActivityLog::create_activity_log('delete', 'Course Structure', $sid);
         return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=> $template->name]), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=> $old_data->title])]);
       }
     }
@@ -235,6 +238,7 @@ class CourseContentController extends Controller
         return \Response::json(['error'=> 'Remove all items from '.$old_data->title.' first']);
       } else {
         $structure->delete();
+        ActivityLog::create_activity_log('delete', 'Course Structure', $sid);
         return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=> $template->name]), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=> $old_data->title])]);
       }
     }
@@ -263,6 +267,7 @@ class CourseContentController extends Controller
           }
 					$old_data = $data;
 					$data->delete();
+          ActivityLog::create_activity_log('delete', 'Course Structure Content Session', $cid);
           $content_data->delete();
 					DB::commit();
 					return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=> 'Content']), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=> $old_data->media_title])]);
@@ -537,17 +542,19 @@ class CourseContentController extends Controller
               $data = CourseStructureContentSessionModel::findOrFail($request->id);
               $data->is_active = $request->status;
               $data->save();
+              ActivityLog::create_activity_log('change content status', 'Course Content', $request->id);
 
 
               if(isset($request->exid) && ($request->exid != ""))
               {
                 DB::table('adm_tran_examination')->where('examination_id', $request->exid)->update(['is_active' => $request->status]);
+                ActivityLog::create_activity_log('change status', 'Exam', $request->exid);
               }
               
               $content = CourseContentModel::where('course_content_id', '=' ,$data->course_content_id)->first();
               DB::commit();
               $status_change = ['module'=> 'Content','title'=> $content->media_title];
-              return response()->json(['success' => ($data->is_active == 'y') ? trans('flash.StatusActive', $status_change) : trans('flash.StatusInactive', $status_change)]);
+              return response()->json(['success' => ($data->is_active == 'y') ? trans('flash.StatusPublished', $status_change) : trans('flash.StatusUnpublished', $status_change)]);
           }   
           catch(Exception $e) {   
               DB::rollback(); 
@@ -572,17 +579,18 @@ class CourseContentController extends Controller
               $data = CourseStructureModel::findOrFail($request->id);
               $data->is_active = $request->status;
               $return_saved = $data->save();
+              ActivityLog::create_activity_log('change structure status', 'Course Structure', $request->id);
               $template = CourseTemplateModel::where('course_template_id', '=' ,$data->course_template_id)->first();
               DB::commit();
               $status_change = ['module'=> $template->name,'title'=>$data->title];
               //return response()->json(['success' => ($data->status == '1') ? trans('flash.StatusActive', $status_change) : trans('flash.StatusInactive', $status_change)]);
               if($data->is_active == 'y')
               {
-                return response()->json(['success' => trans('flash.StatusActive', $status_change)]);
+                return response()->json(['success' => trans('flash.StatusPublished', $status_change)]);
               }
               else
               {
-                return response()->json(['success' => trans('flash.StatusInactive', $status_change)]);
+                return response()->json(['success' => trans('flash.StatusUnpublished', $status_change)]);
               }
           }   
           catch(Exception $e) {   

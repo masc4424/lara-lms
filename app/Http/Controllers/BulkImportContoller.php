@@ -74,6 +74,7 @@ use App\CourseCriteriaModel;
 
 use App\AcademicStructModel;
 use App\CourseTypeModel;
+use App\Models\ActivityLog;
 
 
  
@@ -855,7 +856,6 @@ class BulkImportContoller extends Controller
           
           $rand_number_is_unique = rand();      
           $update_id = BulkImportDetailsModel::where('bulk_import_header_id',$bulk_import_header_id)->update(['updated_by'=>Auth::User()->id,'rand_upload_lock'=>$rand_number_is_unique]);
-
                 DB::commit();
 
           $is_unique_check = BulkImportDetailsModel::isUniqueCheck($slug,$rand_number_is_unique);
@@ -1020,9 +1020,9 @@ class BulkImportContoller extends Controller
 
     }
    
-//dd($header_data);
     $header_id=DB::table('adm_tran_bulk_import_header')->insertGetId($header_data);
     
+    ActivityLog::create_activity_log('create', 'Bulk Import Header', $header_id);
 
     if($slug == 'question')
     {
@@ -1048,6 +1048,7 @@ class BulkImportContoller extends Controller
       ];
 
       $bqt_id=DB::table('adm_tran_bulk_question_tagging')->insertGetId($bqt);
+      ActivityLog::create_activity_log('create', 'Bulk Question Tagging', $bqt_id);
    
 
     }    
@@ -1234,11 +1235,14 @@ class BulkImportContoller extends Controller
 
 
 
-            $rand_number_is_unique = rand();
+          $import_header_data = DB::table('adm_tran_bulk_import_header as header')->select('*')->where('header.bulk_import_header_id',$user->bulk_import_header_id)->first();
+          $slug = $import_header_data->module_name;
+          $rand_number_is_unique = rand();
+          $update_id = BulkImportDetailsModel::where('bulk_import_details_id',$id)->update(['updated_by'=>Auth::User()->id,'rand_upload_lock'=>$rand_number_is_unique]);
+          $is_unique_check = BulkImportDetailsModel::isUniqueCheck($slug,$rand_number_is_unique);
+          $relevent_data_check = BulkImportDetailsModel::releventDataCheck($slug,$rand_number_is_unique);
 
-            $update_id = BulkImportDetailsModel::where('bulk_import_header_id',$bulk_import_header_id)->update(['updated_by'=>Auth::User()->id,'rand_upload_lock'=>$rand_number_is_unique]);
 
-            $is_unique_check = BulkImportDetailsModel::isUniqueCheck($slug,$rand_number_is_unique);
 
             return redirect()->route('bulkimport.showimportdata', ['staff', $user->bulk_import_header_id]);
           }
@@ -1337,6 +1341,18 @@ class BulkImportContoller extends Controller
           Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.teacher')]));
           Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$request->c1.' '.$request->c3]));
           $validation_exicution = DB::select('call bulkUploadFromValidation('.$id.','.'0)');
+
+
+
+          $import_header_data = DB::table('adm_tran_bulk_import_header as header')->select('*')->where('header.bulk_import_header_id',$user->bulk_import_header_id)->first();
+          $slug = $import_header_data->module_name;
+          $rand_number_is_unique = rand();
+          $update_id = BulkImportDetailsModel::where('bulk_import_details_id',$id)->update(['updated_by'=>Auth::User()->id,'rand_upload_lock'=>$rand_number_is_unique]);
+          $is_unique_check = BulkImportDetailsModel::isUniqueCheck($slug,$rand_number_is_unique);
+          $relevent_data_check = BulkImportDetailsModel::releventDataCheck($slug,$rand_number_is_unique);
+
+
+
           return redirect()->route('bulkimport.showimportdata', ['teacher', $user->bulk_import_header_id]);
         }
         else
@@ -1417,15 +1433,27 @@ class BulkImportContoller extends Controller
 
         $isUpdate = $user->where('bulk_import_details_id',$id)->update($insertData);
 
-    
+        
 
 
         if($isUpdate)
         {
-          DB::commit();
+          DB::commit();          
           Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Student')]));
           Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$request->c1.' '.$request->c3]));
           $validation_exicution = DB::select('call bulkUploadFromValidation('.$id.','.'0)');
+
+
+
+          $import_header_data = DB::table('adm_tran_bulk_import_header as header')->select('*')->where('header.bulk_import_header_id',$user->bulk_import_header_id)->first();
+          $slug = $import_header_data->module_name;
+          $rand_number_is_unique = rand();
+          $update_id = BulkImportDetailsModel::where('bulk_import_details_id',$id)->update(['updated_by'=>Auth::User()->id,'rand_upload_lock'=>$rand_number_is_unique]);
+          $is_unique_check = BulkImportDetailsModel::isUniqueCheck($slug,$rand_number_is_unique);
+          $relevent_data_check = BulkImportDetailsModel::releventDataCheck($slug,$rand_number_is_unique);
+          
+
+
           return redirect()->route('bulkimport.showimportdata', ['student', $user->bulk_import_header_id]);
         }
         else

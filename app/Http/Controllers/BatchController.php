@@ -19,7 +19,7 @@ use File;
 use Image;
 use Validator;
 use Session;
-
+use App\Models\ActivityLog;
 class BatchController extends Controller
 {
     /**
@@ -93,6 +93,9 @@ class BatchController extends Controller
                 $slug = str_slug($request->title,'-');
                 $data->slug = $slug;
                 $data->save();
+                $insertId = $data->id;
+                ActivityLog::create_activity_log('create', 'Batch', $insertId);
+
                 DB::commit();
                 Session::flash('success',trans('flash.AddedSuccessfully'));
                 return redirect('batch');
@@ -178,6 +181,8 @@ class BatchController extends Controller
                 $slug = str_slug($input['title'],'-');
                 $input['slug'] = $slug;
                 $batch->update($input);
+                ActivityLog::create_activity_log('update', 'Batch', $id);
+
                 DB::commit();
                 Session::flash('success',trans('flash.UpdatedSuccessfully'));
                 return redirect('batch');
@@ -214,7 +219,8 @@ class BatchController extends Controller
         } 
 
         $value = $course->delete();
-        
+        ActivityLog::create_activity_log('delete', 'Batch', $id);
+
 
         return redirect('batch');
     }

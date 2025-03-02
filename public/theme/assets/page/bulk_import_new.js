@@ -466,7 +466,7 @@ $(function () {
 
   $(document).on('change','#university_program_id',function(){
     var university_program_id=$(this).find(":selected").val();
-    var ajaxurl=$(this).data('url');
+    var ajaxurl=$(this).data('next-url');
     $.ajax({
       headers: {'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')},
       type: 'post',
@@ -475,7 +475,7 @@ $(function () {
         university_program_id: university_program_id
       }, 
       success: function(response) {
-        $('#program_course_id').html(response);
+        //$('#program_course_id').html(response);
       },
       error: function(XMLHttpRequest, textStatus, errorThrown) {
         toastr.error("Something went wrong! Please try again");

@@ -34,6 +34,7 @@ use Carbon\Carbon;
 use App\RoleModel;
 use App\AcademicGroupModel;
 use App\ClientSettingsValueModel;
+use App\Models\ActivityLog;
 use DataTables;
 
 
@@ -354,14 +355,16 @@ class ClientController extends Controller
             'description' =>  $request->input('name'),
             'created_by'  =>  Auth::User()->id,
           ];
-          AcademicGroupModel::insertGetId($input);
+          $insertAcademicId = AcademicGroupModel::insertGetId($input);
+          ActivityLog::create_activity_log('create', 'Academic Group', $insertAcademicId);
 
           $settinginput = [
             'client_id'   =>  $insertId,
             'created_by'  =>  Auth::User()->id,
           ];
 
-          ClientSettingsValueModel::insertGetId($settinginput);
+          $insertClientSettingsId = ClientSettingsValueModel::insertGetId($settinginput);
+          ActivityLog::create_activity_log('create', 'Client Settings Value', $insertClientSettingsId);
  
           DB::commit();
 
@@ -393,6 +396,7 @@ class ClientController extends Controller
         ];
 
         $insertclientlogo = ClientModel::where('client_id',$insertId)->update($saveInput);
+        ActivityLog::create_activity_log('create', 'Clients', $insertId);
 
           if($request->ajax())
           {
@@ -562,8 +566,7 @@ class ClientController extends Controller
         //Insert exam configuration data and return insert id
         $insertId = ClientModel::where('client_id',$client_id)->update($saveData);
 
-
-
+        ActivityLog::create_activity_log('update', 'Clients', $client_id);
        
        
         if($insertId)
@@ -576,6 +579,8 @@ class ClientController extends Controller
             'updated_by'  =>  Auth::User()->id
           ];
           AcademicGroupModel::where('client_id',$client_id)->update($update);
+          $insertAcademicId = AcademicGroupModel::where('client_id',$client_id)->pluck('academic_group_id')->first();
+          ActivityLog::create_activity_log('update', 'Academic Group', $insertAcademicId);
 
           DB::commit();
           if($request->ajax())
@@ -716,12 +721,13 @@ class ClientController extends Controller
           $data = User::where('id',$this->data['user_info']->id)->update($input);
 
           ClientModel::where('client_id',$client_id)->update(['completed_step'=>2]);
+          ActivityLog::create_activity_log('update', 'Clients', $client_id);
 
           /*Update user */
           if($data)
           {
 
-
+            ActivityLog::create_activity_log('update', 'Users', $this->data['user_info']->id);
             DB::commit();
 
 
@@ -775,6 +781,7 @@ class ClientController extends Controller
           $data = User::create($input);
 
           ClientModel::where('client_id',$client_id)->update(['completed_step'=>2]);
+          ActivityLog::create_activity_log('update', 'Clients', $client_id);
 
           $insertId = $data->save();
           $insertId = $data->id;
@@ -786,10 +793,14 @@ class ClientController extends Controller
             
 
             $role = RoleModel::create(['name' => $client_id,'guard_name'=>'web','system_create'=>'y','client_id'=>$client_id]);
+            $roleId = $role->id;
+            ActivityLog::create_activity_log('create', 'Role', $roleId);
+
 
             $getPermissions = PermissionsModel::setClientPermission($client_id,$role->id,$insertId);
 
             User::where('id',$insertId)->update(['role'=>$role->id]);
+            ActivityLog::create_activity_log('create', 'Users', $insertId);
 
             DB::select("update `users` JOIN roles on users.role = roles.id set users.last_login_role = roles.name where users.id = $data->id");
 
@@ -876,7 +887,9 @@ class ClientController extends Controller
       try {
 
         /*delete All client data package*/
-        $isDelete =ClientPackageModel::where('client_id',$client_id)->delete();
+        $deleteId = ClientPackageModel::where('client_id',$client_id)->pluck('client_package_id')->first();
+        $isDelete =ClientPackageModel::where('client_id',$client_id)->delete();      
+        ActivityLog::create_activity_log('delete', 'Client Package', $deleteId);  
 
 
         //$package_option_array =$request->package_option;
@@ -898,9 +911,13 @@ class ClientController extends Controller
         $insertId = ClientPackageModel::insert($saveData);
 
         ClientModel::where('client_id',$client_id)->update(['completed_step'=>3]);
+        ActivityLog::create_activity_log('update', 'Clients', $client_id);
+
     
         if($insertId)
         {
+          ActivityLog::create_activity_log('create', 'Client Package', $insertId);
+
           DB::commit();
           if($request->ajax())
           {
@@ -1049,11 +1066,16 @@ class ClientController extends Controller
             $role = $getRole;
           }else{
             $role = Role::create(['name' => $client_id,'guard_name'=>'web','system_create'=>'y']);
+            $roleId = $role->id; 
+            ActivityLog::create_activity_log('create', 'Role', $roleId);
+
           }
           
           $getPermissions = PermissionsModel::setClientPermission($client_id,$role->id,$getUser->id,$request->permission);
 
           ClientModel::where('client_id',$client_id)->update(['completed_step'=>3]);
+          ActivityLog::create_activity_log('update', 'Clients', $client_id);
+
           DB::commit();
 
 
@@ -1136,11 +1158,14 @@ class ClientController extends Controller
               $data = ClientModel::findOrFail($request->client_id);
               $data->is_active = $request->status;
               $data->save();
+              ActivityLog::create_activity_log('change status', 'Clients', $client_id);
 
               $user = User::where('client_id',$request->client_id)->first();
               if($user){
                 $user->status = ($request->status=='y')?1:0;
                 $user->save();
+                $userId = $user->id;
+                ActivityLog::create_activity_log('change status', 'Users', $userId);
               }
               DB::commit();
 							$status_change = ['module'=>'Client Setting','title'=>$data->name];
@@ -1177,6 +1202,8 @@ class ClientController extends Controller
         
 
         $data->delete();
+        ActivityLog::create_activity_log('delete', 'Clients', $old_data->client_id);
+
         DB::commit();
         return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>$data->name]), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>$old_data->name])]);
 			}   

@@ -19,10 +19,12 @@ use App\AcademicStructModel;
 use App\RoleModel;
 use App\Course;
 use App\Models\NotificationUser;
+use App\Models\ActivityLog;
 use App\common\Utils;
 use DateTime;
 use DataTables;
 use Mail;
+
 
 class NotificationPanelController extends Controller
 {
@@ -169,6 +171,13 @@ class NotificationPanelController extends Controller
                 $data = NotificationUser::findOrFail($request->id);
                 $data->is_seen = $request->status;
                 $data->save();
+
+                ActivityLog::create_activity_log(
+                    'change status',
+                    'Notification User',
+                    $request->id
+                );
+
                 DB::commit();
                 
                 $status_change = ['module'=>__('adminstaticword.Notification'),'title'=>"Notification"];

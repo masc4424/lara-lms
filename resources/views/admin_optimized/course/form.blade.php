@@ -16,6 +16,12 @@
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/select2/select2.min.css")}}' />
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/sweetalert2/sweetalert2.min.css")}}' />
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/toastr/toastr.min.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/nouislider/nouislider.css")}}' />
+  <style>
+    .slider-labels {display: flex;justify-content: space-between;margin-top: 10px;}
+    .slider-label {text-align: center;font-size: 11px;font-weight: bold;}
+    .noUi-primary .noUi-base .noUi-origin .noUi-handle-lower {background: #dc3545 !important;}
+  </style>
 @endsection
 @section('body')
 @if(Session::has('success'))
@@ -103,15 +109,21 @@
         </li>
       @endif
 
-
-      @if(permissionCheck(['under_development','All Permission']))
-        <li class="nav-item">
-          <a href="{{route('course.marking_scheme',$row->id)}}" class="nav-link {{ Nav::isResource('course-mgt/marking_scheme') }}" role="tab">
-          Marking Scheme
-          </a>
+      @if(permissionCheck(['grading_scheme_list','marking_scheme_assign_course','All Permission']))
+       <li class="nav-item dropdown">
+        <a class="nav-link dropdown-toggle {{ Nav::isResource('course-mgt/marking_scheme',NULL,'show') }} {{ Nav::isResource('course-mgt/grading-scheme',NULL,'show') }}" data-bs-toggle="dropdown" href="#" role="button">
+          {{ Nav::isResource('course-mgt/marking_scheme') ? 'Marking Scheme' : (Nav::isResource('course-mgt/grading-scheme') ? __('adminstaticword.Grading_Scheme') : 'Schemes') }}
+        </a>
+        <ul class="dropdown-menu {{ Nav::isResource('course-mgt/marking_scheme',NULL) }} {{ Nav::isResource('course-mgt/grading-scheme',NULL) }}">
+          @if(permissionCheck(['marking_scheme_assign_course','All Permission']))
+            <li><a class="dropdown-item {{ Nav::isResource('course-mgt/marking_scheme') }}" href="{{route('course.marking_scheme',$row->id)}}">Marking Scheme</a></li>
+          @endif
+          @if(permissionCheck(['grading_scheme_list','All Permission']))
+            <li><a class="dropdown-item {{ Nav::isResource('course-mgt/grading-scheme') }}" href="{{route('course.grading_scheme',$row->id)}}">{{__('adminstaticword.Grading_Scheme')}}</a></li>
+          @endif
+        </ul>
         </li>
       @endif
-
       
       @if(permissionCheck(['active_course_update','All Permission'])) 
         <li class="nav-item">
@@ -149,9 +161,11 @@
   <script src='{{asset(theme."assets/vendor/libs/toastr/toastr.min.js")}}'></script>
   <script src='{{asset(theme."assets/vendor/libs/ckeditor/ckeditor.js")}}'></script>
   <script src='{{asset(theme."assets/vendor/libs/sortablejs/sortable.min.js")}}'></script>
+  <script src='{{asset(theme."assets/vendor/libs/nouislider/nouislider.js")}}'></script>
 @endsection
 @section('scripts')
 <script>
+  var routegetRubricRowTemplate = "{{route('teacher.course.getRubricRowTemplate',$row->id)}}";
 var ajaxPageUrl = "{{route('course.page',$row->id)}}";
 var ajaxAnnouncementUrl = "{{route('course.announcement',$row->id)}}";
 var ajaxUpdateStatusUrl = "{{route('course.change_status')}}";
@@ -211,5 +225,6 @@ $(document).on('click', '.student_view', function() {
   }
 });
 </script>
+
 <script src='{{asset(theme."assets/page/".$custom_js."?v=".RELEASE_VERSION)}}'></script>
 @endsection

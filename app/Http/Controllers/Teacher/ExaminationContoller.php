@@ -106,9 +106,9 @@ class ExaminationContoller extends Controller
 
   public function index(Request $request)
   {
-    if(!permissionCheck(['exam_management','All Permission'])){
-      return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
-    }
+    // if(!permissionCheck(['exam_management','All Permission'])){
+    //   return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
+    // }
     if ($request->ajax()) {
 
 
@@ -124,7 +124,7 @@ class ExaminationContoller extends Controller
       when t_s_status._status='n' THEN 'n'
       when t_s_status._status='c' THEN 'c'
       ELSE 'p' END AS is_active,
-      SUM(ec.total_marks) AS marks,
+      ROUND(SUM(ec.total_marks)) AS marks,
       SUM(ec.duration) AS duration
       FROM
           `adm_tran_examination`
@@ -385,6 +385,8 @@ class ExaminationContoller extends Controller
   
   public function studentSummary(Request $request,$id)
   {
+
+
     if ($request->ajax()) {
       try
       {
@@ -414,7 +416,8 @@ class ExaminationContoller extends Controller
               adm_tran_examination.examination_id,
               `adm_tran_examination`.`name`,
               adm_tran_examination.start_time AS SCHEDULE,
-              ec.total_marks AS marks,
+              -- ec.total_marks AS marks,
+              SUM(ec.total_marks) AS marks,
               SUM(ec.duration) AS duration
           FROM
               `adm_tran_examination`
@@ -510,6 +513,8 @@ class ExaminationContoller extends Controller
     } 
     else 
     {
+
+
       //$this->data['courses'] = Course::all();
       $this->data['id'] = $id;
       $this->data['exam_details'] = DB::table('adm_tran_examination as e')
@@ -522,12 +527,13 @@ class ExaminationContoller extends Controller
           e.result_publish_type,
           e.result_process_status,
           ec.total_marks,
-          c.title,
+          'English' as title, 
+         
           COUNT(DISTINCT aes.student_id) AS total_student
       ")
       ->join('adm_mst_examination_configuration as ec', 'ec.examination_configuration_id', '=', 'e.exam_configuration_id')
       ->join('adm_mst_examination_configuration_details as ecd', 'ecd.examination_configuration_id', '=', 'ec.examination_configuration_id')
-      ->join('courses as c', 'c.id', '=', 'ecd.course_id')
+     
       ->join('adm_tran_assign_exam_teacher as aet', 'aet.examination_id', '=', 'e.examination_id')
       ->join('users', 'users.id', '=', 'aet.teacher_id')
       ->leftJoin('adm_tran_assign_exam_student as aes','aes.examination_id', '=', 'e.examination_id')
@@ -536,6 +542,8 @@ class ExaminationContoller extends Controller
       ->where('e.examination_id', '=', $id)
       ->groupBy('e.examination_id')
       ->first();
+
+      //dd($this->data['exam_details']);
 
       $this->data['result_details'] =  DB::table('adm_tran_assign_exam_teacher_student as aets')->where('aets.examination_id',$id)
                             ->selectRaw('SUM(IF(aets.paper_checking_status = "c", 1, 0)) as total_student_result_publish')

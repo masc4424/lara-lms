@@ -14,6 +14,7 @@ use Laravel\Passport\Token;
 use Laravel\Passport\RefreshToken;
 use App\Mail\ForgetPassword;
 use App\User;
+use App\ClientModel;
 use App\Setting;
 use Validator;
 use Hash;
@@ -27,13 +28,12 @@ class LoginController extends BaseController
 		$this->client = Client::find(2);
 	}
 
-	public function login(Request $request)
+  public function preLoginInfo(Request $request)
 	{
 		$validator = Validator::make($request->all(), [
 			'client_id' => 'required',
 			'client_secret' => 'required',
-			'emailId' => 'required',
-			'password' => 'required'
+			'emailId' => 'required'
 		]);
 		if($validator->fails()) 
 		{
@@ -56,10 +56,77 @@ class LoginController extends BaseController
 						{
 							DB::select('call parent_to_child_account_structure_mobile('.$authUser->id.')');
               $authUser = User::where('email', $request->emailId)->where('is_deleted', 'n')->first(['id','fname','mname','lname','mobile','dob','email','user_img','created_at','status','user_type_mobile','email_verified_at','client_id']);
+							if($authUser->email_verified_at != NULL)
+							{
+                $client_info = ClientModel::where('client_id',$authUser->client_id)->first();
+                if($client_info->logo_2  && file_exists(AWS_PATH.'/client_logo/'.$client_info->logo_2)) {
+                  $client_logo = url('lms_media/client_logo/'.$client_info->logo_2);
+                } else {
+                  $client_logo = NULL;
+                }
+                $this->data = [
+                  'lmsClientId'=> $client_info->client_id,
+                  'clientName' => $client_info->name,
+                  'clientLogo' => $client_logo,
+                  'domain'     => $client_info->domain
+                ];
+                return $this->sendResponse($this->data,'', 'array');								
+							}
+							else
+							{
+								return $this->sendError('Verify your email', 402);
+							}
+						}
+						else
+						{
+							return $this->sendError('Invalid User login', 401);
+						} 
+					}
+				}
+				else
+				{
+					return $this->sendError('Invalid Client ID or Secret', 401);
+				}
+			}
+			catch(Exception $e) {
+				return $this->sendError('Forbidden', 403);
+			}
+		}
+	}
+
+	public function login(Request $request)
+	{
+		$validator = Validator::make($request->all(), [
+			'client_id' => 'required',
+			'client_secret' => 'required',
+			'emailId' => 'required',
+			'password' => 'required'
+		]);
+		if($validator->fails()) 
+		{
+			return $this->sendError('Invalid Input', 403);
+		}
+		else 
+		{
+			try {
+				if($this->client->id == $request->client_id && $this->client->secret == $request->client_secret)
+				{
+					$authUser = DB::table('users')->where('email', $request->emailId)->where('is_deleted', 'n')->first(['id','fname','mname','lname','mobile','dob','email','password','user_img','created_at','status','user_type_mobile','email_verified_at','client_id']);
+					//dd($authUser);
+					if(isset($authUser) && $authUser->status == 0)
+					{
+						return $this->sendError('Blocked User', 401);
+					}
+					else
+					{
+						if(isset($authUser))
+						{
+							DB::select('call parent_to_child_account_structure_mobile('.$authUser->id.')');
+              $authUser = User::where('email', $request->emailId)->where('is_deleted', 'n')->first(['id','fname','mname','lname','mobile','dob','email','password','user_img','created_at','status','user_type_mobile','email_verified_at','client_id']);
 
 							if($authUser->email_verified_at != NULL)
 							{
-
+                $client_info = ClientModel::where('client_id',$authUser->client_id)->first();
 								$ai_attendance = DB::table('adm_client_settings_value')->where('client_id', $authUser->client_id)->first('user_attendance_with_ai');
 								if(isset($ai_attendance) && !empty($ai_attendance) && $ai_attendance->user_attendance_with_ai == 'y'){
 									$ai_attendance_status = 'y';
@@ -81,9 +148,13 @@ class LoginController extends BaseController
                   );
                 }
 								$request->request->add([
+                  'clientId' => $authUser->client_id,
+                  'domain' => $client_info->domain,
+                  'web_secret_key'  =>  $client_info->web_secret_key,
                   'user_type_mobile' => $authUser->user_type_mobile != NULL ? $authUser->user_type_mobile : 's',
                   'role'  => $role,
-                  'AIFaceAttendance' => $ai_attendance_status
+                  'AIFaceAttendance' => $ai_attendance_status,
+                  'passwordHash' => $authUser->password,
                 ]);
 								Token::where('user_id', $authUser->id)->where('client_id', $this->client->id)->delete();
 								RefreshToken::whereNotIn('access_token_id',function($query) {

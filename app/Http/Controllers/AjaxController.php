@@ -45,6 +45,16 @@ use App\CommonModel;
 use App\AcademicStructureUserRoleModel;
 use App\Terms;
 use App\MstCourse;
+use App\Models\MarkingSchemeCourse;
+use App\Models\MarkingSchemeHeader;
+use App\Models\MarkingScheme;
+use App\Models\ResultFormateMarksDivision;
+use App\AssignExamStudentModel;
+use App\ExaminationModel;
+use App\ExaminationQuestionModel;
+use App\StudentExaminationFinalModel;
+use App\StudentExaminationModel;
+
 
 use App\Helpers\ImageHelper;
 
@@ -54,7 +64,7 @@ class AjaxController extends Controller
     public function getQuestionTemplate(Request $request)
     {
 
-
+        $q_type = '';
         $question_type = QuestionTypeModel::where('question_type_label_id',$request->input('question_type_id'))->first()->question_type_id;
         $new_qua = '';
         //dd($question_type);
@@ -82,41 +92,45 @@ class AjaxController extends Controller
         {
             /*MCQ*/
             case(1):
+                $q_type = "Chose Question Type"; 
                 $new_qua = view(view_admin.'.question.question_type.mcq', $this->data)->render();
             break;
 
             /* MSQ */        
             case(2):
+                $q_type = "Chose Question Type"; 
                 $new_qua = view(view_admin.'.question.question_type.msq', $this->data)->render();
             break;
 
             /* Matching */
             case(3):
+                $q_type = "Chose Question Type"; 
                 $new_qua = view(view_admin.'.question.question_type.matching', $this->data)->render();
             break;    
 
             /* Group MCQ */
             case(4):
+                $q_type = "Chose Question Type"; 
                 $new_qua = view(view_admin.'.question.question_type.group_mcq', $this->data)->render();
             break;    
 
             /*Fill in the blanks*/
             case (5):
-
+                $q_type = "Chose Question Type"; 
                 $new_qua = view(view_admin.'.question.question_type.fitb_single', $this->data)->render();
             break;       
 
 
             /*Name the Following*/
             case (9):
-
+                $q_type = "Chose Question Type"; 
                 $new_qua = view(view_admin.'.question.question_type.fitb_single', $this->data)->render();
             break;           
 
 
             /*Correct the sentence*/
             case (10):
-
+                $q_type = "Chose Question Type"; 
                 $new_qua = view(view_admin.'.question.question_type.fitb_single', $this->data)->render();
             break;           
 
@@ -128,21 +142,31 @@ class AjaxController extends Controller
 
             /*Subjective Question*/
             case(6):
+                $q_type = "Chose Question Type"; 
                 $new_qua = view(view_admin.'.question.question_type.subjective', $this->data)->render();
             break;    
 
             /*True or False*/
             case(7):
+                $q_type = "Chose Question Type"; 
                 $new_qua = view(view_admin.'.question.question_type.true_false', $this->data)->render();       
+            break; 
+
+            /*Speaking*/
+            case(12):   
+                $q_type = "Audio Based";        
+                $new_qua = view(view_admin.'.question.question_type.speaking', $this->data)->render();       
             break; 
 
             /*costom type*/
             default:
+                $q_type = "Chose Question Type"; 
                $new_qua = view(view_admin.'.question.question_type.fitb_single', $this->data)->render();
             break;  
 
         }
-        echo $new_qua;
+        //echo $new_qua;
+        return response()->json(['html' => $new_qua, 'q_type' => $q_type]);
     }
 
     /* Edit Question */
@@ -242,60 +266,75 @@ class AjaxController extends Controller
         {
             /*MCQ*/
             case(1):
+                $q_type = "Chose Question Type"; 
                 $new_qua = view(view_admin.'.question.question_type.mcq', $this->data)->render();
             break;
 
             /* MSQ */        
             case(2):
+                $q_type = "Chose Question Type"; 
                 $new_qua = view(view_admin.'.question.question_type.msq', $this->data)->render();
             break;
 
             /* Matching */
             case(3):
+                $q_type = "Chose Question Type"; 
                 $new_qua = view(view_admin.'.question.question_type.matching', $this->data)->render();
             break;    
 
             /* Group MCQ */
             case(4):
+                $q_type = "Chose Question Type"; 
                 $new_qua = view(view_admin.'.question.question_type.group_mcq', $this->data)->render();
             break;    
 
             /*Fill in the blanks*/
             case(5):
+                $q_type = "Chose Question Type"; 
                 $new_qua = view(view_admin.'.question.question_type.fitb_single', $this->data)->render();
             break;
 
 
             /*Name the Following*/
             case (9):
-
+                $q_type = "Chose Question Type"; 
                 $new_qua = view(view_admin.'.question.question_type.fitb_single', $this->data)->render();
             break;        
 
 
             /*Correct the sentence*/
             case (10):
-
+                $q_type = "Chose Question Type"; 
                 $new_qua = view(view_admin.'.question.question_type.fitb_single', $this->data)->render();
             break;
 
 
             /*Subjective Question*/
             case(6):
+                $q_type = "Chose Question Type"; 
                 $new_qua = view(view_admin.'.question.question_type.subjective', $this->data)->render();
             break;    
 
             /*True or False*/
             case(7):
+                $q_type = "Chose Question Type"; 
                 $new_qua = view(view_admin.'.question.question_type.true_false', $this->data)->render();       
+            break; 
+
+            /*Speaking*/
+            case(12): 
+                $q_type = "Audio Based";           
+                $new_qua = view(view_admin.'.question.question_type.speaking', $this->data)->render();       
             break; 
 
             /*costom type*/
             default:
+                $q_type = "Chose Question Type"; 
                $new_qua = view(view_admin.'.question.question_type.fitb_single', $this->data)->render();
             break;  
         }
-        echo $new_qua;
+        //echo $new_qua;
+        return response()->json(['html' => $new_qua, 'q_type' => $q_type]);
     }
 
     /* difficulty row add */
@@ -660,7 +699,8 @@ class AjaxController extends Controller
         }
 
         $this->data['question_array'] = QuestionModel::getQuestionDetails($question_id,$this->data['question_header']->question_type_id);
-
+        
+        //dd($this->data['question_array']);
 
         //$formHtml = view(view_admin.'.terms.form', $this->data)->render();
         //return \Response::json(['html'=>$formHtml, 'action'=>route('terms.update', $id)]);
@@ -701,6 +741,10 @@ class AjaxController extends Controller
 
             case(6):
                 $formHtml = view('admin.question.view_qution_descriptive',$this->data)->render();
+                break;
+
+            case(12):
+                $formHtml = view('admin.question.view_qution_speaking',$this->data)->render();
                 break;
 
             case(7):
@@ -936,9 +980,8 @@ class AjaxController extends Controller
        }
        
        $this->data['blooms_taxonomy_levels'] = DB::table('adm_mst_blooms_taxonomy_level')->where('client_id',Auth::User()->client_id)->get(['blooms_taxonomy_level_id','name']);
-       $this->data['co_list'] = DB::table('adm_mst_co')->where('mst_courses_id',$course->mst_courses_id)->where('client_id',Auth::User()->client_id)->get(['co_id','name']);
+       $this->data['co_list'] = DB::table('adm_mst_co')->where('mst_courses_id',$course->mst_courses_id)->where('client_id',Auth::User()->client_id)->selectRaw('co_id, CONCAT("CO", co_order) as name')->get();
 
-        
        $new_qua = view('admin.course.course_stucture_opt', $this->data)->render();
        
        echo $new_qua;
@@ -1039,7 +1082,7 @@ class AjaxController extends Controller
        }
        
        $this->data['blooms_taxonomy_levels'] = DB::table('adm_mst_blooms_taxonomy_level')->where('client_id',Auth::User()->client_id)->get(['blooms_taxonomy_level_id','name']);
-       $this->data['co_list'] = DB::table('adm_mst_co')->where('mst_courses_id',$course->mst_courses_id)->where('client_id',Auth::User()->client_id)->get(['co_id','name','description']);
+       $this->data['co_list'] = DB::table('adm_mst_co')->where('mst_courses_id',$course->mst_courses_id)->where('client_id',Auth::User()->client_id)->get(['co_id','co_order','description']);
        //dd($this->data['co_list']);
         
        // $new_qua = view('admin.course.co_structure', $this->data)->render();
@@ -1967,6 +2010,32 @@ class AjaxController extends Controller
         return response()->json($programs);
     }
 
+    public function getUniversityProgramByTermOrDepartment(Request $request)
+    {
+        $term_id = $request->input('term_id');
+        $department_id = $request->input('department_id');
+        $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+        $programs = UniversityProgramModel::Join('adm_tran_academic_struct as as','as.academic_struct_id','adm_mst_university_program.academic_struct_id')
+        ->join('adm_mst_university_program_course as upc', 'upc.university_program_id', 'adm_mst_university_program.university_program_id')
+        ->join('courses as c', 'c.mst_courses_id', 'upc.mst_courses_id')        
+        ->where('adm_mst_university_program.client_id', '=' , Auth::User()->client_id);
+        if(!empty($parentChildAccount))
+        {
+          $programs = $programs->whereIn('adm_mst_university_program.academic_struct_id',$parentChildAccount);
+        }
+        if(!empty($term_id))
+        {
+          $programs = $programs->where('c.term_id', '=' , $term_id);
+        }
+        if(!empty($department_id))
+        {
+          $programs = $programs->where('as.academic_struct_id', '=' , $department_id);
+        }
+        $programs = $programs->groupBy('adm_mst_university_program.university_program_id')
+        ->pluck('adm_mst_university_program.name','adm_mst_university_program.university_program_id')->all();
+        return response()->json($programs);
+    }
+
     public function getCoursesByProgram(Request $request)
     {
         $program_id = $request->input('Program_id');
@@ -2063,6 +2132,19 @@ class AjaxController extends Controller
         return response()->json($course);
     }
 
+    public function getStudentBySection(Request $request)
+    {
+        $section_id = $request->input('section_id');
+        $user = User::join('adm_tran_course_student as cs', 'cs.user_id', '=', 'users.id')
+        ->where('cs.client_id', Auth::user()->client_id);
+        if($section_id){
+            $user = $user->where('cs.section_id', $section_id);
+        }
+
+        $user = $user->pluck('users.full_name', 'users.id')->all();
+        return response()->json($user);
+
+    }
 
     public function getUserByRole(Request $request){
         $role = $request->input('role_id');
@@ -2135,6 +2217,64 @@ class AjaxController extends Controller
         $formHtml = view(view_admin.'.course.tabs.course_marking_scheme_ajax', $this->data)->render(); 
 	    return \Response::json(['html'=>$formHtml,'success' => true]);
     }
+
+
+    public function getMarkingSchemeRubrics(Request $request, $msc_id= null){
+    try {
+        
+        $this->data['rubrics_details'] = array();
+        $returnHTML = view(theme_admin.'.marking-scheme.msc_rubrics_side_modal', $this->data)->render();
+        return response()->json(array('success' => true, 'html'=>$returnHTML) );
+        } catch (\Throwable $e) {
+            dd($e);    
+            return response()->json(['errors' => "Some error occurred!"]);
+        }
+    }
+
+    public function getCourseSchemes(Request $request, $cid = null, $msh_id= null){
+    try {
+        
+        $this->data['marking_schemes'] = MarkingSchemeHeader::getMarkingScheme($msh_id);
+        $this->data['grading_schemes'] = ResultFormateMarksDivision::where('client_id',Auth::User()->client_id)->where('course_id',$cid);
+
+        $returnHTML = view(theme_admin.'.marking-scheme.msc_rubrics_side_modal', $this->data)->render();
+        
+        return response()->json(array('success' => true, 'html'=>$returnHTML) );
+        } catch (\Throwable $e) {
+            dd($e);    
+            return response()->json(['errors' => "Some error occurred!"]);
+        }
+    }
+
+    public function checkGrammar(Request $request, $assign_exam_student_id)
+    {
+        ExaminationModel::checkGrammer($assign_exam_student_id);
+    }
+    
+    public function getCoursesBySchedule(Request $request)
+    {
+        $scheduleId = $request->examination_schedule_details_id;
+
+        $courses = ExamScheduleDetailsModel::where('examination_schedule_details_id', $scheduleId)
+            ->join('courses', 'courses.id', '=', 'adm_tran_examination_schedule_details.courses_id')
+            ->select('courses.id', 'courses.title')
+            ->get();
+
+        return response()->json($courses);
+    }
+
+
+    public function getsc_detailsBySchedule(Request $request)
+    {
+        $scheduleId = $request->examination_schedule_id;
+
+        $courses = ExamScheduleDetailsModel::where('examination_schedule_id', $scheduleId)
+            ->join('courses', 'courses.id', '=', 'adm_tran_examination_schedule_details.courses_id')
+            ->pluck('courses.title', 'adm_tran_examination_schedule_details.examination_schedule_details_id');
+
+        return response()->json($courses);
+    }
+
     
 } 
 

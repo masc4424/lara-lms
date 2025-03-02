@@ -73,7 +73,7 @@ use App\CourseTypeModel;
 use App\AwardModel;
 use App\CommonModel;
 use App\Models\UniversityProgramCourseModel;
-
+use App\Models\ActivityLog;
 use App\Helpers\ImageHelper;
 
 use Maatwebsite\Excel\Facades\Excel;
@@ -315,6 +315,9 @@ class CourseController extends Controller
             }
             $data = Course::create($input);
             $data->save();
+            $insertId = $data->id;
+            ActivityLog::create_activity_log('create', 'Course', $insertId);
+
             DB::commit();
             return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.Course')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$data->title])]);
           }
@@ -524,20 +527,7 @@ class CourseController extends Controller
 
                 'created_by'=>Auth::User()->id,
 
-                'have_theory_marks' => $course_mst_info->have_theory_marks,
-
-                'theory_marks'=> $course_mst_info->theory_marks,
-
-                'have_practical_marks'=> $course_mst_info->have_practical_marks,
-
-                'practical_marks'=> $course_mst_info->practical_marks,
-
-                'have_viva_marks'=> $course_mst_info->have_viva_marks,
-
-                'viva_marks' => $course_mst_info->viva_marks,
-
-                'have_internal_marks' =>$course_mst_info->have_internal_marks,
-                'internal_marks'=>$course_mst_info->internal_marks,
+                'is_student_assign_semester_split' => $course_mst_info->is_student_assign_semester_split,
 
                 'course_type_id' =>$course_mst_info->course_type_id,
 
@@ -560,6 +550,7 @@ class CourseController extends Controller
             {
 
               $is_save_data = Course::insert($saveData);
+              ActivityLog::create_activity_log('create', 'Course', '-100');         
 
               DB::commit();
               return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.Course')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$programs_details->name]),'redirect'=>route('course.index')]);
@@ -648,6 +639,8 @@ class CourseController extends Controller
               if(!in_array($value->mst_courses_id,$course_id_array))
               {
                 $is_delete = Course::where('id',$value->id)->delete();
+                ActivityLog::create_activity_log('delete', 'Active Course', $value->id);
+
               }
 
             }
@@ -726,7 +719,7 @@ class CourseController extends Controller
 
               $is_save_data = Course::insert($saveData);
 
-              
+              ActivityLog::create_activity_log('create', 'Course', '-100');         
               
 
             }
@@ -810,7 +803,7 @@ class CourseController extends Controller
       {
 
         $is_delete = Course::where('id',$value->id)->delete();
-
+        ActivityLog::create_activity_log('delete', 'Active Course', $value->id);
 
         //Wishlist::where('course_id', $value->id)->delete();
         //Cart::where('course_id', $value->id)->delete();
@@ -901,15 +894,7 @@ class CourseController extends Controller
               $input['featured'] = 0;
             }
            
-            $input['have_theory_marks'] = (!empty($request->input('have_theory_marks')) && $request->input('have_theory_marks')=='on') ?'y':'n';
-            $input['have_practical_marks'] = (!empty($request->input('have_practical_marks')) && $request->input('have_practical_marks')=='on') ?'y':'n';
-            $input['have_viva_marks'] = (!empty($request->input('have_viva_marks')) && $request->input('have_viva_marks')=='on') ?'y':'n';
-            $input['have_internal_marks'] = (!empty($request->input('have_internal_marks')) && $request->input('have_internal_marks')=='on') ?'y':'n';
-
-            $input['theory_marks'] = (!empty($request->input('have_theory_marks')) && $request->input('have_theory_marks')=='on')?$request->input('theory_marks'):null;
-            $input['practical_marks'] = (!empty($request->input('have_practical_marks')) && $request->input('have_practical_marks')=='on')?$request->input('practical_marks'):null;
-            $input['viva_marks'] = (!empty($request->input('have_viva_marks')) && $request->input('have_viva_marks')=='on')?$request->input('viva_marks'):null;
-            $input['internal_marks'] = (!empty($request->input('have_internal_marks')) && $request->input('have_internal_marks')=='on')?$request->input('internal_marks'):null;
+            $input['is_student_assign_semester_split'] = (!empty($request->input('is_student_assign_semester_split')) && $request->input('is_student_assign_semester_split')=='on') ?'y':'n';
 
             $input['course_type_id'] = $request->input('course_type_id');
 
@@ -937,6 +922,8 @@ class CourseController extends Controller
             //dd($input);
             //$data = Course::findOrFail($id);
             $data->update($input);
+            ActivityLog::create_activity_log('update', 'Active Course', $id);
+
             DB::commit();
             Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Course').' '.__('adminstaticword.Settings')]));
             Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$data->title]));
@@ -1009,6 +996,8 @@ class CourseController extends Controller
       }
 
       $course->update($input);
+      ActivityLog::create_activity_log('update', 'Active Course', $id);
+
       Session::flash('success',trans('flash.UpdatedSuccessfully'));
       return redirect('course-mgt');
     }
@@ -1034,6 +1023,8 @@ class CourseController extends Controller
               $data = Course::findOrFail($request->id);
               $data->is_active = $request->status;
               $data->save();
+              ActivityLog::create_activity_log('change status', 'Active Course', $request->id);
+
               DB::commit();
 							$status_change = ['module'=>__('adminstaticword.Course'),'title'=>$data->title];
               return response()->json(['success' => ($data->is_active == 'y') ? trans('flash.StatusPublished', $status_change) : trans('flash.StatusUnpublished', $status_change)]);
@@ -1070,6 +1061,7 @@ class CourseController extends Controller
                        ->where('client_id', Auth::User()->client_id)
                        ->whereIn('course_student_id', $request->course_student_id);
                    $data->delete();
+                   ActivityLog::create_activity_log('delete', 'Course Student', '-100');         
                    DB::commit();
                    $remaining_students = CourseStudentModel::where('course_id', $id)->where('section_id', $sid)->where('client_id', Auth::User()->client_id)->count();
                    return response()->json(['status' => 'true', 'success' => count($request->course_student_id) . ' students have been removed.','section_id'=> $sid, 'total_student' => $remaining_students]);
@@ -1090,6 +1082,8 @@ class CourseController extends Controller
                  
               $course = Course::find($id);
               $value = Course::where('id',$id)->delete();
+              ActivityLog::create_activity_log('delete', 'Active Course', $id);
+
               DB::commit();
               return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>__('adminstaticword.Course')]), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>$course->title])]);
 
@@ -1185,6 +1179,9 @@ class CourseController extends Controller
             );
             $data = CourseStudentModel::create($input);
             $data->save();
+            $insertId = $data->course_student_id;
+            ActivityLog::create_activity_log('create', 'Active Course Student', $insertId);
+
           }
           DB::commit();
           return \Response::json(['status' => 'true', 'success'=> trans('flash.Assigned',['module'=>__('adminstaticword.Student')]), 'success_details'=> trans('flash.AssignedSuccessfully',['nos'=>count($request->course_student_id)])]);
@@ -1241,6 +1238,7 @@ class CourseController extends Controller
           $data = CourseStudentModel::where('course_id', $id)->where('section_id', $sid)->where('client_id', Auth::User()->client_id)
                                     ->whereIn('course_student_id', $request->course_student_id);
           $data->delete();
+          ActivityLog::create_activity_log('delete', 'Course Student', '-100');         
           DB::commit();
           $remaining_students = CourseStudentModel::where('course_id', $id)->where('section_id', $sid)->where('client_id', Auth::User()->client_id)->count();
           return \Response::json(['status' => 'true', 'success'=> count($request->course_student_id). ' students has been removed.','section_id'=> $sid, 'total_student' => $remaining_students]);
@@ -1944,8 +1942,10 @@ class CourseController extends Controller
 
   public function export(Request $request)
   {
-    $file_name="active_course_report_".time().".csv";
-    return Excel::download(new CourseReportExport($request), $file_name);
+    $file_name="active_course_report_".time().".xls";
+    ob_end_clean();
+    ob_start();
+    return Excel::download(new CourseReportExport($request), $file_name, \Maatwebsite\Excel\Excel::XLS);
   }
 
   

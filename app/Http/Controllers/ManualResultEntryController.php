@@ -56,7 +56,7 @@ use App\Models\ExamScheduleModel;
 use App\Models\ExamScheduleDetailsModel;
 use App\RoleModel;
 use App\OtherTypeMarksModel;
-
+use App\Models\ActivityLog;
 
 
 class ManualResultEntryController extends Controller
@@ -82,7 +82,8 @@ class ManualResultEntryController extends Controller
       
       $exam_schedule = $exam_schedule->leftjoin('adm_mst_examination_configuration as ec','ec.examination_schedule_details_id','adm_tran_examination_schedule_details.examination_schedule_details_id');
 
-      $exam_schedule = $exam_schedule->select('adm_tran_examination_schedule_details.examination_schedule_details_id','t.term_name','c.title as course_title','p.name as program_name','dt.name as degree_type','es.schedule_title','es.start_date','es.end_date','es.publish_date','es.is_active','es.examination_schedule_id', 'ec.examination_configuration_id as exam_id','c.have_theory_marks','c.have_practical_marks','c.have_viva_marks','c.have_internal_marks');
+      $exam_schedule = $exam_schedule->select('adm_tran_examination_schedule_details.examination_schedule_details_id','t.term_name','c.title as course_title','p.name as program_name','dt.name as degree_type','es.schedule_title','es.start_date','es.end_date','es.publish_date','es.is_active','es.examination_schedule_id', 'ec.examination_configuration_id as exam_id')
+      ->selectRaw('"y" as have_theory_marks');
 
       $exam_schedule = $exam_schedule->where(['adm_tran_examination_schedule_details.client_id' => Auth::user()->client_id]); 
 
@@ -131,40 +132,9 @@ class ManualResultEntryController extends Controller
           return $btn;
 
         })
-      ->addColumn('internal', function($row){
-        $btn = '';
-          if($row->have_internal_marks == 'y'){
-            if(permissionCheck(['manual_result_entry_internal', 'All Permission'])){
-              $btn = '<a href="'.route('manual_result_entry.manual_entry',['examination_schedule_details_id' => $row->examination_schedule_details_id,'type' => 'i']).'" class="btn btn-sm btn-icon btn-primary" data-title=""><i class="fa-solid fa-arrow-right"></i></a>';
-            }
-          } else{
-            $btn = "--";
-          }
-          return $btn;
-      })
-      ->addColumn('practical', function($row){
-        $btn = '';
-          if($row->have_practical_marks == 'y'){
-            if(permissionCheck(['manual_result_entry_practical', 'All Permission'])){
-              $btn = '<a href="'.route('manual_result_entry.manual_entry',['examination_schedule_details_id' => $row->examination_schedule_details_id,'type' => 'p']).'" class="btn btn-sm btn-icon btn-primary" data-title=""><i class="fa-solid fa-arrow-right"></i></a>';
-            }
-          } else {
-            $btn = "--";
-          }
-          return $btn;
-
-        })
-      ->addColumn('viva', function($row){
-        $btn = '';
-          if($row->have_viva_marks == 'y'){
-            if(permissionCheck(['manual_result_entry_viva', 'All Permission'])){
-              $btn = '<a href="'.route('manual_result_entry.manual_entry',['examination_schedule_details_id' => $row->examination_schedule_details_id,'type' => 'v']).'" class="btn btn-sm btn-icon btn-primary" data-title=""><i class="fa-solid fa-arrow-right"></i></a>';
-            }
-          } else {
-            $btn = "--";
-          }
-          return $btn;
-        })
+      
+      
+      
       ->addColumn('action', function($row){
         $btn = '';
         if(permissionCheck(['manual_result_entry_changestatus', 'All Permission'])){
@@ -181,7 +151,7 @@ class ManualResultEntryController extends Controller
         })
       
       
-      ->rawColumns(['action','theory','internal','practical','viva'])
+      ->rawColumns(['action','theory'])
       ->make(true);
 
       } else {
@@ -295,8 +265,10 @@ class ManualResultEntryController extends Controller
         $is_exist = OtherTypeMarksModel::where(['marks_type' => $marks_type, 'examination_schedule_details_id' => $examination_schedule_details_id, 'registration_no' => $reg_no, 'client_id' => Auth::user()->client_id])->count();
         if($is_exist){
           OtherTypeMarksModel::where(['marks_type' => $marks_type, 'examination_schedule_details_id' => $examination_schedule_details_id, 'client_id' => Auth::user()->client_id, 'registration_no' => $reg_no])->update(['marks' => $marks_val]);
+          ActivityLog::create_activity_log('update', 'Other Type Marks', '-100');
         } else {
-          OtherTypeMarksModel::insert(['marks_type' => $marks_type, 'examination_schedule_details_id' => $examination_schedule_details_id, 'client_id' => Auth::user()->client_id, 'marks' => $marks_val, 'registration_no' => $reg_no, 'created_by' => Auth::user()->id]);
+          $insertId = OtherTypeMarksModel::insertGetId(['marks_type' => $marks_type, 'examination_schedule_details_id' => $examination_schedule_details_id, 'client_id' => Auth::user()->client_id, 'marks' => $marks_val, 'registration_no' => $reg_no, 'created_by' => Auth::user()->id]);
+          ActivityLog::create_activity_log('create', 'Other Type Marks', $insertId);
         }
       }        
       DB::commit();

@@ -25,7 +25,7 @@ use App\QuestionModel;
 use App\PaperStructureModel;
 use App\PaperStructureDetailsModel;
 use App\HierarchTaggingModel;
-
+use App\Models\ActivityLog;
 
 class QuestionMasterController extends Controller
 {
@@ -287,6 +287,7 @@ class QuestionMasterController extends Controller
             'created_by'=>Auth::User()->id
           ];
           $insertId = ModuleModel::insertGetId($saveData);
+          ActivityLog::create_activity_log('create', 'Module', $insertId);
           if($insertId)
           {
             DB::commit();
@@ -351,6 +352,7 @@ class QuestionMasterController extends Controller
           $isUpdate = ModuleModel::where('module_id', $id)->update($saveData);
           if($isUpdate)
           {
+            ActivityLog::create_activity_log('update', 'Module', $id);
             DB::commit();
             Session::flash('success',trans('flash.UpdateSuccessfully'));
             return redirect(Route('question-master.subject.index'));
@@ -374,6 +376,7 @@ class QuestionMasterController extends Controller
     {
       $ModuleModel = ModuleModel::where('module_id',$id);
       $value = $ModuleModel->delete();
+      ActivityLog::create_activity_log('delete', 'Module', $id );
       return back()->with('delete',trans('flash.DeletedSuccessfully')); 
     }
 
@@ -739,6 +742,7 @@ class QuestionMasterController extends Controller
           ];
 
           $insertId = PaperStructureModel::insertGetId($saveData);
+          ActivityLog::create_activity_log('create', 'Paper Structure', $insertId);
 
 
           if($insertId)
@@ -825,6 +829,7 @@ class QuestionMasterController extends Controller
           $isUpdate = PaperStructureModel::where('paper_structure_id', $id)->update($saveData);
           if($isUpdate)
           {
+            ActivityLog::create_activity_log('update', 'Paper Structure', $id);
             DB::commit();
             Session::flash('success',trans('flash.UpdateSuccessfully'));
             return redirect(Route('question-master.subject.index'));
@@ -859,6 +864,7 @@ class QuestionMasterController extends Controller
 
           if($is_delete)
           {
+            ActivityLog::create_activity_log('delete', 'Paper Structure', $paper_structure_id);
             DB::commit();
 
             if($request->ajax())

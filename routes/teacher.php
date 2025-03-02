@@ -48,6 +48,23 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 		Route::any('/delete/{id}','QuestionController@delete')->name('teacher.question.delete');
 	});
 
+	Route::prefix('forum')->group(function (){
+		Route::any('/','DiscussionController@index')->name('teacher.discussion_forum.index');
+		Route::any('/comment/{id}','DiscussionController@commentpage')->name('teacher.discussion_forum.commentpage');
+		Route::any('/discussion/post/{id}', 'DiscussionController@showPostForm')->name('teacher.discussion_forum.post_comment');
+		Route::any('/discussion/create', 'DiscussionController@create')->name('teacher.discussion_forum.create');
+		Route::any('/discussion/edit/{id}', 'DiscussionController@edit')->name('teacher.discussion_forum.edit');
+		Route::any('/discussion/comment/edit/{id}', 'DiscussionController@editComment')->name('teacher.discussion_forum.editComment');
+		Route::any('/discussion/reply', 'DiscussionController@reply')->name('teacher.discussion_forum.reply');
+		Route::any('/discussion/rename', 'DiscussionController@rename_title')->name('teacher.discussion_forum.rename');
+		Route::any('/discussion/comment', 'DiscussionController@storeComment')->name('teacher.discussion_forum.comment');
+		Route::any('/discussion/replyComment', 'DiscussionController@replyComment')->name('teacher.discussion_forum.replyComment');
+		Route::any('/discussion/editComment', 'DiscussionController@editCommentPage')->name('teacher.discussion_forum.editCommentPage');
+		Route::any('/discussion/forum/like', 'DiscussionController@likePost')->name('teacher.discussion_forum.like');
+		Route::any('/discussion/forum/delete', 'DiscussionController@deletePost')->name('teacher.discussion_forum.delete');
+		Route::post('/discussion/forum/comment/like', 'DiscussionController@likeComment')->name('teacher.discussion_forum.likeComment');
+		Route::post('/discussion/comment/delete', 'DiscussionController@deleteComment')->name('teacher.discussion_forum.deleteComment');
+	});
 
 	Route::any('/attandance/{routine_id}','AttandanceController@attandance')->name('teacher.attandance');
 	Route::any('/attandance_clear/{routine_id}','AttandanceController@attandance_clear')->name('teacher.attandance_clear');
@@ -99,6 +116,13 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 	        Route::any('/{id}/section/{sid}','CourseController@section_student')->name('teacher.course.section_student');
 	    });
 
+			Route::any('student-progress/{cid}/{student_id}','CourseProgressController@index')->name('teacher.course.student_progress');
+			Route::any('fetch-student-progress','CourseProgressController@fetch_student_progress')->name('teacher.course.fetch_student_progress');
+      Route::any('/{id}/view_question','CourseProgressController@view_question')->name('teacher.course.view_question');
+			Route::post('/get-students-by-section', 'CourseProgressController@getStudentsBySection')->name('get.students.by.section');
+
+
+
 
 		Route::prefix('pages')->group(function (){
 				Route::any('/{id}','CourseController@page')->name('teacher.course.page')->where('id', '[0-9]+');
@@ -119,10 +143,44 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 
 		});
 
+
+		Route::prefix('evaluation_marking_scheme')->group(function (){
+			Route::any('/{id}','CourseMarkingSchemeController@evaluation_marking')->name('teacher.course.evaluation_marking');
+			Route::any('/create-rubric/{id}/{tran_gc_marking_scheme_id}','CourseMarkingSchemeController@create_rubric')->name('teacher.course.create_rubric');
+			Route::any('/getRubricRowTemplate/{id}','CourseMarkingSchemeController@getRubricRowTemplate')->name('teacher.course.getRubricRowTemplate'); 
+			Route::any('/scheme-rubric-details-info/{msc_id}', 'CourseMarkingSchemeController@rubricDetailsInfo')->name('teacher.grading-certificate.marking-scheme.scheme-rubric-details-info');    
+			Route::any('/scheme-details-info/{id?}', 'CourseMarkingSchemeController@schemeDetailsInfo')->name('teacher.grading-certificate.marking-scheme.scheme-details-info');     
+    });
+
+        Route::prefix('gradebook')->group(function () {
+            Route::any('/{id}', 'GradeBookController@index')->name('teacher.gradebook.index');
+            //Route::any('/edit/{id}', 'GradeBookController@edit_gradebook')->name('teacher.gradebook.edit');
+            Route::any('/edit/{cid}/{msh_id}', 'GradeBookController@edit_gradebook')->name('teacher.gradebook.edit');
+            Route::any('/updatebook/{id}', 'GradeBookController@updatebook')->name('teacher.gradebook.updatebook');
+						Route::get('/scheme-details-info/{header_id}/{course_id}', 'GradeBookController@schemeDetailsInfo')
+						->where('header_id', '[0-9]+')  
+						->name('teacher.grading-certificate.gradebook.scheme-details-info');
+					});
+
+        
+
 		Route::prefix('co_po')->group(function (){
 			Route::any('/{id}','CourseCoPoController@index')->name('teacher.course.copo');
 			Route::any('/co_po_edit/{id}/{university_program_id}','CourseCoPoController@co_po_edit')->name('teacher.course.co_po_edit');
+
+
+			Route::any('/active_course_copo_add/{id}','CourseCoPoController@active_course_copo_add')->name('teacher.course.active_course_copo_add')->where('id', '[0-9]+');
+
+			
+			
+
+			
+
+
 		});
+		Route::any('/getCoRow','CourseCoPoController@getCoRow')->name('teacher.course.getCoRow');
+		Route::any('/delete_co/{id}/{mst_courses_id}','CourseCoPoController@delete_co')->name('teacher.course.delete_co');
+		Route::any('/getCoOnLoad','CourseCoPoController@getCoOnLoad')->name('teacher.course.getCoOnLoad');
 		Route::prefix('quizzes')->group(function (){
 	        Route::any('/{id}','CourseQuizzesController@index')->name('teacher.course.quizzes');
 	        
@@ -182,6 +240,7 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
   Route::prefix('assignments')->group(function () {
     Route::get('/','AssignmentExamController@index')->name('teacher.assignments');
 	  Route::get('/student_summary/{id}','AssignmentExamController@studentSummary')->name('teacher.assignments.student_summary');
+	
     Route::post('/publish-result','AssignmentExamController@publishResult')->name('teacher.assignments.publish_result');
   });
 
@@ -201,6 +260,7 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 		Route::get('/completed','ExamReportController@index')->name('teacher.completed.index');
 		Route::get('/exam_report','ExamSeriesController@exam_report')->name('teacher.student_exam_report');
     Route::get('/student_summary/{id}','ExaminationContoller@studentSummary')->name('teacher.examination.student_summary');
+		//Route::get('/student_summary/{id}','AssignmentExamController@studentSummary')->name('teacher.assignments.student_summary');
 	});
 
 
@@ -478,6 +538,22 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 		//Route::any('/attendance', 'MyClassController@attendance')->name('teacher.myclass.scheduled.attendance');
 		
 	});
+
+	Route::prefix('custom-marks')->group(function () {
+		Route::any('/', 'CustomMarksController@index')->name('teacher.custom-marks.index');
+		Route::any('/assesment_student/{cid}/{mshid}/{msid}', 'CustomMarksController@assessment_student')->name('teacher.custom-marks.assesment_student');
+		Route::any('/assesment/{cid}/{mshid}', 'CustomMarksController@assessment')->name('teacher.custom-marks.assessment');
+		Route::any('/individual-marks-update', 'CustomMarksController@individualMarksUpdate')->name('teacher.custom-marks.individualMarksUpdate');
+	});
+
+	Route::prefix('marksheet')->group(function () {
+		Route::any('/', 'MarksheetController@index')->name('teacher.grading-certificate.marksheet.index');
+		Route::any('/student_list_new_marksheet', 'MarksheetController@student_list_new_marksheet')->name('teacher.grading-certificate.marksheet.student_list_for_marksheet');
+		Route::any('/student_marksheet_profile/{program_student_id}', 'MarksheetController@student_marksheet_profile')->name('teacher.grading-certificate.marksheet.student_marksheet_profile');
+		Route::any('/marksheet_print/{program_student_id}','MarksheetController@marksheet_print')->name('teacher.student_marksheet_print.marksheet_print');
+		
+		Route::any('/grade_details', 'MarksheetController@grade_details')->name('teacher.grading-certificate.marksheet.grade_details');
+});
 
 	
 });

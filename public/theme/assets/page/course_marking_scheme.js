@@ -4,34 +4,84 @@
 $(function () {
  
 
-  $(document).on('change', '#marking_scheme', function() {
+  $(document).on('change', '#gc_marking_scheme_header_id', function() {
     var id = $(this).val();
     var course_id = $(this).data('id');
     var ajaxUrl = $(this).data('action');
-    if(id)
-    {
-      $.ajax({
+    
+    if(id) {
+        $.ajax({
+            headers: {
+              'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+            },
+            type: "post",
+            url: ajaxUrl,
+            dataType: "json",
+            data: {id:id, course_id:course_id},
+            success: function(response){
+                console.log(response);
+                if(response.success){
+                    $('.c_m_s').html(response.html);
+                } 
+            },
+            error: function(XMLHttpRequest, textStatus, errorThrown) {
+                toastr.error("Something went wrong! Please try again");
+            }
+        });
+    } else {
+        $('.c_m_s').html('');
+    }   
+  });
+
+  $(document).on('click', '#editButton', function (e) {
+    e.preventDefault();
+    
+    $('#markingSchemeNameContainer').hide();
+    $('#dropdownContainer').show(); 
+    $('#gc_marking_scheme_header_id').prop('disabled', false);
+    $('#saveEditContainer').removeClass('d-none');
+    $('#editContainer').addClass('d-none');
+  });
+  
+  $(document).on('click', '#saveButton', function (e) {
+    e.preventDefault();
+  
+    const ajaxUrl = $(this).data('action');
+    const courseId = $(this).data('id');
+    const markingScheme = $('#gc_marking_scheme_header_id').val();
+  
+    $.ajax({
         headers: {
-        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+          'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
         },
-        type:"post",
+        type: "POST",
         url: ajaxUrl,
-        dataType : "json",
-        data: {id:id,course_id:course_id},
+        dataType: "json",
+        data: {
+            gc_marking_scheme_header_id: markingScheme,
+            course_id: courseId
+        },
         success:function(response){
-          console.log(response);
-          if(response.success){
-            $('.c_m_s').html(response.html);
-          } 
+          if(response.success) {
+            toastr.success(response.message);
+            const selectedName = $('#gc_marking_scheme_header_id option:selected').text();
+            $('#markingSchemeName').text(selectedName);  
+            $('#markingSchemeNameContainer').show();    
+            $('#dropdownContainer').hide();            
+            $('#saveEditContainer').addClass('d-none');
+            $('#editContainer').removeClass('d-none');
+  
+            // Disable the dropdown after save
+            $('#gc_marking_scheme_header_id').prop('disabled', true);
+          } else {
+            toastr.error(response.message);
+          }
         },
         error: function(XMLHttpRequest, textStatus, errorThrown) {
           toastr.error("Something went wrong! Please try again");
-        }
-      });
-    }   
-  })
-
-
+      },      
+    });
+  });
 
   // Filter form control to default size
   // ? setTimeout used for multilingual table initialization
@@ -115,6 +165,44 @@ $(function () {
   });
 
 
+   // Side Modal //
+  $(document).on('click', '.side_modal_open', function() {
+    //var title = $(this).data('title'),
+    var ajaxFormUrl = $(this).data('action');
+    $.ajax({
+      headers: {
+      'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+      },
+      type:"get",
+      url: ajaxFormUrl,
+      dataType : "json",
+      beforeSend:function(){         
+        $('.side_modal[data-id="common_sideModal"]').offcanvas('show');
+      },
+      success:function(data){
+        if(data.error) {
+          toastr.error(data.error);
+          $('.side_modal[data-id="common_sideModal"]').offcanvas('hide');
+        } else {
+          $('.side_modal[data-id="common_sideModal"] .side_modal_body').html(data.html);
+          $('.side_modal[data-id="common_sideModal"]').offcanvas('show');          
+        }
+      },
+      error: function(XMLHttpRequest, textStatus, errorThrown) {
+        toastr.error("Something went wrong! Please try again");
+      }
+    });   
+  })
 
-
+  
 });
+
+
+
+
+
+
+
+
+
+
