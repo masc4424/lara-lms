@@ -310,11 +310,12 @@ class ExamScheduleController extends Controller
       $final_result[$value->dept_name][$value->program_name][$value->semester][]=$value;
     }
     
-    $this->data['final_result']=$final_result;
+      $this->data['final_result']=$final_result;
 
       return view(view_admin.'.exam_schedule.details',$this->data);
      }
    }
+ }
 
    public function delete(Request $request, $examination_schedule_id)
     {
@@ -356,31 +357,6 @@ class ExamScheduleController extends Controller
   }
 
 
-  public function delete(Request $request, $examination_schedule_id)
-  {
-      DB::beginTransaction();
-      try {
-          $schedule = ExamScheduleModel::findOrFail($examination_schedule_id);
-          $old_data = $schedule;
-  
-          $schedule->delete();
-          DB::commit();
-  
-          return response()->json([
-              'status' => true,
-              'success' => trans('flash.Deleted', ['module' => 'Exam Schedule']),
-              'redirect_url' => route('exam_schedule'),
-              'success_details' => trans('flash.DeletedSuccessfully', ['title' => $old_data->schedule_title])
-          ]);
-      } catch (\Throwable $e) {
-          DB::rollback();
-          \Log::error('Exam Schedule deletion failed: ' . $e->getMessage());
-          return response()->json([
-              'status' => false,
-              'message' => 'Error occurred while deleting.'
-          ]);
-      }
-  }
 
   /**
    * Change Status : Active / Inactive
