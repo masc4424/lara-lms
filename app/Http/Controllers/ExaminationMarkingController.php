@@ -207,7 +207,7 @@ class ExaminationMarkingController extends Controller
             'q.question_img',
             'q.question_type_id',
             'eq.weightage',
-            DB::raw("'' AS desc_ans1, '' AS desc_ans2,'' as coloured_original_ans1,coloured_predicted_ans1"),
+            DB::raw("'' AS desc_ans1, '' AS desc_ans2,'' as coloured_original_ans1,'' AS coloured_predicted_ans1"),
             'eq.negative_marks',
             DB::raw('IF(rd.result_details_id, 1, 0) AS question_checked'),
             'rd.weightage as student_score'
