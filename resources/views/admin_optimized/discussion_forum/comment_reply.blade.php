@@ -134,81 +134,87 @@
     <hr />
 
     <div class="d-flex gap-4 align-items-center">
-        <a href="javascript:void(0);" 
-            class="text-secondary me-3 follow-btn {{ $discussion->user_has_followed ? 'badge bg-label-warning p-2 rounded-pill text-warning' : '' }}" 
-            data-forum-id="{{ $discussion->forum_post_id }}">
-            {{ $discussion->user_has_followed ? 'Followed' : 'Follow' }}
-        </a>
-        @if($discussion->user_has_liked)
-            <a href="javascript:void(0);" class="badge bg-label-warning me-3 p-2 rounded-pill" data-forum-id="{{ $discussion->forum_post_id }}">
-                <i class="fa fa-thumbs-up"></i>
-                    <span>Liked</span>
+        @if(permissionCheck(['follow_post','All Permission']))
+            <a href="javascript:void(0);" 
+                class="text-secondary me-3 follow-btn {{ $discussion->user_has_followed ? 'badge bg-label-warning p-2 rounded-pill text-warning' : '' }}" 
+                data-forum-id="{{ $discussion->forum_post_id }}">
+                {{ $discussion->user_has_followed ? 'Followed' : 'Follow' }}
             </a>
-        @else
-            <a href="javascript:void(0);" class="text-secondary me-3" data-forum-id="{{ $discussion->forum_post_id }}">
-                <i class="fa fa-thumbs-up"></i>
-            </a>
-        @endif
+            @endif
+            @if(permissionCheck(['like_post','All Permission']))
+                @if($discussion->user_has_liked)
+                    <a href="javascript:void(0);" class="badge bg-label-warning me-3 p-2 rounded-pill" data-forum-id="{{ $discussion->forum_post_id }}">
+                        <i class="fa fa-thumbs-up"></i>
+                            <span>Liked</span>
+                    </a>
+                @else
+                    <a href="javascript:void(0);" class="text-secondary me-3" data-forum-id="{{ $discussion->forum_post_id }}">
+                        <i class="fa fa-thumbs-up"></i>
+                    </a>
+                @endif
+            @endif
         <span>{{ $discussion->total_command }} <small>Comments</small></span>
     </div>
     <div class="mt-4">
-      @if(isset($discussion) && $discussion)
-          <form action="{{ route('discussion_forum.comment') }}" method="POST">
-              @csrf
-              <input type="hidden" name="forum_post_id" value="{{ $discussion->forum_post_id }}">
-              <input type="hidden" name="parent_forum_post_comment" value="{{ $parentCommentId ?? 0 }}"> <!-- Added Parent Comment ID -->
+        @if(isset($discussion) && $discussion)
+            @if(permissionCheck(['add_post_comment','All Permission']))
+                <form action="{{ route('discussion_forum.comment') }}" method="POST">
+                    @csrf
+                    <input type="hidden" name="forum_post_id" value="{{ $discussion->forum_post_id }}">
+                    <input type="hidden" name="parent_forum_post_comment" value="{{ $parentCommentId ?? 0 }}"> <!-- Added Parent Comment ID -->
 
-              <div class="d-flex align-items-center">
-                  <div class="avatar-wrapper">
-                      <div class="avatar me-2">
-                          <span class="avatar-initial rounded-circle bg-label-success">
-                              {{ substr(Auth::user()->name ?? 'U', 0, 1) }}
-                          </span>
-                      </div>
-                  </div>
-                  
-                
-                  <input type="text" id="commentInput" name="comment" class="form-control me-2" placeholder="Write a Comment..." >
-                  <i class="speech-to-audio ti ti-microphone ti-sm cursor-pointer me-2" id="record"></i>
-                  <i class="speech-to-audio ti ti-trash ti-sm cursor-pointer me-2 text-danger" id="reRecord" style="display:none"></i>
+                    <div class="d-flex align-items-center">
+                        <div class="avatar-wrapper">
+                            <div class="avatar me-2">
+                                <span class="avatar-initial rounded-circle bg-label-success">
+                                    {{ substr(Auth::user()->name ?? 'U', 0, 1) }}
+                                </span>
+                            </div>
+                        </div>
+                        
+                        
+                        <input type="text" id="commentInput" name="comment" class="form-control me-2" placeholder="Write a Comment..." >
+                        <i class="speech-to-audio ti ti-microphone ti-sm cursor-pointer me-2" id="record"></i>
+                        <i class="speech-to-audio ti ti-trash ti-sm cursor-pointer me-2 text-danger" id="reRecord" style="display:none"></i>
 
-                  <div class="btn-group" role="group" aria-label="First group" id="recordingScreen" style="display:none">
-                    <button type="button" class="btn btn-outline-secondary waves-effect" id="pause" disabled style="padding: 7px 14px;">
-                      <i class="ti ti-player-pause"></i>
-                    </button>
-                    <button type="button" class="btn btn-outline-secondary waves-effect" id="resume" disabled style="padding: 7px 14px; display:none;">
-                      <i class="ti ti-player-play-filled"></i>
-                    </button>
-                    <button class="btn btn-primary waves-effect waves-light" id="loadingStatus" type="button" disabled="" style="width:207px">
-                      <span class="spinner-grow me-1" role="status" aria-hidden="true"></span> Recording...
-                    </button>
-                    <button type="button" class="btn btn-outline-secondary waves-effect" id="stop" disabled style="padding: 7px 14px;">
-                      <i class="ti ti-player-stop-filled"></i>
-                    </button>
-                  </div>
+                        <div class="btn-group" role="group" aria-label="First group" id="recordingScreen" style="display:none">
+                            <button type="button" class="btn btn-outline-secondary waves-effect" id="pause" disabled style="padding: 7px 14px;">
+                            <i class="ti ti-player-pause"></i>
+                            </button>
+                            <button type="button" class="btn btn-outline-secondary waves-effect" id="resume" disabled style="padding: 7px 14px; display:none;">
+                            <i class="ti ti-player-play-filled"></i>
+                            </button>
+                            <button class="btn btn-primary waves-effect waves-light" id="loadingStatus" type="button" disabled="" style="width:207px">
+                            <span class="spinner-grow me-1" role="status" aria-hidden="true"></span> Recording...
+                            </button>
+                            <button type="button" class="btn btn-outline-secondary waves-effect" id="stop" disabled style="padding: 7px 14px;">
+                            <i class="ti ti-player-stop-filled"></i>
+                            </button>
+                        </div>
 
-                  <div class="dropdown me-2">
-                      <button class="btn p-0" type="button" id="optionsMenu" data-bs-toggle="dropdown" aria-expanded="false">
-                          <i class="ti ti-dots"></i>
-                      </button>
-                      <ul class="dropdown-menu" aria-labelledby="optionsMenu">
-                          <li>
-                              <button class="dropdown-item speech-to-text" id="recordToText">
-                                  <i class="ti ti-microphone"></i> Speech to Text
-                              </button>
-                          </li>
-                      </ul>
-                  </div>
+                        <div class="dropdown me-2">
+                            <button class="btn p-0" type="button" id="optionsMenu" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="ti ti-dots"></i>
+                            </button>
+                            <ul class="dropdown-menu" aria-labelledby="optionsMenu">
+                                <li>
+                                    <button class="dropdown-item speech-to-text" id="recordToText">
+                                        <i class="ti ti-microphone"></i> Speech to Text
+                                    </button>
+                                </li>
+                            </ul>
+                        </div>
 
-                
-                  <audio id="audioPlayer" controls style="display: none;"></audio>
+                        
+                        <audio id="audioPlayer" controls style="display: none;"></audio>
 
-                  <button type="submit" class="btn btn-primary d-flex">Post</button>
-              </div>
+                        <button type="submit" class="btn btn-primary d-flex">Post</button>
+                    </div>
 
-              <input type="hidden" id="audioBlobInput" name="audio_blob">
-          </form>
-      @else
+                    <input type="hidden" id="audioBlobInput" name="audio_blob">
+                </form>
+            @endif
+        @else
           <p class="text-danger">Error: Forum post not found.</p>
       @endif
     </div>

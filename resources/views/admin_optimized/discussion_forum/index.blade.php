@@ -85,16 +85,19 @@
                     Or Anything Else
                 </span>
             </div>
-        
-            <a href="{{ route('discussion_forum.create') }}" class="btn btn-primary">
-                <i class="fas fa-plus"></i> New Discussion
-            </a>
+            @if(permissionCheck(['discussion_create','All Permission']))
+                <a href="{{ route('discussion_forum.create') }}" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> New Discussion
+                </a>
+            @endif
         </div>
     </div>
 @else
     <div class="d-flex justify-content-between align-items-center mb-3">
         <h5>Explore Discussions</h5>
-        <a href="{{ route('discussion_forum.create') }}" class="btn btn-primary"><i class="fas fa-plus"></i> New Discussion</a>
+        @if(permissionCheck(['discussion_create','All Permission']))
+            <a href="{{ route('discussion_forum.create') }}" class="btn btn-primary"><i class="fas fa-plus"></i> New Discussion</a>
+        @endif
     </div>
     <div class="row g-2 mb-3">
             
@@ -265,47 +268,55 @@
                 </p>
 
                 <!-- <small class="text-muted">Moupriya Das & 999 others</small> -->
-                <div class="d-flex align-items-center">
-                    @if($discussion->totalLikes > 0)
-                        @if(!empty($discussion->likerImage) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$discussion->likerImage))
-                            <img src="{{AWS_PATH_SHOW}}/profile_img/{{$discussion->likerImage}}" alt="user-avatar" class="avatar me-2 rounded-circle" id="uploadedAvatar"  style="width:23px; height:20px">
-                        @else
-                            {!! default_user_profile_image($discussion->likerName[0],'avatar me-2 rounded-circle avatar_size','uploadedAvatar',) !!}
+                @if(permissionCheck(['view_likers','All Permission']))
+                    <div class="d-flex align-items-center">
+                        @if($discussion->totalLikes > 0)
+                            @if(!empty($discussion->likerImage) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$discussion->likerImage))
+                                <img src="{{AWS_PATH_SHOW}}/profile_img/{{$discussion->likerImage}}" alt="user-avatar" class="avatar me-2 rounded-circle" id="uploadedAvatar"  style="width:23px; height:20px">
+                            @else
+                                {!! default_user_profile_image($discussion->likerName[0],'avatar me-2 rounded-circle avatar_size','uploadedAvatar',) !!}
+                            @endif
                         @endif
-                    @endif
-                    <small class="text-black liked-users-{{ $discussion->forum_post_id }}">
-                        {{ $discussion->likedUsersText }}
-                    </small>
-                </div>
+                        <small class="text-black liked-users-{{ $discussion->forum_post_id }}">
+                            {{ $discussion->likedUsersText }}
+                        </small>
+                    </div>
+                @endif
 
 
                 <hr />
 
                 <div class="d-flex gap-4 align-items-center">
-                <a href="javascript:void(0);" 
-                    class="text-secondary me-3 follow-btn {{ $discussion->user_has_followed ? 'badge bg-label-warning p-2 rounded-pill text-warning' : '' }}" 
-                    data-forum-id="{{ $discussion->forum_post_id }}">
-                    {{ $discussion->user_has_followed ? 'Followed' : 'Follow' }}
-                </a>
+                    @if(permissionCheck(['follow_post','All Permission']))
+                        <a href="javascript:void(0);" 
+                            class="text-secondary me-3 follow-btn {{ $discussion->user_has_followed ? 'badge bg-label-warning p-2 rounded-pill text-warning' : '' }}" 
+                            data-forum-id="{{ $discussion->forum_post_id }}">
+                            {{ $discussion->user_has_followed ? 'Followed' : 'Follow' }}
+                        </a>
+                    @endif
                 
 
-                    @if($discussion->user_has_liked)
-                        <a href="javascript:void(0);" class="badge bg-label-warning like-btn me-3 p-2 rounded-pill" data-forum-id="{{ $discussion->forum_post_id }}">
-                            <i class="fa fa-thumbs-up"></i>
-                                <span>Liked</span>
-                        </a>
-                    @else
-                        <a href="javascript:void(0);" class="text-secondary me-3 like-btn" data-forum-id="{{ $discussion->forum_post_id }}">
-                            <i class="fa fa-thumbs-up"></i>
-                        </a>
+                    @if(permissionCheck(['like_post','All Permission']))
+                        @if($discussion->user_has_liked)
+                            <a href="javascript:void(0);" class="badge bg-label-warning like-btn me-3 p-2 rounded-pill" data-forum-id="{{ $discussion->forum_post_id }}">
+                                <i class="fa fa-thumbs-up"></i>
+                                    <span>Liked</span>
+                            </a>
+                        @else
+                            <a href="javascript:void(0);" class="text-secondary me-3 like-btn" data-forum-id="{{ $discussion->forum_post_id }}">
+                                <i class="fa fa-thumbs-up"></i>
+                            </a>
+                        @endif
                     @endif
                     <span>{{ $discussion->total_command }} <small>Comments</small></span>
                 </div>
                 <div class="mt-3">
-                <a href="{{ route('discussion_forum.commentpage', ['id' => $discussion->forum_post_id]) }}" 
-                    class="btn btn-primary" style="width:172px">
-                    Comment
-                </a>
+                @if(permissionCheck(['view_post_comments','All Permission']))
+                    <a href="{{ route('discussion_forum.commentpage', ['id' => $discussion->forum_post_id]) }}" 
+                        class="btn btn-primary" style="width:172px">
+                        Comment
+                    </a>
+                @endif
 
 
                     <div class="personal-reply-box"></div>
