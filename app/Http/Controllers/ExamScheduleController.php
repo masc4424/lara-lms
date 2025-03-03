@@ -290,11 +290,9 @@ class ExamScheduleController extends Controller
               ->select('adm_tran_examination_schedule.*', 'exam_name.name as examination_name', 'term.term_name', 'dt.name as degree')
               ->first();
 
-          if (!$this->data['exam_schedule']) {
-              return redirect()->back()->withErrors(__('No exam schedule found for the provided ID.'));
-      if (!$this->data['exam_schedule']) {
-        return redirect()->back()->withErrors(__('No exam schedule found for the provided ID.'));
-      }
+            if (empty($this->data['exam_schedule'])) {
+            return redirect()->back()->withErrors(__('No exam schedule found for the provided ID.'));
+            }
                                    
 
 
@@ -314,7 +312,7 @@ class ExamScheduleController extends Controller
 
       return view(view_admin.'.exam_schedule.details',$this->data);
      }
-   }
+   
  }
 
    public function delete(Request $request, $examination_schedule_id)
