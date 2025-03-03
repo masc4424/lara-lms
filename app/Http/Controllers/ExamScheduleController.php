@@ -275,6 +275,8 @@ class ExamScheduleController extends Controller
 
    public function details(Request $request, $sid)
   {
+
+
       if ($request->isMethod('post')) {
           // Handle POST request logic here
       } else {
@@ -290,15 +292,16 @@ class ExamScheduleController extends Controller
               ->select('adm_tran_examination_schedule.*', 'exam_name.name as examination_name', 'term.term_name', 'dt.name as degree')
               ->first();
 
-            if (empty($this->data['exam_schedule'])) {
-            return redirect()->back()->withErrors(__('No exam schedule found for the provided ID.'));
-            }
+              if (empty($this->data['exam_schedule'])) {
+                return redirect()->back()->withErrors(__('No exam schedule found for the provided ID.'));
+              }
                                    
 
 
       /* ==== Satyajit ==== */
 
     $schedule_details_result = ExamScheduleModel::getSheduleDetailsList($sid);
+
 
     $final_result = array();
 
@@ -307,8 +310,15 @@ class ExamScheduleController extends Controller
       //dd($value);
       $final_result[$value->dept_name][$value->program_name][$value->semester][]=$value;
     }
+
+
+
+
     
       $this->data['final_result']=$final_result;
+
+      $this->data['schedule_id'] = $sid;
+
 
       return view(view_admin.'.exam_schedule.details',$this->data);
      }
