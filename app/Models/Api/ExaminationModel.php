@@ -1080,7 +1080,7 @@ class ExaminationModel extends Model
       sum(t1.negative_marks) as original_total_negative_marks,
       CAST(COUNT(*) AS CHAR) as total_row,
       CAST(ROW_NUMBER() OVER(ORDER BY SUM(t1.get_marks) DESC) AS CHAR) AS rank_,
-      CONCAT('".URL::to('').AWS_PATH_SHOW."/profile_img/',users.user_img) AS img_path
+      CONCAT('".AWS_PATH_SHOW."/profile_img/',users.user_img) AS img_path
     FROM adm_tran_assign_exam_student as t2
     JOIN users on t2.student_id = users.id and users.user_type='s'
     JOIN adm_tran_program_student as ps ON ps.user_id = users.id and ps.is_active = 'y'
