@@ -134,8 +134,10 @@
     <hr />
 
     <div class="d-flex gap-4 align-items-center">
-        <a href="javascript:void(0);" class="text-secondary me-3 like-btn" data-forum-id="{{ $discussion->forum_post_id }}">
-            Follow
+        <a href="javascript:void(0);" 
+            class="text-secondary me-3 follow-btn {{ $discussion->user_has_followed ? 'badge bg-label-warning p-2 rounded-pill text-warning' : '' }}" 
+            data-forum-id="{{ $discussion->forum_post_id }}">
+            {{ $discussion->user_has_followed ? 'Followed' : 'Follow' }}
         </a>
         @if($discussion->user_has_liked)
             <a href="javascript:void(0);" class="badge bg-label-warning me-3 p-2 rounded-pill" data-forum-id="{{ $discussion->forum_post_id }}">
@@ -227,7 +229,7 @@
                         aria-controls="collapse{{ $comment->forum_post_comment_id }}">
                         @if($comment->is_pinned)
                             <small class="fs-tiny text-muted" style="letter-spacing:3px; font-size:11px;">
-                                <img src="{{ asset('images/default/pinned.svg') }}" class="me-2" alt="pinned">PINNED
+                                <img src="{{ asset('images/default/pinned.svg') }}" class="me-2" alt="pinned">PINNED BY {{ $comment->pinned_by_name }}
                             </small>
                         @endif                        <span class="d-flex mt-2">
                             @if(!empty($comment->user_img) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$comment->user_img))
@@ -274,7 +276,7 @@
                             <a href="javascript:void(0);" 
                                 class="text-black me-3 pin-btn" 
                                 data-comment-id="{{ $comment->forum_post_comment_id }}">
-                                <img src="{{ asset('images/default/pin.svg') }}" alt="pin">
+                                <img src="{{ asset('images/default/pin.svg') }}" style="height:15px;"alt="pin">
                             </a>
                             <a href="javascript:void(0);" 
                                 class="text-black me-3 speak-btn" 

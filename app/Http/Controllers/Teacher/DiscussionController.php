@@ -200,6 +200,12 @@ class DiscussionController extends Controller
         if (!$discussion) {
             return redirect()->route('teacher.discussion_forum.index')->with('error', 'Discussion not found');
         }
+        $userHasFollowed = ForumPostFollowDetails::where('forum_post_id', $discussion->forum_post_id)
+            ->where('created_by', $userId)
+            ->where('is_active', 'y')
+            ->exists();
+        $discussion->user_has_followed = $userHasFollowed;
+
 
         $allDiscussions = ForumPost::select('adm_forum_post.*', 'users.full_name as created_by_name')
             ->join('users', 'users.id', '=', 'adm_forum_post.created_by')
@@ -271,17 +277,25 @@ class DiscussionController extends Controller
 
         $comments = ForumPostComment::getHierarchyOfForumComments(Auth::user()->client_id, $id);
 
-        $processedComments = collect($comments)->map(function ($comment) use ($id, $pinnedCommentIds) {
+        $processedComments = collect($comments)->map(function ($comment) use ($id, $pinnedCommentIds, $pinnedCommentData) {
             $comment = (array) $comment; 
-    
+        
             $comment['forum_post_id'] = $id;
             $comment['number_like'] = ForumPostComment::where('forum_post_comment_id', $comment['forum_post_comment_id'])->value('number_like') ?? 0;
             $comment['number_dis_like'] = ForumPostComment::where('forum_post_comment_id', $comment['forum_post_comment_id'])->value('number_dis_like') ?? 0;
             $comment['audio_blob'] = ForumPostComment::where('forum_post_comment_id', $comment['forum_post_comment_id'])->value('audio_blob') ?? null;
-            $comment['is_pinned'] = in_array($comment['forum_post_comment_id'], $pinnedCommentIds->pluck('forum_post_comment_id')->toArray());
-            $comment['pinned_by_name'] = $pinnedCommentData[$comment['forum_post_comment_id']]['pinned_by_name'] ?? 'Unknown';
-
-    
+            
+            // Check if this comment is pinned
+            $isPinned = $pinnedCommentIds->where('forum_post_comment_id', $comment['forum_post_comment_id'])->first();
+            $comment['is_pinned'] = !is_null($isPinned);
+            
+            // If pinned, get the name directly from the pinned comment data
+            if ($comment['is_pinned']) {
+                $comment['pinned_by_name'] = strtoupper($isPinned['pinned_by_name']);
+            } else {
+                $comment['pinned_by_name'] = null;
+            }
+        
             return (object) $comment; 
         });
         $sortedComments = $processedComments->sortBy(function($comment) {
