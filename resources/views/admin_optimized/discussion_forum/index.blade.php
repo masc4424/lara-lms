@@ -93,7 +93,7 @@
         </div>
     </div>
 @else
-    <div class="d-flex justify-content-between align-items-center mb-3">
+    <div class="d-flex justify-content-between align-items-center mb-2">
         <h5>Explore Discussions</h5>
         @if(permissionCheck(['discussion_create','All Permission']))
             <a href="{{ route('discussion_forum.create') }}" class="btn btn-primary"><i class="fas fa-plus"></i> New Discussion</a>
@@ -186,7 +186,7 @@
         </a>
 
       </div>
-     
+    
     <div id="discussion-container">  
         @foreach($discussions as $discussion)
             <div class="card shadow-sm w-75 mb-3 mt-3">
@@ -228,7 +228,7 @@
                     @if(!empty($discussion->user_img) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$discussion->user_img))
                         <img src="{{AWS_PATH_SHOW}}/profile_img/{{$discussion->user_img}}" alt="user-avatar" class="avatar me-2 rounded-circle" id="uploadedAvatar">
                     @else
-                        {!! default_user_profile_image($discussion->created_by_name[0],'avatar me-2 rounded-circle','uploadedAvatar') !!}
+                        {!! default_user_profile_image($discussion->original_name[0],'avatar me-2 rounded-circle','uploadedAvatar') !!}
                     @endif
                     <div class = "d-block">
                         <p4 class = "d-block" style="letter-spacing:3px;"><small class="text-muted" style="font-size:11px;">STARTED BY</small></p4>

@@ -82,7 +82,7 @@
         @if(!empty($discussion->user_img) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$discussion->user_img))
             <img src="{{AWS_PATH_SHOW}}/profile_img/{{$discussion->user_img}}" alt="user-avatar" class="avatar me-2 rounded-circle" id="uploadedAvatar">
         @else
-            {!! default_user_profile_image($discussion->created_by_name[0],'avatar me-2 rounded-circle','uploadedAvatar') !!}
+            {!! default_user_profile_image($discussion->original_name[0],'avatar me-2 rounded-circle','uploadedAvatar') !!}
         @endif
         
         <div class = "d-block">
@@ -235,7 +235,7 @@
                             @if(!empty($comment->user_img) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$comment->user_img))
                                 <img src="{{AWS_PATH_SHOW}}/profile_img/{{$comment->user_img}}" alt="user-avatar" class="avatar me-2 rounded-circle" id="uploadedAvatar" style="height:23px; width:25px;">
                             @else
-                                {!! default_user_profile_image($comment->full_name[0],'avatar me-2 rounded-circle avatar_size_comment','uploadedAvatar') !!}
+                                {!! default_user_profile_image($comment->original_name[0],'avatar me-2 rounded-circle avatar_size_comment','uploadedAvatar') !!}
                             @endif
                             <small class="fs-tiny text-black"> {{ $comment->full_name ?? 'Unknown' }}</small>&nbsp;•&nbsp;
                             <span class="fs-tiny text-muted">
@@ -258,8 +258,10 @@
                         @endif
 
                         
-                        <!-- Level 1 actions -->
-                        <span class="d-flex align-items-center justify-content-end" style="font-size:13px;">
+                       
+                      </div>
+                       <!-- Level 1 actions -->
+                       <span class="d-flex align-items-center mt-3" style="font-size:13px;">
                             <a href="javascript:void(0);" 
                                 class="text-black me-3 replyPersonal" 
                                 data-forum-id="{{ $comment->forum_post_id }}" 
@@ -302,7 +304,6 @@
                                 </ul>
                             </div>
                         </span>
-                      </div>
 
                         <div class="personal-reply-box"></div>
                         <div class="edit-comment"></div>
@@ -322,7 +323,7 @@
                                                 @if(!empty($reply->user_img) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$reply->user_img))
                                                     <img src="{{AWS_PATH_SHOW}}/profile_img/{{$comment->user_img}}" alt="user-avatar" class="avatar me-2 rounded-circle" id="uploadedAvatar"  style="height:23px; width:25px;">
                                                 @else
-                                                    {!! default_user_profile_image($reply->full_name[0],'avatar me-2 rounded-circle avatar_size_comment','uploadedAvatar') !!}
+                                                    {!! default_user_profile_image($reply->original_name[0],'avatar me-2 rounded-circle avatar_size_comment','uploadedAvatar') !!}
                                                 @endif
                                                 <small class="fs-tiny text-black"> {{ $reply->full_name ?? 'Unknown' }}</small>&nbsp;•&nbsp;
                                                 <span class="fs-tiny text-muted">
@@ -341,8 +342,10 @@
                                                         Your browser does not support the audio tag.
                                                     </audio>
                                                 @endif
-                                                <!-- Level 2 actions -->
-                                                <span class="d-flex align-items-center justify-content-end" style="font-size:13px;">
+                                                
+                                           </div>
+                                           <!-- Level 2 actions -->
+                                           <span class="d-flex align-items-center mt-3" style="font-size:13px;">
                                                     <a href="javascript:void(0);" 
                                                         class="text-black me-3 replyPersonal" 
                                                         data-forum-id="{{ $reply->forum_post_id }}" 
@@ -383,7 +386,6 @@
                                                             </li>                                                                </ul>
                                                     </div>
                                                 </span>
-                                           </div>
                                                 <div class="personal-reply-box"></div>
                                                 <div class="edit-comment"></div>
 
@@ -403,7 +405,7 @@
                                                                         @if(!empty($subReply->user_img) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$subReply->user_img))
                                                                             <img src="{{AWS_PATH_SHOW}}/profile_img/{{$subReply->user_img}}" alt="user-avatar" class="avatar me-2 rounded-circle" id="uploadedAvatar"  style="height:23px; width:25px;">
                                                                         @else
-                                                                            {!! default_user_profile_image($subReply->full_name[0],'avatar me-2 rounded-circle avatar_size_comment','uploadedAvatar') !!}
+                                                                            {!! default_user_profile_image($subReply->original_name[0],'avatar me-2 rounded-circle avatar_size_comment','uploadedAvatar') !!}
                                                                         @endif
                                                                         <small class="fs-tiny text-black"> {{ $subReply->full_name ?? 'Unknown' }}</small>&nbsp;•&nbsp;
                                                                         <span class="fs-tiny text-muted">
@@ -422,8 +424,10 @@
                                                                                 Your browser does not support the audio tag.
                                                                             </audio>
                                                                         @endif
-                                                                        <!-- Level 3 actions -->
-                                                                        <span class="d-flex align-items-center justify-content-end" style="font-size:13px;">
+                                                                        
+                                                                         </div>
+                                                                         <!-- Level 3 actions -->
+                                                                        <span class="d-flex align-items-center mt-3" style="font-size:13px;">
                                                                             <a href="javascript:void(0);" 
                                                                                 class="text-black me-3 replyPersonal" 
                                                                                 data-forum-id="{{ $comment->forum_post_id }}" 
@@ -464,7 +468,6 @@
                                                                                     </li>                                                                                            </ul>
                                                                             </div>
                                                                           </span>
-                                                                         </div>
                                                                         <div class="personal-reply-box"></div>
                                                                         <div class="edit-comment"></div>
                                                                         <!-- Level 4 Comments (New) -->
@@ -482,7 +485,7 @@
                                                                                                 @if(!empty($fourthReply->user_img) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$fourthReply->user_img))
                                                                                                     <img src="{{AWS_PATH_SHOW}}/profile_img/{{$fourthReply->user_img}}" alt="user-avatar" class="avatar me-2 rounded-circle" id="uploadedAvatar"  style="height:23px; width:25px;">
                                                                                                 @else
-                                                                                                    {!! default_user_profile_image($fourthReply->full_name[0],'avatar me-2 rounded-circle avatar_size_comment','uploadedAvatar') !!}
+                                                                                                    {!! default_user_profile_image($fourthReply->original_name[0],'avatar me-2 rounded-circle avatar_size_comment','uploadedAvatar') !!}
                                                                                                 @endif
                                                                                                 <small class="fs-tiny text-black"> {{ $fourthReply->full_name ?? 'Unknown' }}</small>&nbsp;•&nbsp;
                                                                                                 <span class="fs-tiny text-muted">
@@ -501,8 +504,10 @@
                                                                                                         Your browser does not support the audio tag.
                                                                                                     </audio>
                                                                                                 @endif
+                                                                                                
+                                                                                                </div>
                                                                                                 <!-- Level 4 actions -->
-                                                                                                <span class="d-flex align-items-center justify-content-end" style="font-size:13px;">
+                                                                                                <span class="d-flex align-items-center mt-3" style="font-size:13px;">
                                                                                                     <a href="javascript:void(0);" 
                                                                                                         class="text-black me-3 replyPersonal" 
                                                                                                         data-forum-id="{{ $comment->forum_post_id }}" 
@@ -542,7 +547,6 @@
                                                                                                             </li>                                                                                                                </ul>
                                                                                                     </div>
                                                                                                   </span>
-                                                                                                </div>
                                                                                                 <div class="personal-reply-box"></div>
                                                                                                 <div class="edit-comment"></div>
 
@@ -561,7 +565,7 @@
                                                                                                                         @if(!empty($fifthReply->user_img) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$fifthReply->user_img))
                                                                                                                             <img src="{{AWS_PATH_SHOW}}/profile_img/{{$fifthReply->user_img}}" alt="user-avatar" class="avatar me-2 rounded-circle" id="uploadedAvatar" style="height:23px; width:25px;">
                                                                                                                         @else
-                                                                                                                            {!! default_user_profile_image($fifthReply->full_name[0],'avatar me-2 rounded-circle avatar_size_comment','uploadedAvatar') !!}
+                                                                                                                            {!! default_user_profile_image($fifthReply->original_name[0],'avatar me-2 rounded-circle avatar_size_comment','uploadedAvatar') !!}
                                                                                                                         @endif
                                                                                                                         <small class="fs-tiny text-black"> {{ $fifthReply->full_name ?? 'Unknown' }}</small>&nbsp;•&nbsp;
                                                                                                                         <span class="fs-tiny text-muted">
@@ -580,8 +584,10 @@
                                                                                                                                 Your browser does not support the audio tag.
                                                                                                                             </audio>
                                                                                                                         @endif
+                                                                                                                        
+                                                                                                                        </div>
                                                                                                                         <!-- Level 5 actions -->
-                                                                                                                        <span class="d-flex align-items-center justify-content-end" style="font-size:13px;">
+                                                                                                                        <span class="d-flex align-items-center mt-3" style="font-size:13px;">
                                                                                                                             <a href="javascript:void(0);" 
                                                                                                                                 class="text-black me-3 replyPersonal" 
                                                                                                                                 data-forum-id="{{ $fifthReply->forum_post_id }}" 
@@ -622,7 +628,6 @@
                                                                                                                                     </li>                                                                                                                                        </ul>
                                                                                                                             </div>
                                                                                                                           </span>
-                                                                                                                        </div>
                                                                                                                         <div class="personal-reply-box"></div>
                                                                                                                         <div class="edit-comment"></div>
 
