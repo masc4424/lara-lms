@@ -35,7 +35,7 @@ class MasterSetupController extends Controller
 
   public function __construct()
   {
-    $this->permissions = ['master_setup_examination','master_setup_question_difficulty','master_setup_question_categories','master_setup_gender','master_setup_section','master_setup_question_type','master_setup_holiday_type','master_setup_degree_type','master_setup_course_type','master_setup_semester_type','master_setup_award','master_setup_result_formate_header','master_setup_camera','master_setup_rfid','All Permission'];
+    $this->permissions = ['master_setup_examination','master_setup_question_difficulty','master_setup_question_categories','master_setup_gender','master_setup_section','master_setup_question_type','master_setup_holiday_type','master_setup_degree_type','master_setup_course_type','master_setup_semester_type','master_setup_award','master_setup_result_formate_header','master_setup_camera','master_setup_rfid','master_setup_routine_categories','All Permission'];
   }
   
   /**
