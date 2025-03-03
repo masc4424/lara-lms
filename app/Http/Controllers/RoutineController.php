@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\RoutineCategory;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 Use Auth;
@@ -220,6 +221,7 @@ class RoutineController extends Controller
     $this->data['courses'] = Course::getClientCourse();
     $this->data['sections'] = SectionModel::getClientSection();
     $this->data['users'] = User::getUser(Auth::User()->client_id);
+    $this->data['categories'] = RoutineCategory::where('client_id', Auth::user()->client_id)->get();
     if($request->isMethod('post')){
       /*Validation*/
       $data = [
@@ -267,6 +269,7 @@ class RoutineController extends Controller
         $saveData=[
           'routine_type'=>$request->class_mode,
           'online_platform' => $request->online_platform,
+          'category_id' => $request->category_id,
           'routine_categories'=>'Classes',
           'term_id'=>$request->term_id,
           'course_id'=>$request->course_id,
@@ -396,6 +399,7 @@ class RoutineController extends Controller
     // $this->data['venues'] = VenueModel::all();
     $this->data['venues'] = VenueModel::where('client_id',Auth::User()->client_id)->get();
     //return view('admin.routine.create',$this->data);
+  
     return view(theme_admin.'.routine.form',$this->data);
   }
 
@@ -413,6 +417,7 @@ class RoutineController extends Controller
           ,routine_categories
           ,program_id
           ,course_id
+          ,category_id
           
           ,user_id
           ,class_joining_link
@@ -432,6 +437,7 @@ class RoutineController extends Controller
       ,t1.routine_categories
       ,t1.program_id
       ,t1.course_id
+      ,t1.category_id
      
       ,t1.user_id
       ,t1.class_joining_link
@@ -450,6 +456,7 @@ class RoutineController extends Controller
           ,t1.routine_categories
           ,t1.program_id
           ,t1.course_id
+          ,t1.category_id
          
           ,t1.user_id
           ,t1.class_joining_link
