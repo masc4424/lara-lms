@@ -399,6 +399,7 @@ class RoutineController extends Controller
     // $this->data['venues'] = VenueModel::all();
     $this->data['venues'] = VenueModel::where('client_id',Auth::User()->client_id)->get();
     //return view('admin.routine.create',$this->data);
+  
     return view(theme_admin.'.routine.form',$this->data);
   }
 
@@ -416,6 +417,7 @@ class RoutineController extends Controller
           ,routine_categories
           ,program_id
           ,course_id
+          ,category_id
           
           ,user_id
           ,class_joining_link
@@ -435,6 +437,7 @@ class RoutineController extends Controller
       ,t1.routine_categories
       ,t1.program_id
       ,t1.course_id
+      ,t1.category_id
      
       ,t1.user_id
       ,t1.class_joining_link
@@ -453,6 +456,7 @@ class RoutineController extends Controller
           ,t1.routine_categories
           ,t1.program_id
           ,t1.course_id
+          ,t1.category_id
          
           ,t1.user_id
           ,t1.class_joining_link

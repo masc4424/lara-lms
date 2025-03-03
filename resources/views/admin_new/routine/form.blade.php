@@ -52,7 +52,7 @@
           <div class="row">
             <div class="col-md-4">
               <div class="form-group mb-3">
-                <label class="form-label" for="formValidationName">Routine Category <span class="text-danger">*</span></label>
+                <label class="form-label" for="formValidationName">Routine Category </label>
                 <select id="category_id" name="category_id" class="form-select filter_multi select2" data-allow-clear="true" data-next-id="" data-next-url="" data-next-value="{{old('category_id')}}" data-placeholder="Select Routine Categories">
                   <option value="" selected>{{ __('adminstaticword.Select') }} Category</option>
                   @foreach($categories as $value)
