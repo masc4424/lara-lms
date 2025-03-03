@@ -95,6 +95,11 @@ class DiscussionController extends Controller
         }
 
         $discussions = $query->get()->map(function ($discussion) use ($userId) {
+            $discussion->original_name = $discussion->created_by_name;
+
+            if ($discussion->created_by == $userId) {
+                $discussion->created_by_name = 'You';
+            }
           
             $userLike = ForumPostCommentLikeDetails::where('forum_post_id', $discussion->forum_post_id)
                 ->where('created_by', $userId)
@@ -197,6 +202,11 @@ class DiscussionController extends Controller
         if (!$discussion) {
             return redirect()->route('student.discussion_forum.index')->with('error', 'Discussion not found');
         }
+        $discussion->original_name = $discussion->created_by_name;
+
+        if ($discussion->created_by == $userId) {
+            $discussion->created_by_name = 'You';
+        }
         $userHasFollowed = ForumPostFollowDetails::where('forum_post_id', $discussion->forum_post_id)
             ->where('created_by', $userId)
             ->where('is_active', 'y')
@@ -274,7 +284,7 @@ class DiscussionController extends Controller
 
 
         $comments = ForumPostComment::getHierarchyOfForumComments(Auth::user()->client_id, $id);
-        $processedComments = collect($comments)->map(function ($comment) use ($id, $pinnedCommentIds, $pinnedCommentData) {
+        $processedComments = collect($comments)->map(function ($comment) use ($id, $userId, $pinnedCommentIds, $pinnedCommentData) {
             $comment = (array) $comment; 
         
             $comment['forum_post_id'] = $id;
@@ -292,6 +302,11 @@ class DiscussionController extends Controller
             } else {
                 $comment['pinned_by_name'] = null;
             }
+            $comment['original_name'] = $comment['full_name'];
+            if ($comment['created_by'] == $userId) {
+                $comment['full_name'] = 'You';
+            }
+
         
             return (object) $comment; 
         });
